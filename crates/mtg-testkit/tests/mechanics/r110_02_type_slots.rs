@@ -1,6 +1,7 @@
 //! Goal: choices that fill one slot per card type (Release, Grime Gorger) take one permanent or card for each type, and a
 //! permanent or card of several of the types fills only one of their slots: each player sacrifices one artifact, creature,
-//! enchantment, land and planeswalker they control at tables of two to four seats (an artifact creature counts once),
+//! enchantment, land and planeswalker they control at tables of two to four seats (an artifact creature counts once), a bot
+//! of every level names them in the one question,
 //! and an attacking Grime Gorger exiles at most one card of each type from the defending player's graveyard and grows by
 //! as many.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -12,6 +13,7 @@ use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::state::GameState;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
+use mtg_testkit::brain::{Level, brain};
 use mtg_testkit::cards::{free_creature, mountain, plains};
 use mtg_testkit::corpus::card;
 use mtg_testkit::{Driver, Scenario, ready};
@@ -81,6 +83,56 @@ fn r110_each_player_sacrifices_one_of_each_type(#[values(2, 3, 4)] seats: usize)
         .map(|kind| r110_count(driver.state(), seat, kind));
         assert_eq!(after, counts.map(|count| count - 1), "seat {seat}");
     }
+}
+
+#[rstest]
+fn every_bot_names_one_permanent_of_each_type(
+    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
+    #[values(1, 2, 3)] seed: u64,
+) {
+    let mut own: Vec<_> = (0..3).map(|_| ready(mountain())).collect();
+    own.extend((0..3).map(|_| ready(plains())));
+    let theirs = [
+        ready(card("Palladium Myr").unwrap()),
+        ready(card("Sol Ring").unwrap()),
+        ready(free_creature("Bear", 2, 2)),
+        ready(free_creature("Cub", 1, 1)),
+        ready(plains()),
+        ready(plains()),
+    ];
+    let scenario = Scenario::new(2)
+        .at(2, 0, Step::Main1)
+        .battlefield(0, own)
+        .battlefield(1, theirs)
+        .hand(0, [card("Catch // Release").unwrap()]);
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    driver.begin_cast("Catch // Release").unwrap();
+    driver.take_what_is_open().unwrap();
+    driver.answer(Answer::PayMana(PayChoice::Auto)).unwrap();
+    let mut bot = brain(level, seed, pid(1), false);
+    let mut asked = 0;
+    while !driver.state().stack().is_empty() {
+        let decision = driver.decision().unwrap().clone();
+        let answer = match &decision.kind {
+            DecisionKind::ChooseCards(_) if decision.player == pid(1) => {
+                asked += 1;
+                bot.choose(&decision, Some(driver.engine()))
+            }
+            _ => Driver::passive_answer(&decision),
+        };
+        driver.answer(answer).unwrap();
+    }
+    assert_eq!(asked, 1, "one question holds every type");
+    let state = driver.state();
+    let kept = (state.zone(Zone::Battlefield).iter())
+        .filter(|id| {
+            state
+                .object(**id)
+                .is_some_and(|held| held.controller() == pid(1))
+        })
+        .count();
+    assert_eq!(kept, 3, "an artifact, a creature and a land are gone");
+    assert_eq!(r110_count(state, 1, CardType::Land), 1);
 }
 
 #[rstest]

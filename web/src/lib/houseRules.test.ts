@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { HouseRules } from '@/protocol/generated'
 import {
   describeRules,
+  freeMulliganWords,
   gameFormat,
   handicapId,
   requestRules,
@@ -98,8 +99,6 @@ describe('naming the rules that differ', () => {
     ['life that is not', { starting_life: 30 }, 'commander', ['Starting life 30']],
     ['Normal’s life in Commander', { starting_life: 20 }, 'commander', ['Starting life 20']],
     ['40 life in Normal', { starting_life: 40 }, 'normal', ['Starting life 40']],
-    ['a free mulligan in Commander', { free_mulligans: 1 }, 'commander', []],
-    ['one in Normal', { free_mulligans: 1 }, 'normal', ['1 free mulligan']],
     ['no commander tax', { commander_tax: 0 }, 'commander', ['No commander tax']],
     ['a tax in Normal, which has none', { commander_tax: 0 }, 'normal', []],
     ['the format’s damage', { commander_damage: { lethal: 21 } }, 'commander', []],
@@ -144,7 +143,38 @@ describe('naming the rules that differ', () => {
     ],
   ]
   it.each(cases)('%s', (_name, rules, format, words) => {
-    expect(describeRules(rules, format)).toEqual(words)
+    expect(describeRules(rules, format, 4)).toEqual(words)
+  })
+
+  describe.each<GameFormat>(['normal', 'commander'])('free mulligans in %s', (format) => {
+    it.each([
+      [2, 0, []],
+      [2, 1, ['1 free mulligan']],
+      [3, 1, []],
+      [4, 1, []],
+      [4, 0, ['0 free mulligans']],
+      [4, 2, ['2 free mulligans']],
+    ])('at %i seats, %i set', (seats, free_mulligans, words) => {
+      expect(describeRules({ free_mulligans }, format, seats)).toEqual(words)
+    })
+  })
+
+  it.each([
+    [2, undefined, 'no free mulligan'],
+    [3, undefined, 'the first mulligan is free'],
+    [4, undefined, 'the first mulligan is free'],
+    [2, 0, 'no free mulligan'],
+    [2, 1, null],
+    [4, 1, 'the first mulligan is free'],
+    [4, 0, null],
+    [4, 2, null],
+  ])('says what mulligans are free at %i seats with %s set, once', (seats, free, words) => {
+    const rules = free === undefined ? undefined : { free_mulligans: free }
+    for (const format of ['normal', 'commander']) {
+      expect(freeMulliganWords(rules, format, seats)).toBe(words)
+      const named = describeRules(rules, format, seats).some((line) => line.includes('mulligan'))
+      expect(named).toBe(words === null)
+    }
   })
 
   it('names a format by its wire key in any case', () => {
@@ -164,12 +194,14 @@ describe('the table of rules', () => {
   it.each(RULES.map((spec) => [spec.id, spec] as const))(
     'names nothing when %s is set to the format’s own value',
     (_id, spec) => {
-      for (const format of spec.formats) {
-        const own = spec.fallback(format)
-        if (own === '') continue
-        const rules: HouseRules = {}
-        expect(spec.apply(rules, own)).toBeNull()
-        expect(spec.phrase(rules, format)).toBeNull()
+      for (const seats of [2, 3, 8]) {
+        for (const format of spec.formats) {
+          const own = spec.fallback(format, seats)
+          if (own === '') continue
+          const rules: HouseRules = {}
+          expect(spec.apply(rules, own)).toBeNull()
+          expect(spec.phrase(rules, format, seats)).toBeNull()
+        }
       }
     },
   )
@@ -263,6 +295,6 @@ describe('reading handicaps', () => {
 
   it('names the seats with a handicap last', () => {
     const rules = rulesFromTexts({ [life(0)]: '30', [hand(2)]: '6' }, 'commander', 4).rules
-    expect(describeRules(rules, 'commander')).toEqual(['Handicaps for 2 players'])
+    expect(describeRules(rules, 'commander', 4)).toEqual(['Handicaps for 2 players'])
   })
 })

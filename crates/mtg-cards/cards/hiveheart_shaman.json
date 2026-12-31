@@ -21,7 +21,7 @@
                           { "Type": "Land" },
                           {
                             "Not": {
-                              "SharesSubtype": {
+                              "SharesLandType": {
                                 "Each": [{ "Type": "Land" }, { "ControlledBy": "You" }]
                               }
                             }

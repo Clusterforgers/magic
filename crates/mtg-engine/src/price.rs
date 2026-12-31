@@ -280,9 +280,6 @@ impl Price {
         if price.x > 0 {
             return Err("Cost.Mana.X");
         }
-        if price.has_waterbend() {
-            return Err("Cost.Waterbend");
-        }
         if !price.changes.is_empty() {
             return Err("Cost.Changed");
         }
@@ -308,7 +305,13 @@ impl Price {
         Price::read(cost, false)
     }
 
-    /// [`Self::announced`], with a waterbend part read only for the cost of an activated ability: nothing else offers the
+    /// [`Self::announced`] for a cost whose waterbend part the creatures and artifacts of its payer help to pay, as an effect
+    /// asks it.
+    pub(crate) fn helped(cost: &Cost) -> Result<Price, &'static str> {
+        Price::read(cost, true)
+    }
+
+    /// [`Self::announced`], with a waterbend part read only where its payer is offered the
     /// creatures and artifacts that help pay it.
     fn read(cost: &Cost, waterbend_ok: bool) -> Result<Price, &'static str> {
         let mut tap = false;

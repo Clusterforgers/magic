@@ -168,13 +168,19 @@ export function Overlay({
   // A narrow face on its side has no room for the head column beside the stat box either, so it goes over the box.
   const headUp = turned && badge !== null && width * FACE_SHARE - statWidth(badge.text) < SIGN_PX
   // The head's signs share that one line with the foot stack.
-  const headSigns = head.length + (sick ? 1 : 0) + (object.read === true || manual.length > 0 ? 1 : 0)
+  const states = head.length + (sick ? 1 : 0) + (manual.length > 0 ? 1 : 0)
+  // Who checked its rules is the first to go where that line is full.
+  const checked =
+    readWord(object) !== null && !(headUp && (states + 1) * SIGN_PX - MARK_GAP_PX > width * FACE_SHARE)
+  const headSigns = states + (checked ? 1 : 0)
   const markRoom = above || turned ? width * FACE_SHARE - (headUp ? headSigns * SIGN_PX : 0) : footWidth
   // A word of the head column stops at the stat box, which shares the foot of a card on its side.
   const headRoom = Math.min(
     width * HEAD_SHARE,
     turned && !headUp && badge !== null ? width * FACE_SHARE - statWidth(badge.text) : Infinity,
   )
+  // The word of what is new shares the one line of a low face with the signs beside it.
+  const newsRoom = headUp ? width * FACE_SHARE - (headSigns - 1) * SIGN_PX : headRoom
   const wordFits = (word: string): boolean => !small && markPx(word, font) + ICON_PX <= markRoom
   const height = turned ? (width * 5) / 7 : (width * 7) / 5
   const rows = footRows(height)
@@ -409,7 +415,7 @@ export function Overlay({
             ) : (
               <GlyphMark
                 key={chip.label}
-                glyph={statusGlyph(chip)}
+                glyph={statusGlyph(chip, newsRoom, font)}
                 slot="card-status"
                 tone={chip.tone}
                 className={cn('font-semibold shadow-sm', TONE[chip.tone], text)}
@@ -422,12 +428,14 @@ export function Overlay({
             compact={small || headRoom < BY_HAND_WORD_PX}
             text={text}
           />
-          <ReadMark
-            object={object}
-            spot="corner"
-            compact={small || headRoom < markPx(readWord(object) ?? '', font) + READ_PX}
-            text={text}
-          />
+          {checked ? (
+            <ReadMark
+              object={object}
+              spot="corner"
+              compact={small || headRoom < markPx(readWord(object) ?? '', font) + READ_PX}
+              text={text}
+            />
+          ) : null}
           {sick ? (
             <span
               data-slot="card-sick"

@@ -34,9 +34,9 @@ use crate::registry::{Registry, ResumeReport};
 use crate::stats::Stats;
 use crate::tournaments::Tournaments;
 use crate::{
-    again, api, bulk_reads, card_marks, client_errors, deck_groups, decks, delves, favourites,
-    feedback, fix_marks, lobbies, my_games, play_on, precon_api, prefs, printings, reads,
-    show_hand, stats, tournaments, tutorial, ws,
+    again, api, bulk_reads, card_marks, client_errors, deck_groups, decks, delves, favourite_gifs,
+    favourites, feedback, fix_marks, lobbies, my_games, play_on, precon_api, prefs, printings,
+    read_share, reads, show_hand, stats, tournaments, tutorial, ws,
 };
 
 struct Inner {
@@ -360,6 +360,21 @@ impl Server {
     }
 }
 
+/// The routes of an account's favourite precons and GIFs.
+fn favourite_routes() -> Router<AppState> {
+    Router::new()
+        .route("/api/favourites/precons", get(favourites::list))
+        .route(
+            "/api/favourites/precons/{code}",
+            put(favourites::put).delete(favourites::remove),
+        )
+        .route(
+            "/api/favourites/gifs",
+            get(favourite_gifs::list).put(favourite_gifs::put),
+        )
+        .route("/api/favourites/gifs/{id}", delete(favourite_gifs::remove))
+}
+
 /// The deck-group routes: the groups, their order, and a deck's membership of one group.
 fn deck_group_routes() -> Router<AppState> {
     Router::new()
@@ -393,7 +408,7 @@ fn stats_routes() -> Router<AppState> {
         )
 }
 
-/// The read routes: a deck's queue, one card's draft and verdict, and the bulk approval of wording-only drafts.
+/// The read routes: a deck's queue, an account's share, one card's draft and verdict, and the bulk approval of wording-only drafts.
 fn read_routes() -> Router<AppState> {
     Router::new()
         .route("/api/reads", get(reads::list))
@@ -405,6 +420,8 @@ fn read_routes() -> Router<AppState> {
             "/api/reads/{oracle_id}",
             get(reads::get_one).put(reads::put),
         )
+        .route("/api/reads/share", get(read_share::share))
+        .route("/api/reads/{oracle_id}/pass", put(reads::pass))
 }
 
 /// The account routes: signing in and out, the settings of the signed-in account and the admin's.
@@ -600,11 +617,7 @@ pub(crate) fn router(state: AppState) -> Router {
             "/api/me/printings/{oracle_id}",
             put(printings::prefer).delete(printings::forget),
         )
-        .route("/api/favourites/precons", get(favourites::list))
-        .route(
-            "/api/favourites/precons/{code}",
-            put(favourites::put).delete(favourites::remove),
-        )
+        .merge(favourite_routes())
         .route("/api/card-support", get(card_support::overview))
         .route("/api/card-support/missing", get(card_support::missing))
         .route("/api/fix-marks", get(fix_marks::list))

@@ -109,7 +109,6 @@ do
 until 3.Upkeep
 target gy:Pacifism
 settle
-y
 settle
 zone gy 0 Pacifism
 

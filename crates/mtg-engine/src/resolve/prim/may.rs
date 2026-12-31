@@ -5,6 +5,7 @@ use mtg_cards::refs::{Pred, Ref, ZoneKind};
 use mtg_cards::value::Condition;
 use mtg_core::ids::PlayerId;
 
+use super::ce9_yes_does::{self, Yes};
 use super::put_counters::holders;
 use super::wrong_effect;
 use crate::characteristics::controller_of;
@@ -45,17 +46,13 @@ pub(super) fn was_done(bindings: &Bindings, position: &[usize]) -> Option<bool> 
 /// skipped. The question reads as the effects do ("Draw a card?") when the words for them exist. Whether they were
 /// accepted is bound for an `If` that asks "if you do" (`performed_name`). Before an "if you do" the first effect is a
 /// cost (CR 118.12): while it can't be carried out in full nobody may say yes (CR 118.3), so nobody is asked. Nor is
-/// anybody asked for something impossible (CR 608.2d, `impossible`); when only the hand shows that it is, the question
-/// comes and takes no yes, so the table learns nothing (`Nothing::InHand`).
+/// anybody asked for something impossible (CR 608.2d, `impossible`, `ce9_yes_does`); when only the hand shows that it
+/// is, the question comes and takes no yes, so the table learns nothing (`Nothing::InHand`).
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::May { who, effects, bind } = effect else {
         return Err(wrong_effect("May"));
     };
-    let nothing = if *who == Ref::You {
-        nothing_to_choose(cx, effects)?
-    } else {
-        None
-    };
+    let nothing = nothing_to_choose(cx, who, effects)?;
     let players: Vec<PlayerId> = if nothing == Some(Nothing::InPlay)
         || unpayable(cx, effects)?
         || impossible(cx, effects)?
@@ -68,6 +65,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             .filter(|player| cx.state().is_alive(*player))
             .collect()
     };
+    let answered = cx.journal().len();
+    let mut unseen = nothing == Some(Nothing::InHand);
+    let mut asking = Vec::with_capacity(players.len());
+    for player in players {
+        let yes = ce9_yes_does::of(cx, player, effects, bind.as_deref());
+        if yes == Yes::Nothing && !unseen {
+            continue;
+        }
+        unseen |= yes == Yes::NothingUnseen && asking.len() == answered;
+        asking.push(player);
+    }
+    let players = asking;
     // The question goes to the first player who has not answered.
     let asked = players.get(cx.journal().len()).copied();
     let text = asked
@@ -76,9 +85,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .unwrap_or_else(|| wording::may(effects));
     Ok(match pick_yes_no(cx, &players, &text)? {
         Said::Ask(mut decision) => {
-            if nothing == Some(Nothing::InHand)
-                && let DecisionKind::YesNo(options) = &mut decision.kind
-            {
+            if unseen && let DecisionKind::YesNo(options) = &mut decision.kind {
                 options.only_no = true;
                 options.unseen = true;
             }
@@ -121,24 +128,34 @@ enum Nothing {
     InPlay,
 }
 
-/// Whether the effects choose an object to move or exile and nothing matches ("you may put a creature card from your hand
-/// onto the battlefield" without one): that can't be done (CR 608.2d). "Up to" one can be none.
-fn nothing_to_choose(cx: &Cx<'_>, effects: &[Effect]) -> Result<Option<Nothing>, ResolveError> {
+/// Whether the effects have the one player asked choose an object to move, exile or put counters on and nothing matches
+/// ("you may put a creature card from your hand onto the battlefield" without one, "each player may put two +1/+1
+/// counters on a creature they control" for a player without a creature): that can't be done (CR 608.2d). "Up to" one
+/// can be none.
+fn nothing_to_choose(
+    cx: &Cx<'_>,
+    asked: &Ref,
+    effects: &[Effect],
+) -> Result<Option<Nothing>, ResolveError> {
     let [
         Effect::Choose {
-            who: Ref::You,
+            who,
             from: Ref::Each(filter),
             count,
             bind,
             ..
         },
-        Effect::Move { what, .. } | Effect::Exile { what, .. },
+        Effect::Move { what, .. }
+        | Effect::Exile { what, .. }
+        | Effect::PutCounters { on: what, .. },
         ..,
     ] = effects
     else {
         return Ok(None);
     };
-    if !matches!(what, Ref::Bound(name) if name == bind)
+    let alone = who == asked && (*who == Ref::You || cx.scope.players(who)?.len() == 1);
+    if !alone
+        || !matches!(what, Ref::Bound(name) if name == bind)
         || cx.scope.amount(&count.min)? < 1
         || !cx.scope.matching(filter)?.is_empty()
     {

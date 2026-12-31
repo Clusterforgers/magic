@@ -43,7 +43,8 @@
                         { "Type": "Land" },
                         { "Type": "Planeswalker" }
                       ]
-                    }
+                    },
+                    { "Not": { "Is": { "Target": 0 } } }
                   ]
                 },
                 "bounds": { "min": 1, "max": "Promised" }

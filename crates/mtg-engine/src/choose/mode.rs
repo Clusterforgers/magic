@@ -109,6 +109,11 @@ pub enum ModeBar {
     Used,
     /// It has no legal target.
     NoTarget,
+    /// None of the X that can be paid for gives it a legal target.
+    XTarget {
+        /// The most X that can be paid for with it.
+        most: u32,
+    },
     /// Its cost cannot be paid.
     Cost,
 }
@@ -271,9 +276,10 @@ fn is_legal(
     controller: PlayerId,
     mode: &Mode,
     cause: Option<&Cause>,
+    x: Option<u32>,
     by: Option<mtg_cards::refs::AbilityKind>,
 ) -> bool {
-    unmet_in_turn(state, source, controller, &mode.targets, cause, None, by).is_none()
+    unmet_in_turn(state, source, controller, &mode.targets, cause, x, by).is_none()
 }
 
 /// Whether every mode of `modal` has the targets it needs, which choosing all of them (entwine) asks for.
@@ -287,7 +293,7 @@ pub(crate) fn every_mode_is_legal(
     modal
         .modes
         .iter()
-        .all(|mode| is_legal(state, source, controller, mode, cause, modal.r118_by))
+        .all(|mode| is_legal(state, source, controller, mode, cause, None, modal.r118_by))
 }
 
 /// What the mode at `index` of `modes` is called in the prompt: the label the card gives it, else the oracle wording of
@@ -347,6 +353,39 @@ fn r112_bounds_scope<'a>(
     scope
 }
 
+/// The fewest modes to choose; one that depends on the game ("choose both instead") is read as the ability is announced.
+fn fewest(
+    state: &GameState,
+    source: ObjectId,
+    controller: PlayerId,
+    modal: &Modal<'_>,
+    cause: Option<&Cause>,
+    announced: Option<&Choices>,
+) -> u32 {
+    let least = match &modal.choose.min {
+        Amount::Fixed(n) => i64::from(*n),
+        other => r112_bounds_scope(state, source, controller, cause, announced)
+            .amount(other)
+            .unwrap_or(0),
+    };
+    u32::try_from(least).unwrap_or(0)
+}
+
+/// Whether the choices `announced` ask a spell for more modes than have their targets ("if this spell's additional cost
+/// was paid, choose both instead", CR 700.2a).
+pub(crate) fn asks_too_many_modes(
+    state: &GameState,
+    source: ObjectId,
+    controller: PlayerId,
+    modal: &Modal<'_>,
+    announced: &Choices,
+) -> bool {
+    let x = announced.x;
+    let legal = |mode: &&Mode| is_legal(state, source, controller, mode, None, x, modal.r118_by);
+    let wanted = fewest(state, source, controller, modal, None, Some(announced));
+    !modal.repeat && wanted as usize > modal.modes.iter().filter(legal).count()
+}
+
 /// Whether the condition that lets every mode be chosen holds as the ability is announced ("If you control a commander
 /// as you cast this spell, you may choose both instead").
 fn all_may_be_chosen(
@@ -390,11 +429,12 @@ pub(crate) fn announced_mode_options(
     let card = state.object(source).map(GameObject::card);
     let mut modes: Vec<ModeOption> = Vec::new();
     let mut barred: Vec<BarredMode> = Vec::new();
+    let x = announced.and_then(|choices| choices.x);
     for (index, mode) in modal.modes.iter().enumerate() {
         let label = label_of(modal.modes, index, card);
         let why = if modal.once != C11dOnce::Any && modal.used.contains(&index) {
             Some(ModeBar::Used)
-        } else if is_legal(state, source, controller, mode, cause, modal.r118_by) {
+        } else if is_legal(state, source, controller, mode, cause, x, modal.r118_by) {
             None
         } else {
             Some(ModeBar::NoTarget)
@@ -413,17 +453,14 @@ pub(crate) fn announced_mode_options(
     if !enough_modes(modal, available) {
         return None;
     }
-    let min = match &modal.choose.min {
-        Amount::Fixed(n) => u32::try_from(*n).unwrap_or(0),
-        // A fewest that depends on the game ("choose both instead") is read as the ability is announced.
-        other => r112_bounds_scope(state, source, controller, cause, announced)
-            .amount(other)
-            .map_or(0, |n| u32::try_from(n).unwrap_or(0)),
-    };
-    let min = if modal.repeat {
-        min
-    } else {
-        min.min(available)
+    let min = fewest(state, source, controller, modal, cause, announced);
+    let min = match cause {
+        _ if modal.repeat => min,
+        // A trigger takes the modes that are legal (CR 700.2b).
+        Some(_) => min.min(available),
+        // A spell that must choose more modes than are legal cannot be cast so (CR 601.2b, 700.2a).
+        None if min > available => return None,
+        None => min,
     };
     let wanted = match &modal.choose.max {
         None => available,

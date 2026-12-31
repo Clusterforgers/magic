@@ -73,7 +73,9 @@
                     {
                       "Choose": {
                         "who": { "Bound": "each" },
-                        "from": { "Each": [{ "ControlledBy": { "Bound": "each" } }] },
+                        "from": {
+                          "Each": [{ "ControlledBy": { "Bound": "each" } }, "CanBeSacrificed"]
+                        },
                         "count": {
                           "min": {
                             "Half": {

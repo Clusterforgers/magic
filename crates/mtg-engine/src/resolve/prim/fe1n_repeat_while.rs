@@ -3,6 +3,7 @@
 use mtg_cards::effect::{Effect, MOST_PASSES};
 use mtg_core::ids::PlayerId;
 
+use super::ce9_yes_does::is_idle_pass;
 use super::repeat_each::{clear_pass, repeat_at};
 use super::wrong_effect;
 use crate::choose::{Said, Target, pick_yes_no};
@@ -56,12 +57,19 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let mut bound = Vec::new();
     let checked = count > 0 || !*at_least_once;
     let mut ends = count >= bound_on_passes || (checked && !cx.scope.holds(condition)?);
+    // Only the length counts: one stand-in entry for each pass made, this one included.
+    let mut begun = clear_pass(cx, effects, std::slice::from_ref(&name));
+    begun.push((name.clone(), vec![Target::Player(PlayerId(0)); count + 1]));
     if let Some(ask) = ask.as_ref().filter(|_| checked && !ends) {
         let players: Vec<PlayerId> = cx
             .scope
             .players(ask)?
             .into_iter()
             .filter(|player| cx.state().is_alive(*player))
+            // Nobody is asked for a pass that does nothing (CR 608.2d).
+            .filter(|player| {
+                !(cx.journal().is_empty() && is_idle_pass(cx, *player, effects, begun.clone()))
+            })
             .collect();
         match pick_yes_no(cx, &players, AGAIN)? {
             Said::Ask(decision) => return Ok(Run::Ask(decision)),
@@ -79,12 +87,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             next: Next::Sibling,
         });
     }
-    bound.extend(clear_pass(cx, effects, std::slice::from_ref(&name)));
-    // Only the length counts: one stand-in entry for each pass made, this one included.
-    bound.push((name, vec![Target::Player(PlayerId(0)); count + 1]));
     Ok(Run::Done {
         events: Vec::new(),
-        bound,
+        bound: begun,
         snapshots: Vec::new(),
         next: Next::Enter(0),
     })

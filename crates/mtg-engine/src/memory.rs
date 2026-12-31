@@ -393,6 +393,20 @@ fn waiting(state: &GameState, source: ObjectRef, ending: Waiting) -> bool {
         || r6072_named_by_emblem(state, source)
 }
 
+/// Whether another ability of `source` than `resolving` is still to resolve: it reads what this one makes the source
+/// remember, wherever the source is (CR 113.7a, 607.2).
+pub(crate) fn rf1a_waited_on(
+    state: &GameState,
+    source: ObjectRef,
+    resolving: mtg_core::ids::ObjectId,
+) -> bool {
+    let ending = Waiting {
+        stacked: Some(resolving),
+        queued: 0,
+    };
+    waiting(state, source, ending)
+}
+
 /// Whether an emblem names the source as the permanent whose exiled cards it reads (`Ref::R6072Source`: "You may play
 /// cards exiled with Tibalt, Cosmic Impostor"): that memory stays for as long as the emblem does (CR 607.2a).
 fn r6072_named_by_emblem(state: &GameState, source: ObjectRef) -> bool {

@@ -1,4 +1,4 @@
-// Goal: at a table of three or more, every form of a seat (the pod panel, the one-line pod, the tile) whose player the game waits on carries a mark named like the strip's line ("Waiting for Cy to scry"), for a spectator too and for several seats at once; a seat the game does not wait on, the viewer's own decision and a duel carry none.
+// Goal: at a table of three or more, every form of a seat (the pod panel, the one-line pod, the tile) whose player the game waits on carries a mark in place of the priority dot, named like the strip's line ("Waiting for Cy to scry"), for a spectator too and for several seats at once; a seat the game does not wait on, the viewer's own decision and a duel carry none.
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import type { PlayState } from '@/play/store'
@@ -19,10 +19,15 @@ interface Scene {
   deciding: DecidingView[]
   /** The viewer; null for a spectator. */
   viewer?: PlayerId | null
+  priority?: PlayerId
 }
 
 function show(form: Form, seat: PlayerId, scene: Scene) {
   const fixture = buildFixture({ seats: scene.seats, permanents: 2 })
+  if (scene.priority !== undefined) {
+    fixture.view.priority = { holder: scene.priority, passed: [] }
+    fixture.view.turn.active = 0
+  }
   const state = (first: PlayState): PlayState => ({
     ...first,
     pending: null,
@@ -43,6 +48,7 @@ function show(form: Form, seat: PlayerId, scene: Scene) {
   )
   return {
     mark: root.querySelector<HTMLElement>('[data-slot="waiting-mark"]')?.getAttribute('aria-label') ?? null,
+    dot: root.querySelector('[data-slot="priority-dot"]') !== null,
     label: root.getAttribute('aria-label') ?? '',
   }
 }
@@ -57,6 +63,17 @@ describe.each(FORMS)('the %s form', (form) => {
     if (form === 'tile') expect(shown.label).toContain(`waiting for ${nameOf(2)} to scry`)
   })
 
+  it.each([
+    ['the mark alone while it is asked', 4, [scry(2)], false],
+    ['the mark alone while it may act', 4, [], false],
+    ['the dot in a duel, which has no marks', 2, [], true],
+  ] as const)('a seat with priority wears %s', (_what, seats, deciding, dot) => {
+    const seat = seats === 2 ? 1 : 2
+    const shown = show(form, seat, { seats, deciding: [...deciding], priority: seat })
+    expect(shown.dot).toBe(dot)
+    expect(shown.mark === null).toBe(dot)
+  })
+
   it('marks every seat asked at once', () => {
     for (const seat of [1, 3]) {
       expect(show(form, seat, { seats: 4, deciding: [scry(1), scry(3)] }).mark).toBe(
@@ -67,9 +84,14 @@ describe.each(FORMS)('the %s form', (form) => {
   })
 
   it('marks the seat for a spectator too', () => {
-    expect(show(form, 0, { seats: 3, deciding: [scry(0)], viewer: null }).mark).toBe(
-      `Waiting for ${nameOf(0)} to scry`,
+    expect(show(form, 2, { seats: 4, deciding: [scry(2)], viewer: null }).mark).toBe(
+      `Waiting for ${nameOf(2)} to scry`,
     )
+  })
+
+  it('leaves the mark to the strip beside the attacks at a seat, but for the pod on one line', () => {
+    const shown = show(form, 0, { seats: 3, deciding: [scry(0)], viewer: null })
+    expect(shown.mark !== null).toBe(form === 'line')
   })
 
   it.each<[string, PlayerId, Scene]>([

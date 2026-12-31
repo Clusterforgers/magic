@@ -1,0 +1,323 @@
+=== Esika's Chariot 4 (Rootcast Apprenticeship): the copy of a Role is put on what its controller likes, hexproof or not
+players 2
+bf 0 Mountain; Forest*4; Grizzly Bears
+bf 1 Slippery Bogle
+hand 0 Monstrous Rage; Rootcast Apprenticeship
+do
+cast Monstrous Rage > Grizzly Bears
+settle
+pt Grizzly Bears 5/3
+cast Rootcast Apprenticeship
+mode 1, 2, 2
+target Monster
+target p0
+target p0
+resolve
+cards Slippery Bogle
+settle
+count 0 Monster 2
+pt Slippery Bogle 2/2
+is Slippery Bogle Trample
+count 0 Squirrel 2
+
+=== Mech Hangar 1 (Suit Up): a Vehicle made a creature by a spell was not crewed, crewed it triggers
+players 2
+bf 0 Ghost Ark; Hill Giant; Island*3
+hand 0 Suit Up
+lib 0 Forest*3
+gy 0 Memnite
+do
+cast Suit Up > Ghost Ark
+resolve
+is Ghost Ark Creature
+stack 0
+act Ghost Ark
+tapped Hill Giant
+resolve
+stack 1
+
+=== Rootcast Apprenticeship 5: what triggers during the modes waits until the last one is done
+players 2
+bf 0 Forest*4; Soul Warden
+hand 0 Rootcast Apprenticeship
+do
+cast Rootcast Apprenticeship
+mode 0, 2, 2
+target Soul Warden
+target p0
+target p0
+resolve
+count 0 Squirrel 2
+on Soul Warden +1/+1 2
+life 0 20
+settle
+life 0 22
+
+=== Archfiend of Despair 1: the life gained this turn takes nothing from the life lost
+players 2
+bf 0 Swamp*8; Mountain
+bf 1 Plains
+hand 0 Archfiend of Despair; Lightning Bolt
+hand 1 Healing Salve
+do
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 23
+cast Lightning Bolt > p1
+settle
+life 1 20
+cast Archfiend of Despair
+settle
+until End
+settle
+life 1 17
+
+=== Arixmethes, Slumbering Isle 1: a creature card in the hand, no land to play
+players 2
+bf 0 Forest*2; Island*2
+hand 0 Arixmethes, Slumbering Isle; Forest
+do
+can land Forest
+cannot land Arixmethes, Slumbering Isle
+cast Arixmethes, Slumbering Isle
+settle
+tapped Arixmethes, Slumbering Isle
+is Arixmethes, Slumbering Isle Land
+isnt Arixmethes, Slumbering Isle Creature
+land Forest
+count 0 Forest 3
+
+=== Arixmethes, Slumbering Isle 3: untapped the turn it came it makes mana as a land
+players 2
+bf 0 Forest; Island*5
+hand 0 Arixmethes, Slumbering Isle; Twiddle
+do
+cast Arixmethes, Slumbering Isle
+settle
+refuse mana Arixmethes, Slumbering Isle
+cast Twiddle > Arixmethes, Slumbering Isle
+resolve
+n
+resolve
+y
+opt 1
+on Arixmethes, Slumbering Isle slumber 5
+mana Arixmethes, Slumbering Isle
+pool 0 UG
+
+=== Arixmethes, Slumbering Isle 3: as a creature that came this turn it does not
+players 2
+bf 0 Arixmethes, Slumbering Isle !s
+do
+is Arixmethes, Slumbering Isle Creature
+refuse mana Arixmethes, Slumbering Isle
+
+=== Pearl-Ear, Imperial Advisor 6: an Aura on an opponent's creature makes the next enchantment cheaper
+players 2
+bf 0 Pearl-Ear, Imperial Advisor; Plains*4
+bf 1 Grizzly Bears
+hand 0 Pacifism; Glorious Anthem
+do
+cast Pacifism > Grizzly Bears
+settle
+taps 0 2
+cast Glorious Anthem
+taps 0 4
+settle
+count 0 Glorious Anthem 1
+
+=== Liliana of the Dark Realms 4: with the emblem a Swamp makes four black, or what it made before
+players 2
+bf 0 Liliana of the Dark Realms !l6; Swamp; Watery Grave; Island
+do
+act Liliana of the Dark Realms#2
+settle
+mana Watery Grave for U
+pool 0 U
+refuse mana Island#1
+mana Swamp#1
+pool 0 UBBBB
+
+=== Brudiclad, Telchor Engineer 1: the token attacks on though it has lost haste
+players 2
+bf 0 Brudiclad, Telchor Engineer; Plains*2
+bf 1 Swamp*3
+hand 0 Raise the Alarm
+hand 1 Murder
+do
+cast Raise the Alarm
+settle
+until Begin
+settle
+n
+until Att
+attack Phyrexian Myr>1
+is Phyrexian Myr Haste
+pass
+cast Murder > Brudiclad, Telchor Engineer
+resolve
+isnt Phyrexian Myr Haste
+attacking Phyrexian Myr>1
+until Main2
+life 1 18
+
+=== Wizard's Staff 4 (Phyrexian Ingester, Panharmonicon): two cards exiled by one linked ability are added up
+players 2
+bf 0 Panharmonicon; Island*7
+bf 1 Grizzly Bears; Craw Wurm
+hand 0 Phyrexian Ingester
+do
+cast Phyrexian Ingester
+resolve
+target Grizzly Bears
+target Craw Wurm
+resolve
+y
+pt Phyrexian Ingester 9/7
+resolve
+y
+pt Phyrexian Ingester 11/9
+zone exile Grizzly Bears; Craw Wurm
+
+=== Carnelian Orb of Dragonkind 1: its mana pays for a spell that is no Dragon
+players 2
+bf 0 Carnelian Orb of Dragonkind
+hand 0 Shock
+do
+cast Shock > p1
+tapped Carnelian Orb of Dragonkind
+settle
+life 1 18
+
+=== Carnelian Orb of Dragonkind 3: the Dragon token of a sorcery has no haste, a Dragon creature spell has it
+players 2
+bf 0 Carnelian Orb of Dragonkind*2; Mountain*10; Swamp
+hand 0 Wake the Dragon; Shivan Dragon
+do
+mana Carnelian Orb of Dragonkind
+cast Wake the Dragon
+settle
+isnt Dragon Haste
+mana Carnelian Orb of Dragonkind
+cast Shivan Dragon
+settle
+is Shivan Dragon Haste
+
+=== Song of Totentanz 1: the creatures there and the Rats have haste, one cast later has none
+players 2
+bf 0 Mountain*3; Grizzly Bears !s
+hand 0 Song of Totentanz; Memnite
+do
+cast Song of Totentanz
+num 2
+settle
+is Rat Haste
+is Grizzly Bears Haste
+cast Memnite
+settle
+isnt Memnite Haste
+
+=== Not of This World 3: kindred counts beside instant
+players 2
+bf 0 Tarmogoyf
+gy 0 Not of This World
+do
+pt Tarmogoyf 2/3
+
+=== Ezuri, Renegade Leader 1 (Baron Sengir): another target of the type, never itself
+players 2
+bf 0 Baron Sengir; Vampire Nighthawk
+bf 1 Child of Night
+do
+act Baron Sengir
+refuse target Baron Sengir
+target Vampire Nighthawk
+settle
+
+=== Ezuri, Renegade Leader 2 (Craterhoof Behemoth): who comes after the resolution stays small
+players 2
+bf 0 Forest*8; Grizzly Bears
+hand 0 Craterhoof Behemoth; Memnite
+do
+cast Craterhoof Behemoth
+settle
+pt Grizzly Bears 4/4
+cast Memnite
+settle
+pt Memnite 1/1
+isnt Memnite Trample
+pt Grizzly Bears 4/4
+
+=== Y'shtola, Night's Blessed 1: X counts for the mana value of the spell
+players 2
+bf 0 Y'shtola, Night's Blessed; Mountain*5
+hand 0 Blaze*2
+do
+cast Blaze
+num 1
+target p1
+stack 1
+settle
+life 1 19
+life 0 20
+cast Blaze
+num 2
+target p1
+stack 2
+settle
+life 1 15
+life 0 22
+
+=== Ancient Ziggurat 1: its mana pays for no unearth, a Swamp's does
+players 2
+bf 0 Ancient Ziggurat
+gy 0 Dregscape Zombie
+hand 0 Swamp
+do
+cannot act gy:Dregscape Zombie
+mana Ancient Ziggurat for B
+pool 0 B
+cannot act gy:Dregscape Zombie
+land Swamp
+act gy:Dregscape Zombie
+settle
+count 0 Dregscape Zombie 1
+pool 0 B
+
+=== Ancient Ziggurat 2: its mana pays the kicker of a creature spell
+players 2
+bf 0 Ancient Ziggurat*5
+hand 0 Kavu Titan
+do
+cast Kavu Titan
+costs 0
+settle
+taps 0 5
+pt Kavu Titan 5/5
+
+=== Ancient Ziggurat 2: its mana pays an evoke cost
+players 2
+bf 0 Ancient Ziggurat*3
+hand 0 Mulldrifter
+lib 0 Forest*3
+do
+cast Mulldrifter
+settle
+taps 0 3
+zone gy 0 Mulldrifter
+size hand 0 2
+
+=== Abundant Growth 1: the land makes what it made before, or any color
+players 2
+bf 0 Abundant Growth !a0.1; Wastes; Abundant Growth !a0.3; Wastes; Mishra's Factory; Abundant Growth !a0.4
+do
+mana Wastes for C
+pool 0 C
+mana Wastes~1 for U
+pool 0 UC
+act Mishra's Factory
+settle
+is Mishra's Factory Creature

@@ -14,7 +14,7 @@
               {
                 "Shield": {
                   "when": { "Damage": { "source": [{ "Is": { "Target": 0 } }] } },
-                  "by": { "PreventAnd": [{ "GainLife": { "amount": "Triggering" } }] },
+                  "by": { "PreventedAnd": [{ "GainLife": { "amount": "Triggering" } }] },
                   "duration": "UntilEndOfTurn"
                 }
               }

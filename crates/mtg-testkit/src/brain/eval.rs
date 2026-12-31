@@ -1,6 +1,7 @@
 //! The board evaluation a brain searches with: one number for how well a position stands for the seat's team, read only
 //! from what the seat may see ([`Seen`]).
 
+use std::cell::Cell;
 use std::collections::BTreeMap;
 
 use mtg_core::card::CardType;
@@ -10,7 +11,7 @@ use mtg_engine::characteristics::goaded_by;
 use super::knobs::{Rule, follows};
 use super::later;
 use super::seen::{Body, Seen};
-use super::threat::{engine_value, held_interaction};
+use super::threat::{DANGER_SCALE, danger_of, engine_value, held_interaction};
 
 /// The share of its [`super::threat::hold_value`] a piece of interaction in the seat's hand counts for.
 const HELD_SHARE: f64 = 1.0;
@@ -27,6 +28,9 @@ const RAMP_SOURCES: usize = 6;
 const EARLY_SOURCE: f64 = 3.0;
 /// What each mana source past the first [`RAMP_SOURCES`] is worth.
 const LATE_SOURCE: f64 = 0.6;
+
+/// The difference in standing that makes an opposing team as likely again as another to win: Euler's number times.
+const RIVAL_SCALE: f64 = 25.0;
 
 /// What `life` is worth: each point counts more the lower the total, and none is the loss of the game.
 pub fn life_value(life: i32) -> f64 {
@@ -217,6 +221,8 @@ pub struct TeamTerms {
     pub power: f64,
     /// Evasive creature power.
     pub evasion: f64,
+    /// How near it is to winning ([`super::threat::danger`]), of an opposing team at a table of several.
+    pub danger: f64,
 }
 
 impl TeamTerms {
@@ -252,6 +258,8 @@ pub struct Threats {
 pub struct Terms {
     /// A decided game: `Some(true)` won, `Some(false)` lost.
     pub decided: Option<bool>,
+    /// The opposing teams the seat faced as its decision was asked: they count by their chance to win when several did.
+    pub faced: usize,
     /// The seat's team.
     pub own: TeamTerms,
     /// Each opposing team still in the game.
@@ -263,33 +271,60 @@ pub struct Terms {
 }
 
 impl Terms {
+    /// What the opposing teams, whose standings are `scores`, come to for the seat when each counts by its chance to win:
+    /// the chances, and together a little more than the strongest, so that a weak team's end is worth little and harm to
+    /// the likely winner most; none where they count alike.
+    fn rivals(&self, scores: &[f64]) -> Option<(Vec<f64>, f64)> {
+        if scores.is_empty() || self.faced < 2 || !follows(Rule::Rivals) {
+            return None;
+        }
+        let scale = RIVAL_SCALE / super::knobs::knobs().keen.max(0.01);
+        // Half as the evaluation reads a team, half as the winners of whole games were told from the others.
+        let standing = |(team, score): (&TeamTerms, &f64)| {
+            0.5 * score + 0.5 * RIVAL_SCALE * team.danger / DANGER_SCALE
+        };
+        let standings: Vec<f64> = self.others.iter().zip(scores).map(standing).collect();
+        let most = standings.iter().copied().fold(f64::MIN, f64::max);
+        let odds: Vec<f64> = standings
+            .iter()
+            .map(|x| ((x - most) / scale).exp())
+            .collect();
+        let all: f64 = odds.iter().sum();
+        let chances = odds.iter().map(|odd| odd / all).collect();
+        Some((chances, most + scale * all.ln()))
+    }
+
     /// The evaluation with `w`.
     pub fn score(&self, w: &Weights) -> f64 {
         if let Some(won) = self.decided {
             return if won { DECIDED } else { -DECIDED };
         }
-        let mut others = 0.0;
-        let mut strongest = f64::MIN;
-        for team in &self.others {
-            let score = team.score(w);
-            others += score;
-            strongest = strongest.max(score);
-        }
-        if strongest > f64::MIN {
-            others += w.strongest * strongest;
-        }
+        let scores: Vec<f64> = self.others.iter().map(|team| team.score(w)).collect();
+        let rivals = self.rivals(&scores);
+        // As much in all as the rivals of the decision counted one by one, however many of them a simulation ends.
+        let weight = super::knobs::knobs().rivals * (count(self.faced) + w.strongest);
+        let others = match &rivals {
+            Some((_, together)) => weight * together,
+            None if scores.is_empty() => 0.0,
+            None => {
+                let strongest = scores.iter().copied().fold(f64::MIN, f64::max);
+                scores.iter().sum::<f64>() + w.strongest * strongest
+            }
+        };
         let mut balance = 0.0;
-        for threat in &self.threats {
+        for (nth, threat) in self.threats.iter().enumerate() {
             balance -= if threat.against_lethal {
                 w.lethal_against
             } else {
                 w.defend * threat.against
             };
-            balance += if threat.ours_lethal {
-                w.lethal_for
-            } else {
-                w.press * threat.ours
-            };
+            let chance = rivals.as_ref().and_then(|(chances, _)| chances.get(nth));
+            balance += chance.map_or(1.0, |chance| weight * chance)
+                * if threat.ours_lethal {
+                    w.lethal_for
+                } else {
+                    w.press * threat.ours
+                };
         }
         self.own.score(w) + w.held * self.held - others + balance
     }
@@ -335,11 +370,50 @@ pub fn terms(seen: &Seen<'_>) -> Terms {
     }
     Terms {
         decided: None,
+        faced: faced(seen),
         own,
         others,
         held: held_interaction(seen, 1.0),
         threats: threats(seen, &bodies),
     }
+}
+
+thread_local! {
+    /// The opposing teams alive as the decision under way was asked ([`facing`]).
+    static FACED: Cell<Option<usize>> = const { Cell::new(None) };
+    /// Whether the brain under way searches ahead ([`facing`]).
+    static AHEAD: Cell<bool> = const { Cell::new(true) };
+}
+
+/// Runs `work`, a decision of `seen`'s seat, with the evaluation scaled to the opposing teams alive now, so that a
+/// simulation in which some of them die compares with one in which they live. `ahead` tells whether its brain searches
+/// the game tree ([`looks_ahead`]).
+pub fn facing<T>(seen: &Seen<'_>, ahead: bool, work: impl FnOnce() -> T) -> T {
+    let before = FACED.with(|cell| cell.replace(Some(opposing(seen))));
+    let looked = AHEAD.with(|cell| cell.replace(ahead));
+    let result = work();
+    FACED.with(|cell| cell.set(before));
+    AHEAD.with(|cell| cell.set(looked));
+    result
+}
+
+/// Whether the decision under way is a brain's that searches the game tree; true where none is.
+pub fn looks_ahead() -> bool {
+    AHEAD.with(Cell::get)
+}
+
+/// The opposing teams of the decision under way, those in the game now where none is.
+fn faced(seen: &Seen<'_>) -> usize {
+    FACED.with(Cell::get).unwrap_or_else(|| opposing(seen))
+}
+
+/// The opposing teams still in the game.
+fn opposing(seen: &Seen<'_>) -> usize {
+    let own = seen.team_of(seen.seat());
+    let mut teams: Vec<u32> = seen.alive().into_iter().map(|p| seen.team_of(p)).collect();
+    teams.sort_unstable();
+    teams.dedup();
+    teams.iter().filter(|team| **team != own).count()
 }
 
 /// Each team still in the game and its standing's terms.
@@ -361,6 +435,19 @@ fn team_terms(seen: &Seen<'_>, bodies: &[Body]) -> BTreeMap<u32, TeamTerms> {
             };
             standing.fixed -= 4.0 * f64::from(seen.poison(player));
             life_counted.push(team);
+        }
+    }
+    if faced(seen) > 1 {
+        for (team, standing) in teams.iter_mut().filter(|(team, _)| **team != own_team) {
+            let life = seen
+                .alive()
+                .into_iter()
+                .filter(|player| seen.team_of(*player) == *team)
+                .map(|player| seen.life(player))
+                .max()
+                .unwrap_or(0);
+            let sources = standing.early + standing.late;
+            standing.danger = danger_of(standing.board, standing.cards, sources, life);
         }
     }
     teams
@@ -501,7 +588,8 @@ fn threats(seen: &Seen<'_>, bodies: &[Body]) -> Vec<Threats> {
 #[cfg(test)]
 mod tests {
     //! Goal: the evaluation ranks bodies by size and keywords, prizes the first mana sources, and charges a team for the
-    //! unblocked damage it faces.
+    //! unblocked damage it faces. At a table of several opponents harm to the likely winner is worth most, and the end of a
+    //! weak one little.
     use mtg_core::ids::ObjectId;
     use rstest::rstest;
 
@@ -570,5 +658,60 @@ mod tests {
     fn a_point_of_life_counts_more_the_lower_the_total(#[case] life: i32, #[case] damage: i32) {
         assert!(life_loss(life, damage) > 0.0);
         assert!(life_loss(life - damage, damage) > life_loss(life, damage));
+    }
+
+    /// An opposing team whose standing and danger go together.
+    fn team(board: f64, life: i32) -> TeamTerms {
+        TeamTerms {
+            board,
+            life: life_value(life),
+            danger: danger_of(board, 3.0, 5.0, life),
+            ..TeamTerms::default()
+        }
+    }
+
+    /// The evaluation of a table with these opposing teams.
+    fn table(others: Vec<TeamTerms>) -> f64 {
+        let terms = Terms {
+            decided: None,
+            faced: 3,
+            own: team(40.0, 30),
+            others,
+            held: 0.0,
+            threats: Vec::new(),
+        };
+        terms.score(&Weights::NORMAL)
+    }
+
+    #[rstest]
+    fn harm_to_the_leader_is_worth_most(
+        #[values(60.0, 90.0, 150.0)] leader: f64,
+        #[values(8, 14, 20)] low: i32,
+        #[values(5.0, 15.0)] harm: f64,
+    ) {
+        let before = table(vec![team(leader, 36), team(20.0, low), team(35.0, 28)]);
+        let leader_hit = table(vec![
+            team(leader - harm, 36),
+            team(20.0, low),
+            team(35.0, 28),
+        ]);
+        let weak_hit = table(vec![
+            team(leader, 36),
+            team(20.0 - harm, low),
+            team(35.0, 28),
+        ]);
+        assert!(leader_hit > weak_hit && weak_hit > before);
+    }
+
+    #[rstest]
+    fn the_end_of_an_opponent_is_a_gain_and_more_the_stronger_they_were(
+        #[values(60.0, 90.0, 150.0)] leader: f64,
+        #[values(8, 14, 20)] low: i32,
+    ) {
+        let (strong, weak, middle) = (team(leader, 36), team(20.0, low), team(35.0, 28));
+        let before = table(vec![strong, weak, middle]);
+        let without_weak = table(vec![strong, middle]);
+        let without_strong = table(vec![weak, middle]);
+        assert!(without_strong > without_weak && without_weak > before);
     }
 }

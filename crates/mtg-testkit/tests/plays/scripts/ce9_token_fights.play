@@ -1,0 +1,45 @@
+=== tokens alike are not asked about (Ezuri's Predation)
+players 2
+bf 0 Forest*8
+bf 1 Grizzly Bears; Craw Wurm
+hand 0 Ezuri's Predation
+do
+cast Ezuri's Predation
+settle
+ask priority 0
+count 1 Grizzly Bears 0
+count 1 Craw Wurm 0
+count 0 Phyrexian Beast 1
+=== the caster says which token fights which creature while they differ (Chatterfang's Squirrels; CR 608.2d, 701.14)
+players 2
+bf 0 Forest*8; Chatterfang, Squirrel General
+bf 1 Grizzly Bears; Craw Wurm
+hand 0 Ezuri's Predation
+do
+cast Ezuri's Predation
+settle
+ask choose-cards 0
+cards Squirrel~1
+settle
+cards Phyrexian Beast~1
+settle
+count 1 Grizzly Bears 1
+count 1 Craw Wurm 0
+count 0 Phyrexian Beast 1
+count 0 Squirrel 1
+=== the other way round
+players 2
+bf 0 Forest*8; Chatterfang, Squirrel General
+bf 1 Grizzly Bears; Craw Wurm
+hand 0 Ezuri's Predation
+do
+cast Ezuri's Predation
+settle
+cards Phyrexian Beast~1
+settle
+cards Squirrel~1
+settle
+count 1 Grizzly Bears 0
+count 1 Craw Wurm 1
+count 0 Phyrexian Beast 2
+count 0 Squirrel 1

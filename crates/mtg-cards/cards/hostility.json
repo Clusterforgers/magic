@@ -14,7 +14,7 @@
               "Damage": { "to": "Opponents", "source": ["Spell", { "ControlledBy": "You" }] }
             },
             "by": {
-              "PreventAnd": [
+              "PreventedAnd": [
                 {
                   "CreateToken": {
                     "token": {

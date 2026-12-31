@@ -1,0 +1,172 @@
+=== Mirror March: two flips won, two hasty tokens at once that flip nothing, gone at the next end step
+players 2
+seed 1
+bf 0 Mirror March; Forest*4; Soul Warden
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+opt 0
+opt 0
+opt 1
+settle
+stack 0
+life 0 23
+count 0 Grizzly Bears 3
+is Grizzly Bears~2 Haste
+is Grizzly Bears~3 Haste
+isnt Grizzly Bears~1 Haste
+until Att
+attack Grizzly Bears~1>1; Grizzly Bears~1>1
+until Main2
+life 1 16
+until End
+settle
+count 0 Grizzly Bears 1
+size exile 0
+
+=== Mirror March: the first flip lost, nothing
+players 2
+seed 1
+bf 0 Mirror March; Forest*4
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+opt 1
+settle
+count 0 Grizzly Bears 1
+until End
+settle
+count 0 Grizzly Bears 1
+
+=== Mirror March: killed in response, the token is what it was
+players 2
+seed 1
+bf 0 Mirror March; Forest*4; Mountain
+hand 0 Grizzly Bears; Shock
+do
+cast Grizzly Bears
+resolve
+cast Shock > Grizzly Bears
+resolve
+zone gy 0 Grizzly Bears; Shock
+settle
+opt 0
+opt 1
+settle
+count 0 Grizzly Bears 1
+is Grizzly Bears Haste
+until End
+settle
+count 0 Grizzly Bears 0
+
+=== Mirror March: bounced in response
+players 2
+seed 1
+bf 0 Mirror March; Forest*4; Island
+hand 0 Grizzly Bears; Unsummon
+do
+cast Grizzly Bears
+resolve
+cast Unsummon > Grizzly Bears
+resolve
+settle
+opt 0
+opt 1
+settle
+count 0 Grizzly Bears 1
+zone hand 0 Grizzly Bears
+
+=== Mirror March: a Clone's copy
+players 2
+seed 1
+bf 0 Mirror March; Island*4
+bf 1 Hill Giant
+hand 0 Clone
+do
+cast Clone
+resolve
+cards Hill Giant
+settle
+opt 0
+opt 1
+settle
+count 0 Hill Giant 2
+
+=== Mirror March: X is 0 for the token, its enters trigger works for another
+players 2
+seed 1
+bf 0 Mirror March; Island*9
+hand 0 Walking Ballista; Mulldrifter
+lib 0 Forest*9
+do
+cast Walking Ballista
+num 2
+settle
+opt 0
+opt 1
+settle
+count 0 Walking Ballista 1
+cast Mulldrifter
+opt 0
+settle
+opt 0
+opt 1
+settle
+size hand 0 4
+
+=== Mirror March: Doubling Season doubles and all of them leave
+players 2
+seed 1
+bf 0 Mirror March; Forest*4; Doubling Season
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+opt 0
+opt 1
+settle
+count 0 Grizzly Bears 3
+until End
+settle
+count 0 Grizzly Bears 1
+
+=== Mirror March: a creature that enters in the end step, the token lives to the next turn's
+players 2
+seed 1
+bf 0 Mirror March; Plains*4; Grizzly Bears
+hand 0 Flickerwisp
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Flickerwisp
+settle
+target Grizzly Bears
+settle
+opt 1
+settle
+until End
+settle
+opt 0
+opt 1
+settle
+count 0 Grizzly Bears 2
+until 2.Main2
+count 0 Grizzly Bears 2
+until 2.End
+settle
+count 0 Grizzly Bears 1
+
+=== Mirror March: an opponent's creature flips nothing
+players 2
+seed 1
+bf 0 Mirror March
+bf 1 Forest*2
+hand 1 Grizzly Bears
+at 1 1 Main1
+do
+cast Grizzly Bears
+settle
+stack 0
+count 1 Grizzly Bears 1

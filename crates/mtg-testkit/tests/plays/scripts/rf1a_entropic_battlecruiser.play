@@ -1,0 +1,192 @@
+=== Entropic Battlecruiser: station and the first tier
+players 3
+bf 0 Entropic Battlecruiser; Grizzly Bears; Island*3
+hand 0 Windfall
+hand 1 Forest*2
+hand 2 Forest
+lib 0 Forest*20
+lib 1 Forest*20
+lib 2 Forest*20
+at 1 0 Main1
+do
+act Entropic Battlecruiser
+settle
+on Entropic Battlecruiser charge 2
+tapped Grizzly Bears
+isnt Entropic Battlecruiser Creature
+cast Windfall
+settle
+life 0 20
+life 1 14
+life 2 17
+
+=== Entropic Battlecruiser: no counter, no loss
+bf 0 Entropic Battlecruiser; Island*3
+hand 0 Windfall
+hand 1 Forest*2
+lib 0 Forest*20
+lib 1 Forest*20
+at 1 0 Main1
+do
+cast Windfall
+settle
+life 1 20
+
+=== Entropic Battlecruiser: at eight it flies and each opponent discards or loses 3
+players 4
+bf 0 Entropic Battlecruiser !c8
+hand 1 Forest*2
+hand 2 Forest
+at 1 0 Main1
+do
+is Entropic Battlecruiser Creature
+is Entropic Battlecruiser Artifact
+is Entropic Battlecruiser Flying
+is Entropic Battlecruiser Deathtouch
+pt Entropic Battlecruiser 3/10
+until 1.Att
+attack Entropic Battlecruiser>1
+resolve
+cards Forest
+settle
+size hand 1 1
+size hand 2 0
+life 0 20
+life 1 17
+life 2 17
+life 3 17
+
+=== Entropic Battlecruiser: summoning sick at eight it does not attack; a sick creature stations
+bf 0 Entropic Battlecruiser !c6 !s; Grizzly Bears !s
+at 1 0 Main1
+do
+act Entropic Battlecruiser
+settle
+is Entropic Battlecruiser Creature
+
+=== Entropic Battlecruiser: the ship destroyed with the attack trigger on the stack
+bf 0 Entropic Battlecruiser !c8
+bf 1 Swamp*3
+hand 1 Murder; Forest*2
+at 1 0 Main1
+do
+until 1.Att
+attack Entropic Battlecruiser>1
+pass
+cast Murder > Entropic Battlecruiser
+settle
+cards Forest
+settle
+count 0 Entropic Battlecruiser 0
+size hand 1 1
+
+=== Entropic Battlecruiser: the ship destroyed with the losses on the stack
+bf 0 Entropic Battlecruiser !c1; Island*3
+bf 1 Forest*3
+hand 0 Windfall
+hand 1 Lightning Bolt*2
+lib 0 Forest*20
+lib 1 Naturalize*20
+at 1 0 Main1
+do
+cast Windfall
+resolve
+settle
+life 1 14
+
+=== Entropic Battlecruiser: the ship destroyed in response to the losses
+bf 0 Entropic Battlecruiser !c1; Island*3
+bf 1 Forest*3
+hand 0 Windfall
+hand 1 Lightning Bolt*2
+lib 0 Forest*20
+lib 1 Naturalize*20
+at 1 0 Main1
+do
+cast Windfall
+pass
+pass
+stack 2
+pass
+cast Naturalize > Entropic Battlecruiser
+settle
+count 0 Entropic Battlecruiser 0
+life 1 14
+
+=== Entropic Battlecruiser: an opponent with cards who can't be made to discard loses 3
+players 3
+bf 0 Entropic Battlecruiser !c8
+bf 1 Tamiyo, Collector of Tales !l5
+hand 1 Forest*2
+hand 2 Forest*2
+at 1 0 Main1
+do
+until 1.Att
+attack Entropic Battlecruiser>2
+settle
+cards Forest
+settle
+size hand 1 2
+life 1 17
+size hand 2 1
+life 2 17
+
+=== Entropic Battlecruiser: own discards do nothing
+bf 0 Entropic Battlecruiser !c3; Mountain
+hand 0 Faithless Looting
+lib 0 Forest*3
+at 1 0 Main1
+do
+cast Faithless Looting
+settle
+life 0 20
+life 1 20
+
+=== Entropic Battlecruiser: the counters gone with the losses on the stack
+bf 0 Entropic Battlecruiser !c8
+bf 1 Vampire Hexmage
+hand 1 Forest*2
+at 1 0 Main1
+do
+until 1.Att
+attack Entropic Battlecruiser>1
+resolve
+cards Forest
+pass
+act Vampire Hexmage > Entropic Battlecruiser
+settle
+life 1 17
+
+=== Entropic Battlecruiser: counters removed in response to the attack trigger
+players 3
+at 5 0 Main1
+bf 0 Entropic Battlecruiser !c8
+bf 1 Vampire Hexmage
+hand 1 Island
+do
+until Att
+attack Entropic Battlecruiser>1
+pass
+act Vampire Hexmage > Entropic Battlecruiser
+resolve
+settle
+size hand 1 0
+life 1 20
+life 2 17
+
+=== Entropic Battlecruiser: counters removed in response to the discard trigger
+players 2
+at 5 0 Main1
+bf 0 Entropic Battlecruiser !c8
+bf 1 Vampire Hexmage
+hand 1 Island
+do
+until Att
+attack Entropic Battlecruiser>1
+resolve
+stack 1
+pass
+act Vampire Hexmage > Entropic Battlecruiser
+resolve
+settle
+life 1 17

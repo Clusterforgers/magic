@@ -321,11 +321,13 @@ impl HeuristicBot {
     /// The answer to `decision`, pending in `engine`: what [`HeuristicBot::weighed`] finds, or in place of ending the turn
     /// what the mana left over still buys ([`aside::left_over`]).
     fn answer(&mut self, decision: &Decision, engine: &Engine) -> Answer {
-        let answer = self.weighed(decision, engine);
+        let seen = Seen::new(engine.state(), self.seat);
+        let ahead = self.settings.deep.is_some();
+        let answer = eval::facing(&seen, ahead, || self.weighed(decision, engine));
         if answer == Answer::Priority(PriorityAction::Pass)
             && let DecisionKind::Priority(options) = &decision.kind
             && self.played.len() < TURN_PLAYS
-            && let Some(play) = aside::left_over(&Seen::new(engine.state(), self.seat), options)
+            && let Some(play) = aside::left_over(&seen, options)
             && !self.held(engine).contains(&play)
         {
             self.played.push(play.clone());

@@ -497,7 +497,7 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
         }
         DecisionKind::Scry(options) => Answer::Scry(scry(&seen, options)),
         DecisionKind::ChooseCards(options)
-            if !options.one_per_name && options.groups.is_empty() =>
+            if !options.one_per_name && options.groups.is_empty() && options.kinds.is_empty() =>
         {
             // From a single graveyard: the cards of the owner of the card it would take first.
             let narrowed;
@@ -931,6 +931,7 @@ fn candidates(engine: &Engine, decision: &Decision, random: &mut RandomBot) -> V
                 && options.min == options.max
                 && !options.one_per_name
                 && options.groups.is_empty()
+                && options.kinds.is_empty()
                 && !crate::bot::r112_one_graveyard(options) =>
         {
             let seen = Seen::new(engine.state(), decision.player);

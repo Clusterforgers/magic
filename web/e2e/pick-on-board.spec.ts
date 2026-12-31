@@ -39,6 +39,16 @@ async function settled(page: Page): Promise<Record<string, Box>> {
   return JSON.parse(last) as Record<string, Box>
 }
 
+/** A dev server that has just started builds its modules for the first page, which takes longer than a test waits. */
+test.beforeAll(async ({ browser }) => {
+  test.setTimeout(120_000)
+  // A larger window makes the choice on the table itself, without the button.
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+  await page.goto(`${DEV_WEB_URL}/dev/table?prompt=targets-twins`)
+  await page.locator('[data-slot="pick-on-board"]').waitFor({ timeout: 90_000 })
+  await page.close()
+})
+
 const SIZES = [
   { name: 'a desktop window', width: 1280, height: 720, seats: 4 },
   { name: 'a phone', width: 390, height: 844, seats: 2 },

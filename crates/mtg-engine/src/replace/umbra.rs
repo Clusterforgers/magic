@@ -213,6 +213,7 @@ fn a_batch_saves_each_creature_with_its_own_aura(#[values(3, 4)] seats: usize) {
         move_of(&table, "Bear2", ZoneCause::Buried),
         move_of(&table, "Bear1", ZoneCause::Destroyed),
     ];
+    // The batch goes in the turn order of the controllers (CR 101.4).
     let result = run(&table, &batch);
     assert_eq!(
         result,
@@ -221,11 +222,11 @@ fn a_batch_saves_each_creature_with_its_own_aura(#[values(3, 4)] seats: usize) {
                 object: id(&table, "Bear0")
             },
             move_of(&table, "Umbra", ZoneCause::Destroyed),
+            move_of(&table, "Bear1", ZoneCause::Destroyed),
             Event::DamageRemoved {
                 object: id(&table, "Bear2")
             },
             move_of(&table, "Second", ZoneCause::Destroyed),
-            move_of(&table, "Bear1", ZoneCause::Destroyed),
         ]
     );
 }

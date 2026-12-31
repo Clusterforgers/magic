@@ -37,6 +37,7 @@ function holders() {
 
 const bleed = holders()
 const fit = holders()
+const list = holders()
 
 /** Takes the whole window for this page while it is mounted: the shell draws no header and the page never scrolls. */
 export const useFullBleed = bleed.useHold
@@ -52,3 +53,15 @@ export const useFitWindow = fit.useHold
 
 /** Whether a page fits the window under the header. */
 export const useIsFitWindow = fit.useHeld
+
+/**
+ * Fits this page to the window as `useFitWindow` does, for a page whose region is a long list under a head and filters:
+ * in a low window that list would be a slit, so there the page scrolls as a document.
+ */
+export function useFitList(): void {
+  fit.useHold()
+  list.useHold()
+}
+
+/** Whether the page that fits the window scrolls as a document in a low one. */
+export const useIsFitList = list.useHeld

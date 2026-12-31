@@ -12,10 +12,18 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
-                "Pay": {
-                  "who": "Opponents",
-                  "cost": [{ "Discard": { "filter": [{ "Not": { "Type": "Land" } }] } }],
-                  "unpaid": [{ "Discard": { "who": "Opponents", "count": 2 } }]
+                "RepeatEach": {
+                  "over": "Opponents",
+                  "as": "player",
+                  "effects": [
+                    {
+                      "Pay": {
+                        "who": { "Bound": "player" },
+                        "cost": [{ "Discard": { "filter": [{ "Not": { "Type": "Land" } }] } }],
+                        "unpaid": [{ "Discard": { "who": { "Bound": "player" }, "count": 2 } }]
+                      }
+                    }
+                  ]
                 }
               }
             ]

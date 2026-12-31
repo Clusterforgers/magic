@@ -16,6 +16,7 @@ mod deck_groups;
 mod deck_printings;
 mod decks;
 mod drafts;
+mod favourite_gifs;
 mod favourites;
 mod fix_marks;
 mod forge_drafts;

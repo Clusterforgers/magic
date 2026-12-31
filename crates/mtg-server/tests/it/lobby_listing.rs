@@ -1,4 +1,4 @@
-//! Goal: the game browser lists exactly the public games that are still in their lobby, newest first and at most fifty, with the host, the format, how many seats are filled and when the game was made, follows claims, releases, the visibility and the start, never holds a token, a join code or a seat link, and may be asked for thirty times a minute from one address.
+//! Goal: the game browser lists exactly the public games that are still in their lobby, newest first and at most fifty, with the host, the format, how many seats are filled and when the game was made, follows claims, releases, the visibility and the start, never holds a token, a join code or a seat link, and may be asked for up to its limit a minute from one address.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 
 use common::seat;
 use mtg_protocol::ClientMessage;
+use mtg_server::config::AttemptLimits;
 use mtg_server::registry::{
     Created, Entrance, GameOptions, HOST, ListedGame, MAX_LISTED_LOBBIES, SeatClaim, SeatRequest,
 };
@@ -280,12 +281,12 @@ async fn a_listing_holds_no_token_no_code_and_no_digest() {
 }
 
 #[tokio::test]
-async fn an_address_may_ask_for_the_list_thirty_times_a_minute() {
+async fn an_address_may_ask_for_the_list_up_to_its_limit_a_minute() {
     let registry = registry();
     let me: IpAddr = "192.0.2.7".parse().unwrap();
     let t0 = Instant::now();
-    for n in 0..30 {
-        let asked = registry.admit_listing(me, t0 + Duration::from_secs(n));
+    for n in 0..AttemptLimits::default().lobby_requests_per_ip {
+        let asked = registry.admit_listing(me, t0 + Duration::from_millis(u64::from(n) * 100));
         assert_eq!(asked, Ok(()), "request {n}");
     }
     // The window began with the first request and lasts a minute.

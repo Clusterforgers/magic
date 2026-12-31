@@ -306,6 +306,7 @@ const RUNS: &[&str] = &[
     "ReplaceBy.UnderYourControl",
     "Search.Of",
     "Search.Differ",
+    "Search.AllOrNone",
     "Search.OfZones",
     "Effect.Shuffle",
     "Effect.Move",
@@ -982,6 +983,8 @@ const RUNS: &[&str] = &[
     "Amount.R113NotedWords",
     "Amount.R112GroupedThisTurn",
     "Choose.DifferentColorSets",
+    "Choose.AtLeast",
+    "Choose.OneOfEachType",
     "Effect.BidLife",
     "Effect.Let",
     "Effect.Bind",
@@ -1270,6 +1273,7 @@ const RUNS: &[&str] = &[
     "ReplaceBy.Redirect",
     "ReplaceBy.Redirect.Optional",
     "ReplaceBy.PreventAnd",
+    "ReplaceBy.PreventedAnd",
     "ReplaceBy.PreventAllBut",
     "ReplaceBy.Tapped",
     "ReplaceBy.WithCounters",
@@ -1641,6 +1645,8 @@ mod tests {
     #[case::r5517_under_your_control_instead("ReplaceBy.UnderYourControl", true)]
     #[case::searching_another_library("Search.Of", true)]
     #[case::cle2_searching_different_powers("Search.Differ", true)]
+    #[case::searching_exactly_two_or_none("Search.AllOrNone", true)]
+    #[case::choosing_a_least_total_or_none("Choose.AtLeast", true)]
     #[case::searching_another_players_zones("Search.OfZones", true)]
     #[case::sacrificing("Effect.Sacrifice", true)]
     #[case::damage("Effect.DealDamage", true)]

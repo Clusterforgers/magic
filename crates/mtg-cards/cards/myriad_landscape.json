@@ -30,7 +30,7 @@
                   "filter": [
                     { "Supertype": "Basic" },
                     { "Type": "Land" },
-                    { "SharesSubtype": { "Bound": "land" } },
+                    { "SharesLandType": { "Bound": "land" } },
                     { "Not": { "Is": { "Bound": "land" } } }
                   ],
                   "count": { "min": 0, "max": 1 },

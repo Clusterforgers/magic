@@ -1,13 +1,13 @@
-// Goal: the handlers of a card show its preview on hover (mouse only) and focus and hide it on leaving, pin it on a click that only looks, pin nothing on a click the caller handles (an act: a card played, tapped or chosen), since a pinned preview covers part of the table, the prompt among it, until it is closed.
-import { render, screen } from '@testing-library/react'
+// Goal: the handlers of a card show its preview on hover (mouse only) and focus and hide it on leaving, pin it on a click that only looks, pin nothing on a click the caller handles (an act: a card played, tapped or chosen), since a pinned preview covers part of the table, the prompt among it, until it is closed, and nothing on the second click of a double press that played it, whichever card lies there by then.
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { createPreviewStore, PreviewContext } from './preview'
 import type { PreviewStore } from './preview'
 import { usePreviewHandlers } from './usePreviewHandlers'
 
-function Probe({ act }: { act?: () => void }) {
-  const handlers = usePreviewHandlers(7, act)
+function Probe({ act, id = 7 }: { act?: () => void; id?: number }) {
+  const handlers = usePreviewHandlers(id, act)
   return (
     <button type="button" {...handlers}>
       a card
@@ -63,6 +63,49 @@ describe('a click that acts', () => {
     await user.keyboard('{Enter} ')
     expect(act).toHaveBeenCalledTimes(2)
     expect(store.get()?.pinned).not.toBe(true)
+  })
+})
+
+describe('the second click of a double press', () => {
+  // The first click casts the card; before the second one the card asks for its modes and has no act left.
+  it.each([
+    ['at once', 0, undefined],
+    ['after a rest', 600, { id: 7, pinned: true }],
+  ])('on a card whose act the first one used up, %s', async (_, rest, shown) => {
+    const store = createPreviewStore()
+    const table = (act?: () => void) => (
+      <PreviewContext value={store}>
+        <Probe act={act} />
+      </PreviewContext>
+    )
+    const { rerender } = render(table(() => undefined))
+    const user = userEvent.setup()
+    await user.click(card())
+    rerender(table())
+    await new Promise((resolve) => setTimeout(resolve, rest))
+    await user.click(card())
+    if (shown === undefined) expect(store.get()?.pinned).not.toBe(true)
+    else expect(store.get()).toMatchObject(shown)
+  })
+})
+
+describe('the second half of a double press, on the card that closed up into the place of the one just played', () => {
+  it.each([
+    ['at the same place', 104, 100, null],
+    ['of another press far from it', 300, 100, { id: 8, pinned: true }],
+  ])('%s', (_, x, y, shown) => {
+    const store = createPreviewStore()
+    const table = (id: number, act?: () => void) => (
+      <PreviewContext value={store}>
+        <Probe key={id} id={id} act={act} />
+      </PreviewContext>
+    )
+    const { rerender } = render(table(7, () => undefined))
+    fireEvent.click(card(), { clientX: 100, clientY: 100, detail: 1 })
+    rerender(table(8))
+    fireEvent.click(card(), { clientX: x, clientY: y, detail: 2 })
+    if (shown === null) expect(store.get()).toBeNull()
+    else expect(store.get()).toMatchObject(shown)
   })
 })
 

@@ -95,8 +95,11 @@ describe('the chips of a crowded stack', () => {
         .filter((item) => !item.hasAttribute('aria-hidden'))
       expect(visible).toHaveLength(shown)
       const button = screen.queryByRole('button', { name: /more on the stack/ })
-      expect(button?.textContent ?? null).toBe(more)
+      expect(button?.textContent.replace(/:.*/, '') ?? null).toBe(more)
       if (button !== null) {
+        // The name that is drawn is told to a screen reader as well.
+        const next = must(/: (.+)$/.exec(button.textContent)?.[1])
+        expect(button).toHaveAccessibleName(expect.stringContaining(`more on the stack, next ${next}:`))
         // An arrow to a folded item ends at the button.
         const members = must(button.getAttribute('data-stack-members')).split(' ')
         expect(members).toHaveLength(Number(more?.match(/\d+/)?.[0]))

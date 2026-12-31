@@ -136,14 +136,14 @@ describe('turn badge and decision line', () => {
   })
 
   it.each([
-    ['the waiting line', false, /^Passing for you$/],
-    ['the prompt text', true, /let it resolve\.$/],
-  ] as const)('announces %s politely', (_what, decides, words) => {
+    ['the waiting line', false, '[data-slot="waiting-line"]', /^Passing for you|^No stop at/],
+    ['the prompt text', true, '[aria-live]', /let it resolve\.$/],
+  ] as const)('announces %s politely', (_what, decides, slot, words) => {
     renderTable({
       seats: 2,
       state: (state) => ({ ...state, pending: decides ? state.pending : null }),
     })
-    const line = screen.getByText(words)
+    const line = [...document.querySelectorAll(slot)].find((part) => words.test(part.textContent))
     expect(line).toHaveAttribute('aria-live', 'polite')
   })
 })

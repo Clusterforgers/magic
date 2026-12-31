@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM favourite_gifs WHERE user_id = $1 AND gif_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9d543bc4fb81467f04b2207d4a6b85e40a170d8d0b767fa090fbbcc474c38da2"
+}

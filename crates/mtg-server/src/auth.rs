@@ -119,7 +119,7 @@ impl Auth {
             })
     }
 
-    /// Counts a star or an unstar of a precon by `user` against `AttemptLimits::favourite_writes_per_user`, or
+    /// Counts a change to the favourite precons or GIFs of `user` against `AttemptLimits::favourite_writes_per_user`, or
     /// says to wait with 429 `rate_limited` and `Retry-After`.
     pub(crate) fn admit_favourite_write(&self, user: UserId) -> Result<(), ApiError> {
         self.throttle
@@ -179,6 +179,12 @@ impl Auth {
             .into_iter()
             .map(|account| (account.id.uuid(), account.username))
             .collect())
+    }
+
+    /// Every account with a live session.
+    pub(crate) async fn signed_in(&self) -> Result<Vec<Uuid>, ApiError> {
+        let accounts = self.accounts()?.signed_in().await.map_err(unavailable)?;
+        Ok(accounts.iter().map(|user| user.uuid()).collect())
     }
 
     fn accounts(&self) -> Result<&Accounts, ApiError> {

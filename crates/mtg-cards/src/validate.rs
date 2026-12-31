@@ -936,7 +936,7 @@ impl<'a> Walker<'a> {
                 }
                 self.expect(Kind::Object, want);
             }
-            Ref::Dealer => {
+            Ref::Dealer | Ref::DealerPlayer => {
                 if !self.scope.in_trigger {
                     self.problem("`Dealer` is only valid in a triggered ability");
                 } else if !self.scope.dealer {
@@ -945,7 +945,14 @@ impl<'a> Walker<'a> {
                     );
                 }
                 self.names_event(r, want);
-                self.expect(Kind::Object, want);
+                self.expect(
+                    if *r == Ref::DealerPlayer {
+                        Kind::Player
+                    } else {
+                        Kind::Object
+                    },
+                    want,
+                );
             }
             Ref::Bound(name) => match self.scope.lookup(name) {
                 None => self.problem(format!("`{name}` is not bound by an earlier step")),
@@ -1189,6 +1196,7 @@ impl<'a> Walker<'a> {
             Pred::Is(r)
             | Pred::SourceOf(r)
             | Pred::SharesSubtype(r)
+            | Pred::SharesLandType(r)
             | Pred::SharesCreatureTypeWithEach(r)
             | Pred::ExiledWith(r)
             | Pred::P170LeftExileWith(r)
@@ -1373,6 +1381,7 @@ impl<'a> Walker<'a> {
             | Pred::Token
             | Pred::Commander
             | Pred::Spell
+            | Pred::CanBeSacrificed
             | Pred::Dungeon
             | Pred::Emblem
             | Pred::Ability(_)
@@ -4356,6 +4365,14 @@ impl Walker<'_> {
                     self.uses("Target", "TotalPower");
                     self.at("rule", |w| w.amount(most));
                 }
+                if matches!(
+                    rule,
+                    TargetSet::AllOrNone
+                        | TargetSet::TotalPowerAtLeast(_)
+                        | TargetSet::CardTypesAtLeast(_)
+                ) {
+                    self.problem("targets keep to no least total");
+                }
                 self.at("what", |w| w.targetable(what));
             }
             Targetable::Another { what, earlier } => {
@@ -4749,6 +4766,7 @@ impl Walker<'_> {
             | Ref::OwnerOf(_)
             | Ref::PlayersWhere { .. }
             | Ref::Seated { .. }
+            | Ref::DealerPlayer
             | Ref::R6602FromYou => Kind::Player,
             Ref::Affected
             | Ref::LastExiledWith { .. }
@@ -5715,9 +5733,16 @@ impl Walker<'_> {
                 ..
             } => {
                 if let Some(rule) = differ {
-                    w.uses("Search", "Differ");
                     let apart = matches!(rule, TargetSet::DifferentManaValues | TargetSet::DifferentPowers);
-                    if !apart || !also.is_empty() {
+                    if *rule == TargetSet::AllOrNone {
+                        w.uses("Search", "AllOrNone");
+                        if count.max.is_none() {
+                            w.problem("a search for exactly so many cards says how many");
+                        }
+                    } else {
+                        w.uses("Search", "Differ");
+                    }
+                    if !(apart || *rule == TargetSet::AllOrNone) || !also.is_empty() {
                         w.problem("a search keeps apart the powers or mana values of the cards of one zone");
                     }
                 }
@@ -5898,6 +5923,17 @@ impl Walker<'_> {
                         | TargetSet::DifferentControllers,
                     ) => {}
                     Some(TargetSet::DifferentColorSets) => w.uses("Choose", "DifferentColorSets"),
+                    Some(TargetSet::TotalPowerAtLeast(least) | TargetSet::CardTypesAtLeast(least)) => {
+                        w.uses("Choose", "AtLeast");
+                        w.at("differ", |w| w.amount(least));
+                    }
+                    Some(TargetSet::OneOfEachType(types)) => {
+                        w.uses("Choose", "OneOfEachType");
+                        let twice = (types.iter().enumerate()).any(|(at, one)| types[..at].contains(one));
+                        if types.len() < 2 || twice {
+                            w.at("differ", |w| w.problem("a choice of one of each type names several types once"));
+                        }
+                    }
                     Some(_) => w.at("differ", |w| {
                         w.problem("a choice keeps apart names, powers, mana values or controllers");
                     }),
@@ -9084,7 +9120,9 @@ impl Walker<'_> {
                 self.r6f_redirect(when, u32::MAX, to);
                 self.at("most", |w| w.amount(most));
             }
-            ReplaceBy::PreventAnd(effects) | ReplaceBy::PreventNextAnd(effects) => {
+            ReplaceBy::PreventAnd(effects)
+            | ReplaceBy::PreventedAnd(effects)
+            | ReplaceBy::PreventNextAnd(effects) => {
                 self.w9c_prevent_and(when, effects);
             }
             ReplaceBy::WithCounters { count, .. } => {

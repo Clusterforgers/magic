@@ -183,6 +183,32 @@ export function inactiveNotes(
   return notes
 }
 
+/** Why the whole hand waits, in a few words after "nothing to play": what `IDLE_WORDS` knows of its cards' reasons. */
+const IDLE_WORDS: readonly (readonly [readonly HandReason[], string])[] = [
+  [['Mana'], ': too little mana'],
+  [['LandPlayed'], ': land played'],
+  [['LandPlayed', 'Mana'], ': land played, too little mana'],
+  [['Timing'], ' at instant speed'],
+]
+
+/** The words of `IDLE_WORDS` for the viewer's hand; empty where a card is playable, waits for another reason or none is left. */
+export function idleWords(
+  view: StateView,
+  objectsById: Readonly<Record<number, ObjectView>>,
+  options: PriorityOptions,
+): string {
+  const reasons = new Set<HandReason | null>()
+  for (const id of view.players[view.viewer]?.hand.cards ?? []) {
+    const object = objectsById[id]
+    reasons.add(object === undefined ? null : unplayableReason(object, view, options))
+  }
+  return (
+    IDLE_WORDS.find(
+      ([these]) => these.length === reasons.size && these.every((reason) => reasons.has(reason)),
+    )?.[1] ?? ''
+  )
+}
+
 const costOf = (cost: ManaCost | null): number => (cost === null ? 0 : manaValue(cost))
 
 /**

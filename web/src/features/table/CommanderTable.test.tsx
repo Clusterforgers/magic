@@ -124,7 +124,8 @@ describe('your commanders in the hand dock', () => {
     show()
     const list = screen.getByRole('list', { name: "Alice's commanders in the command zone" })
     for (const pill of list.querySelectorAll('[data-slot="hand-commander-tax"]')) {
-      expect(pill).toHaveClass('top-1/2', '-translate-1/2')
+      expect(pill).toHaveClass('left-1/2', '-translate-1/2')
+      expect(pill.className).toContain('top-[min(max(50%,')
       expect(pill.className).not.toMatch(/\bbottom-/)
     }
   })

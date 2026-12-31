@@ -1,24 +1,51 @@
 # Performance
 
-How load time, list speed, precon views, the web client, bot load, payments, the checker's judging and the memory of the card jobs are measured, where the time goes (Profile), and the design rules that keep them fast and small.
+How load time, table speed, bot load, payments, the checker's judging and the memory of the card jobs are measured, where the time goes, and the rules that keep them fast and small.
+
+| Looking for | Section |
+| --- | --- |
+| Why is a page or a table slow to appear, a press slow to answer? | [Client load](#client-load), [Web client](#web-client) |
+| Why is a deck list or a precon page slow? | [Deck lists](#deck-lists), [Precon views](#precon-views) |
+| Why is a move slow at the server? What does `slow move` in the log say? | [Profile](#profile), Server; [Move views](#move-views), [Questions](#questions), [Game work](#game-work), [Game writes](#game-writes) |
+| What does an engine answer cost, and what must a change to the engine keep? | [Bot games](#bot-games), [Playouts](#playouts), [Bot thought](#bot-thought) |
+| What about huge boards? | [Paying on a crowded board](#paying-on-a-crowded-board), [Crowded boards](#crowded-boards) |
+| How much do bots take from the server? | [Bot load](#bot-load) |
+| Why is judging cards slow? | [Judging](#judging), [Cards to read](#cards-to-read) |
+| How much memory do the card jobs hold? | [Card memory](#card-memory) |
+| Which program measures what, and what is slowest now? | [Profile](#profile) |
+
+Rules for every section:
+
+- Instruction, allocation and call counts hold under load; a wall time does not, so it is given with its load. Two builds of the same work differ by up to 1% in instructions, by which small functions the compiler inlines: a change of that size says nothing.
+- What is kept must equal what is made afresh. Each debug build or a test named under Bound compares the two.
+- A change that only makes the engine faster leaves the digests of `priority_digest`, `action_cost --digest`, `board_cost` (`DIGEST=1`) and `thought_cost` as they were.
 
 ## Client load
 
 - Method: the live site and a local production build behind `deploy/nginx.conf`, in headless Chromium through the DevTools protocol, cold then warm cache; throttled runs use 60 ms latency and 10 Mbit/s. API calls are timed with `curl`.
 - Bundles: `vite build` with source maps, sizes per chunk at gzip level 9; `web/src/bundleBudget.test.ts` holds the budgets.
-- Rules: React and the router sit in a vendor chunk apart from the app code, so a release that changes app code only refetches the app chunks; nginx serves the build's precompressed `.gz` twins; the Latin font is preloaded; hashed assets are immutable for a year, the page `no-cache`.
-- Page of a game: 513 kB of script in 10 files before the table stands (551 with the log, the chat, the stack's list and the words of the events in the table's chunk), 147 kB in three files right behind it; a replay asks for 589 kB, `/` for 250 kB. The budget of a game's first visit is 535 kB.
+- Rules:
+  - React and the router sit in a vendor chunk apart from the app code, so a release that changes app code only refetches the app chunks.
+  - The build's precompressed `.gz` twins are served; the Latin font is preloaded; hashed assets are immutable for a year, the page `no-cache`.
+- Page of a game: 513 kB of script in 10 files before the table stands, 147 kB in three files right behind it; a replay asks for 589 kB, `/` for 250 kB. The budget of a game's first visit is 535 kB.
 - Pictures: the server fetches from the Scryfall CDN at most 8 at once, starts 25 ms apart, and a game's warm-up uses 4 of those slots, so a picture a player opens never queues behind it ([server.md](server.md), Pictures).
 
 ## Web client
 
 How soon a page and a table stand, how soon a press shows its answer and how evenly the table moves, above all on a phone.
 
-- Method: `node web/bench/speed.mjs --a <ref> [--b <ref>] [--only load,press,motion,memory] [--moves cast,pay] [--cpu 4,6] [--repeats 5]` builds both versions, serves them over HTTP/2 with the headers of `deploy/nginx.conf`, plays them in turn in headless Chromium and prints medians. `load`: a first and a later visit to `/` and to a four-seat table on a phone (390x844, 150 ms, 1.6 Mbit/s), with every request, what loads twice and the script never run. `press`: ten moves of a four-seat Commander game (land, cast, pay, resolve, target, attack, pass, turn, search, trigger) from the press to the first change and the settled screen (its last change but the turn's clock), with the script, style, layout and paint of Chromium's own trace, the elements styled and the bytes received. `motion`: frames over 16.7 and 33 ms at rest, on hover and in a drag. `memory`: heap, elements and listeners of a game of 40 turns and after leaving it.
+- Method: `node web/bench/speed.mjs --a <ref> [--b <ref>] [--only load,press,motion,memory] [--moves cast,pay] [--cpu 4,6] [--repeats 5]` builds both versions, serves them over HTTP/2 with the headers of `deploy/nginx.conf`, plays them in turn in headless Chromium and prints medians.
 
-Medians on one machine in turn, the version before these rules → this one.
+| Part | Measures |
+| --- | --- |
+| `load` | a first and a later visit to `/` and to a four-seat table on a phone (390x844, 150 ms, 1.6 Mbit/s), with every request, what loads twice and the script never run |
+| `press` | ten moves of a four-seat Commander game from the press to the first change and the settled screen, with the script, style, layout and paint of Chromium's own trace, the elements styled and the bytes received |
+| `motion` | frames over 16.7 and 33 ms at rest, on hover and in a drag |
+| `memory` | heap, elements and listeners of a game of 40 turns and after leaving it |
 
-| First and later visit, phone | 4x CPU | 6x CPU |
+Medians on one machine, without the rules below → with them:
+
+| Phone | 4x CPU | 6x CPU |
 | --- | --- | --- |
 | `/` stands, first visit | 2.83 → 2.38 s | 2.97 → 2.68 s |
 | `/` stands, again | 0.67 → 0.67 s | 1.28 → 1.01 s |
@@ -27,29 +54,44 @@ Medians on one machine in turn, the version before these rules → this one.
 | Table asks its question, again | 2.39 → 1.91 s | 3.18 → 2.61 s |
 | Requests of a first table | 127 → 32 (789 → 713 kB) | the same |
 
-| Press, phone at 4x CPU | First change, ms | Settled, ms | Frames over 33 ms | Script, ms | Style, ms | Layout, ms | Paint, ms | Elements styled |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| land | 71 → 55 | 2,625 → 1,867 | 2 → 2 | 296 → 307 | 326 → 225 | 37 → 42 | 479 → 242 | 4,613 → 1,106 |
-| cast | 86 → 51 | 1,777 → 1,882 | 4 → 3 | 429 → 343 | 294 → 382 | 70 → 67 | 453 → 240 | 3,263 → 1,548 |
-| pay | 215 → 121 | 2,508 → 2,635 | 3 → 2 | 424 → 359 | 530 → 254 | 58 → 52 | 457 → 206 | 7,437 → 1,690 |
-| resolve | 92 → 46 | 2,192 → 2,366 | 2 → 2 | 249 → 210 | 283 → 117 | 39 → 27 | 480 → 164 | 3,206 → 894 |
-| target | 263 → 183 | 2,464 → 2,601 | 3 → 3 | 458 → 361 | 360 → 449 | 76 → 90 | 366 → 238 | 4,307 → 2,439 |
-| attack | 170 → 96 | 2,667 → 2,639 | 1 → 1 | 344 → 228 | 243 → 333 | 45 → 43 | 484 → 263 | 2,047 → 928 |
-| pass | 110 → 47 | 1,834 → 1,886 | 2 → 2 | 311 → 286 | 285 → 206 | 50 → 41 | 485 → 216 | 2,918 → 1,351 |
-| turn | 118 → 63 | 2,790 → 2,001 | 10 → 7 | 1,001 → 800 | 908 → 319 | 167 → 112 | 224 → 245 | 16,287 → 3,094 |
-| search | 112 → 67 | 2,236 → 2,346 | 5 → 4 | 500 → 410 | 445 → 177 | 87 → 83 | 387 → 189 | 6,904 → 1,675 |
-| trigger | 101 → 48 | 2,182 → 2,334 | 5 → 2 | 333 → 290 | 406 → 159 | 43 → 48 | 476 → 200 | 4,923 → 1,001 |
+| Press, phone at 4x CPU | First change, ms | Frames over 33 ms | Script, ms | Style, ms | Elements styled |
+| --- | --- | --- | --- | --- | --- |
+| land | 71 → 55 | 2 → 2 | 296 → 307 | 326 → 225 | 4,613 → 1,106 |
+| cast | 86 → 51 | 4 → 3 | 429 → 343 | 294 → 382 | 3,263 → 1,548 |
+| pay | 215 → 121 | 3 → 2 | 424 → 359 | 530 → 254 | 7,437 → 1,690 |
+| resolve | 92 → 46 | 2 → 2 | 249 → 210 | 283 → 117 | 3,206 → 894 |
+| target | 263 → 183 | 3 → 3 | 458 → 361 | 360 → 449 | 4,307 → 2,439 |
+| attack | 170 → 96 | 1 → 1 | 344 → 228 | 243 → 333 | 2,047 → 928 |
+| pass | 110 → 47 | 2 → 2 | 311 → 286 | 285 → 206 | 2,918 → 1,351 |
+| turn | 118 → 63 | 10 → 7 | 1,001 → 800 | 908 → 319 | 16,287 → 3,094 |
+| search | 112 → 67 | 5 → 4 | 500 → 410 | 445 → 177 | 6,904 → 1,675 |
+| trigger | 101 → 48 | 5 → 2 | 333 → 290 | 406 → 159 | 4,923 → 1,001 |
 
-- On a desk at 1x the first change comes after 5 to 46 ms (14 to 59 before) and styles 0.5 to 4.4 thousand elements (3 to 18 before). Settled is the last line of a notice fading, a length of its own.
-- Style of one frame on a phone at 4x follows the elements it styles again, 0.05 to 0.1 ms each: one element 0.4 ms, a child that comes or goes in the hand 158 → 4 elements and 11 → 0.4 ms, in the dock 25 → 4 and 2.4 → 0.7 ms, in a card 34 → 12 and 2.5 → 1.2 ms. Leaving out every `:has()`, `:empty`, sibling or `:first-child` rule, every container query or every animation changes none of it.
-- Motion on a desk at 4x: hovering twelve cards styles 9,867 → 264 elements in 570 → 37 ms, with 11 → 4 frames over 33 ms; a drag 550 → 114 ms and 6 → 4 frames; at rest none.
-- Memory of a game of 40 turns: 18.6 → 16.9 MB; after leaving 13.6 → 12.6 MB, and 0.2 MB, no element and no listener more after each further visit.
+- The screen settles after 1.9 to 2.6 s: the last line of a notice fading, a length of its own. Paint takes 160 to 260 ms, layout 30 to 110 ms.
+- On a desk at 1x the first change comes after 5 to 46 ms and styles 0.5 to 4.4 thousand elements. On a desk at 4x, hovering twelve cards styles 264 elements in 37 ms, with 4 frames over 33 ms; a drag takes 114 ms.
+- Style of one frame on a phone at 4x follows the elements it styles again, 0.05 to 0.1 ms each. Leaving out every `:has()`, `:empty`, sibling or `:first-child` rule, every container query or every animation changes none of it.
+- A game of 40 turns holds 16.9 MB, 12.6 MB after leaving; each further visit adds 0.2 MB, no element and no listener.
+- A move at four seats sends 0.3 to 14 kB, a turn 28 kB in 21 messages (8 kB gzipped); the socket does not compress. A later visit loads under 2 kB. No server change gains 3%.
 
-- Cause, load: a visit found its files one after another (a hundred for a table, each named by the one before), opened its socket after the table's code and shared the line with the pictures of the deck. Cause, moves: most of the style time went to elements that did not change. A `:has()` on the page's root or the table is asked again at every change below it; an element that comes and goes as the last child of the table makes every `:last-child` rule count again; a custom property on the table's root reaches every card. Each styled all 500 to 1,200 elements.
-- Rules, load: the page names the files of its address itself, in stages, what opens the socket before the table ([web.md](web.md), chunks); what a first table does not show loads right behind it; Play loads the table ahead; pictures load ahead only after the table drew its own.
-- Rules, moves: `:last-child` is asked only behind a class or an attribute (`vite.lastChild.ts` turns Tailwind's `divide-*` and `space-*` that way), since a bare one makes every parent of the page style its content again when a child comes or goes; a state the styles ask of the whole page is a mark on the root (`useRootMark`), never a `:has()` on what holds the table; what comes and goes beside the table stands in a parent of its own (`data-beside`); a theme's tokens stand on the parts that wear it; a decision brings its marks in its own commit (`prompt/opening.ts`); a region is memoised and a shut panel is not drawn; what opens over the table keeps its state in a provider under the table's component (`ChoiceOverlayProvider`), and what lies under it reads the few facts that seldom change (`OverlayPlaceContext`); a size is read from a `ResizeObserver`, not inside a commit; a shadow pulses in steps under a pixel (`your-turn-glow`), since each change of it is painted anew.
-- Server: a move at four seats sends 0.3 to 14 kB, a turn 28 kB in 21 messages (8 kB gzipped); the socket does not compress. Files come precompressed and immutable, the page `no-cache`, so a later visit loads under 2 kB; no server change gains 3%.
-- Bounds, all counted: `bundleBudget.test.ts` (kB and files of each first visit), `renders.test.tsx` (components each question draws at four seats), `beside.test.tsx`, `useRootMark.test.tsx` (no stylesheet looks down the whole table), `phaseCss.test.ts`, `TurnBadge.test.tsx`, `yourTurnCss.test.ts` (paints of the glow), `opening.test.tsx`, `prefetch.test.ts`, `icons.test.ts`, `lastChild.test.ts`.
+Rules for loading. A visit that finds its files one after another, opens its socket after the table's code and shares the line with the deck's pictures is slow, so:
+
+- The page names the files of its address itself, in stages, what opens the socket before the table ([web.md](web.md), chunks).
+- What a first table does not show loads right behind it. Play loads the table ahead.
+- Pictures load ahead only after the table drew its own.
+
+Rules for moves. Most style time goes to elements that did not change: a `:has()` on the page's root or the table is asked again at every change below it, an element that comes and goes as the last child of the table makes every `:last-child` rule count again, and a custom property on the table's root reaches every card. So:
+
+- `:last-child` is asked only behind a class or an attribute; `vite.lastChild.ts` turns Tailwind's `divide-*` and `space-*` that way.
+- A state the styles ask of the whole page is a mark on the root (`useRootMark`), never a `:has()` on what holds the table.
+- What comes and goes beside the table stands in a parent of its own (`data-beside`).
+- A theme's tokens stand on the parts that wear it.
+- A decision brings its marks in its own commit (`prompt/opening.ts`).
+- A region is memoized and a shut panel is not drawn.
+- What opens over the table keeps its state in a provider under the table's component (`ChoiceOverlayProvider`), and what lies under it reads the few facts that seldom change (`OverlayPlaceContext`).
+- A size is read from a `ResizeObserver`, not inside a commit.
+- A shadow pulses in steps under a pixel (`your-turn-glow`), because each change of it is painted anew.
+
+Bounds, all counted: `bundleBudget.test.ts` (kB and files of each first visit), `renders.test.tsx` (components each question draws at four seats), `beside.test.tsx`, `useRootMark.test.tsx` (no stylesheet looks down the whole table), `phaseCss.test.ts`, `TurnBadge.test.tsx`, `yourTurnCss.test.ts` (paints of the glow), `opening.test.tsx`, `prefetch.test.ts`, `icons.test.ts`, `lastChild.test.ts`.
 
 ## Deck lists
 
@@ -60,14 +102,19 @@ How fast the deck choosers (lobby, Create game, Delves, the Decks page) get thei
 
 ## Precon views
 
-How long a precon's cards take to open (`GET /api/precons/{code}`) after a start, after new card data, again and after a pause: a page's first build decides each card the library holds no decision on, and a decision reads the card's draft back through every writer.
+How long a precon's cards take to open (`GET /api/precons/{code}`). A page's first build decides each card the library holds no decision on, and a decision reads the card's draft back through every writer.
 
-- Method: a release server on a copy of the local database; for three BLC precons the first request after 15 s idle (past the blocking pool's 10 s keep-alive) and two repeats, then the same again; with tokio's default workers and with 72 (the live node's cores); with the index built at the start, with the judgements kept from the start before (no card decided) and right after one compiled row is written again; every precon's page once and again, compared byte for byte with pages judged anew. `perf stat -e instructions:u` of one ability's writers.
-- Measurement: a kept page answers in 0.02–0.09 s (2 of 75 answers at 0.17 and 0.32 s), after a pause as fast as again, with 24 workers or 72 (load 18–50); its build takes 0.04–0.44 s while the library holds the decisions, and 0.5–1.2 s after a start with kept judgements (load 18–50); a compiled row that is written decides its own card again and no other (Cards to read). Judged anew on every request, a page took 0.03–0.26 s while the decisions were held, also after a pause (single answers to 4.7 s), and 0.56–0.72 s on every request while the index was judged again, since each waited `FRESH_WAIT` for it (load 20–70). The 199 pages hold 19.7 MB of JSON. The static of Animated Army's Bello, Bard of the Brambles writes in 6.8 G instructions, 248 whole writes and 248 abilities written (60 G, 6,111 and 1,531 with no wordings kept).
-- Rules: a card's verdict reads its draft back once (the library keeps the clauses that differ with the card's decision), the pairer writes each ability once, and while one write lasts the writers keep each ability's whole wordings by form (`written_memo::whole`), so the writers that rewrite a selector into another form and write that (ef1, bl1) run every writer once per form, not once per path to it. A precon's page is built once per stamp of the index and kept as its JSON for the whole process (`precons/pages.rs`), so a repeat or a request after a pause judges and words nothing on whatever thread serves it, and requests at once share one build; a page takes its code from the held index of the same precons instead of waiting `FRESH_WAIT` for the index to be judged again.
-- Writers: a list of wordings takes new ones by look-up (`compile/read/distinct.rs`), and a writer that adds at most a few stops wording at the last one it adds; the readers' words and the JSON of an ability are kept while a write lasts (`written_memo::plain`, `ability_json.rs`); shapes a writer compares with are built once per process. The steps of an `If` are written between two markers (`w4a_if.rs`): past the first 4,096 wordings, such a twin keeps one wording of each ending, since only the words between the markers are taken. Dropping repeats earlier changes which wordings a writer that counts from the front takes, so a change here is held against the fingerprints of `words_cost` (Profile).
+- Measurement: a kept page answers in 0.02–0.09 s, also after a pause. Its build takes 0.04–0.44 s while the library holds the decisions, and 0.5–1.2 s after a start with kept judgements (load 18–50). The 199 pages hold 19.7 MB of JSON. Judged anew on every request, a page takes up to 0.26 s with the decisions held and 0.56–0.72 s while the index is judged again, because each request waits `FRESH_WAIT` for it.
+- Rules for pages: a page is built once per stamp of the index and kept as its JSON for the whole process (`precons/pages.rs`), so a repeat judges and words nothing on whatever thread serves it, and requests at once share one build. A page takes its code from the held index of the same precons instead of waiting for the index to be judged again.
+- Rules for writers:
+  - A card's verdict reads its draft back once: the library keeps the clauses that differ with the card's decision.
+  - The pairer writes each ability once, and while one write lasts the writers keep each ability's whole wordings by form (`written_memo::whole`). A writer that rewrites a selector into another form and writes that runs every writer once per form, not once per path to it.
+  - A list of wordings takes new ones by look-up (`compile/read/distinct.rs`), and a writer that adds at most a few stops wording at the last one it adds.
+  - The readers' words and the JSON of an ability are kept while a write lasts (`written_memo::plain`, `ability_json.rs`). Shapes a writer compares with are built once per process.
+  - The steps of an `If` are written between two markers (`w4a_if.rs`): past the first 4,096 wordings such a twin keeps one wording of each ending, because only the words between the markers are taken.
+  - Dropping repeats earlier changes which wordings a writer that counts from the front takes, so a change here is held against the fingerprints of `words_cost` ([Profile](#profile)).
 - Words at the table: `rules_words` and `table_words` stop at `MOST_WORK` (`written_memo::bounded`), counted by the bytes of each ability written anew and the wordings walked, so every machine words the same abilities; an ability past it shows its printed line.
-- Bound: `crates/mtg-cards/src/compile/read/tests/written_memo_bounds.rs` holds the abilities that take longest (Birthing Ritual 1,000 abilities written, Saruman of Many Colors 800, Spinal Embrace 60 and 720,000 wordings) and Bello's static under 400 whole writes and 400 abilities written, and the wordings kept equal to those written anew, also for triggers whose event the event writer words after stand-ins. `crates/mtg-server/src/precons/page_tests.rs` holds one build per page and stamp, also for a request on a thread that never served one, equal to a page built anew, and a new build after a verdict, a compiled row or a precon.
+- Bound: `crates/mtg-cards/src/compile/read/tests/written_memo_bounds.rs` holds the abilities that take longest and the wordings kept equal to those written anew, also for triggers whose event the event writer words after stand-ins. `crates/mtg-server/src/precons/page_tests.rs` holds one build per page and stamp, equal to a page built anew, and a new build after a verdict, a compiled row or a precon.
 
 ## Bot load
 
@@ -78,65 +125,81 @@ How bot thinking shares the server with requests, sockets and the database.
 
 ## Bot games
 
-How many CPU seconds the seeded bot games of `mtg-testkit` take; most of a game is the priority options (`priority::priority_options`), which the server works out for every decision too.
+What a seeded bot game of `mtg-testkit` costs. Most of it is the priority options (`priority::priority_options`), which the server works out for every decision too.
 
-- Method: `cargo run -p mtg-testkit --example priority_digest [games] [family...]` plays seeded games of several deck families at two and four seats, among them those whose cards trigger and replace from other zones than the battlefield, and prints a digest of every decision offered, answer given and event that followed per family; a change that only speeds the engine up leaves every digest as it was, as it leaves the event digest of `action_cost --digest`. The CPU seconds of the `game` and `mechanics` test binaries are read with `/usr/bin/time`.
-- Rules: the abilities of the battlefield that every card judged reads (the static abilities that name spells, the rules that let mana be spent as another type) are picked once per state and kept with the layers, also in a state with nothing to derive (`layers/picked.rs`); a card with no way to be cast from its zone is judged before anything a way would read (`ways::hindrance_noting`); the keywords given to a spell are read once per card; a price of mana alone reads no mana sources for the objects it takes; the Commander fuzz decks read each corpus card's color identity once per process (`commander_cards.rs`). The objects, histories and tallies of a state are shared with its clones until one side changes them (`shared_objects.rs`), so a face view or a hypothetical state copies only what it changes; a face view keeps its layers with its state's and drops them with them; while the options of a decision are worked out, the ways of each card, the mana abilities of each player, the spend traits of each object and the payment of each spell are read once per state of the scope (`faces::remembered`); a layers pass reads the statics outside the battlefield once, and the abilities a keyword adds are built once per thread.
-- Reading less: an object takes the facts of its card as it is made (`card_facts.rs`: an ability that works outside the battlefield, a characteristic-defining one, on any face or added by a keyword), so replacement gathering, trigger detection and state triggers read only the objects whose abilities may work where they are (every permanent; a card elsewhere whose facts say so, one that is face down, a permanent's or cast another way, or one the layers hold), listed once per state and dropped with the layers (`GameState::working_objects`), and a card outside the battlefield with no characteristic-defining ability is its printed characteristics. A permanent's abilities are read where the layers keep them, not collected; a static ability that copies nothing reads no condition for the copy pass (CR 707); the departures scan nothing while every seat plays; a commander's color identity is read once as the game is set up, and an ability's serialized form is compared with the two-pairs mana once per process; the keyword table and the loop counts hash with the fast hash of the state fingerprints, while a loop's shape keeps SipHash, since the log holds it.
-- Bound: `crates/mtg-testkit/tests/cost/main.rs` counts with dhat the allocations of the first 600 answers of a seeded four-seat bot game as the engine applies them: at most 140 an answer and 135 a priority pass on average (now 133 and 128, with the fresh passes a debug build compares kept layers with). The seats play the fixed synthetic trigger, spell, keyword and plain decks of `mtg-testkit` (`decks.rs`), built from the seed alone, so only an engine change moves the count, never a new corpus card.
+- Method: `cargo run -p mtg-testkit --example priority_digest [games] [family...]` plays seeded games of several deck families at two and four seats, among them those whose cards trigger and replace from other zones than the battlefield, and prints a digest of every decision offered, answer given and event that followed per family.
+- Rules, once per state:
+  - The abilities of the battlefield that every card judged reads (the static abilities that name spells, the rules that let mana be spent as another type) are picked once and kept with the layers, also in a state with nothing to derive (`layers/picked.rs`).
+  - While the options of a decision are worked out, the ways of each card, the mana abilities of each player, the spend traits of each object and the payment of each spell are read once per state of the scope (`faces::remembered`).
+  - The objects, histories and tallies of a state are shared with its clones until one side changes them (`shared_objects.rs`), so a face view or a hypothetical state copies only what it changes. A face view keeps its layers with its state's and drops them with them.
+- Rules, cheapest first: a card with no way to be cast from its zone is judged before anything a way would read (`ways::hindrance_noting`); a price of mana alone reads no mana sources for the objects it takes.
+- Rules, reading only what may work:
+  - An object takes the facts of its card as it is made (`card_facts.rs`: an ability that works outside the battlefield, a characteristic-defining one, on any face or added by a keyword). Replacement gathering, trigger detection and state triggers read only the objects whose abilities may work where they are: every permanent, and a card elsewhere whose facts say so, one that is face down, a permanent's or cast another way, or one the layers hold. They are listed once per state and dropped with the layers (`GameState::working_objects`).
+  - A card outside the battlefield with no characteristic-defining ability is its printed characteristics.
+  - A permanent's abilities are read where the layers keep them, not collected. A static ability that copies nothing reads no condition for the copy pass (CR 707). The departures scan nothing while every seat plays.
+- Rules, once per game, thread or process: a commander's color identity is read as the game is set up; the keywords given to a spell are read once per card; the abilities a keyword adds are built once per thread; the Commander fuzz decks read each corpus card's color identity once per process (`commander_cards.rs`).
+- The keyword table and the loop counts hash with the fast hash of the state fingerprints. A loop's shape keeps SipHash, because the log holds it.
+- Bound: `crates/mtg-testkit/tests/cost/main.rs` counts with dhat the allocations of the first 600 answers of a seeded four-seat bot game as the engine applies them: at most 140 an answer and 135 a priority pass on average. The seats play fixed synthetic decks (`decks.rs`), built from the seed alone, so only an engine change moves the count, never a new corpus card.
 
 ## Bot thought
 
-What a Very Hard bot's thought costs: it thinks until its deadline, so a cheaper answer is a wider search ([bots.md](bots.md), Approach).
+What a Very Hard bot's thought costs: it thinks until its deadline, so a cheaper answer is a wider search ([bots.md](bots.md), Clock).
 
-- Method: the `mtg-testkit` example `thought_cost [games] [positions] [first seed] [iterations]` collects decisions worth a search from seeded four-seat Commander games, thinks a fixed number of rollouts at each and prints a digest of the answers; `--timed SHARE` gives each thought that share of the live clock. Callgrind with `--collect-atstart=no --toggle-collect='thought_cost::thought'` counts the thoughts alone.
-- Measurement (`thought_cost 1 2 0 4`, 12 rollouts of 2,861 answers): 956 M instructions, against 2,510 M with every playout worked out whole; 334 k an answer. Priority options take 27% of it, trigger detection 20%, state-based actions 9%, the layers 8% (982 passes against 2,884) and copying states 1%: playing out is all of a thought, and no part of it stands out. At the live clock a thought plays 2.2 times the rollouts (813 against 363 over nine decisions, 8,700 against 3,500 answers a second), and at half the clock still 1.4 times those of the whole clock before (501 against 363). The same number of rollouts gives the same answers (one digest).
-- Normal (`LEVEL=normal thought_cost 1 400 3`, every decision of a game from turn 9 on): 768 M instructions, against 1,380 M with the options of the window a simulation ends at worked out and a table redealt for questions no simulation answers; one digest.
-- Forecasts of blocks (`brain/fights.rs`): blocks that differ only in which of several like creatures makes them are forecast once. A Hard declaration costs 36.9 M instructions instead of 58.9 with mana rocks in play, 3,692 instead of 6,207 M against a crowd of tokens, 13,667 instead of 17,227 M on a big board; the same blocks.
-- Cause: nothing a playout does is its own; it is engine answers, and most of an answer was worked out before or read by nobody. A copy of a state worked its layers, rules in force and checks out again; every pass from seat to seat made the checks before priority again; most seats of a rollout pass whatever they could do, and their options were worked out; 88% of the passes over the layers gave what the pass before had given; three walks over every card of the game looked for the few that work outside the battlefield.
-- Rules: a copy that changes by events alone keeps what was worked out (`GameState::twin`); the checks before priority hold until an event other than priority's own (`checked.rs`); a search names the windows whose options it reads and the engine offers a pass alone at the others (`Engine::set_reading`, `brain/reading.rs`), except where a loop may be found: none while no seat plays by itself, none at the empty stack a simulation ends at; a window the seat always passes or has no play for and a payment that pays itself redeal no table; the layers stand over an event no effect in play reads (`layers/still.rs`; [engine.md](engine.md), Continuous effects); the triggered abilities that watch, on the battlefield and elsewhere, are listed once per state of the layers (`Watchers`); a pass looks for the statics that work elsewhere once, among the cards whose facts say they may.
-- Bound: `crates/mtg-testkit/tests/game/playout_copies.rs` plays copies that leave options out beside the game rebuilt from its log, event for event; `layers/still.rs` holds how many passes a table of effects takes over ten events and compares every kept result with a fresh one, as each debug build does at every event.
+- Method: the `mtg-testkit` example `thought_cost [games] [positions] [first seed] [iterations]` collects decisions worth a search from seeded four-seat Commander games, thinks a fixed number of rollouts at each and prints a digest of the answers; `--timed SHARE` gives each thought that share of the live clock, `LEVEL=normal` takes another level. Callgrind with `--collect-atstart=no --toggle-collect='thought_cost::thought'` counts the thoughts alone.
+- Measurement (`thought_cost 1 2 0 4`, 12 rollouts of 2,861 answers): 956 M instructions, 334 k an answer, against 2,510 M with every playout worked out whole. Priority options take 27% of it, trigger detection 20%, state-based actions 9%, the layers 8% and copying states 1%: playing out is all of a thought, and no part of it stands out. On the live clock a thought plays 8,700 answers a second against 3,500, so 2.2 times the rollouts.
+- Cause: most of an answer was worked out before or is read by nobody. A copy of a state would work its layers, rules in force and checks out again, every pass from seat to seat would make the checks before priority again, most seats of a rollout pass whatever they could do, and 88% of the passes over the layers give what the pass before gave.
+- Rules:
+  - A copy that changes by events alone keeps what was worked out (`GameState::twin`). The checks before priority hold until an event other than priority's own (`checked.rs`).
+  - A search names the windows whose options it reads and the engine offers a pass alone at the others (`Engine::set_reading`, `brain/reading.rs`), except where a loop may be found: none while no seat plays by itself, none at the empty stack a simulation ends at.
+  - A window the seat always passes or has no play for and a payment that pays itself redeal no table.
+  - The layers stand over an event no effect in play reads (`layers/still.rs`; [engine.md](engine.md), Continuous effects). The triggered abilities that watch are listed once per state of the layers (`Watchers`).
+  - Blocks that differ only in which of several like creatures makes them are forecast once (`brain/fights.rs`): a fifth to two fifths of a Hard declaration on a crowded board.
+- Bound: `crates/mtg-testkit/tests/game/playout_copies.rs` plays copies that leave options out beside the game rebuilt from its log, event for event. `layers/still.rs` holds how many passes a table of effects takes over ten events and compares every kept result with a fresh one, as each debug build does at every event.
 
 ## Playouts
 
 What an engine answer costs where a bot plays its candidate moves out: every instruction saved there is a wider search at the same clock.
 
-- Boards (`mtg_testkit::playout_boards`, four seats each): `big`, late in a game with 48 creatures of every kind, anthems, triggers and Equipment; `tokens`, tokens with counters under anthems; `rocks`, lands and artifacts that make mana, some of them any type another permanent could; `early`, the fifth turn. Four more hold many permanents alike: `swarm`, 75 Goblins whose Krenko makes 300 more at once under two doublers, each with a trigger; `raid`, a Stormsinger that copies the tokens of the turn into an attack on four seats; `sweep`, 100 creatures that die at once under each seat's death trigger; `hoard`, mana rocks and 40 Treasures a seat. Their scripted plays stand in `PlayoutBoard::scripted`.
-- Method: the `mtg-testkit` example `board_cost [board|all] [answers]` plays each board on for 400 answers as a rollout does (`Search::quick`, `Engine::set_reading`). Callgrind with `--collect-atstart=no --toggle-collect='board_cost::play_on'` counts them alone; `CARDS=<file>` keeps the cards of the boards, whose corpus takes callgrind minutes to load. `DIGEST=1` prints a digest of every question, answer and event, which a change that only makes the engine faster keeps, as it keeps the digests of `priority_digest`, `action_cost --digest` and `thought_cost`.
-- Measurement (`board_cost all 400`, M instructions; each row adds its rules to the rows above):
+- Boards (`mtg_testkit::playout_boards`, four seats each; their scripted plays stand in `PlayoutBoard::scripted`):
 
-| | big | tokens | rocks | early |
-| --- | --- | --- | --- | --- |
-| Everything worked out at each event | 2,226 | 3,502 | 1,755 | 342 |
-| Layers of the changed permanents alone, replacement effects kept with them, forecasts that share their state | 1,476 | 1,696 | 1,674 | 342 |
-| No reasons, no list of targets past the first, no lines by hand, one pending question, borrowed characteristics | 997 | 1,067 | 1,067 | 122 |
-| Objects in a sorted list, mana judged only where it can be tapped | 747 | 863 | 858 | 95 |
-| Time before price, cheap filters first | 736 | 839 | 849 | 92 |
-| Layers read through a table of places, a cost judged by the kinds of mana, kinds of mana sought until all are found | 657 | 794 | 666 | 88 |
-| A permanent that reads something for itself alone worked out alone | 613 | 801 | 666 | 88 |
-| What permanents alike share worked out once (the rows below) | 512 | 536 | 585 | 86 |
-| The board as it plays now | 501 | 412 | 584 | 85 |
-| Tokens that come together read once, the mana of sources alike worked out once, snapshots shared by the copies of a state | 504 | 407 | 588 | 86 |
+| Board | What stands there |
+| --- | --- |
+| `big` | late in a game, 48 creatures of every kind, anthems, triggers and Equipment |
+| `tokens` | tokens with counters under anthems |
+| `rocks` | lands and artifacts that make mana, some of them any type another permanent could |
+| `early` | the fifth turn |
+| `swarm` | 75 Goblins whose Krenko makes 300 more at once under two doublers, each with a trigger |
+| `raid` | a Stormsinger that copies the tokens of the turn into an attack on four seats |
+| `sweep` | 100 creatures that die at once under each seat's death trigger |
+| `hoard` | mana rocks and 40 Treasures a seat |
 
-- The boards of many permanents alike (M instructions; `swarm` for 166 answers, `raid` for 55 and, since tokens alike are aimed by one question, 34, the others for 400):
+- Method: the `mtg-testkit` example `board_cost [board|all] [answers]` plays each board on for 400 answers as a rollout does (`Search::quick`, `Engine::set_reading`). Callgrind with `--collect-atstart=no --toggle-collect='board_cost::play_on'` counts them alone; `CARDS=<file>` keeps the cards of the boards, whose corpus takes callgrind minutes to load. `DIGEST=1` prints a digest of every question, answer and event.
+- Measurement (`board_cost all 400`, M instructions; `swarm` for 166 answers, `raid` for 35):
 
-| | swarm | raid | sweep | hoard |
-| --- | --- | --- | --- | --- |
-| Everything asked of each permanent alone | 852 | 603 | 380 | 2,273 |
-| Triggers of one event share what they saw, the loop watch shares its board, tokens alike aimed by one question | 477 | 255 | 187 | 2,259 |
-| State-based actions, legends, protection and control asked only where an event can change them, objects found by place, a way to cast ruled out by the card first | 406 | 240 | 122 | 1,839 |
-| Lists of watchers and replacement effects mended for the objects an event changed | 297 | 207 | 123 | 1,840 |
-| An ability on the stack keeps those lists, a snapshot shares its card | 229 | 193 | 123 | 1,841 |
-| The board as it plays now, `raid` for 35 answers | 224 | 272 | 123 | 1,877 |
-| Tokens that come together read once, the mana of sources alike worked out once, snapshots shared by the copies of a state | 184 | 239 | 123 | 1,776 |
+| | big | tokens | rocks | early | swarm | raid | sweep | hoard |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Everything worked out at each event, for each permanent alone | 2,226 | 3,502 | 1,755 | 342 | 852 | 603 (55 answers) | 380 | 2,273 |
+| With the rules below | 504 | 407 | 588 | 86 | 184 | 239 | 123 | 1,776 |
 
-- Two builds of the same work differ by up to 1% on every board, by which small functions the compiler inlines: a change of that size says nothing.
-- On games as they are dealt the gain is smaller: a thought (`thought_cost 1 2 0 4`, 8 rollouts of 2,600 answers) takes 1,136 M instructions against 1,780 M; a bot game (`action_cost 1 4 0`, 1,552 answers, 32 turns) 779 M, 0.50 M an answer, and 814 M while 322 static abilities of the corpus read everything.
-- An effect whose reads are not named (`still::of_mod`, `of_condition`, `of_amount`: `Reads::ALL`) drops the layers of every permanent at each event: 21 of the 2,999 static abilities of the corpus that change what permanents are read everything, and `layers/still/walk.rs` holds the count. What the log of the turn or the source itself keeps reads `Reads::PAST`: any event may write it, so an effect on its own source alone is worked out alone after each and one on other permanents runs the whole pass.
-- What is left on these boards: the forecast of blocks (34% of `raid`, most of it the damage steps it plays out), the mana options of a board (15% of `swarm` and `hoard`, 13% of `rocks`), what a permanent was as it left (9% of `raid`; most of it the pass over the layers it is the first to read, so noting creatures alike once saves under 3%), whole passes while an effect counts or picks by other permanents (6–8% of `big`, `tokens`, `rocks` and `raid`).
-- Cause: work for what is not there or not asked. Each event that changed one permanent ran the layers whole; the replacement effects in play were gathered for each batch; a card in hand was judged against the mana when it was no time to cast it; the mana a tapped permanent could make was worked out; a cost was judged by naming the permanents that pay it; every legal target was listed to learn that there is one; the pending question was asked again for each card a seat looked at; a line played by hand was looked for in games without one; characteristics were copied to read one of them.
-- Rules: an event that changes a few permanents works out those alone (`still::Left::Except`; [engine.md](engine.md), Continuous effects); what is listed from the layers (watchers, replacement effects, what works outside the battlefield) is kept with them and dropped with them; a check asks what is cheap and rules most out first (the time, the tap, the type), and whether a thing can be done stops at the first way; objects and layers lie in lists sorted by id (`by_id.rs`); a list of what works or watches is mended for the objects an event changed (`layers::lists_but_for`) and made afresh when an effect that reaches others came or went; a check whose answer hangs on the permanents alone stands while an event leaves them (`checked::holds_permanents`); whether anything in a game can set a controller is read off its cards (`card_facts.rs`) before it is asked of the board (`control_watch.rs`); triggers of one event and copies share a card and a snapshot by `Arc`; what a pass over the layers reads of the rules, which sees permanents as printed, is kept apart from the rules in force (`rules::RulesCache`); characteristics are borrowed (`characteristics::borrowed`); a playout is not told why a card cannot be played (`priority::as_playout`).
-- Bound: each debug build compares what is kept with a fresh result at every reading, so the bot games of the `fuzz` families prove it; `layers/changed.rs` holds which events work out one permanent and which all; `tests/game/playout_copies.rs` plays copies that leave options out beside the whole game. `layers/still/walk.rs` plays every static ability of the corpus whose reads are named over a random run of events and compares each reading with a new pass; proptests compare tokens that come together, the mana of random sources under random rules and the copies of a state with the same worked out one by one. The `cost` family of `mtg-testkit` bounds the allocations one more permanent alike adds in a debug build, whose slow twins it counts too: a source of mana 20 an answer, a token 51 and a creature destroyed 7.
+- On games as they are dealt the gain is smaller: a bot game (`action_cost 1 4 0`, 1,552 answers, 32 turns) takes 779 M instructions, 0.50 M an answer.
+- What is left: the forecast of blocks (34% of `raid`, most of it the damage steps it plays out), the mana options of a board (15% of `swarm` and `hoard`, 13% of `rocks`), what a permanent was as it left (9% of `raid`; most of it the first pass over the layers, so noting creatures alike once saves under 3%), whole passes while an effect counts or picks by other permanents (6–8% of `big`, `tokens`, `rocks` and `raid`).
+
+Rules:
+
+- **Changed permanents alone**: an event that changes a few permanents works out those alone (`still::Left::Except`; [engine.md](engine.md), Continuous effects). An effect names what it reads: one whose reads are not named (`still::of_mod`, `of_condition`, `of_amount`: `Reads::ALL`) drops the layers of every permanent at each event. 21 of the 2,999 static abilities of the corpus that change what permanents are read everything, and `layers/still/walk.rs` holds the count. What the log of the turn or the source itself keeps reads `Reads::PAST`: any event may write it, so an effect on its own source alone is worked out alone after each and one on other permanents runs the whole pass.
+- **Lists kept with the layers**: watchers, replacement effects and what works outside the battlefield are kept with the layers and dropped with them. Such a list is mended for the objects an event changed (`layers::lists_but_for`) and made afresh when an effect that reaches others came or went.
+- **Cheapest question first**: a check asks what is cheap and rules most out first (the time, the tap, the type), and whether a thing can be done stops at the first way.
+- **Checks that stand**: a check whose answer hangs on the permanents alone stands while an event leaves them (`checked::holds_permanents`). Whether anything in a game can set a controller is read off its cards (`card_facts.rs`) before it is asked of the board (`control_watch.rs`).
+- **Sharing**: triggers of one event and copies of a state share a card and a snapshot by `Arc`; characteristics are borrowed (`characteristics::borrowed`); tokens that come together are read once and the mana of sources alike is worked out once.
+- **Order**: objects and layers lie in lists sorted by id (`by_id.rs`).
+- **Rules as printed**: what a pass over the layers reads of the rules, which sees permanents as printed, is kept apart from the rules in force (`rules::RulesCache`).
+- **No reasons**: a playout is not told why a card cannot be played (`priority::as_playout`).
+
+Bound: each debug build compares what is kept with a fresh result at every reading, so the bot games of the `fuzz` families prove it.
+
+- `layers/changed.rs` holds which events work out one permanent and which all. `layers/still/walk.rs` plays every static ability of the corpus whose reads are named over a random run of events and compares each reading with a new pass. A second walk puts what looks at cards elsewhere beside cards that measure hands, lands and life totals there.
+- `tests/game/playout_copies.rs` plays copies that leave options out beside the whole game. Proptests compare tokens that come together, the mana of random sources under random rules and the copies of a state with the same worked out one by one.
+- The `cost` family of `mtg-testkit` bounds the allocations one more permanent alike adds in a debug build, whose slow twins it counts too: a source of mana 20 an answer, a token 51 and a creature destroyed 7.
 
 ## Paying on a crowded board
 
@@ -148,8 +211,19 @@ What an engine answer costs where a bot plays its candidate moves out: every ins
 What a game costs on boards past anything a table reaches by hand (`mtg_testkit::stress`): counts of the whole board on every permanent, a sweep of hundreds of tokens under sixteen Coats of Arms, hundreds of triggers at once, a stack of sixty questions, copies of copies, an Aura on every creature.
 
 - Method: `cargo run --release -p mtg-protocol --example stress_table all 200 20` plays 20 answers with 4 seats of 200 permanents each and prints the mean and the slowest of every stage; batches are those of all four seats and a spectator. `BOTS=6` adds a Very Hard bot told to stop after 0.5 s.
-- Measurement (4 cores, half of them busy; mean and slowest answer, slowest batches, catch-up of a seat that joins, at 200 permanents a seat): mixed 92 and 285 ms, 404 ms, 1.4 s; tokens 186 ms and 3.5 s (the sweep), 3.4 s, 3.0 s; triggers 69 ms and 1.1 s (30,605 events), 228 ms, 247 ms; stack 1 and 2 ms, 24 ms, 52 ms; copies 59 and 212 ms, 241 ms, 1.6 s; Auras 13 and 63 ms, 220 ms, 195 ms. The view of one seat takes at most 52 ms. Memory peaks at 430 MB, 890 MB with the 30,605 events. At 400 a seat the mixed board takes 476 ms and 1.5 s, 1.1 s and 4.3 s. A Very Hard bot stops at most 1.6 s after its time.
-- Measurement of the kept views and layers (`stress_table all 60 6`, against views and layers worked out whole, mean answer and mean batches): mixed 4.0 against 5.3 ms, 12 against 30 ms; tokens 2.0 against 3.6 ms, 10 against 28 ms; triggers 12 against 23 ms, 7 against 20 ms; stack 0.9 against 1.5 ms, 4 against 14 ms; Auras 1.3 against 2.0 ms, 14 against 28 ms; copies 51 against 67 ms, 260 against 265 ms: a pass there takes 47 M instructions, four fifths of it the cards of every zone that each Maskwood Nexus and Arcane Adaptation picks for itself.
+- Measurement at 200 permanents a seat (4 cores, half of them busy):
+
+| Board | Answer, mean and slowest | Slowest batches | Catch-up of a seat that joins |
+| --- | --- | --- | --- |
+| mixed | 92 and 285 ms | 404 ms | 1.4 s |
+| tokens | 186 ms and 3.5 s (the sweep) | 3.4 s | 3.0 s |
+| triggers | 69 ms and 1.1 s (30,605 events) | 228 ms | 247 ms |
+| stack | 1 and 2 ms | 24 ms | 52 ms |
+| copies | 59 and 212 ms | 241 ms | 1.6 s |
+| Auras | 13 and 63 ms | 220 ms | 195 ms |
+
+- The view of one seat takes at most 52 ms. Memory peaks at 430 MB, 890 MB with the 30,605 events. At 400 a seat the mixed board takes 476 ms and 1.5 s, 1.1 s and 4.3 s. A Very Hard bot stops at most 1.6 s after its time.
+- Kept views and layers take a quarter to a half off the mean answer and halve the batches (`stress_table all 60 6`). On the board of copies they save little: a pass there takes 47 M instructions, four fifths of it the cards of every zone that each Maskwood Nexus and Arcane Adaptation picks for itself.
 - Rules: a pass over the layers keeps the counts it makes and the sets its effects apply to until an effect writes what they read; what is worked out of one state is kept for all viewers of a batch; a tax and a chapter ability are looked up at the permanents that have them; the stack forecast gives up past `MAX_WORK` ([engine.md](engine.md), Continuous effects, Stack forecast).
 - Limits: a sweep works the layers out once for each death, so 680 deaths under sixteen Coats of Arms take several seconds; one action that sets off 30,000 events makes a message of 18 MB. The server gives a game's work up at its limit ([server.md](server.md), Game work) and the state before the action holds.
 - Bound: `crates/mtg-protocol/tests/it/crowded_boards.rs` holds every stage on all six boards under a third of that limit in a debug build and restores each game; `crates/mtg-engine/src/layers/crowd.rs` holds the kept counts and sets equal to those made afresh.
@@ -158,9 +232,13 @@ What a game costs on boards past anything a table reaches by hand (`mtg_testkit:
 
 How long a move waits for the database: the append of its events and the records of its game.
 
-- Measurement: on the live database over 5 days, 537 `COMMIT`s of the log took over 1 s (mean 1.32 s, max 3.56 s); the statements before them take milliseconds. On a local Postgres whose flush takes 400 ms longer, a flushed commit takes 402 ms and one that does not wait 0.02 ms; 8 small committing writers beside the appends do not change them (p50 1.1 ms, p99 5.6 ms), a writer of 3 MB rows does (p99 644 ms, max 717 ms) and so does a checkpoint (max 408 ms).
+- Measurement: on the live database over 5 days, 537 `COMMIT`s of the log took over 1 s (mean 1.32 s, max 3.56 s); the statements before them take milliseconds. On a local Postgres whose flush takes 400 ms longer, a flushed commit takes 402 ms and one that does not wait 0.02 ms. Eight small committing writers beside the appends do not change them (p99 5.6 ms); a writer of 3 MB rows does (p99 644 ms) and so does a checkpoint (max 408 ms).
 - Cause: a commit that waits, waits for the WAL flush, and the flush for the replicated volume (Longhorn). A commit that does not wait still needs room in `wal_buffers` (4 MB here): while a flush runs and the buffers are full, it waits for that flush.
-- Rules: the writes of a game run `SET LOCAL synchronous_commit TO OFF` (`pg_store::unflushed`): the log's appends and take-backs, joins, lobby decks and teams, the start, and the server's own verdict on a card that failed. Only the result, an admin's end and a failure wait, each after the table has the last events ([server.md](server.md), Persistence, names what each may lose). The games have connections of their own (`GAME_CONNECTIONS`), so a page that holds the others stops no move. What the server writes beside the games comes in small rows (read-backs 200 a statement). An append of 100 ms or more is logged with its share of connection, statements and commit.
+- Rules:
+  - The writes of a game run `SET LOCAL synchronous_commit TO OFF` (`pg_store::unflushed`): the log's appends and take-backs, joins, lobby decks and teams, the start, and the server's own verdict on a card that failed. Only the result, an admin's end and a failure wait, each after the table has the last events ([server.md](server.md), Persistence, names what each may lose).
+  - The games have connections of their own (`GAME_CONNECTIONS`), so a page that holds the others stops no move.
+  - What the server writes beside the games comes in small rows (read-backs 200 a statement).
+  - An append of 100 ms or more is logged with its share of connection, statements and commit.
 - Bound: `crates/mtg-server/tests/it/pg_records.rs` notes the commit mode of every write of a whole bot game by a trigger: only the one that finishes it waits; with that write held for a second the table still sees the last move at once, and `GameOver` only after it. `pg_store.rs` there checks that a plain write on the same connection still waits.
 - Proposed for the cluster: `wal_buffers` of 64 MB, so an append finds room while a flush runs, and `max_wal_size` with `checkpoint_completion_target` 0.9 set so checkpoints come by time and spread out.
 
@@ -168,43 +246,46 @@ How long a move waits for the database: the append of its events and the records
 
 What a move's views cost (every viewer's view of the state before and after the move, `project_events`) and what its passes for seats read to decide (`Running::skip_idle`).
 
-- Measurement: `move_load` with `GAMES=1 MOVES=200 WORKERS=1` under callgrind (164 moves, four viewers): 3.9 M instructions a move for the views, the passes for seats 4.0 M, the question after the answer 5.1 M (Questions), the answer 1.1 M. Two thirds of the views' work is gone against views built whole for each viewer before and after the move (12.9 M): what the last batch showed is the state before this one, and three of four viewers read the same words on nearly every object. Median move 3.2 ms against 6.9, mean 5.2 against 9.0; views 1.3 ms against 4.3 (240 moves, two runs of each in turn, load 4).
-- Boards of many permanents alike (`mtg-protocol` example `board_views [board|all] [answers]`, the boards of Playouts seen by four seats and a spectator; it prints a digest of every message): an object that equals an earlier one of its message in all but its id crosses the wire as `{id, like}`, a token's event has no definition and a trigger's cause no snapshots, which the page does not read.
+- Measurement: `move_load` with `GAMES=1 MOVES=200 WORKERS=1` under callgrind (164 moves, four viewers): 3.9 M instructions a move for the views, the passes for seats 4.0 M, the question after the answer 5.1 M ([Questions](#questions)), the answer 1.1 M. Views built whole for each viewer before and after the move take 12.9 M. Median move 3.2 ms, mean 5.2; views 1.3 ms (240 moves, load 4).
 
-| | swarm | raid | sweep |
-| --- | --- | --- | --- |
-| Largest message, each object whole | 678 kB | 232 kB | 131 kB |
-| Largest message, what is alike once | 292 kB | 195 kB | 89 kB |
-| All messages of the board, each object whole | 7,814 kB | 6,038 kB | 8,224 kB |
-| All messages of the board, what is alike once | 5,886 kB | 5,567 kB | 7,849 kB |
+Rules:
 
-  Making the views takes the same instructions within 0.4% (5,589 M on `swarm`, 2,392 M on `raid`, 4,237 M on `sweep`). The page drops a frame over 1,048,576 characters (`MAX_FRAME_CHARS`), which the largest message is far from.
-- The mana a seat can make now (`mana_tally.rs`) is 95% of the views of a hoard of 40 Treasures a seat when the solver is asked for one mana more at a time and for every seat after each move (4,518 M instructions for the views of 12 answers). `mana_tally/reach.rs` asks for the most the sources could make first and keeps the last 32 answers of a thread by what was asked, which leaves 435 M; a debug build compares both with the search upwards.
-- Kept views: the actor keeps what each viewer saw at the end of the last move with the state it was seen in (`KeptViews`) and the next batch starts from it; a cut of the log, a snapshot or a state that is not the one kept forgets it. A viewer that joins is built whole.
-- Shared views: the view of an object says while it is built whether anything in it asked who looks (`Sight::viewer`); one that did not is every viewer's (`OpenViews`), one that did is built for each. What a view hangs on is found by reading, not listed by hand.
-- Rules: the words of an ability depend on the ability alone, so the views word each ability once per server (`wording_memo.rs`, by value, at most 16,384 kept for each writer): a move words only the abilities no earlier view showed, where wording them anew for each view took 72 renders and 271 M instructions a move. The stack forecast is worked out once per state (`forecast_cache.rs`). A pass reads only what it decides on: the key of the ability on top of the stack (`AutoYield::of`) and the name of a trigger's source (`ObjectView::name_of`) are read off the object as a spectator's view shows them (its name, its source and its words, which the views keep), without building that view, and only for a seat that holds a yield or a rule; a decision's automatic answer is worked out once for its verdict and its pass. Building the spectator's whole view instead takes 6.6 M instructions a key and works out forecasts no view shows (50 a run instead of 1).
-- Bound: `crates/mtg-protocol/tests/it/view_wordings.rs` plays seeded four-seat Commander bot games: the batch of every move and every viewer's whole view after it are byte-identical with the words kept and worded afresh; the opening words at most 40 abilities, a later move at most 12 and the later moves at most 0.5 a move. `crates/mtg-protocol/tests/it/pass_reads.rs` checks every key and name of seeded games of Commander decks, triggered abilities and face-down creatures against the whole views and counts no view or forecast built for them (`object_views_built`), and `crates/mtg-server/src/running/pass_reads.rs` plays seeded games through the passes while every seat yields and holds rules: they build no object view and work out no forecast. `crates/mtg-protocol/tests/it/kept_views.rs` holds the batches of steady, joining and forgotten viewers byte-identical with views built afresh, and the object views a batch builds under 55% of those.
-- Watched sides: each side somebody watches is one viewer more, however many sit there (`Seats::followed`), and one nobody watches costs nothing. `WATCH=6 SIDES=4` lets six spectators of `move_load` sit on four sides, `TURN=8` moves them on every eight moves and times the first view from there. A four-seat game of 200 moves on a busy four-core machine, development build, the views of a move at the median (range of three runs): without a spectator 10 ms (6 to 20) where the code before sides takes 16 ms (11 to 26), one spectator 16 ms (9 to 20), six on four sides 18 ms (11 to 40); processor time of the whole run, in the same order, 45, 40, 45 and 47 s. The runs differ more than the cases do, so they show no cost of the first case and a bounded one of the last. The first view of a new side stands after 92 ms at the median of 16, 192 ms at the slowest. The first view of a new side is made at the next message of the actor, not at the next move.
+- **Kept views**: what the last batch showed is the state before this one. The actor keeps what each viewer saw at the end of the last move with the state it was seen in (`KeptViews`) and the next batch starts from it; a cut of the log, a snapshot or a state that is not the one kept forgets it. A viewer that joins is built whole.
+- **Shared views**: three of four viewers read the same words on nearly every object. The view of an object says while it is built whether anything in it asked who looks (`Sight::viewer`); one that did not is every viewer's (`OpenViews`), one that did is built for each. What a view hangs on is found by reading, not listed by hand.
+- **Words once**: the words of an ability depend on the ability alone, so the views word each ability once per server (`wording_memo.rs`, by value, at most 16,384 kept for each writer). Wording them anew for each view takes 271 M instructions a move. The stack forecast is worked out once per state (`forecast_cache.rs`).
+- **Passes read only what they decide on**: the key of the ability on top of the stack (`AutoYield::of`) and the name of a trigger's source (`ObjectView::name_of`) are read off the object as a spectator's view shows them, without building that view, and only for a seat that holds a yield or a rule. Building the whole view instead takes 6.6 M instructions a key and works out forecasts no view shows. A decision's automatic answer is worked out once for its verdict and its pass.
+- **Alike once on the wire**: an object that equals an earlier one of its message in all but its id crosses as `{id, like}`; a token's event has no definition and a trigger's cause no snapshots, which the page does not read. The largest message of a `swarm` falls from 678 to 292 kB, of a `raid` from 232 to 195 kB, of a `sweep` from 131 to 89 kB (`mtg-protocol` example `board_views [board|all] [answers]`, the boards of [Playouts](#playouts) seen by four seats and a spectator; it prints a digest of every message). The page drops a frame over 1,048,576 characters (`MAX_FRAME_CHARS`).
+- **Mana a seat can make** (`mana_tally.rs`): `mana_tally/reach.rs` asks for the most the sources could make first and keeps the last 32 answers of a thread by what was asked. On a hoard of 40 Treasures a seat this takes a tenth of asking the solver for one mana more at a time (435 M against 4,518 M instructions for the views of 12 answers); a debug build compares both.
+- **Watched sides**: each side somebody watches is one viewer more, however many sit there (`Seats::followed`), and one nobody watches costs nothing. The first view of a new side is made at the next message of the actor, not at the next move, and stands after 92 ms at the median, 192 ms at the slowest. `WATCH=6 SIDES=4` lets six spectators of `move_load` sit on four sides, `TURN=8` moves them on every eight moves and times the first view from there.
+
+Bound, all over seeded games:
+
+- `crates/mtg-protocol/tests/it/view_wordings.rs`: the batch of every move and every viewer's whole view after it are byte-identical with the words kept and worded afresh; the opening words at most 40 abilities, a later move at most 12 and the later moves at most 0.5 a move.
+- `crates/mtg-protocol/tests/it/pass_reads.rs` checks every key and name against the whole views and counts no view or forecast built for them (`object_views_built`); `crates/mtg-server/src/running/pass_reads.rs` holds the same while every seat yields and holds rules.
+- `crates/mtg-protocol/tests/it/kept_views.rs` holds the batches of steady, joining and forgotten viewers byte-identical with views built afresh, and the object views a batch builds under 55% of those.
 
 ## Judging
 
 What judging every card costs (`coverage --all`, `analyze_with`): each card is compiled, and compiled rules are read back against the printed text (`proposal::differing`) as the server decides them.
 
-- Measurement: the `mtg-cli` example `checker_cost --only judge` under `perf stat`, less a `--setup` run of the same build (8 G); callgrind on one card in 100 (`--every 100`). The 32,643 Commander cards of the Oracle Cards download take 0.72 T instructions and 93 s (load 30–59), and 6.60 T and 1,267 s (load 29–89) without the rules below; the writers take 80% of it, and 15,205 of the 31,054 compiled abilities equal one written before (21% of the writers' time).
-- Cause: the readers compare a clause with every wording of their tables (about 940 comparisons a clause), so normalizing both texts of each comparison afresh (`same_text`, `same_written_text`) is 80% of judging, and of compiling; reading a card back compiles it again, and the pairer's shared sentences write both abilities again.
-- Rules: a text's normal form is kept per thread for each way of comparing (`tokens/forms.rs`, at most 65,536 texts each, more than the wordings of any one ability, emptied when full); `compile` keeps its last card per thread, so the read-back reuses the clauses the judgment compiled; a rules file that plays is judged without compiling its card; the pairer's shared sentences take the wordings it keeps (Precon views); the predefined tokens load once per run.
-- A writer that looks a wording up in the list of an ability asks first whether it changed it (`rk4_all_creatures`), or adds through `distinct.rs`: read through once for each wording, a list of 98,310 wordings takes 57 s, else 15 s.
-- The pairer keeps the wordings of the last abilities per thread (`proposal/lately.rs`, 64 abilities and 65,536 wordings at most), since a proposal, its merge and the card that comes out hold mostly the same ones, and its passes share one list. The writers ask whether a text holds a word before they set up a search for it (`seek.rs`).
+- Measurement: the `mtg-cli` example `checker_cost --only judge` under `perf stat`, less a `--setup` run of the same build (8 G); callgrind on one card in 100 (`--every 100`). The 32,643 Commander cards of the Oracle Cards download take 0.72 T instructions and 93 s (load 30–59), and 6.60 T without the rules below. The writers take 80% of it, and 15,205 of the 31,054 compiled abilities equal one written before (21% of the writers' time).
+- Cause: the readers compare a clause with every wording of their tables (about 940 comparisons a clause), so normalizing both texts of each comparison afresh (`same_text`, `same_written_text`) would be 80% of judging, and of compiling; reading a card back compiles it again, and the pairer's shared sentences write both abilities again.
+- Rules:
+  - A text's normal form is kept per thread for each way of comparing (`tokens/forms.rs`, at most 65,536 texts each, more than the wordings of any one ability, emptied when full).
+  - `compile` keeps its last card per thread, so the read-back reuses the clauses the judgment compiled. A rules file that plays is judged without compiling its card. The predefined tokens load once per run.
+  - The pairer keeps the wordings of the last abilities per thread (`proposal/lately.rs`, 64 abilities and 65,536 wordings at most), because a proposal, its merge and the card that comes out hold mostly the same ones. Its shared sentences take the wordings it keeps ([Precon views](#precon-views)), and its passes share one list.
+  - The writers ask whether a text holds a word before they set up a search for it (`seek.rs`).
+  - A writer that looks a wording up in the list of an ability asks first whether it changed it (`rk4_all_creatures`), or adds through `distinct.rs`: read through once for each wording, a list of 98,310 wordings takes 57 s, else 15 s.
 - Bound: `scripts/judge-diff.sh [BASE] [--every N]` builds `checker_cost` at the base and in the working tree, the base in a target directory of its own, judges every card with both and compares, card by card, the rules source, state, blockers and rules digest and the read-back verdict and wording of every clause; run it after a change to the comparisons, the pairing or the judge.
 
 ## Cards to read
 
 What the drafts that wait for a reader cost the server: `GET /api/reads` (asked for the badge on every page), `GET /api/reads/bulk`, a start and a changed row.
 
-- Measurement: the `mtg-cli` example `read_cost` reads the 4,025 drafts of the repository back as the lists ask it, one in 13 (310 drafts, 4 idle cores, two runs each in turn). Read back for each question they take 72 and 80 CPU-s and 22 and 26 s on every core; read back once, 50 and 50 CPU-s and 13 and 14 s, a draft from under a millisecond to 7 s (Caustic Bronco). With the read-backs held, the 310 are decided in 0.04 s on one thread and the report of a deck of a hundred of them takes 2 ms. Every verdict and wording is the same.
-- Cause: a draft's state, its shown clauses and its bulk clauses each wrote every wording of its abilities again, in the request, on one thread; one changed row threw the whole list away, and nothing outlived the process.
-- Rules: a read-back hangs on the rules, the printed card and the sources of the card crates, so it is made once and kept under a digest of the three: in one table for every library of a process (`mtg_cards::read_backs`, at most `MOST_READ_BACKS`) and in the table `read_backs` for every process ([server.md](server.md), Judging), which the server of a release and the job after it fill. A library built again takes over the decision on each card whose compiled row, draft and verdicts are the same. One run judges the waiting drafts for every request, on at most a quarter of the cores; a list answers with what is judged and how many are to come.
-- Allocator: over a quarter of a read-back's time is `malloc`, `free` and the moves between them, spread over a hundred writers (no function has 10% of its own), so the server, `mtg-cli` and its tests run on mimalloc: 43.6 instead of 57.1 CPU-s for one draft in 300 and 4.1 instead of 5.3 for the states of one in 130 (three runs each), the most memory held 345 instead of 337 MB. The drafts checker test, whose slowest drafts search texts, gains 7% (1,611 instead of 1,725 CPU-s side by side on a slower machine). Test builds optimise the allocator too (`Cargo.toml`): unoptimised it gains nothing.
+- Measurement: the `mtg-cli` example `read_cost` reads the drafts of the repository back as the lists ask it. One in 13 of 4,025 (310 drafts, 4 idle cores) takes 50 CPU-s and 13 s on every core, a draft from under a millisecond to 7 s (Caustic Bronco). With the read-backs held, the 310 are decided in 0.04 s on one thread and the report of a deck of a hundred of them takes 2 ms.
+- **Read-backs** hang on the rules, the printed card and the sources of the card crates, so each is made once and kept under a digest of the three: in one table for every library of a process (`mtg_cards::read_backs`, at most `MOST_READ_BACKS`) and in the table `read_backs` for every process ([server.md](server.md), Judging), which the server of a release and the job after it fill. A library built again takes over the decision on each card whose compiled row, draft and verdicts are the same.
+- **Lists**: one run judges the waiting drafts for every request, on at most a quarter of the cores; a list answers with what is judged and how many are to come.
+- **Allocator**: over a quarter of a read-back's time is `malloc`, `free` and the moves between them, spread over a hundred writers (no function has 10% of its own), so the server, `mtg-cli` and its tests run on mimalloc: 43.6 instead of 57.1 CPU-s for one draft in 300, the most memory held 345 instead of 337 MB. Test builds optimize the allocator too (`Cargo.toml`): unoptimized it gains nothing.
 - Bound: `crates/mtg-server/src/judging/tests.rs` counts read-backs: a second server on the same database makes none, a verdict none, a changed draft or compiled row one; two requests start one run and a list never waits for a draft that is held up; judging runs on at most a quarter of the cores. `mtg_cards::read_backs` holds a kept read-back equal to one made afresh, and `crates/mtg-cards/tests/it/decisions.rs` the decisions taken over equal to a fresh library's.
 
 ## Card memory
@@ -212,17 +293,17 @@ What the drafts that wait for a reader cost the server: `GET /api/reads` (asked 
 What the card jobs hold at their peak: the post-release Job runs `compile --all` and `coverage --all --snapshot` under a 2 GiB limit, the daily `refresh` runs under 4 GiB (`docs/deploy.md`).
 
 - Measurement: `scripts/card-memory.sh [--refresh]` fills a scratch database from the cache and prints the peak resident memory of each job (GNU time); it fails when one is over `MTG_MEMORY_LIMIT_MIB` (1,024). On the full card set (32,654 Commander cards, 17,289 compiled rows, 6,624 drafts, 24 cores): `compile --all` 459 MiB, `coverage --all --snapshot` 437 MiB, `refresh --force` with every row stale 532 MiB.
-- Cause: reading a draft back (its writers' wordings) holds up to 120 MiB at once (Nylea's Presence). A drafts check that reads every draft back on every core and on a copy of the library, only to learn whether the draft loads, peaks at 719 MiB on 4 threads and about 1 GiB on 24 to 96; `compile --all` with it peaks at 1,130 MiB.
-- Rules: the drafts check decides whether a draft loads from its rules and proof alone, which is all that decides it (`Library::drafts_left_out`, one row at a time, no copy of the library); it then peaks at 514 MiB on 4 threads and 521 MiB on 24, so the cores of a node barely count. `compile` writes each batch of 500 rows once it is full and never holds every compiled row. Each card job stays under 1 GiB.
+- Cause: reading a draft back (its writers' wordings) holds up to 120 MiB at once (Nylea's Presence). A drafts check that reads every draft back on every core and on a copy of the library, only to learn whether the draft loads, peaks at about 1 GiB on 24 to 96 threads.
+- Rules: the drafts check decides whether a draft loads from its rules and proof alone, which is all that decides it (`Library::drafts_left_out`, one row at a time, no copy of the library), so the cores of a node barely count (514 MiB on 4 threads, 521 MiB on 24). `compile` writes each batch of 500 rows once it is full and never holds every compiled row. Each card job stays under 1 GiB.
 - Bound: `scripts/card-memory.sh` after a change to the compiler, the drafts or the writers; `partial_draft` checks that the rows left out without the library are those `with_drafts` leaves out, whatever they read back as, and `compile::rows_written_in_small_batches_are_the_rows_written_at_once` the batches.
 
 ## Questions
 
 What the first question an ability asks costs: the clause it marks in the ability's words (`compile/read/render/asked.rs`).
 
-- Measurement: the slowest answers of seeded bot games take at most 10.7 ms in the engine (`slow_answers`, 109 events) and 9 ms with up to three events, while moves with a handful of events took 100 to 300 ms: all of it is the `asking` stage of the move (`mtg_server::moves`). One clause takes 134 M instructions on average and up to seconds: of a fourteenth of the corpus and the drafts (`words_cost --asked`, 2,178 abilities, 2 at a time), 223 take over 100 ms for all their clauses, 99 over 250 ms and 26 over a second (Wakanda Forever, Stay Hidden, Stay Silent, Domri Rade).
-- Cause: the clause is found by writing the whole ability again with a stand-in for the effect that asks, for up to four widths and two stand-ins, each write bounded alone (`MOST_WORK`); the words were kept per thread, and the pool's idle threads end after 10 s, so a move after a long thought worded again what an earlier one had.
-- Rules: words and clauses are kept for the whole server (`wording_memo.rs`). With 30 s of looking at the opening hands (`move_load` with `LOOK_MS=30000`) the slowest question takes 32 ms instead of 124 and the mean 0.3 ms instead of 2.0 (240 moves, one run each, load 9). As a game begins one thread words the cards of its decks and the clauses of every effect that may ask (`words_ahead.rs`, `word_card`), at most 2 s a card and one game at a time; a move that comes first words what it needs itself.
+- Measurement: the slowest answers of seeded bot games take at most 10.7 ms in the engine (`slow_answers`, 109 events), while the `asking` stage of a move (`mtg_server::moves`) can take 100 to 300 ms with a handful of events. One clause takes 134 M instructions on average and up to seconds: of 2,178 abilities (`words_cost --asked`), 223 take over 100 ms for all their clauses, 99 over 250 ms and 26 over a second (Wakanda Forever, Stay Hidden, Stay Silent, Domri Rade).
+- Cause: the clause is found by writing the whole ability again with a stand-in for the effect that asks, for up to four widths and two stand-ins, each write bounded alone (`MOST_WORK`).
+- Rules: words and clauses are kept for the whole server (`wording_memo.rs`), not per thread, because the pool's idle threads end after 10 s and a move after a long thought would word everything again. As a game begins one thread words the cards of its decks and the clauses of every effect that may ask (`words_ahead.rs`, `word_card`), at most 2 s a card and one game at a time; a move that comes first words what it needs itself. With 30 s of looking at the opening hands (`move_load` with `LOOK_MS=30000`) the slowest question takes 32 ms and the mean 0.3 ms, against 124 and 2.0 without.
 - Limits: keeping the writers' tables from one stand-in to the next takes 27% off, but changes the clause of some cards, since what a writer gives hangs on which ones wrote before it.
 - Bound: `wording_memo.rs` holds that a second thread words nothing the first did, and `words_ahead.rs` that every card of two games is found worded.
 
@@ -230,43 +311,32 @@ What the first question an ability asks costs: the clause it marks in the abilit
 
 What handing each move to the game pool costs ([server.md](server.md), Game work).
 
-- Measurement: `move_load` with `GAMES=2 MOVES=400` (560 moves, 4 seats, `profiling` build, 4 cores, load 1 to 1.5), three runs each, alternating. Median move with the pool 9.8, 8.5 and 8.4 ms, on the runtime's workers 9.4, 9.1 and 8.7 ms; engine 1.5 to 1.7 ms against 1.6 to 1.7 ms, views 4.1 to 4.7 ms against 4.4 to 4.8 ms. The difference is below the noise.
+- Measurement: `move_load` with `GAMES=2 MOVES=400` (560 moves, 4 seats, `profiling` build, 4 cores, load 1 to 1.5): the median move takes 8.4 to 9.8 ms with the pool and 8.7 to 9.4 ms on the runtime's workers, so the difference is below the noise.
 - Giving up: the loops that can run long (an event folded, an internal step, a pass over the layers, trigger detection, the mana searches, the writers) ask whether the work around them was given up and leave it by unwinding (`mtg_core::halt`), so its thread ends and a bot's search gives its slot back at its deadline, also inside an engine step. The question reads the flags and the clock every eighth time; it is 0.03% of a thought's instructions.
-- Bound of it: `tests/game/halted_moves.rs` gives up answers on crowded boards at several moments and plays them again; `game_pool.rs` and `bots.rs` hold that a work and a search given up end and free their slot.
 - Rules: the engine's state is copy-on-write and the kept copy leaves the log out (`Engine::without_log`), so the length of the game does not enter its cost.
+- Bound: `tests/game/halted_moves.rs` gives up answers on crowded boards at several moments and plays them again; `game_pool.rs` and `bots.rs` hold that a work and a search given up end and free their slot.
 
 ## Profile
 
-Where the time goes, ranked. Each number names its command; a wall time carries the load (`uptime`, 24 cores) it ran under.
+How to measure each part, and what is slowest. A wall time carries the load (`uptime`, 24 cores) it ran under.
 
 - Method: instruction counts (`perf stat -e instructions:u`, less a `--setup` run that only loads the cards and builds the decks), allocation counts (dhat) and call counts, which hold under load; callgrind gives the share of each function. The examples build as release code with line tables: `cargo build --profile profiling -p <crate> --example <name>`.
 - Engine: `scripts/profile.sh engine [games] [seats] [seed]` prints the instructions per answer of the `mtg-testkit` example `action_cost` (seeded Commander bot games; its `--invariants` adds the checks of the test games, 28% more instructions); the example `action_allocs` prints allocations per answer and their sites. Shares: `valgrind --tool=callgrind --collect-atstart=no --toggle-collect='*play_game_with_bots*' target/profiling/examples/action_cost 1 4 0`, then `scripts/profile.sh top <file>` and `calls <file> <regex>`.
-- Server: the game actor times the stages of each move (engine, asking, views, append, records, announce) and logs them at debug under `mtg_server::moves`; a move over `SLOW_MOVE` (250 ms) is a `slow move` warning (`crates/mtg-server/tests/it/slow_moves.rs`). The `mtg-server` example `move_load` (`GAMES`, `MOVES`, `WORKERS`) plays four-seat bot games through the actors on the local Postgres and prints each stage's mean, p50, p95 and share, and the serialisation per message.
+- **Server, `slow move`**: the game actor times the stages of each move (engine, asking, views, append, records, announce) and logs them at debug under `mtg_server::moves`; a move over `SLOW_MOVE` (250 ms) is a `slow move` warning (`crates/mtg-server/tests/it/slow_moves.rs`). Look at its longest stage first: engine in [Game work](#game-work), asking in [Questions](#questions), views in [Move views](#move-views), append in [Game writes](#game-writes). The `mtg-server` example `move_load` (`GAMES`, `MOVES`, `WORKERS`) plays four-seat bot games through the actors on the local Postgres and prints each stage's mean, p50, p95 and share, and the serialisation per message.
 - Checker: the `mtg-cli` example `checker_cost` compiles every Commander-legal card of the Oracle Cards download, judges them all and times every ability's writers (`written_variants`); `--only compile|judge|write` runs one phase, `--every N` takes a slice for callgrind, `--setup` only loads the cards and `--dump FILE` writes every verdict (`scripts/judge-diff.sh`).
-- Writers: the `mtg-cards` example `words_cost OUT.tsv [--limit SECONDS] [--jobs N] [--only SLUG,SLUG]` times every ability of the corpus and the drafts in worker processes and prints per ability the wordings, the distinct ones and a hash of them sorted and in order; two outputs with equal hashes word every card alike. The 25,897 abilities take 10 minutes of CPU, 3 over ten seconds each (Spinal Embrace 31 s, Reno and Rude 19 s, Jor Kadeen 12 s) and 74 over one.
+- Writers: the `mtg-cards` example `words_cost OUT.tsv [--limit SECONDS] [--jobs N] [--only SLUG,SLUG]` times every ability of the corpus and the drafts in worker processes and prints per ability the wordings, the distinct ones and a hash of them sorted and in order; two outputs with equal hashes word every card alike. The 25,897 abilities take 10 minutes of CPU, 3 over ten seconds each and 74 over one.
 - Web: `MTG_PROFILE=1 pnpm exec vitest run src/features/table/updateProfile.test.tsx` prints the commits, rendered and whole-tree milliseconds and CPU milliseconds of each kind of game update at 4 and 12 seats of 40 permanents (a tap, a step and an answer commit the table once, a decision twice: its words come in a deferred commit; no update sets off a nested one), and the same with `renders.test.tsx` prints the components each question draws; `web/bench/speed.mjs` times the built client (Web client); `pnpm build` gives the chunk sizes `bundleBudget.test.ts` holds.
 - Tests: `scripts/profile.sh tests` ranks the binaries of the last gate and full runs and the slowest tests on record (`~/.cache/mtg-check`), slow-list entries marked; `cargo test --workspace --no-run --timings` times each compile unit.
 
-| # | Finding | Measure | Command | Line |
-| --- | --- | --- | --- | --- |
-| 1 | A move is spread over its question, the passes for seats and the views | 15 M instructions a move: the question's clause 5.1 M (nearly all of it in a few first questions), the passes for seats 4.0 M, the views 3.9 M, the answer 1.1 M | `move_load` under callgrind with `GAMES=1 MOVES=200 WORKERS=1` | pf4b |
-| 2 | An engine answer is mostly whole passes over the layers | 0.50 M instructions (`action_cost 1 4 0`, 1,552 answers); an effect that counts or picks by other permanents drops the layers at the events that write them | callgrind (Playouts) | pf4a, pf1l |
-| 3 | Judging the drafts anew takes minutes | 2,432 drafts take 660 CPU-s on 4 cores and ten of them two fifths of that (`angrath_the_flame_chained` 71 s, `nyleas_presence` 44 s, `dominarias_judgment` 38 s, `megatron_tyrant_megatron_destructive_force` 27 s, on a busy machine); with the verdicts kept the test ends in seconds; the writers' time is flat once no writer reads through the list for every wording | `slow-cards` in the folder of the kept verdicts (`docs/testing.md`); `words_cost --only`; `scripts/profile.sh tests 20` | pf1o, pf1p |
-| 4 | The opt-level 3 crates' unit tests are the largest build units | a cold `--no-run` build: 3,046 unit-seconds in our crates, 24.4 T instructions, 4,358 CPU-s (609 s wall at 8 jobs, load 11–24); `mtg-cards` unit tests 535 s, `mtg-engine`'s 331 s, `mtg-cards` `it` 247 s; `mtg-testkit` and `mtg-protocol` build at level 1 | `cargo test --workspace --no-run --timings` | — |
-| 5 | Live log writes stall | 64 statements of 1.0–2.2 s (59 `COMMIT`, 5 `INSERT INTO game_events`; mean 1.35 s) in two four-seat games under synchronous commit; appends of 331 and 347 ms and a record of 413 ms without (Game writes) | the live server log | pf1c, pf4g |
-| 6 | The writers take most of a checker run | 32,643 cards: compile 97 s (16,118 generated), judging 115 s, writers 120 s for 31,054 abilities (3.9 ms and 15.9 wordings each); 1.56 T instructions, judging 0.72 T of them and the writers 80% of judging (load 29–53) | `checker_cost` | pf1p, pf3 |
+### What is slowest
 
-The checker's costliest abilities by writer time (`checker_cost`, load 42–58); the top 20 are 8.2% of all writer time, and each ability of the hybrid Aura cycle (Scourge of the Nobilis and kin) has 3,521 wordings:
+| Finding | Measure | Command |
+| --- | --- | --- |
+| A move is spread over its question, the passes for seats and the views | 15 M instructions a move: the question's clause 5.1 M (nearly all of it in a few first questions), the passes 4.0 M, the views 3.9 M, the answer 1.1 M | `move_load` under callgrind with `GAMES=1 MOVES=200 WORKERS=1` |
+| An engine answer is mostly whole passes over the layers | 0.50 M instructions (`action_cost 1 4 0`, 1,552 answers); an effect that counts or picks by other permanents drops the layers at the events that write them | callgrind ([Playouts](#playouts)) |
+| Judging the drafts anew takes minutes | 2,432 drafts take 660 CPU-s on 4 cores and ten of them two fifths of that; with the verdicts kept the test ends in seconds | `slow-cards` in the folder of the kept verdicts ([testing.md](testing.md), Kept verdicts); `words_cost --only`; `scripts/profile.sh tests 20` |
+| The opt-level 3 crates' unit tests are the largest build units | a cold `--no-run` build: 3,046 unit-seconds in our crates, 609 s wall at 8 jobs (load 11–24); `mtg-cards` unit tests 535 s, `mtg-engine`'s 331 s, `mtg-cards` `it` 247 s; `mtg-testkit` and `mtg-protocol` build at level 1 | `cargo test --workspace --no-run --timings` |
+| Live log writes stall | appends of 331 and 347 ms and a record of 413 ms without synchronous commit, in two four-seat games ([Game writes](#game-writes)) | the live server log |
+| The writers take most of a checker run | 32,643 cards: compile 97 s (16,118 generated), judging 115 s, writers 120 s for 31,054 abilities (3.9 ms and 15.9 wordings each); 1.56 T instructions (load 29–53) | `checker_cost` |
 
-| Card, ability (from 0) | ms | Wordings | Card, ability (from 0) | ms | Wordings |
-| --- | --- | --- | --- | --- | --- |
-| Slimy Piper 0 | 1,301 | 34,150 | Bold Defense 1 | 434 | 3,936 |
-| The Sword of Kahless 0 | 959 | 2,238 | Orthion, Hero of Lavabrink 0 | 428 | 2,726 |
-| Brenard, Ginger Sculptor 1 | 750 | 623 | Let's Play a Game 0 | 381 | 8,856 |
-| Sanctum of Calm Waters 0 | 647 | 228 | Scourge of the Nobilis 1 | 363 | 2,224 |
-| Draconic Intervention 1 | 625 | 15,120 | Blood-Chin Fanatic 0 | 322 | 1,224 |
-| Gray and Adira, Forever Joined 0 | 578 | 9,672 | Cabaretti Courtyard 0 | 319 | 5,371 |
-| Restoration Magic 0 | 535 | 11,171 | Helm of the Ghastlord 2 | 312 | 2,406 |
-| Ghastly Death Tyrant 0 | 525 | 6,666 | Molten Echoes 1 | 285 | 1,792 |
-| Rite of Consumption 1 | 474 | 4,970 | Dominion Infiltration 0 | 280 | 1,915 |
-| You Meet in a Tavern 0 | 439 | 7,932 | Projektor Inspector 0 | 280 | 79 |
+The checker's costliest abilities (`checker_cost`) are Slimy Piper 0 (1.3 s, 34,150 wordings), The Sword of Kahless 0, Brenard, Ginger Sculptor 1, Sanctum of Calm Waters 0 and Draconic Intervention 1; the top 20 are 8.2% of all writer time.

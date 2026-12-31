@@ -74,15 +74,15 @@ export function EndMoments({ game, teams, nameOf, fetch, tries = TRIES_MS }: End
       {best.map((moment) => {
         const Icon = MOMENT_ICON[moment.kind]
         return (
-          <li key={`${moment.kind}-${moment.to}`} className="flex min-w-0 shrink-0">
+          <li key={`${moment.kind}-${moment.to}`} className="flex max-w-full min-w-0 shrink-0">
             <Link
               to="/replay/$gameId"
               params={{ gameId: game }}
               search={momentSearch(moment)}
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border bg-card px-3 text-sm leading-tight font-medium whitespace-nowrap sm:whitespace-normal hover:bg-accent focus-visible:-outline-offset-2"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border bg-card px-3 text-sm leading-tight font-medium hover:bg-accent focus-visible:-outline-offset-2"
             >
               <Icon aria-hidden="true" className="size-4 shrink-0 text-primary" />
-              <span className="flex-1 sm:line-clamp-2">{momentText(moment, names)}</span>
+              <span className="line-clamp-2 min-w-0 flex-1 wrap-anywhere">{momentText(moment, names)}</span>
               <PlayIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               <span className="sr-only">, watch it</span>
             </Link>

@@ -757,6 +757,8 @@ struct Reads {
     permanents: Arc<still::Standing>,
     /// All of it but what a permanent reads for itself alone.
     all: still::Reads,
+    /// What the cards outside the battlefield measure for themselves, while an effect looks at any.
+    shown: still::Reads,
 }
 
 /// The objects listed from the layers of one state, each list made when first read.
@@ -1076,8 +1078,10 @@ impl GameState {
                 "the permanents read something else after {:?}",
                 self.layers.0.read_before
             );
+            let (all, shown) = still::reads_of(self, &permanents);
             Reads {
-                all: still::reads_of(self, &permanents),
+                all,
+                shown,
                 permanents: Arc::new(permanents),
             }
         })
@@ -1573,6 +1577,23 @@ fn outside_zones(state: &GameState, elsewhere: &[StaticElsewhere]) -> Vec<ZoneKi
     zones
 }
 
+/// Whether a static ability of the game changes spells on the stack.
+pub(crate) fn changes_spells(state: &GameState) -> bool {
+    outside_zones(state, &statics_elsewhere(state)).contains(&ZoneKind::Stack)
+}
+
+/// Whether the pass may hold cards outside the battlefield: those of the zones a permanent names and those an effect names
+/// ([`hold_named`]).
+fn holds_elsewhere(state: &GameState) -> bool {
+    let named = |effect: &ContinuousEffect| {
+        matches!(&effect.selector, Selector::Objects(named) if named.iter().any(|reference| {
+            let object = state.object(reference.id);
+            object.is_some_and(|object| object.zone() != Zone::Battlefield)
+        }))
+    };
+    state.effects.iter().any(named) || !outside_zones(state, &[]).is_empty()
+}
+
 /// A static ability of a card outside the battlefield that works in the zone its card is in.
 type StaticElsewhere = (ObjectRef, ZoneKind, HeldAbility);
 
@@ -1999,6 +2020,14 @@ impl<'a> Pass<'a> {
         found
     }
 
+    /// Whether a land type was chosen for the permanent `id` as it entered.
+    fn chose_a_land_type(&self, id: ObjectId) -> bool {
+        let chosen = (self.state.object(id))
+            .and_then(GameObject::permanent)
+            .and_then(PermanentState::chosen);
+        matches!(chosen, Some(crate::object::Chosen::LandType(_)))
+    }
+
     /// The modifications of the static ability `ability` of `holder`, which is in the zone `zone`, that belong to `layer`.
     fn static_candidates(
         &self,
@@ -2024,6 +2053,13 @@ impl<'a> Pass<'a> {
         for (index, wanted) in mods.iter().enumerate() {
             // A static copy is begun and ended in housekeeping (`copies::r707_static_copies`).
             if matches!(wanted, Wanted::R707CopyOf { .. }) {
+                continue;
+            }
+            // "Is the chosen type" sets nothing while none is chosen, as for a token about to enter (CR 305.7, 614.12).
+            if matches!(wanted, Wanted::SetLandTypes(types) if types.is_empty())
+                && mods.contains(&Wanted::AddChosenSubtype)
+                && !self.chose_a_land_type(holder.id)
+            {
                 continue;
             }
             let key = Key::Static(ability.address, index);
@@ -2661,10 +2697,11 @@ pub(crate) fn outside(
     if changes.is_empty() || DEFINING.with(|open| open.borrow().contains(&object.id())) {
         return chars;
     }
+    // The pass comes first: one begun while the abilities of this card are under way would hold it as printed.
+    let view = view.unwrap_or_else(|| View::of(state.layers()));
     DEFINING.with(|open| open.borrow_mut().push(object.id()));
     let _defined = Defined;
     changes.sort_by_key(|(layer, rule, index, _)| (*layer, *rule, *index));
-    let view = view.unwrap_or_else(|| View::of(state.layers()));
     let scope =
         Scope::announcing(state, object.controller(), object.reference()).with_layered(view);
     for (_, _, _, wanted) in changes {

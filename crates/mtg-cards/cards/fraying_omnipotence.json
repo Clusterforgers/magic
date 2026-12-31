@@ -74,7 +74,11 @@
                       "Choose": {
                         "who": { "Bound": "each" },
                         "from": {
-                          "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Bound": "each" } }]
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "ControlledBy": { "Bound": "each" } },
+                            "CanBeSacrificed"
+                          ]
                         },
                         "count": {
                           "min": {

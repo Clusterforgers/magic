@@ -52,6 +52,12 @@ export const DRAFT_NOTE: Readonly<Record<'pending' | 'wrong', string>> = {
 /** The cards to be read: a stored deck by id, a precon by code, or those of the account's own decks. */
 export type ReadTarget = { deck: string } | { precon: string } | { mine: true }
 
+/** What the review screen shows besides every card: the cards of a target, or the account's share of the week. */
+export type ReviewTarget = ReadTarget | { share: true }
+
+/** The address of the review of every card waiting for a first read. */
+export const EVERY_CARD_PATH = '/review?all=true'
+
 /** The address of the review screen for `target`: `/review?deck=<id>`, `/review?precon=<code>` or `/review?mine=true`. */
 export function readPath(target: ReadTarget): string {
   if ('mine' in target) return '/review?mine=true'

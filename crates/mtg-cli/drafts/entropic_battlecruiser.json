@@ -58,25 +58,25 @@
               }
             },
             "effects": [
+              { "Discard": { "who": "Opponents", "as": "discarded" } },
               {
-                "Bind": {
-                  "what": {
+                "LoseLife": {
+                  "who": {
                     "PlayersWhere": {
                       "who": "Opponents",
                       "test": {
-                        "Compare": {
-                          "left": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "OwnedBy": "You" }],
                           "op": "Eq",
                           "right": 0
                         }
                       }
                     }
                   },
-                  "as": "emptyhanded"
+                  "amount": 3
                 }
-              },
-              { "Discard": { "who": "Opponents" } },
-              { "LoseLife": { "who": { "Bound": "emptyhanded" }, "amount": 3 } }
+              }
             ]
           }
         }

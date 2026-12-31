@@ -47,7 +47,7 @@ export function CrownMarks({
         slot="crown-mark"
         plain={plain}
         data={{ 'data-crown': fact.key }}
-        className="flex h-5 min-w-5 shrink-0 items-center justify-center gap-1 rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground"
+        className="relative hit-area flex h-5 min-w-5 shrink-0 items-center justify-center gap-1 rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground"
       >
         <Icon aria-hidden="true" className="size-3 shrink-0" strokeWidth={2.5} />
         {/* The word stands where the tile has its width. */}

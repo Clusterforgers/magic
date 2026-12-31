@@ -1,0 +1,237 @@
+=== Mardu Siegebreaker: Siegebreaker: exile, attack at three seats, a tapped copy for each opponent, sacrificed at the end step
+players 3
+bf 0 Swamp*2; Plains; Mountain; Elvish Visionary
+hand 0 Mardu Siegebreaker
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+at 1 0 Main1
+do
+cast Mardu Siegebreaker
+resolve
+target Elvish Visionary
+settle
+zone exile Elvish Visionary
+until Att
+attack Mardu Siegebreaker>1
+settle
+count 0 Elvish Visionary 2
+attacking Elvish Visionary~1>1
+attacking Elvish Visionary~2>2
+tapped Elvish Visionary~1
+size hand 0 2
+until End
+settle
+count 0 Elvish Visionary 0
+zone exile Elvish Visionary
+
+=== Mardu Siegebreaker: Siegebreaker dies: the card comes back
+players 2
+bf 0 Swamp*2; Plains; Mountain; Elvish Visionary
+bf 1 Swamp*3
+hand 0 Mardu Siegebreaker
+hand 1 Murder
+lib 0 Forest*9
+at 1 0 Main1
+do
+cast Mardu Siegebreaker
+resolve
+target Elvish Visionary
+settle
+pass
+cast Murder > Mardu Siegebreaker
+settle
+count 0 Elvish Visionary 1
+size hand 0 1
+
+=== Mardu Siegebreaker: Siegebreaker gone in response to its enters trigger: nothing is exiled
+players 2
+bf 0 Swamp*2; Plains; Mountain; Elvish Visionary
+bf 1 Swamp*3
+hand 0 Mardu Siegebreaker
+hand 1 Murder
+lib 0 Forest*9
+at 1 0 Main1
+do
+cast Mardu Siegebreaker
+resolve
+target Elvish Visionary
+pass
+cast Murder > Mardu Siegebreaker
+settle
+count 0 Elvish Visionary 1
+size hand 0 0
+
+=== Mardu Siegebreaker: Siegebreaker with an animated land's card: noncreature copy enters tapped, not attacking
+players 2
+bf 0 Swamp*2; Plains; Mountain; Mutavault; Forest*2
+hand 0 Mardu Siegebreaker
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+act Mutavault
+settle
+cast Mardu Siegebreaker
+resolve
+target Mutavault
+settle
+until Att
+attack Mardu Siegebreaker>1
+settle
+count 0 Mutavault 1
+tapped Mutavault
+attacking Mutavault>no
+until End
+settle
+count 0 Mutavault 0
+
+=== Mardu Siegebreaker: Siegebreaker exiles a token: no copies
+players 2
+bf 0 Swamp*2; Plains; Mountain*3
+hand 0 Mardu Siegebreaker; Dragon Fodder
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Dragon Fodder
+settle
+cast Mardu Siegebreaker
+resolve
+target Goblin
+settle
+count 0 Goblin 1
+until Att
+attack Mardu Siegebreaker>1
+settle
+count 0 Goblin 1
+
+=== Mardu Siegebreaker: Siegebreaker phased out keeps the card in exile (CR 702.26)
+players 2
+bf 0 Swamp*2; Plains*4; Mountain; Elvish Visionary
+hand 0 Mardu Siegebreaker; Teferi's Protection
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Mardu Siegebreaker
+resolve
+target Elvish Visionary
+settle
+cast Teferi's Protection
+settle
+zone exile Elvish Visionary; Teferi's Protection
+until 3.Main1
+count 0 Mardu Siegebreaker 1
+zone exile Elvish Visionary; Teferi's Protection
+
+=== Mardu Siegebreaker: Siegebreaker's enters trigger twice (Panharmonicon): both cards are copied
+players 2
+bf 0 Swamp*2; Plains; Mountain; Elvish Visionary; Grizzly Bears; Panharmonicon
+hand 0 Mardu Siegebreaker
+lib 0 Forest*12
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Mardu Siegebreaker
+resolve
+target Elvish Visionary
+target Grizzly Bears
+settle
+zone exile Elvish Visionary; Grizzly Bears
+until Att
+attack Mardu Siegebreaker>1
+settle
+count 0 Elvish Visionary 1
+count 0 Grizzly Bears 1
+
+=== Mardu Siegebreaker: Siegebreaker blinked after its attack trigger: the new object's card, the old copies still sacrificed
+players 2
+bf 0 Swamp*2; Plains*3; Mountain; Elvish Visionary
+hand 0 Mardu Siegebreaker; Cloudshift
+lib 0 Forest*20
+lib 1 Forest*20
+at 1 0 Main1
+do
+cast Mardu Siegebreaker
+resolve
+target Elvish Visionary
+settle
+until Att
+attack Mardu Siegebreaker>1
+settle
+count 0 Elvish Visionary 1
+cast Cloudshift > Mardu Siegebreaker
+resolve
+order
+target -
+settle
+count 0 Elvish Visionary 2
+until End
+settle
+count 0 Elvish Visionary 1
+
+=== Mardu Siegebreaker: Siegebreaker stolen attacks for the thief, sacrificed at the thief's end step
+players 2
+bf 0 Swamp*2; Plains*2; Mountain; Elvish Visionary
+bf 1 Mountain*3
+hand 0 Mardu Siegebreaker
+hand 1 Act of Treason
+lib 0 Forest*20
+lib 1 Forest*20
+at 1 0 Main1
+do
+cast Mardu Siegebreaker
+resolve
+target Elvish Visionary
+settle
+until 2.Main1
+cast Act of Treason > Mardu Siegebreaker
+settle
+until 2.Att
+attack Mardu Siegebreaker>0
+settle
+count 1 Elvish Visionary 1
+attacking Elvish Visionary>0
+until 2.End
+settle
+count 1 Elvish Visionary 0
+
+=== Mardu Siegebreaker: Siegebreaker under Doubling Season: every token is sacrificed
+players 3
+bf 0 Swamp*2; Plains; Mountain; Elvish Visionary; Doubling Season
+hand 0 Mardu Siegebreaker
+lib 0 Forest*12
+lib 1 Forest*9
+lib 2 Forest*9
+at 1 0 Main1
+do
+cast Mardu Siegebreaker
+resolve
+target Elvish Visionary
+settle
+until Att
+attack Mardu Siegebreaker>1
+settle
+count 0 Elvish Visionary 4
+until End
+settle
+count 0 Elvish Visionary 0
+
+=== Mardu Siegebreaker: double tokens all sacrificed
+players 3
+at 5 0 Main1
+bf 0 Doubling Season; Llanowar Elves; Plains; Mountain; Swamp; Forest
+hand 0 Mardu Siegebreaker
+do
+cast Mardu Siegebreaker
+settle
+target Llanowar Elves
+settle
+until Att
+attack Mardu Siegebreaker>1
+settle
+count 0 Llanowar Elves 4
+until End
+settle
+count 0 Llanowar Elves 0

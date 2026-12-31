@@ -81,14 +81,7 @@
               { "Exile": { "what": { "Target": 0 }, "as": "airbent" } },
               {
                 "Rule": {
-                  "rule": {
-                    "MayCast": {
-                      "who": { "OwnerOf": { "Bound": "airbent" } },
-                      "from": "Exile",
-                      "only": { "Bound": "airbent" },
-                      "rather": "{2}"
-                    }
-                  },
+                  "rule": { "MayCastRather": { "only": { "Bound": "airbent" }, "cost": "{2}" } },
                   "duration": "Forever"
                 }
               }

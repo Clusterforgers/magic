@@ -24,6 +24,7 @@ const isClosed = (button: HTMLElement): boolean =>
   (button.hasAttribute('data-object-id') && button.getAttribute('data-highlight') !== 'legal')
 
 const objects = (ids: readonly ObjectId[]): Target[] => ids.map((id) => ({ Object: { id, counter: 0 } }))
+const objectOf = (target: Target): ObjectId | undefined => ('Object' in target ? target.Object.id : undefined)
 const players = (seats: number): Target[] => Array.from({ length: seats }, (_, seat) => ({ Player: seat }))
 
 interface Spec {
@@ -129,7 +130,7 @@ function mount(
     const list = chosenList()
     return list === null ? [] : within(list).getAllByRole('listitem')
   }
-  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^(Confirm|No) targets$/ })
+  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^(Confirm targets|Choose none)$/ })
   /** Chooses the target at `index` of the legal list as a person would: its card when the table draws one. */
   const choose = async (index: number): Promise<void> => {
     const target = must(options.legal[index])
@@ -173,17 +174,19 @@ describe('choosing', () => {
   ])('targets %i to %i answer on the press: %s', async (min, max, press) => {
     const legal = objects(creaturesOf(fixtureOf(2), 1).slice(0, 3))
     const { choose, answer } = mount({ seats: 2, legal, min, max })
-    expect(screen.queryByRole('button', { name: /^(Confirm|No) targets$/ }) === null).toBe(press)
-    expect(screen.queryByRole('button', { name: 'No target' }) !== null).toBe(press && min === 0)
+    const own = document.querySelector('[data-slot="no-target"]')
+    const buttons = screen.queryAllByRole('button', { name: /^(Confirm targets|Choose none)$/ })
+    expect(buttons.filter((button) => button !== own)).toHaveLength(press ? 0 : 1)
+    expect(own !== null).toBe(press && min === 0)
     await choose(1)
     if (press) expect(answer).toHaveBeenCalledWith({ ChooseTargets: { Targets: [legal[1]] } })
     else expect(answer).not.toHaveBeenCalled()
   })
 
-  it('sends no target for up to one when "No target" is pressed', async () => {
+  it('sends no target for up to one when "Choose none" is pressed', async () => {
     const legal = objects(creaturesOf(fixtureOf(2), 1).slice(0, 2))
     const { answer, user } = mount({ seats: 2, legal, min: 0, max: 1 })
-    await user.click(screen.getByRole('button', { name: 'No target' }))
+    await user.click(screen.getByRole('button', { name: 'Choose none' }))
     expect(answer).toHaveBeenCalledWith({ ChooseTargets: { Targets: [] } })
   })
 
@@ -424,6 +427,7 @@ describe('what a button says of its target', () => {
     [{ PaidFor: 2 }, 'You can pay for 2 targets at most.'],
     ['OnlyNow' as const, 'Only with these targets can you cast it now.'],
     ['Ce8Taxed' as const, 'The other targets cost more than you can pay.'],
+    [{ Ce8Capped: { mana: 2, life: 0, taxes: [] } }, 'Some of them together cost more than you can pay.'],
   ])('says why fewer targets are offered than the card allows (%j)', (why, words) => {
     mount(
       { seats: 2, legal: objects(creaturesOf(fixtureOf(2), 1).slice(0, 4)), min: 1, max: 2 },
@@ -431,6 +435,25 @@ describe('what a button says of its target', () => {
     )
     const line = must(document.querySelector<HTMLElement>('[data-slot="decision-line"]'))
     expect(line.textContent ?? '').toContain(words)
-    expect((line.textContent ?? '').includes('at most.')).toBe(typeof why === 'object')
+    expect((line.textContent ?? '').includes('at most.')).toBe(typeof why === 'object' && 'PaidFor' in why)
   })
+
+  it.each([2, 4])(
+    'dims a target that leaves no later one, says why and takes no press on it, at %i seats',
+    async (seats) => {
+      const [out, ...rest] = objects(creaturesOf(fixtureOf(seats), 1).slice(0, 4))
+      const wants = 'other target creature that player controls'
+      const { user, card, answer } = mount(
+        { seats, legal: rest, min: 1, max: 1 },
+        { barred: [{ target: must(out), wants }] },
+      )
+      const line = must(document.querySelector<HTMLElement>('[data-slot="decision-line"]'))
+      expect(line.textContent ?? '').toContain(`No ${wants}.`)
+      const button = card(must(objectOf(must(out))))
+      expect(button).toHaveAttribute('data-highlight', 'dimmed')
+      expect(button.getAttribute('aria-label')).toContain(`No ${wants}`)
+      await user.click(button)
+      expect(answer).not.toHaveBeenCalled()
+    },
+  )
 })

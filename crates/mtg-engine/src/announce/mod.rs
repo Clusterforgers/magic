@@ -14,6 +14,7 @@ pub(crate) mod barred;
 mod c9_emerge_reduce;
 mod ce7_payable;
 mod ce8_scarce_half;
+mod ce9_half_choice;
 pub(crate) mod companion;
 mod division;
 mod dk1c5_unlock;
@@ -21,6 +22,7 @@ mod e15g_paid_end;
 mod face;
 pub(crate) mod foretell;
 mod legality;
+mod look_ahead;
 mod modes;
 mod modifiers;
 mod mp6_paid_less;
@@ -53,6 +55,7 @@ mod r401_flash;
 pub(crate) mod r5509_flagbearer;
 mod r5523_x_cap;
 pub(crate) use r5523_x_cap::fixed_of;
+mod counters_among;
 mod r6012_chosen_type;
 pub(crate) mod r6012f_any_amount;
 pub(crate) mod r6400_combat_costs;
@@ -448,6 +451,10 @@ pub(crate) struct Done {
     /// The answers, in order, to the rules that change a die the cost rolls (`cast::r114_roll_asks`), by position in the
     /// options.
     pub(crate) r114_rolled: Vec<usize>,
+    /// Which hybrid symbols a cost reduction comes off is settled (`ce9_half_choice`).
+    pub(crate) ce9_halves: bool,
+    /// The cost the player picked for it, by position in the options.
+    pub(crate) ce9_half_picked: Option<usize>,
     /// The step whose decision the player has been asked.
     asked: Option<Phase>,
     /// Why the announcement was taken back: the step that could not be met.
@@ -601,24 +608,20 @@ impl Pending {
         }
     }
 
-    /// Whether the spell can be paid for with the modes chosen: the answer is refused when their costs cannot be paid.
-    pub(crate) fn check_modes(
+    /// Runs `read` on the announcement as it stands; `None` before its first question and for one without rules of its own.
+    fn read_as_announced<T>(
         &self,
         state: &GameState,
-        modes: &[usize],
-    ) -> Result<(), IllegalAnswer> {
-        let (What::Spell(card), Some(needs)) = (&self.what, &self.needs) else {
-            return Ok(());
-        };
-        if needs.modes.is_none() {
-            return Ok(());
-        }
+        read: impl FnOnce(&Ctx<'_>) -> T,
+    ) -> Option<T> {
+        let needs = self.needs.as_ref()?;
         let faced;
-        let state = if faces::is_multi_face(state, *card) {
-            faced = state.with_face(*card, self.choices.face);
-            &*faced
-        } else {
-            state
+        let state = match self.what {
+            What::Spell(card) if faces::is_multi_face(state, card) => {
+                faced = state.with_face(card, self.choices.face);
+                &*faced
+            }
+            _ => state,
         };
         let held = rules_of(
             state,
@@ -627,21 +630,56 @@ impl Pending {
             self.choices.way,
             self.choices.cost_variant(),
         );
-        let ctx = Ctx {
+        Some(read(&Ctx {
             state,
             player: self.player,
             what: &self.what,
-            source: *card,
+            source: source_of(&self.what),
             ability: held.as_deref(),
-            triggered: None,
+            triggered: match &self.what {
+                What::Trigger(waiting) => Some(waiting),
+                _ => None,
+            },
             granted: self.granted.clone(),
             aside: self.aside,
             needs,
-        };
-        if price::affordable_set(&ctx, &self.choices, modes) {
+        }))
+    }
+
+    /// Whether the spell can be paid for with the modes chosen and each of them has its targets beside the others: the
+    /// answer is refused otherwise.
+    pub(crate) fn check_modes(
+        &self,
+        state: &GameState,
+        modes: &[usize],
+    ) -> Result<(), IllegalAnswer> {
+        self.read_as_announced(state, |ctx| {
+            if !modes::have_targets(ctx, &self.choices, modes) {
+                Err(IllegalAnswer::NoneLeft("these modes together"))
+            } else if matches!(self.what, What::Spell(_))
+                && !price::affordable_set(ctx, &self.choices, modes)
+            {
+                Err(IllegalAnswer::Unaffordable("the modes"))
+            } else {
+                Ok(())
+            }
+        })
+        .unwrap_or(Ok(()))
+    }
+
+    /// Whether the later targets still have a legal choice beside `targets`: the answer is refused otherwise.
+    pub(crate) fn check_targets(
+        &self,
+        state: &GameState,
+        targets: &[Target],
+    ) -> Result<(), IllegalAnswer> {
+        let left = self.read_as_announced(state, |ctx| {
+            targets::leaves_the_rest(ctx, &self.choices, &self.done, targets)
+        });
+        if left.unwrap_or(true) {
             Ok(())
         } else {
-            Err(IllegalAnswer::Unaffordable("the modes"))
+            Err(IllegalAnswer::NoneLeft("these targets"))
         }
     }
 
@@ -661,9 +699,10 @@ impl Pending {
             Answered::Way(_) | Answered::Number(_) if self.done.asked == Some(Phase::Parts) => {
                 Phase::Parts
             }
-            Answered::Cards(_) => Phase::Parts,
+            Answered::Cards(_) | Answered::Counters(_) => Phase::Parts,
             Answered::Way(_) if self.done.asked == Some(Phase::Targets) => Phase::Targets,
             Answered::Way(_) if self.done.asked == Some(Phase::Payment) => Phase::Payment,
+            Answered::Way(_) if self.done.asked == Some(Phase::Total) => Phase::Total,
             Answered::Way(_) => Phase::Alternative,
             Answered::Targets(_) | Answered::Shares(_) => Phase::Targets,
             // A number is asked for X, and for the times a repeatable optional cost is paid, which comes once the
@@ -724,8 +763,10 @@ impl Pending {
             }
             Answered::Way(pick) if wanted == Phase::Targets => self.done.r112_picked = Some(pick),
             Answered::Way(pick) if wanted == Phase::Payment => self.done.r114_rolled.push(pick),
+            Answered::Way(pick) if wanted == Phase::Total => self.done.ce9_half_picked = Some(pick),
             Answered::Way(pick) => self.done.way_picked = Some(pick),
             Answered::Cards(cards) => self.choices.pick_for_cost(cards),
+            Answered::Counters(taken) => self.choices.counters_for_cost(taken),
             Answered::Targets(targets) => {
                 if let Some(targets) = r5509_flagbearer::r5509_take(&mut self.done, targets) {
                     self.choices.targets.push(targets);
@@ -795,6 +836,8 @@ pub(crate) enum Answered {
     Cards(Vec<ObjectId>),
     /// The shares of the next amount to divide.
     Division(Vec<(Target, u32)>),
+    /// The counters the next part of the cost removes from among several permanents.
+    Counters(Vec<crate::choose::CountersOn>),
     /// The events of the helper's payment with assist.
     Assisted(Vec<Event>),
 }

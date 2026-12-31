@@ -260,12 +260,12 @@ export const SideTabs = memo(function SideTabs() {
   return kind === 'rail' ? <Rail /> : null
 })
 
-/** The button of the top bar that opens the sheet, with what wants a look on it. */
+/** The button of the top bar that opens the sheet, with the unread chat on it; what is on the stack the strip says already. */
 export function SideSheetButton({ compact = false }: { compact?: boolean }) {
   const side = useSide()
   const name = useSideName()
   if (side.kind !== 'sheet') return null
-  const waiting = side.attention
+  const waiting = side.counts.chat
   return (
     <Button
       variant="ghost"
@@ -274,7 +274,7 @@ export function SideSheetButton({ compact = false }: { compact?: boolean }) {
       aria-haspopup="dialog"
       aria-expanded={side.open}
       {...anchor('side.open')}
-      aria-label={waiting === 0 ? name : `${name}, ${countLabel(waiting)} new`}
+      aria-label={waiting === 0 ? name : `${name}, ${countLabel(waiting)} unread`}
       onClick={() => side.setOpen(!side.open)}
     >
       <PanelRightIcon aria-hidden="true" />
@@ -295,7 +295,8 @@ export function SideSheetButton({ compact = false }: { compact?: boolean }) {
 /**
  * The overlay of the table's main area that an open rail panel or sheet is drawn into: the rows from the opponents down
  * to `rows` (`sidePanelRows`), so the top bar, the hand and the controls dock are never under it, and while a
- * prompt waits in the strip (`loweredRows`) no further than the top of the prompt sheet. It lets every press through but the panel's
+ * prompt waits in the strip (`loweredRows`) no further than the top of the prompt sheet. While the chat's emoji are open it
+ * takes your board too, or two rows of them were all a phone had room for. It lets every press through but the panel's
  * own. A column needs none.
  */
 export const SidePanelMount = memo(function SidePanelMount({
@@ -322,7 +323,10 @@ export const SidePanelMount = memo(function SidePanelMount({
       data-slot="side-overlay"
       data-lowered={lowered || undefined}
       style={style}
-      className="pointer-events-none relative z-40 min-h-0 min-w-0"
+      className={cn(
+        'pointer-events-none relative z-40 min-h-0 min-w-0',
+        !lowered && 'has-[[data-slot=composer][data-picking]]:row-[2/5]!',
+      )}
     />
   )
 })

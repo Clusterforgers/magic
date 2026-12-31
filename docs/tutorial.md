@@ -2,6 +2,15 @@
 
 The Learn course (seven short lessons at a scripted table with a coach that lights what to press and holds back everything else) and the tours that share its coach.
 
+| Looking for | Section |
+|---|---|
+| What does each lesson teach? | [Course](#course) |
+| Add a lesson or change its table | [Scripted table](#scripted-table), [Steps](#steps), [Tests](#tests) |
+| Point the coach at a new element | [Anchors](#anchors) |
+| Why is an input held back? | [Gate](#gate) |
+| How does the coach look and where does it stand? | [Coach](#coach) |
+| The tours of the table and of the pages | [Table tour](#table-tour), [Page tours](#page-tours) |
+
 ## Principles
 
 - One lesson teaches one idea in two to three minutes and starts its own scripted game, so no lesson depends on an earlier one.
@@ -62,7 +71,7 @@ A lesson is a list of steps in `web/src/features/learn/lessons/<id>.ts`, where t
 | `title`, `text` | at most 28 and 160 characters (`TITLE_MAX`, `TEXT_MAX`); `{@anchor}` is the words on that anchor's element now, `{look}` is "Hover over" or "Press and hold", `{read}` says how all of a card is read, `{menu}` is "right-click it" or "press and hold it, then press the three dots", `[[term]]` links the lexicon |
 | `lit` | a `read` or `watch` step's anchors, at most two |
 | `presses` | a `do` step's anchors in press order; the coach lights one at a time and moves on at a press inside it |
-| `allow` | the input that passes: `keep`, `land(name)`, `cast(name)`, `pass`, `pay('tap' \| 'auto')`, `endTurn`, `attack(names)`, `block(pairs)`, `target(name)`, `choose(answer)`, `stop(side, step)`, `manual` or `look` (no game input) |
+| `allow` | the input that passes: `keep`, `land(name)`, `cast(name)`, `pass`, `pay('tap' \| 'auto')`, `endTurn`, `attack(names)`, `block(blocker, attacker)`, `target(name)`, `choose(answer)`, `stop(side, step)`, `manual` or `look` (no game input) |
 | `done` | a test over the lesson facts (turn, step, pending decision, zones, combat, life, result) and the page facts (an anchor shown or enabled) |
 | `hint` | what the coach says when another input is tried |
 
@@ -80,7 +89,7 @@ The Help menu's "Table tour" (`features/table/tour`, `tourSteps.ts`) walks a sea
 
 The tours of "The app" (`pageTours.ts`; [web.md](web.md), Learn) run on the same coach card and light (`CoachTour`), drawn by `PageTourHost` over every page.
 
-- A stop names page anchors in order (`decks.*`, `builder.*`, `create.*`, `lobby.*`, `review.*`, `lexicon.*`), the first drawn lit; with none drawn the card centres unlit. A lit part outside the window is scrolled into it.
+- A stop names page anchors in order (`decks.*`, `builder.*`, `create.*`, `lobby.*`, `review.*`, `lexicon.*`, `stats.*`), the first drawn lit; with none drawn the card centers unlit. A lit part outside the window is scrolled into it.
 - The page stays usable: the layer takes no pointer but on its card, which is no modal dialog. On a phone the card is a bar under the header.
 - A part on another page shows "Continue the tour" with where to go and "Waiting for the page" in place of Next.
 
@@ -88,26 +97,10 @@ The tours of "The app" (`pageTours.ts`; [web.md](web.md), Learn) run on the same
 
 `web/src/features/learn/anchors.ts` is the registry: each anchor's id, what it names, a default label and its opener. An element carries `data-coach="<id>"` through `anchor(id)`; a zone of cards carries `data-coach-zone` and a card is found in it by `data-object-id`.
 
-| Anchor | Names | Opener when hidden |
-|---|---|---|
-| `opening.hand`, `opening.keep`, `opening.mulligan` | the opening hand and its two answers | |
-| `own.pod`, `own.life`, `own.board`, `own.graveyard`, `own.mana` | the learner's pod, life, board, graveyard, untapped sources and pool | |
-| `own.lands` | the learner's lands | `own.lands-chip` (folded lands) |
-| `opponents`, `shared`, `opp.pod`, `opp.life`, `opp.board`, `opp.graveyard` | the opponents' area, the middle strip and the bot's parts | |
-| `turn.badge`, `turn.ladder` | the turn badge and the step ladder | `turn.badge` under 1024 px |
-| `ask`, `ask.question`, `ask.card`, `ask.primary` | the drawn decision home, its question, the asking chip, its primary answer | |
-| `stack`, `stack.top` | the stack chips, the Stack panel's top item | |
-| `pass.primary`, `pass.end-turn`, `pass.more` | the primary button, End turn, the more-passing menu | `pass.more` where the dock is narrow |
-| `hand`, `hand.menu`, `command`, `command.tax` | the hand dock, the hand order menu, the command slot and its tax | `table.menu` opens the hand order |
-| `pay.tap`, `pay.auto`, `pay.clear`, `pay.confirm`, `pay.meter` | the first source's Tap, Pay for me, Clear, Confirm, the cost meter | `side.tab.stack` off a phone, `sheet.grab` on one |
-| `attack.*`, `block.*`, `targets.confirm`, `commander.return` | the combat, target and commander-return answers | |
-| `stops.side.theirs`, `stops.step.<Step>`, `fullcontrol` | the stops switch, a step's stop, Full Control | `stops.open` |
-| `side.tab.log`, `side.tab.commands`, `side.tab.stack`, `log`, `commands` | side tabs and their panels | `side.open` on a rail or phone |
-| `help.menu`, `help.lexicon`, `lexicon`, `lexicon.close`, `table.menu`, `preview`, `preview.keywords` | Help, the lexicon, the table menu, the card preview | `help.menu` |
-| `hand:<name>`, `command:<name>`, `board:<name>`, `opp:<name>`, `stack:<name>` | the first card of that name (`*`: any) the pending decision can use, else the first | |
-
-- An anchor resolves to exactly one drawn element, inside the window and on top at its centre. None or several is an error in development and tests; in production the coach centres its card and lights nothing.
-- A hidden anchor with an opener lights the opener and reads "Open {opener's label} first", so steps name the same anchor in every layout.
+- The ids are grouped by place: `opening.*`, `own.*`, `opp.*`, `turn.*`, `ask.*` (the drawn decision home), `stack.*`, `pass.*`, `hand.*`, `command.*`, `pay.*`, `attack.*`, `block.*`, `stops.*` (`stops.step.<Step>` is one step's stop), `side.*`, `help.*`, `lexicon.*`, `preview.*`, and the pages' own ([Page tours](#page-tours)).
+- `hand:<name>`, `command:<name>`, `board:<name>`, `opp:<name>` and `stack:<name>` are the first card of that name (`*`: any) the pending decision can use, else the first.
+- An anchor resolves to exactly one drawn element, inside the window and on top at its center. None or several is an error in development and tests; in production the coach centers its card and lights nothing.
+- A hidden anchor with an opener (a folded chip, a side tab, the table menu) lights the opener and reads "Open {opener's label} first", so steps name the same anchor in every layout.
 - Each id is drawn once; a source test requires every registry id to occur once in `web/src` and no `data-coach` outside the registry.
 
 ## Gate
@@ -127,10 +120,10 @@ The gate is a client teaching aid; the server runs an ordinary game and checks e
 
 `features/learn/Coach.tsx` draws one layer over the table that takes no pointer except on its card; its light (`coachLight.tsx`) and placing (`coachLook.ts`, `coachPlace`) also draw the tours.
 
-- Light: a 40 % scrim with a hole at each lit box, a 3 px ring in `--coach` (a hue no table ring uses) that pulses twice and rests, and a pointer that bobs toward the ring without covering it or page text (`pointerPlace`, `pointerChoices`).
+- Light: a scrim (`--scrim` at 60 % opacity) with a hole at each lit box, a 3 px ring in `--coach` (a hue no table ring uses) that pulses twice and rests, and a pointer that bobs toward the ring without covering it or page text (`pointerPlace`, `pointerChoices`).
 - Card: the lesson's name, step dots, title, text and one foot line (Next, "Your move" or "Watch"); a menu with Leave lesson, Restart lesson and Play on without the coach; Back returns to earlier read steps.
 - Place: beside the lit box on the first side with room, never over a lit box, the decision's answers, the primary button, an open sheet or the card preview; else the corner farthest from the lit box. On a phone a bar of at most three lines, under the top bar or above the hand dock, folding to its title on a press.
-- Feedback: a finished step shows a tick for 300 ms; a held input shakes the card and shows the reason for 3 s in a polite live region; under reduced motion both are a colour change.
+- Feedback: a finished step shows a tick for 300 ms; a held input shakes the card and shows the reason for 3 s in a polite live region; under reduced motion both are a color change.
 - A lesson table holds the card preview closed while the coach lights anything but a card to look at (`holdPreview`).
 - The root carries `data-coach-step`, `data-coach-kind`, `data-coach-lit` (joined by `|`), `data-coach-press` and `data-coach-moment`, which the tests read.
 
@@ -141,4 +134,4 @@ The gate is a client teaching aid; the server runs an ordinary game and checks e
 - Gate (`gate.test.ts`): decision kinds against allowed and refused answers; `narrow` keeps exactly the allowed options; every game-changing `Session` method is held by default.
 - Tours: `tour.test.tsx` and `PageTourHost.test.tsx` (word limits, anchors, one lit anchor, keys, tabs); `e2e/help-tour.spec.ts` (every table-tour step at 1400, 1024 and 390 px with two and four seats; the lexicon and Create tours).
 - Anchors (`e2e/learn-anchors.spec.ts`): every lesson at 1920 × 1080, 1366 × 768 and 390 × 844 with touch; each lit anchor is one element in the window and on top, the ring's box equals it, and the coach card covers no lit box or kept-clear part.
-- Course (`e2e/learn-course.spec.ts`): the same three layouts play every lesson to its end with one generic walker (`learnWalker.ts`): Next on a read step, the ring's centre on a do step, wait on a watch step; before each do step it tries the held inputs and requires the game unchanged and the reason shown. It presses only once the page is still (`settle`).
+- Course (`e2e/learn-course.spec.ts`): the same three layouts play every lesson to its end with one generic walker (`learnWalker.ts`): Next on a read step, the ring's center on a do step, wait on a watch step; before each do step it tries the held inputs and requires the game unchanged and the reason shown. It presses only once the page is still (`settle`).

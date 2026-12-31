@@ -1,0 +1,50 @@
+=== 601.2f: with every color at hand the caster chooses which symbol the reduction comes off, and keeps the land (Dragonclaw Strike)
+players 2
+bf 0 Ruby Medallion; Island; Mountain; Forest; Plains; Grizzly Bears
+hand 0 Dragonclaw Strike
+do
+cast Dragonclaw Strike > Grizzly Bears
+ask choose-option 0
+opt {1}{2/R}{2/G}
+settle
+pt Grizzly Bears 4/4
+taps 0 3
+=== 601.2b: any of the five colors is left out (Reaper King)
+players 2
+bf 0 Ruby Medallion; Plains; Island; Swamp; Mountain; Forest; Wastes
+hand 0 Reaper King
+do
+cast Reaper King
+ask choose-option 0
+refuse opt {2/W}{2/U}{2/B}{2/R}{2/G}
+opt {1}{2/W}{2/B}{2/R}{2/G}
+settle
+count 0 Reaper King 1
+taps 0 5
+=== 601.2b: the colors left out are those nothing makes, unasked (Reaper King)
+players 2
+bf 0 Ruby Medallion; Plains; Island; Swamp; Mountain*2
+hand 0 Reaper King
+do
+cast Reaper King
+settle
+count 0 Reaper King 1
+taps 0 5
+=== 601.2f: nobody is asked when every land is tapped whichever cost is chosen (Dragonclaw Strike)
+players 2
+bf 0 Ruby Medallion; Island; Mountain; Forest; Grizzly Bears
+hand 0 Dragonclaw Strike
+do
+cast Dragonclaw Strike > Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+taps 0 3
+=== 601.2f: without a reduction nobody is asked (Dragonclaw Strike)
+players 2
+bf 0 Island; Mountain; Forest; Plains; Grizzly Bears
+hand 0 Dragonclaw Strike
+do
+cast Dragonclaw Strike > Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+taps 0 3

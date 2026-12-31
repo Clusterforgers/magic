@@ -1,18 +1,18 @@
-/** The words of a stack forecast (docs/ui-design.md, Forecast): what one card or seat is about to undergo, in the fewest words. */
+/** The words of a stack forecast (docs/ui-design.md, Forecast): what one card or seat is about to undergo, in the fewest words, none of which reads as done. */
 import type { Change, CounterKind, Fate } from '@/protocol/generated'
 
 /** A typographic minus, so "−3" reads as a number and lines up with "+3". */
 const MINUS = '−'
 
 const FATE: Record<Fate, string> = {
-  Destroyed: 'destroyed',
-  Dies: 'dies',
-  Sacrificed: 'sacrificed',
-  Exiled: 'exiled',
+  Destroyed: 'will be destroyed',
+  Dies: 'will die',
+  Sacrificed: 'will be sacrificed',
+  Exiled: 'will be exiled',
   Hand: 'to hand',
   Library: 'to library',
   Graveyard: 'to graveyard',
-  Countered: 'countered',
+  Countered: 'will be countered',
 }
 
 /** A change with its sign: "+3", "−2", "+0". */
@@ -24,10 +24,10 @@ function counterName(kind: CounterKind): string {
   return typeof kind === 'string' ? kind : kind.Other
 }
 
-/** One change in words: "3 damage", "+3/+3 → 7/7", "+2 +1/+1 counters", "dies", "−3 → 17". */
+/** One change in words: "3 damage", "+3/+3 → 7/7", "+2 +1/+1 counters", "will die", "−3 → 17". */
 export function changeWords(change: Change, controllerName?: (seat: number) => string): string {
-  if (change === 'Tapped') return 'tapped'
-  if (change === 'Untapped') return 'untapped'
+  if (change === 'Tapped') return 'will be tapped'
+  if (change === 'Untapped') return 'will untap'
   if ('Damage' in change) return `${change.Damage.amount} damage`
   if ('Stats' in change) {
     const { power, toughness } = change.Stats
@@ -40,7 +40,7 @@ export function changeWords(change: Change, controllerName?: (seat: number) => s
   }
   if ('Control' in change) {
     const name = controllerName?.(change.Control.controller)
-    return name === undefined ? 'changes control' : `to ${name}`
+    return name === undefined ? 'will change control' : `to ${name}`
   }
   if ('Leaves' in change) return FATE[change.Leaves.fate]
   const { life, life_after } = change.Life
@@ -70,7 +70,7 @@ function saidByStats(change: Change, changes: readonly Change[]): boolean {
   )
 }
 
-/** Every change of one card or seat, joined: "3 damage · dies"; null when there is none. */
+/** Every change of one card or seat, joined: "3 damage · will die"; null when there is none. */
 export function forecastWords(
   changes: readonly Change[],
   controllerName?: (seat: number) => string,

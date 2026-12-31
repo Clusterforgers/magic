@@ -27,7 +27,7 @@ import { lobbyRows, lobbyStatus, mayReady, removable, summaryText } from './lobb
 import type { LobbyRow, ReadyFacts } from './lobbyModel'
 import { ReadyBar } from './ReadyBar'
 import { LobbyQuestion } from './LobbyQuestion'
-import { LobbyRules } from './LobbyRules'
+import { LobbyMulligans, LobbyRules } from './LobbyRules'
 import { LobbySeatRow } from './LobbySeatRow'
 import { LobbyVisibility } from './LobbyVisibility'
 import { TeamColumns } from './TeamColumns'
@@ -256,9 +256,10 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
                 {MODE_WORDS[mode].name}
               </span>
             )}
+            <LobbyMulligans rules={tableRules} format={tableFormat} seats={rows.length || seatCount} />
           </p>
           {from === undefined ? null : <GameOrigin from={from} className="mt-2" />}
-          <LobbyRules rules={tableRules} format={tableFormat} />
+          <LobbyRules rules={tableRules} format={tableFormat} seats={rows.length || seatCount || 2} />
           {host && editable && visibility.shown !== undefined ? (
             <VisibilityToggle shown={visibility.shown} control={visibility} busy={controls.busy} />
           ) : (

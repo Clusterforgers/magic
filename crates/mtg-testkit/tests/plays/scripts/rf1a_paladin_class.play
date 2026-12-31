@@ -1,0 +1,167 @@
+=== Paladin Class: the tax falls on opponents during your turn alone
+players 3
+bf 0 Paladin Class; Forest*4
+bf 1 Mountain*2
+bf 2 Mountain
+hand 0 Grizzly Bears
+hand 1 Lightning Bolt*2
+hand 2 Lightning Bolt
+at 1 0 Main1
+do
+cast Grizzly Bears
+taps 0 2
+settle
+pass
+cast Lightning Bolt > p0
+taps 1 2
+pass
+cannot cast Lightning Bolt
+settle
+until 2.Main1
+cast Lightning Bolt > p0
+taps 1 1
+
+=== Paladin Class: two classes tax two
+bf 0 Paladin Class*2; Forest
+bf 1 Mountain*3
+hand 1 Lightning Bolt
+at 1 0 Main1
+do
+pass
+cast Lightning Bolt > p0
+taps 1 3
+
+=== Paladin Class: levels in order, and the bonus
+bf 0 Paladin Class; Plains*8; Grizzly Bears
+bf 1 Grizzly Bears
+at 1 0 Main1
+do
+pt Grizzly Bears@0 2/2
+act Paladin Class
+taps 0 3
+settle
+pt Grizzly Bears@0 3/3
+pt Grizzly Bears@1 2/2
+act Paladin Class
+taps 0 8
+settle
+pt Grizzly Bears@0 3/3
+cannot act Paladin Class
+until 1.Att
+attack Grizzly Bears>1
+target Grizzly Bears@0
+settle
+pt Grizzly Bears@0 3/3
+is Grizzly Bears@0 DoubleStrike
+until 1.EndC
+life 1 14
+
+=== Paladin Class: three attackers, the bonus stays when others die
+players 3
+bf 0 Paladin Class; Plains*8; Grizzly Bears; Serra Angel; Goblin Guide
+bf 1 Mountain*2
+hand 1 Lightning Bolt
+lib 1 Forest*5
+lib 2 Forest*5
+at 1 0 Main1
+do
+act Paladin Class
+settle
+act Paladin Class
+settle
+until 1.Att
+attack Grizzly Bears>1; Serra Angel>2; Goblin Guide>1
+settle
+target Serra Angel
+settle
+pt Serra Angel 7/7
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+pt Serra Angel 7/7
+until 1.EndC
+life 2 6
+
+=== Paladin Class: the class destroyed with the trigger on the stack
+bf 0 Paladin Class; Plains*8; Grizzly Bears; Serra Angel
+bf 1 Forest*3
+hand 1 Naturalize
+at 1 0 Main1
+do
+act Paladin Class
+settle
+act Paladin Class
+settle
+until 1.Att
+attack Grizzly Bears>1; Serra Angel>1
+target Serra Angel
+pass
+cast Naturalize > Paladin Class
+settle
+count 0 Paladin Class 0
+pt Serra Angel 5/5
+pt Grizzly Bears 2/2
+is Serra Angel DoubleStrike
+
+=== Paladin Class: the count is taken as the trigger resolves
+bf 0 Paladin Class; Plains*8; Grizzly Bears; Serra Angel
+bf 1 Mountain*2
+hand 1 Lightning Bolt
+at 1 0 Main1
+do
+act Paladin Class
+settle
+act Paladin Class
+settle
+until 1.Att
+attack Grizzly Bears>1; Serra Angel>1
+target Serra Angel
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+pt Serra Angel 5/5
+is Serra Angel DoubleStrike
+
+=== Paladin Class: no level as an instant, none at level one of the third
+bf 0 Paladin Class; Plains*8
+at 1 0 Upkeep
+do
+cannot act Paladin Class
+until 2.Main1
+cannot act Paladin Class
+
+=== Paladin Class: two classes at level three
+bf 0 Paladin Class*2; Plains*16; Grizzly Bears; Serra Angel
+at 1 0 Main1
+do
+act Paladin Class~1
+settle
+act Paladin Class~1
+settle
+act Paladin Class
+settle
+act Paladin Class
+settle
+pt Grizzly Bears 4/4
+until 1.Att
+attack Grizzly Bears>1; Serra Angel>1
+settle
+target Serra Angel
+target Serra Angel
+settle
+pt Serra Angel 8/8
+
+=== Paladin Class: opponents' own attacks do not trigger it
+bf 0 Paladin Class; Plains*8
+bf 1 Grizzly Bears
+at 1 0 Main1
+do
+act Paladin Class
+settle
+act Paladin Class
+settle
+until 2.Main1
+until 2.Att
+attack Grizzly Bears>0
+stack 0

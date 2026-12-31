@@ -2,7 +2,7 @@
 //! the other legal options the decision names, so conceding is the last resort.
 
 use mtg_engine::choose::{
-    CardsChoice, CostsChoice, DivideChoice, ModeChoice, NumberChoice, OptionChoice,
+    CardsChoice, CostsChoice, CountersChoice, DivideChoice, ModeChoice, NumberChoice, OptionChoice,
     ReplacementChoice, TargetChoice, TriggersChoice, YesNoChoice,
 };
 use mtg_engine::decision::{PayChoice, PriorityAction};
@@ -107,6 +107,13 @@ fn others(kind: &DecisionKind) -> Vec<Answer> {
         }
         DecisionKind::DivideAmount(options) if options.can_cancel => {
             vec![Answer::DivideAmount(DivideChoice::Cancel)]
+        }
+        DecisionKind::RemoveCounters(options) => {
+            let mut all = vec![Answer::RemoveCounters(options.in_order())];
+            if options.can_cancel {
+                all.push(Answer::RemoveCounters(CountersChoice::Cancel));
+            }
+            all
         }
         DecisionKind::ChooseCards(options) => {
             let options = options.one_per_group();

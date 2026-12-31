@@ -59,7 +59,7 @@ impl Phrase {
 /// The words of a restriction on attacking that ends with the names of players.
 const fn cant_attack(attacked: Attacked) -> &'static str {
     match attacked {
-        Attacked::Player | Attacked::Both => "Can't attack",
+        Attacked::Player | Attacked::Both | Attacked::Permanents => "Can't attack",
         Attacked::Planeswalkers => "Can't attack planeswalkers of",
     }
 }

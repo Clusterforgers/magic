@@ -165,7 +165,7 @@ export const DeckRow = memo(function DeckRow({
                   to="/review"
                   search={{ deck: deck.id }}
                   aria-label={`${link} in ${deck.name}`}
-                  className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline"
+                  className="relative hit-area inline-flex min-h-6 w-fit items-center text-sm text-muted-foreground underline-offset-4 hover:underline"
                 >
                   {link}
                 </Link>

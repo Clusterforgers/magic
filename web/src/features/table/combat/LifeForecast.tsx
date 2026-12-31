@@ -8,12 +8,6 @@ import { forecastSentences, lifeWords } from './forecastText'
 import { useForecastNames } from './useForecastNames'
 import './combat.css'
 
-/** The change of life the forecast says, as the chip writes it: "-3", "+2" or "0". */
-export function lifeDelta(outlook: Pick<PlayerForecast, 'life' | 'life_after'>): string {
-  const change = outlook.life_after - outlook.life
-  return change > 0 ? `+${change}` : String(change)
-}
-
 /** Which way the life would go: down (damage), up (lifelink of a blocker) or unchanged. */
 export function lifeTrend(outlook: Pick<PlayerForecast, 'life' | 'life_after'>): 'down' | 'up' | 'same' {
   return outlook.life_after < outlook.life ? 'down' : outlook.life_after > outlook.life ? 'up' : 'same'
@@ -33,8 +27,8 @@ function useTip(outlook: PlayerForecast, choice: boolean): string {
 }
 
 /**
- * What combat would do to a seat's life, as a small chip beside the life figure: the change in red ("-3"), in green
- * when the seat would gain, "0" when everything aimed at it is blocked, and a skull on a filled chip when the damage
+ * What combat would do to a seat's life, as a small chip beside the life figure: an arrow to the life after it ("→ 17",
+ * which reads as still to come where a change alone read as done), red for a loss, green for a gain, and a skull on a filled chip when the damage
  * would end the game for it. Nothing when nobody attacks the seat or no forecast holds. A screen reader hears the
  * sentence ("Life would go from 20 to 17"); the tooltip adds the forecast's sentences.
  */
@@ -70,8 +64,8 @@ function Chip({ outlook }: { outlook: PlayerForecast }) {
     >
       {outlook.lethal ? <Skull aria-hidden="true" className="size-3" /> : null}
       <span aria-hidden="true">
-        {choice ? '≈' : ''}
-        {lifeDelta(outlook)}
+        → {choice ? '≈' : ''}
+        {outlook.life_after}
       </span>
     </span>
   )

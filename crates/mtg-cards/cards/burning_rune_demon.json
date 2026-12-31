@@ -21,6 +21,7 @@
                         "count": { "min": 2, "max": 2 },
                         "reveal": true,
                         "distinct": true,
+                        "differ": "AllOrNone",
                         "as": "found"
                       }
                     },

@@ -1,0 +1,86 @@
+{
+  "oracle_id": "37a5ab64-12e4-4aad-9a09-46a26fe9953b",
+  "name": "Birthing Ritual",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Birthing Ritual",
+      "oracle_fingerprint": "7bf4434b39d72595d073731083b117b7",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "StepBegins": { "step": "End", "whose": "You" } },
+            "if": {
+              "Compare": {
+                "left": { "Count": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                "op": "Ge",
+                "right": 1
+              }
+            },
+            "effects": [
+              { "LookAtTop": { "count": 7, "as": "top" } },
+              {
+                "May": {
+                  "effects": [
+                    { "Sacrifice": { "filter": [{ "Type": "Creature" }], "as": "sacrificed" } }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "sacrificed" },
+                      "selector": [],
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": {
+                          "Each": [
+                            { "In": "Library" },
+                            { "Is": { "Bound": "top" } },
+                            { "Type": "Creature" },
+                            {
+                              "Compare": {
+                                "stat": "ManaValue",
+                                "op": "Le",
+                                "to": {
+                                  "Sum": [
+                                    {
+                                      "Stat": {
+                                        "of": { "Bound": "sacrificed" },
+                                        "stat": "ManaValue"
+                                      }
+                                    },
+                                    1
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "count": { "min": 0, "max": 1 },
+                        "as": "kept"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "kept" }, "to": { "Battlefield": {} } } }
+                  ]
+                }
+              },
+              {
+                "Move": {
+                  "what": { "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }] },
+                  "to": { "Library": { "place": "Bottom", "order": "Random" } }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -48,3 +48,27 @@ settle
 y
 settle
 count 0 Prodigal Pyromancer 2
+=== a trigger whose text only says when it triggers resolves once its card has left the command zone (Sahir; CR 113.7a)
+players 2
+commander
+at 4 1 Main1
+cmd 0 Sahir, Visitor in Darkness
+bf 0 Vedalken Orrery; Swamp*3
+do
+until 5.Upkeep
+cast cmd:Sahir, Visitor in Darkness
+settle
+life 0 39
+count 0 Sahir, Visitor in Darkness 1
+=== and once its card has left the battlefield
+players 2
+at 5 1 Main1
+bf 0 Sahir, Visitor in Darkness; Swamp*3
+hand 1 Doom Blade; Murder
+bf 1 Swamp*3
+do
+until 6.Upkeep
+pass
+cast Murder > Sahir, Visitor in Darkness
+settle
+life 0 19

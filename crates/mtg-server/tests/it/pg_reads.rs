@@ -117,6 +117,8 @@ async fn a_server_without_a_database_has_nothing_to_read() {
         ("GET", "/api/reads?deck=x".to_owned()),
         ("GET", format!("/api/reads/{UNKNOWN}")),
         ("PUT", format!("/api/reads/{UNKNOWN}")),
+        ("GET", "/api/reads/share".to_owned()),
+        ("PUT", format!("/api/reads/{UNKNOWN}/pass")),
     ] {
         let reply = request(server.addr, method, &path, &json_headers, b"{}").await;
         assert_eq!(reply.status, 503, "{method} {path}");
@@ -132,6 +134,8 @@ async fn every_read_route_needs_a_signed_in_account(pool: PgPool) {
         ("GET", "/api/reads?precon=c18".to_owned()),
         ("GET", format!("/api/reads/{}", id_of(CARD))),
         ("PUT", format!("/api/reads/{}", id_of(CARD))),
+        ("GET", "/api/reads/share".to_owned()),
+        ("PUT", format!("/api/reads/{}/pass", id_of(CARD))),
     ] {
         let reply = request(server.addr, method, &path, &json_headers, b"{}").await;
         assert_eq!(reply.status, 401, "{method} {path}");

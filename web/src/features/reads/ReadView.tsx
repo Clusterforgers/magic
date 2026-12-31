@@ -19,13 +19,13 @@ import { describeDeckError } from '@/features/decks/errors'
 import { PlayByHand } from '@/features/decks/PlayByHand'
 import type { ByHandApi } from '@/features/decks/byHand'
 import { BY_HAND } from '@/lib/byHand'
-import type { ReadTarget } from '@/lib/toRead'
+import type { ReviewTarget } from '@/lib/toRead'
 import { bulkReadsApi } from '@/net/bulkReads'
 import type { BulkReadsApi } from '@/net/bulkReads'
 import { decksApi } from '@/net/decks'
 import { preconsApi } from '@/net/precons'
 import type { ReadsApi } from '@/net/reads'
-import type { ReadCard, ReadQueue, ReadVerdict } from '@/protocol/generated'
+import type { ReadCard, ReadQueue, ReadShare, ReadVerdict } from '@/protocol/generated'
 import { JUDGING_RETRY_MS } from '@/features/precons/usePrecons'
 import { BulkApprove } from './BulkApprove'
 import { CheckCardView } from './CheckCardView'
@@ -44,6 +44,8 @@ import {
 } from './review'
 import type { Outcome } from './review'
 import { ReviewKeys, ReviewList } from './ReviewList'
+import { ReviewLists } from './ReviewLists'
+import { ShareEnd, ShareIntro } from './ShareWords'
 import { useCheckCards } from './useCheckCards'
 import type { CheckApis } from './useCheckCards'
 
@@ -52,10 +54,21 @@ const DEFAULT_CHECKS: CheckApis = { decks: decksApi, precons: preconsApi }
 /** The verdict and the check actions stay in view at the foot of the card while its rules scroll. */
 const STICKY_BAR = 'sticky bottom-0 z-10 -mb-4 border-t border-border bg-surface pt-3 pb-4'
 
-type QueueLoad =
-  { status: 'loading' } | { status: 'ready'; queue: ReadQueue } | { status: 'error'; error: unknown }
+/** The one place of the list that says nothing waits, whichever words it uses. */
+const emptyMark = anchor('review.empty')
 
-function useQueue(api: Pick<ReadsApi, 'queue'>, target: ReadTarget | null) {
+/** The cards of a review; for the share of the week also the share as the server first listed it. */
+type Listed = ReadQueue & { share?: ReadShare }
+
+type QueueLoad =
+  { status: 'loading' } | { status: 'ready'; queue: Listed } | { status: 'error'; error: unknown }
+
+/** The share of the week as a queue: what is left of it, with how many cards were done before. */
+function asQueue(share: ReadShare): Listed {
+  return { title: '', cards: share.cards, judging: share.judging, share }
+}
+
+function useQueue(api: Pick<ReadsApi, 'queue' | 'share'>, target: ReviewTarget | null) {
   const [load, setLoad] = useState<QueueLoad>({ status: 'loading' })
   const key = queueKey(target)
   const [attempt, setAttempt] = useState(0)
@@ -63,11 +76,13 @@ function useQueue(api: Pick<ReadsApi, 'queue'>, target: ReadTarget | null) {
     let live = true
     let again: ReturnType<typeof setTimeout> | undefined
     setLoad({ status: 'loading' })
-    const read = (before: ReadQueue | null): void => {
-      api.queue(target).then(
+    const list = (): Promise<Listed> =>
+      target !== null && 'share' in target ? api.share().then(asQueue) : api.queue(target)
+    const read = (before: Listed | null): void => {
+      list().then(
         (queue) => {
           if (!live) return
-          const grown = before === null ? queue : grownQueue(before, queue)
+          const grown = before === null ? queue : { ...queue, ...grownQueue(before, queue) }
           setLoad({ status: 'ready', queue: grown })
           if (grown.judging > 0) again = setTimeout(() => read(grown), JUDGING_RETRY_MS)
         },
@@ -116,7 +131,7 @@ function usePrefetching(api: ReadsApi) {
 }
 
 /** The way back to the deck the cards are read from, or to the decks for every card. */
-function BackLink({ target }: { target: ReadTarget | null }) {
+function BackLink({ target }: { target: ReviewTarget | null }) {
   if (target === null) {
     return (
       <Link to="/decks" className={buttonVariants({ variant: 'outline' })}>
@@ -124,7 +139,7 @@ function BackLink({ target }: { target: ReadTarget | null }) {
       </Link>
     )
   }
-  if ('mine' in target) {
+  if ('mine' in target || 'share' in target) {
     return (
       <Link to="/decks" className={buttonVariants({ variant: 'outline' })}>
         Your decks
@@ -147,8 +162,8 @@ function BackLink({ target }: { target: ReadTarget | null }) {
 }
 
 /** The list of the same cards with filters and Copy as text, for the reader's own decks; none for a precon. */
-function ListLink({ target }: { target: ReadTarget }) {
-  if ('precon' in target) return null
+function ListLink({ target }: { target: ReviewTarget }) {
+  if ('precon' in target || 'share' in target) return null
   const look = buttonVariants({ variant: 'ghost' })
   const body = (
     <>
@@ -170,7 +185,7 @@ function ListLink({ target }: { target: ReadTarget }) {
 interface ReadViewProps {
   api: ReadsApi
   /** The deck whose cards are reviewed; null for every card waiting for a first read. */
-  target: ReadTarget | null
+  target: ReviewTarget | null
   /** The endpoints that mark a card "play by hand" in a deck; with them a card found wrong offers that. */
   decks?: ByHandApi
   /** The endpoints the cards to check come from; the shared clients unless a test brings its own. */
@@ -198,7 +213,7 @@ function WrongOfferNote({
   onClose,
 }: {
   offer: WrongOffer
-  target: ReadTarget | null
+  target: ReviewTarget | null
   deckName: string
   decks: ByHandApi
   onClose: () => void
@@ -347,6 +362,10 @@ export function ReadView({
       `${name}: ${verdict === 'correct' ? 'reads right' : 'reads wrong'}, saved.`,
     )
   }
+  const passed = (card: ReadCard): void => {
+    setOffer(null)
+    settle(new Map(done).set(card.oracle_id, 'unsure'), card.oracle_id, `${card.name}: left to someone else.`)
+  }
   const checked = (id: string, name: string): void => {
     const next = new Map(done).set(id, 'checked')
     saveChecked(
@@ -396,11 +415,12 @@ export function ReadView({
   }
 
   const { queue } = load
-  const progress = progressOf(items, done)
-  const finished = items.length > 0 && progress.done === progress.total && queue.judging === 0
+  const { share } = queue
+  const progress = progressOf(items, done, share?.done)
+  const finished = progress.total > 0 && progress.done === progress.total && queue.judging === 0
   const words = queueWords(target, queue.title)
   const shownItem = index < 0 ? undefined : items[index]
-  const ownDecks = target !== null && !('precon' in target)
+  const ownDecks = target !== null && !('precon' in target || 'share' in target)
   const checksLeft = items.filter((item) => item.kind === 'check' && !done.has(item.id)).length
   return (
     <section aria-labelledby="read-title" className="grid gap-4">
@@ -409,10 +429,16 @@ export function ReadView({
         {...anchor('review.queue')}
       >
         <div className="grid min-w-0 flex-[1_1_20rem] gap-2">
+          <ReviewLists target={target} />
           <h1 id="read-title" className="text-2xl font-semibold tracking-tight break-words">
             {words.heading}
           </h1>
-          {items.length === 0 ? (
+          {share !== undefined && progress.total > 0 ? (
+            <>
+              {finished ? null : <ShareIntro />}
+              <Progress {...progress} />
+            </>
+          ) : items.length === 0 ? (
             <p className="text-sm text-muted-foreground">{words.nothing}</p>
           ) : (
             <>
@@ -441,8 +467,8 @@ export function ReadView({
                 Keys
                 <Kbd aria-hidden="true">?</Kbd>
               </Button>
-              {target === null ? null : <ListLink target={target} />}
-              <BackLink target={target} />
+              {target === null || share !== undefined ? null : <ListLink target={target} />}
+              {share === undefined ? <BackLink target={target} /> : null}
             </>
           )}
         </div>
@@ -453,7 +479,7 @@ export function ReadView({
           <ReviewKeys id="review-keys" />
         </div>
       ) : null}
-      {finished ? null : (
+      {finished || share !== undefined ? null : (
         <BulkApprove api={bulk} open={openReads} onApproved={approved} onOpenChange={setBulkOpen} />
       )}
       {offer === null ? null : (
@@ -477,10 +503,12 @@ export function ReadView({
         <Loading label={`Looking for cards ${BY_HAND}…`}>
           <Skeleton className="h-40 w-full" />
         </Loading>
-      ) : items.length === 0 && queue.judging > 0 ? null : items.length === 0 || finished ? (
+      ) : items.length === 0 && queue.judging > 0 ? null : share !== undefined && finished ? (
+        <ShareEnd share={share} done={progress.done} mark={emptyMark} />
+      ) : items.length === 0 || finished ? (
         <EmptyState
           icon={BookOpenIcon}
-          mark={anchor('review.empty')}
+          mark={emptyMark}
           title={finished ? 'Every card is reviewed' : 'Nothing to review'}
           action={<BackLink target={target} />}
         >
@@ -529,6 +557,7 @@ export function ReadView({
                     keys={!bulkOpen}
                     verdictClassName={STICKY_BAR}
                     onJudged={(card, verdict) => judged(card.oracle_id, card.name, verdict)}
+                    onPassed={passed}
                   />
                 ) : (
                   <CheckCardView

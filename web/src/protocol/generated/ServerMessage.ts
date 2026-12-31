@@ -241,7 +241,15 @@ result: GameResult, } | { "type": "EndedByAdmin",
 /**
  * What the admin wrote, if anything.
  */
-reason?: string, } | { "type": "TakeBackOffer", 
+reason?: string, } | { "type": "Withdrawn", 
+/**
+ * The decision.
+ */
+decision: DecisionId, 
+/**
+ * Whether the seat had answered it with a play, which was not made.
+ */
+played: boolean, } | { "type": "TakeBackOffer", 
 /**
  * The last action of the seat that a take-back would undo.
  */

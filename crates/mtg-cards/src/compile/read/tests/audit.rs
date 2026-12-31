@@ -54,13 +54,12 @@ fn mana_in_a_spell_or_a_trigger_uses_the_stack_and_reads(
 }
 
 #[rstest]
-#[case::shield("Put a shield counter on target creature.")]
 #[case::exalted("Put an exalted counter on target creature.")]
 #[case::decayed("Put a decayed counter on ~.")]
 #[case::lore("Put a lore counter on ~.")]
 #[case::defense("Put two defense counters on ~.")]
-#[case::removing("Remove a shield counter from ~.")]
-#[case::moving("Move a shield counter from target creature onto ~.")]
+#[case::removing("Remove a decayed counter from ~.")]
+#[case::moving("Move an exalted counter from target creature onto ~.")]
 fn a_counter_the_rules_give_an_effect_to_is_not_read(#[case] text: &str) {
     assert_eq!(spell(text), None, "{text}");
 }
@@ -77,6 +76,44 @@ fn a_counter_the_rules_give_an_effect_to_is_not_read(#[case] text: &str) {
 #[case::moving_one("Move a flying counter from target creature onto ~.")]
 fn a_keyword_counter_reads_and_writes_back(#[case] text: &str) {
     golden(text, ClauseKind::Spell, false);
+}
+
+#[rstest]
+#[case::putting("Put a shield counter on target creature.", ClauseKind::Spell)]
+#[case::on_yours(
+    "Put a shield counter on target creature you control.",
+    ClauseKind::Spell
+)]
+#[case::on_any("Put a shield counter on target permanent.", ClauseKind::Spell)]
+#[case::on_each(
+    "Put a shield counter on each creature you control.",
+    ClauseKind::Spell
+)]
+#[case::two("Put two shield counters on ~.", ClauseKind::Spell)]
+#[case::removing("Remove a shield counter from ~.", ClauseKind::Spell)]
+#[case::moving(
+    "Move a shield counter from target creature onto ~.",
+    ClauseKind::Spell
+)]
+#[case::as_it_dies(
+    "When ~ dies, put a shield counter on target creature you control.",
+    ClauseKind::Triggered
+)]
+#[case::each_upkeep(
+    "At the beginning of your upkeep, put a shield counter on target creature an opponent controls.",
+    ClauseKind::Triggered
+)]
+#[case::entering_with("~ enters with a shield counter on it.", ClauseKind::Static)]
+#[case::of_a_group(
+    "Each creature you control with a shield counter on it has haste.",
+    ClauseKind::Static
+)]
+#[case::returned_with(
+    "Return target creature card from your graveyard to the battlefield with a shield counter on it.",
+    ClauseKind::Spell
+)]
+fn a_shield_counter_reads_and_writes_back(#[case] text: &str, #[case] kind: ClauseKind) {
+    golden(text, kind, false);
 }
 
 #[rstest]

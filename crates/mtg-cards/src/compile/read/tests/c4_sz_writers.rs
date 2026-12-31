@@ -8,7 +8,7 @@ fn written(json: &str, clause: &str) -> bool {
         .any(|wording| same_text(wording, clause))
 }
 
-const THUNDERBREAK: &str = r#"{"Triggered":{"when":{"BecomesTarget":{"what":[{"Subtype":"Dragon"},{"ControlledBy":"You"}],"by":[{"ControlledBy":"Opponents"}]}},"effects":[{"DealDamage":{"source":"This","to":{"ControllerOf":"Dealer"},"amount":3}}]}}"#;
+const THUNDERBREAK: &str = r#"{"Triggered":{"when":{"BecomesTarget":{"what":[{"Subtype":"Dragon"},{"ControlledBy":"You"}],"by":[{"ControlledBy":"Opponents"}]}},"effects":[{"DealDamage":{"source":"This","to":"DealerPlayer","amount":3}}]}}"#;
 const SCALELORD: &str = r#"{"Triggered":{"when":{"BecomesTarget":{"what":[{"Subtype":"Dragon"},{"ControlledBy":"You"}],"by":[{"ControlledBy":"Opponents"}]}},"targets":[{"what":{"Object":[{"Not":{"Type":"Land"}},{"ControlledBy":{"ControllerOf":"Dealer"}}]}}],"effects":[{"Destroy":{"what":{"Target":0}}}]}}"#;
 const SPHINX: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Main2","whose":"You"}},"effects":[{"AddPhase":{"phases":["Beginning"]}}]}}"#;
 const SYPHON: &str = r#"{"Spell":{"effects":[{"Discard":{"who":"OtherPlayers","as":"d"}},{"Draw":{"count":{"Bound":"d~moved"}}}]}}"#;
@@ -184,7 +184,7 @@ fn the_wording_of_the_card_reads_back(#[case] json: &str, #[case] clause: &str) 
 )]
 #[case::thunderbreak_damage_to_an_opponent(
     THUNDERBREAK,
-    "{\"ControllerOf\":\"Dealer\"}",
+    "\"DealerPlayer\"",
     "\"Opponents\"",
     "Whenever a Dragon you control becomes the target of a spell or ability an opponent controls, this creature deals 3 damage to that player."
 )]

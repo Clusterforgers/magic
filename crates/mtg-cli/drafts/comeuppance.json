@@ -24,7 +24,7 @@
                     }
                   },
                   "by": {
-                    "PreventAnd": [
+                    "PreventedAnd": [
                       {
                         "If": {
                           "condition": {

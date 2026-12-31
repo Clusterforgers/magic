@@ -26,7 +26,8 @@
                               "from": {
                                 "Each": [
                                   { "Type": "Creature" },
-                                  { "ControlledBy": { "Bound": "each" } }
+                                  { "ControlledBy": { "Bound": "each" } },
+                                  "CanBeSacrificed"
                                 ]
                               },
                               "count": {

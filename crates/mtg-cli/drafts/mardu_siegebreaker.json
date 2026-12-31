@@ -45,17 +45,18 @@
                         "as": "tokens"
                       }
                     },
+                    { "Bind": { "what": { "Bound": "tokens" }, "as": "made", "adds": true } }
+                  ]
+                }
+              },
+              {
+                "DelayedTrigger": {
+                  "when": { "StepBegins": { "step": "End", "whose": "You" } },
+                  "effects": [
                     {
-                      "DelayedTrigger": {
-                        "when": { "StepBegins": { "step": "End", "whose": "You" } },
-                        "effects": [
-                          {
-                            "Sacrifice": {
-                              "filter": [{ "Is": { "Bound": "tokens" } }],
-                              "count": { "Count": [{ "Is": { "Bound": "tokens" } }] }
-                            }
-                          }
-                        ]
+                      "Sacrifice": {
+                        "filter": [{ "Is": { "Bound": "made" } }],
+                        "count": { "Count": [{ "Is": { "Bound": "made" } }] }
                       }
                     }
                   ]

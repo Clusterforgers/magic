@@ -6,7 +6,9 @@ use std::fmt;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::choose::{Target, TargetChoice};
-use mtg_engine::decision::{Answer, Decision, DecisionKind, PayChoice, PriorityAction};
+use mtg_engine::decision::{
+    Answer, Decision, DecisionKind, PayChoice, PriorityAction, PriorityOptions,
+};
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event};
 
@@ -114,6 +116,35 @@ pub fn announced_anyway(engine: &Engine, action: &PriorityAction, seed: u64, tri
         copy.announce_anyway(action)
             .is_ok_and(|events| taken(copy, &events, player, seed, attempt).is_ok())
     })
+}
+
+/// Every action `options` offers, the pass first.
+pub fn plays(options: &PriorityOptions) -> Vec<PriorityAction> {
+    priority_actions(options)
+}
+
+/// Whether `answer` to the question `engine` waits for leads an announcement of `player` to the stack in one of `tries`
+/// ways to answer the rest of it; else how the last one ended.
+pub fn leads_on(
+    engine: &Engine,
+    answer: &Answer,
+    player: PlayerId,
+    seed: u64,
+    tries: u64,
+) -> Result<(), String> {
+    let mut why = "no try".to_owned();
+    for attempt in 0..tries {
+        let mut copy = engine.clone();
+        let begun = copy.apply(answer.clone());
+        let ended = begun
+            .map_err(|refusal| format!("{refusal}: the answer itself"))
+            .and_then(|events| taken(copy, &events, player, seed, attempt));
+        match ended {
+            Ok(()) => return Ok(()),
+            Err(ended) => why = ended,
+        }
+    }
+    Err(why)
 }
 
 /// The permanents `player` controls by name, a tapped one with a `*`.

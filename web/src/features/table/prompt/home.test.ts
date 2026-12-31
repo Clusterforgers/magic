@@ -57,6 +57,7 @@ const KINDS: Record<DecisionName, { card: boolean; panel: string; dock: string }
   ChooseNumber: { card: true, panel: 'inline', dock: 'inline' },
   ChooseName: { card: true, panel: 'list', dock: 'window' },
   DivideAmount: { card: true, panel: 'list', dock: 'window' },
+  RemoveCounters: { card: true, panel: 'list', dock: 'window' },
   OrderCards: { card: true, panel: 'list', dock: 'window' },
   Scry: { card: true, panel: 'list', dock: 'window' },
   YesNo: { card: true, panel: 'inline', dock: 'inline' },

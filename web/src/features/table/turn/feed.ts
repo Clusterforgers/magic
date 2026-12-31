@@ -8,7 +8,15 @@
 import { hostsBefore } from '@/play/hosts'
 import type { HostRef } from '@/play/hosts'
 import type { PlayState } from '@/play/store'
-import type { Event, EventView, HiddenEvent, PlayerId, PlayerView, Step } from '@/protocol/generated'
+import type {
+  Event,
+  EventView,
+  HiddenEvent,
+  ObjectView,
+  PlayerId,
+  PlayerView,
+  Step,
+} from '@/protocol/generated'
 import { commanderDamageLine } from '../commander'
 import { commanderHits } from '../commanderLog'
 import { eventContexts } from '../eventContext'
@@ -17,14 +25,16 @@ import { speak, voiced } from '../speech'
 import type { EventNames } from '../eventText'
 import { batchBetween } from '../fx/batch'
 import type { Moment } from '../fx/derive'
-import { STEP_LABEL } from '../turnText'
+import { sinceLastTurn } from '../sinceTurn'
+import { turnParty, turnTeammate } from '../selectors'
+import { STEP_LABEL, whoseTurn } from '../turnText'
 import { TICKER_MAX_LINES } from './timing'
 
 /** Turns a seat number into the name the cues show. */
 export type SeatNames = (seat: PlayerId) => string
 
-/** What a ticker line is: a note on skipped steps, the reason for the viewer's own skip, or the newest event. */
-export type TickerKind = 'skipped' | 'reason' | 'event'
+/** What a ticker line is: what a seat did since the viewer's last turn, a note on skipped steps, the reason for the viewer's own skip, or the newest event. */
+export type TickerKind = 'since' | 'skipped' | 'reason' | 'event'
 
 /** One line of the ticker. */
 export interface TickerLine {
@@ -64,6 +74,8 @@ export interface FeedOptions {
   yielding?: boolean
   /** A replay: the banner names every turn in the third person, whatever seat the replay is seen from. */
   replay?: boolean
+  /** What the others did since the viewer's last turn (`sinceLastTurn`), when the batch begins a turn of the viewer. */
+  since?: readonly string[]
 }
 
 /** The most step names a skip note lists before it counts the rest. */
@@ -93,11 +105,16 @@ interface Run {
   step: Step
   /** Somebody was given priority in the step, so it had a window that nobody was asked about. */
   granted: boolean
+  /** Something happened in the step that the table shows, so it did not go by unseen. */
+  busy: boolean
   /** The viewer is the active seat of the turn the step belongs to. */
   own: boolean
   /** How many turns had begun in the batch before the step did. */
   turns: number
 }
+
+/** What makes a step more than a window that went by: "Skipped Combat damage" after damage would deny it. */
+const HAPPENS = ['DamageDealt', 'SpellCast', 'AbilityActivated', 'AbilityTriggered', 'SpellResolved'] as const
 
 // The steps begun in the batch, in order. Untap and cleanup never grant priority, so they never count as skipped.
 function runsIn(events: readonly EventView[], viewer: PlayerId, active: PlayerId): Run[] {
@@ -111,10 +128,19 @@ function runsIn(events: readonly EventView[], viewer: PlayerId, active: PlayerId
       seatActive = event.TurnBegan.active
       turns += 1
     } else if ('StepBegan' in event) {
-      runs.push({ step: event.StepBegan.step, granted: false, own: seatActive === viewer, turns })
+      runs.push({
+        step: event.StepBegan.step,
+        granted: false,
+        busy: false,
+        own: seatActive === viewer,
+        turns,
+      })
     } else if ('PriorityGranted' in event) {
       const last = runs.at(-1)
       if (last !== undefined) last.granted = true
+    } else if (HAPPENS.some((kind) => kind in event)) {
+      const last = runs.at(-1)
+      if (last !== undefined) last.busy = true
     }
   }
   return runs
@@ -142,16 +168,33 @@ function sameForEverySeat(view: EventView): EventView {
 const startsTurn = (view: EventView): boolean =>
   'Public' in view && typeof view.Public !== 'string' && 'TurnBegan' in view.Public
 
-// The newest event line worth reading; the start of a turn is the banner's to tell.
+// Another player who attacked or blocked with nothing: the log says it quietly, and no arrow or damage shows it. The
+// viewer's own is no news, and would read as a choice where nothing could attack or block.
+function stoodBack(view: EventView, viewer: PlayerId | null): boolean {
+  if (!('Public' in view) || typeof view.Public === 'string') return false
+  const event = view.Public
+  return (
+    ('AttackersDeclared' in event &&
+      event.AttackersDeclared.attackers.length === 0 &&
+      event.AttackersDeclared.player !== viewer) ||
+    ('BlockersDeclared' in event &&
+      event.BlockersDeclared.blocks.length === 0 &&
+      event.BlockersDeclared.player !== viewer)
+  )
+}
+
+// The newest event line worth reading, else that somebody did not attack or block; the start of a turn is the banner's to tell.
 function newestLine(
   events: readonly EventView[],
   names: EventNames,
   banner: boolean,
   players: readonly PlayerView[],
   hosts: readonly (HostRef | null | undefined)[],
+  viewer: PlayerId | null,
 ): TickerLine | null {
   const hits = commanderHits(events, players)
   const contexts = eventContexts(events)
+  let still: TickerLine | null = null
   for (let index = events.length - 1; index >= 0; index -= 1) {
     const view = events[index]
     if (view === undefined) continue
@@ -167,10 +210,15 @@ function newestLine(
       return { kind: 'event', text }
     }
     const line = describeEvent(sameForEverySeat(view), names, contexts[index], hosts[index])
-    if (line.minor) continue
+    if (line.minor) {
+      // In the past tense: beside "Waiting for Di", "Di doesn't block" reads as a forecast.
+      if (stoodBack(view, viewer))
+        still ??= { kind: 'event', text: line.text.replace(/\bdo(es)?n't\b/u, "didn't") }
+      continue
+    }
     return banner && startsTurn(view) ? null : { kind: 'event', text: line.text }
   }
-  return null
+  return still
 }
 
 /**
@@ -190,12 +238,17 @@ export function deriveFeed(
 
   const changed = was.number !== now.number || was.active !== now.active
   const left = now.active_left === true
-  const yours = now.active === viewer && !left && options.replay !== true
+  const { who, yours: shared } = whoseTurn(
+    { active: now.active, teammate: turnTeammate(after), party: turnParty(after) },
+    options.replay === true ? null : viewer,
+    names,
+  )
+  const yours = shared && !left
   const banner: BannerCue | null =
     changed && stage === 'Turns' && result === null
       ? {
           yours,
-          who: yours ? 'Your turn' : left ? `${names(now.active)} left` : `${names(now.active)}'s turn`,
+          who: left ? `${names(now.active)} left` : who,
           turn: now.number,
           round: now.round,
         }
@@ -203,7 +256,7 @@ export function deriveFeed(
 
   const runs = runsIn(events, viewer, was.active)
   // The last step begun is the one the batch ends in; every step before it began and ended inside the batch.
-  const ended = runs.slice(0, -1).filter((run) => run.granted)
+  const ended = runs.slice(0, -1).filter((run) => run.granted && !run.busy)
   const turnsBegun = runs.at(-1)?.turns ?? 0
   const skipped = ended.filter((run) => run.turns === turnsBegun).map((run) => run.step)
 
@@ -218,13 +271,16 @@ export function deriveFeed(
     fall: (seat) => after.view.players.find((player) => player.seat === seat)?.fall,
   }
   const hosts = hostsBefore(events, before.objectsById)
-  const newest = newestLine(events, eventNames, banner !== null, after.view.players, hosts)
+  const newest = newestLine(events, eventNames, banner !== null, after.view.players, hosts, viewer)
+  const since = banner?.yours === true ? (options.since ?? []) : []
   const lines = [
+    ...since.map((text): TickerLine => ({ kind: 'since', text: `Earlier · ${text}` })),
+    // What happened, then what passed without anything happening.
+    ...(newest === null ? [] : [{ ...newest, text: speak(newest.text) }]),
     ...(note === null
       ? []
       : [{ kind: 'skipped', text: note, short: skipShorter(went) } satisfies TickerLine]),
     ...(explained ? [{ kind: 'reason', text: OWN_REASON } satisfies TickerLine] : []),
-    ...(newest === null ? [] : [{ ...newest, text: speak(newest.text) }]),
   ].slice(0, TICKER_MAX_LINES)
 
   const announcement =
@@ -232,6 +288,29 @@ export function deriveFeed(
       ? ''
       : `${banner.who}, round ${banner.round}, turn ${banner.turn}${note === null ? '' : `. ${note}`}`
   return { banner, lines, skipped, announcement }
+}
+
+/** What the others did since the viewer's last turn, when the newest turn of the log is the viewer's own. */
+function sinceOf(prev: PlayState, next: PlayState, names: SeatNames): string[] {
+  const { view, log } = next
+  if (view === null || view.turn.active !== view.viewer) return []
+  const at = log.findLastIndex(
+    ({ event }) => 'Public' in event && typeof event.Public !== 'string' && 'TurnBegan' in event.Public,
+  )
+  // Only the batch that began the turn tells it.
+  if (at < 0 || (log[at]?.seq ?? 0) <= (prev.log.at(-1)?.seq ?? -1)) return []
+  const known = (id: number): ObjectView | undefined => next.objectsById[id] ?? prev.objectsById[id]
+  return sinceLastTurn(
+    log,
+    at,
+    {
+      seat: voiced(names, view.viewer),
+      card: (id) => known(id)?.name || next.logNames[id] || 'a card',
+      owner: (id) => known(id)?.owner,
+      fall: (seat) => view.players.find((player) => player.seat === seat)?.fall,
+    },
+    view.viewer,
+  ).map(speak)
 }
 
 const isEmpty = (feed: Feed): boolean =>
@@ -258,6 +337,7 @@ export function feedBetween(
   let feed: Feed | null = null
   if (step !== null) {
     const derived = deriveFeed(step.before, step.after, step.events, names, {
+      since: replay ? [] : sinceOf(prev, next, names),
       yielding: prev.yielding !== null || next.yielding !== null,
       replay,
     })

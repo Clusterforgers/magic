@@ -37,6 +37,21 @@ export interface ArtActions {
   choose: (line: Line, opener: HTMLElement) => void
 }
 
+/**
+ * Takes a copy out by `remove` and keeps the keyboard in the list: the last copy takes its line and its buttons away, so
+ * the focus goes on to the same button of the next line, else of the one before.
+ */
+function removeOne(button: HTMLElement, remove: () => void): void {
+  const all = Array.from(document.querySelectorAll<HTMLElement>('button[data-remove-one]'))
+  const at = all.indexOf(button)
+  const beside = [...all.slice(at + 1), ...all.slice(0, at).toReversed()]
+  remove()
+  requestAnimationFrame(() => {
+    if (button.isConnected || document.activeElement !== document.body) return
+    beside.find((other) => other.isConnected)?.focus({ preventScroll: true })
+  })
+}
+
 /** The copies of a line with minus and plus; the last copy removed takes the line out. */
 export function Copies({
   line,
@@ -63,7 +78,8 @@ export function Copies({
         variant="ghost"
         size="icon-sm"
         aria-label={`Remove one ${card.name}`}
-        onClick={() => actions.decrement(zone, id)}
+        data-remove-one=""
+        onClick={(event) => removeOne(event.currentTarget, () => actions.decrement(zone, id))}
       >
         <MinusIcon aria-hidden="true" />
       </Button>

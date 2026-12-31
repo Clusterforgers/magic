@@ -1,4 +1,4 @@
-//! Goal: `GET /api/lobbies` over real HTTP lists the public games still in their lobby, newest first and at most fifty, with the host, format, seats filled and total and age; never lists an invite lobby, nor to a guest a game that started (`pg_spectators` lists running games to the signed-in); follows joins, leaves and the host's switch; carries an `ETag` of what the rows say (not of their age) and answers `304` to it; turns an address away after thirty requests a minute; and no answer on the way holds a token, a join code or a seat link.
+//! Goal: `GET /api/lobbies` over real HTTP lists the public games still in their lobby, newest first and at most fifty, with the host, format, seats filled and total and age; never lists an invite lobby, nor to a guest a game that started (`pg_spectators` lists running games to the signed-in); follows joins, leaves and the host's switch; carries an `ETag` of what the rows say (not of their age) and answers `304` to it; turns an address away after its requests of a minute; and no answer on the way holds a token, a join code or a seat link.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::net;
@@ -6,6 +6,7 @@ use crate::net;
 use std::collections::BTreeSet;
 use std::time::Duration;
 
+use mtg_server::config::AttemptLimits;
 use mtg_server::registry::{GameOptions, SeatRequest};
 use mtg_server::{Visibility, demo};
 use net::lobby::{self, Made, bearer, call, listed, lobbies, post_as};
@@ -385,10 +386,10 @@ async fn an_empty_list_has_a_tag_too_and_it_differs_from_a_full_one() {
 }
 
 #[tokio::test]
-async fn an_address_gets_thirty_requests_a_minute_and_then_a_429_with_retry_after() {
+async fn an_address_gets_its_requests_a_minute_and_then_a_429_with_retry_after() {
     let server = server().await;
     let mut tag = None;
-    for n in 0..30 {
+    for n in 0..AttemptLimits::default().lobby_requests_per_ip {
         let reply = lobbies(server.addr, &[]).await;
         assert_eq!(reply.status, 200, "request {n}");
         tag = reply.header("etag").map(str::to_owned);

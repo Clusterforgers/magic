@@ -16,16 +16,16 @@ afterEach(() => {
 })
 
 describe('the lines of a batch', () => {
-  it('shows the skip note first and the newest line next, 3 s each, then empties', () => {
+  it('shows the newest line first and the skip note next, 3 s each, then empties', () => {
     // On its own, so that no other part of the table's timers count.
     const table = renderCueTable({}, { ui: <TurnTicker /> })
     const idle = vi.getTimerCount()
     table.deliver(passTurn(7, 1), { number: 7, active: 1, step: 'Main1' })
-    expect(cueDom().ticker).toBe('Skipped End step, Upkeep, Draw')
-    table.advance(TICKER_LINE_MS - 1)
-    expect(cueDom().ticker).toBe('Skipped End step, Upkeep, Draw')
-    table.advance(1)
     expect(cueDom().ticker).toBe('Bo draws a card')
+    table.advance(TICKER_LINE_MS - 1)
+    expect(cueDom().ticker).toBe('Bo draws a card')
+    table.advance(1)
+    expect(cueDom().ticker).toBe('Skipped End step, Upkeep, Draw')
     table.advance(TICKER_LINE_MS)
     expect(cueDom().ticker).toBeNull()
     // Nothing is left running once the lines are gone (the banner's own run is over by then too).
@@ -33,7 +33,7 @@ describe('the lines of a batch', () => {
     expect(vi.getTimerCount()).toBe(idle)
   })
 
-  it('shows up to three lines: the skip, the viewer’s own reason and the newest event', () => {
+  it('shows up to three lines: the newest event, the skip and the viewer’s own reason', () => {
     // Alice's own turn: her combat ends and her second main phase goes by, and the game is in her End step.
     const table = renderCueTable({}, { fixture: buildFixture({ seats: 2, permanents: 2, active: 0 }) })
     const events = [
@@ -52,9 +52,9 @@ describe('the lines of a batch', () => {
     seen.push(cueDom().ticker)
     table.advance(TICKER_LINE_MS)
     seen.push(cueDom().ticker)
-    expect(seen[0]).toBe('Skipped End of combat, Postcombat main')
-    expect(seen[1]).toBe('You had no plays')
-    expect(seen[2]).toMatch(/^You play /)
+    expect(seen[0]).toMatch(/^You play /)
+    expect(seen[1]).toBe('Skipped End of combat, Postcombat main')
+    expect(seen[2]).toBe('You had no plays')
     expect(seen[3]).toBeNull()
   })
 
@@ -108,9 +108,9 @@ describe('the lines of a batch', () => {
     }))
     const table = renderCueTable()
     table.deliver(passTurn(7, 1), { number: 7, active: 1, step: 'Main1' })
-    expect(cueDom().ticker).toBe('Skipped End step, Upkeep, Draw')
-    table.advance(TICKER_LINE_MS)
     expect(cueDom().ticker).toBe('Bo draws a card')
+    table.advance(TICKER_LINE_MS)
+    expect(cueDom().ticker).toBe('Skipped End step, Upkeep, Draw')
   })
 })
 

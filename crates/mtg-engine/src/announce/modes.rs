@@ -1,35 +1,50 @@
 //! The modes of a modal spell or ability (CR 601.2b, 700.2).
 //!
-//! A mode is offered only when each of its target specifications has enough legal targets; with fewer legal modes than
+//! A mode is offered only when each of its target specifications has enough legal targets, beside those of the others it
+//! must be chosen with and at some X the player can pay for when they read X; with fewer legal modes than
 //! the fewest to choose, the announcement is rewound. A spell with entwine asks its optional costs first, and when the
 //! entwine cost is paid every mode is chosen without a question (CR 702.42); one whose modes widen with a condition
-//! (`all_if`, "if this spell was kicked, choose any number instead") also asks them first, so the condition reads them.
+//! (`all_if` or a number of modes, "if this spell's additional cost was paid, choose both instead") also asks them first,
+//! so the condition reads them.
 //! An ability that picks its modes at random chooses among the modes that could be chosen with the next substream of
 //! the game's random source, and no player is asked; one that chooses a mode not yet chosen this turn, or ever, leaves
 //! out the modes its tally holds. When several opponents could choose the modes, the controller picks which of them does
 //! (CR 700.2e).
 
-use super::{Ctx, Next, What, Work, optional, price, total};
+use super::{Ctx, Next, What, Work, alternative, optional, price, total, x};
+use mtg_cards::value::{Amount, Condition};
 use mtg_core::ids::PlayerId;
 
 use crate::choose::{
-    ChoiceOption, Choices, Modal, ModeOptions, ModesTotal, OptionOptions, announced_mode_options,
-    modal_of,
+    BarredMode, ChoiceOption, Choices, Modal, ModeBar, ModeOptions, ModesTotal, OptionOptions,
+    announced_mode_options, modal_of, reads_x,
 };
 use crate::decision::{Decision, DecisionKind};
 use crate::object::{GameObject, ObjectRef};
 use crate::resolve::Scope;
 use crate::rng::GameRng;
 
+/// Whether how many modes are chosen hangs on an optional cost or on another fact of the cast ("choose one; if this
+/// spell's additional cost was paid, choose both instead").
+fn counts_by_cost(modal: &Modal<'_>) -> bool {
+    let by_cost = |amount: &Amount| {
+        matches!(amount, Amount::When { condition, .. }
+            if matches!(**condition, Condition::Kicked | Condition::KickedWith(_) | Condition::AdditionalCostPaid))
+    };
+    modal.all_if.is_some()
+        || by_cost(&modal.choose.min)
+        || modal.choose.max.as_ref().is_some_and(by_cost)
+}
+
 pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     if work.done.modes {
-        return None;
+        return unchosen(ctx, work).then_some(Next::Drop);
     }
     if let Some(mut modal) = ctx.ability.and_then(modal_of) {
         // The optional costs are announced with the modes (CR 601.2b): asked first when the modes read them (entwine,
         // "if this spell was kicked, choose any number instead").
         let entwines = optional::entwines(ctx);
-        if (entwines || modal.all_if.is_some())
+        if (entwines || counts_by_cost(&modal))
             && let Some(ask) = optional::run(ctx, work)
         {
             return Some(ask);
@@ -56,6 +71,9 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         ) else {
             return Some(Next::Drop);
         };
+        if !with_targets(ctx, work.choices, &modal, &mut options) {
+            return Some(Next::Drop);
+        }
         if !price::restrict(ctx, work.choices, &mut options) {
             return Some(Next::Drop);
         }
@@ -81,7 +99,138 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         }
     }
     work.done.modes = true;
-    None
+    unchosen(ctx, work).then_some(Next::Drop)
+}
+
+/// The most modes of which every set is tried for its targets.
+const TRIED: usize = 8;
+
+/// Whether the targets of one mode depend on what is chosen with it: the X, or the players the others target.
+fn hang_together(ctx: &Ctx<'_>, modal: &Modal<'_>) -> bool {
+    let read = |modes: &[mtg_cards::effect::Mode]| {
+        (modes.iter()).any(|mode| mode.targets.iter().any(reads_x))
+    };
+    modal.different_players || (ctx.needs.x.is_some() && read(modal.modes))
+}
+
+/// `choices` with the modes `set`, each as often as it is in it.
+fn choosing(choices: &Choices, set: &[usize]) -> Choices {
+    let mut trial = choices.clone();
+    trial.modes = set.to_vec();
+    trial.modes.sort_unstable();
+    trial
+}
+
+/// Whether the modes `set` have their targets together, at one X the player can pay for with them (CR 601.2b, 601.2c,
+/// 700.2a).
+fn met(ctx: &Ctx<'_>, choices: &Choices, set: &[usize]) -> bool {
+    alternative::in_some_way(ctx, &choosing(choices, set), |trial| {
+        x::leaves_targets(ctx, trial)
+    })
+}
+
+/// Whether the modes answered have their targets together.
+pub(super) fn have_targets(ctx: &Ctx<'_>, choices: &Choices, modes: &[usize]) -> bool {
+    ctx.ability
+        .and_then(modal_of)
+        .is_none_or(|modal| !hang_together(ctx, &modal) || met(ctx, choices, modes))
+}
+
+/// Every set of `count` of `modes`.
+fn sets(modes: &[usize], count: usize) -> Vec<Vec<usize>> {
+    (0..1usize << modes.len())
+        .filter(|set| usize::try_from(set.count_ones()).is_ok_and(|size| size == count))
+        .map(|set| {
+            let taken = modes.iter().enumerate();
+            taken
+                .filter(|(at, _)| set & (1 << at) != 0)
+                .map(|(_, mode)| *mode)
+                .collect()
+        })
+        .collect()
+}
+
+/// Bars the modes that are in no choice of the fewest whose targets can be met, and lowers the most to choose to what can
+/// be met together. Returns whether enough are left.
+fn with_targets(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    modal: &Modal<'_>,
+    options: &mut ModeOptions,
+) -> bool {
+    if !hang_together(ctx, modal) || options.modes.len() > TRIED {
+        return true;
+    }
+    let every: Vec<usize> = options.modes.iter().map(|mode| mode.index).collect();
+    let counted = modal.pawprints.is_empty();
+    let fewest = if counted {
+        usize::try_from(options.min.max(1)).unwrap_or(usize::MAX)
+    } else {
+        1
+    };
+    let fits = |set: &Vec<usize>| met(ctx, choices, set);
+    let left: Vec<usize> = if options.repeat || !counted {
+        let same = |mode: &usize| fits(&vec![*mode; if options.repeat { fewest } else { 1 }]);
+        every.iter().copied().filter(same).collect()
+    } else {
+        let good: Vec<Vec<usize>> = sets(&every, fewest).into_iter().filter(fits).collect();
+        let most = usize::try_from(options.max).unwrap_or(usize::MAX);
+        let together = (fewest + 1..=most.min(every.len()))
+            .rev()
+            .find(|count| sets(&every, *count).iter().any(fits))
+            .unwrap_or(fewest);
+        options.max = (options.max).min(u32::try_from(together).unwrap_or(u32::MAX));
+        (every.iter().copied())
+            .filter(|mode| good.iter().any(|set| set.contains(mode)))
+            .collect()
+    };
+    let (kept, gone) = std::mem::take(&mut options.modes)
+        .into_iter()
+        .partition(|mode| left.contains(&mode.index));
+    options.modes = kept;
+    let gone: Vec<crate::choose::ModeOption> = gone;
+    options.barred.extend(gone.into_iter().map(|mode| {
+        let by_x = ctx.needs.x.is_some()
+            && modal
+                .modes
+                .get(mode.index)
+                .is_some_and(|mode| mode.targets.iter().any(reads_x));
+        BarredMode {
+            why: if by_x {
+                ModeBar::XTarget {
+                    most: most_x(ctx, &choosing(choices, &[mode.index])),
+                }
+            } else {
+                ModeBar::NoTarget
+            },
+            index: mode.index,
+            label: mode.label,
+        }
+    }));
+    options.barred.sort_by_key(|mode| mode.index);
+    let available = u32::try_from(options.modes.len()).unwrap_or(u32::MAX);
+    if !options.repeat {
+        options.max = options.max.min(available);
+    }
+    options.min <= options.max && (options.min == 0 || available > 0)
+}
+
+/// The most X the player can pay for in some way with what `choices` hold.
+fn most_x(ctx: &Ctx<'_>, choices: &Choices) -> u32 {
+    let most = std::cell::Cell::new(0);
+    alternative::in_some_way(ctx, choices, |trial| {
+        most.set(most.get().max(x::largest(ctx, trial).unwrap_or(0)));
+        false
+    });
+    most.get()
+}
+
+/// Whether a triggered ability has no mode chosen, which takes it off the stack (CR 603.3c).
+fn unchosen(ctx: &Ctx<'_>, work: &Work<'_>) -> bool {
+    ctx.triggered.is_some()
+        && work.choices.modes.is_empty()
+        && !work.choices.random_modes
+        && ctx.ability.and_then(modal_of).is_some()
 }
 
 /// The whole mana cost with each set of the modes offered, when choosing one costs something.

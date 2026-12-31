@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { BotIcon, CircleAlertIcon, PlusIcon } from 'lucide-react'
 import { useRef } from 'react'
-import { useFitWindow } from '@/components/appChrome'
+import { useFitList } from '@/components/appChrome'
 import { PageShell } from '@/components/PageShell'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -16,9 +16,13 @@ import { ContinueGames } from './ContinueGames'
 import { GuestJoinDialog } from './GuestJoinDialog'
 import { JoinWithCode } from './JoinWithCode'
 import { OpenGamesPanel } from './OpenGamesPanel'
+import { lazyPart } from '@/features/table/lazyPart'
 import { ToReadNotice } from './ToReadNotice'
 import { useJoinGame } from './useJoinGame'
 import { useOpenGames } from './useOpenGames'
+
+// The last line of the page, asked for once the page stands.
+const INVITE = lazyPart(() => import('@/features/reads/ShareInvite').then((module) => module.ShareInvite))
 
 /** What `PlayPage` takes. */
 export interface PlayPageProps {
@@ -34,7 +38,7 @@ export interface PlayPageProps {
  */
 export function PlayPage({ api = sharedApi }: PlayPageProps) {
   usePageTitle('Play')
-  useFitWindow()
+  useFitList()
   const open = useOpenGames(api)
   const join = useJoinGame(api, open.refresh)
   const code = useRef<HTMLInputElement>(null)
@@ -117,7 +121,7 @@ export function PlayPage({ api = sharedApi }: PlayPageProps) {
         onQuickGame={(from) => quick.play(null, from)}
         onFocusCode={() => code.current?.focus()}
       />
-      <ToReadNotice />
+      <INVITE.Part instead={<ToReadNotice />} />
       {asking === null ? null : (
         <GuestJoinDialog
           title={

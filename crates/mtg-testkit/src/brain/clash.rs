@@ -444,10 +444,20 @@ impl<'a> Clash<'a> {
             .map(|body| Fighter::of(seen, body, fighting_worth(seen, body, &field)))
             .collect();
         let several = threat::many_opponents(seen);
+        let shares = if several && follows(Rule::Through) {
+            let worth = |player: &PlayerId| threat::aim_worth(seen, *player, &field);
+            threat::chances(&players.iter().map(worth).collect::<Vec<f64>>())
+        } else {
+            Vec::new()
+        };
+        let most = shares.iter().copied().fold(0.0, f64::max);
         let fronts = players
             .into_iter()
-            .map(|player| {
-                let weight = if several && at == Some(player) {
+            .enumerate()
+            .map(|(nth, player)| {
+                let weight = if let Some(share) = shares.get(nth) {
+                    (FOCUS * share / most).max(1.0 / FOCUS)
+                } else if several && at == Some(player) {
                     FOCUS
                 } else {
                     1.0

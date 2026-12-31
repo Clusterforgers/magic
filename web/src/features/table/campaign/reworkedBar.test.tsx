@@ -1,4 +1,4 @@
-// Goal: on a desktop and on a phone a reworked boss's phase pill sits in the top bar ("Phase 1 in 3 rounds", short "P1 in 3"; then the phase's name with Phase 2's countdown) at one width whatever it says, never in the abilities row; the row keeps the innate, personality and modifier as chips and every part behind "All"; the pill, each chip, each row of "All", the boss's emblems and an ally's relic (Grid) open their custom card in the card preview (its frame, what it is to the fight, a phase's steps that move between the phases); the boss's Satchel list marks reusable cards "returns · +{N}" and the once card "once"; in Grid the pod's track names the countdown.
+// Goal: on a desktop and on a phone a reworked boss's phase pill sits in the top bar ("Phase 1 in 3 rounds", short "Phase 1 in 3"; then the phase's name with Phase 2's countdown) at one width whatever it says, never in the abilities row; the row keeps the innate, personality and modifier as chips and every part behind "All"; the pill, each chip, each row of "All", the boss's emblems and an ally's relic (Grid) open their custom card in the card preview (its frame, what it is to the fight, a phase's steps that move between the phases); the boss's Satchel list marks reusable cards "returns · +{N}" and the once card "once"; in Grid the pod's track names the countdown.
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { must } from '@/test-utils/batches'
@@ -34,7 +34,9 @@ describe.each([
     fight(1, viewport)
     expect(pill()).toHaveAccessibleName('Phase 1 in 3 rounds.')
     expect(pill()).toHaveTextContent('Phase 1 in 3 rounds')
-    expect(must(pill().querySelector('[data-slot="phase-countdown-short"]'))).toHaveTextContent('P1 in 3')
+    expect(must(pill().querySelector('[data-slot="phase-countdown-short"]'))).toHaveTextContent(
+      'Phase 1 in 3',
+    )
     expect(pill()).not.toHaveAttribute('data-begun')
     expect(document.querySelector('[data-slot="boss-abilities"] [data-slot="phase-countdown"]')).toBeNull()
     const row = screen.getByRole('list', { name: /abilities$/ })
@@ -56,7 +58,7 @@ describe.each([
     const after = must(pills[pills.length - 1])
     expect(after).toHaveAttribute('data-begun', 'true')
     expect(after).toHaveTextContent('The Nest Stirs')
-    expect(must(after.querySelector('[data-slot="phase-countdown-short"]'))).toHaveTextContent('P2 in 5')
+    expect(must(after.querySelector('[data-slot="phase-countdown-short"]'))).toHaveTextContent('Phase 2 in 5')
     expect(after).toHaveAccessibleName(/Phase 1: The Nest Stirs\. Phase 2 in 5 rounds\./)
     const width = (classes: string) => classes.split(' ').filter((name) => /^(\w+:)?w-/.test(name))
     expect(width(after.className)).toEqual(width(before))

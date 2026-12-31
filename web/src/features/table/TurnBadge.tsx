@@ -21,7 +21,7 @@ const ON_PHASE = {
 const partySeats = (joined: string): number[] => (joined === '' ? [] : joined.split(',').map(Number))
 
 /** Whose turn it is; a long name ends early in a crowded bar beside the open column, before a button leaves it. */
-const WHO = 'max-w-48 min-w-0 truncate sm:group-data-crowded/bar:@max-[72rem]/bar:max-w-24'
+const WHO = 'max-w-48 min-w-0 truncate sm:group-data-crowded/bar:@max-[72rem]/bar:max-w-32'
 
 /**
  * Measures the words against the badge's room and drops whole pieces, never half a word. The badge may grow to the width

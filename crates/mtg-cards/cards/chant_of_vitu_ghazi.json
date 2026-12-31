@@ -16,7 +16,7 @@
                   "when": {
                     "Damage": { "source": [{ "Type": "Creature" }, { "In": "Battlefield" }] }
                   },
-                  "by": { "PreventAnd": [{ "GainLife": { "amount": "Triggering" } }] },
+                  "by": { "PreventedAnd": [{ "GainLife": { "amount": "Triggering" } }] },
                   "duration": "UntilEndOfTurn"
                 }
               }

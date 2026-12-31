@@ -16,6 +16,7 @@ import { UnsupportedPrompt } from './PromptLayout'
 import { whenIdle } from '@/features/cards/prefetch'
 import { preloadRarePrompts } from './rarePrompts'
 import { PROMPTS } from './registry'
+import { useHalfAnswer } from './useHalfAnswer'
 import { allAtFirst, chosenFor, rememberChoice, timesAsked } from './sameAnswer'
 
 const NOTHING: ReadonlySet<ObjectId> = new Set()
@@ -65,6 +66,7 @@ function PromptScope({ pending }: { pending: PendingDecision }) {
   )
 
   const name = kindName(decision.kind)
+  useHalfAnswer(name === 'Priority')
   const times = timesAsked(asking)
   const [all, setAll] = useState(
     () => (asking === undefined ? undefined : chosenFor(asking)) ?? allAtFirst(name),
@@ -129,7 +131,7 @@ function PromptScope({ pending }: { pending: PendingDecision }) {
  */
 export const PromptHost = memo(function PromptHost() {
   const pending = usePlay(ownDecision)
-  useEffect(() => whenIdle(() => void preloadRarePrompts()), [])
+  useEffect(() => whenIdle(() => void preloadRarePrompts().catch(() => undefined)), [])
   if (pending === null) return null
   return <PromptScope key={pending.id} pending={pending} />
 })

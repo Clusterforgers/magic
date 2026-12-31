@@ -1,0 +1,74 @@
+=== Selvala's Stampede: Selvala: two wild, two free
+players 4
+bf 0 Forest*6
+lib 0 Forest; Grizzly Bears; Shock; Hill Giant; Serra Angel
+hand 0 Selvala's Stampede; Colossal Dreadmaw; Plains; Opt
+do
+cast Selvala's Stampede
+settle
+ask choose-option 0
+opt wild
+ask choose-option 1
+opt free
+opt free
+opt wild
+settle
+cards Colossal Dreadmaw; Plains
+settle
+count 0 Grizzly Bears 1
+count 0 Hill Giant 1
+count 0 Colossal Dreadmaw 1
+count 0 Plains 1
+zone hand 0 Opt
+size lib 0 3
+
+=== Selvala's Stampede: Selvala: all free, nothing is revealed
+players 3
+bf 0 Forest*6
+lib 0 Grizzly Bears; Shock
+hand 0 Selvala's Stampede; Colossal Dreadmaw; Plains; Opt
+do
+cast Selvala's Stampede
+settle
+opt free
+opt free
+opt free
+settle
+cards -
+settle
+size lib 0 2
+size hand 0 3
+count 0 Grizzly Bears 0
+
+=== Selvala's Stampede: Selvala: all wild, too few creatures
+players 3
+bf 0 Forest*6
+lib 0 Shock; Grizzly Bears; Shock
+hand 0 Selvala's Stampede; Colossal Dreadmaw
+do
+cast Selvala's Stampede
+settle
+opt wild
+opt wild
+opt wild
+settle
+count 0 Grizzly Bears 1
+size lib 0 2
+size hand 0 1
+
+=== Selvala's Stampede: Selvala: Tivit's controller votes twice for the same
+players 2
+bf 0 Forest*6; Tivit, Seller of Secrets
+lib 0 Shock; Grizzly Bears; Shock; Hill Giant; Serra Angel; Memnite
+hand 0 Selvala's Stampede
+do
+cast Selvala's Stampede
+settle
+opt wild
+opt wild
+opt wild
+settle
+count 0 Grizzly Bears 1
+count 0 Hill Giant 1
+count 0 Serra Angel 1
+count 0 Memnite 0

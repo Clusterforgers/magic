@@ -70,6 +70,20 @@ function conjugate(rest: string): string | null {
   return `${space}${adverbs}${spoken}${rest.slice(whole.length)}`
 }
 
+/** The verbs the log puts second in a sentence ("and shuffles", "then takes"): any other word there may be a noun ("and creatures"). */
+const JOINED = /\b(and|then) (chooses|draws|flips|is|loses|puts|rises|shuffles|takes|wins)\b/g
+
+// The verbs that share the viewer as their subject, up to the next clause or a quoted text.
+function joinedVerbs(rest: string): string {
+  const end = rest.search(/[.;“]|\u2060/)
+  const clause = end === -1 ? rest : rest.slice(0, end)
+  const agreed = clause.replace(
+    JOINED,
+    (_, joiner: string, verb: string) => `${joiner} ${secondPerson(verb) ?? verb}`,
+  )
+  return agreed + rest.slice(clause.length)
+}
+
 /** `text` with every `VIEWER` turned into "you" or "your", and the verb and pronouns of a clause the viewer starts made to agree. */
 export function speak(text: string): string {
   if (!text.includes(VIEWER)) return text
@@ -86,6 +100,7 @@ export function speak(text: string): string {
     }
     const agreed = opensClause(before) ? conjugate(after) : null
     if (agreed !== null) after = ownPronouns(agreed)
+    if (opensClause(before)) after = joinedVerbs(after)
     out = `${before}${capital ? 'You' : 'you'}`
     rest = after
   }

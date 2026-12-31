@@ -16,6 +16,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             .zip(chosen)
             .enumerate()
             .all(|(at, (spec, picked))| {
+                let earlier = &chosen[bases.get(at).copied().unwrap_or(0).min(at)..at];
                 let mut legal = legal_for(
                     ctx.state,
                     spec,
@@ -24,10 +25,10 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                     ctx.cause(),
                     work.choices.x,
                     work.choices.modes_chooser(),
-                    &chosen[bases.get(at).copied().unwrap_or(0).min(at)..at],
+                    earlier,
                     ctx.r118_by(),
                 );
-                without_earlier(spec, &chosen[..at], &mut legal);
+                without_earlier(spec, earlier, &mut legal);
                 picked.iter().all(|target| legal.contains(target))
             });
     let shared = specs

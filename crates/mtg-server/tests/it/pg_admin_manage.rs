@@ -549,7 +549,7 @@ async fn the_logs_name_ids_only(pool: PgPool) {
     let w = world(&pool, |_| {}).await;
     let fresh = format!("pw-{}", Uuid::new_v4());
     let refused = format!("wrong-{}", Uuid::new_v4());
-    // A name no other test shares, since the buffer holds the whole process's logs.
+    // A name no other test shares, since the buffer holds the logs of every test running.
     let name = format!("Log_{}", &Uuid::new_v4().simple().to_string()[..12]);
     assert_eq!(make(&w.admin, &w.server, &name, PASSWORD).await.status, 201);
     let victim = login(w.server.addr, &name, PASSWORD).await;

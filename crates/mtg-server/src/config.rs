@@ -166,12 +166,13 @@ pub struct AttemptLimits {
     /// Length of the window in which requests for the lobby list are counted.
     pub lobby_window: Duration,
     /// Requests for the lobby list one address may make inside `lobby_window` before it is turned
-    /// away; every request counts, a cached answer (`304`) too.
+    /// away; every request counts, a cached answer (`304`) too. An open Play page asks every 5
+    /// seconds, and the windows of a whole household share one address.
     pub lobby_requests_per_ip: u32,
     /// Requests for the precon list or one precon that one address may make inside `lobby_window`
     /// before it is turned away; every request counts.
     pub precon_requests_per_ip: u32,
-    /// Stars and unstars of precons one account may make inside `window`; both count.
+    /// Changes to its favourite precons and GIFs one account may make inside `window`; keeping and taking away count.
     pub favourite_writes_per_user: u32,
     /// Requests to the read endpoints one account may make inside `lobby_window`, lists, cards and verdicts alike.
     pub read_requests_per_user: u32,
@@ -198,7 +199,7 @@ impl Default for AttemptLimits {
             code_window: Duration::from_mins(1),
             code_misses_per_ip: 5,
             lobby_window: Duration::from_mins(1),
-            lobby_requests_per_ip: 30,
+            lobby_requests_per_ip: 240,
             precon_requests_per_ip: 60,
             favourite_writes_per_user: 200,
             read_requests_per_user: 120,
@@ -673,6 +674,19 @@ mod tests {
     use super::*;
     use rstest::rstest;
 
+    /// Seconds between two requests of an open Play page (`POLL_MS` of `useOpenGames.ts`).
+    const LOBBY_POLL_SECS: u64 = 5;
+
+    #[rstest]
+    #[case::two_windows(2)]
+    #[case::a_pod_in_one_room(4)]
+    #[case::two_pods_with_two_windows_each(16)]
+    fn the_play_pages_of_one_address_stay_under_the_limit(#[case] windows: u64) {
+        let limits = AttemptLimits::default();
+        let asked = windows * limits.lobby_window.as_secs() / LOBBY_POLL_SECS;
+        assert!(asked < u64::from(limits.lobby_requests_per_ip), "{asked}");
+    }
+
     fn load(pairs: &[(&str, &str)]) -> Result<ServerConfig, ConfigError> {
         ServerConfig::from_lookup(|key| {
             pairs
@@ -938,17 +952,17 @@ mod tests {
     }
 
     #[rstest]
-    #[case::one(&[("MTG_ADMIN_USERNAME", "Chrisser")], &["Chrisser"])]
-    #[case::trimmed(&[("MTG_ADMIN_USERNAME", "  Chrisser\n")], &["Chrisser"])]
+    #[case::one(&[("MTG_ADMIN_USERNAME", "Ada")], &["Ada"])]
+    #[case::trimmed(&[("MTG_ADMIN_USERNAME", "  Ada\n")], &["Ada"])]
     #[case::shortest(&[("MTG_ADMIN_USERNAME", "abc")], &["abc"])]
     #[case::signs(&[("MTG_ADMIN_USERNAMES", "a_b-9")], &["a_b-9"])]
     #[case::longest(&[("MTG_ADMIN_USERNAMES", "0123456789012345678901234567890a")], &["0123456789012345678901234567890a"])]
-    #[case::two(&[("MTG_ADMIN_USERNAMES", "Chrisser,Ebbe")], &["Chrisser", "Ebbe"])]
-    #[case::spaced(&[("MTG_ADMIN_USERNAMES", " Chrisser , Ebbe ,")], &["Chrisser", "Ebbe"])]
-    #[case::blank_entries(&[("MTG_ADMIN_USERNAMES", ",,Ebbe,, ,")], &["Ebbe"])]
-    #[case::same_name_twice(&[("MTG_ADMIN_USERNAMES", "Ebbe,EBBE,ebbe")], &["Ebbe"])]
-    #[case::both_variables(&[("MTG_ADMIN_USERNAMES", "Ebbe"), ("MTG_ADMIN_USERNAME", "Chrisser")], &["Ebbe", "Chrisser"])]
-    #[case::alias_repeats(&[("MTG_ADMIN_USERNAMES", "Chrisser,Ebbe"), ("MTG_ADMIN_USERNAME", "chrisser")], &["Chrisser", "Ebbe"])]
+    #[case::two(&[("MTG_ADMIN_USERNAMES", "Ada,Bobo")], &["Ada", "Bobo"])]
+    #[case::spaced(&[("MTG_ADMIN_USERNAMES", " Ada , Bobo ,")], &["Ada", "Bobo"])]
+    #[case::blank_entries(&[("MTG_ADMIN_USERNAMES", ",,Bobo,, ,")], &["Bobo"])]
+    #[case::same_name_twice(&[("MTG_ADMIN_USERNAMES", "Bobo,BOBO,bobo")], &["Bobo"])]
+    #[case::both_variables(&[("MTG_ADMIN_USERNAMES", "Bobo"), ("MTG_ADMIN_USERNAME", "Ada")], &["Bobo", "Ada"])]
+    #[case::alias_repeats(&[("MTG_ADMIN_USERNAMES", "Ada,Bobo"), ("MTG_ADMIN_USERNAME", "ada")], &["Ada", "Bobo"])]
     #[case::unset(&[], &[])]
     #[case::blank(&[("MTG_ADMIN_USERNAME", " "), ("MTG_ADMIN_USERNAMES", "\t\n")], &[])]
     #[case::only_commas(&[("MTG_ADMIN_USERNAMES", " , ,")], &[])]
@@ -970,10 +984,10 @@ mod tests {
     #[case::at_sign("MTG_ADMIN_USERNAME", "chris@home", "chris@home")]
     #[case::dot("MTG_ADMIN_USERNAME", "chris.ser", "chris.ser")]
     #[case::unicode("MTG_ADMIN_USERNAME", "chrïsser", "chrïsser")]
-    #[case::quoted("MTG_ADMIN_USERNAME", "\"Chrisser\"", "\"Chrisser\"")]
-    #[case::comma_in_the_alias("MTG_ADMIN_USERNAME", "Chrisser,ab", "ab")]
-    #[case::second_entry("MTG_ADMIN_USERNAMES", "Chrisser, chris ser", "chris ser")]
-    #[case::semicolons("MTG_ADMIN_USERNAMES", "Chrisser;Ebbe", "Chrisser;Ebbe")]
+    #[case::quoted("MTG_ADMIN_USERNAME", "\"Ada\"", "\"Ada\"")]
+    #[case::comma_in_the_alias("MTG_ADMIN_USERNAME", "Ada,ab", "ab")]
+    #[case::second_entry("MTG_ADMIN_USERNAMES", "Ada, chris ser", "chris ser")]
+    #[case::semicolons("MTG_ADMIN_USERNAMES", "Ada;Bobo", "Ada;Bobo")]
     fn bad_admin_usernames(#[case] variable: &'static str, #[case] text: &str, #[case] bad: &str) {
         assert_eq!(
             load(&[(variable, text)]),

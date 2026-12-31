@@ -128,30 +128,28 @@ fn targeting(ability: &Ability) -> Vec<String> {
     if modifier.get("per").is_some() || modifier.get("condition").is_some() {
         return Vec::new();
     }
-    let Some([kind, owner, aim]) = modifier
+    let applies_to = modifier
         .get("applies_to")
         .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .and_then(|list| <&[Value; 3]>::try_from(list).ok())
-    else {
-        return Vec::new();
-    };
-    let (things, verb) = if *kind == json!("Spell") {
-        ("Spells", "cast")
-    } else if *kind == json!({"Ability": "Activated"}) {
-        ("Abilities", "activate")
-    } else {
-        return Vec::new();
+        .map(Vec::as_slice);
+    // The engine reads the target of a spell in what the change applies to, and that of an ability beside it.
+    let (things, verb, owner, aimed) = match applies_to {
+        Some([kind, owner, aim])
+            if *kind == json!("Spell") && modifier.get("activating").is_none() =>
+        {
+            ("Spells", "cast", owner, aim.get("Targeting"))
+        }
+        Some([owner]) if modifier.get("activating") == Some(&json!("Any")) => {
+            ("Abilities", "activate", owner, modifier.get("targeting"))
+        }
+        _ => return Vec::new(),
     };
     let who = match owner.get("ControlledBy").and_then(Value::as_str) {
         Some("You") => "you",
         Some("Opponents") => "your opponents",
         _ => return Vec::new(),
     };
-    let (Some(selector), Some(mana)) = (
-        aim.get("Targeting"),
-        modifier.get("mana").and_then(Value::as_str),
-    ) else {
+    let (Some(selector), Some(mana)) = (aimed, modifier.get("mana").and_then(Value::as_str)) else {
         return Vec::new();
     };
     let more = match modifier.get("change").and_then(Value::as_str) {

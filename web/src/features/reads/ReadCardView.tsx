@@ -1,4 +1,4 @@
-import { BookOpenIcon, CheckIcon, XIcon } from 'lucide-react'
+import { BookOpenIcon, CheckIcon, CircleHelpIcon, XIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { anchor } from '@/features/learn/anchors'
 import { Kbd } from '@/components/Kbd'
@@ -17,7 +17,7 @@ import {
   READ_DELAY_MS,
   STATE_WORDS,
   countsLine,
-  differsCount,
+  lookLine,
   noteProblem,
   verdictKey,
 } from './model'
@@ -26,12 +26,14 @@ import { isStaleRead, useReadCard } from './useReadCard'
 
 interface ReadCardViewProps {
   /** The read endpoints. */
-  api: Pick<ReadsApi, 'get' | 'judge'>
+  api: Pick<ReadsApi, 'get' | 'judge' | 'pass'>
   /** The card to read. */
   oracleId: string
   /** Hears of every verdict the server took, with the card as it stands after it. */
   onJudged?: (card: ReadCard, verdict: ReadVerdict) => void
-  /** Whether C and W give a verdict: off while another card or dialog has the keys. */
+  /** Hears that the reader is not sure and left the card to another one; without it the page does not offer that. */
+  onPassed?: (card: ReadCard) => void
+  /** Whether C, W and N give an answer: off while another card or dialog has the keys. */
   keys?: boolean
   /** The level of the card's name. */
   heading?: 'h2' | 'h3'
@@ -71,13 +73,15 @@ interface VerdictProps {
   ready: boolean
   sending: ReturnType<typeof useReadCard>['sending']
   send: (verdict: ReadVerdict, note: string | null) => void
+  /** Leaves the card to another reader; none where that is not offered. */
+  pass?: () => void
   reload: () => void
   keys: boolean
   className?: string
 }
 
-/** Correct and Wrong, with their keys, the note a `wrong` needs, and what the server said. */
-function VerdictBar({ card, ready, sending, send, reload, keys, className }: VerdictProps) {
+/** Correct, Wrong and Not sure, with their keys, the note a `wrong` needs, and what the server said. */
+function VerdictBar({ card, ready, sending, send, pass, reload, keys, className }: VerdictProps) {
   const [noting, setNoting] = useState(false)
   const [note, setNote] = useState('')
   const [tried, setTried] = useState(false)
@@ -96,14 +100,21 @@ function VerdictBar({ card, ready, sending, send, reload, keys, className }: Ver
     if (!keys) return
     const onKey = (event: KeyboardEvent): void => {
       const verdict = verdictKey(event)
-      if (verdict === null || !live) return
+      if (verdict === null || busy) return
+      if (verdict === 'unsure') {
+        if (pass === undefined) return
+        event.preventDefault()
+        pass()
+        return
+      }
+      if (!live) return
       event.preventDefault()
       if (verdict === 'correct') send('correct', null)
       else setNoting(true)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [keys, live, send])
+  }, [keys, busy, live, send, pass])
 
   const submitWrong = (): void => {
     setTried(true)
@@ -118,9 +129,11 @@ function VerdictBar({ card, ready, sending, send, reload, keys, className }: Ver
           ? 'Does the game do what the card says?'
           : 'Read every clause first; you can judge in a moment.'}
       </p>
-      <div className="flex flex-wrap gap-2">
+      {/* A phone has no keys to name; without them and the icons the three answers share one row. */}
+      <div className="flex flex-wrap gap-2 max-sm:gap-1.5 max-sm:[&_kbd]:hidden max-sm:[&_button]:px-3 max-sm:[&_svg]:hidden">
         <Button
           data-verdict="correct"
+          variant="outline"
           aria-disabled={!live}
           onClick={() => {
             if (live) send('correct', null)
@@ -143,6 +156,20 @@ function VerdictBar({ card, ready, sending, send, reload, keys, className }: Ver
           Reads wrong
           <Kbd aria-hidden="true">W</Kbd>
         </Button>
+        {pass === undefined ? null : (
+          <Button
+            data-verdict="unsure"
+            variant="outline"
+            aria-disabled={busy}
+            onClick={() => {
+              if (!busy) pass()
+            }}
+          >
+            <CircleHelpIcon aria-hidden="true" />
+            Not sure
+            <Kbd aria-hidden="true">N</Kbd>
+          </Button>
+        )}
       </div>
       {noting ? (
         <form
@@ -215,13 +242,14 @@ export function ReadCardView({
   api,
   oracleId,
   onJudged,
+  onPassed,
   keys = true,
   heading: Heading = 'h2',
   named = true,
   picture = true,
   verdictClassName,
 }: ReadCardViewProps) {
-  const { load, sending, send, reload } = useReadCard(api, oracleId, onJudged)
+  const { load, sending, send, pass, reload } = useReadCard(api, oracleId, onJudged, onPassed)
   const ready = useReadDelay(load.status === 'ready' ? load.card.read_hash : null)
 
   if (load.status === 'loading') {
@@ -253,7 +281,7 @@ export function ReadCardView({
   }
   const { card } = load
   const counts = countsLine(card)
-  const differs = differsCount(card)
+  const look = lookLine(card)
   const body = (
     <>
       <header className="grid gap-1">
@@ -265,21 +293,16 @@ export function ReadCardView({
           </Badge>
         </div>
         {counts === null ? null : <p className="text-sm text-muted-foreground">{counts}.</p>}
-        {differs === 0 ? null : (
-          <p className="text-sm text-foreground">
-            {differs === 1
-              ? '1 clause is worded differently by the game. Compare it closely.'
-              : `${differs} clauses are worded differently by the game. Compare them closely.`}
-          </p>
-        )}
+        {look === null ? null : <p className="text-sm text-foreground">{look}</p>}
         <MineLine card={card} />
       </header>
-      <ReadSheet sheet={card.sheet} />
+      <ReadSheet sheet={card.sheet} name={card.name} />
       <VerdictBar
         card={card}
         ready={ready}
         sending={sending}
         send={send}
+        pass={onPassed === undefined ? undefined : pass}
         reload={reload}
         keys={keys}
         className={verdictClassName}

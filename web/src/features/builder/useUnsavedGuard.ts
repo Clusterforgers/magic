@@ -1,5 +1,6 @@
 import { useBlocker } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { holdPage } from '@/lib/newPage'
 import type { Resolver } from './LeaveDialog'
 
 /**
@@ -22,7 +23,11 @@ export function useUnsavedGuard(dirty: boolean): Resolver {
       event.returnValue = ''
     }
     window.addEventListener('beforeunload', ask)
-    return () => window.removeEventListener('beforeunload', ask)
+    const release = holdPage(() => true)
+    return () => {
+      window.removeEventListener('beforeunload', ask)
+      release()
+    }
   }, [dirty])
   return blocker
 }

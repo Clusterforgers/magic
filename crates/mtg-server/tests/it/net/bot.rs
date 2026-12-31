@@ -203,6 +203,7 @@ impl WsBot {
             | ServerMessage::Presence { .. }
             | ServerMessage::Working { .. }
             | ServerMessage::Deciding { .. }
+            | ServerMessage::Withdrawn { .. }
             | ServerMessage::Spectators { .. }
             | ServerMessage::Watching { .. }
             | ServerMessage::HandHidden { .. }

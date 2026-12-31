@@ -1,0 +1,170 @@
+=== Sire of Stagnation 5: made red it is colorless no longer
+players 2
+bf 0 Sire of Stagnation; Goblin Cratermaker; Mountain*2; Memnite; Mind Stone
+hand 0 Crimson Wisps
+lib 0 Forest*2
+do
+isnt Sire of Stagnation Blue
+cast Crimson Wisps > Sire of Stagnation
+settle
+is Sire of Stagnation Red
+isnt Sire of Stagnation Blue
+act Goblin Cratermaker
+mode 1
+refuse target Sire of Stagnation
+target Memnite
+settle
+count 0 Memnite 0
+
+=== Sire of Stagnation 5: as printed it is colorless and falls to the same ability
+players 2
+bf 0 Sire of Stagnation; Goblin Cratermaker; Mountain; Memnite
+do
+act Goblin Cratermaker
+mode 1
+target Sire of Stagnation
+settle
+count 0 Sire of Stagnation 0
+
+=== Kozilek's Unsealing 4: a colorless spell is cheaper with Ugin
+players 2
+bf 0 Ugin, the Ineffable; Island*3
+hand 0 Kozilek's Unsealing
+do
+cast Kozilek's Unsealing
+taps 0 1
+
+=== Kozilek's Unsealing 4: made red by Painter's Servant it is no colorless spell and costs all of it
+players 2
+bf 0 Ugin, the Ineffable; Island*3
+hand 0 Kozilek's Unsealing; Painter's Servant
+do
+cast Painter's Servant
+settle
+opt Red
+taps 0 0
+is hand:Kozilek's Unsealing Red
+cast Kozilek's Unsealing
+taps 0 3
+settle
+is Kozilek's Unsealing Red
+isnt Kozilek's Unsealing Blue
+
+=== Overgrown Battlement 1 (Circle of Dreams Druid): the mana is there at once, for the creatures there now
+players 2
+bf 0 Circle of Dreams Druid; Memnite*2
+do
+mana Circle of Dreams Druid
+stack 0
+pool 0 GGG
+
+=== Eye of Ugin 3: an artifact creature is found, a green creature and a colorless noncreature are not
+players 2
+bf 0 Eye of Ugin; Wastes*7
+lib 0 Grizzly Bears; Ornithopter; Mind Stone; Sire of Stagnation
+do
+act Eye of Ugin
+settle
+refuse cards Grizzly Bears
+refuse cards Mind Stone
+cards Ornithopter
+settle
+zone hand 0 Ornithopter
+
+=== Lurrus of the Dream-Den 10: Lurrus is sacrificed for the bargain, the spell is cast all the same
+players 2
+bf 0 Lurrus of the Dream-Den; Mycosynth Lattice; Forest*2
+gy 0 Troublemaker Ouphe
+do
+cast gy:Troublemaker Ouphe
+costs 0
+cards Lurrus of the Dream-Den
+zone gy 0 Lurrus of the Dream-Den
+zone stack Troublemaker Ouphe
+settle
+count 0 Troublemaker Ouphe 1
+taps 0 2
+
+=== Lurrus of the Dream-Den 13: a creature that died in the main phase is cast before anybody can take it
+players 2
+bf 0 Lurrus of the Dream-Den; Grizzly Bears; Mountain; Forest*2
+bf 1 Tormod's Crypt
+hand 0 Shock
+do
+cast Shock > Grizzly Bears
+resolve
+zone gy 0 Grizzly Bears; Shock
+ask priority 0
+cast gy:Grizzly Bears
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Grizzly Bears 1
+size gy 0 0
+
+=== Magewright's Stone 2: tapping another creature is no tap symbol
+players 2
+bf 0 Magewright's Stone; Field Surgeon !t; Llanowar Elves !t; Grizzly Bears !t; Plains
+do
+act Magewright's Stone
+refuse target Field Surgeon
+refuse target Grizzly Bears
+target Llanowar Elves
+settle
+untapped Llanowar Elves
+
+=== Herald of War 1: the counter is there before the blocks and the damage
+players 2
+bf 0 Herald of War
+do
+until Att
+attack Herald of War>1
+stack 1
+settle
+on Herald of War +1/+1 1
+until Blk
+pt Herald of War 4/4
+until Main2
+life 1 16
+
+=== Herald of War 2: counters from anywhere make the Angel cheaper
+players 2
+bf 0 Herald of War !p1; Plains*4; Forest
+hand 0 Battlegrowth; Serra Angel
+do
+cast Battlegrowth > Herald of War
+settle
+taps 0 1
+cast Serra Angel
+taps 0 4
+
+=== Herald of War 4: a changeling is an Angel and a Human and costs one less for one counter
+players 2
+bf 0 Herald of War !p1; Plains*3
+hand 0 Avian Changeling
+do
+cast Avian Changeling
+taps 0 2
+
+=== Fecund Greenshell 2: the creature is gone, the card is looked at all the same
+players 2
+bf 0 Fecund Greenshell; Swamp
+hand 0 Ornithopter; Memnite; Disfigure
+lib 0 Forest; Island
+do
+cast Memnite
+settle
+stack 0
+size lib 0 2
+cast Ornithopter
+resolve
+stack 1
+cast Disfigure > Ornithopter
+resolve
+count 0 Ornithopter 0
+resolve
+ask yes-no 0
+y
+settle
+count 0 Forest 1
+tapped Forest

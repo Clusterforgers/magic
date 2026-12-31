@@ -95,7 +95,9 @@ describe('ReadPage', () => {
     const rows = screen.getByRole('list', { name: "Clauses beside the game's reading" })
     const tones = [...rows.querySelectorAll(':scope > li')].map((row) => row.getAttribute('data-tone'))
     expect(tones).toEqual(['written', 'differs', 'unwritten'])
-    expect(screen.getByText('1 clause is worded differently by the game. Compare it closely.')).toBeVisible()
+    expect(
+      screen.getByText(/^Read closely: 1 part is worded differently by the game, 1 part is not checked yet/),
+    ).toBeVisible()
   })
 
   it('gives no verdict for the first two seconds, by button or key', async () => {

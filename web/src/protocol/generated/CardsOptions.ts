@@ -45,6 +45,11 @@ total?: CardsTotal,
  */
 groups?: Array<number>, 
 /**
+ * What each card of `from` can stand for, in its order, as the bits of a number: every card chosen stands for a kind
+ * of its own ("an artifact, a creature and a land"); no such rule when empty.
+ */
+kinds?: Array<number>, 
+/**
  * The cards of `from` already chosen as targets of the spell or ability whose cost asks, when taking them moves
  * them: such a target is a new object by then and the spell or ability will not reach it (CR 400.7, 608.2b).
  */

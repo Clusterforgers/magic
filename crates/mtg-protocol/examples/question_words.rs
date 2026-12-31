@@ -1,4 +1,4 @@
-//! Counts how many questions and lines say less than the card (`docs/ui-audit-abilities.md`, causes G and H).
+//! Counts how many questions and lines say less than the card (`docs/ui-measure.md`, What a question says).
 //!
 //! `question_words lines` walks every corpus card and draft: its activated abilities, modes and rules without words.
 //! `question_words triggers` counts the triggers a player orders without a word of what they do.
@@ -630,6 +630,7 @@ fn shown(kind: &DecisionKind) -> Option<(&'static str, String)> {
         DecisionKind::ChooseNumber(options) => ("Number", options.text.clone()),
         DecisionKind::ChooseName(options) => ("Name", options.text.clone()),
         DecisionKind::DivideAmount(options) => ("Divide", options.text.clone()),
+        DecisionKind::RemoveCounters(options) => ("Counters", options.text.clone()),
         DecisionKind::ChooseCards(options) => ("Cards", options.text.clone()),
         DecisionKind::OrderCards(options) => ("OrderCards", options.text.clone()),
         DecisionKind::Scry(options) => ("Scry", options.text.clone()),

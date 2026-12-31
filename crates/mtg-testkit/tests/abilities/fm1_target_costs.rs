@@ -8,6 +8,7 @@ use mtg_cards::ability::Ability;
 use mtg_core::card::CardType;
 use mtg_core::color::Color::{self, Black, Blue, Green, Red, White};
 use mtg_core::mana::ManaCost;
+use mtg_engine::choose::Ce7Fewer;
 use mtg_engine::decision::DecisionKind;
 use mtg_testkit::cards::{cost, creature, free_creature, wastes};
 use mtg_testkit::corpus::card;
@@ -75,13 +76,21 @@ fn the_cheapest_target_decides_the_offer_and_the_chosen_one_the_cost() -> Result
     let mut driver = Driver::from_scenario(table())?;
     assert_ne!(driver.offered_abilities("Dragonfire Blade")?.len(), 0);
     assert_eq!(equip_cost(&mut driver)?, ManaCost::parse("{2}").unwrap());
-    // The colorless creature asks the whole {4}, more than two lands pay: the activation backs out.
+    // The colorless creature asks the whole {4}, more than two lands pay: it is no choice, and the question says why.
     let mut driver = Driver::from_scenario(table())?;
     driver.begin_activation("Dragonfire Blade")?;
-    let gray = driver.target_named("Gray")?;
-    driver.choose_targets(&[gray])?;
-    assert!(matches!(driver.decision()?.kind, DecisionKind::Priority(_)));
-    assert_eq!(driver.state().stack().len(), 0);
+    refuses(&mut driver, "Gray")
+}
+
+/// The question for targets leaves the creature `name` out as one that costs more than can be paid.
+fn refuses(driver: &mut Driver, name: &str) -> Result<(), ScriptError> {
+    let dear = driver.target_named(name)?;
+    let DecisionKind::ChooseTargets(options) = &driver.decision()?.kind else {
+        panic!("a target is asked");
+    };
+    assert!(!options.legal.contains(&dear));
+    assert_eq!(options.ce7_why.as_deref(), Some(&Ce7Fewer::Ce8Taxed));
+    assert!(driver.choose_targets(&[dear]).is_err());
     Ok(())
 }
 
@@ -117,7 +126,11 @@ fn an_increase_by_the_target_is_judged_at_its_least_before_targets(
         permanents.push(ready(free_creature("Plain", 1, 1)));
     }
     permanents.extend((0..lands).map(|_| ready(wastes())));
-    let driver = Driver::from_scenario(Scenario::new(2).battlefield(0, permanents))?;
+    let mut driver = Driver::from_scenario(Scenario::new(2).battlefield(0, permanents))?;
     assert_eq!(!driver.offered_abilities("Taxed")?.is_empty(), offered);
+    if colorless_there {
+        driver.begin_activation("Taxed")?;
+        refuses(&mut driver, "Bright")?;
+    }
     Ok(())
 }

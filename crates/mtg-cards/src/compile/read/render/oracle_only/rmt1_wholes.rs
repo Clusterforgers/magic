@@ -19,7 +19,7 @@ const RMT1_WHOLES: [(&str, &str); 34] = [
         "When this land enters, return a land you control to its owner's hand. If another Desert was returned this way, surveil 1.",
     ),
     (
-        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"May":{"effects":[{"Search":{"filter":[{"Not":{"Named":"Burning-Rune Demon"}}],"count":{"min":2,"max":2},"reveal":true,"distinct":true,"as":"found"}},{"Choose":{"who":"Opponents","from":{"Bound":"found"},"as":"chosen","rest_as":"rest"}},{"Move":{"what":{"Bound":"chosen"},"to":"Hand"}},{"Move":{"what":{"Bound":"rest"},"to":"Graveyard"}},{"Shuffle":{}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"May":{"effects":[{"Search":{"filter":[{"Not":{"Named":"Burning-Rune Demon"}}],"count":{"min":2,"max":2},"reveal":true,"distinct":true,"differ":"AllOrNone","as":"found"}},{"Choose":{"who":"Opponents","from":{"Bound":"found"},"as":"chosen","rest_as":"rest"}},{"Move":{"what":{"Bound":"chosen"},"to":"Hand"}},{"Move":{"what":{"Bound":"rest"},"to":"Graveyard"}},{"Shuffle":{}}]}}]}}"#,
         "When this creature enters, you may search your library for exactly two cards not named ~ that have different names. If you do, reveal those cards. An opponent chooses one of them. Put the chosen card into your hand and the other into your graveyard, then shuffle.",
     ),
     (

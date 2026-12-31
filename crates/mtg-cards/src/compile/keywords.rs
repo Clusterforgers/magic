@@ -620,7 +620,7 @@ fn macro_keyword(name: &str, rest: &str) -> Option<Keyword> {
             name: name.to_owned(),
             x: crate::value::Amount::Tallied {
                 who: crate::refs::Ref::Opponents,
-                what: crate::value::TurnTally::DamageTaken,
+                what: crate::value::TurnTally::DamageTakenTotal,
             },
         });
     }
@@ -1569,7 +1569,7 @@ mod tests {
     ) {
         let x = crate::value::Amount::Tallied {
             who: crate::refs::Ref::Opponents,
-            what: crate::value::TurnTally::DamageTaken,
+            what: crate::value::TurnTally::DamageTakenTotal,
         };
         let found = read(item);
         let read_x = matches!(&found, Some(Keyword::MacroX { name, x: got }) if name == "bloodthirst" && *got == x);

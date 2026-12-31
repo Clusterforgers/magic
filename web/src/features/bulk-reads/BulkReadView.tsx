@@ -51,13 +51,16 @@ export function BulkCardRow({
   return (
     <li className="grid gap-2 border-t border-border px-3 py-2 first:border-t-0 md:grid-cols-[1.25rem_12rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-4">
       <div className="flex items-start gap-2 md:contents">
-        <input
-          id={id}
-          type="checkbox"
-          checked={checked}
-          onChange={onToggle}
-          className="mt-0.5 size-4 accent-primary"
-        />
+        {/* The box is pressed by its surroundings too: 24 px to a mouse, 44 to a finger. */}
+        <label className="-m-0.5 grid size-6 shrink-0 place-items-center pointer-coarse:-my-2.5 pointer-coarse:size-11">
+          <input
+            id={id}
+            type="checkbox"
+            checked={checked}
+            onChange={onToggle}
+            className="size-4 accent-primary"
+          />
+        </label>
         <label htmlFor={id} className="text-sm font-medium break-words">
           {card.name}
         </label>

@@ -1,0 +1,135 @@
+=== Kellan: a flashback spell lets a permanent spell of its mana value be cast free
+bf 0 Kellan, the Kid; Mountain*3
+gy 0 Faithless Looting
+hand 0 Goblin Guide; Grizzly Bears; Forest; Lightning Bolt
+lib 0 Forest*5
+at 1 0 Main1
+do
+cast Faithless Looting
+resolve
+y
+ask priority 0
+stack 2
+taps 0 3
+resolve
+count 0 Goblin Guide 1
+count 0 Forest 0
+
+=== Kellan: declined: a land from the hand
+bf 0 Kellan, the Kid; Mountain*3
+gy 0 Faithless Looting
+hand 0 Goblin Guide; Forest; Lightning Bolt
+lib 0 Forest*5
+at 1 0 Main1
+do
+land Forest
+cast Faithless Looting
+resolve
+n
+count 0 Forest 1
+stack 1
+
+=== Kellan: nothing to cast: the land is offered, beyond the land play
+bf 0 Kellan, the Kid; Mountain*3
+gy 0 Faithless Looting
+hand 0 Forest*2; Grizzly Bears
+lib 0 Forest*5
+at 1 0 Main1
+do
+land Forest
+cast Faithless Looting
+resolve
+cards Forest
+count 0 Forest 2
+untapped Forest~2
+
+=== Kellan: the land may be left
+bf 0 Kellan, the Kid; Mountain*3
+gy 0 Faithless Looting
+hand 0 Forest*2
+lib 0 Forest*5
+at 1 0 Main1
+do
+cast Faithless Looting
+resolve
+cards -
+count 0 Forest 0
+
+=== Kellan: a spell from the hand does nothing
+bf 0 Kellan, the Kid; Mountain*3
+hand 0 Forest*2; Lightning Bolt
+at 1 0 Main1
+do
+cast Lightning Bolt > p1
+stack 1
+
+=== Kellan: an opponent's spell from a graveyard does nothing
+bf 0 Kellan, the Kid
+bf 1 Mountain*3
+gy 1 Faithless Looting
+hand 0 Forest*2
+lib 1 Forest*4
+at 2 1 Main1
+do
+cast Faithless Looting
+stack 1
+
+=== Kellan: an enchantment, an artifact with X zero and no instant or sorcery
+bf 0 Kellan, the Kid; Island*2
+gy 0 Deep Analysis
+hand 0 Walking Ballista; Counterspell; Glorious Anthem; Serra Angel; Lightning Bolt
+lib 0 Forest*9
+at 1 0 Main1
+do
+cast Deep Analysis > p0
+resolve
+cards Glorious Anthem
+stack 2
+resolve
+count 0 Glorious Anthem 1
+taps 0 2
+
+=== Kellan: the X is zero
+bf 0 Kellan, the Kid; Island*2
+gy 0 Deep Analysis
+hand 0 Walking Ballista
+lib 0 Forest*9
+at 1 0 Main1
+do
+cast Deep Analysis > p0
+resolve
+y
+ask priority 0
+stack 2
+resolve
+count 0 Walking Ballista 0
+
+=== Kellan: the trigger's spell countered: its mana value still counts
+bf 0 Kellan, the Kid; Island*2
+bf 1 Island*2
+gy 0 Deep Analysis
+hand 0 Glorious Anthem
+hand 1 Counterspell
+lib 0 Forest*9
+at 1 0 Main1
+do
+cast Deep Analysis > p0
+pass
+cast Counterspell > stack:Deep Analysis
+resolve
+resolve
+y
+stack 1
+
+=== Kellan: a room of six: the half of three alone
+bf 0 Kellan, the Kid; Island*2
+gy 0 Deep Analysis
+hand 0 Secret Arcade // Dusty Parlor
+lib 0 Forest*9
+at 1 0 Main1
+do
+cast Deep Analysis > p0
+resolve
+y
+resolve
+mv Dusty Parlor 3

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { CHOSEN_BUTTON } from '../../ChosenMark'
 import { usePlay } from '@/features/game/gameContext'
-import type { ObjectId, Target, TargetChoice } from '@/protocol/generated'
+import type { BarredTarget, ObjectId, Target, TargetChoice } from '@/protocol/generated'
 import { costPips } from '../../cardModel'
 import { SIZE } from '../../cardSize'
 import { ManaPips } from '../../ManaPips'
@@ -33,6 +33,7 @@ import type { ShareRule, Shares } from '../shares'
 import { KeyHint } from '../KeyHint'
 import { NUMBER_KEYS, numberKey } from '../choiceText'
 import { usePromptKeys } from '../usePromptKeys'
+import { barredTargetWords, withBarredNotes } from '../barredTargets'
 import { markCards, useCardMarks } from '../marks'
 import { useOwnCardIds } from '../ownCards'
 import { totalFor } from '../numberChoice'
@@ -41,6 +42,7 @@ import { PromptLayout } from '../PromptLayout'
 import {
   opponentsFirst,
   distinctTargets,
+  fitsTaxes,
   fitsTotal,
   objectWords,
   sameTarget,
@@ -72,6 +74,7 @@ import { CostTargetAnswers, CostTargetText } from '../CostTargetWarning'
 import type { CardNotes } from '../marks'
 
 const NO_IDS: readonly ObjectId[] = []
+const NONE_BARRED: readonly BarredTarget[] = []
 
 /**
  * ChooseTargets: the legal objects on the table are marked and a click, Enter or Space on one chooses it (again, takes
@@ -85,7 +88,8 @@ const NO_IDS: readonly ObjectId[] = []
  * (`divide`) take one of it with each press; the share stands on the target, with "dies" where it is lethal, a row each
  * changes it by number, and one button gives what is left. With a most for the total mana value the sentence tells the total so far, and a
  * target that would go over it is neither marked nor taken. Targets that X counts (`counts`) are asked in its place: the
- * sentence says the X and the total cost they make.
+ * sentence says the X and the total cost they make. A target that would leave a later one nothing to take (`barred`) is
+ * dimmed on the table, says what is missing at its foot and when pressed, and the sentence names it.
  */
 export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options }) => {
   const { answer, asking, counts, id: decisionId } = usePrompt()
@@ -109,7 +113,14 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
     () => offered.flatMap((target) => ('Object' in target ? [target.Object.id] : [])),
     [offered],
   )
-  const known = useObjects(useMemo(() => [options.source, ...objectIds], [options.source, objectIds]))
+  const barred = options.barred ?? NONE_BARRED
+  const barredIds = useMemo(
+    () => barred.flatMap(({ target }) => ('Object' in target ? [target.Object.id] : [])),
+    [barred],
+  )
+  const known = useObjects(
+    useMemo(() => [options.source, ...objectIds, ...barredIds], [options.source, objectIds, barredIds]),
+  )
   const source = known[0]
   const byId = useMemo(
     () => new Map(known.flatMap((object) => (object === undefined ? [] : [[object.id, object] as const]))),
@@ -141,8 +152,12 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
     return words
   }, [offered, objectIds, byId, seatName, me, divide, badges])
   const paidNotes = useMemo<CardNotes>(
-    () => new Map(paid.map((id) => [id, { label: PAYS_COST_BADGE, words: PAYS_COST_BADGE }] as const)),
-    [paid],
+    () =>
+      withBarredNotes(
+        new Map(paid.map((id) => [id, { label: PAYS_COST_BADGE, words: PAYS_COST_BADGE }] as const)),
+        barred,
+      ),
+    [paid, barred],
   )
   // The targets in the order they were chosen, each with its share (one where nothing is divided), and the choices before.
   const [picked, setPicked] = useState<Shares>([])
@@ -250,10 +265,11 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
   const has = (target: Target): boolean => shareOf(picked, target) > 0
   // With room for one a click on another target changes the choice; with room for several a full choice is closed.
   const closed = max > 1 && !joins(picked, rule)
-  // A most for the total mana value: a target that would take the chosen ones over it cannot be added.
+  // A most for the total mana value, or for what the targets add to the cost: a target that would take the chosen ones
+  // over it cannot be added.
   const total = options.total ?? undefined
   const fits = (target: Target, current: readonly Target[]): boolean =>
-    fitsTotal(options.legal, total, current, target)
+    fitsTotal(options.legal, total, current, target) && fitsTaxes(options.ce7_why, current, target)
   const pick = (target: Target): void => {
     if (divide !== undefined) {
       if (has(target) || fits(target, chosen)) change(pressedShare(picked, target, rule))
@@ -316,13 +332,18 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
   const fittingIds = useMemo(
     () =>
       offered.flatMap((target) =>
-        'Object' in target && fitsTotal(options.legal, total, chosen, target) ? [target.Object.id] : [],
+        'Object' in target &&
+        fitsTotal(options.legal, total, chosen, target) &&
+        fitsTaxes(options.ce7_why, chosen, target)
+          ? [target.Object.id]
+          : [],
       ),
-    [offered, options.legal, total, chosen],
+    [offered, options.legal, options.ce7_why, total, chosen],
   )
   const marks = useMemo(
-    () => markCards(own, closed ? [] : fittingIds, chosenIds),
-    [own, closed, fittingIds, chosenIds],
+    () =>
+      markCards(barredIds.length === 0 ? own : [...own, ...barredIds], closed ? [] : fittingIds, chosenIds),
+    [own, barredIds, closed, fittingIds, chosenIds],
   )
   const onCard = (id: ObjectId): void => {
     const target = offered.find((candidate) => 'Object' in candidate && candidate.Object.id === id)
@@ -339,7 +360,13 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
         ? targetsSentence({ subject, wording, question: asking?.question, min, max, chosen: chosen.length })
         : sharesSentence(subject, wording, noun, picked, rule)
   // The total so far, and why the engine offers fewer targets than the card allows.
-  const totalText = [totalWords(options.legal, total, chosen), fewerWords(options.ce7_why)]
+  const barredName = (target: Target): string =>
+    'Player' in target ? seatName(target.Player) : (byId.get(target.Object.id)?.name ?? 'an object')
+  const totalText = [
+    totalWords(options.legal, total, chosen),
+    fewerWords(options.ce7_why),
+    barredTargetWords(barred, barredName),
+  ]
     .filter((words) => words !== '')
     .join(' ')
   const quick = quickButtons<Target>({
@@ -566,7 +593,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
             data-slot="no-target"
             onClick={() => answer({ ChooseTargets: { Targets: [] } })}
           >
-            {options.keeps === true ? 'Keep the target' : 'No target'}
+            {options.keeps === true ? 'Keep the target' : 'Choose none'}
           </Button>
         ) : null
       ) : (
@@ -580,7 +607,7 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
             {counts !== undefined
               ? `Confirm X = ${chosen.length}`
               : chosen.length === 0 && min === 0
-                ? 'No targets'
+                ? 'Choose none'
                 : 'Confirm targets'}
           </Button>
           {home === 'panel' ? null : giveRest}

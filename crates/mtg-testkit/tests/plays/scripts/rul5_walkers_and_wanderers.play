@@ -204,8 +204,6 @@ cast Final Fortune
 settle
 cast Final Fortune
 settle
-until 2.Upkeep
-order
 until 2.Main1
 alive 0
 until 2.End

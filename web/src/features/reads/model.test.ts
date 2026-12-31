@@ -1,4 +1,4 @@
-// Goal: the review screen's pure rules hold: each row state has one tone and the engine's words come from the writer or the differing wording, the counts read as a sentence, a wrong note is required and bounded, the address names one deck, a precon or the account's decks, each with its heading, the next card skips the judged ones and wraps, a verdict key is C or W outside a text field only, and the table offers a read for a card on a read or with clauses by hand.
+// Goal: the review screen's pure rules hold: each row state has one tone and the engine's words come from the writer or the differing wording, the counts read as a sentence, a wrong note is required and bounded, the address names one deck, a precon, the account's decks, every card or, with nothing, the share of the week, each with its heading, the next card skips the judged ones and wraps, an answer key is C, W or N outside a text field only, and the table offers a read for a card on a read or with clauses by hand.
 import { describe, expect, it } from 'vitest'
 import type { ReadRow } from '@/protocol/generated'
 import { READ_CARDS, READ_QUEUE } from './dev/fixture'
@@ -7,8 +7,8 @@ import {
   allInDecks,
   countLine,
   countsLine,
-  differsCount,
   engineWords,
+  lookLine,
   nextToRead,
   noteProblem,
   parseReadSearch,
@@ -27,22 +27,34 @@ const withState = (state: ReadRow['state'], wording: string | null = null): Read
   wording,
 })
 
+const FIRST = Object.values(READ_CARDS)[0]!
+
 describe('rows', () => {
   it.each([
     [withState('written', 'Flying'), 'written', 'Flying'],
     [withState('no_clause'), 'no_clause', null],
     [withState({ differs: { written: 'Surveil 1.' } }), 'differs', 'Surveil 1.'],
     [withState({ differs: { written: 'Surveil 1.' } }, 'Own words.'), 'differs', 'Own words.'],
+    [withState({ differs: { written: '~ deals 1. Tap ~.' } }), 'differs', 'Opt deals 1. Tap Opt.'],
     [withState({ unwritten: { construct: 'x' } }), 'unwritten', null],
     [withState({ by_hand: { reason: null } }), 'by_hand', null],
   ])('reads a row as its tone and engine words', (row, tone, words) => {
     expect(toneOf(row)).toBe(tone)
-    expect(engineWords(row)).toBe(words)
+    expect(engineWords(row, 'Opt')).toBe(words)
   })
 
-  it('counts the clauses that differ', () => {
-    expect(Object.values(READ_CARDS).map(differsCount)).toEqual([1, 0, 0])
-    expect(READ_QUEUE.cards.map((card) => card.differs)).toEqual([1, 0, 0])
+  const differs = withState({ differs: { written: 'Surveil 1.' } })
+  const unwritten = withState({ unwritten: { construct: 'x' } })
+  it.each([
+    [[withState('written')], null],
+    [[withState('written'), differs], 'Read closely: 1 part is worded differently by the game.'],
+    [[unwritten, unwritten], 'Read closely: 2 parts are not checked yet. That alone is no fault.'],
+    [
+      [differs, { ...differs, continues: true }, unwritten],
+      'Read closely: 1 part is worded differently by the game, 1 part is not checked yet.',
+    ],
+  ])('says where a fault would be, a clause that goes on with another counted once', (rows, words) => {
+    expect(lookLine({ ...FIRST, sheet: { ...FIRST.sheet, rows } })).toBe(words)
   })
 })
 
@@ -75,17 +87,21 @@ describe('noteProblem', () => {
 
 describe('the address', () => {
   it.each([
-    [{}, null],
+    [{}, { share: true }],
+    [{ all: true }, null],
+    [{ all: '1' }, null],
+    [{ all: 'true', mine: true }, { mine: true }],
+    [{ deck: 'd1', all: true }, { deck: 'd1' }],
     [{ deck: ' d1 ' }, { deck: 'd1' }],
     [{ precon: 'c18' }, { precon: 'c18' }],
     [{ deck: 'd1', precon: 'c18' }, { deck: 'd1' }],
     [{ deck: '', precon: 'c18' }, { precon: 'c18' }],
-    [{ deck: 3 }, null],
+    [{ deck: 3 }, { share: true }],
     [{ mine: true }, { mine: true }],
     [{ mine: 'true' }, { mine: true }],
     [{ mine: 1 }, { mine: true }],
-    [{ mine: false }, null],
-    [{ mine: 'yes' }, null],
+    [{ mine: false }, { share: true }],
+    [{ mine: 'yes' }, { share: true }],
     [{ deck: 'd1', mine: true }, { deck: 'd1' }],
   ])('reads %j', (search, target) => {
     expect(targetOf(parseReadSearch(search))).toEqual(target)
@@ -94,6 +110,7 @@ describe('the address', () => {
   it.each([
     [null, 'all', 'Review every card', false],
     [{ mine: true } as const, 'mine', 'Review cards', true],
+    [{ share: true } as const, 'share', 'Your cards this week', false],
     [{ deck: 'd1' }, 'deck:d1', 'Review Izzet', true],
     [{ precon: 'c18' }, 'precon:c18', 'Review Izzet', false],
   ])('keeps %j as %s under the heading %s', (target, key, heading, inDecks) => {
@@ -125,12 +142,14 @@ describe('nextToRead', () => {
 describe('verdictKey', () => {
   const key = (key: string, rest: Partial<KeyboardEvent> = {}, target: EventTarget | null = document.body) =>
     verdictKey({ key, ctrlKey: false, metaKey: false, altKey: false, target, ...rest })
-  it('reads C and W in any case', () => {
-    expect([key('c'), key('C'), key('w'), key('W'), key('x')]).toEqual([
+  it('reads C, W and N in any case', () => {
+    expect([key('c'), key('C'), key('w'), key('W'), key('n'), key('N'), key('x')]).toEqual([
       'correct',
       'correct',
       'wrong',
       'wrong',
+      'unsure',
+      'unsure',
       null,
     ])
   })

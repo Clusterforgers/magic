@@ -198,7 +198,7 @@ export function FaceSwitch({
           aria-label={at === shown ? `${face.name}, shown` : `Show ${face.name}`}
           onClick={() => onShow(at)}
           className={cn(
-            'hit-area grid min-w-0 flex-1 rounded-md px-2 py-1 text-left text-xs leading-tight font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'relative hit-area grid min-w-0 flex-1 rounded-md px-2 py-1 text-left text-xs leading-tight font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring',
             at === shown
               ? 'bg-popover text-foreground shadow-sm ring-1 ring-foreground/15'
               : 'text-muted-foreground hover:text-foreground',

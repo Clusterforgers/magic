@@ -1,6 +1,7 @@
 // Goal: a payment on a crowded board (60 and 120 more mana sources of every kind: basics, duals, rocks, Signets, Treasures, filter lands, Cabal Coffers, creature-only mana) opens within a small multiple of the plain pay step's main-thread time (and under a ceiling) and stays quick: a source pressed on the board reads pressed, "Pay for me" lays out the game's payment and Confirm pays it; in a duel and at four seats, at 1400x900 and on a phone (390x844).
 import { expect, test } from './test'
 import { mainThreadMs } from './mainThread'
+import { scaled } from '../src/test-utils/loadFactor'
 import { DEV_WEB_URL } from './ports'
 
 const meter = '[data-slot="pay-meter"]'
@@ -78,7 +79,7 @@ for (const [width, height] of [
           await card.click({ position: { x: 10, y: 6 } })
           await expect(card).toHaveAttribute('aria-pressed', 'true')
         })
-        expect(pressed).toBeLessThan(1_000)
+        expect(pressed).toBeLessThan(scaled(1_000))
         await card.click({ position: { x: 10, y: 6 } })
         await expect(card).toHaveAttribute('aria-pressed', 'false')
 
@@ -87,7 +88,7 @@ for (const [width, height] of [
           await page.getByRole('button', { name: 'Pay for me', exact: true }).click()
           await expect(confirm).toBeEnabled()
         })
-        expect(laidOut).toBeLessThan(1_000)
+        expect(laidOut).toBeLessThan(scaled(1_000))
         await confirm.click()
         await expect(page.locator('[data-decision]')).toHaveCount(0)
       })

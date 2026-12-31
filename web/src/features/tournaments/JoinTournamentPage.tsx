@@ -62,7 +62,7 @@ export function SignUpForm({
       {teams ? (
         <fieldset className="grid gap-2">
           <legend className="text-sm font-medium">Your team</legend>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-6 items-center gap-2 text-sm pointer-coarse:min-h-11">
             <input type="radio" name="team" value="" checked={team === ''} onChange={() => setTeam('')} />
             Start a new team
           </label>
@@ -78,7 +78,10 @@ export function SignUpForm({
             </div>
           ) : null}
           {open.map((entrant) => (
-            <label key={entrant.entrant} className="flex items-center gap-2 text-sm">
+            <label
+              key={entrant.entrant}
+              className="flex min-h-6 items-center gap-2 text-sm pointer-coarse:min-h-11"
+            >
               <input
                 type="radio"
                 name="team"

@@ -889,42 +889,33 @@
     },
     "effects": [
      {
-      "Bind": {
-       "as": "cant",
-       "what": {
-        "PlayersWhere": {
-         "test": {
-          "Compare": {
-           "left": {
-            "Count": [
-             {
-              "In": "Hand"
-             },
-             {
-              "OwnedBy": "You"
-             }
-            ]
-           },
-           "op": "Eq",
-           "right": 0
-          }
-         },
-         "who": "Opponents"
-        }
-       }
-      }
-     },
-     {
       "Discard": {
-       "who": "EachPlayer"
+       "who": "EachPlayer",
+       "as": "discarded"
       }
      },
      {
       "LoseLife": {
-       "amount": 3,
        "who": {
-        "Bound": "cant"
-       }
+        "PlayersWhere": {
+         "who": "Opponents",
+         "test": {
+          "CountOf": {
+           "subject": {
+            "Bound": "discarded"
+           },
+           "selector": [
+            {
+             "OwnedBy": "You"
+            }
+           ],
+           "op": "Eq",
+           "right": 0
+          }
+         }
+        }
+       },
+       "amount": 3
       }
      }
     ]

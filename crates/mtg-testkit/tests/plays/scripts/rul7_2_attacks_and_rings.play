@@ -1,0 +1,331 @@
+=== Scurry of Squirrels 3: of two tokens one attacks the player and one the planeswalker
+players 3
+bf 0 Scurry of Squirrels
+bf 2 Jace Beleren !l3
+do
+until Att
+attack Scurry of Squirrels>1
+settle
+opt 0
+settle
+opt 1
+settle
+attacking Scurry of Squirrels~1>1
+attacking Scurry of Squirrels~2>2
+attacking Scurry of Squirrels~3>Jace Beleren
+
+=== Struggle for Project Purity 6: each rad counter mills a card, a nonland one costs a life and a counter
+players 2
+bf 0 Island*4
+hand 0 Struggle for Project Purity
+bf 1 Grizzly Bears
+lib 1 Forest*2; Murder; Forest; Murder; Forest*6
+do
+cast Struggle for Project Purity
+settle
+opt 1
+until 2.Att
+attack Grizzly Bears>0
+settle
+counters 1 rad 2
+until 4.Main1
+stack 1
+counters 1 rad 2
+settle
+zone gy 1 Murder; Forest
+life 1 19
+counters 1 rad 1
+until 6.Main1
+settle
+zone gy 1 Murder; Forest*2
+life 1 19
+counters 1 rad 1
+
+=== Struggle for Project Purity 9: two nonland cards milled by rad counters are one trigger
+players 2
+bf 0 Island*4; Screeching Scorchbeast
+hand 0 Struggle for Project Purity
+bf 1 Grizzly Bears
+lib 1 Forest*2; Murder*2; Forest*8
+do
+cast Struggle for Project Purity
+settle
+opt 1
+until 2.Att
+attack Grizzly Bears>0
+settle
+until 4.Main1
+resolve
+zone gy 1 Murder*2
+stack 1
+settle
+y
+settle
+count 0 Zombie Mutant 2
+
+=== Radstorm 4: a permanent and the poison of an opponent count, a card in exile does not
+players 2
+poison 1 1
+bf 0 Island*4; Mountain; Grizzly Bears !p1
+bf 1 Hill Giant !p1; Memnite
+hand 0 Radstorm; Rift Bolt
+do
+suspend Rift Bolt
+on exile:Rift Bolt time 1
+cast Radstorm
+settle
+refuse cards exile:Rift Bolt
+refuse cards Memnite
+cards Hill Giant; Grizzly Bears
+y
+settle
+on Hill Giant +1/+1 2
+on Grizzly Bears +1/+1 2
+counters 1 poison 2
+on exile:Rift Bolt time 1
+
+=== Crystal Skull, Isu Spyglass 2: while the top card is being cast the next one is not seen
+players 2
+bf 0 Crystal Skull, Isu Spyglass; Mountain*4
+lib 0 Walking Ballista; Grizzly Bears; Forest
+do
+top 0 0 Walking Ballista
+top 1 0 -
+cast lib:Walking Ballista
+refuse pass
+top 0 0 Walking Ballista
+num 1
+top 0 0 Grizzly Bears
+stack 1
+
+=== Will of the Jeskai 3: the commander dies only after both modes are chosen
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains; Mountain*5
+gy 0 Lightning Bolt
+hand 0 Will of the Jeskai; Forest
+bf 1 Swamp*3
+hand 1 Murder; Forest
+lib 0 Forest*6
+do
+cast Isamaru, Hound of Konda
+settle
+cast Will of the Jeskai
+refuse pass
+mode 0,1
+pass
+cast Murder > Isamaru, Hound of Konda
+resolve
+n
+count 0 Isamaru, Hound of Konda 0
+settle
+ask yes-no 0
+n
+ask yes-no 1
+n
+settle
+cast gy:Lightning Bolt > p1
+settle
+life 1 37
+
+=== Nissa, Resurgent Animist 2: a creature that becomes a Forest is no landfall
+players 2
+bf 0 Nissa, Resurgent Animist; Forest*3; Grizzly Bears
+hand 0 Song of the Dryads; Forest
+lib 0 Forest*3
+do
+cast Song of the Dryads > Grizzly Bears
+settle
+is Grizzly Bears Land
+stack 0
+pool 0 -
+land Forest
+stack 1
+
+=== Bruvac the Grandiloquent 1: cards put into the graveyard without milling are not doubled
+players 2
+at 2 1 Main1
+bf 0 Bruvac the Grandiloquent
+bf 1 Island*4; Swamp*2
+hand 1 Organ Hoarder; Mire Triton
+lib 1 Forest*12
+do
+cast Organ Hoarder
+settle
+cards Forest
+settle
+size gy 1 2
+cast Mire Triton
+settle
+size gy 1 6
+
+=== Bone Miser 2: its mana comes by a trigger, after the discard is paid
+players 2
+bf 0 Bone Miser; Putrid Imp
+hand 0 Swamp
+do
+act Putrid Imp
+pool 0 -
+stack 2
+resolve
+pool 0 BB
+
+=== Body of Knowledge 2: in the hand it counts itself (Maro)
+players 2
+hand 0 Maro; Forest*2
+do
+pt hand:Maro 3/3
+land Forest
+pt hand:Maro 2/2
+
+=== Crackling Doom 3: the opponents choose in turn order and lose the creatures together
+players 3
+bf 0 Mountain; Plains; Swamp
+hand 0 Crackling Doom
+bf 1 Hill Giant*2; Memnite
+bf 2 Grizzly Bears*2; Memnite
+do
+cast Crackling Doom
+settle
+ask choose-cards 1
+refuse cards Memnite
+cards Hill Giant
+ask choose-cards 2
+count 1 Hill Giant 2
+cards Grizzly Bears
+settle
+count 1 Hill Giant 1
+count 2 Grizzly Bears 1
+life 1 18
+life 2 18
+
+=== Klauth, Unrivaled Ancient 1: an attacker killed in response makes the mana less
+players 2
+bf 0 Klauth, Unrivaled Ancient; Hill Giant
+bf 1 Swamp*3
+hand 1 Murder
+do
+until Att
+attack Klauth, Unrivaled Ancient>1; Hill Giant>1
+stack 1
+pool 0 -
+pass
+cast Murder > Hill Giant
+settle
+opt Red
+opt Red
+opt Green
+opt Green
+pool 0 RRGG
+
+=== Dragonhawk, Fate's Tempest 3: each delayed trigger counts the cards of its own exile
+players 2
+bf 0 Dragonhawk, Fate's Tempest; Plains
+hand 0 Cloudshift
+lib 0 Forest*8
+do
+until Att
+attack Dragonhawk, Fate's Tempest>1
+settle
+size exile 1
+until Main2
+life 1 15
+cast Cloudshift > Dragonhawk, Fate's Tempest
+settle
+size exile 2
+until End
+settle
+life 1 11
+
+=== Hydra's Growth 2: doubling puts counters, so Hardened Scales adds one
+players 2
+bf 0 Hardened Scales; Grizzly Bears; Forest*3
+hand 0 Hydra's Growth
+do
+cast Hydra's Growth > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 2
+until 3.Upkeep
+settle
+on Grizzly Bears +1/+1 5
+
+=== Thunderclap Drake 6: one commander cast once and one cast twice make three copies
+players 2
+commander
+cmd 0 Rograkh, Son of Rohgahh; Ardenn, Intrepid Archaeologist
+bf 0 Thunderclap Drake; Plains*3; Mountain*4; Island*3
+hand 0 Shock; Lightning Bolt
+do
+cast Ardenn, Intrepid Archaeologist
+settle
+cast Rograkh, Son of Rohgahh
+settle
+cast Shock > Rograkh, Son of Rohgahh
+settle
+y
+settle
+cast Rograkh, Son of Rohgahh
+settle
+act Thunderclap Drake
+settle
+cast Lightning Bolt > p1
+stack 2
+resolve
+n
+n
+n
+stack 4
+settle
+life 1 28
+
+=== Thunderclap Drake 9: the copy keeps one and one, on new targets as well
+players 2
+commander
+cmd 0 Rograkh, Son of Rohgahh
+bf 0 Thunderclap Drake; Mountain*2; Island*3
+bf 1 Hill Giant; Craw Wurm
+hand 0 Forked Bolt
+do
+cast Rograkh, Son of Rohgahh
+settle
+act Thunderclap Drake
+settle
+cast Forked Bolt
+target p1; Hill Giant
+divide p1=1; Hill Giant=1
+resolve
+y
+refuse target p1
+target p1; Craw Wurm
+ask priority
+resolve
+life 1 39
+damaged Craw Wurm 1
+damaged Hill Giant 0
+settle
+life 1 38
+damaged Hill Giant 1
+
+=== Argentum Armor 2: a permanent of one's own may be the target
+players 2
+bf 0 Hill Giant; Memnite; Argentum Armor !a0.0
+bf 1 Forest
+do
+until Att
+attack Hill Giant>1
+target Memnite
+settle
+count 0 Memnite 0
+count 1 Forest 1
+
+=== Argentum Armor 2: with nothing on the other side one's own permanent must be the target
+players 2
+bf 0 Hill Giant; Argentum Armor !a0.0
+do
+until Att
+attack Hill Giant>1
+refuse target -
+target Argentum Armor
+settle
+count 0 Argentum Armor 0

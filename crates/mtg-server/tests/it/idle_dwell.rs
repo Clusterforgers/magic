@@ -1,4 +1,4 @@
-//! Goal: a seat that cannot act at a window where it waits (the declare attackers and declare blockers steps, a spell on the stack) waits a dwell and is then passed for as a batch of its own, while its own main phase with an empty stack and every other pass stay at once, and a seat that can act, holds a stop, is in Full Control or yields is not made to wait; every idle seat of a table waits a dwell of its own, the later ones no sooner for the seats before them; a seat's own command ends its dwell and the rules decide again while anything else leaves it alone; a failed save at the end of a dwell is retried; and the wait is wall clock only, so bot games and resumed games write the log of the game without it.
+//! Goal: a seat that cannot act at a window where it waits (the declare attackers and declare blockers steps, a spell on the stack) waits a dwell and is then passed for as a batch of its own, while its own main phase with an empty stack and every other pass stay at once, and a seat that can act, holds a stop, is in Full Control or yields is not made to wait; the idle seats of a table wait side by side once the first of the round has passed, so a step costs two dwells however many sit there; a seat's own command ends its dwell and the rules decide again while anything else leaves it alone; a failed save at the end of a dwell is retried; and the wait is wall clock only, so bot games and resumed games write the log of the game without it.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -441,23 +441,23 @@ async fn a_window_that_would_run_a_response_clock_is_passed_after_its_dwell_and_
 #[case::four_seats(4)]
 #[case::six_seats(6)]
 #[tokio::test(start_paused = true)]
-async fn every_idle_seat_of_a_table_waits_a_dwell_of_its_own(#[case] seats: usize) {
+async fn the_idle_seats_of_a_table_wait_side_by_side_once_the_first_has_passed(
+    #[case] seats: usize,
+) {
     let table = Table::start(combat(seats), config(Dwell::fixed(900)), seats).await;
     table.attack().await;
     let attacked_at = table.now();
     table.run_to(attacked_at + 20_000).await;
 
-    // When each pass after the attack reached the last seat: every seat of the declare attackers step passes in turn,
-    // then every seat of the declare blockers step, each after a dwell of its own, none sooner for the seats that
-    // passed before it, so the step costs one dwell for each seat.
+    // When each pass after the attack reached the last seat: in the declare attackers step the first seat waits its
+    // dwell, then all the others wait theirs together, and so in the declare blockers step, however many sit there.
     let arrivals: Vec<u64> = table
         .batch_times(seats - 1)
         .into_iter()
         .filter(|at| *at > attacked_at)
         .map(|at| at - attacked_at)
         .collect();
-    let passes = 2 * u64::try_from(seats).unwrap();
-    let expected: Vec<u64> = (1..=passes).map(|pass| 900 * pass).collect();
+    let expected = [900, 1_800, 2_700, 3_600];
     assert_eq!(
         arrivals[..expected.len()],
         expected[..],

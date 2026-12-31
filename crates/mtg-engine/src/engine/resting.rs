@@ -30,6 +30,7 @@ impl Engine {
             shown: self.shown.clone(),
             pending: self.pending.clone(),
             paused: self.paused.clone(),
+            taking: self.taking.clone(),
             held: self.held.clone(),
             batch: self.batch.clone(),
             last: self.last.clone(),

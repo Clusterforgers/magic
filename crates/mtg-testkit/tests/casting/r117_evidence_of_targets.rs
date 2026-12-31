@@ -1,4 +1,4 @@
-//! Goal: a required additional cost whose X the text counts from the spell's targets (Urgent Necropsy: "collect evidence X, where X is the total mana value of the permanents this spell targets", CR 601.2b, 601.2c, 601.2h) plays at tables of two to four seats: no X is asked, the evidence is picked after the targets, for exactly their total mana value, no target asks for no evidence, a graveyard short of the total takes the cast back, and the log replays to the live state.
+//! Goal: a required additional cost whose X the text counts from the spell's targets (Urgent Necropsy: "collect evidence X, where X is the total mana value of the permanents this spell targets", CR 601.2b, 601.2c, 601.2h) plays at tables of two to four seats: no X is asked, the evidence is picked after the targets, for exactly their total mana value, no target asks for no evidence, a target past the total of the graveyard is not offered, and the log replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::color::Color;
@@ -144,40 +144,21 @@ fn no_target_asks_for_no_evidence(#[values(2, 3, 4)] seats: usize) -> Result<(),
 }
 
 #[rstest]
-fn a_graveyard_short_of_the_total_takes_the_cast_back(
+fn a_target_past_the_graveyards_total_is_not_offered(
     #[values(2, 3)] seats: usize,
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(table(seats, &[1, 1]))?;
     driver.begin_cast("Urgent Necropsy")?;
     let three = driver.target_named("Three")?;
-    for _ in 0..8 {
-        match &driver.decision()?.kind {
-            DecisionKind::ChooseTargets(options) => {
-                let chosen: Vec<_> = options
-                    .legal
-                    .iter()
-                    .copied()
-                    .filter(|t| *t == three)
-                    .collect();
-                driver.choose_targets(&chosen)?;
-            }
-            _ => break,
-        }
+    while let DecisionKind::ChooseTargets(options) = &driver.decision()?.kind {
+        assert!(!options.legal.contains(&three));
+        assert!(driver.choose_targets(&[three]).is_err());
+        driver.choose_targets(&[])?;
     }
-    assert!(
-        !matches!(
-            driver.decision()?.kind,
-            DecisionKind::PayMana(_) | DecisionKind::ChooseCards(_)
-        ),
-        "the cast is taken back"
-    );
-    assert_eq!(
-        driver
-            .state()
-            .zone(Zone::Hand(PlayerId::from_index(0)))
-            .len(),
-        1
-    );
-    assert!(driver.id_of("Three").is_ok());
+    // Without a target X is 0, and the spell can be cast for no effect.
+    assert!(!matches!(
+        driver.decision()?.kind,
+        DecisionKind::Priority(_)
+    ));
     Ok(())
 }

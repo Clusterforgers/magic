@@ -1,0 +1,155 @@
+=== Sunken Palace: Palace: a spell is copied with a new target; enters tapped
+players 2
+bf 0 Sunken Palace; Forest; Island; Mountain
+hand 0 Unsummon; Sunken Palace
+bf 1 Grizzly Bears; Hill Giant
+gy 0 Forest*7
+do
+land Sunken Palace
+tapped Sunken Palace~2
+act Sunken Palace
+stack 0
+size gy 0 0
+size exile 7
+pool 0 U
+cast Unsummon > Grizzly Bears
+stack 2
+resolve
+target Hill Giant
+settle
+size hand 1 2
+
+=== Sunken Palace: Palace: six cards are not enough
+players 2
+bf 0 Sunken Palace; Forest; Island; Mountain
+gy 0 Forest*6
+do
+cannot act Sunken Palace
+
+=== Sunken Palace: Palace: an activated ability is copied
+players 2
+bf 0 Sunken Palace; Island*3; Bonesplitter; Walking Ballista !p1; Arcane Signet; Mechtitan Core; Reckoner Bankbuster !c3
+gy 0 Forest*7
+lib 0 Forest*9
+do
+act Sunken Palace
+act Reckoner Bankbuster##0
+stack 2
+settle
+size hand 0 2
+
+=== Sunken Palace: Palace: spent on a mana ability, nothing is copied and nothing waits
+players 2
+bf 0 Sunken Palace; Island*2; Dimir Signet
+gy 0 Forest*7
+lib 0 Forest*9
+hand 0 Opt; Opt
+do
+act Sunken Palace
+mana Dimir Signet
+stack 0
+cast Opt
+stack 1
+
+=== Sunken Palace: Palace: the spell countered before the trigger resolves is copied all the same
+players 2
+bf 0 Sunken Palace; Island*2; Mountain
+bf 1 Island*2; Grizzly Bears; Hill Giant
+hand 0 Unsummon
+hand 1 Counterspell
+gy 0 Forest*7
+do
+act Sunken Palace
+cast Unsummon > Grizzly Bears
+pass
+cast Counterspell > stack:Unsummon
+resolve
+zone gy 0 Unsummon
+settle
+target Hill Giant
+settle
+size hand 1 1
+
+=== Sunken Palace: Palace: cycling from the hand is copied
+players 2
+bf 0 Sunken Palace; Island*2
+hand 0 Censor
+gy 0 Forest*7
+lib 0 Forest*9
+do
+act Sunken Palace
+act Censor
+settle
+size hand 0 2
+
+=== Sunken Palace: Palace: a creature spell becomes a token, X is copied
+players 2
+bf 0 Sunken Palace; Island*2
+hand 0 Triton Shorestalker
+gy 0 Forest*7
+do
+act Sunken Palace
+cast Triton Shorestalker
+settle
+count 0 Triton Shorestalker 2
+
+=== Sunken Palace: Palace: the X of Stroke of Genius
+players 2
+bf 0 Sunken Palace; Island*6
+hand 0 Stroke of Genius
+gy 0 Forest*7
+lib 0 Forest*20
+do
+act Sunken Palace
+cast Stroke of Genius
+num 2
+target p0
+resolve
+n
+settle
+size hand 0 4
+
+=== Sunken Palace: Palace: a sacrificed source: the ability is copied
+players 2
+bf 0 Sunken Palace; Island*3; Mind Stone
+gy 0 Forest*7
+lib 0 Forest*20
+do
+act Sunken Palace
+act Mind Stone
+settle
+size hand 0 2
+
+=== Sunken Palace: Palace: the ability countered before the trigger resolves is copied all the same
+players 2
+bf 0 Sunken Palace; Island*4; Reckoner Bankbuster !c3
+bf 1 Island*2
+hand 1 Stifle
+gy 0 Forest*7
+lib 0 Forest*9
+do
+act Sunken Palace
+act Reckoner Bankbuster##0
+pass
+cast Stifle > stack:ability of Reckoner Bankbuster
+resolve
+stack 1
+settle
+size hand 0 1
+
+=== Sunken Palace: the ability countered in response: still a copy (ruling 2)
+players 2
+bf 0 Sunken Palace; Island*2; Mind Stone; Wastes
+bf 1 Island
+hand 1 Stifle
+gy 0 Forest*7
+lib 0 Forest*20
+do
+act Sunken Palace#1
+settle
+act Mind Stone
+stack 2
+pass
+cast Stifle > stack:ability of Mind Stone
+settle
+size hand 0 1

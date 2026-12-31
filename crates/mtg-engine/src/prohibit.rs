@@ -12,6 +12,7 @@ use mtg_cards::ability::ActivationKind;
 use mtg_cards::modify::Prohibited;
 use mtg_cards::refs::{Pred, Selector};
 use mtg_cards::value::{Condition, CounterKind, TallyEvent};
+use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::characteristics::controller_of;
@@ -433,7 +434,11 @@ fn applies(state: &GameState, ban: &Banned, doing: Doing) -> bool {
                 })
         }
         (
-            Prohibited::R118Attack { you, walkers },
+            Prohibited::R118Attack {
+                you,
+                walkers,
+                battles,
+            },
             Doing::Attack {
                 player,
                 object,
@@ -442,10 +447,18 @@ fn applies(state: &GameState, ban: &Banned, doing: Doing) -> bool {
             },
         ) => {
             covers(who, Some(player), Some(object))
-                && (!*you
-                    || (defender == ban.controller
-                        && walker
-                            .is_none_or(|walker| *walkers && r123_is_planeswalker(state, walker))))
+                && match walker {
+                    _ if !*you => true,
+                    None => defender == ban.controller,
+                    // Who defends a battle is its protector, not always who controls it (CR 310.8b, 508.5).
+                    Some(attacked) => {
+                        let kind = |kind| is_a(state, attacked, kind);
+                        crate::characteristics::controller_of(state, attacked)
+                            == Some(ban.controller)
+                            && ((*walkers && kind(CardType::Planeswalker))
+                                || (*battles && kind(CardType::Battle)))
+                    }
+                }
         }
         (
             Prohibited::AttackPlaneswalkers(walkers),
@@ -494,10 +507,10 @@ fn applies(state: &GameState, ban: &Banned, doing: Doing) -> bool {
     }
 }
 
-/// Whether the attacked permanent is a planeswalker, not a battle (CR 508.1b): "you or planeswalkers you control".
-fn r123_is_planeswalker(state: &GameState, walker: ObjectId) -> bool {
-    crate::characteristics::characteristics(state, walker)
-        .is_some_and(|chars| chars.types.contains(mtg_core::card::CardType::Planeswalker))
+/// Whether the permanent has this card type now.
+fn is_a(state: &GameState, object: ObjectId, kind: CardType) -> bool {
+    crate::characteristics::characteristics(state, object)
+        .is_some_and(|chars| chars.types.contains(kind))
 }
 
 /// Whether a prohibition keeps the creature `object` from attacking `defender` or a planeswalker they control.

@@ -35,6 +35,7 @@ import {
   AwayMark,
   CountChip,
   PriorityDot,
+  signRoom,
   SEAT_EDGE,
   SEAT_LIFE,
   SeatDot,
@@ -75,7 +76,7 @@ import { memberNames } from '@/lib/teams'
 import { useSeatTeam } from './teamLife'
 import type { SeatTeam } from './teamLife'
 import { BossChip, BossTrack, SpiritMark } from './campaign/CampaignMarks'
-import { WaitingMark } from './WaitingMark'
+import { useWaitedOn, WaitingMark } from './WaitingMark'
 import { useWatchable } from './watching/useWatching'
 import { WatchFromButton } from './watching/WatchFromButton'
 import { SeatOut, isOut } from './SeatOut'
@@ -237,6 +238,7 @@ export const SeatPanel = memo(function SeatPanel({
   const enchants = useEnchantChips(seat)
   const defender = useDefender(seat)
   const attacked = useAttacked(seat)
+  const waited = useWaitedOn(seat)
   const team = useSeatTeam(seat)
   const commanderGame = usePlay((state) => state.view?.format.toLowerCase() === 'commander')
   const room = usePodRoom()
@@ -301,6 +303,7 @@ export const SeatPanel = memo(function SeatPanel({
   // The glow carries its own ring and edge, so it stands in for the ring classes instead of adding to them.
   const ring = cn(flags.cue ? YOUR_TURN_EDGE : 'ring-1 ring-foreground/10', attacked && ATTACKED_EDGE)
   const line = variant === 'line'
+  const unmarked = !line && attacked
   // The number of all the mana leads what floats, which it holds: beside it on one line it goes without its word.
   const floats = player.mana.counts.some((count) => count > 0)
   const mana = (
@@ -321,7 +324,14 @@ export const SeatPanel = memo(function SeatPanel({
         </p>
       )}
       {flags.mulligan ? (
-        <p data-slot="mulligan" className="rounded-md bg-muted px-2 py-1 text-xs">
+        // Another seat's column in a low window has no room for the line, which would be cut through; the strip says it.
+        <p
+          data-slot="mulligan"
+          className={cn(
+            'rounded-md bg-muted px-2 py-1 text-xs',
+            variant !== 'line' && !flags.you && 'low:sr-only',
+          )}
+        >
           Mulligan: {describeMulligan(player.mulligan, player.mulligans)}
         </p>
       ) : null}
@@ -329,13 +339,16 @@ export const SeatPanel = memo(function SeatPanel({
   )
   const timers = (
     <>
-      <BankMark seat={seat} />
+      {/* Beside the life the count stands without its word where the name or the seat's own clock needs the room. */}
+      <BankMark seat={seat} room={line ? (oneRow || team?.badge === true ? 'row' : 'name') : 'none'} />
       <TurnTimeMark seat={seat} />
     </>
   )
   // The commander damage that is close to killing the seat leads its marks.
   const threats = nearLethal(chips.damage)
   const badged = team?.badge === true
+  const chip = badged || player.boss !== undefined || player.spirit === true
+  const signs = signRoom(owner, away, chip, line && oneRow)
   // Beside the attacks at the seat a long word would break after its first letters: the name keeps one line then.
   const twoLines =
     owner.length > LONG_NAME && !(attacked && owner.split(/\s+/).some((word) => word.length > 9))
@@ -344,7 +357,11 @@ export const SeatPanel = memo(function SeatPanel({
     <div data-slot="pod-name" className="flex min-w-0 flex-nowrap items-center gap-x-1.5">
       <span
         data-slot="name-plate"
-        className={cn(NAME_PLATE, line && 'min-w-9', turn !== null && TURN_PLATE[turn])}
+        className={cn(
+          NAME_PLATE,
+          line ? 'min-w-9' : attacked && 'min-w-12',
+          turn !== null && TURN_PLATE[turn],
+        )}
       >
         {watchable ? (
           <WatchFromButton seat={seat} owner={owner} plated={turn !== null} />
@@ -390,13 +407,15 @@ export const SeatPanel = memo(function SeatPanel({
           you
         </span>
       ) : null}
-      {showsPriorityDot(flags.active, flags.priority) ? (
-        <PriorityDot label={priorityName(owner, flags.yours)} />
+      {/* The waiting mark says more than the dot, so a seat wears one of the two. */}
+      {showsPriorityDot(flags.active, flags.priority) && !flags.you && (unmarked || waited === null) ? (
+        <PriorityDot label={priorityName(owner, flags.yours)} room={signs} />
       ) : null}
       {/* Two lines keep the signs of the crowns in view beside the name; any other pod says them in words among its marks. */}
       {line && oneRow ? <CrownMarks seat={seat} owner={owner} word={false} /> : null}
       {away ? <AwayMark /> : null}
-      <WaitingMark seat={seat} />
+      {/* Beside the attacks at a seat a column has no room for it and the name; the strip says whom the game waits for. */}
+      {unmarked ? null : <WaitingMark seat={seat} room={signs} />}
       {line ? <ZoomButton seat={seat} owner={owner} /> : null}
     </div>
   )
@@ -455,7 +474,7 @@ export const SeatPanel = memo(function SeatPanel({
       </>
     )
     const lands = <LandSummary seat={seat} owner={owner} density="line" />
-    const pool = <LiveManaPool pool={player.mana} className={POOL_PILL} />
+    const pool = <LiveManaPool pool={player.mana} className={POOL_PILL} lead="" />
     return (
       <section
         {...marks}
@@ -657,12 +676,8 @@ export const SeatPanel = memo(function SeatPanel({
       zero={plan.manaLines === 2}
     />
   )
-  const loss = (
-    <>
-      <SeatForecast seat={seat} />
-      <LifeForecast seat={seat} />
-    </>
-  )
+  // What a declared attack takes stands beside the life; the words of a stack item are too long for that row.
+  const loss = <LifeForecast seat={seat} />
   const shell = cn(
     '@container relative flex min-w-0 flex-col plaque rounded-xl text-card-foreground',
     ring,
@@ -694,6 +709,16 @@ export const SeatPanel = memo(function SeatPanel({
         ) : null}
       </>
     )
+    const everything = (
+      <>
+        {piles}
+        {timers}
+        {mana}
+        {sources}
+        {taxOnCards.length === 0 ? null : <TaxChips chips={taxOnCards} density="line" compact />}
+        {extraChips}
+      </>
+    )
     return (
       <section
         {...marks}
@@ -708,8 +733,9 @@ export const SeatPanel = memo(function SeatPanel({
         >
           <div className={cn('flex min-w-0 flex-1', attacked && '[&_h3]:text-xs')}>{name}</div>
           <span className="flex shrink-0 items-center gap-1">
-            <AttackBadges seat={seat} merged />
+            {plan.oneRow && attacked ? null : <AttackBadges seat={seat} merged />}
             <WalkerForecast seat={seat} short />
+            <SeatForecast seat={seat} />
             {loss}
             <Life
               seat={seat}
@@ -719,39 +745,59 @@ export const SeatPanel = memo(function SeatPanel({
               team={team}
               spirit={player.spirit === true}
             />
+            {plan.oneRow ? (
+              // A column too low for the row of zones: your graveyard, or what another holds, stands for them all, and
+              // under an attack the attackers do, so the name keeps its room.
+              <PodList
+                slot="pod-zones"
+                owner={owner}
+                label={`${owner}'s zones and marks, opens the list`}
+                title={`Everything about ${owner}`}
+                className={cn(
+                  'flex h-6 items-center rounded-lg text-muted-foreground',
+                  !attacked && 'border border-border-strong/60 px-1',
+                )}
+                list={everything}
+              >
+                {attacked ? (
+                  <AttackBadges seat={seat} merged />
+                ) : (
+                  <ZoneFigure
+                    zone={flags.you ? 'graveyard' : 'hand'}
+                    ids={flags.you ? graveyard : NO_IDS}
+                    count={flags.you ? counts.graveyard : counts.hand}
+                    sign
+                    coach={flags.you ? graveyardCoach : undefined}
+                  />
+                )}
+              </PodList>
+            ) : null}
           </span>
         </div>
-        {/* One press area as wide as the pod: five of a finger's width would not stand side by side in it. */}
-        <PodList
-          slot="pod-zones"
-          owner={owner}
-          label={`${owner}'s zones and marks, opens the list`}
-          title={`Everything about ${owner}`}
-          className="relative -mx-0.5 flex h-7 shrink-0 items-center justify-between rounded-lg border border-border-strong/60 px-1.5 text-muted-foreground pointer-coarse:h-9"
-          list={
-            <>
-              {piles}
-              {timers}
-              {mana}
-              {sources}
-              {taxOnCards.length === 0 ? null : <TaxChips chips={taxOnCards} density="line" compact />}
-              {extraChips}
-            </>
-          }
-        >
-          {zones.map(([zone, ids, count]) =>
-            zone === 'command' && count === 0 ? null : (
-              <ZoneFigure
-                key={zone}
-                zone={zone}
-                ids={ids}
-                count={count}
-                sign
-                coach={zone === 'graveyard' ? graveyardCoach : undefined}
-              />
-            ),
-          )}
-        </PodList>
+        {plan.oneRow ? null : (
+          // One press area as wide as the pod: five of a finger's width would not stand side by side in it.
+          <PodList
+            slot="pod-zones"
+            owner={owner}
+            label={`${owner}'s zones and marks, opens the list`}
+            title={`Everything about ${owner}`}
+            className="relative -mx-0.5 flex h-7 shrink-0 items-center justify-between rounded-lg border border-border-strong/60 px-1.5 text-muted-foreground pointer-coarse:h-9"
+            list={everything}
+          >
+            {zones.map(([zone, ids, count]) =>
+              zone === 'command' && count === 0 ? null : (
+                <ZoneFigure
+                  key={zone}
+                  zone={zone}
+                  ids={ids}
+                  count={count}
+                  sign
+                  coach={zone === 'graveyard' ? graveyardCoach : undefined}
+                />
+              ),
+            )}
+          </PodList>
+        )}
         {chipsRow ? (
           <PodRow coach={manaCoach} slot="pod-more" owner={owner} className={POD_LINE_H}>
             {sources}
@@ -782,8 +828,9 @@ export const SeatPanel = memo(function SeatPanel({
         className="flex h-6.5 min-w-0 shrink-0 items-center justify-between gap-1.5"
       >
         <div className="flex min-w-0 flex-1">{name}</div>
-        {/* The attacks at the seat stand at the end of its name row; the name gives way to them. */}
+        {/* The attacks at the seat and what the stack does to it stand at the end of its name row; the name gives way to them. */}
         <span className="flex shrink-0 items-center gap-1 empty:hidden">
+          <SeatForecast seat={seat} />
           <AttackBadges seat={seat} />
           <WalkerForecast seat={seat} short />
         </span>
@@ -803,11 +850,13 @@ export const SeatPanel = memo(function SeatPanel({
         {/* Two lines of quiet figures at the life's right: the hand and library over the clocks. */}
         <div
           data-slot="pod-meta"
-          className="grid min-w-0 grid-rows-[1.25rem_1.25rem] justify-items-end overflow-hidden"
+          className="@container grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[1.25rem_1.25rem] justify-items-end overflow-hidden has-[[data-hours]]:[&_[data-word=left]]:hidden"
         >
-          <span className="flex min-w-0 items-center gap-2">{handChips}</span>
-          {/* A clock the line cannot hold wraps out of it whole. */}
-          <span className="flex h-5 min-w-0 flex-row-reverse flex-wrap items-center gap-x-1 overflow-hidden *:h-5">
+          {/* A figure or a clock the line cannot hold beside a forecast wraps out of it whole: the empty first item lets even the only one go. */}
+          <span className="flex h-5 min-w-0 flex-wrap items-center justify-end gap-x-2 overflow-hidden *:h-5">
+            {handChips}
+          </span>
+          <span className="flex h-5 min-w-0 flex-row-reverse flex-wrap items-center gap-x-1 overflow-hidden *:h-5 before:content-['']">
             {timers}
           </span>
         </div>

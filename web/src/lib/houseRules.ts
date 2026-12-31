@@ -48,10 +48,10 @@ export interface RuleSpec {
   input: RuleInput
   /** Puts the field text into `rules`; returns the problem in words, or null. */
   apply(rules: HouseRules, text: string): string | null
-  /** The words for the value `rules` holds, when it is set and differs from the format's own; else null. */
-  phrase(rules: HouseRules, format: GameFormat): string | null
-  /** The format's own value as field text, for the placeholder; empty when the format sets none. */
-  fallback(format: GameFormat): string
+  /** The words for the value `rules` holds, when it is set and differs from the format's own at a table of `seats`; else null. */
+  phrase(rules: HouseRules, format: GameFormat, seats: number): string | null
+  /** The format's own value at a table of `seats` as field text, for the placeholder; empty when the format sets none. */
+  fallback(format: GameFormat, seats: number): string
 }
 
 const BOTH: readonly GameFormat[] = ['normal', 'commander']
@@ -74,10 +74,14 @@ interface Spec<V> {
   show(value: V): string
   /** The format's own values. */
   own?: Partial<Record<GameFormat, V>>
+  /** The value every format has at a table of `seats`, in place of `own`. */
+  ownAt?(seats: number): V
 }
 
 function rule<V>(spec: Spec<V>): RuleSpec {
   const { input } = spec
+  const ownOf = (format: GameFormat, seats: number): V | undefined =>
+    spec.ownAt?.(seats) ?? spec.own?.[format]
   const problem =
     input.kind === 'switch'
       ? 'Choose on or off.'
@@ -99,14 +103,14 @@ function rule<V>(spec: Spec<V>): RuleSpec {
       spec.put(rules, value)
       return null
     },
-    phrase(rules, format) {
+    phrase(rules, format, seats) {
       const value = spec.get(rules)
       if (value === undefined) return null
-      const own = spec.own?.[format]
+      const own = ownOf(format, seats)
       return own !== undefined && JSON.stringify(own) === JSON.stringify(value) ? null : spec.show(value)
     },
-    fallback(format) {
-      const own = spec.own?.[format]
+    fallback(format, seats) {
+      const own = ownOf(format, seats)
       return own === undefined ? '' : spec.text(own)
     },
   }
@@ -140,6 +144,7 @@ interface Count {
   key: CountKey
   phrase(value: number): string
   own?: Partial<Record<GameFormat, number>>
+  ownAt?(seats: number): number
   formats?: readonly GameFormat[]
 }
 
@@ -159,6 +164,7 @@ const counted = (c: Count): RuleSpec =>
     text: String,
     show: c.phrase,
     ...(c.own === undefined ? {} : { own: c.own }),
+    ...(c.ownAt === undefined ? {} : { ownAt: c.ownAt }),
   })
 
 const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`
@@ -370,12 +376,13 @@ export const RULES: readonly RuleSpec[] = [
   counted({
     key: 'free_mulligans',
     label: 'Free mulligans',
-    help: 'Mulligans that put nothing on the bottom.',
+    help: 'Mulligans that put nothing on the bottom. The format has 1 for more than two players, else none.',
     group: 'Mulligans',
     min: 0,
     max: 100,
     phrase: (n) => `${plural(n, 'free mulligan')}`,
-    own: { normal: 0, commander: 1 },
+    // CR 103.5c: the number of players decides, not the format.
+    ownAt: (seats) => (seats > 2 ? 1 : 0),
   }),
   counted({
     key: 'mulligan_cap',
@@ -680,30 +687,48 @@ export function requestRules(texts: RuleTexts, format: GameFormat, seats = 0): H
   return Object.keys(rules).length === 0 ? undefined : rules
 }
 
-/** The words for each rule that differs from the format's own values, in the form's order; handicaps are named last. */
-export function describeRules(rules: HouseRules | undefined, format: string): string[] {
+/**
+ * The words for each rule that differs from the format's own values at a table of `seats`, in the form's order;
+ * handicaps are named last.
+ */
+export function describeRules(rules: HouseRules | undefined, format: string, seats: number): string[] {
   if (rules === undefined) return []
   const kind = gameFormat(format)
   const named = RULES.filter((spec) => spec.formats.includes(kind))
-    .map((spec) => spec.phrase(rules, kind))
+    .map((spec) => spec.phrase(rules, kind, seats))
     .filter((words) => words !== null)
   const handicaps = rules.handicaps?.length ?? 0
   return handicaps === 0 ? named : [...named, `Handicaps for ${plural(handicaps, 'player')}`]
 }
 
 /**
- * The rules `format` plays by that a game's house rules can change, named as the lobby names a change: "Starting life
- * 40", "1 free mulligan", "Commander tax 2", "Commander damage 21". A rule the other format plays the same, or that
- * this one does not set, is left out.
+ * How many mulligans are free at a table of `seats`, in words: "the first mulligan is free" or "no free mulligan". Null
+ * when the house rules set another number, which `describeRules` names.
  */
-export function formatRuleWords(format: GameFormat): string[] {
+export function freeMulliganWords(
+  rules: HouseRules | undefined,
+  format: string,
+  seats: number,
+): string | null {
+  const spec = RULES.find((rule) => rule.id === 'free_mulligans')
+  const kind = gameFormat(format)
+  if (spec === undefined || spec.phrase(rules ?? {}, kind, seats) !== null) return null
+  return spec.fallback(kind, seats) === '0' ? 'no free mulligan' : 'the first mulligan is free'
+}
+
+/**
+ * The rules `format` plays by at a table of `seats` that a game's house rules can change, named as the lobby names a
+ * change: "Starting life 40", "1 free mulligan", "Commander tax 2", "Commander damage 21". A rule the other format plays
+ * the same at two players, or that this one does not set, is left out.
+ */
+export function formatRuleWords(format: GameFormat, seats: number): string[] {
   const other: GameFormat = format === 'commander' ? 'normal' : 'commander'
   const words: string[] = []
   for (const spec of RULES) {
-    const own = spec.formats.includes(format) ? spec.fallback(format) : ''
+    const own = spec.formats.includes(format) ? spec.fallback(format, seats) : ''
     const rules: HouseRules = {}
     if (own === '' || spec.apply(rules, own) !== null) continue
-    const phrase = spec.phrase(rules, other)
+    const phrase = spec.phrase(rules, other, 2)
     if (phrase !== null) words.push(phrase)
   }
   return words

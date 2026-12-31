@@ -69,6 +69,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             one_per_name: false,
             total: None,
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         };
         match answers.next() {

@@ -626,7 +626,7 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   async ChooseTargets({ player }) {
     const { page } = player
     const legal = await legalTargets(page)
-    const confirm = prompt(page).getByRole('button', { name: /^(Confirm|No) targets$/ })
+    const confirm = prompt(page).getByRole('button', { name: /^(Confirm targets|Choose none)$/ })
     const asked = await prompt(page).getAttribute('data-decision-id')
     const count = await legal.count()
     if (count === 0) {
@@ -766,6 +766,19 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
     // The prompt starts from the even split, which is legal.
     await button(player.page, 'Confirm').click()
     return 'confirms the even split'
+  },
+
+  async RemoveCounters({ player }) {
+    // Nothing is chosen at the start: every row gives all it may until the total is reached.
+    const confirm = prompt(player.page).locator('[data-slot="remove-confirm"]')
+    const more = prompt(player.page).getByRole('button', { name: /^More for / })
+    for (let row = 0; row < (await more.count()); row += 1) {
+      while (!(await confirm.isEnabled()) && (await more.nth(row).getAttribute('aria-disabled')) !== 'true') {
+        await more.nth(row).click()
+      }
+    }
+    await confirm.click()
+    return 'removes the first counters'
   },
 
   async ChooseReplacement({ player }) {

@@ -1,0 +1,65 @@
+=== 700.2a: without a target for each mode the spell is cast without its teamwork, for one mode (Atlantis Attacks)
+players 2
+bf 0 Island*7; Blastoderm
+bf 1 Island*2
+hand 0 Atlantis Attacks
+do
+cast Atlantis Attacks
+ask choose-mode 0
+asks "min":1
+barred mode 1
+mode 0
+target p0
+settle
+count 0 Leviathan 1
+untapped Blastoderm
+
+=== 700.2a: without a target for each mode the spell is cast without its blight, for one mode (Pyrrhic Strike)
+players 2
+bf 0 Plains*3; Grizzly Bears
+bf 1 Sol Ring
+hand 0 Pyrrhic Strike
+do
+cast Pyrrhic Strike
+ask choose-mode 0
+asks "min":1
+barred mode 1
+mode 0
+target Sol Ring
+settle
+count 1 Sol Ring 0
+pt Grizzly Bears 2/2
+
+=== 700.2a: blight stays open while both modes have a target (Pyrrhic Strike)
+players 2
+bf 0 Plains*3; Grizzly Bears
+bf 1 Sol Ring; Hill Giant
+hand 0 Pyrrhic Strike
+do
+cast Pyrrhic Strike
+barred -
+costs 0
+asks "min":2
+mode 0,1
+target Sol Ring
+target Hill Giant
+settle
+count 1 Sol Ring 0
+count 1 Hill Giant 0
+
+=== 700.2b: a trigger that asks for both modes takes the one that is legal (Depth Defiler)
+players 2
+bf 0 Island*5; Wastes
+hand 0 Depth Defiler
+lib 0 Forest*5
+do
+cast Depth Defiler
+costs 0
+ask choose-mode 0
+barred mode 0
+mode 1
+target p0
+settle
+cards Forest
+settle
+count 0 Depth Defiler 1

@@ -1,7 +1,7 @@
 //! Goal: `Pred::SharesCreatureTypeWithEach` holds for a card in hand that shares a creature type with every creature
 //! the reference names, one to three of them, fails when one shares none, counts a changeling as every creature type on
 //! either side, and holds when the reference names nothing; `Pred::SharesSubtype` holds when one of the objects named
-//! shares a creature type or a land type, and no other kind of subtype counts for either.
+//! shares a creature type, `Pred::SharesLandType` when one shares a land type, and no other kind of subtype counts for any.
 
 use std::sync::Arc;
 
@@ -86,22 +86,26 @@ fn a_card_shares_a_creature_type_with_each(
 }
 
 #[rstest]
-#[case::one_shared(vec![vec!["Elf", "Warrior"], vec!["Goblin"]], vec!["Goblin"], true, false)]
-#[case::changeling_in_hand(vec![vec!["Elf"]], vec!["Changeling"], true, true)]
-#[case::changeling_on_the_battlefield(vec![vec!["Changeling"]], vec!["Goblin"], true, true)]
-#[case::two_changelings(vec![vec!["Changeling"]], vec!["Changeling"], true, true)]
-#[case::two_vehicles(vec![vec!["Vehicle"]], vec!["Vehicle"], false, false)]
-#[case::a_changeling_and_a_vehicle(vec![vec!["Changeling"]], vec!["Vehicle"], false, false)]
-#[case::equipment(vec![vec!["Germ", "Equipment"]], vec!["Elf", "Equipment"], false, false)]
-#[case::a_land_type(vec![vec!["Dryad", "Forest"]], vec!["Forest"], true, false)]
-#[case::nothing_named(vec![], vec!["Elf"], false, true)]
+#[case::one_shared(vec![vec!["Elf", "Warrior"], vec!["Goblin"]], vec!["Goblin"], true, false, false)]
+#[case::changeling_in_hand(vec![vec!["Elf"]], vec!["Changeling"], true, false, true)]
+#[case::changeling_on_the_battlefield(vec![vec!["Changeling"]], vec!["Goblin"], true, false, true)]
+#[case::two_changelings(vec![vec!["Changeling"]], vec!["Changeling"], true, false, true)]
+#[case::two_vehicles(vec![vec!["Vehicle"]], vec!["Vehicle"], false, false, false)]
+#[case::a_changeling_and_a_vehicle(vec![vec!["Changeling"]], vec!["Vehicle"], false, false, false)]
+#[case::equipment(vec![vec!["Germ", "Equipment"]], vec!["Elf", "Equipment"], false, false, false)]
+#[case::a_land_type(vec![vec!["Dryad", "Forest"]], vec!["Forest"], false, true, false)]
+#[case::a_changeling_and_a_forest(vec![vec!["Changeling"]], vec!["Forest"], false, false, false)]
+#[case::both_kinds(vec![vec!["Dryad", "Forest"]], vec!["Dryad", "Forest"], true, true, true)]
+#[case::nothing_named(vec![], vec!["Elf"], false, false, true)]
 fn clread7_only_creature_types_and_land_types_are_shared(
     #[case] battlefield: Vec<Vec<&str>>,
     #[case] hand: Vec<&str>,
     #[case] with_one: bool,
+    #[case] land_type: bool,
     #[case] type_with_each: bool,
 ) {
     let field: Vec<&[&str]> = battlefield.iter().map(Vec::as_slice).collect();
     assert_eq!(judged(&field, &hand, Pred::SharesSubtype), with_one);
+    assert_eq!(judged(&field, &hand, Pred::SharesLandType), land_type);
     assert_eq!(shares(&field, &hand), type_with_each);
 }

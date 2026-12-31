@@ -137,6 +137,11 @@ pub(crate) fn after_top(state: &GameState) -> Option<GameState> {
     play_out(state).map(|run| run.after)
 }
 
+/// The events of the resolution of the top item of the stack, when the public state alone decides it.
+pub(crate) fn events_of_top(state: &GameState) -> Option<Vec<Event>> {
+    play_out(state).map(|run| run.events)
+}
+
 /// The resolution of the top item of the stack, when the public state alone decides it.
 fn play_out(state: &GameState) -> Option<Resolution> {
     if state.stage() != Stage::Turns || state.resolving().is_some() {

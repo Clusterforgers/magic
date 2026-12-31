@@ -65,10 +65,13 @@ export function ManaPool({
   pool,
   className,
   words,
+  lead,
 }: {
   pool: ManaPoolValue
   className?: string
   words?: ReadonlyMap<string, string>
+  /** The classes of the word "floating" before the symbols, where the pool stands among other figures; without them none is written. */
+  lead?: string
 }) {
   const held = manaHeld(pool)
   const riders = manaRiders(pool)
@@ -81,6 +84,11 @@ export function ManaPool({
       data-terse=""
       className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-sm', className)}
     >
+      {lead === undefined ? null : (
+        <span aria-hidden="true" data-slot="pool-lead" className={cn('text-muted-foreground', lead)}>
+          floating
+        </span>
+      )}
       {held.map(({ type, count }) => {
         const kept = keptOf(pool, type)
         return (

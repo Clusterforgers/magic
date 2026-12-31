@@ -28,7 +28,8 @@
                           "min": 0,
                           "max": { "Count": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] }
                         },
-                        "as": "chosen"
+                        "as": "chosen",
+                        "differ": { "CardTypesAtLeast": 4 }
                       }
                     },
                     {

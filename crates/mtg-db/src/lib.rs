@@ -11,6 +11,7 @@ pub mod deck_groups;
 pub mod decks;
 pub mod drafts;
 pub mod error;
+pub mod favourite_gifs;
 pub mod favourites;
 pub mod fix_marks;
 pub mod import;
@@ -46,6 +47,7 @@ pub use drafts::{
     DraftKey, DraftRepo, DraftsVersion, NewDraft, SOURCE_FORGE, SOURCE_SWEEP, StoredDraft,
 };
 pub use error::DbError;
+pub use favourite_gifs::{FavouriteGifRepo, MAX_FAVOURITE_GIFS, StoredGif};
 pub use favourites::{FavouritePreconRepo, MAX_CODE_CHARS, is_code};
 pub use fix_marks::{
     AccountMarks, FixMark, FixMarkRepo, MAX_NOTE_CHARS, MarkLimits, Marked, RankedMark,
@@ -63,5 +65,7 @@ pub use preferred::PreferredPrintingRepo;
 pub use prefs::{PrefsRepo, StoredPrefs, default_stops};
 pub use ranks::{RankRepo, by_rank};
 pub use read_backs::{OTHER_VERSIONS_KEPT, ReadBackRepo, StoredReadBack};
-pub use reads::{AccountRead, DraftRead, ReadRepo, ReadState, StoredRead, Verdict};
+pub use reads::{
+    AccountRead, DraftRead, Pass, ReadRepo, ReadState, ReaderDone, StoredRead, Verdict,
+};
 pub use runs::{ImportRun, ImportRuns, ImportSource, RunId, RunStatus, STALE_AFTER};

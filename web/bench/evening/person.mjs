@@ -46,9 +46,11 @@ export class Person {
     )
   }
 
-  /** The step's turn is the player's own. */
+  /** The step's turn is the player's own, or their team's where it shares one. */
   get own() {
-    return this.table.turn.active === 0
+    return (
+      this.table.turn.active === 0 || (this.table.shared && !this.table.foes.includes(this.table.turn.active))
+    )
   }
 
   async at(x, y) {
@@ -181,7 +183,7 @@ export class Person {
     const free = (id) => (this.done.get(`${id}@${this.table.turn.number}`) ?? 0) < 1
     const land = options.playable_lands.find(free)
     if (land !== undefined) return { id: land, play: 'land' }
-    const foes = [1, 2, 3].flatMap((seat) => this.creatures(seat))
+    const foes = this.table.foes.flatMap((seat) => this.creatures(seat))
     const useful = (object) => {
       if (is(object, 'Instant') || is(object, 'Sorcery'))
         return (
@@ -236,7 +238,7 @@ export class Person {
   }
 
   async PayMana() {
-    if (await this.button(/^Confirm payment/, /^Confirm/, /^Cast/)) return 'pay'
+    if (await this.button(/^Confirm payment/, /^Confirm/, /^Cast\b/)) return 'pay'
     await this.button(/^Pay for me/)
     await this.button(/^Confirm/)
     return 'pay'
@@ -244,7 +246,7 @@ export class Person {
 
   async DeclareAttackers(options) {
     const able = options.attackers.map((one) => this.object(one.object))
-    const seats = [1, 2, 3].filter((seat) => this.table.players?.[seat]?.lost === null)
+    const seats = this.table.foes.filter((seat) => this.table.players?.[seat]?.lost === null)
     const wall = (seat) => this.creatures(seat).filter((one) => !one.permanent?.tapped)
     const [weakest] = seats.toSorted((a, b) => wall(a).length - wall(b).length)
     if (weakest === undefined || able.length === 0) {
@@ -282,7 +284,9 @@ export class Person {
   }
 
   async DeclareBlockers(options) {
-    const coming = this.table.combat.attackers.filter((one) => one.target.Player === 0)
+    const coming = this.table.combat.attackers.filter(
+      (one) => one.target.Player !== undefined && !this.table.foes.includes(one.target.Player),
+    )
     const hurt = coming.reduce((sum, one) => sum + (this.object(one.object).power ?? 0), 0)
     const life = this.table.players?.[0]?.life ?? 40
     const pairs = []
@@ -349,7 +353,7 @@ export class Person {
         await this.press(this.candidate(target.Object.id))
       if (await this.gone(id, 300)) return 'target'
     }
-    await this.button(/^Confirm/, /^None/, /^No target/)
+    await this.button(/^Confirm/, /^None/, /^(No target|Choose none)/)
     return 'target'
   }
 

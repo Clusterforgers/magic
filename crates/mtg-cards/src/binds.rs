@@ -134,6 +134,7 @@ const fn action(done: Action) -> Binds {
         | Action::ActivatedExhaust
         | Action::ActivatedExhaustNotMana
         | Action::ActivatedOutlast
+        | Action::ActivatedNinjutsu
         | Action::ActivatedBoast
         | Action::ActivatedPowerUp
         | Action::ActivatedEternalizeOrEmbalm
@@ -297,7 +298,9 @@ impl Binds {
     pub(crate) fn fault(self, r: &Ref, player: Option<bool>) -> Option<&'static str> {
         let nothing = self.objects == Objects::Nothing;
         match (r, player) {
-            (Ref::Dealer, _) => (!self.dealer).then_some("the event has no doer"),
+            (Ref::Dealer | Ref::DealerPlayer, _) => {
+                (!self.dealer).then_some("the event has no doer")
+            }
             (Ref::Against, _) => (!self.against).then_some("the event goes against nothing"),
             (Ref::TriggeringPlayer, _) | (Ref::Triggering, Some(true)) => {
                 (!self.player).then_some("the event is about no player")

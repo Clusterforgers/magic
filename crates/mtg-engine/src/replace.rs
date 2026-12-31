@@ -67,7 +67,10 @@ pub enum Processed {
     /// A player has to answer first; the proposed events come back so that the caller can keep them for the rerun.
     Ask {
         /// The question.
-        decision: Decision,
+        decision: Box<Decision>,
+        /// What the players see before it is asked ("look at an opponent's hand, then choose any card name"): logged now,
+        /// and left out of the batch once it has been (`GameState::r5504_seen`).
+        first: Vec<Event>,
         /// The events the step was given.
         proposed: Vec<Event>,
     },
@@ -108,6 +111,17 @@ pub(crate) fn clread27_own_entering(rules: &Ability) -> bool {
         if matches!(when, ReplaceWhen::Enters { .. }) && is_self(when))
 }
 
+/// `process` of a batch no replacement effect applies to.
+fn unreplaced(
+    state: &GameState,
+    proposed: Vec<Event>,
+    journal: &[(PlayerId, Choice)],
+) -> Result<Processed, EngineError> {
+    let events = damage_counters::apart(state, proposed.clone());
+    let events = mp3_within_limits(state, events);
+    r4708_reveal::r4708_reveals(state, proposed, events, journal)
+}
+
 /// `process` once the faces the entering permanents have up are known.
 fn replaced(
     state: &GameState,
@@ -123,9 +137,7 @@ fn replaced(
         || crate::rule_flips::r_moves_possible(state))
         || proposed.is_empty()
     {
-        let events = damage_counters::apart(state, proposed.clone());
-        let events = mp3_within_limits(state, events);
-        return r4708_reveal::r4708_reveals(state, proposed, events, journal);
+        return unreplaced(state, proposed, journal);
     }
     // A card that enters as one of its faces (a land played as one, a card put onto the battlefield transformed)
     // enters as that face, so the effects that apply to its entering are the face's (CR 614.12, 712.14a): the
@@ -156,9 +168,7 @@ fn replaced(
                 || r6603_transforms::r6603_turns_up_replacement(state, event)
         })
     {
-        let events = damage_counters::apart(state, proposed.clone());
-        let events = mp3_within_limits(state, events);
-        return r4708_reveal::r4708_reveals(state, proposed, events, journal);
+        return unreplaced(state, proposed, journal);
     }
     let original = proposed.clone();
     let left = amounts_left(&shields);
@@ -194,22 +204,21 @@ fn replaced(
             r114_settled: Vec::new(),
             prevented: Vec::new(),
             ce7_added: Vec::new(),
+            r5504_first: Vec::new(),
+            twins: Vec::new(),
         };
+        step.departures_in_turn_order();
         step.prime();
         match step.run()? {
-            Run::Ask(decision) => {
-                return Ok(Processed::Ask {
-                    decision,
-                    proposed: original,
-                });
-            }
+            Run::Ask(decision) => return Ok(step.r5504_asks(decision, original)),
             Run::R109Restart(more) => more_tokens.extend(more),
             Run::Done => {
                 let left: Vec<(PlayerId, Choice)> = step.answers.clone().cloned().collect();
+                let twins = std::mem::take(&mut step.twins);
                 let mut events = step.finish();
                 cost_counters::resettle(&original, &mut events);
                 let mut events = mp3_within_limits(state, events);
-                mp1_named_tokens::renamed(&original, &mut events);
+                mp1_named_tokens::renamed(&original, &mut events, &twins);
                 drawn_names::renamed(state, &original, &mut events);
                 return r4708_reveal::r4708_reveals(state, original, events, &left);
             }
@@ -923,6 +932,7 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
         | ReplaceBy::PreventHalf
         | ReplaceBy::PreventRemovingCounter(_)
         | ReplaceBy::PreventAnd(_)
+        | ReplaceBy::PreventedAnd(_)
         | ReplaceBy::PreventAllBut(_)
         | ReplaceBy::PreventByCounters(_)
         | ReplaceBy::PreventHalfNext
@@ -1082,6 +1092,33 @@ fn foremost(candidates: &[Candidate]) -> Vec<&Candidate> {
         .unwrap_or_else(|| candidates.iter().collect())
 }
 
+/// The effects one of which applies next, and whether the affected player is asked which (CR 616.1).
+fn order_of(candidates: &[Candidate]) -> (Vec<&Candidate>, bool) {
+    let pool = foremost(candidates);
+    // Preventing all of it twice is the same whichever comes first.
+    let alike = pool
+        .iter()
+        .all(|c| matches!(c.action, Action::Replace(ReplaceBy::Prevent)));
+    let apart = pool.iter().all(|c| enters_apart(&c.action));
+    // What taps the permanent and what has it enter untapped undo each other: whatever is applied last holds, in the order
+    // its controller chooses (CR 616.1, the Spelunking ruling).
+    let pool = ce7_tap_order::contested(pool, candidates);
+    let contested = ce7_tap_order::is_contested(&pool);
+    let asked = pool.len() > 1 && !alike && (!apart || contested);
+    (pool, asked)
+}
+
+/// Whether a player may decline the effect when it is its turn to apply.
+const fn is_optional(action: &Action) -> bool {
+    matches!(
+        action,
+        Action::Replace(
+            ReplaceBy::Redirect { optional: true, .. }
+                | ReplaceBy::IntoLibrary { optional: true, .. }
+        )
+    )
+}
+
 /// Whether the effect changes a part of the entering of its own: entering tapped or untapped, a choice made as it
 /// enters and the counters it enters with, so the order is not a choice (a Thriving land is tapped and asks for a color).
 const fn enters_apart(action: &Action) -> bool {
@@ -1160,6 +1197,7 @@ impl Action {
                     | ReplaceBy::PreventAtMost(_)
                     | ReplaceBy::PreventHalf
                     | ReplaceBy::PreventAnd(_)
+                    | ReplaceBy::PreventedAnd(_)
                     | ReplaceBy::PreventCountedAnd { .. }
                     | ReplaceBy::PreventAllBut(_)
                     | ReplaceBy::PreventHalfNext
@@ -1168,10 +1206,14 @@ impl Action {
         )
     }
 
-    /// Whether this does nothing to damage that can't be prevented: a prevention, but for one that also removes a counter,
-    /// which it still removes (CR 615.12).
+    /// Whether this does nothing to damage that can't be prevented: a prevention, but for one that also removes a counter
+    /// or does something else besides, which still happens (CR 615.12).
     fn idle_on_unpreventable(&self) -> bool {
-        self.prevents() && !matches!(self, Action::Replace(ReplaceBy::PreventRemovingCounter(_)))
+        self.prevents()
+            && !matches!(
+                self,
+                Action::Replace(ReplaceBy::PreventRemovingCounter(_) | ReplaceBy::PreventAnd(_))
+            )
     }
 }
 
@@ -1278,6 +1320,10 @@ struct Pass<'a> {
     prevented: Vec<after_prevention::Prevented>,
     /// The attacking tokens an effect added to the batch (`ce7_added_attackers`).
     ce7_added: Vec<ObjectId>,
+    /// What the players see before the question the step stops at (`r5504_look`).
+    r5504_first: Vec<Event>,
+    /// Each token an effect made once more, before the one made beside it (`mp1_named_tokens`).
+    twins: Vec<(ObjectId, ObjectId)>,
 }
 
 impl Pass<'_> {
@@ -1370,7 +1416,8 @@ impl Pass<'_> {
             Event::PermanentUntapped { object }
                 if self.state.turn().step() == crate::turn::Step::Untap
                     && self.state.object(*object).is_some_and(|untapping| {
-                        controller_of_object(self.state, untapping) == self.state.turn().active()
+                        self.state
+                            .is_active(controller_of_object(self.state, untapping))
                     }) =>
             {
                 Unit::R115Untap { object: *object }
@@ -2510,7 +2557,8 @@ impl Pass<'_> {
                     },
                     Some(left) => ReplaceBy::PreventUpTo(*left),
                     None if shield.then.is_empty() => ReplaceBy::Prevent,
-                    None => ReplaceBy::PreventAnd(shield.then.clone()),
+                    None if shield.rf1a_anyway => ReplaceBy::PreventAnd(shield.then.clone()),
+                    None => ReplaceBy::PreventedAnd(shield.then.clone()),
                 }
             };
             found.push(Candidate {
@@ -2865,9 +2913,11 @@ impl Pass<'_> {
             Action::Replace(ReplaceBy::PreventUpTo(left)) => {
                 format!("Prevent the next {left} of that damage (~).")
             }
-            Action::Replace(ReplaceBy::PreventAnd(_) | ReplaceBy::PreventCountedAnd { .. }) => {
-                "Prevent that damage, then do what ~ says.".to_owned()
-            }
+            Action::Replace(
+                ReplaceBy::PreventAnd(_)
+                | ReplaceBy::PreventedAnd(_)
+                | ReplaceBy::PreventCountedAnd { .. },
+            ) => "Prevent that damage, then do what ~ says.".to_owned(),
             Action::Replace(ReplaceBy::RedirectUpTo { most, .. }) => {
                 format!("The next {most} of that damage is dealt elsewhere instead (~).")
             }
@@ -2895,6 +2945,81 @@ impl Pass<'_> {
 
     fn invalid(what: String) -> EngineError {
         EngineError::Resolution(what)
+    }
+
+    /// Puts permanents that leave the battlefield one after another in the batch in the turn order of their controllers, who
+    /// are asked in that order which effect applies first (CR 101.4, 616.1).
+    fn departures_in_turn_order(&mut self) {
+        let turns = crate::stack::apnap_order(self.state);
+        let ranks: Vec<Option<usize>> = (self.slots.iter())
+            .map(|slot| match self.unit(&slot.item) {
+                unit @ Unit::Move {
+                    from: Zone::Battlefield,
+                    ..
+                } => {
+                    let player = self.affected(&unit);
+                    turns.iter().position(|seat| *seat == player)
+                }
+                _ => None,
+            })
+            .collect();
+        if ranks.is_sorted() {
+            return;
+        }
+        let mut slots = Vec::with_capacity(self.slots.len());
+        let mut run: Vec<(usize, Slot)> = Vec::new();
+        for (rank, slot) in ranks.into_iter().zip(std::mem::take(&mut self.slots)) {
+            if let Some(rank) = rank {
+                run.push((rank, slot));
+                continue;
+            }
+            run.sort_by_key(|(rank, _)| *rank);
+            slots.extend(run.drain(..).map(|(_, slot)| slot));
+            slots.push(slot);
+        }
+        run.sort_by_key(|(rank, _)| *rank);
+        slots.extend(run.into_iter().map(|(_, slot)| slot));
+        self.slots = slots;
+    }
+
+    /// The place of the first item after the one at `at` that happens with it and whose affected player comes before its own
+    /// in turn order and is asked about it: players who choose at the same time do so in that order (CR 101.4, 616.1).
+    fn sooner_in_turn_order(&self, at: usize) -> Result<Option<usize>, EngineError> {
+        let unit = self.unit(&self.slots[at].item);
+        if !matches!(
+            unit,
+            Unit::Damage { .. }
+                | Unit::LifeLoss { .. }
+                | Unit::Life { .. }
+                | Unit::Counters { .. }
+                | Unit::Tokens { .. }
+        ) {
+            return Ok(None);
+        }
+        let turns = crate::stack::apnap_order(self.state);
+        let rank = |unit: &Unit| {
+            let player = self.affected(unit);
+            turns.iter().position(|seat| *seat == player)
+        };
+        let mut first = rank(&unit);
+        let mut found = None;
+        for next in at + 1..self.slots.len() {
+            let other = self.unit(&self.slots[next].item);
+            if std::mem::discriminant(&other) != std::mem::discriminant(&unit) {
+                break;
+            }
+            let place = rank(&other);
+            if place >= first {
+                continue;
+            }
+            let candidates = self.candidates(next)?;
+            let (pool, asked) = order_of(&candidates);
+            if asked || pool.first().is_some_and(|c| is_optional(&c.action)) {
+                first = place;
+                found = Some(next);
+            }
+        }
+        Ok(found)
     }
 
     /// Applies the effects to the items in order until none applies.
@@ -2939,18 +3064,16 @@ impl Pass<'_> {
                 at += 1;
                 continue;
             } else {
-                let pool = foremost(&candidates);
-                // Preventing all of it twice is the same whichever comes first.
-                let alike = pool
-                    .iter()
-                    .all(|c| matches!(c.action, Action::Replace(ReplaceBy::Prevent)));
-                let apart = pool.iter().all(|c| enters_apart(&c.action));
-                // What taps the permanent and what has it enter untapped undo each other: whatever is applied last
-                // holds, in the order its controller chooses (CR 616.1, the Spelunking ruling).
-                let pool = ce7_tap_order::contested(pool, &candidates);
-                let contested = ce7_tap_order::is_contested(&pool);
+                let (pool, asked) = order_of(&candidates);
+                if (asked || pool.first().is_some_and(|c| is_optional(&c.action)))
+                    && let Some(sooner) = self.sooner_in_turn_order(at)?
+                {
+                    let slot = self.slots.remove(sooner);
+                    self.slots.insert(at, slot);
+                    continue;
+                }
                 if let [only, ..] = pool.as_slice()
-                    && (pool.len() == 1 || alike || (apart && !contested))
+                    && !asked
                 {
                     (*only).clone()
                 } else {
@@ -3278,7 +3401,10 @@ impl Pass<'_> {
                 return Ok(asked.map_or(Applied::Done, Applied::Ask));
             }
             (ReplaceBy::Instead(effects) | ReplaceBy::Plus(effects), _)
-            | (ReplaceBy::PreventAnd(effects), Unit::Damage { .. })
+            | (
+                ReplaceBy::PreventAnd(effects) | ReplaceBy::PreventedAnd(effects),
+                Unit::Damage { .. },
+            )
             | (ReplaceBy::PreventCountedAnd { effects, .. }, Unit::Damage { .. }) => {
                 let asked = self.w5d_instead(at, candidate, by, effects, &unit, applied);
                 return Ok(asked.map_or(Applied::Done, Applied::Ask));
@@ -3796,6 +3922,7 @@ impl Pass<'_> {
                     _ => made = run,
                 }
                 let counters = self.cle3_twin_counters(&twins);
+                self.twins.extend(twins);
                 std::iter::once(Item::Tokens(made))
                     .chain(counters)
                     .collect()
@@ -4457,6 +4584,7 @@ impl Pass<'_> {
                             can_cancel: false,
                             total: None,
                             groups: Vec::new(),
+                            kinds: Vec::new(),
                             targeted: Box::default(),
                         }),
                     }));
@@ -4661,6 +4789,7 @@ impl Pass<'_> {
                         can_cancel: false,
                         total: None,
                         groups: Vec::new(),
+                        kinds: Vec::new(),
                         targeted: Box::default(),
                     }),
                 }));
@@ -5746,7 +5875,9 @@ mod tests {
     fn two_effects_ask_and_the_answer_decides_what_the_second_one_sees() {
         let game = table_of_two_effects();
         let batch = vec![gain(3)];
-        let Processed::Ask { decision, proposed } = process(&game, batch.clone(), &[]).unwrap()
+        let Processed::Ask {
+            decision, proposed, ..
+        } = process(&game, batch.clone(), &[]).unwrap()
         else {
             panic!("two effects apply, so the player is asked");
         };

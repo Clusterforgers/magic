@@ -9,6 +9,7 @@ import { blockPilesOf, pilesOf } from './attackPiles'
 import { boundsOf, distinctCards } from './cardsText'
 import { overTotal } from './cardsTotal'
 import { distinctTargets as attackTargets } from './combatText'
+import { withBarredNotes } from './barredTargets'
 import { markCards, NO_MARKS, NO_NOTES } from './marks'
 import type { CardMarks, MarksStore, Opening } from './marks'
 import { ownCardIds } from './ownCards'
@@ -34,13 +35,18 @@ const OPENINGS: { [K in DecisionName]?: (options: OptionsOf<K>, state: PlayState
     const { legal, activatable, paying } = payOpening(options)
     return picks(markCards(ownCardIds(state), [...legal, ...activatable], tapped(paying.spends)))
   },
-  ChooseTargets: ({ legal, total }, state) => {
+  ChooseTargets: ({ legal, total, barred = [] }, state) => {
     const fitting = distinctTargets(legal).filter((target) =>
       fitsTotal(legal, total ?? undefined, [], target),
     )
-    return picks(markCards(ownCardIds(state), objectsOf(fitting)))
+    const out = objectsOf(barred.map(({ target }) => target))
+    return {
+      ...picks(markCards([...ownCardIds(state), ...out], objectsOf(fitting))),
+      notes: withBarredNotes(NO_NOTES, barred),
+    }
   },
   DivideAmount: ({ among }) => picks(markCards([], objectsOf(among))),
+  RemoveCounters: ({ from }) => picks(markCards([], [...new Set(from.map((row) => row.on))])),
   DeclareAttackers: ({ attackers, required = [] }, state) => {
     const able = attackers.filter((option) => option.defenders.length > 0)
     const legal = able.map((option) => option.object)

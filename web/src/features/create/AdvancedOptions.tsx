@@ -23,18 +23,21 @@ export function AdvancedOptions({ links, linksAllowed, onLinks }: AdvancedOption
         Advanced
       </summary>
       <div className="grid gap-4 border-t px-4 py-4">
-        <div className="flex items-start gap-3">
+        {/* The label's pseudo-element covers the row, so a press anywhere on it ticks the box. */}
+        <div className="relative flex items-start gap-3">
           <input
             id={linksId}
             type="checkbox"
             checked={links}
             disabled={!linksAllowed}
             aria-describedby={`${linksId}-help`}
-            className="mt-1 accent-primary"
+            className="relative z-1 mt-1 accent-primary"
             onChange={(event) => onLinks(event.target.checked)}
           />
           <div className="grid gap-1">
-            <Label htmlFor={linksId}>Give every seat its own link</Label>
+            <Label htmlFor={linksId} className="after:absolute after:inset-0 after:content-['']">
+              Give every seat its own link
+            </Label>
             <p id={`${linksId}-help`} className="text-sm text-muted-foreground">
               Name each seat and choose its deck yourself, then send every player the link for their seat. The
               game is invite only.

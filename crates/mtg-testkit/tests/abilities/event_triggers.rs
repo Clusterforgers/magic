@@ -1,4 +1,4 @@
-//! Goal: the corpus cards that wait for an event about a player or a permanent (life gained, damage dealt, cards drawn, discarded and cycled, permanents tapped and untapped, lands tapped for mana) trigger for the players and permanents they name, with "that player" and "that permanent's controller" the one the event is about, and whole bot games at two, three and four seats with decks of them finish, keep every invariant, trigger every kind and replay to the state they were played to.
+//! Goal: the corpus cards that wait for an event about a player or a permanent (life gained, damage dealt, cards drawn, discarded and cycled, permanents tapped and untapped, lands tapped for mana) trigger for the players and permanents they name, with "that player" and "that permanent's controller" the one the event is about, and whole bot games at two, three and four seats with decks of them, asked at every window and at those of a table, finish, keep every invariant, trigger every kind and replay to the state they were played to.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -19,7 +19,9 @@ use mtg_engine::{Event, GameSetup, replay};
 use mtg_testkit::cards::{free_creature, island, mountain, plains};
 use mtg_testkit::corpus::card;
 use mtg_testkit::event_cards::EVENT_CARDS;
-use mtg_testkit::{Driver, Scenario, ScriptError, events_fuzz_setup, play_game, ready, tapped};
+use mtg_testkit::{
+    Driver, PlayOptions, Scenario, ScriptError, events_fuzz_setup, play_game_with, ready, tapped,
+};
 use rstest::rstest;
 
 fn life(driver: &Driver, seat: usize) -> i32 {
@@ -294,13 +296,22 @@ fn seeded_event_games_finish_keep_every_invariant_and_trigger_every_card(#[case]
     let mut seen = BTreeSet::new();
     for seed in 0..games {
         let setup = events_fuzz_setup(players, seed).unwrap();
-        let outcome = play_game(setup.clone(), seed).unwrap_or_else(|failure| panic!("{failure}"));
-        seen.extend(triggered_cards(&setup, &outcome));
+        // Asked at every window, a random bot taps its lands for nothing and seldom has a creature that connects; under
+        // the windows of a table it does.
+        for auto_pass in [false, true] {
+            let options = PlayOptions {
+                auto_pass,
+                ..PlayOptions::default()
+            };
+            let outcome = play_game_with(setup.clone(), seed, options)
+                .unwrap_or_else(|failure| panic!("{failure}"));
+            seen.extend(triggered_cards(&setup, &outcome));
+        }
     }
     for &(name, _) in EVENT_CARDS {
         assert!(
             seen.contains(name),
-            "{name} never triggered in {games} games of {players} seats: {seen:?}"
+            "{name} never triggered in {games} seeds of {players} seats: {seen:?}"
         );
     }
 }

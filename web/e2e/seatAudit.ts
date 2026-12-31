@@ -82,12 +82,22 @@ export function seatFaults(): string[] {
           !part.parentElement.closest('button')?.isSameNode(pod)
         ),
     )
-    // The count's button is a see-through press area around its sign; every other chip's area is no box at all.
-    const seen = (atom: HTMLElement): DOMRect =>
-      (atom.matches('[data-slot="pod-row-more"]')
-        ? (atom.firstElementChild ?? atom)
-        : atom
-      ).getBoundingClientRect()
+    // The buttons of the count and of the mana are see-through press areas around what they draw; every other chip's
+    // area is no box at all.
+    const seen = (atom: HTMLElement): { left: number; right: number; top: number; bottom: number } => {
+      if (atom.matches('[data-slot="pod-row-more"]'))
+        return (atom.firstElementChild ?? atom).getBoundingClientRect()
+      const signs = atom.matches('button[data-slot="mana-sources"]')
+        ? [...atom.children].filter(drawn).map((sign) => sign.getBoundingClientRect())
+        : []
+      if (signs.length === 0) return atom.getBoundingClientRect()
+      return {
+        left: Math.min(...signs.map((sign) => sign.left)),
+        right: Math.max(...signs.map((sign) => sign.right)),
+        top: Math.min(...signs.map((sign) => sign.top)),
+        bottom: Math.max(...signs.map((sign) => sign.bottom)),
+      }
+    }
     atoms.forEach((one, index) => {
       const a = seen(one)
       for (const other of atoms.slice(index + 1)) {

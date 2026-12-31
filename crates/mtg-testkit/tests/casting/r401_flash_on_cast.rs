@@ -1,7 +1,6 @@
 //! Goal: a card that may be cast as though it had flash if a condition on the spell holds ("if X is 3 or less", "if it
 //! targets a permanent you control") begins its cast on another player's turn, goes on to its payment when the announced
-//! X or target meets the condition, is rewound to its owner's hand when X does not and offers no target that does not, and on its owner's main phase is
-//! cast whatever was announced; at tables of two, three and four seats.
+//! X or target meets the condition, offers no X and no target that does not, and on its owner's main phase is cast whatever was announced; at tables of two, three and four seats.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_engine::choose::{Ce7Fewer, NumberChoice, TargetChoice};
@@ -82,11 +81,22 @@ fn r401_silver_scrutiny_is_cast_on_another_turn_only_with_x_at_most_three(
     let mut driver = Driver::from_scenario(scenario)?;
     r401_priority_to(&mut driver, holder, seats)?;
     driver.begin_cast("Silver Scrutiny")?;
-    driver.answer(Answer::ChooseNumber(NumberChoice::Number(x)))?;
-    assert_eq!(
-        r401_reached_payment(&mut driver, holder, "Silver Scrutiny")?,
-        cast
-    );
+    let answered = driver.answer(Answer::ChooseNumber(NumberChoice::Number(x)));
+    if !cast {
+        // An X with which the cast is not allowed now is not offered (CR 601.3e).
+        assert!(answered.is_err());
+        let DecisionKind::ChooseNumber(options) = &driver.decision()?.kind else {
+            panic!("X is still asked");
+        };
+        assert_eq!(options.max, Some(3));
+        return Ok(());
+    }
+    answered?;
+    assert!(r401_reached_payment(
+        &mut driver,
+        holder,
+        "Silver Scrutiny"
+    )?);
     Ok(())
 }
 
@@ -119,7 +129,10 @@ fn r401_flash_photography_is_cast_on_another_turn_only_at_your_permanent(
     });
     // A permanent with which the cast is not allowed now is not offered, and the question says so.
     assert_eq!(target.is_some(), cast);
-    assert_eq!(options.ce7_why, (!own_turn).then_some(Ce7Fewer::OnlyNow));
+    assert_eq!(
+        options.ce7_why.as_deref(),
+        (!own_turn).then_some(&Ce7Fewer::OnlyNow)
+    );
     let Some(target) = target else {
         return Ok(());
     };

@@ -1,0 +1,96 @@
+=== Consuming Tide: active player first, tokens and stolen permanents to owners, lands stay, draws by the hands after
+players 4
+bf 0 Island*4; Memnite; Ornithopter
+bf 1 Memnite; Grizzly Bears; Hill Giant; Forest
+bf 2 Hill Giant; Control Magic !a1.1
+hand 0 Consuming Tide
+hand 3 Forest
+lib 0 Forest*9
+do
+count 2 Grizzly Bears 1
+cast Consuming Tide
+settle
+ask choose-cards 0
+cards Memnite
+ask choose-cards 1
+cards Memnite
+ask choose-cards 2
+cards Grizzly Bears
+settle
+count 2 Grizzly Bears 0
+count 1 Grizzly Bears 1
+zone hand 1 Hill Giant
+zone hand 2 Hill Giant; Control Magic
+count 1 Forest 1
+size hand 0 2
+
+=== Consuming Tide: nobody has a nonland permanent: draws by hands alone
+players 3
+bf 0 Island*4
+hand 0 Consuming Tide; Island
+hand 1 Forest*2
+hand 2 Forest
+lib 0 Forest*9
+do
+cast Consuming Tide
+settle
+size hand 0 2
+
+=== Consuming Tide: my own returned cards count against the draw
+players 2
+bf 0 Island*4; Memnite; Ornithopter
+bf 1 Memnite; Grizzly Bears
+hand 0 Consuming Tide
+lib 0 Forest*9
+do
+cast Consuming Tide
+settle
+cards Memnite
+cards Memnite
+settle
+size hand 0 1
+size hand 1 1
+
+=== Consuming Tide: a commander put in the command zone is no card in hand
+players 2
+commander
+cmd 1 Isamaru, Hound of Konda
+bf 0 Island*4
+bf 1 Plains; Memnite
+hand 0 Consuming Tide
+lib 0 Forest*20
+lib 1 Forest*20
+at 1 1 Main1
+do
+cast Isamaru, Hound of Konda
+settle
+until 2.Main1
+cast Consuming Tide
+settle
+cards Memnite
+settle
+y
+settle
+zone cmd 1 Isamaru, Hound of Konda
+size hand 1 0
+size hand 0 1
+
+=== Consuming Tide: others choose the same: a permanent two effects see, tokens cease to exist
+players 2
+bf 0 Island*4
+bf 1 Bitterblossom; Glorious Anthem
+hand 0 Consuming Tide
+lib 0 Forest*20
+lib 1 Forest*20
+at 1 1 Upkeep
+do
+until 3.Upkeep
+settle
+count 1 Faerie Rogue 1
+until 4.Main1
+cast Consuming Tide
+settle
+cards Glorious Anthem
+settle
+count 1 Faerie Rogue 0
+zone exile -

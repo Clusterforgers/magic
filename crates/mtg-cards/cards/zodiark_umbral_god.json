@@ -24,7 +24,8 @@
                           "Each": [
                             { "Type": "Creature" },
                             { "Not": { "Subtype": "God" } },
-                            { "ControlledBy": { "Bound": "each" } }
+                            { "ControlledBy": { "Bound": "each" } },
+                            "CanBeSacrificed"
                           ]
                         },
                         "count": {

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT seen.user_id AS \"user_id!\", count(DISTINCT seen.oracle_id) AS \"cards!\"\n               FROM (SELECT user_id, oracle_id FROM card_reads\n                     WHERE user_id IS NOT NULL AND created_at >= $1\n                     UNION ALL\n                     SELECT user_id, oracle_id FROM read_passes WHERE passed_at >= $1) AS seen\n               GROUP BY seen.user_id ORDER BY seen.user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "cards!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "c3c5503a115994ce65673906bdfdbe6c30923f06a24d312666c2df24ee046ad2"
+}

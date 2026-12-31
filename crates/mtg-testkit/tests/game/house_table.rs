@@ -373,7 +373,7 @@ impl FormatRules for OneFree {
         Ok(())
     }
 
-    fn mulligan_rule(&self) -> MulliganRule {
+    fn mulligan_rule(&self, _player_count: usize) -> MulliganRule {
         MulliganRule {
             hand_size: 7,
             free_mulligans: 1,
@@ -616,10 +616,12 @@ fn every_deal_after_a_mulligan_is_smoothed_again(
     for (seat, deals) in dealt.iter().enumerate() {
         assert_eq!(deals.len(), 3, "seat {seat} was dealt three hands");
         for (index, (base, shuffle, hand)) in deals.iter().enumerate() {
+            // The first of a table of more than two is free (CR 103.5c).
+            let free = usize::from(players > 2);
             let size = if style == MulliganStyle::London {
                 7
             } else {
-                7 - index
+                7 - index.saturating_sub(free)
             };
             assert_eq!(hand.len(), size);
             if size > 0 && base.len() >= 2 * size {

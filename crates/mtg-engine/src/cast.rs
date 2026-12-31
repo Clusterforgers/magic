@@ -106,7 +106,7 @@ pub(crate) fn activation_events(
             events.extend(turns(&price, ability.object));
             // The other parts of the cost, in the order it prints them, with the objects the player picked for them.
             let mut picks = choices.cost_picks().iter();
-            let mut kinds = choices.cost_kinds().iter();
+            let mut chosen = parts::Chosen::of(choices);
             for part in &price.parts {
                 let picked = if matches!(part, Part::Pick(_)) {
                     picks.next()?.as_slice()
@@ -114,7 +114,7 @@ pub(crate) fn activation_events(
                     &[]
                 };
                 let from = paid_from(part, ability);
-                events.extend(part.w2f_events(state, (player, from), picked, &mut kinds));
+                events.extend(part.w2f_events(state, (player, from), picked, &mut chosen));
                 if let Part::Counters { counter, count } = part {
                     parts::after_removal(&mut before.counters, counter, *count);
                     removed = removed.saturating_add(*count);
@@ -533,7 +533,7 @@ fn payment_events(
             events.push(Event::ManaSpent {
                 player,
                 mana: step.paid.clone(),
-                restricted: Vec::new(),
+                restricted: step.restricted.clone(),
             });
         }
         let at = paying
@@ -698,7 +698,7 @@ pub(crate) fn spell_events(
         spell,
         parts,
         choices.cost_picks(),
-        choices.cost_kinds(),
+        &mut parts::Chosen::of(choices),
     )?;
     events.extend(parts::r109_opponent_life::r109_opponent_gains(
         state, parts, choices,

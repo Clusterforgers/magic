@@ -5,7 +5,7 @@
  * are smaller, an empty ally or idle own board is a line, and a hand dock with nothing in it is a slim bar. On a phone both
  * sides are tile strips over one board.
  */
-import { memo, useMemo, useState } from 'react'
+import { memo, useMemo, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { CSSProperties } from 'react'
 import { useShallow } from 'zustand/react/shallow'
@@ -15,7 +15,7 @@ import type { CardSize } from './cardSize'
 import { GridCardContext, useGridCard } from './gridCard'
 import type { GridCard } from './gridCard'
 import { handIdle } from './handIdle'
-import { ALLY_STRIP_PX, ALLY_WIDE_SPAN } from './layout'
+import { ALLY_STRIP_PX, ALLY_WIDE_SPAN, TILE_LINE_PX } from './layout'
 import { minionColumnOneRow, sideColumns } from './bossRows'
 import type { PartyRows, PodPlace, SeatPlan } from './layout'
 import { LeftStrip, SeatArea, TileStrip } from './Seats'
@@ -25,6 +25,7 @@ import { LandSummary } from './LandSummary'
 import { useSeatNamer } from './names'
 import { BossAbilitiesBar } from './campaign/BossAbilities'
 import { BossBarContext } from './campaign/useBossAbilities'
+import { useContentBox } from './useZoneFit'
 import { handSeat, isBattlefieldEmpty, playerOf } from './selectors'
 
 interface BossSideProps {
@@ -61,6 +62,25 @@ function useCapped(grid: GridCard | null, cap: number | null | undefined): GridC
   }, [grid, cap])
 }
 
+/** The least height in px of a minion's frame that holds its two-line pod and the names of a row of cards. */
+const MINION_ROWS_LEAST_PX = 104
+
+/** A minion's framed board; in a frame too low for its pod over its cards the pod stands beside them, as the boss's does. */
+function MinionFrame({ seat, size, oneRow }: { seat: PlayerId; size: CardSize; oneRow: boolean }) {
+  const frame = useRef<HTMLDivElement>(null)
+  const box = useContentBox(frame)
+  const low = box !== null && box.height < MINION_ROWS_LEAST_PX
+  return (
+    <div
+      ref={frame}
+      data-slot="minion-frame"
+      className="flex min-h-0 min-w-0 rounded-xl border-2 border-boss/40 p-1"
+    >
+      <SeatArea seat={seat} size={size} facing="far" pod={low ? 'aside' : 'line'} oneRow={oneRow && !low} />
+    </div>
+  )
+}
+
 /** The minions' boards, framed, at one card size; the pods of those in `narrow` keep to two lines so their lanes keep the height planned for them. */
 function Minions({
   seats,
@@ -77,13 +97,7 @@ function Minions({
   return (
     <GridCardContext value={grid}>
       {seats.map((seat) => (
-        <div
-          key={seat}
-          data-slot="minion-frame"
-          className="flex min-h-0 min-w-0 rounded-xl border-2 border-boss/40 p-1"
-        >
-          <SeatArea seat={seat} size={size} facing="far" pod="line" oneRow={narrow.has(seat)} />
-        </div>
+        <MinionFrame key={seat} seat={seat} size={size} oneRow={narrow.has(seat)} />
       ))}
     </GridCardContext>
   )
@@ -284,7 +298,7 @@ function AllyRow({
 
 /**
  * The party on a phone: a strip of the other heroes' tiles; a tap opens that hero's board over yours, a second closes it.
- * On a short phone (`line`) the tiles are one line of name and life, and the opened board carries that hero's pod line
+ * On a short phone and in a low window (`line`) the tiles are one line of name and life, and the opened board carries that hero's pod line
  * with the figures the tile leaves out.
  */
 function AllyStrip({ allies, size, line }: { allies: readonly PlayerId[]; size: CardSize; line: boolean }) {
@@ -358,8 +372,8 @@ export const PartySide = memo(function PartySide({
       className={cn('flex min-h-0 min-w-0 flex-1 flex-col', phone && short ? 'gap-1' : 'gap-2')}
     >
       {/* A row too short for the other heroes' boards (`splitBoss`) keeps their tiles, as a phone does. */}
-      {phone || band === ALLY_STRIP_PX ? (
-        <AllyStrip allies={plan.allies} size={size} line={phone && short} />
+      {phone || band <= ALLY_STRIP_PX ? (
+        <AllyStrip allies={plan.allies} size={size} line={phone ? short : band <= TILE_LINE_PX} />
       ) : (
         <AllyRow allies={plan.allies} size={size} band={band} shares={shares} />
       )}

@@ -6,7 +6,7 @@ import { browserTimers } from '@/net/timers'
 import type { Timers } from '@/net/timers'
 import type { PlayStore } from '@/play/store'
 import { batchBetween } from '../fx/batch'
-import { momentMs, momentsOf, withMoments } from './moments'
+import { LEAST_MS, momentMs, momentsOf, withMoments } from './moments'
 import type { Moment } from './moments'
 
 /** What stands now. Replaced, never changed. */
@@ -21,6 +21,8 @@ export interface Moments {
   show(moments: readonly Moment[]): void
   /** Ends one moment now (a click, Escape or the Dismiss button). */
   dismiss(key: string): void
+  /** The viewer plays on: each moment goes once it has stood `LEAST_MS`, now for one that has. */
+  playOn(): void
   /** Ends every moment now and cancels the timers. */
   clear(): void
 }
@@ -29,12 +31,14 @@ export interface Moments {
 export function createMoments(timers: Timers = browserTimers): Moments {
   const store = createStore<MomentsState>(() => ({ items: [] }))
   const waiting = new Map<string, number>()
+  const since = new Map<string, number>()
   const set = (items: readonly Moment[]): void => store.setState({ items })
 
   function dismiss(key: string): void {
     const timer = waiting.get(key)
     if (timer !== undefined) timers.clearTimeout(timer)
     waiting.delete(key)
+    since.delete(key)
     const { items } = store.getState()
     if (items.some((moment) => moment.key === key)) set(items.filter((moment) => moment.key !== key))
   }
@@ -49,19 +53,38 @@ export function createMoments(timers: Timers = browserTimers): Moments {
         if (!items.some((moment) => moment.key === key)) {
           timers.clearTimeout(timer)
           waiting.delete(key)
+          since.delete(key)
         }
-      for (const moment of moments)
-        if (items.includes(moment))
+      for (const moment of items)
+        if (!waiting.has(moment.key)) {
+          since.set(moment.key, timers.now())
           waiting.set(
             moment.key,
             timers.setTimeout(() => dismiss(moment.key), momentMs(moment)),
           )
+        }
       set(items)
     },
     dismiss,
+    playOn() {
+      for (const [key, from] of [...since]) {
+        const left = LEAST_MS - (timers.now() - from)
+        if (left <= 0) {
+          dismiss(key)
+          continue
+        }
+        const timer = waiting.get(key)
+        if (timer !== undefined) timers.clearTimeout(timer)
+        waiting.set(
+          key,
+          timers.setTimeout(() => dismiss(key), left),
+        )
+      }
+    },
     clear() {
       for (const timer of waiting.values()) timers.clearTimeout(timer)
       waiting.clear()
+      since.clear()
       if (store.getState().items.length > 0) set([])
     },
   }
@@ -72,10 +95,11 @@ const LOOK_BACK = 200
 
 /**
  * Puts the moments of every batch the play store applies from now on on show; returns the function that stops
- * watching. A snapshot (a resync, a reconnect) is no batch, so it replays nothing.
+ * watching. An answer of the viewer ends those they had time to see. A snapshot (a resync, a reconnect) is no batch, so it replays nothing.
  */
 export function watchMoments(store: PlayStore, moments: Moments): () => void {
   return store.subscribe((next, prev) => {
+    if (next.answered !== null && next.answered !== prev.answered) moments.playOn()
     const step = batchBetween(prev, next)
     if (step === null) return
     const nameOf = (id: number): string | undefined =>

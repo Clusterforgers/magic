@@ -1,0 +1,82 @@
+=== Clockspinning: a permanent with two kinds: the kind and the way chosen on resolution, buyback
+players 3
+bf 0 Island*4
+bf 1 Karn Liberated !l6; Triskelion !p3 !c2
+hand 0 Clockspinning
+do
+cast Clockspinning
+costs 0
+target Triskelion
+settle
+opt charge
+opt Put another
+settle
+on Triskelion charge 3
+on Triskelion +1/+1 3
+zone hand 0 Clockspinning
+
+=== Clockspinning: the last loyalty counter goes: the planeswalker dies
+players 2
+bf 0 Island
+bf 1 Karn Liberated !l1
+hand 0 Clockspinning
+do
+cast Clockspinning > Karn Liberated
+settle
+opt Remove
+settle
+zone gy 1 Karn Liberated
+
+=== Clockspinning: no counter: nothing happens, any permanent may be the target
+players 2
+bf 0 Island*2
+hand 0 Clockspinning
+do
+cast Clockspinning > Island~2
+settle
+zone gy 0 Clockspinning
+stack 0
+
+=== Clockspinning: a land: the last ice counter
+players 2
+bf 0 Island; Dark Depths !kice=1
+hand 0 Clockspinning
+do
+cast Clockspinning > Dark Depths
+settle
+opt Remove
+settle
+count 0 Marit Lage 1
+
+=== Clockspinning: Doubling Season doubles the counter put
+players 2
+bf 0 Island; Doubling Season; Triskelion !p1
+hand 0 Clockspinning
+do
+cast Clockspinning > Triskelion
+settle
+opt Put another
+settle
+on Triskelion +1/+1 3
+
+=== Clockspinning: an exiled card without time counters or suspend is no target; an opponent's suspended card is
+players 2
+bf 0 Island*2; Plains
+bf 1 Forest; Grizzly Bears
+hand 0 Clockspinning; Path to Exile
+hand 1 Durkwood Baloth
+lib 1 Forest*9
+lib 0 Forest*9
+at 1 1 Main1
+do
+suspend Durkwood Baloth
+until 2.Main1
+cast Path to Exile > Grizzly Bears
+settle
+n
+settle
+cast Clockspinning > exile:Durkwood Baloth
+settle
+opt Remove
+settle
+on exile:Durkwood Baloth time 4

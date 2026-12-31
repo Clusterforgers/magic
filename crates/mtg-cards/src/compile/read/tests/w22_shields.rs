@@ -138,7 +138,7 @@ fn w22_a_shield_for_one_recipient_does_not_read_as_two() {
 
 #[test]
 fn w22_a_shield_that_gains_life_names_the_damage_prevented() {
-    let json = r#"{"Spell":{"effects":[{"Shield":{"by":{"PreventAnd":[{"GainLife":{"amount":"Triggering"}}]},"duration":"UntilEndOfTurn","when":{"Damage":{"source":[{"Type":"Creature"},{"In":"Battlefield"}]}}}}]}}"#;
+    let json = r#"{"Spell":{"effects":[{"Shield":{"by":{"PreventedAnd":[{"GainLife":{"amount":"Triggering"}}]},"duration":"UntilEndOfTurn","when":{"Damage":{"source":[{"Type":"Creature"},{"In":"Battlefield"}]}}}}]}}"#;
     let clause = "Prevent all damage that would be dealt by creatures this turn. You gain life equal to the damage prevented this way.";
     assert!(reads(json, clause));
     let opponent = json.replace("{\"GainLife\":{", "{\"GainLife\":{\"who\":\"Opponents\",");

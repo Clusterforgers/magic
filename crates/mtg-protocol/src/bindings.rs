@@ -15,14 +15,15 @@ use crate::rest::{
     AdminFeedbackList, AdminPlanList, AuthErrorCode, BulkApprovalBody, BulkApprovalResult,
     BulkReads, CardDetail, CardSearchPage, CheckRequest, ChooseDeck, ClientErrorReport,
     CreatedAccount, Credentials, DeckBlockedBody, DeckBody, DeckChoiceErrorCode, DeckErrorCode,
-    DeckGroupChange, DeckGroupOrder, DeckGroups, DeckList, DeckView, FavouritePrecons,
-    FeedbackBody, FeedbackErrorCode, FixMarkBody, FixMarkList, GameInfo, HostInvites,
-    ImportRequest, ImportResult, JoinCodeRequest, JoinRequest, Joined, LinePrintingBody,
-    LobbyErrorCode, LobbyList, MyFeedbackList, MyGames, NewDeckGroup, NextGame, NextGameBody,
-    NotNowBody, PasswordChange, PasswordReset, PlanDoneBody, PlanFeedbackBody, PlannedFeedbackList,
-    PlayOnOffer, PlayOnRequest, PreconErrorCode, PreconList, PreconView, PreferredPrintingBody,
-    PreferredPrintings, PrintingList, ReadBody, ReadCard, ReadQueue, Replay, ReplayHead,
-    SeatTeamBody, StartedBody, TeamsBody, UserPrefs, UserView, VisibilityBody, WatchingSetting,
+    DeckGroupChange, DeckGroupOrder, DeckGroups, DeckList, DeckView, FavouriteGifs,
+    FavouritePrecons, FeedbackBody, FeedbackErrorCode, FixMarkBody, FixMarkList, GameInfo,
+    HostInvites, ImportRequest, ImportResult, JoinCodeRequest, JoinRequest, Joined,
+    LinePrintingBody, LobbyErrorCode, LobbyList, MyFeedbackList, MyGames, NewDeckGroup, NextGame,
+    NextGameBody, NotNowBody, PassBody, PasswordChange, PasswordReset, PlanDoneBody,
+    PlanFeedbackBody, PlannedFeedbackList, PlayOnOffer, PlayOnRequest, PreconErrorCode, PreconList,
+    PreconView, PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody, ReadCard,
+    ReadQueue, ReadShare, Replay, ReplayHead, SeatTeamBody, StartedBody, TeamsBody, UserPrefs,
+    UserView, VisibilityBody, WatchingSetting,
 };
 use crate::rest::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody};
 use crate::rest::{
@@ -105,6 +106,7 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     ImportResult::export_all(&config)?;
     DeckErrorCode::export_all(&config)?;
     FavouritePrecons::export_all(&config)?;
+    FavouriteGifs::export_all(&config)?;
     DeckGroups::export_all(&config)?;
     NewDeckGroup::export_all(&config)?;
     DeckGroupChange::export_all(&config)?;
@@ -140,6 +142,8 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     ReadBody::export_all(&config)?;
     ReadCard::export_all(&config)?;
     ReadQueue::export_all(&config)?;
+    ReadShare::export_all(&config)?;
+    PassBody::export_all(&config)?;
     BulkReads::export_all(&config)?;
     BulkApprovalBody::export_all(&config)?;
     BulkApprovalResult::export_all(&config)?;

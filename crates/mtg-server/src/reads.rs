@@ -15,7 +15,8 @@ use mtg_cards::deck::DeckReport;
 use mtg_db::{Card, DeckId, DraftKey, MarkLimits, Marked, Verdict};
 use mtg_import::ids::OracleId;
 use mtg_protocol::rest::{
-    CardDraft, DeckErrorCode, MyRead, ReadBody, ReadCard, ReadQueue, ReadQueueCard, ReadVerdict,
+    CardDraft, DeckErrorCode, MyRead, PassBody, ReadBody, ReadCard, ReadQueue, ReadQueueCard,
+    ReadVerdict,
 };
 use sqlx::types::uuid::Uuid;
 
@@ -104,6 +105,27 @@ impl Session<'_> {
             .await
             .map_err(|error| failed(&error))?;
         found.into_iter().next().ok_or_else(ApiError::not_found)
+    }
+
+    /// The key of the card's current draft, which the page showed under `shown`: 404 for a card without a draft that
+    /// decides it, 409 `stale_read` when it is another one by now.
+    async fn current_key(&self, id: OracleId, shown: &str) -> Result<DraftKey, ApiError> {
+        let stored = self.stored(&id).await?;
+        let rules = self.cards.rules().await?;
+        let current = off_runtime(move || card_draft(&rules, &stored))
+            .await?
+            .ok_or_else(ApiError::not_found)?;
+        if current.read_hash != shown {
+            return Err(ApiError::new(
+                StatusCode::CONFLICT,
+                DeckErrorCode::StaleRead.as_str(),
+                "the card's draft changed since the page loaded it; read it again",
+            ));
+        }
+        Ok(DraftKey {
+            oracle_id: id,
+            read_hash: current.read_hash,
+        })
     }
 
     /// The card's current draft with its sheet, the counts on its hash and this account's verdict; 404 for a card
@@ -381,22 +403,7 @@ pub(crate) async fn put(
                 .ok_or_else(|| ApiError::invalid("say what the draft does wrong"))?,
         ),
     };
-    let stored = s.stored(&id).await?;
-    let rules = s.cards.rules().await?;
-    let current = off_runtime(move || card_draft(&rules, &stored))
-        .await?
-        .ok_or_else(ApiError::not_found)?;
-    if current.read_hash != body.read_hash {
-        return Err(ApiError::new(
-            StatusCode::CONFLICT,
-            DeckErrorCode::StaleRead.as_str(),
-            "the card's draft changed since the page loaded it; read it again",
-        ));
-    }
-    let key = DraftKey {
-        oracle_id: id.clone(),
-        read_hash: current.read_hash,
-    };
+    let key = s.current_key(id.clone(), &body.read_hash).await?;
     let db = s.cards.database();
     // The mark goes first: it is counted under a lock, so racing verdicts cannot pass the limit of the day. An account
     // at its cap of marks keeps its verdict without a new mark.
@@ -421,6 +428,35 @@ pub(crate) async fn put(
         .map_err(|error| failed(&error))?
         .ok_or_else(ApiError::not_found)?;
     Ok(Json(s.card(&id).await?))
+}
+
+/// `PUT /api/reads/{oracle_id}/pass`: the account is not sure of the draft the page showed and leaves it to another
+/// reader. It is no verdict: the draft waits on, and the account's share does not bring it again.
+pub(crate) async fn pass(
+    State(app): State<AppState>,
+    path: Result<Path<String>, PathRejection>,
+    request: Request,
+) -> Result<StatusCode, ApiError> {
+    if app.stopping() {
+        return Err(ApiError::unavailable());
+    }
+    let headers = request.headers().clone();
+    let s = session(&app, &headers).await?;
+    let id = card_id(path)?;
+    let body: PassBody = read_json_limited(request, READ_BODY_LIMIT).await?;
+    let key = s.current_key(id, &body.read_hash).await?;
+    let known = s
+        .cards
+        .database()
+        .reads()
+        .pass(s.user, &key)
+        .await
+        .map_err(|error| failed(&error))?;
+    if known {
+        Ok(StatusCode::NO_CONTENT)
+    } else {
+        Err(ApiError::not_found())
+    }
 }
 
 #[cfg(test)]

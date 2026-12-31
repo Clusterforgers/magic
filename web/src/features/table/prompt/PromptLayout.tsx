@@ -78,7 +78,7 @@ function LiveText({
       data-keep-clear="text"
       aria-live="polite"
       aria-atomic="true"
-      className={cn('text-sm font-medium', className)}
+      className={cn('text-sm font-medium wrap-anywhere', className)}
     >
       {typeof words === 'string' ? <SymbolText text={words} /> : words}
     </p>
@@ -131,6 +131,7 @@ export function PromptSentence({
   capital = false,
   coach = false,
   aside = null,
+  className,
 }: {
   text: ReactNode
   quiet?: boolean
@@ -140,6 +141,7 @@ export function PromptSentence({
   capital?: boolean
   /** The question of a decision in its home: the coach's `ask.question` anchor. */
   coach?: boolean
+  className?: string
 }) {
   const [open, setOpen] = useState(false)
   const words = useRef<HTMLParagraphElement>(null)
@@ -152,7 +154,7 @@ export function PromptSentence({
       data-lines={lines}
       data-open={open || undefined}
       data-quiet={quiet || undefined}
-      className={cn('relative flex min-w-0 items-start gap-1', quiet && 'sr-only')}
+      className={cn('relative flex min-w-0 items-start gap-1', quiet && 'sr-only', className)}
     >
       <LiveText
         coach={coach}
@@ -179,7 +181,7 @@ export function PromptSentence({
           aria-label={open ? 'Show less' : 'Show the whole sentence'}
           onClick={() => setOpen((was) => !was)}
           className={cn(
-            '-my-0.5 shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
+            '-my-1 shrink-0 rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
             // Under a finger the whole sentence opens it; a quote beside it takes its own presses.
             aside === null && 'pointer-coarse:before:absolute pointer-coarse:before:inset-0',
           )}
@@ -489,13 +491,18 @@ export function PromptLayout({
     <>
       {title}
       <div data-slot="combat-bar" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        {/* Two lines at all times in the dock, so a shorter or a longer sentence of the same question moves nothing. */}
-        <LiveText
-          coach={home !== null}
-          className={cn('min-w-0 flex-1 basis-44', home === 'dock' && 'min-h-10 content-center')}
-        >
-          {text}
-        </LiveText>
+        {/* A phone's bar has two lines for it, as for every question: longer words are cut and open at a press. */}
+        {home === 'bar' ? (
+          <PromptSentence coach text={text} className="flex-1 basis-44" />
+        ) : (
+          // Two lines at all times in the dock, so a shorter or a longer sentence of the same question moves nothing.
+          <LiveText
+            coach={home !== null}
+            className={cn('min-w-0 flex-1 basis-44', home === 'dock' && 'min-h-10 content-center')}
+          >
+            {text}
+          </LiveText>
+        )}
         {stopsBeside ? stops : null}
         {answers}
         {meterBeside || !hasContent(meter) ? null : (

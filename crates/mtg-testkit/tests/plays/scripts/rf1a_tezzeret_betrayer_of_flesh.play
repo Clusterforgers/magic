@@ -1,0 +1,206 @@
+=== Tezzeret, Betrayer of Flesh: the first ability costs {2} less, the second does not, next turn's first does
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Inquisitor's Flail*2; Memnite; Plains*6
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+act Inquisitor's Flail~1 > Memnite
+taps 0 0
+settle
+act Inquisitor's Flail~2 > Memnite
+taps 0 2
+settle
+until 3.Main1
+act Inquisitor's Flail~1 > Memnite
+taps 0 0
+
+=== Tezzeret, Betrayer of Flesh: a mana ability of an artifact that costs no mana is the first ability all the same
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Darksteel Ingot; Inquisitor's Flail; Memnite; Plains*3
+at 1 0 Main1
+do
+mana Darksteel Ingot for W
+act Inquisitor's Flail > Memnite
+taps 0 1
+pool 0 -
+
+=== Tezzeret, Betrayer of Flesh: an ability begun before the mana abilities that pay for it is the first
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Darksteel Ingot; Argentum Armor; Memnite; Plains*3
+at 1 0 Main1
+do
+act Argentum Armor > Memnite
+taps 0 3
+tapped Darksteel Ingot
+settle
+attached Argentum Armor to Memnite
+
+=== Tezzeret, Betrayer of Flesh: an artifact card cycled from the hand is no artifact, it neither gets nor uses the discount
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Inquisitor's Flail; Memnite; Plains*6
+hand 0 Sojourner's Companion; Memnite
+lib 0 Forest*9
+at 1 0 Main1
+do
+act Sojourner's Companion
+taps 0 2
+settle
+act Inquisitor's Flail > Memnite
+taps 0 2
+
+=== Tezzeret, Betrayer of Flesh: crewing uses up the discount, a Treasure sacrificed for mana too
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Smuggler's Copter; Inquisitor's Flail; Memnite; Mountain*6
+at 1 0 Main1
+do
+act Smuggler's Copter
+settle
+act Inquisitor's Flail > Memnite
+taps 0 2
+
+=== Tezzeret, Betrayer of Flesh: an opponent's artifact neither gets nor uses it
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Inquisitor's Flail; Memnite; Mountain*6
+bf 1 Icy Manipulator; Mountain*2
+at 1 0 Main1
+do
+pass
+act Icy Manipulator > Memnite
+taps 1 1
+settle
+act Inquisitor's Flail > Memnite
+taps 0 0
+
+=== Tezzeret, Betrayer of Flesh: plus one, an artifact card pays, else two cards
+players 2
+bf 0 Tezzeret, Betrayer of Flesh
+hand 0 Memnite; Shock
+lib 0 Forest*2; Swamp*5
+lib 1 Forest*9
+at 1 0 Main1
+do
+act Tezzeret, Betrayer of Flesh#1
+settle
+y
+settle
+zone gy 0 Memnite
+size hand 0 3
+until 3.Main1
+act Tezzeret, Betrayer of Flesh#1
+settle
+n
+cards Shock; Swamp~1
+settle
+size gy 0 3
+size hand 0 4
+
+=== Tezzeret, Betrayer of Flesh: plus one with an artifact in the hand, the two cards are the player's choice
+players 2
+bf 0 Tezzeret, Betrayer of Flesh
+hand 0 Memnite; Shock
+lib 0 Forest*2; Swamp*5
+at 1 0 Main1
+do
+act Tezzeret, Betrayer of Flesh#1
+settle
+n
+settle
+cards Forest; Shock
+settle
+zone hand 0 Memnite; Forest
+
+=== Tezzeret, Betrayer of Flesh: minus two, a 4/4 that stays, a Vehicle keeps its numbers, an opponent's artifact too
+players 2
+bf 0 Tezzeret, Betrayer of Flesh !l9
+bf 1 Smuggler's Copter; Bonesplitter
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+act Tezzeret, Betrayer of Flesh#2 > Bonesplitter
+settle
+pt Bonesplitter 4/4
+is Bonesplitter Equipment
+until 3.Main1
+act Tezzeret, Betrayer of Flesh#2 > Smuggler's Copter
+settle
+pt Smuggler's Copter 3/3
+is Smuggler's Copter Creature
+pt Bonesplitter 4/4
+is Bonesplitter Creature
+
+=== Tezzeret, Betrayer of Flesh: the emblem draws for each artifact tapped, not for one that enters tapped nor the opponent's
+players 2
+bf 0 Tezzeret, Betrayer of Flesh !l6; Darksteel Ingot; Memnite; Inquisitor's Flail; Ornithopter
+bf 1 Darksteel Ingot; Memnite
+lib 0 Forest*20
+lib 1 Forest*9
+at 1 0 Main1
+do
+act Tezzeret, Betrayer of Flesh#3
+settle
+mana Darksteel Ingot@0 for U
+settle
+size hand 0 1
+until Att
+attack Memnite@0>1; Ornithopter@0>1
+settle
+size hand 0 3
+until 2.Main1
+mana Darksteel Ingot@1 for U
+settle
+size hand 0 3
+
+=== Tezzeret: treasure first
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Mind Stone; Mountain; Swamp
+hand 0 Strike It Rich
+lib 0 Forest*9
+do
+cast Strike It Rich
+settle
+mana Treasure
+until Main2
+untapped Swamp
+act Mind Stone
+tapped Swamp
+
+=== Tezzeret: Lotus Petal first
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Mind Stone; Mountain; Lotus Petal
+lib 0 Forest*9
+do
+mana Lotus Petal
+until Main2
+untapped Mountain
+act Mind Stone
+tapped Mountain
+
+=== Tezzeret: a Clue first, then the Bauble costs its two
+players 2
+bf 0 Tezzeret, Betrayer of Flesh; Tireless Tracker; Wayfarer's Bauble; Island
+hand 0 Forest
+lib 0 Forest*9
+do
+land Forest
+settle
+act Clue
+settle
+act Wayfarer's Bauble
+tapped Island
+tapped Forest
+
+=== Tezzeret: emblem: a Treasure too
+players 2
+bf 0 Tezzeret, Betrayer of Flesh !l6; Mountain
+hand 0 Strike It Rich
+lib 0 Forest*9
+do
+cast Strike It Rich
+settle
+act Tezzeret, Betrayer of Flesh#3
+settle
+mana Treasure
+settle
+size hand 0 1

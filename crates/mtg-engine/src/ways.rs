@@ -1881,6 +1881,13 @@ pub(crate) fn hindrance_now(
     let mut nearest = None;
     for face in faces::candidates(state, id) {
         let view = state.with_face(id, face);
+        // A land face is never cast, so it says nothing of what the spell is short of.
+        if view
+            .object(id)
+            .is_some_and(|card| card.base_types().contains(CardType::Land))
+        {
+            continue;
+        }
         match hindrance_as_is(&view, player, id, pool, sources, life) {
             None => return None,
             reason => nearest = nearest.max(reason),

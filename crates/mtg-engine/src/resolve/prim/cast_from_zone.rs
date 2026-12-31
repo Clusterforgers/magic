@@ -186,6 +186,7 @@ fn one_of_several(
                     one_per_name: false,
                     total: None,
                     groups: Vec::new(),
+                    kinds: Vec::new(),
                     targeted: Box::default(),
                 }),
             })))
@@ -355,8 +356,8 @@ fn finished(cx: &Cx<'_>, cast: bool) -> Run {
 }
 
 /// The step after the announcement: [`finished`], and when the effect names the spell (`as`), the spell bound under that
-/// name as the object it is on the stack (the topmost card there, cast above the resolving object), or nothing when it was
-/// not cast.
+/// name as the object it is on the stack (the topmost spell there, a card or the copy of one, cast above the resolving
+/// object), or nothing when it was not cast.
 fn c11b_cast_done(cx: &Cx<'_>, effect: &Effect, cast: bool) -> Run {
     let mut run = finished(cx, cast);
     let state = cx.state();
@@ -372,9 +373,8 @@ fn c11b_cast_done(cx: &Cx<'_>, effect: &Effect, cast: bool) -> Run {
             .iter()
             .rev()
             .filter_map(|id| state.object(*id))
-            .find(|object| {
-                object.kind() == ObjectKind::Card && object.id() != cx.resolving.object()
-            })
+            .take_while(|object| object.id() != cx.resolving.object())
+            .find(|object| object.kind() != ObjectKind::Ability)
             .filter(|_| cast)
             .map(|spell| Target::Object(spell.reference()));
         bound.push((name.clone(), spell.into_iter().collect()));

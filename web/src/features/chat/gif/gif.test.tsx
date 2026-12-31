@@ -10,7 +10,8 @@ import { must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { ChatBox } from '../ChatBox'
 import { REST_MS } from './GifPicker'
-import { askGifs, PER_PAGE, readPage } from './klipy'
+import { resetKept } from './keptGifs'
+import { askGifs, forgetAnswers, PER_PAGE, readPage } from './klipy'
 import { isMedia } from './media'
 
 /** A size of an item in the shape the service's documentation shows. */
@@ -43,6 +44,9 @@ let reply: () => Response
 
 beforeEach(() => {
   asked.length = 0
+  forgetAnswers()
+  resetKept()
+  window.localStorage.clear()
   reply = () => Response.json(answer([item('cat'), item('dog')], true))
   vi.stubGlobal('fetch', (url: string, init: RequestInit = {}) => {
     asked.push({ url, init })
@@ -99,7 +103,7 @@ describe('a request', () => {
     ['words', ' happy cat ', 'search'],
     ['no words', '  ', 'trending'],
   ])('with %s says what is sought and nothing else', async (_name, words, path) => {
-    await askGifs('a/key', words, 2, new AbortController().signal)
+    await askGifs('a/key', words, 2)
     const { url, init } = must(asked[0])
     const at = new URL(url)
     expect(at.origin + at.pathname).toBe(`https://api.klipy.com/api/v1/a%2Fkey/gifs/${path}`)
@@ -176,7 +180,7 @@ describe('the picker', () => {
   })
 
   it.each<[string, () => Response, string]>([
-    ['a refusal', () => new Response('', { status: 429 }), 'GIFs cannot be loaded now.'],
+    ['a refusal', () => new Response('', { status: 500 }), 'GIFs cannot be loaded now.'],
     ['no JSON', () => new Response('<html>'), 'GIFs cannot be loaded now.'],
     ['no result', () => Response.json(answer([])), 'No GIF found.'],
   ])('says so after %s', async (_name, wrong, words) => {
@@ -231,12 +235,11 @@ describe('a GIF in the chat', () => {
 describe('the page number', () => {
   it('names the page by a number that a new page does not keep', async () => {
     const numberOf = (url: string) => new URL(url).searchParams.get('customer_id')
-    const stop = new AbortController().signal
-    await askGifs('k', 'a', 1, stop)
-    await askGifs('k', 'b', 1, stop)
+    await askGifs('k', 'a', 1)
+    await askGifs('k', 'b', 1)
     vi.resetModules()
     const fresh = await import('./klipy')
-    await fresh.askGifs('k', 'a', 1, stop)
+    await fresh.askGifs('k', 'a', 1)
     const [first, second, third] = asked.map(({ url }) => numberOf(url))
     expect(second).toBe(first)
     expect(third).not.toBe(first)

@@ -97,19 +97,32 @@ test.describe('the duel table', () => {
     }
   })
 
-  test('the tax of a commander in the hand lies clear of its power and toughness', async ({ page }) => {
+  test('the tax of a commander in the hand lies clear of its cost, its type line and its power and toughness', async ({
+    page,
+  }) => {
     for (const size of SIZES) {
       await atSize(page, size)
       const clashes = await page.evaluate(() =>
         Array.from(document.querySelectorAll<HTMLElement>('[data-slot="hand-commander-tax"]')).flatMap(
           (pill) => {
-            const stat =
-              pill.parentElement?.querySelector<HTMLElement>('[data-slot="card-face"]')?.lastElementChild
-            if (stat === null || stat === undefined) return []
+            const face = pill.parentElement?.querySelector<HTMLElement>('[data-slot="card-face"]')
             const a = pill.getBoundingClientRect()
-            const b = stat.getBoundingClientRect()
-            const overlap = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
-            return overlap ? [`${stat.textContent ?? ''}`] : []
+            return [
+              face?.lastElementChild,
+              face?.querySelector('[aria-label^="Mana cost"]'),
+              face?.querySelector('[data-slot="card-type-line"]'),
+            ].flatMap((part) => {
+              if (part === null || part === undefined) return []
+              const b = part.getBoundingClientRect()
+              // The fan turns the cards by a degree or two, which makes each box a pixel or two larger than its part.
+              const [wide, high] = [
+                Math.min(a.right, b.right) - Math.max(a.left, b.left),
+                Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top),
+              ]
+              return wide > 2 && high > 2
+                ? [`${part.getAttribute('aria-label') ?? part.textContent ?? ''}`]
+                : []
+            })
           },
         ),
       )

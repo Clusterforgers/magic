@@ -105,7 +105,7 @@ export function CardTile({ line, format, room, check, outside = null, actions, f
               title={card.name}
               data-slot="card-name"
               onClick={(event) => actions.preview(card, event.currentTarget)}
-              className="mt-1 block w-full min-w-0 truncate rounded-sm text-left text-xs font-medium outline-offset-2"
+              className="mt-1 block min-h-6 w-full min-w-0 truncate rounded-sm text-left pointer-coarse:min-h-11 text-xs font-medium outline-offset-2"
             >
               {card.name}
             </button>

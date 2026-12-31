@@ -30,6 +30,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .map(|blocker| Selection {
             one_per_name: false,
             groups: Vec::new(),
+            kinds: Vec::new(),
             player: cx.controller(),
             from: crate::combat::r6400_could_block(state, *blocker),
             min: usize::from(!*optional),

@@ -1,4 +1,4 @@
-// Goal: whatever a player's pod has to say, a long name, a life of seven digits, six kinds of mana, five commanders' damage, effects, crowns, eighty cards in a graveyard, a full exile and all of it at once, it is said whole, cut with a sign or counted: nothing leaves the pod, lies on another part or is cut across, a pod fills its column and a card is a finger high on touch, in a duel, a grid, focus tiles, six seats, Two-Headed Giant and a boss fight at every size; and the log breaks a long name in its column.
+// Goal: whatever a player's pod has to say, a long name, a life of seven digits, six kinds of mana, five commanders' damage, effects, crowns, eighty cards in a graveyard, a full exile and all of it at once, it is said whole, cut with a sign or counted: nothing leaves the pod, lies on another part or is cut across, a pod fills its column and a card is a finger high on touch, in a duel, a grid, focus tiles, six seats, Two-Headed Giant and a boss fight at every size, a boss fight also in a window as low as a phone on its side; and the log breaks a long name in its column.
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
 import { seatFaults } from './seatAudit'
@@ -24,6 +24,9 @@ const CASES = [
   'uses.exile.effects.damage',
   'out',
   'mulligan',
+  'bank',
+  'clock',
+  'life3.clock',
   'worst',
 ]
 
@@ -37,6 +40,7 @@ const FEWER = [
   'uses.exile',
   'poison.lastcards',
   'out',
+  'clock',
   'worst',
 ]
 
@@ -57,8 +61,14 @@ const SIZES = [
   [390, 844],
 ] as const
 
+/** A window too low for the pods of a boss fight at their own height: a phone on its side, a small window. */
+const LOW = [
+  [844, 390],
+  [1024, 500],
+] as const
+
 for (const [table, query] of Object.entries(TABLES)) {
-  for (const [width, height] of SIZES) {
+  for (const [width, height] of query === TABLES['a boss fight'] ? [...SIZES, ...LOW] : SIZES) {
     test(`${table} at ${width}x${height} says every case whole`, async ({ browser }) => {
       test.setTimeout(120_000)
       const touch = width < 1000
@@ -182,10 +192,10 @@ test('a low pod in focus says both ways to lose and names a card to use again', 
   expect((line?.y ?? 0) + (line?.height ?? 0)).toBeLessThanOrEqual((foot?.y ?? 0) + (foot?.height ?? 0))
 })
 
-test('the open mana of a tile is called mana', async ({ page }) => {
+test('the mana of a tile is called open', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&mode=focus&pod=quiet.poison`)
-  await expect(page.locator('[data-tile-seat="2"] [data-slot="mana-total"]')).toHaveText(/^\d+mana$/)
+  await expect(page.locator('[data-tile-seat="2"] [data-slot="mana-total"]')).toHaveText(/^\d+open$/)
 })
 
 for (const [width, height] of [

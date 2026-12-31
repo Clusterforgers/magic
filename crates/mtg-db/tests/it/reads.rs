@@ -1,4 +1,4 @@
-//! Goal: verdicts are appended and never changed, an account's newest verdict on a hash is the one that counts, one wrong wins whatever the accounts and the order, the server's wrong has no account and stays, a verdict on another hash counts for nothing, the queue is what an account has left to read, and deleting an account removes its verdicts but not the drafts.
+//! Goal: verdicts are appended and never changed, an account's newest verdict on a hash is the one that counts, one wrong wins whatever the accounts and the order, the server's wrong has no account and stays, a verdict on another hash counts for nothing, the queue is what an account has left to read, a pass is no verdict, who read or passed since a time is counted by card, and deleting an account removes its verdicts and passes but not the drafts.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -753,4 +753,68 @@ async fn the_list_is_by_card_name_then_account_with_the_server_first_then_time(p
     let wrong = database.reads().list(true).await.unwrap();
     assert_eq!(wrong.len(), 3);
     assert!(wrong.iter().all(|read| read.verdict == WRONG));
+}
+
+#[sqlx::test]
+async fn a_pass_leaves_the_draft_waiting_and_counts_once_for_its_reader(pool: PgPool) {
+    let database = seeded(pool.clone()).await;
+    let reads = database.reads();
+    let (bolt, ring) = (oracle_of("Lightning Bolt"), oracle_of("Sol Ring"));
+    database
+        .drafts()
+        .insert(&[draft(&bolt, 1), draft(&ring, 2)])
+        .await
+        .unwrap();
+    let start = chrono::Utc::now() - chrono::Duration::hours(1);
+    let done = async || -> Vec<(Uuid, u32)> {
+        let rows = reads.readers_since(start).await.unwrap();
+        rows.iter().map(|row| (row.user_id, row.cards)).collect()
+    };
+    assert_eq!(done().await, []);
+
+    for _ in 0..2 {
+        assert!(reads.pass(user(1), &key(&bolt, 1)).await.unwrap());
+    }
+    assert!(
+        !reads.pass(user(1), &key(&bolt, 9)).await.unwrap(),
+        "no such draft"
+    );
+    assert_eq!(state_of(&database, &bolt).await, (ReadState::Pending, 0, 0));
+    assert_eq!(done().await, [(user(1), 1)]);
+
+    // The same card passed and judged is one card; the server's verdict is no reader's.
+    give(&database, &bolt, 1, &[(Some(1), CORRECT), (None, WRONG)]).await;
+    give(
+        &database,
+        &ring,
+        2,
+        &[(Some(1), CORRECT), (Some(2), CORRECT)],
+    )
+    .await;
+    assert_eq!(done().await, [(user(1), 2), (user(2), 1)]);
+    let later = reads
+        .readers_since(chrono::Utc::now() + chrono::Duration::hours(1))
+        .await
+        .unwrap();
+    assert_eq!(later, []);
+
+    // Only a pass on the draft asked for counts: one on an older draft says nothing of the new.
+    let on = async |n| -> Vec<(Uuid, OracleId)> {
+        let passes = reads
+            .passes_on(&[key(&bolt, n), key(&ring, 2)])
+            .await
+            .unwrap();
+        assert!(passes.iter().all(|pass| pass.passed_at > start));
+        passes
+            .into_iter()
+            .map(|pass| (pass.user_id, pass.oracle_id))
+            .collect()
+    };
+    assert_eq!(on(1).await, [(user(1), bolt.clone())]);
+    assert_eq!(on(3).await, []);
+
+    let mut tx = pool.begin().await.unwrap();
+    ReadRepo::delete_all_of(&mut tx, user(1)).await.unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(on(1).await, []);
 }

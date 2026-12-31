@@ -13,23 +13,26 @@
           "Triggered": {
             "when": { "Attacks": { "what": ["This"] } },
             "effects": [
+              { "Discard": { "who": "Opponents", "as": "discarded" } },
               {
-                "Let": {
-                  "as": "cant",
-                  "amount": {
+                "Draw": {
+                  "count": {
                     "Players": {
                       "PlayersWhere": {
                         "who": "Opponents",
                         "test": {
-                          "Compare": { "left": { "LowestHand": "You" }, "op": "Eq", "right": 0 }
+                          "CountOf": {
+                            "subject": { "Bound": "discarded" },
+                            "selector": [{ "OwnedBy": "You" }],
+                            "op": "Eq",
+                            "right": 0
+                          }
                         }
                       }
                     }
                   }
                 }
-              },
-              { "Discard": { "who": "Opponents" } },
-              { "Draw": { "count": { "Bound": "cant" } } }
+              }
             ]
           }
         },

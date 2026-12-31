@@ -375,6 +375,9 @@ impl PutOnStack {
 pub struct AbilityObject {
     pub(crate) source: ObjectRef,
     pub(crate) snapshot: Snapshot,
+    /// The face its source showed as it went on the stack, or as its delayed trigger was set up (CR 701.27f): the snapshot
+    /// follows the source while the ability waits (`last_seen`).
+    pub(crate) clj3_face: Option<u8>,
     /// What was attached to the permanents it reads as those left the battlefield (`last_seen`).
     pub(crate) attached: Vec<Snapshot>,
     pub(crate) index: usize,

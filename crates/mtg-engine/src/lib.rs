@@ -6,6 +6,7 @@
 //! [`characteristics`], never stored.
 
 mod activation_kind;
+mod ahead;
 mod announce;
 mod answers;
 mod any_mana;
@@ -60,6 +61,7 @@ mod mana_kinds;
 mod mana_lands_first_tests;
 #[cfg(test)]
 mod mana_lasts_tests;
+mod mana_picks;
 mod mana_plain;
 #[cfg(test)]
 mod mana_plain_tests;
@@ -112,6 +114,8 @@ mod r6500_caps;
 mod r6500_devoured;
 pub mod r6700_flips;
 mod replace_dry;
+mod rf1a_aimed;
+mod rf1a_on_stack;
 mod rmt3_skips;
 mod saga;
 mod sba;
@@ -301,6 +305,7 @@ pub mod zones;
 
 mod ce8_dealt;
 mod ce8_graves;
+mod combat_answers;
 pub mod r109_combat_damage;
 mod r110_after_first_combat;
 mod r110_cost_taps;

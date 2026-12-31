@@ -82,12 +82,22 @@ pub fn named(name: &str) -> Option<Config> {
                 );
                 knobs.pack = value;
             }
+            "aim" => knobs.aim = value,
             "margin" => knobs.margin = value,
             "tap_out" => knobs.tap_out = value,
             "reactive" => knobs.reactive = value,
             "hold_base" => knobs.hold_base = value,
             "instant_wait" => knobs.instant_wait = value,
             "flash_wait" => knobs.flash_wait = value,
+            "archenemy" => knobs.archenemy = value,
+            "wall" => knobs.wall = value,
+            "rival" => knobs.rival = value,
+            "spread" => knobs.spread = value,
+            "keen" => knobs.keen = value,
+            "rivals" => knobs.rivals = value,
+            "strongest" => settings.weights.strongest = value,
+            "press" => settings.weights.press = value,
+            "defend" => settings.weights.defend = value,
             "sims" => settings.sims = value as u32,
             "combat" => settings.combat_search = value > 0.0,
             "lookahead" => settings.lookahead = value > 0.0,

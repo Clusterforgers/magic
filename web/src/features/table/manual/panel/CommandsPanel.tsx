@@ -1,5 +1,5 @@
 import { anchor } from '@/features/learn/anchors'
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
@@ -31,10 +31,8 @@ import { useRevealOnOpen } from './reveal'
 import type { Command, CommandId, PanelDraft, PanelGroup, PanelInput, PanelSeat } from './commands'
 
 // The bodies of looking at the top cards and of a search are rare, so they load apart from the table, as the panel opens.
-const loadLook = () => import('./LookTopBody')
-const loadTutor = () => import('./TutorBody')
-const LookTopBody = lazy(() => loadLook().then((module) => ({ default: module.LookTopBody })))
-const TutorBody = lazy(() => loadTutor().then((module) => ({ default: module.TutorBody })))
+const LOOK = lazyPart(() => import('./LookTopBody').then((module) => module.LookTopBody))
+const TUTOR = lazyPart(() => import('./TutorBody').then((module) => module.TutorBody))
 const TOKEN = lazyPart(() => import('./TokenChoice').then((module) => module.TokenChoice))
 
 /** Loads the code of the token chooser; the panel calls it as it mounts, so the Tokens row opens whole. */
@@ -173,9 +171,10 @@ export function CommandsPanel({ initialOpen = null }: { initialOpen?: CommandId 
   // One row is open at a time, whichever group it is in; a command of the picked card is `card:` and its id.
   const [open, setOpen] = useState<string | null>(initialOpen)
   useEffect(() => {
-    void loadLook()
-    void loadTutor()
-    void TOKEN.load()
+    // A load that fails is asked for again as its row opens.
+    LOOK.load().catch(() => undefined)
+    TUTOR.load().catch(() => undefined)
+    void TOKEN.load().catch(() => undefined)
   }, [])
   if (input === null) return null
   const groups = panelGroups(input)
@@ -267,9 +266,9 @@ function Row({ command, input, open, onToggle, onClose }: RowProps) {
         onToggle={onToggle}
       />
       {open ? (
-        <Suspense fallback={null}>
+        <>
           {command.id === 'look' ? (
-            <LookTopBody
+            <LOOK.Part
               id={form}
               command={command}
               input={input}
@@ -277,7 +276,7 @@ function Row({ command, input, open, onToggle, onClose }: RowProps) {
               plain={<CommandForm id={form} command={command} input={input} onClose={close} />}
             />
           ) : command.id === 'tutor' ? (
-            <TutorBody
+            <TUTOR.Part
               id={form}
               input={input}
               onClose={close}
@@ -286,7 +285,7 @@ function Row({ command, input, open, onToggle, onClose }: RowProps) {
           ) : (
             <CommandForm id={form} command={command} input={input} onClose={close} />
           )}
-        </Suspense>
+        </>
       ) : null}
     </div>
   )

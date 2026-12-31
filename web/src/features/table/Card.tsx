@@ -195,7 +195,7 @@ export const Card = memo(function Card({
           cornerTaken={highlight === 'selected' || note?.label !== undefined || object.cost_now !== undefined}
         />
       )}
-      <CardForecast id={id} />
+      <CardForecast id={id} turned={tapped} />
       {fx.map((entry) =>
         entry.kind === 'damaged' ? <FxFloat key={entry.token} kind="damaged" amount={entry.amount} /> : null,
       )}

@@ -59,9 +59,26 @@ The server takes at most 5 lines and 10 reactions in 5 seconds from one person, 
 ## GIFs
 
 - GIFs come from KLIPY. Its rules ask that searches and pictures are loaded by the visitor's own browser from the addresses it gave, that a website keeps no copy, that results stay in their order in a grid of their own, and that the search box reads "Search KLIPY".
-- `KLIPY_KEY` on the server reaches every page with the chat. Without it there is no button, the server refuses a GIF, and nothing is loaded from outside. With it nothing is asked until somebody opens the GIFs.
+- `KLIPY_KEY` on the server reaches every page with the chat. Without it there is no button, the server refuses a GIF, and nothing is loaded from outside. With it no results are asked for until somebody opens the GIFs.
 - A press on a GIF sends it as a line of its own, and the page tells KLIPY which one was used.
 - A request holds the words, the key, the strictest content filter and a number KLIPY wants for a person: here it is new with every page and stands for nobody. No account, name or game goes along, nor the address of the page.
 - Server and page take only `https` addresses of pictures on `static.klipy.com`, without a query (`talk/gif.rs`, `gif/klipy.ts`).
 - Each person chooses whether GIFs show at once, on a press or not at all, since showing one tells KLIPY their address. Who asks for less motion gets a press.
 - On a phone the search takes the place of the message box, so the results have room above the keyboard.
+- A key counts its requests by the hour for all players together (`x-ratelimit-limit`, 100 for one in testing). An answer is kept in the page's memory, so the same words are asked once a page. At the limit (HTTP 429) the page asks nothing for a minute and says so in a sentence; the reader's own GIFs go on.
+
+### Favourites and the last used
+
+| | Favourites | Last used |
+| --- | --- | --- |
+| Whose | the account's, on every device; a guest's in the browser | the browser's, apart for each account |
+| How many | 200 | 12 |
+| Where shown | first in the picker | first in the row over the emoji |
+
+- The star in the corner of a GIF keeps it and takes it back: in the results, on the reader's own and on a line of the chat. It is a button of its own, 44 px under a finger, and sends nothing. With a mouse it shows on hover and focus. A favourite whose star is taken keeps its place until the picker opens again, so nothing moves under the pointer.
+- On a phone the open emoji take your board as well as the opponents', never the hand or the answers, so whole rows show; in a low window the row of GIFs and the emoji scroll as one.
+- The row over the emoji holds the last used and then the favourites, so a known GIF takes two presses: the smiley and the GIF. Four readers of three forms all chose the row over a GIF button in the message box and over a button alone. Without it the way is four presses and the typing of a word.
+- The picker opens on the favourites and the last used and asks for nothing; "Show what is popular" asks. With none of one's own it opens on what is popular. The search finds one's own by name in a row over the results, which stay whole and in their order.
+- What is kept is the name, the title, the addresses and the size of a picture, never the picture. The server takes the addresses a line may have and shows them to nobody else; deleting the account deletes them.
+- A picture that does not load shows its GIF as gone, with a cross that takes it away. Where several fail and none loads, the service is kept from this browser and no GIF is called gone.
+- Who sees GIFs on a press or asks for less motion gets names, in the row and in the picker, and a button that loads the pictures. Who hides GIFs gets names alone, is asked before anything popular loads, and what they send is not told to KLIPY.

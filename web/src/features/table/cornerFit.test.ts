@@ -10,6 +10,7 @@ import {
   POD_PICTURES_PX,
   POD_ROW,
   POD_SNUG_PX,
+  POD_SLIM_PX,
   planPod,
 } from './cornerFit'
 import type { PodInput, PodPlan } from './cornerFit'
@@ -62,8 +63,24 @@ describe('the parts of a pod column', () => {
       { height: POD_CRAMPED_COARSE_PX, coarse: true },
       { tier: 'full', marks: 0, list: false },
     ],
-    ["a boss's side", { height: 120 }, { tier: 'slim', chipsRow: true }],
-    ['a phone on its side', { height: 80 }, { tier: 'slim', chipsRow: false, names: false }],
+    ["a boss's side", { height: 120 }, { tier: 'slim', chipsRow: true, oneRow: false }],
+    ['a phone on its side', { height: 80 }, { tier: 'slim', chipsRow: false, names: false, oneRow: false }],
+    [
+      'the least with a row of zones',
+      { height: POD_SLIM_PX.fine },
+      { tier: 'slim', chipsRow: false, oneRow: false },
+    ],
+    [
+      'the same under a finger',
+      { height: POD_SLIM_PX.coarse, coarse: true },
+      { tier: 'slim', chipsRow: false, oneRow: false },
+    ],
+    ['a boss on a phone on its side', { height: 48 }, { tier: 'slim', chipsRow: false, oneRow: true }],
+    [
+      'a finger just under it',
+      { height: POD_SLIM_PX.coarse - 1, coarse: true },
+      { tier: 'slim', oneRow: true },
+    ],
   ])('%s', (_, input, plan) => {
     expect(planPod(input)).toMatchObject(plan)
   })

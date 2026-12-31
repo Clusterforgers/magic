@@ -12,6 +12,19 @@ import { READ_KEY } from './readKey'
 /** The battlefield of any seat. */
 const BOARD = '[data-battlefield-seat]'
 
+/** How soon after a card was played, tapped or chosen a click on it is the second half of a double press. */
+const DOUBLE_MS = 500
+/** How far apart in px the two halves of a double press may land. */
+const DOUBLE_PX = 24
+/** The card a click acted with last, when and where. */
+let acted: { id: ObjectId; at: number; x: number; y: number } | null = null
+
+/** Whether a click on `id` is the second half of the press that acted last: on its card, or on the one that lies there now. */
+function secondHalf(id: ObjectId, event: MouseEvent<HTMLElement>): boolean {
+  if (acted === null || event.timeStamp - acted.at >= DOUBLE_MS) return false
+  return acted.id === id || Math.hypot(event.clientX - acted.x, event.clientY - acted.y) <= DOUBLE_PX
+}
+
 /** The events that drive the preview of one card; spread them on its element. */
 export interface PreviewHandlers extends HoldHandlers {
   onClick(event: MouseEvent<HTMLElement>): void
@@ -25,7 +38,8 @@ export interface PreviewHandlers extends HoldHandlers {
  * Hover (mouse only, once it moves: `pointerRest.ts`) and keyboard focus show the card's preview, leaving hides it. A card held
  * (finger, pen or mouse, `lib/cardHold.ts`) and a right click pin it wherever the card stands, and so does the R key
  * (`useReading.ts`). A click pins it too unless the caller handles it (`onClick`: the card plays, taps or is chosen): that is
- * an act and not a request to look, so on a battlefield it ends the look a hover or the focus began. `dockFrom` names the element
+ * an act and not a request to look, so on a battlefield it ends the look a hover or the focus began, and the second click of
+ * a pair asks for no look either. `dockFrom` names the element
  * the preview docks away from when it is not the card itself (the grid a prompt's cards sit in, so the panel keeps its
  * side as the pointer crosses the cards). `shown` is a card the view may not hold (a revealed one): the preview draws it.
  */
@@ -53,9 +67,13 @@ export function usePreviewHandlers(
         const card = event.currentTarget
         // What comes next is on the other boards, which the large picture of a permanent would lie over.
         if (card.closest(BOARD) !== null) preview.hide(id)
+        acted = { id, at: event.timeStamp, x: event.clientX, y: event.clientY }
         onClick(card)
         return
       }
+      // A double press plays the card and finds it asking, or finds its neighbour in its place: the picture of either would
+      // lie over the question.
+      if (secondHalf(id, event)) return
       preview.pin(id, anchor(event.currentTarget), shown)
     },
     onPointerEnter(event) {

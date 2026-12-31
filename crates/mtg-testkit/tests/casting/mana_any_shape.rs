@@ -98,7 +98,8 @@ const TAP_X_AND_LIFE: &str = r#"{"Activated":{"cost":["Tap",{"PayLife":2},{"TapP
 #[case::one_creature_is_one_mana(TAP_X, "{R}{G}", 1, false)]
 #[case::no_creature_no_mana(TAP_X, "{R}", 0, false)]
 #[case::sacrifice_two_for_two_of_a_colour(SACRIFICE_X, "{R}{R}", 2, true)]
-#[case::sacrifice_cannot_make_two_colours(SACRIFICE_X, "{R}{G}", 2, false)]
+#[case::sacrifice_one_for_each_of_two_colours(SACRIFICE_X, "{R}{G}", 2, true)]
+#[case::sacrifice_of_one_is_one_colour(SACRIFICE_X, "{R}{G}", 1, false)]
 #[case::sacrifice_one_for_one(SACRIFICE_X, "{R}", 1, true)]
 #[case::the_source_taps_too(TAP_X_AND_LIFE, "{R}{G}", 2, true)]
 fn a_source_that_takes_x_permanents_adds_x_mana(

@@ -128,6 +128,7 @@ const samples: Record<string, Record<string, unknown>> = {
   },
   Watching: { type: 'Watching', side: 1 },
   HandHidden: { type: 'HandHidden', on: true },
+  Withdrawn: { type: 'Withdrawn', decision: 7, played: true },
   DecksRevealed: { type: 'DecksRevealed', decks: [{ seat: 1, name: 'Adaptive Enchantment' }] },
   DeckPictures: {
     type: 'DeckPictures',
@@ -430,6 +431,8 @@ describe('parseFrame checks the fields of each message', () => {
     ['Watching', 'a negative side', ['side'], -1],
     ['Watching', 'table_only as text', ['table_only'], 'yes'],
     ['HandHidden', 'on as text', ['on'], 'yes'],
+    ['Withdrawn', 'decision as text', ['decision'], '7'],
+    ['Withdrawn', 'played as text', ['played'], 'no'],
     ['DecksRevealed', 'decks as text', ['decks'], 'Bob'],
     ['DecksRevealed', 'a seat as text', ['decks', '0', 'seat'], '1'],
     ['DecksRevealed', 'a name as a number', ['decks', '0', 'name'], 3],

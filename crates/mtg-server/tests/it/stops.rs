@@ -138,6 +138,7 @@ fn order(messages: &[ServerMessage]) -> Vec<&'static str> {
             ServerMessage::Presence { .. } => "presence",
             ServerMessage::Working { .. } => "working",
             ServerMessage::Deciding { .. } => "deciding",
+            ServerMessage::Withdrawn { .. } => "withdrawn",
             ServerMessage::Spectators { .. } => "spectators",
             ServerMessage::Watching { .. } => "watching",
             ServerMessage::HandHidden { .. } => "hand hidden",

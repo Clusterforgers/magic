@@ -1,0 +1,363 @@
+=== Manabarbs 5: three lands, three triggers of one damage
+players 2
+bf 0 Island*3
+bf 1 Manabarbs
+hand 0 Divination
+do
+cast Divination
+stack 4
+resolve
+life 0 19
+resolve
+life 0 18
+resolve
+life 0 17
+stack 1
+
+=== Yarok, the Desecrated 7: the counter a creature enters with is not doubled, its trigger is
+players 2
+bf 0 Yarok, the Desecrated; Forest; Soul Warden
+hand 0 Servant of the Scale
+do
+cast Servant of the Scale
+settle
+on Servant of the Scale +1/+1 1
+life 0 22
+
+=== Liliana's Caress 1: two cards discarded are two triggers (Raiders' Wake)
+players 2
+bf 0 Raiders' Wake; Swamp*3
+hand 0 Mind Rot
+hand 1 Forest*2
+do
+cast Mind Rot > p1
+resolve
+stack 2
+resolve
+life 1 18
+resolve
+life 1 16
+
+=== Valgavoth, Harrower of Souls 1: life lost before it came was the first
+players 2
+at 2 1 Main1
+bf 0 Mountain*7
+hand 0 Shock*2; Through the Breach; Valgavoth, Harrower of Souls
+lib 0 Forest*5
+do
+pass
+cast Shock > p1
+settle
+life 1 18
+pass
+cast Through the Breach
+settle
+y
+settle
+count 0 Valgavoth, Harrower of Souls 1
+pass
+cast Shock > p1
+resolve
+life 1 16
+stack 0
+on Valgavoth, Harrower of Souls +1/+1 0
+
+=== Valgavoth, Harrower of Souls 1: on the battlefield first, the first loss counts and no second one
+players 2
+at 2 1 Main1
+bf 0 Mountain*2; Valgavoth, Harrower of Souls
+hand 0 Shock*2
+lib 0 Forest*5
+do
+pass
+cast Shock > p1
+settle
+on Valgavoth, Harrower of Souls +1/+1 1
+pass
+cast Shock > p1
+settle
+life 1 16
+on Valgavoth, Harrower of Souls +1/+1 1
+
+=== Lim-Dûl's Vault 2: without paying the five cards come back on top in the order chosen
+players 2
+bf 0 Island; Swamp
+lib 0 Memnite; Shock; Forest; Island; Swamp; Opt*4
+hand 0 Lim-Dûl's Vault; Ornithopter
+do
+cast Lim-Dûl's Vault
+settle
+n
+cards Island; Memnite; Shock; Forest; Swamp
+settle
+life 0 20
+size lib 0 9
+until 3.Main1
+zone hand 0 Ornithopter; Island
+
+=== Court of Garenbrig 8: the counter meant for a dead target does not go to the other
+players 2
+at 2 1 Main1
+bf 0 Court of Garenbrig; Grizzly Bears; Hill Giant
+bf 1 Mountain
+hand 1 Shock
+do
+until 3.Upkeep
+target Grizzly Bears; Hill Giant
+refuse divide Grizzly Bears=2; Hill Giant=0
+divide Grizzly Bears=1; Hill Giant=1
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+on Hill Giant +1/+1 1
+
+=== Court of Garenbrig 8: both counters on a single target
+players 2
+at 2 1 Main1
+bf 0 Court of Garenbrig; Grizzly Bears; Hill Giant
+do
+until 3.Upkeep
+target Hill Giant
+settle
+on Hill Giant +1/+1 2
+on Grizzly Bears +1/+1 0
+
+=== Lignify 3: kindred counts as a card type of its own
+players 2
+bf 0 Tarmogoyf
+gy 0 Lignify
+do
+pt Tarmogoyf 2/3
+
+=== Lignify 6: the creature of all colors keeps them
+players 2
+bf 0 Forest*2
+bf 1 Transguild Courier
+hand 0 Lignify
+do
+cast Lignify > Transguild Courier
+settle
+pt Transguild Courier 0/4
+is Transguild Courier Treefolk
+isnt Transguild Courier Golem
+is Transguild Courier Green
+is Transguild Courier Black
+is Transguild Courier White
+
+=== Black Mage's Rod 1: the Hero dies, the Equipment stays
+players 2
+bf 0 Swamp*2; Mountain
+hand 0 Black Mage's Rod; Shock
+do
+cast Black Mage's Rod
+settle
+count 0 Hero 1
+attached Black Mage's Rod to Hero
+cast Shock > Hero
+settle
+count 0 Hero 0
+count 0 Black Mage's Rod 1
+attached Black Mage's Rod to nothing
+
+=== Agitator Ant 1: the goaded creature goes for the player who did not goad it
+players 3
+bf 0 Agitator Ant
+bf 1 Grizzly Bears
+bf 2 Memnite
+do
+until End
+settle
+n
+settle
+y
+settle
+n
+settle
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2
+
+=== Agitator Ant 1: with nobody else it attacks the one who goaded it
+players 2
+bf 0 Agitator Ant
+bf 1 Grizzly Bears
+do
+until End
+settle
+n
+settle
+y
+settle
+until 2.Att
+refuse attack -
+attack Grizzly Bears>0
+
+=== Agitator Ant 2: goaded in the second combat of the turn too
+players 3
+bf 0 Agitator Ant
+bf 1 Grizzly Bears; Aggravated Assault; Mountain*5
+bf 2 Memnite
+do
+until End
+settle
+n
+settle
+y
+settle
+n
+settle
+until 2.Att
+attack Grizzly Bears>2
+until Blk
+block -
+until 2.Main2
+act Aggravated Assault
+settle
+until Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2
+settle
+
+=== Esika, God of the Tree // The Prismatic Bridge 2: no creature in the library, it is mixed and play goes on (Raph & Mikey, Troublemakers)
+players 2
+bf 0 Raph & Mikey, Troublemakers
+lib 0 Opt; Shock; Forest; Island
+do
+until Att
+attack Raph & Mikey, Troublemakers>1
+settle
+event LibraryBottomed
+size lib 0 4
+over -
+until Main2
+life 1 13
+
+=== Gwenom, Remorseless 6: the next card is seen once the spell is cast, not before
+players 2
+bf 0 Gwenom, Remorseless
+bf 1 Hill Giant
+lib 0 Shock; Opt; Forest*5
+do
+until Att
+attack Gwenom, Remorseless>1
+settle
+top 0 0 Shock
+cast lib:Shock
+ask choose-targets 0
+top 0 0 Shock
+target Hill Giant
+top 0 0 Opt
+life 0 19
+
+=== Collector Ouphe 1: equip is an activated ability, job select a triggered one
+players 2
+bf 0 Collector Ouphe; Swamp*5; Bonesplitter
+hand 0 Black Mage's Rod
+do
+cannot act Bonesplitter
+cast Black Mage's Rod
+settle
+count 0 Hero 1
+attached Black Mage's Rod to Hero
+cannot act Black Mage's Rod
+
+=== Witch of the Moors 3: the opponents choose one after the other, then all is sacrificed at once
+players 3
+bf 0 Witch of the Moors; Plains
+bf 1 Memnite; Ornithopter
+bf 2 Grizzly Bears; Hill Giant
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+until End
+resolve
+ask choose-cards 1
+cards Memnite
+count 1 Memnite 1
+ask choose-cards 2
+cards Hill Giant
+settle
+count 1 Memnite 0
+count 2 Hill Giant 0
+count 1 Ornithopter 1
+count 2 Grizzly Bears 1
+
+=== Siege-Gang Lieutenant 2: one of two commanders is enough
+players 2
+commander
+cmd 0 Rograkh, Son of Rohgahh; Tymna the Weaver
+bf 0 Siege-Gang Lieutenant; Swamp; Plains; Forest
+do
+cast Rograkh, Son of Rohgahh
+settle
+until Begin
+settle
+count 0 Goblin 2
+count 0 Tymna the Weaver 0
+
+=== Siege-Gang Lieutenant 2: both commanders make no more Goblins than one
+players 2
+commander
+cmd 0 Rograkh, Son of Rohgahh; Tymna the Weaver
+bf 0 Siege-Gang Lieutenant; Swamp; Plains; Forest
+do
+cast Rograkh, Son of Rohgahh
+settle
+cast Tymna the Weaver
+settle
+until Begin
+settle
+count 0 Goblin 2
+
+=== Shivan Gorge 1: the land's damage is not red though red mana paid for it (Mount Doom)
+players 2
+bf 0 Mount Doom; Torbran, Thane of Red Fell; Mountain*3; Swamp
+hand 0 Shock
+do
+act Mount Doom
+settle
+life 1 19
+cast Shock > p1
+settle
+life 1 15
+
+=== Yawgmoth's Will 1: the card in the graveyard is cast but not suspended
+players 2
+bf 0 Swamp*3; Mountain*4
+hand 0 Yawgmoth's Will; Rift Bolt
+gy 0 Rift Bolt
+do
+cast Yawgmoth's Will
+settle
+can cast gy:Rift Bolt
+refuse suspend gy:Rift Bolt
+suspend hand:Rift Bolt
+on exile:Rift Bolt time 1
+
+=== Roiling Vortex 2: life gained before stays, none is gained after
+players 2
+bf 0 Roiling Vortex; Mountain
+bf 1 Plains*2
+hand 1 Healing Salve*2
+do
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 23
+act Roiling Vortex
+settle
+life 1 23
+pass
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 23

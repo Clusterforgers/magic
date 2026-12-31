@@ -18,6 +18,8 @@ use crate::turn::{DRAW_STEP_CARDS, LAND_DROPS_PER_TURN};
 pub struct RuleSet<'a> {
     format: &'a dyn FormatRules,
     house: &'a HouseRules,
+    /// The players the game began with.
+    players: usize,
 }
 
 /// The poison counters a Two-Headed Giant team loses at (CR 810.10).
@@ -28,9 +30,20 @@ fn count(n: u32) -> usize {
 }
 
 impl<'a> RuleSet<'a> {
-    /// The rules of `format` with `house` laid over them.
+    /// The rules of `format` with `house` laid over them, for two players.
     pub fn new(format: &'a dyn FormatRules, house: &'a HouseRules) -> Self {
-        RuleSet { format, house }
+        RuleSet {
+            format,
+            house,
+            players: 2,
+        }
+    }
+
+    /// The rules for a game that began with `players`.
+    #[must_use]
+    pub fn for_players(mut self, players: usize) -> Self {
+        self.players = players;
+        self
     }
 
     /// Life `seat` starts with: its handicap, else the table's rule, else the format's. A Two-Headed Giant team shares
@@ -52,7 +65,7 @@ impl<'a> RuleSet<'a> {
     /// The opening-hand mulligan rule of `seat`: the hand size (its handicap, else the table's rule, else the
     /// format's) and the mulligans that cost no card.
     pub fn mulligan_rule(&self, seat: PlayerId) -> MulliganRule {
-        let format = self.format.mulligan_rule();
+        let format = self.format.mulligan_rule(self.players);
         MulliganRule {
             hand_size: self
                 .house
@@ -349,10 +362,24 @@ mod tests {
         let house = HouseRules::default();
         let rules = normal(&house);
         assert_eq!(rules.starting_life(SEAT), 20);
-        assert_eq!(rules.mulligan_rule(SEAT), Normal.mulligan_rule());
+        assert_eq!(rules.mulligan_rule(SEAT), Normal.mulligan_rule(2));
         assert_eq!(rules.max_mulligans(SEAT), 7);
         assert_eq!(rules.max_hand_size(), Some(7));
         assert!(rules.skips_first_draw(2) && !rules.skips_first_draw(4));
+    }
+
+    #[rstest]
+    fn the_free_mulligans_follow_the_table_until_the_house_sets_them(
+        #[values(2, 3, 4, 8)] players: usize,
+        #[values(None, Some(0), Some(1), Some(3))] set: Option<u32>,
+    ) {
+        let house = HouseRules {
+            free_mulligans: set,
+            ..HouseRules::default()
+        };
+        let rule = normal(&house).for_players(players).mulligan_rule(SEAT);
+        let table = u32::from(players > 2);
+        assert_eq!(rule.free_mulligans, set.unwrap_or(table));
     }
 
     #[rstest]

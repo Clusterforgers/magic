@@ -64,6 +64,17 @@ describe('plus and minus', () => {
     expect(screen.getByText('Removed Duress from the sideboard.')).toBeInTheDocument()
   })
 
+  it.each([
+    ['the next line', 'Lightning Bolt', 4, 'Mountain'],
+    ['the line before the last one', 'Duress', 2, 'Mountain'],
+  ])('keep the keyboard in the list when a line goes: on %s', async (_, name, times, next) => {
+    const { user } = await renderBuilder()
+    screen.getByRole('button', { name: `Remove one ${name}` }).focus()
+    for (let copy = 0; copy < times; copy += 1) await user.keyboard('{Enter}')
+    expect(absent(name)).toBe(true)
+    await waitFor(() => expect(screen.getByRole('button', { name: `Remove one ${next}` })).toHaveFocus())
+  })
+
   it('say aloud nothing while a line keeps copies, and mark an undone change as saved again', async () => {
     const { user } = await renderBuilder()
     await click(user, 'Add one Lightning Bolt')

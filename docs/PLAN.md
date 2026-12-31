@@ -26,6 +26,7 @@ A Cargo workspace; each crate has one responsibility and the engine does no IO.
 | `mtg-campaign` | Delves, the co-op boss rush; no IO ([delves.md](delves.md)) |
 | `mtg-stats` | Player statistics from finished games; no IO ([player-stats.md](player-stats.md)) |
 | `mtg-testkit` | Scenarios, synthetic cards, invariants, bots ([testing.md](testing.md), [bots.md](bots.md)) |
+| `mtg-features` | No code: one set of library features for every build |
 | `web/` | React client: Vite, Tailwind + shadcn/ui, TanStack Router, zustand, dnd-kit, Motion ([web.md](web.md)) |
 
 ## Principles

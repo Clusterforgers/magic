@@ -7,6 +7,7 @@
 import type { Answer, DecisionKind, ObjectId, PlayerId, Target } from '@/protocol/generated'
 import { optionLabel, modeLabel } from './choiceText'
 import { divisionAnswer, evenShares } from './divideText'
+import { removedAnswer, takenInOrder } from './removeText'
 import { spreadSectors } from './sectorsText'
 import { distinctTargets, targetKey } from './targetText'
 
@@ -198,6 +199,13 @@ export function genericChoices(kind: DecisionKind, words: GenericWords): Generic
         ? [pick('even', 'Divide evenly', divisionAnswer(among, evenShares(total, among.length, least)))]
         : []),
       ...(cancel === true ? [back(words, { DivideAmount: 'Cancel' })] : []),
+    )
+  }
+  if ('RemoveCounters' in kind) {
+    const { total, from, can_cancel: cancel } = kind.RemoveCounters
+    return some(
+      pick('counters-first', `Remove the first ${total}`, removedAnswer(takenInOrder(from, total))),
+      ...(cancel === true ? [back(words, { RemoveCounters: 'Cancel' })] : []),
     )
   }
   if ('ChooseCards' in kind) {

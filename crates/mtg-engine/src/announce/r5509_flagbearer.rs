@@ -76,7 +76,7 @@ pub(super) fn r5509_narrow(
     options: &mut TargetOptions,
 ) {
     if let R5509Split::Picked(pick) = done.r5509_split {
-        options.legal.retain(|target| *target != pick);
+        options.retain(|target| *target != pick);
         options.min = options.min.saturating_sub(1);
         options.max = options.max.saturating_sub(1);
         return;
@@ -121,7 +121,7 @@ pub(super) fn r5509_narrow(
         return;
     }
     let several = options.max > 1 && flags.len() < options.legal.len();
-    options.legal = flags;
+    options.retain(|target| flags.contains(target));
     options.min = options.min.max(1);
     if several {
         options.max = 1;

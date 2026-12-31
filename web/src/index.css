@@ -14,6 +14,8 @@
 @import './feel.css';
 
 @custom-variant dark (&:is(.dark *));
+/* A window too low for a page with a list that scrolls inside it: a phone on its side, a desktop zoomed to 200 %. */
+@custom-variant low (@media ((max-height: 560px) or ((max-width: 639px) and (max-height: 700px))));
 
 @theme inline {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
@@ -521,7 +523,8 @@
  * `data-fade` at the edges that hide more, and those edges fade out instead of ending in a hard cut.
  */
 @utility fade-scroll {
-  --fade-size: 1.5rem;
+  /* Short enough that the ring of a card in the last whole line stays out of it. */
+  --fade-size: 1rem;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -577,6 +580,10 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+  /* A box that holds the place of a control that left the page (`useFocusKept`) is no control. */
+  [data-focus-held]:focus-visible {
+    outline: none;
   }
   html {
     @apply font-sans;

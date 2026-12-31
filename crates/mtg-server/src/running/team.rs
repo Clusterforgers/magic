@@ -18,6 +18,11 @@ impl Running {
         if self.engine.state().stage() == Stage::Mulligan {
             return Vec::new();
         }
+        // With a dwell they are asked with the seats ahead, so that the table sees their passes in turn (`ahead.rs`).
+        if !self.pace.dwell.is_off() {
+            self.rejoin_ahead();
+            return Vec::new();
+        }
         let mut was = std::mem::take(&mut self.side);
         let asked = self
             .pending
@@ -44,6 +49,7 @@ impl Running {
                 due: None,
                 shown_at: None,
                 hidden: false,
+                given: None,
             });
             issued.push(Issued {
                 id,

@@ -11,6 +11,7 @@ use sqlx::{PgConnection, PgPool, Postgres, QueryBuilder};
 use thiserror::Error;
 use uuid::Uuid;
 
+use crate::drafts::uuid_of;
 use crate::error::DbError;
 
 /// First half of the advisory-lock key that serialises the creation of decks of one owner ("MTGD").
@@ -576,6 +577,29 @@ impl DeckRepo {
         .fetch_all(&self.pool)
         .await?;
         Ok(ids.into_iter().map(|id| OracleId(id.to_string())).collect())
+    }
+
+    /// Which of `cards` a deck of which of `owners` holds, in any zone, each pair once.
+    pub async fn holders_of(
+        &self,
+        owners: &[Uuid],
+        cards: &[OracleId],
+    ) -> Result<Vec<(Uuid, OracleId)>, DbError> {
+        let ids: Vec<Uuid> = cards.iter().filter_map(uuid_of).collect();
+        let rows = sqlx::query!(
+            "SELECT DISTINCT d.owner, dc.oracle_id
+             FROM deck_cards dc JOIN decks d ON d.id = dc.deck_id
+             WHERE d.owner = ANY($1) AND dc.oracle_id = ANY($2)
+             ORDER BY d.owner, dc.oracle_id",
+            owners,
+            &ids
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|row| (row.owner, OracleId(row.oracle_id.to_string())))
+            .collect())
     }
 
     /// How many decks `owner` holds.

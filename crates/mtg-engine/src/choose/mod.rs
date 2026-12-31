@@ -9,6 +9,9 @@ mod auto;
 mod cards;
 mod costs;
 mod divide;
+pub(crate) mod held;
+pub(crate) mod in_turn;
+pub(crate) mod kinds;
 mod mode;
 mod name;
 mod number;
@@ -30,9 +33,9 @@ use serde::{Deserialize, Serialize};
 use crate::object::ObjectRef;
 use crate::snapshot::Snapshot;
 
-/// Whether a boxed list of objects is empty, so serialization can leave it out.
+/// Whether a boxed list is empty, so serialization can leave it out.
 #[allow(clippy::borrowed_box)]
-pub(crate) fn none_listed(list: &Box<Vec<ObjectId>>) -> bool {
+pub(crate) fn none_listed<T>(list: &Box<Vec<T>>) -> bool {
     list.is_empty()
 }
 
@@ -40,6 +43,7 @@ pub use auto::{damage_in_order, triggers_in_order};
 pub use cards::{CardsChoice, CardsOptions, CardsTotal};
 pub use costs::{BarredCost, CostsChoice, CostsOptions, CostsTotal, CostsX, OptionalCost};
 pub use divide::{AimedTokens, DivideChoice, DivideOptions};
+pub use held::{CountersChoice, CountersOn, CountersOptions};
 pub use mode::{BarredMode, ModeBar, ModeChoice, ModeOption, ModeOptions, ModesTotal};
 pub use name::{MAX_NAME_LEN, NameChoice, NameKinds, NameOptions, is_name};
 pub use number::{NumberChoice, NumberOptions};
@@ -49,7 +53,8 @@ pub use replacement::{ReplacementCandidate, ReplacementChoice, ReplacementOption
 pub use scry::{ScryChoice, ScryOptions};
 pub use sole::sole_answer;
 pub use targets::{
-    Ce7Fewer, SharedAmount, TargetChoice, TargetOptions, is_legal, legal_targets, spec_words,
+    BarredTarget, Ce7Fewer, Ce8Tax, SharedAmount, TargetChoice, TargetOptions, is_legal,
+    legal_targets, spec_words,
 };
 pub use triggers::{TriggerEntry, TriggersChoice, TriggersOptions};
 pub use yes_no::{YesNoChoice, YesNoOptions};
@@ -59,23 +64,26 @@ pub(crate) use cards::check as check_cards;
 pub(crate) use cards::check_names as check_card_names;
 pub(crate) use cards::names_among;
 pub(crate) use cards::{
-    Chooser, Picked, Selection, pick_cards, pick_selections, pick_selections_within,
+    Chooser, Picked, Selection, bounds_together, pick_cards, pick_selections,
+    pick_selections_within,
 };
 pub(crate) use mode::{
-    C11dOnce, Modal, announceable, announced_mode_options, announced_specs, enough_modes,
-    every_mode_is_legal, label_of, modal_of, mode_options, spec_bases, targets_before,
-    unmet_target,
+    C11dOnce, Modal, announceable, announced_mode_options, announced_specs, asks_too_many_modes,
+    enough_modes, every_mode_is_legal, label_of, modal_of, mode_options, spec_bases,
+    targets_before, unmet_target,
 };
 pub(crate) use option::{OptionChooser, Optioned, mp5_pick_options_after, pick_options};
 pub(crate) use targets::{
-    asks, clread23_rechecked, controls, legal_for, legal_from, of_the_chooser, options_for,
-    r118_kind_of, reads_x, targets_met, without_earlier,
+    asks, clj3_without_departed, clread23_rechecked, controls, earlier_read, is_apart, legal_for,
+    legal_from, of_the_chooser, one_more_words, options_for, r118_kind_of, reads_x, targets_met,
+    wanted_words, without_apart, without_earlier,
 };
 pub(crate) use yes_no::{Said, pick_yes_no};
 
 pub(crate) use cards::answer as cards_answer;
 pub(crate) use costs::answer as costs_answer;
 pub(crate) use divide::{answer as divide_answer, check as divide_check};
+pub(crate) use held::answer as counters_answer;
 pub(crate) use mode::answer as mode_answer;
 pub(crate) use name::answer as name_answer;
 pub(crate) use number::answer as number_answer;
@@ -200,11 +208,23 @@ pub struct CostTaken {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[cfg_attr(feature = "ts", ts(as = "Option<u8>", optional))]
     pub variant: u8,
+    /// The colors of the monocolored hybrid symbols a cost reduction comes off, in the order the caster chose.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(
+        feature = "ts",
+        ts(as = "Option<Vec<mtg_core::color::Color>>", optional)
+    )]
+    pub halves: Vec<mtg_core::color::Color>,
     /// The kind of counter removed from each permanent picked for a part that removes a counter of any kind ("Remove a
     /// counter from a permanent you control"), in the order of the picks.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<CounterKind>>", optional))]
     pub kinds: Vec<CounterKind>,
+    /// The counters taken for each part that removes some from among several permanents ("Remove three counters from among
+    /// creatures you control"), one list for each such part in the order the cost prints them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Vec<CountersOn>>>", optional))]
+    pub counters: Vec<Vec<CountersOn>>,
     /// The sources of the mana spent to cast the spell and how much of it each supplied, for "mana from a Treasure was
     /// spent"; the mana already in the pool when the spell was cast has no source and is not listed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -218,6 +238,10 @@ pub struct CostTaken {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ObjectRef>>", optional))]
     pub convoked: Vec<ObjectRef>,
+    /// Those of them that left the battlefield while the spell was on the stack, as they last were there (CR 608.2h).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub rf1a_convokers_left: Vec<Snapshot>,
     /// The cards exiled to pay for the spell with delve, as the objects they became in exile (CR 702.66): "exiled with
     /// this creature's delve ability" reads them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -359,9 +383,28 @@ impl Choices {
         }
     }
 
+    /// The colors of the hybrid symbols a cost reduction comes off, in the order chosen (`CostTaken::halves`).
+    pub(crate) fn halves(&self) -> &[mtg_core::color::Color] {
+        self.cost_taken
+            .as_deref()
+            .map_or(&[], |taken| &taken.halves)
+    }
+
+    /// Records the order in which a cost reduction comes off the hybrid symbols.
+    pub(crate) fn halve(&mut self, order: Vec<mtg_core::color::Color>) {
+        self.cost_taken.get_or_insert_with(Box::default).halves = order;
+    }
+
     /// What the cost took out of its zones, as it was just before (`parts::photographed`).
     pub fn cost_shots(&self) -> &[Snapshot] {
         self.cost_taken.as_deref().map_or(&[], |taken| &taken.shots)
+    }
+
+    /// The creatures that convoked the spell and left the battlefield since, as they last were there.
+    pub fn convokers_left(&self) -> &[Snapshot] {
+        self.cost_taken
+            .as_deref()
+            .map_or(&[], |taken| &taken.rf1a_convokers_left)
     }
 
     /// These choices with `shots` as the objects the cost took.
@@ -397,6 +440,7 @@ impl Choices {
                 .for_each(|picked| picked.retain(|id| !shots.iter().any(|shot| shot.id == *id)));
             taken.picks.retain(|picked| !picked.is_empty());
             taken.kinds.clear();
+            taken.counters.clear();
             taken.players.clear();
         }
     }
@@ -412,6 +456,21 @@ impl Choices {
             .get_or_insert_with(Box::default)
             .kinds
             .push(kind);
+    }
+
+    /// The counters taken for the parts that remove some from among several permanents (`CostTaken::counters`).
+    pub fn cost_counters(&self) -> &[Vec<CountersOn>] {
+        self.cost_taken
+            .as_deref()
+            .map_or(&[], |taken| &taken.counters)
+    }
+
+    /// Adds the counters taken for the next part that removes some from among several permanents.
+    pub(crate) fn counters_for_cost(&mut self, counters: Vec<CountersOn>) {
+        self.cost_taken
+            .get_or_insert_with(Box::default)
+            .counters
+            .push(counters);
     }
 
     /// The players chosen for the parts of the cost that name one (`CostTaken::players`).
@@ -541,6 +600,8 @@ pub enum Choice {
     Targets(Vec<Target>),
     /// How many of the tokens that enter attacking attack each player or planeswalker (`DivideAmount`).
     Division(Vec<(Target, u32)>),
+    /// The counters a cost removes from among several permanents (`RemoveCounters`); counters are public.
+    Counters(Vec<CountersOn>),
 }
 
 impl Choice {
@@ -557,7 +618,8 @@ impl Choice {
             | Choice::SecretNumber(_)
             | Choice::Replacement(_)
             | Choice::Targets(_)
-            | Choice::Division(_) => Vec::new(),
+            | Choice::Division(_)
+            | Choice::Counters(_) => Vec::new(),
         }
     }
 }

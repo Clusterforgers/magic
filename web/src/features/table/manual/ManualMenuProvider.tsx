@@ -11,7 +11,7 @@ import { createPickStore, PickContext } from './panel/pick'
 export function ManualMenuProvider({ children }: { children: ReactNode }) {
   const [store] = useState(createMenuStore)
   const [picks] = useState(createPickStore)
-  useEffect(() => whenIdle(() => void FORM.load()), [])
+  useEffect(() => whenIdle(() => void FORM.load().catch(() => undefined)), [])
   return (
     <ManualMenuContext value={store}>
       <PickContext value={picks}>

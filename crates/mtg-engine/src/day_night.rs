@@ -25,9 +25,15 @@ impl GameState {
 }
 
 /// What the turn change makes of the day or night (CR 726.3a): `state` is the game as the turn ends, so the spells
-/// counted are the ending turn's and its active player the one whose casts count.
+/// counted are the ending turn's and its active player the one whose casts count: of a team that shares the turn no player
+/// may have cast one for night to fall, and any of them two for day to break (CR 502.2a).
 pub(crate) fn at_turn_start(state: &GameState) -> Option<DayNight> {
-    let cast = state.tallied(state.turn().active(), Tally::Cast);
+    let casts = |player| state.tallied(player, Tally::Cast);
+    let mates = state.players().iter().map(crate::player::Player::id);
+    let cast = mates
+        .filter(|player| state.is_active(*player))
+        .map(casts)
+        .max()?;
     match state.day_night? {
         DayNight::Day if cast == 0 => Some(DayNight::Night),
         DayNight::Night if cast >= 2 => Some(DayNight::Day),

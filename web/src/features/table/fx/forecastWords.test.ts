@@ -1,4 +1,4 @@
-/** Goal: every kind of stack-forecast change reads in the fewest words ("+3/+3 → 7/7", "3 damage · dies", "−3 → 37"), signs carry a true minus, a counter that the new power and toughness already say is left out, and a card or seat with no change has no words. */
+/** Goal: every kind of stack-forecast change reads in the fewest words ("+3/+3 → 7/7", "3 damage · will die", "−3 → 37"), signs carry a true minus, a counter that the new power and toughness already say is left out, and a card or seat with no change has no words. */
 import { describe, expect, it } from 'vitest'
 import type { Change } from '@/protocol/generated'
 import { changeWords, forecastWords, signed } from './forecastWords'
@@ -9,16 +9,16 @@ describe('one change', () => {
     ['a shrink', { Stats: { power: [3, 1], toughness: [3, 1] } }, '−2/−2 → 1/1'],
     ['a power-only change', { Stats: { power: [2, 4], toughness: [2, 2] } }, '+2/+0 → 4/2'],
     ['damage', { Damage: { amount: 3 } }, '3 damage'],
-    ['destroyed', { Leaves: { fate: 'Destroyed' } }, 'destroyed'],
-    ['a death', { Leaves: { fate: 'Dies' } }, 'dies'],
-    ['sacrificed', { Leaves: { fate: 'Sacrificed' } }, 'sacrificed'],
-    ['exiled', { Leaves: { fate: 'Exiled' } }, 'exiled'],
+    ['destroyed', { Leaves: { fate: 'Destroyed' } }, 'will be destroyed'],
+    ['a death', { Leaves: { fate: 'Dies' } }, 'will die'],
+    ['sacrificed', { Leaves: { fate: 'Sacrificed' } }, 'will be sacrificed'],
+    ['exiled', { Leaves: { fate: 'Exiled' } }, 'will be exiled'],
     ['a bounce', { Leaves: { fate: 'Hand' } }, 'to hand'],
     ['to the library', { Leaves: { fate: 'Library' } }, 'to library'],
     ['to the graveyard', { Leaves: { fate: 'Graveyard' } }, 'to graveyard'],
-    ['countered', { Leaves: { fate: 'Countered' } }, 'countered'],
-    ['tapped', 'Tapped', 'tapped'],
-    ['untapped', 'Untapped', 'untapped'],
+    ['countered', { Leaves: { fate: 'Countered' } }, 'will be countered'],
+    ['tapped', 'Tapped', 'will be tapped'],
+    ['untapped', 'Untapped', 'will untap'],
     ['two counters', { Counters: { kind: '+1/+1', count: [0, 2] } }, '+2 +1/+1 counters'],
     ['one loyalty counter off', { Counters: { kind: 'loyalty', count: [4, 3] } }, '−1 loyalty counter'],
     ['a named counter', { Counters: { kind: { Other: 'lore' }, count: [1, 2] } }, '+1 lore counter'],
@@ -31,7 +31,7 @@ describe('one change', () => {
 
   it('names the new controller when it can', () => {
     const change: Change = { Control: { controller: 1 } }
-    expect(changeWords(change)).toBe('changes control')
+    expect(changeWords(change)).toBe('will change control')
     expect(changeWords(change, (seat) => `Seat ${seat + 1}`)).toBe('to Seat 2')
   })
 })
@@ -64,7 +64,9 @@ describe('a card or seat', () => {
   })
 
   it('joins its changes in the engine order', () => {
-    expect(forecastWords([{ Damage: { amount: 3 } }, { Leaves: { fate: 'Dies' } }])).toBe('3 damage · dies')
+    expect(forecastWords([{ Damage: { amount: 3 } }, { Leaves: { fate: 'Dies' } }])).toBe(
+      '3 damage · will die',
+    )
   })
 
   it('has no words without a change', () => {

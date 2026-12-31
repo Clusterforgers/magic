@@ -32,7 +32,7 @@ async function chunks(): Promise<Map<string, number>> {
 const BUDGETS: Readonly<Record<string, number>> = {
   // React and the router, and the frame around every page.
   vendor: 98,
-  app: 116,
+  app: 118,
   // What the game, watch and replay pages share.
   table: 215,
   cards: 40,

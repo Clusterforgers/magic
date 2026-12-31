@@ -18,6 +18,7 @@ import type {
   TriggerKey,
   AutoYield,
   CombatForecast,
+  CountersOn,
   CreatureForecast,
   DecidingView,
   Decision,
@@ -108,6 +109,7 @@ const MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   AutoSkips: true,
   Bank: true,
   Presence: true,
+  Withdrawn: true,
   TakeBackOffer: true,
   TakeBackAsked: true,
   TakeBackEnded: true,
@@ -628,6 +630,11 @@ function isShare(value: unknown): value is [Target, number] {
   return Array.isArray(value) && value.length === 2 && isRecord(value[0]) && isCount(value[1])
 }
 
+/** Whether `value` is counters of one kind on one permanent. */
+function isCountersOn(value: unknown): value is CountersOn {
+  return isRecord(value) && isCount(value.on) && isCount(value.count) && value.counter !== undefined
+}
+
 /** Whether `value` is a `StepChoice`, a list or a number or words by its one name; a name this page does not know passes. */
 function isStepChoice(value: unknown): boolean {
   if (!isRecord(value)) return false
@@ -650,6 +657,8 @@ function isStepChoice(value: unknown): boolean {
       return isListOf(chosen, isShare)
     case 'Cards':
       return isRecord(chosen) && isIdList(chosen.cards) && isText(chosen.text)
+    case 'Counters':
+      return isRecord(chosen) && isListOf(chosen.counters, isCountersOn) && isText(chosen.text)
     case 'Option':
       return isRecord(chosen)
     default:
@@ -1036,6 +1045,10 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
     case 'HandHidden':
       if (typeof v.on !== 'boolean') return '"on" must be true or false'
       return { type, on: v.on }
+    case 'Withdrawn':
+      if (!isCount(v.decision)) return '"decision" must be a whole number'
+      if (typeof v.played !== 'boolean') return '"played" must be true or false'
+      return { type, decision: v.decision, played: v.played }
     case 'TakeBackOffer':
       if (v.offer !== null && !isTakeBackOffer(v.offer))
         return '"offer" must be null or a take-back offer (player, kind, name, at)'

@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 
 use super::{Next, Pending, Phase, What, XCost, announce};
 use crate::choose::{
-    CardsChoice, ChoiceOption, CostsChoice, DivideChoice, ModeChoice, NumberChoice, OptionChoice,
-    Target, TargetChoice,
+    CardsChoice, ChoiceOption, CostsChoice, CountersChoice, CountersOn, DivideChoice, ModeChoice,
+    NumberChoice, OptionChoice, Target, TargetChoice,
 };
 use crate::decision::{Answer, Decision, DecisionKind};
 use crate::events::Event;
@@ -55,6 +55,13 @@ pub enum StepChoice {
     Targets(Vec<Target>),
     /// The share of each target.
     Shares(Vec<(Target, u32)>),
+    /// The counters a part of the cost removes from among several permanents.
+    Counters {
+        /// The counters that go.
+        counters: Vec<CountersOn>,
+        /// What the cost asks, in the words of the question.
+        text: String,
+    },
     /// The permanents and cards given up for a part of the cost.
     Cards {
         /// The objects.
@@ -176,6 +183,13 @@ impl Pending {
                     text: options.text.clone(),
                 }
             }
+            (
+                DecisionKind::RemoveCounters(options),
+                Answer::RemoveCounters(CountersChoice::Removed(removed)),
+            ) => StepChoice::Counters {
+                counters: crate::choose::held::taken(&options.from, removed),
+                text: options.text.clone(),
+            },
             _ => return None,
         })
     }

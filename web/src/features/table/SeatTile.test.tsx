@@ -154,8 +154,8 @@ describe('the tile', () => {
   })
 
   it.each([
-    ['damage', 3, 20, 17, '-3'],
-    ['a lifelink gain', 0, 20, 23, '+3'],
+    ['damage', 3, 20, 17, '→ 17'],
+    ['a lifelink gain', 0, 20, 23, '→ 23'],
   ])(
     'shows the life chip of a seat with %s under a combat forecast',
     (_name, damage, life, life_after, text) => {

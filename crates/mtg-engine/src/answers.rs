@@ -70,6 +70,8 @@ pub(crate) enum Outcome {
     Cards(Vec<ObjectId>),
     /// This is how the next amount to divide of the cast or activation in progress is shared among its targets.
     Division(Vec<(Target, u32)>),
+    /// These are the counters the next part of the cost removes from among several permanents.
+    Counters(Vec<choose::CountersOn>),
     /// These are the events of the helper's payment for the assist of the spell in progress.
     Assisted(Vec<Event>),
     /// Set the payment in progress aside and activate this mana ability; the payment is asked again once it resolved
@@ -213,6 +215,28 @@ fn mode_checked(
     Ok(outcome)
 }
 
+/// The answer to a target decision, refused when it leaves a later target of the same announcement without a choice.
+fn targets_checked(
+    state: &GameState,
+    player: mtg_core::ids::PlayerId,
+    options: &choose::TargetOptions,
+    choice: choose::TargetChoice,
+    pending: Option<&Pending>,
+) -> Result<Outcome, EngineError> {
+    let outcome = choose::targets_answer(player, options, choice, pending.is_some())?;
+    if let Some(pending) = pending {
+        match &outcome {
+            Outcome::Targets(targets) => pending.check_targets(state, targets)?,
+            Outcome::Shares(shares) => {
+                let targets: Vec<_> = shares.iter().map(|(target, _)| *target).collect();
+                pending.check_targets(state, &targets)?;
+            }
+            _ => {}
+        }
+    }
+    Ok(outcome)
+}
+
 /// The answer to a choice of cards: among the cards offered, in the bounds, and with no two of a name when the options say so.
 fn cards_checked(
     state: &GameState,
@@ -278,7 +302,7 @@ pub(crate) fn handle(
             ))
         }
         (DecisionKind::ChooseTargets(options), Answer::ChooseTargets(choice)) => {
-            choose::targets_answer(player, options, choice, pending.is_some())
+            targets_checked(state, player, options, choice, pending)
         }
         (DecisionKind::ChooseMode(options), Answer::ChooseMode(choice)) => {
             mode_checked(state, player, options, choice, pending)
@@ -289,6 +313,9 @@ pub(crate) fn handle(
         (DecisionKind::ChooseName(_), Answer::ChooseName(it)) => choose::name_answer(player, &it),
         (DecisionKind::DivideAmount(options), Answer::DivideAmount(choice)) => {
             choose::divide_answer(player, options, choice, pending.is_some())
+        }
+        (DecisionKind::RemoveCounters(options), Answer::RemoveCounters(choice)) => {
+            choose::counters_answer(player, options, choice, pending.is_some())
         }
         // In the opening the question is the scry of a seat that kept a hand after a mulligan.
         (DecisionKind::ChooseCards(options), Answer::ChooseCards(choice))

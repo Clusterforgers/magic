@@ -16,13 +16,17 @@ type Names = (seat: PlayerId) => string
 export interface StackTop {
   name: string
   controller: PlayerId
+  /** It is an ability of that name's card, no spell. */
+  ability?: boolean
 }
 
 /** The top of the stack, or null when it is empty; wrap in `useShallow`. */
 export function topOfStack(state: PlayState): StackTop | null {
   const id = state.view?.stack.cards?.at(-1)
   const object = id === undefined ? undefined : state.objectsById[id]
-  return object === undefined ? null : { name: object.name, controller: object.controller }
+  return object === undefined
+    ? null
+    : { name: object.name, controller: object.controller, ability: object.kind === 'Ability' }
 }
 
 /** "a", "a or b", "a, b or c". */
@@ -76,11 +80,11 @@ export function momentLead(
 
 /**
  * The words that lead `priorityText` over a stack ("Responding to Bo's Giant Growth: "); over none those of the `moment`
- * (`momentLead`).
+ * (`momentLead`). An ability says that it is one ("Responding to your Kitchen Finks ability: ").
  */
 export function priorityLead(top: StackTop | null, viewer: PlayerId, name: Names, moment = ''): string {
   if (top === null) return moment
-  return `Responding to ${top.controller === viewer ? 'your' : `${name(top.controller)}'s`} ${top.name}: `
+  return `Responding to ${top.controller === viewer ? 'your' : `${name(top.controller)}'s`} ${top.name}${top.ability === true ? ' ability' : ''}: `
 }
 
 /**
@@ -88,6 +92,7 @@ export function priorityLead(top: StackTop | null, viewer: PlayerId, name: Names
  * over a non-empty stack by the spell they respond to ("Responding to Bo's Giant Growth: cast a spell, or let it
  * resolve.") and else by the `moment` ("Cy attacks you: cast a spell, or go on."). Tapping for mana is named only where it is all there is to do: a spell or an ability says it. `byHand` (the card the seat is
  * held at its by-hand window for, `PlayState.byHand`) says what is left to do by hand instead.
+ * `idle` (`idleWords`) says why nothing can be played.
  */
 export function priorityText(
   options: PriorityOptions,
@@ -96,6 +101,7 @@ export function priorityText(
   name: Names,
   byHand: string | null = null,
   moment = '',
+  idle = '',
 ): string {
   if (byHand !== null) return byHandText(byHand)
   // One short line, as Arena words it: the strip's corner already says who holds priority.
@@ -104,8 +110,15 @@ export function priorityText(
     lead === '' ? rest.charAt(0).toUpperCase() + rest.slice(1) : lead + rest
   const acts = [
     options.playable_lands.length > 0 ? 'play a land' : null,
-    options.castable.length > 0 ? 'cast a spell' : null,
+    options.castable.length > 0 || options.faces?.some((face) => face.prepared) === true
+      ? 'cast a spell'
+      : null,
     (options.abilities?.length ?? 0) > 0 ? 'use an ability' : null,
+    (options.foretellable?.length ?? 0) > 0 ? 'foretell a card' : null,
+    (options.suspendable?.length ?? 0) > 0 ? 'suspend a card' : null,
+    (options.plottable?.length ?? 0) > 0 ? 'plot a card' : null,
+    (options.r120_discardable?.length ?? 0) > 0 ? 'discard a card' : null,
+    (options.turnable?.length ?? 0) > 0 ? 'turn a card face up' : null,
     (options.unlockable?.length ?? 0) > 0 ? 'unlock a door' : null,
     (options.endable?.length ?? 0) > 0 ? 'pay to end an effect' : null,
     (options.ignorable?.length ?? 0) > 0 ? 'pay to ignore an effect' : null,
@@ -119,7 +132,8 @@ export function priorityText(
   const pass = top === null ? 'go on' : 'let it resolve'
   if (can.length === 0) {
     return options.can_pass
-      ? say(top === null ? 'nothing to play; go on.' : `nothing to play; ${pass}.`)
+      ? // The reason stands in place of "go on", which the button says: the bar of a phone holds one of the two.
+        say(idle !== '' && top === null ? `nothing to play${idle}.` : `nothing to play${idle}; ${pass}.`)
       : say('no legal move.')
   }
   return options.can_pass ? say(`${orList(can)}, or ${pass}.`) : say(`${orList(can)}.`)

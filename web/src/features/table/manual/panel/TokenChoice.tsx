@@ -69,7 +69,7 @@ function Check({
   onChange: (on: boolean) => void
 }) {
   return (
-    <label className="flex items-center gap-1.5 text-sm text-foreground pointer-coarse:min-h-11">
+    <label className="flex min-h-6 items-center gap-1.5 text-sm text-foreground pointer-coarse:min-h-11">
       <input type="checkbox" checked={checked} onChange={(event) => onChange(event.currentTarget.checked)} />
       {label}
     </label>

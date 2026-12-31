@@ -1,0 +1,97 @@
+=== Shatterskull Smashing: Smashing X=2: two damage among a creature and a planeswalker
+players 2
+bf 0 Mountain*4
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+bf 1 Grizzly Bears; Jace Beleren !l3
+at 1 0 Main1
+do
+cast Shatterskull Smashing
+num 2
+target Grizzly Bears; Jace Beleren
+divide Grizzly Bears=1; Jace Beleren=1
+settle
+damaged Grizzly Bears 1
+on Jace Beleren loyalty 2
+
+=== Shatterskull Smashing: Smashing X=6: twelve damage, one target gone, its share is lost
+players 2
+bf 0 Mountain*8
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+bf 1 Wurmcoil Engine; Colossal Dreadmaw; Swamp*3
+hand 1 Murder
+at 1 0 Main1
+do
+cast Shatterskull Smashing
+num 6
+target Wurmcoil Engine; Colossal Dreadmaw
+divide Wurmcoil Engine=7; Colossal Dreadmaw=5
+pass
+cast Murder > Wurmcoil Engine
+settle
+damaged Colossal Dreadmaw 5
+life 1 20
+
+=== Shatterskull Smashing: Smashing X=1 cannot take two targets
+players 2
+bf 0 Mountain*8
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+bf 1 Colossal Dreadmaw; Grizzly Bears
+at 1 0 Main1
+do
+cast Shatterskull Smashing
+num 1
+refuse target Colossal Dreadmaw; Grizzly Bears
+target Colossal Dreadmaw
+settle
+damaged Colossal Dreadmaw 1
+
+=== Shatterskull Smashing: Smashing with no target at X=6
+players 2
+bf 0 Mountain*8
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+at 1 0 Main1
+do
+cast Shatterskull Smashing
+num 6
+settle
+zone gy 0 Shatterskull Smashing
+
+=== Shatterskull Smashing: Smashing copied (damage twelve, two halves of twelve) with X=6 divides twelve
+players 2
+bf 0 Mountain*12
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass; Reverberate
+bf 1 Colossal Dreadmaw
+at 1 0 Main1
+do
+cast Shatterskull Smashing
+num 6
+target Colossal Dreadmaw
+cast Reverberate > stack:Shatterskull Smashing
+resolve
+settle
+zone gy 1 Colossal Dreadmaw
+
+=== Shatterskull Smashing: Hammer Pass: three life or tapped
+players 2
+life 0 20
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+at 1 0 Main1
+do
+land Shatterskull, the Hammer Pass
+y
+life 0 17
+untapped Shatterskull, the Hammer Pass
+mana Shatterskull, the Hammer Pass
+pool 0 R
+
+=== Shatterskull Smashing: Hammer Pass: at two life it is tapped
+players 2
+life 0 2
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+at 1 0 Main1
+do
+land Shatterskull, the Hammer Pass
+refuse y
+n
+life 0 2
+tapped Shatterskull, the Hammer Pass

@@ -9,6 +9,7 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::{Ability, Limit};
 use mtg_cards::effect::Effect;
+use mtg_cards::modify::Duration;
 use mtg_cards::refs::{Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -19,6 +20,7 @@ use crate::ability_reader;
 use crate::announce::Pending;
 use crate::choose::{TriggerEntry, TriggersOptions};
 use crate::decision::{Decision, DecisionKind};
+use crate::effects::Modification;
 use crate::error::EngineError;
 use crate::events::Event;
 use crate::flow::Progress;
@@ -446,17 +448,25 @@ fn order_matters(state: &GameState, group: &[usize]) -> bool {
             || entries().all(|e| super::alike::alike(state, first, e)))
 }
 
-/// The player a waiting ability of the monarch or the initiative gives the title to (CR 725.2, 726.2): the controller of
-/// what dealt the damage. Creatures of two teammates that hit together give it to either, and the last ability on the
-/// stack to resolve decides.
-fn taker(state: &GameState, waiting: &PendingTrigger) -> Option<PlayerId> {
+/// Whom a waiting ability of the monarch or the initiative gives the title to (CR 725.2, 726.2): the controller of what
+/// dealt the damage, and whether they hold it only while another player is the monarch. Creatures of two teammates that
+/// hit together give it to either, and the last ability on the stack to resolve decides; so does it where one of two
+/// creatures goes back to the monarch as the title leaves them (Garland, Royal Kidnapper).
+fn taker(state: &GameState, waiting: &PendingTrigger) -> Option<(PlayerId, bool)> {
     let title = state.object(waiting.trigger.source.id)?.kind();
     if !matches!(title, ObjectKind::Monarch | ObjectKind::Initiative) {
         return None;
     }
     let cause = &waiting.trigger.cause;
     let dealer = cause.source.or_else(|| cause.dealers.first().copied())?;
-    crate::characteristics::controller_of(state, dealer.id)
+    let player = crate::characteristics::controller_of(state, dealer.id)?;
+    let lent = title == ObjectKind::Monarch
+        && state.effects().iter().any(|effect| {
+            matches!(effect.duration, Duration::WhileMonarch(_))
+                && matches!(effect.modification, Modification::SetController(_))
+                && matches!(&effect.selector, crate::effects::Selector::Objects(held) if held.contains(&dealer))
+        });
+    Some((player, lent))
 }
 
 /// Whether two triggers come from one source and run the same rules.

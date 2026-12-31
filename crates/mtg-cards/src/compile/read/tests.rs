@@ -235,6 +235,7 @@ mod cast;
 mod cast_cost_paid;
 mod cast_self;
 mod cast_spell_kinds;
+mod ce9_after_choice;
 mod chance;
 mod changes;
 mod chapters;

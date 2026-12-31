@@ -17,7 +17,7 @@
           "Replacement": {
             "when": { "Damage": { "to": "You" } },
             "by": {
-              "PreventAnd": [
+              "PreventedAnd": [
                 {
                   "Choose": {
                     "from": { "Each": [{ "In": "Graveyard" }, { "OwnedBy": "You" }] },

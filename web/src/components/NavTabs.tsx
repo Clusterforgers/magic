@@ -95,7 +95,7 @@ function TabWords({ tab, toRead }: { tab: NavTab; toRead: number }) {
   )
 }
 
-/** The link of a tab, in the row or in the More menu; Review cards opens the review of the account's decks. */
+/** The link of a tab, in the row or in the More menu; Review cards opens the cards of the account's decks its badge counts, else the share of the week. */
 function TabLink({
   tab,
   toRead,
@@ -110,7 +110,9 @@ function TabLink({
   const label = tab.to === '/review' && toRead > 0 ? `${tab.label}, ${toRead} ${TO_READ}` : undefined
   const common = { 'aria-label': label, ...rest }
   if (tab.to === '/review')
-    return <Link to="/review" search={{ mine: true }} data-slot="review-cards" {...common} />
+    return (
+      <Link to="/review" search={toRead > 0 ? { mine: true } : {}} data-slot="review-cards" {...common} />
+    )
   const exact = tab.exact === true || (tab.to === '/decks' && checking)
   return <Link to={tab.to} activeOptions={{ exact }} {...common} />
 }

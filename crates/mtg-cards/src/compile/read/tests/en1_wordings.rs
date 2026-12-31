@@ -49,7 +49,7 @@ const EN1_MUSICIAN: (&str, &str) = (
     "{T}: Put a music counter on target creature. If it doesn't have \"At the beginning of your upkeep, destroy this creature unless you pay {1} for each music counter on it,\" it gains that ability.",
 );
 const EN1_LEYLINE: (&str, &str) = (
-    r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"PlayerBecomesTarget":{"who":"You","by":[{"ControlledBy":"Opponents"}]}},{"BecomesTarget":{"what":[{"ControlledBy":"You"}],"by":[{"ControlledBy":"Opponents"}]}}]}},"effects":[{"DealDamage":{"to":{"ControllerOf":"Dealer"},"amount":2}}]}}"#,
+    r#"{"Triggered":{"when":{"Batch":{"AnyOf":[{"PlayerBecomesTarget":{"who":"You","by":[{"ControlledBy":"Opponents"}]}},{"BecomesTarget":{"what":[{"ControlledBy":"You"}],"by":[{"ControlledBy":"Opponents"}]}}]}},"effects":[{"DealDamage":{"to":"DealerPlayer","amount":2}}]}}"#,
     "Whenever you and/or at least one permanent you control becomes the target of a spell or ability an opponent controls, ~ deals 2 damage to that player.",
 );
 const EN1_BREAKTHROUGH: (&str, &str) = (

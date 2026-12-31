@@ -1,4 +1,4 @@
-// Goal: the boss-mode split shares the table's height by what each board draws: the rows add up to the room, a board with more permanents gets more, the boss's side stays under its cap and its cards under the heroes' (the boss's own board at 60 % of your card or more where its minions hold the side at the floor), the boss's side without permanents keeps the room of its first ones, an ally's or an idle own board without permanents is one line, a hand that will fill an empty board keeps your row, your pod column is held whole where the room allows, and a room too small for boards leaves the allies a strip of tiles; the boss's side starts its lanes from shares by what each shows and widens the boss's board for its card, its minions whole in the rest, your card held as large as beside allies at their share; the hand dock of a seat with nothing to play is a slim bar in boss mode only.
+// Goal: the boss-mode split shares the table's height by what each board draws: the rows add up to the room, a board with more permanents gets more, the boss's side stays under its cap and its cards under the heroes' (the boss's own board at 60 % of your card or more where its minions hold the side at the floor), the boss's side without permanents keeps the room of its first ones, an ally's or an idle own board without permanents is one line, a hand that will fill an empty board keeps your row, your pod column is held whole where the room allows, and a room too small for boards leaves the allies a strip of tiles, one line high where your board would lose its band of cards; the boss's side starts its lanes from shares by what each shows and widens the boss's board for its card, its minions whole in the rest, your card held as large as beside allies at their share; the hand dock of a seat with nothing to play is a slim bar in boss mode only.
 import { describe, expect, it } from 'vitest'
 import {
   ALLY_LINE_PX,
@@ -12,6 +12,7 @@ import {
   MINION_LINE_PX,
   MINION_ROWS_PX,
   minionOneRow,
+  OWN_BAND_PX,
   OWN_LINE_PX,
   OWN_POD_PX,
   allyLeast,
@@ -37,6 +38,7 @@ import {
   BOSS_SPAN,
   HAND_SLIM_PX,
   POD_COLUMN_PX,
+  TILE_LINE_PX,
   ZONE_GAP_PX,
   gridRows,
   planTable,
@@ -180,13 +182,26 @@ describe('splitBoss', () => {
     expect(waiting.band).toBeLessThan(idle.band)
   })
 
+  // Two and three heroes of a low window: a phone on its side, a laptop zoomed to 200 %.
+  it.each([200, 230, 260, 300])(
+    'in a room of %i px your board keeps a band of cards before the others draw more than a line of tiles',
+    (room) => {
+      for (const allies of [[10], [20, 20]]) {
+        const split = splitBoss(input({ room, boss: 20, allies, own: 20 }))
+        const yours = split.own - split.band - 8
+        expect(yours).toBeGreaterThanOrEqual(Math.min(OWN_BAND_PX, split.own - 8 - TILE_LINE_PX) - 1e-6)
+        expect(split.band === TILE_LINE_PX || yours >= OWN_BAND_PX).toBe(true)
+      }
+    },
+  )
+
   it.each([200, 260, 340])(
     'squeezes into a room of %i px: boss capped, allies a strip, nothing over the room',
     (room) => {
       const split = splitBoss(input({ room, boss: 40, allies: [20, 20], own: 30 }))
       expect(split.opponents + split.own).toBeCloseTo(room, 5)
       expect(split.opponents).toBeLessThanOrEqual(room * BOSS_SIDE_MOST + 1e-6)
-      expect(split.band === ALLY_STRIP_PX || split.band >= ALLY_ROW_MIN_PX).toBe(true)
+      expect([TILE_LINE_PX, ALLY_STRIP_PX].includes(split.band) || split.band >= ALLY_ROW_MIN_PX).toBe(true)
       expect(split.heroCard).toBe(0)
     },
   )

@@ -43,6 +43,20 @@ describe('stepWords', () => {
       'Card 4',
       'Sacrifice a creature. Card 4',
     ],
+    [
+      'counters of two permanents',
+      {
+        Counters: {
+          counters: [
+            { on: 1, counter: '+1/+1', count: 2 },
+            { on: 2, counter: { Other: 'stun' }, count: 1 },
+          ],
+          text: 'Remove 3 counters.',
+        },
+      },
+      '2 +1/+1 from Card 1, 1 stun from Card 2',
+      'Remove 3 counters. 2 +1/+1 from Card 1, 1 stun from Card 2',
+    ],
     ['no card', { Cards: { cards: [], text: '' } }, 'No card', 'No card'],
     [
       'shares',

@@ -6,10 +6,11 @@ use std::borrow::Cow;
 use mtg_cards::refs::{
     AbilityKind, Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable,
 };
-use mtg_cards::value::{Amount, CastWay};
+use mtg_cards::value::{Amount, CastWay, Cmp, StatKind};
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
+use super::in_turn::{Chain, List, Read, Search, apart_from, reads_of};
 use super::{Choice, Choices, Target};
 use crate::abilities::Cause;
 use crate::answers::Outcome;
@@ -38,8 +39,10 @@ fn before_x(spec: &TargetSpec) -> TargetSpec {
     }
 }
 
-/// The most choices of earlier targets [`unmet_in_turn`] tries before it takes the specifications for met.
-const TRIED: usize = 64;
+/// The most lists of targets [`unmet_in_turn`] works out before it takes the specifications for met.
+const LISTS: usize = 1 << 11;
+/// The most targets it tries.
+const TRIED: usize = 1 << 16;
 
 /// The first of `specs` that no choice of the targets before it can meet, `x` being the X announced, if it is (CR 601.2c):
 /// one with too few legal targets, or one that asks for another target, or one that shares something with an earlier
@@ -60,8 +63,7 @@ pub(crate) fn unmet_in_turn(
         relaxed = specs.iter().map(before_x).collect();
         &relaxed
     };
-    let options = |index: usize, earlier: Option<&[Vec<Target>]>| {
-        let spec = specs.get(index)?;
+    let options = |spec: &TargetSpec, index: usize, earlier: Option<&[Vec<Target>]>| {
         options_for(
             state,
             source,
@@ -82,7 +84,8 @@ pub(crate) fn unmet_in_turn(
         let told = specs
             .get(*index)
             .and_then(|spec| can_be_met(state, source, controller, spec, cause, x, by));
-        let listed = || options(*index, None).is_some();
+        let listed =
+            || (specs.get(*index)).is_some_and(|spec| options(spec, *index, None).is_some());
         debug_assert!(told.is_none_or(|met| met == listed()), "{specs:?}");
         !told.unwrap_or_else(listed)
     };
@@ -91,42 +94,45 @@ pub(crate) fn unmet_in_turn(
     }
     let last = specs
         .iter()
-        .rposition(|spec| without_earlier_reads(&spec.what) != spec.what)?;
-    // Each choice of the targets so far, the next specification asked with it.
-    let mut open: Vec<Vec<Vec<Target>>> = vec![Vec::new()];
-    let mut furthest = 0;
-    for _ in 0..TRIED {
-        let Some(taken) = open.pop() else {
-            return Some(furthest);
-        };
-        let at = taken.len();
-        if at > last {
-            return None;
-        }
-        furthest = furthest.max(at);
-        let Some(asked) = options(at, Some(&taken)) else {
-            continue;
-        };
-        let fewest = usize::try_from(asked.min).unwrap_or(usize::MAX);
-        let next = |chosen: Vec<Target>| {
-            let mut more = taken.clone();
-            more.push(chosen);
-            more
-        };
-        match fewest {
-            // The rest is asked with one target too, in case it is about that target.
-            0 | 1 => {
-                let one = asked.legal.iter().rev().map(|target| next(vec![*target]));
-                open.extend(one);
-                if fewest == 0 {
-                    open.push(next(Vec::new()));
-                }
-            }
-            // Which of many sets leaves enough is not looked for.
-            _ => return None,
-        }
+        .rposition(|spec| !earlier_read(spec).is_empty())?;
+    let apart: Vec<TargetSpec> = specs.iter().map(without_apart).collect();
+    let chain = InTurn {
+        state,
+        specs,
+        list: |earlier: &[Vec<Target>], index: usize| {
+            options(apart.get(index)?, index, Some(earlier))
+        },
+    };
+    Search::new(chain, last, LISTS, TRIED).dead_end(&mut Vec::new())
+}
+
+/// The specifications of one ability or mode, whose questions `list` makes.
+struct InTurn<'a, F> {
+    state: &'a GameState,
+    specs: &'a [TargetSpec],
+    list: F,
+}
+
+impl<F: Fn(&[Vec<Target>], usize) -> Option<TargetOptions>> Chain for InTurn<'_, F> {
+    fn list(&self, earlier: &[Vec<Target>], index: usize) -> Option<List> {
+        (self.list)(earlier, index).map(|options| List::of(options, false))
     }
-    None
+
+    fn reads(&self, earlier: &[Vec<Target>], index: usize) -> Vec<Read> {
+        reads_of(self.state, &self.specs[index], 0, earlier)
+    }
+
+    fn taken(&self, earlier: &[Vec<Target>], index: usize) -> Vec<Target> {
+        apart_from(&self.specs[index], 0, earlier)
+    }
+
+    fn is_read(&self, index: usize) -> bool {
+        (self.specs.iter()).any(|spec| earlier_read(spec).contains(&index))
+    }
+
+    fn is_open(&self, _: usize) -> bool {
+        false
+    }
 }
 
 /// The kind of ability that targets with `rules` (hexproof from activated and triggered abilities, CR 702.11d); `None`
@@ -222,9 +228,9 @@ pub struct TargetOptions {
     pub triggered: bool,
     /// For targets chosen for each of several players, the player each legal target belongs to, in the order of `legal`:
     /// no two targets may belong to one player. Empty for any other specification.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "crate::choose::none_listed")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<PlayerId>>", optional))]
-    pub apart: Vec<PlayerId>,
+    pub apart: Box<Vec<PlayerId>>,
     /// For a specification whose targets must share or differ in something, how; `None` for any other.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
@@ -257,11 +263,39 @@ pub struct TargetOptions {
     /// Why fewer targets are offered than the card allows; `None` when nothing is left out for the cast.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
-    pub ce7_why: Option<Ce7Fewer>,
+    pub ce7_why: Option<Box<Ce7Fewer>>,
+    /// What this specification may target but not now, because a later one of the same spell or ability would have no
+    /// legal target beside it (CR 601.2c); no answer may name one.
+    #[serde(default, skip_serializing_if = "crate::choose::none_listed")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<BarredTarget>>", optional))]
+    pub barred: Box<Vec<BarredTarget>>,
 }
 
-/// Why a spell being cast is offered fewer targets than its card allows.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// A target that cannot be chosen, because none would be left for a later target of the same spell or ability.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct BarredTarget {
+    /// The target.
+    pub target: Target,
+    /// The later target that would have no legal choice, in the words of a card: "another target creature with the
+    /// same controller".
+    pub wants: String,
+}
+
+/// What one cost modifier adds once any of its targets is chosen ("spells that target this cost {2} more").
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct Ce8Tax {
+    /// The mana it adds.
+    pub mana: u32,
+    /// The life it adds.
+    pub life: u32,
+    /// The legal targets that bring it, once for all of them together.
+    pub on: Vec<Target>,
+}
+
+/// Why a spell or ability being put on the stack is offered fewer targets than its card allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub enum Ce7Fewer {
     /// The player can pay for this many targets at most.
@@ -270,6 +304,94 @@ pub enum Ce7Fewer {
     OnlyNow,
     /// The other targets add more to the cost than the player can pay.
     Ce8Taxed,
+    /// Each target can be paid for, some of them together cannot: what they add may take this much.
+    Ce8Capped {
+        /// The most mana the taxes may add up to.
+        mana: u32,
+        /// The most life the taxes may add up to.
+        life: u32,
+        /// The taxes.
+        taxes: Vec<Ce8Tax>,
+    },
+}
+
+impl TargetOptions {
+    /// Leaves out the legal targets `keep` refuses, and what is told of each of them beside it.
+    pub(crate) fn retain(&mut self, keep: impl FnMut(&Target) -> bool) {
+        fn cut<T>(list: &mut Vec<T>, kept: &[bool]) {
+            if list.len() == kept.len() {
+                let mut at = kept.iter();
+                list.retain(|_| at.next().copied().unwrap_or(true));
+            }
+        }
+        let kept: Vec<bool> = self.legal.iter().map(keep).collect();
+        if kept.iter().all(|keep| *keep) {
+            return;
+        }
+        cut(&mut self.legal, &kept);
+        cut(&mut self.apart, &kept);
+        if let Some(together) = &mut self.together {
+            cut(&mut together.keys, &kept);
+        }
+        if let Some(total) = &mut self.total {
+            cut(&mut total.values, &kept);
+        }
+    }
+
+    /// Whether the legal target at `at` can be one of as many as must be chosen, by the rule that binds them together.
+    pub(crate) fn joins_a_set(&self, at: usize) -> bool {
+        let least = usize::try_from(self.min).unwrap_or(usize::MAX);
+        if least < 2 {
+            return true;
+        }
+        if let Some(Together { alike, keys, bits }) = &self.together
+            && let Some(key) = keys.get(at)
+        {
+            let joined = if *bits {
+                let with = |bit: u32| {
+                    keys.iter()
+                        .filter(|other| (**other >> bit) & 1 == 1)
+                        .count()
+                };
+                (0..u64::BITS).any(|bit| (key >> bit) & 1 == 1 && with(bit) >= least)
+            } else if *alike {
+                keys.iter().filter(|other| *other == key).count() >= least
+            } else {
+                keys.iter().collect::<std::collections::BTreeSet<_>>().len() >= least
+            };
+            if !joined {
+                return false;
+            }
+        }
+        let Some(Total { most, values }) = &self.total else {
+            return true;
+        };
+        let Some(own) = values.get(at) else {
+            return true;
+        };
+        let mut others: Vec<i64> = (values.iter().enumerate())
+            .filter(|(other, _)| *other != at)
+            .map(|(_, value)| i64::from(*value))
+            .collect();
+        others.sort_unstable();
+        let least_sum: i64 = others.iter().take(least - 1).sum();
+        i64::from(*own) + least_sum <= i64::from(*most)
+    }
+
+    /// Whether what `targets` add to the cost can be paid for together.
+    pub fn ce8_pays_for(&self, targets: &[Target]) -> bool {
+        let Some(Ce7Fewer::Ce8Capped { mana, life, taxes }) = self.ce7_why.as_deref() else {
+            return true;
+        };
+        let (mut more, mut lost) = (0u32, 0u32);
+        for tax in taxes {
+            if tax.on.iter().any(|target| targets.contains(target)) {
+                more = more.saturating_add(tax.mana);
+                lost = lost.saturating_add(tax.life);
+            }
+        }
+        more <= *mana && lost <= *life
+    }
 }
 
 /// An amount the targets of one specification share, each at least one (CR 601.2d).
@@ -466,6 +588,42 @@ pub(crate) fn clread23_rechecked(spec: &TargetSpec) -> Cow<'_, TargetSpec> {
         }),
         _ => Cow::Borrowed(spec),
     }
+}
+
+/// The specification without "controlled by the same player as target N" where that target is gone: a target it was
+/// chosen with stays legal, for only what has changed about itself makes it illegal (CR 608.2b).
+pub(crate) fn clj3_without_departed<'a>(
+    state: &GameState,
+    spec: &'a TargetSpec,
+    earlier: &[Vec<Target>],
+) -> Cow<'a, TargetSpec> {
+    let of_departed = |pred: &Pred| {
+        let Pred::ControlledBy(Ref::ControllerOf(of)) = pred else {
+            return false;
+        };
+        let Ref::Target(index) = &**of else {
+            return false;
+        };
+        earlier.get(usize::from(*index)).is_some_and(|set| {
+            set.iter().filter_map(|target| target.object()).any(|then| {
+                state
+                    .object(then.id)
+                    .is_none_or(|now| now.reference() != then)
+            })
+        })
+    };
+    let Targetable::Object(selector) = &spec.what else {
+        return Cow::Borrowed(spec);
+    };
+    if !selector.0.iter().any(of_departed) {
+        return Cow::Borrowed(spec);
+    }
+    let mut kept = selector.clone();
+    kept.0.retain(|pred| !of_departed(pred));
+    Cow::Owned(TargetSpec {
+        what: Targetable::Object(kept),
+        ..spec.clone()
+    })
 }
 
 /// [`legal_targets`] for an ability that triggered: what it triggered on is what "that player" in the specification
@@ -890,7 +1048,7 @@ pub(crate) fn options_for(
         can_cancel,
         wording: wording::spec(spec),
         triggered: false,
-        apart,
+        apart: Box::new(apart),
         together,
         total,
         paid: Box::default(),
@@ -898,6 +1056,7 @@ pub(crate) fn options_for(
         divide: None,
         keeps: false,
         ce7_why: None,
+        barred: Box::default(),
     })
 }
 
@@ -1003,42 +1162,266 @@ fn r377_toughness_key(state: &GameState, id: ObjectId) -> u64 {
     u64::from_ne_bytes(i64::from(toughness).to_ne_bytes())
 }
 
+/// The targets chosen before `spec`, by the place of their specification, that say what it may target.
+pub(crate) fn earlier_read(spec: &TargetSpec) -> Vec<usize> {
+    fn collect(what: &Targetable, found: &mut Vec<usize>) {
+        match what {
+            Targetable::Object(selector) => {
+                for pred in &selector.0 {
+                    earlier_targets(pred, found);
+                }
+            }
+            Targetable::Either(kinds) => kinds.iter().for_each(|kind| collect(kind, found)),
+            Targetable::Another { what, earlier } => {
+                found.extend(earlier.iter().map(|index| usize::from(*index)));
+                collect(what, found);
+            }
+            Targetable::Together { what, .. }
+            | Targetable::ChosenBy { what, .. }
+            | Targetable::AtRandom(what)
+            | Targetable::R112OpponentChooses(what) => collect(what, found),
+            _ => {}
+        }
+    }
+    let mut found = Vec::new();
+    collect(&spec.what, &mut found);
+    found
+}
+
+/// What a specification reads of a target chosen before it, besides that it is another one ([`is_apart`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum ReadOf {
+    /// Nothing.
+    Nothing,
+    /// Who controls it.
+    Controller,
+    /// Which one it is.
+    Itself,
+}
+
+/// What `spec` reads of the target of the specification at `earlier`.
+pub(crate) fn read_of(spec: &TargetSpec, earlier: usize) -> ReadOf {
+    fn of_pred(pred: &Pred, earlier: usize) -> ReadOf {
+        let here = |by: &Ref| matches!(by, Ref::Target(index) if usize::from(*index) == earlier);
+        match pred {
+            Pred::ControlledBy(Ref::ControllerOf(by)) if here(by) => ReadOf::Controller,
+            _ if names_apart(pred) => ReadOf::Nothing,
+            _ => {
+                let mut found = Vec::new();
+                earlier_targets(pred, &mut found);
+                if found.contains(&earlier) {
+                    ReadOf::Itself
+                } else {
+                    ReadOf::Nothing
+                }
+            }
+        }
+    }
+    fn of_kind(what: &Targetable, earlier: usize) -> ReadOf {
+        match what {
+            Targetable::Object(selector) => (selector.0.iter())
+                .map(|pred| of_pred(pred, earlier))
+                .max()
+                .unwrap_or(ReadOf::Nothing),
+            Targetable::Another { what, .. } => of_kind(what, earlier),
+            _ => ReadOf::Itself,
+        }
+    }
+    if earlier_read(spec).contains(&earlier) {
+        of_kind(&spec.what, earlier)
+    } else {
+        ReadOf::Nothing
+    }
+}
+
+/// Whether the predicate says "another target" than an earlier one.
+fn names_apart(pred: &Pred) -> bool {
+    matches!(pred, Pred::Not(inner) if matches!(&**inner, Pred::Is(Ref::Target(_))))
+}
+
+/// `spec` without what makes its target another one than those before it ([`is_apart`]).
+pub(crate) fn without_apart(spec: &TargetSpec) -> TargetSpec {
+    fn kind_without_apart(what: &Targetable) -> Targetable {
+        match what {
+            Targetable::Another { what, .. } => kind_without_apart(what),
+            Targetable::Object(selector) => {
+                let kept = selector.0.iter().filter(|pred| !names_apart(pred));
+                Targetable::Object(Selector(kept.cloned().collect()))
+            }
+            other => other.clone(),
+        }
+    }
+    TargetSpec {
+        what: kind_without_apart(&spec.what),
+        ..spec.clone()
+    }
+}
+
+/// The earlier targets the predicate is about, by the place of their specification, added to `found`.
+fn earlier_targets(pred: &Pred, found: &mut Vec<usize>) {
+    fn of(by: &Ref, found: &mut Vec<usize>) {
+        match by {
+            Ref::Target(index) => found.push(usize::from(*index)),
+            Ref::ControllerOf(inner)
+            | Ref::OwnerOf(inner)
+            | Ref::OrController(inner)
+            | Ref::OpponentsOf(inner)
+            | Ref::Departed(inner) => of(inner, found),
+            _ => {}
+        }
+    }
+    let mut counted = |amount: &Amount| {
+        if let Amount::Stat { of: by, .. } = amount {
+            of(by, found);
+        }
+    };
+    match pred {
+        Pred::Compare { to, .. } => counted(to),
+        Pred::Test { left, right, .. } => {
+            counted(left);
+            counted(right);
+        }
+        Pred::ControlledBy(by)
+        | Pred::OwnedBy(by)
+        | Pred::Is(by)
+        | Pred::SharesType(by)
+        | Pred::SharesTypeOf { with: by, .. }
+        | Pred::SharesSubtype(by)
+        | Pred::SharesLandType(by)
+        | Pred::SharesName(by)
+        | Pred::SharesColor(by)
+        | Pred::SharesManaValue(by)
+        | Pred::AttachedTo(by)
+        | Pred::BlockedThisTurnBy(by)
+        | Pred::Ce6BlockedThisCombatBy(by)
+        | Pred::Ce6PlayedBy(by)
+        | Pred::BlockedBy(by)
+        | Pred::Blocks(by) => of(by, found),
+        Pred::Not(inner) => earlier_targets(inner, found),
+        Pred::AnyOf(either) | Pred::R117AllOf(either) => {
+            for pred in either {
+                earlier_targets(pred, found);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Whether `spec` asks for another target than the one of the specification `earlier`.
+pub(crate) fn is_apart(spec: &TargetSpec, earlier: usize) -> bool {
+    fn kind_is_apart(what: &Targetable, earlier: usize) -> bool {
+        let named = |index: &u8| usize::from(*index) == earlier;
+        match what {
+            Targetable::Another {
+                what,
+                earlier: from,
+            } => from.iter().any(named) || kind_is_apart(what, earlier),
+            Targetable::Object(selector) => selector.0.iter().any(|pred| {
+                matches!(pred, Pred::Not(inner)
+                    if matches!(&**inner, Pred::Is(Ref::Target(index)) if named(index)))
+            }),
+            _ => false,
+        }
+    }
+    kind_is_apart(&spec.what, earlier)
+}
+
+/// Whether the predicate is about an earlier target.
+fn reads_earlier(pred: &Pred) -> bool {
+    let mut found = Vec::new();
+    earlier_targets(pred, &mut found);
+    !found.is_empty()
+}
+
+/// What `spec` asks for in the words of a card, with how it hangs on the targets before it: "another target creature
+/// with the same controller".
+pub(crate) fn wanted_words(spec: &TargetSpec) -> String {
+    let mut words = spec_words(spec);
+    let mut kinds = vec![&spec.what];
+    let mut preds: Vec<&Pred> = Vec::new();
+    while let Some(kind) = kinds.pop() {
+        match kind {
+            Targetable::Object(selector) => preds.extend(&selector.0),
+            Targetable::Either(either) => kinds.extend(either),
+            Targetable::Another { what, .. }
+            | Targetable::Together { what, .. }
+            | Targetable::ChosenBy { what, .. }
+            | Targetable::AtRandom(what)
+            | Targetable::R112OpponentChooses(what) => kinds.push(what),
+            _ => {}
+        }
+    }
+    let another = |pred: &&&Pred| matches!(pred, Pred::Not(inner) if matches!(**inner, Pred::Is(Ref::Target(_))));
+    if preds.iter().any(|pred| another(&pred)) && !words.contains("other ") {
+        words = match words.strip_prefix("target ") {
+            Some(rest) => format!("another target {rest}"),
+            None => words.replacen("target", "other target", 1),
+        };
+    }
+    let tie = (preds.iter())
+        .filter(|pred| !another(pred) && reads_earlier(pred))
+        .map(|pred| tie_words(pred))
+        .next();
+    words + tie.unwrap_or_default()
+}
+
+/// One more target of `spec` beside one chosen for it, in the words of a card: "another target creature controlled by the
+/// same player".
+pub(crate) fn one_more_words(spec: &TargetSpec) -> String {
+    let words = spec_words(&TargetSpec {
+        bounds: Bounds::exactly(&Amount::Fixed(1)),
+        ..spec.clone()
+    });
+    match words.strip_prefix("target ") {
+        Some(rest) => format!("another target {rest}"),
+        None => words,
+    }
+}
+
+/// How a target hangs on an earlier one through `pred`, after its noun.
+fn tie_words(pred: &Pred) -> &'static str {
+    match pred {
+        Pred::ControlledBy(Ref::ControllerOf(_)) => " with the same controller",
+        Pred::ControlledBy(Ref::OpponentsOf(_)) => " an opponent of that player controls",
+        Pred::ControlledBy(_) => " that player controls",
+        Pred::OwnedBy(Ref::ControllerOf(_)) => " its controller owns",
+        Pred::OwnedBy(_) => " that player owns",
+        Pred::SharesType(_) | Pred::SharesTypeOf { .. } => " that shares a card type with it",
+        Pred::SharesSubtype(_) => " that shares a creature type with it",
+        Pred::SharesName(_) => " with the same name",
+        Pred::SharesColor(_) => " that shares a color with it",
+        Pred::SharesManaValue(_) => " with the same mana value",
+        Pred::AttachedTo(_) => " attached to it",
+        Pred::BlockedThisTurnBy(_) | Pred::Ce6BlockedThisCombatBy(_) => " it blocked",
+        Pred::Not(inner) if matches!(**inner, Pred::SharesSubtype(_)) => {
+            " that shares no creature type with it"
+        }
+        Pred::Test {
+            op: Cmp::Le, right, ..
+        } => match right {
+            Amount::Stat {
+                stat: StatKind::Power,
+                ..
+            } => " with no more power than it",
+            Amount::Stat {
+                stat: StatKind::ManaValue,
+                ..
+            } => " with no greater mana value than it",
+            _ => " that goes with it",
+        },
+        _ => " that goes with it",
+    }
+}
+
 /// Without what reads the targets of earlier specifications, for a check made before they are chosen: a predicate
 /// about an earlier target, and "another" around a kind.
 fn without_earlier_reads(what: &Targetable) -> Targetable {
-    fn reads(by: &Ref) -> bool {
-        match by {
-            Ref::Target(_) => true,
-            Ref::ControllerOf(inner) | Ref::OwnerOf(inner) => reads(inner),
-            _ => false,
-        }
-    }
-    fn earlier(pred: &Pred) -> bool {
-        match pred {
-            Pred::ControlledBy(by)
-            | Pred::OwnedBy(by)
-            | Pred::Is(by)
-            | Pred::SharesType(by)
-            | Pred::SharesTypeOf { with: by, .. }
-            | Pred::SharesSubtype(by)
-            | Pred::SharesName(by)
-            | Pred::SharesColor(by)
-            | Pred::SharesManaValue(by)
-            | Pred::BlockedThisTurnBy(by)
-            | Pred::Ce6BlockedThisCombatBy(by)
-            | Pred::Ce6PlayedBy(by)
-            | Pred::BlockedBy(by)
-            | Pred::Blocks(by) => reads(by),
-            Pred::Not(inner) => earlier(inner),
-            _ => false,
-        }
-    }
     match what {
         Targetable::Object(selector) => Targetable::Object(Selector(
             selector
                 .0
                 .iter()
-                .filter(|pred| !earlier(pred))
+                .filter(|pred| !reads_earlier(pred))
                 .cloned()
                 .collect(),
         )),
@@ -1124,6 +1507,7 @@ pub(crate) fn answer(
     c10_dice_check_apart(options, &targets)?;
     check_together(options, &targets)?;
     check_total(options, &targets)?;
+    ce8_check_taxes(options, &targets)?;
     let count = u32::try_from(targets.len()).unwrap_or(u32::MAX);
     let wanted = if count < options.min {
         Some(options.min)
@@ -1261,8 +1645,12 @@ pub(crate) fn object_key(state: &GameState, rule: &TargetSet, id: ObjectId) -> u
         TargetSet::DifferentPowers => r4709_power_key(state, object.id()),
         TargetSet::DifferentColorSets => r6008_colors_key(state, object.id()),
         TargetSet::SameToughness => r377_toughness_key(state, object.id()),
-        // Read for the whole list at once (`share_a_type`).
-        TargetSet::SharedCreatureType => 0,
+        // Read for the whole list at once (`share_a_type`, `resolve::value::least_or_none`).
+        TargetSet::SharedCreatureType
+        | TargetSet::OneOfEachType(_)
+        | TargetSet::AllOrNone
+        | TargetSet::TotalPowerAtLeast(_)
+        | TargetSet::CardTypesAtLeast(_) => 0,
     }
 }
 
@@ -1455,6 +1843,14 @@ fn check_together(options: &TargetOptions, targets: &[Target]) -> Result<(), Eng
     Ok(())
 }
 
+/// Refuses targets that cost more together than the player can pay (CR 601.2f).
+fn ce8_check_taxes(options: &TargetOptions, targets: &[Target]) -> Result<(), EngineError> {
+    if options.ce8_pays_for(targets) {
+        return Ok(());
+    }
+    Err(IllegalAnswer::NotOffered("targets that cost more together than can be paid").into())
+}
+
 /// Refuses targets whose mana values add up to more than the options allow.
 fn check_total(options: &TargetOptions, targets: &[Target]) -> Result<(), EngineError> {
     let Some(total) = &options.total else {
@@ -1536,6 +1932,84 @@ mod tests {
     fn legal(game: &GameState, json: &str) -> Vec<String> {
         let spell = game.zone(Zone::Hand(PlayerId(0)))[0];
         describe(game, &legal_targets(game, &spec(json), spell, PlayerId(0)))
+    }
+
+    /// The options for `min` targets among as many players as the rule names keys or values for.
+    fn bound(min: u32, together: Option<Together>, total: Option<Total>) -> TargetOptions {
+        let count = (together.as_ref().map(|rule| rule.keys.len()))
+            .or(total.as_ref().map(|rule| rule.values.len()))
+            .unwrap_or(3);
+        let game = game();
+        let creatures = spec(r#"{"what":{"Object":[{"Type":"Creature"}]}}"#);
+        let mut options = options_for(
+            &game,
+            ObjectId(99),
+            PlayerId(0),
+            0,
+            &creatures,
+            false,
+            None,
+            None,
+            None,
+            &[],
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        options.legal = (0..count as u64)
+            .map(|id| Target::Player(PlayerId(id)))
+            .collect();
+        (options.min, options.max) = (min, u32::try_from(count).unwrap());
+        (options.together, options.total) = (together, total);
+        options
+    }
+
+    /// Each rule a set of targets answers to, and which of the targets some set of the fewest can hold.
+    #[rstest]
+    #[case::one_of_one_controller_is_alone(2, Some((true, false, &[1, 1, 2][..])), None, &[true, true, false])]
+    #[case::one_target_needs_no_other(1, Some((true, false, &[1, 1, 2][..])), None, &[true, true, true])]
+    #[case::three_of_one_controller(3, Some((true, false, &[1, 1, 2, 2, 2][..])), None, &[false, false, true, true, true])]
+    #[case::two_of_two_controllers(2, Some((false, false, &[1, 1, 2][..])), None, &[true, true, true])]
+    #[case::all_of_one_controller_and_two_wanted(2, Some((false, false, &[1, 1][..])), None, &[false, false])]
+    #[case::a_type_in_common(2, Some((true, true, &[0b011, 0b110, 0b1000][..])), None, &[true, true, false])]
+    #[case::within_a_total(2, None, Some((4, &[1, 2, 4][..])), &[true, true, false])]
+    #[case::a_power_below_zero_makes_room(2, None, Some((4, &[-1, 3, 5][..])), &[true, true, true])]
+    fn a_target_is_offered_where_a_set_can_hold_it(
+        #[case] min: u32,
+        #[case] together: Option<(bool, bool, &[u64])>,
+        #[case] total: Option<(u32, &[i32])>,
+        #[case] joined: &[bool],
+    ) {
+        let together = together.map(|(alike, bits, keys)| Together {
+            alike,
+            bits,
+            keys: keys.to_vec(),
+        });
+        let total = total.map(|(most, values)| Total {
+            most,
+            values: values.to_vec(),
+        });
+        let mut options = bound(min, together, total);
+        let joins: Vec<bool> = (0..options.legal.len())
+            .map(|at| options.joins_a_set(at))
+            .collect();
+        assert_eq!(joins, joined);
+        // What is told of each target goes with it when others are left out.
+        let kept: Vec<Target> = (options.legal.iter().zip(joined))
+            .filter_map(|(target, joined)| joined.then_some(*target))
+            .collect();
+        options.retain(|target| kept.contains(target));
+        assert_eq!(options.legal, kept);
+        for told in [
+            options.together.map(|rule| rule.keys.len()),
+            options.total.map(|rule| rule.values.len()),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            assert_eq!(told, kept.len());
+        }
     }
 
     #[rstest]
@@ -1717,7 +2191,7 @@ mod tests {
             can_cancel,
             wording: String::new(),
             triggered: false,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             paid: Box::default(),
@@ -1725,6 +2199,7 @@ mod tests {
             divide: None,
             keeps: false,
             ce7_why: None,
+            barred: Box::default(),
         }
     }
 

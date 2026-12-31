@@ -415,7 +415,7 @@ pub(super) fn ask(
                         can_cancel: false,
                         wording: wording::spec(spec),
                         triggered: false,
-                        apart: set.apart,
+                        apart: Box::new(set.apart),
                         together: set.together,
                         total,
                         paid: Box::default(),
@@ -423,6 +423,7 @@ pub(super) fn ask(
                         divide: None,
                         keeps,
                         ce7_why: None,
+                        barred: Box::default(),
                     }),
                 }));
             }
@@ -538,7 +539,7 @@ pub(super) fn one_to(
                         can_cancel: false,
                         wording: "the target to change".to_owned(),
                         triggered: false,
-                        apart: Vec::new(),
+                        apart: Box::default(),
                         together: None,
                         total: None,
                         paid: Box::default(),
@@ -546,6 +547,7 @@ pub(super) fn one_to(
                         divide: None,
                         keeps: false,
                         ce7_why: None,
+                        barred: Box::default(),
                     }),
                 }));
             }

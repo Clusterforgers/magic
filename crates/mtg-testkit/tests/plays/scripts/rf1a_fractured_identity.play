@@ -1,0 +1,180 @@
+=== Fractured Identity: an opponent's creature: all but its controller
+players 4
+bf 0 Plains*3; Island*2
+bf 1 Mulldrifter !p2 !t
+hand 0 Fractured Identity
+lib 0 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Fractured Identity > Mulldrifter
+settle
+zone exile Mulldrifter
+count 0 Mulldrifter 1
+count 1 Mulldrifter 0
+count 2 Mulldrifter 1
+count 3 Mulldrifter 1
+pt Mulldrifter@2 2/2
+untapped Mulldrifter@2
+size hand 0 2
+size hand 2 2
+size hand 1 0
+
+=== Fractured Identity: my own permanent: each opponent
+players 3
+bf 0 Plains*3; Island*2; Ornithopter
+hand 0 Fractured Identity
+do
+cast Fractured Identity > Ornithopter
+settle
+count 0 Ornithopter 0
+count 1 Ornithopter 1
+count 2 Ornithopter 1
+
+=== Fractured Identity: a stolen creature: its controller gets none, its owner one
+players 3
+bf 0 Plains*3; Island*2
+bf 1 Grizzly Bears
+bf 2 Control Magic !a1.0
+hand 0 Fractured Identity
+do
+count 2 Grizzly Bears 1
+cast Fractured Identity > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 1 Grizzly Bears 1
+count 2 Grizzly Bears 0
+
+=== Fractured Identity: a planeswalker and X
+players 3
+bf 0 Plains*6; Island*4
+bf 1 Karn Liberated !l1; Hangarback Walker !p3
+hand 0 Fractured Identity*2
+do
+cast Fractured Identity > Karn Liberated
+settle
+on Karn Liberated@0 loyalty 6
+on Karn Liberated@2 loyalty 6
+count 1 Karn Liberated 0
+cast Fractured Identity > Hangarback Walker
+settle
+count 0 Hangarback Walker 0
+zone exile Karn Liberated; Hangarback Walker
+
+=== Fractured Identity: a commander: moved to the command zone, the tokens come
+players 3
+commander
+cmd 1 Isamaru, Hound of Konda
+bf 1 Plains
+bf 0 Plains*3; Island*2
+hand 0 Fractured Identity
+lib 0 Forest*20
+lib 1 Forest*20
+lib 2 Forest*20
+at 1 1 Main1
+do
+cast Isamaru, Hound of Konda
+settle
+until 3.Main1
+cast Fractured Identity > Isamaru, Hound of Konda
+settle
+y
+settle
+count 0 Isamaru, Hound of Konda 1
+count 2 Isamaru, Hound of Konda 1
+count 1 Isamaru, Hound of Konda 0
+zone cmd 1 Isamaru, Hound of Konda
+
+=== Fractured Identity: a clone is copied as what it copies
+players 3
+bf 0 Plains*3; Island*2
+bf 1 Island*4; Grizzly Bears
+hand 1 Clone
+hand 0 Fractured Identity
+lib 0 Forest*20
+lib 1 Forest*20
+lib 2 Forest*20
+at 1 1 Main1
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+until 3.Main1
+cast Fractured Identity > Grizzly Bears~2
+settle
+count 0 Grizzly Bears 1
+count 1 Grizzly Bears 1
+count 2 Grizzly Bears 1
+
+=== Fractured Identity: an Aura: each new token's controller chooses what it enchants
+players 3
+bf 0 Plains*3; Island*2; Ornithopter
+bf 1 Grizzly Bears; Rancor !a1.0
+bf 2 Hill Giant; Ornithopter
+hand 0 Fractured Identity
+do
+cast Fractured Identity > Rancor
+settle
+cards Ornithopter
+settle
+ask choose-cards 2
+cards Hill Giant
+settle
+attached Rancor@0 to Ornithopter
+attached Rancor@2 to Hill Giant
+pt Hill Giant 5/3
+count 1 Rancor 0
+
+=== Fractured Identity: the target sacrificed: nothing happens
+players 3
+bf 0 Plains*3; Island*2
+bf 1 Sakura-Tribe Elder
+lib 1 Forest*3
+hand 0 Fractured Identity
+do
+cast Fractured Identity > Sakura-Tribe Elder
+pass
+act Sakura-Tribe Elder
+settle
+cards -
+settle
+count 0 Sakura-Tribe Elder 0
+count 2 Sakura-Tribe Elder 0
+zone gy 0 Fractured Identity
+
+=== Fractured Identity: a face-down creature: 2/2 without a name
+players 2
+bf 0 Plains*3; Island*2
+bf 1 Island*4
+hand 1 Unblinking Bleb
+hand 0 Fractured Identity
+lib 0 Forest*20
+lib 1 Forest*20
+at 1 1 Main1
+do
+cast Unblinking Bleb
+opt 1
+settle
+until 2.Main1
+cast Fractured Identity > ?Unblinking Bleb
+settle
+zone exile Unblinking Bleb
+event TokenCreated
+
+=== Fractured Identity: a token under an anthem is copied as it was made
+players 3
+bf 0 Plains*3; Island*2
+bf 1 Glorious Anthem; Plains*7
+hand 1 Gideon's Phalanx
+hand 0 Fractured Identity
+do
+pass
+cast Gideon's Phalanx
+settle
+pt Knight@1 3/3
+cast Fractured Identity > Knight@1
+settle
+pt Knight@0 2/2
+pt Knight@2 2/2
+count 1 Knight 3

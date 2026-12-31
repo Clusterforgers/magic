@@ -13,7 +13,7 @@ export function GameOrigin({ from, className }: { from: Origin; className?: stri
       data-slot="game-origin"
       title="Open the replay at that moment"
       className={cn(
-        'hit-area inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground',
+        'relative hit-area inline-flex min-h-6 w-fit items-center gap-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground',
         className,
       )}
     >

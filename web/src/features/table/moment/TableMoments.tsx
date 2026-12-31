@@ -76,7 +76,7 @@ function Reveal({
         className="mt-2 flex max-h-[34dvh] max-w-full flex-wrap items-start justify-center gap-2 overflow-x-hidden overflow-y-auto p-1"
       >
         {moment.cards.map((card) => (
-          <RevealTile key={card.id} card={card} width={width} />
+          <RevealTile key={card.id} card={card} width={width} seq={moment.from} />
         ))}
       </ul>
     </section>
@@ -141,7 +141,8 @@ const BOARDS = ':is([data-area="opponents"], [data-area="own"])'
  * What every seat is shown for a moment: the cards a player revealed, large, a die a player rolled, landing on its
  * result, and a coin a player flipped, landing on its side. They stand at the top of the table for `momentMs`, never
  * take the pointer outside their own panel (the table stays playable under them), and go with a click on Dismiss or
- * Escape, on a touch screen also with a press beside them. `aside` is the width of the side area, which they leave free: a question may stand there. Under reduced motion
+ * Escape, on a touch screen also with a press beside them. `aside` is the width at the right they leave free, where a question may stand: the side
+ * area, and the controls of a phone on its side. Under reduced motion
  * nothing moves. The log says the same in words, so this is a way to see it, not the only one.
  */
 export function TableMoments({ aside = 0 }: { aside?: number }) {
@@ -170,6 +171,15 @@ export function TableMoments({ aside = 0 }: { aside?: number }) {
     }
     document.addEventListener('pointerdown', beside, true)
     return () => document.removeEventListener('pointerdown', beside, true)
+  }, [open, coarse, moments])
+  // With a mouse they lie beside most of the table: a press on a board is play (an attacker, a blocker), so they go once read.
+  useEffect(() => {
+    if (!open || coarse) return undefined
+    const play = (event: PointerEvent): void => {
+      if (event.target instanceof Element && event.target.closest(BOARDS) !== null) moments.playOn()
+    }
+    document.addEventListener('pointerdown', play, true)
+    return () => document.removeEventListener('pointerdown', play, true)
   }, [open, coarse, moments])
   if (!open) return null
   return (

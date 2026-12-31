@@ -33,11 +33,6 @@ pub(super) const EXCEPTIONS: &[(&str, &str, &str)] = &[
         "the primes are written out, the text says \"prime\"",
     ),
     (
-        "Release",
-        "number 5",
-        "the five sacrifices are listed one by one",
-    ),
-    (
         "Susan Foreman",
         "number two",
         "`PlaneswalkLookTwo` has the two in its name",

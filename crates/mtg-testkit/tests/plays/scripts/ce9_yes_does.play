@@ -1,0 +1,237 @@
+=== 608.2d: a counter can't be put on what has left, so nobody is asked (Quest for Pure Flame)
+players 2
+bf 0 Quest for Pure Flame; Mountain
+hand 0 Lightning Bolt
+bf 1 Forest*3
+hand 1 Krosan Grip
+do
+cast Lightning Bolt > p1
+resolve
+pass
+cast Krosan Grip > Quest for Pure Flame
+resolve
+resolve
+ask priority 0
+=== 608.2d: while it is there its controller is asked (Quest for Pure Flame)
+players 2
+bf 0 Quest for Pure Flame; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+resolve
+resolve
+ask yes-no 0
+y
+on Quest for Pure Flame quest 1
+=== 608.2d: with no hand nobody is asked for a card of it (Chrome Mox)
+players 2
+hand 0 Chrome Mox
+do
+cast Chrome Mox
+resolve
+resolve
+ask priority 0
+=== 608.2d: a hand without such a card is asked and can only say no, so the table learns nothing (Chrome Mox)
+players 2
+hand 0 Chrome Mox; Forest
+do
+cast Chrome Mox
+resolve
+resolve
+ask yes-no 0
+refuse y
+n
+ask priority 0
+=== 608.2d: a hand with one may say yes (Chrome Mox)
+players 2
+hand 0 Chrome Mox; Grizzly Bears
+do
+cast Chrome Mox
+resolve
+resolve
+ask yes-no 0
+y
+settle
+count 0 Grizzly Bears 0
+=== 608.2d: with nothing else to sacrifice nobody is asked (Heart-Piercer Manticore)
+players 2
+bf 0 Mountain*4
+hand 0 Heart-Piercer Manticore
+do
+cast Heart-Piercer Manticore
+resolve
+resolve
+ask priority 0
+=== 608.2d: an X that can only be 0 is asked and takes no yes (Galloping Lizrog)
+players 2
+bf 0 Forest*3; Island*2
+hand 0 Galloping Lizrog
+do
+cast Galloping Lizrog
+resolve
+resolve
+ask yes-no 0
+refuse y
+n
+ask priority 0
+=== 608.2d: with counters to remove the same question takes a yes (Galloping Lizrog)
+players 2
+bf 0 Forest*3; Island*2; Hill Giant !p2
+hand 0 Galloping Lizrog
+do
+cast Galloping Lizrog
+resolve
+resolve
+ask yes-no 0
+y
+=== 118.5: nobody pays {0} for what has left (Primordial Ooze)
+players 2
+at 2 1 Main1
+bf 0 Primordial Ooze
+hand 1 Lightning Bolt
+bf 1 Mountain
+do
+until 3.Upkeep
+stack 1
+pass
+cast Lightning Bolt > Primordial Ooze
+resolve
+resolve
+ask priority 0
+=== 608.2d: a pass with nothing left to sacrifice is not offered (Forbidden Ritual)
+players 2
+bf 0 Swamp*4
+hand 0 Forbidden Ritual
+do
+cast Forbidden Ritual > p1
+resolve
+cards Swamp~1
+opt Discard a card, or you lose 2 life
+n
+ask yes-no 0
+y
+cards Swamp~1
+opt Discard a card, or you lose 2 life
+n
+ask yes-no 0
+y
+cards Swamp~1
+opt Discard a card, or you lose 2 life
+n
+ask yes-no 0
+y
+opt Discard a card, or you lose 2 life
+n
+ask priority 0
+life 1 12
+=== 603.10a: an attacker that died is returned as the card it became (Rinoa, Angel Wing)
+players 2
+bf 0 Rinoa, Angel Wing; Hill Giant; Mountain*3
+hand 0 Lightning Bolt
+do
+until Att
+attack Hill Giant>1
+until Dmg
+cast Lightning Bolt > Hill Giant
+settle
+y
+settle
+count 0 Hill Giant 1
+on Hill Giant flying 1
+size gy 0 1
+=== 603.10a: one of two attackers that died comes back (Rinoa, Angel Wing)
+players 2
+bf 0 Rinoa, Angel Wing; Hill Giant; Grizzly Bears; Mountain*3
+hand 0 Volcanic Fallout
+do
+until Att
+attack Hill Giant>1; Grizzly Bears>1
+until Dmg
+cast Volcanic Fallout
+settle
+y
+settle
+count 0 Grizzly Bears 1
+=== 608.2d: an attacker whose card has left the graveyard is not offered (Rinoa, Angel Wing)
+players 2
+bf 0 Rinoa, Angel Wing; Hill Giant; Mountain*3
+bf 1 Tormod's Crypt
+hand 0 Lightning Bolt
+do
+until Att
+attack Hill Giant>1
+until Dmg
+cast Lightning Bolt > Hill Giant
+resolve
+pass
+act Tormod's Crypt > p0
+resolve
+resolve
+ask priority 0
+count 0 Hill Giant 0
+=== 701.9a: a hand without cards is discarded all the same, and "if you do" draws (Amber Gristle O'Maul)
+players 2
+bf 0 Amber Gristle O'Maul
+lib 0 Island; Island; Island
+do
+until Att
+attack Amber Gristle O'Maul>1
+resolve
+ask yes-no 0
+y
+size hand 0 1
+=== 701.9a: a hand without cards is discarded for each colour of the spell (Moonveil Regent)
+players 2
+bf 0 Moonveil Regent; Mountain
+hand 0 Lightning Bolt
+lib 0 Island; Island; Island
+do
+cast Lightning Bolt > p1
+resolve
+ask yes-no 0
+y
+size hand 0 1
+=== 608.2d: cards in hand do not bring the offer back when nothing is left to sacrifice (Forbidden Ritual)
+players 2
+bf 0 Swamp*4
+hand 0 Forbidden Ritual; Island; Island
+do
+cast Forbidden Ritual > p1
+resolve
+cards Swamp~1
+opt Discard a card, or you lose 2 life
+n
+ask yes-no 0
+y
+cards Swamp~1
+opt Discard a card, or you lose 2 life
+n
+ask yes-no 0
+y
+cards Swamp~1
+opt Discard a card, or you lose 2 life
+n
+ask yes-no 0
+y
+opt Discard a card, or you lose 2 life
+n
+ask priority 0
+life 1 12
+=== 608.2d: of two attackers that died and left the graveyard neither is offered (Rinoa, Angel Wing)
+players 2
+bf 0 Rinoa, Angel Wing; Llanowar Elves; Grizzly Bears; Mountain*3
+bf 1 Tormod's Crypt
+hand 0 Volcanic Fallout
+do
+until Att
+attack Llanowar Elves>1; Grizzly Bears>1
+until Dmg
+cast Volcanic Fallout
+resolve
+pass
+act Tormod's Crypt > p0
+resolve
+resolve
+ask priority 0
+count 0 Llanowar Elves 0
+count 0 Grizzly Bears 0

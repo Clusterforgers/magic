@@ -40,6 +40,28 @@ describe('createReadsApi', () => {
     ])
   })
 
+  it('reads the share of the week, and passes a card as a PUT of its hash that answers nothing', async () => {
+    const share = { cards: READ_QUEUE.cards, done: 4, week: '2026-12-28', next: '2027-01-04', judging: 0 }
+    const { api, calls } = serve((call) =>
+      call.url.endsWith('/pass') ? new Response(null, { status: 204 }) : jsonResponse(200, share),
+    )
+    expect(await api.share()).toEqual(share)
+    expect(await api.pass(ORACLE, CARD.read_hash)).toBeUndefined()
+    expect(calls.map((call) => [call.url, call.init?.method ?? 'GET', call.init?.body])).toEqual([
+      ['/api/reads/share', 'GET', undefined],
+      [`/api/reads/${ORACLE}/pass`, 'PUT', JSON.stringify({ read_hash: CARD.read_hash })],
+    ])
+  })
+
+  it.each([
+    ['no count', { cards: [], week: '2026-12-28', next: '2027-01-04', judging: 0 }],
+    ['no week', { cards: [], done: 0, next: '2027-01-04', judging: 0 }],
+    ['a card without a name', { cards: [{}], done: 0, week: 'a', next: 'b', judging: 0 }],
+  ])('refuses a share with %s as bad_response', async (_, body) => {
+    const { api } = serve(() => jsonResponse(200, body))
+    await expect(api.share()).rejects.toMatchObject({ code: 'bad_response' })
+  })
+
   it.each([
     ['a state that is no word', { ...CARD, state: 'maybe' }],
     [

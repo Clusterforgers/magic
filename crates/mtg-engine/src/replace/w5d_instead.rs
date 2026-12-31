@@ -269,7 +269,7 @@ impl Pass<'_> {
         if matches!(by, ReplaceBy::Plus(_)) {
             return self.ep21_plus(at, candidate, effects, unit, applied);
         }
-        if matches!(by, ReplaceBy::PreventAnd(_)) {
+        if matches!(by, ReplaceBy::PreventAnd(_) | ReplaceBy::PreventedAnd(_)) {
             self.w9c_prevent_and(at, candidate, effects, applied);
             return None;
         }

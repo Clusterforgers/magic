@@ -2,6 +2,7 @@
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
+import type { PlayState } from '@/play/store'
 import type { ObjectId, PlayerId } from '@/protocol/generated'
 import { chosenAttacks, usePendingCombat } from './pending'
 import { attackGroups } from './plan'
@@ -44,6 +45,16 @@ export function useSeatAttacks(seat: PlayerId): SeatAttacks {
 /** Whether any attack is aimed at the seat, so that its pod or tile can wear the mark of an attacked seat. */
 export function useAttacked(seat: PlayerId): boolean {
   return useSeatAttacks(seat).groups.length > 0
+}
+
+/** The other seat a declared attack is aimed at, the lowest of several; null outside combat and while attacks are chosen. */
+export function attackedSeat(state: PlayState): PlayerId | null {
+  const combat = state.view?.combat
+  if (combat?.attackers_declared !== true) return null
+  const seats = combat.attackers.flatMap(({ target }) =>
+    'Player' in target && target.Player !== state.seat ? [target.Player] : [],
+  )
+  return seats.length === 0 ? null : Math.min(...seats)
 }
 
 /**

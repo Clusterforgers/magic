@@ -1,4 +1,4 @@
-/** The precons of an evening, read from the lists of the Delves content, and the six tables they make. */
+/** The precons of an evening, read from the lists of the Delves content, and the tables they make. */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -22,26 +22,92 @@ export function deck({ list, swap = {} }) {
   return { commanders: [commander], library: cards.map(([name, count]) => `${swap[name] ?? name}*${count}`) }
 }
 
-/** The six games: the person's deck, the three after it across, the size of the screen and the seed. */
-export const GAMES = [1400, 1400, 1400, 1280, 390, 390].map((width, index) => ({
-  id: `game-${index + 1}`,
-  size: width,
-  seed: 7401 + index,
-  decks: [0, 1, 2, 3].map((place) => DECKS[(index + place) % DECKS.length]),
-}))
+/** The heads of a duel, sixty cards each: green and red creatures against white and blue flyers and answers. */
+const DUEL = [
+  'Forest*13|Mountain*9|Evolving Wilds*2|Llanowar Elves*4|Grizzly Bears*4|Wood Elves*3|Kitchen Finks*3|Bloodbraid Elf*3|Acidic Slime*2|Lightning Bolt*4|Giant Growth*3|Prey Upon*2|Bonesplitter*2|Loxodon Warhammer*2|Garruk Wildspeaker*1|Banefire*1|Inferno Titan*2',
+  'Plains*12|Island*12|Serra Angel*4|Charming Prince*4|Flickerwisp*4|Mulldrifter*4|Reflector Mage*4|Snapcaster Mage*2|Counterspell*3|Pacifism*3|Swords to Plowshares*3|Preordain*3|Fact or Fiction*1|Wrath of God*1',
+].map((list) => ({ commanders: [], library: list.split('|') }))
+
+const precon = (from, count) =>
+  Array.from({ length: count }, (_, place) => deck(DECKS[(from + place) % DECKS.length]))
+
+/** What each kind of evening puts on the table: the decks from the person's on, and what the table itself holds. */
+export const KINDS = {
+  commander: (from) => ({ format: 'commander', seats: precon(from, 4) }),
+  duel: (from) => ({ format: 'normal', seats: [DUEL[from % 2], DUEL[(from + 1) % 2]] }),
+  // You and Cy against Bo and Di.
+  giant: (from) => ({
+    format: 'commander',
+    teams: [0, 1, 0, 1],
+    house_rules: { teams: { mode: 'two_headed_giant', seats: [0, 1, 0, 1] } },
+    seats: precon(from, 4),
+  }),
+  // You and Bo against a boss of the Warrens, as a fight of a Delve sets it up; its phases come early enough to be seen.
+  boss: (from) => ({
+    format: 'commander',
+    teams: [0, 0, 1],
+    names: ['Ana', 'Bo', 'Vex'],
+    house_rules: { teams: { mode: 'shared_turns', seats: [0, 0, 1] } },
+    seats: [
+      ...precon(from, 2),
+      {
+        ...deck({ list: 'fdc-wretched-ranks' }),
+        life: 55,
+        boss: {
+          innate: 'vex_bonecalling_ii',
+          modifier: 'overflowing_mana',
+          phases: [
+            ['vex_grave_tide', 4],
+            ['vex_bone_storm', 8],
+          ],
+        },
+      },
+    ],
+  }),
+}
+
+/** The height of a screen by its width; the last two are a phone, upright and on its side. */
+export const HEIGHTS = { 1400: 900, 1280: 720, 390: 844, 844: 390 }
+
+/** Six Commander games, then each kind of evening at each size: the kind, the size, the seed and whose deck is first. */
+export const GAMES = [
+  ...[1400, 1400, 1400, 1280, 390, 390].map((size, index) => ({
+    id: `game-${index + 1}`,
+    kind: 'commander',
+    size,
+    seed: 7401 + index,
+    from: index,
+  })),
+  ...['commander', 'duel', 'giant', 'boss'].flatMap((kind, at) =>
+    [1400, 390, 844].map((size, index) => ({
+      id: `${kind}-${size}`,
+      kind,
+      size,
+      seed: 7501 + 10 * at + index,
+      from: index,
+    })),
+  ),
+]
 
 /** Who sits where; the first is the person. */
 export const NAMES = ['Ana', 'Bo', 'Cy', 'Di']
 
-/** The body of `POST /table` before the records are added: you and three bots at the server's own level. */
-export const tableOf = (game) => ({
-  seed: game.seed,
-  format: 'commander',
-  opening: true,
-  shuffled: true,
-  seats: game.decks.map((one, index) => ({
-    name: NAMES[index],
-    ...deck(one),
-    ...(index === 0 ? {} : { bot: 'normal' }),
-  })),
-})
+/** The seats across from the person: everybody else, or the other team. */
+export const foesOf = ({ teams, seats }) =>
+  seats.map((_, seat) => seat).filter((seat) => (teams === undefined ? seat !== 0 : teams[seat] !== teams[0]))
+
+/** The body of `POST /table` before the records are added: you and bots at the server's own level. */
+export const tableOf = (game) => {
+  const { teams: _, names = NAMES, seats, ...table } = KINDS[game.kind](game.from)
+  return {
+    ...table,
+    seed: game.seed,
+    opening: true,
+    shuffled: true,
+    seats: seats.map((one, index) => ({
+      name: names[index],
+      ...one,
+      ...(index === 0 ? {} : { bot: 'normal' }),
+    })),
+  }
+}

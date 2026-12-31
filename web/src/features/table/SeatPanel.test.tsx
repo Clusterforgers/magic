@@ -178,6 +178,15 @@ describe.each(VARIANTS)('the %s pod', (variant) => {
     expect(panel('Bo')).toHaveTextContent(text)
   })
 
+  it.each([
+    [1, 'Bo', variant === 'panel'],
+    [0, 'Alice (you)', false],
+  ])('leaves the line of seat %i to the strip where a low column would cut it', (seat, name, gone) => {
+    show(seat, (view) => (view.stage = 'Mulligan'), variant)
+    const line = must(panel(name).querySelector('[data-slot="mulligan"]'))
+    expect(line.classList.contains('low:sr-only')).toBe(gone)
+  })
+
   it('shows no mulligan line once turns are being played', () => {
     show(
       1,

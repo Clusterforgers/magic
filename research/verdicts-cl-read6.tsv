@@ -1,3 +1,4 @@
+number	slug	verdict	fault	fixed
 451	mardu_siegebreaker	edge	tokens are made one opponent at a time	fixed
 452	orcrist_goblin_cleaver	right		Verified
 453	breaching_dragonstorm	edge	reads the mana value of the card, not of the spell cast	fixed

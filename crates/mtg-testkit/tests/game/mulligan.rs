@@ -215,13 +215,19 @@ fn all_players_declare_before_any_mulligan_happens() -> Result<(), ScriptError> 
     // The two mulliganers are asked again, in turn order; the keeper is not.
     let (seat, _, taken, _) = mulligan_decision(&driver)?;
     assert_eq!((seat, taken), (order[0], 1));
+    // The first mulligan of a table of three is free (CR 103.5c): the hand kept after it bottoms no card.
     decide(&mut driver, MulliganChoice::Keep)?;
-    let DecisionKind::BottomCards(_) = &driver.decision()?.kind else {
+    let (seat, _, taken, _) = mulligan_decision(&driver)?;
+    assert_eq!((seat, taken), (order[2], 1));
+    decide(&mut driver, MulliganChoice::Mulligan)?;
+    decide(&mut driver, MulliganChoice::Keep)?;
+    let DecisionKind::BottomCards(options) = &driver.decision()?.kind else {
         return Err(ScriptError::UnexpectedDecision {
             wanted: "bottom-cards",
             got: "other".into(),
         });
     };
+    assert_eq!(options.count, 1, "the second costs one");
     Ok(())
 }
 

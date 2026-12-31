@@ -1,0 +1,71 @@
+=== 604.3, 613.4c: Carrion Grub grows as a draw makes Maro in the graveyard greater
+players 2
+bf 0 Carrion Grub; Island
+gy 0 Maro
+hand 0 Opt; Forest
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pt Carrion Grub 2/5
+cast Opt
+pt Carrion Grub 1/5
+settle
+scry
+settle
+pt Carrion Grub 2/5
+until 3.Main1
+pt Carrion Grub 3/5
+
+=== 604.3, 613.4c: Carrion Grub follows the life total Serra Avatar in the graveyard counts
+players 2
+bf 0 Carrion Grub
+bf 1 Mountain
+gy 0 Serra Avatar
+hand 1 Lightning Bolt
+do
+pt Carrion Grub 20/5
+pass
+cast Lightning Bolt
+target p0
+settle
+life 0 17
+pt Carrion Grub 17/5
+
+=== 604.3, 613.4c: Carrion Grub follows the lands Molimo in the graveyard counts
+players 2
+bf 0 Carrion Grub; Forest*2
+gy 0 Molimo, Maro-Sorcerer
+hand 0 Forest
+do
+pt Carrion Grub 2/5
+land Forest
+pt Carrion Grub 3/5
+
+=== 604.3, 613.4c: Coram grows as each draw makes a Maro in any graveyard greater
+players 2
+bf 0 Coram, the Undertaker
+gy 1 Maro
+hand 1 Forest*5
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pt Coram, the Undertaker 5/5
+until 2.Main1
+pt Coram, the Undertaker 6/5
+
+=== 604.3, 613.4c: a Maro whose card in hand is given flash counts the cards in hand after a draw
+players 2
+bf 0 Teferi, Mage of Zhalfir; Island
+hand 0 Maro; Opt; Forest
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pt hand:Maro 3/3
+cast Opt
+pt hand:Maro 2/2
+settle
+scry
+settle
+pt hand:Maro 3/3
+until 3.Main1
+pt hand:Maro 4/4

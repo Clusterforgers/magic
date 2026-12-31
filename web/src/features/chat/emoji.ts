@@ -1,5 +1,6 @@
 /** The emoji and symbols of the chat by name (docs/chat.md): the list, the search and what a name becomes in the box. */
 import { useEffect, useState } from 'react'
+import { comeThrough } from '@/lib/newPage'
 
 /** One entry of the list: what goes into the box, its name first and the words that find it. */
 export interface Emoji {
@@ -82,15 +83,22 @@ export function loadEmoji(): Promise<EmojiBook | null> {
   return loading
 }
 
+/** The list, or a failure to try again. */
+const wantEmoji = (): Promise<EmojiBook> =>
+  loadEmoji().then((list) => list ?? Promise.reject(new Error('the emoji did not load')))
+
 /** The list once `wanted` has been true; null until it is loaded. */
 export function useEmoji(wanted: boolean): EmojiBook | null {
   const [found, setFound] = useState(book)
   useEffect(() => {
     if (!wanted || found !== null) return undefined
     let live = true
-    void loadEmoji().then((loaded) => {
-      if (live) setFound(loaded)
-    })
+    comeThrough(wantEmoji).then(
+      (loaded) => {
+        if (live) setFound(loaded)
+      },
+      () => undefined,
+    )
     return () => {
       live = false
     }

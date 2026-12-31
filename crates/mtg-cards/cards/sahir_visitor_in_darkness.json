@@ -16,6 +16,15 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
+            "if": {
+              "AtTrigger": {
+                "Compare": {
+                  "left": { "Count": ["This", { "In": "Command" }] },
+                  "op": "Ge",
+                  "right": 1
+                }
+              }
+            },
             "from": "Command",
             "effects": [{ "DealDamage": { "to": "You", "amount": 1 } }]
           }

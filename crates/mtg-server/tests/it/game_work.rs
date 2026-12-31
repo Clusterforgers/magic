@@ -100,8 +100,8 @@ impl FormatRules for Braked {
     fn validate_deck(&self, deck: &[Arc<CardDefinition>]) -> Result<(), DeckError> {
         Normal.validate_deck(deck)
     }
-    fn mulligan_rule(&self) -> MulliganRule {
-        Normal.mulligan_rule()
+    fn mulligan_rule(&self, player_count: usize) -> MulliganRule {
+        Normal.mulligan_rule(player_count)
     }
     fn skips_first_draw(&self, player_count: usize) -> bool {
         Normal.skips_first_draw(player_count)

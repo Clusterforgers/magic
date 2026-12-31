@@ -12,7 +12,7 @@
           "Replacement": {
             "when": { "Damage": { "to": "This" } },
             "by": {
-              "PreventAnd": [
+              "PreventedAnd": [
                 {
                   "Reflexive": {
                     "targets": [

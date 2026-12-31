@@ -14,7 +14,7 @@
                 "Shield": {
                   "when": { "Damage": { "to": "You", "combat": true } },
                   "by": {
-                    "PreventAnd": [
+                    "PreventedAnd": [
                       {
                         "CreateToken": {
                           "token": {

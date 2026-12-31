@@ -1,15 +1,20 @@
-//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, and always by its own stop; the reference rule of the testkit says the same.
+//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, and always by its own stop; an ability for mana and {T} that would act on each of a set that holds nothing is no reason to ask either, and one that finds something, costs more or does more is; nor is an ability that matters in combat alone, at a spell in a main phase of anybody's turn, unless the spell asks for power, takes the source or the mana, a trigger hears the ability or it does more, and the combat asks about it; the reference rule of the testkit says the same.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
-use mtg_cards::ability::Ability;
+use mtg_cards::ability::{Ability, Activators, Timing};
+use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::effect::Effect;
-use mtg_cards::refs::{Pred, Ref, Selector};
+use mtg_cards::keyword::Keyword;
+use mtg_cards::modify::{Duration, Modification};
+use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
+use mtg_cards::trigger::TriggerPattern;
+use mtg_cards::value::{Amount, Cmp, StatKind};
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 use mtg_engine::turn::Step;
 use mtg_protocol::{Stop, StopSide};
-use mtg_testkit::cards::{cost, creature, damage, draw, forest, gain_life, instant};
+use mtg_testkit::cards::{cost, creature, damage, draw, forest, free_creature, gain_life, instant};
 use mtg_testkit::windows::asks as reference;
 use mtg_testkit::{Driver, Scenario, ready};
 use rstest::rstest;
@@ -153,6 +158,266 @@ fn an_attack_stops_a_seat_that_can_act_once_and_never_for_a_draw_that_waits(
 ) {
     let driver = attacked(seats, target, life, trick, step);
     assert_eq!(judged(&driver, &Stops::new(seats)), expected);
+}
+
+/// Puts a +1/+1 counter on each permanent of the type `kind`.
+fn grow(kind: CardType) -> Effect {
+    Effect::PutCounters {
+        on: all(kind),
+        counter: mtg_cards::value::CounterKind::plus_one(),
+        count: mtg_cards::value::Amount::one(),
+    }
+}
+
+/// Changes each permanent of the type `kind` by `change` until end of turn.
+fn change(kind: CardType, change: Modification) -> Effect {
+    Effect::Continuous {
+        affected: all(kind),
+        mods: vec![change],
+        duration: Duration::UntilEndOfTurn,
+    }
+}
+
+#[rstest]
+#[case::counters_on_none(vec![CostItem::Tap], vec![grow(CardType::Creature)], CardType::Artifact, Dwell)]
+#[case::a_keyword_for_none(vec![CostItem::Tap], vec![change(CardType::Creature, Modification::AddKeyword(Keyword::Haste))], CardType::Artifact, Dwell)]
+#[case::both_for_none(vec![CostItem::Tap], vec![grow(CardType::Creature), change(CardType::Creature, Modification::AddKeyword(Keyword::Haste))], CardType::Artifact, Dwell)]
+#[case::one_of_two_finds_something(vec![CostItem::Tap], vec![grow(CardType::Creature), grow(CardType::Land)], CardType::Artifact, Ask)]
+#[case::a_rule_for_those_that_come(vec![CostItem::Tap], vec![change(CardType::Creature, Modification::CantBlock)], CardType::Artifact, Ask)]
+#[case::it_does_more(vec![CostItem::Tap], vec![grow(CardType::Creature), gain_life(1)], CardType::Artifact, Ask)]
+#[case::it_gives_itself_up(vec![CostItem::SacrificeSelf], vec![grow(CardType::Creature)], CardType::Artifact, Ask)]
+#[case::it_pays_life(vec![CostItem::PayLife(mtg_cards::value::Amount::one())], vec![grow(CardType::Creature)], CardType::Artifact, Ask)]
+#[case::a_creature_that_taps(vec![CostItem::Tap], vec![grow(CardType::Planeswalker)], CardType::Creature, Ask)]
+fn an_ability_that_would_do_nothing_is_no_reason_to_ask(
+    #[case] costs: Vec<CostItem>,
+    #[case] effects: Vec<Effect>,
+    #[case] source: CardType,
+    #[case] expected: Verdict,
+    #[values(false, true)] beside_a_draw: bool,
+) {
+    let mut card = CardDefinition::new("Engine").with_type(source);
+    if source == CardType::Creature {
+        card = card.with_power_toughness(1, 1);
+    }
+    let card = card.with_rules(Ability::Activated {
+        cost: Cost(costs),
+        timing: Timing::Instant,
+        condition: None,
+        limit: None,
+        by: Activators::Controller,
+        from: ZoneKind::Battlefield,
+        uncopiable: false,
+        targets: Vec::new(),
+        effects,
+    });
+    let mut board = vec![ready(Arc::new(card)), ready(forest())];
+    if beside_a_draw {
+        board.push(ready(mind_stone()));
+    }
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(2, 0, Step::Main1)
+            .hand(0, [spell(vec![gain_life(3)])])
+            .library(1, [forest(), forest()])
+            .battlefield(1, board),
+    )
+    .unwrap();
+    driver.cast("Foe Spell").unwrap();
+    driver.pass().unwrap();
+    assert_eq!(driver.decision().unwrap().player, ME);
+    assert_eq!(judged(&driver, &Stops::new(2)), expected);
+}
+
+/// Gives `affected` these changes until end of turn.
+fn until_end_of_turn(affected: Ref, mods: Vec<Modification>) -> Effect {
+    Effect::Continuous {
+        affected,
+        mods,
+        duration: Duration::UntilEndOfTurn,
+    }
+}
+
+fn pump(power: i32, toughness: i32) -> Modification {
+    Modification::ModifyPT {
+        power: Amount::Fixed(power),
+        toughness: Amount::Fixed(toughness),
+    }
+}
+
+/// A creature with "`costs`: it gets `mods` until end of turn" and `more` rules.
+fn fighter(
+    costs: Vec<CostItem>,
+    mods: Vec<Modification>,
+    more: Vec<Ability>,
+) -> Arc<CardDefinition> {
+    let mut card = CardDefinition::new("Fighter")
+        .with_type(CardType::Creature)
+        .with_power_toughness(3, 3)
+        .with_rules(Ability::Activated {
+            cost: Cost(costs),
+            timing: Timing::Instant,
+            condition: None,
+            limit: None,
+            by: Activators::Controller,
+            from: ZoneKind::Battlefield,
+            uncopiable: false,
+            targets: Vec::new(),
+            effects: vec![until_end_of_turn(Ref::This, mods)],
+        });
+    for rules in more {
+        card = card.with_rules(rules);
+    }
+    Arc::new(card)
+}
+
+fn one_mana() -> Vec<CostItem> {
+    vec![CostItem::Mana("{1}".parse().unwrap())]
+}
+
+/// Destroys each creature whose power compares so with `power`.
+fn destroy_by_power(op: Cmp, power: i32) -> Effect {
+    let stat = StatKind::Power;
+    let to = Amount::Fixed(power);
+    Effect::Destroy {
+        what: Ref::Each(Selector(vec![
+            Pred::Type(CardType::Creature),
+            Pred::Compare { stat, op, to },
+        ])),
+        regenerate: true,
+        bind: None,
+    }
+}
+
+/// The spell of seat 0 with `effects` waits in the main phase `step` of `active`, with `board` on seat 1's side.
+fn at_a_spell(
+    active: usize,
+    step: Step,
+    effects: Vec<Effect>,
+    board: Vec<Arc<CardDefinition>>,
+) -> Driver {
+    let mut driver = Driver::from_scenario(
+        Scenario::new(3)
+            .at(4, active, step)
+            .hand(0, [spell(effects)])
+            .library(1, [forest(), forest()])
+            .battlefield(1, board.into_iter().map(ready)),
+    )
+    .unwrap();
+    while driver.decision().unwrap().player != PlayerId(0) {
+        driver.pass().unwrap();
+    }
+    driver.cast("Foe Spell").unwrap();
+    while driver.decision().unwrap().player != ME {
+        driver.pass().unwrap();
+    }
+    assert_eq!(driver.state().stack().len(), 1);
+    driver
+}
+
+#[rstest]
+#[case::power(one_mana(), vec![pump(1, 0)], Dwell)]
+#[case::first_strike(one_mana(), vec![Modification::AddKeyword(Keyword::FirstStrike)], Dwell)]
+#[case::cant_be_blocked(one_mana(), vec![Modification::CantBeBlocked], Dwell)]
+#[case::power_and_trample(one_mana(), vec![pump(2, 0), Modification::AddKeyword(Keyword::Trample)], Dwell)]
+#[case::haste_with_no_use_for_it(one_mana(), vec![Modification::AddKeyword(Keyword::Haste)], Dwell)]
+#[case::toughness_saves_it(one_mana(), vec![pump(1, 1)], Ask)]
+#[case::less_power(one_mana(), vec![pump(-1, 0)], Ask)]
+#[case::hexproof_saves_it(one_mana(), vec![Modification::AddKeyword(Keyword::Hexproof)], Ask)]
+#[case::flying_blocks(one_mana(), vec![Modification::AddKeyword(Keyword::Flying)], Ask)]
+#[case::it_gives_itself_up(vec![CostItem::SacrificeSelf], vec![pump(1, 0)], Ask)]
+#[case::it_pays_life(vec![CostItem::PayLife(Amount::one())], vec![pump(1, 0)], Ask)]
+fn an_ability_for_combat_alone_is_no_reason_to_ask_in_a_main_phase(
+    #[case] costs: Vec<CostItem>,
+    #[case] mods: Vec<Modification>,
+    #[case] expected: Verdict,
+    #[values((0, Step::Main1), (0, Step::Main2), (2, Step::Main1), (1, Step::Main1), (1, Step::Main2))]
+    at: (usize, Step),
+    #[values(false, true)] beside_a_draw: bool,
+) {
+    let mut board = vec![fighter(costs, mods, Vec::new()), forest()];
+    if beside_a_draw {
+        board.push(mind_stone());
+        board.push(forest());
+    }
+    let driver = at_a_spell(at.0, at.1, vec![gain_life(3)], board);
+    assert_eq!(judged(&driver, &Stops::new(3)), expected);
+}
+
+#[rstest]
+#[case::nothing_to_do_with_it(vec![gain_life(3)], Dwell)]
+#[case::it_is_destroyed(vec![destroy(CardType::Creature)], Ask)]
+#[case::its_mana_is_destroyed(vec![destroy(CardType::Land)], Ask)]
+#[case::small_creatures_are_destroyed(vec![destroy_by_power(Cmp::Le, 3)], Ask)]
+#[case::large_creatures_are_destroyed(vec![destroy_by_power(Cmp::Ge, 4)], Ask)]
+#[case::an_outcome_that_is_open(vec![draw(1)], Ask)]
+fn what_the_spell_does_to_the_fighter_keeps_the_question(
+    #[case] effects: Vec<Effect>,
+    #[case] expected: Verdict,
+    #[values(0, 1)] active: usize,
+) {
+    let board = vec![fighter(one_mana(), vec![pump(1, 0)], Vec::new()), forest()];
+    let driver = at_a_spell(active, Step::Main1, effects, board);
+    assert_eq!(judged(&driver, &Stops::new(3)), expected);
+}
+
+#[rstest]
+#[case::a_trigger_hears_the_target(TriggerPattern::BecomesTarget { what: Selector::this(), by: Selector(Vec::new()) }, Ask)]
+#[case::a_trigger_hears_the_ability(TriggerPattern::W11cCrime { who: Ref::You }, Ask)]
+#[case::a_trigger_hears_something_else(TriggerPattern::SpellCast { what: Selector(Vec::new()), by: Ref::You }, Dwell)]
+fn a_trigger_that_hears_the_ability_keeps_the_question(
+    #[case] when: TriggerPattern,
+    #[case] expected: Verdict,
+) {
+    let trigger = mtg_testkit::trigger_cards::trigger(when, vec![gain_life(1)]);
+    let board = vec![
+        fighter(one_mana(), vec![pump(1, 0)], vec![trigger]),
+        forest(),
+    ];
+    let driver = at_a_spell(0, Step::Main1, vec![gain_life(3)], board);
+    assert_eq!(judged(&driver, &Stops::new(3)), expected);
+}
+
+#[rstest]
+#[case::steel_hellkite("Steel Hellkite", 0, 3)]
+#[case::rogues_passage("Rogue's Passage", 0, 4)]
+#[case::whirler_rogue("Whirler Rogue", 2, 0)]
+fn the_cards_that_stopped_players_for_nothing_do_so_no_more(
+    #[case] name: &str,
+    #[case] stones: usize,
+    #[case] lands: usize,
+    #[values(0, 1)] active: usize,
+) {
+    let mut board = vec![
+        mtg_testkit::corpus::card(name).unwrap(),
+        free_creature("Bear", 2, 2),
+    ];
+    board.extend(vec![mtg_testkit::corpus::card("Sol Ring").unwrap(); stones]);
+    board.extend(vec![forest(); lands]);
+    let driver = at_a_spell(active, Step::Main1, vec![gain_life(3)], board);
+    let decision = driver.decision().unwrap();
+    assert!(matches!(&decision.kind, mtg_engine::DecisionKind::Priority(o) if o.can_act));
+    assert_eq!(judged(&driver, &Stops::new(3)), Dwell, "{name}");
+}
+
+/// The attack that follows asks the seat that let the main phase go.
+#[rstest]
+#[case::it_is_attacked(1, Step::DeclareAttackers)]
+#[case::another_is_attacked(2, Step::DeclareBlockers)]
+fn the_combat_asks_about_the_ability(#[case] target: usize, #[case] step: Step) {
+    let board = vec![fighter(one_mana(), vec![pump(1, 0)], Vec::new()), forest()];
+    let mut driver = Driver::from_scenario(
+        Scenario::new(3)
+            .at(4, 0, Step::Main1)
+            .battlefield(0, [ready(creature("Raider", 0, &[], 3, 3))])
+            .battlefield(1, board.into_iter().map(ready)),
+    )
+    .unwrap();
+    driver.pass_until(Step::DeclareAttackers).unwrap();
+    driver.attack(&[("Raider", target)]).unwrap();
+    while driver.state().turn().step() != step || driver.decision().unwrap().player != ME {
+        driver.pass().unwrap();
+    }
+    assert_eq!(judged(&driver, &Stops::new(3)), Ask);
 }
 
 #[test]

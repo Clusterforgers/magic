@@ -202,6 +202,11 @@ impl<S: EventStore> GameActor<S> {
                 notices.extend(self.stops.replace(stops));
                 let mut next = running.settle(keep_unchanged, halt);
                 next.extend(running.settle_team(&self.stops, &self.yields));
+                let ahead = running.settle_ahead(keep_unchanged, &self.stops, &self.yields);
+                for (seat, at) in running.passes_made() {
+                    self.go_backs.sent(seat, at);
+                }
+                let asked: Vec<PlayerId> = next.iter().map(|new| new.decision.player).collect();
                 if cut {
                     // The snapshot after a cut says the result itself.
                     self.record_result().await;
@@ -212,6 +217,7 @@ impl<S: EventStore> GameActor<S> {
                 } else {
                     self.announce(batches, notices, next);
                 }
+                self.tell_ahead(ahead, &asked);
                 self.times.announce += started.elapsed();
                 if !cut {
                     // The table sees the last move at once; the record waits for the disk.

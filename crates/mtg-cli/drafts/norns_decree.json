@@ -18,9 +18,7 @@
                 }
               }
             },
-            "effects": [
-              { "PutCounters": { "on": { "ControllerOf": "Dealer" }, "counter": "poison" } }
-            ]
+            "effects": [{ "PutCounters": { "on": "DealerPlayer", "counter": "poison" } }]
           }
         },
         {
@@ -34,7 +32,16 @@
                       "who": "EachPlayer",
                       "test": {
                         "All": [
-                          { "AttackedThisCombat": "You" },
+                          {
+                            "CountOf": {
+                              "subject": {
+                                "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }]
+                              },
+                              "selector": [],
+                              "op": "Gt",
+                              "right": 0
+                            }
+                          },
                           {
                             "Compare": {
                               "left": { "Counters": { "on": "You", "counter": "poison" } },
@@ -51,7 +58,7 @@
                 "right": 1
               }
             },
-            "effects": [{ "Draw": { "who": "ActivePlayer" } }]
+            "effects": [{ "Draw": { "who": { "ControllerOf": "Triggering" } } }]
           }
         }
       ]

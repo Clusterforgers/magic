@@ -1,0 +1,177 @@
+=== Captain Howler: two discarded: +4/+0 and a card for the damage
+players 3
+bf 0 Captain Howler, Sea Scourge; Mountain*3; Grizzly Bears
+hand 0 Faithless Looting
+lib 0 Forest*8
+at 1 0 Main1
+do
+cast Faithless Looting
+resolve
+target Grizzly Bears
+settle
+pt Grizzly Bears 6/2
+pt Captain Howler, Sea Scourge 5/4
+until 1.Att
+attack Grizzly Bears>2; Captain Howler, Sea Scourge>1
+settle
+size hand 0 0
+until 1.EndC
+settle
+life 2 14
+size hand 0 1
+until 2.Main1
+pt Grizzly Bears 2/2
+
+=== Captain Howler: discarded as a cost
+bf 0 Captain Howler, Sea Scourge; Mountain*3; Grizzly Bears
+hand 0 Cathartic Reunion; Forest*3
+lib 0 Forest*8
+at 1 0 Main1
+do
+cast Cathartic Reunion
+cards Forest; Forest
+target Grizzly Bears
+stack 2
+resolve
+pt Grizzly Bears 6/2
+
+=== Captain Howler: an opponent's discard is not counted
+bf 0 Captain Howler, Sea Scourge; Island*3; Grizzly Bears
+hand 0 Windfall; Forest
+hand 1 Forest*5
+lib 0 Forest*8
+lib 1 Forest*8
+at 1 0 Main1
+do
+cast Windfall
+resolve
+target Grizzly Bears
+settle
+pt Grizzly Bears 4/2
+
+=== Captain Howler: only the opponent discards: no trigger
+bf 0 Captain Howler, Sea Scourge; Island*3; Grizzly Bears
+hand 0 Windfall
+hand 1 Forest*5
+lib 0 Forest*8
+lib 1 Forest*8
+at 1 0 Main1
+do
+cast Windfall
+settle
+ask priority 0
+size hand 0 5
+pt Grizzly Bears 2/2
+
+=== Captain Howler: double strike draws twice
+bf 0 Captain Howler, Sea Scourge; Mountain*6; Fabled Hero
+hand 0 Faithless Looting*2
+lib 0 Forest*20
+life 1 40
+at 1 0 Main1
+do
+cast Faithless Looting
+resolve
+cards Forest; Forest
+target Fabled Hero
+settle
+cast Faithless Looting
+resolve
+target Fabled Hero
+settle
+size hand 0 0
+until 1.Att
+attack Fabled Hero>1
+until 1.Blk
+pass
+pass
+settle
+life 1 30
+size hand 0 2
+pass
+pass
+settle
+life 1 20
+size hand 0 4
+
+=== Captain Howler: blocked: no card
+bf 0 Captain Howler, Sea Scourge; Mountain*3; Grizzly Bears
+bf 1 Grizzly Bears
+hand 0 Faithless Looting
+lib 0 Forest*8
+at 1 0 Main1
+do
+cast Faithless Looting
+resolve
+target Grizzly Bears@0
+settle
+until 1.Att
+attack Grizzly Bears>1
+until 1.Blk
+block Grizzly Bears@1>Grizzly Bears@0
+until 1.EndC
+settle
+size hand 0 0
+
+=== Captain Howler: ward: paid
+bf 0 Captain Howler, Sea Scourge
+bf 1 Swamp*5
+hand 1 Murder
+at 2 1 Main1
+do
+cast Murder > Captain Howler, Sea Scourge
+resolve
+y
+life 1 18
+taps 1 5
+settle
+count 0 Captain Howler, Sea Scourge 0
+
+=== Captain Howler: ward: not payable at four lands
+bf 0 Captain Howler, Sea Scourge
+bf 1 Swamp*4
+hand 1 Murder
+at 2 1 Main1
+do
+cast Murder > Captain Howler, Sea Scourge
+settle
+n
+settle
+ask priority 1
+count 0 Captain Howler, Sea Scourge 1
+life 1 20
+
+=== Captain Howler: Howler gone, the creature still draws
+bf 0 Captain Howler, Sea Scourge; Mountain*3; Grizzly Bears; Swamp*3
+hand 0 Faithless Looting; Murder
+lib 0 Forest*8
+at 1 0 Main1
+do
+cast Faithless Looting
+resolve
+cards Forest; Forest
+target Grizzly Bears
+cast Murder > Captain Howler, Sea Scourge
+settle
+pt Grizzly Bears 6/2
+until 1.Att
+attack Grizzly Bears>1
+until 1.EndC
+settle
+size hand 0 1
+life 1 14
+
+=== Captain Howler: the target gone: nothing happens
+bf 0 Captain Howler, Sea Scourge; Mountain*3; Grizzly Bears; Swamp*3
+hand 0 Faithless Looting; Murder
+lib 0 Forest*8
+at 1 0 Main1
+do
+cast Faithless Looting
+resolve
+cards Forest; Forest
+target Grizzly Bears
+cast Murder > Grizzly Bears
+settle
+ask priority 0
+pt Captain Howler, Sea Scourge 5/4

@@ -806,6 +806,10 @@ impl Driver {
             DecisionKind::DivideAmount(o) if o.can_cancel => {
                 Answer::DivideAmount(DivideChoice::Cancel)
             }
+            DecisionKind::RemoveCounters(o) if o.can_cancel => {
+                Answer::RemoveCounters(mtg_engine::choose::CountersChoice::Cancel)
+            }
+            DecisionKind::RemoveCounters(o) => Answer::RemoveCounters(o.in_order()),
             // The least each and the rest to the first target.
             DecisionKind::DivideAmount(o) => {
                 let least = o.least();
@@ -818,9 +822,11 @@ impl Driver {
                         .collect(),
                 ))
             }
-            DecisionKind::ChooseCards(o) => Answer::ChooseCards(CardsChoice(
-                o.from.iter().copied().take(o.min as usize).collect(),
-            )),
+            DecisionKind::ChooseCards(o) => {
+                let o = o.one_per_group();
+                let first = o.from.iter().copied().take(o.min as usize).collect();
+                Answer::ChooseCards(CardsChoice(o.within_total(first)))
+            }
             DecisionKind::OrderCards(o) => Answer::OrderCards(OrderChoice(o.cards.clone())),
             DecisionKind::Scry(o) => Answer::Scry(ScryChoice {
                 top: o.cards.clone(),

@@ -1,11 +1,11 @@
 //! Goal: "You may cast this spell as though it had flash if it's cast using teamwork." plays at tables of two, three and
 //! four seats: on another player's turn Quantum Reduction goes on to its payment only when its teamwork cost is paid
-//! (and the creatures are tapped) and is rewound to its owner's hand otherwise; on its owner's main phase it is cast
+//! (and the creatures are tapped), and none of its costs is no choice there; on its owner's main phase it is cast
 //! either way, and the cast spell resolves onto its target.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_engine::choose::{CardsChoice, CostsChoice, TargetChoice};
-use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
+use mtg_engine::decision::{Answer, DecisionKind, PayChoice, Why};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_testkit::cards::{free_creature, island};
@@ -13,7 +13,7 @@ use mtg_testkit::corpus::card;
 use mtg_testkit::{Driver, Scenario, ScriptError, ready};
 use rstest::rstest;
 
-use crate::common::{names, pid};
+use crate::common::names;
 
 const NAME: &str = "Quantum Reduction";
 
@@ -66,7 +66,16 @@ fn r5502_quantum_reduction_has_flash_only_with_teamwork(
         match &driver.decision()?.kind {
             DecisionKind::ChooseCosts(_) => {
                 let chosen = if teamwork { vec![0] } else { vec![] };
-                driver.answer(Answer::ChooseCosts(CostsChoice::Costs(chosen)))?;
+                let answered = driver.answer(Answer::ChooseCosts(CostsChoice::Costs(chosen)));
+                if !cast {
+                    assert!(answered.is_err(), "no cost is no choice now");
+                    let DecisionKind::ChooseCosts(options) = &driver.decision()?.kind else {
+                        panic!("the costs are still asked");
+                    };
+                    assert_eq!(options.without, Some(Why::SorcerySpeed));
+                    return Ok(());
+                }
+                answered?;
             }
             DecisionKind::ChooseCards(options) => {
                 let state = driver.state();
@@ -96,10 +105,6 @@ fn r5502_quantum_reduction_has_flash_only_with_teamwork(
         }
     };
     assert_eq!(paying, cast, "teamwork {teamwork}, own turn {own_turn}");
-    if !paying {
-        assert_eq!(names(driver.state(), Zone::Hand(pid(holder))), [NAME]);
-        return Ok(());
-    }
     driver.answer(Answer::PayMana(PayChoice::Auto))?;
     assert_eq!(names(driver.state(), Zone::Stack), [NAME]);
     while !driver.state().stack().is_empty() {

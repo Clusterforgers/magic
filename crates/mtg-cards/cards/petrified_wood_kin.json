@@ -12,7 +12,7 @@
           "Keyword": {
             "MacroX": {
               "name": "bloodthirst",
-              "x": { "Tallied": { "who": "Opponents", "what": "DamageTaken" } }
+              "x": { "Tallied": { "who": "Opponents", "what": "DamageTakenTotal" } }
             }
           }
         },

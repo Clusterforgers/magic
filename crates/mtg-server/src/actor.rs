@@ -453,6 +453,7 @@ impl<S: EventStore> GameActor<S> {
             Task::Command(command) => self.handle(*command).await?,
             Task::Expire => self.expire().await?,
             Task::Deferred => self.apply_deferred().await?,
+            Task::Held => self.play_held().await?,
             Task::Departures => {}
         }
         if moved {
@@ -506,9 +507,9 @@ impl<S: EventStore> GameActor<S> {
             Command::Status { reply } => {
                 reply.send(self.status(true));
             }
-            Command::Table { reply } => {
+            Command::Table { seat, reply } => {
                 let table = match &self.phase {
-                    Phase::Running(running) => Some(Box::new(running.engine.clone())),
+                    Phase::Running(running) => Some(Box::new(running.table_of(seat))),
                     Phase::Lobby { .. } => None,
                 };
                 reply.send(table);

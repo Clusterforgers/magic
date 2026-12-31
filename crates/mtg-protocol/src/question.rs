@@ -4,10 +4,14 @@
 //! The words come from the asked clause of the rules text the seat already reads (`AskingView.text`), so a question
 //! names nothing the text does not; a question of the engine that says what happens is kept as it is.
 
+use std::borrow::Cow;
+
+use mtg_cards::cost::CostItem;
 use mtg_cards::effect::{Destination, Effect, Place, branches};
 use mtg_cards::modify::Modification;
 use mtg_cards::refs::{Pred, Ref};
-use mtg_cards::value::Condition;
+use mtg_cards::trigger::{ReplaceBy, ReplaceWhen};
+use mtg_cards::value::{Amount, Condition};
 use mtg_engine::DecisionKind;
 use mtg_engine::choose::CardsOptions;
 
@@ -122,6 +126,9 @@ pub(crate) struct Asked<'a> {
     pub(crate) chosen: Option<(&'a str, bool)>,
     /// The effects that run after the asking one, for what a chosen card is for; the asking one first.
     pub(crate) effects: &'a [Effect],
+    /// The effects that run once the list the asking one stands in is done, the nearest list first: a choice made for each
+    /// player in turn is read after the last of them.
+    pub(crate) later: Vec<&'a Effect>,
     /// What a card chosen before the spell or ability is on the stack pays for.
     pub(crate) pays: Option<Pays>,
 }
@@ -324,6 +331,8 @@ fn target_question(asked: &Asked<'_>) -> Option<String> {
         to = end + at;
     }
     let said = text.get(from..to)?;
+    let named = first_target_deals(&text[..from], said);
+    let said = named.as_deref().unwrap_or(said);
     let first = first_target(said)?;
     let others = target_count(said);
     if others < 2 {
@@ -332,7 +341,8 @@ fn target_question(asked: &Asked<'_>) -> Option<String> {
     // "Destroy target artifact, target creature, and target land": each is asked with the verb they share.
     let lead = &said[..first];
     let own_at = start - from;
-    let list = own_at >= first
+    let list = named.is_none()
+        && own_at >= first
         && !lead.trim().is_empty()
         && said[first..own_at.max(first)].split(", ").all(|part| {
             let part = part
@@ -344,11 +354,31 @@ fn target_question(asked: &Asked<'_>) -> Option<String> {
     if list {
         return Some(finish(&imperative(&format!("{lead}{phrase}"), asked)));
     }
-    Some(finish(&format!(
-        "{}: choose {}",
-        cut(&imperative(said, asked)),
-        lower_first(phrase)
-    )))
+    // What to choose stands first: a narrow dock cuts the end of a long question.
+    Some(format!(
+        "Choose {}. {}",
+        lower_first(phrase),
+        finish(&imperative(said, asked))
+    ))
+}
+
+/// `said` with the target before it named, where it is that one that deals the damage: "Put a +1/+1 counter on target
+/// creature you control. It deals damage equal to its power to target creature you don't control." asks for its second target
+/// as "The creature you chose deals damage equal to its power to target creature you don't control.".
+fn first_target_deals(before: &str, said: &str) -> Option<String> {
+    let line = before.rsplit('\n').next()?;
+    let deals = ["It deals ", "Then it deals ", "it deals "]
+        .iter()
+        .find_map(|lead| said.strip_prefix(lead))?;
+    let what = if line[first_target(line)?..]
+        .to_ascii_lowercase()
+        .contains("target creature")
+    {
+        "creature"
+    } else {
+        "target"
+    };
+    Some(format!("The {what} you chose deals {deals}"))
 }
 
 /// The question for the cards a cost takes with what is paid with them: "Sacrifice a creature to cast Fling.", "Sacrifice a
@@ -387,7 +417,8 @@ fn paid_effect(asked: &Asked<'_>) -> Option<String> {
     }
     let opens = said.split([' ', ',']).next()?;
     if VERBS.contains(&opens) {
-        return Some(format!("to {}", lower_first(&said)));
+        let whole = with_the_rest(&text[to..], &said, asked).unwrap_or(said);
+        return Some(format!("to {}", lower_first(&whole)));
     }
     if ["If", "When", "Whenever", "Until", "As", "Choose", "For"].contains(&opens) {
         return None;
@@ -411,6 +442,35 @@ fn paid_effect(asked: &Asked<'_>) -> Option<String> {
         said
     };
     Some(format!("so that {said}"))
+}
+
+/// `said`, the first sentence of what a cost pays for, with the sentences after it in `rest`: "Gain 1 life and draw a
+/// card". `None` where there is none, or one that is no act of its own or makes the question too long.
+fn with_the_rest(rest: &str, said: &str, asked: &Asked<'_>) -> Option<String> {
+    let line = rest.split('\n').next()?;
+    let mut acts = vec![said.to_owned()];
+    let mut at = line.find(". ")? + 2;
+    while let Some(next) = line.get(at..).filter(|next| !next.trim().is_empty()) {
+        let (_, end) = sentence(next, 0, 0);
+        let act = imperative(&next[..end], asked);
+        // What can be done and when, and what hangs on an answer, are no part of what is paid for.
+        if !VERBS.contains(&act.split(' ').next()?)
+            || act.contains([',', ':', '"'])
+            || next.starts_with("If ")
+            || next.starts_with("You may ")
+        {
+            return None;
+        }
+        acts.push(lower_first(&act));
+        at += (end + 2).min(next.len());
+    }
+    let last = acts.pop().filter(|_| !acts.is_empty())?;
+    let whole = match acts.as_slice() {
+        [one] if !one.contains(" and ") => format!("{one} and {last}"),
+        [one] => format!("{one}, then {last}"),
+        several => format!("{}, and {last}", several.join(", ")),
+    };
+    (whole.chars().count() <= LONGEST_PAID).then_some(whole)
 }
 
 /// The question of a process that may be done again: "Repeat: reveal the top card of your library?".
@@ -566,6 +626,7 @@ pub(crate) fn x_kept_for(lines: &[String], name: &str) -> Option<String> {
             own: true,
             chosen: None,
             effects: &[],
+            later: Vec::new(),
             pays: None,
         })
     })
@@ -887,7 +948,15 @@ fn spoken_to(said: &str, asked: &Asked<'_>, subject: &str) -> Option<String> {
         said.split(|c: char| !c.is_alphanumeric() && c != '\'')
             .any(|word| wanted.contains(&word.to_ascii_lowercase().as_str()))
     };
-    if words(&["you", "your", "them", "theirs", "they're"]) {
+    if words(&["you", "your", "theirs", "they're"]) {
+        return None;
+    }
+    // "search their library for up to two basic land cards, put them onto the battlefield": the cards, no players.
+    if words(&["them"])
+        && !said
+            .find(" them")
+            .is_some_and(|at| said[..at].contains(" cards"))
+    {
         return None;
     }
     Some(
@@ -994,14 +1063,25 @@ fn finish(text: &str) -> String {
 }
 
 /// What the cards an effect chooses are for, from the first effect after it that reads them: "to put into your hand".
-fn chosen_for(asked: &Asked<'_>) -> Option<&'static str> {
+fn chosen_for(asked: &Asked<'_>) -> Option<Cow<'static, str>> {
     let (first, rest) = asked.effects.split_first()?;
-    let Effect::Choose { bind, rest_as, .. } = first else {
+    let (Effect::Choose { bind, rest_as, .. } | Effect::ChooseWithin { bind, rest_as, .. }) = first
+    else {
         return None;
     };
     // What is chosen may be gathered under another name before anything happens to it ("those creatures").
     let mut names = vec![bind.as_str()];
-    for effect in rest {
+    for effect in rest.iter().chain(asked.later.iter().copied()) {
+        // "For each of those cards": each of them is what was chosen.
+        if let Effect::RepeatEach {
+            over: Ref::Bound(name),
+            bind,
+            ..
+        } = effect
+            && names.contains(&name.as_str())
+        {
+            names.push(bind);
+        }
         if let Effect::Bind {
             what: Ref::Bound(name),
             bind,
@@ -1011,7 +1091,8 @@ fn chosen_for(asked: &Asked<'_>) -> Option<&'static str> {
         {
             names.push(bind);
         }
-        let found = sacrificed(effect, &names, rest_as.as_deref()).or_else(|| {
+        let kept = sacrificed(effect, &names, rest_as.as_deref()).map(Cow::Borrowed);
+        let found = kept.or_else(|| {
             names
                 .iter()
                 .find_map(|name| purpose(effect, name, asked.own))
@@ -1225,9 +1306,16 @@ fn place(to: &Destination, own: bool) -> Option<&'static str> {
 }
 
 /// What `effect` does to the cards bound as `bind`.
-fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<&'static str> {
+fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<Cow<'static, str>> {
     let reads = |what: &Ref| matches!(what, Ref::Bound(name) if name == bind);
-    match effect {
+    // A price that keeps the card from what happens to it: "pay 4 life or put the card on top of your library".
+    if let Effect::Pay { cost, unpaid, .. } = effect
+        && let [CostItem::PayLife(Amount::Fixed(life))] = cost.0.as_slice()
+        && let Some(to) = unpaid.iter().find_map(|effect| purpose(effect, bind, own))
+    {
+        return Some(format!("{to} or to pay {life} life for").into());
+    }
+    let said = match effect {
         Effect::Move { what, to, .. } if reads(what) => Some(match to {
             Destination::Hand if own => "to put into your hand",
             Destination::Hand => "to put into its owner's hand",
@@ -1251,13 +1339,27 @@ fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<&'static str> {
         Effect::Untap { what, .. } if reads(what) => Some("to untap"),
         Effect::Tap { what, .. } if reads(what) => Some("to tap"),
         Effect::Goad { what, .. } if reads(what) => Some("to goad"),
+        Effect::Shield {
+            when: ReplaceWhen::Damage { source, .. },
+            by: ReplaceBy::Prevent | ReplaceBy::PreventNext | ReplaceBy::PreventNextAnd(_),
+            ..
+        } if source
+            .0
+            .iter()
+            .any(|pred| matches!(pred, Pred::Is(what) if reads(what))) =>
+        {
+            Some("to prevent")
+        }
         Effect::PutCounters { on, .. } if reads(on) => Some("to put counters on"),
         Effect::CastFromZone { what, .. } if reads(what) => Some("to cast"),
-        other => branches(other)
-            .into_iter()
-            .flatten()
-            .find_map(|inner| purpose(inner, bind, own)),
-    }
+        other => {
+            return branches(other)
+                .into_iter()
+                .flatten()
+                .find_map(|inner| purpose(inner, bind, own));
+        }
+    };
+    said.map(Cow::Borrowed)
 }
 
 #[cfg(test)]
@@ -1279,6 +1381,7 @@ mod tests {
             own,
             chosen: None,
             effects: &[],
+            later: Vec::new(),
             pays: None,
         }
     }
@@ -1293,7 +1396,7 @@ mod tests {
             can_cancel: false,
             wording: "target permanent".into(),
             triggered: false,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             divide: None,
@@ -1301,6 +1404,7 @@ mod tests {
             mode: None,
             keeps: false,
             ce7_why: None,
+            barred: Box::default(),
         })
     }
 
@@ -1315,6 +1419,7 @@ mod tests {
             can_cancel: false,
             total: None,
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         })
     }
@@ -1370,10 +1475,25 @@ mod tests {
         "target creature",
         "Destroy target creature."
     )]
+    #[case::the_first_target_deals(
+        "Put a +1/+1 counter on target creature you control. It deals damage equal to its power to target creature you don't control.",
+        "target creature you don't control",
+        "The creature you chose deals damage equal to its power to target creature you don't control."
+    )]
+    #[case::the_first_target_then_deals(
+        "Target creature you control gains reach until end of turn. Then it deals damage equal to its power to target creature with flying.",
+        "target creature with flying",
+        "The creature you chose deals damage equal to its power to target creature with flying."
+    )]
+    #[case::the_source_deals(
+        "It deals 3 damage to target creature.",
+        "target creature",
+        "Deal 3 damage to target creature."
+    )]
     #[case::two_with_different_parts(
         "Target creature you control fights target creature you don't control.",
         "target creature you don't control",
-        "Target creature you control fights target creature you don't control: choose target creature you don't control."
+        "Choose target creature you don't control. Target creature you control fights target creature you don't control."
     )]
     #[case::player_as_subject(
         "Target player draws two cards.",
@@ -1838,6 +1958,24 @@ mod tests {
         "{T}, Sacrifice a creature: Scry 1. Draw a card.",
         Pays::Ability,
         "Sacrifice a creature.",
+        Some("Sacrifice a creature to scry 1 and draw a card.")
+    )]
+    #[case::three_deeds(
+        "{T}, Sacrifice a creature: Scry 1. Draw a card. You gain 1 life.",
+        Pays::Ability,
+        "Sacrifice a creature.",
+        Some("Sacrifice a creature to scry 1, draw a card, and gain 1 life.")
+    )]
+    #[case::a_list_goes_on(
+        "Sacrifice a creature: You gain 1 life and draw a card. Untap target land.",
+        Pays::Ability,
+        "Sacrifice a creature.",
+        Some("Sacrifice a creature to gain 1 life and draw a card, then untap target land.")
+    )]
+    #[case::when_it_may_be_done_is_no_deed(
+        "Sacrifice a creature: Scry 1. Activate only as a sorcery.",
+        Pays::Ability,
+        "Sacrifice a creature.",
         Some("Sacrifice a creature to scry 1.")
     )]
     #[case::what_becomes_so(
@@ -2027,6 +2165,14 @@ mod tests {
         r#"[{"Continuous":{"affected":{"Bound":"a"},"mods":[{"SetController":"You"}],"duration":"UntilEndOfTurn"}}]"#,
         Some("to gain control of")
     )]
+    #[case::each_of_them(
+        r#"[{"RepeatEach":{"over":{"Bound":"a"},"as":"one","effects":[{"Exile":{"what":{"Bound":"one"}}}]}}]"#,
+        Some("to exile")
+    )]
+    #[case::at_a_price(
+        r#"[{"Pay":{"cost":[{"PayLife":4}],"unpaid":[{"Move":{"what":{"Bound":"a"},"to":{"Library":{"place":"Top"}}}}]}}]"#,
+        Some("to put on top of the library or to pay 4 life for")
+    )]
     #[case::something_else(r#"[{"Draw":{}}]"#, None)]
     fn a_choice_says_what_for(#[case] then: &str, #[case] expected: Option<&str>) {
         let mut effects: Vec<Effect> = serde_json::from_str(
@@ -2039,6 +2185,28 @@ mod tests {
             effects: &effects,
             ..asked("Choose.", "Choose", true)
         };
-        assert_eq!(chosen_for(&asked), expected);
+        assert_eq!(chosen_for(&asked).as_deref(), expected);
+        // What is read once every player has chosen is what the choice is for too.
+        let (first, then) = effects.split_at(1);
+        let asked = Asked {
+            effects: first,
+            later: then.iter().collect(),
+            ..asked
+        };
+        assert_eq!(chosen_for(&asked).as_deref(), expected);
+    }
+
+    #[test]
+    fn creatures_chosen_within_a_total_say_what_for() {
+        let effects: Vec<Effect> = serde_json::from_str(
+            r#"[{"ChooseWithin":{"from":{"Each":[{"Type":"Creature"}]},"within":{"TotalPowerAtMost":4},"as":"a"}},{"Sacrifice":{"filter":[{"Not":{"Is":{"Bound":"a"}}}]}}]"#,
+        )
+        .unwrap();
+        let asked = Asked {
+            pays: None,
+            effects: &effects,
+            ..asked("Choose.", "Choose", true)
+        };
+        assert_eq!(chosen_for(&asked).as_deref(), Some("to keep"));
     }
 }

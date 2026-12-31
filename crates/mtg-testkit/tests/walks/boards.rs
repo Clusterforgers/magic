@@ -36,11 +36,13 @@ pub enum Board {
     /// Creatures and artifacts, and only this many lands, each for any color; with the least of them the player has 1
     /// life and no energy.
     Poor(u8),
+    /// Three players with one or two creatures and few other cards each, so that a second target is hard to find.
+    Few,
 }
 
 impl Board {
     /// Every board.
-    pub const ALL: [Board; 10] = [
+    pub const ALL: [Board; 11] = [
         Board::Empty,
         Board::Creatures,
         Board::Artifacts,
@@ -51,11 +53,12 @@ impl Board {
         Board::Poor(1),
         Board::Poor(2),
         Board::Poor(4),
+        Board::Few,
     ];
 }
 
 /// A card that does nothing: its types and what it costs.
-fn plain(name: &str, cost: &str, types: &[CardType], subtypes: &[&str]) -> CardDefinition {
+pub fn plain(name: &str, cost: &str, types: &[CardType], subtypes: &[&str]) -> CardDefinition {
     let mut made = CardDefinition::new(name);
     if !cost.is_empty() {
         made = made.with_mana_cost(ManaCost::parse(cost).unwrap());
@@ -67,13 +70,13 @@ fn plain(name: &str, cost: &str, types: &[CardType], subtypes: &[&str]) -> CardD
 }
 
 /// A creature that does nothing, `size` by `size`.
-fn body(name: &str, cost: &str, subtypes: &[&str], size: i32) -> CardDefinition {
+pub fn body(name: &str, cost: &str, subtypes: &[&str], size: i32) -> CardDefinition {
     plain(name, cost, &[CardType::Creature], subtypes).with_power_toughness(size, size)
 }
 
 /// The creatures of a side: small and large, of each color, tapped, legendary, flying, an artifact, one with counters, one
 /// equipped, one of every creature type.
-fn creatures() -> Vec<PresetPermanent> {
+pub fn creatures() -> Vec<PresetPermanent> {
     let made = |card: CardDefinition| ready(Arc::new(card));
     vec![
         made(body("Plain Soldier", "{W}", &["Human", "Soldier"], 1)),
@@ -103,7 +106,7 @@ fn creatures() -> Vec<PresetPermanent> {
 }
 
 /// The noncreature permanents of a side, the Equipment on the creature at `host` when there is one.
-fn artifacts() -> Vec<PresetPermanent> {
+pub fn artifacts() -> Vec<PresetPermanent> {
     let made = |card: CardDefinition| ready(Arc::new(card));
     vec![
         ready(card("Mind Stone").unwrap()),
@@ -131,7 +134,7 @@ fn artifacts() -> Vec<PresetPermanent> {
 }
 
 /// One card of each kind, for a graveyard or a hand.
-fn cards_of_each_kind() -> Vec<Arc<CardDefinition>> {
+pub fn cards_of_each_kind() -> Vec<Arc<CardDefinition>> {
     vec![
         Arc::new(body("Plain Bear", "{1}{G}", &["Bear"], 2)),
         Arc::new(body("Plain Dragon", "{4}{R}{R}", &["Dragon"], 5)),
@@ -146,8 +149,35 @@ fn cards_of_each_kind() -> Vec<Arc<CardDefinition>> {
     ]
 }
 
+/// What the players of [`Board::Few`] have in play.
+fn few() -> [Vec<PresetPermanent>; 3] {
+    let made = |card: CardDefinition| ready(Arc::new(card));
+    let relic = plain("Plain Relic", "{4}", &[CardType::Artifact], &[]);
+    let shrine = plain(
+        "Plain Shrine",
+        "{1}{W}",
+        &[CardType::Enchantment],
+        &["Shrine"],
+    );
+    [
+        vec![
+            made(body("Plain Soldier", "{W}", &["Human", "Soldier"], 1)),
+            made(relic),
+        ],
+        vec![made(body("Plain Goblin", "{1}{R}", &["Goblin"], 2))],
+        vec![
+            tapped(Arc::new(body("Plain Zombie", "{2}{B}", &["Zombie"], 3))),
+            made(
+                body("Plain Drake", "{3}{U}", &["Drake"], 4)
+                    .with_rules(Ability::Keyword(Keyword::Flying)),
+            ),
+            made(shrine),
+        ],
+    ]
+}
+
 /// The open purse: five lands of each basic type and four Wastes.
-fn purse() -> Vec<PresetPermanent> {
+pub fn purse() -> Vec<PresetPermanent> {
     [plains, island, swamp, mountain, forest, wastes]
         .into_iter()
         .flat_map(|land| (0..5).map(move |_| ready(land())))
@@ -191,7 +221,8 @@ pub fn deal(board: Board, card: &Arc<CardDefinition>, seed: u64) -> Result<Drive
     }
     let destitute = board == Board::Poor(0);
     let energy = CounterKind::Other("energy".to_owned());
-    let mut scenario = Scenario::new(2)
+    let sparse = board == Board::Few;
+    let mut scenario = Scenario::new(if sparse { 3 } else { 2 })
         .seed(seed)
         .hand(0, hand)
         .hand(1, cards_of_each_kind().into_iter().take(4))
@@ -206,6 +237,16 @@ pub fn deal(board: Board, card: &Arc<CardDefinition>, seed: u64) -> Result<Drive
         Board::Artifacts => (artifacts(), artifacts()),
         Board::Poor(_) => ([creatures(), artifacts()].concat(), creatures()),
         Board::Empty | Board::Graveyard => (Vec::new(), Vec::new()),
+        Board::Few => {
+            let [mine, theirs, third] = few();
+            scenario = scenario
+                .life(2, 40)
+                .library(2, filler())
+                .battlefield(2, third)
+                .graveyard(0, cards_of_each_kind().into_iter().take(1))
+                .graveyard(1, cards_of_each_kind().into_iter().skip(1).take(2));
+            (mine, theirs)
+        }
     };
     let aura = card.subtypes.iter().any(|subtype| subtype.0 == "Aura");
     let holder = usize::from(board == Board::Held);

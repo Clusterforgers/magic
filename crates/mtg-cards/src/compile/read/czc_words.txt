@@ -2079,7 +2079,7 @@ step [{"Choose":{"from":{"Each":["$q",{"Is":{"Bound":"$m"}},{"AnyOf":[{"In":"Gra
   <m known>put any number of <q kind> cards milled this way into your hand
 step {"SetLife":{"who":"$p","amount":"$n"}}
   <p its> life total becomes <n fig>
-step [{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"Choose":{"who":{"Bound":"$e"},"from":{"Each":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"count":{"min":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"up":false}},"max":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"up":false}}},"as":"$x"}},{"Bind":{"what":{"Bound":"$x"},"as":"$y","adds":true}}]}},{"Sacrifice":{"who":"EachPlayer","filter":[{"Is":{"Bound":"$y"}}],"count":{"Count":[{"Is":{"Bound":"$y"}}]}}}]
+step [{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"Choose":{"who":{"Bound":"$e"},"from":{"Each":["$rest..",{"ControlledBy":{"Bound":"$e"}},"CanBeSacrificed"]},"count":{"min":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"up":false}},"max":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"up":false}}},"as":"$x"}},{"Bind":{"what":{"Bound":"$x"},"as":"$y","adds":true}}]}},{"Sacrifice":{"who":"EachPlayer","filter":[{"Is":{"Bound":"$y"}}],"count":{"Count":[{"Is":{"Bound":"$y"}}]}}}]
   each player sacrifices half the <rest many> they control of their choice , rounded down
 step [{"Let":{"as":"$x","amount":{"Total":{"of":"$g","stat":"$s"}}}},{"Destroy":{"what":{"Each":"$g"}}},{"DealDamage":{"to":"$p","amount":{"Bound":"$x"}}}]
   <p known>destroy all <g many> . ~ deals damage to that player equal to their total <s stat>
@@ -3562,7 +3562,7 @@ pool ["$rest..",{"HasCounter":"$c"}]
   <rest say pile> with <c ctr> counters on them
 pile [{"OwnedBy":"You"}]
   cards you own in exile
-stops {"PreventAnd":"$s"}
+stops {"PreventedAnd":"$s"}
   prevent that damage . <s say eachone> for each 1 damage prevented this way
 eachone [{"PutCounters":{"on":"Triggering","counter":"$c","count":"Triggering"}}]
   put a <c ctr> counter on that creature
@@ -3921,7 +3921,7 @@ step {"Draw":{"count":{"Sum":[{"Bound":"$x"},1]}}}
   draw that many cards plus one<x known>
 step {"If":{"condition":"$c","then":[{"Move":{"what":"$o","to":{"Battlefield":{"counters":[["$k","$n"]]}}}}],"otherwise":[{"Move":{"what":"$o","to":{"Battlefield":{}}}}]}}
   return <o obj> to the battlefield . if <c cond> , [it|that creature] enters with <n+k say extra>
-step [{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"LoseLife":{"who":{"Bound":"$e"},"amount":{"Half":{"of":{"Life":{"Bound":"$e"}},"up":"$u"}}}}]}},{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"Choose":{"who":{"Bound":"$e"},"from":{"Each":[{"In":"Hand"},{"OwnedBy":{"Bound":"$e"}}]},"count":{"min":{"Half":{"of":{"Count":[{"In":"Hand"},{"OwnedBy":{"Bound":"$e"}}]},"up":"$u"}},"max":{"Half":{"of":{"Count":[{"In":"Hand"},{"OwnedBy":{"Bound":"$e"}}]},"up":"$u"}}},"as":"$k"}},{"Bind":{"what":{"Bound":"$k"},"as":"$d","adds":true}}]}},{"Discard":{"who":"EachPlayer","count":{"Count":[{"Is":{"Bound":"$d"}},{"In":"Hand"}]},"filter":[{"Is":{"Bound":"$d"}}]}},{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"Choose":{"who":{"Bound":"$e"},"from":{"Each":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"count":{"min":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"up":"$u"}},"max":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"up":"$u"}}},"as":"$k"}},{"Bind":{"what":{"Bound":"$k"},"as":"$c","adds":true}}]}},{"Sacrifice":{"who":"EachPlayer","filter":[{"Is":{"Bound":"$c"}}],"count":{"Count":[{"Is":{"Bound":"$c"}}]}}}]
+step [{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"LoseLife":{"who":{"Bound":"$e"},"amount":{"Half":{"of":{"Life":{"Bound":"$e"}},"up":"$u"}}}}]}},{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"Choose":{"who":{"Bound":"$e"},"from":{"Each":[{"In":"Hand"},{"OwnedBy":{"Bound":"$e"}}]},"count":{"min":{"Half":{"of":{"Count":[{"In":"Hand"},{"OwnedBy":{"Bound":"$e"}}]},"up":"$u"}},"max":{"Half":{"of":{"Count":[{"In":"Hand"},{"OwnedBy":{"Bound":"$e"}}]},"up":"$u"}}},"as":"$k"}},{"Bind":{"what":{"Bound":"$k"},"as":"$d","adds":true}}]}},{"Discard":{"who":"EachPlayer","count":{"Count":[{"Is":{"Bound":"$d"}},{"In":"Hand"}]},"filter":[{"Is":{"Bound":"$d"}}]}},{"RepeatEach":{"over":"EachPlayer","as":"$e","effects":[{"Choose":{"who":{"Bound":"$e"},"from":{"Each":["$rest..",{"ControlledBy":{"Bound":"$e"}},"CanBeSacrificed"]},"count":{"min":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"up":"$u"}},"max":{"Half":{"of":{"Count":["$rest..",{"ControlledBy":{"Bound":"$e"}}]},"up":"$u"}}},"as":"$k"}},{"Bind":{"what":{"Bound":"$k"},"as":"$c","adds":true}}]}},{"Sacrifice":{"who":"EachPlayer","filter":[{"Is":{"Bound":"$c"}}],"count":{"Count":[{"Is":{"Bound":"$c"}}]}}}]
   each player loses half their life , then discards half the cards in their hand , then sacrifices half the <rest many> they control of their choice . <u say rounding>
 rounding true
   round up each time

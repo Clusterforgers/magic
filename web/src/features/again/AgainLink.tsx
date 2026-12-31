@@ -29,8 +29,11 @@ export function AgainLink({
   offer,
   size,
   className,
+  short,
 }: {
   offer: AgainOffer
+  /** Beside other controls on a phone: its first words alone, or its sign alone; the title and the name say all of it. */
+  short?: 'words' | 'sign' | undefined
   size?: ComponentProps<typeof Button>['size']
   className?: string
 }) {
@@ -46,6 +49,7 @@ export function AgainLink({
       data-slot="again-link"
       data-waiting={waits || undefined}
       title={text}
+      {...(short === undefined ? {} : { 'aria-label': text })}
       loading={going !== null}
       // The page's one filled button stays its own; who waits is told by the edge and the dot of a seat that is there.
       className={cn('min-w-0 shrink justify-start', waits && 'border-primary font-semibold', className)}
@@ -56,7 +60,9 @@ export function AgainLink({
       ) : (
         <RotateCcwIcon aria-hidden="true" />
       )}
-      <span className="truncate">{text}</span>
+      {short === 'sign' && problem === null ? null : (
+        <span className="truncate">{short === 'words' && problem === null ? 'Play again' : text}</span>
+      )}
     </Button>
   )
 }

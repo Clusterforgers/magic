@@ -3,6 +3,7 @@
 pub(crate) mod anyway;
 mod give_up;
 mod loop_run;
+mod maze_run;
 mod preview_targets;
 pub(crate) mod reading;
 mod resting;
@@ -25,6 +26,7 @@ use crate::flow::{Progress, next};
 use crate::fold::apply_event;
 use crate::forecast::CombatForecast;
 use crate::go_back::{GoBackOffer, GoBackRefusal};
+use crate::mana_picks::Taking;
 use crate::mulligan;
 use crate::object::{GameObject, ObjectRef};
 use crate::player::LossReason;
@@ -52,6 +54,7 @@ pub struct Checkpoint {
     decision: Option<Decision>,
     pending: Option<Pending>,
     paused: Option<Box<Pending>>,
+    taking: Option<Box<Taking>>,
     held: Option<Held>,
     last: Option<LastAction>,
     mana_run: Option<ManaRun>,
@@ -108,6 +111,8 @@ pub struct Engine {
     pending: Option<Pending>,
     /// The payment set aside while a mana ability activated during it resolves (`PayChoice::Activate`).
     paused: Option<Box<Pending>>,
+    /// The payment whose mana abilities ask what they take (`mana_picks.rs`), while the decision is that question.
+    taking: Option<Box<Taking>>,
     held: Option<Held>,
     /// The open `Together` batch: where its events begin in the log and the state before them.
     batch: Option<(usize, GameState)>,
@@ -153,6 +158,7 @@ impl Engine {
             shown: None,
             pending: None,
             paused: None,
+            taking: None,
             held: None,
             batch: None,
             last: None,
@@ -287,6 +293,7 @@ impl Engine {
             kind: decision.kind.clone(),
         });
         self.decision = decision;
+        self.taking = None;
     }
 
     /// Every decision the game waits on now: in the opening each seat with a question (keep or mulligan, the cards to
@@ -303,34 +310,41 @@ impl Engine {
     /// The priority decisions of the holder's teammates who hold their team's priority with them (CR 805.5), each as
     /// its answerer sees it and as the engine asks it; empty unless the pending decision is a plain priority decision.
     fn team_priority(&self) -> Vec<(Decision, Decision)> {
-        let plain = self.pending.is_none()
-            && self.held.is_none()
-            && self.state.loop_offer().is_none()
-            && self
-                .decision
-                .as_ref()
-                .is_some_and(|d| matches!(d.kind, crate::decision::DecisionKind::Priority(_)));
-        if !plain {
+        if !self.asks_plain_priority() {
             return Vec::new();
         }
         self.state
             .priority_holders()
             .into_iter()
             .skip(1)
-            .map(|player| {
-                let mut options = crate::priority::priority_decision_options(&self.state, player);
-                options.undo_mana = self.mana_undo(player);
-                let owned = Decision {
-                    player,
-                    kind: crate::decision::DecisionKind::Priority(Box::new(options)),
-                };
-                let shown = Decision {
-                    player: crate::player_control::answerer(&self.state, &owned),
-                    kind: owned.kind.clone(),
-                };
-                (shown, owned)
-            })
+            .map(|player| self.priority_of(player))
             .collect()
+    }
+
+    /// Whether the game waits for a plain priority decision: nothing is announced or replaced and no loop is offered.
+    pub(crate) fn asks_plain_priority(&self) -> bool {
+        self.pending.is_none()
+            && self.held.is_none()
+            && self.state.loop_offer().is_none()
+            && self
+                .decision
+                .as_ref()
+                .is_some_and(|d| matches!(d.kind, crate::decision::DecisionKind::Priority(_)))
+    }
+
+    /// The priority decision `player` has with priority now, as its answerer sees it and as the engine asks it.
+    pub(crate) fn priority_of(&self, player: PlayerId) -> (Decision, Decision) {
+        let mut options = crate::priority::priority_decision_options(&self.state, player);
+        options.undo_mana = self.mana_undo(player);
+        let owned = Decision {
+            player,
+            kind: crate::decision::DecisionKind::Priority(Box::new(options)),
+        };
+        let shown = Decision {
+            player: crate::player_control::answerer(&self.state, &owned),
+            kind: owned.kind.clone(),
+        };
+        (shown, owned)
     }
 
     /// Validates `player`'s answer to its decision among [`decisions`](Engine::decisions) and advances, as
@@ -385,7 +399,53 @@ impl Engine {
         if let Answer::AsOne(answers) = answer {
             return self.apply_as_one(answers);
         }
+        if let Some(taking) = self.taking.clone() {
+            return self.apply_taking(*taking, answer);
+        }
+        let taking = self
+            .decision
+            .as_ref()
+            .and_then(|decision| Taking::begin(&self.state, decision, &answer));
+        if let Some(taking) = taking {
+            self.ask_taking(taking);
+            return Ok(Vec::new());
+        }
         self.apply_to(None, answer)
+    }
+
+    /// Asks what a mana ability of the payment takes: nothing is logged, since the payment is not made yet.
+    fn ask_taking(&mut self, taking: Taking) {
+        self.set_decision(Some(taking.decision()));
+        self.taking = Some(Box::new(taking));
+    }
+
+    /// Answers the question of `taking`: the next one is asked, or the payment is made with what was chosen. Any other
+    /// answer is one to the payment itself.
+    fn apply_taking(&mut self, taking: Taking, answer: Answer) -> Result<Vec<Event>, EngineError> {
+        let asked = taking.clone();
+        let (payment, answer) = match answer {
+            // No card backs out of the payment, as it does at every other question of an announcement.
+            Answer::ChooseCards(choice)
+                if choice.0.is_empty() && taking.payment.kind.can_undo() =>
+            {
+                (taking.payment, Answer::Undo)
+            }
+            Answer::ChooseCards(choice) => match taking.choose(&self.state, &choice)? {
+                Ok(next) => {
+                    self.ask_taking(next);
+                    return Ok(Vec::new());
+                }
+                Err(paid) => paid,
+            },
+            other => (taking.payment, other),
+        };
+        self.set_decision(Some(payment));
+        let result = self.apply_to(None, answer);
+        if result.is_err() {
+            // The refused answer leaves the question as it was.
+            self.ask_taking(asked);
+        }
+        result
     }
 
     /// [`apply`](Engine::apply) to `side`, a decision asked beside the pending one, or else to the pending one.
@@ -804,6 +864,7 @@ impl Engine {
             decision: self.decision.clone(),
             pending: self.pending.clone(),
             paused: self.paused.clone(),
+            taking: self.taking.clone(),
             held: self.held.clone(),
             last: self.last.clone(),
             mana_run: self.mana_run.clone(),
@@ -836,6 +897,7 @@ impl Engine {
         self.set_decision(checkpoint.decision);
         self.pending = checkpoint.pending;
         self.paused = checkpoint.paused;
+        self.taking = checkpoint.taking;
         self.held = checkpoint.held;
         self.last = checkpoint.last;
         self.mana_run = checkpoint.mana_run;
@@ -1056,6 +1118,7 @@ impl Engine {
             Outcome::Costs(costs) => self.announced(Answered::Costs(costs)),
             Outcome::Cards(cards) => self.announced(Answered::Cards(cards)),
             Outcome::Division(shares) => self.announced(Answered::Division(shares)),
+            Outcome::Counters(taken) => self.announced(Answered::Counters(taken)),
             Outcome::Assisted(events) => self.announced(Answered::Assisted(events)),
             Outcome::PauseFor(ability) => {
                 self.pause_for(player, ability);
@@ -1118,13 +1181,19 @@ impl Engine {
 
     /// Passes the events through the replacement step and commits what comes out. When the step has a question, the
     /// batch is held and the question is the decision; the answer reruns the step (`answer_held`).
-    fn commit(&mut self, events: Vec<Event>) -> Result<(), EngineError> {
+    fn commit(&mut self, mut events: Vec<Event>) -> Result<(), EngineError> {
         // Nothing replaces, forbids or triggers on a player passing priority.
         if let [event @ Event::PriorityPassed { .. }] = events.as_slice() {
             self.held = None;
             apply_event(&mut self.state, event)?;
             self.events.extend(events);
             return Ok(());
+        }
+        let phasing = crate::steps::until_phased(&self.state, &events);
+        if phasing > 0 && phasing < events.len() {
+            let untapping = events.split_off(phasing);
+            self.replace_and_commit(events, Vec::new())?;
+            events = untapping;
         }
         self.replace_and_commit(events, Vec::new())
     }
@@ -1142,8 +1211,10 @@ impl Engine {
             }
             Processed::Ask {
                 mut decision,
+                first,
                 proposed,
             } => {
+                self.fold_and_log(first)?;
                 if let DecisionKind::ChooseReplacement(options) = &mut decision.kind {
                     crate::replace_results::fill(
                         &self.state,
@@ -1154,7 +1225,7 @@ impl Engine {
                     );
                 }
                 self.held = Some(Held { proposed, journal });
-                self.set_decision(Some(decision));
+                self.set_decision(Some(*decision));
                 Ok(())
             }
         }

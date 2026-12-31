@@ -10,6 +10,7 @@ use common::seeds::for_each_seed;
 use mtg_cards::CardDefinition;
 use mtg_core::card::CardType;
 use mtg_core::mana::{ManaCost, ManaType};
+use mtg_engine::choose::CardsChoice;
 use mtg_engine::decision::{DecisionKind, PayChoice};
 use mtg_engine::events::ZoneCause;
 use mtg_engine::format::Normal;
@@ -297,6 +298,39 @@ fn a_payment_names_the_bloom_for_each_use(
         );
         driver.answer(Answer::PayMana(PayChoice::Cancel))?;
     }
+    Ok(())
+}
+
+/// With more cards than the uses take, the payer picks one for each list, and only those go.
+#[rstest]
+fn a_payment_of_both_lists_asks_which_cards_go_when_one_may_stay(
+    #[values(2, 3, 4)] seats: usize,
+) -> Result<(), ScriptError> {
+    let hand = [FILLER, "Doom Blade", "Swamp"];
+    let mut driver = table(seats, "{B}{B}{G}{G}", 1, &hand, &[BLOOM])?;
+    driver.begin_cast("Spell")?;
+    let taps = [ManaType::Black, ManaType::Green].map(|mana| bloom_for(&driver, mana));
+    let payment = Payment {
+        taps: taps.to_vec(),
+        ..Payment::default()
+    };
+    driver.answer(Answer::PayMana(PayChoice::Manual(payment)))?;
+    for (name, left) in [("Swamp", 3), ("Doom Blade", 2)] {
+        let DecisionKind::ChooseCards(options) = &driver.decision()?.kind else {
+            panic!("asked which card goes");
+        };
+        assert_eq!((options.from.len(), options.min, options.max), (left, 1, 1));
+        let state = driver.state();
+        let card = options
+            .from
+            .iter()
+            .find(|id| common::name_of(state, **id) == name);
+        let choice = CardsChoice(vec![*card.unwrap()]);
+        driver.answer(Answer::ChooseCards(choice))?;
+    }
+    let mut gone = exiled(&driver);
+    gone.sort();
+    assert_eq!(gone, ["Doom Blade", "Swamp"]);
     Ok(())
 }
 

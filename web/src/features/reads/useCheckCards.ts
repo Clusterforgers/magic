@@ -5,7 +5,7 @@ import { useUnvalidated } from '@/features/decks/unvalidated/useUnvalidated'
 import type { Scope } from '@/features/decks/unvalidated/useUnvalidated'
 import { flaggedCards } from '@/features/precons/format'
 import { usePreconDetail } from '@/features/precons/usePreconDetail'
-import type { ReadTarget } from '@/lib/toRead'
+import type { ReviewTarget } from '@/lib/toRead'
 import type { DecksApi } from '@/net/decks'
 import type { PreconsApi } from '@/net/precons'
 
@@ -21,16 +21,16 @@ export interface CheckApis {
   precons: Pick<PreconsApi, 'get'>
 }
 
-function scopeOf(target: ReadTarget | null): Scope {
-  if (target === null || 'precon' in target) return { kind: 'none' }
+function scopeOf(target: ReviewTarget | null): Scope {
+  if (target === null || 'precon' in target || 'share' in target) return { kind: 'none' }
   return 'mine' in target ? { kind: 'all' } : { kind: 'deck', id: target.deck }
 }
 
 /**
  * The cards of the review's target that the game plays partly or wholly by hand (docs/web.md, Reviewing cards): a
- * deck's report, every deck's reports merged by card, or a precon's cards; none for every card.
+ * deck's report, every deck's reports merged by card, or a precon's cards; none for every card and for a share.
  */
-export function useCheckCards(apis: CheckApis, target: ReadTarget | null): CheckCards {
+export function useCheckCards(apis: CheckApis, target: ReviewTarget | null): CheckCards {
   const { state } = useUnvalidated(apis.decks, scopeOf(target))
   const precon = target !== null && 'precon' in target ? target.precon : null
   const { state: detail } = usePreconDetail(apis.precons, precon)

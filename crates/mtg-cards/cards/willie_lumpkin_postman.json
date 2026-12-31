@@ -28,7 +28,9 @@
                         "rule": {
                           "Cant": {
                             "who": "TriggeringPlayer",
-                            "action": { "R118Attack": { "you": true, "walkers": true } }
+                            "action": {
+                              "R118Attack": { "you": true, "walkers": true, "battles": true }
+                            }
                           }
                         },
                         "duration": "TheirNextTurn"

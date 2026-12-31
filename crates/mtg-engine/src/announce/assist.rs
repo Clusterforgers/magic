@@ -14,7 +14,7 @@ use mtg_core::mana::{ManaCost, ManaSymbol};
 
 use super::modifiers::reduced;
 use super::{Ctx, Next, What, Work};
-use crate::choose::{ChoiceOption, NumberOptions, OptionOptions};
+use crate::choose::{BarredOption, ChoiceOption, NumberOptions, OptionOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::help::Offered;
 use crate::mana::can_afford;
@@ -24,7 +24,7 @@ use crate::state::GameState;
 
 /// Whether the card `spell` that `caster` casts has assist: of its own, or given by a static ability of a permanent
 /// ("The first spell you cast during each of your turns has assist", `spell_keywords`).
-fn has_assist(state: &GameState, caster: PlayerId, spell: ObjectId) -> bool {
+pub(crate) fn has_assist(state: &GameState, caster: PlayerId, spell: ObjectId) -> bool {
     crate::keywords::keywords_of(state, spell)
         .into_iter()
         .any(|keyword| matches!(keyword, Keyword::Assist))
@@ -90,26 +90,54 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     if !has_assist(ctx.state, ctx.player, *spell) {
         return None;
     }
+    // Whoever cannot pay it alone has to name a helper.
+    let alone = super::total::affordable_alone(ctx, work.total.as_ref()?);
+    let short = (!alone).then(|| super::barred::unpaid(ctx, work.choices));
     let total = work.total.as_mut()?;
     let cost = total.mana.as_ref()?;
     let most = cost.generic();
     let helpers = helpers(ctx.state, ctx.player, *spell, most);
+    // Only the help that fills the gap is offered: with less the cast would end (CR 601.2h).
+    let enough = |can: u32| {
+        let mut left = total.clone();
+        left.mana = Some(reduced(cost, &generic(can)));
+        alone || super::total::affordable_alone(ctx, &left)
+    };
+    let (helpers, weak): (Vec<_>, Vec<_>) = helpers.into_iter().partition(|(_, can)| enough(*can));
     if most == 0 || helpers.is_empty() {
         return None;
     }
     let Some(pick) = work.done.assist_pick else {
-        let mut options = vec![ChoiceOption::Label("No one".to_owned())];
+        let no_one = ChoiceOption::Label("No one".to_owned());
+        let mut options = if alone {
+            vec![no_one.clone()]
+        } else {
+            Vec::new()
+        };
         options.extend(helpers.iter().map(|(id, _)| ChoiceOption::Player(*id)));
-        return Some(ctx.ask(DecisionKind::ChooseOption(OptionOptions {
-            barred: Vec::new(),
-            source: ctx.source,
-            options,
-            text: "Choose a player to help pay for it (assist).".to_owned(),
-            can_cancel: ctx.can_cancel(),
-        })));
+        return Some(
+            ctx.ask(DecisionKind::ChooseOption(OptionOptions {
+                barred: (short.iter())
+                    .flat_map(|bar| {
+                        let players = weak.iter().map(|(id, _)| ChoiceOption::Player(*id));
+                        let all = std::iter::once(no_one.clone()).chain(players);
+                        all.enumerate().map(|(at, option)| BarredOption {
+                            at,
+                            option,
+                            why: bar.why.clone(),
+                            short: bar.short.clone(),
+                        })
+                    })
+                    .collect(),
+                source: ctx.source,
+                options,
+                text: "Choose a player to help pay for it (assist).".to_owned(),
+                can_cancel: ctx.can_cancel(),
+            })),
+        );
     };
     let (helper, can) = pick
-        .checked_sub(1)
+        .checked_sub(usize::from(alone))
         .and_then(|at| helpers.get(at).copied())?;
     let Some(amount) = work.done.assist_amount else {
         return Some(Next::Ask(Decision {

@@ -326,7 +326,7 @@ fn a_bonus_or_a_keyword_reads_as_the_hand_written_files_say(
     "This creature enters with a +1/+1 counter on it for each creature you control."
 )]
 #[case::counters_if("This creature enters with a +1/+1 counter on it if you attacked this turn.")]
-#[case::counters_the_rules_define("This creature enters with a shield counter on it.")]
+#[case::counters_the_rules_define("This creature enters with a decayed counter on it.")]
 #[case::counters_of_two_kinds(
     "This creature enters with a +1/+1 counter and a charge counter on it."
 )]

@@ -1,0 +1,199 @@
+=== Notorious Throng: damage to several opponents in total, from any source, no prowl: no extra turn
+players 4
+bf 0 Island*4; Mountain*4; Hill Giant; Memnite
+hand 0 Notorious Throng; Lightning Bolt*2
+lib 0 Forest*20
+lib 1 Forest*20
+do
+cast Lightning Bolt > p1
+settle
+cast Lightning Bolt > p0
+settle
+until Att
+attack Hill Giant>2; Memnite>3
+until Main2
+cast Notorious Throng
+settle
+count 0 Faerie Rogue 7
+pt Faerie Rogue 1/1
+is Faerie Rogue Black
+is Faerie Rogue Flying
+until 2.Main1
+turn 2 1
+
+=== Notorious Throng: an opponent who died of the damage counts (ruling 4)
+players 4
+life 1 3
+bf 0 Island*4; Mountain*4
+hand 0 Notorious Throng; Lightning Bolt*2
+do
+cast Lightning Bolt > p1
+settle
+left 1
+cast Lightning Bolt > p2
+settle
+cast Notorious Throng
+settle
+count 0 Faerie Rogue 6
+
+=== Notorious Throng: the only damage was to one who left
+players 3
+life 1 3
+bf 0 Island*4; Mountain*4
+hand 0 Notorious Throng; Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+left 1
+cast Notorious Throng
+settle
+count 0 Faerie Rogue 3
+
+=== Notorious Throng: no damage: no tokens
+players 2
+bf 0 Island*4
+hand 0 Notorious Throng
+do
+cast Notorious Throng
+settle
+count 0 Faerie Rogue 0
+
+=== Notorious Throng: the tokens come at once: one trigger, doubled by Procession
+players 4
+bf 0 Island*4; Mountain*2; Anointed Procession; Mister Fantastic, Reed Richards
+hand 0 Notorious Throng; Lightning Bolt*2
+lib 0 Forest*20
+do
+cast Lightning Bolt > p1
+settle
+cast Lightning Bolt > p2
+settle
+cast Notorious Throng
+settle
+stack 1
+y
+settle
+count 0 Faerie Rogue 12
+size hand 0 1
+stack 0
+
+=== Notorious Throng: prowl: nobody left, extra turn; without prowl by choice not
+players 3
+bf 0 Island*6; Looter il-Kor
+hand 0 Notorious Throng
+lib 0 Forest*20
+do
+until Att
+attack Looter il-Kor>1
+until Dmg
+settle
+cards Forest
+until Main2
+cast Notorious Throng
+opt 0
+settle
+count 0 Faerie Rogue 1
+
+=== Notorious Throng: damage by the player who left is not counted, a player who left without damage neither
+players 3
+bf 0 Island*4; Mountain
+hand 0 Notorious Throng; Lightning Bolt
+do
+cast Lightning Bolt > p2
+settle
+concede 1
+cast Notorious Throng
+settle
+count 0 Faerie Rogue 3
+
+=== Notorious Throng: infect counts as damage; a prowl with a Rogue that hit a player who left
+players 3
+bf 0 Island*6; Glistener Elf
+hand 0 Notorious Throng
+do
+until Att
+attack Glistener Elf>1
+until Main2
+cast Notorious Throng
+settle
+count 0 Faerie Rogue 1
+
+=== Notorious Throng: the Rogue killed the player it hit: prowl is open, X counts that damage
+players 3
+life 1 1
+bf 0 Island*6; Oona's Blackguard
+hand 0 Notorious Throng
+lib 0 Forest*9
+do
+until Att
+attack Oona's Blackguard>1
+until Main2
+left 1
+cast Notorious Throng
+opt Prowl
+settle
+count 0 Faerie Rogue 1
+until 2.Main1
+turn 2 0
+
+=== Notorious Throng: two opponents damaged, X is the sum, prowl extra turn
+players 3
+bf 0 Changeling Outcast; Changeling Outcast; Island*6
+hand 0 Notorious Throng
+lib 0 Forest*5
+do
+until Att
+attack Changeling Outcast>1; Changeling Outcast>2
+until Main2
+cast Notorious Throng
+opt 1
+settle
+count 0 Faerie Rogue 2
+until End
+until Main1
+turn 2 0
+
+=== Notorious Throng: an opponent dealt lethal damage has left the game: the damage still counts (ruling 4)
+players 3
+life 1 1
+bf 0 Changeling Outcast; Changeling Outcast; Island*6
+hand 0 Notorious Throng
+do
+until Att
+attack Changeling Outcast>1; Changeling Outcast>2
+until Main2
+left 1
+cast Notorious Throng
+opt 0
+settle
+count 0 Faerie Rogue 2
+
+=== Notorious Throng: Peregrin Took: one creation, one Food more
+players 3
+bf 0 Changeling Outcast; Changeling Outcast; Island*6; Peregrin Took
+hand 0 Notorious Throng
+do
+until Att
+attack Changeling Outcast>1; Changeling Outcast>2
+until Main2
+cast Notorious Throng
+opt 1
+settle
+count 0 Faerie Rogue 2
+count 0 Food 1
+
+=== Notorious Throng: infect damage and noncombat damage count, damage to oneself does not
+players 2
+bf 0 Glistener Elf; Island*4; Mountain*2
+hand 0 Notorious Throng; Lightning Bolt; Lightning Bolt
+do
+cast Lightning Bolt > p1
+settle
+cast Lightning Bolt > p0
+settle
+until Att
+attack Glistener Elf>1
+until Main2
+cast Notorious Throng
+settle
+count 0 Faerie Rogue 4

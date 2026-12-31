@@ -10,9 +10,10 @@ import {
   TrophyIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useFitWindow } from '@/components/appChrome'
+import { lazyPart } from '@/features/table/lazyPart'
 import { PageShell } from '@/components/PageShell'
 import { Pill } from '@/components/Pill'
 import { TeamBadge } from '@/components/TeamBadge'
@@ -39,13 +40,11 @@ import { seatName } from './useGameInfo'
 import { WinBurst, WinnerBanner } from './WinBurst'
 
 // The awards load after the result is drawn, so the game's own code does not carry them.
-const EndAwards = lazy(() =>
-  import('@/features/stats/EndAwards').then((module) => ({ default: module.EndAwards })),
-)
+const AWARDS = lazyPart(() => import('@/features/stats/EndAwards').then((module) => module.EndAwards))
 
-const EndMoments = lazy(() =>
-  import('@/features/replay/EndMoments').then((module) => ({ default: module.EndMoments })),
-)
+const MOMENTS = lazyPart(() => import('@/features/replay/EndMoments').then((module) => module.EndMoments))
+
+const INVITE = lazyPart(() => import('@/features/reads/ShareInvite').then((module) => module.ShareInvite))
 
 /** The picture of each ending: a trophy for a win, crossed swords for a loss, a handshake, a flag for a concession. */
 const ICON: Record<EndKind, LucideIcon> = {
@@ -66,7 +65,7 @@ const EYEBROW: Record<EndKind, string> = {
 /**
  * The end of the game: who won and how, how each seat finished, the awards of the game for an account that
  * played it, its best moments in the replay, and the ways on: the same quick game again, the same table again after a
- * game with others, or a quick game and a new one for a watcher and after a tournament match, then the looks back and the Play page. The main navigation has the other pages. `onReview` adds a button that closes the result for a look at the final table and log (see
+ * game with others, or a quick game and a new one for a watcher and after a tournament match, then the looks back and the Play page, and last the reader's share of the week (`ShareInvite`). The main navigation has the other pages. `onReview` adds a button that closes the result for a look at the final table and log (see
  * `ReviewBar`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
  * buttons stay in view at any size.
  */
@@ -192,16 +191,12 @@ export function GameOver({
         {seat !== null && !watch && from === undefined ? (
           // The room of the awards stands from the start: they arrive a moment later and nothing moves.
           <div data-slot="end-awards" className="h-19 shrink-0 sm:h-15">
-            <Suspense fallback={null}>
-              <EndAwards game={game} nameOf={name} token={signedIn ? undefined : token} />
-            </Suspense>
+            <AWARDS.Part game={game} nameOf={name} token={signedIn ? undefined : token} />
           </div>
         ) : null}
         {signedIn ? (
           <div data-slot="end-moments" className="h-11 shrink-0">
-            <Suspense fallback={null}>
-              <EndMoments game={game} teams={teams} nameOf={name} />
-            </Suspense>
+            <MOMENTS.Part game={game} teams={teams} nameOf={name} />
           </div>
         ) : null}
         <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
@@ -270,6 +265,8 @@ export function GameOver({
             </Link>
           </div>
         </div>
+        {/* The last thing under the ways on, so its arrival moves none of them. */}
+        {signedIn && !watch ? <INVITE.Part className="shrink-0" /> : null}
       </section>
       {dialog}
     </PageShell>

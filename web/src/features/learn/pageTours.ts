@@ -166,7 +166,7 @@ export const PAGE_TOURS: readonly PageTour[] = [
           {
             id: 'queue',
             title: 'What waits',
-            text: 'A card waiting for your read runs on rules the game drafted and nobody verified yet; a card to check is one you play partly by hand.',
+            text: 'Your week holds up to ten much played cards nobody has confirmed yet; other players get other cards. In your decks and Every card list the rest.',
             at: ['review.queue', 'review.page'],
           },
           {
@@ -178,7 +178,7 @@ export const PAGE_TOURS: readonly PageTour[] = [
           {
             id: 'verdict',
             title: 'Your verdict',
-            text: 'Reads right or Reads wrong with a note. Each verdict opens the next card; C, W, J and K do the same from the keyboard.',
+            text: 'Reads right, Reads wrong with a note, or Not sure to leave it to someone else. The next card opens by itself. Keys: C, W, N, J and K.',
             at: ['review.verdict', 'review.actions'],
           },
         ],

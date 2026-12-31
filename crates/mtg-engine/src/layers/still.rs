@@ -12,6 +12,9 @@
 //! A permanent whose static abilities change it alone and read no other permanent (a Lhurgoyf) is a reader of its own
 //! ([`Standing::own`]): an event that writes what it reads changes it too, and the others stand.
 //!
+//! A card in another zone that an effect changes is held with the size its own characteristic-defining ability gives it, so
+//! what that counts is read too ([`shown_elsewhere`]).
+//!
 //! What is not listed here reads everything: a new kind of effect, amount or selector works the layers out anew until
 //! its reads are named. A debug build works every kept result out again and compares.
 
@@ -27,7 +30,7 @@ use mtg_core::ids::ObjectId;
 use super::{Held, Layers};
 use crate::ability_reader::{added_by, printed, rules_of_every_face};
 use crate::by_id::ById;
-use crate::card_facts::{beyond_the_battlefield, may_apply_elsewhere};
+use crate::card_facts::{beyond_the_battlefield, may_apply_elsewhere, may_define};
 use crate::choose::Target;
 use crate::combat::DamageTarget;
 use crate::counters::CountersChanged;
@@ -115,6 +118,15 @@ impl Reads {
     const fn meets(self, other: Reads) -> bool {
         self.0 & other.0 != 0
     }
+
+    /// What a reader of this reads when the cards outside the battlefield show what `shown` tells ([`shown_elsewhere`]).
+    const fn through(self, shown: Reads) -> Reads {
+        if self.meets(Reads::ELSEWHERE) {
+            self.or(shown)
+        } else {
+            self
+        }
+    }
 }
 
 /// What all of `parts` read together.
@@ -184,7 +196,7 @@ pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
     }
     let own = read.permanents.own.iter();
     let readers: Vec<ObjectId> = own
-        .filter(|(_, read)| read.meets(writes))
+        .filter(|(_, own)| own.through(read.shown).meets(writes))
         .map(|(id, _)| *id)
         .collect();
     if readers.is_empty() {
@@ -262,6 +274,15 @@ fn changed_by(state: &GameState, event: &Event) -> Option<(Vec<ObjectId>, Reads)
     changed.iter().all(alone).then_some((changed, writes))
 }
 
+/// Whether the permanent `id` has hone counters, which on an Equipment change its host.
+fn hones(state: &GameState, id: ObjectId) -> bool {
+    state.possible.counters
+        && state
+            .object(id)
+            .and_then(GameObject::permanent)
+            .is_some_and(|permanent| super::hone_counters(permanent) > 0)
+}
+
 /// The objects an effect names, when it changes those alone.
 fn names_alone(effect: &ContinuousEffect) -> Option<Vec<ObjectId>> {
     match &effect.selector {
@@ -309,7 +330,7 @@ pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) 
     let sources = before
         .held
         .iter()
-        .filter(|(id, held)| !changed.contains(id) && held.reaches_others())
+        .filter(|(id, held)| !changed.contains(id) && (held.reaches_others() || hones(state, *id)))
         .map(|(id, _)| id);
     let mut held = ById::new();
     for object in sources.chain(changed.iter().copied()).filter_map(present) {
@@ -406,8 +427,54 @@ pub(super) fn of_permanents(state: &GameState) -> Standing {
 }
 
 /// What the effects that change what the permanents of `state` are read besides those permanents, whose static abilities
-/// read `permanents` ([`of_permanents`]), what one reads for itself left out.
-pub(super) fn reads_of(state: &GameState, permanents: &Standing) -> Reads {
+/// read `permanents` ([`of_permanents`]), what one reads for itself left out, and what the cards those look at outside the
+/// battlefield measure ([`shown_elsewhere`]).
+pub(super) fn reads_of(state: &GameState, permanents: &Standing) -> (Reads, Reads) {
+    let read = read_by_all(state, permanents);
+    let beyond = |read: &Reads| read.meets(Reads::ELSEWHERE);
+    let looked_at = permanents.own.iter().any(|(_, own)| beyond(own));
+    if read == Reads::ALL {
+        return (read, Reads::NONE);
+    }
+    // The pass measures the cards elsewhere it holds, whatever reaches them there.
+    let held = super::holds_elsewhere(state);
+    if !(beyond(&read) || looked_at || held) {
+        return (read, Reads::NONE);
+    }
+    let shown = shown_elsewhere(state);
+    // A permanent that reads another through a card elsewhere reads the board, which no pass over a few permanents can.
+    let read = if held || shown.meets(Reads::BOARD) && looked_at {
+        read.or(shown)
+    } else {
+        read.through(shown)
+    };
+    (read, shown)
+}
+
+/// What the characteristic-defining abilities of the cards outside the battlefield measure: they work there (CR 604.3), so
+/// who looks at the power of such a card reads that with it.
+fn shown_elsewhere(state: &GameState) -> Reads {
+    let cards = state.objects().filter(|object| {
+        object.zone() != Zone::Battlefield
+            && object.kind() != ObjectKind::Ability
+            && may_define(object)
+    });
+    all(cards
+        .flat_map(|object| rules_of_every_face(object.whole_card()))
+        .map(|rules| of_defining(rules)))
+}
+
+/// What a characteristic-defining ability reads, or one a keyword adds.
+fn of_defining(rules: &Ability) -> Reads {
+    match rules {
+        Ability::Static { defining: true, .. } => of_rules(rules),
+        Ability::Keyword(keyword) => all(added_by(keyword).iter().map(|rules| of_defining(rules))),
+        _ => Reads::NONE,
+    }
+}
+
+/// What the effects of `state` and the static abilities that change more than their source read.
+fn read_by_all(state: &GameState, permanents: &Standing) -> Reads {
     if !state.ring.is_empty() || !state.un34.on.is_empty() {
         return Reads::ALL;
     }
@@ -638,9 +705,10 @@ fn of_pred(pred: &Pred) -> Reads {
         | Pred::Drafted(_)
         | Pred::In(ZoneKind::Battlefield) => Reads::NONE,
         Pred::ControlledBy(who) | Pred::OwnedBy(who) | Pred::Is(who) => of_ref(who),
-        Pred::SharesSubtype(with) | Pred::SharesName(with) | Pred::SharesColor(with) => {
-            of_subject(with)
-        }
+        Pred::SharesSubtype(with)
+        | Pred::SharesLandType(with)
+        | Pred::SharesName(with)
+        | Pred::SharesColor(with) => of_subject(with),
         Pred::ExiledWith(with) => Reads::ELSEWHERE.or(of_subject(with)),
         Pred::Foretold => Reads::ELSEWHERE,
         // Its partner may leave, and so may an Aura or an Equipment on it.
@@ -958,6 +1026,62 @@ mod tests {
         #[case] times: u64,
     ) {
         assert_eq!(passes(table(ability)), times);
+    }
+
+    /// A card the pass holds in another zone defines its own size there: what that counts is read by the pass.
+    #[rstest]
+    fn a_card_held_in_another_zone_keeps_the_size_it_defines_up_to_date(
+        #[values(
+            r#"{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]}"#,
+            r#"{"Count":[{"In":"Graveyard"}]}"#,
+            r#"{"Count":[{"Type":"Creature"},{"ControlledBy":"You"}]}"#,
+            r#"{"Count":["Tapped"]}"#,
+            r#"{"Life":"You"}"#
+        )]
+        size: &str,
+        #[values(r#""LoseAbilities""#, r#"{"AddKeyword":"Flying"}"#)] change: &str,
+        #[values(true, false)] held: bool,
+    ) {
+        let zone = if held { "Graveyard" } else { "Exile" };
+        let source = source(&format!(
+            r#"{{"Static":{{"affected":{{"Each":[{{"In":"{zone}"}}]}},"mods":[{change}]}}}}"#
+        ));
+        let counts = CardDefinition::new("Counts")
+            .with_type(CardType::Creature)
+            .with_rules(rules(&format!(
+                r#"{{"Static":{{"affected":"This","defining":true,"mods":[{{"SetPT":{{"power":{size},"toughness":{size}}}}}]}}}}"#
+            )));
+        let mut setup = crate::fixtures::setup(
+            vec![vec![], vec![]],
+            vec![vec![source, creature("Ox", 1, 3)], vec![]],
+        );
+        setup.players[0].library = vec![creature("Drawn", 1, 1)];
+        setup.players[0].graveyard = vec![Arc::new(counts)];
+        let mut game = GameState::from_setup(&setup).unwrap();
+        let (ox, drawn) = (named(&game, "Ox"), named(&game, "Drawn"));
+        let moved = |object, from, to| Event::ZoneChanged {
+            object,
+            from,
+            to,
+            cause: ZoneCause::Moved,
+        };
+        for event in [
+            Event::CardDrawn {
+                player: ME,
+                object: drawn,
+            },
+            Event::PermanentTapped { object: ox },
+            Event::LifeLost {
+                player: ME,
+                amount: 3,
+            },
+            moved(drawn, Zone::Hand(ME), Zone::Graveyard(ME)),
+            moved(ox, Zone::Battlefield, Zone::Exile),
+        ] {
+            game.layers();
+            apply_event(&mut game, &event).unwrap();
+            assert_eq!(game.layers_differ(), None, "{event:?}");
+        }
     }
 
     /// A card cast another way may work while it is a spell and works no more once it left the stack.

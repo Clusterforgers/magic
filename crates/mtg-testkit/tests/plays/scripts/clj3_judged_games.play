@@ -1,0 +1,329 @@
+=== Metallic Mimic: it enters as the type chosen, so what counts for that type entering counts for it
+players 2
+bf 0 Giada, Font of Hope; Serra Angel; Island*2
+hand 0 Metallic Mimic
+do
+cast Metallic Mimic
+resolve
+opt Angel
+settle
+on Metallic Mimic +1/+1 2
+on Giada, Font of Hope +1/+1 0
+=== Metallic Mimic: another type chosen brings nothing
+players 2
+bf 0 Giada, Font of Hope; Serra Angel; Island*2
+hand 0 Metallic Mimic
+do
+cast Metallic Mimic
+resolve
+opt Bear
+settle
+on Metallic Mimic +1/+1 0
+=== Metallic Mimic: a second one of the same type gets the counter of the first
+players 2
+bf 0 Island*4
+hand 0 Metallic Mimic*2
+do
+cast Metallic Mimic
+resolve
+opt Bear
+settle
+cast Metallic Mimic
+resolve
+opt Bear
+settle
+on Metallic Mimic +1/+1 0
+on Metallic Mimic~2 +1/+1 1
+=== Roaming Throne: it enters as the type chosen
+players 2
+bf 0 Giada, Font of Hope; Island*4
+hand 0 Roaming Throne
+do
+cast Roaming Throne
+resolve
+opt Angel
+settle
+on Roaming Throne +1/+1 1
+=== Agitator Ant: a player without a creature is not asked for counters on one
+players 2
+bf 0 Agitator Ant
+at 1 0 Main2
+do
+until 1.End
+settle
+ask yes-no 0
+y
+settle
+ask priority 0
+=== Hazel of the Rootbloom: the tokens that make the mana of a payment become tapped
+players 2
+bf 0 Hazel of the Rootbloom; Mountain*2
+hand 0 Dragon Fodder; Grizzly Bears
+do
+cast Dragon Fodder
+settle
+cast Grizzly Bears
+settle
+tapped Hazel of the Rootbloom
+tapped Goblin
+tapped Goblin~2
+=== Two-Headed Giant: a creature the second defending player blocks was never unblocked
+players 4
+teams two_headed_giant
+bf 0 Stinkdrinker Bandit; Woodland Changeling; Changeling Outcast
+bf 2 Ornithopter
+bf 3 Hill Giant
+do
+until Att
+attack Woodland Changeling>2; Changeling Outcast>2
+until Blk
+ask declare-blockers 2
+block -
+ask declare-blockers 3
+block Hill Giant>Woodland Changeling
+settle
+pt Woodland Changeling 2/2
+pt Changeling Outcast 3/2
+=== Two-Headed Giant: a creature both defending players block becomes blocked once, by two
+players 4
+teams two_headed_giant
+bf 0 Battle-Scarred Goblin
+bf 2 Ornithopter
+bf 3 Ornithopter
+do
+until Att
+attack Battle-Scarred Goblin>2
+until Blk
+block Ornithopter@2>Battle-Scarred Goblin
+block Ornithopter@3>Battle-Scarred Goblin
+settle
+count 2 Ornithopter 1
+count 3 Ornithopter 1
+=== Kaervek, the Punisher: the copy it casts is the spell it speaks of, with no other card on the stack
+players 2
+bf 0 Kaervek, the Punisher; Swamp*8; Plains*2; Exotic Orchard
+gy 0 Revival // Revenge
+hand 0 Summon: Primal Garuda
+bf 1 Grizzly Bears !t; Swamp
+do
+cast Summon: Primal Garuda
+settle
+target Grizzly Bears
+target gy:Revival // Revenge
+resolve
+y
+target p1
+resolve
+life 0 18
+settle
+life 0 36
+=== Archangel Avacyn turned over is not turned back by the second trigger of the same turn
+players 2
+bf 0 Archangel Avacyn // Avacyn, the Purifier; Grizzly Bears; Ornithopter; Mountain*3
+bf 1 Hill Giant
+hand 0 Pyroclasm
+do
+cast Pyroclasm
+settle
+until 2.Upkeep
+settle
+is Avacyn, the Purifier Red
+=== mana with a rider pays the cost of a mana ability: Lapis Orb of Dragonkind through a filter land
+players 2
+bf 0 Lapis Orb of Dragonkind; Darkwater Catacombs
+hand 0 Baleful Strix
+do
+cast Baleful Strix
+settle
+count 0 Baleful Strix 1
+=== snow mana pays the cost of a mana ability: a filter land
+players 2
+bf 0 Snow-Covered Island; Darkwater Catacombs
+hand 0 Baleful Strix
+do
+cast Baleful Strix
+settle
+count 0 Baleful Strix 1
+=== snow mana pays the cost of a mana ability: a Signet
+players 2
+bf 0 Snow-Covered Island; Dimir Signet
+hand 0 Baleful Strix
+do
+cast Baleful Strix
+settle
+count 0 Baleful Strix 1
+=== mana that may be spent on creature spells alone pays for no filter land
+players 2
+bf 0 Ancient Ziggurat; Darkwater Catacombs
+hand 0 Baleful Strix
+do
+refuse cast Baleful Strix
+=== the mana of a rule until end of turn outlasts the controller of its source
+players 3
+bf 0 Hall of Gemstone
+bf 1 Plains*2; Hill Giant
+hand 1 Savannah Lions
+life 0 3
+do
+until 2.Upkeep
+settle
+opt Blue
+until 2.Att
+attack Hill Giant>0
+until 2.Main2
+refuse cast Savannah Lions
+=== Emet-Selch: an offer nobody can take up is not asked (608.2d) and is not what is done once each turn
+players 3
+bf 0 Emet-Selch of the Third Seat; Mountain*2
+gy 0 Counterspell
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > p1
+settle
+target Counterspell
+settle
+ask priority 0
+cast Lightning Bolt > p2
+settle
+target Counterspell
+=== a creature becomes a copy of the card exiled with the Equipment
+players 2
+bf 0 Island*3; Plains*3; Grizzly Bears
+hand 0 Assimilation Aegis
+bf 1 Hill Giant
+do
+cast Assimilation Aegis
+settle
+target Hill Giant
+settle
+act Assimilation Aegis > Grizzly Bears
+settle
+count 0 Hill Giant 1
+=== Flickerform goes with the creature it enchants and comes back on it
+players 2
+bf 1 Grizzly Bears
+bf 0 Flickerform !a1.0; Plains*4
+do
+act Flickerform
+settle
+zone exile Grizzly Bears; Flickerform
+until 2.Main1
+count 0 Flickerform 1
+=== Mogg Assassin: the opponent whose creature is the first target chooses the second
+players 2
+bf 0 Mogg Assassin
+bf 1 Grizzly Bears; Hill Giant
+do
+act Mogg Assassin
+target Grizzly Bears
+ask choose-targets 1
+target Mogg Assassin
+settle
+=== a target gone does not make illegal the one chosen with it
+players 2
+bf 0 Swamp*3; Mountain*3; Ornithopter
+bf 1 Grizzly Bears; Hill Giant; Phyrexian Altar
+hand 0 Breaking of the Fellowship
+do
+cast Breaking of the Fellowship > Grizzly Bears | Hill Giant
+pass
+act Phyrexian Altar
+cards Grizzly Bears
+opt White
+settle
+count 1 Hill Giant 1
+is Ornithopter Legendary
+=== Two-Headed Giant: Belbe adds its mana once in the main phase a team shares
+players 4
+teams two_headed_giant
+bf 0 Belbe, Corrupted Observer; Mountain
+hand 0 Shock
+do
+cast Shock > p2
+until Main2
+settle
+pool 0 CC
+pool 1 -
+=== Two-Headed Giant: "during that player's next turn" is the turn both teammates share
+players 4
+teams two_headed_giant
+bf 0 Plains*6; Island*6
+hand 0 Azor, the Lawbringer
+bf 3 Mountain
+hand 3 Shock
+do
+cast Azor, the Lawbringer
+settle
+until 2.Main1
+pass
+ask priority 3
+refuse cast Shock > p0
+until 3.Main1
+pass
+pass
+pass
+ask priority 3
+cast Shock > p0
+=== waterbend asked as a spell resolves is paid with creatures and artifacts too
+players 2
+bf 0 Island*4; Ornithopter*2
+hand 0 Waterbending Lesson
+lib 0 Island*5
+do
+cast Waterbending Lesson
+settle
+y
+settle
+size hand 0 3
+=== Last Chance: the turn without an upkeep still loses the game in its end step
+players 2
+bf 0 Mountain*2; Eon Hub
+hand 0 Last Chance
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Last Chance
+settle
+until 2.Main1
+turn 2 0
+alive 0
+until 2.End
+settle
+left 0
+=== Final Fortune: the turn without an upkeep still loses the game in its end step
+players 2
+bf 0 Mountain*2; Eon Hub
+hand 0 Final Fortune
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Final Fortune
+settle
+until 2.End
+settle
+left 0
+=== Warrior's Oath: the turn without an upkeep still loses the game in its end step
+players 2
+bf 0 Mountain*2; Eon Hub
+hand 0 Warrior's Oath
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Warrior's Oath
+settle
+until 2.End
+settle
+left 0
+=== Last Light of Durin's Day: the search is no choice of the player
+players 2
+bf 0 Last Light of Durin's Day !kquest=5
+hand 0 Mountain
+lib 0 Shivan Dragon; Forest*3
+do
+land Mountain
+resolve
+opt Library and hand
+ask choose-cards 0
+cards Shivan Dragon
+settle
+count 0 Shivan Dragon 1

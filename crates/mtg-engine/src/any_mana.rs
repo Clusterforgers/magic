@@ -1,7 +1,7 @@
 //! "Mana of any type can be spent to cast that spell" (CR 609.4b): it says which mana pays and leaves the cost as it is. So
 //! the total is worked out as printed first, and a reduction takes away no more than the generic mana; only then does any
-//! mana pay a colored symbol. While something helps pay (delve and improvise pay generic mana alone, CR 702.66a, 702.126a)
-//! the symbols stay and the payment carries what pays them.
+//! mana pay a colored symbol. While something helps pay (delve, improvise and assist pay generic mana alone, CR 702.66a,
+//! 702.126a, 702.132a) the symbols stay and the payment carries what pays them.
 
 use std::borrow::Cow;
 
@@ -51,6 +51,8 @@ impl AnyMana {
                 }
             }
         }
+        let wide = matches!(spend_as, SpendAs::AnyType | SpendAs::AnyColor);
+        let helped = helped || wide && crate::announce::assist::has_assist(state, player, spell);
         AnyMana { spend_as, helped }
     }
 

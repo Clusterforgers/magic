@@ -49,6 +49,7 @@ import { wentBackLine } from './goBackText'
 import { loopDrawLine, loopOfferLine, loopSummaryLine } from './loopText'
 import { hauntWords } from './campaign/haunt'
 import { granterAbility, granterClause, granterHolder, granterName, granterOfOrigin } from './granter'
+import { heldWords } from './prompt/removeText'
 import { withSeatNames } from './prompt/seatWords'
 import { joinWords, targetName } from './nameWords'
 
@@ -867,6 +868,9 @@ function describeChoice(choice: Choice, n: EventNames): string {
         `${share} at ${'Player' in target ? n.seat(target.Player) : n.card(target.Object.id)}`,
     )
     return `sends the tokens: ${joinWords(parts)}`
+  }
+  if ('Counters' in choice) {
+    return `chooses ${joinWords(choice.Counters.map((row) => `${heldWords(row)} from ${n.card(row.on)}`))} to remove`
   }
   return 'chooses which effect applies first'
 }

@@ -62,6 +62,7 @@ fn resolved(named: &Ref) -> bool {
             | Ref::Triggering
             | Ref::TriggeringFirst
             | Ref::Dealer
+            | Ref::DealerPlayer
             | Ref::Paid
     )
 }

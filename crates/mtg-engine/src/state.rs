@@ -114,6 +114,8 @@ pub(crate) struct Possible {
     pub(crate) counter_log: bool,
     /// Some card reads the order of a graveyard, so an owner orders cards put there together (`ce8_graves`).
     pub(crate) ce8_graves: bool,
+    /// Some card changes the color words in the text of spells, so a card being cast is read with them changed.
+    pub(crate) cls2_spell_words: bool,
     /// Some card has a line played by hand that waits for an event, so the events are looked through for it.
     pub(crate) by_hand: bool,
     /// Some card or token made keeps a permanent a copy of another object (`copies::r707_static`).
@@ -328,6 +330,9 @@ pub(crate) struct Tallies {
     /// The spells that left the stack this turn, as they last were on it: "copy that spell" copies one by last known
     /// information (CR 608.2h, 707.10).
     pub(crate) left_spells: Vec<crate::copies::KeptSpell>,
+    /// The abilities that left the stack this turn while one that is about them was still on it, as they last were:
+    /// "copy that ability" copies one by last known information (CR 608.2h, 707.10).
+    pub(crate) left_abilities: Vec<crate::object::GameObject>,
     /// What was done this turn, as records of references (`turn_log`).
     pub(crate) records: Vec<crate::turn_log::Record>,
     /// Where in `records` the combat phase now going on, or the latest, began.
@@ -496,8 +501,9 @@ pub struct GameState {
     pub(crate) citys_blessing: std::collections::BTreeSet<PlayerId>,
     /// The permanents that became world permanents at the same time last (CR 704.5k).
     pub(crate) ce8_worlds: Vec<ObjectRef>,
-    /// The cards last put into a graveyard together whose owner has yet to order them (`ce8_graves`).
-    pub(crate) ce8_graves: BTreeMap<PlayerId, Vec<ObjectId>>,
+    /// The batches of cards put into a graveyard together whose owner has yet to order them, first batch first
+    /// (`ce8_graves`).
+    pub(crate) ce8_graves: BTreeMap<PlayerId, Vec<Vec<ObjectId>>>,
     /// The players who have an enduring story (storied), for the rest of the game.
     pub(crate) enduring_story: std::collections::BTreeSet<PlayerId>,
     /// Each player's speed (CR 702.179) and the rise the turn owes.
@@ -525,6 +531,9 @@ pub struct GameState {
     /// The cards of a library its owner looked at by hand (`ManualAction::LookTop`), known to that seat while each is
     /// still the object it looked at and the library has not been shuffled.
     pub(crate) looked_by_hand: Vec<(PlayerId, crate::object::ObjectRef)>,
+    /// The hands shown before a permanent enters, for the choice made as it does (`replace::r5504_look`); forgotten when an
+    /// object next moves.
+    pub(crate) r5504_looked: Vec<crate::resolve::Shown>,
     /// The face-down permanents a seat looked at by an effect (`Effect::LookAtFaceDown`) and the face-down cards in exile
     /// a rule let it look at (`sight::r406_keep_looks`), known to that seat while each is still the object it looked at.
     pub(crate) looked_face_down: Vec<(PlayerId, crate::object::ObjectRef)>,
@@ -564,7 +573,7 @@ impl GameState {
 
     /// The rules the game plays by: the format's values with the house rules over them.
     pub fn ruleset(&self) -> RuleSet<'_> {
-        RuleSet::new(&*self.format, &self.house_rules)
+        RuleSet::new(&*self.format, &self.house_rules).for_players(self.players.len())
     }
 
     /// The game seed.
@@ -1307,6 +1316,10 @@ impl Hash for GameState {
         if !self.looked_by_hand.is_empty() {
             self.looked_by_hand.hash(state);
         }
+        // Likewise while no permanent waits for a choice made having seen a hand.
+        if !self.r5504_looked.is_empty() {
+            self.r5504_looked.hash(state);
+        }
         // Likewise a game in which no seat looked at a face-down permanent.
         if !self.looked_face_down.is_empty() {
             self.looked_face_down.hash(state);
@@ -1387,6 +1400,9 @@ impl Hash for GameState {
         }
         if !self.tallies.left_spells.is_empty() {
             self.tallies.left_spells.hash(state);
+        }
+        if !self.tallies.left_abilities.is_empty() {
+            self.tallies.left_abilities.hash(state);
         }
         self.result.hash(state);
         // A game that has seen neither day nor night hashes as it did before they existed.

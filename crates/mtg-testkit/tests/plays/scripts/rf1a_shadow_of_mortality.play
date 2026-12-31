@@ -1,0 +1,79 @@
+=== Shadow of Mortality: difference taken off the generic cost
+bf 0 Swamp*7
+hand 0 Shadow of Mortality
+life 0 10
+at 1 0 Main1
+do
+cast Shadow of Mortality
+settle
+count 0 Shadow of Mortality 1
+taps 0 5
+pt Shadow of Mortality 7/7
+
+=== Shadow of Mortality: at one life two black are left
+bf 0 Swamp*3
+hand 0 Shadow of Mortality
+life 0 1
+at 1 0 Main1
+do
+cast Shadow of Mortality
+settle
+taps 0 2
+
+=== Shadow of Mortality: a colourless land does not pay black
+bf 0 Swamp; Wastes*5
+hand 0 Shadow of Mortality
+life 0 1
+at 1 0 Main1
+do
+cannot cast Shadow of Mortality
+
+=== Shadow of Mortality: at the starting total no reduction
+bf 0 Swamp*14
+hand 0 Shadow of Mortality
+at 1 0 Main1
+do
+cannot cast Shadow of Mortality
+
+=== Shadow of Mortality: above the starting total no increase
+bf 0 Swamp*15
+hand 0 Shadow of Mortality
+life 0 30
+at 1 0 Main1
+do
+cast Shadow of Mortality
+taps 0 15
+
+=== Shadow of Mortality: commander starts at forty, four seats
+players 4
+commander
+bf 0 Swamp*5
+hand 0 Shadow of Mortality
+life 0 30
+life 1 3
+at 1 0 Main1
+do
+taps 0 0
+cast Shadow of Mortality
+taps 0 5
+
+=== Shadow of Mortality: commander thirty left four lands are too few
+players 4
+commander
+bf 0 Swamp*4
+hand 0 Shadow of Mortality
+life 0 30
+at 1 0 Main1
+do
+cannot cast Shadow of Mortality
+
+=== Shadow of Mortality: two headed giant: thirty for the team
+players 4
+teams two_headed_giant
+bf 0 Swamp*5
+hand 0 Shadow of Mortality
+life 0 20
+at 1 0 Main1
+do
+cast Shadow of Mortality
+taps 0 5

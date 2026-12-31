@@ -24,15 +24,15 @@
                         "mods": [{ "SetController": "You" }],
                         "duration": "UntilEndOfTurn"
                       }
-                    },
-                    {
-                      "Continuous": {
-                        "affected": { "Target": 0 },
-                        "mods": [{ "AddKeyword": "Haste" }],
-                        "duration": "UntilEndOfTurn"
-                      }
                     }
                   ]
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Target": 0 },
+                  "mods": [{ "AddKeyword": "Haste" }],
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

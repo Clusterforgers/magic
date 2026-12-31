@@ -21,6 +21,7 @@ import {
   AwayMark,
   CountChip,
   PriorityDot,
+  signRoom,
   SEAT_EDGE,
   SeatDot,
   seatHueStyle,
@@ -49,7 +50,7 @@ import { useStable } from './useStable'
 import { useKeepInView } from './useKeepInView'
 import { defenderOutline, useDefender } from './combat/defender'
 import { AttackBadges } from './combat/AttackBadges'
-import { ATTACKED_EDGE, useAttacked } from './combat/attacked'
+import { ATTACKED_EDGE, attackedSeat, useAttacked } from './combat/attacked'
 import { LifeForecast } from './combat/LifeForecast'
 import { WalkerForecast } from './combat/WalkerForecast'
 import { SeatForecast } from './fx/ForecastBadge'
@@ -59,7 +60,7 @@ import { memberNames, teamLabel } from '@/lib/teams'
 import { useSeatTeam } from './teamLife'
 import { BossChip, SpiritMark } from './campaign/CampaignMarks'
 import { ArrowDown, GhostIcon } from 'lucide-react'
-import { WaitingMark } from './WaitingMark'
+import { useWaitedOn, WaitingMark } from './WaitingMark'
 import { waitingMarkText } from './waitingMarkText'
 import { useIsReplay } from './tableOptions'
 import { useZoneChips } from './useZoneChips'
@@ -109,7 +110,9 @@ export const SeatTile = memo(function SeatTile({
   const voicedName = useVoicedNamer()
   const name = namer(seat)
   const button = useRef<HTMLButtonElement>(null)
-  useKeepInView(button, focused)
+  // A strip of a phone holds two tiles: a declared attack shows the player it is aimed at, then the strip goes back.
+  const struck = usePlay(attackedSeat)
+  useKeepInView(button, struck === null ? focused : struck === seat)
   const figures = useRef<HTMLSpanElement>(null)
   const { count: more } = useRowFit(figures, 1, TILE_MORE_PX)
   const player = usePlay((state) => playerOf(state, seat))
@@ -125,6 +128,7 @@ export const SeatTile = memo(function SeatTile({
   const enchants = useEnchantChips(seat)
   const defender = useDefender(seat)
   const attacked = useAttacked(seat)
+  const waited = useWaitedOn(seat)
   const team = useSeatTeam(seat)
   const effects = usePlay(
     useStable((state) => (player === undefined ? [] : seatEffects(player, state.objectsById, name, namer))),
@@ -138,6 +142,8 @@ export const SeatTile = memo(function SeatTile({
   if (player === undefined) return null
   const eliminated = player.lost !== null
   const away = !eliminated && !player.connected
+  const chip = team?.badge === true || player.boss !== undefined || player.spirit === true
+  const signs = signRoom(name, away, chip)
   const counts = podCounts(player, exile)
   // The commander damage that is close to killing the seat leads its figures.
   const threats = nearLethal(chips.damage)
@@ -224,7 +230,11 @@ export const SeatTile = memo(function SeatTile({
         >
           <span
             data-slot="name-plate"
-            className={cn(NAME_PLATE, name.length > 3 && 'min-w-14', flags.active && TURN_PLATE.them)}
+            className={cn(
+              NAME_PLATE,
+              name.length > 3 ? 'min-w-14' : 'shrink-0',
+              flags.active && TURN_PLATE.them,
+            )}
           >
             <SeatDot seat={seat} className={flags.active ? 'ring-1 ring-current' : undefined} />
             <span className="min-w-0 truncate text-sm font-semibold">{name}</span>
@@ -232,13 +242,15 @@ export const SeatTile = memo(function SeatTile({
           {team === null || !team.badge ? null : <TeamBadge team={team.team} size="mini" />}
           {player.boss ? <BossChip compact /> : null}
           {player.spirit ? <SpiritMark compact /> : null}
-          {showsPriorityDot(flags.active, flags.priority) ? (
-            <PriorityDot label={priorityName(name, false)} />
+          {/* The waiting mark says more than the dot, so a seat wears one of the two. */}
+          {showsPriorityDot(flags.active, flags.priority) && (attacked || waited === null) ? (
+            <PriorityDot label={priorityName(name, false)} room={signs} />
           ) : null}
           <CrownMarks seat={seat} owner={name} plain />
           <BlessingWord player={player} />
           {away ? <AwayMark /> : null}
-          <WaitingMark seat={seat} />
+          {/* Beside the attacks at the seat its name keeps the room; the strip says whom the game waits for. */}
+          {attacked ? null : <WaitingMark seat={seat} room={signs} />}
         </span>
         <span className="flex shrink-0 items-center gap-1">
           <AttackBadges seat={seat} />
@@ -308,7 +320,11 @@ export const SeatTile = memo(function SeatTile({
               {low || (zonesBeside && chipped.library) ? null : zone('library')}
               <RevealedFigure player={player} />
               {zones.includes('graveyard') ? zone('graveyard') : null}
-              <LiveManaPool pool={player.mana} className="shrink-0 flex-nowrap text-xs" />
+              <LiveManaPool
+                pool={player.mana}
+                className="shrink-0 flex-nowrap text-xs"
+                lead="hidden @min-[13rem]/tile:inline"
+              />
               <SeatMana
                 seat={seat}
                 className="shrink-0"

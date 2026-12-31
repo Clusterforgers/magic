@@ -138,9 +138,9 @@ pub(crate) fn r6701_step_began(state: &mut GameState, step: crate::turn::Step) {
             | Step::EndCombat
     );
     if step == Step::BeginCombat {
-        let active = state.turn.active();
+        let active = state.active_players();
         for control in &mut state.player_controls {
-            if control.combat && control.player == active && control.turn.is_none() {
+            if control.combat && active.contains(&control.player) && control.turn.is_none() {
                 control.turn = Some(number);
             }
         }
@@ -160,9 +160,17 @@ pub(crate) fn turn_began(state: &mut GameState, number: u32, active: PlayerId) {
     state
         .player_controls
         .retain(|control| control.turn.is_none_or(|turn| turn == number));
+    let mates: Vec<PlayerId> = state
+        .players
+        .iter()
+        .map(crate::player::Player::id)
+        .filter(|player| {
+            *player == active || state.shares_turns() && state.are_teammates(*player, active)
+        })
+        .collect();
     let mut extra = 0;
     for control in &mut state.player_controls {
-        if control.player == active && control.turn.is_none() && !control.combat {
+        if mates.contains(&control.player) && control.turn.is_none() && !control.combat {
             control.turn = Some(number);
             extra += usize::from(control.extra_turn);
         }

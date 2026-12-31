@@ -1,0 +1,89 @@
+=== Yes Man: control passes, then two cards and a counter; twice round the table, his owner gets the Soldiers
+players 3
+bf 0 Yes Man, Personal Securitron; Swamp*3
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Yes Man, Personal Securitron > p1
+settle
+count 1 Yes Man, Personal Securitron 1
+size hand 0 3
+on Yes Man, Personal Securitron quest 1
+until 2.Main1
+act Yes Man, Personal Securitron > p2
+settle
+count 2 Yes Man, Personal Securitron 1
+size hand 1 3
+on Yes Man, Personal Securitron quest 2
+pass
+pass
+cast Murder > Yes Man, Personal Securitron
+settle
+zone gy 0 Yes Man, Personal Securitron; Murder
+count 0 Soldier 2
+tapped Soldier~1
+tapped Soldier~2
+
+=== Yes Man: gone in response, nothing drawn
+players 2
+bf 0 Yes Man, Personal Securitron
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Forest*9
+do
+act Yes Man, Personal Securitron > p1
+pass
+cast Murder > Yes Man, Personal Securitron
+settle
+size hand 0 0
+count 0 Soldier 0
+
+=== Yes Man: only in your turn
+players 2
+bf 1 Yes Man, Personal Securitron
+do
+pass
+cannot act Yes Man, Personal Securitron
+
+=== Yes Man: the holder leaves the game, he goes back
+players 3
+bf 0 Yes Man, Personal Securitron
+lib 0 Forest*9
+do
+act Yes Man, Personal Securitron > p1
+settle
+concede 1
+settle
+count 0 Yes Man, Personal Securitron 1
+
+=== Yes Man: the second holder leaves the game, the first has him back
+players 4
+bf 0 Yes Man, Personal Securitron
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Yes Man, Personal Securitron > p1
+settle
+until 2.Main1
+act Yes Man, Personal Securitron > p2
+settle
+concede 2
+count 1 Yes Man, Personal Securitron 1
+
+=== Yes Man: bounced with a counter leaves a Soldier to his owner
+players 2
+bf 0 Yes Man, Personal Securitron
+bf 1 Island*3
+hand 1 Boomerang
+lib 0 Forest*9
+do
+act Yes Man, Personal Securitron > p1
+settle
+pass
+cast Boomerang > Yes Man, Personal Securitron
+settle
+zone hand 0 Forest; Forest; Yes Man, Personal Securitron
+count 0 Soldier 1

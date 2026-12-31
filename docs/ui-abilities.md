@@ -1,8 +1,10 @@
+# The kinds of play
+
 The kinds of play a Commander table meets, each played with its most played card at three sizes: what they ask of a player and what is wrong now.
 
 - A cell is presses · new words to read, from the press on the card to the goal, as a player who sees the card for the first time takes them; a payment is confirmed as it lies. "Fewest" is the least number of presses the choices of the card allow.
 - "MTG Arena" is what Arena asks for a card of the same kind. The column is a _guess_: no source backs it, so it carries no rule alone ([ui-design.md](ui-design.md), Flows of several steps).
-- "Wrong now" names a cost that stands; its repair is a line of [ROADMAP.md](ROADMAP.md). An empty cell has no finding.
+- "Wrong now" names a cost that stands. An empty cell has no finding.
 - The questions of these kinds are measured by the flows of `web/bench/flows/abilities.mjs` and `asks.mjs` ([ui-measure.md](ui-measure.md)). The tables played hold no rules texts of cards from the card data, so the word counts leave those out.
 
 | Kind of play                            | Card                         | Fewest | 1400x900 | 1280x720 | 390x844 | MTG Arena                                     | Wrong now                                                                     |

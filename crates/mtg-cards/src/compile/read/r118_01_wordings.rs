@@ -26,7 +26,12 @@ pub(super) fn r118_cant_attack_text(effect: &Effect, subject: &str) -> Option<St
         rule:
             GameRule::Cant {
                 who,
-                action: Prohibited::R118Attack { you, walkers },
+                action:
+                    Prohibited::R118Attack {
+                        you,
+                        walkers,
+                        battles,
+                    },
             },
         duration,
     } = effect
@@ -36,16 +41,19 @@ pub(super) fn r118_cant_attack_text(effect: &Effect, subject: &str) -> Option<St
     if !is_player(who) {
         return None;
     }
-    match (you, walkers, duration) {
-        (false, false, Duration::UntilEndOfTurn) => {
+    match (you, walkers, battles, duration) {
+        (false, false, false, Duration::UntilEndOfTurn) => {
             Some(format!("{subject} can't attack this turn"))
         }
-        (true, true, Duration::UntilEndOfTurn) => Some(format!(
+        (true, true, false, Duration::UntilEndOfTurn) => Some(format!(
             "{subject} can't attack you or planeswalkers you control this turn"
         )),
-        (true, false, Duration::TheirNextTurn) => {
+        (true, false, false, Duration::TheirNextTurn) => {
             Some(format!("{subject} can't attack you during their next turn"))
         }
+        (true, true, true, Duration::TheirNextTurn) => Some(format!(
+            "{subject} can't attack you or permanents you control during their next turn"
+        )),
         _ => None,
     }
 }

@@ -73,11 +73,26 @@ export function fitsTotal(
   return chosenTotal(legal, rule, chosen) + totalOf(legal, rule, target) <= rule.most
 }
 
+/** Whether what the chosen targets and `target` add to the cost can be paid for together (CR 601.2f). */
+export function fitsTaxes(why: Ce7Fewer | undefined, chosen: readonly Target[], target: Target): boolean {
+  if (typeof why !== 'object' || !('Ce8Capped' in why)) return true
+  if (chosen.some((picked) => sameTarget(picked, target))) return true
+  const all = [...chosen, target]
+  const paid = why.Ce8Capped.taxes.filter((tax) =>
+    tax.on.some((taxed) => all.some((picked) => sameTarget(picked, taxed))),
+  )
+  return (
+    paid.reduce((sum, tax) => sum + tax.mana, 0) <= why.Ce8Capped.mana &&
+    paid.reduce((sum, tax) => sum + tax.life, 0) <= why.Ce8Capped.life
+  )
+}
+
 /** Why the engine offers fewer targets than the card allows; empty when it leaves out none for the cast. */
 export function fewerWords(why: Ce7Fewer | undefined): string {
   if (why === undefined) return ''
   if (why === 'OnlyNow') return 'Only with these targets can you cast it now.'
   if (why === 'Ce8Taxed') return 'The other targets cost more than you can pay.'
+  if ('Ce8Capped' in why) return 'Some of them together cost more than you can pay.'
   return `You can pay for ${why.PaidFor} target${why.PaidFor === 1 ? '' : 's'} at most.`
 }
 

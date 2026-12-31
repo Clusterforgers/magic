@@ -11,9 +11,12 @@ use mtg_core::mana::ManaCost;
 use super::payment::spend;
 use super::{Ctx, Next, What, Work, alternative, c9_emerge_reduce, modifiers, optional, price, x};
 use crate::any_mana::AnyMana;
-use crate::choose::{BarredCost, Choices, CostsOptions, CostsTotal, CostsX, OptionalCost};
+use crate::choose::{
+    BarredCost, Choices, CostsOptions, CostsTotal, CostsX, CountersOn, OptionalCost,
+};
 use crate::help::{self, Offered};
 use crate::mana::{ManaOption, can_afford_with, reserve_energy};
+use crate::mana_ability::keep_counters;
 use crate::mana_takes::{r5506_leave_to_parts, split_by_leaving};
 use crate::parts::Part;
 use crate::price::Price;
@@ -60,6 +63,9 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         && let Some(x) = super::r5523_x_cap::r116_x_with_targets(ctx, work.choices)
     {
         work.choices.x = Some(x);
+    }
+    if let Some(ask) = super::ce9_half_choice::run(ctx, work) {
+        return Some(ask);
     }
     match of(ctx, work.choices) {
         Some(mut total) => {
@@ -292,6 +298,12 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 split_by_leaving(picks_of(&price), choices.cost_picks())
             };
             reserve_energy(&mut sources, price.energy());
+            keep_counters(
+                ctx.state,
+                ctx.player,
+                &mut sources,
+                &reserved(&price, *spell, choices),
+            );
             Some(Printed {
                 taken,
                 leaving,
@@ -318,6 +330,12 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 };
                 let mut sources = price.sources(ctx.state, ctx.player, ability.object);
                 r5506_leave_to_parts(&mut sources, picks_of(&price), choices.cost_picks());
+                keep_counters(
+                    ctx.state,
+                    ctx.player,
+                    &mut sources,
+                    &reserved(&price, ability.object, choices),
+                );
                 let picked = split_by_leaving(picks_of(&price), choices.cost_picks()).1;
                 let life = price.life();
                 let mana = crate::c11a_less::c11a_mana(
@@ -443,8 +461,18 @@ fn sets_of(offered: &[OptionalCost]) -> Vec<Vec<usize>> {
         .collect()
 }
 
-/// Whether the player can pay the mana of `total` with the mana floating and the permanents they control.
+/// Whether the player can pay the mana of `total` with the mana floating and the permanents they control, and with what
+/// the best helper could pay of a spell with assist.
 pub(super) fn affordable(ctx: &Ctx<'_>, total: &Total) -> bool {
+    affordable_with(ctx, total, true)
+}
+
+/// [`affordable`] with nobody's help.
+pub(super) fn affordable_alone(ctx: &Ctx<'_>, total: &Total) -> bool {
+    affordable_with(ctx, total, false)
+}
+
+fn affordable_with(ctx: &Ctx<'_>, total: &Total, assisted: bool) -> bool {
     let Some(seat) = ctx.state.player(ctx.player) else {
         return false;
     };
@@ -496,11 +524,27 @@ pub(super) fn affordable(ctx: &Ctx<'_>, total: &Total) -> bool {
         alone(cost)
             || announced(cost)
             || match ctx.what {
-                What::Spell(spell) => super::assist::helped(ctx.state, ctx.player, *spell, cost)
-                    .is_some_and(|less| alone(&less)),
+                What::Spell(spell) if assisted => {
+                    super::assist::helped(ctx.state, ctx.player, *spell, cost)
+                        .is_some_and(|less| alone(&less))
+                }
                 _ => false,
             }
     })
+}
+
+/// The counters the cost removes: those its text takes off `source` and those chosen among several permanents.
+fn reserved(price: &Price, source: ObjectId, choices: &Choices) -> Vec<CountersOn> {
+    let own = price.parts.iter().filter_map(|part| match part {
+        Part::Counters { counter, count } => Some(CountersOn {
+            on: source,
+            counter: counter.clone(),
+            count: *count,
+        }),
+        _ => None,
+    });
+    own.chain(choices.cost_counters().iter().flatten().cloned())
+        .collect()
 }
 
 /// The parts of `price` that pick objects, in the order the picks are kept.

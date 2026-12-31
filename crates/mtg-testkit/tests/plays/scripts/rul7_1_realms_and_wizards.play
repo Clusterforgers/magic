@@ -1,0 +1,352 @@
+=== Emiel the Blessed 3: what its own ability returns triggers it, an opponent's creature does not
+players 2
+bf 0 Emiel the Blessed; Memnite; Forest*4
+bf 1 Mountain
+hand 1 Ornithopter
+do
+act Emiel the Blessed > Memnite
+settle
+y
+settle
+on Memnite +1/+1 1
+until 2.Main1
+cast Ornithopter
+settle
+count 1 Ornithopter 1
+on Ornithopter +1/+1 0
+stack 0
+
+=== Emiel the Blessed 5: one payment for each creature, whatever mana is left
+players 2
+bf 0 Emiel the Blessed; Forest*4
+hand 0 Memnite
+do
+cast Memnite
+resolve
+stack 1
+resolve
+y
+stack 0
+ask priority 0
+on Memnite +1/+1 1
+taps 0 1
+
+=== Rakdos, Lord of Riots 7: the tax on it is paid in full, once there it spares another creature
+players 2
+bf 0 Sphere of Resistance; Mountain*5; Swamp*3
+hand 0 Shock; Rakdos, Lord of Riots; Memnite
+do
+cannot cast Rakdos, Lord of Riots
+cast Shock > p1
+settle
+life 1 18
+taps 0 2
+cast Rakdos, Lord of Riots
+settle
+count 0 Rakdos, Lord of Riots 1
+taps 0 7
+cast Memnite
+settle
+taps 0 7
+
+=== Fire Covenant 2: each target gets at least one of the damage
+players 2
+bf 0 Swamp; Mountain; Forest
+bf 1 Hill Giant; Craw Wurm; Memnite
+hand 0 Fire Covenant
+do
+cast Fire Covenant
+num 2
+refuse target Hill Giant; Craw Wurm; Memnite
+target Hill Giant; Craw Wurm
+refuse divide Hill Giant=2; Craw Wurm=0
+divide Hill Giant=1; Craw Wurm=1
+settle
+damaged Hill Giant 1
+damaged Craw Wurm 1
+life 0 18
+
+=== Nadir Kraken 1: one card, one payment, one Tentacle
+players 2
+bf 0 Nadir Kraken; Island*4
+hand 0 Ancestral Recall
+lib 0 Forest*5
+do
+cast Ancestral Recall > p0
+resolve
+stack 3
+resolve
+y
+stack 2
+count 0 Tentacle 1
+on Nadir Kraken +1/+1 1
+taps 0 2
+resolve
+y
+resolve
+n
+count 0 Tentacle 2
+taps 0 3
+
+=== Folio of Fancies 1: tapped for one ability it has not the other
+players 2
+bf 0 Folio of Fancies; Island*5
+hand 1 Shock
+lib 1 Forest*5
+do
+can act Folio of Fancies
+act Folio of Fancies#1
+num 1
+settle
+size hand 1 2
+taps 0 2
+cannot act Folio of Fancies
+
+=== Boseiju, Who Shelters All 1: its mana in the kicker keeps the spell from being countered
+players 2
+bf 0 Boseiju, Who Shelters All; Mountain*4
+bf 1 Island*2
+hand 0 Burst Lightning
+hand 1 Counterspell
+do
+cast Burst Lightning
+costs 0
+target p1
+tapped Boseiju, Who Shelters All
+life 0 18
+pass
+cast Counterspell > stack:Burst Lightning
+settle
+life 1 16
+zone gy 1 Counterspell
+
+=== Boseiju, Who Shelters All 1: paid by other lands the same spell is countered
+players 2
+bf 0 Mountain*5
+bf 1 Island*2
+hand 0 Burst Lightning
+hand 1 Counterspell
+do
+cast Burst Lightning
+costs 0
+target p1
+pass
+cast Counterspell > stack:Burst Lightning
+settle
+life 1 20
+
+=== Tragic Arrogance 1: what nobody can target may be the one that stays
+players 2
+bf 0 Plains*5
+bf 1 Slippery Bogle; Hill Giant
+hand 0 Tragic Arrogance
+do
+cast Tragic Arrogance
+ask priority 0
+stack 1
+settle
+cards Slippery Bogle
+settle
+count 1 Slippery Bogle 1
+count 1 Hill Giant 0
+
+=== Bone Shards 1: one creature or one card, never two
+players 2
+bf 0 Swamp; Memnite; Ornithopter
+bf 1 Hill Giant
+hand 0 Bone Shards; Opt; Shock
+do
+cast Bone Shards
+opt sacrifice
+refuse cards Memnite; Ornithopter
+cards Memnite
+target Hill Giant
+settle
+count 1 Hill Giant 0
+count 0 Ornithopter 1
+size hand 0 2
+
+=== Bone Shards 1: with nothing to give it is not cast
+players 2
+bf 0 Swamp
+bf 1 Memnite
+hand 0 Bone Shards
+do
+cannot cast Bone Shards
+
+=== Bone Shards 2: the last card is gone before the opponent may act
+players 2
+bf 0 Swamp
+bf 1 Hill Giant; Mountain
+hand 0 Bone Shards; Opt
+hand 1 Shock
+do
+cast Bone Shards
+target Hill Giant
+zone gy 0 Opt
+size hand 0 0
+stack 1
+ask priority 0
+pass
+ask priority 1
+can cast Shock
+
+=== Lazotep Plating 1: the Army chosen is the amassed one though it gets no counter (Goblin Plate Mail)
+players 2
+bf 0 Solemnity; Woodland Changeling; Universal Automaton; Mountain*2
+hand 0 Goblin Plate Mail
+do
+cast Goblin Plate Mail
+settle
+cards Universal Automaton
+settle
+on Universal Automaton +1/+1 0
+attached Goblin Plate Mail to Universal Automaton
+
+=== Voice of the Blessed 6: flying gained after the block leaves it blocked
+players 2
+bf 0 Voice of the Blessed !p3; Plains
+bf 1 Hill Giant
+hand 0 Healing Salve
+do
+isnt Voice of the Blessed Flying
+until Att
+attack Voice of the Blessed>1
+until Blk
+block Hill Giant>Voice of the Blessed
+cast Healing Salve
+mode 0
+target p0
+settle
+is Voice of the Blessed Flying
+until Main2
+life 1 20
+count 1 Hill Giant 0
+count 0 Voice of the Blessed 1
+
+=== Eclipsed Realms 1: its mana cycles a Goblin card in the hand
+players 2
+bf 0 Swamp
+hand 0 Eclipsed Realms; Gempalm Incinerator; Forest
+do
+cannot act hand:Gempalm Incinerator
+land Eclipsed Realms
+opt Goblin
+can act hand:Gempalm Incinerator
+
+=== Eclipsed Realms 1: with another type chosen it does not
+players 2
+bf 0 Swamp
+hand 0 Eclipsed Realms; Gempalm Incinerator; Forest
+do
+land Eclipsed Realms
+opt Elf
+cannot act hand:Gempalm Incinerator
+
+=== Kuja, Genome Sorcerer // Trance Kuja, Fate Defied 2: one for the blocker and the rest for the player, then both doubled
+players 2
+bf 0 Kuja, Genome Sorcerer // Trance Kuja, Fate Defied; Prodigal Sorcerer*3; Rancor !a0.0
+bf 1 Ornithopter
+do
+until 3.Main1
+pt Trance Kuja, Fate Defied 6/6
+until Att
+attack Trance Kuja, Fate Defied>1
+until Blk
+block Ornithopter>Trance Kuja, Fate Defied
+until Dmg
+excess p1
+damage Ornithopter=2
+until Main2
+life 1 12
+count 1 Ornithopter 0
+
+=== Beseech the Queen 4: two symbols with black, one with two others
+players 2
+bf 0 Swamp*2; Forest*2
+hand 0 Beseech the Queen
+lib 0 Memnite; Craw Wurm; Forest*3
+do
+cast Beseech the Queen
+taps 0 4
+mv stack:Beseech the Queen 6
+settle
+cards Memnite
+settle
+zone hand 0 Memnite
+
+=== Beseech the Queen 4: one symbol with black, two with two others each
+players 2
+bf 0 Swamp; Forest*3
+hand 0 Beseech the Queen; Forest
+do
+cannot cast Beseech the Queen
+land Forest
+cast Beseech the Queen
+taps 0 5
+
+=== Resurgent Belief 2: cast for nothing, the value is that of the printed cost (Rift Bolt)
+players 2
+bf 0 Mountain
+hand 0 Rift Bolt
+do
+suspend Rift Bolt
+until 3.Upkeep
+resolve
+resolve
+y
+target p1
+mv stack:Rift Bolt 3
+settle
+life 1 17
+taps 0 0
+
+=== Resurgent Belief 2: without a mana cost its value is 0
+players 2
+bf 0 Plains*2
+hand 0 Resurgent Belief
+gy 0 Glorious Anthem
+do
+suspend Resurgent Belief
+until 3.Upkeep
+settle
+until 5.Upkeep
+resolve
+resolve
+y
+mv stack:Resurgent Belief 0
+settle
+count 0 Glorious Anthem 1
+
+=== Tower Defense 1: only the creatures there get it (Rally to Battle)
+players 2
+bf 0 Plains*4; Hill Giant
+hand 0 Rally to Battle; Memnite
+do
+cast Rally to Battle
+settle
+cast Memnite
+settle
+pt Hill Giant 4/6
+pt Memnite 1/1
+
+=== Nazgûl 5: tempted without a creature it still counts, the second time brings the second ability
+players 2
+bf 0 Island*2
+hand 0 Birthday Escape*2; Memnite; Shock
+lib 0 Forest*9
+do
+cast Birthday Escape
+settle
+cast Memnite
+settle
+cast Birthday Escape
+settle
+is Memnite Legendary
+until 3.Att
+attack Memnite>1
+settle
+ask choose-cards 0
+cards Shock
+settle
+zone gy 0 Birthday Escape*2; Shock

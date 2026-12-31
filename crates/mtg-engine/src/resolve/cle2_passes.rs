@@ -13,7 +13,7 @@ use mtg_cards::ability::Ability;
 use mtg_cards::cost::CostItem;
 use mtg_cards::effect::{Effect, branches};
 use mtg_cards::refs::{Pred, Ref};
-use mtg_core::ids::ObjectId;
+use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::prim::left_name;
 use super::{Bindings, CLEAR, Cx, Progress, ResolveError, Resolving, Run, counted, scope_of, tree};
@@ -25,6 +25,8 @@ use crate::zones::Zone;
 
 /// The bound name of the step that leaves a pass waiting at its action.
 const PARK: &str = "~pass:park";
+/// The prefix of the bound name, before the amount, that keeps with a waiting pass the player who pays life by its action.
+const LIFE: &str = "~pass:life:";
 /// The prefix of the bound name, before the place of the pass, of the step a pass did together with the others.
 const ACTED: &str = "~pass:acted:";
 /// The prefix of the bound name, before the place of the pass, of the step that goes on with a pass.
@@ -39,7 +41,7 @@ struct Pass {
     bindings: Bindings,
     lets: Vec<(String, i64)>,
     chosen: std::collections::BTreeMap<String, Chosen>,
-    journal: Vec<(mtg_core::ids::PlayerId, Choice)>,
+    journal: Vec<(PlayerId, Choice)>,
     /// Its action is chosen and waits for the other players.
     ready: bool,
 }
@@ -89,7 +91,34 @@ pub(crate) fn acts_together(effect: &Effect) -> bool {
         && effects
             .iter()
             .all(|step| at_once(step) && !one_player_again(step, bind));
-    each_player || ce8_each_thing(effect)
+    each_player || ce8_each_thing(effect) || pays_for_each(effect)
+}
+
+/// Whether the repeat has the controller or owner of each of several permanents pay life for it or have something done
+/// ("for each creature, its controller sacrifices it unless they pay X life"): every player chooses for all of theirs in
+/// turn order, then all of it happens at once (CR 101.4).
+fn pays_for_each(effect: &Effect) -> bool {
+    let Effect::RepeatEach {
+        over,
+        bind,
+        effects,
+    } = effect
+    else {
+        return false;
+    };
+    let its_player = |who: &Ref| {
+        matches!(who, Ref::ControllerOf(of) | Ref::OwnerOf(of)
+            if matches!(&**of, Ref::Bound(name) if name == bind))
+    };
+    matches!(over, Ref::Each(_) | Ref::Bound(_))
+        && !effects.is_empty()
+        && effects.iter().all(|step| {
+            matches!(step, Effect::Pay { who, cost, .. }
+                if its_player(who)
+                    && !cost.0.is_empty()
+                    && cost.0.iter().all(|item| matches!(item, CostItem::PayLife(_))))
+                && branches(step).into_iter().flatten().all(acts)
+        })
 }
 
 /// Whether the repeat attaches or moves counters for each of several permanents, which all happen at once after every
@@ -277,12 +306,22 @@ pub(super) fn park(
     let (at, repeat) = repeat_of(effects, chosen, &resolving.position)?;
     let alone =
         resolving.cle2_passes.all.is_empty() && left(&resolving.bindings, repeat).is_empty();
-    if alone || !names_player(&resolving.bindings, repeat) && !ce8_each_thing(repeat) {
+    let of_things = ce8_each_thing(repeat) || pays_for_each(repeat);
+    if alone || !names_player(&resolving.bindings, repeat) && !of_things {
         return None;
+    }
+    let mut bound = vec![(PARK.to_owned(), Vec::new())];
+    if pays_for_each(repeat) {
+        bound.extend(events.iter().filter_map(|event| match event {
+            Event::LifePaid { player, amount, .. } => {
+                Some((format!("{LIFE}{amount}"), vec![Target::Player(*player)]))
+            }
+            _ => None,
+        }));
     }
     Some(Progress::Done(vec![step_done(
         [at.as_slice(), &[tree::NEXT_PASS]].concat(),
-        vec![(PARK.to_owned(), Vec::new())],
+        bound,
     )]))
 }
 
@@ -339,6 +378,24 @@ impl Passes {
             .copied()
             .collect()
     }
+
+    /// The life `player` chose to pay by the actions that wait: a player cannot pay more life than they have (CR 119.4).
+    pub(crate) fn life_promised(&self, player: PlayerId) -> u32 {
+        let waiting = self.all.iter().filter(|pass| pass.ready);
+        waiting
+            .flat_map(|pass| &pass.bindings)
+            .filter(|(_, who)| who.contains(&Target::Player(player)))
+            .filter_map(|(name, _)| name.strip_prefix(LIFE)?.parse::<u32>().ok())
+            .fold(0, u32::saturating_add)
+    }
+
+    /// Forgets the life the waiting actions pay, for the moment they happen: each was held against the others when it was
+    /// chosen.
+    fn forget_promises(&mut self) {
+        for pass in &mut self.all {
+            pass.bindings.retain(|name, _| !name.starts_with(LIFE));
+        }
+    }
 }
 
 /// The names that free what the last pass bound, before another goes on.
@@ -390,6 +447,7 @@ fn act(
         }
         pass.take_up(&mut at);
         at.journal.clone_from(&pass.journal);
+        at.cle2_passes.forget_promises();
         let effect = tree::effect_at(effects, chosen, &at.position)
             .ok_or_else(|| ResolveError::Invalid("a pass waits at no step".into()))?;
         let noted = RefCell::new(Vec::new());
@@ -540,7 +598,7 @@ pub(crate) fn fold_step(
             .map_err(|_| format!("`{text}` is no place of a pass"))
     };
     if names(PARK).is_some() {
-        let pass = Pass {
+        let mut pass = Pass {
             position: std::mem::replace(&mut resolving.position, position.to_vec()),
             bindings: resolving.bindings.clone(),
             lets: resolving.lets.clone(),
@@ -548,6 +606,8 @@ pub(crate) fn fold_step(
             journal: std::mem::take(&mut resolving.journal),
             ready: true,
         };
+        let promised = bound.iter().filter(|(name, _)| name.starts_with(LIFE));
+        pass.bindings.extend(promised.cloned());
         let passes = &mut resolving.cle2_passes;
         match passes.running.take().and_then(|at| passes.all.get_mut(at)) {
             Some(running) => *running = pass,
@@ -570,6 +630,7 @@ pub(crate) fn fold_step(
         // The names of the step are folded over those of the pass alone.
         let mut own = Resolving::begin(resolving.object);
         own.bindings = pass.bindings;
+        own.bindings.retain(|name, _| !name.starts_with(LIFE));
         own.lets = pass.lets;
         own.chosen = pass.chosen;
         let bound: Vec<_> = bound

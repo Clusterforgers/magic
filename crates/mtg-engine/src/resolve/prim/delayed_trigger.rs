@@ -110,7 +110,7 @@ pub(super) fn origin(cx: &Cx<'_>) -> Result<Origin, ResolveError> {
 /// What this resolution calls `Triggering`, kept for the delayed ability (CR 603.7c): an object that left the battlefield
 /// by the triggering event is the card it became ("return that card", CR 400.7), so it is found again only while it
 /// stays where that event put it. Nothing for a resolution without a triggering event.
-fn carried_triggering(cx: &Cx<'_>) -> Result<Option<Vec<Target>>, ResolveError> {
+pub(super) fn carried_triggering(cx: &Cx<'_>) -> Result<Option<Vec<Target>>, ResolveError> {
     if cx.scope.cause.is_none() {
         return Ok(None);
     }
@@ -190,6 +190,15 @@ fn created(cx: &Cx<'_>, effect: &Effect) -> Result<DelayedCreated, ResolveError>
         from,
         mut bindings,
     } = origin(cx)?;
+    // The face it shows now: the same resolution may have turned it over first.
+    let shown = cx
+        .state()
+        .object(source.id)
+        .filter(|object| object.reference() == source);
+    let snapshot = crate::snapshot::Snapshot {
+        face: shown.map_or(snapshot.face, crate::object::GameObject::face),
+        ..snapshot
+    };
     // The delayed ability reads the targets of this resolution under the names they have in it. The resolution binds them
     // as its first step ends, so a trigger that step sets up takes them from here.
     if targets.is_empty() {

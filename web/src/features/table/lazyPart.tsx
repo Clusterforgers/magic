@@ -1,5 +1,6 @@
 import { createElement, lazy, memo, Suspense, useEffect, useState } from 'react'
 import type { ComponentType } from 'react'
+import { comeThrough } from '@/lib/newPage'
 
 /** A part of the table whose code loads apart from it: `Part` draws it (nothing while it loads), `load` fetches it. */
 export interface LazyPart<P extends object> {
@@ -11,7 +12,8 @@ export interface LazyPart<P extends object> {
 
 /**
  * The component `load` imports, loaded once by whichever asks first: a preload or the first draw. A part whose code
- * is in before its first draw draws in that pass, with no empty frame. `now` gives code that came with another part's.
+ * is in before its first draw draws in that pass, with no empty frame. A drawn part waits for its code through a lost
+ * connection and a release (`comeThrough`); a preload just fails and is asked for again. `now` gives code that came with another part's.
  */
 export function lazyPart<P extends object>(
   load: () => Promise<ComponentType<P>>,
@@ -20,11 +22,18 @@ export function lazyPart<P extends object>(
   let loaded: ComponentType<P> | null = null
   let loading: Promise<{ default: ComponentType<P> }> | null = null
   const start = (): Promise<{ default: ComponentType<P> }> => {
-    loading ??= load().then((component) => ({ default: (loaded = component) }))
+    loading ??= load().then(
+      (component) => ({ default: (loaded = component) }),
+      (error: unknown) => {
+        // A preload while the connection was gone: the next one who asks tries again.
+        loading = null
+        throw error
+      },
+    )
     return loading
   }
   const current = (): ComponentType<P> | null => (loaded ??= now())
-  const Body = lazy(start)
+  const Body = lazy(() => comeThrough(start))
   function Part(props: P) {
     // Settled at the first draw, so code that comes in later does not start the part afresh.
     const [ready] = useState(() => ({ body: current() }))
@@ -47,7 +56,7 @@ export function useReady(part: Pick<LazyPart<object>, 'load' | 'ready'> | null):
     const redraw = (): void => {
       if (mounted) settle(part)
     }
-    part.load().then(redraw, redraw)
+    comeThrough(part.load).then(redraw, redraw)
     return () => {
       mounted = false
     }

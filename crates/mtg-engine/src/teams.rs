@@ -139,6 +139,20 @@ impl GameState {
         order
     }
 
+    /// Who receives priority once `player` has passed: the next in turn order who is not among `passed`, and where teams
+    /// share their turns the rest of their team first, whatever order the seats sit in (CR 805.5b).
+    pub(crate) fn priority_after(
+        &self,
+        player: PlayerId,
+        passed: &std::collections::BTreeSet<PlayerId>,
+    ) -> Option<PlayerId> {
+        let mut order = self.turn_order_from(self.next_alive_after(player).unwrap_or(player));
+        if self.shares_turns() {
+            order.sort_by_key(|p| !self.are_teammates(player, *p));
+        }
+        order.into_iter().find(|p| !passed.contains(p))
+    }
+
     /// The teammates of `player` who share their life total (Two-Headed Giant, CR 810.9), `player` excluded.
     pub fn life_sharers(&self, player: PlayerId) -> Vec<PlayerId> {
         if !self.shares_life() {

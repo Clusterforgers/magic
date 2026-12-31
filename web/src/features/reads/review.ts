@@ -1,16 +1,17 @@
 /** The review screen's items, progress, states and keys, pure (docs/web.md, Reviewing cards). */
 import type { FlaggedCard } from '@/features/decks/unvalidated/model'
-import type { ReadQueue, ReadQueueCard, ReadVerdict } from '@/protocol/generated'
+import type { ReadQueue, ReadQueueCard } from '@/protocol/generated'
 import { BY_HAND, BY_HAND_TITLE, PARTLY_BY_HAND } from '@/lib/byHand'
 import { STATE_WORDS } from './model'
+import type { Answer } from './model'
 
 /** One card of the review: a draft to read, or a card the game plays partly or wholly by hand to check. */
 export type ReviewItem =
   | { kind: 'read'; id: string; name: string; card: ReadQueueCard }
   | { kind: 'check'; id: string; name: string; card: FlaggedCard }
 
-/** What the reader did with an item: a verdict on a draft, or `checked` for a card to check. */
-export type Outcome = ReadVerdict | 'checked'
+/** What the reader did with an item: a verdict on a draft or `unsure`, or `checked` for a card to check. */
+export type Outcome = Answer | 'checked'
 
 /** The items of a review: every card to read in queue order, then each card to check that is not also to read. */
 export function reviewItems(reads: readonly ReadQueueCard[], checks: readonly FlaggedCard[]): ReviewItem[] {
@@ -52,13 +53,18 @@ export function nextOpen(
   return null
 }
 
-/** How far the review is: items with an outcome, all items, and "5 of 12 reviewed". */
+/**
+ * How far the review is: items with an outcome, all items, and "5 of 12 reviewed"; `before` counts the cards of the same
+ * share the reader did before the page loaded, which its list no longer holds.
+ */
 export function progressOf(
   items: readonly ReviewItem[],
   done: ReadonlyMap<string, Outcome>,
+  before = 0,
 ): { done: number; total: number; text: string } {
-  const finished = items.filter((item) => done.has(item.id)).length
-  return { done: finished, total: items.length, text: `${finished} of ${items.length} reviewed` }
+  const finished = before + items.filter((item) => done.has(item.id)).length
+  const total = before + items.length
+  return { done: finished, total, text: `${finished} of ${total} reviewed` }
 }
 
 /** "3 to read, 2 to check.": the count line of the cards to read with what is left to check, when any is. */
@@ -67,7 +73,7 @@ export function reviewLine(readLine: string, checks: number): string {
 }
 
 /** The tone of an item's state in the list: the page picks the icon and colour by it, the words say it. */
-export type RowTone = 'to_read' | 'right' | 'wrong' | 'by_hand' | 'checked'
+export type RowTone = 'to_read' | 'right' | 'wrong' | 'unsure' | 'by_hand' | 'checked'
 
 /** A short state of a card to check, by its support. */
 export const CHECK_WORDS: Readonly<Record<FlaggedCard['support'], string>> = {
@@ -81,6 +87,7 @@ export const CHECK_WORDS: Readonly<Record<FlaggedCard['support'], string>> = {
 export function rowState(item: ReviewItem, outcome: Outcome | undefined): { tone: RowTone; words: string } {
   if (outcome === 'correct') return { tone: 'right', words: 'You said it reads right' }
   if (outcome === 'wrong') return { tone: 'wrong', words: 'You said it reads wrong' }
+  if (outcome === 'unsure') return { tone: 'unsure', words: 'You left it to someone else' }
   if (outcome === 'checked') return { tone: 'checked', words: 'Checked' }
   return item.kind === 'read'
     ? { tone: 'to_read', words: STATE_WORDS[item.card.state] }
@@ -124,6 +131,7 @@ export function reviewKey(
 export const REVIEW_KEYS: ReadonlyArray<{ keys: readonly string[]; does: string }> = [
   { keys: ['C'], does: 'Reads right, or checked' },
   { keys: ['W'], does: 'Reads wrong (asks for a note)' },
+  { keys: ['N'], does: 'Not sure, leave it to someone else' },
   { keys: ['J', '→'], does: 'Next card' },
   { keys: ['K', '←'], does: 'Previous card' },
   { keys: ['H'], does: 'Play by hand in the card’s only deck' },

@@ -714,7 +714,9 @@ fn pays_with_activation(item: &CostItem) -> bool {
         _ => false,
     };
     // "Exert this creature": the source does not untap during its controller's next untap step.
-    fixed || is_x_counters(item) || matches!(item, CostItem::Exert)
+    // X permanents or cards are picked, and so is a fixed number of them.
+    let x_counters = is_x_counters(item) && !picked_by_the_planner(item);
+    fixed || x_counters || matches!(item, CostItem::Exert)
 }
 
 /// Whether `item` removes X counters from the source or takes X permanents or cards.
@@ -780,6 +782,15 @@ fn picked_by_the_planner(item: &CostItem) -> bool {
         }
         // A Food or three graveyard cards, which the planner picks (`parts::forage::dk27_planned`).
         CostItem::Forage => true,
+        _ => false,
+    }
+}
+
+/// Whether `amount` reads what the cost took ("the sacrificed creature's mana value").
+fn counts_paid(amount: &Amount) -> bool {
+    match amount {
+        Amount::Stat { of, .. } => *of == Ref::Paid,
+        Amount::Sum(parts) => parts.iter().any(counts_paid),
         _ => false,
     }
 }
@@ -856,6 +867,13 @@ pub fn mana_shape(ability: &Ability) -> Option<ManaShape<'_>> {
     }
     let (times, extra, then) = r6e_x_plus(mana, times, then);
     let produces = ManaProduced::of(mana)?;
+    // How much it adds is known once the cost is paid ("equal to the sacrificed artifact's mana value"), so no payment can
+    // count it before: the player announces it (CR 601.2g).
+    if counts_paid(times)
+        || matches!(&produces, ManaProduced::AnyColor(count) if counts_paid(count))
+    {
+        return None;
+    }
     // A combination keeps one source for each way to pick it, so it is added once and there are not too many ways.
     if let ManaProduced::AnyCombination { count, among } = &produces {
         let types = if among.is_empty() { 5 } else { among.len() };
@@ -1638,6 +1656,31 @@ mod tests {
     ) {
         let parsed = ability(json);
         assert_eq!(mana_shape(&parsed).map(|s| (s.exile, s.from)), expected);
+    }
+
+    #[rstest]
+    #[case::mana_value(
+        r#"{"mana":{"Fixed":["Black"]},"times":{"Stat":{"of":"Paid","stat":"ManaValue"}}}"#,
+        false
+    )]
+    #[case::power(
+        r#"{"mana":{"Fixed":["Green"]},"times":{"Stat":{"of":"Paid","stat":"Power"}}}"#,
+        false
+    )]
+    #[case::one_more(
+        r#"{"mana":{"AnyColor":{"Sum":[1,{"Stat":{"of":"Paid","stat":"ManaValue"}}]}}}"#,
+        false
+    )]
+    #[case::its_own_power(
+        r#"{"mana":{"Fixed":["Green"]},"times":{"Stat":{"of":"This","stat":"Power"}}}"#,
+        true
+    )]
+    #[case::two(r#"{"mana":{"Fixed":["Black"]},"times":2}"#, true)]
+    fn mana_counted_by_what_the_cost_took_is_announced(#[case] mana: &str, #[case] planned: bool) {
+        let rules = format!(
+            r#"{{"Activated":{{"cost":["Tap",{{"Sacrifice":{{"filter":[{{"Type":"Creature"}}]}}}}],"effects":[{{"AddMana":{mana}}}]}}}}"#
+        );
+        assert_eq!(mana_shape(&ability(&rules)).is_some(), planned);
     }
 
     static ONE: Amount = Amount::Fixed(1);

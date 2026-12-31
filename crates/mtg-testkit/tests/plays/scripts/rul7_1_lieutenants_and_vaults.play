@@ -1,0 +1,368 @@
+=== Jodah, the Unifier 2: the cards exiled on the way lie face up
+players 2
+bf 0 Jodah, the Unifier; Island*2; Mountain*2
+hand 0 Jhoira, Weatherlight Captain
+lib 0 Memnite; Forest; Isamaru, Hound of Konda; Opt
+do
+cast Jhoira, Weatherlight Captain
+resolve
+zone exile Memnite; Forest; Isamaru, Hound of Konda
+y
+settle
+
+=== Jodah, the Unifier 4: a legendary back does not stop the exiling, a legendary front does
+players 2
+bf 0 Jodah, the Unifier; Island*2; Mountain*2
+hand 0 Jhoira, Weatherlight Captain
+lib 0 Invasion of Ikoria // Zilortha, Apex of Ikoria; Kytheon, Hero of Akros // Gideon, Battle-Forged; Opt
+do
+cast Jhoira, Weatherlight Captain
+settle
+y
+settle
+count 0 Kytheon, Hero of Akros 1
+size lib 0 2
+zone lib 0 Invasion of Ikoria; Opt
+
+=== Mirror Room // Fractured Realm 15: put back by another spell it is a Room without a name, both doors shut
+players 2
+bf 0 Grizzly Bears; Island*6; Plains*2
+hand 0 Mirror Room // Fractured Realm; Flicker of Fate
+do
+cast Mirror Room // Fractured Realm
+opt 0
+settle
+target Grizzly Bears
+settle
+count 0 Mirror Room 1
+count 0 Grizzly Bears 2
+cast Flicker of Fate > Mirror Room
+settle
+count 0 Mirror Room 0
+count 0 Mirror Room // Fractured Realm 0
+count 0 Grizzly Bears 2
+unlock Mirror Room
+target Grizzly Bears
+settle
+count 0 Mirror Room 1
+count 0 Grizzly Bears 3
+
+=== Seal of Cleansing 1: on the way it is used before anyone may destroy it, and it is gone at once
+players 2
+bf 0 Plains*2
+bf 1 Memnite; Plains*2
+hand 0 Seal of Cleansing
+hand 1 Disenchant
+do
+cast Seal of Cleansing
+resolve
+ask priority 0
+act Seal of Cleansing > Memnite
+count 0 Seal of Cleansing 0
+pass
+can cast Disenchant
+refuse cast Disenchant > Seal of Cleansing
+undo
+pass
+settle
+count 1 Memnite 0
+
+=== Power Depot 4: its mana does not cycle an artifact card
+players 2
+bf 0 Power Depot
+hand 0 Architects of Will
+do
+cannot act hand:Architects of Will
+
+=== Power Depot 4: a Swamp's mana does
+players 2
+bf 0 Swamp
+hand 0 Architects of Will
+do
+can act hand:Architects of Will
+
+=== Abstergo Entertainment 4: a historic card put onto the battlefield is not cast
+players 2
+bf 0 Jhoira, Weatherlight Captain; Swamp
+hand 0 Reanimate; Ornithopter
+gy 0 Memnite
+lib 0 Forest*5
+do
+cast Reanimate > gy:Memnite
+settle
+count 0 Memnite 1
+size hand 0 1
+cast Ornithopter
+settle
+size hand 0 1
+count 0 Ornithopter 1
+
+=== Sheoldred // The True Scriptures 2: one opponent with eight cards is enough
+players 3
+bf 0 Sheoldred // The True Scriptures; Swamp*5; Island
+hand 0 Thought Scour
+gy 1 Forest*7
+gy 2 Forest*7
+lib 2 Forest*5
+do
+cannot act Sheoldred
+cast Thought Scour > p2
+settle
+size gy 1 7
+size gy 2 9
+can act Sheoldred
+act Sheoldred
+settle
+count 0 The True Scriptures 1
+
+=== Sheoldred // The True Scriptures 4: one opponent after the other chooses, then all is discarded, then milled
+players 3
+bf 0 Sheoldred // The True Scriptures; Swamp*5
+gy 1 Forest*8
+hand 1 Opt; Shock; Murder; Divination
+hand 2 Memnite; Ornithopter; Opt
+lib 1 Forest*9
+lib 2 Island*9
+do
+act Sheoldred
+settle
+until 4.Draw
+until 4.Main1
+resolve
+ask choose-cards 1
+cards Shock; Murder; Divination
+size hand 1 5
+size gy 1 8
+ask choose-cards 2
+cards Memnite; Ornithopter; Island
+size hand 1 2
+size hand 2 1
+size gy 1 14
+size gy 2 6
+
+=== Thunderfoot Baloth 2: another player's commander under control is not one's own
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+cmd 1 Jhoira, Weatherlight Captain
+bf 0 Thunderfoot Baloth; Mountain*3; Plains
+bf 1 Island*2; Mountain*2
+hand 0 Act of Treason
+do
+until 2.Main1
+cast Jhoira, Weatherlight Captain
+settle
+pt Thunderfoot Baloth 5/5
+until 3.Main1
+mana Mountain
+mana Mountain
+mana Mountain
+cast Act of Treason > Jhoira, Weatherlight Captain
+settle
+count 0 Jhoira, Weatherlight Captain 1
+pt Thunderfoot Baloth 5/5
+pt Jhoira, Weatherlight Captain 3/3
+cast Isamaru, Hound of Konda
+settle
+pt Thunderfoot Baloth 7/7
+pt Jhoira, Weatherlight Captain 5/5
+
+=== Thunderfoot Baloth 5: the granted trigger of a lieutenant resolves after the commander died (Tyrant's Familiar)
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Tyrant's Familiar; Plains
+bf 1 Craw Wurm; Swamp*3
+hand 1 Murder
+do
+cast Isamaru, Hound of Konda
+settle
+pt Tyrant's Familiar 7/7
+until Att
+attack Tyrant's Familiar>1
+target Craw Wurm
+pass
+cast Murder > Isamaru, Hound of Konda
+settle
+y
+pt Tyrant's Familiar 5/5
+stack 1
+settle
+count 1 Craw Wurm 0
+
+=== Prosper, Tome-Bound 2: a card another spell exiled makes a Treasure too, one from the hand none
+players 2
+bf 0 Prosper, Tome-Bound; Mountain*2
+hand 0 Reckless Impulse; Memnite
+lib 0 Swamp; Ornithopter; Forest*4
+do
+cast Memnite
+settle
+count 0 Treasure 0
+cast Reckless Impulse
+settle
+count 0 Treasure 0
+cast exile:Ornithopter
+settle
+count 0 Treasure 1
+land exile:Swamp
+settle
+count 0 Treasure 2
+
+=== Risen Reef 1: a land kept for the hand is not shown
+players 2
+bf 0 Island; Forest*2
+hand 0 Risen Reef
+lib 0 Swamp; Opt
+do
+cast Risen Reef
+settle
+n
+settle
+zone hand 0 Swamp
+count 0 Swamp 0
+noevent Reveal
+
+=== Drown in Dreams 1: an opponent's commander under control opens both modes
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+cmd 1 Rograkh, Son of Rohgahh
+bf 0 Island*4; Mountain*3
+hand 0 Drown in Dreams; Act of Treason
+lib 1 Forest*9
+do
+until 2.Main1
+cast Rograkh, Son of Rohgahh
+settle
+until 3.Main1
+mana Mountain
+mana Mountain
+mana Mountain
+cast Act of Treason > Rograkh, Son of Rohgahh
+settle
+cast Drown in Dreams
+mode 0,1
+num 1
+target p0
+target p1
+settle
+size gy 1 2
+size hand 0 2
+
+=== Drown in Dreams 1: a commander on the stack is not enough
+players 2
+commander
+cmd 0 Rograkh, Son of Rohgahh
+bf 0 Island*4
+hand 0 Drown in Dreams
+do
+cast Rograkh, Son of Rohgahh
+stack 1
+cast Drown in Dreams
+refuse mode 0,1
+mode 0
+
+=== Drown in Dreams 2: the same player draws first, then mills
+players 2
+commander
+cmd 0 Rograkh, Son of Rohgahh
+bf 0 Island*4
+hand 0 Drown in Dreams
+lib 0 Opt; Shock; Murder; Forest*3
+do
+cast Rograkh, Son of Rohgahh
+settle
+cast Drown in Dreams
+mode 0,1
+num 1
+target p0
+target p0
+settle
+zone hand 0 Opt
+zone gy 0 Drown in Dreams; Shock; Murder
+
+=== Grapple with the Past 1: no target, a card just milled comes back
+players 2
+bf 0 Forest*2
+hand 0 Grapple with the Past
+gy 0 Grizzly Bears
+lib 0 Hill Giant; Opt; Island; Shock
+do
+cast Grapple with the Past
+ask priority 0
+stack 1
+settle
+y
+refuse cards Opt
+cards Hill Giant
+settle
+zone hand 0 Hill Giant
+zone gy 0 Grapple with the Past; Grizzly Bears; Opt; Island
+
+=== Bugenhagen, Wise Elder 1: the big creature gone, nothing is drawn; without one nothing triggers (Colossal Majesty)
+players 2
+at 2 1 Main1
+bf 0 Colossal Majesty; Craw Wurm
+bf 1 Swamp*3; Memnite
+hand 1 Murder
+lib 0 Forest*9
+do
+until 3.Upkeep
+stack 1
+pass
+cast Murder > Craw Wurm
+settle
+stack 0
+size hand 0 0
+until 5.Upkeep
+stack 0
+
+=== Bugenhagen, Wise Elder 1: with the big creature a card is drawn (Colossal Majesty)
+players 2
+at 2 1 Main1
+bf 0 Colossal Majesty; Craw Wurm
+lib 0 Forest*9
+do
+until 3.Upkeep
+stack 1
+settle
+size hand 0 1
+
+=== Final Showdown 11: between the modes nobody acts, the death trigger waits
+players 2
+bf 0 Plains*8; Memnite; Ornithopter
+bf 1 Viscera Seer; Blood Artist; Hill Giant
+hand 0 Final Showdown
+do
+cast Final Showdown
+mode 1,2
+pass
+can act Viscera Seer
+pass
+ask choose-cards 0
+refuse act Viscera Seer
+refuse cards Hill Giant
+cards Memnite
+count 1 Viscera Seer 0
+count 0 Memnite 1
+count 0 Ornithopter 0
+life 0 20
+ask choose-targets 1
+
+=== Wrap in Vigor 1: a shield for each creature there, none for one that comes later
+players 2
+bf 0 Forest*2; Plains*4; Grizzly Bears; Hill Giant
+hand 0 Wrap in Vigor; Memnite; Day of Judgment
+do
+cast Wrap in Vigor
+settle
+cast Memnite
+settle
+cast Day of Judgment
+settle
+count 0 Grizzly Bears 1
+count 0 Hill Giant 1
+count 0 Memnite 0
+tapped Grizzly Bears
+tapped Hill Giant

@@ -340,7 +340,7 @@ describe('the seat panels', () => {
     const { table } = scene()
     const panel = must(table.life(0))
     expect(panel).toHaveAttribute('data-lethal', 'true')
-    expect(panel).toHaveTextContent('-6')
+    expect(panel).toHaveTextContent('→ -1')
     expect(panel).toHaveAccessibleName('Life would go from 5 to -1, which is lethal')
     expect(panel.title).toMatch(/^Life would go from 5 to -1, which is lethal\n/)
   })
@@ -360,7 +360,7 @@ describe('the seat panels', () => {
     }
     table.setView({ combat_forecast: survived })
     const panel = must(table.life(0))
-    expect(panel).toHaveTextContent('-4')
+    expect(panel).toHaveTextContent('→ 16')
     expect(panel).toHaveAttribute('data-trend', 'down')
     expect(panel).not.toHaveAttribute('data-lethal')
     table.setView({

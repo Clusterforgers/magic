@@ -36,8 +36,8 @@ pub fn assert_paid_for(driver: &Driver, most: u8) {
         panic!("the targets are still asked for");
     };
     assert_eq!(
-        (options.max, options.ce7_why),
-        (u32::from(most), Some(Ce7Fewer::PaidFor(most)))
+        (options.max, options.ce7_why.as_deref()),
+        (u32::from(most), Some(&Ce7Fewer::PaidFor(most)))
     );
 }
 

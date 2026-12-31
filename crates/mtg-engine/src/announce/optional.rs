@@ -8,7 +8,7 @@
 //! `Choices.optional_costs`, a repeatable cost once for each payment, their mana joins the total cost, their parts are
 //! picked and paid with the others (`parts.rs`), and the spell, the permanent it becomes and their abilities remember
 //! them. A spell with entwine asks its costs before its modes, since paying entwine chooses them all, and so does one
-//! whose modes widen with a condition (`all_if`: "if this spell was kicked, choose any number instead").
+//! whose modes widen with a condition ("if this spell was kicked, choose any number instead", `modes::counts_by_cost`).
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
@@ -21,8 +21,8 @@ use mtg_core::mana::ManaCost;
 use super::{Ctx, Next, What, Work, targets, total};
 use crate::ability_reader;
 use crate::choose::{
-    BarredCost, Choices, CostsOptions, NumberOptions, OptionalCost, every_mode_is_legal, modal_of,
-    options_for, unmet_in_turn,
+    BarredCost, Choices, CostsOptions, NumberOptions, OptionalCost, asks_too_many_modes,
+    every_mode_is_legal, modal_of, unmet_in_turn,
 };
 use crate::decision::{DecisionKind, Why};
 use crate::keywords::{self, OptionalKind, gift};
@@ -448,6 +448,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                         .then(|| {
                             short_without(ctx, work)
                                 .or_else(|| untargeted_without(ctx, work.choices, &offered))
+                                .or_else(|| untimely_without(ctx, work.choices, &offered))
                         })
                         .flatten(),
                     optional: offered,
@@ -477,7 +478,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             min: 0,
             max: u32::try_from(most).ok(),
             except: Vec::new(),
-            text: format!("Choose how many times to pay {label}."),
+            text: times_asked(ctx, work.choices, index, (most, label)),
             can_cancel: ctx.can_cancel(),
             cost: None,
             per_x: 0,
@@ -485,6 +486,26 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             secret: false,
         })));
     }
+}
+
+/// The question for how many times the cost `index` is paid, which says so when only the targets keep it from more than
+/// `most`.
+fn times_asked(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    index: usize,
+    (most, label): (usize, &str),
+) -> String {
+    let more = vec![index; most + 1];
+    let short = most < MOST_TIMES
+        && affordable(ctx, choices, &more)
+        && takes_a_target(ctx, choices, &more).is_some();
+    let why = if short {
+        " There are no targets for more."
+    } else {
+        ""
+    };
+    format!("Choose how many times to pay {label}.{why}")
 }
 
 /// Whether the spell has entwine, which is paid before its modes are chosen.
@@ -561,6 +582,21 @@ fn untargeted_without(ctx: &Ctx<'_>, choices: &Choices, offered: &[OptionalCost]
         .then_some(short)
 }
 
+/// That the spell cannot be cast at this time with none of its optional costs paid, when one of those `offered` lets it be
+/// ("you may cast this spell as though it had flash if its additional cost was paid", CR 601.3e).
+fn untimely_without(ctx: &Ctx<'_>, choices: &Choices, offered: &[OptionalCost]) -> Option<Why> {
+    use super::r401_flash::holds_with;
+    if holds_with(ctx, choices) {
+        return None;
+    }
+    let opens = |cost: &OptionalCost| {
+        let mut trial = choices.clone();
+        trial.optional_costs.push(cost.index);
+        holds_with(ctx, &trial)
+    };
+    offered.iter().any(opens).then_some(Why::SorcerySpeed)
+}
+
 /// The costs that may be paid once and that the player can pay for with the rest of the total cost, by index, and the
 /// costs they cannot pay now, each with why; one that may be paid any number of times is barred when not even once.
 fn offers(ctx: &Ctx<'_>, choices: &Choices) -> (Vec<OptionalCost>, Vec<BarredCost>) {
@@ -582,6 +618,15 @@ fn offers(ctx: &Ctx<'_>, choices: &Choices) -> (Vec<OptionalCost>, Vec<BarredCos
         let bar = match modes_short {
             Some(why) => why.into(),
             None if affordable(ctx, choices, &[index]) => {
+                if let Some(why) = takes_a_target(ctx, choices, &[index]) {
+                    barred.push(BarredCost {
+                        index,
+                        label: cost.label.clone(),
+                        why,
+                        short: None,
+                    });
+                    continue;
+                }
                 if !cost.repeatable {
                     offered.push(OptionalCost {
                         index,
@@ -646,28 +691,7 @@ fn gifts(
 
 /// The first target specification of the spell that has no legal choice with the costs `choices` pays.
 fn target_short(ctx: &Ctx<'_>, choices: &Choices) -> Option<Why> {
-    targets::specs(ctx, choices)
-        .iter()
-        .enumerate()
-        .find(|(index, spec)| {
-            options_for(
-                ctx.state,
-                ctx.source,
-                ctx.player,
-                *index,
-                spec,
-                false,
-                ctx.cause(),
-                choices.x,
-                choices.modes_chooser(),
-                &choices.optional_costs,
-                choices.way,
-                None,
-                ctx.r118_by(),
-            )
-            .is_none()
-        })
-        .map(|(_, spec)| why_target(spec))
+    targets::short(ctx, choices).as_ref().map(why_target)
 }
 
 /// The target `spec` asks for, in words.
@@ -699,10 +723,35 @@ fn mode_short(ctx: &Ctx<'_>) -> Option<Why> {
     Some(short.map_or(Why::OwnCondition, why_target))
 }
 
-/// The most times the player can pay the repeatable cost `index` on top of what is chosen.
+/// The target the spell lacks once `more` optional costs are paid, when it lacks none without them ("if this spell was
+/// kicked, it deals damage to target creature", CR 601.2b, 601.2c).
+fn takes_a_target(ctx: &Ctx<'_>, choices: &Choices, more: &[usize]) -> Option<Why> {
+    let mut trial = choices.clone();
+    trial.optional_costs.extend_from_slice(more);
+    target_short(ctx, &trial)
+        .filter(|_| target_short(ctx, choices).is_none())
+        .or_else(|| takes_a_mode(ctx, choices, &trial))
+}
+
+/// The target of a mode the spell lacks once the costs of `trial` are paid, when those of `choices` ask for no more modes
+/// than are legal ("if this spell's additional cost was paid, choose both instead", CR 601.2b, 700.2a).
+fn takes_a_mode(ctx: &Ctx<'_>, choices: &Choices, trial: &Choices) -> Option<Why> {
+    let modal = ctx.ability.and_then(modal_of)?;
+    let too_many =
+        |announced| asks_too_many_modes(ctx.state, ctx.source, ctx.player, &modal, announced);
+    (ctx.cause().is_none() && too_many(trial) && !too_many(choices))
+        .then(|| mode_short(ctx))
+        .flatten()
+}
+
+/// The most times the player can pay the repeatable cost `index` on top of what is chosen, with a target for each time that
+/// asks for one more.
 fn most_times(ctx: &Ctx<'_>, choices: &Choices, index: usize) -> usize {
     (1..=MOST_TIMES)
-        .take_while(|times| affordable(ctx, choices, &vec![index; *times]))
+        .take_while(|times| {
+            let more = vec![index; *times];
+            affordable(ctx, choices, &more) && takes_a_target(ctx, choices, &more).is_none()
+        })
         .count()
 }
 

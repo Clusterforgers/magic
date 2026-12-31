@@ -111,7 +111,11 @@ fn mulligan_options(driver: &Driver) -> MulliganOptions {
 }
 
 #[rstest]
-fn the_first_mulligan_is_free_and_the_second_costs_a_card(#[values(2, 4)] seats: usize) {
+fn the_first_mulligan_is_free_for_more_than_two_players_and_the_next_costs_a_card(
+    #[values(2, 3, 4)] seats: usize,
+) {
+    let free = u32::from(seats > 2);
+    let paid = usize::from(seats == 2);
     let mut driver =
         Driver::new(Engine::new(commander_fuzz_setup(seats, 363).unwrap()).unwrap()).unwrap();
     // Commanders that choose a color before the game begins (any number, by the deal) answer ahead of the hands.
@@ -125,7 +129,7 @@ fn the_first_mulligan_is_free_and_the_second_costs_a_card(#[values(2, 4)] seats:
             first.bottom_if_keep,
             first.bottom_if_mulligan
         ),
-        (1, 0, 0)
+        (free, 0, paid)
     );
     // Everyone who is asked mulligans once, so the next round asks them again.
     for _ in 0..seats {
@@ -135,7 +139,10 @@ fn the_first_mulligan_is_free_and_the_second_costs_a_card(#[values(2, 4)] seats:
     }
     let second = mulligan_options(&driver);
     assert_eq!(second.mulligans_taken, 1);
-    assert_eq!((second.bottom_if_keep, second.bottom_if_mulligan), (0, 1));
+    assert_eq!(
+        (second.bottom_if_keep, second.bottom_if_mulligan),
+        (paid, paid + 1)
+    );
 }
 
 #[rstest]

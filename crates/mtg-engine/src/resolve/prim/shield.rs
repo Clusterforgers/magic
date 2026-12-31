@@ -127,6 +127,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         | ReplaceBy::R121PreventCountedNext(_)
         | ReplaceBy::PreventCountedAnd { .. }
         | ReplaceBy::PreventAnd(_)
+        | ReplaceBy::PreventedAnd(_)
         | ReplaceBy::Multiply(_)
         | ReplaceBy::Add(_)
         | ReplaceBy::AddAmount(_)
@@ -210,7 +211,9 @@ pub(super) fn damage_shield(
             let most = u32::try_from(cx.scope.amount(most)?.max(0)).unwrap_or(u32::MAX);
             (Some(most), effects.clone())
         }
-        ReplaceBy::PreventAnd(then) | ReplaceBy::PreventNextAnd(then) => (None, then.clone()),
+        ReplaceBy::PreventAnd(then)
+        | ReplaceBy::PreventedAnd(then)
+        | ReplaceBy::PreventNextAnd(then) => (None, then.clone()),
         _ => (None, Vec::new()),
     };
     // A kind of object ("creatures you control") is judged as each damage event is replaced (CR 611.2c, 614.6); a
@@ -272,6 +275,7 @@ pub(super) fn damage_shield(
         redirect,
         bound,
         r123_by_targeting: false,
+        rf1a_anyway: matches!(by, ReplaceBy::PreventAnd(_)),
     }))
 }
 

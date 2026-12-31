@@ -12,15 +12,14 @@ use mtg_core::mana::ManaCost;
 
 use super::{w6c_pay_x, wrong_effect};
 use crate::cast::payment_decision;
-use crate::choose::{CardsOptions, Choice, YesNoOptions};
+use crate::choose::{CardsOptions, Choice, CountersOn, CountersOptions, YesNoOptions};
 use crate::decision::{Decision, DecisionKind};
 use crate::events::{Event, ZoneCause};
-use crate::help::Offered;
-use crate::mana::{can_afford, reserve_energy};
+use crate::mana::{can_afford_with, reserve_energy};
 use crate::object::ObjectRef;
-use crate::parts::{Kind, Part, Payer};
+use crate::parts::{Chosen, Kind, Part, Payer};
 use crate::price::{Leaves, Price};
-use crate::priority::mana_options;
+use crate::priority::{mana_options, waterbend_help};
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::spend::Spend;
 use crate::state::GameState;
@@ -55,6 +54,7 @@ pub(super) fn asked_order(
 /// of a player who said yes and, for a cost with mana, a second yes that the payment's answer logs along with its
 /// events (`cast::pay_answer`). The entries of a player who has left the game since are not read, and a player who left
 /// before paying has not paid.
+#[allow(clippy::too_many_lines)]
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Pay {
         who,
@@ -77,7 +77,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     {
         return super::r281_pay_one_of::run(cx, who, &alternatives);
     }
-    let free = free_mana(cost, times, unpaid).filter(|_| !upkeep_of_what_left(cx));
+    let free = free_cost(cost, times, unpaid).filter(|_| !upkeep_of_what_left(cx));
     let (cost, times) = free.as_ref().map_or((cost, times), |free| (free, 1));
     // Any other cost paid no times is paid, and nobody is asked.
     if times == 0 {
@@ -97,6 +97,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Err(ResolveError::Unsupported(leaving_name(template.leaves)));
     }
     let floor = w6c_pay_x::r4707_floor(cost);
+    let (none, one) = (w6c_pay_x::at(&template, 0), w6c_pay_x::at(&template, 1));
+    let idle_at_none = |x: Option<u32>| {
+        floor == 0 && is_nothing(&none) && super::ce9_yes_does::is_idle(cx, w6c_pay_x::bound(x))
+    };
+    if none == one && cx.journal().is_empty() && idle_at_none(None) {
+        return Ok(Run::Done {
+            next: Next::Enter(1),
+            events: Vec::new(),
+            bound: Vec::new(),
+            snapshots: Vec::new(),
+        });
+    }
     let state = cx.state();
     let mut journal = cx
         .journal()
@@ -108,7 +120,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let Some((_, asked)) = journal.next_if(|entry| entry.0 == player) else {
             if state.is_alive(player) {
                 let mut asked = question(cx, player, &template, floor);
-                if r6105_unpayable(cx, cost)?
+                // An X that can only be 0 and does nothing as 0 is no payment.
+                let only_none = none != one
+                    && (w6c_pay_x::r306_cap(cx, cost)? == Some(0) || !can_pay(cx, player, &one))
+                    && idle_at_none(Some(0));
+                if (only_none || r6105_unpayable(cx, cost)?)
                     && let DecisionKind::YesNo(options) = &mut asked.kind
                 {
                     options.only_no = true;
@@ -160,12 +176,46 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     })
 }
 
-/// The {0} that a cost of mana paid no times comes to, which a player may still refuse to pay (CR 118.5) where a refusal
-/// does something; nothing for any other cost.
-fn free_mana(cost: &Cost, times: usize, unpaid: &[Effect]) -> Option<Cost> {
-    let mana = cost.0.iter().all(|item| matches!(item, CostItem::Mana(_)));
-    (times == 0 && mana && !unpaid.is_empty())
-        .then(|| Cost::mana(mtg_cards::mana::ManaCostX::new(0, ManaCost::ZERO)))
+/// The {0}, the 0 life or the no {E} that a cost of mana, life or energy paid no times comes to, which a player may still
+/// refuse to pay (CR 118.5) where a refusal does something; nothing for any other cost.
+fn free_cost(cost: &Cost, times: usize, unpaid: &[Effect]) -> Option<Cost> {
+    if times > 0 || unpaid.is_empty() {
+        return None;
+    }
+    let all = |of: fn(&CostItem) -> bool| cost.0.iter().all(of);
+    if all(|item| matches!(item, CostItem::Mana(_))) {
+        Some(Cost::mana(mtg_cards::mana::ManaCostX::new(
+            0,
+            ManaCost::ZERO,
+        )))
+    } else if all(|item| matches!(item, CostItem::PayLife(_))) {
+        Some(Cost(vec![CostItem::PayLife(Amount::Fixed(0))]))
+    } else if all(|item| matches!(item, CostItem::PayEnergy(_))) {
+        Some(Cost(vec![CostItem::PayEnergy(Amount::Fixed(0))]))
+    } else {
+        None
+    }
+}
+
+/// Whether the price takes nothing from anybody: {0}, 0 life, no counters, no cards.
+fn is_nothing(price: &Price) -> bool {
+    let empty = |part: &Part| match part {
+        Part::Life(count)
+        | Part::Energy(count)
+        | Part::ExileTop(count)
+        | Part::Among { count, .. } => *count == 0,
+        Part::Pick(pick) => pick.count == 0 && !pick.up_to && !pick.r6702_total,
+        _ => false,
+    };
+    price
+        .mana
+        .as_ref()
+        .is_none_or(|mana| *mana == ManaCost::ZERO)
+        && price.x == 0
+        && price.parts.iter().all(empty)
+        && !price.tap
+        && !price.untap
+        && !price.moves_source()
 }
 
 /// What the payment is for: a cumulative upkeep cost when the resolving ability is the trigger of cumulative upkeep (its
@@ -428,7 +478,7 @@ fn source_leaves(state: &GameState, source: ObjectId, leaves: Leaves) -> Option<
 /// engine pays (life, counters removed from the source, energy, objects picked). A cost that loses the source, taps it or
 /// has a part that counts X is refused by name.
 pub(super) fn price_of(cost: &Cost) -> Result<Price, ResolveError> {
-    let mut price = Price::announced(cost).map_err(ResolveError::Unsupported)?;
+    let mut price = Price::helped(cost).map_err(ResolveError::Unsupported)?;
     price.pays = crate::r4707_pay_costs::PaysFor::Effect;
     // Only an activated ability untaps its source as a cost.
     if price.untap {
@@ -474,6 +524,13 @@ pub(super) fn can_pay(cx: &Cx<'_>, player: PlayerId, price: &Price) -> bool {
     let Some(claimed) = price.claimed(state, player, cx.scope.source.id) else {
         return false;
     };
+    let promised = cx.resolving.cle2_passes.life_promised(player);
+    let left = |seat: &crate::player::Player| {
+        i64::from(seat.life()) - i64::from(promised) - i64::from(price.life())
+    };
+    if promised > 0 && price.life() > 0 && state.player(player).is_none_or(|seat| left(seat) < 0) {
+        return false;
+    }
     state.player(player).is_some_and(|seat| {
         price.mana.as_ref().is_none_or(|mana| {
             let mana = &crate::rules::ep24_life_for_mana(state, player, mana.clone());
@@ -483,10 +540,11 @@ pub(super) fn can_pay(cx: &Cx<'_>, player: PlayerId, price: &Price) -> bool {
             let life = seat
                 .life()
                 .saturating_sub(i32::try_from(price.life()).unwrap_or(i32::MAX));
-            can_afford(
+            can_afford_with(
                 mana,
                 seat.mana(),
                 &sources,
+                waterbend_help(state, player, cx.scope.source.id, price, &claimed).help(),
                 life,
                 &r5512_spend(cx).r111_by(state, player),
             )
@@ -615,6 +673,7 @@ pub(super) fn settle<'a>(
                         can_cancel: false,
                         total,
                         groups,
+                        kinds: Vec::new(),
                         targeted: Box::default(),
                     }),
                 }));
@@ -622,6 +681,11 @@ pub(super) fn settle<'a>(
             Some((_, other)) => return Err(unexpected(other, player)),
         }
     }
+    let counters = match counters_among(cx, player, price, &taken, journal)? {
+        Ok(counters) => counters,
+        Err(question) => return Ok(Settled::Ask(question)),
+    };
+    let mut chosen = Chosen::new(&[], &counters);
     let took: Vec<ObjectId> = taken.iter().flatten().copied().collect();
     let mut picks = taken.iter();
     let mut events = Vec::new();
@@ -631,10 +695,65 @@ pub(super) fn settle<'a>(
         } else {
             &[]
         };
-        events.extend(part.events(state, player, source, picked));
+        events.extend(part.w2f_events(state, (player, source), picked, &mut chosen));
     }
     events.extend(source_leaves(state, source, price.leaves));
+    // Paying a waterbend cost is waterbending, however it was paid.
+    if price.has_waterbend() {
+        events.push(Event::Bent {
+            player,
+            element: crate::events::Bending::Water,
+        });
+    }
     Ok(Settled::Paid(events, took))
+}
+
+/// The counters each part that removes some from among several permanents takes, read from the journal, or the question
+/// for the next one that can take them in more than one way.
+fn counters_among<'a>(
+    cx: &Cx<'_>,
+    player: PlayerId,
+    price: &Price,
+    taken: &[Vec<ObjectId>],
+    journal: &mut Peekable<impl Iterator<Item = &'a (PlayerId, Choice)>>,
+) -> Result<Result<Vec<Vec<CountersOn>>, Decision>, ResolveError> {
+    let source = cx.scope.source.id;
+    let mut counters = Vec::new();
+    for part in &price.parts {
+        let barred = price.barred(part, source, taken);
+        let Some((total, from, text)) = part.among(&Payer {
+            state: cx.state(),
+            player,
+            source,
+            barred: &barred,
+            granter: price.granter,
+            pays: crate::r4707_pay_costs::PaysFor::Effect,
+        }) else {
+            continue;
+        };
+        let options = CountersOptions {
+            source,
+            total,
+            from,
+            text,
+            can_cancel: false,
+        };
+        if let Some(only) = options.only() {
+            counters.push(only);
+            continue;
+        }
+        match journal.next_if(|entry| entry.0 == player) {
+            Some((_, Choice::Counters(chosen))) => counters.push(chosen.clone()),
+            None => {
+                return Ok(Err(Decision {
+                    player,
+                    kind: DecisionKind::RemoveCounters(options),
+                }));
+            }
+            Some((_, other)) => return Err(unexpected(other, player)),
+        }
+    }
+    Ok(Ok(counters))
 }
 
 /// The payment decision of a player who said yes: no way back, since saying no was the way out. The permanents the other
@@ -656,7 +775,7 @@ fn payment(
         cx.scope.source.id,
         mana,
         sources,
-        Offered::default(),
+        waterbend_help(state, player, cx.scope.source.id, price, claimed),
         r5512_spend(cx).r111_by(state, player),
         false,
         price.life(),
@@ -1104,7 +1223,10 @@ mod tests {
     #[case::none_is_a_cost_of_nothing("{1}", "0", 0, &[], Said::Asks(0, "Pay {0}?".into()))]
     #[case::none_of_a_cost_nobody_can_pay("{9}", "0", 0, &[], Said::Asks(0, "Pay {0}?".into()))]
     #[case::nothing_refused("{9}", "0", 0, &[(0, false)], UNPAID)]
-    #[case::none_of_another_cost_has_paid("[{\"PayLife\":1}]", "0", 0, &[], PAID)]
+    #[case::no_life("[{\"PayLife\":1}]", "0", 0, &[], Said::Asks(0, "Pay 0 life?".into()))]
+    #[case::no_life_refused("[{\"PayLife\":1}]", "0", 0, &[(0, false)], UNPAID)]
+    #[case::no_energy_refused("[{\"PayEnergy\":1}]", "0", 0, &[(0, false)], UNPAID)]
+    #[case::none_of_another_cost_has_paid("[{\"ExileTop\":1}]", "0", 0, &[], PAID)]
     #[case::once("{1}", "1", 2, &[], Said::Asks(0, "Pay {1}?".into()))]
     #[case::twice("{1}", "2", 2, &[], Said::Asks(0, "Pay {2}?".into()))]
     #[case::three_times_with_two_lands("{1}", "3", 2, &[], Said::Declines(0, "Pay {3}?".into()))]
@@ -1115,7 +1237,7 @@ mod tests {
     #[case::yes_to_twice("{1}", "2", 2, &[(0, true)], Said::Pays(0, "{2}".into(), false))]
     #[case::paid_twice("{1}", "2", 2, &[(0, true), (0, true)], PAID)]
     #[case::declined("{1}", "2", 2, &[(0, false)], UNPAID)]
-    fn a_cost_paid_several_times_is_asked_as_all_of_them_together_and_mana_paid_no_times_as_zero(
+    fn a_cost_paid_several_times_is_asked_as_all_of_them_together_and_one_paid_no_times_as_zero(
         #[case] cost: &str,
         #[case] times: &str,
         #[case] lands: usize,

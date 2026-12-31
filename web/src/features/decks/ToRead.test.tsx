@@ -16,7 +16,7 @@ describe('ToRead', () => {
       '12 cards to read',
       '/review?precon=c18-adaptive-enchantment',
     ],
-    [2, null, '2 cards to read', '/review'],
+    [2, null, '2 cards to read', '/review?all=true'],
     [3, undefined, '3 cards to read', null],
   ])('for %i cards says "%s" as a link to the review screen at %s', async (count, target, words, path) => {
     await renderInRouter(<ToRead count={count} target={target} />)

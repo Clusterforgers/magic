@@ -99,7 +99,7 @@ pub(super) fn ability_into(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
             targets: specs,
             effects: list,
         } => {
-            let ctx = Ctx::new(specs);
+            let ctx = Ctx::spell(specs);
             targets(&ctx, depth, out);
             effects::list(&ctx, list, depth, out);
         }
@@ -150,7 +150,7 @@ pub(super) fn ability_into(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
             targets: specs,
             effects: list,
         } => {
-            let ctx = Ctx::new(specs);
+            let ctx = Ctx::new(specs).set_off_by(when);
             out.push(Step::new(
                 depth,
                 format!("when: {}", parts::trigger(&ctx, when)),
@@ -577,7 +577,7 @@ mod tests {
     )]
     #[case::copy_as_a_fixed_size(
         r#"{"Spell":{"effects":[{"CreateToken":{"token":{"CopyOf":{"of":"This","except":[{"SetPT":{"power":1,"toughness":1}}]}}}}]}}"#,
-        &["a copy of this permanent, except it has base power and toughness 1/1"][..],
+        &["a copy of this spell, except it has base power and toughness 1/1"][..],
         &[][..]
     )]
     #[case::exile_until_a_nonland_card(
@@ -609,6 +609,126 @@ mod tests {
         r#"{"Activated":{"cost":"{0}","effects":[{"If":{"condition":{"Compare":{"left":{"Count":["This"]},"op":"Eq","right":1}},"then":[{"Draw":{}}]}}]}}"#,
         &["if this permanent is on the battlefield:"][..],
         &["the number of"][..]
+    )]
+    #[case::no_player_can_cast(
+        r#"{"Rule":{"rule":{"Cant":{"who":"EachPlayer","action":{"Cast":{"filter":[{"Type":"Instant"}]}}}},"condition":"InCombat"}}"#,
+        &["players can't cast instant spells"][..],
+        &["filter", "action", "("][..]
+    )]
+    #[case::opponents_cast_one(
+        r#"{"Rule":{"rule":{"Cant":{"who":"Opponents","action":{"Cast":{"more_than":1}}}}}}"#,
+        &["your opponents can't cast more than 1 spell each turn"][..],
+        &["more than 1 spells"][..]
+    )]
+    #[case::no_player_can_activate(
+        r#"{"Rule":{"rule":{"Cant":{"who":"EachPlayer","action":{"Activate":[{"Type":"Artifact"}]}}}}}"#,
+        &["players can't activate abilities of artifacts that aren't mana abilities"][..],
+        &["("][..]
+    )]
+    #[case::a_named_spell(
+        r#"{"Spell":{"effects":[{"ChooseValue":{"kind":{"CardName":[]},"as":"name"}},{"Rule":{"rule":{"Cant":{"who":"EachPlayer","action":{"Cast":{"filter":[{"ChosenAs":"name"}]}}}},"duration":"UntilYourNextTurn"}}]}}"#,
+        &["players can't cast spells with the chosen “name” until your next turn"][..],
+        &["permanent"][..]
+    )]
+    #[case::some_of_the_named(
+        r#"{"Spell":{"effects":[{"If":{"condition":{"CountOf":{"subject":{"Bound":"seen"},"selector":[{"Named":"Opt"}],"op":"Ge","right":1}},"then":[{"Draw":{}}]}}]}}"#,
+        &["if at least one of “seen” is a card named Opt:"][..],
+        &["op ge", "selector", "permanent"][..]
+    )]
+    #[case::none_of_the_named(
+        r#"{"Spell":{"effects":[{"If":{"condition":{"CountOf":{"subject":{"Bound":"gone"},"selector":[{"Subtype":"Forest"}],"op":"Eq","right":0}},"then":[{"Draw":{}}]}}]}}"#,
+        &["if none of “gone” is a Forest:"][..],
+        &["count of", "right 0"][..]
+    )]
+    #[case::several_of_the_named(
+        r#"{"Spell":{"effects":[{"If":{"condition":{"CountOf":{"subject":{"Bound":"gone"},"selector":[{"Subtype":"Forest"}],"op":"Lt","right":3}},"then":[{"Draw":{}}]}}]}}"#,
+        &["if the number of “gone” that are Forests is less than 3:"][..],
+        &["op lt"][..]
+    )]
+    #[case::that_player_chooses(
+        r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"OneOf":{"who":"Triggering","options":[[{"Draw":{}}],[{"Draw":{"who":"Triggering"}}]]}}]}}"#,
+        &["that player chooses one as this resolves:", "draw a card", "that player draws a card"][..],
+        &["object"][..]
+    )]
+    #[case::what_a_later_event_is_about(
+        r#"{"Triggered":{"when":{"StepBegins":{"step":"BeginCombat"}},"effects":[{"DelayedTrigger":{"when":{"Blocks":{"what":[{"Type":"Creature"}],"blocking":["This"]}},"effects":[{"Destroy":{"what":"Triggering"}}]}}]}}"#,
+        &["destroy what triggered this"][..],
+        &["that player"][..]
+    )]
+    #[case::a_player_dealt_damage(
+        r#"{"Triggered":{"when":{"DealsDamage":{"source":["This"],"to":"EachPlayer","combat":true}},"targets":[{"what":{"Object":[{"ControlledBy":"Triggering"}]}}],"effects":[{"Move":{"what":{"Target":0},"to":"Hand"}}]}}"#,
+        &["choose: target permanent controlled by that player"][..],
+        &["triggering"][..]
+    )]
+    #[case::a_spell_is_no_permanent(
+        r#"{"Spell":{"effects":[{"Seek":{"filter":[{"Not":{"Type":"Land"}}],"count":2}},{"Move":{"what":"This","to":{"Library":{"place":"Bottom"}}}}]}}"#,
+        &["seek 2 nonland cards", "put this spell on the bottom of its owner's library"][..],
+        &["permanent"][..]
+    )]
+    #[case::a_search_for_different_names(
+        r#"{"Spell":{"effects":[{"Search":{"also":["Graveyard"],"filter":[{"Type":"Creature"}],"count":{"min":0,"max":3},"distinct":true,"as":"cards"}}]}}"#,
+        &["search your library and graveyard for up to 3 creature cards with different names"][..],
+        &["permanent"][..]
+    )]
+    #[case::a_choice_of_nothing(
+        r#"{"Spell":{"effects":[{"Choose":{"from":{"Bound":"top"},"count":{"min":0,"max":0},"as":"kept"}}]}}"#,
+        &["choose none of “top”, called “kept”"][..],
+        &["up to 0"][..]
+    )]
+    #[case::blockers_by_power(
+        r#"{"Static":{"affected":"This","mods":[{"CantBeBlockedBy":[{"Type":"Creature"},{"Compare":{"stat":"Power","op":"Le","to":{"Count":[{"Subtype":"Island"},{"ControlledBy":"You"}]}}}]}]}}"#,
+        &["can't be blocked by creatures with power at most the number of Islands you control"][..],
+        &["op le", "compare"][..]
+    )]
+    #[case::a_long_owner_of_a_step(
+        r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":{"ControllerOf":"Attached"}}},"effects":[{"Draw":{}}]}}"#,
+        &["when: the beginning of the upkeep of the controller of the permanent it is attached to"][..],
+        &["to's"][..]
+    )]
+    #[case::every_graveyard(
+        r#"{"Spell":{"effects":[{"Exile":{"what":{"Each":[{"Type":"Artifact"},{"In":"Graveyard"}]}}},{"Exile":{"what":{"Each":[{"In":"Graveyard"},{"OwnedBy":"You"}]}}}]}}"#,
+        &["exile each artifact in any graveyard", "exile each card in your graveyard"][..],
+        &["you own"][..]
+    )]
+    #[case::some_of_the_named_twice(
+        r#"{"Spell":{"effects":[{"If":{"condition":{"CountOf":{"subject":{"Each":[{"AnyOf":[{"Is":{"Bound":"a"}},{"Is":{"Bound":"b"}}]}]},"selector":[{"Named":"Opt"}],"op":"Ge","right":1}},"then":[{"Draw":{}}]}}]}}"#,
+        &["if at least one of “a” or “b” is a card named Opt:"][..],
+        &["permanent"][..]
+    )]
+    #[case::the_top_card(
+        r#"{"Spell":{"effects":[{"If":{"condition":{"CountOf":{"subject":{"Each":[{"In":"Library"},{"OwnedBy":"You"},"TopOfLibrary"]},"selector":[{"Type":"Creature"}],"op":"Ge","right":1}},"then":[{"Draw":{}}]}}]}}"#,
+        &["if at least one of the cards on top of your library is a creature:"][..],
+        &["you own"][..]
+    )]
+    #[case::none_of_the_creatures(
+        r#"{"Static":{"affected":"This","mods":[{"ModifyPT":{"power":1,"toughness":1}}],"condition":{"CountOf":{"subject":{"Each":[{"Type":"Creature"}]},"selector":[{"Color":"Red"}],"op":"Eq","right":0}}}}"#,
+        &["while: none of the creatures is a red permanent"][..],
+        &["count of"][..]
+    )]
+    #[case::a_card_cast_from_exile(
+        r#"{"Spell":{"effects":[{"Rule":{"rule":{"MayCast":{"what":[{"Not":{"Type":"Land"}}],"from":"Exile","only":{"Bound":"found"}}},"duration":"Forever"}}]}}"#,
+        &["you may cast nonland cards (only “found”) from exile"][..],
+        &["permanents"][..]
+    )]
+    #[case::one_card_of_two_types(
+        r#"{"Spell":{"effects":[{"Choose":{"from":{"Each":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]},{"In":"Hand"},{"OwnedBy":"You"}]},"as":"picked"}}]}}"#,
+        &["choose one instant or sorcery in your hand, called “picked”"][..],
+        &["one of each"][..]
+    )]
+    #[case::the_others_named(
+        r#"{"Spell":{"effects":[{"Choose":{"from":{"Bound":"top"},"count":{"min":2,"max":2},"as":"kept","rest_as":"rest"}}]}}"#,
+        &["choose 2 of “top”, called “kept”, and the others “rest”"][..],
+        &[][..]
+    )]
+    #[case::a_spell_with_one_target(
+        r#"{"Activated":{"cost":"{U}","targets":[{"what":{"Object":["Spell"]}}],"effects":[{"If":{"condition":{"Matches":{"subject":{"Target":0},"selector":["SingleTarget",{"Targeting":["This"]}]}},"then":[{"ChangeTargets":{"what":{"Target":0},"to":"Another"}}]}}]}}"#,
+        &["if target spell is one with a single target that targets this permanent:", "change the target of target spell to another legal target, a player or an object"][..],
+        &["is a permanent"][..]
+    )]
+    #[case::damage_prevented_for_a_while(
+        r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Shield":{"when":{"Damage":{"source":[{"Is":{"Target":0}}],"combat":true}},"by":"Prevent","duration":"UntilEndOfTurn"}}]}}"#,
+        &["until end of turn, if target creature would deal combat damage:", "prevent it"][..],
+        &["shield"][..]
     )]
     fn a_sheet_words_what_a_reader_checks(
         #[case] json: &str,

@@ -1,7 +1,7 @@
 /** What each sign on a card says in plain words, and the keys of the table, for the help menu (`CardSigns`). */
 import { BookDashed, BookOpenCheck, Crown, Hand, HeartCrack, Layers, Link as LinkIcon } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { statusGlyph } from './narrowMarks'
+import { newsIcon, statusGlyph } from './narrowMarks'
 
 /** A sign: its icon or its text, and what it says in plain words. */
 export interface Sign {
@@ -16,6 +16,13 @@ const status = (label: string, means: string): Sign => ({
   means,
 })
 
+const NEWS_TONE = 'bg-background text-foreground'
+const news = (label: string, means: string): Sign => ({
+  icon: newsIcon(label),
+  tone: NEWS_TONE,
+  means,
+})
+
 /** The signs, those a turn needs most first. */
 export const SIGNS: readonly Sign[] = [
   status('Tapped', 'Tapped'),
@@ -26,9 +33,12 @@ export const SIGNS: readonly Sign[] = [
   { icon: HeartCrack, text: '2', means: 'Damage this turn; red when it is enough to destroy it' },
   {
     text: 'New',
-    tone: 'bg-background text-foreground',
+    tone: NEWS_TONE,
     means: 'New since your last turn, until your first play; "Grew" and "Taken" (changed hands) as well',
   },
+  news('New', '"New" on a small card'),
+  news('Grew', '"Grew" on a small card'),
+  news('Taken', '"Taken" on a small card: it changed hands'),
   { text: '+1 ×2', tone: 'bg-support-verified', means: 'Two +1/+1 counters' },
   { icon: LinkIcon, text: '1', means: 'Cards attached to it, such as an Aura' },
   { text: '×2', means: 'Two of the same card in one pile' },

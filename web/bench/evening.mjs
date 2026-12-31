@@ -7,9 +7,10 @@ import { chromium } from '@playwright/test'
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { GAMES, NAMES, tableOf } from './evening/decks.mjs'
+import { GAMES, HEIGHTS, KINDS, foesOf, tableOf } from './evening/decks.mjs'
 import { Person } from './evening/person.mjs'
 import { summary, write } from './evening/report.mjs'
+import { LOOKS_AT, tell } from './evening/told.mjs'
 import { places, watch } from './evening/watch.mjs'
 import { build, describe, serve } from './lib/build.mjs'
 import { readFrame } from './lib/frame.mjs'
@@ -27,9 +28,11 @@ const { values: options } = parseArgs({
 if (options.ref === undefined || options.out === undefined)
   throw new Error('usage: node web/bench/evening.mjs --ref <commit> --out <dir>')
 const out = path.resolve(options.out)
-const HEIGHTS = { 1400: 900, 1280: 720, 390: 844 }
 /** A picture is taken this often while the others play. */
 const PICTURE_MS = 15_000
+/** What the others did is looked at once it has come to rest, and two such pictures are at least this far apart. */
+const RESTS_MS = 900
+const LOOK_MS = 2500
 const say = (text) => console.log(`${new Date().toISOString().slice(11, 19)} ${text}`)
 
 /** The table as the page's seat sees it, folded from its own messages. */
@@ -83,19 +86,25 @@ function answersOf(kind, asked) {
   }
 }
 
+/** Whose object is on top of the stack, and its name: the one that came last. */
+function onTop({ objects }) {
+  const [top] = [...objects.values()].filter((one) => one.zone === 'Stack').toSorted((a, b) => b.id - a.id)
+  return top === undefined ? undefined : { name: top.name, seat: top.controller }
+}
+
 /** The name of an event, public or hidden. */
 function nameOf(event) {
   const [inside] = Object.values(event)
   return typeof inside === 'string' ? inside : Object.keys(inside)[0]
 }
 
-async function start(servers, game) {
-  const body = JSON.stringify(order(tableOf(game)))
+async function start(servers, game, table) {
+  const body = JSON.stringify(order(table))
   const headers = { 'content-type': 'application/json' }
   const response = await fetch(`${servers.orders}/table`, { method: 'POST', headers, body })
   if (!response.ok) throw new Error(`no table for ${game.id}: ${await response.text()}`)
   const { game: id, tokens } = await response.json()
-  const seat = new Seat(`${servers.server.replace('http', 'ws')}/ws/${id}/${tokens[0]}`, NAMES[0])
+  const seat = new Seat(`${servers.server.replace('http', 'ws')}/ws/${id}/${tokens[0]}`, table.seats[0].name)
   seat.reply = () => undefined
   await seat.join(id, servers.protocol)
   seat.say({ type: 'Ready' })
@@ -114,24 +123,35 @@ async function play(browser, servers, game) {
   mkdirSync(path.join(place, 'pictures'), { recursive: true })
   const file = path.join(place, 'record.jsonl')
   writeFileSync(file, '')
+  // Every message as it came and went, for `again.mjs`, which shows another version the same game.
+  const frames = path.join(place, 'frames.jsonl')
+  writeFileSync(frames, '')
+  const keep = (way, payload) =>
+    appendFileSync(frames, `${JSON.stringify({ t: Date.now(), way, text: String(payload) })}\n`)
   const note = (line) => appendFileSync(file, `${JSON.stringify({ t: Date.now(), ...line })}\n`)
-  const touch = game.size === 390
+  const touch = HEIGHTS[game.size] === 390 || game.size === 390
+  const made = tableOf(game)
+  const names = made.seats.map((seat) => seat.name)
   const context = await browser.newContext({
     viewport: { width: game.size, height: HEIGHTS[game.size] },
     hasTouch: touch,
     isMobile: touch,
-    deviceScaleFactor: 1,
+    deviceScaleFactor: touch ? 2 : 1,
     colorScheme: 'dark',
     serviceWorkers: 'block',
   })
   await context.addInitScript(watch)
   const page = await context.newPage()
-  const seen = table(NAMES)
+  const seen = table(names)
+  seen.foes = foesOf(KINDS[game.kind](game.from))
+  seen.shared = made.house_rules !== undefined
   let asked = null
   let ended = false
+  let toLook = 0
   page.on('pageerror', (error) => note({ what: 'error', text: error.message }))
   page.on('websocket', (socket) => {
     socket.on('framesent', ({ payload }) => {
+      keep('out', payload)
       const message = JSON.parse(String(payload))
       if (message.type === 'Preview' || message.type === 'Join') return
       note({
@@ -142,12 +162,14 @@ async function play(browser, servers, game) {
       if (message.type.startsWith('Answer')) asked = null
     })
     socket.on('framereceived', ({ payload }) => {
+      keep('in', payload)
       const message = readFrame(payload)
       if (message.type === 'Snapshot') {
         seen.take(message.state)
         seen.objects = new Map(message.state.objects.map((one) => [one.id, one]))
       } else if (message.type === 'Events') {
         seen.take(message.table)
+        const old = new Map(message.gone.map((id) => [id, seen.objects.get(id)]))
         for (const id of message.gone) seen.objects.delete(id)
         for (const one of message.objects) seen.objects.set(one.id, one)
         note({
@@ -157,8 +179,10 @@ async function play(browser, servers, game) {
           step: seen.turn.step,
           stack: seen.stack,
           events: message.events.map(nameOf),
+          told: message.events.flatMap((event) => tell(event, seen, old)),
           bytes: String(payload).length,
         })
+        if (message.events.some((event) => LOOKS_AT.has(nameOf(event)))) toLook = Date.now()
       } else if (message.type === 'Decision') {
         const [kind, asks] = kindOf(message.decision)
         asked = { id: message.id, kind, options: asks }
@@ -170,6 +194,7 @@ async function play(browser, servers, game) {
           active: seen.turn.active,
           step: seen.turn.step,
           stack: seen.stack,
+          top: onTop(seen),
           answers: answersOf(kind, asks),
           can: asks.can_act,
           text: message.asking?.question ?? asks.text ?? asks.wording ?? '',
@@ -183,7 +208,7 @@ async function play(browser, servers, game) {
       }
     })
   })
-  const address = await start(servers, game)
+  const address = await start(servers, game, made)
   await page.goto(address)
   const person = new Person(page, seen, touch)
   const until = Date.now() + Number(options.minutes) * 60_000
@@ -194,7 +219,7 @@ async function play(browser, servers, game) {
     shotAt = Date.now()
     const name = `${String(shots).padStart(4, '0')}-${why}.jpg`
     await page
-      .screenshot({ path: path.join(place, 'pictures', name), type: 'jpeg', quality: 55 })
+      .screenshot({ path: path.join(place, 'pictures', name), type: 'jpeg', quality: 70 })
       .catch(() => undefined)
     note({ what: 'picture', name })
   }
@@ -209,7 +234,9 @@ async function play(browser, servers, game) {
     const question = asked
     const shown = question === null ? null : await person.current().catch(() => null)
     if (question === null || question.id === answered || shown !== String(question.id)) {
-      if (Date.now() - shotAt > PICTURE_MS) await picture('wait')
+      if (toLook > shotAt && Date.now() - toLook > RESTS_MS && Date.now() - shotAt > LOOK_MS)
+        await picture('look')
+      else if (Date.now() - shotAt > PICTURE_MS) await picture('wait')
       await page.waitForTimeout(120)
       continue
     }

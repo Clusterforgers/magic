@@ -203,13 +203,18 @@ type StatusEvent = Extract<SocketEvent, { type: 'status' }>
 
 const NOTICES = {
   unreadable: 'Ignored a message from the server that this page could not read.',
-  stale: 'That decision was no longer pending, so your answer was not used. The game was refreshed.',
+  stale: 'Another player was faster, so your last answer did not count.',
+  withdrawn: 'Another player acted first, so your play was not made.',
   internal:
     'The server hit an internal error and your last action may not have counted. Use resync if the game looks stuck.',
   illegal: (detail: string) => `That answer is not allowed: ${detail}`,
   refused: (detail: string) => `The server did not accept that: ${detail}`,
   lost: 'the connection was interrupted before the server answered; the log shows whether it counted.',
 }
+
+/** Whether an answer only passed priority. */
+const isPass = (answer: Answer | null): boolean =>
+  answer !== null && typeof answer === 'object' && 'Priority' in answer && answer.Priority === 'Pass'
 
 /** How long after a refused Resync the next one goes out. */
 const RESYNC_AGAIN_MS = 1000
@@ -420,6 +425,9 @@ export function createSession(deps: SessionDeps): Session {
         return
       case 'Decision':
         onDecision(message)
+        return
+      case 'Withdrawn':
+        onWithdrawn(message)
         return
       case 'Forecast':
         onForecast(message)
@@ -740,6 +748,16 @@ export function createSession(deps: SessionDeps): Session {
     if (kind.Priority.castable.includes(card)) answerPending({ Priority: { CastSpell: card } })
   }
 
+  /** A question asked before this seat held priority is over; a play it was answered with is said, for it was not made. */
+  function onWithdrawn(message: Of<'Withdrawn'>): void {
+    if (awaitingSnapshot) return
+    setState((state) => ({
+      ...(state.pending?.id === message.decision ? { pending: null, preview: null } : {}),
+      ...(message.decision === lastAnswered ? { answered: null } : {}),
+      ...(message.played ? { notice: NOTICES.withdrawn } : {}),
+    }))
+  }
+
   function answerPending(answer: Answer, same = false): boolean {
     const { pending } = getState()
     if (
@@ -797,10 +815,12 @@ export function createSession(deps: SessionDeps): Session {
 
   function onError(message: Of<'Error'>): void {
     // A refusal is the server's word on the answer in flight too: a card it refused goes back to the hand.
-    if (getState().answered !== null) setState({ answered: null })
+    const { answered } = getState()
+    if (answered !== null) setState({ answered: null })
     switch (message.code) {
       case 'StaleDecision':
-        setState({ notice: NOTICES.stale })
+        // In a shared turn a teammate acts in the same moment: a pass that came late lost nothing, and the next question stands.
+        if (!isPass(answered)) setState({ notice: NOTICES.stale })
         resyncUnlessWaiting()
         return
       case 'IllegalAnswer':

@@ -1,6 +1,7 @@
-import { Suspense, lazy, useContext, useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import { useStore } from 'zustand'
 import { usePlay } from '@/features/game/gameContext'
+import { lazyPart } from '../lazyPart'
 import { useSide } from '../sideContext'
 import { TableOptionsContext, TOUR_BY_DEFAULT } from '../tableOptions'
 import { startTour, tourSeen, tourStore } from './tourStore'
@@ -8,7 +9,7 @@ import { TOUR } from './tourSteps'
 import type { TourStep } from './tourSteps'
 
 // The coach's light and card load with the tour's first step, so a table that never tours never loads them.
-const TourCoach = lazy(() => import('./TourCoach').then((module) => ({ default: module.TourCoach })))
+const COACH = lazyPart(() => import('./TourCoach').then((module) => module.TourCoach))
 
 /** Brings up the side tab a step points at, and closes a rail or sheet panel the tour opened when it ends. */
 function useStepTab(step: TourStep | undefined): void {
@@ -48,9 +49,5 @@ export function TableTour() {
   }, [auto, seated])
 
   if (step === undefined || index === null) return null
-  return (
-    <Suspense fallback={null}>
-      <TourCoach step={step} index={index} />
-    </Suspense>
-  )
+  return <COACH.Part step={step} index={index} />
 }

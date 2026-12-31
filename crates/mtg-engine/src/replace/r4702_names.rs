@@ -100,11 +100,18 @@ impl Pass<'_> {
             .collect();
         names.sort();
         names.dedup();
+        // Revealed before the name is asked, and not again with the batch (`r5504_look`).
+        let reveals: Vec<Event> = hands
+            .into_iter()
+            .map(|(player, cards)| Event::Revealed(Revealed { player, cards }))
+            .filter(|reveal| !self.state.r5504_seen(reveal))
+            .collect();
         let picked = match names.as_slice() {
             [] => None,
             [one] => Some(one.clone()),
             _ => match self.answer() {
                 None => {
+                    self.r5504_first = reveals;
                     return Ok(Applied::Ask(Decision {
                         player: controller,
                         kind: DecisionKind::ChooseOption(OptionOptions {
@@ -130,10 +137,10 @@ impl Pass<'_> {
             },
         };
         self.w2b_remember(at, object, controller, picked.map(Chosen::Name));
-        let reveals: Vec<Slot> = hands
+        let reveals: Vec<Slot> = reveals
             .into_iter()
-            .map(|(player, cards)| Slot {
-                item: Item::One(Event::Revealed(Revealed { player, cards })),
+            .map(|reveal| Slot {
+                item: Item::One(reveal),
                 applied: Vec::new(),
                 frozen: true,
             })

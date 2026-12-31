@@ -202,7 +202,7 @@ fn trades_up(blocker: &Body, attacker: &Body, worth: impl Fn(&Body) -> f64) -> b
 }
 
 /// Every permanent `seen` reads, by id.
-fn bodies_by_id(seen: &Seen<'_>) -> BTreeMap<ObjectId, Body> {
+pub fn bodies_by_id(seen: &Seen<'_>) -> BTreeMap<ObjectId, Body> {
     seen.bodies()
         .into_iter()
         .map(|body| (body.id, body))
@@ -281,15 +281,49 @@ fn assign(
     false
 }
 
-/// The opponent the seat's attacks go at among `offered`: one its creatures can kill this turn, else the one who
-/// threatens its team most ([`threat::player_threat`], the archenemy), less for each untapped creature of theirs that
-/// punishes the seat's attackers. With several opponents the kill must get past every blocker, and recent damage leans
-/// the choice ([`threat::rivalry_lean`]: retaliation, spread); low life alone adds nothing. Teammates never.
+/// The score of an opponent the seat surely kills this turn is above this, that of any other below.
+const KILLS: f64 = 1_000_000.0;
+
+/// One opponent as the seat's attacks weigh them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Aimed {
+    /// The opponent.
+    pub player: PlayerId,
+    /// How much they threaten the seat's team ([`threat::player_threat`]).
+    pub threat: f64,
+    /// What recent damage adds ([`threat::rivalry_lean`]).
+    pub lean: f64,
+    /// Their untapped creatures that punish an attacker of the seat.
+    pub walls: usize,
+    /// What they are worth as the target of the attack.
+    pub score: f64,
+}
+
+/// The opponent the seat's attacks go at among `offered`: the one of [`aims`] worth most, the first of equals.
 pub fn focus(
     seen: &Seen<'_>,
     bodies: &BTreeMap<ObjectId, Body>,
     offered: &[PlayerId],
 ) -> Option<PlayerId> {
+    let mut best: Option<Aimed> = None;
+    for aim in aims(seen, bodies, offered) {
+        if best.is_none_or(|held| aim.score > held.score) {
+            best = Some(aim);
+        }
+    }
+    best.map(|aim| aim.player)
+}
+
+/// The opponents among `offered` as targets of the seat's attacks: one its creatures can kill this turn comes first, else
+/// the one who threatens its team most ([`threat::player_threat`], the archenemy), less for each untapped creature of
+/// theirs that punishes the seat's attackers. With several opponents the kill must get past every blocker, and the others
+/// count by their chance to win times the damage that gets at them ([`by_reach`]); recent damage leans the choice
+/// ([`threat::rivalry_lean`]: retaliation, spread) and low life alone adds nothing. Teammates never.
+pub fn aims(
+    seen: &Seen<'_>,
+    bodies: &BTreeMap<ObjectId, Body>,
+    offered: &[PlayerId],
+) -> Vec<Aimed> {
     let power: i32 = bodies
         .values()
         .filter(|body| body.is_creature() && body.controller == seen.seat() && !body.tapped)
@@ -297,7 +331,8 @@ pub fn focus(
         .sum();
     let all: Vec<Body> = bodies.values().cloned().collect();
     let worth = |body: &Body| worth_in_fight(seen, body, &all);
-    let mut best: Option<(f64, PlayerId)> = None;
+    let mut found: Vec<Aimed> = Vec::new();
+    let mut worths: Vec<f64> = Vec::new();
     let boss = super::spotlight::boss_seat(seen);
     // A boss's side aims at the heroes the spotlight allows, at any of them when it allows none.
     let fair: Vec<PlayerId> = offered
@@ -344,6 +379,7 @@ pub fn focus(
     for player in pool {
         let life = seen.life(player);
         let board = threat::player_threat(seen, player, &all);
+        let worth_aiming = threat::aim_worth(seen, player, &all);
         // Untapped creatures that punish the seat's attackers make a player a worse target.
         let walls = bodies
             .values()
@@ -368,20 +404,59 @@ pub fn focus(
         } else if archenemy {
             // Several opponents: the one the seat surely kills now, else by threat, never low life alone.
             if life <= reach(player) {
-                1_000.0 - f64::from(life)
+                2.0 * KILLS - f64::from(life)
             } else {
-                board + threat::rivalry_lean(seen, player) - wall
+                worth_aiming - wall
             }
         } else if life <= power {
             1_000.0 - f64::from(life)
         } else {
             board + 0.5 * f64::from(40 - life.min(40)) - wall
         };
-        if best.is_none_or(|(held, _)| score > held) {
-            best = Some((score, player));
-        }
+        found.push(Aimed {
+            player,
+            threat: board,
+            lean: threat::rivalry_lean(seen, player),
+            walls,
+            score,
+        });
+        worths.push(worth_aiming);
     }
-    best.map(|(_, player)| player)
+    if archenemy && !boss && follows(Rule::Through) {
+        by_reach(seen, &all, &ready, &worths, &mut found);
+    }
+    found
+}
+
+/// The least that a point of an opponent's worth counts while none of the seat's creatures gets at them: it only orders
+/// those nobody can attack.
+const OUT_OF_REACH: f64 = 0.001;
+
+/// Scores each of `found` the seat does not surely kill, worth `worths` as a target, by the damage the creatures `ready`
+/// deal them that no blocker makes a loss, times their chance to win: what the attack takes from the chance that somebody
+/// else wins.
+fn by_reach(
+    seen: &Seen<'_>,
+    field: &[Body],
+    ready: &[ObjectId],
+    worths: &[f64],
+    found: &mut [Aimed],
+) {
+    let sent: Vec<&Body> = field
+        .iter()
+        .filter(|b| ready.contains(&b.id) && b.is_creature())
+        .collect();
+    for ((aim, chance), worth) in found.iter_mut().zip(threat::chances(worths)).zip(worths) {
+        if aim.score >= KILLS {
+            continue;
+        }
+        let through: i32 = sent
+            .iter()
+            .filter(|body| unpunished(seen, field, body, Some(aim.player)))
+            .map(|body| body.strength() * if body.keys.double_strike { 2 } else { 1 })
+            .sum();
+        aim.score = chance * f64::from(through) + OUT_OF_REACH * worth;
+    }
 }
 
 /// Each attacker the seat may declare with the defender it attacks: `at` when offered, else an opposing player, else
@@ -1326,6 +1401,32 @@ pub fn plan_attack(search: &mut Search, engine: &Engine, options: &AttackOptions
     engines_home(&Seen::new(engine.state(), search.seat()), options, attack)
 }
 
+/// The opponents among `offered` other than the aim `at` that a simulation also tries the attack at. One simulation sees
+/// who is finished off by the next turn, not who wins: whom to attack is the aim's to say, unless another is worth
+/// nearly as much ([`NEAR`]) or none of `candidates` gets at the first.
+fn others_worth_trying(
+    seen: &Seen<'_>,
+    bodies: &BTreeMap<ObjectId, Body>,
+    offered: &[PlayerId],
+    at: Option<PlayerId>,
+    candidates: &[Attack],
+) -> Vec<PlayerId> {
+    let reached = (candidates.iter().flatten())
+        .any(|(_, target)| at.map(AttackTarget::Player) == Some(*target));
+    let steady = reached && follows(Rule::Steady) && threat::many_opponents(seen);
+    let scores = aims(seen, bodies, offered);
+    let score = |player: Option<PlayerId>| {
+        (scores.iter().find(|aim| Some(aim.player) == player)).map_or(0.0, |aim| aim.score)
+    };
+    (offered.iter().copied())
+        .filter(|p| Some(*p) != at && !seen.is_teammate(*p))
+        .filter(|p| !steady || score(Some(*p)) >= NEAR * score(at))
+        .collect()
+}
+
+/// The share of the first opponent's worth as a target from which a simulation also tries the attack at another.
+const NEAR: f64 = 0.75;
+
 /// The seat's attack: candidates (no attack, every creature, the quick attack, and one creature more or less than the
 /// best so far) simulated through the defenders' likely blocks to the end of combat, or through the next turn's combat
 /// when the search looks ahead, the best kept. When it looks ahead at a table of several opponents it also tries
@@ -1364,13 +1465,8 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
         candidates.insert(0, super::clash::better_attack(&seen, options, safe));
     }
     if search.settings().lookahead {
-        for other in offered
-            .iter()
-            .copied()
-            .filter(|p| Some(*p) != at && !seen.is_teammate(*p))
-        {
-            candidates.push(aimed(&seen, options, Some(other)));
-        }
+        let others = others_worth_trying(&seen, &bodies, &offered, at, &candidates);
+        candidates.extend((others.into_iter()).map(|other| aimed(&seen, options, Some(other))));
     }
     candidates.extend(prize_candidates(&seen, options, &all));
     keep_fair(&seen, &mut candidates);

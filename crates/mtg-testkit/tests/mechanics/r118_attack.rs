@@ -32,6 +32,7 @@ fn r118_ban(driver: &Driver, you: bool) -> Rule {
         action: Box::new(Prohibited::R118Attack {
             you,
             walkers: false,
+            battles: false,
         }),
     }
 }

@@ -5,9 +5,10 @@ use std::fmt::Write;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, CostsChoice, DivideChoice, DivideOptions, ModeChoice, ModeOptions,
-    NumberChoice, NumberOptions, OptionChoice, OrderChoice, ReplacementChoice, ScryChoice, Target,
-    TargetChoice, TargetOptions, TriggersChoice, YesNoChoice,
+    CardsChoice, CardsOptions, CostsChoice, CountersChoice, CountersOptions, DivideChoice,
+    DivideOptions, ModeChoice, ModeOptions, NumberChoice, NumberOptions, OptionChoice, OrderChoice,
+    ReplacementChoice, ScryChoice, Target, TargetChoice, TargetOptions, TriggersChoice,
+    YesNoChoice,
 };
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{
@@ -156,6 +157,7 @@ fn families(decision: &Decision, chosen: &Answer, rng: &mut GameRng) -> Vec<Vec<
         DecisionKind::DivideAmount(options) => {
             vec![shares(options)]
         }
+        DecisionKind::RemoveCounters(options) => vec![counters(options)],
         DecisionKind::AssignDamage(options) => vec![damage(options)],
         DecisionKind::PayMana(options) if options.auto_available => {
             vec![vec![Answer::PayMana(PayChoice::Auto)]]
@@ -484,6 +486,21 @@ fn shares(options: &DivideOptions) -> Vec<Answer> {
     (0..among.len())
         .map(|at| Answer::DivideAmount(DivideChoice::Division(most_on(at))))
         .collect()
+}
+
+/// Counters of a cost: as many as may be from each line in turn, the rest from the others in order.
+fn counters(options: &CountersOptions) -> Vec<Answer> {
+    let first = |at: usize| {
+        let mut left = options.total;
+        let mut removed = vec![0; options.from.len()];
+        let others = (0..removed.len()).filter(|other| *other != at);
+        for line in std::iter::once(at).chain(others) {
+            removed[line] = options.from[line].count.min(left);
+            left -= removed[line];
+        }
+        Answer::RemoveCounters(CountersChoice::Removed(removed))
+    };
+    (0..options.from.len()).map(first).collect()
 }
 
 /// Combat damage: all of it on each blocker in turn, and lethal damage in the order that starts with each.

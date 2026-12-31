@@ -43,6 +43,7 @@ export const DECISION_LABEL: Record<DecisionName, string> = {
   ChooseNumber: 'Choose a number',
   ChooseName: 'Name a card',
   DivideAmount: 'Divide the amount',
+  RemoveCounters: 'Remove counters',
   ChooseCards: 'Choose cards',
   OrderCards: 'Put cards in order',
   Scry: 'Scry',
@@ -71,6 +72,7 @@ export function decisionName(kind: DecisionKind): DecisionName | 'Unknown' {
   if ('ChooseNumber' in kind) return 'ChooseNumber'
   if ('ChooseName' in kind) return 'ChooseName'
   if ('DivideAmount' in kind) return 'DivideAmount'
+  if ('RemoveCounters' in kind) return 'RemoveCounters'
   if ('ChooseCards' in kind) return 'ChooseCards'
   if ('OrderCards' in kind) return 'OrderCards'
   if ('Scry' in kind) return 'Scry'
@@ -126,9 +128,21 @@ export function bannerText(input: BannerInput, name: Names): string {
   }
 }
 
+/** Whose turn it is for every cue that names it, the badge and the banner alike, and whether it is the viewer's too. */
+export function whoseTurn(
+  { active, teammate, party = [] }: Pick<BannerInput, 'active' | 'teammate' | 'party'>,
+  viewer: PlayerId | null,
+  name: Names,
+): { who: string; yours: boolean } {
+  const yours = viewer !== null && (active === viewer || teammate === viewer || party.includes(viewer))
+  if (party.length > 0) return { who: yours ? "Your party's turn" : "The party's turn", yours }
+  const owners = teammate === undefined ? name(active) : `${name(active)} & ${name(teammate)}`
+  return { who: yours ? 'Your turn' : `${owners}'s turn`, yours }
+}
+
 /**
  * The words of the turn badge in the top bar: "Your turn · Round 3 · Precombat main", "Bo's turn · Round 3 · Declare blockers"
- * ("Bo and Cy's turn" for a Two-Headed Giant team, "Your turn" for both its players; "Your party's turn" and "The
+ * ("Bo & Cy's turn" for a Two-Headed Giant team, "Your turn" for both its players; "Your party's turn" and "The
  * party's turn" for a party sharing its turn), or what the game is doing before and after its turns. `viewer` is this
  * client's seat.
  */
@@ -136,17 +150,7 @@ export function badgeText(input: BannerInput, viewer: PlayerId | null, name: Nam
   if (input.stage !== 'Turns') return bannerText(input, name)
   if (input.left === true)
     return `${leftWords(input.active, name)} · Round ${input.round} · ${STEP_LABEL[input.step]}`
-  const { active, teammate, party = [] } = input
-  const owners = teammate === undefined ? name(active) : `${name(active)} and ${name(teammate)}`
-  const who =
-    party.length > 0
-      ? viewer !== null && party.includes(viewer)
-        ? "Your party's turn"
-        : "The party's turn"
-      : active === viewer || teammate === viewer
-        ? 'Your turn'
-        : `${owners}'s turn`
-  return `${who}${controlWords(input, viewer, name)} · Round ${input.round} · ${STEP_LABEL[input.step]}`
+  return `${whoseTurn(input, viewer, name).who}${controlWords(input, viewer, name)} · Round ${input.round} · ${STEP_LABEL[input.step]}`
 }
 
 /**
@@ -292,6 +296,7 @@ export const WAIT_PHRASE: Record<DecisionName, string> = {
   ChooseNumber: 'to choose a number',
   ChooseName: 'to name a card',
   DivideAmount: 'to divide an amount',
+  RemoveCounters: 'to choose counters to remove',
   ChooseCards: 'to choose cards',
   OrderCards: 'to put cards in order',
   Scry: 'to scry',

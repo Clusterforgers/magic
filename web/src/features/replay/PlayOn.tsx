@@ -48,7 +48,16 @@ export function usePlayOnOffer(
 const isOffer = (load: Load): load is PlayOnOffer => typeof load === 'object' && 'until' in load
 
 /** The button; it opens the window at any step, which says why where the game cannot go on. */
-export function PlayOnButton({ onOpen, short = false }: { onOpen: () => void; short?: boolean }) {
+export function PlayOnButton({
+  onOpen,
+  short = false,
+  sign = false,
+}: {
+  onOpen: () => void
+  short?: boolean
+  /** Its sign alone, where a phone shows the way back to the table beside it. */
+  sign?: boolean
+}) {
   return (
     <Button
       size="sm"
@@ -59,7 +68,7 @@ export function PlayOnButton({ onOpen, short = false }: { onOpen: () => void; sh
       onClick={onOpen}
     >
       <SwordsIcon aria-hidden="true" />
-      {short ? 'Play on' : 'Play on from here'}
+      <span className={sign ? 'sr-only' : undefined}>{short ? 'Play on' : 'Play on from here'}</span>
     </Button>
   )
 }

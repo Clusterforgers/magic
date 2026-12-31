@@ -150,6 +150,9 @@ describe('the Bots field', () => {
         .getAllByRole('option')
         .map((option) => option.getAttribute('value')),
     ).toEqual(['easy', 'normal', 'hard', 'very_hard'])
+    // Very Hard promises more thought, not better play.
+    expect(within(difficulty).getByRole('option', { name: /Very Hard/ })).toHaveTextContent('thinks longer')
+    expect(difficulty).not.toHaveTextContent(/best|better|strong/i)
     await user.selectOptions(difficulty, 'very_hard')
     await user.click(create())
     await waitFor(() => expect(server.creates).toHaveLength(1))

@@ -59,7 +59,7 @@ export function PreviewModifiers({ object, lines }: { object: ObjectView; lines:
                   type="button"
                   aria-label={`${line.words}. Show on the table`}
                   aria-pressed={on}
-                  className="w-full cursor-pointer text-start outline-offset-1 outline-primary hover:underline focus-visible:outline-2"
+                  className="min-h-6 w-full cursor-pointer text-start outline-offset-1 outline-primary hover:underline focus-visible:outline-2"
                   // A mouse points while it hovers; a touch or a key press toggles, as a touch has no hover.
                   onPointerEnter={(event) => {
                     if (event.pointerType === 'mouse') light(line.sources)

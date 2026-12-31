@@ -11,9 +11,10 @@ use std::time::Duration;
 use mtg_core::house::Timers;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{
-    CardsChoice, CardsOptions, CostsChoice, DivideChoice, DivideOptions, ModeChoice, ModeOptions,
-    NumberChoice, NumberOptions, OptionChoice, OrderChoice, ReplacementChoice, ScryChoice, Target,
-    TargetChoice, TargetOptions, YesNoChoice, damage_in_order, triggers_in_order,
+    CardsChoice, CardsOptions, CostsChoice, CountersChoice, DivideChoice, DivideOptions,
+    ModeChoice, ModeOptions, NumberChoice, NumberOptions, OptionChoice, OrderChoice,
+    ReplacementChoice, ScryChoice, Target, TargetChoice, TargetOptions, YesNoChoice,
+    damage_in_order, triggers_in_order,
 };
 use mtg_engine::decision::{MulliganChoice, PayChoice, PayOptions, PriorityAction};
 use mtg_engine::{Answer, Decision, DecisionKind};
@@ -152,6 +153,7 @@ impl Class {
             | DecisionKind::ChooseNumber(_)
             | DecisionKind::ChooseName(_)
             | DecisionKind::DivideAmount(_)
+            | DecisionKind::RemoveCounters(_)
             | DecisionKind::ChooseCosts(_)
             | DecisionKind::ChooseCards(_)
             | DecisionKind::OrderCards(_)
@@ -363,6 +365,13 @@ pub(crate) fn fallback(decision: &Decision) -> Option<Answer> {
             options.least()
         })),
         DecisionKind::DivideAmount(options) => even_division(options).map(Answer::DivideAmount),
+        DecisionKind::RemoveCounters(options) => {
+            Some(Answer::RemoveCounters(if options.can_cancel {
+                CountersChoice::Cancel
+            } else {
+                options.in_order()
+            }))
+        }
         // A cost that takes any number of creatures for their power (crew) is taken back, as the cast of a spell is:
         // the first creature alone may not have the power.
         DecisionKind::ChooseCards(options) if options.can_cancel && options.max > options.min => {
@@ -685,7 +694,12 @@ impl<S: EventStore> GameActor<S> {
         }
         let mut yields = self.yields.clone();
         if !running.asks_priority_of(seat) {
-            yields.start(seat, until, state);
+            // Asked ahead of its turn it looks at the window as well.
+            if running.is_asked_ahead(seat) {
+                yields.start_facing(seat, until, state);
+            } else {
+                yields.start(seat, until, state);
+            }
             self.commit_yields(yields);
             return Ok(());
         }
@@ -724,6 +738,7 @@ impl<S: EventStore> GameActor<S> {
         for (seat, until) in self.yields.replace(yields) {
             self.seats.send(seat, ServerMessage::Yielding { until });
         }
+        self.refresh_ahead();
     }
 
     /// Settles what a game that is starting or resumed from its log left pending: if the windows pass for the seat
@@ -744,11 +759,13 @@ impl<S: EventStore> GameActor<S> {
                     Ok(())
                 }
             },
-            Some(Verdict::Dwell) => {
-                running.settle(false, Halt::Dwell);
+            verdict => {
+                if verdict == Some(Verdict::Dwell) {
+                    running.settle(false, Halt::Dwell);
+                }
+                self.refresh_ahead();
                 Ok(())
             }
-            Some(Verdict::Ask) | None => Ok(()),
         }
     }
 }
@@ -989,7 +1006,7 @@ mod tests {
             can_cancel,
             wording: String::new(),
             triggered: !can_cancel,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             paid: Box::default(),
@@ -997,6 +1014,7 @@ mod tests {
             divide: None,
             keeps: false,
             ce7_why: None,
+            barred: Box::default(),
         })
     }
 
@@ -1011,7 +1029,7 @@ mod tests {
             can_cancel: false,
             wording: String::new(),
             triggered: false,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             paid: Box::default(),
@@ -1019,6 +1037,7 @@ mod tests {
             divide: None,
             keeps: false,
             ce7_why: None,
+            barred: Box::default(),
         })
     }
 
@@ -1181,6 +1200,7 @@ mod tests {
             can_cancel: false,
             total: None,
             groups: Vec::new(),
+            kinds: Vec::new(),
             targeted: Box::default(),
         })
     }

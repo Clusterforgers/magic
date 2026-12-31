@@ -1,5 +1,6 @@
 //! Goal: the server's games, transport, accounts and persistence end to end; one test binary so the crate's integration tests share one link and run together on the thread pool.
 
+mod ahead;
 mod announced_mana_bots;
 mod auto_pass;
 mod auto_pay;
@@ -52,6 +53,7 @@ mod opening_together;
 mod out_watching;
 mod p170c_contraption_recipe;
 mod pace_leak;
+mod pace_leak_table;
 mod pass_turn;
 mod pay_leak;
 mod pg_account_settings;
@@ -94,6 +96,7 @@ mod pg_delve_socket;
 mod pg_delve_votes;
 mod pg_delves;
 mod pg_failed_games;
+mod pg_favourite_gifs;
 mod pg_favourites;
 mod pg_feedback;
 mod pg_feedback_hostile;
@@ -126,6 +129,7 @@ mod pg_practice_games;
 mod pg_precon_check;
 mod pg_precons;
 mod pg_prefs;
+mod pg_read_share;
 mod pg_reads;
 mod pg_records;
 mod pg_relaxed_decks;
@@ -191,3 +195,7 @@ mod ws_refusals;
 mod ws_removed;
 mod ws_stops;
 mod yields;
+
+/// The allocator of the server: a table's memory goes back when its test ends, on whatever thread it was taken.
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;

@@ -300,7 +300,7 @@ export function CardRow({
                   aria-expanded={true}
                   onClick={() => toggle(item)}
                   className={cn(
-                    'absolute rounded-full bg-foreground px-1.5 text-xs leading-4 font-semibold text-background tabular-nums ring-2 ring-primary',
+                    'absolute hit-area rounded-full bg-foreground px-1.5 text-xs leading-4 font-semibold text-background tabular-nums ring-2 ring-primary',
                     covered ? 'top-0.5 -right-1 z-20' : '-bottom-1 -left-1',
                   )}
                 >

@@ -3,7 +3,7 @@ import { BY_HAND } from '@/lib/byHand'
 import { DeckError } from '@/net/decks'
 import type { BulkReadsApi } from '@/net/bulkReads'
 import type { ReadsApi } from '@/net/reads'
-import type { BulkCard, ReadCard, ReadQueue, ReadRow } from '@/protocol/generated'
+import type { BulkCard, ReadCard, ReadQueue, ReadRow, ReadShare } from '@/protocol/generated'
 
 /** The wording-only offer of the fixture: Tidecaller, whose one differing clause only adds "you". */
 export function fixtureReadBulkApi(): BulkReadsApi {
@@ -206,6 +206,8 @@ export interface ReadFixtureOptions {
   listFails?: 'network' | 'not_found'
   /** Every verdict answers 409 `stale_read`. */
   stale?: boolean
+  /** Cards of this week's share done before; 0 when missing. */
+  shareDone?: number
   /** Milliseconds before each answer. */
   delayMs?: number
 }
@@ -229,7 +231,39 @@ export function fixtureReadsApi(options: ReadFixtureOptions = {}): ReadsApi {
         }
       : READ_QUEUE
   const wait = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, options.delayMs ?? 0))
+  // What the reader answered; its share counts them and no longer lists them.
+  const answered = new Set<string>()
+  const share = (): ReadShare => ({
+    cards:
+      options.empty === true
+        ? []
+        : structuredClone(deck.cards)
+            .filter((card) => !answered.has(card.oracle_id))
+            .slice(0, 10 - (options.shareDone ?? 0) - answered.size)
+            .map((card) => ({ ...card, state: 'pending' as const })),
+    done: (options.shareDone ?? 0) + answered.size,
+    week: '2026-12-28',
+    next: '2027-01-04',
+    judging: 0,
+  })
   return {
+    async share() {
+      if (options.loading === true) return never
+      await wait()
+      if (options.listFails !== undefined) throw new DeckError('network', 0, 'Could not reach the server.')
+      return share()
+    },
+    async pass(oracleId, readHash) {
+      await wait()
+      if (options.stale === true || cards.get(oracleId)?.read_hash !== readHash) {
+        throw new DeckError(
+          'stale_read',
+          409,
+          "the card's draft changed since the page loaded it; read it again",
+        )
+      }
+      answered.add(oracleId)
+    },
     async queue(target) {
       if (options.loading === true) return never
       await wait()
@@ -275,6 +309,7 @@ export function fixtureReadsApi(options: ReadFixtureOptions = {}): ReadsApi {
         },
       }
       cards.set(oracleId, next)
+      answered.add(oracleId)
       return structuredClone(next)
     },
   }

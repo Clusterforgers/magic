@@ -1,5 +1,6 @@
 // Goal: two seats create a game, join by link and see in each other's lobby, as it happens, who is here and who has pressed Ready (and that Ready can be taken back and survives a reload), and once both are ready they are dealt opening hands and the table lists each seat's opening-hand status.
 import { expect, test } from './test'
+import { scaled } from '../src/test-utils/loadFactor'
 import { createAndJoin, everyoneReady, seatRows } from './lobby'
 
 test('two seats create, join by link and are dealt opening hands', async ({ browser }) => {
@@ -105,7 +106,7 @@ test('four seats are each asked to keep or mulligan within a second of the start
         return Date.now() - start
       }),
     )
-    for (const ms of after) expect(ms).toBeLessThan(1_000)
+    for (const ms of after) expect(ms).toBeLessThan(scaled(1_000))
     // One seat keeps; the others keep their own prompt and read that seat as kept.
     await ada.page.getByRole('button', { name: 'Keep', exact: true }).click()
     for (const { page } of players.slice(1)) {

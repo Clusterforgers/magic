@@ -143,7 +143,7 @@ export function TrendChart({ history }: { history: readonly SupportPoint[] }) {
         ))}
       </ul>
       <details className="text-sm">
-        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
+        <summary className="cursor-pointer py-1 text-muted-foreground hover:text-foreground pointer-coarse:py-3">
           Show as table
         </summary>
         <div className="mt-2 max-h-48 overflow-auto">

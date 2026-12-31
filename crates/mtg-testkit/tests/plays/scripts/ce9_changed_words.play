@@ -1,0 +1,66 @@
+=== the color word of a spell is changed before its targets are chosen: only white creatures (Swirl the Mists, Doom Blade; CR 601.2a, 612.1)
+players 2
+bf 0 Island*4; Swamp*2
+bf 1 Serra Angel; Grizzly Bears; Gurmag Angler
+hand 0 Swirl the Mists; Deathmark
+do
+cast Swirl the Mists
+settle
+opt White
+cast Deathmark
+refuse target Grizzly Bears
+target Serra Angel
+settle
+count 1 Serra Angel 0
+=== a word that kept a creature safe no longer does (Doom Blade against a black creature)
+players 2
+bf 0 Island*4; Swamp*2
+bf 1 Serra Angel; Gurmag Angler
+hand 0 Swirl the Mists; Doom Blade
+do
+cast Swirl the Mists
+settle
+opt White
+cast Doom Blade
+refuse target Serra Angel
+target Gurmag Angler
+settle
+count 1 Gurmag Angler 0
+=== with no creature of the new color the spell has no target and is not offered
+players 2
+bf 0 Island*4; Swamp*2
+bf 1 Serra Angel; Grizzly Bears
+hand 0 Swirl the Mists; Deathmark
+do
+cast Swirl the Mists
+settle
+opt Red
+cannot cast Deathmark
+=== the later of two changes stands (CR 613.7)
+players 2
+bf 0 Island*8; Swamp*2
+bf 1 Serra Angel; Grizzly Bears
+hand 0 Swirl the Mists*2; Deathmark
+do
+cast Swirl the Mists
+settle
+opt White
+cast Swirl the Mists
+settle
+opt Green
+cast Deathmark
+refuse target Serra Angel
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+=== without it the printed words stand
+players 2
+bf 0 Swamp*2
+bf 1 Serra Angel; Grizzly Bears; Gurmag Angler
+hand 0 Deathmark
+do
+cast Deathmark
+refuse target Gurmag Angler
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0

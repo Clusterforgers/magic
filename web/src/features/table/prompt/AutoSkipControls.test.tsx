@@ -317,7 +317,7 @@ describe('the Auto-skip triggers switch', () => {
   )
 })
 
-describe('auto-pass this trigger', () => {
+describe('always pass this trigger', () => {
   it.each([['the top stack chip', '[data-slot="stack-chips"]']])(
     'on %s asks the server to auto-pass the ability, and pressed again to stop',
     async (_, within) => {
@@ -326,11 +326,11 @@ describe('auto-pass this trigger', () => {
       const { user, update } = renderTable({ session: { autoYield, clearAutoYield }, state: onTop(mine, 1) })
       const area = must(document.querySelector(within))
       const button = must(area.querySelector<HTMLElement>('[data-slot="auto-pass"]'))
-      expect(button).toHaveAccessibleName(`Auto-pass this trigger: ${nameOf(mine)}`)
+      expect(button).toHaveAccessibleName(`Always pass this trigger: ${nameOf(mine)}`)
       await user.click(button)
       expect(autoYield).toHaveBeenCalledExactlyOnceWith(ABILITY)
       update((state) => ({ ...state, autoYields: [{ name: nameOf(mine), text: WORDS }] }))
-      const held = screen.getByRole('button', { name: `Stop auto-passing ${nameOf(mine)}` })
+      const held = screen.getByRole('button', { name: `Stop always passing ${nameOf(mine)}` })
       expect(held).toHaveAttribute('aria-pressed', 'true')
       await user.click(held)
       expect(clearAutoYield).toHaveBeenCalledExactlyOnceWith({ name: nameOf(mine), text: WORDS })

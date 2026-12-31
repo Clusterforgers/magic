@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
 use mtg_core::card::CardType;
+use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::DecisionKind;
 use mtg_engine::decision::{Answer, PriorityAction};
@@ -51,7 +52,12 @@ fn table() -> GameSetup {
         .zip(builders)
         .map(|(seat, deck)| deck(&mut GameRng::substream(SEED, 9_000 + seat)))
         .collect();
-    GameSetup::new(Arc::new(Normal), SEED, decks)
+    // The game the bounds were measured on: no hand of it is mulliganed for free.
+    let house = HouseRules {
+        free_mulligans: Some(0),
+        ..HouseRules::default()
+    };
+    GameSetup::new(Arc::new(Normal), SEED, decks).with_house_rules(house)
 }
 
 /// The most allocations one more source of a hoard of mana may add to an answer; a debug build also works out each source

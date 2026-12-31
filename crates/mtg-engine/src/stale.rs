@@ -99,6 +99,7 @@ impl GameState {
             modes_ever: _,
             r6703_ignored: _,
             looked_by_hand: _,
+            r5504_looked: _,
             looked_face_down: _,
             revealed_by_hand: _,
             notes: _,

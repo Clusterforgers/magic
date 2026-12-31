@@ -1,0 +1,188 @@
+=== Lead Golem phases in during the untap step it waits out: that was its next one, so it untaps in the one after
+players 2
+bf 0 Island*3
+bf 1 Lead Golem
+hand 0 March of Swirling Mist
+lib 0 Forest*9
+lib 1 Forest*9
+at 5 1 Main1
+do
+until 5.Att
+attack Lead Golem>0
+until 6.Main1
+cast March of Swirling Mist
+num 1
+target Lead Golem
+settle
+count 1 Lead Golem 0
+until 7.Main1
+tapped Lead Golem
+until 9.Main1
+untapped Lead Golem
+
+=== Killing Wave: the player whose turn it is decides for each of their creatures first, then the others in turn order
+players 3
+bf 0 Grizzly Bears
+bf 1 Hill Giant; Swamp*5
+bf 2 Serra Angel
+hand 1 Killing Wave
+at 5 1 Main1
+do
+cast Killing Wave
+num 2
+pass
+pass
+pass
+ask yes-no 1
+y
+ask yes-no 2
+n
+ask yes-no 0
+y
+settle
+life 1 18
+life 2 20
+life 0 18
+count 1 Hill Giant 1
+count 2 Serra Angel 0
+count 0 Grizzly Bears 1
+
+=== 310.4b: a token that is a copy of a battle enters with defense counters and stays (Flash Photography)
+players 2
+bf 0 Invasion of New Capenna // Holy Frazzle-Cannon !kdefense=4; Island*4
+hand 0 Flash Photography
+do
+cast Flash Photography
+target Invasion of New Capenna
+settle
+ask yes-no 0
+n
+settle
+count 0 Invasion of New Capenna 2
+
+=== 613.4c: an equipped creature keeps the power of the hone counters when a spell changes it alone (Sting, Bilbo's Sword)
+players 2
+bf 0 Grizzly Bears; Island*2; Forest
+bf 1 Hill Giant*3
+hand 0 Sting, Bilbo's Sword; Giant Growth
+do
+cast Sting, Bilbo's Sword
+pass
+pass
+target p1
+target Grizzly Bears
+settle
+pt Grizzly Bears 5/2
+cast Giant Growth
+target Grizzly Bears
+settle
+pt Grizzly Bears 8/5
+
+=== 502.3: an untap limit that phases in as the untap step begins holds in that step (Smoke, Teferi's Protection)
+players 2
+bf 0 Smoke; Plains*3; Grizzly Bears !t; Hill Giant !t
+hand 0 Teferi's Protection
+lib 0 Forest*9
+lib 1 Forest*9
+at 5 1 Main1
+do
+pass
+cast Teferi's Protection
+settle
+until 6.Untap
+ask choose-cards 0
+cards Hill Giant
+until 6.Main1
+untapped Hill Giant
+tapped Grizzly Bears
+
+=== 502.3: an ability that phases in as the untap step begins replaces the untapping of that step (Bewitching Leechcraft)
+players 2
+bf 0 Plains*3; Grizzly Bears !t; Bewitching Leechcraft !a0.3
+hand 0 Teferi's Protection
+lib 0 Forest*9
+lib 1 Forest*9
+at 5 1 Main1
+do
+pass
+cast Teferi's Protection
+settle
+until 6.Main1
+tapped Grizzly Bears
+
+=== 702.51a: mana spent as though it were of any color gives a creature that convokes no other color (Chromatic Orrery)
+players 2
+bf 0 Chromatic Orrery !t; Plains; Grizzly Bears*7
+hand 0 Hour of Reckoning
+do
+cannot cast Hour of Reckoning
+
+=== 702.51a: the lands pay the colors and the creatures the rest (Chromatic Orrery)
+players 2
+bf 0 Chromatic Orrery !t; Island*3; Grizzly Bears*4
+hand 0 Hour of Reckoning
+do
+cast Hour of Reckoning
+tapped Island
+tapped Grizzly Bears
+
+=== 702.132a: mana spent as though it were of any color gives the player who assists no more than the generic mana (Chromatic Orrery)
+players 2
+bf 0 Chromatic Orrery !t; Plains*4; Grizzly Bears
+bf 1 Forest*4
+hand 0 The Crowd Goes Wild
+do
+cast The Crowd Goes Wild
+num 0
+ask priority 0
+untapped Forest
+
+=== 614.12: a token that is a copy of a land of the chosen type chooses one and pays for it as the card does (Multiversal Passage)
+players 2
+bf 0 Multiversal Passage; Island*4
+hand 0 Flash Photography
+do
+cast Flash Photography
+target Multiversal Passage
+settle
+opt Swamp
+y
+settle
+life 0 18
+
+=== 616.1, 101.4: players whose creatures die together are asked in turn order which effect takes them (Ravenloft Adventurer)
+players 3
+at 5 1 Main1
+bf 0 Grizzly Bears
+bf 1 Ravenloft Adventurer*2; Plains*4
+bf 2 Grizzly Bears
+hand 1 Wrath of God
+do
+cast Wrath of God
+pass
+pass
+pass
+ask choose-replacement 2
+=== Killing Wave with X = 0: a player may refuse to pay 0 life (CR 118.5), and the creatures refused go together
+players 2
+bf 0 Grizzly Bears; Hill Giant
+bf 1 Serra Angel; Swamp*3
+hand 1 Killing Wave
+at 5 1 Main1
+do
+cast Killing Wave
+num 0
+pass
+pass
+ask yes-no 1
+y
+ask yes-no 0
+n
+ask yes-no 0
+y
+settle
+life 0 20
+life 1 20
+count 1 Serra Angel 1
+count 0 Grizzly Bears 0
+count 0 Hill Giant 1

@@ -92,6 +92,11 @@ impl Database {
         FavouritePreconRepo::new(self.pool.clone())
     }
 
+    /// GIFs accounts keep for the chat.
+    pub fn favourite_gifs(&self) -> crate::FavouriteGifRepo {
+        crate::FavouriteGifRepo::new(self.pool.clone())
+    }
+
     /// Pace preferences of accounts.
     pub fn prefs(&self) -> PrefsRepo {
         PrefsRepo::new(self.pool.clone())

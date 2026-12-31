@@ -215,6 +215,7 @@ fn forget_the_old_game(state: &mut GameState) {
         w15a_initiative,
         commanders,
         looked_by_hand,
+        r5504_looked,
         looked_face_down,
         commander_colors,
         circled,
@@ -284,6 +285,7 @@ fn forget_the_old_game(state: &mut GameState) {
     *w15a_initiative = None;
     *commanders = commanders.restarted();
     looked_by_hand.clear();
+    r5504_looked.clear();
     looked_face_down.clear();
     commander_colors.clear();
     circled.clear();

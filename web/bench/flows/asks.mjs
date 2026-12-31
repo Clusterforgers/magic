@@ -20,6 +20,8 @@ const GOALS_SAID = '5c2b74949'
 
 /** The button of a choice says what no pick means. */
 const NONE_SAID = '567c31f231'
+/** The button of a target question left open says what it does, "Choose none". */
+const NONE_CHOSEN = '1149745f8'
 
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
@@ -460,7 +462,13 @@ export const ASKS = [
       {
         name: 'the button says no targets',
         since: NONE_SAID,
+        until: NONE_CHOSEN,
         steps: ['hand Tandem Tactics', 'button No targets', 'pass'],
+      },
+      {
+        name: 'the button chooses none',
+        since: NONE_CHOSEN,
+        steps: ['hand Tandem Tactics', 'button Choose none', 'pass'],
       },
     ],
     fewest: { clicks: 3, questions: 2 },

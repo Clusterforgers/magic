@@ -201,6 +201,7 @@ fn r6082g_order(
                 one_per_name: false,
                 total: None,
                 groups: Vec::new(),
+                kinds: Vec::new(),
                 targeted: Box::default(),
             }),
         })),
@@ -221,6 +222,23 @@ fn r6082g_order(
     }
 }
 
+/// The items with the player whose turn it is and their objects first, then each other player in turn order with theirs:
+/// what a pass asks a player or an object's controller is asked in that order (CR 101.4).
+fn in_turn_order(cx: &Cx<'_>, mut items: Vec<Target>) -> Vec<Target> {
+    if items.len() < 2 {
+        return items;
+    }
+    let turns = crate::stack::apnap_order(cx.state());
+    items.sort_by_cached_key(|item| {
+        let of = match item {
+            Target::Player(player) => Some(*player),
+            Target::Object(object) => cx.scope.seen(*object).map(|seen| seen.controller),
+        };
+        of.map(|of| turns.iter().position(|player| *player == of))
+    });
+    items
+}
+
 /// Begins a pass, at the effect itself: the first time it lists what to repeat for, and at the start of each next pass it
 /// takes the next of those it listed then. The pass binds the name to its item and clears what the body of the passes
 /// before bound, so the body may bind the same names again; with no item left the repeat is done and the resolution goes on.
@@ -239,7 +257,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let items = if is_next_pass(cx.resolving.position()) {
         held.get(&left).cloned().unwrap_or_default()
     } else {
-        cx.scope.refs(over)?
+        let items = cx.scope.refs(over)?;
+        if matches!(over, Ref::R6602FromYou | Ref::R6501PlayersFromYou) {
+            items
+        } else {
+            in_turn_order(cx, items)
+        }
     };
     let picked_name = r6082g_picked_name(&repeat_at(cx));
     let (first, rest, picked) = match r6082g_order(cx, effects, bind, &items)? {
@@ -350,6 +373,44 @@ mod tests {
             ]
         );
         assert_eq!(bound[1].1.len(), left);
+    }
+
+    /// Players named by an earlier step are asked in turn order whatever order they were named in; "starting with you" is
+    /// an order of its own (CR 101.4).
+    #[rstest]
+    #[case::named_backwards(r#"{"Bound":"named"}"#, 0, &[0, 2, 3])]
+    #[case::from_the_second(r#"{"Bound":"named"}"#, 1, &[2, 3, 0])]
+    #[case::from_the_third(r#"{"Bound":"named"}"#, 2, &[2, 3, 0])]
+    #[case::from_the_fourth(r#"{"Bound":"named"}"#, 3, &[3, 0, 2])]
+    #[case::starting_with_you(r#""R6602FromYou""#, 2, &[0, 1, 2, 3])]
+    fn players_are_asked_in_turn_order(
+        #[case] over: &str,
+        #[case] active: usize,
+        #[case] expected: &[u64],
+    ) {
+        let mut game = game(4);
+        game.turn.active = PlayerId::from_index(active);
+        let source = game
+            .object(game.zone(crate::zones::Zone::Battlefield)[0])
+            .unwrap();
+        let mut resolving = Resolving::begin(source.id());
+        let players = |list: &[u64]| -> Vec<Target> {
+            list.iter().map(|n| Target::Player(PlayerId(*n))).collect()
+        };
+        resolving
+            .bindings
+            .insert("named".into(), players(&[3, 2, 0]));
+        let mut scope = Scope::announcing(&game, ME, source.reference());
+        scope.bindings = &resolving.bindings;
+        let cx = Cx {
+            scope,
+            resolving: &resolving,
+        };
+        let Run::Done { bound, .. } = run(&cx, &effect(over)).unwrap() else {
+            panic!("a repeat asks nothing");
+        };
+        let order: Vec<Target> = bound.into_iter().flat_map(|(_, items)| items).collect();
+        assert_eq!(order, players(expected));
     }
 
     #[test]

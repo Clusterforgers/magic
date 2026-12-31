@@ -1,5 +1,5 @@
 // Goal: in each form a seat takes (the 168 px pod of a duel, the one-line pod of three or four seats, the tile of the focus strip) the active seat has its name on a plate in the colour of its turn (gold for you, blue for an opponent; your pod keeps its glow, a tile its 3 px edge) and its board stands in a frame of that colour, a seat that holds priority without the turn has a dot named "Bo has priority", the active seat that holds priority too shows the plate alone, nothing shows before or after the turns, the room of the plate is there on every turn, the marks are the same under reduced motion and none of them moves, and they read the turn and priority alone, which every seat sees.
-import { within } from '@testing-library/react'
+import { render, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PlayState } from '@/play/store'
 import { indexById } from '@/play/view'
@@ -7,7 +7,7 @@ import type { Stage, StateView } from '@/protocol/generated'
 import { clone, must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { buildFixture } from './dev/fixture'
-import { TURN_FRAME, TURN_PLATE } from './PodParts'
+import { PriorityDot, signRoom, TURN_FRAME, TURN_PLATE } from './PodParts'
 import { SeatPanel } from './SeatPanel'
 import { SeatArea } from './Seats'
 import { SeatTile } from './SeatTile'
@@ -118,7 +118,7 @@ describe.each(FORMS)('the %s of the active opponent', (form) => {
 })
 
 describe.each(FORMS)('the %s of a seat that holds priority without the turn', (form) => {
-  it('has a dot named after the seat and no edge', () => {
+  it('has a sign named after the seat and no edge', () => {
     show(form, 2, { holder: 2 })
     const [dot, ...more] = dots(form, 2)
     expect(more).toHaveLength(0)
@@ -128,10 +128,11 @@ describe.each(FORMS)('the %s of a seat that holds priority without the turn', (f
     expect(root(form, 2)).toHaveAttribute('data-state', 'priority')
   })
 
-  it('draws the dot as a shape of its own, so the cue is never colour alone', () => {
+  it('says it in a word, so the cue is never colour alone and needs no pointer', () => {
     show(form, 2, { holder: 2 })
     const [dot] = dots(form, 2)
-    expect(dot).toHaveClass('rounded-full', 'size-2.5', 'shrink-0')
+    expect(dot).toHaveTextContent('priority')
+    expect(dot).toHaveClass('shrink-0')
     // A named image, not a coloured seat dot (which is decoration beside the name).
     expect(dot).toHaveAttribute('role', 'img')
     expect(dot).not.toHaveAttribute('aria-hidden')
@@ -152,10 +153,10 @@ describe.each(FORMS)('the %s of a seat that holds priority without the turn', (f
 })
 
 describe.each(PODS)('the %s of the viewer', (form) => {
-  it('holds a dot named "You have priority" while an opponent has the turn', () => {
+  it('has no sign of its own priority, which its buttons say', () => {
     show(form, 0)
     expect(turnOn(root(form, 0))).toBeNull()
-    expect(within(root(form, 0)).getByRole('img', { name: 'You have priority' })).toBeInTheDocument()
+    expect(dots(form, 0)).toHaveLength(0)
   })
 
   it('has the gold glow with a 3 px edge inside on its own turn, in place of any ring', () => {
@@ -322,5 +323,45 @@ describe('the frame of a board', () => {
   it.each(['Mulligan', 'Finished'] as const)('is not drawn in the stage %s', (stage) => {
     show('line', 1, { stage })
     expect(turnOn(root('line', 1))).toBeNull()
+  })
+})
+
+describe('the room of a sign beside a name', () => {
+  // A word where the name keeps its letters, the small sign where it would lose them.
+  it.each([
+    ['Bo', false, true, 'shared'],
+    ['Bartholomew Longfellow', false, true, 'shared'],
+    ['Bartholomew Longfellow', false, false, 'narrow'],
+    ['Bo', true, true, 'small'],
+  ] as const)(
+    'beside %s on the row of the figures (away: %s, a chip: %s) is %s',
+    (name, away, chip, room) => {
+      expect(signRoom(name, away, chip, true)).toBe(room)
+      const { container } = render(<PriorityDot label="has priority" room={room} />)
+      for (const side of ['max', 'min'])
+        expect(container.innerHTML.includes(`@${side}-[20rem]:hidden`)).toBe(room === 'shared')
+    },
+  )
+
+  it.each([
+    ['Bo', false, false, 'word'],
+    ['Dee', false, false, 'word'],
+    ['Bo', false, true, 'narrow'],
+    ['Cora', false, false, 'narrow'],
+    ['Bartholomew Longfellow', false, false, 'narrow'],
+    ['Bartholomew Longfellow', false, true, 'narrow'],
+    ['Bo', true, false, 'small'],
+    ['Bo', true, true, 'small'],
+    ['Bartholomew Longfellow', true, false, 'small'],
+  ] as const)('beside %s (away: %s, a chip beside it: %s) is %s', (name, away, chip, room) => {
+    expect(signRoom(name, away, chip)).toBe(room)
+    const { container } = render(<PriorityDot label="has priority" room={room} />)
+    const word = [...container.querySelectorAll('span')].find(
+      (part) => part.textContent === 'priority' && part.childElementCount === 0,
+    )
+    expect(word === undefined).toBe(room === 'small')
+    // In a tight row exactly one of the two shows: the same width hides the word and the small sign in turn.
+    expect(word?.className.includes('@max-[13rem]:hidden') ?? false).toBe(room === 'narrow')
+    expect(container.innerHTML.includes('@min-[13rem]:hidden')).toBe(room === 'narrow')
   })
 })

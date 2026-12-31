@@ -1,0 +1,62 @@
+=== the ward of The Unagi of Kyoshi Island asks for its {4}, and artifacts and creatures pay it (CR 702.21a, 701.67a)
+players 2
+bf 0 Mountain; Grizzly Bears; Goblin Guide; Springleaf Drum; Gingerbrute
+hand 0 Lightning Bolt
+bf 1 The Unagi of Kyoshi Island
+do
+byhand Mountain
+cast Lightning Bolt > The Unagi of Kyoshi Island@1
+stack 2
+pass
+pass
+ask yes-no 0
+y
+tapped Grizzly Bears
+tapped Goblin Guide
+tapped Springleaf Drum
+tapped Gingerbrute
+stack 1
+=== refused, the spell is countered
+players 2
+bf 0 Mountain; Grizzly Bears; Goblin Guide; Springleaf Drum; Gingerbrute
+hand 0 Lightning Bolt
+bf 1 The Unagi of Kyoshi Island
+do
+byhand Mountain
+cast Lightning Bolt > The Unagi of Kyoshi Island@1
+pass
+pass
+ask yes-no 0
+n
+stack 0
+size gy 0 1
+untapped Grizzly Bears
+damaged The Unagi of Kyoshi Island@1 0
+=== with three to help and no mana it cannot be paid: the player reads so and the spell is countered
+players 2
+bf 0 Mountain; Grizzly Bears; Goblin Guide; Springleaf Drum
+hand 0 Lightning Bolt
+bf 1 The Unagi of Kyoshi Island
+do
+byhand Mountain
+cast Lightning Bolt > The Unagi of Kyoshi Island@1
+pass
+pass
+ask yes-no 0
+refuse y
+n
+stack 0
+size gy 0 1
+=== an ability is countered as a spell is (Goblin Sharpshooter)
+players 2
+bf 0 Goblin Sharpshooter
+bf 1 The Unagi of Kyoshi Island
+do
+act Goblin Sharpshooter > The Unagi of Kyoshi Island@1
+stack 2
+pass
+pass
+ask yes-no 0
+n
+stack 0
+damaged The Unagi of Kyoshi Island@1 0

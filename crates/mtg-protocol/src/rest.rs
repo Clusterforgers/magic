@@ -70,7 +70,7 @@ pub use delves::{
     DelveBossView, DelveContent, DelveDeckProblem, DelveEventView, DelveFightView,
     DelveLeaderboard, DelveList, DelveOptionView, DelveSummary, DelveView,
 };
-pub use favourites::FavouritePrecons;
+pub use favourites::{FavouriteGif, FavouriteGifs, FavouritePrecons};
 pub use feedback::{
     AccountCardMarks, AccountCardMarksList, AdminFeedback, AdminFeedbackList, AdminPlan,
     AdminPlanList, FEEDBACK_PAGE_ROWS, FeedbackBody, FeedbackContext, FeedbackCounts,
@@ -98,7 +98,10 @@ pub use prefs::{
     HAND_GROUPS, HandGroup, HandSort, HandSortBy, MAX_AUTO_YIELDS, MAX_DEFAULT_STOPS, UserPrefs,
     WatchingSetting, default_stops,
 };
-pub use reads::{CardDraft, MyRead, ReadBody, ReadCard, ReadQueue, ReadQueueCard, ReadVerdict};
+pub use reads::{
+    CardDraft, MyRead, PassBody, ReadBody, ReadCard, ReadQueue, ReadQueueCard, ReadShare,
+    ReadVerdict,
+};
 pub use stats::{
     BestMoment, BestMoments, BetweenSide, CircleStats, GameStats, MAX_STATS_CARDS, MAX_STATS_DECKS,
     MAX_STATS_GAMES, PlayerStats, RecordKey, SeatAgainst, SeatStats, StatFigure, StatKey,

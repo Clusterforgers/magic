@@ -1,5 +1,6 @@
 /** Goal: the top stack item's forecast draws one dark badge on each card it changes and a chip on each seat pod whose life it changes, at two to four seats, and the badges leave with the item. */
 import { describe, expect, it } from 'vitest'
+import { SeatPanel } from '../SeatPanel'
 import { buildFixture } from '@/features/table/dev/fixture'
 import type { Fixture } from '@/features/table/dev/fixture'
 import { forecastStackTable } from '@/features/table/dev/previewScenes'
@@ -36,6 +37,15 @@ describe.each([2, 3, 4])('at %i seats', (seats) => {
     expect(must(cards[0]).closest('[data-object-id]')?.getAttribute('data-object-id')).toBe(String(target))
     expect(must(cards[0]).getAttribute('aria-label')).toBe('Forecast: +3/+3 → 7/7')
     expect(badges(table.container, 'pod').map((badge) => badge.textContent)).toEqual(['−3 → 17'])
+    table.unmount()
+  })
+
+  it('keeps the words of a column out of the row of the life, whose figures would be cut', () => {
+    const { fixture, seat } = scene(seats)
+    const table = renderTable({ fixture, ui: <SeatPanel seat={seat} variant="panel" /> })
+    const [badge] = badges(table.container, 'pod')
+    expect(must(badge).closest('[data-slot="pod-name-row"]')).not.toBeNull()
+    expect(must(badge).closest('[data-slot="pod-life-row"]')).toBeNull()
     table.unmount()
   })
 

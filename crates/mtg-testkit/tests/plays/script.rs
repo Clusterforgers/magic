@@ -12,12 +12,16 @@
 //! `attack A>1; B>1 band A; B` declares a band and `attack A>1 enlist A with B` taps B, `name CARD` names a card, `ignore NAME` pays to ignore that permanent's
 //! effect, `calloff NAME` to call off the delayed trigger that card set up `mv NAME N` is the mana value of an object and `companion` puts the companion into the hand. A face-down object is `?CARD` or `down:CARD`; `faceup`,
 //! `foretell`, `plot` and `suspend CARD` are the special actions of those names. Targets follow ` > `, those of several specifications with
-//! ` | ` between. `ask KIND [SEAT]` states who decides what, `refuse LINE` that the engine does not take the line;
+//! ` | ` between. `ask KIND [SEAT]` states who decides what, `asks WORDS` that the question says these words, `barred NAME; mode N` what it
+//! shows and does not let be chosen, `refuse LINE` that the engine does not take the line;
 //! `resolve` passes until the top of the stack is gone. The lines between `round` and `end` are played again until a loop is
 //! offered or the game ends, at most twelve times; `loop offered SEAT`, `loop draw` and `loop none` say what came of it,
 //! `loop bounded` that the loop offered ends by itself, and `rounds N` runs an offered loop N more times.
 //! `top VIEWER OWNER CARD` is what a seat sees on top of a library (`-` for nothing), `protector BATTLE SEAT` who
-//! protects a battle and `over SEAT|team N|draw|-` how the game ended.
+//! protects a battle, `remove NAME KIND=N; ...` takes the counters a cost removes from among permanents and `over SEAT|team N|draw|-` how the game ended.
+//!
+//! `byhand NAME for GG; NAME` lays the next payment out from those sources, each by the mana it makes, instead of leaving it to
+//! the game; `byhand activate NAME` activates that mana ability from the payment first.
 //!
 //! A way to cast, a cost or a side that is the only one open is taken without a line; `opt` and `costs` answer the rest.
 //!
@@ -45,14 +49,16 @@ use mtg_core::mana::ManaType;
 use mtg_core::teams::Teams;
 use mtg_engine::characteristics::{Characteristics, characteristics, controller_of, has_supertype};
 use mtg_engine::choose::{
-    CardsChoice, CostsChoice, DivideChoice, ModeChoice, NameChoice, NumberChoice, OptionChoice,
-    OrderChoice, ReplacementChoice, ScryChoice, Target, TargetChoice, TriggersChoice, YesNoChoice,
+    CardsChoice, CostsChoice, CountersChoice, DivideChoice, ModeChoice, NameChoice, NumberChoice,
+    OptionChoice, OrderChoice, ReplacementChoice, ScryChoice, Target, TargetChoice, TriggersChoice,
+    YesNoChoice,
 };
 use mtg_engine::combat::{AttackTarget, DamageTarget};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::format::Commander;
 use mtg_engine::keywords::has_keyword;
 use mtg_engine::loops::LoopAnswer;
+use mtg_engine::mana::{ManaSource, Payment};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event, GameResult, GameState, PresetPermanent, replay};
@@ -338,6 +344,8 @@ struct Table {
     told: bool,
     /// The events before the last line.
     before: usize,
+    /// The sources the next payment is laid out with by hand (`byhand`).
+    by_hand: Option<String>,
 }
 
 impl Table {
@@ -705,9 +713,52 @@ impl Table {
             self.targets(words)?;
         }
         if matches!(self.kind(), Ok(DecisionKind::PayMana(_))) {
-            self.give(Answer::PayMana(PayChoice::Auto))?;
+            self.pay()?;
         }
         Ok(())
+    }
+
+    /// Answers the payment: laid out by hand from the sources a `byhand` line named, else left to the game.
+    fn pay(&mut self) -> Outcome<()> {
+        let Some(words) = self.by_hand.take() else {
+            return self.give(Answer::PayMana(PayChoice::Auto));
+        };
+        let options = self
+            .driver
+            .pay_options()
+            .map_err(|e| e.to_string())?
+            .clone();
+        if let Some(name) = words.strip_prefix("activate ") {
+            let ids: Vec<ObjectId> = options.announced.iter().map(|a| a.object).collect();
+            let id = self.pick(&ids, name)?;
+            let ability = options.announced.iter().find(|a| a.object == id);
+            let ability = ability.ok_or("no mana ability to activate")?;
+            return self.give(Answer::PayMana(PayChoice::Activate(*ability)));
+        }
+        let mut taps: Vec<ManaSource> = Vec::new();
+        for word in words.split(';').map(str::trim) {
+            let (name, made) = match word.rsplit_once(" for ") {
+                Some((name, made)) => (name, Some(made)),
+                None => (word, None),
+            };
+            let open: Vec<ManaSource> = options
+                .sources
+                .iter()
+                .filter(|o| {
+                    let ways: String = o.made().iter().map(|m| m.symbol().to_string()).collect();
+                    made.is_none_or(|made| made == ways)
+                })
+                .filter(|o| o.repeat || !taps.iter().any(|tap| tap.object == o.source.object))
+                .map(|o| o.source)
+                .collect();
+            let ids: Vec<ObjectId> = open.iter().map(|source| source.object).collect();
+            let id = self.pick(&ids, name)?;
+            taps.extend(open.into_iter().find(|source| source.object == id));
+        }
+        self.give(Answer::PayMana(PayChoice::Manual(Payment {
+            taps,
+            ..Payment::default()
+        })))
     }
 
     fn priority(&mut self, action: PriorityAction) -> Outcome<()> {
@@ -1054,7 +1105,8 @@ impl Table {
                 self.priority(PriorityAction::UnlockDoor(door.card, door.face))?;
                 self.announce(targets)?;
             }
-            "pay" => self.give(Answer::PayMana(PayChoice::Auto))?,
+            "pay" => self.pay()?,
+            "byhand" => self.by_hand = Some(rest.to_owned()),
             "undo" => self.give(Answer::Undo)?,
             "target" => {
                 self.targets(rest)?;
@@ -1157,6 +1209,25 @@ impl Table {
                 self.give(Answer::DivideAmount(DivideChoice::Division(division)))?;
                 self.announce(None)?;
             }
+            "remove" => {
+                let DecisionKind::RemoveCounters(options) = self.kind()? else {
+                    return Err(format!("no counters are asked: {}", self.pending()));
+                };
+                let mut removed = vec![0; options.from.len()];
+                for part in rest.split(';').map(str::trim) {
+                    let (line, count) = part.rsplit_once('=').ok_or("a counter needs =N")?;
+                    let (name, kind) = line.rsplit_once(' ').ok_or("a counter needs a kind")?;
+                    let holder = self.find(name)?;
+                    let at = options
+                        .from
+                        .iter()
+                        .position(|held| held.on == holder && held.counter == counter(kind))
+                        .ok_or_else(|| format!("no counter {line:?}: {}", self.pending()))?;
+                    removed[at] = number(count)?;
+                }
+                self.give(Answer::RemoveCounters(CountersChoice::Removed(removed)))?;
+                self.announce(None)?;
+            }
             "damage" => {
                 let DecisionKind::AssignDamage(options) = self.kind()? else {
                     return Err(format!("no assignment is asked: {}", self.pending()));
@@ -1216,6 +1287,15 @@ impl Table {
         } else {
             Err(format!("{of}: {got}, not {wanted}"))
         }
+    }
+
+    /// The options of the question open now, as the wire carries them.
+    fn asked(&self) -> Outcome<serde_json::Value> {
+        let kind = serde_json::to_value(self.kind()?).map_err(|error| error.to_string())?;
+        Ok(match kind {
+            serde_json::Value::Object(named) => named.into_values().next().unwrap_or_default(),
+            other => other,
+        })
     }
 
     /// The lines that state what is true.
@@ -1449,6 +1529,39 @@ impl Table {
                 };
                 Table::holds(&got, &wanted, &self.pending())
             }
+            // `asks WORDS`: the question open now says these words.
+            "asks" => {
+                let text = self.asked()?.to_string();
+                if text.contains(rest) {
+                    Ok(())
+                } else {
+                    Err(format!("{rest:?} is not in {text}"))
+                }
+            }
+            // `barred NAME; mode N`: what the question open now shows and does not let be chosen; `-` for nothing.
+            "barred" => {
+                let asked = self.asked()?;
+                let mut got = Vec::new();
+                for one in asked["barred"].as_array().into_iter().flatten() {
+                    if let Some(id) = one["target"]["Object"]["id"].as_u64() {
+                        got.push(
+                            state
+                                .object(ObjectId(id))
+                                .map_or_default(|o| o.card().name.clone()),
+                        );
+                    } else if let Some(seat) = one["target"]["Player"].as_u64() {
+                        got.push(format!("p{seat}"));
+                    } else {
+                        got.push(format!("mode {}", one["index"]));
+                    }
+                }
+                let got = if got.is_empty() {
+                    "-".to_owned()
+                } else {
+                    got.join("; ")
+                };
+                Table::holds(&got, rest, "barred")
+            }
             // `pool SEAT RGC`: the mana in the pool by letter, restricted mana with it, in the order WUBRGC; `-` for none.
             "pool" => {
                 let pool = state.player(seat()?).ok_or("no such seat")?.mana();
@@ -1560,6 +1673,7 @@ fn play(lines: &[&str], told: bool) -> Outcome<()> {
         driver: board(&lines[..at])?,
         told,
         before: 0,
+        by_hand: None,
     };
     let mut at = at + 1;
     // Where the lines of a `round` begin and how often they are played yet.

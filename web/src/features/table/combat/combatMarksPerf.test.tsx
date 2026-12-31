@@ -88,7 +88,8 @@ describe('a table of 12 seats with a forecast', () => {
       },
     })
     expect(redrawn()).toEqual([])
-    expect(t.life(0)).toHaveTextContent('6')
+    const seat = forecast.players.find((player) => player.player === 0)
+    expect(t.life(0)).toHaveTextContent(`→ ${(seat?.life_after ?? NaN) + 1}`)
   })
 
   it('measures the lines once for the table, not once per card, whatever the forecast does', () => {

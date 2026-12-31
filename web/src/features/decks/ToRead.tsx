@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { BookOpenIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { cardsToRead, readPath } from '@/lib/toRead'
+import { EVERY_CARD_PATH, cardsToRead, readPath } from '@/lib/toRead'
 import type { ReadTarget } from '@/lib/toRead'
 
 interface ToReadProps {
@@ -17,7 +17,7 @@ interface ToReadProps {
 
 /**
  * "3 cards to read" with a book beside it, where a deck check says drafts wait for a player; nothing for none. With a
- * target it links to the review screen (`/review?deck=<id>`, `/review?precon=<code>` or `/review`, also in
+ * target it links to the review screen (`/review?deck=<id>`, `/review?precon=<code>` or `/review?all=true`, also in
  * `data-read-path`).
  */
 export function ToRead({ count, target, className }: ToReadProps) {
@@ -39,10 +39,10 @@ export function ToRead({ count, target, className }: ToReadProps) {
   return (
     <Link
       to="/review"
-      search={target ?? {}}
+      search={target ?? { all: true }}
       data-slot="to-read"
-      data-read-path={target === null ? '/review' : readPath(target)}
-      className={cn(look, 'underline-offset-4 hover:underline')}
+      data-read-path={target === null ? EVERY_CARD_PATH : readPath(target)}
+      className={cn(look, 'relative hit-area min-h-6 underline-offset-4 hover:underline')}
       onClick={(event) => event.stopPropagation()}
     >
       {body}

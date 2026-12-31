@@ -75,6 +75,16 @@ describe('since your last turn', () => {
       [cast(1, 9), dies(6), dies(8), dies(3)],
       ['Bo: cast Murder', 'You: lost Bear and Sol Ring'],
     ],
+    [
+      'a permanent back in your hand',
+      [dies(6), { ZoneChanged: { object: 8, from: 'Battlefield', to: { Hand: 0 }, cause: 'Moved' } }],
+      ['You: lost Bear; back in hand: Sol Ring'],
+    ],
+    [
+      'a permanent that left and came back',
+      [dies(6), { ZoneChanged: { object: 6, from: { Graveyard: 0 }, to: 'Battlefield', cause: 'Moved' } }],
+      ['No spells, and nobody attacked you'],
+    ],
     ['damage to you', [hurt(0, 4), hurt(0, 3), life(0, 2)], ['You: −5 life']],
     ['damage to another', [hurt(1, 4)], ['No spells, and nobody attacked you']],
     ['infect', [hurt(0, 4, 'Infect')], ['No spells, and nobody attacked you']],

@@ -362,6 +362,9 @@
     align-content: space-between;
     & [data-slot='prompt-actions'] {
       flex: 1 0 100%;
+      /* A row of many to attack scrolls in it and never widens the bar. */
+      min-width: 0;
+      max-width: 100%;
       flex-direction: row;
       &::before {
         content: '';
@@ -389,6 +392,10 @@
       & > [data-slot='attack-at'] {
         flex: 1 1 6rem;
         min-width: 4rem;
+      }
+      /* The defenders take the line's spare room before the total, which has none to say until a creature attacks. */
+      & > [data-slot='attack-at'] {
+        flex-grow: 1000;
       }
       /* Beside the choice of whom to attack, and from three helpers on, they stand as their icons and keep one line. */
       &:has(> [data-slot='native-select-wrapper'], > [data-slot='attack-at'])
@@ -601,11 +608,14 @@
     display: none;
   }
   & > [data-slot='decision-window'] {
-    pointer-events: auto;
     background: transparent;
     border-color: transparent;
     box-shadow: none;
   }
+}
+/* The window's box lies over the cards it hid: only its way back takes a press. */
+[data-slot='choice-host'] > [data-slot='decision-window'][data-peek] [data-slot='view-table'] {
+  pointer-events: auto;
 }
 /*
  * Pick on board (V): the card overlay hides, the scrim goes and the table takes the presses; the home keeps the

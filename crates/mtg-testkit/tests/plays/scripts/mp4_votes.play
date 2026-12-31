@@ -416,7 +416,6 @@ do
 cast Huddle Up
 target p0; p1
 settle
-opt 1
 num 2
 pay
 settle

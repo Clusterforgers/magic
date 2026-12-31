@@ -503,6 +503,9 @@ pub enum TurnTally {
     /// The noncombat damage the players took this turn ("the total amount of noncombat damage dealt to your opponents
     /// this turn"). Added up over the players.
     NoncombatDamageTakenTotal,
+    /// All the damage the players took this turn ("the damage dealt to your opponents this turn"). Added up over the
+    /// players, those who have left the game among them (the Notorious Throng ruling, CR 800.4i).
+    DamageTakenTotal,
     /// The creature cards that left the graveyards of the players read this turn, to any zone ("if a creature card left
     /// your graveyard this turn"). Added up over the players.
     R6100CreatureCardsLeftGraveyard,

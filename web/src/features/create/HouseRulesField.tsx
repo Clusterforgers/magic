@@ -18,14 +18,15 @@ import type { Draft } from './form'
 interface RuleRowProps {
   spec: RuleSpec
   format: GameFormat
+  seats: number
   text: string
   problem: string | null
   onChange(id: string, text: string): void
 }
 
-function RuleRow({ spec, format, text, problem, onChange }: RuleRowProps) {
+function RuleRow({ spec, format, seats, text, problem, onChange }: RuleRowProps) {
   const id = `rule-${spec.id.replace('.', '-')}`
-  const own = spec.fallback(format)
+  const own = spec.fallback(format, seats)
   const describedBy = `${id}-help${problem === null ? '' : ` ${id}-problem`}`
   if (spec.input.kind === 'switch') {
     return (
@@ -169,13 +170,14 @@ interface HouseRulesFieldProps {
  */
 export function HouseRulesField({ draft, problems, onChange }: HouseRulesFieldProps) {
   const { format } = draft
+  const seats = draft.seats.length
   const details = useRef<HTMLDetailsElement>(null)
   const troubled = problems !== null && Object.keys(problems).length > 0
   // A rule to fix is inside the disclosure: open it so the form can focus the field.
   useEffect(() => {
     if (troubled && details.current !== null) details.current.open = true
   }, [troubled])
-  const changed = describeRules(requestRules(draft.rules, format, draft.seats.length), format)
+  const changed = describeRules(requestRules(draft.rules, format, seats), format, seats)
   const summary =
     changed.length === 0
       ? `${format === 'commander' ? 'Commander' : 'Normal'} rules`
@@ -196,7 +198,7 @@ export function HouseRulesField({ draft, problems, onChange }: HouseRulesFieldPr
         {format === 'commander' ? (
           <p data-slot="format-rules" className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">Commander rules: </span>
-            {formatRuleWords('commander').join(' · ')}.
+            {formatRuleWords('commander', seats).join(' · ')}.
           </p>
         ) : null}
         <p className="text-sm text-muted-foreground">
@@ -212,6 +214,7 @@ export function HouseRulesField({ draft, problems, onChange }: HouseRulesFieldPr
                   key={spec.id}
                   spec={spec}
                   format={format}
+                  seats={seats}
                   text={draft.rules[spec.id] ?? ''}
                   problem={problems?.[spec.id] ?? null}
                   onChange={onChange}

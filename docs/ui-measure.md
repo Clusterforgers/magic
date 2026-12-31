@@ -1,6 +1,18 @@
 # Measuring the interface
 
-How a new version of the interface is compared with an old one: the flows, the measures, what counts as better, the readers and the runner (`web/bench/`).
+How a new version of the interface is compared with an old one: the flows, the measures, what counts as better, the readers and the runner (`web/bench/`). A change of the interface is merged only when it is better by [What counts as better](#what-counts-as-better).
+
+| Question                                                        | Section                                                                  |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Compare two versions; the runner's options                      | [Run](#run)                                                              |
+| Add or change a flow, and set its `fewest`                      | [Flows](#flows), [Fewest](#fewest)                                       |
+| What is measured and which change matters                       | [Measures](#measures), [Expert time](#expert-time)                       |
+| Is it better, may it be merged                                  | [What counts as better](#what-counts-as-better), [Results](#results)     |
+| What a screen says to somebody who sees it first                | [Readers](#readers), [Moments](#moments), [Crowded tables](#crowded-tables) |
+| Find questions that say too little; count what a play asks      | [What a question says](#what-a-question-says), [How many questions a play asks](#how-many-questions-a-play-asks) |
+| Play whole games; ask what just happened                        | [An evening](#an-evening), [What happened](#what-happened)               |
+| Which finding to mend first                                     | [Ranking findings](#ranking-findings)                                    |
+| Trust the runner; what it cannot see                            | [Controls](#controls), [Limits](#limits)                                 |
 
 ## Run
 
@@ -23,6 +35,7 @@ Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-
 | `--flows <file>`   | flows from another file (the holdout)                                     |
 | `--patch-b <file>` | builds B with a patch over its ref (the control that is worse on purpose) |
 | `--repeats <n>`    | plays of each flow at each size on each version (default 1)               |
+| `--no-pictures`    | takes no pictures of the starts, which the readers need                   |
 
 - A run over every flow takes about fifteen minutes for two versions on four cores, builds apart.
 - A version is a commit. Its web is built as it ships and once more with the development pages; its server is `cargo build --example bench_table`. Builds are kept by content in `~/.cache/magic-bench` (`MTG_BENCH_CACHE`), so versions with the same crates share one server and a second run builds nothing.
@@ -38,6 +51,8 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - `flows/table.mjs`: real games. Every kind of question of `DecisionKind` has a flow. `weight` says how often a case comes up: 3 every turn, 2 most games, 1 rarely; the means over all flows are weighted by it, so a gain on rare cards cannot hide a loss on common ones.
 - `flows/mana.mjs`: lands that make more than one mana (a boss's modifier, an enchanted land, a changing one), mana left over, a raised cost and kickers that cannot both be paid. A seat's `boss` puts a fight's emblems and sheet on a real game.
 - `flows/options.mjs`: cards that offer more than can be paid for.
+- `flows/abilities.mjs` and `flows/asks.mjs`: the kinds of play a Commander table meets, each with its most played card ([ui-abilities.md](ui-abilities.md)).
+- `flows/sight.mjs`: questions a fresh reader answers at first sight ([Moments](#moments)), played to their end.
 - `flows/reading.mjs`: reading a card without playing or choosing it, and its commands. A card played by mistake is a goal not reached.
 - `flows/late.mjs`: the late game, crowded four-seat boards from the decks of the repository: many equal tokens, eight triggers at one upkeep, a stack of six, an attack with fifteen creatures at three players and the block against it, a board wipe, and one yes or no asked by nine equal triggers.
 - `flows/screens.mjs`: the pages beside the table. `invited` starts on the invite link of a friend's table, `begun` on one whose game has started, `finished` on the end screen of a game with a friend, `out` in a game that goes on without you, all on the real server.
@@ -46,7 +61,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - `comes` gives a flow whose next question waits for another seat more time (ms) for its targets to come.
 - Two presses are at least 320 ms apart, as a hand needs, and the aim is taken after the wait: the table takes no press on the pass button for 300 ms after a payment.
 - A step is a press on its target; a word before it says another act: `rest` brings the mouse over it, `hold` keeps the press down until it counts as held, `right` is the other mouse button, `wheel` and a finger's `swipe` scroll. `done` gets in `read` the cards whose large picture showed its last line.
-- `touch` holds the steps of a phone where it has another path. A target outside its scrolling list is scrolled to, as a player would
+- `touch` holds the steps of a phone where it has another path. A target outside its scrolling list is scrolled to, as a player would.
 - A flow whose path changes on purpose gets a second entry in `ways` with `since` (and the old one `until`) the commit that changed it. When a branch is merged as one commit, these name that commit; the runner refuses a commit that neither version nor HEAD holds. The runner takes the ways a version has, plays each and keeps the one with the least expert time. No number of a flow is ever written by hand except `fewest`.
 - `account` answers the pages' requests from `lib/account.mjs`: a player with decks, precons and past games (`signedIn: false` for a guest). `before` are steps that lead up to the start and are not measured; `otherTab` opens the same address in a new tab after them.
 - `keyboard: true` plays a flow without a pointer (`-keys` flows): every target is walked to by Tab and the arrows and pressed with Enter, A leads to the answers, the main button has Space, and `key Enter` presses one key. Each key counts as a press and as 280 ms; `arrows` on a way marks a version where an arrow lands on the cards.
@@ -134,19 +149,79 @@ node web/bench/asks-kinds.mjs words.jsonl [--list "names nothing"]
 - A kind is a pattern over the words, so it finds candidates and proves nothing: fresh readers decide. `asks-readers.mjs prepare` draws the same moments with two versions of the page and deals them so that no reader sees a question twice; `judge` lists the answers without their version, for a judge who writes `judged/marks*.json` (each field right or not, and `unsaid`, how many the reader says the app leaves out); `score` holds them side by side. A reader says what is asked, which card asks, what the first button does and what it means to choose nothing.
 - Two versions of the engine ask the same moments: the games are seeded and no bot reads a question's words.
 
+The same example counts without a page: `question_words lines` the lines and target questions of every corpus card and draft that are not in the card's words, `question_words triggers` the triggers a player orders without a word of what they do, `question_words options` the options offered by their place and the "you may" without a question, `question_words games <every nth card> <seconds>` the questions of seeded games that say no more than that something is chosen. A card's own "Choose target creature." counts as such a question.
+
+### How many questions a play asks
+
+`cargo run -p mtg-testkit --example flow_count <file of card names> 4` plays four seeded bot games a card and prints, for each cast, activation and resolution, the questions it asks and the longest run of kinds. A question with one legal answer in sight counts as `auto`, since the table answers it. Bots reach the common questions of a card, not every one. Over 1,345 of the 1,500 most played cards 94 % of the casts and activations end in a payment, 73 % ask nothing but the payment and 3 % ask three questions or more at least once.
+
 ### An evening
 
 `node web/bench/evening.mjs --ref <commit> --out <dir>` plays six whole four-seat Commander games against bots at the live pace, three at 1400 px, one at 1280 and two at 390, each with another precon and a fixed seed (`evening/decks.mjs`); `evening/person.mjs` answers in the page as a person would. `evening.md` holds for each game and turn the seconds waited for others and those a question stood, the questions and how many had one sensible answer, the presses, how often the eye changed its place and what moved under the pointer. A bot thinks by the clock, so two runs are nearly the same game and not quite: compare what a hundred turns cost, never single turns, nor an hour, which holds more turns of a quicker game. A question ends with an answer or a yield; what follows is waiting.
 
+`--only commander-1400,duel-390,giant-844,boss-1400` plays an evening of one kind at one size instead: a four-seat Commander game, a duel, Two-Headed Giant or a boss fight at 1400x900, 390x844 or 844x390 (`KINDS` and `GAMES` in `decks.mjs`). Beside every question a picture is taken 0.9 s after what a player looks up for (`LOOKS_AT` in `evening/told.mjs`: a spell, an ability, an attack, damage, a death), and the record tells those events in words.
+
+`node web/bench/readers.mjs walk --run <dir> --games duel-390 --moments 20 --from 0.15` deals one game to one reader, picture by picture in its order: whose turn it is, what happened since the picture before, what can be done, the press, what is expected of it, how sure they are from 1 to 5 and what they could not explain. `key.json` holds what was true at each. Bare passes one after another are left out.
+
+`node web/bench/evening/again.mjs --run <dir> --walk <walk dir> --ref <commit> --out <dir>` shows the page of another commit the same game: an evening keeps every frame of the server (`frames.jsonl`), the page is fed them at the pace they came, and is pictured at the moments of the walk. The answers of two groups of readers then differ by the page alone. `--server <commit>` puts a server built before behind the page. One reader against another of the same pictures differs by a third in any one count, so give each side two readers at least.
+
 `node web/bench/readers.mjs evening --run <dir> --moments 33 --readers 5` deals moments of the recording to fresh readers, who say whose turn it is, what just happened, what is asked and what they would press; a moment two or more misread is a finding.
+
+### Interruptions
+
+`node web/bench/evening/interruptions.mjs <dir> [<dir of the other version>]` counts in the records of an evening what holds a player up, for a hundred turns with the interval over the games: every stop by whose turn it is and what is on the stack, every question by its kind, each with its presses and seconds; notices that cover buttons while a question stands; waits for the others and for the table's answer to a press; and what moves, scrolls or takes the focus with no press before it. `node web/bench/evening/rounds.mjs <dir> ...` tells how long an object stands on the stack before it resolves, by kind of table and by whether the player was asked meanwhile.
+
+`STOPS_OUT=<file> STOPS_GAMES=<n> cargo test -p mtg-server --lib interruptions::count -- --ignored` plays `n` bot games of each kind of table through the server's own windows and writes every question with what the seat could do, what it did, and how many different tables the answers lead to. A change to the stops is judged on it by the moments it takes away at which somebody acted: none may be lost. A bot that never acts at a stop proves little, since bots miss plays people make; readers who are not told what is asked judge a sample of the stops.
+
+### Faults
+
+Three walkers under `web/bench/` look for what is wrong by themselves and write `found.tsv` (one line a kind of finding, how often, where) with a picture beside it; a run that finds nothing exits 0.
+
+```sh
+node web/bench/faults.mjs --ref <commit> --out <dir>                                  # whole games in the page
+node web/bench/faults/around.mjs --at <web with a database> --out <dir>               # around one game, four people
+node web/bench/faults/pages.mjs --at <web> --pages /,/new,/precons --presses 6 --out <dir>
+```
+
+- `faults.mjs` plays the games of an evening's kinds (`--only duel-390,boss-844`, `--minutes 1`, `--seed`, `--theme`) as a person in a hurry (`faults/games.mjs`): presses twice, reloads, loses the connection, turns the phone, zooms to 200 %, leaves and comes back, opens and closes piles, menus and panels, presses commands, goes back a step and says an emoji between two answers; `--calm` leaves that out, `--deeds 'press a command,go back a step'` does only these, at every second answer. Three games at a time take the minutes of one: twelve kinds and sizes of a minute each take five.
+- `around.mjs` walks four accounts with long names through the links of a new game, the lobby, a spectator who changes sides, a second window at one seat, the chat, a feedback sent from the table, a concession, the replay and the lists after it, in 25 s for three sizes.
+- `pages.mjs` opens pages at every size and presses their controls in a seeded order; fifteen pages at one size with six presses take a minute.
+- After every step a page is judged by the reach gate (`e2e/reachAudit.ts`), by `faults/watch.mjs` (words over words, words of nothing, a broken picture, one id twice, a control without a name; between two steps a focus that is lost, a region that moves, a scroll bar that comes and goes, a page that jumps), by its console and its refused requests, and at a table by `faults/state.mjs`: every life, count, card, turn and question on the screen against the server's own messages. What a second look 450 ms later no longer finds was on its way.
+- A false alarm is taught to the walker where it arises, with its reason; a fault gets a test of its own, most often a stop or a check of the reach gate.
 
 ### What happened
 
 `web/bench/flows/happened.mjs` holds the moments at which a player asks what just happened: who won and by what, what put a seat out of the game, what killed or exiled a commander, what waits on the stack, what another player did in their turn. Each has the reader's question (`ask`) and what an answer has to say to count (`right`). `node web/bench/happened.mjs --ref <commit> --out <dir>` plays each to its moment at 1280x720 and 390x844 and takes its picture. A reader sees a moment on one version only.
 
+### What a part says
+
+`node web/bench/evening/said.mjs --run <evening dir> --ref <commit> --out facts.jsonl` lists what the strip, the pass buttons, the signs by a name and the forecast said at every moment of recorded games that stood still; with `--moments <list.json> --out <dir> --as=-b` it takes pictures of chosen moments in another version of the page. Both versions then show the same games at the same moments, and readers answer one question about one part.
+
+- The question is open. "Has that already happened?" gives the answer away: with it every version of the forecast is understood alike, without it 26 % take today's for done.
+- Ask for what the picture says and not for what the reader knows of the card: readers know most cards, so an ability without its words is still explained right in 83 % of readings.
+- A part that a version hides at a moment stays in the count of that version.
+- The same readers' shares of the older page and of the forms that stand (60 readers, 1,214 readings, most often two of each moment and version, the difference over the moments with its 95 % interval):
+
+| Part                                                                   | Asked                           | Older page | Now        | Difference    |
+| ---------------------------------------------------------------------- | ------------------------------- | ---------- | ---------- | ------------- |
+| the effect beside an ability's name                                    | what it does, from the picture  | 11 of 44   | 30 of 44   | +43 (25 to 61) |
+| "+1 more: Merfolk Sovereign" on a wide screen                           | what resolves next              | 14 of 32   | 32 of 32   | +56 (31 to 81) |
+| "all steps", "only you" under End turn                                 | how far it goes, told not guessed | 11 of 42 | 37 of 42   | +62 (43 to 81) |
+| "only you" where a team shares the turn                                | may the teammate still act      | 8 of 22    | 22 of 22   | +64 (45 to 82) |
+| "Passing for you: no stop at Upkeep"                                   | why nothing is asked            | 38 of 62   | 52 of 62   | +23 (5 to 40) |
+| the same in a phone's dock beside Stops                                | why nothing is asked, certain   | 0 of 36    | 30 of 36   | +83 (67 to 97) |
+| "deciding", "priority" by a name                                       | what the sign means             | 4 of 46    | 43 of 46   | +85 (72 to 96) |
+| "→ 17" beside a life total                                             | is the loss still to come       | 25 of 34   | 34 of 34   | +26 (12 to 44) |
+
+- Turned down: "-3 soon" (as clear, but it pushes the life total out of a narrow box), a second line under both pass buttons (no clearer than one, and two words more a flow), "No stop at Upkeep, so you pass · to be asked, press Stops" (no clearer than the short line), the controller's name before the ability (no clearer than the dot), "+2 wait below" (no clearer than "+2 more"), an hourglass for the word "deciding" (18 of 20; it stands where a long name or a team's chip leaves no room).
+
 ### Crowded tables
 
 `web/bench/crowded.mjs` asks what a table tells rather than where to press: 20 tables of the development page (`doing=1`, `holds=1`), each with a card looked at (hovered, or tapped on a phone) and one question ("Why is this creature 7/2?", "Whose turn is it, and who may act?"), at three sizes for two running dev servers. It writes the pictures into 12 packets in which no table comes twice, the readers' text of each packet, and `key.json` with what a right answer holds; whoever runs it judges the sentences against that. An older version needs the newer `dev/` scenes copied over its own, so that both show the same tables.
+
+### Ranking findings
+
+A finding weighs how often a player meets it times how bad it is. How often: 3 every turn or visit, 2 most games or evenings, 1 now and then. How bad: 3 a dead end or a wrong turn, 2 many needless steps, 1 a stumble. Each change names its measure and the value it should reach before it is built; a change that does not beat the live version is taken out.
 
 ## Controls
 

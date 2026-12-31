@@ -1,40 +1,25 @@
-//! Plays whole four-seat Commander games of bots and writes each as a protocol a judge can read (`docs/testing.md`,
+//! Plays whole Commander games of bots and writes each as a protocol a judge can read (`docs/testing.md`,
 //! Judged games): `judge_record <folder> [first] [last] [--turns N] [--level easy|normal|hard]`. For each game it writes
 //! `game-<n>.md` (what happened, step by step, with what changed on the table) and `cards-<n>.md` (the printed text of
-//! every card that left a library). `--decks` prints the tables and plays nothing. Games 1 to 24 are the first round's;
-//! the later ones have decks of one kind each, and one seat in each (the game's number modulo four) draws some of its
-//! plays.
+//! every card that left a library). `--decks` prints the tables and plays nothing, `--names` every card of them, as the
+//! fixture `tests/fixtures/judge_tables.tsv` holds some. Games 1 to 24 are the first round's,
+//! 25 to 72 the second's with decks of one kind each, 73 to 120 the third's: eight duels, eight Two-Headed Giants and
+//! pods of precon-shaped decks. From game 25 on one seat (the game's number modulo the seats) draws some of its plays.
+//! `--lists <folder> [--seats N]` plays the decks of a folder of plain lists instead, one file a deck, and writes only
+//! outside the repository.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::expect_used)]
 
-mod decks;
-mod drawn;
-mod words;
+mod record;
 
-use std::fmt::Write as _;
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::collections::HashSet;
 use std::path::Path;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
-use mtg_core::ids::PlayerId;
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
-use mtg_engine::format::Commander;
-use mtg_engine::zones::Zone;
-use mtg_engine::{Decision, Engine, GameSetup};
-use mtg_testkit::bot::apply_answer;
-use mtg_testkit::brain::{Level, brain};
-use mtg_testkit::harness::CROWDED_TABLE;
-use mtg_testkit::windows::asks;
+use mtg_testkit::brain::Level;
+use record::{Table, decks, lists};
 
-use decks::Deck;
-use drawn::{Chosen, Drawn};
-use words::Scribe;
-
-/// The seed of game `n` is this and `n`.
-const SEEDS: u64 = 7_300;
-
-fn main() {
+fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let named = |name: &str| {
         args.iter()
@@ -48,27 +33,35 @@ fn main() {
         .collect();
     let number =
         |at: usize, default: usize| plain.get(at).map_or(default, |text| text.parse().unwrap());
-    let (first, last) = (number(1, 1), number(2, 24));
-    let tables = decks::tables(last);
-    if args.iter().any(|arg| arg == "--decks") {
-        for (at, table) in tables.iter().enumerate() {
-            for deck in table {
-                println!(
-                    "{}\t{}\t{}\treplaced {}",
-                    at + 1,
-                    deck.name,
-                    deck.commanders.join(" + "),
-                    deck.replaced.len()
-                );
-                assert_eq!(
-                    deck.commanders.len() + deck.cards.len(),
-                    100,
-                    "{}",
-                    deck.name
-                );
+    let from = named("--lists");
+    let first = number(1, 1);
+    let folder = plain.first().map(Path::new);
+    let tables = if let Some(from) = &from {
+        for path in [Some(Path::new(from)), folder].into_iter().flatten() {
+            if lists::in_repository(path) {
+                return Err(format!(
+                    "{} is in the repository: decks people built and their records stay outside",
+                    path.display()
+                ));
             }
         }
-        return;
+        let decks = lists::folder(Path::new(from))?;
+        let seats = named("--seats").map_or(lists::SEATED, |text| text.parse().unwrap());
+        // Without a last game every deck plays once.
+        let once = decks.len().div_ceil(seats.clamp(1, decks.len()));
+        record::of_lists(&decks, seats, number(2, once.max(first)))
+    } else {
+        record::rounds(number(2, 24))
+    };
+    if args.iter().any(|arg| arg == "--names") {
+        for table in tables.iter().skip(first - 1) {
+            print!("{}", record::table_lines(table));
+        }
+        return Ok(());
+    }
+    if args.iter().any(|arg| arg == "--decks") {
+        show(&tables, from.is_none());
+        return Ok(());
     }
     let turns = named("--turns").map_or(u32::MAX, |text| text.parse().unwrap());
     let level = match named("--level").as_deref() {
@@ -76,7 +69,13 @@ fn main() {
         Some("hard") => Level::Hard,
         _ => Level::Normal,
     };
-    let folder = Path::new(plain[0]);
+    let folder = folder.ok_or("judge_record <folder> [first] [last]")?;
+    write(folder, &tables, first, turns, level);
+    Ok(())
+}
+
+/// Plays the tables from number `first` on, a few at a time, and writes the files of each.
+fn write(folder: &Path, tables: &[Table], first: usize, turns: u32, level: Level) {
     std::fs::create_dir_all(folder).unwrap();
     let next = AtomicUsize::new(first);
     let workers = std::thread::available_parallelism()
@@ -85,172 +84,43 @@ fn main() {
     std::thread::scope(|scope| {
         for _ in 0..workers {
             scope.spawn(|| {
-                loop {
-                    let game = next.fetch_add(1, Ordering::Relaxed);
-                    if game > last {
-                        break;
-                    }
-                    let started = Instant::now();
-                    let (protocol, cards, end) = play(game, &tables[game - 1], turns, level);
-                    let lines = protocol.lines().count();
+                while let Some(table) = tables.get(next.fetch_add(1, Ordering::Relaxed) - 1) {
+                    let (game, started) = (table.number, Instant::now());
+                    let record = record::play(table, turns, level);
                     println!(
-                        "game {game}: {end}, {lines} lines, {} s",
+                        "game {game}: {}, {} lines, {} s",
+                        record.end,
+                        record.protocol.lines().count(),
                         started.elapsed().as_secs()
                     );
-                    std::fs::write(folder.join(format!("game-{game:02}.md")), protocol).unwrap();
-                    std::fs::write(folder.join(format!("cards-{game:02}.md")), cards).unwrap();
+                    for gap in &record.gaps {
+                        println!("game {game}: no words for {gap}");
+                    }
+                    let file = |kind: &str| folder.join(format!("{kind}-{game:02}.md"));
+                    std::fs::write(file("game"), record.protocol).unwrap();
+                    std::fs::write(file("cards"), record.cards).unwrap();
                 }
             });
         }
     });
 }
 
-/// The first lines of a protocol: who plays which deck.
-fn opening(n: usize, seed: u64, table: &[Deck]) -> String {
-    let mut head = format!("# Game {n} (seed {seed})\n\n");
-    for (seat, deck) in table.iter().enumerate() {
-        writeln!(
-            head,
-            "- P{seat}: {} — commander {}",
-            deck.name,
-            deck.commanders.join(" and ")
-        )
-        .unwrap();
-        let mut by_hand: Vec<&String> = deck
-            .commanders
-            .iter()
-            .chain(&deck.cards)
-            .filter(|name| decks::by_hand(name))
-            .collect();
-        by_hand.dedup();
-        if !by_hand.is_empty() {
-            writeln!(head, "  (played by hand in part: {by_hand:?})").unwrap();
+/// Prints who plays what; `whole` asks each deck for the size of a Commander deck.
+fn show(tables: &[Table], whole: bool) {
+    let mut seen = HashSet::new();
+    for table in tables {
+        for deck in &table.decks {
+            let fresh = decks::fresh(deck, &seen);
+            seen.extend(deck.commanders.iter().chain(&deck.cards).cloned());
+            println!(
+                "{}\t{}\t{}\treplaced {}\tunseen {fresh}",
+                table.number,
+                deck.name,
+                deck.commanders.join(" + "),
+                deck.replaced.len()
+            );
+            let size = deck.commanders.len() + deck.cards.len();
+            assert!(!whole || size == 100, "{}", deck.name);
         }
-        if !deck.replaced.is_empty() {
-            writeln!(head, "  (replaced: {})", deck.replaced.join(", ")).unwrap();
-        }
-    }
-    head
-}
-
-/// The printed text of each card of `names`.
-fn texts(names: impl IntoIterator<Item = String>) -> String {
-    let mut texts = String::new();
-    for name in names {
-        if let Some(fact) = decks::facts().get(&name.to_lowercase()) {
-            writeln!(texts, "## {}\n", fact.text).unwrap();
-        }
-    }
-    texts
-}
-
-/// Plays game `n` and gives its protocol, the texts of its cards and how it ended.
-fn play(n: usize, table: &[Deck], turns: u32, level: Level) -> (String, String, String) {
-    let seed = SEEDS + n as u64;
-    let cards = table
-        .iter()
-        .map(|deck| deck.cards.iter().map(|name| decks::card(name)).collect())
-        .collect();
-    let commanders = table
-        .iter()
-        .map(|deck| {
-            deck.commanders
-                .iter()
-                .map(|name| decks::card(name))
-                .collect()
-        })
-        .collect();
-    let mut setup = GameSetup::new(Arc::new(Commander), seed, cards).with_commanders(commanders);
-    setup.validate_decks = false;
-    let mut brains: Vec<_> = (0..table.len())
-        .map(|seat| {
-            brain(
-                level,
-                seed * 8 + seat as u64,
-                PlayerId::from_index(seat),
-                false,
-            )
-        })
-        .collect();
-    let mut head = opening(n, seed, table);
-    let mut draws = (n > decks::FIRST_ROUND).then(|| {
-        let seat = n % table.len();
-        writeln!(
-            head,
-            "- P{seat} draws one decision in six at random (marked DRAWN)"
-        )
-        .unwrap();
-        Drawn::new(seed, PlayerId::from_index(seat))
-    });
-    let mut engine = Engine::new(setup).unwrap();
-    let mut scribe = Scribe::new(head);
-    scribe.events(&engine, engine.events());
-    let mut end = String::new();
-    while let Some(decision) = engine.decision().cloned() {
-        if engine.state().turn().number() > turns {
-            end = format!("stopped after turn {turns}");
-            break;
-        }
-        // A fault that stops the engine ends the protocol with its words.
-        let step = catch_unwind(AssertUnwindSafe(|| {
-            let brain = &mut brains[decision.player.index()];
-            let mut bots = || answer_to(&engine, &decision, brain);
-            let mut chosen = match &mut draws {
-                Some(draws) if !crowded(&engine) => draws.answer(&decision, engine.state(), bots),
-                _ => Chosen::by_bot(bots()),
-            };
-            if chosen.drawn {
-                scribe.drawn(&engine, &decision, &chosen.answer);
-                // A drawn answer the engine refuses is told, and the bot's stands.
-                if let Err(error) =
-                    apply_answer(&mut engine.clone(), &decision, chosen.answer.clone())
-                {
-                    scribe.refused_draw(&error.to_string());
-                    chosen = Chosen::by_bot(answer_to(&engine, &decision, brain));
-                }
-            }
-            let answer = chosen.answer;
-            scribe.decision(&engine, &decision, &answer);
-            apply_answer(&mut engine, &decision, answer.clone())
-                .map(|events| scribe.events(&engine, &events))
-                .map_err(|error| format!("REFUSED ANSWER {error}: {answer:?}"))
-        }));
-        let words = step.unwrap_or_else(|panic| {
-            let text = panic.downcast_ref::<String>().cloned().unwrap_or_default();
-            Err(format!("PANIC {}", &text[..text.floor_char_boundary(300)]))
-        });
-        if let Err(words) = words {
-            end = words;
-            break;
-        }
-    }
-    if end.is_empty() {
-        end = format!(
-            "{:?} on turn {}",
-            engine.result(),
-            engine.state().turn().number()
-        );
-    }
-    let (protocol, names) = scribe.finish(&end);
-    (protocol, texts(names), end)
-}
-
-/// Whether the table is too full to grow.
-fn crowded(engine: &Engine) -> bool {
-    engine.state().zone(Zone::Battlefield).len() > CROWDED_TABLE
-}
-
-/// What the seat's bot answers, passes at windows a live table passes for it, and at a table too full to grow.
-fn answer_to(
-    engine: &Engine,
-    decision: &Decision,
-    brain: &mut Box<dyn mtg_testkit::brain::SeatBrain>,
-) -> Answer {
-    let state = engine.state();
-    let full = matches!(decision.kind, DecisionKind::Priority(_)) && crowded(engine);
-    if full || !asks(state, decision) {
-        Answer::Priority(PriorityAction::Pass)
-    } else {
-        brain.choose(decision, Some(engine))
     }
 }

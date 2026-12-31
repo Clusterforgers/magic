@@ -52,32 +52,39 @@ function failure(response: Response, body: unknown): DeckError {
   )
 }
 
+/** One request to a favourite endpoint, its answer read by `read` (null: not readable); rejects with a `DeckError`. */
+export async function callFavourites<T>(
+  { fetch: own, baseUrl = '' }: FavouritesOptions,
+  path: string,
+  read: (body: unknown) => T | null,
+  init: RequestInit,
+): Promise<T> {
+  const send: Fetch = own ?? ((target, request) => globalThis.fetch(target, request))
+  let response: Response
+  let text: string
+  try {
+    response = await send(baseUrl + path, { credentials: 'include', ...init })
+    text = await response.text()
+  } catch {
+    throw new DeckError('network', 0, 'Could not reach the server. Check your connection and try again.')
+  }
+  const body = parseJson(text)
+  if (!response.ok) throw failure(response, body)
+  const value = read(body)
+  if (value === null) {
+    throw new DeckError('bad_response', response.status, 'The server sent an answer this page cannot read.')
+  }
+  return value
+}
+
 /** Builds the client; call it once, or use the shared `favouritesApi`. */
 export function createFavouritesApi(options: FavouritesOptions = {}): FavouritesApi {
-  const base = options.baseUrl ?? ''
-  const path = (code: string): string => `${base}/api/favourites/precons/${encodeURIComponent(code)}`
-
-  async function call<T>(url: string, read: (body: unknown) => T | null, init: RequestInit): Promise<T> {
-    const send: Fetch = options.fetch ?? ((target, request) => globalThis.fetch(target, request))
-    let response: Response
-    let text: string
-    try {
-      response = await send(url, { credentials: 'include', ...init })
-      text = await response.text()
-    } catch {
-      throw new DeckError('network', 0, 'Could not reach the server. Check your connection and try again.')
-    }
-    const body = parseJson(text)
-    if (!response.ok) throw failure(response, body)
-    const value = read(body)
-    if (value === null) {
-      throw new DeckError('bad_response', response.status, 'The server sent an answer this page cannot read.')
-    }
-    return value
-  }
+  const path = (code: string): string => `/api/favourites/precons/${encodeURIComponent(code)}`
+  const call = <T>(url: string, read: (body: unknown) => T | null, init: RequestInit): Promise<T> =>
+    callFavourites(options, url, read, init)
 
   return {
-    list: () => call(`${base}/api/favourites/precons`, readList, {}),
+    list: () => call('/api/favourites/precons', readList, {}),
     star: async (code) => {
       await call(path(code), () => true, { method: 'PUT' })
     },

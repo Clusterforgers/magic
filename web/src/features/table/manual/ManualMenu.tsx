@@ -94,7 +94,7 @@ function Panel({ target }: { target: MenuTarget }) {
   const sender = useManualSender()
   const picks = usePickStore()
   // An open menu is one press from its form.
-  useEffect(() => void FORM.load(), [])
+  useEffect(() => void FORM.load().catch(() => undefined), [])
   const nameOf = useSeatNamer()
   const panel = useRef<HTMLDivElement>(null)
   const [ask, setAsk] = useState<Ask | null>(null)

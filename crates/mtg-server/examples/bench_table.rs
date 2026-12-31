@@ -18,6 +18,7 @@ use mtg_cards::{CardDefinition, CardIdentity, builtin};
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 use mtg_engine::boss_sheet::{BossSheet, SheetCard};
+use mtg_engine::phases::{BossPhase, PhaseStart};
 use mtg_engine::setup::{GameSetup, PlayerSetup, PresetPermanent, Start};
 use mtg_engine::turn::Step;
 use mtg_import::scryfall::cards;
@@ -75,6 +76,9 @@ struct Boss {
     modifier: Option<String>,
     #[serde(default)]
     relics: Vec<String>,
+    /// Its phases with the round each begins at.
+    #[serde(default)]
+    phases: Vec<(String, u32)>,
 }
 
 impl Boss {
@@ -93,12 +97,19 @@ impl Boss {
         for id in brought {
             player.emblems.push(content.card(id)?.definition());
         }
+        for (id, round) in &self.phases {
+            player.phases.push(BossPhase {
+                begins: PhaseStart::AtRound(*round),
+                emblem: content.card(id)?.definition(),
+            });
+        }
+        let phases = self.phases.iter().map(|(id, _)| line(id));
         player.boss_sheet = Some(Arc::new(BossSheet {
             innate: self.innate.as_ref().map(line).transpose()?,
             level: self.innate.as_ref().map(level).transpose()?.unwrap_or(0),
             modifier: self.modifier.as_ref().map(line).transpose()?,
             relics: self.relics.iter().map(line).collect::<Result<_, _>>()?,
-            phases: Vec::new(),
+            phases: phases.collect::<Result<_, _>>()?,
         }));
         Ok(player)
     }

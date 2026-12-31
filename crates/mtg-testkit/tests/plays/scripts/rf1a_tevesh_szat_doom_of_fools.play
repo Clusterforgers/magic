@@ -1,0 +1,122 @@
+=== Tevesh Szat: Tevesh: Thrulls, then a sacrifice for two
+players 2
+bf 0 Tevesh Szat, Doom of Fools
+lib 0 Forest*19
+lib 1 Forest*19
+do
+act Tevesh Szat, Doom of Fools#0
+settle
+count 0 Thrull 2
+pt Thrull 0/1
+on Tevesh Szat, Doom of Fools loyalty 6
+until 3.Main1
+act Tevesh Szat, Doom of Fools#1
+settle
+y
+cards Thrull
+settle
+size hand 0 3
+count 0 Thrull 1
+on Tevesh Szat, Doom of Fools loyalty 7
+
+=== Tevesh Szat: Tevesh: no sacrifice, no cards
+players 2
+bf 0 Tevesh Szat, Doom of Fools; Grizzly Bears
+lib 0 Forest*19
+do
+act Tevesh Szat, Doom of Fools#1
+settle
+n
+settle
+size hand 0 0
+
+=== Tevesh Szat: Tevesh: a commander sacrificed is three
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Tevesh Szat, Doom of Fools; Plains
+lib 0 Forest*19
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+act Tevesh Szat, Doom of Fools#1
+settle
+y
+settle
+size hand 0 3
+
+=== Tevesh Szat: Tevesh -10: commanders on the battlefield and in the command zones are mine
+players 4
+commander
+cmd 0 Tevesh Szat, Doom of Fools
+cmd 1 Isamaru, Hound of Konda
+cmd 2 Krenko, Mob Boss
+cmd 3 Jaheira, Friend of the Forest
+bf 0 Swamp*5; Deepglow Skate; Plains
+bf 1 Plains; Grizzly Bears
+lib 0 Forest*19
+lib 1 Forest*19
+lib 2 Forest*19
+lib 3 Forest*19
+do
+until 2.Main1
+cast cmd:Isamaru, Hound of Konda
+settle
+until 5.Main1
+cast cmd:Tevesh Szat, Doom of Fools
+settle
+act Tevesh Szat, Doom of Fools#0
+settle
+until 9.Main1
+act Tevesh Szat, Doom of Fools#0
+settle
+until 13.Main1
+act Tevesh Szat, Doom of Fools#0
+settle
+until 17.Main1
+act Tevesh Szat, Doom of Fools#2
+settle
+y
+settle
+count 0 Isamaru, Hound of Konda 1
+count 0 Krenko, Mob Boss 1
+count 0 Jaheira, Friend of the Forest 1
+count 1 Grizzly Bears 1
+concede 0
+settle
+count 1 Isamaru, Hound of Konda 1
+
+=== Tevesh Szat: Tevesh: nothing else to sacrifice
+players 2
+bf 0 Tevesh Szat, Doom of Fools
+lib 0 Forest*19
+do
+act Tevesh Szat, Doom of Fools#1
+settle
+size hand 0 0
+on Tevesh Szat, Doom of Fools loyalty 5
+
+=== Tevesh Szat: Tevesh -10: from the command zone he is mine still after Tevesh himself left; the leaver's are exiled or go back
+players 3
+commander
+cmd 1 Isamaru, Hound of Konda
+cmd 2 Krenko, Mob Boss
+bf 0 Tevesh Szat, Doom of Fools !l10
+bf 1 Plains; Grizzly Bears
+lib 0 Forest*19
+lib 1 Forest*19
+lib 2 Forest*19
+do
+until 2.Main1
+cast cmd:Isamaru, Hound of Konda
+settle
+until 4.Main1
+act Tevesh Szat, Doom of Fools#2
+settle
+count 0 Isamaru, Hound of Konda 1
+count 0 Krenko, Mob Boss 1
+count 1 Grizzly Bears 1
+concede 0
+settle
+count 1 Isamaru, Hound of Konda 1
+count 2 Krenko, Mob Boss 0

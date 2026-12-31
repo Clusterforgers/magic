@@ -1,0 +1,87 @@
+=== Shadow of the Goblin: discard then draw, a land from the graveyard, one from the hand
+players 3
+bf 0 Shadow of the Goblin; Mountain*3; Crucible of Worlds
+hand 0 Forest
+gy 0 Plains
+lib 0 Island; Swamp*9
+lib 1 Forest*9
+lib 2 Forest*9
+at 1 0 Upkeep
+do
+until Main1
+settle
+cards Forest
+settle
+size hand 0 2
+zone gy 0 Plains; Forest
+land gy:Plains
+settle
+life 0 20
+life 1 19
+life 2 19
+
+=== Shadow of the Goblin: a land from the hand is nothing
+players 2
+bf 0 Shadow of the Goblin; Mountain*3
+hand 0 Forest; Lightning Bolt
+at 1 0 Main1
+do
+land Forest
+stack 0
+cast Lightning Bolt > p1
+settle
+life 1 17
+
+=== Shadow of the Goblin: empty hand, no draw
+players 2
+bf 0 Shadow of the Goblin
+lib 0 Forest*5
+lib 1 Forest*5
+at 1 0 Upkeep
+do
+until Draw
+until Main1
+settle
+size hand 0 0
+
+=== Shadow of the Goblin: with Rest in Peace the card is exiled and the draw comes
+players 2
+bf 0 Shadow of the Goblin; Rest in Peace
+hand 0 Island*2
+lib 0 Forest*5
+lib 1 Forest*5
+at 2 1 End
+do
+until 3.Main1
+settle
+cards Island
+settle
+zone exile Island
+size hand 0 3
+
+=== Shadow of the Goblin: madness from exile, a commander, a spell from the top of the library
+players 2
+commander
+bf 0 Shadow of the Goblin; Mountain*9; Island*5; Future Sight
+cmd 0 Grizzly Bears
+bf 0 Forest*2
+hand 0 Fiery Temper
+lib 0 Swamp*2; Lightning Bolt; Swamp*5
+lib 1 Forest*5
+at 2 1 End
+do
+until 3.Main1
+settle
+cards Fiery Temper
+settle
+y
+target p1
+settle
+life 1 36
+size hand 0 2
+cast lib:Lightning Bolt > p1
+settle
+life 1 32
+cast cmd:Grizzly Bears
+settle
+life 1 31

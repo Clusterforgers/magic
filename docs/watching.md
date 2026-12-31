@@ -1,6 +1,6 @@
 # Watching a game
 
-What a spectator sees, how they change whose side they sit on, and how a player keeps their hand to themselves.
+What a spectator sees, how they change whose side they sit on, and how a player keeps their hand to themselves. The server's part: [server.md](server.md), Spectators.
 
 ## Sides
 
@@ -8,7 +8,10 @@ What a spectator sees, how they change whose side they sit on, and how a player 
 - A spectator starts beside the first player who shows their hand, else at the table.
 - From a player's side the spectator sees what that player sees: the hand and the cards only that player knows. The table's side shows public information only and is always there.
 - The bar says it in words: "Watching from Bo's side", "You see Bo's hand." The hand carries Bo's name, the turn is "Bo's turn" and the log tells every player by name.
-- A player who is out, with their whole team, has the same bar in place of their controls: "You are out of the game" and the sides of those who still play. They start on their own side with nobody's hand, and the server moves them only once they are out. They stay the player they were in the chat, the result and Play again, and the one they sit beside is told as with any spectator. The rewind of a take-back or a go-back never reaches past the loss of a player, so nobody who has seen a hand plays on.
+- A player who is out, with their whole team, has the same bar in place of their controls: "You are out of the game" and the sides of those who still play.
+  - They start on their own side with nobody's hand, and the server moves them only once they are out.
+  - They stay the player they were in the chat, the result and Play again, and the one they sit beside is told as with any spectator.
+  - The rewind of a take-back or a go-back never reaches past the loss of a player, so nobody who has seen a hand plays on.
 - A spectator sees no question's options, no forecast and nothing a player has not yet done; they see that a player is choosing, as everybody does.
 
 ## A hand kept to oneself
@@ -16,7 +19,7 @@ What a spectator sees, how they change whose side they sit on, and how a player 
 - Each player says whether spectators see their hand: "Spectators see my hand", on unless changed. It is a setting of the account, which each new game starts with, a switch in the lobby (under the invite, on a phone under the deck), and one in the game (the eye and the table menu). A switch in a game changes that game only and survives a restart; a guest has these alone.
 - The first time somebody who may see hands watches a game, a notice stands beside the hand, on the free part of the controls' head line: "Gina can see your hand", with Hide and a cross to close it. It covers nothing, moves nothing, gives way to a question's own line, and stays until it is answered.
 - While somebody watches, an eye with their number stands in the top bar, struck through once the hand is hidden. A press names each watcher with the side they watch from and holds the switch. It is not beside the hand: at 1280 and 390 px a full hand leaves no room there.
-- Hiding works at once: the hand is marked hidden before the game gets to the message, batches already made for that side are dropped, and every spectator is sent a new snapshot. A spectator on that side stays there and sees card backs and "Bo keeps their hand hidden".
+- Hiding works at once, also for a batch already on its way. A spectator on that side stays there and sees card backs and "Bo keeps their hand hidden".
 - The one who hides decides for the cards they own or control everywhere: a card of theirs that another player has looked at, or a teammate shares, is hidden from spectators on that other side too. What the whole table knows stays public.
 - Spectators are told who hides; the other players are not.
 - A bot's hand is always shown.
@@ -26,7 +29,6 @@ What a spectator sees, how they change whose side they sit on, and how a player 
 - The server decides and projects: a card a spectator may not see is never sent. `Viewer::spectator(seats, side, keeping)` is the one rule; events and snapshots both go through it.
 - An account that holds a seat in the game, or held one, sees the table's side only while the game runs, on every connection and after a restart. An account that opens a seat's link counts as one that held it.
 - Someone who plays as a guest and watches through an account of their own cannot be told apart from a stranger. Players therefore see who is watching, by name and side, and can hide.
-
 - One list says who watches (`Spectators`), for players and spectators: a name, the side, the account's number in the chat and whether the account has sat beside a player. The talk reads the last from the same place ([chat.md](chat.md)). An account with several pages has one number and one name in it.
 
 ## Taken from others

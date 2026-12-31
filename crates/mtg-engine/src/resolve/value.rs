@@ -60,7 +60,7 @@ use crate::abilities::Cause;
 use crate::announce::{kicked_with, payments, r117_paid_with};
 use crate::characteristics::{Characteristics, controller_of, seen_as};
 use crate::choose::{Choices, Target};
-use crate::choose::{clread23_rechecked, legal_from};
+use crate::choose::{clj3_without_departed, clread23_rechecked, legal_from};
 use crate::keywords::{self, OptionalKind, gift};
 use crate::layers::counts::Kinds;
 use crate::layers::{Held, View, outside};
@@ -197,12 +197,14 @@ pub(crate) struct CastTargets<'a> {
     /// The targets are not announced yet: the cost is judged by those the spell may take (the priority decision, the steps
     /// before the targets).
     pub(crate) judging: Option<Judging<'a>>,
+    /// What the spell is on the stack, when that is not what its card is where it is (`rf1a_on_stack`).
+    pub(crate) as_spell: Option<&'a crate::characteristics::Characteristics>,
 }
 
 /// What is known of an object: the object itself if it is still the one that was named, else how it was.
 pub(super) struct Seen<'a> {
     owner: PlayerId,
-    controller: PlayerId,
+    pub(super) controller: PlayerId,
     zone: Zone,
     kind: ObjectKind,
     pub(super) chars: Cow<'a, Characteristics>,
@@ -866,10 +868,12 @@ impl<'a> Scope<'a> {
             | TurnTally::R6100CreaturesExiledUnder
             | TurnTally::R6401LandsTappedForMana
             | TurnTally::CardsDrawnTotal
-            | TurnTally::NoncombatDamageTakenTotal => {
+            | TurnTally::NoncombatDamageTakenTotal
+            | TurnTally::DamageTakenTotal => {
                 let kind = match what {
                     TurnTally::CardsDrawnTotal => Tally::Drawn,
                     TurnTally::NoncombatDamageTakenTotal => Tally::E16aNoncombatHurt,
+                    TurnTally::DamageTakenTotal => Tally::Hurt,
                     TurnTally::CardsExiled => Tally::R287Exiled,
                     TurnTally::PermanentsToHand => Tally::R287ToHand,
                     TurnTally::CardsGravedNotFromBattlefield => Tally::R287GravedElsewhere,
@@ -1333,6 +1337,7 @@ impl<'a> Scope<'a> {
         Ok(total)
     }
 
+    #[allow(clippy::too_many_lines)]
     pub(super) fn seen(&self, reference: ObjectRef) -> Option<Seen<'a>> {
         let live = self.state.object(reference.id);
         let shot_first = self.as_was
@@ -1384,10 +1389,21 @@ impl<'a> Scope<'a> {
                     },
                 });
             }
-            let (chars, controller) = seen_as(self.state, reference.id)?;
-            let (zone, controller) = match self.casting {
-                Some((spell, caster)) if spell == object.id() => (Zone::Stack, caster),
-                _ => (object.zone(), controller),
+            let (mut chars, controller) = seen_as(self.state, reference.id)?;
+            if let (Some((spell, _)), Some(cast)) = (self.casting, &self.cast_targets)
+                && spell == object.id()
+                && let Some(as_spell) = cast.as_spell
+            {
+                chars = Cow::Borrowed(as_spell);
+            }
+            // The spell being cast is on the stack with the X announced for it (CR 202.3e, 601.2f).
+            let (zone, controller, x) = match self.casting {
+                Some((spell, caster)) if spell == object.id() => {
+                    let announced = self.cast_targets.as_ref().and_then(|cast| cast.choices.x);
+                    let x = announced.unwrap_or_else(|| self.x_of(object));
+                    (Zone::Stack, caster, x)
+                }
+                _ => (object.zone(), controller, self.x_of(object)),
             };
             return Some(Seen {
                 owner: object.owner(),
@@ -1399,7 +1415,7 @@ impl<'a> Scope<'a> {
                 card: Some(object),
                 keywords: None,
                 counters,
-                x: self.x_of(object),
+                x,
                 suspected,
                 base_pt: self
                     .state
@@ -1635,7 +1651,7 @@ impl<'a> Scope<'a> {
         let spec = self.specs.get(index)?;
         let mut legal = legal_from(
             self.state,
-            &clread23_rechecked(spec),
+            &clj3_without_departed(self.state, &clread23_rechecked(spec), self.earlier(index)),
             self.source,
             &self.snapshots,
             self.controller,
@@ -1648,6 +1664,11 @@ impl<'a> Scope<'a> {
         let broken = self.ce6_set_broken(index);
         if !broken.is_empty() {
             legal.retain(|target| !broken.contains(target));
+        }
+        if let Targetable::PerPlayer { .. } = spec.what
+            && let Some(on_stack) = self.own_run().and_then(|run| self.state.object(run.object))
+        {
+            legal.retain(|target| !crate::rf1a_aimed::passed_on(self.state, on_stack, *target));
         }
         Some(legal)
     }
@@ -1917,6 +1938,7 @@ impl<'a> Scope<'a> {
                 .ok_or_else(|| ResolveError::Invalid("there is no triggering event".into()))?,
             Ref::TriggeringPlayer => self.triggering_players()?,
             Ref::Dealer => self.dealer(),
+            Ref::DealerPlayer => self.rf1a_dealer_players(),
             Ref::Against => self.against(),
             Ref::Attached => self.host().map(Target::Object).into_iter().collect(),
             Ref::AttachedPlayer => self.host_player().map(Target::Player).into_iter().collect(),
@@ -2036,6 +2058,23 @@ impl<'a> Scope<'a> {
             Some(source) => vec![Target::Object(source)],
             None => cause.dealers.iter().copied().map(Target::Object).collect(),
         }
+    }
+
+    /// Who controlled the objects the cause names as its doers when the event happened, each player once.
+    fn rf1a_dealer_players(&self) -> Vec<Target> {
+        let mut found = Vec::new();
+        for dealer in self.dealer().into_iter().filter_map(Target::object) {
+            let then = self
+                .cause
+                .iter()
+                .flat_map(|cause| &cause.snapshots)
+                .find(|shot| shot.id == dealer.id && shot.counter == dealer.counter)
+                .map(|shot| shot.controller)
+                .or_else(|| controller_of(self.state, dealer.id));
+            let player = then.map(Target::Player);
+            found.extend(player.filter(|player| !found.contains(player)));
+        }
+        found
     }
 
     /// What the attacker attacks or the blocker blocks, when the cause names it.
@@ -2243,6 +2282,13 @@ impl<'a> Scope<'a> {
         let gone = state
             .object(self.source.id)
             .is_none_or(|object| object.counter() != self.source.counter);
+        // An earlier step moved the host away: "exile enchanted creature and all Auras attached to it" (CR 608.2h).
+        if !gone
+            && let Some(left) =
+                (self.departed.iter().rev()).find(|shot| shot.attachments.contains(&self.source.id))
+        {
+            return Some(left.reference());
+        }
         let host = (self.snapshots.iter())
             .filter(|shot| gone && shot.reference() == self.source)
             .find_map(|shot| shot.host)?;
@@ -2526,7 +2572,8 @@ impl<'a> Scope<'a> {
         Ok(found)
     }
 
-    /// The zones a selector looks in: the one it names, the stack for spells, else the battlefield.
+    /// The zones a selector looks in: the one it names, the stack for spells, exile for cards exiled with something, else the
+    /// battlefield.
     fn zones_of(&self, selector: &Selector) -> Vec<Zone> {
         let seats = || (0..self.state.players().len()).map(PlayerId::from_index);
         // "from your hand and/or graveyard" is an `AnyOf` of zones: the objects of each of them are looked at.
@@ -2545,6 +2592,9 @@ impl<'a> Scope<'a> {
         if named.is_empty() {
             return if selector.0.iter().any(on_the_stack) {
                 vec![Zone::Stack]
+            } else if (selector.0.iter()).any(|pred| matches!(pred, Pred::ExiledWith(_))) {
+                // "A creature card exiled with ~" names its zone by itself.
+                vec![Zone::Exile]
             } else {
                 vec![Zone::Battlefield]
             };
@@ -2919,6 +2969,11 @@ impl<'a> Scope<'a> {
                     })
             }
             Pred::SharesSubtype(named) => self.shares_subtype(named, seen)?,
+            Pred::CanBeSacrificed => {
+                seen.zone == Zone::Battlefield
+                    && crate::prohibit::may_sacrifice(state, seen.controller, reference.id)
+            }
+            Pred::SharesLandType(named) => self.rf1a_shares_land_type(named, seen)?,
             Pred::SharesCreatureTypeWithEach(named) => {
                 self.r376_shares_creature_type(named, seen)?
             }

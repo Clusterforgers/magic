@@ -1,14 +1,15 @@
 //! `Effect::Choose`: a player chooses some of a set of players or objects and binds what they chose.
 
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::TargetSet;
 use mtg_cards::value::Amount;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::an_opponent::one_of_opponents;
 use super::wrong_effect;
 use crate::choose::{
-    ChoiceOption, OptionChooser, Optioned, Picked, Selection, Stop, Target, pick_options,
-    pick_selections_within,
+    ChoiceOption, OptionChooser, Optioned, Picked, Selection, Stop, Target, bounds_together,
+    pick_options, pick_selections_within,
 };
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::wording;
@@ -21,6 +22,7 @@ use crate::zones::Zone;
 /// Several players who choose each choose from the same set, or each from their own when `from` names `Ref::Chooser`
 /// ("each player chooses a creature they control"), and what they chose is bound together. `Ref::Opponents` choosing from
 /// one set is "an opponent": the controller picks which of several makes the choice.
+#[allow(clippy::too_many_lines)]
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Choose {
         who,
@@ -67,6 +69,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
     }
     let cx = &asking;
+    if choosers.len() == 1
+        && min == most
+        && differ.is_none()
+        && let Some(taken) = super::ce9_alike::taken(cx, from, &candidates, min)
+    {
+        return Ok(settled(bind, rest_as.as_deref(), candidates, taken));
+    }
     let players: Vec<PlayerId> = candidates.iter().filter_map(|t| t.player()).collect();
     let objects: Vec<_> = candidates.iter().filter_map(|t| t.object()).collect();
     let chosen: Vec<Target> = if total == 0 {
@@ -90,21 +99,52 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 .object(card.id)
                 .is_some_and(|card| !matches!(card.zone(), Zone::Battlefield | Zone::Stack))
         });
-        let text = if laid_out {
-            wording::choose_cards(from, min, most)
+        let fighter = if laid_out {
+            None
         } else {
-            wording::choose_objects(from, min, most)
+            super::ce9_alike::fighter_words(cx, bind)?
         };
-        let mut selections = selections(&choosers, &own, (min, most), &text);
-        if let Some(rule) = differ {
+        let mut selections = selections(&choosers, &own, (min, most));
+        if let Some(TargetSet::OneOfEachType(types)) = differ {
+            super::ce9_of_each::rule(cx, types, &mut selections);
+        } else if let Some(
+            rule @ (TargetSet::DifferentNames
+            | TargetSet::DifferentPowers
+            | TargetSet::DifferentManaValues
+            | TargetSet::DifferentControllers
+            | TargetSet::DifferentColorSets),
+        ) = differ
+        {
             for selection in &mut selections {
                 selection.groups = groups(cx, rule, &selection.from, &objects);
             }
         }
         let mut totals = Vec::with_capacity(selections.len());
-        if let mtg_cards::refs::Ref::Each(filter) = from {
+        if let Some(rule @ (TargetSet::TotalPowerAtLeast(_) | TargetSet::CardTypesAtLeast(_))) =
+            differ
+        {
+            for selection in &mut selections {
+                let total = cx.scope.least_or_none(rule, &selection.from, most)?;
+                if let Some(total) = &total {
+                    selection.text = wording::choose_least(from, laid_out, total);
+                }
+                totals.push(total);
+            }
+        } else if let mtg_cards::refs::Ref::Each(filter) = from {
             for selection in &selections {
                 totals.push(cx.scope.r6003_total(filter, &selection.from)?);
+            }
+        }
+        // The question names no more than can be chosen together.
+        for (at, selection) in selections.iter_mut().enumerate() {
+            let total = totals.get(at).and_then(Option::as_ref);
+            let (low, high) = bounds_together(cx.state(), selection, total);
+            if selection.text.is_empty() {
+                selection.text = match &fighter {
+                    Some(words) => words.clone(),
+                    None if laid_out => wording::choose_cards(from, low, high),
+                    None => wording::choose_objects(from, low, high),
+                };
             }
         }
         match pick_selections_within(cx, &selections, &totals)? {
@@ -202,12 +242,12 @@ pub(super) fn groups(
         .collect()
 }
 
-/// The choice of objects each chooser makes among their own candidates, as many as they have when they have fewer.
+/// The choice of objects each chooser makes among their own candidates, as many as they have when they have fewer; its
+/// words come once its rules are known.
 fn selections(
     choosers: &[PlayerId],
     own: &[Vec<Target>],
     (min, most): (usize, usize),
-    text: &str,
 ) -> Vec<Selection> {
     choosers
         .iter()
@@ -225,20 +265,28 @@ fn selections(
                 max: most.min(ids.len()).max(low),
                 min: low,
                 from: ids,
-                text: text.to_owned(),
+                text: String::new(),
                 groups: Vec::new(),
+                kinds: Vec::new(),
             }
         })
         .collect()
 }
 
 /// What `from` names for each chooser, read with `Ref::Chooser` naming them, and all of it together in the order first
-/// named; with no chooser, what it names with nobody choosing. Without `Ref::Chooser` every chooser has the same set.
+/// named; with no chooser, what it names with nobody choosing. Without `Ref::Chooser` every chooser has the same set. "One
+/// of them" that died is chosen as the card it became (CR 400.7j, 603.10a).
 pub(super) fn candidates_of(
     cx: &Cx<'_>,
     from: &mtg_cards::refs::Ref,
     choosers: &[PlayerId],
 ) -> Result<(Vec<Target>, Vec<Vec<Target>>), ResolveError> {
+    if matches!(from, mtg_cards::refs::Ref::Triggering)
+        && let Some(cards) = super::delayed_trigger::carried_triggering(cx)?
+    {
+        let own = vec![cards.clone(); choosers.len()];
+        return Ok((cards, own));
+    }
     if choosers.is_empty() {
         return Ok((cx.scope.refs(from)?, Vec::new()));
     }

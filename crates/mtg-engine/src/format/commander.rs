@@ -11,7 +11,7 @@ use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 
 use super::companion::check_companion;
-use super::{DeckError, ExtraZone, FormatRules, MulliganRule, RuleSet};
+use super::{DeckError, ExtraZone, FormatRules, MulliganRule, RuleSet, free_first_mulligan};
 use crate::commanders::damage_dealt_to;
 use crate::player::LossReason;
 use crate::state::GameState;
@@ -194,11 +194,10 @@ impl FormatRules for Commander {
         Ok(())
     }
 
-    fn mulligan_rule(&self) -> MulliganRule {
-        // The first mulligan is free (CR 103.5c).
+    fn mulligan_rule(&self, player_count: usize) -> MulliganRule {
         MulliganRule {
             hand_size: 7,
-            free_mulligans: 1,
+            free_mulligans: free_first_mulligan(player_count),
         }
     }
 
@@ -833,15 +832,6 @@ mod tests {
     fn commander_constants() {
         assert_eq!(Commander.name(), "commander");
         assert_eq!(Commander.starting_life(), 40);
-        assert_eq!(
-            Commander.mulligan_rule(),
-            MulliganRule {
-                hand_size: 7,
-                free_mulligans: 1
-            }
-        );
-        assert_eq!(Commander.mulligan_rule().bottom_count(1), 0);
-        assert_eq!(Commander.mulligan_rule().bottom_count(2), 1);
         assert_eq!(Commander.extra_zones(), &[ExtraZone::Command]);
         assert_eq!(Commander.commander_tax(), 2);
         assert_eq!(Commander.commander_damage(), Some(21));

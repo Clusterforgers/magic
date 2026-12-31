@@ -15,7 +15,7 @@ use crate::pool::{PARTS, every_card, part, report};
 const TRIES: u64 = 4;
 
 /// The object `action` is about.
-fn about(action: &PriorityAction) -> Option<ObjectId> {
+pub fn about(action: &PriorityAction) -> Option<ObjectId> {
     match action {
         PriorityAction::CastSpell(id)
         | PriorityAction::Suspend(id)

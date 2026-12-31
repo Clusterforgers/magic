@@ -1,0 +1,171 @@
+=== Satoru Umezawa: Satoru: a creature in hand is swapped in, three cards looked at first, once a turn
+players 3
+bf 0 Satoru Umezawa; Grizzly Bears; Runeclaw Bear; Island*4; Swamp*4
+hand 0 Colossal Dreadmaw; Serra Angel
+lib 0 Shock; Forest; Plains; Opt
+do
+until Att
+attack Grizzly Bears>1; Runeclaw Bear>2
+refuse act Colossal Dreadmaw
+until Blk
+act Colossal Dreadmaw
+cards Grizzly Bears
+stack 2
+resolve
+cards Forest
+cards Shock; Plains
+size hand 0 4
+stack 1
+settle
+attacking Colossal Dreadmaw>1
+tapped Colossal Dreadmaw
+act Serra Angel
+cards Runeclaw Bear
+stack 1
+settle
+attacking Serra Angel>2
+until Main2
+life 1 14
+life 2 16
+
+=== Satoru Umezawa: Satoru: returned himself as the cost, he is gone when the ability is activated and does not trigger (601.2i, 603.6)
+players 2
+bf 0 Satoru Umezawa; Island*2; Swamp*2
+hand 0 Colossal Dreadmaw
+lib 0 Shock; Forest; Plains; Opt
+do
+until Att
+attack Satoru Umezawa>1
+until Blk
+act Colossal Dreadmaw
+stack 1
+settle
+attacking Colossal Dreadmaw>1
+
+=== Satoru Umezawa: Satoru: the opponent's ninjutsu does not trigger mine
+players 2
+bf 1 Satoru Umezawa; Island*2
+bf 0 Grizzly Bears; Island*2
+hand 0 Ninja of the Deep Hours
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block -
+act Ninja of the Deep Hours
+stack 1
+
+=== Satoru Umezawa: Satoru: a Ninja with its own ninjutsu has both
+players 2
+bf 0 Satoru Umezawa; Grizzly Bears; Island*2
+hand 0 Ninja of the Deep Hours
+lib 0 Shock; Forest; Plains; Opt
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+act Ninja of the Deep Hours
+stack 2
+
+=== Satoru Umezawa: Satoru: commander ninjutsu is a ninjutsu ability; the commander returned goes to the command zone
+players 2
+commander
+cmd 0 Yuriko, the Tiger's Shadow
+bf 0 Satoru Umezawa; Memnite; Island*4; Swamp*4
+lib 0 Shock; Forest; Plains; Opt
+hand 0 Colossal Dreadmaw
+do
+until Att
+attack Memnite>1
+until Blk
+act Yuriko, the Tiger's Shadow
+stack 2
+
+=== Satoru Umezawa: Satoru: one card in the library
+players 2
+bf 0 Satoru Umezawa; Grizzly Bears; Island*4; Swamp*4
+lib 0 Shock
+hand 0 Colossal Dreadmaw
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+act Colossal Dreadmaw
+settle
+size lib 0 0
+attacking Colossal Dreadmaw>1
+
+=== Satoru Umezawa: Satoru: look at three, one to hand, once each turn, trigger above the ninjutsu
+players 2
+bf 0 Satoru Umezawa; Grizzly Bears; Hill Giant; Island*4; Swamp*4
+hand 0 Serra Angel
+lib 0 Forest; Plains; Mountain; Wastes; Wastes
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+until Blk
+act hand:Serra Angel
+cards Grizzly Bears
+stack 2
+resolve
+cards Plains
+cards Forest; Mountain
+settle
+zone hand 0 Plains; Grizzly Bears
+act hand:Grizzly Bears
+cards Hill Giant
+stack 1
+
+=== Satoru Umezawa: Satoru: returned himself to pay for the ninjutsu, he is not there as it is activated
+players 2
+bf 0 Satoru Umezawa; Island*4; Swamp*4
+hand 0 Serra Angel
+lib 0 Forest; Plains; Mountain; Wastes; Wastes
+do
+until Att
+attack Satoru Umezawa>1
+until Blk
+act hand:Serra Angel
+stack 1
+settle
+attacking Serra Angel>1
+size hand 0 1
+
+=== Satoru Umezawa: Satoru: printed ninjutsu and a token attacker
+players 2
+bf 0 Satoru Umezawa; Grizzly Bears; Island*4; Swamp*4
+hand 0 Ninja of the Deep Hours
+lib 0 Forest; Plains; Mountain; Wastes; Wastes
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+act hand:Ninja of the Deep Hours##0
+stack 2
+
+=== Satoru Umezawa: Satoru: an opponent's ninjutsu does not count
+players 2
+bf 1 Satoru Umezawa
+bf 0 Grizzly Bears; Island*4; Swamp*4
+hand 0 Ninja of the Deep Hours; Serra Angel
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block -
+cannot act hand:Serra Angel
+act hand:Ninja of the Deep Hours
+stack 1
+
+=== Satoru Umezawa: Satoru: commander ninjutsu from the command zone counts
+players 2
+commander
+cmd 0 Yuriko, the Tiger's Shadow
+bf 0 Satoru Umezawa; Grizzly Bears; Island*4; Swamp*4
+lib 0 Forest; Plains; Mountain; Wastes; Wastes
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+act cmd:Yuriko, the Tiger's Shadow
+stack 2

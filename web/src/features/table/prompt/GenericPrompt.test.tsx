@@ -262,6 +262,24 @@ const ROWS: Row[] = [
     { R706ChooseDice: [1] },
   ],
   [
+    'RemoveCounters',
+    {
+      RemoveCounters: {
+        source: mine,
+        total: 2,
+        from: [
+          { on: mine, counter: '+1/+1', count: 1 },
+          { on: other, counter: '+1/+1', count: 3 },
+        ],
+        text: 'Remove 2 counters.',
+        can_cancel: true,
+      },
+    },
+    ['Remove the first 2', 'Cancel the ability'],
+    0,
+    { RemoveCounters: { Removed: [1, 1] } },
+  ],
+  [
     'R509BlockPiles',
     { R509BlockPiles: { attackers: [mine, other], creatures: [], text: 'Divide.' } },
     ['No blocks: every pile empty'],

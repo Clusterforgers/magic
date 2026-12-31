@@ -1,0 +1,91 @@
+=== Another Round X1: twice, another set the second time
+players 2
+bf 0 Plains*5; Elvish Visionary; Mulldrifter
+lib 0 Forest*9
+hand 0 Another Round
+do
+cast Another Round
+num 1
+taps 0 5
+settle
+cards Elvish Visionary; Mulldrifter
+cards Mulldrifter
+order
+settle
+size hand 0 5
+
+=== Another Round X0: stolen, token, counters
+players 2
+bf 0 Plains*5; Mountain*3; Grizzly Bears !p3
+bf 1 Hill Giant
+hand 0 Another Round; Act of Treason
+do
+cast Act of Treason > Hill Giant
+settle
+cast Another Round
+num 0
+settle
+cards Hill Giant; Grizzly Bears
+settle
+count 1 Hill Giant 1
+count 0 Hill Giant 0
+pt Grizzly Bears 2/2
+
+=== Another Round X1: a commander goes and comes twice without a question
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*6; Elvish Visionary
+lib 0 Forest*19
+hand 0 Another Round
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+cast Another Round
+num 1
+settle
+cards Isamaru, Hound of Konda; Elvish Visionary
+cards Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+size hand 0 1
+
+=== Another Round: a token stays away
+players 2
+bf 0 Plains*7; Soul Warden
+hand 0 Another Round; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Another Round
+num 1
+settle
+cards Soldier~1; Soul Warden
+cards -
+settle
+count 0 Soldier 1
+count 0 Soul Warden 1
+
+=== Another Round X1 copied: the copy repeats once too
+players 2
+bf 0 Plains*5; Island*2; Elvish Visionary
+lib 0 Forest*19
+hand 0 Another Round; Twincast
+do
+mana Plains
+mana Plains
+mana Plains
+mana Plains
+mana Plains
+cast Another Round
+num 1
+cast Twincast > stack:Another Round
+resolve
+resolve
+cards Elvish Visionary
+cards Elvish Visionary
+settle
+cards -
+cards -
+settle
+size hand 0 2

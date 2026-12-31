@@ -1,0 +1,426 @@
+=== Dazzling Theater // Prop Room 1: sacrificed for mana first, the Theater gives the creature no convoke
+players 2
+bf 0 Plains*4; Ashnod's Altar; Opalescence; Goblin Piker; Ornithopter
+hand 0 Hill Giant; Dazzling Theater // Prop Room
+do
+cast Dazzling Theater // Prop Room
+opt 0
+settle
+act Ashnod's Altar
+cards Dazzling Theater
+pool 0 CC
+refuse cast Hill Giant
+
+=== Dazzling Theater // Prop Room 1: another creature sacrificed for the mana, the Theater still helps
+players 2
+bf 0 Plains*4; Ashnod's Altar; Opalescence; Goblin Piker; Ornithopter
+hand 0 Hill Giant; Dazzling Theater // Prop Room
+do
+cast Dazzling Theater // Prop Room
+opt 0
+settle
+act Ashnod's Altar
+cards Ornithopter
+pool 0 CC
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+
+=== Dazzling Theater // Prop Room 8: one door's name is named, the other door can be cast
+players 2
+bf 0 Plains; Island
+bf 1 Plains*4
+hand 0 Meddling Mage
+hand 1 Dazzling Theater // Prop Room
+do
+cast Meddling Mage
+settle
+name Dazzling Theater
+until 2.Main1
+cast Dazzling Theater // Prop Room
+zone stack Prop Room
+settle
+taps 1 3
+refuse unlock Prop Room
+
+
+=== Dazzling Theater // Prop Room 8: the two names together are the name of no card and stop neither door
+players 2
+bf 0 Plains; Island
+bf 1 Plains*4
+hand 0 Meddling Mage
+hand 1 Dazzling Theater // Prop Room
+do
+cast Meddling Mage
+settle
+name Dazzling Theater // Prop Room
+until 2.Main1
+cast Dazzling Theater // Prop Room
+opt 0
+zone stack Dazzling Theater
+
+=== Dazzling Theater // Prop Room 20: the second door unlocked is the Room fully unlocked
+players 2
+bf 0 Entity Tracker; Plains*7
+hand 0 Dazzling Theater // Prop Room
+lib 0 Forest*5
+do
+cast Dazzling Theater // Prop Room
+opt 1
+settle
+size hand 0 1
+unlock Dazzling Theater
+settle
+size hand 0 2
+
+=== Dollmaker's Shop // Porcelain Gallery 18: with both doors locked the first one unlocked is not yet all
+players 2
+bf 0 Entity Tracker; Plains*14
+gy 0 Dollmaker's Shop // Porcelain Gallery
+hand 0 Open the Vaults
+lib 0 Forest*5
+do
+cast Open the Vaults
+settle
+size hand 0 1
+unlock Dollmaker's Shop
+settle
+size hand 0 1
+unlock Porcelain Gallery
+settle
+size hand 0 2
+
+=== Dollmaker's Shop // Porcelain Gallery 19: it overrides an earlier size and a later one overrides it
+players 2
+bf 0 Plains*6; Island*2; Craw Wurm; Hill Giant; Memnite
+hand 0 Dollmaker's Shop // Porcelain Gallery; Diminish*2
+do
+cast Diminish > Craw Wurm
+settle
+pt Craw Wurm 1/1
+cast Dollmaker's Shop // Porcelain Gallery
+opt 1
+settle
+pt Craw Wurm 3/3
+pt Memnite 3/3
+cast Diminish > Hill Giant
+settle
+pt Hill Giant 1/1
+pt Craw Wurm 3/3
+
+=== Dollmaker's Shop // Porcelain Gallery 21: two damage kill once a creature has left
+players 2
+bf 0 Plains*6; Hill Giant; Memnite; Ornithopter; Mountain; Swamp*3
+hand 0 Dollmaker's Shop // Porcelain Gallery; Shock; Murder
+do
+cast Dollmaker's Shop // Porcelain Gallery
+opt 1
+settle
+cast Shock > Memnite
+settle
+count 0 Memnite 1
+damaged Memnite 2
+cast Murder > Ornithopter
+settle
+count 0 Memnite 0
+count 0 Hill Giant 1
+pt Hill Giant 1/1
+
+=== Throne of the God-Pharaoh 2: the opponent's trigger at the same end step resolves before it
+players 2
+bf 0 Throne of the God-Pharaoh; Grizzly Bears !t
+bf 1 Wound Reflection
+do
+until End
+stack 2
+resolve
+life 1 20
+settle
+life 1 19
+
+=== Turbulent Fen 1: a land that comes in together with it is not the eighth (Turbulent Springs)
+players 2
+bf 0 Island*3
+bf 1 Forest*7
+hand 0 Show and Tell; Turbulent Springs
+hand 1 Forest
+do
+cast Show and Tell
+settle
+cards Turbulent Springs
+cards Forest
+settle
+count 1 Forest 8
+tapped Turbulent Springs
+
+=== Turbulent Fen 1: with eight lands there before it comes in untapped (Turbulent Springs)
+players 2
+bf 1 Forest*8
+hand 0 Turbulent Springs
+do
+land Turbulent Springs
+untapped Turbulent Springs
+
+=== Fated Firepower 2: the player dealt the damage has the doubling first and the counters after
+players 2
+bf 0 Fated Firepower !kfire=2; Furnace of Rath; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+resolve
+ask choose-replacement 1
+replace 1
+settle
+life 1 14
+
+=== Fated Firepower 2: the counters first and the doubling after is more
+players 2
+bf 0 Fated Firepower !kfire=2; Furnace of Rath; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+resolve
+replace 0
+settle
+life 1 12
+
+=== Ashiok, Dream Render 4: an opponent still looks at the top three cards of the library
+players 2
+at 2 1 Main1
+bf 0 Ashiok, Dream Render
+bf 1 Island*4
+hand 1 Organ Hoarder
+lib 1 Forest; Hill Giant; Murder; Forest*4
+do
+cast Organ Hoarder
+settle
+cards Hill Giant
+settle
+zone hand 1 Hill Giant
+zone gy 1 Forest; Murder
+
+=== Anzrag, the Quake-Mole 4: with only a tapped creature on the other side it is not blocked
+players 2
+bf 0 Anzrag, the Quake-Mole; Mountain*4; Forest*3
+bf 1 Grizzly Bears !t
+do
+act Anzrag, the Quake-Mole
+settle
+until Att
+attack Anzrag, the Quake-Mole>1
+until EndC
+life 1 12
+
+=== Anzrag, the Quake-Mole 4: a creature that can block has to
+players 2
+bf 0 Anzrag, the Quake-Mole; Mountain*4; Forest*3
+bf 1 Grizzly Bears
+do
+act Anzrag, the Quake-Mole
+settle
+until Att
+attack Anzrag, the Quake-Mole>1
+pass
+pass
+refuse block -
+block Grizzly Bears>Anzrag, the Quake-Mole
+settle
+
+=== Anzrag, the Quake-Mole 4: a cost to block need not be paid
+players 2
+bf 0 Anzrag, the Quake-Mole; Mountain*6; Forest*3; War Cadence
+bf 1 Grizzly Bears; Forest*3
+do
+act War Cadence
+num 1
+settle
+act Anzrag, the Quake-Mole
+settle
+until Att
+attack Anzrag, the Quake-Mole>1
+pass
+pass
+block -
+until EndC
+life 1 12
+
+=== The Ur-Dragon 3: a Dragon that enters attacking draws nothing
+players 2
+bf 0 The Ur-Dragon; Kaalia of the Vast
+hand 0 Shivan Dragon; Forest
+lib 0 Forest*5
+do
+until Att
+attack Kaalia of the Vast>1
+settle
+y
+settle
+attacking Shivan Dragon>1
+size hand 0 1
+stack 0
+
+=== The Ur-Dragon 3: a Dragon declared as an attacker does draw
+players 2
+bf 0 The Ur-Dragon; Shivan Dragon
+lib 0 Memnite*5
+do
+until Att
+attack Shivan Dragon>1
+settle
+size hand 0 1
+
+=== Voracious Hydra 1: in a fight nothing tramples over
+players 2
+bf 0 Forest*7
+hand 0 Voracious Hydra
+bf 1 Memnite
+do
+cast Voracious Hydra
+num 5
+settle
+mode 1
+target Memnite
+settle
+is Voracious Hydra Trample
+count 1 Memnite 0
+life 1 20
+damaged Voracious Hydra 1
+
+=== Baylen, the Haymaker 2: mana from tapping creatures is there without the stack (Springleaf Drum)
+players 2
+bf 0 Springleaf Drum; Memnite; Plains
+do
+act Springleaf Drum
+refuse pass
+opt Green
+stack 0
+pool 0 G
+tapped Memnite
+
+=== Dazzling Angel 1: two creatures that come in with it give two life
+players 2
+bf 0 Plains*5
+hand 0 Rally the Ancestors
+gy 0 Dazzling Angel; Memnite; Grizzly Bears
+do
+cast Rally the Ancestors
+num 3
+settle
+count 0 Dazzling Angel 1
+life 0 22
+
+=== Parasitic Impetus 2: a goaded creature that is tapped or came this turn stays at home
+players 2
+at 2 1 Main1
+bf 1 Grizzly Bears !t; Hill Giant !s; Memnite; Forest
+bf 0 Parasitic Impetus !a1.0; Parasitic Impetus !a1.1
+do
+until 2.Att
+attack Memnite>0
+until 2.EndC
+life 0 19
+life 1 20
+
+=== Parasitic Impetus 2: a goaded creature that can attack has to
+players 2
+at 2 1 Main1
+bf 1 Grizzly Bears; Memnite
+bf 0 Parasitic Impetus !a1.0
+do
+until 2.Att
+refuse attack Memnite>0
+attack Grizzly Bears>0
+settle
+life 0 22
+life 1 18
+
+=== Double Vision 2: a spell without a target is copied as well
+players 2
+bf 0 Double Vision; Island*3
+hand 0 Divination
+lib 0 Forest*6
+do
+cast Divination
+stack 2
+settle
+size hand 0 4
+
+=== Pyromancer's Goggles 2: a red spell without a target is copied as well
+players 2
+bf 0 Pyromancer's Goggles; Mountain
+hand 0 Dragon Fodder
+do
+mana Pyromancer's Goggles
+cast Dragon Fodder
+settle
+count 0 Goblin 4
+
+=== Pyromancer's Goggles 1: the mana pays for an artifact, which is not copied
+players 2
+bf 0 Pyromancer's Goggles
+hand 0 Bonesplitter
+do
+mana Pyromancer's Goggles
+cast Bonesplitter
+stack 1
+settle
+count 0 Bonesplitter 1
+
+=== Library of Leng 5: milled cards go to the graveyard and nothing is asked
+players 2
+bf 0 Library of Leng; Swamp*2
+hand 0 Mire Triton
+lib 0 Forest*4
+do
+cast Mire Triton
+settle
+ask priority 0
+size gy 0 2
+size lib 0 2
+
+=== Library of Leng 4: two cards discarded at random, each asked about once it is known
+players 2
+at 2 1 Main1
+bf 0 Library of Leng
+hand 0 Forest; Murder; Memnite
+lib 0 -
+bf 1 Swamp*2
+hand 1 Hymn to Tourach
+do
+cast Hymn to Tourach > p0
+settle
+ask yes-no 0
+y
+ask yes-no 0
+n
+zone lib 0 Forest
+zone gy 0 Murder
+zone hand 0 Memnite
+
+=== Library of Leng 7: the opponent does not see the card that goes on top
+players 2
+at 2 1 Main1
+bf 0 Library of Leng
+hand 0 Murder*2
+lib 0 -
+bf 1 Swamp*2
+hand 1 Hymn to Tourach
+do
+cast Hymn to Tourach > p0
+settle
+y
+y
+size lib 0 2
+top 1 0 -
+size gy 0 0
+
+=== Pariah 1: the damage it takes for its controller is combat damage to a creature
+players 2
+bf 0 Stone-Tongue Basilisk
+bf 1 Craw Wurm; Pariah !a1.0
+do
+until Att
+attack Stone-Tongue Basilisk>1
+until Main2
+life 1 20
+count 1 Craw Wurm 0

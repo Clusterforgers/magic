@@ -15,10 +15,24 @@ most: number,
  */
 exact?: boolean, 
 /**
- * The value (power or mana value) of each card, in the order of `from`; a negative power subtracts.
+ * The values must add up to `most` or more ("creatures with total power 12 or greater").
+ */
+least?: boolean, 
+/**
+ * No card at all is an answer too, and nothing between it and the total ("exactly two cards").
+ */
+or_none?: boolean, 
+/**
+ * The value (power or mana value) of each card, in the order of `from`; a negative power subtracts. Empty when `kinds`
+ * counts instead.
  */
 values: Array<number>, 
 /**
- * What the values are, in words ("power", "mana value").
+ * What each card of `from` counts for, in its order, as the bits of a number, when the total is how many different ones
+ * the cards chosen have among them ("four or more card types among them").
+ */
+kinds?: Array<number>, 
+/**
+ * What the values are, in words ("power", "mana value", "cards", "card types").
  */
 stat: string, };

@@ -177,6 +177,7 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             {
                 state.r6703_countered_in = Some(*object);
             }
+            state.r5504_looked.clear();
             zones::apply(state, event)?;
             opening::dk26_exiled(state, event)
         }
@@ -419,6 +420,9 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
 fn show_learned(state: &mut GameState, event: &Event) {
     match event {
         Event::LibraryLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
+        Event::HandLooked(looked) if state.resolving.is_none() => {
+            state.r5504_note(Some(looked.player), &looked.cards);
+        }
         Event::HandLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::CardsFound(found) => {
             if found.zone == Zone::Library(found.player) {
@@ -437,6 +441,11 @@ fn show_learned(state: &mut GameState, event: &Event) {
         }
         Event::Revealed(revealed) => {
             sight::show(state, None, &revealed.cards);
+            // A whole hand; the card a player reveals as they draw it is known from the log alone.
+            let hand = state.zone(Zone::Hand(revealed.player));
+            if state.resolving.is_none() && hand == revealed.cards {
+                state.r5504_note(None, &revealed.cards);
+            }
             crate::triggers::mp5_miracle_reveal::fold_revealed(state, &revealed.cards);
         }
         _ => {}
@@ -462,7 +471,7 @@ fn designate(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             object,
         } => crate::speed::set(state, *player, *speed, *object)?,
         Event::Ce8GraveTogether { player, cards } => {
-            state.ce8_graves.insert(*player, cards.clone());
+            crate::ce8_graves::wait(state, *player, cards);
         }
         Event::Ce8WorldsTogether { objects } => {
             state.ce8_worlds = (objects.iter())
@@ -505,13 +514,13 @@ fn rul6_new_since_the_upkeep(state: &mut GameState) {
         .map(|id| (*id, controller_of(state, *id)))
         .collect();
     for (id, controller) in held {
+        let active = controller.filter(|player| state.is_active(*player));
         if let Some(perm) = state
             .objects
             .get_mut(&id)
             .and_then(|o| o.permanent.as_mut())
         {
-            perm.new_to = controller
-                .filter(|player| state.turn.active() == *player && perm.sick_for(*player));
+            perm.new_to = active.filter(|player| perm.sick_for(*player));
         }
     }
 }
@@ -797,7 +806,7 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             tapped,
             ..
         } => {
-            state.cle2_record_mana_ability(*player, source.id);
+            state.cle2_record_mana_ability(*player, *source);
             if *tapped {
                 crate::r6401_history::r6401_note_tapped_for_mana(state, *player, source.id);
             }
@@ -1315,7 +1324,7 @@ fn c6_kw_fold_rest(state: &mut GameState, event: &Event) -> Result<(), EngineErr
                 return Err(invalid("a reordered graveyard changed its cards"));
             }
             state.zones.set(zone, order.clone());
-            state.ce8_graves.remove(player);
+            crate::ce8_graves::ordered(state, *player);
             Ok(())
         }
         Event::AttractionDeckShuffled { player, order } => {
@@ -1589,17 +1598,13 @@ fn pass_priority(state: &mut GameState, player: PlayerId) -> Result<(), EngineEr
         }
         return Err(invalid(format!("{player:?} passed without priority")));
     }
-    let mut order = state.turn_order_from(state.next_alive_after(player).unwrap_or(player));
-    // Where teams share their turns the team keeps priority until each of them passed, then the next team gets it
-    // (CR 805.5b), whatever order the seats sit in.
-    if state.shares_turns() {
-        order.sort_by_key(|p| !state.are_teammates(player, *p));
-    }
     if let Some(priority) = &mut state.priority {
         priority.passed.insert(player);
-        if let Some(next) = order.into_iter().find(|p| !priority.passed.contains(p)) {
-            priority.holder = next;
-        }
+    }
+    let passed = state.priority.as_ref().map(|p| p.passed.clone());
+    let next = passed.and_then(|passed| state.priority_after(player, &passed));
+    if let (Some(priority), Some(next)) = (&mut state.priority, next) {
+        priority.holder = next;
     }
     Ok(())
 }

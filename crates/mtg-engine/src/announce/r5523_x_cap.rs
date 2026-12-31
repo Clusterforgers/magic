@@ -113,6 +113,20 @@ fn r117_spell_x_of_targets<'a>(ctx: &Ctx<'a>) -> Option<&'a mtg_cards::value::Am
     })
 }
 
+/// Whether the activation cost of the ability changes by what it targets ("this ability costs {X} less to activate, where
+/// X is the power of the creature it targets").
+pub(super) fn cost_changes_by_target(ctx: &Ctx<'_>) -> bool {
+    let Some(Ability::Activated { cost, .. }) = ctx.ability else {
+        return false;
+    };
+    cost.0.iter().any(|item| match item {
+        CostItem::Changed { per, .. } => {
+            serde_json::to_value(per).is_ok_and(|per| r116_names_target(&per))
+        }
+        _ => false,
+    })
+}
+
 /// Whether a value of the data names a target (`Ref::Target`).
 fn r116_names_target(value: &serde_json::Value) -> bool {
     match value {

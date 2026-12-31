@@ -341,6 +341,7 @@ fn of(
                 max: 1,
                 text: crate::wording::vote(of),
                 groups: Vec::new(),
+                kinds: Vec::new(),
             })
             .collect();
         match pick_selections(cx, &selections)? {

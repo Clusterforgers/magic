@@ -1,0 +1,148 @@
+=== Sokrates: 5 damage becomes two cards each, untapped has hexproof, tapped has none
+players 2
+bf 0 Sokrates, Athenian Teacher; Craw Wurm !m1
+bf 1 Mountain*2
+hand 1 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+is Sokrates, Athenian Teacher Hexproof
+is Sokrates, Athenian Teacher Defender
+act Sokrates, Athenian Teacher > Craw Wurm
+isnt Sokrates, Athenian Teacher Hexproof
+settle
+until Att
+attack Craw Wurm>1
+until EndC
+life 1 20
+size hand 0 2
+size hand 1 3
+until 2.Main1
+size hand 1 4
+
+=== Sokrates: another player's creature attacks a third; its controller and the damaged one draw, Sokrates' controller not
+players 3
+at 2 1 Main1
+bf 0 Sokrates, Athenian Teacher
+bf 1 Craw Wurm; Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+pass
+pass
+act Sokrates, Athenian Teacher > Craw Wurm
+settle
+until Att
+attack Craw Wurm>2; Hill Giant>2
+until EndC
+life 2 17
+size hand 0 0
+size hand 1 3
+size hand 2 3
+
+=== Sokrates: trample past a blocker: 4 of 6 to the player; damage to the blocker stays
+players 2
+bf 0 Sokrates, Athenian Teacher; Colossal Dreadmaw
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Sokrates, Athenian Teacher > Colossal Dreadmaw
+settle
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Grizzly Bears>Colossal Dreadmaw
+until Dmg
+damage Grizzly Bears=2
+until EndC
+life 1 20
+size hand 0 2
+size hand 1 2
+count 1 Grizzly Bears 0
+
+=== Sokrates: one damage: prevented, zero cards
+players 2
+bf 0 Sokrates, Athenian Teacher; Elvish Mystic
+do
+act Sokrates, Athenian Teacher > Elvish Mystic
+settle
+until Att
+attack Elvish Mystic>1
+until EndC
+life 1 20
+size hand 0 0
+size hand 1 0
+alive 1
+
+=== Sokrates: noncombat damage of the creature is dealt
+players 2
+bf 0 Sokrates, Athenian Teacher; Prodigal Sorcerer
+do
+act Sokrates, Athenian Teacher > Prodigal Sorcerer
+settle
+act Prodigal Sorcerer > p1
+settle
+life 1 19
+size hand 0 0
+
+=== Sokrates: untapped it is no legal target of the opponent
+players 2
+bf 0 Sokrates, Athenian Teacher; Craw Wurm
+bf 1 Mountain*2
+hand 1 Shock
+do
+pass
+refuse cast Shock > Sokrates, Athenian Teacher
+
+=== Sokrates: two activations on one creature prevent once
+players 2
+bf 0 Sokrates, Athenian Teacher; Craw Wurm
+bf 1 Sokrates, Athenian Teacher
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Sokrates, Athenian Teacher > Craw Wurm
+settle
+pass
+act Sokrates, Athenian Teacher > Craw Wurm
+settle
+until Att
+attack Craw Wurm>1
+until Dmg
+replace 0
+until EndC
+life 1 20
+size hand 0 3
+size hand 1 3
+
+=== Sokrates: damage that cannot be prevented is dealt and both still draw
+players 2
+bf 0 Sokrates, Athenian Teacher; Craw Wurm; Leyline of Punishment
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Sokrates, Athenian Teacher > Craw Wurm
+settle
+until Att
+attack Craw Wurm>1
+until EndC
+life 1 14
+size hand 0 3
+size hand 1 3
+
+=== Sokrates: unpreventable: the damage is dealt and both draw
+players 2
+bf 0 Sokrates, Athenian Teacher; Craw Wurm; Leyline of Punishment
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Sokrates, Athenian Teacher > Craw Wurm
+settle
+until Att
+attack Craw Wurm>1
+until 1.End
+life 1 14
+size hand 0 3
+size hand 1 3

@@ -24,18 +24,18 @@ cargo run -p mtg-cli -- status                       # cache, row counts, latest
 
 - **`fetch scryfall`** downloads `oracle_cards` and `rulings` (and `default_cards` with `--printings`), skipping a file the manifest holds under the listing's `updated_at` (`--force` overrides). Downloads go to `<name>.part`, resume with `Range`, are checked (gzip, `compressed_size`), hashed (SHA-256) and renamed; `manifest.json` records each file.
 - **`fetch decks`** saves `DeckList.json` and its decks (default type `Commander Deck`; `--type` repeatable or `all`; `--only <NAME>`; `--limit <N>` newest). A cached deck is re-asked only when the index build changed, with `If-None-Match`. A missing deck is skipped; any other failure stops the run.
-- **Politeness**: `User-Agent: mtg-cli/<version>` and `Accept` on every request, at least 100 ms apart (`MIN_GAP`). Connection failures, timeouts, 408, 425, 429 and 5xx retry three times (2 s, 4 s, or `Retry-After` up to 60 s).
+- **Politeness**: `User-Agent: mtg-cli/<version>` and `Accept` on every request, at least 100 ms apart (`MIN_GAP`). After a connection failure, a timeout, 408, 425, 429 or 5xx a request is tried again, three tries in all (waits of 2 s and 4 s, or `Retry-After` up to 60 s).
 - **`ingest`** streams the cache through `mtg-import` and upserts in batches (`--batch-size`). Each run stores the SHA-256 of its input in `import_runs.input`; an unchanged input skips the source (`--force` reloads). Printings, rulings and decks include the cards input in their identity.
   - `card_ranks` takes the EDHREC rank of every ranked card (read queues order by it), refreshed when cards were imported or none is stored.
   - Default Cards is its own import (`scryfall_printings`) after the cards: printings only; a printing of an unknown card counts as orphaned. Reversible cards add a printing to the card of their faces.
   - `printings.flavor_name` and `printed_name` hold any language's names; `cards.melds_into` the meld result's name (a change counts as an update for `CardRepo::index_version`).
   - A failed run keeps finished batches; a record Postgres cannot store is skipped and counted; a run `running` for over an hour is marked failed at the next start. `--dry-run` checks the files without a database. `migrate` only applies migrations.
-- **`compile`** compiles stored deck cards (precon cards by default, `--all`, or `--card <name>`) into `card_rules` rows ([cards-dsl.md](cards-dsl.md)): oracle id, rules JSON, status (`full`/`partial`), the printed-data fingerprint and compiler version. A row with the same fingerprint and version is kept; a card read as nothing or failing a check has no row (listed invalid with two problems); a card a hand-written file covers has none either. Rows of cards no longer stored are removed. It also stores the build's embedded drafts in `card_drafts` and retires stale ones.
+- **`compile`** compiles stored deck cards (precon cards by default, `--all`, or `--card <name>`) into `card_rules` rows ([cards-dsl.md](cards-dsl.md)). A row with the same printed-data fingerprint and compiler version is kept. A card read as nothing, one that fails a check and one a hand-written file covers have no row. Rows of cards no longer stored are removed. It also stores the build's embedded drafts in `card_drafts` and retires stale ones.
 - **`coverage`** judges stored precon cards (`--deck`) by the server's decision (`Library::support` over the compiled rules; text that reads back differently is `Manual` with `rules: readback:Differs`) and ranks blockers (`--top`). `--all` takes every Commander-legal card and adds the Verified share among the most played; `--out <file>` writes the unverified among the first 2,000 (`SWEEP_CARDS`). A card weighs `1 / (rank + 100)`.
-  - `--all --snapshot` stores a coverage snapshot for the Card support page ([server.md](server.md), Card support): cards per state, popularity buckets, each card not automatic with its first blocker, and the cards that became automatic. It reads ranks from `card_ranks`; `--release <tag>` (or `MTG_RELEASE`) names the release; a snapshot equal to the newest is not stored.
-- **`refresh`** is the daily job: conditional fetches, then `ingest` and `compile --all` unless nothing changed (`--force`), then `coverage --all --snapshot`. While a game is `running` it loads nothing and records the run as deferred (`--even-if-games`), since a rules change after a restart fails a stored game. Each run is a `card_refresh_runs` row (upstream versions, added cards and precons, step summaries, failures).
+  - `--all --snapshot` stores a coverage snapshot for the Card support page ([server.md](server.md), Card support). `--release <tag>` (or `MTG_RELEASE`) names the release; a snapshot equal to the newest is not stored.
+- **`refresh`** is the daily job: conditional fetches, then `ingest`, `compile --all` and `coverage --all --snapshot`. It loads nothing when no upstream file changed since the last successful run of the same release (`--force` loads anyway). While a game is `running` it loads nothing and records the run as deferred (`--even-if-games`), since a rules change after a restart fails a stored game. Each run is a `card_refresh_runs` row.
 - **`fix-marks`** lists cards marked important to fix (`--limit`; [server.md](server.md), Fix marks). **`reads`** lists read verdicts (`--wrong`; `--quick` keeps verdicts an account gave less than 4 s apart). **`draft-suspects`** ranks drafts by how far the engine's English differs from Oracle text (no database).
-- **`export-precon --code C --name N [--swap 'Old=New']...`** writes a stored precon as a `mtg-campaign` deck (`content/decks/<code>-<slug>.json`: commander shuffled into one list, each swap turning every copy of a by-hand card into a basic of the deck's colours). The Delves boss decks are these files; their content test holds each to 100 automatic cards.
+- **`export-precon --code C --name N [--swap 'Old=New']...`** writes a stored precon as a `mtg-campaign` deck (`content/decks/<code>-<slug>.json`: commander shuffled into one list, each swap turning every copy of a by-hand card into a basic of the deck's colors). The Delves boss decks are these files; their content test holds each to 100 automatic cards.
 
 Real-data tests are ignored by default: `MTG_REAL_DATA_DIR=<dir> cargo test -p mtg-import real_data:: -- --ignored`, where the directory holds the downloads or is the cache itself.
 
@@ -45,14 +45,13 @@ Corpus records in `mtg-cards/tests/fixtures/corpus/` are copies of Oracle Cards 
 
 - Tokens are Oracle Cards records (layouts `token`, `double_faced_token`), stored with `is_deck_card` false. Nothing links a token to its makers, so the server finds one by name and facts ([server.md](server.md), Pictures).
 - `image_uris` (per face for multi-face cards) hold `small`, `normal`, `large`, `png`, `art_crop` and `border_crop` links on `cards.scryfall.io`, with a query that changes when the picture does.
-- The server fetches pictures from `scryfall.io` hosts only, politely, and shows them unaltered.
 
 ## Mana cost strings
 
 - `mana_cost` is per face; split and adventure cards join faces as `{2}{B} // {B}` (`ManaCost::parse_faces`); transform and modal cards fall back to the front face (`CardRecord.mana_cost`).
-- `ManaCost` sorts symbols. `ManaCost::parse` reads numbers (0–16, 1000000), `{W}{U}{B}{R}{G}{C}`, `{2/W}`, colour-pair hybrids, Phyrexian and hybrid Phyrexian, `{C/W}`; it refuses `{X}`, `{Y}`, `{Z}`, `{S}`, `{HW}`, `{D}`, `{L}` as `Unsupported`.
+- `ManaCost` sorts symbols. `ManaCost::parse` reads whole numbers, the five colors, `{C}`, snow `{S}`, and every hybrid and Phyrexian symbol; it refuses `{X}`, `{Y}`, `{Z}`, `{HW}`, `{D}`, `{L}` as `Unsupported`.
 - `CardFace::cost()` turns the text into a cost: `None` for no cost, `Some` otherwise (`{0}` included), or an error naming the symbol.
-- `tests/fixtures/scryfall_mana_costs.tsv` holds every distinct cost with Scryfall's `cmc` and colours; `tests/it/mana_costs.rs` checks parses against it.
+- `tests/fixtures/scryfall_mana_costs.tsv` holds every distinct cost with Scryfall's `cmc` and colors; `tests/it/mana_costs.rs` checks parses against it.
 
 ## Deck export formats
 
@@ -96,7 +95,6 @@ Forge's card scripts (GPLv3) cross-check the compiler (`forge-check`) and feed t
 - **Cross-check**: `mtg-cli forge-check --forge <checkout> [--deck ..] [--top N] [--keys N] [--out FILE]` (`crates/mtg-cli/src/forge`):
   - `script.rs` reads items (API, mode, event, keyword, cost part), following named `SVar`s once; `Count$` and AI hints are not items.
   - `map.txt`/`map.rs` map an item with optional key conditions to our verbs (`Effect.Move`, `Trigger.StepBegins`); the rule with most holding conditions wins; `-` has no verb, `~` is bookkeeping; `also` and `variant` lines refine. A test checks every verb exists and the most used APIs are mapped.
-  - `compare.rs` marks an item read when one of its verbs is among the card's primitives (by set, per card).
   - `report.rs` groups unread cards by Forge API; a key on 90% of a group is a parameter and left out.
 - An optional trigger Forge words with "you may" and Oracle does not stays mandatory (CR 603.5).
 

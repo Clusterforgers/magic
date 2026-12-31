@@ -1,0 +1,106 @@
+=== Neyali: tokens at two players, two cards, both faces, a land and a spell
+players 3
+bf 0 Neyali, Suns' Vanguard; Mountain*8
+bf 2 Swamp*3
+hand 0 Dragon Fodder
+hand 2 Murder
+lib 0 Forest*2; Lightning Bolt; Mountain; Dragon Fodder; Island*9
+lib 1 Forest*9
+lib 2 Forest*9
+at 1 0 Main1
+do
+cast Dragon Fodder
+settle
+until 4.Att
+zone hand 0 Forest
+attack Goblin>1; Goblin>2
+is Goblin DoubleStrike
+isnt Neyali, Suns' Vanguard DoubleStrike
+settle
+size exile 2
+zone exile Forest; Lightning Bolt
+can cast Lightning Bolt
+pass
+pass
+cast Murder > Neyali, Suns' Vanguard
+settle
+until Main2
+life 1 19
+life 2 19
+land exile:Forest
+cannot land Forest
+cast Lightning Bolt > p1
+settle
+life 1 16
+until 7.Main1
+zone exile -
+
+=== Neyali: a card kept, only in a turn with a token attack, Neyali gone
+players 2
+bf 0 Neyali, Suns' Vanguard; Mountain*8
+bf 1 Swamp*3
+hand 0 Dragon Fodder
+hand 1 Murder
+lib 0 Forest; Dragon Fodder; Island*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Dragon Fodder
+settle
+until 3.Att
+attack Goblin>1
+settle
+zone exile Dragon Fodder
+cannot cast Dragon Fodder
+until 4.Main1
+cannot cast Dragon Fodder
+cast Murder > Neyali, Suns' Vanguard
+settle
+until 5.Main1
+cannot cast Dragon Fodder
+until 5.Att
+attack Goblin>1
+until Main2
+can cast Dragon Fodder
+cast Dragon Fodder
+settle
+count 0 Goblin 4
+
+=== Neyali: only a planeswalker attacked is no trigger, but it is an attack with a token
+players 2
+bf 0 Neyali, Suns' Vanguard; Mountain*8
+bf 1 Jace Beleren !l9
+hand 0 Dragon Fodder
+lib 0 Forest; Dragon Fodder; Island*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Dragon Fodder
+settle
+until 3.Att
+attack Goblin>1
+settle
+size exile 1
+until 5.Att
+attack Goblin>Jace Beleren
+stack 0
+until Main2
+can cast Dragon Fodder
+
+=== Neyali and Siegebreaker: tokens that enter attacking did not attack, but have double strike
+players 2
+bf 0 Neyali, Suns' Vanguard; Mardu Siegebreaker; Swamp*2; Plains; Mountain; Grizzly Bears
+hand 0 Cloudshift
+lib 0 Forest*20
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Cloudshift > Mardu Siegebreaker
+resolve
+target Grizzly Bears
+settle
+until Att
+attack Mardu Siegebreaker>1
+settle
+is Grizzly Bears DoubleStrike
+size exile 1

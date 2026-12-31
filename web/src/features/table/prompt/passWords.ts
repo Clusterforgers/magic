@@ -142,6 +142,9 @@ export function endTurnWords(yourTurn: boolean): YieldWords {
   return yourTurn ? YIELD_WORDS.EndOfTurn : { ...YIELD_WORDS.EndOfTurn, action: 'Pass turn' }
 }
 
+/** The second line of "End turn" and "Pass turn": how far it goes, or that a teammate who shares the turn plays on. */
+export const passReach = (shared: boolean): string => (shared ? 'only you' : 'all steps')
+
 /** What the controls read off the play state: the step, whose turn it is and the stack; wrap in `useShallow`. */
 export function passSituation(state: PlayState): PassSituation {
   const { view, seat } = state

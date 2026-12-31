@@ -123,7 +123,7 @@ mod tests {
             can_cancel,
             wording: String::new(),
             triggered: !can_cancel,
-            apart: Vec::new(),
+            apart: Box::default(),
             together: None,
             total: None,
             paid: Box::default(),
@@ -131,6 +131,7 @@ mod tests {
             divide: None,
             keeps: false,
             ce7_why: None,
+            barred: Box::default(),
         })
     }
 

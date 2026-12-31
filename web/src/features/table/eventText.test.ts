@@ -780,6 +780,20 @@ const MORE: [Event, string][] = [
       ChoiceMade: {
         player: 1,
         choice: {
+          Counters: [
+            { on: 10, counter: '+1/+1', count: 2 },
+            { on: 10, counter: 'charge', count: 1 },
+          ],
+        },
+      },
+    },
+    'Bo chooses 2 +1/+1 counters from a card and 1 charge counter from a card to remove',
+  ],
+  [
+    {
+      ChoiceMade: {
+        player: 1,
+        choice: {
           Division: [
             [{ Player: 0 }, 120],
             [{ Player: 1 }, 0],

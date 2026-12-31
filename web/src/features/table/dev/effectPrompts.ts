@@ -120,6 +120,35 @@ const targetsTwo: DevPrompt = ({ view }) => {
   }
 }
 
+/** Two targets of one player: the opponents' only creatures that have no other beside them cannot be the first. */
+const targetsBarred: DevPrompt = ({ view }) => {
+  const [first, ...rest] = opponents(view)
+  const legal = first === undefined ? [] : creaturesOf(view, first).slice(0, 3)
+  const alone = rest.flatMap((seat) => creaturesOf(view, seat).slice(0, 1))
+  const barred = alone.length > 0 ? alone : legal.slice(2)
+  return {
+    id: 1,
+    decision: {
+      player: view.viewer,
+      kind: {
+        ChooseTargets: {
+          source: ownSpell(view)?.id ?? 0,
+          spec: 0,
+          legal: legal.filter((o) => !barred.includes(o)).map((o) => object(o.id)),
+          min: 1,
+          max: 1,
+          can_cancel: true,
+          wording: 'target creature an opponent controls',
+          barred: barred.map((o) => ({
+            target: object(o.id),
+            wants: 'other target creature that player controls',
+          })),
+        },
+      },
+    },
+  }
+}
+
 /** A triggered ability of one of the viewer's creatures asks for a target; it cannot be backed out of. */
 const targetsTrigger: DevPrompt = ({ view }) => {
   const [source] = creaturesOf(view, view.viewer)
@@ -519,6 +548,7 @@ export const EFFECT_PROMPTS: Record<string, DevPrompt> = {
   targets,
   'targets-two': targetsTwo,
   'targets-trigger': targetsTrigger,
+  'targets-barred': targetsBarred,
   'targets-clock': (fixture) => ({ ...targets(fixture), deadlineMs: 10_000 }),
   order,
   'order-clock': (fixture) => ({ ...order(fixture), deadlineMs: 10_000 }),

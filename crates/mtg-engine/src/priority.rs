@@ -667,7 +667,7 @@ fn source_turns(state: &GameState, object: &GameObject, price: &Price) -> Option
 
 /// What may help pay the waterbend part of the price of an ability of `source`: the artifacts and creatures the cost does not
 /// take, nothing for a price without one.
-fn waterbend_help(
+pub(crate) fn waterbend_help(
     state: &GameState,
     player: PlayerId,
     source: ObjectId,

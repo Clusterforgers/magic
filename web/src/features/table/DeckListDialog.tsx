@@ -36,7 +36,7 @@ export function DeckListDialog({ seat, open, onOpenChange }: DeckListDialogProps
   const list = useSeatList(seat)
   const name = useSeatNamer()(seat)
   const own = useViewerSeat() === seat
-  useEffect(() => void BODY.load(), [])
+  useEffect(() => void BODY.load().catch(() => undefined), [])
   if (list === null) return null
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -63,7 +63,7 @@ interface LibraryChipProps {
 export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
   const list = useSeatList(seat)
   const [open, setOpen] = useState(false)
-  useEffect(() => whenIdle(() => void BODY.load()), [])
+  useEffect(() => whenIdle(() => void BODY.load().catch(() => undefined)), [])
   const Icon = ZONE_ICON.library
   const label = libraryLabel(count)
   if (!hasMore(list)) {

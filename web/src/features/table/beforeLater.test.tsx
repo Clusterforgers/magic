@@ -97,6 +97,6 @@ describe('before the code behind the table is in', () => {
     expect(cueDom().ticker).toBeNull()
     await arrive()
     table.deliver(passTurn(8, 0), { number: 8, active: 0, step: 'Main1' })
-    expect(cueDom().ticker).toMatch(/^Skipped /)
+    expect(cueDom().ticker).toBe('You draw a card')
   })
 })

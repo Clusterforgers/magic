@@ -39,6 +39,7 @@ export const KINDS: Record<DecisionName, DecisionKind> = {
   ChooseNumber: { ChooseNumber: { source: 1, min: 0, max: null } },
   ChooseName: { ChooseName: { source: 1 } },
   DivideAmount: { DivideAmount: { source: 1, total: 2, among: [] } },
+  RemoveCounters: { RemoveCounters: { source: 1, total: 1, from: [], text: 'Remove a counter.' } },
   ChooseCards: { ChooseCards: { source: 1, from: [], min: 1, max: 1 } },
   OrderCards: { OrderCards: { source: 1, cards: [] } },
   Scry: { Scry: { source: 1, cards: [] } },

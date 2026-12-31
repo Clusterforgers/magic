@@ -326,6 +326,66 @@ test.describe('the decision homes', () => {
       }
     })
 
+  for (const [seats, whole] of [
+    [4, true],
+    [5, true],
+    [6, false],
+  ] as const)
+    test(`shows whom to attack in a row of its own that never widens the bar, ${seats} seats at 360x740`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 360, height: 740 })
+      await show(page, `seats=${seats}`, 'attack')
+      const row = () =>
+        page.locator('[data-slot="attack-at"]').evaluate((at) => {
+          const home = at.closest('[data-slot="combat-bar"]')?.getBoundingClientRect()
+          const all = [...(home === undefined ? [] : at.parentElement!.children)]
+          const right = at.getBoundingClientRect().right
+          return {
+            past: all.filter((one) => one.getBoundingClientRect().right > (home?.right ?? 0) + 1).length,
+            cut: [...at.children].filter((one) => one.getBoundingClientRect().right > right + 1).length,
+          }
+        })
+      for (const step of ['nothing chosen', 'all chosen']) {
+        const at = await row()
+        expect(at.past, `${step}: past the edge of the bar`).toBe(0)
+        // One that is cut across says that the row goes on.
+        expect(at.cut, `${step}: cut`).toBeLessThanOrEqual(whole ? 0 : 1)
+        if (step === 'nothing chosen')
+          await page.getByRole('button', { name: 'Attack with all', exact: true }).click()
+      }
+    })
+
+  for (const [width, height] of [
+    [390, 844],
+    [360, 740],
+  ] as const)
+    test(`asks whom to attack clear of the players it names, however long the name, at ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await show(page, 'seats=4&pod=worst', 'attack')
+      const players = page.locator('[data-slot="attack-at"] button')
+      const words = page.locator('[data-slot="combat-bar"] [data-slot="prompt-text"]')
+      for (let at = 0; at < (await players.count()); at += 1) {
+        await players.nth(at).click()
+        const name = (await players.nth(at).textContent()) ?? ''
+        await expect(words).toContainText(name)
+        const over = await words.evaluate((text) => {
+          const mine = text.getBoundingClientRect()
+          const bar = text.closest('[data-slot="combat-bar"]')
+          return [...(bar?.querySelectorAll('button') ?? [])]
+            .filter((one) => {
+              const box = one.getBoundingClientRect()
+              const wide = Math.min(box.right, mine.right) - Math.max(box.left, mine.left)
+              return wide > 0 && Math.min(box.bottom, mine.bottom) - Math.max(box.top, mine.top) > 1
+            })
+            .map((one) => one.textContent)
+        })
+        expect(over, `the words lie over, for ${name}`).toEqual([])
+      }
+    })
+
   for (const [table, query] of [
     ['a duel', 'seats=2&board=duel'],
     ['a grid of four', 'seats=4&permanents=16'],

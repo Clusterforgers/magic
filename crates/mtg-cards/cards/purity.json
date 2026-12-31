@@ -11,7 +11,7 @@
         {
           "Replacement": {
             "when": { "Damage": { "to": "You", "combat": false } },
-            "by": { "PreventAnd": [{ "GainLife": { "amount": "Triggering" } }] }
+            "by": { "PreventedAnd": [{ "GainLife": { "amount": "Triggering" } }] }
           }
         },
         {

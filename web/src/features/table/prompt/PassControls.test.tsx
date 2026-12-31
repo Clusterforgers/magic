@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { PlayState } from '@/play/store'
 import type {
+  StateView,
   Answer,
   FullControlMode,
   ObjectId,
@@ -10,6 +11,7 @@ import type {
   Step,
   YieldUntil,
 } from '@/protocol/generated'
+import { defaultTeams } from '@/lib/teams'
 import { clone, must } from '@/test-utils/batches'
 import { primaryButton } from '@/test-utils/passControls'
 import { renderTable } from '@/test-utils/tableHarness'
@@ -101,6 +103,39 @@ function renderControls({
     must(table.container.querySelector<HTMLElement>(`button[data-object-id="${id}"]`))
   return { ...table, answer, yieldUntil, cancelYield, autoYield, primary, secondary, trigger, card }
 }
+
+describe('how far End turn goes, in a second line of the button', () => {
+  const reach = (table: { container: HTMLElement }) =>
+    table.container.querySelector('[data-slot="pass-reach"]')?.textContent ?? null
+
+  it.each<[string, Situation, string | null]>([
+    ['on your own turn', { own: true, step: 'Main1', stacked: false }, 'all steps'],
+    ["on another seat's turn", { step: 'Upkeep', stacked: false }, 'all steps'],
+    ['in the last window, which has no more steps', { own: true, step: 'End', stacked: false }, null],
+    ['over a spell, where Resolve is the way on', { own: true, step: 'Main1' }, null],
+  ])('%s', (_name, situation, words) => {
+    const table = renderControls(situation)
+    expect(reach(table)).toBe(words)
+    // The name a screen reader and voice control use stays the two words.
+    expect(table.secondary()).toHaveAccessibleName(situation.own === true ? 'End turn' : 'Pass turn')
+  })
+
+  it.each<[Step, string]>([
+    ['Main1', 'only you'],
+    ['End', 'only you'],
+  ])('says in %s that a teammate who shares the turn plays on', (step, words) => {
+    const table = renderControls({ own: true, step, stacked: false })
+    table.update((state) => {
+      const view = clone(must(state.view))
+      view.house_rules = {
+        ...view.house_rules,
+        teams: defaultTeams('two_headed_giant', 4),
+      } as StateView['house_rules']
+      return { view }
+    })
+    expect(reach(table)).toBe(words)
+  })
+})
 
 describe('the words on the buttons', () => {
   it.each([

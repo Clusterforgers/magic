@@ -12,7 +12,7 @@ fn activated(text: &str) -> Option<Ability> {
 )]
 #[case::myriad_landscape(
     "Search your library for up to two basic land cards that share a land type, put them onto the battlefield tapped, then shuffle.",
-    r#"{"Spell":{"effects":[{"Search":{"filter":[{"Supertype":"Basic"},{"Type":"Land"}],"count":{"min":0,"max":1},"as":"land"}},{"Search":{"filter":[{"Supertype":"Basic"},{"Type":"Land"},{"SharesSubtype":{"Bound":"land"}},{"Not":{"Is":{"Bound":"land"}}}],"count":{"min":0,"max":1},"as":"land2"}},{"Move":{"what":{"Union":[{"Bound":"land"},{"Bound":"land2"}]},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}}]}}"#
+    r#"{"Spell":{"effects":[{"Search":{"filter":[{"Supertype":"Basic"},{"Type":"Land"}],"count":{"min":0,"max":1},"as":"land"}},{"Search":{"filter":[{"Supertype":"Basic"},{"Type":"Land"},{"SharesLandType":{"Bound":"land"}},{"Not":{"Is":{"Bound":"land"}}}],"count":{"min":0,"max":1},"as":"land2"}},{"Move":{"what":{"Union":[{"Bound":"land"},{"Bound":"land2"}]},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}}]}}"#
 )]
 fn two_cards_in_one_search_read_as_two_searches(#[case] text: &str, #[case] json: &str) {
     reads_as(text, ClauseKind::Spell, false, json);

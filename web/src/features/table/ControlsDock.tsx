@@ -17,6 +17,7 @@ import { HomeSlotsContext, useDecisionHome } from './prompt/useDecisionHome'
 import { DockFormContext, useDockForm } from './dockLayout'
 import type { DockForm } from './dockLayout'
 import { OverlayPlaceContext } from './prompt/choiceOverlay'
+import { PassingNote } from './PassingNote'
 import { StopsDock } from './stops/StopsDock'
 import { GoBackControl } from './GoBackControl'
 import { TakeBackControls } from './TakeBackControls'
@@ -137,6 +138,7 @@ function Dock() {
       </div>
       {lineTaken === null ? <WATCHED_NOTICE.Part /> : null}
       {phone && lineTaken === null ? <HoldTip /> : null}
+      {phone && lineTaken === null ? <PassingNote /> : null}
       <div
         data-slot="stops-slot"
         className={cn(

@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH known AS (\n                   SELECT oracle_id, read_hash FROM card_drafts WHERE oracle_id = $2 AND read_hash = $3\n               ), written AS (\n                   INSERT INTO read_passes (user_id, oracle_id, read_hash)\n                   SELECT $1, oracle_id, read_hash FROM known\n                   ON CONFLICT DO NOTHING\n               )\n               SELECT EXISTS (SELECT 1 FROM known) AS \"known!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "known!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "70350147505afc873fe0f966287618ee00643e8717d367191b8934aec6c5001c"
+}

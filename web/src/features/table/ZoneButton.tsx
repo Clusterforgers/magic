@@ -54,7 +54,7 @@ export const preloadLists = (): Promise<unknown> => LIST.load()
 /** The list of every card of a zone, most recent first, in a dialog, which closes once a card in it is played. */
 export function ZoneDialog({ zone, owner, ids, marks, open, onOpenChange }: ZoneDialogProps) {
   const preview = usePreviewStore()
-  useEffect(() => whenIdle(() => void preloadLists()), [])
+  useEffect(() => whenIdle(() => void preloadLists().catch(() => undefined)), [])
   const name = ZONE_NAME[zone].toLowerCase()
   const change = (next: boolean): void => {
     onOpenChange(next)

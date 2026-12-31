@@ -1,4 +1,4 @@
-// Goal: the reach gate. At every screen of `SCREENS` (short and small laptops, a 1920x1080 desktop zoomed to 125 to 200 %, windows under browser bars, high-DPI, 16:10, 3:2, ultrawide, a tablet and a phone each way up) every control a page draws can be seen and pressed, and no line of text is cut across: nothing is outside the window or cut off by a box that does not scroll, nothing is covered by another element, the page never scrolls sideways, and a page meant to fit never scrolls down. Held for the table in every mode (grid, duel, focus, teams, Two-Headed Giant, a boss fight) at every decision that has a home of its own, with its menus, popovers and dialogs open, for the game-over screen, and for the pages (Play, Create, Learn, sign-in, a lobby, the builder, precons, the review screens, Accounts, a delve in every state); with `E2E_DATABASE_URL` also the pages of an account on the accounts server, empty and with games, a tournament and a delve in them (Decks, My games, Tournaments, Delves, Settings). The table at the decisions that crowd its dock most (priority, the combat declarations, targets, a payment, the opening hand, a boss fight) is held to every screen, the other stops to the `core` ones.
+// Goal: the reach gate. At every screen of `SCREENS` (short and small laptops, a 1920x1080 desktop zoomed to 125 to 200 %, windows under browser bars, high-DPI, 16:10, 3:2, ultrawide, a tablet and a phone each way up) every control a page draws can be seen and pressed, and no line of text is cut across, no target is under 24 px and no list scrolls in a slit: nothing is outside the window or cut off by a box that does not scroll, nothing is covered by another element, the page never scrolls sideways, and a page meant to fit never scrolls down. Held for the table in every mode (grid, duel, focus, teams, Two-Headed Giant, a boss fight) at every decision that has a home of its own, with its menus, popovers and dialogs open, for the game-over screen, and for the pages (Play, Create, Learn, sign-in, a lobby, the builder, precons, the review screens, Accounts, a delve in every state); with `E2E_DATABASE_URL` also the pages of an account on the accounts server, empty and with games, a tournament and a delve in them (Decks, My games, Tournaments, Delves, Settings). The table at the decisions that crowd its dock most (priority, the combat declarations, targets, a payment, the opening hand, a boss fight) is held to every screen, the other stops to the `core` ones.
 import { expect, test } from './test'
 import type { BrowserContext, CDPSession, Page } from '@playwright/test'
 import { reach, SCREENS } from './reachAudit'
@@ -134,6 +134,10 @@ const STOPS: readonly Stop[] = [
   crowded('4 seats, counters and marks on every player', `${PRIORITY}&counters=1&doing=1`),
   table('4 seats, cards that hold something', `${PRIORITY}&holds=1&states=1`),
   table('4 seats, a crowded stack', 'seats=4&crowd=1'),
+  table('4 seats, the whole of a crowded stack open', 'seats=4&crowd=1', {
+    press: '[role="tab"]:has-text("Stack"), button[aria-label^="Commands, log, chat and stack"]',
+    shows: '[data-slot="stack-group"] button[aria-expanded]',
+  }),
   table('6 seats, some out of the game', 'seats=6&alone=1'),
   table('4 seats, a question on a clock', 'seats=4&prompt=priority-clock'),
   table('4 seats, the tip of a held card', `${PRIORITY}&tour=hold`),
@@ -143,6 +147,7 @@ const STOPS: readonly Stop[] = [
   table('two teams of two', 'teams=2v2&prompt=priority&turn=you'),
   table('Two-Headed Giant', 'teams=2hg&prompt=priority&turn=you'),
   crowded('a boss fight', 'boss=3&prompt=priority&turn=you'),
+  crowded('a boss fight with partners and a step back', 'boss=1&prompt=priority&turn=you&goback=offer'),
   table('the Commands panel after a look at the top', 'panel=top'),
   table('the Commands panel with a card picked', 'panel=card'),
   {
@@ -157,7 +162,10 @@ const STOPS: readonly Stop[] = [
     '/dev/lobby?seats=4&me=0&nodeck=0&account=1&format=commander&decks=many',
   ),
   dev('the deck builder', '/dev/builder', 'main'),
-  dev('the precons', '/dev/precons'),
+  { ...dev('the precons', '/dev/precons'), every: true },
+  { ...dev('Play with games to join', '/dev/play?account=1'), every: true },
+  { ...dev('My games', '/dev/games'), every: true },
+  dev('the wordings to read at once', '/dev/read-bulk'),
   dev('Decks, with a list of them', '/dev/decks'),
   dev('the cards to check', '/dev/unvalidated?view=reads'),
   dev('the review screen', '/dev/read', 'main'),
@@ -170,6 +178,11 @@ const STOPS: readonly Stop[] = [
   page('Create a game', '/new'),
   page('Learn', '/learn'),
   { ...page('Learn, signed in', '/learn'), account: true },
+  {
+    ...page('Learn, the rules lexicon open', '/learn'),
+    open: { press: '[data-tutorial="lexicon"] button', shows: '[data-slot="lexicon-entry"]' },
+    every: true,
+  },
   dev('the Card support page', '/dev/support', 'main'),
   page('Sign in', '/login'),
   page('Register', '/register'),
@@ -352,8 +365,8 @@ test.describe('the gate itself', () => {
       <div style="position:absolute;left:290px;top:0;width:120px;height:40px;background:#000"></div>
       <button style="position:absolute;left:500px;top:0;width:100px;height:30px">Under a layer</button>
       <div data-layer style="position:absolute;left:490px;top:0;width:120px;height:40px"></div>
-      <details><summary>More</summary><button>Folded away</button></details>
-      <button style="position:absolute;left:20px;top:500px">Below the window</button>
+      <details><summary style="height:24px">More</summary><button>Folded away</button></details>
+      <button style="position:absolute;left:20px;top:500px;height:24px">Below the window</button>
       <div style="width:900px;height:1px"></div>
     </main></body></html>`)
     const found = await page.evaluate(reach, ask(false))
@@ -376,10 +389,29 @@ test.describe('the gate itself', () => {
     await page.setViewportSize({ width: 800, height: 400 })
     await page.setContent(`<!doctype html><html><body style="margin:0"><main>
       <div style="height:380px"></div><button style="height:30px">Under the footer until scrolled</button>
-      <div style="height:600px"></div><button>Below</button>
-      <div style="position:sticky;bottom:0;height:60px;background:#000"><button>Save</button></div>
+      <div style="height:600px"></div><button style="height:24px">Below</button>
+      <div style="position:sticky;bottom:0;height:60px;background:#000"><button style="height:24px">Save</button></div>
     </main></body></html>`)
     expect((await page.evaluate(reach, ask(true))).findings).toEqual([])
     expect(await page.evaluate(() => window.scrollY), 'the scroll is put back').toBe(0)
+  })
+  test('names a target under 24 px and a list that scrolls in a slit, and lets a grown press area, a label and a link in a sentence be', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`<!doctype html><html><body style="margin:0;font:16px/20px sans-serif"><style>
+      button { height: 18px; padding: 0; border: 0 } .grown { position: relative }
+      .grown::after { content: ''; position: absolute; inset: -4px }</style><main>
+      <button>Low</button><br><button class="grown">Grown low one</button><br>
+      <label style="display:flex;height:30px"><input type="checkbox">Ticked by its words</label>
+      <p>Read <a href="#a">a rule</a> or <button>a word</button> in a sentence</p>
+      <ul style="height:90px;margin:0;overflow-y:auto"><li style="height:400px">One of many</li></ul>
+      <ul style="height:140px;margin:0;overflow-y:auto"><li style="height:400px">Room enough</li></ul>
+    </main></body></html>`)
+    const { findings } = await page.evaluate(reach, ask(true))
+    expect(findings.map((one) => one.replace(/ \d+x18$/, ''))).toEqual([
+      'small: button "Low" takes a press on',
+      'in a slit: ul "One of many" shows 90 of 400 px',
+    ])
   })
 })

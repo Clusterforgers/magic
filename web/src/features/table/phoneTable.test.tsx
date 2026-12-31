@@ -109,28 +109,28 @@ describe("the phone's bar loses no line", () => {
       expect(line).toContainElement(one('[data-slot="home-stops"]'))
       // The sentence, then the Stops button, then the answers: Stops shares the sentence's line.
       expect([...line.children].map((child) => child.getAttribute('data-slot'))).toEqual([
-        'prompt-text',
+        'prompt-sentence',
         'home-stops',
         'prompt-actions',
       ])
     },
   )
 
-  it.each(['attack', 'block'])(
-    'sets the combat total at the end of the last answers while %s is declared, labelled and drawn',
-    (prompt) => {
-      const { one } = phone(prompt)
-      const meter = one(
-        '[data-slot="decision-bar"] [data-slot="prompt-actions"] > [data-slot="combat-meter"]',
-      )
-      expect(meter).toHaveClass('order-last', 'min-w-0')
-      expect(meter).not.toHaveClass('basis-full')
-      const total = one('[data-slot="forecast-total"]')
-      expect(meter).toContainElement(total)
-      expect(total).toHaveAttribute('role', 'group')
-      expect(total).toHaveAttribute('aria-label', 'Combat outcome')
-    },
-  )
+  it('sets the combat total at the end of the last answers while block is declared, labelled and drawn', () => {
+    const { one } = phone('block')
+    const meter = one('[data-slot="decision-bar"] [data-slot="prompt-actions"] > [data-slot="combat-meter"]')
+    expect(meter).toHaveClass('order-last', 'min-w-0')
+    expect(meter).not.toHaveClass('basis-full')
+    const total = one('[data-slot="forecast-total"]')
+    expect(meter).toContainElement(total)
+    expect(total).toHaveAttribute('role', 'group')
+    expect(total).toHaveAttribute('aria-label', 'Combat outcome')
+  })
+
+  it('says no total where each of several players to attack shows what it would take', () => {
+    phone('attack')
+    expect(document.querySelector('[data-slot="forecast-total"]')).toBeNull()
+  })
 
   it('lays the choice cards of a phone on its side out at a phone`s sizes', () => {
     const { one } = phone('targets', { width: 844, height: 390 })

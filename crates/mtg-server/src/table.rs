@@ -109,6 +109,8 @@ pub(crate) enum Task {
     Expire,
     /// Applies the oldest manual action a replacement question held back.
     Deferred,
+    /// Makes the play a seat gave before it held priority.
+    Held,
     /// Tells the table of clients that hung up.
     Departures,
 }
@@ -135,7 +137,7 @@ impl Task {
             Command::Join { reply, .. } => Waiting::Join(reply.clone()),
             Command::Watch { reply, .. } => Waiting::Watch(reply.clone()),
             Command::Status { reply } => Waiting::Status(reply.clone()),
-            Command::Table { reply } => Waiting::Table(reply.clone()),
+            Command::Table { reply, .. } => Waiting::Table(reply.clone()),
             Command::Message {
                 seat,
                 message: ClientMessage::Preview { decision, .. },
@@ -156,6 +158,7 @@ impl Task {
             },
             Task::Expire => "clock",
             Task::Deferred => "manual action",
+            Task::Held => "held play",
             Task::Departures => "departures",
         }
     }
@@ -180,7 +183,7 @@ impl Task {
                 Command::Table { .. } => true,
                 _ => false,
             },
-            Task::Expire | Task::Deferred => true,
+            Task::Expire | Task::Deferred | Task::Held => true,
             Task::StartUp | Task::Departures => false,
         }
     }
@@ -270,6 +273,8 @@ pub(crate) async fn play<S: EventStore>(
         });
         if actor.has_deferred() {
             next = Some(Task::Deferred);
+        } else if actor.has_held() {
+            next = Some(Task::Held);
         }
     }
     // A lost thread may still hold the seats, so the clients would not see the end.
@@ -287,6 +292,12 @@ fn turn_away<S: EventStore>(
         Task::Deferred => {
             if let Some(seat) = actor.drop_deferred() {
                 Waiting::Seat(seat).refuse(actor, STILL_BUSY, None);
+            }
+        }
+        Task::Held => {
+            if let Some(seat) = actor.drop_held() {
+                Waiting::Seat(seat).refuse(actor, STILL_BUSY, None);
+                actor.ask_again_of(seat);
             }
         }
         task => {
@@ -319,6 +330,7 @@ async fn carry_out<S: EventStore>(
     };
     let (waiting, name) = (task.waiting(), task.name());
     let (expires, deferred) = (matches!(task, Task::Expire), matches!(task, Task::Deferred));
+    let held = matches!(task, Task::Held);
     let ticket = Ticket::default();
     actor.ticket = ticket.clone();
     let seats = actor.seats.clone();
@@ -376,6 +388,8 @@ async fn carry_out<S: EventStore>(
     }));
     let seat = if deferred {
         actor.drop_deferred()
+    } else if held {
+        actor.drop_held()
     } else {
         None
     };

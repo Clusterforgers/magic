@@ -62,6 +62,8 @@ impl Pass<'_> {
             r114_settled: Vec::new(),
             prevented: Vec::new(),
             ce7_added: Vec::new(),
+            r5504_first: Vec::new(),
+            twins: Vec::new(),
         };
         let ran = pass
             .run()

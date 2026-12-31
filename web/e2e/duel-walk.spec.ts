@@ -94,125 +94,126 @@ test('a counterspell, a combat trick and a sacrifice by hand, both seats reading
     { name: 'Bo', deck: 'white-blue' },
   ])
   try {
-    const [ada, bo] = players as [Player, Player]
     await everyoneReady(players)
     await Promise.all(
       players.map(({ page }) => page.getByRole('button', { name: 'Keep', exact: true }).click()),
     )
-    // Ada has the first turn of the pinned seed. Both seats hold Full Control, so each is asked at every window.
-    await holdsPriority(ada)
-    await expect(banner(ada)).toContainText('Your turn · Round 1 · Precombat main')
+    // Whoever the seed gives the first turn walks the first part. Both seats hold Full Control, so each is asked at every window.
+    const start = banner(players[0] as Player).filter({ hasText: /turn · Round 1/ })
+    await expect(start).toBeVisible()
+    const hostStarts = (await start.textContent())?.includes('Your turn') === true
+    const [first, second] = (hostStarts ? players : players.toReversed()) as [Player, Player]
+    await holdsPriority(first)
+    await expect(banner(first)).toContainText('Your turn · Round 1 · Precombat main')
     for (const { page } of players) await releaseFocus(page)
     for (const { page } of players) await page.keyboard.press('Control+Shift')
-    await expect(bo.page.getByRole('button', { name: /Full Control held/ })).toBeVisible()
+    await expect(second.page.getByRole('button', { name: /Full Control held/ })).toBeVisible()
 
-    // 1. A counterspell. Ada casts a creature; Bo answers with Counterspell on top of it.
-    await tutor(ada, 'Silvercoat Lion')
-    await addMana(ada, 'White', 2)
-    await cast(ada, 'Silvercoat Lion')
-    const lion = 'Silvercoat Lion, 2/2, cost 1 generic, white, Creature, cast by Ada'
-    await expect.poll(() => stack(ada)).toEqual([`Top of the stack: ${lion}`])
-    await pass(ada)
-    await expect(sentence(bo)).toContainText("Responding to Ada's Silvercoat Lion")
-    await expect(banner(bo)).toContainText("Ada's turn · Round 1 · Precombat main")
-    await tutor(bo, 'Counterspell')
-    await addMana(bo, 'Blue', 2)
-    await cast(bo, 'Counterspell', 'Silvercoat Lion')
-    const counter =
-      'Top of the stack: Counterspell, cost blue, blue, Instant, cast by Bo, targeting Silvercoat Lion'
+    // 1. A counterspell. The first casts a creature; the second answers with Counterspell on top of it.
+    await tutor(first, 'Silvercoat Lion')
+    await addMana(first, 'White', 2)
+    await cast(first, 'Silvercoat Lion')
+    const lion = `Silvercoat Lion, 2/2, cost 1 generic, white, Creature, cast by ${first.name}`
+    await expect.poll(() => stack(first)).toEqual([`Top of the stack: ${lion}`])
+    await pass(first)
+    await expect(sentence(second)).toContainText(`Responding to ${first.name}'s Silvercoat Lion`)
+    await expect(banner(second)).toContainText(`${first.name}'s turn · Round 1 · Precombat main`)
+    await tutor(second, 'Counterspell')
+    await addMana(second, 'Blue', 2)
+    await cast(second, 'Counterspell', 'Silvercoat Lion')
+    const counter = `Top of the stack: Counterspell, cost blue, blue, Instant, cast by ${second.name}, targeting Silvercoat Lion`
     for (const player of players) await expect.poll(() => stack(player)).toEqual([counter, lion])
-    await pass(bo)
-    await expect(sentence(ada)).toContainText("Responding to Bo's Counterspell")
-    await pass(ada)
-    await holdsPriority(ada)
+    await pass(second)
+    await expect(sentence(first)).toContainText(`Responding to ${second.name}'s Counterspell`)
+    await pass(first)
+    await holdsPriority(first)
     for (const player of players) await expect.poll(() => stack(player)).toEqual([])
     // Each seat reads its own actions in second person.
-    const adaLog = await logOf(ada.page, [
+    const firstLog = await logOf(first.page, [
       /You cast Silvercoat Lion/,
-      /Bo casts Counterspell targeting Silvercoat Lion/,
+      new RegExp(`${second.name} casts Counterspell targeting Silvercoat Lion`),
       /Counterspell counters Silvercoat Lion/,
-      /Bo puts a card from their library into their hand/,
+      new RegExp(`${second.name} puts a card from their library into their hand`),
     ])
-    const boLog = await logOf(bo.page, [
-      /Ada casts Silvercoat Lion/,
+    const secondLog = await logOf(second.page, [
+      new RegExp(`${first.name} casts Silvercoat Lion`),
       /You cast Counterspell targeting Silvercoat Lion/,
       /Counterspell counters Silvercoat Lion/,
-      /You put Counterspell from your library into your hand/,
+      /You put Counterspell from your library into your hand and shuffle /,
     ])
     // A tutored card is named to its owner only.
-    expect(adaLog).not.toMatch(/Bo puts Counterspell/)
-    expect(boLog).not.toMatch(/Ada puts Silvercoat Lion/)
-    expect(boLog).not.toMatch(/Bo casts|Bo puts/)
+    expect(firstLog).not.toMatch(new RegExp(`${second.name} puts Counterspell`))
+    expect(secondLog).not.toMatch(new RegExp(`${first.name} puts Silvercoat Lion`))
+    expect(secondLog).not.toMatch(new RegExp(`${second.name} casts|${second.name} puts`))
 
-    // 2. A combat trick. Ada attacks with a creature Bo blocks, and removes the blocker at instant speed.
-    await tutor(ada, 'Pearled Unicorn')
-    await addMana(ada, 'White', 3)
-    await cast(ada, 'Pearled Unicorn')
-    await pass(ada)
-    await expect(sentence(bo)).toContainText("Responding to Ada's Pearled Unicorn")
-    await pass(bo)
-    await holdsPriority(ada)
-    await ownCard(ada, 'Pearled Unicorn').click({ button: 'right' })
-    await ada.page.locator('[data-item="unsick"]').click()
-    const tokens = await openRow(bo.page, 'Tokens')
+    // 2. A combat trick. The first attacks with a creature the second blocks, and removes the blocker at instant speed.
+    await tutor(first, 'Pearled Unicorn')
+    await addMana(first, 'White', 3)
+    await cast(first, 'Pearled Unicorn')
+    await pass(first)
+    await expect(sentence(second)).toContainText(`Responding to ${first.name}'s Pearled Unicorn`)
+    await pass(second)
+    await holdsPriority(first)
+    await ownCard(first, 'Pearled Unicorn').click({ button: 'right' })
+    await first.page.locator('[data-item="unsick"]').click()
+    const tokens = await openRow(second.page, 'Tokens')
     await tokens.getByRole('combobox', { name: 'Token' }).selectOption('Soldier')
     await tokens.getByRole('button', { name: '1', exact: true }).click()
     await apply(tokens, /^Create 1 Soldier/)
-    await pass(ada)
-    await holdsPriority(bo)
-    await pass(bo)
-    await expect(banner(ada)).toContainText('Beginning of combat')
-    await pass(ada)
-    await holdsPriority(bo)
-    await pass(bo)
-    await expect(sentence(ada)).toContainText('Choose the creatures that attack Bo')
-    await ada.page.getByRole('button', { name: 'Attack with all', exact: true }).click()
-    await ada.page.getByRole('button', { name: 'Confirm attack', exact: true }).click()
-    await expect(banner(ada)).toContainText('Declare attackers')
-    await pass(ada)
-    await holdsPriority(bo)
-    await pass(bo)
-    await expect(sentence(bo)).toContainText('Choose a blocker, then the attacker it blocks')
-    await ownCard(bo, 'Soldier').click()
-    await bo.page.getByRole('button', { name: 'Confirm blocks' }).click()
-    await expect(banner(ada)).toContainText('Declare blockers')
-    await holdsPriority(ada)
-    await tutor(ada, 'Swords to Plowshares')
-    await addMana(ada, 'White', 1)
-    await cast(ada, 'Swords to Plowshares', 'Soldier')
-    const swords =
-      'Top of the stack: Swords to Plowshares, cost white, Instant, cast by Ada, targeting Soldier'
+    await pass(first)
+    await holdsPriority(second)
+    await pass(second)
+    await expect(banner(first)).toContainText('Beginning of combat')
+    await pass(first)
+    await holdsPriority(second)
+    await pass(second)
+    await expect(sentence(first)).toContainText(`Choose the creatures that attack ${second.name}`)
+    await first.page.getByRole('button', { name: 'Attack with all', exact: true }).click()
+    await first.page.getByRole('button', { name: 'Confirm attack', exact: true }).click()
+    await expect(banner(first)).toContainText('Declare attackers')
+    await pass(first)
+    await holdsPriority(second)
+    await pass(second)
+    await expect(sentence(second)).toContainText('Choose a blocker, then the attacker it blocks')
+    await ownCard(second, 'Soldier').click()
+    await second.page.getByRole('button', { name: 'Confirm blocks' }).click()
+    await expect(banner(first)).toContainText('Declare blockers')
+    await holdsPriority(first)
+    await tutor(first, 'Swords to Plowshares')
+    await addMana(first, 'White', 1)
+    await cast(first, 'Swords to Plowshares', 'Soldier')
+    const swords = `Top of the stack: Swords to Plowshares, cost white, Instant, cast by ${first.name}, targeting Soldier`
     for (const player of players) await expect.poll(() => stack(player)).toEqual([swords])
-    await pass(ada)
-    await expect(sentence(bo)).toContainText("Responding to Ada's Swords to Plowshares")
-    await pass(bo)
-    await holdsPriority(ada)
+    await pass(first)
+    await expect(sentence(second)).toContainText(`Responding to ${first.name}'s Swords to Plowshares`)
+    await pass(second)
+    await holdsPriority(first)
     for (const player of players) await expect.poll(() => stack(player)).toEqual([])
-    await expect(ownCard(bo, 'Soldier')).toHaveCount(0)
-    await logOf(ada.page, [
-      /You attack Bo with Pearled Unicorn/,
-      /Bo declares blockers: Soldier blocks Pearled Unicorn/,
+    await expect(ownCard(second, 'Soldier')).toHaveCount(0)
+    await logOf(first.page, [
+      new RegExp(`You attack ${second.name} with Pearled Unicorn`),
+      new RegExp(`${second.name} blocks Pearled Unicorn with Soldier`),
       /You cast Swords to Plowshares targeting Soldier/,
       /Soldier is exiled by Swords to Plowshares/,
     ])
-    await logOf(bo.page, [
-      /Ada attacks you with Pearled Unicorn/,
-      /You declare blockers: Soldier blocks Pearled Unicorn/,
-      /Ada casts Swords to Plowshares targeting Soldier/,
+    await logOf(second.page, [
+      new RegExp(`${first.name} attacks you with Pearled Unicorn`),
+      /You block Pearled Unicorn with Soldier/,
+      new RegExp(`${first.name} casts Swords to Plowshares targeting Soldier`),
       /Soldier is exiled by Swords to Plowshares/,
     ])
 
     // 3. A sacrifice by hand, from the card's menu; both logs say it and the card leaves the battlefield.
-    await ownCard(ada, 'Pearled Unicorn').click({ button: 'right' })
-    await ada.page.locator('[data-item="sacrifice"]').click()
-    await expect(ownCard(ada, 'Pearled Unicorn')).toHaveCount(0)
+    await ownCard(first, 'Pearled Unicorn').click({ button: 'right' })
+    await first.page.locator('[data-item="sacrifice"]').click()
+    await expect(ownCard(first, 'Pearled Unicorn')).toHaveCount(0)
     await expect(
-      bo.page.locator(
-        `section[aria-label="Ada's battlefield"] button[data-object-id][aria-label^="Pearled Unicorn"]`,
+      second.page.locator(
+        `section[aria-label="${first.name}'s battlefield"] button[data-object-id][aria-label^="Pearled Unicorn"]`,
       ),
     ).toHaveCount(0)
-    await logOf(ada.page, [/You sacrifice Pearled Unicorn \(by hand\)/])
-    await logOf(bo.page, [/Ada sacrifices Pearled Unicorn \(by hand\)/])
+    await logOf(first.page, [/You sacrifice Pearled Unicorn \(by hand\)/])
+    await logOf(second.page, [new RegExp(`${first.name} sacrifices Pearled Unicorn \\(by hand\\)`)])
 
     for (const player of players) expect(player.errors, `${player.name}'s page errors`).toEqual([])
   } finally {

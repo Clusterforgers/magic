@@ -13,7 +13,7 @@ import { createFx } from './fx/store'
 import { MARK_MS } from './fx/model'
 import { StackChips } from './StackChips'
 
-/** Every chip is this wide; the top chip's "Auto-pass this trigger" button adds `PASS_PX`. */
+/** Every chip is this wide; the top chip's "Always pass this trigger" button adds `PASS_PX`. */
 const CHIP_PX = 100
 const PASS_PX = 32
 const MORE_PX = 80
@@ -69,7 +69,7 @@ const shown = (): number =>
     .filter((item) => item.getAttribute('aria-hidden') !== 'true' || item.hasAttribute('data-stack-ghost'))
     .length
 const more = (): string | null =>
-  screen.queryByRole('button', { name: /more on the stack/ })?.textContent ?? null
+  screen.queryByRole('button', { name: /more on the stack/ })?.textContent.replace(/:.*/, '') ?? null
 
 /** Runs `draw` under a render-loop guard of its own and returns the loops React reported. */
 function loopsOf(draw: () => void): string[] {

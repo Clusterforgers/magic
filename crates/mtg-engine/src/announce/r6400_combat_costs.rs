@@ -223,6 +223,7 @@ pub(crate) fn r6400_shares_next(
                     can_cancel: true,
                     total,
                     groups: Vec::new(),
+                    kinds: Vec::new(),
                     targeted: Box::default(),
                 }),
             }));

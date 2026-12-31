@@ -1,7 +1,14 @@
 // Goal: a page that takes the whole window, or only fits it under the header, tells the shell while it is mounted (so the shell drops its header and the page cannot scroll, or keeps the header and is the window high), however many pages ask, each ask apart from the other, and tells it again when the page goes.
 import { render, renderHook, act } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { useFitWindow, useFullBleed, useIsFitWindow, useIsFullBleed } from './appChrome'
+import {
+  useFitWindow,
+  useFullBleed,
+  useFitList,
+  useIsFitList,
+  useIsFitWindow,
+  useIsFullBleed,
+} from './appChrome'
 
 function Page() {
   useFullBleed()
@@ -42,6 +49,25 @@ function FitPage() {
   useFitWindow()
   return <p>a page that fits the window</p>
 }
+
+function ListPage() {
+  useFitList()
+  return <p>a page of a list</p>
+}
+
+describe('useFitList', () => {
+  it.each([
+    ['a list', ListPage, true],
+    ['any other page that fits', FitPage, false],
+  ])('fits the window, and says of %s whether it scrolls in a low one', (_, Asks, scrolls) => {
+    const fit = renderHook(() => useIsFitWindow())
+    const list = renderHook(() => useIsFitList())
+    const page = render(<Asks />)
+    expect([fit.result.current, list.result.current]).toEqual([true, scrolls])
+    page.unmount()
+    expect([fit.result.current, list.result.current]).toEqual([false, false])
+  })
+})
 
 describe('useFitWindow', () => {
   it('is off until a page asks, on while it is mounted, and off again when it goes', () => {

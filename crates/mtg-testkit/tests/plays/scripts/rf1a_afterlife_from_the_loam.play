@@ -1,0 +1,52 @@
+=== Afterlife from the Loam: Afterlife: one from each graveyard, mine, Zombies too
+players 4
+bf 0 Swamp*8
+gy 0 Grizzly Bears
+gy 1 Serra Angel; Hill Giant
+gy 2 Forest
+gy 3 Memnite
+hand 0 Afterlife from the Loam
+do
+cast Afterlife from the Loam > gy:Grizzly Bears; gy:Serra Angel; gy:Memnite
+settle
+count 0 Grizzly Bears 1
+count 0 Serra Angel 1
+count 0 Memnite 1
+is Serra Angel Zombie
+is Serra Angel Angel
+is Memnite Artifact
+is Memnite Zombie
+
+=== Afterlife from the Loam: Afterlife: a Clone comes as a Zombie copy
+players 2
+bf 0 Swamp*8
+gy 1 Clone
+bf 1 Serra Angel
+hand 0 Afterlife from the Loam
+do
+cast Afterlife from the Loam > gy:Clone
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+is Serra Angel@0 Zombie
+is Serra Angel@0 Angel
+isnt Serra Angel@1 Zombie
+
+=== Afterlife from the Loam: Afterlife: he sees himself enter as a Zombie
+players 2
+bf 0 Swamp*8; Lord of the Accursed
+gy 0 Grizzly Bears
+hand 0 Afterlife from the Loam
+do
+cast Afterlife from the Loam > gy:Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+
+=== Afterlife from the Loam: Afterlife: not two from the same graveyard
+players 2
+bf 0 Swamp*8
+gy 1 Serra Angel; Hill Giant
+hand 0 Afterlife from the Loam
+do
+refuse cast Afterlife from the Loam > gy:Serra Angel; gy:Hill Giant

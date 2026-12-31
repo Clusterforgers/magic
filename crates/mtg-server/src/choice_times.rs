@@ -13,7 +13,9 @@ use std::time::Duration;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_db::choice_times::{MAX_QUESTIONS, MAX_RELEASE_CHARS, bucket_of};
 use mtg_db::{ChoiceKey, ChoiceTimesRepo, Device, FlowKey, FlowOutcome};
-use mtg_engine::choose::{CostsChoice, DivideChoice, ModeChoice, NumberChoice, TargetChoice};
+use mtg_engine::choose::{
+    CostsChoice, CountersChoice, DivideChoice, ModeChoice, NumberChoice, TargetChoice,
+};
 use mtg_engine::decision::{PayChoice, PriorityAction};
 use mtg_engine::take_back::TakeBackOffer;
 use mtg_engine::{Answer, Engine, Event};
@@ -181,6 +183,7 @@ fn backs_out(answer: &Answer) -> bool {
             | Answer::ChooseMode(ModeChoice::Cancel)
             | Answer::ChooseNumber(NumberChoice::Cancel)
             | Answer::DivideAmount(DivideChoice::Cancel)
+            | Answer::RemoveCounters(CountersChoice::Cancel)
             | Answer::ChooseCosts(CostsChoice::Cancel)
     )
 }
@@ -339,6 +342,37 @@ impl<S: EventStore> GameActor<S> {
         answer: Answer,
         same: bool,
     ) -> Result<(), Fatal> {
+        if let Phase::Running(running) = &mut self.phase
+            && let Some(held) = running.hold(seat, id, &answer)
+        {
+            if let Err(rejection) = held {
+                self.refuse(seat, rejection);
+            }
+            return Ok(());
+        }
+        self.time_answer(seat, id, answer, same, Instant::now())
+            .await
+    }
+
+    /// Makes `answer`, which `seat` gave to the decision `id` at `answered`, before it held priority.
+    pub(crate) async fn answer_at(
+        &mut self,
+        seat: PlayerId,
+        id: DecisionId,
+        answer: Answer,
+        answered: Instant,
+    ) -> Result<(), Fatal> {
+        self.time_answer(seat, id, answer, false, answered).await
+    }
+
+    async fn time_answer(
+        &mut self,
+        seat: PlayerId,
+        id: DecisionId,
+        answer: Answer,
+        same: bool,
+        answered: Instant,
+    ) -> Result<(), Fatal> {
         let timed = match &self.phase {
             Phase::Running(running)
                 if self.choice_times.counts.is_some() && !self.go_backs.is_bot(seat) =>
@@ -346,7 +380,7 @@ impl<S: EventStore> GameActor<S> {
                 running.asked_at(seat, id).map(|(kind, asked)| Timed {
                     kind,
                     asked,
-                    answered: Instant::now(),
+                    answered,
                     press: Press::of(&answer),
                     backs_out: backs_out(&answer),
                     from: running.engine.events().len(),

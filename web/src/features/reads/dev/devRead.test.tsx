@@ -38,6 +38,8 @@ describe('parseDevReadSearch', () => {
       'precon',
       'all',
       'mine',
+      'share',
+      'share-done',
       'done',
       'loading',
       'error',
