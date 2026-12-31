@@ -957,12 +957,12 @@ mod tests {
     #[case::shortest(&[("MTG_ADMIN_USERNAME", "abc")], &["abc"])]
     #[case::signs(&[("MTG_ADMIN_USERNAMES", "a_b-9")], &["a_b-9"])]
     #[case::longest(&[("MTG_ADMIN_USERNAMES", "0123456789012345678901234567890a")], &["0123456789012345678901234567890a"])]
-    #[case::two(&[("MTG_ADMIN_USERNAMES", "Ada,Bo")], &["Ada", "Bo"])]
-    #[case::spaced(&[("MTG_ADMIN_USERNAMES", " Ada , Bo ,")], &["Ada", "Bo"])]
-    #[case::blank_entries(&[("MTG_ADMIN_USERNAMES", ",,Bo,, ,")], &["Bo"])]
-    #[case::same_name_twice(&[("MTG_ADMIN_USERNAMES", "Bo,EBBE,bo")], &["Bo"])]
-    #[case::both_variables(&[("MTG_ADMIN_USERNAMES", "Bo"), ("MTG_ADMIN_USERNAME", "Ada")], &["Bo", "Ada"])]
-    #[case::alias_repeats(&[("MTG_ADMIN_USERNAMES", "Ada,Bo"), ("MTG_ADMIN_USERNAME", "ada")], &["Ada", "Bo"])]
+    #[case::two(&[("MTG_ADMIN_USERNAMES", "Ada,Bobo")], &["Ada", "Bobo"])]
+    #[case::spaced(&[("MTG_ADMIN_USERNAMES", " Ada , Bobo ,")], &["Ada", "Bobo"])]
+    #[case::blank_entries(&[("MTG_ADMIN_USERNAMES", ",,Bobo,, ,")], &["Bobo"])]
+    #[case::same_name_twice(&[("MTG_ADMIN_USERNAMES", "Bobo,BOBO,bobo")], &["Bobo"])]
+    #[case::both_variables(&[("MTG_ADMIN_USERNAMES", "Bobo"), ("MTG_ADMIN_USERNAME", "Ada")], &["Bobo", "Ada"])]
+    #[case::alias_repeats(&[("MTG_ADMIN_USERNAMES", "Ada,Bobo"), ("MTG_ADMIN_USERNAME", "ada")], &["Ada", "Bobo"])]
     #[case::unset(&[], &[])]
     #[case::blank(&[("MTG_ADMIN_USERNAME", " "), ("MTG_ADMIN_USERNAMES", "\t\n")], &[])]
     #[case::only_commas(&[("MTG_ADMIN_USERNAMES", " , ,")], &[])]
@@ -987,7 +987,7 @@ mod tests {
     #[case::quoted("MTG_ADMIN_USERNAME", "\"Ada\"", "\"Ada\"")]
     #[case::comma_in_the_alias("MTG_ADMIN_USERNAME", "Ada,ab", "ab")]
     #[case::second_entry("MTG_ADMIN_USERNAMES", "Ada, chris ser", "chris ser")]
-    #[case::semicolons("MTG_ADMIN_USERNAMES", "Ada;Bo", "Ada;Bo")]
+    #[case::semicolons("MTG_ADMIN_USERNAMES", "Ada;Bobo", "Ada;Bobo")]
     fn bad_admin_usernames(#[case] variable: &'static str, #[case] text: &str, #[case] bad: &str) {
         assert_eq!(
             load(&[(variable, text)]),
