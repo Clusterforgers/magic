@@ -60,6 +60,7 @@ Round 2
 - Teams on a phone (the phone layout of the table): us77e; about 3 h
 - Steps that do nothing (`mtg-testkit/src/smoke.rs`, two sessions): clchecks5; about 8 h
 - A check no longer than its change (`scripts/check.sh`): ts1f; about 4 h
+- Targets and modes (`choose/mode.rs`, `announce/targets.rs`): cllegal1, cllegal2; about 2 h
 
 Round 3
 
@@ -121,8 +122,8 @@ Round 5
 - [ ] (us80b) Seats that cannot act wait side by side, and no pace tells which of them could not (`dwell.rs`, `pace_leak`)
 - [ ] (us80c) A payment that needs a painland's colorless mana, where nothing else pays, is made without a question (`mana_sole.rs`)
 - [ ] (us80d) An ability that matters only in a combat its player will be asked in again (+N/+0, haste, "can't be blocked") is no reason to stop at another player's spell in a main phase (`draw_answers.rs`)
-- [ ] (us80f) A chosen card of a crowded hand on a phone does not rise over the strip by which the next card is pressed (`handFit.ts`)
 - [ ] (ui81b) On a phone on its side your pod in a boss fight with partners shows its zones without a scroll (53 of 72 px), and "Back to main phase" stands whole in the dock
+- [ ] (us80f) A chosen card of a crowded hand on a phone does not rise over the strip by which the next card is pressed (`handFit.ts`)
 - [ ] (ui81c) The emoji of the chat show more than two rows on a phone (`Composer.tsx`)
 - [ ] (ui81d) A page opened before a release still gets the later parts of its table, or takes the new page by itself (`lazyPart.tsx`, `deploy/nginx.conf`)
 - [ ] (ui81e) A pod with every mark at once keeps 3 timeouts, an hour on the clock and its name apart (`seat-cases.spec.ts`, `worst`)
@@ -153,9 +154,6 @@ Round 5
 - [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
 - [ ] (ai64d) Which creature, Treasure, colour or life pays is compared where it matters (`PayChoice::Auto` in `choices::quick_choice`), with ai63c
-- [ ] (ai66a) Very Hard with the rules for whom to attack (113 to 116) wins and outlasts at 50% or more on the full live clock over 100 pod deals (`examples/aim_watch`)
-- [ ] (ai66b) Normal aims by the chance to win without outlasting fewer opponents (`threat::aim_worth`)
-- [ ] (ai66c) Hard and Very Hard counter the leader's bomb and fly over the leader's giants at every budget (`counter_the_leaders_bomb`, `fly_over_the_leaders_giants`, `remove_the_leaders_threat`)
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
 - [ ] (ai56) The abilities the unplayed bench never sees used fall below 187 of 889 cards (`examples/unplayed.rs`)
@@ -197,11 +195,13 @@ Round 5
 - [ ] (fb1a) "Take back all marks" also takes back an account's `correct` verdicts, or shows them, so a hostile approval is found as fast as a false report (`card_marks.rs`)
 - [ ] (st1d) `focus` shows from as many games on as make it as sure as the other axes (halves of 10 games agree in 64%, of 20 in 81%; all show from 5 on, `GAMES_FOR_A_STYLE`)
 - [ ] (pg2) Import takes the address of a public Moxfield or Archidekt deck (`deck_import.rs`, `ImportDialog.tsx`)
-- [ ] (rp1a) The boss fights played before v0.2.114 have a film: the code of v0.2.113, run once on a copy of their logs, writes pages that are brought to today's format (`docs/replays.md`, Games without a film)
 - [ ] (im2) The Arena and MTGO parsers are verified against exports of the clients themselves, with a companion; the fixtures come from Moxfield's menu
 
 ## Not placed yet
 
+- [ ] (ai66a) Very Hard with the rules for whom to attack (113 to 116) wins and outlasts at 50% or more on the full live clock over 100 pod deals (`examples/aim_watch`)
+- [ ] (ai66b) Normal aims by the chance to win without outlasting fewer opponents (`threat::aim_worth`)
+- [ ] (ai66c) Hard and Very Hard counter the leader's bomb and fly over the leader's giants at every budget (`counter_the_leaders_bomb`, `fly_over_the_leaders_giants`, `remove_the_leaders_threat`)
 - [ ] (ch3) The site has a KLIPY key for production, whose limit fits an evening of several tables (`docs/chat.md`, GIFs)
 - [ ] (ch4) A guest who signs in takes their favourite GIFs into the account
 - [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part
