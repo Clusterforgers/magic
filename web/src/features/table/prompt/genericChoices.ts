@@ -188,7 +188,7 @@ export function genericChoices(kind: DecisionKind, words: GenericWords): Generic
     }
   }
   if ('ChooseName' in kind) {
-    return some(pick('none', 'Name no card', { ChooseName: '' }))
+    return some(pick('any', 'Name Storm Crow', { ChooseName: 'Storm Crow' }))
   }
   if ('DivideAmount' in kind) {
     const { total, among, can_cancel: cancel, aimed } = kind.DivideAmount

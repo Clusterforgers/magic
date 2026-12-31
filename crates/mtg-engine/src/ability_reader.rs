@@ -335,7 +335,7 @@ thread_local! {
 
 /// The abilities `keyword` adds (`KeywordRules::adds_abilities`): they depend on the keyword alone, so each keyword's
 /// are built once per thread.
-pub(crate) fn added_by(keyword: &Keyword) -> Rc<[Arc<Ability>]> {
+pub fn added_by(keyword: &Keyword) -> Rc<[Arc<Ability>]> {
     if let Some(known) = ADDED.with_borrow(|known| known.get(keyword).cloned()) {
         return known;
     }

@@ -404,8 +404,8 @@ pub fn delayed_words(
         .or_else(|| mtg_cards::read::plain_trigger(ability, "this permanent").map(of_its_kind))
 }
 
-/// The delayed trigger a keyword of its own sets up, in the words of the keyword's reminder: warp (CR 702.185a) and
-/// earthbend (CR 701.65a).
+/// The delayed trigger a keyword of its own sets up, in the words of the keyword's reminder: warp (CR 702.185a),
+/// decayed and earthbend (CR 701.65a).
 fn keyword_later(ability: &Ability) -> Option<String> {
     let Ability::Triggered { when, effects, .. } = ability else {
         return None;
@@ -425,6 +425,27 @@ fn keyword_later(ability: &Ability) -> Option<String> {
         ) if name == "warped" => Some(
             "Exile this permanent at the beginning of the next end step, then you may cast it from exile on a later turn."
                 .to_owned(),
+        ),
+        // Decayed (CR 702.147a) and "sacrifice it at the beginning of the next cleanup step" of a card with flash.
+        (
+            TriggerPattern::StepBegins {
+                step: step @ (Step::EndCombat | Step::Cleanup),
+                ..
+            },
+            [
+                Effect::Sacrifice {
+                    who: Ref::ControllerOf(of),
+                    filter,
+                    ..
+                },
+            ],
+        ) if matches!(filter.0.as_slice(), [Pred::Is(what)] if *what == **of) => Some(
+            if *step == Step::EndCombat {
+                "At end of combat, sacrifice this permanent."
+            } else {
+                "At the beginning of the next cleanup step, sacrifice this permanent."
+            }
+            .to_owned(),
         ),
         (
             TriggerPattern::AnyOf(ways),

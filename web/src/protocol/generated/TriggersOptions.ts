@@ -6,6 +6,6 @@ import type { TriggerEntry } from "./TriggerEntry";
  */
 export type TriggersOptions = { 
 /**
- * The triggers of one controller, in the order they triggered.
+ * The triggers of one player, or of a team that shares its turns, in the order they triggered.
  */
 triggers: Array<TriggerEntry>, };

@@ -196,15 +196,9 @@ fn cost_item_typed(ctx: &Ctx, item: &CostItem) -> String {
     }
 }
 
-/// "your upkeep", "combat on your turn": the moment a step of the turn begins.
-fn step_text(ctx: &Ctx, step: TurnStep, whose: &Ref) -> String {
-    // "the upkeep of the controller of ...": a long owner stands after the step.
-    let after = matches!(
-        whose,
-        Ref::ControllerOf(_) | Ref::OwnerOf(_) | Ref::AttachedPlayer
-    );
-    let owner = phrase::whose(ctx, whose);
-    let name = match step {
+/// "precombat main phase": a step or phase of the turn by its name.
+pub(super) const fn step_name(step: TurnStep) -> &'static str {
+    match step {
         TurnStep::Untap => "untap step",
         TurnStep::Upkeep => "upkeep",
         TurnStep::Draw => "draw step",
@@ -213,22 +207,28 @@ fn step_text(ctx: &Ctx, step: TurnStep, whose: &Ref) -> String {
         TurnStep::SecondMain => "second main phase",
         TurnStep::End => "end step",
         TurnStep::Cleanup => "cleanup step",
-        TurnStep::BeginCombat => {
-            return format!(
-                "combat on {} turn",
-                if whose.is_you() {
-                    "your".to_owned()
-                } else {
-                    owner
-                }
-            );
-        }
+        TurnStep::BeginCombat => "beginning of combat step",
         TurnStep::DeclareAttackers => "declare attackers step",
         TurnStep::DeclareBlockers => "declare blockers step",
         TurnStep::FirstStrikeDamage => "first-strike damage step",
         TurnStep::CombatDamage => "combat damage step",
         TurnStep::EndCombat => "end of combat step",
-    };
+    }
+}
+
+/// "your upkeep", "combat on your turn": the moment a step of the turn begins.
+fn step_text(ctx: &Ctx, step: TurnStep, whose: &Ref) -> String {
+    // "the upkeep of the controller of ...": a long owner stands after the step.
+    let after = matches!(
+        whose,
+        Ref::ControllerOf(_) | Ref::OwnerOf(_) | Ref::AttachedPlayer
+    );
+    let owner = phrase::whose(ctx, whose);
+    if step == TurnStep::BeginCombat {
+        let owner = if whose.is_you() { "your" } else { &owner };
+        return format!("combat on {owner} turn");
+    }
+    let name = step_name(step);
     if after {
         return format!("the {name} of {}", phrase::who(ctx, whose));
     }

@@ -735,7 +735,7 @@ pub use chapters::block as chapter_block;
 pub use class::block as class_block;
 pub(crate) use clread14_stands_for::clread14_alone;
 pub use clx_toward::{Reach as ClxReach, clx_says, clx_walk};
-pub use costs::text as render_cost;
+pub use costs::{text as render_cost, text_from as render_cost_from};
 pub use cza_pairs::{cza_calls_itself_that, cza_pair_says};
 pub use czc_words::czc_try_words;
 pub use e15f_words::block as word_block;

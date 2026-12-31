@@ -77,10 +77,7 @@ fn table_words(scope: &Scope<'_>, words: &str) -> Option<String> {
     point("the triggering player", &Ref::TriggeringPlayer);
     point("what was paid", &Ref::Paid);
     for index in (0..MOST_TARGETS).rev() {
-        point(
-            &format!("target {}", u16::from(index) + 1),
-            &Ref::Target(index),
-        );
+        point(&mtg_cards::read::nth_target(index), &Ref::Target(index));
     }
     Some(said.replace("it's ", "its ").replace("they's ", "their "))
 }

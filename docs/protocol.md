@@ -176,8 +176,10 @@ How the words are made:
 - A choice says what it pays for or is kept for (`question.rs`).
   - The cards of a cost: "Sacrifice a creature to cast Fling.", or the first sentence of the ability it pays for ("Tap another untapped creature you control to put charge counters equal to its power on Adagia."); "to use the ability of X" where that says too little.
   - What the card keeps as it enters or resolves, a type, a color, a name, a player, an X: the sentence of the card that reads it ("Choose a creature type: other creatures you control of the chosen type get +1/+1.").
-  - A price of entering untapped: "Pay 2 life so that Steam Vents enters untapped?", whose No is "Enter tapped". A list of deeds: "Choose what Elspeth Conquers Death does.".
-- The abilities a keyword or the frame gives, on no line of the card, have the words of `frame_words.rs` (champion, warp, a defeated Siege, station, partner with). An ability a line makes as it resolves ("When you do, ...") has the words of its sentence (`PrintedLines::of`).
+  - A price of entering untapped: "Pay 2 life so that Steam Vents enters untapped?", whose No is "Enter tapped". A list of deeds: "Choose what Elspeth Conquers Death does.". A process that opens with a payment: "Pay {B} to repeat this process?".
+- The abilities a keyword or the frame gives, on no line of the card, have the words of `frame_words.rs` (champion, warp, a defeated Siege, station, partner with) or, for the triggers a keyword adds, of its reminder text (`keyword_words.rs`: cascade, mentor, replicate, persist). An ability a line makes as it resolves ("When you do, ...") has the words of its sentence (`PrintedLines::of`).
+- A "you may" is asked in the writer's words, else in the printed line, else in words made from its effects; asked of another player it speaks to that player ("Have seat 1 draw a card?"), and "unless" asks for the deed that prevents the rest ("Sacrifice that artifact?").
+- A delayed trigger has the sentence of the line that sets it up (`PrintedLines::later`), also when an activated ability, a mode or a die result does.
 - A line of a card without the writer's words shows the printed line it was compiled from (`CardDefinition.printed_line`, `printed_mode`), which two rules may share ("enters or dies", the chapters "I, II"); a line with neither has `unworded` and says "Use its ability.", never its place.
 
 ### Costs and choices

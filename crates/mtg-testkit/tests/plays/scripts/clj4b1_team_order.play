@@ -1,0 +1,42 @@
+=== a team's upkeep: the abilities of the two members go on the stack in one order, the partner's below
+players 4
+teams two_headed_giant
+bf 0 Phyrexian Arena
+bf 1 Bitterblossom
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+lib 3 Forest*5
+at 4 2 End
+do
+until 5.Upkeep
+ask order-triggers 0
+order 1,0
+stack 2
+resolve
+size hand 0 1
+stack 1
+resolve
+count 1 Faerie Rogue 1
+stack 0
+=== a team's upkeep: the partner's ability on top resolves first
+players 4
+teams two_headed_giant
+bf 0 Phyrexian Arena
+bf 1 Bitterblossom
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+lib 3 Forest*5
+at 4 2 End
+do
+until 5.Upkeep
+ask order-triggers 0
+order 0,1
+stack 2
+resolve
+size hand 0 0
+count 1 Faerie Rogue 1
+resolve
+size hand 0 1
+stack 0

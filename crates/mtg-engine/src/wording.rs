@@ -294,7 +294,10 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
             {
                 nouns.push(any_of_noun(any, nonland_said));
             }
-            Pred::AnyOf(any) => nouns.extend(on_the_stack(any)),
+            Pred::AnyOf(any) if on_the_stack(any).is_some() => nouns.extend(on_the_stack(any)),
+            Pred::AnyOf(any) => adjectives.extend(either_word(any)),
+            Pred::SingleTarget => tail.push("with a single target".to_owned()),
+            Pred::Not(inner) => tail.extend(without(inner)),
             _ => {}
         }
     }
@@ -408,8 +411,44 @@ fn negated(inner: &Pred) -> Option<String> {
     match inner {
         Pred::Color(color) => Some(format!("non{}", lower(color))),
         Pred::Type(card_type) => Some(format!("non{}", lower(card_type))),
+        Pred::Supertype(supertype) => Some(format!("non{}", lower(supertype))),
+        Pred::Subtype(subtype) => Some(format!("non-{}", subtype.0)),
+        Pred::Token => Some("nontoken".to_owned()),
+        Pred::Attacking => Some("nonattacking".to_owned()),
         _ => None,
     }
+}
+
+/// "without flying": the end of a phrase for a keyword or a counter something must not have.
+fn without(inner: &Pred) -> Option<String> {
+    match inner {
+        Pred::HasKeyword(keyword) => {
+            Some(format!("without {}", keyword.shown_name().to_lowercase()))
+        }
+        Pred::HasKeywordNamed(name) => Some(format!("without {}", name.to_lowercase())),
+        Pred::HasAnyCounter => Some("without counters on it".to_owned()),
+        Pred::OwnedBy(Ref::You) => Some("you don't own".to_owned()),
+        _ => None,
+    }
+}
+
+/// "attacking or blocking", "white or black": a list of what a word before the noun says; `None` when it holds anything else.
+fn either_word(any: &[Pred]) -> Option<String> {
+    let words: Vec<String> = any
+        .iter()
+        .map(|pred| match pred {
+            Pred::Attacking => Some("attacking".to_owned()),
+            Pred::Blocking => Some("blocking".to_owned()),
+            Pred::Blocked => Some("blocked".to_owned()),
+            Pred::Unblocked => Some("unblocked".to_owned()),
+            Pred::Color(color) => Some(lower(color)),
+            Pred::Colorless => Some("colorless".to_owned()),
+            Pred::Supertype(supertype) => Some(lower(supertype)),
+            Pred::Not(inner) => negated(inner),
+            state => state_word(state).map(str::to_owned),
+        })
+        .collect::<Option<_>>()?;
+    Some(listed_or(&words))
 }
 
 /// The noun of a phrase: "permanent" for the source itself, "card" or "permanent" with no noun, and the nouns, with
@@ -525,6 +564,7 @@ pub(crate) fn target_zone(what: &Targetable) -> TargetZone {
         for pred in &selector.0 {
             match pred {
                 Pred::Spell | Pred::Ability(_) => return TargetZone::Stack,
+                Pred::AnyOf(any) if on_the_stack(any).is_some() => return TargetZone::Stack,
                 Pred::In(kind) => {
                     return match kind {
                         ZoneKind::Battlefield => TargetZone::Battlefield,
@@ -641,13 +681,27 @@ fn spec_words(spec: &TargetSpec) -> String {
     if spec.bounds == Bounds::exactly(&Amount::X) {
         return format!("X {}", several(&head));
     }
-    let (min, max) = (spec.bounds.fixed_min().unwrap_or(0), &spec.bounds.max);
-    match max {
+    // Of a number that hangs on something ("if this spell was kicked"), the one that asks for a target.
+    let asked = |amount: &Amount| match amount {
+        Amount::When {
+            then, otherwise, ..
+        } => match (&**then, &**otherwise) {
+            (Amount::Fixed(0), some @ Amount::Fixed(_))
+            | (some @ Amount::Fixed(_), Amount::Fixed(0)) => some.clone(),
+            _ => amount.clone(),
+        },
+        _ => amount.clone(),
+    };
+    let min = match asked(&spec.bounds.min) {
+        Amount::Fixed(min) => u32::try_from(min).unwrap_or(0),
+        _ => 0,
+    };
+    match spec.bounds.max.as_ref().map(asked) {
         Some(Amount::Fixed(1)) if min == 1 => one(&head),
         Some(Amount::Fixed(1)) => {
             format!("up to one {}", one(&head).replace("any target", "target"))
         }
-        Some(Amount::Fixed(n)) if i64::from(min) == i64::from(*n) => {
+        Some(Amount::Fixed(n)) if i64::from(min) == i64::from(n) => {
             format!("{n} {}", several(&head))
         }
         Some(Amount::Fixed(n)) if min == 0 => format!("up to {n} {}", several(&head)),
@@ -2528,6 +2582,45 @@ mod tests {
     #[case::no_words(r#"{"Bound":"x"}"#, "Vote for one.")]
     fn a_vote_says_what_is_voted_for(#[case] from: &str, #[case] expected: &str) {
         assert_eq!(vote(&serde_json::from_str(from).unwrap()), expected);
+    }
+
+    #[rstest]
+    #[case::attacking_or_blocking(
+        r#"[{"Type":"Creature"},{"AnyOf":["Attacking","Blocking"]}]"#,
+        "attacking or blocking creature"
+    )]
+    #[case::two_colors(
+        r#"[{"Type":"Creature"},{"AnyOf":[{"Color":"White"},{"Color":"Black"}]}]"#,
+        "white or black creature"
+    )]
+    #[case::nonbasic(r#"[{"Type":"Land"},{"Not":{"Supertype":"Basic"}}]"#, "nonbasic land")]
+    #[case::nontoken(r#"[{"Type":"Creature"},{"Not":"Token"}]"#, "nontoken creature")]
+    #[case::of_no_type(
+        r#"[{"Type":"Creature"},{"Not":{"Subtype":"Human"}}]"#,
+        "non-Human creature"
+    )]
+    #[case::without_a_keyword(
+        r#"[{"Type":"Creature"},{"Not":{"HasKeyword":"Flying"}}]"#,
+        "creature without flying"
+    )]
+    fn a_target_says_every_quality_it_needs(#[case] what: &str, #[case] expected: &str) {
+        let asked = target(&format!(r#"{{"what":{{"Object":{what}}}}}"#));
+        assert!(asked.ends_with(&format!("target {expected}")), "{asked}");
+    }
+
+    /// The target of a kicked spell is one, not "any number of" ("if this spell was kicked, instead ...").
+    #[rstest]
+    #[case::unless_kicked(0, 1)]
+    #[case::when_kicked(1, 0)]
+    fn a_target_that_hangs_on_the_kicker_is_one(#[case] then: u32, #[case] otherwise: u32) {
+        let count =
+            format!(r#"{{"When":{{"condition":"Kicked","then":{then},"otherwise":{otherwise}}}}}"#);
+        assert_eq!(
+            target(&format!(
+                r#"{{"what":{{"Object":[{{"Type":"Creature"}}]}},"bounds":{{"min":{count},"max":{count}}}}}"#
+            )),
+            target(r#"{"what":{"Object":[{"Type":"Creature"}]}}"#)
+        );
     }
 
     #[rstest]

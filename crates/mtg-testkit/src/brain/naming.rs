@@ -36,7 +36,7 @@ fn nameable(seen: &Seen<'_>, options: &NameOptions, id: ObjectId) -> bool {
 }
 
 /// The card name the seat chooses: the opposing permanent that threatens most, else a card in an opponent's graveyard,
-/// a card just looked at, or its own; empty only when it sees no card it may name.
+/// a card just looked at, or its own; a card nobody plays only when it sees no card it may name.
 pub fn card_name(seen: &Seen<'_>, options: &NameOptions) -> String {
     if let Some(name) = super::combo::going::name(seen, options) {
         return name;
@@ -67,7 +67,7 @@ pub fn card_name(seen: &Seen<'_>, options: &NameOptions) -> String {
         .chain(own_cards(seen))
         .filter(|id| nameable(seen, options, *id))
         .max_by_key(|id| seen.mana_value(*id))
-        .map_or_default(name)
+        .map_or_else(|| options.kinds.absent().0, name)
 }
 
 /// The name most cards of the seat's hand share.

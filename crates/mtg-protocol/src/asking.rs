@@ -11,6 +11,7 @@ use mtg_cards::effect::{Destination, Effect, branches};
 use mtg_cards::frame_words::frame_words;
 use mtg_cards::modify::GameRule;
 use mtg_cards::read::plain_words;
+use mtg_cards::refs::Ref;
 use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -605,6 +606,11 @@ impl AskingView {
         let chosen = self
             .stack
             .and_then(|stack| chosen_names(state, decision.player, stack));
+        let you = if controller == decision.player {
+            "you".to_owned()
+        } else {
+            format!("seat {}", controller.index() + 1)
+        };
         question::question(
             &decision.kind,
             &question::Asked {
@@ -615,6 +621,7 @@ impl AskingView {
                 clause: self.clause,
                 name: &self.name,
                 own: controller == decision.player,
+                you: &you,
                 effects: effects.unwrap_or_default(),
                 later: at.as_ref().map_or_else(Vec::new, |at| match &at.part {
                     AskedPart::Effect(path) => run_later(at.rules.effects(), path),
@@ -637,7 +644,11 @@ impl AskingView {
                 let AskedPart::Effect(path) = &at.part else {
                     return None;
                 };
-                offered(&at.rules, path, &self.name)
+                // The writer may leave out what the printed line asks.
+                let card = state.object(self.stack?)?.card();
+                card.printed_line(&at.rules)
+                    .and_then(|line| may_told(&line.text, &at.rules, path, &self.name, &you))
+                    .or_else(|| offered(&at.rules, path, &self.name))
             }
             _ => None,
         })
@@ -922,6 +933,7 @@ pub fn target_question(
             clause,
             name: &card.name,
             own: true,
+            you: "you",
             chosen: None,
             effects: &[],
             later: Vec::new(),
@@ -932,29 +944,42 @@ pub fn target_question(
 /// The question of the "you may" at `path` of `rules`, an ability of `card`, whose words the engine lacks; `None` where the
 /// page can only ask in general words.
 pub fn may_question(card: &CardDefinition, rules: &Ability, path: &[usize]) -> Option<String> {
-    let text = rules_words_of(rules)
-        .map(|words| named(&words, &card.name))
-        .or_else(|| Some(card.printed_line(rules)?.text.clone()))?;
     if let Some((question, ..)) =
         effects_from(rules.effects(), path).and_then(|effects| question::piles(effects, true))
     {
         return Some(question);
     }
-    let clause = clause_asked(rules, AskedPlace::Effect(path), &card.name, &text).map_or_else(
-        || clause_of(&text, Question::May("")).or_else(|| paired_may(&text, rules, path)),
-        |span| utf16_span(&text, span.start, span.end),
+    let own = matches!(
+        effects_from(rules.effects(), path)?.first()?,
+        Effect::May { who: Ref::You, .. }
+    );
+    let you = if own { "you" } else { "seat 1" };
+    let written = rules_words_of(rules).map(|words| named(&words, &card.name));
+    let printed = || Some(card.printed_line(rules)?.text.clone());
+    written
+        .and_then(|text| may_told(&text, rules, path, &card.name, you))
+        .or_else(|| may_told(&printed()?, rules, path, &card.name, you))
+        .or_else(|| offered(rules, path, &card.name))
+}
+
+/// The question of the "may" at `path` of `rules` in the words `text` of its card, `you` being who that is for the seat that
+/// answers: "you" itself, else its name ("seat 2").
+fn may_told(text: &str, rules: &Ability, path: &[usize], name: &str, you: &str) -> Option<String> {
+    let clause = clause_asked(rules, AskedPlace::Effect(path), name, text).map_or_else(
+        || clause_of_may(text, "", rules, path),
+        |span| utf16_span(text, span.start, span.end),
     );
     question::may_question(&question::Asked {
         pays: None,
-        text: Some(&text),
+        text: Some(text),
         clause,
-        name: &card.name,
-        own: true,
+        name,
+        own: you == "you",
+        you,
         chosen: None,
         effects: &[],
         later: Vec::new(),
     })
-    .or_else(|| offered(rules, path, &card.name))
 }
 
 /// The question of the "may" at `path` of `rules` whose card has no sentence for it alone, from what its effects do.
@@ -1129,14 +1154,26 @@ fn marked(
         };
         clause_asked(&asked.rules, place, name, text)
     });
-    let one_of_several = || match (question, asked.map(|asked| (&asked.rules, &asked.part))) {
-        (Question::May(_), Some((rules, AskedPart::Effect(path)))) => paired_may(text, rules, path),
-        _ => None,
-    };
-    match placed {
-        Some(span) => utf16_span(text, span.start, span.end),
-        None => clause_of(text, question).or_else(one_of_several),
+    if let Some(span) = placed {
+        return utf16_span(text, span.start, span.end);
     }
+    match (question, asked.map(|asked| (&asked.rules, &asked.part))) {
+        (Question::May(said), Some((rules, AskedPart::Effect(path)))) => {
+            clause_of_may(text, said, rules, path)
+        }
+        _ => clause_of(text, question),
+    }
+}
+
+/// The clause of `text` the "may" at `path` of `rules` asks about, `said` being the words the question has; one asked of
+/// another player is no "you may" of the text.
+fn clause_of_may(text: &str, said: &str, rules: &Ability, path: &[usize]) -> Option<(u32, u32)> {
+    let offer = effects_from(rules.effects(), path).and_then(<[Effect]>::first);
+    let another = matches!(offer, Some(Effect::May { who, .. }) if *who != Ref::You);
+    (!another || !said.is_empty())
+        .then(|| clause_of(text, Question::May(said)))
+        .flatten()
+        .or_else(|| paired_may(text, rules, path))
 }
 
 /// The sentence of the "may" at `path` of `rules` in `text`, whose others are as many as `rules` has besides it: each
@@ -1179,13 +1216,16 @@ fn paired_may(text: &str, rules: &Ability, path: &[usize]) -> Option<(u32, u32)>
     let at = if mays.len() == found.len() {
         *mays.get(place)?
     } else {
-        let verbs = |path: &[usize]| offer_verbs(rules, path);
-        let own = verbs(path);
-        let alike = |other: &&Vec<usize>| verbs(other).iter().any(|verb| own.contains(verb));
-        if found.iter().filter(alike).count() != 1 {
-            return None;
-        }
-        same_verb(text, &mays, own)?
+        let ways = |path: &[usize]| offer_verbs(rules, path);
+        ways(path).into_iter().find_map(|own| {
+            let alike = |other: &&Vec<usize>| {
+                let all = ways(other).concat();
+                all.iter().any(|verb| own.contains(verb))
+            };
+            (found.iter().filter(alike).count() == 1)
+                .then(|| same_verb(text, &mays, own))
+                .flatten()
+        })?
     };
     // From the one who may on: "you", else the whole clause, which names them.
     let from = text[..at]
@@ -1214,12 +1254,27 @@ fn same_verb(text: &str, mays: &[usize], verbs: &[&str]) -> Option<usize> {
     fits.next().is_none().then_some(*at)
 }
 
-/// The verbs a card may offer the first thing with that the "may" at `path` of `rules` does.
-fn offer_verbs(rules: &Ability, path: &[usize]) -> &'static [&'static str] {
-    match effects_from(rules.effects(), path).and_then(<[Effect]>::first) {
-        Some(Effect::May { effects, .. }) => effects.first().map_or(&[], verbs),
-        _ => &[],
+/// The verbs a card may offer with what the "may" at `path` of `rules` does, the likeliest first: what is done with the one
+/// chosen ("you may attach it to a creature you control"), then the choice.
+fn offer_verbs(rules: &Ability, path: &[usize]) -> Vec<&'static [&'static str]> {
+    fn ways(effects: &[Effect], found: &mut Vec<&'static [&'static str]>) {
+        match effects.first() {
+            Some(Effect::If { then, .. }) => ways(then, found),
+            Some(choice @ Effect::Choose { .. }) => {
+                ways(&effects[1..], found);
+                found.push(verbs(choice));
+            }
+            Some(first) => found.push(verbs(first)),
+            None => {}
+        }
     }
+    let mut found = Vec::new();
+    if let Some(Effect::May { effects, .. }) =
+        effects_from(rules.effects(), path).and_then(<[Effect]>::first)
+    {
+        ways(effects, &mut found);
+    }
+    found
 }
 
 /// The verbs a card offers `effect` with.
@@ -1228,6 +1283,7 @@ fn verbs(effect: &Effect) -> &'static [&'static str] {
         Effect::Attach { .. } => &["attach"],
         Effect::Choose { .. } => &["choose", "return", "copy", "gain", "cast", "remove"],
         Effect::Continuous { .. } => &["have", "gain"],
+        Effect::CopyCard { .. } => &["copy"],
         Effect::CreateToken { .. } => &["create"],
         Effect::Draw { .. } => &["draw"],
         Effect::Exile { .. } => &["exile"],

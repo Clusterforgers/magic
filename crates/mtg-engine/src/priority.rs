@@ -517,7 +517,7 @@ pub(crate) fn activation(
                     &sources,
                 )
             } else {
-                crate::why::mana(mana.clone(), seat.mana(), &sources, 0)
+                crate::why::mana(mana.clone(), seat.mana(), &sources, 0, &spend)
             };
             return Hindered(Unplayable::Mana, Some(why));
         }
@@ -616,9 +616,10 @@ fn x_short(
     let mana = rul5_mana_at(state, player, (object, address, rules), price, least);
     let mut sources = at.sources(state, player, object.id());
     r5506_leave_to_parts(&mut sources, at.parts.iter(), &claimed);
+    let spend = &Spend::for_ability(state, object.id(), at.x > 0).of_ability(state, address, rules);
     let why = match short {
-        Short::Least => crate::why::least_x(least, Some((mana, seat.mana(), &sources))),
-        Short::Fixed => crate::why::mana(mana, seat.mana(), &sources, 0),
+        Short::Least => crate::why::least_x(least, Some((mana, seat.mana(), &sources, spend))),
+        Short::Fixed => crate::why::mana(mana, seat.mana(), &sources, 0, spend),
     };
     Activation::Hindered(Unplayable::Mana, Some(why))
 }
@@ -710,7 +711,7 @@ fn loyalty_mana_short(
     let mana = rul5_spent_as(state, player, spend_as, mana);
     let life = crate::r4707_pay_costs::r4707_phyrexian_life(state, player, seat.life());
     (!can_afford(&mana, seat.mana(), &sources, life, &spend))
-        .then(|| crate::why::mana(mana, seat.mana(), &sources, 0))
+        .then(|| crate::why::mana(mana, seat.mana(), &sources, 0, &spend))
 }
 
 /// The mana of the total cost of the ability with `x` announced: the X first, then what cost modifiers change (CR 601.2f).

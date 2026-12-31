@@ -219,6 +219,8 @@ pub(crate) fn w11d_sba(state: &GameState) -> Vec<Event> {
         .w11d
         .at
         .iter()
+        // The dungeon of a player who left the game left with them (CR 800.4a).
+        .filter(|(player, _)| state.is_alive(**player))
         .filter(|(_, marker)| {
             w11d_dungeon_at(marker.dungeon)
                 .and_then(|dungeon| dungeon.rooms.get(usize::from(marker.room)))

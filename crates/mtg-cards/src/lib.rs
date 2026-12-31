@@ -29,6 +29,7 @@ pub mod frame_words;
 pub mod generated;
 pub(crate) mod identity;
 pub mod keyword;
+pub mod keyword_words;
 mod library_moves;
 pub mod load;
 pub mod macros;

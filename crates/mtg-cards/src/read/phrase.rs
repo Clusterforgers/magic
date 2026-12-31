@@ -120,7 +120,7 @@ pub(super) fn who(ctx: &Ctx, reference: &Ref) -> String {
         Ref::Monarch => "the monarch".to_owned(),
         Ref::Spotlit => "the hero in the spotlight".to_owned(),
         Ref::Chosen => "the chosen object".to_owned(),
-        Ref::Promised => "the promised object".to_owned(),
+        Ref::Promised => "the opponent you promised a gift".to_owned(),
         Ref::R4700OtherChosen => "the other chosen player".to_owned(),
         Ref::R110Seat(seat) => format!("the player in seat {seat}"),
         Ref::R6112FixedPlayer(inner) => who(ctx, inner),
@@ -234,11 +234,22 @@ pub(super) fn whose(ctx: &Ctx, reference: &Ref) -> String {
     }
 }
 
-/// The target the n-th specification asks for, "target 1" when the ability has no such specification.
+/// What a target is called where nothing says what it is: "the target", "the second target".
+pub fn nth_target(index: u8) -> String {
+    match index {
+        0 => "the target".to_owned(),
+        1 => "the second target".to_owned(),
+        2 => "the third target".to_owned(),
+        _ => format!("target {}", u16::from(index) + 1),
+    }
+}
+
+/// The target the n-th specification asks for, "the target" when the ability has no such specification.
 fn target(ctx: &Ctx, index: u8) -> String {
     match ctx.targets.get(usize::from(index)) {
         Some(spec) if ctx.depth < 3 => spec_text(&ctx.deeper(), spec),
-        _ => format!("target {}", u16::from(index) + 1),
+        // A delayed ability names the targets of the one that set it up, which it doesn't hold.
+        _ => nth_target(index),
     }
 }
 
@@ -631,11 +642,9 @@ fn part(ctx: &Ctx, pred: &Pred) -> Part {
             "with a name originally printed in the {} expansion",
             set.title()
         )),
-        Pred::Compare { stat, op, to } => Part::After(format!(
-            "with {} {}",
-            stat_text(*stat),
-            limit(*op, &amount(ctx, to))
-        )),
+        Pred::Compare { stat, op, to } => {
+            Part::After(format!("with {}", compared(ctx, *stat, *op, to)))
+        }
         Pred::SharesName(of) => Part::After(format!("with the same name as {}", who(ctx, of))),
         Pred::AttackingPlayerOrPlaneswalker(Ref::You) => {
             Part::After("attacking you or a planeswalker you control".to_owned())
@@ -705,7 +714,7 @@ pub(super) fn zone_text(zone: ZoneKind) -> &'static str {
 }
 
 /// A kind of counter as words.
-pub(super) fn counter_text(counter: &CounterKind) -> String {
+pub(crate) fn counter_text(counter: &CounterKind) -> String {
     match counter {
         CounterKind::PlusOnePlusOne => "+1/+1".to_owned(),
         CounterKind::MinusOneMinusOne => "-1/-1".to_owned(),
@@ -750,6 +759,11 @@ fn stat_text(stat: StatKind) -> &'static str {
         StatKind::R6500StationValue => "power it stations with",
         StatKind::R112ModesChosen => "number of times a mode was chosen",
     }
+}
+
+/// "mana value 4 or less": a characteristic within a bound.
+pub(super) fn compared(ctx: &Ctx, stat: StatKind, op: Cmp, to: &Amount) -> String {
+    format!("{} {}", stat_text(stat), limit(op, &amount(ctx, to)))
 }
 
 /// "2 or less", "at most the number of Islands you control": a bound on a value, as a selector says it.

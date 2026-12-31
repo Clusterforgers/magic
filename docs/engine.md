@@ -228,7 +228,7 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 
 Each reason carries a detail (`Why`, `why.rs`) read off the check that decided it, so the two never disagree.
 
-- `Target` is the first target specification short of legal targets; `Mana` compares the total after modifiers, commander tax included, with the pool plus one use of each source; `ForbiddenBy` is the first prohibition in force, named while its source is public. The rustdoc of `Why` has the rest.
+- `Target` is the first target specification short of legal targets; `Mana` compares the total after modifiers, commander tax included, with the pool plus one use of each source, counting only mana this payment may use; `ForbiddenBy` is the first prohibition in force, named while its source is public. The words of a missing target say every quality and the zone it is looked for in (`wording.rs`). The rustdoc of `Why` has the rest.
 - A play the offer leaves out is refused with `IllegalAnswer::Refused(Refusal)` carrying that reason; anything else is `NotOffered`.
 - `AnnouncementRewound.why` is read off the step that rewound a play (`announce/rewound.rs`); `activated` marks an activation.
 

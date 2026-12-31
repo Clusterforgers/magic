@@ -1,0 +1,45 @@
+{
+  "oracle_id": "bd940cab-d23a-44bf-ab96-8aa1dcd3f0ff",
+  "name": "Scion of Darkness",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Scion of Darkness",
+      "oracle_fingerprint": "9125771d57f099692eb8426a3592208f",
+      "abilities": [
+        { "Keyword": "Trample" },
+        {
+          "Triggered": {
+            "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    { "Type": "Creature" },
+                    { "In": "Graveyard" },
+                    { "OwnedBy": "Triggering" }
+                  ]
+                }
+              }
+            ],
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "Move": {
+                        "what": { "Target": 0 },
+                        "to": { "Battlefield": { "under": "You" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        { "Keyword": { "Cycling": "{3}" } }
+      ]
+    }
+  ]
+}

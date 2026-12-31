@@ -151,7 +151,7 @@ node web/bench/asks-kinds.mjs words.jsonl [--list "names nothing"]
 
 `question_words asks-of <out> <card>...` asks the same of named cards, and `question_words say <card>...` prints the words of their "you may", options, triggers and delayed triggers.
 
-The same example counts without a page: `question_words lines` the lines and target questions of every corpus card and draft that are not in the card's words, `question_words triggers` the triggers a player orders without a word of what they do, `question_words options` the options offered by their place and the "you may" without a question, `question_words later` the delayed triggers without a sentence of the card or without words, `question_words games <every nth card> <seconds>` the questions of seeded games that say no more than that something is chosen. A card's own "Choose target creature." counts as such a question.
+The same example counts without a page: `question_words lines` the lines and target questions of every corpus card and draft that are not in the card's words, `question_words triggers` the triggers a player orders without a word of what they do, `question_words options` the options offered by their place and the "you may" without a question, `question_words later` the delayed triggers without a sentence of the card or without words, `question_words keywords` prints what every trigger a keyword adds says, `question_words games <every nth card> <seconds>` the questions of seeded games that say no more than that something is chosen. A card's own "Choose target creature." counts as such a question.
 
 ### How many questions a play asks
 

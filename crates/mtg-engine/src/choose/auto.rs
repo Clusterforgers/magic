@@ -99,6 +99,7 @@ mod tests {
             text: String::new(),
             cause: None,
             player: None,
+            controller: None,
             amount: None,
         };
         let options = TriggersOptions {

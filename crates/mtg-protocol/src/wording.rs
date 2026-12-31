@@ -2,7 +2,7 @@
 
 use mtg_cards::AbilityDef;
 use mtg_cards::ability::{Ability, LoyaltyCost};
-use mtg_cards::compile::render_cost;
+use mtg_cards::compile::{render_cost, render_cost_from};
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::keyword::Keyword;
 pub(crate) use mtg_cards::named::named;
@@ -113,8 +113,8 @@ pub fn activated_views(
             .unwrap_or_else(|| ActivatedView {
                 ability: None,
                 cost: match &*rules {
-                    Ability::Activated { cost, .. } => {
-                        render_cost(cost).map_or_default(|text| named(&text, name))
+                    Ability::Activated { cost, from, .. } => {
+                        render_cost_from(cost, *from).map_or_default(|text| named(&text, name))
                     }
                     _ => loyalty.map_or_default(loyalty_text),
                 },

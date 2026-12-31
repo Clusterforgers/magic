@@ -246,10 +246,10 @@ fn told(name: &str, next: &str) -> String {
 }
 
 #[rstest]
-#[case::hideaway("Watcher for Tomorrow", "Grizzly Bears", &["TRIGGERS: Watcher for Tomorrow", "“hideaway 4: Look at the top 4 cards"])]
-#[case::hideaway_of_a_land("Mosswort Bridge", "Grizzly Bears", &["TRIGGERS: Mosswort Bridge", "“hideaway 4: Look at the top 4 cards"])]
+#[case::hideaway("Watcher for Tomorrow", "Grizzly Bears", &["TRIGGERS: Watcher for Tomorrow", "“hideaway 4: Look at the top four cards"])]
+#[case::hideaway_of_a_land("Mosswort Bridge", "Grizzly Bears", &["TRIGGERS: Mosswort Bridge", "“hideaway 4: Look at the top four cards"])]
 #[case::partner_with("Rocksteady, Mutant Marauder", "Bebop, Skull & Crossbones", &["TRIGGERS: Rocksteady", "Target player may put", "yes-no"])]
-#[case::cascade("Bloodbraid Elf", "Grizzly Bears", &["TRIGGERS: Bloodbraid Elf", "“cascade”"])]
+#[case::cascade("Bloodbraid Elf", "Grizzly Bears", &["TRIGGERS: Bloodbraid Elf", "“cascade: Exile cards from the top"])]
 #[case::scry("Faerie Seer", "Grizzly Bears", &["TRIGGERS: Faerie Seer", "scry 2", "scries: on top"])]
 #[case::may("Affectionate Indrik", "Grizzly Bears", &["yes-no for Affectionate Indrik", "fight"])]
 #[case::may_draw("Arboreal Grazer", "Grizzly Bears", &["yes-no for Arboreal Grazer", "land"])]

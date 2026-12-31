@@ -2132,11 +2132,13 @@ pub(crate) fn why_as_is(
             };
             let helped = !help::offered(state, player, id, &[], None).is_empty();
             let any = AnyMana::of(state, player, id, SpendAs::Normal, helped);
+            let spend = Spend::for_spell(state, id, player, card.card().x_in_cost > 0);
             Some(crate::why::mana(
                 any.cost(&asked.into_inner().unwrap_or(cost)).into_owned(),
                 pool,
                 sources,
                 tax,
+                &any.spend(spend.cast_as(way.alternative)),
             ))
         }
         // The target no payable X leaves, a target of the spell's own, else the host of an Aura, bestowed or mutating

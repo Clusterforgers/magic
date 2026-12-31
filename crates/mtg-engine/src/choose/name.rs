@@ -1,6 +1,6 @@
 //! `ChooseName`: a player names a card (CR 201.3). Any card may be named, so the decision carries no list: the client
-//! searches the whole catalog itself and the answer is the name as text. An empty name names nothing, which is the
-//! answer of a seat that does not answer.
+//! searches the whole catalog itself and the answer is the name as text. A name is always given: for a seat that does not
+//! answer it is `NameKinds::absent`.
 
 use mtg_cards::CardDefinition;
 use mtg_cards::refs::{Pred, Selector};
@@ -111,6 +111,30 @@ impl NameKinds {
                 .any(|part| part.name == name && !self.fit(part))
     }
 
+    /// The name a seat that does not answer gives: a plain card nobody plays, of the kinds asked for.
+    pub fn absent(&self) -> NameChoice {
+        const PLAIN: [(&str, &[CardType]); 9] = [
+            ("Storm Crow", &[CardType::Creature]),
+            ("Jayemdae Tome", &[CardType::Artifact]),
+            ("Lifeforce", &[CardType::Enchantment]),
+            ("Healing Salve", &[CardType::Instant]),
+            ("Stone Rain", &[CardType::Sorcery]),
+            ("Remote Farm", &[CardType::Land]),
+            ("Jace Beleren", &[CardType::Planeswalker]),
+            ("Obsianus Golem", &[CardType::Artifact, CardType::Creature]),
+            ("Ancient Den", &[CardType::Artifact, CardType::Land]),
+        ];
+        let fits = |types: &[CardType]| {
+            self.is.iter().all(|kind| types.contains(kind))
+                && !self.isnt.iter().any(|kind| types.contains(kind))
+        };
+        let name = PLAIN
+            .iter()
+            .find(|(_, types)| fits(types))
+            .map_or("Storm Crow", |(name, _)| *name);
+        NameChoice(name.to_owned())
+    }
+
     /// The question for such a name: "Choose a nonbasic land card name."
     pub fn question(&self) -> String {
         if self.nonbasic && self.is.is_empty() {
@@ -145,14 +169,16 @@ impl NameKinds {
     }
 }
 
-/// The answer to a name decision: the card name, or nothing.
+/// The answer to a name decision: the card name.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct NameChoice(pub String);
 
-/// Whether the text can be a name: a single line of at most [`MAX_NAME_LEN`] characters.
+/// Whether the text can be a name: a single line of one to [`MAX_NAME_LEN`] characters.
 pub fn is_name(text: &str) -> bool {
-    text.chars().count() <= MAX_NAME_LEN && !text.chars().any(char::is_control)
+    !text.trim().is_empty()
+        && text.chars().count() <= MAX_NAME_LEN
+        && !text.chars().any(char::is_control)
 }
 
 /// Checks the answer; it is logged for the step that asked.
@@ -169,7 +195,7 @@ pub(crate) fn answer(player: PlayerId, choice: &NameChoice) -> Result<Outcome, E
 
 #[cfg(test)]
 mod tests {
-    //! Goal: what a selector says of the card named is kept (types it must and must not have, no basic one), asked in those words and judged on a card; and a name is accepted when it is one line within the length limit (empty for no name), is trimmed, and is logged as the chooser's answer; a control character or a name over the limit is refused.
+    //! Goal: what a selector says of the card named is kept (types it must and must not have, no basic one), asked in those words and judged on a card; and a name is accepted when it is one line within the length limit, is trimmed, and is logged as the chooser's answer; an empty name, a control character or a name over the limit is refused; the name of a seat that does not answer is of the kinds asked for.
     use rstest::rstest;
 
     use mtg_cards::load::parse_json;
@@ -207,6 +233,13 @@ mod tests {
     ) {
         let kinds = NameKinds::of(&parse_json("filter", filter).unwrap());
         assert_eq!(kinds.question(), question);
+        let absent = match kinds.absent().0.as_str() {
+            "Storm Crow" => "creature",
+            "Jayemdae Tome" => "artifact",
+            "Remote Farm" => "land",
+            other => panic!("{other}"),
+        };
+        assert!(fit.contains(&absent), "{absent}");
         let card = |word: &str| match word {
             "land" => of_types(&[CardType::Land], false),
             "basic" => of_types(&[CardType::Land], true),
@@ -225,7 +258,8 @@ mod tests {
     #[rstest]
     #[case::a_name("Llanowar Elves", Some("Llanowar Elves"))]
     #[case::trimmed("  Sol Ring ", Some("Sol Ring"))]
-    #[case::nothing("", Some(""))]
+    #[case::nothing("", None)]
+    #[case::only_spaces("  ", None)]
     #[case::a_split_card("Fire // Ice", Some("Fire // Ice"))]
     #[case::a_new_line("Sol\nRing", None)]
     #[case::too_long(&"x".repeat(MAX_NAME_LEN + 1), None)]

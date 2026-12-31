@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use mtg_cards::compile::compile;
-use mtg_cards::effect::Effect;
+use mtg_cards::effect::{Effect, branches};
 use mtg_cards::support::{Caps, PrintedCard, PrintedFace};
 use mtg_cards::{CardDefinition, assemble};
 use mtg_core::card::CardType;
@@ -12,6 +12,7 @@ use mtg_core::ids::PlayerId;
 use mtg_engine::choose::{CardsChoice, OptionChoice, Target, TargetChoice};
 use mtg_engine::zones::Zone;
 use mtg_engine::{Answer, DecisionKind};
+use mtg_protocol::asking::may_question;
 use mtg_protocol::{AskingView, ObjectView};
 use mtg_testkit::cards::{bear, forest, free_creature, island, mountain, swamp};
 use mtg_testkit::trigger_cards::{trigger, when};
@@ -458,4 +459,50 @@ fn a_choice_between_two_piles_names_the_opponents_part_and_shows_the_cards_of_ea
         split.iter().all(|card| first.cards.contains(card))
             || split.iter().all(|card| second.cards.contains(card))
     );
+}
+
+#[rstest]
+#[case::what_another_player_may_do("Brazen Bluff", "Exile it?")]
+#[case::not_what_you_may_do_after("Kuroki, Thief of Talents", "Draw four cards?")]
+#[case::unless_they("Curse Artifact", "Sacrifice that artifact?")]
+#[case::after_a_die(
+    "Ebony Fly",
+    "Have this artifact become an X/X Insect artifact creature with flying, where X is the result?"
+)]
+#[case::what_is_done_with_the_chosen_one(
+    "Vault 101: Birthday Party",
+    "Attach it to a creature you control?"
+)]
+#[case::each_player(
+    "Zagorka, Mother of Sanctum",
+    "Create a tapped land token named Sanctum with \"{T}: Add one mana of any color.\"?"
+)]
+fn a_may_the_writer_lacks_is_asked_in_the_printed_words(
+    #[case] name: &str,
+    #[case] expected: &str,
+) {
+    let card = corpus::card(name).unwrap();
+    let mut asked = Vec::new();
+    for rules in &card.rules {
+        mays(rules.effects(), &mut Vec::new(), &mut |path| {
+            asked.extend(may_question(&card, rules, path));
+        });
+    }
+    assert!(asked.iter().any(|said| said == expected), "{asked:?}");
+}
+
+/// Calls `found` with the path of every "may" among `effects`, at any depth.
+fn mays(effects: &[Effect], path: &mut Vec<usize>, found: &mut dyn FnMut(&[usize])) {
+    for (at, effect) in effects.iter().enumerate() {
+        path.push(at);
+        if matches!(effect, Effect::May { .. }) {
+            found(path);
+        }
+        for (branch, inner) in branches(effect).into_iter().enumerate() {
+            path.push(branch);
+            mays(inner, path, found);
+            path.pop();
+        }
+        path.pop();
+    }
 }

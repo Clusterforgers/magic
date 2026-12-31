@@ -1,7 +1,6 @@
 //! Goal: every boss precon deck file of `content/decks` is 100 cards with its face commander shuffled in; each card
-//! plays automatically from the test corpus (Verified or Read) or from a whole draft of the read tier, unless it waits
-//! on the pending list; each corpus card lies within the colour identity of the precon's face commander; and each
-//! file's makeup is the count of its cards (`MTG_UPDATE_MAKEUPS=1` writes it); each card name resolves to that card.
+//! plays automatically from the test corpus (Verified or Read) or from a whole draft of the read tier; each corpus card
+//! lies within the colour identity of the precon's face commander; and each file's makeup is the count of its cards (`MTG_UPDATE_MAKEUPS=1` writes it); each card name resolves to that card.
 
 use std::path::{Path, PathBuf};
 
@@ -16,14 +15,6 @@ struct DeckFile {
     commander: Vec<String>,
     cards: Vec<(String, u32)>,
 }
-
-/// Deck cards that play neither from the corpus nor from a sound draft, each with what holds it back (roadmap dl1).
-const PENDING: &[&str] = &[
-    // Its compiled linked triggers read back as printed; it is not a corpus card yet.
-    "Leonin Relic-Warder",
-    // Read wrong: its activation cannot count its own targets for the reduction.
-    "Wayta, Trainer Prodigy",
-];
 
 fn deck_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("content/decks")
@@ -109,7 +100,7 @@ fn every_boss_deck_card_plays_automatically() {
     let mut failures = Vec::new();
     for deck in decks() {
         for (name, _) in &deck.cards {
-            if PENDING.contains(&name.as_str()) || automatic_in_corpus(name) {
+            if automatic_in_corpus(name) {
                 continue;
             }
             let whole = draft(name).is_some_and(|rules| {
@@ -121,23 +112,6 @@ fn every_boss_deck_card_plays_automatically() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
-}
-
-#[test]
-fn every_pending_card_is_a_deck_card_that_still_waits() {
-    let decks = decks();
-    for name in PENDING {
-        assert!(
-            decks
-                .iter()
-                .any(|deck| deck.cards.iter().any(|(card, _)| card == name)),
-            "{name} is in no boss deck"
-        );
-        assert!(
-            !automatic_in_corpus(name),
-            "{name} plays automatically now: drop it from PENDING"
-        );
-    }
 }
 
 #[test]
@@ -184,11 +158,7 @@ fn counted(deck: &mtg_campaign::content::DeckFile) -> mtg_campaign::DeckMakeup {
             let text = [corpus::fixture_dir(), drafts.clone()]
                 .iter()
                 .find_map(|dir| std::fs::read_to_string(dir.join(format!("{slug}.json"))).ok());
-            // A pending card with no fixture counts for nothing.
-            let Some(text) = text else {
-                assert!(PENDING.contains(&name.as_str()), "{name} has no fixture");
-                continue;
-            };
+            let text = text.unwrap_or_else(|| panic!("{name} has no fixture"));
             let card: serde_json::Value = serde_json::from_str(&text).unwrap();
             let face = card["card_faces"].get(0).unwrap_or(&card);
             let colors: String = card["colors"]

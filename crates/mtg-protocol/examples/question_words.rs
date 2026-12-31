@@ -3,6 +3,7 @@
 //! `question_words lines` walks every corpus card and draft: its activated abilities, modes and rules without words.
 //! `question_words triggers` counts the triggers a player orders without a word of what they do.
 //! `question_words later` counts the delayed triggers whose words on the stack are not a sentence of their card.
+//! `question_words keywords [rules]` prints the words of every trigger a keyword adds, and of what it sets up for later.
 //! `question_words asks-of <out> <card>...` writes what `asks` does for these cards.
 //! `question_words say <card>...` prints the words of the questions of these cards.
 //! `question_words options` counts the options offered by their place, and the "you may" that ask in general words.
@@ -23,11 +24,14 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::assemble::{Lowered, lower};
 use mtg_cards::card::Card;
-use mtg_cards::compile::{render_ability, render_mode, rules_words};
+use mtg_cards::compile::{render_ability, render_mode, rules_words, table_words};
 use mtg_cards::effect::{Effect, Mode, branches};
 use mtg_cards::printed_lines::{PrintedLines, printed_lines};
+use mtg_cards::read::{plain_trigger, plain_words};
+use mtg_cards::refs::Ref;
 use mtg_cards::validate::used_primitives;
 use mtg_engine::Engine;
+use mtg_engine::ability_reader::added_by;
 use mtg_engine::choose::{sole_answer, spec_words};
 use mtg_engine::decision::{Decision, DecisionKind};
 use mtg_engine::resolve::{may_words, option_words};
@@ -97,6 +101,7 @@ fn main() {
         Some("triggers") => triggers(),
         Some("later") => later(),
         Some("options") => options(),
+        Some("keywords") => return keywords(),
         Some("games") => games(
             args.next().map_or(40, |n| n.parse().unwrap()),
             Duration::from_secs(args.next().map_or(60, |n| n.parse().unwrap())),
@@ -113,7 +118,7 @@ fn main() {
         }
         Some("say") => return say(&args.collect::<Vec<_>>()),
         _ => panic!(
-            "say <card>... | lines | triggers | later | options | games <every nth card> [seconds] | asks <cards> <out> [seconds] | asks-of <out> <card>..."
+            "say <card>... | lines | triggers | later | options | keywords | games <every nth card> [seconds] | asks <cards> <out> [seconds] | asks-of <out> <card>..."
         ),
     };
     count.print();
@@ -134,6 +139,10 @@ fn say(names: &[String]) {
         for face in faces {
             println!("{}", face.name);
             for rules in &face.rules {
+                println!(
+                    "  printed: {:?}",
+                    face.printed_line(rules).map(|line| &line.text)
+                );
                 if matches!(**rules, Ability::Triggered { .. }) {
                     println!("  trigger: {}", effect_words(rules, &face.name, Some(face)));
                 }
@@ -161,6 +170,39 @@ fn say(names: &[String]) {
                     let words = delayed_words(&rules, Some(face), once, 1);
                     println!("  later: {words:?}");
                 }
+            }
+        }
+    }
+}
+
+/// Prints the words of every trigger and delayed trigger that a keyword of some card gives, once for each keyword.
+fn keywords() {
+    let mut told = BTreeMap::new();
+    for (_, card) in all_cards() {
+        for rules in std::iter::once(&*card)
+            .chain(card.faces.iter())
+            .flat_map(|face| face.rules.iter())
+        {
+            let Ability::Keyword(keyword) = &**rules else {
+                continue;
+            };
+            told.entry(keyword.shown_name())
+                .or_insert_with(|| (card.name.clone(), added_by(keyword)));
+        }
+    }
+    for (keyword, (card, given)) in told {
+        for rules in given.iter() {
+            if matches!(**rules, Ability::Triggered { .. }) {
+                println!("{keyword} ({card}): {}", effect_words(rules, "~", None));
+                if std::env::args().nth(2).as_deref() == Some("rules") {
+                    println!("  {}", serde_json::to_string(&**rules).unwrap_or_default());
+                }
+            }
+            let mut found = Vec::new();
+            find_later(rules.effects(), &mut found);
+            for (rules, once) in found {
+                let words = delayed_words(&rules, None, once, 1);
+                println!("{keyword} ({card}), later: {}", words.unwrap_or_default());
             }
         }
     }
@@ -218,6 +260,12 @@ fn later() -> Count {
                 });
                 count.add(&format!("{from}, {kind}: no words"), || {
                     words.is_none().then(|| card.name.clone())
+                });
+                count.add(&format!("{from}, {kind}: words from its effects"), || {
+                    let words = words.clone().filter(|_| rules_words(&rules).is_none())?;
+                    let made = plain_trigger(&rules, "this permanent")?;
+                    let (does, made) = (words.split_once(", ")?.1, made.split_once(", ")?.1);
+                    (!printed && does == made).then(|| format!("{}\t{words}", card.name))
                 });
             }
         }
@@ -337,6 +385,14 @@ fn triggers() -> Count {
                             && effect_words(rules, &face.name, Some(face)).is_empty())
                         .then(|| format!("{}\t{rules:?}", face.name))
                     });
+                    count.add(&format!("{from}: trigger, words from its effects"), || {
+                        let words = effect_words(rules, &face.name, Some(face));
+                        let made = plain_words(rules, rules.effects(), &Ref::You, &face.name)?;
+                        (table_words(rules).is_none()
+                            && face.printed_line(rules).is_none()
+                            && words.trim_end_matches('.') == made)
+                            .then(|| format!("{}\t{words}", face.name))
+                    });
                 }
             }
         }
@@ -384,6 +440,27 @@ fn options() -> Count {
                                     let words = rules_words(rules);
                                     format!("{}\t{line:?}\t{words:?}\t{effects:?}", face.name)
                                 })
+                            });
+                            count.add(&format!("{from}: you may, words from its effects"), || {
+                                let Effect::May { who, .. } = effect else {
+                                    return None;
+                                };
+                                let asked = may_question(face, rules, path)?;
+                                let made = plain_words(rules, effects, who, &face.name)?;
+                                let lines = [
+                                    rules_words(rules),
+                                    face.printed_line(rules).map(|line| line.text.clone()),
+                                ];
+                                let words =
+                                    made.to_lowercase().replace(&face.name.to_lowercase(), "~");
+                                let said = lines
+                                    .iter()
+                                    .flatten()
+                                    .any(|line| line.to_lowercase().contains(&words));
+                                (may_words(effects).is_empty()
+                                    && !said
+                                    && asked.trim_end_matches('?') == made)
+                                    .then(|| format!("{}\t{asked}", face.name))
                             });
                             return;
                         }

@@ -64,9 +64,9 @@ impl Picks {
             DecisionKind::YesNo(options) => {
                 Choice::YesNo(self.pick(if options.only_no { 1 } else { 2 }) == 1)
             }
-            DecisionKind::ChooseName(_) => {
+            DecisionKind::ChooseName(options) => {
                 self.pick(1);
-                Choice::Name(String::new())
+                Choice::Name(options.kinds.absent().0)
             }
             DecisionKind::ChooseNumber(options) => {
                 let span = options

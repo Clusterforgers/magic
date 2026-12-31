@@ -460,7 +460,9 @@ pub(super) fn slips(engine: &Engine, decision: &Decision, answer: &Answer) -> Ve
                 slips.push((Slip::CostForNothing, name(engine, options.source)));
             }
         }
-        (DecisionKind::ChooseName(options), Answer::ChooseName(choice)) if choice.0.is_empty() => {
+        (DecisionKind::ChooseName(options), Answer::ChooseName(choice))
+            if *choice == options.kinds.absent() =>
+        {
             slips.push((
                 Slip::EmptyName,
                 format!("{}: no name", name(engine, options.source)),

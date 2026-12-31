@@ -76,12 +76,12 @@ function words(entry: TriggerEntry, name: string | undefined): string {
 
 /** What tells two triggers apart: what they say and the object, the player and the amount of their events. */
 function sameness(entry: TriggerEntry, name: string | undefined): string {
-  return JSON.stringify([words(entry, name), entry.cause, entry.player, entry.amount])
+  return JSON.stringify([words(entry, name), entry.controller, entry.cause, entry.player, entry.amount])
 }
 
 /**
- * Whom or how much each trigger is about ("for Anna", "for 5", "for Anna, 5"), where another of the list says the same
- * words about someone else or another amount; empty for the rest.
+ * Whose each trigger is where it is a teammate's ("Ben's"), and whom or how much it is about ("for Anna", "for 5",
+ * "for Anna, 5") where another of the list says the same words about someone else or another amount; empty for the rest.
  */
 export function aboutWords(
   entries: readonly TriggerEntry[],
@@ -99,7 +99,8 @@ export function aboutWords(
         ? [String(entry.amount)]
         : []),
     ]
-    return parts.length === 0 ? '' : `for ${parts.join(', ')}`
+    const whose = entry.controller === undefined ? [] : [`${seatName(entry.controller)}'s`]
+    return [...whose, ...(parts.length === 0 ? [] : [`for ${parts.join(', ')}`])].join(', ')
   })
 }
 

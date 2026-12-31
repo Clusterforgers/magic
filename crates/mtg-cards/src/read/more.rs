@@ -203,7 +203,7 @@ pub(super) fn condition(ctx: &Ctx, condition: &Condition) -> Option<String> {
             phrase::comparison(*op, &level.to_string())
         ),
         Condition::Step(step) => {
-            format!("it is the {} step", generic::words(&format!("{step:?}")))
+            format!("it is the {}", parts::step_name(*step))
         }
         Condition::CastWith(with) => way(*with),
         Condition::ManaSpent(kind) => {
@@ -229,6 +229,14 @@ pub(super) fn trigger(ctx: &Ctx, when: &TriggerPattern) -> Option<String> {
     Some(match when {
         TriggerPattern::BecomesTarget { what, by } => {
             format!("{} becomes the target of {}", of(what), of(by))
+        }
+        TriggerPattern::Ce6Crews { what, saddle } => {
+            let what = of(what);
+            if *saddle {
+                format!("{what} saddles a Mount")
+            } else {
+                format!("{what} crews a Vehicle")
+            }
         }
         TriggerPattern::AttacksPlayer { what, at } => format!("{} attacks {}", of(what), by(at)),
         TriggerPattern::AttacksPlayerOrPlaneswalker { what, at } => format!(
@@ -315,6 +323,15 @@ pub(super) fn keyword(ctx: &Ctx, keyword: &Keyword) -> Option<String> {
         }
     };
     Some(match keyword {
+        Keyword::ProtectionSparing { from, spares } => {
+            let from = phrase::selector(ctx, from);
+            let from = from.strip_prefix("permanent ").unwrap_or(&from);
+            format!(
+                "protection from {}, which doesn't remove {}",
+                from.strip_suffix(" permanent").unwrap_or(from),
+                phrase::selector(ctx, spares)
+            )
+        }
         Keyword::Macro { name, amount } => counted(&generic::words(name), *amount),
         Keyword::MacroX { name, x } => format!(
             "{} X, where X is {}",
@@ -571,6 +588,12 @@ pub(super) fn quality(ctx: &Ctx, pred: &Pred) -> Option<String> {
                 format!(" from {}", phrase::zone_text(zone))
             });
             format!("that was cast{by}{from}")
+        }
+        Pred::Clread21NewToController => {
+            "that came under its controller's control this turn".to_owned()
+        }
+        Pred::R114TargetsOnlyOne(what) => {
+            format!("that targets only {}", phrase::a_selector(ctx, what))
         }
         Pred::SharesSubtype(of) => {
             format!("that shares a creature type with {}", phrase::who(ctx, of))

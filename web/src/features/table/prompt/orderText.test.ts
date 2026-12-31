@@ -89,6 +89,13 @@ describe('aboutWords', () => {
     expect(aboutWords(entries, names, seat)).toEqual(said)
   })
 
+  it("says whose a teammate's trigger is and keeps it in a row of its own", () => {
+    const entries = [about(1), { ...about(1), controller: 3 }, { ...about(2), controller: 3 }]
+    const names = entries.map(() => 'Nekusar')
+    expect(aboutWords(entries, names, seat)).toEqual(['for P1', "P3's, for P1", "P3's, for P2"])
+    expect(rowsOf([2, 1, 0], entries, names, false)).toEqual([[2], [1], [0]])
+  })
+
   it('keeps triggers about different players in rows of their own', () => {
     const entries = [about(1), about(2), about(2)]
     const names = entries.map(() => 'Nekusar')

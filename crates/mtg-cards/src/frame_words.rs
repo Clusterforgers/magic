@@ -25,6 +25,7 @@ pub fn frame_words(rules: &Ability) -> Option<String> {
         });
     }
     let Ability::Triggered {
+        when,
         effects,
         intervening_if,
         ..
@@ -32,6 +33,9 @@ pub fn frame_words(rules: &Ability) -> Option<String> {
     else {
         return None;
     };
+    if let Some(words) = crate::keyword_words::keyword_words(when, effects) {
+        return Some(words);
+    }
     // Impending: only its reminder text speaks of the counters that go.
     if matches!(
         intervening_if,

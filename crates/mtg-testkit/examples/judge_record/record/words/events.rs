@@ -1,5 +1,7 @@
 //! The words of what an effect does: every event that is no play, no move and no damage, life or counter.
 
+use std::collections::BTreeSet;
+
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Event;
 use mtg_engine::events::Bending;
@@ -120,7 +122,7 @@ impl Scribe {
             return format!("{} {before} {}{after}", seat(player), self.name(object));
         }
         self.game_words(state, event)
-            .or_else(|| self.zone_words(event))
+            .or_else(|| self.zone_words(state, event))
             .or_else(|| self.object_words(state, event))
             .or_else(|| self.keyword_words(event))
             .or_else(|| self.chance_words(event))
@@ -269,7 +271,7 @@ impl Scribe {
 
     /// The words of cards looked at, revealed and moved, of life paid and of mana.
     #[expect(clippy::too_many_lines, reason = "one arm for each event")]
-    fn zone_words(&self, event: &Event) -> Option<String> {
+    fn zone_words(&self, state: &GameState, event: &Event) -> Option<String> {
         let cards = |cards: &[ObjectId]| match cards {
             [] => "nothing".to_owned(),
             cards => self.names_of(cards.iter().copied()),
@@ -354,7 +356,17 @@ impl Scribe {
                 cards(&kept.graveyard)
             ),
             Event::Revealed(shown) => {
-                format!("{} reveals {}", seat(shown.player), cards(&shown.cards))
+                let owners: BTreeSet<PlayerId> = shown
+                    .cards
+                    .iter()
+                    .filter_map(|id| Some(state.object(*id)?.owner()))
+                    .collect();
+                let of = match owners.iter().collect::<Vec<_>>().as_slice() {
+                    [owner] if **owner != shown.player => format!(" of {}", seat(**owner)),
+                    _ => String::new(),
+                };
+                let cards = cards(&shown.cards);
+                format!("{} reveals {cards}{of}", seat(shown.player))
             }
             Event::FirstDrawRevealed { player, card, .. } => format!(
                 "{} reveals {}, the first card drawn",

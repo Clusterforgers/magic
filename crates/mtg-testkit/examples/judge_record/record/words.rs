@@ -22,7 +22,9 @@ use mtg_engine::characteristics::goaded_by;
 use mtg_engine::choose::{Choice, Choices, CountersOn, Target};
 use mtg_engine::combat::{AttackTarget, DamageForm, DamageTarget};
 use mtg_engine::decision::DecisionKind;
-use mtg_engine::events::{DeathCause, NothingToDo, ResolutionOutcome, StateRule, ZoneCause};
+use mtg_engine::events::{
+    Counted, DeathCause, NothingToDo, ResolutionOutcome, StateRule, ZoneCause,
+};
 use mtg_engine::keywords::keywords_of;
 use mtg_engine::object::{GameObject, ObjectKind};
 use mtg_engine::state::{GameResult, GameState};
@@ -419,9 +421,11 @@ impl Scribe {
     #[expect(clippy::too_many_lines, reason = "one arm for each event")]
     fn event(&mut self, state: &GameState, event: &Event) -> Option<String> {
         match event {
+            Event::StepDone {
+                amounts, branch, ..
+            } => counted(amounts, branch.as_deref()),
             Event::PriorityGranted { .. }
             | Event::PriorityPassed { .. }
-            | Event::StepDone { .. }
             | Event::Remembered(_)
             | Event::MulliganDeclared { .. }
             | Event::DamageCleared
@@ -645,10 +649,18 @@ impl Scribe {
             ability: triggered.ability,
             source: triggered.origin,
         };
+        let face = other_face(state, triggered);
+        let rules = match face {
+            Some(face) => face.rules.get(triggered.ability).cloned(),
+            None => ability(state, address),
+        };
         let words = match triggered.delayed {
             Some(id) => self.later(id),
-            None => ability(state, address)
-                .map_or_else(String::new, |rules| self.told(state, address, &rules)),
+            None => rules.map_or_else(String::new, |rules| self.told(state, address, &rules)),
+        };
+        let name = match face {
+            Some(face) => format!("{}#{}", face.name, source.get()),
+            None => self.name(source),
         };
         let by = self.triggered_by(&triggered.cause);
         let delayed = if triggered.delayed.is_some() {
@@ -657,8 +669,7 @@ impl Scribe {
             ""
         };
         format!(
-            "TRIGGERS{delayed}: {} ({}){words}{by}",
-            self.name(source),
+            "TRIGGERS{delayed}: {name} ({}){words}{by}",
             seat(triggered.controller),
         )
     }
@@ -680,6 +691,10 @@ impl Scribe {
             .chain(&cause.dealers)
             .map(|dealer| dealer.id);
         let dealers = self.names_of(dealers.collect::<BTreeSet<_>>());
+        if !dealers.is_empty() && cause.amount == 0 {
+            // A ward or a spell that targets something: nothing was dealt.
+            return format!(" — {dealers} to {subjects}");
+        }
         if !dealers.is_empty() {
             return format!(" — {dealers} dealt {} to {subjects}", cause.amount);
         }
@@ -935,11 +950,23 @@ impl Scribe {
             }
             Event::AttackersDeclared { attackers, .. } if attackers.is_empty() => return None,
             Event::AttackersDeclared { player, attackers } => {
-                let attackers: Vec<String> = attackers
-                    .iter()
-                    .map(|(id, target)| format!("{} → {}", self.name(*id), self.attacked(*target)))
+                // A team attacks together, each creature under its own controller.
+                let mut sides: BTreeMap<PlayerId, Vec<String>> = BTreeMap::new();
+                for (id, target) in attackers {
+                    let side = mtg_engine::characteristics::controller_of(state, *id);
+                    let words = format!("{} → {}", self.name(*id), self.attacked(*target));
+                    sides
+                        .entry(side.unwrap_or(*player))
+                        .or_default()
+                        .push(words);
+                }
+                let sides: Vec<String> = sides
+                    .into_iter()
+                    .map(|(side, attackers)| {
+                        format!("{} ATTACKS: {}", seat(side), attackers.join(", "))
+                    })
                     .collect();
-                format!("{} ATTACKS: {}", seat(*player), attackers.join(", "))
+                sides.join(" | ")
             }
             Event::BlockersDeclared { player, blocks } => {
                 let blocks: Vec<String> = blocks
@@ -1310,7 +1337,14 @@ impl Scribe {
             .map(|kind| format!("{kind:?}"))
             .collect();
         let mut subtypes: Vec<String> = Vec::new();
+        let every_type = now.all_creature_types && now.is_creature();
+        if every_type {
+            subtypes.push("every creature type".to_owned());
+        }
         for subtype in card.subtypes.iter().chain(&now.subtypes) {
+            if every_type && subtype.is_creature_type() {
+                continue;
+            }
             if now.has_subtype(&card.subtypes, subtype) && !subtypes.contains(&subtype.0) {
                 subtypes.push(subtype.0.clone());
             }
@@ -1322,7 +1356,8 @@ impl Scribe {
                 .any(|kind| format!("{kind:?}") == "Basic");
         if !basic || now.types != card.type_set() {
             let dash = if subtypes.is_empty() { "" } else { " — " };
-            let legendary = card.supertypes.contains(&Supertype::Legendary);
+            let legendary =
+                mtg_engine::characteristics::has_supertype(state, id, Supertype::Legendary);
             let legendary = if legendary { "Legendary " } else { "" };
             let kinds = types.join(" ");
             write!(line, " [{legendary}{kinds}{dash}{}]", subtypes.join(" ")).unwrap();
@@ -1433,6 +1468,26 @@ const fn death(cause: DeathCause) -> &'static str {
         DeathCause::Deathtouch => "damage of a source with deathtouch",
         DeathCause::ZeroToughness => "toughness 0 or less",
     }
+}
+
+/// What a step of a resolution counted and how it judged the way its spell was cast: "counts 3 (the number of creatures
+/// you control)".
+fn counted(amounts: &[Counted], branch: Option<&str>) -> Option<String> {
+    let amounts = amounts
+        .iter()
+        .map(|amount| format!("counts {} ({})", amount.value, amount.reason));
+    let told: Vec<String> = amounts.chain(branch.map(str::to_owned)).collect();
+    (!told.is_empty()).then(|| told.join("; "))
+}
+
+/// The face whose printed ability triggered, when the source shows another one by now.
+fn other_face<'s>(state: &'s GameState, triggered: &Triggered) -> Option<&'s CardDefinition> {
+    let object = state.object(triggered.source.id)?;
+    let was = triggered.snapshot.face?;
+    let printed = triggered.origin == AbilitySource::Printed && triggered.delayed.is_none();
+    (printed && object.face() != Some(was))
+        .then(|| object.whole_card().faces.get(usize::from(was)))
+        .flatten()
 }
 
 /// A seat's short name.

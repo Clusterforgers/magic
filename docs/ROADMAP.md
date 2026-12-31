@@ -56,9 +56,7 @@ Round 2
 
 Round 3
 
-- What round four found (the engine, by cause, up to three agents): jg5; about 16 h
 - The fourth dungeon (`dungeons/`): r2da-c-e4; about 2 h
-- Boss decks as printed (the corpus): clx8, dl1; about 2 h
 - : clsm1, clsm2, clsm3; about 3 h
 
 Round 4
@@ -120,9 +118,8 @@ Round 6
 - [ ] (ui90a) While blocks are chosen a turned attacker shows its toughness beside the damage it deals: the badge of the amount dealt covers its power and toughness, and `e2e/combat-forecast.spec.ts` fails on it (`ForecastMarks.tsx`, 14 of 20 cases)
 - [ ] (ui90b) The flows `equip`, `creature-type`, `remove-counters` and `may-of-an-ability` of the measure finish: each waits for a "Confirm payment" or "Confirm" the table no longer asks (`web/bench/flows`)
 - [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `plan.oneRow`; a 44 px button beside the hand leaves the boss's name no room)
-- [ ] (mp4f) The "you may" whose words come from its effects read as a card would say them (Ebony Fly, Soul Echo, Infernal Denizen, Panoptic Mirror, Reversal of Fortune), and the last one without words has them (Zagorka, Mother of Sanctum)
-- [ ] (uw2d) The triggers of God-Eternal Kefnet and Ob Nixilis, the Adversary say what they do, and those worded from their effects read as sentences (Celebr-8000, The Dragon-Kami Reborn, Oglor, Plumb the Forbidden)
-- [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words ("spell compare", "gains protection sparing", "separate piles"), and an object only noted is named by what it is
+- [ ] (uw2d) The trigger of Ob Nixilis, the Adversary says what it does: a copy with a loyalty of its own has words
+- [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words (`sheet_steps`, the lines `raw`), and an object only noted is named by what it is
 
 ## Bots
 

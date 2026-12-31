@@ -137,11 +137,13 @@ export class FlowPlayer extends Person {
     return (await this.css('[data-slot="number-confirm"]')) ? 'the number proposed' : undefined
   }
 
-  /** A card the player looked at or the search finds; a table without card data lets them name none. */
+  /** A card the player looked at, one the search finds, or what they typed where the catalog cannot be searched. */
   async ChooseName(): Promise<string | undefined> {
-    const named =
-      (await this.css('[data-slot="name-looked"] button, [data-slot="name-hits"] button')) ||
-      (await this.button(/^Name no card/))
+    const shown = '[data-slot="name-looked"] button, [data-slot="name-hits"] button'
+    if (await this.css(shown)) return 'a name'
+    await this.page.locator('[data-slot="name-form"] input').fill('Storm Crow')
+    await this.page.waitForTimeout(1000)
+    const named = (await this.css(shown)) || (await this.button(/^Name what I typed/))
     return named ? 'a name' : undefined
   }
 

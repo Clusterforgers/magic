@@ -1,7 +1,7 @@
 //! `OrderTriggers`: the order in which a player puts their triggered abilities on the stack (CR 603.3b).
 //!
-//! It is asked when a player has two or more triggered abilities to put on the stack together and the order can
-//! matter; abilities of one source and one ability do the same in any order, and are never asked about
+//! It is asked when a player, or a team that shares its turns (CR 805.7), has two or more triggered abilities to put on the
+//! stack together and the order can matter; for a team the first member in turn order with one of them answers. abilities of one source and one ability do the same in any order, and are never asked about
 //! (`docs/cards-dsl.md`, Triggers, replacement and layers).
 
 use mtg_core::ids::PlayerId;
@@ -45,6 +45,10 @@ pub struct TriggerEntry {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub player: Option<mtg_core::ids::PlayerId>,
+    /// The teammate whose ability it is; left out for one of the player who puts them in order.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub controller: Option<PlayerId>,
     /// How much its event was about (the damage dealt); left out when it counts nothing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
@@ -55,7 +59,7 @@ pub struct TriggerEntry {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct TriggersOptions {
-    /// The triggers of one controller, in the order they triggered.
+    /// The triggers of one player, or of a team that shares its turns, in the order they triggered.
     pub triggers: Vec<TriggerEntry>,
 }
 
@@ -114,6 +118,7 @@ mod tests {
                     text: String::new(),
                     cause: None,
                     player: None,
+                    controller: None,
                     amount: None,
                 })
                 .collect(),

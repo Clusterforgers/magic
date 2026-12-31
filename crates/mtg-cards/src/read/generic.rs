@@ -9,7 +9,15 @@ use crate::effect::Effect;
 use crate::refs::{Ref, Selector};
 use crate::value::Amount;
 
-/// A variant name as lowercase words: `DealDamage` is "deal damage", `CantAttack` is "can't attack".
+/// Whether `word`, the first of a name, is the mark of the rule or list a name was made for (`R112`, `Ce6`), which says
+/// nothing to a player.
+fn mark(word: &str) -> bool {
+    word.starts_with(|sign: char| sign.is_ascii_alphabetic())
+        && word.contains(|sign: char| sign.is_ascii_digit())
+}
+
+/// A variant name as lowercase words: `DealDamage` is "deal damage", `CantAttack` is "can't attack", `R112NoteChosen` is
+/// "note chosen".
 pub(super) fn words(name: &str) -> String {
     let mut out = String::new();
     let mut previous: Option<char> = None;
@@ -26,7 +34,12 @@ pub(super) fn words(name: &str) -> String {
         out.push(c.to_ascii_lowercase());
         previous = Some(c);
     }
-    out.split(' ')
+    let spoken = match out.split_once(' ') {
+        Some((first, rest)) if mark(first) => rest,
+        _ => out.as_str(),
+    };
+    spoken
+        .split(' ')
         .map(|word| if word == "cant" { "can't" } else { word })
         .collect::<Vec<_>>()
         .join(" ")
@@ -37,6 +50,18 @@ fn is_variant_name(text: &str) -> bool {
     text.starts_with(|c: char| c.is_ascii_uppercase())
         && text.chars().all(|c| c.is_ascii_alphanumeric())
         && text.chars().any(|c| c.is_ascii_lowercase())
+}
+
+/// "mana value 4 or less": a record that holds a characteristic, a comparison and its other side.
+fn bound(ctx: &Ctx, map: &Map<String, Value>) -> Option<String> {
+    let of = |key: &str| map.get(key).cloned();
+    if map.len() != 3 {
+        return None;
+    }
+    let stat = serde_json::from_value(of("stat")?).ok()?;
+    let op = serde_json::from_value(of("op")?).ok()?;
+    let to = serde_json::from_value::<Amount>(of("to")?).ok()?;
+    Some(phrase::compared(ctx, stat, op, &to))
 }
 
 /// Any node of the rules as words: a variant by its name and fields, a list by commas.
@@ -82,7 +107,7 @@ fn object(ctx: &Ctx, map: &Map<String, Value>) -> String {
                 other => format!("{head} {}", text(ctx, other)),
             }
         }
-        _ => format!("{RAW}{}", fields_text(ctx, map)),
+        _ => bound(ctx, map).unwrap_or_else(|| format!("{RAW}{}", fields_text(ctx, map))),
     }
 }
 
@@ -109,7 +134,7 @@ fn field(ctx: &Ctx, key: &str, value: &Value) -> Option<String> {
         Value::Array(items) if items.is_empty() => return None,
         _ => {}
     }
-    if matches!(key, "bind" | "revealed_as" | "exiled_as" | "rest_as") {
+    if matches!(key, "bind" | "as" | "revealed_as" | "exiled_as" | "rest_as") && value.is_string() {
         return None;
     }
     let typed = typed_phrase(ctx, key, value);
@@ -228,7 +253,9 @@ mod tests {
     #[case::two_words("DealDamage", "deal damage")]
     #[case::acronym("ModifyPT", "modify pt")]
     #[case::cant("CantAttack", "can't attack")]
-    #[case::digits("W15cClashWon", "w15c clash won")]
+    #[case::the_mark_of_a_list("W15cClashWon", "clash won")]
+    #[case::the_mark_of_a_rule("R112NoteChosen", "note chosen")]
+    #[case::a_number_at_its_end("Main1", "main1")]
     fn variants_become_words(#[case] name: &str, #[case] shown: &str) {
         assert_eq!(words(name), shown);
     }
@@ -244,6 +271,11 @@ mod tests {
     )]
     #[case::references_by_name(r#"{"Proliferate":{"who":"You"}}"#, "proliferate (you)")]
     #[case::flags(r#"{"Search":{"reveal":true,"reveal_not":false}}"#, "search (reveal)")]
+    #[case::a_bound(r#"{"stat":"ManaValue","op":"Le","to":4}"#, "mana value 4 or less")]
+    #[case::a_name_of_the_rules(
+        r#"{"Manifest":{"count":2,"as":"manifested4"}}"#,
+        "manifest (count 2)"
+    )]
     #[case::null(r"null", "nothing")]
     fn values_become_words(#[case] json: &str, #[case] shown: &str) {
         let value: Value = serde_json::from_str(json).unwrap();

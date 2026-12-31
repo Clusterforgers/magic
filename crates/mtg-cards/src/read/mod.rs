@@ -156,6 +156,8 @@ pub fn ability_steps(ability: &Ability) -> Vec<Step> {
     steps::ability(ability)
 }
 
+pub(crate) use phrase::counter_text as counter_words;
+pub use phrase::nth_target;
 pub use plain::{plain_trigger, plain_words};
 
 /// How many steps of an ability show a part by its name in the card files, for want of words.

@@ -145,9 +145,9 @@ const ROWS: Row[] = [
   [
     'ChooseName',
     { ChooseName: { source: mine, text: 'Choose a card name.' } },
-    ['Name no card'],
+    ['Name Storm Crow'],
     0,
-    { ChooseName: '' },
+    { ChooseName: 'Storm Crow' },
   ],
   [
     'DivideAmount',

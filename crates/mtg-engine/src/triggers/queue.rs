@@ -216,7 +216,8 @@ pub fn effect_words(rules: &Ability, name: &str, card: Option<&CardDefinition>) 
     let printed = || Some(card?.printed_line(rules)?.text.replace(name, "~"));
     let written = mtg_cards::compile::table_words(rules);
     let Some(text) = written.or_else(printed).or_else(|| said_plainly(rules)) else {
-        return mtg_cards::read::plain_words(rules, rules.effects(), &Ref::You, name)
+        let effects = mtg_cards::keyword_words::without_logs(rules.effects());
+        return mtg_cards::read::plain_words(rules, &effects, &Ref::You, name)
             .map_or_default(|does| format!("{does}."));
     };
     if matches!(rules, Ability::Triggered { .. }) {
@@ -239,7 +240,7 @@ fn said_plainly(rules: &Ability) -> Option<String> {
         return None;
     };
     // Whoever controls the source sacrifices it: plain words name no one ("Sacrifice Solitude.").
-    let mut effects = effects.clone();
+    let mut effects = mtg_cards::keyword_words::without_logs(effects);
     for effect in &mut effects {
         if let Effect::Sacrifice { who, .. } = effect
             && *who == Ref::ControllerOf(Box::new(Ref::This))
@@ -335,10 +336,19 @@ pub(crate) fn fold_triggered(state: &mut GameState, t: &Triggered) -> Result<(),
     Ok(())
 }
 
-/// The queue positions of the triggers `player` puts on the stack next, in queue order.
+/// The queue positions of the triggers put on the stack next that `player` orders, in queue order: their own, and those of
+/// their team where teams share their turns (CR 805.7).
 ///
 /// Triggers that triggered while others were being put on the stack wait for the next round (CR 603.3b).
 pub(crate) fn group(state: &GameState, player: PlayerId) -> Vec<usize> {
+    let together = state.shares_turns();
+    waiting_of(state, |controller| {
+        controller == player || (together && state.are_teammates(controller, player))
+    })
+}
+
+/// The queue positions of the triggers of the next round whose controller is one of `theirs`.
+fn waiting_of(state: &GameState, theirs: impl Fn(PlayerId) -> bool) -> Vec<usize> {
     let Some(round) = state.pending_triggers.iter().map(|e| e.round).min() else {
         return Vec::new();
     };
@@ -346,19 +356,22 @@ pub(crate) fn group(state: &GameState, player: PlayerId) -> Vec<usize> {
         .pending_triggers
         .iter()
         .enumerate()
-        .filter(|(_, e)| e.round == round && e.trigger.controller == player)
+        .filter(|(_, e)| e.round == round && theirs(e.trigger.controller))
         .map(|(at, _)| at)
         .collect()
 }
 
 /// Puts the next group of `player` in the order they chose: `order[k]` is the position, within the group, of the
-/// trigger that goes on the stack k-th.
+/// trigger that goes on the stack k-th. An order of a team as long as the player's own triggers is one of an older log.
 pub(crate) fn fold_ordered(
     state: &mut GameState,
     player: PlayerId,
     order: &[usize],
 ) -> Result<(), EngineError> {
-    let slots = group(state, player);
+    let mut slots = group(state, player);
+    if order.len() != slots.len() {
+        slots = waiting_of(state, |controller| controller == player);
+    }
     let mut seen = vec![false; slots.len()];
     let permutation = order.len() == slots.len()
         && order.iter().all(|at| {
@@ -508,7 +521,7 @@ impl PendingTrigger {
     }
 }
 
-/// Whether the triggers `entries` offers `player` to order run the same rules of cards of one name.
+/// Whether the triggers `entries` offers `player` to order are all theirs and run the same rules of cards of one name.
 pub(crate) fn same_rules(
     state: &GameState,
     player: PlayerId,
@@ -576,7 +589,8 @@ pub(crate) fn rul6_ended(state: &GameState) -> impl Iterator<Item = Event> + '_ 
 /// What the engine does next about the triggers waiting for the stack, if any are.
 ///
 /// Called where a player would receive priority, after state-based actions (CR 117.5, 603.3): the active player's
-/// triggers go on the stack, then each other player's in turn order (CR 101.4), one at a time with its targets
+/// triggers go on the stack, then each other player's in turn order (CR 101.4), those of a team that shares its turns
+/// together (CR 805.7), one at a time with its targets
 /// chosen as it goes on (CR 603.3d), until none waits.
 pub(crate) fn next(state: &GameState) -> Option<Progress> {
     if state.pending_triggers.is_empty() {
@@ -590,17 +604,26 @@ pub(crate) fn next(state: &GameState) -> Option<Progress> {
     if let Some(decision) = super::mp5_miracle_reveal::decision(state) {
         return Some(Progress::Decide(decision));
     }
-    for player in apnap_order(state) {
-        let group = group(state, player);
+    let turns = apnap_order(state);
+    for seat in &turns {
+        let group = group(state, *seat);
         let Some(first) = group.first() else {
             continue;
         };
+        // Of a team, the first member with one of the triggers says the order of them all.
+        let has_one = |player: &PlayerId| {
+            let mut theirs = group.iter().map(|at| &state.pending_triggers[*at].trigger);
+            theirs.any(|trigger| trigger.controller == *player)
+        };
+        let player = turns.iter().copied().find(has_one).unwrap_or(*seat);
         if order_matters(state, &group) {
             let triggers = group
                 .iter()
                 .map(|at| {
                     let e = &state.pending_triggers[*at];
+                    let controller = e.trigger.controller;
                     TriggerEntry {
+                        controller: Some(controller).filter(|theirs| *theirs != player),
                         source: e.trigger.source,
                         ability: e.trigger.ability,
                         when: e.words(state),
@@ -618,7 +641,7 @@ pub(crate) fn next(state: &GameState) -> Option<Progress> {
             }));
         }
         return Some(Progress::Put(Box::new(Pending::trigger(
-            player,
+            state.pending_triggers[*first].trigger.controller,
             state.pending_triggers[*first].clone(),
         ))));
     }
@@ -627,7 +650,7 @@ pub(crate) fn next(state: &GameState) -> Option<Progress> {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: the queue puts a player's triggers in the order they chose and marks them ordered, takes one out as it goes on the stack or is removed, groups them by round so what triggers during a sweep waits for the next, asks for an order only for two or more triggers of different sources or abilities, and refuses what is not a permutation.
+    //! Goal: the queue puts a player's triggers in the order they chose and marks them ordered, takes one out as it goes on the stack or is removed, groups them by round so what triggers during a sweep waits for the next, asks for an order only for two or more triggers of different sources or abilities, asks one member of a team that shares its turns about the triggers of all its members, the active team first, and refuses what is not a permutation.
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
@@ -639,6 +662,7 @@ mod tests {
     use mtg_cards::value::Amount;
     use mtg_core::card::CardType;
     use mtg_core::ids::ObjectId;
+    use mtg_core::teams::{TeamMode, Teams};
     use rstest::rstest;
 
     use super::*;
@@ -890,6 +914,71 @@ mod tests {
         }
     }
 
+    /// Four creatures, one under each seat, two teams (seats 0 and 1, seats 2 and 3), and the triggers of `seats` waiting.
+    fn teams(mode: TeamMode, seats: &[usize]) -> GameState {
+        let names = ["Alpha", "Beta", "Gamma", "Delta"];
+        let own = |at: usize| {
+            let card = CardDefinition::new(names[at])
+                .with_type(CardType::Creature)
+                .with_power_toughness(1, 1)
+                .with_rules(watching(i32::try_from(at).unwrap() + 1));
+            vec![Arc::new(card)]
+        };
+        let mut state = state(vec![vec![]; 4], (0..4).map(own).collect());
+        state.house_rules.teams = Some(Teams::even(mode, 2, 2));
+        for seat in seats {
+            queue(&mut state, &[(names[*seat], 0)]);
+        }
+        state
+    }
+
+    #[rstest]
+    #[case::two_of_a_team(TeamMode::TwoHeadedGiant, &[1, 0], Some((0, vec![Some(1), None])))]
+    #[case::only_the_partner_has_some(TeamMode::TwoHeadedGiant, &[1, 1, 2], None)]
+    #[case::the_active_team_first(TeamMode::TwoHeadedGiant, &[3, 2, 1, 0], Some((0, vec![Some(1), None])))]
+    #[case::the_other_team(TeamMode::TwoHeadedGiant, &[3, 2], Some((2, vec![Some(3), None])))]
+    #[case::each_turn_alone(TeamMode::Teams, &[1, 0], None)]
+    fn a_team_that_shares_its_turns_orders_its_triggers_together(
+        #[case] mode: TeamMode,
+        #[case] seats: &[usize],
+        #[case] asked: Option<(u64, Vec<Option<u64>>)>,
+    ) {
+        let state = teams(mode, seats);
+        let found = match next(&state).unwrap() {
+            Progress::Decide(decision) => {
+                let DecisionKind::OrderTriggers(options) = decision.kind else {
+                    panic!("an order was expected");
+                };
+                let whose = options.triggers.iter().map(|entry| entry.controller);
+                Some((
+                    decision.player.0,
+                    whose.map(|seat| seat.map(|seat| seat.0)).collect(),
+                ))
+            }
+            _ => None,
+        };
+        assert_eq!(found, asked);
+    }
+
+    #[rstest]
+    #[case::the_whole_team(&[1, 0, 2], [Some(1), Some(0), Some(2)])]
+    #[case::as_an_older_log_says_it(&[1, 0], [Some(2), None, Some(0)])]
+    fn an_order_of_a_team_may_mix_its_members(
+        #[case] order: &[usize],
+        #[case] expected: [Option<usize>; 3],
+    ) {
+        // Waiting: a trigger of seat 0, one of seat 1, another of seat 0.
+        let mut state = teams(TeamMode::TwoHeadedGiant, &[0, 1]);
+        let later = trigger_of(&state, "Alpha", 0, FOE);
+        fold_triggered(&mut state, &later).unwrap();
+        let before = state.pending_triggers.clone();
+        fold_ordered(&mut state, ME, order).unwrap();
+        for (now, from) in state.pending_triggers.iter().zip(expected) {
+            assert_eq!(now.ordered, from.is_some());
+            assert!(from.is_none_or(|from| now.trigger == before[from].trigger));
+        }
+    }
+
     #[test]
     fn once_ordered_a_group_is_not_asked_again_and_goes_on_the_stack_one_by_one() {
         let mut state = table();
@@ -1113,5 +1202,65 @@ mod tests {
             panic!("one trigger: {added:?}");
         };
         assert_eq!(effect_words(rules, "Solitude", None), expected);
+    }
+
+    /// An ability another permanent gave speaks of the permanent that gave it (Grothama, All-Devouring).
+    #[test]
+    fn a_granted_trigger_says_what_it_does() {
+        let rules: Ability = serde_json::from_str(
+            r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":[{"May":{"effects":[{"Fight":{"what":"This","with":"Granter"}}]}}]}}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            effect_words(&rules, "Bear", None),
+            "You may: Bear fights the permanent that gave it this ability."
+        );
+    }
+
+    /// The triggers a keyword adds say what its reminder text says, in the order the keyword adds them.
+    #[rstest]
+    #[case::cascade(r#""Cascade""#, &["Exile cards from the top of your library until you exile a nonland card with lesser mana value than Bear. You may cast it without paying its mana cost. Put the exiled cards on the bottom of your library in a random order."])]
+    #[case::casualty(r#"{"Casualty":3}"#, &["Copy Bear. You may choose new targets for the copy."])]
+    #[case::replicate(r#"{"Replicate":"{1}"}"#, &["Copy Bear for each time you paid its replicate cost. You may choose new targets for the copies."])]
+    #[case::storm(r#""Storm""#, &["Copy Bear for each spell cast before it this turn. You may choose new targets for the copies."])]
+    #[case::demonstrate(r#""Demonstrate""#, &["You may copy Bear. If you do, choose an opponent to also copy it. Players may choose new targets for their copies."])]
+    #[case::cipher(r#""Cipher""#, &["Copy the encoded card. You may cast the copy without paying its mana cost."])]
+    #[case::cumulative_upkeep(r#"{"CumulativeUpkeep":"{U}"}"#, &["Put an age counter on Bear, then sacrifice it unless you pay its upkeep cost for each age counter on it."])]
+    #[case::echo(r#"{"Echo":"{2}{G}"}"#, &["Sacrifice Bear unless you pay {2}{G}."])]
+    #[case::recover(r#"{"Recover":"{1}{B}"}"#, &["You may pay {1}{B}. If you do, return Bear from your graveyard to your hand. Otherwise, exile Bear."])]
+    #[case::decayed(r#""Decayed""#, &["Sacrifice Bear at end of combat."])]
+    #[case::exploit(r#""Exploit""#, &["You may sacrifice a creature."])]
+    #[case::fabricate_one(r#"{"Fabricate":1}"#, &["Put a +1/+1 counter on Bear or create a 1/1 colorless Servo artifact creature token."])]
+    #[case::fabricate_two(r#"{"Fabricate":2}"#, &["Put two +1/+1 counters on Bear or create two 1/1 colorless Servo artifact creature tokens."])]
+    #[case::firebending(r#"{"Macro":{"name":"firebending","amount":3}}"#, &["Add {R}{R}{R}. This mana lasts until end of combat."])]
+    #[case::fading(r#"{"Fading":2}"#, &["Remove a fade counter from Bear. If you can't, sacrifice it."])]
+    #[case::melee(r#""Melee""#, &["Bear gets +1/+1 until end of turn for each opponent you attacked this combat."])]
+    #[case::modular(r#"{"Macro":{"name":"modular","amount":2}}"#, &["You may put a +1/+1 counter on target artifact creature for each +1/+1 counter that was on Bear."])]
+    #[case::flanking(r#"{"Macro":{"name":"flanking","amount":0}}"#, &["The blocking creature gets -1/-1 until end of turn."])]
+    #[case::rampage(r#"{"Macro":{"name":"rampage","amount":2}}"#, &["Bear gets +2/+2 until end of turn for each creature blocking it beyond the first."])]
+    #[case::provoke(r#"{"Macro":{"name":"provoke","amount":0}}"#, &["You may untap target creature defending player controls. If you do, it blocks Bear this combat if able."])]
+    #[case::enlist(r#"{"Macro":{"name":"enlist","amount":0}}"#, &["Bear gets +X/+0 until end of turn, where X is the power of the creature you tapped to enlist."])]
+    #[case::haunt(r#""Haunt""#, &["Exile Bear haunting target creature."; 2])]
+    #[case::hideaway(r#"{"Hideaway":4}"#, &["Look at the top four cards of your library, exile one face down, then put the rest on the bottom in a random order."])]
+    #[case::living_weapon(r#""LivingWeapon""#, &["Create a 0/0 black Phyrexian Germ creature token, then attach Bear to it."])]
+    #[case::madness(r#"{"Madness":"{U}"}"#, &["You may cast Bear for its madness cost. If you don't, put it into your graveyard."])]
+    #[case::miracle(r#"{"Miracle":"{U}"}"#, &["You may cast Bear for its miracle cost."])]
+    #[case::mentor(r#""Mentor""#, &["Put a +1/+1 counter on target attacking creature with power less than Bear's power."])]
+    #[case::myriad(r#""Myriad""#, &["For each opponent other than defending player, you may create a token that's a copy of Bear that's tapped and attacking that player or a planeswalker they control. Exile the tokens at end of combat."])]
+    #[case::offspring(r#"{"Offspring":"{2}"}"#, &["Create a token that's a copy of Bear, except it's 1/1."])]
+    #[case::squad(r#"{"Squad":"{2}"}"#, &["Create a token that's a copy of Bear for each time you paid its squad cost."])]
+    #[case::persist(r#""Persist""#, &["Return Bear to the battlefield under its owner's control with a -1/-1 counter on it."])]
+    #[case::undying(r#""Undying""#, &["Return Bear to the battlefield under its owner's control with a +1/+1 counter on it."])]
+    #[case::soulbond(r#""Soulbond""#, &["You may pair Bear with another unpaired creature you control.", "You may pair that creature with Bear."])]
+    #[case::suspend(r#"{"Suspend":{"time":5,"cost":"{G}"}}"#, &["Remove a time counter from Bear.", "You may play Bear without paying its mana cost. If you don't, it remains exiled."])]
+    fn a_trigger_of_a_keyword_says_its_reminder(#[case] keyword: &str, #[case] expected: &[&str]) {
+        let keyword: Keyword = serde_json::from_str(keyword).unwrap();
+        let said: Vec<String> = crate::keywords::rules(&keyword)
+            .adds_abilities(&keyword)
+            .iter()
+            .filter(|rules| matches!(rules, Ability::Triggered { .. }))
+            .map(|rules| effect_words(rules, "Bear", None))
+            .collect();
+        assert_eq!(said, expected);
     }
 }

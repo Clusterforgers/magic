@@ -639,6 +639,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                     text: "Draw a card.".into(),
                     cause: Some(b),
                     player: Some(PlayerId(1)),
+                    controller: Some(PlayerId(1)),
                     amount: Some(3),
                 },
                 TriggerEntry {
@@ -654,6 +655,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                     text: String::new(),
                     cause: None,
                     player: None,
+                    controller: None,
                     amount: None,
                 },
             ],

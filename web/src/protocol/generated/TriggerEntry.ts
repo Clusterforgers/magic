@@ -41,6 +41,10 @@ cause?: ObjectId,
  */
 player?: PlayerId, 
 /**
+ * The teammate whose ability it is; left out for one of the player who puts them in order.
+ */
+controller?: PlayerId, 
+/**
  * How much its event was about (the damage dealt); left out when it counts nothing.
  */
 amount?: number, };

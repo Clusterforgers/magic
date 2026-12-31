@@ -578,7 +578,7 @@ impl Choices {
 pub enum Choice {
     /// A number (`ChooseNumber`).
     Number(u32),
-    /// A card name (`ChooseName`), empty for none.
+    /// A card name (`ChooseName`).
     Name(String),
     /// Cards chosen (`ChooseCards`).
     Cards(Vec<ObjectId>),

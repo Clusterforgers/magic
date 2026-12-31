@@ -8,7 +8,8 @@ use super::{Step, steps, written};
 use super::{generic, more, parts};
 use crate::card::TokenSpec;
 use crate::effect::{
-    Destination, Effect, MOST_PASSES, Mode, NewTargets, Order, Place, TokenRef, ValueKind,
+    Destination, Effect, FaceDownPiles, MOST_PASSES, Mode, NewTargets, Order, Place, TokenRef,
+    ValueKind,
 };
 use crate::refs::{Bounds, Ref, Selector, TargetSet};
 use crate::value::{Amount, Cmp, Condition};
@@ -860,6 +861,25 @@ fn game(ctx: &Ctx, effect: &Effect) -> Option<String> {
             }
         }
         Effect::Proliferate { who, .. } => act(ctx, who, "proliferate", ""),
+        Effect::SeparatePiles {
+            who,
+            what,
+            face_down,
+            chooser,
+            ..
+        } => {
+            let what = phrase::who(ctx, what);
+            let down = match face_down {
+                FaceDownPiles::None => "two piles",
+                FaceDownPiles::One => "a face-down pile and a face-up pile",
+                FaceDownPiles::Both => "two face-down piles",
+            };
+            format!(
+                "{}, then {}",
+                act(ctx, who, "separate", &format!("{what} into {down}")),
+                act(ctx, chooser, "choose", "one of them")
+            )
+        }
         Effect::Rule { rule, duration } => {
             format!("{} {}", parts::rule(ctx, rule), phrase::duration(duration))
         }

@@ -355,6 +355,16 @@ impl ManaPool {
         self.total().saturating_sub(left.total())
     }
 
+    /// The pool without the restricted mana `spend` may not use.
+    pub(crate) fn usable_for(&self, spend: &Spend) -> ManaPool {
+        let barred: Vec<usize> = (0..)
+            .zip(self.restricted())
+            .filter(|(_, unit)| !spend.allows(&unit.only))
+            .map(|(at, _)| at)
+            .collect();
+        self.without_restricted(&barred)
+    }
+
     /// What `spend` may use of the pool: the mana without a restriction and the restricted mana it allows.
     pub(crate) fn floating(&self, spend: &Spend) -> Floating {
         let mut floating = Floating {
@@ -2474,6 +2484,18 @@ mod tests {
         life: i32,
     ) -> Option<Payment> {
         super::auto_payment(cost, pool, sources, life, &Spend::other())
+    }
+
+    /// Mana that may be spent on creature spells alone is at hand for a creature spell and for nothing else.
+    #[test]
+    fn mana_a_payment_may_not_use_is_not_usable() {
+        let only: Vec<SpendOn> =
+            serde_json::from_str(r#"[{"Spell":{"types":["Creature"]}}]"#).unwrap();
+        let mut pool = ManaPool::default();
+        pool.add(ManaType::Red);
+        pool.add_restricted(ManaType::Green, only, ManaLasts::Step);
+        assert_eq!(pool.total(), 2);
+        assert_eq!(pool.usable_for(&Spend::other()).total(), 1);
     }
 
     fn check_payment(
