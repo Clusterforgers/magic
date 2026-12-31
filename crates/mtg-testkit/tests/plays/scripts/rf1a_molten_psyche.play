@@ -1,0 +1,83 @@
+=== Molten Psyche: three hands, an empty one draws none, an earlier draw counts, damage with three artifacts
+players 3
+bf 0 Mountain*3; Memnite*3
+bf 1 Island
+hand 0 Molten Psyche; Shock*2
+hand 1 Brainstorm; Forest*2
+lib 0 Swamp*9
+lib 1 Plains*9
+lib 2 Plains*9
+at 1 0 Main1
+do
+pass
+cast Brainstorm
+resolve
+cards Forest; Forest
+cards Forest; Forest
+settle
+size hand 1 3
+cast Molten Psyche
+settle
+size hand 0 2
+size hand 1 3
+size hand 2 0
+life 0 20
+life 1 14
+life 2 20
+
+=== Molten Psyche: two artifacts, no damage
+players 2
+bf 0 Mountain*3; Memnite*2
+hand 0 Molten Psyche
+hand 1 Forest*2
+lib 1 Plains*9
+at 1 0 Main1
+do
+cast Molten Psyche
+settle
+size hand 1 2
+life 1 20
+
+=== Molten Psyche: an opponent's Notion Thief takes the caster's draws after every hand was shuffled away
+players 2
+bf 0 Mountain*3; Memnite*3
+bf 1 Notion Thief
+hand 0 Molten Psyche; Shock*3
+hand 1 Forest*2
+lib 0 Swamp*9
+lib 1 Plains*20
+at 1 0 Main1
+do
+cast Molten Psyche
+settle
+size hand 0 0
+size hand 1 5
+life 1 15
+
+=== Molten Psyche: the caster's Notion Thief takes the opponents' draws, they drew nothing
+players 2
+bf 0 Mountain*3; Memnite*3; Notion Thief
+hand 0 Molten Psyche; Shock*1
+hand 1 Forest*2
+lib 0 Swamp*9
+lib 1 Plains*20
+at 1 0 Main1
+do
+cast Molten Psyche
+settle
+size hand 0 3
+size hand 1 0
+life 1 20
+
+=== Molten Psyche: Narset holds an opponent to one draw
+players 2
+bf 0 Mountain*3; Memnite*3; Narset, Parter of Veils
+hand 0 Molten Psyche
+hand 1 Forest*4
+lib 1 Plains*20
+at 1 0 Main1
+do
+cast Molten Psyche
+settle
+size hand 1 1
+life 1 19

@@ -16,7 +16,7 @@
               }
             },
             "by": {
-              "PreventAnd": [
+              "PreventedAnd": [
                 { "PutCounters": { "on": "Triggering", "counter": "+1/+1", "count": "Triggering" } }
               ]
             }

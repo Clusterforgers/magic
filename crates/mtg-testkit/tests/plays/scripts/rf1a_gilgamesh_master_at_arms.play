@@ -1,0 +1,136 @@
+=== enters: several Equipment, one attached to Gilgamesh
+players 3
+bf 0 Mountain*6
+hand 0 Gilgamesh, Master-at-Arms
+lib 0 Bonesplitter; Forest; Skullclamp; Sol Ring; Grizzly Bears; Forest; Bonesplitter; Island
+do
+cast Gilgamesh, Master-at-Arms
+settle
+cards Bonesplitter; Skullclamp
+stack 1
+settle
+cards Gilgamesh, Master-at-Arms
+settle
+y
+cards Skullclamp
+settle
+attached Skullclamp to Gilgamesh, Master-at-Arms
+attached Bonesplitter to nothing
+pt Gilgamesh, Master-at-Arms 7/5
+size lib 0 6
+
+=== Gilgamesh: attacks, another Samurai gets it
+players 2
+bf 0 Gilgamesh, Master-at-Arms; Eiganjo Exemplar
+lib 0 Bonesplitter; Forest*8
+do
+until Att
+attack Gilgamesh, Master-at-Arms>1
+settle
+cards Bonesplitter
+settle
+cards Eiganjo Exemplar
+settle
+y
+settle
+attached Bonesplitter to Eiganjo Exemplar
+size lib 0 8
+
+=== Gilgamesh: 2b nobody chosen: nothing attached
+players 2
+bf 0 Gilgamesh, Master-at-Arms; Eiganjo Exemplar
+lib 0 Skullclamp; Forest*8
+do
+until Att
+attack Gilgamesh, Master-at-Arms>1
+settle
+cards Skullclamp
+settle
+cards -
+ask priority 0
+attached Skullclamp to nothing
+
+=== Gilgamesh: none put: no second ability
+players 2
+bf 0 Mountain*6
+hand 0 Gilgamesh, Master-at-Arms
+lib 0 Skullclamp; Forest*8
+do
+cast Gilgamesh, Master-at-Arms
+settle
+cards -
+settle
+stack 0
+size lib 0 9
+top 0 0 -
+count 0 Skullclamp 0
+
+=== Gilgamesh dies in response to the second ability, no Samurai left
+players 2
+bf 0 Mountain*6
+hand 0 Gilgamesh, Master-at-Arms
+lib 0 Skullclamp; Forest*8
+bf 1 Plains
+hand 1 Swords to Plowshares
+do
+cast Gilgamesh, Master-at-Arms
+settle
+cards Skullclamp
+stack 1
+pass
+cast Swords to Plowshares > Gilgamesh, Master-at-Arms
+settle
+attached Skullclamp to nothing
+stack 0
+
+=== Gilgamesh: job select with it: the order is chosen
+players 2
+bf 0 Mountain*6
+hand 0 Gilgamesh, Master-at-Arms
+lib 0 Samurai's Katana; Forest*8
+do
+cast Gilgamesh, Master-at-Arms
+settle
+cards Samurai's Katana
+order 0,1
+settle
+cards Gilgamesh, Master-at-Arms
+settle
+y
+settle
+count 0 Hero 1
+attached Samurai's Katana to Hero
+
+=== Gilgamesh: a library of three cards
+players 2
+bf 0 Mountain*6
+hand 0 Gilgamesh, Master-at-Arms
+lib 0 Skullclamp; Bonesplitter; Forest
+do
+cast Gilgamesh, Master-at-Arms
+settle
+cards Skullclamp; Bonesplitter
+settle
+cards Gilgamesh, Master-at-Arms
+y
+cards Bonesplitter
+settle
+attached Bonesplitter to Gilgamesh, Master-at-Arms
+size lib 0 1
+
+=== Gilgamesh beside Grafdigger's Cage: the creature Equipment stays and goes to the bottom, the other is attached
+players 2
+bf 0 Gilgamesh, Master-at-Arms; Grafdigger's Cage
+lib 0 Lizard Blades; Bonesplitter; Forest*7
+do
+until Att
+attack Gilgamesh, Master-at-Arms>1
+settle
+cards Lizard Blades; Bonesplitter
+settle
+cards Gilgamesh, Master-at-Arms
+y
+settle
+attached Bonesplitter to Gilgamesh, Master-at-Arms
+size lib 0 8
+count 0 Lizard Blades 0

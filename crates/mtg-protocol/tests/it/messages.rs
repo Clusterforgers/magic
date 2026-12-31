@@ -2113,6 +2113,7 @@ fn w2f_cost_taken(
     shot: mtg_engine::snapshot::Snapshot,
 ) -> mtg_engine::choose::CostTaken {
     mtg_engine::choose::CostTaken {
+        rf1a_convokers_left: vec![shot.clone()],
         picks: vec![vec![a], vec![b, a]],
         shots: vec![shot],
         variant: 1,

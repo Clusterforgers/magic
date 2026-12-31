@@ -1,0 +1,365 @@
+=== CR 615.12: Protean Hydra loses that many counters for damage that can't be prevented
+players 2
+bf 0 Protean Hydra !p5; Leyline of Punishment; Mountain
+hand 0 Shock
+do
+cast Shock > Protean Hydra
+resolve
+pt Protean Hydra 3/3
+
+=== CR 615.12: Vigor puts a counter for each 1 damage prevented, and none is
+players 2
+bf 0 Vigor; Craw Wurm; Leyline of Punishment; Mountain
+hand 0 Shock
+do
+cast Shock > Craw Wurm
+resolve
+pt Craw Wurm 6/4
+
+=== CR 615.12: Vigor puts a counter for each 1 damage prevented
+players 2
+bf 0 Vigor; Craw Wurm; Mountain
+hand 0 Shock
+do
+cast Shock > Craw Wurm
+resolve
+pt Craw Wurm 8/6
+
+=== CR 707.10: Illusionist's Bracers copy an ability countered in response
+players 2
+bf 0 Prodigal Pyromancer; Illusionist's Bracers !a0.0
+bf 1 Island
+hand 1 Stifle
+do
+act Prodigal Pyromancer > p1
+pass
+cast Stifle > stack:ability of Prodigal Pyromancer
+resolve
+resolve
+target p1
+settle
+life 1 19
+
+=== CR 101.3: Liliana, Waker of the Dead: an opponent kept from discarding loses 3 life
+players 3
+bf 0 Liliana, Waker of the Dead !l3
+bf 1 Tamiyo, Collector of Tales !l5
+hand 0 Swamp
+hand 1 Island
+hand 2 Forest
+do
+act Liliana, Waker of the Dead
+settle
+size hand 0 0
+size hand 1 1
+size hand 2 0
+life 0 20
+life 1 17
+life 2 20
+
+=== CR 101.3: Aclazotz: a card for each opponent who can't discard, kept from it or empty-handed
+players 4
+at 5 0 Main1
+bf 0 Aclazotz, Deepest Betrayal // Temple of the Dead
+bf 1 Tamiyo, Collector of Tales !l5
+hand 1 Island
+hand 3 Forest
+lib 0 Forest*9
+do
+until Att
+attack Aclazotz, Deepest Betrayal>1
+settle
+size hand 0 2
+size hand 1 1
+size hand 3 0
+
+=== CR 101.3: Skull Storm: an opponent kept from sacrificing loses half their life
+players 3
+bf 0 Swamp*9
+bf 1 Tamiyo, Collector of Tales !l5; Grizzly Bears
+bf 2 Grizzly Bears
+hand 0 Skull Storm
+do
+cast Skull Storm
+settle
+life 1 10
+life 2 20
+count 1 Grizzly Bears 1
+count 2 Grizzly Bears 0
+
+=== CR 101.3: Fraying Omnipotence: half the creatures are chosen among those that can be sacrificed
+players 2
+bf 0 Swamp*5
+bf 1 Memnite; Hill Giant; Assault Suit !a1.0
+hand 0 Fraying Omnipotence
+do
+cast Fraying Omnipotence
+settle
+count 1 Memnite 1
+count 1 Hill Giant 0
+
+=== CR 508.3d: Aurelia, the Law Above: two and one creatures of two heads are no three of one player
+players 4
+teams two_headed_giant
+bf 0 Aurelia, the Law Above
+bf 2 Memnite*2
+bf 3 Grizzly Bears
+lib 0 Swamp*20
+lib 1 Swamp*20
+lib 2 Swamp*20
+lib 3 Swamp*20
+at 1 2 Main1
+do
+until Att
+attack Memnite>0; Memnite>0
+attack Grizzly Bears>0
+settle
+size hand 0 0
+
+=== CR 508.3d: Aurelia, the Law Above: three creatures of one head
+players 4
+teams two_headed_giant
+bf 0 Aurelia, the Law Above
+bf 2 Memnite*3
+bf 3 Grizzly Bears
+lib 0 Swamp*20
+lib 1 Swamp*20
+lib 2 Swamp*20
+lib 3 Swamp*20
+at 1 2 Main1
+do
+until Att
+attack Memnite>0; Memnite>0; Memnite>0
+attack Grizzly Bears>0
+settle
+size hand 0 1
+
+=== CR 508.3d: Total War: what the attacking head left at home dies, not what the other head did
+players 4
+teams two_headed_giant
+bf 0 Total War
+bf 2 Memnite*2
+bf 3 Grizzly Bears*2
+lib 0 Swamp*20
+lib 1 Swamp*20
+lib 2 Swamp*20
+lib 3 Swamp*20
+at 1 2 Main1
+do
+until Att
+attack -
+attack Grizzly Bears>0
+settle
+count 2 Memnite 2
+count 3 Grizzly Bears 1
+
+=== CR 614.1: Furygale Flocking with Anointed Procession at three seats: all eight have haste
+players 3
+bf 0 Anointed Procession; Island*10; Mountain*10
+hand 0 Furygale Flocking
+at 1 0 Main1
+do
+cast Furygale Flocking
+settle
+count 0 Elemental 8
+is Elemental~1 Haste
+is Elemental~2 Haste
+is Elemental~3 Haste
+is Elemental~4 Haste
+is Elemental~5 Haste
+is Elemental~6 Haste
+is Elemental~7 Haste
+is Elemental~8 Haste
+
+=== CR 614.1: Furygale Flocking under Doubling Season, two opponents: every token has haste
+players 3
+at 5 0 Main1
+bf 0 Doubling Season; Island*6; Mountain*6
+hand 0 Furygale Flocking
+do
+cast Furygale Flocking
+settle
+is Elemental~1 Haste
+is Elemental~2 Haste
+is Elemental~3 Haste
+is Elemental~4 Haste
+is Elemental~5 Haste
+is Elemental~6 Haste
+is Elemental~7 Haste
+is Elemental~8 Haste
+
+=== CR 508.1c: Willie Lumpkin: who drew may attack no battle his controller controls
+players 3
+at 5 0 Main1
+bf 0 Willie Lumpkin, Postman; Forest*4
+bf 1 Hill Giant
+hand 0 Invasion of Zendikar // Awakened Skyclave
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Invasion of Zendikar
+settle
+opt 1
+settle
+cards -
+settle
+until Att
+attack Willie Lumpkin, Postman>1
+until Dmg
+settle
+y
+settle
+until 6.Att
+refuse attack Hill Giant>0
+refuse attack Hill Giant>Invasion of Zendikar
+
+=== CR 603.2: Juri beside Hushbringer grows with the sacrifice
+players 2
+bf 0 Hushbringer; Juri, Master of the Revue; Viscera Seer; Memnite
+lib 0 Forest*3
+do
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+on Juri, Master of the Revue +1/+1 1
+
+=== CR 603.2: Mayhem Devil beside Hushbringer deals its damage
+players 2
+bf 0 Hushbringer; Mayhem Devil; Viscera Seer; Memnite
+lib 0 Forest*3
+do
+act Viscera Seer
+cards Memnite
+settle
+target p1
+settle
+life 1 19
+
+=== CR 603.2: Savra beside Hushbringer sees the sacrifice
+players 2
+bf 0 Hushbringer; Mazirek, Kraul Death Priest; Viscera Seer; Memnite
+lib 0 Forest*3
+do
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+on Viscera Seer +1/+1 1
+
+=== CR 101.4: Guff: the players of the targets cast in turn order
+players 3
+bf 0 Mountain*3; Memnite
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Guff Rewrites History
+lib 0 Ornithopter*8
+lib 1 Elvish Mystic*8
+lib 2 Goblin Guide*8
+do
+cast Guff Rewrites History > Hill Giant; Grizzly Bears; Memnite
+resolve
+ask yes-no 0
+
+=== CR 608.2b: Grasp of Fate: the target passed from one opponent to another and is illegal
+players 3
+bf 0 Plains*3
+bf 1 Hill Giant
+bf 2 Craw Wurm; Island*4
+hand 0 Grasp of Fate
+hand 2 Ray of Command
+do
+cast Grasp of Fate
+settle
+target Hill Giant; Craw Wurm
+pass
+pass
+cast Ray of Command > Hill Giant
+settle
+count 2 Hill Giant 1
+
+=== CR 101.4: Bandit's Talent: each opponent decides for themselves, one payment frees no other
+players 4
+bf 0 Swamp*2
+hand 0 Bandit's Talent
+hand 1 Grizzly Bears; Forest*2
+hand 2 Forest*3
+hand 3 Hill Giant; Craw Wurm; Forest
+do
+cast Bandit's Talent
+settle
+ask yes-no 1
+y
+n
+ask choose-cards 2
+cards Forest; Forest
+ask yes-no 3
+n
+cards Hill Giant; Craw Wurm
+settle
+size hand 1 2
+size hand 2 1
+size hand 3 1
+
+=== CR 608.2h: Michiko Konda: that player is who controlled the source as it dealt the damage
+players 3
+at 2 1 Main1
+bf 0 Michiko Konda, Truth Seeker
+bf 1 Hill Giant; Forest
+bf 2 Island*4
+hand 2 Ray of Command
+do
+until Att
+attack Hill Giant>0
+until Dmg
+pass
+cast Ray of Command > Hill Giant
+settle
+count 1 Forest 0
+count 2 Island 4
+
+=== CR 608.2h: Norn's Decree: the opponent who controlled the creature gets the counter
+players 3
+at 2 1 Main1
+bf 0 Norn's Decree
+bf 1 Hill Giant
+bf 2 Island*4
+hand 2 Ray of Command
+do
+until Att
+attack Hill Giant>0
+until Dmg
+pass
+cast Ray of Command > Hill Giant
+settle
+counters 1 poison 1
+counters 2 poison 0
+
+=== CR 101.3: Zodiark: half the creatures are chosen among those that can be sacrificed
+players 2
+bf 0 Swamp*5
+bf 1 Memnite; Hill Giant; Assault Suit !a1.0
+hand 0 Zodiark, Umbral God
+do
+cast Zodiark, Umbral God
+settle
+count 1 Memnite 1
+count 1 Hill Giant 0
+
+=== CR 101.3: Pox Plague: half the permanents are chosen among those that can be sacrificed
+players 2
+bf 0 Swamp*5
+bf 1 Memnite; Hill Giant; Assault Suit !a1.0
+hand 0 Pox Plague
+do
+cast Pox Plague
+settle
+cards Swamp; Swamp
+refuse cards Memnite
+cards Hill Giant
+settle
+count 1 Memnite 1
+count 1 Hill Giant 0

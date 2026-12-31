@@ -56,8 +56,8 @@
                               "If": {
                                 "condition": {
                                   "CountOf": {
-                                    "subject": { "Bound": "c" },
-                                    "selector": [],
+                                    "subject": { "Ce6GotCounters": { "counter": "+1/+1" } },
+                                    "selector": [{ "ControlledBy": { "Bound": "p" } }],
                                     "op": "Ge",
                                     "right": 1
                                   }

@@ -1,3 +1,4 @@
+number	slug	verdict	fault	fixed
 601	bandits_talent	right		
 602	benthic_anomaly	edge	keeps the creature types of the thing it was	fixed
 603	scroll_of_fate	wrong	a card manifested from the hand is no manifest: it can never be turned up for its mana cost	fixed, Verified

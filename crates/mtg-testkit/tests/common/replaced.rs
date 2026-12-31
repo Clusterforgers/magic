@@ -122,6 +122,7 @@ impl Board {
                     redirect: None,
                     bound: Vec::new(),
                     r123_by_targeting: false,
+                    rf1a_anyway: false,
                 })),
                 Shield::Fog => Rule::PreventDamage(Box::new(DamageShield {
                     to: None,
@@ -136,6 +137,7 @@ impl Board {
                     redirect: None,
                     bound: Vec::new(),
                     r123_by_targeting: false,
+                    rf1a_anyway: false,
                 })),
                 Shield::Regenerate(name) => {
                     let id = driver.id_of(name)?;

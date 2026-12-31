@@ -307,32 +307,58 @@ pub(crate) fn cant_attack(state: &GameState, id: ObjectId) -> bool {
     })
 }
 
-/// Whether an effect that applies to `id` says it can't attack `defender`, the player attacked or the controller of the
-/// planeswalker attacked (`walker`): the one place the attack rules read "can't attack you or planeswalkers you
-/// control".
+/// Whether an effect that applies to `id` says it can't attack `defender` or, with `walker`, a planeswalker they control.
 pub fn cant_attack_defender(
     state: &GameState,
     id: ObjectId,
     defender: PlayerId,
     walker: bool,
 ) -> bool {
+    kept_from(state, id, |player, attacked| {
+        player == defender && protects(attacked, walker)
+    })
+}
+
+/// Whether an effect that applies to `id` says it can't attack `defender`, the player attacked, or `permanent`, the
+/// planeswalker they control or the battle they protect: the one place the attack rules read "can't attack you or
+/// planeswalkers you control".
+pub(crate) fn cant_attack_at(
+    state: &GameState,
+    id: ObjectId,
+    defender: PlayerId,
+    permanent: Option<ObjectId>,
+) -> bool {
+    let battle = permanent.filter(|permanent| crate::battle::is_battle(state, *permanent));
+    // A battle is no planeswalker, and a permanent of its controller, whoever protects it (CR 310.8b).
+    battle.map_or_else(
+        || cant_attack_defender(state, id, defender, permanent.is_some()),
+        |battle| {
+            kept_from(state, id, |player, attacked| {
+                attacked == Attacked::Permanents && controller_of(state, battle) == Some(player)
+            })
+        },
+    )
+}
+
+/// Whether an effect that applies to `id` keeps it from attacking what `covers` says of the player the effect protects.
+fn kept_from(state: &GameState, id: ObjectId, covers: impl Fn(PlayerId, Attacked) -> bool) -> bool {
     let owner = state.object(id).map(GameObject::owner);
     restricted(state, id, |modification| match modification {
-        Modification::CantAttackYou { you, attacked } => {
-            *you == defender && protects(*attacked, walker)
-        }
+        Modification::CantAttackYou { you, attacked } => covers(*you, *attacked),
         Modification::CantAttackOwner { attacked } => {
-            owner == Some(defender) && protects(*attacked, walker)
+            owner.is_some_and(|owner| covers(owner, *attacked))
         }
-        Modification::R6601CantAttackPlayers { players } => players.contains(&defender),
+        Modification::R6601CantAttackPlayers { players } => {
+            players.iter().any(|player| covers(*player, Attacked::Both))
+        }
         _ => false,
     })
 }
 
-/// Whether a restriction on `attacked` covers the attack: at a planeswalker (`walker`) or at the player.
-const fn protects(attacked: Attacked, walker: bool) -> bool {
+/// Whether a restriction or a tax on `attacked` covers the attack: at a planeswalker (`walker`) or at the player.
+pub(crate) const fn protects(attacked: Attacked, walker: bool) -> bool {
     match attacked {
-        Attacked::Both => true,
+        Attacked::Both | Attacked::Permanents => true,
         Attacked::Player => !walker,
         Attacked::Planeswalkers => walker,
     }

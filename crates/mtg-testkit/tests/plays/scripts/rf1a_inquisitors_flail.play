@@ -1,0 +1,73 @@
+=== Inquisitor's Flail: equip, the unblocked creature deals double, its lifelink too
+players 2
+bf 0 Inquisitor's Flail; Vampire Nighthawk; Swamp*2
+at 1 0 Main1
+do
+act Inquisitor's Flail > Vampire Nighthawk
+settle
+attached Inquisitor's Flail to Vampire Nighthawk
+until Att
+attack Vampire Nighthawk>1
+until Main2
+life 1 16
+life 0 24
+
+=== Inquisitor's Flail: two of them multiply by four, both ways
+players 2
+bf 0 Grizzly Bears; Inquisitor's Flail !a0.0; Inquisitor's Flail !a0.0; Memnite
+bf 1 Hill Giant
+at 1 0 Main1
+do
+until Att
+attack Grizzly Bears>1; Memnite>1
+until Blk
+block Hill Giant>Grizzly Bears
+until Dmg
+replace 0
+replace 0
+until Main2
+life 1 19
+event amount: 8
+event amount: 12
+
+=== Inquisitor's Flail: trample is divided first and doubled after
+players 2
+bf 0 Colossal Dreadmaw; Inquisitor's Flail !a0.0
+bf 1 Memnite
+at 1 0 Main1
+do
+until Att
+attack Colossal Dreadmaw>1
+until Blk
+block Memnite>Colossal Dreadmaw
+until Dmg
+damage Memnite=1
+until Main2
+life 1 10
+event amount: 2
+
+=== Inquisitor's Flail: a blocker deals it double, a small body dies to one power
+players 2
+bf 0 Grizzly Bears; Inquisitor's Flail !a0.0
+bf 1 Memnite
+at 1 0 Main1
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Memnite>Grizzly Bears
+until Main2
+zone gy 0 Grizzly Bears
+zone gy 1 Memnite
+
+=== Inquisitor's Flail: a planeswalker takes double, and the unattached Flail does nothing
+players 2
+bf 0 Grizzly Bears; Inquisitor's Flail !a0.0; Inquisitor's Flail; Memnite
+bf 1 Tezzeret, Betrayer of Flesh !l6
+at 1 0 Main1
+do
+until Att
+attack Grizzly Bears>Tezzeret, Betrayer of Flesh; Memnite>1
+until Main2
+on Tezzeret, Betrayer of Flesh loyalty 2
+life 1 19

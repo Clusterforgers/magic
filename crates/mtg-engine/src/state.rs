@@ -330,6 +330,9 @@ pub(crate) struct Tallies {
     /// The spells that left the stack this turn, as they last were on it: "copy that spell" copies one by last known
     /// information (CR 608.2h, 707.10).
     pub(crate) left_spells: Vec<crate::copies::KeptSpell>,
+    /// The abilities that left the stack this turn while one that is about them was still on it, as they last were:
+    /// "copy that ability" copies one by last known information (CR 608.2h, 707.10).
+    pub(crate) left_abilities: Vec<crate::object::GameObject>,
     /// What was done this turn, as records of references (`turn_log`).
     pub(crate) records: Vec<crate::turn_log::Record>,
     /// Where in `records` the combat phase now going on, or the latest, began.
@@ -1397,6 +1400,9 @@ impl Hash for GameState {
         }
         if !self.tallies.left_spells.is_empty() {
             self.tallies.left_spells.hash(state);
+        }
+        if !self.tallies.left_abilities.is_empty() {
+            self.tallies.left_abilities.hash(state);
         }
         self.result.hash(state);
         // A game that has seen neither day nor night hashes as it did before they existed.

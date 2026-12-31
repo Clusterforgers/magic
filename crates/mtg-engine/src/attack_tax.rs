@@ -78,19 +78,24 @@ fn in_force(
 ) -> impl Iterator<Item = &Taxing> {
     let defender = defending_player(state, target);
     let walker = matches!(target, AttackTarget::Planeswalker(_));
-    // A tax protects players and their planeswalkers; the battle a player protects is neither.
-    let battle =
-        matches!(target, AttackTarget::Planeswalker(id) if crate::battle::is_battle(state, id));
+    // A tax protects players and their planeswalkers; a battle is neither, and a permanent of its controller, whoever
+    // protects it (CR 310.8b).
+    let battle = match target {
+        AttackTarget::Planeswalker(id) if crate::battle::is_battle(state, id) => Some(id),
+        _ => None,
+    };
+    let whose = match battle {
+        Some(battle) => crate::characteristics::controller_of(state, battle),
+        None => defender,
+    };
     attack_taxes(state).iter().filter(move |taxing| {
         let tax = &taxing.tax;
-        let protects = match tax.attacked {
-            Attacked::Both => true,
-            Attacked::Player => !walker,
-            Attacked::Planeswalkers => walker,
+        let protects = match battle {
+            Some(_) => tax.attacked == Attacked::Permanents,
+            None => crate::characteristics::protects(tax.attacked, walker),
         };
         protects
-            && !battle
-            && defender.is_some_and(|defender| tax.players.contains(&defender))
+            && whose.is_some_and(|player| tax.players.contains(&player))
             && taxes_creature(state, taxing, object)
     })
 }

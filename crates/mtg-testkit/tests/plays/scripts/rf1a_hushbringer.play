@@ -1,0 +1,195 @@
+=== Hushbringer: arrivals: the creature's own trigger, another's, an artifact creature's; a plain artifact's works
+players 2
+bf 0 Hushbringer; Soul Warden; Swamp*4; Island*4; Plains*4; Forest*4; Mountain*4
+hand 0 Mulldrifter; Solemn Simulacrum; Ichor Wellspring
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Mulldrifter
+opt 0
+settle
+life 0 20
+size hand 0 2
+cast Solemn Simulacrum
+settle
+life 0 20
+taps 0 9
+cast Ichor Wellspring
+settle
+size hand 0 1
+
+=== Hushbringer: evoke's sacrifice does not trigger
+players 2
+bf 0 Hushbringer; Swamp*4; Island*4; Plains*4; Forest*4; Mountain*4
+hand 0 Mulldrifter
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Mulldrifter
+opt 1
+settle
+count 0 Mulldrifter 1
+size hand 0 0
+
+=== Hushbringer: deaths: the creature's own, a watcher's, an Equipment's; the opponent's too
+players 2
+bf 0 Hushbringer; Blood Artist; Doomed Traveler; Grizzly Bears; Skullclamp !a0.3; Swamp*4; Island*4; Plains*4; Forest*4; Mountain*4
+bf 1 Zulaport Cutthroat
+hand 0 Shock*3; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Shock > Doomed Traveler
+settle
+zone gy 0 Shock; Doomed Traveler
+count 0 Spirit 0
+cast Shock > Grizzly Bears
+settle
+size hand 0 2
+cast Murder > Zulaport Cutthroat
+settle
+life 0 20
+life 1 20
+
+=== Hushbringer: everything dies at once with it, nothing triggers
+players 2
+bf 0 Hushbringer; Blood Artist; Doomed Traveler; Swamp*4; Island*4; Plains*4; Forest*4; Mountain*4
+bf 1 Doomed Traveler; Blood Artist
+hand 0 Wrath of God
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Wrath of God
+settle
+stack 0
+life 0 20
+life 1 20
+count 0 Spirit 0
+count 1 Spirit 0
+
+=== Hushbringer: it dies alone and a watcher is silent, the next death counts again
+players 2
+bf 0 Hushbringer; Swamp*4; Island*4; Plains*4; Forest*4; Mountain*4; Grizzly Bears
+bf 1 Zulaport Cutthroat; Memnite
+hand 0 Shock*2
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Shock > Hushbringer
+settle
+life 0 20
+cast Shock > Memnite
+settle
+life 0 19
+life 1 21
+
+=== Hushbringer: it enters and Soul Warden is silent
+players 2
+bf 0 Soul Warden; Swamp*4; Island*4; Plains*4; Forest*4; Mountain*4
+bf 1 Soul Warden
+hand 0 Hushbringer
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Hushbringer
+settle
+life 0 20
+life 1 20
+
+=== Hushbringer: leaves the battlefield: not by dying, but by a bounce
+players 2
+bf 0 Hushbringer; Thragtusk*2; Swamp*4; Island*4; Plains*4; Forest*4; Mountain*4
+hand 0 Murder; Murder; Unsummon
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Murder > Thragtusk
+settle
+count 0 Beast 0
+cast Unsummon > Thragtusk
+settle
+count 0 Beast 1
+
+=== Hushbringer: put into a graveyard from anywhere: the dying creature's own ability triggers, its death's does not
+players 2
+bf 0 Hushbringer; Worldspine Wurm; Swamp*4; Island*4; Plains*4; Forest*4; Mountain*4
+hand 0 Altar's Reap
+gy 0 Swamp
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Altar's Reap
+cards Worldspine Wurm
+pass
+stack 2
+settle
+count 0 Wurm 0
+
+=== Hushbringer: an artifact creature dying is silent for Disciple of the Vault, an artifact is not
+players 2
+bf 0 Hushbringer; Disciple of the Vault; Memnite; Bonesplitter; Swamp*4; Island*4; Plains*4; Forest*4; Mountain*4
+hand 0 Shatter*2
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Shatter > Memnite
+settle
+life 1 20
+cast Shatter > Bonesplitter
+settle
+target p1
+settle
+y
+settle
+life 1 19
+
+=== Hushbringer: a land creature that dies or enters triggers nothing, a land does
+players 2
+bf 0 Hushbringer; Life and Limb; Lotus Cobra; Titania, Protector of Argoth; Swamp*4; Island*4; Plains*4; Forest*4; Mountain*4
+hand 0 Forest; Swamp; Shock
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+land Forest
+settle
+stack 0
+pool 0 -
+cast Shock > Forest
+settle
+count 0 Elemental 0
+
+=== Hushbringer: Planar Void, another creature's death is silent, its own is not
+players 2
+bf 0 Hushbringer; Planar Void; Memnite; Mountain*4
+hand 0 Shock*2
+at 1 0 Main1
+do
+cast Shock > Memnite
+settle
+zone gy 0 Memnite
+cast Shock > Hushbringer
+settle
+zone gy 0 Memnite
+
+=== Hushbringer: sacrificed: Juri grows, the death counts for nothing
+players 2
+bf 0 Hushbringer; Juri, Master of the Revue; Blood Artist; Viscera Seer; Memnite
+lib 0 Forest*3
+do
+act Viscera Seer
+cards Memnite
+settle
+scry
+settle
+on Juri, Master of the Revue +1/+1 1
+life 1 20

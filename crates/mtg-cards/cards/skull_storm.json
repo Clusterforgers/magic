@@ -23,28 +23,12 @@
                   "as": "opp",
                   "effects": [
                     {
+                      "Sacrifice": { "who": { "Bound": "opp" }, "filter": [{ "Type": "Creature" }] }
+                    },
+                    {
                       "If": {
-                        "condition": {
-                          "Compare": {
-                            "left": {
-                              "Count": [
-                                { "Type": "Creature" },
-                                { "ControlledBy": { "Bound": "opp" } }
-                              ]
-                            },
-                            "op": "Ge",
-                            "right": 1
-                          }
-                        },
+                        "condition": { "Not": "Performed" },
                         "then": [
-                          {
-                            "Sacrifice": {
-                              "who": { "Bound": "opp" },
-                              "filter": [{ "Type": "Creature" }]
-                            }
-                          }
-                        ],
-                        "otherwise": [
                           {
                             "LoseLife": {
                               "who": { "Bound": "opp" },

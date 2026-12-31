@@ -90,6 +90,9 @@ pub enum Ref {
     /// The object that did what the trigger event is about: the source of the damage ("Whenever a Vampire you control deals
     /// combat damage to a player, put a +1/+1 counter on it"); nobody for an event with no such object.
     Dealer,
+    /// The player who controlled what [`Ref::Dealer`] names as the event happened ("whenever a source an opponent controls
+    /// deals damage to you, that player"): whoever controls it later is another player (CR 603.2, 608.2h).
+    DealerPlayer,
     /// What the subject of the trigger event went against: the player, planeswalker or battle an attacker attacks, the
     /// player a player attacks, the attacker a creature blocks, the target of a spell that `SingleTarget` or
     /// `R114TargetsOnlyOne` describes, as it was when the spell was cast, the permanent an attachment entered attached to; nobody for an event with no such thing.
@@ -365,9 +368,14 @@ pub enum Pred {
     Apart(TargetSet),
     /// Is one of the objects the reference names (`{"Is": {"Bound": "creature"}}`).
     Is(Ref),
-    /// Shares a creature type or a land type with one of the objects the reference names (`{"SharesSubtype": {"Bound":
-    /// "land"}}`); a subtype of another kind, such as Vehicle or Equipment, is not compared.
+    /// Shares a creature type with one of the objects the reference names (`{"SharesSubtype": "Triggering"}`); a subtype
+    /// of another kind, such as Forest or Equipment, is not compared.
     SharesSubtype(Ref),
+    /// Is a permanent its controller can sacrifice (CR 101.2): "sacrifices half the creatures they control" is chosen among
+    /// those no effect keeps from it.
+    CanBeSacrificed,
+    /// Shares a land type with one of the objects the reference names (`{"SharesLandType": {"Bound": "land"}}`).
+    SharesLandType(Ref),
     /// Shares a creature type with each of the objects the reference names ("that shares a creature type with each
     /// creature tapped this way"); true when it names none.
     SharesCreatureTypeWithEach(Ref),

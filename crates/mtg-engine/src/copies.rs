@@ -13,7 +13,8 @@ use mtg_cards::CardDefinition;
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
-use crate::choose::Choices;
+use crate::abilities::AbilityObject;
+use crate::choose::{Choices, Target};
 use crate::error::EngineError;
 use crate::events::Event;
 use crate::fold::{invalid, reset_passes};
@@ -440,6 +441,7 @@ pub(crate) fn fold_spell(state: &mut GameState, copy: &SpellCopy) -> Result<(), 
     state.objects.insert(id, spell);
     state.zones.insert(Zone::Stack, id, Placement::Top);
     state.next_object = state.next_object.max(id.get() + 1);
+    crate::rf1a_aimed::note(state, id);
     reset_passes(state);
     Ok(())
 }
@@ -499,6 +501,50 @@ pub(crate) fn fold_card_ceased(state: &mut GameState, object: ObjectId) -> Resul
     Ok(())
 }
 
+/// Keeps the ability `id`, which leaves the stack, while another object on the stack is about it or targets it.
+pub(crate) fn keep_left_ability(state: &mut GameState, id: ObjectId) {
+    let Some(left) = state.object(id) else {
+        return;
+    };
+    let named = Target::Object(left.reference());
+    let about = |other: &GameObject| {
+        other
+            .ability()
+            .and_then(AbilityObject::cause)
+            .is_some_and(|cause| {
+                cause.source.map(Target::Object) == Some(named) || cause.subjects.contains(&named)
+            })
+    };
+    let read = state
+        .stack()
+        .iter()
+        .filter(|other| **other != id)
+        .filter_map(|other| state.object(*other))
+        .any(about)
+        || state
+            .pending_triggers()
+            .iter()
+            .any(|pending| pending.trigger().cause.source.map(Target::Object) == Some(named));
+    if read {
+        let left = left.clone();
+        state.tallies.left_abilities.push(left);
+    }
+}
+
+/// The ability `reference` names on the stack, or as it was when it left the stack.
+pub(crate) fn ability_named(state: &GameState, reference: ObjectRef) -> Option<&GameObject> {
+    state
+        .object(reference.id)
+        .filter(|_| on_the_stack(state, reference, true))
+        .or_else(|| {
+            state
+                .tallies
+                .left_abilities
+                .iter()
+                .find(|left| left.reference() == reference)
+        })
+}
+
 /// Folds the event: the copy is a new ability on top of the stack, above the one it copies (CR 707.10).
 pub(crate) fn fold_ability(state: &mut GameState, copy: &AbilityCopy) -> Result<(), EngineError> {
     let id = copy.object;
@@ -511,10 +557,7 @@ pub(crate) fn fold_ability(state: &mut GameState, copy: &AbilityCopy) -> Result<
             copy.controller
         )));
     }
-    let original = state
-        .objects
-        .get(&copy.of.id)
-        .filter(|_| on_the_stack(state, copy.of, true))
+    let original = ability_named(state, copy.of)
         .ok_or_else(|| invalid(format!("{:?} is not an ability on the stack", copy.of)))?;
     let ability = original
         .ability()
@@ -537,6 +580,7 @@ pub(crate) fn fold_ability(state: &mut GameState, copy: &AbilityCopy) -> Result<
     state.objects.insert(id, object);
     state.zones.insert(Zone::Stack, id, Placement::Top);
     state.next_object = state.next_object.max(id.get() + 1);
+    crate::rf1a_aimed::note(state, id);
     reset_passes(state);
     Ok(())
 }

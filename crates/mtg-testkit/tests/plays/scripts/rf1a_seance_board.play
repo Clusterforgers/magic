@@ -1,0 +1,91 @@
+=== Séance Board: a token's death counts on each end step, then mana for the four kinds
+players 2
+bf 0 Séance Board !ksoul=1; Mountain*2
+bf 1 Grizzly Bears; Mountain
+hand 0 Shock; Shock; Grizzly Bears
+hand 1 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+mana Séance Board for R
+pool 0 R
+cannot cast Memnite
+cast Shock > Grizzly Bears
+settle
+until End
+settle
+on Séance Board soul 2
+until 2.End
+settle
+on Séance Board soul 2
+
+=== Séance Board: death in the end step itself does not trigger; none that turn
+players 2
+bf 0 Séance Board; Mountain
+bf 1 Grizzly Bears
+hand 0 Shock
+lib 1 Forest*3
+do
+until End
+stack 0
+cast Shock > Grizzly Bears
+settle
+stack 0
+until 2.End
+settle
+on Séance Board soul 0
+
+=== Séance Board: restricted mana: creature and artifact no, instant sorcery Spirit yes
+players 2
+bf 0 Séance Board !ksoul=3
+hand 0 Grizzly Bears; Arcane Signet; Divination; Shock; Harmonize; Kokusho, the Evening Star
+do
+mana Séance Board for U
+pool 0 UUU
+can cast Divination
+cannot cast Arcane Signet
+cannot cast Grizzly Bears
+cannot cast Shock
+
+=== Séance Board: no counters gives no mana
+players 2
+bf 0 Séance Board
+hand 0 Shock
+do
+cannot cast Shock
+
+=== Séance Board: no ability may be paid with it
+players 2
+bf 0 Séance Board !ksoul=3; Bonesplitter; Grizzly Bears
+do
+mana Séance Board for U
+cannot act Bonesplitter
+
+=== Séance Board: the opponent's end step
+players 2
+bf 0 Séance Board; Mountain
+bf 1 Memnite
+hand 0 Shock
+lib 1 Forest*3
+do
+until 2.Main1
+pass
+cast Shock > Memnite
+settle
+until 2.End
+stack 1
+settle
+on Séance Board soul 1
+
+=== Séance Board: a Spirit spell, a creature that is no Spirit
+players 2
+bf 0 Séance Board !ksoul=6
+hand 0 Kokusho, the Evening Star; Vampire Nighthawk; Doom Blade
+do
+mana Séance Board for B
+pool 0 BBBBBB
+can cast Kokusho, the Evening Star
+cannot cast Vampire Nighthawk
+cast Kokusho, the Evening Star
+settle
+count 0 Kokusho, the Evening Star 1

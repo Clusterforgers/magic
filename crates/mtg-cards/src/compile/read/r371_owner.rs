@@ -34,6 +34,7 @@ pub(super) fn r371_whom(r: &mut Reader<'_>) -> Option<Modification> {
 pub(super) const fn r371_whom_text(attacked: Attacked) -> &'static str {
     match attacked {
         Attacked::Both => "can't attack its owner or planeswalkers its owner controls",
+        Attacked::Permanents => "can't attack its owner or permanents its owner controls",
         Attacked::Planeswalkers => "can't attack planeswalkers its owner controls",
         Attacked::Player => "can't attack its owner",
     }

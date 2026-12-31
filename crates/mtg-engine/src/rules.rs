@@ -886,6 +886,10 @@ pub struct DamageShield {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(type = "unknown", optional))]
     pub then: Vec<mtg_cards::effect::Effect>,
+    /// What happens does so for damage that can't be prevented too (`ReplaceBy::PreventAnd`, not `PreventedAnd`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub rf1a_anyway: bool,
     /// It prevents the next damage event it covers and ends ("the next time a source of your choice would deal damage").
     #[serde(default)]
     pub once: bool,

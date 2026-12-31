@@ -1273,6 +1273,7 @@ const RUNS: &[&str] = &[
     "ReplaceBy.Redirect",
     "ReplaceBy.Redirect.Optional",
     "ReplaceBy.PreventAnd",
+    "ReplaceBy.PreventedAnd",
     "ReplaceBy.PreventAllBut",
     "ReplaceBy.Tapped",
     "ReplaceBy.WithCounters",

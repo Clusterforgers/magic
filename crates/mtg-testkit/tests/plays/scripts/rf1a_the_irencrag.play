@@ -1,0 +1,119 @@
+=== The Irencrag: mana, then the legend enters: the Equipment by its new name, equip {3}, +3/+3, no more mana
+players 2
+bf 0 The Irencrag; Plains*4; Grizzly Bears
+hand 0 Isamaru, Hound of Konda
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+mana The Irencrag
+pool 0 C
+cast Isamaru, Hound of Konda
+settle
+y
+settle
+is Everflame, Heroes' Legacy Equipment
+is Everflame, Heroes' Legacy Legendary
+is Everflame, Heroes' Legacy Artifact
+taps 0 1
+act Everflame, Heroes' Legacy > Grizzly Bears
+taps 0 3
+settle
+pt Grizzly Bears 5/5
+pt Isamaru, Hound of Konda 2/2
+until 3.Main1
+refuse mana Everflame, Heroes' Legacy
+pt Grizzly Bears 5/5
+
+=== The Irencrag: no, and it stays as it was; an opponent's legend and a plain creature do not ask
+players 2
+bf 0 The Irencrag; Plains*4; Forest*2
+bf 1 Plains
+hand 0 Isamaru, Hound of Konda; Grizzly Bears
+hand 1 Isamaru, Hound of Konda
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 0 Main1
+do
+cast Grizzly Bears
+settle
+stack 0
+cast Isamaru, Hound of Konda
+settle
+n
+settle
+isnt The Irencrag Equipment
+mana The Irencrag
+until 2.Main1
+cast Isamaru, Hound of Konda
+settle
+stack 0
+isnt The Irencrag Equipment
+
+=== The Irencrag: the second one has another name, the legend rule spares both
+players 2
+bf 0 The Irencrag; Plains*4
+hand 0 Isamaru, Hound of Konda; The Irencrag
+at 1 0 Main1
+do
+cast Isamaru, Hound of Konda
+settle
+y
+settle
+cast The Irencrag
+settle
+count 0 The Irencrag 1
+
+=== The Irencrag: two legends at once, twice yes, one equip and one bonus
+players 2
+bf 0 The Irencrag; Swamp*9
+hand 0 Ever After
+gy 0 Isamaru, Hound of Konda; Emry, Lurker of the Loch
+at 1 0 Main1
+do
+cast Ever After > gy:Isamaru, Hound of Konda; gy:Emry, Lurker of the Loch
+settle
+y
+settle
+y
+settle
+stack 0
+act Everflame, Heroes' Legacy > Isamaru, Hound of Konda
+settle
+pt Isamaru, Hound of Konda 5/5
+
+=== The Irencrag: animated by Tezzeret it becomes a legendary Equipment artifact, no longer a creature
+players 2
+bf 0 The Irencrag; Plains*4; Tezzeret, Betrayer of Flesh
+hand 0 Isamaru, Hound of Konda
+at 1 0 Main1
+do
+act Tezzeret, Betrayer of Flesh#2 > The Irencrag
+settle
+is The Irencrag Creature
+cast Isamaru, Hound of Konda
+settle
+y
+settle
+isnt Everflame, Heroes' Legacy Creature
+
+=== The Irencrag: a copy that is not legendary becomes a legendary Equipment artifact
+players 2
+bf 0 The Irencrag; Plains*4; Vesuvan Duplimancy; Island*2; Mirror Gallery
+hand 0 Isamaru, Hound of Konda; Psychic Puppetry
+at 1 0 Main1
+do
+cast Psychic Puppetry > The Irencrag
+settle
+y
+opt 0
+settle
+count 0 The Irencrag 2
+cast Isamaru, Hound of Konda
+settle
+y
+settle
+y
+settle
+is Everflame, Heroes' Legacy~1 Legendary
+is Everflame, Heroes' Legacy~2 Legendary

@@ -44,7 +44,6 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 Round 1
 
 - Shorter builds (`Cargo.toml`; first, on a quiet machine): ts1s, us60c; about 4 h
-- The unread drafts (`crates/mtg-cli/drafts`, two readers a card): rf1a; about 4 h
 - On the live server, by the orchestrator, no agent: lv2b, pf4g, a2f, pf1c; about 4 h
 
 Round 2
@@ -126,7 +125,6 @@ Round 5
 
 ## Cards
 
-- [ ] (rf1a) The 57 drafts without a verdict in `research/verdicts-cl-*.tsv` are read by two readers, and what is wrong is mended by cause (Shatterskull Smashing, Turntimber Symbiosis, Neyali, Ral, Monsoon Mage)
 - [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
 - [ ] (us80e) A static ability that measures cards in a graveyard (Carrion Grub) is worked out again when a draw changes what those cards measure (`layers::left_by`, `CardDrawn`)
 
@@ -173,6 +171,10 @@ Round 5
 - [ ] (pp1) A phone and a laptop of a player are profiled on the live site with real card art, and `docs/performance.md` holds the numbers
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 of the 250 kB of script a visit to `/` loads)
 - [ ] (pf6g) Tokens that are copies of different permanents share what they have alike on the wire (`mtg-protocol/src/alike.rs`; the raid board's largest message, `docs/performance.md`, Move views)
+
+## Cards
+
+- [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
 
 ## Delves
 

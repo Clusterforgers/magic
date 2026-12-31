@@ -1,0 +1,149 @@
+=== Possibility Storm: Storm: Shock hits Bolt, cast free at p1, rest to the bottom
+players 2
+bf 1 Possibility Storm
+bf 0 Mountain*2
+hand 0 Shock
+lib 0 Forest; Grizzly Bears; Lightning Bolt; Island*3
+do
+cast Shock > p1
+stack 2
+resolve
+ask yes-no 0
+y
+target p1
+settle
+life 1 17
+size lib 0 6
+size exile 0
+zone gy 0 Lightning Bolt
+
+=== Possibility Storm: Storm: declined, all to the bottom
+players 2
+bf 1 Possibility Storm
+bf 0 Mountain*2
+hand 0 Shock
+lib 0 Forest; Grizzly Bears; Lightning Bolt; Island*3
+do
+cast Shock > p1
+resolve
+n
+settle
+life 1 20
+size lib 0 7
+size exile 0
+size gy 0 0
+top 0 0 -
+
+=== Possibility Storm: Storm: Stomp of Bonecrusher Giant is a creature card in exile: stops at the creature, not at the instant
+players 2
+bf 1 Possibility Storm
+bf 0 Mountain*4
+hand 0 Bonecrusher Giant // Stomp
+lib 0 Forest; Lightning Bolt; Grizzly Bears; Island*3
+do
+cast Stomp > p1
+resolve
+y
+settle
+count 0 Grizzly Bears 1
+
+=== Possibility Storm: Storm: two Storms, each finds one
+players 2
+bf 1 Possibility Storm*2
+bf 0 Mountain*2
+hand 0 Shock
+lib 0 Forest; Lightning Bolt; Grizzly Bears; Lightning Bolt; Island*3
+do
+cast Shock > p1
+settle
+y
+target p1
+settle
+y
+target p1
+settle
+life 1 14
+size lib 0 6
+size exile 0
+
+=== Possibility Storm: Storm: no card of the type, all cards to the bottom
+players 2
+bf 1 Possibility Storm
+bf 0 Mountain*2
+hand 0 Shock
+lib 0 Forest; Grizzly Bears; Island*3
+do
+cast Shock > p1
+settle
+size lib 0 6
+size exile 0
+
+=== Possibility Storm: Storm: a land creature is found but cannot be cast
+players 2
+bf 1 Possibility Storm
+bf 0 Forest*2
+hand 0 Grizzly Bears
+lib 0 Dryad Arbor; Grizzly Bears; Island*3
+do
+cast Grizzly Bears
+settle
+size lib 0 6
+size exile 0
+count 0 Dryad Arbor 0
+
+=== Possibility Storm: Storm: X is 0, artifact creature shares with artifact
+players 2
+bf 0 Possibility Storm
+bf 0 Mountain*2
+hand 0 Memnite
+lib 0 Forest; Darksteel Citadel; Walking Ballista; Island*3
+do
+cast Memnite
+settle
+size lib 0 7
+
+=== Possibility Storm: Storm: Ballista for 0
+players 2
+bf 0 Possibility Storm
+hand 0 Memnite
+lib 0 Forest; Walking Ballista; Island*3
+do
+cast Memnite
+settle
+y
+settle
+zone gy 0 Walking Ballista
+size lib 0 5
+
+=== Possibility Storm: Storm: back face Harnfel from hand is the creature card Birgi in exile
+players 2
+bf 0 Possibility Storm; Mountain*8
+hand 0 Birgi, God of Storytelling // Harnfel, Horn of Bounty
+lib 0 Forest; Arcane Signet; Grizzly Bears; Island*3
+do
+cast Harnfel, Horn of Bounty
+resolve
+y
+settle
+count 0 Grizzly Bears 1
+
+=== Possibility Storm: Storm: seat 1's own spell under seat 0's Storm: seat 1 exiles and casts from their own library, three seats
+players 3
+at 2 1 Main1
+bf 0 Possibility Storm
+bf 1 Forest*2
+hand 1 Grizzly Bears
+lib 0 Memnite*3
+lib 1 Forest; Hill Giant; Forest*2
+lib 2 Memnite*3
+do
+cast Grizzly Bears
+resolve
+ask yes-no 1
+y
+settle
+count 1 Hill Giant 1
+count 1 Grizzly Bears 0
+size lib 1 4
+size lib 0 3
+size exile 0

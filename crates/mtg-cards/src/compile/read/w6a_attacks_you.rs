@@ -13,6 +13,8 @@ pub fn w6a_whom(r: &mut Reader<'_>) -> Option<Modification> {
     }
     let attacked = if r.words("you or planeswalkers you control") {
         Attacked::Both
+    } else if r.words("you or a permanent you control") {
+        Attacked::Permanents
     } else if r.words("planeswalkers you control") {
         Attacked::Planeswalkers
     } else if r.word("you") {
@@ -36,6 +38,9 @@ pub fn w6a_text(modification: &Modification) -> Option<&'static str> {
     match modification {
         Modification::CantAttackYou(Attacked::Both) => {
             Some("can't attack you or planeswalkers you control")
+        }
+        Modification::CantAttackYou(Attacked::Permanents) => {
+            Some("can't attack you or a permanent you control")
         }
         Modification::CantAttackYou(Attacked::Planeswalkers) => {
             Some("can't attack planeswalkers you control")

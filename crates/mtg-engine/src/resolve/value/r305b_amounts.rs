@@ -34,8 +34,9 @@ impl Scope<'_> {
     /// How many targets the spell being cast has, each target of each specification counted (`Amount::CastTargets`):
     /// before its targets are announced, one for each specification it may announce, or the fewest for an increase.
     pub(super) fn r305b_cast_targets(&self) -> Result<i64, ResolveError> {
-        let Some(CastTargets { choices, judging }) =
-            self.cast_targets.filter(|_| self.casting.is_some())
+        let Some(CastTargets {
+            choices, judging, ..
+        }) = self.cast_targets.filter(|_| self.casting.is_some())
         else {
             return Err(ResolveError::Invalid("no spell is being cast".into()));
         };
@@ -56,7 +57,9 @@ impl Scope<'_> {
         players: &[PlayerId],
     ) -> Option<bool> {
         let (cast, caster) = self.casting.filter(|(cast, _)| *cast == reference.id)?;
-        let CastTargets { choices, judging } = self.cast_targets?;
+        let CastTargets {
+            choices, judging, ..
+        } = self.cast_targets?;
         let named =
             |target: &Target| matches!(target, Target::Player(player) if players.contains(player));
         let found = match judging {

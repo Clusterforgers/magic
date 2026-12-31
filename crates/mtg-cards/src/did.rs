@@ -112,6 +112,8 @@ pub enum Action {
     ActivatedExhaustNotMana,
     /// An outlast ability was activated (CR 702.107); `what` is its source.
     ActivatedOutlast,
+    /// A ninjutsu or commander ninjutsu ability was activated (CR 702.49); `what` is the card with it.
+    ActivatedNinjutsu,
     /// A boast ability was activated (CR 702.142); `what` is its source.
     ActivatedBoast,
     /// A power-up ability was activated (`Limit::PowerUp`); `what` is its source.
@@ -308,6 +310,10 @@ impl Action {
                 "activate an outlast ability",
                 "activates an outlast ability",
             ),
+            Action::ActivatedNinjutsu => (
+                "activate a ninjutsu ability",
+                "activates a ninjutsu ability",
+            ),
             Action::ActivatedBoast => ("activate a boast ability", "activates a boast ability"),
             Action::ActivatedPowerUp => (
                 "activate a power-up ability",
@@ -394,6 +400,7 @@ impl Action {
                 | Action::ActivatedExhaust
                 | Action::ActivatedExhaustNotMana
                 | Action::ActivatedOutlast
+                | Action::ActivatedNinjutsu
                 | Action::ActivatedBoast
                 | Action::ActivatedPowerUp
                 | Action::ActivatedEternalizeOrEmbalm

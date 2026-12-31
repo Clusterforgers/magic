@@ -1,0 +1,126 @@
+=== Cache Grab: four milled, a permanent card taken, no Squirrel no Food
+bf 0 Forest*2
+hand 0 Cache Grab
+lib 0 Grizzly Bears; Lightning Bolt; Forest; Glorious Anthem; Swamp
+at 1 0 Main1
+do
+cast Cache Grab
+resolve
+cards Grizzly Bears
+settle
+zone hand 0 Grizzly Bears
+zone gy 0 Lightning Bolt; Forest; Glorious Anthem; Cache Grab
+zone lib 0 Swamp
+count 0 Food 0
+
+=== Cache Grab: a Squirrel card returned makes a Food
+bf 0 Forest*2
+hand 0 Cache Grab
+lib 0 Squirrel Sovereign; Lightning Bolt; Forest*3
+at 1 0 Main1
+do
+cast Cache Grab
+resolve
+cards Squirrel Sovereign
+settle
+count 0 Food 1
+zone hand 0 Squirrel Sovereign
+
+=== Cache Grab: a Squirrel milled and left makes none
+bf 0 Forest*2
+hand 0 Cache Grab
+lib 0 Squirrel Sovereign; Lightning Bolt; Forest*3
+at 1 0 Main1
+do
+cast Cache Grab
+resolve
+cards Forest
+settle
+count 0 Food 0
+
+=== Cache Grab: nothing taken with a Squirrel on the battlefield makes one
+bf 0 Forest*2; Squirrel Sovereign
+hand 0 Cache Grab
+lib 0 Squirrel Sovereign; Lightning Bolt; Forest*3
+at 1 0 Main1
+do
+cast Cache Grab
+resolve
+cards -
+settle
+count 0 Food 1
+zone hand 0 -
+
+=== Cache Grab: both ways one Food
+bf 0 Forest*2; Squirrel Sovereign
+hand 0 Cache Grab
+lib 0 Squirrel Sovereign; Lightning Bolt; Forest*3
+at 1 0 Main1
+do
+cast Cache Grab
+resolve
+cards Squirrel Sovereign
+settle
+count 0 Food 1
+
+=== Cache Grab: an opponent's Squirrel does not count
+bf 0 Forest*2
+bf 1 Squirrel Sovereign
+hand 0 Cache Grab
+lib 0 Lightning Bolt*5
+at 1 0 Main1
+do
+cast Cache Grab
+settle
+ask priority 0
+count 0 Food 0
+size gy 0 5
+
+=== Cache Grab: a Squirrel spell on the stack is not controlled
+bf 0 Forest*4
+hand 0 Cache Grab; Squirrel Sovereign
+lib 0 Lightning Bolt*5
+at 1 0 Main1
+do
+cast Squirrel Sovereign
+cast Cache Grab
+resolve
+stack 1
+count 0 Food 0
+
+=== Cache Grab: a changeling is a Squirrel card
+bf 0 Forest*2
+hand 0 Cache Grab
+lib 0 Changeling Outcast; Lightning Bolt*4
+at 1 0 Main1
+do
+cast Cache Grab
+resolve
+cards Changeling Outcast
+count 0 Food 1
+
+=== Cache Grab: milled into exile it is still found
+bf 0 Forest*2; Rest in Peace
+hand 0 Cache Grab
+lib 0 Squirrel Sovereign; Lightning Bolt*4
+at 1 0 Main1
+do
+cast Cache Grab
+resolve
+cards Squirrel Sovereign
+settle
+zone hand 0 Squirrel Sovereign
+count 0 Food 1
+
+=== Cache Grab: fewer than four cards
+bf 0 Forest*2
+hand 0 Cache Grab
+lib 0 Forest*2
+at 1 0 Main1
+do
+cast Cache Grab
+resolve
+cards Forest
+settle
+size lib 0 0
+size hand 0 1

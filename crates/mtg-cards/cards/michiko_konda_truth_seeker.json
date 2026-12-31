@@ -10,7 +10,7 @@
         {
           "Triggered": {
             "when": { "DealsDamage": { "source": [{ "ControlledBy": "Opponents" }], "to": "You" } },
-            "effects": [{ "Sacrifice": { "who": { "ControllerOf": "Dealer" }, "filter": [] } }]
+            "effects": [{ "Sacrifice": { "who": "DealerPlayer", "filter": [] } }]
           }
         }
       ]

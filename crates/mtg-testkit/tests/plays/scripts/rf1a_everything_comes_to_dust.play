@@ -1,0 +1,66 @@
+=== Everything Comes to Dust: Dust: only the Elves convoke
+players 2
+bf 0 Plains*8; Changeling Outcast !t; Birds of Paradise; Llanowar Elves !s; Elvish Mystic !s; Grizzly Bears !t; Glorious Anthem
+bf 1 Llanowar Elves; Changeling Outcast; Hill Giant; Memnite; Bonesplitter; Bitterblossom; Forest; Dryad Arbor
+hand 0 Everything Comes to Dust
+do
+cast Everything Comes to Dust
+settle
+zone exile Birds of Paradise; Grizzly Bears; Glorious Anthem; Hill Giant; Memnite; Bonesplitter; Bitterblossom; Dryad Arbor
+count 0 Llanowar Elves 1
+count 0 Elvish Mystic 1
+count 1 Llanowar Elves 1
+count 1 Changeling Outcast 1
+
+=== Everything Comes to Dust: Dust: nobody convokes, all go
+players 2
+bf 0 Plains*10; Grizzly Bears
+bf 1 Llanowar Elves; Memnite; Bonesplitter; Forest; Dryad Arbor
+hand 0 Everything Comes to Dust
+do
+cast Everything Comes to Dust
+settle
+zone exile Grizzly Bears; Llanowar Elves; Memnite; Bonesplitter; Dryad Arbor
+
+=== Everything Comes to Dust: Dust: the only convoking creature dies in response: its types as it last was still count
+players 2
+bf 0 Plains*9; Llanowar Elves !s
+bf 1 Llanowar Elves; Grizzly Bears; Mountain
+hand 0 Everything Comes to Dust
+hand 1 Shock
+do
+cast Everything Comes to Dust
+tapped Llanowar Elves@0
+pass
+cast Shock > Llanowar Elves@0
+settle
+count 1 Llanowar Elves 1
+count 1 Grizzly Bears 0
+
+=== Everything Comes to Dust: the convoker died in response: its last known types count
+players 2
+bf 0 Plains*9; Grizzly Bears
+bf 1 Runeclaw Bear; Hill Giant; Mountain
+hand 0 Everything Comes to Dust
+hand 1 Shock
+do
+cast Everything Comes to Dust
+pass
+cast Shock > Grizzly Bears
+settle
+count 1 Runeclaw Bear 1
+count 1 Hill Giant 0
+
+=== Everything Comes to Dust: a land type is no creature type: Dryad Arbor convokes, the animated Forest goes
+players 2
+bf 0 Plains*9; Dryad Arbor !s
+bf 1 Runeclaw Bear; Living Lands; Forest; Island
+hand 0 Everything Comes to Dust
+do
+cast Everything Comes to Dust
+settle
+count 0 Dryad Arbor 1
+count 1 Runeclaw Bear 0
+count 1 Living Lands 0
+count 1 Island 1
+count 1 Forest 0

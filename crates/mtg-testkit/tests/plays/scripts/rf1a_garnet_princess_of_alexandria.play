@@ -1,0 +1,70 @@
+=== Garnet: one counter from each of two Sagas, not two from one; opponent's Saga not offered; chapter again
+players 2
+at 3 0 Begin
+bf 0 Garnet, Princess of Alexandria; History of Benalia !klore=2; The Eldest Reborn !klore=1; Grizzly Bears
+bf 1 History of Benalia !klore=1; Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Garnet, Princess of Alexandria>1
+settle
+ask choose-cards 0
+refuse cards History of Benalia@1
+cards History of Benalia@0; The Eldest Reborn
+settle
+on Garnet, Princess of Alexandria +1/+1 2
+on History of Benalia@0 lore 1
+on History of Benalia@1 lore 1
+on The Eldest Reborn lore 0
+stack 0
+until Dmg
+life 0 24
+life 1 16
+
+=== Garnet: none chosen, no counter
+players 2
+at 3 0 Begin
+bf 0 Garnet, Princess of Alexandria; History of Benalia !klore=2
+do
+until Att
+attack Garnet, Princess of Alexandria>1
+settle
+cards -
+settle
+on Garnet, Princess of Alexandria +1/+1 0
+on History of Benalia lore 2
+
+=== Garnet: killed in response, the Saga still loses its counter
+players 2
+at 3 0 Begin
+bf 0 Garnet, Princess of Alexandria; History of Benalia !klore=2; Mountain
+hand 0 Shock
+do
+until Att
+attack Garnet, Princess of Alexandria>1
+cast Shock > Garnet, Princess of Alexandria
+resolve
+settle
+cards History of Benalia
+settle
+on History of Benalia lore 1
+count 0 Garnet, Princess of Alexandria 0
+
+=== Garnet: a removed counter makes the chapter trigger again next turn
+players 2
+at 1 0 Begin
+bf 0 Garnet, Princess of Alexandria; History of Benalia !klore=2
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Garnet, Princess of Alexandria>1
+settle
+cards History of Benalia
+settle
+until 3.Main1
+on History of Benalia lore 2
+stack 1
+settle
+count 0 Knight 1

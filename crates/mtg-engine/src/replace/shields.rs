@@ -132,6 +132,7 @@ fn shield_for(
         redirect: None,
         bound: Vec::new(),
         r123_by_targeting: false,
+        rf1a_anyway: false,
     }))
 }
 

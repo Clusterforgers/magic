@@ -1526,6 +1526,9 @@ pub enum ReplaceBy {
     /// All of the damage is prevented (CR 615) and these effects happen, reading the event as `Instead` does ("prevent
     /// that damage and put that many +1/+1 counters on it").
     PreventAnd(Vec<Effect>),
+    /// `PreventAnd` whose effects read the damage prevented ("prevent that damage. You gain life equal to the damage
+    /// prevented this way"): nothing happens for damage that can't be prevented (CR 615.12).
+    PreventedAnd(Vec<Effect>),
     /// All but this much of the damage is prevented (CR 615): "prevent all but 1 of that damage".
     PreventAllBut(u32),
     /// All of the damage is prevented and the permanent with the ability loses one counter of this kind, if it has one
@@ -1975,6 +1978,7 @@ impl ShieldShape {
                 | ReplaceBy::R121PreventCountedNext(_)
                 | ReplaceBy::PreventCountedAnd { .. }
                 | ReplaceBy::PreventAnd(_)
+                | ReplaceBy::PreventedAnd(_)
                 | ReplaceBy::Multiply(_)
                 | ReplaceBy::Add(_)
                 | ReplaceBy::AddAmount(_)

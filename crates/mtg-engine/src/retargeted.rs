@@ -41,6 +41,7 @@ pub(crate) fn fold(state: &mut GameState, change: &TargetsChanged) -> Result<(),
             state.tally_object(*named, Some(change.controller), Tally::Targeted);
         }
     }
+    crate::rf1a_aimed::note(state, change.object.id);
     Ok(())
 }
 

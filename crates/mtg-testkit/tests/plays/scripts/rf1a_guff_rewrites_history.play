@@ -1,0 +1,121 @@
+=== Guff Rewrites History: Guff: a seat without a legal target is left out and exiles nothing
+players 3
+bf 0 Mountain*3
+bf 1 Grizzly Bears
+bf 2 Glorious Anthem; Island
+hand 0 Guff Rewrites History
+lib 0 Ornithopter*8
+lib 1 Elvish Mystic*8
+lib 2 Goblin Guide*8
+do
+cast Guff Rewrites History > Grizzly Bears
+resolve
+ask yes-no 1
+n
+settle
+zone exile Elvish Mystic
+size lib 0 8
+size lib 1 8
+size lib 2 8
+
+=== Guff Rewrites History: Guff: cannot leave out a seat that has a legal target, nor aim at two of one seat
+players 3
+bf 0 Mountain*3
+bf 1 Grizzly Bears; Memnite
+bf 2 Hill Giant
+hand 0 Guff Rewrites History
+do
+refuse cast Guff Rewrites History > Grizzly Bears
+
+=== Guff Rewrites History: Guff: a stolen creature goes to its owner's library, its controller exiles from their own; the illegal one's player exiles nothing
+players 3
+bf 0 Mountain*6
+bf 1 Grizzly Bears
+bf 2 Hill Giant; Mountain*2; Memnite
+hand 0 Guff Rewrites History; Act of Treason
+hand 2 Lightning Bolt
+lib 0 Ornithopter*8
+lib 1 Elvish Mystic*8
+lib 2 Goblin Guide*8
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Guff Rewrites History > Grizzly Bears; Hill Giant
+pass
+pass
+cast Lightning Bolt > Hill Giant
+resolve
+resolve
+ask yes-no 0
+y
+settle
+size lib 1 9
+size lib 0 7
+size lib 2 8
+count 0 Ornithopter 1
+size exile 0
+
+=== Guff Rewrites History: Guff: a token is shuffled away and its controller still exiles; a card with X is cast for 0
+players 2
+bf 0 Mountain*3; Forest
+bf 1 Bitterblossom; Swamp
+hand 0 Guff Rewrites History
+lib 0 Ornithopter*3
+lib 1 Forest*4; Walking Ballista; Forest*2
+do
+until 2.Main1
+settle
+pass
+cast Guff Rewrites History > Faerie Rogue
+resolve
+y
+settle
+zone gy 1 Walking Ballista
+
+=== Guff Rewrites History: Guff: cast on seat 1's turn with targets named out of order: seat 1 casts first, then 2, then 0
+players 3
+at 2 1 Main1
+bf 0 Mountain*3; Memnite
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Guff Rewrites History
+lib 0 Ornithopter*8
+lib 1 Elvish Mystic*8
+lib 2 Goblin Guide*8
+do
+pass
+pass
+cast Guff Rewrites History > Memnite; Hill Giant; Grizzly Bears
+resolve
+ask yes-no 1
+y
+ask yes-no 2
+y
+ask yes-no 0
+n
+stack 2
+settle
+count 1 Elvish Mystic 1
+count 2 Goblin Guide 1
+count 0 Ornithopter 0
+zone exile Ornithopter
+size lib 0 8
+size lib 1 8
+size lib 2 8
+
+=== Guff Rewrites History: the target changed sides in response: illegal, nothing for its players
+players 3
+bf 0 Mountain*3
+bf 1 Hill Giant
+bf 2 Craw Wurm; Island*4
+hand 0 Guff Rewrites History
+hand 2 Ray of Command
+lib 1 Divination*5
+lib 2 Shock*5
+do
+cast Guff Rewrites History > Hill Giant; Craw Wurm
+pass
+pass
+cast Ray of Command > Hill Giant
+settle
+count 2 Hill Giant 1

@@ -209,7 +209,7 @@ fn an_ability_of_many_forms_is_written_in_bounded_work(
 
 /// The two that take longest: one of most writes and one of most wordings.
 #[rstest]
-#[case::birthing_ritual(draft!("birthing_ritual"), 1_800, 1_000)]
+#[case::birthing_ritual(corpus_card!("birthing_ritual"), 1_800, 1_000)]
 #[case::spinal_embrace(corpus_card!("spinal_embrace"), 60, 720_000)]
 fn the_longest_abilities_are_written_in_bounded_work(
     #[case] card: &str,

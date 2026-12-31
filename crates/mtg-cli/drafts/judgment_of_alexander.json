@@ -14,7 +14,7 @@
                 "Shield": {
                   "when": { "Damage": { "to": "You", "source": [{ "ControlledBy": "Opponents" }] } },
                   "by": {
-                    "PreventAnd": [
+                    "PreventedAnd": [
                       {
                         "If": {
                           "condition": {

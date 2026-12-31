@@ -1,0 +1,100 @@
+=== Transmute Artifact: Transmute: a cheaper card comes in free
+players 2
+bf 0 Island*2; Solemn Simulacrum
+hand 0 Transmute Artifact
+lib 0 Forest; Sol Ring; Wurmcoil Engine; Forest*5
+at 1 0 Main1
+do
+cast Transmute Artifact
+settle
+cards Sol Ring
+settle
+count 0 Sol Ring 1
+zone gy 0 Solemn Simulacrum; Transmute Artifact
+
+=== Transmute Artifact: Transmute: a dearer card, the difference paid
+players 2
+bf 0 Island*5; Solemn Simulacrum
+hand 0 Transmute Artifact
+lib 0 Forest; Sol Ring; Wurmcoil Engine; Forest*5
+at 1 0 Main1
+do
+cast Transmute Artifact
+settle
+cards Wurmcoil Engine
+y
+settle
+count 0 Wurmcoil Engine 1
+taps 0 4
+
+=== Transmute Artifact: Transmute: a dearer card not paid goes to the graveyard
+players 2
+bf 0 Island*5; Solemn Simulacrum
+hand 0 Transmute Artifact
+lib 0 Forest; Sol Ring; Wurmcoil Engine; Forest*5
+at 1 0 Main1
+do
+cast Transmute Artifact
+settle
+cards Wurmcoil Engine
+n
+settle
+zone gy 0 Wurmcoil Engine; Solemn Simulacrum; Transmute Artifact
+
+=== Transmute Artifact: Transmute: no artifact, no search
+players 2
+bf 0 Island*2
+hand 0 Transmute Artifact
+lib 0 Sol Ring; Forest*5
+at 1 0 Main1
+do
+cast Transmute Artifact
+settle
+stack 0
+zone gy 0 Transmute Artifact
+size lib 0 6
+
+=== Transmute Artifact: Transmute: finding nothing is allowed
+players 2
+bf 0 Island*2; Sol Ring
+hand 0 Transmute Artifact
+lib 0 Mox Opal; Forest*5
+at 1 0 Main1
+do
+cast Transmute Artifact
+settle
+cards -
+settle
+size lib 0 6
+
+=== Transmute Artifact: Transmute: a Metamorph copying a six-drop is worth six (last known information)
+players 2
+bf 0 Island*7
+bf 1 Wurmcoil Engine
+hand 0 Transmute Artifact; Phyrexian Metamorph
+lib 0 Myr Battlesphere; Wurmcoil Engine; Forest*5
+at 1 0 Main1
+do
+cast Phyrexian Metamorph
+settle
+cards Wurmcoil Engine
+settle
+cast Transmute Artifact
+settle
+cards Wurmcoil Engine
+settle
+count 0 Wurmcoil Engine 1
+zone gy 0 Phyrexian Metamorph; Transmute Artifact
+
+=== Transmute Artifact: Transmute with Rest in Peace: sacrificed all the same
+players 2
+bf 0 Island*2; Rest in Peace; Solemn Simulacrum
+hand 0 Transmute Artifact
+lib 0 Wurmcoil Engine; Sol Ring; Forest*5
+at 1 0 Main1
+do
+cast Transmute Artifact
+settle
+cards Sol Ring
+settle
+count 0 Sol Ring 1

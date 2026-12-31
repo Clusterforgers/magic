@@ -1,0 +1,131 @@
+=== Shadow of the Second Sun: Second Sun on yourself: untap, upkeep, draw, then the end step
+players 2
+bf 0 Island*6; Phyrexian Arena
+hand 0 Shadow of the Second Sun
+lib 0 Forest*20
+lib 1 Forest*20
+at 3 0 Main1
+do
+cast Shadow of the Second Sun > p0
+settle
+taps 0 6
+size hand 0 0
+until Main2
+stack 1
+settle
+until Upkeep
+taps 0 0
+stack 1
+turn 3 0
+until End
+turn 3 0
+size hand 0 2
+life 0 19
+until 4.Main2
+stack 0
+
+=== Shadow of the Second Sun: Second Sun on the opponent: their turn, their cards
+players 3
+bf 0 Island*6; Forest !t
+hand 0 Shadow of the Second Sun
+bf 1 Swamp*2; Phyrexian Arena
+hand 1 -
+lib 0 Forest*20
+lib 1 Forest*20
+lib 2 Forest*20
+at 3 0 Main1
+do
+cast Shadow of the Second Sun > p1
+settle
+until Main2
+stack 0
+until 4.Main2
+turn 4 1
+stack 1
+settle
+size hand 1 2
+until 4.End
+size hand 1 4
+life 1 18
+size hand 0 0
+tapped Forest
+
+=== Shadow of the Second Sun: Second Sun twice: two phases; and gone in response it still comes
+players 2
+bf 0 Island*12; Plains*2
+bf 1 Forest*3
+hand 0 Shadow of the Second Sun*2
+hand 1 Nature's Claim
+lib 0 Forest*20
+lib 1 Forest*20
+at 3 0 Main1
+do
+cast Shadow of the Second Sun > p0
+settle
+cast Shadow of the Second Sun > p0
+settle
+until Main2
+order 0,1
+stack 2
+pass
+cast Nature's Claim > Shadow of the Second Sun
+settle
+count 0 Shadow of the Second Sun 1
+until End
+size hand 0 2
+turn 3 0
+
+=== Shadow of the Second Sun: Second Sun with another combat and main phase: one trigger for each later main phase
+players 2
+bf 0 Island*6; Mountain*10
+hand 0 Shadow of the Second Sun
+bf 0 Aggravated Assault
+lib 0 Forest*20
+lib 1 Forest*20
+at 3 0 Main1
+do
+cast Shadow of the Second Sun > p0
+settle
+act Aggravated Assault
+settle
+until Main2
+stack 1
+settle
+size hand 0 0
+until Draw
+until Main2
+stack 1
+settle
+size hand 0 1
+until End
+size hand 0 2
+turn 3 0
+
+=== Shadow of the Second Sun: Second Sun: until your next turn goes on
+players 2
+seed 1
+bf 0 Island*6; Mountain*4; Ral, Monsoon Mage // Ral, Leyline Prodigy
+hand 0 Shadow of the Second Sun; Dragon Fodder; Lightning Bolt
+lib 0 Forest*20
+lib 1 Forest*20
+at 3 0 Main1
+do
+cast Shadow of the Second Sun > p0
+settle
+cast Dragon Fodder
+settle
+opt Heads
+y
+settle
+act Ral, Leyline Prodigy#1
+settle
+until Main2
+settle
+until End
+turn 3 0
+taps 0 0
+until 4.Upkeep
+pass
+can cast Lightning Bolt
+until 5.Upkeep
+turn 5 0

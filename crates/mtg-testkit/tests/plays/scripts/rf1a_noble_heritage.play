@@ -1,0 +1,139 @@
+=== Noble Heritage: as the commander enters; one opponent takes it, another does not
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*3
+bf 1 Grizzly Bears; Mountain*3
+bf 2 Hill Giant; Mountain*3
+bf 3 Mountain*3
+hand 1 Lightning Bolt
+hand 2 Lightning Bolt
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+ask yes-no 0
+y
+ask yes-no 1
+y
+ask yes-no 2
+n
+settle
+on Isamaru, Hound of Konda +1/+1 2
+on Grizzly Bears +1/+1 2
+on Hill Giant +1/+1 0
+pass
+refuse cast Lightning Bolt > p0
+undo
+pass
+cast Lightning Bolt > p0
+settle
+life 0 37
+until 2.Att
+attack Grizzly Bears>0
+until Main2
+life 0 37
+until 3.Att
+attack Hill Giant>0
+until Main2
+life 0 34
+until 5.Upkeep
+settle
+ask yes-no 0
+y
+y
+y
+settle
+on Isamaru, Hound of Konda +1/+1 4
+on Hill Giant +1/+1 2
+
+=== Noble Heritage: a creature that is no commander has nothing
+players 2
+commander
+bf 0 Noble Heritage; Plains*3
+hand 0 Savannah Lions
+do
+cast Savannah Lions
+settle
+stack 0
+on Savannah Lions +1/+1 0
+
+=== Noble Heritage: a Curse falls off, a player without creatures gives nothing
+players 3
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*3
+bf 1 Mountain*5; Swamp*5; Grizzly Bears
+bf 2 Mountain*5
+hand 1 Curse of Bloodletting; Curse of Thirst
+hand 2 Lightning Bolt
+do
+until 2.Main1
+cast Curse of Bloodletting > p0
+settle
+until 4.Main1
+cast cmd:Isamaru, Hound of Konda
+settle
+n
+y
+settle
+count 1 Curse of Bloodletting 0
+on Isamaru, Hound of Konda +1/+1 0
+until 5.Main1
+refuse cast Curse of Thirst > p0
+
+=== Noble Heritage: Solemnity, nobody puts counters, nobody is protected from
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*3; Solemnity
+bf 1 Mountain*5; Grizzly Bears
+hand 1 Lightning Bolt
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+y
+y
+settle
+pass
+cast Lightning Bolt > p0
+settle
+life 0 37
+
+=== Noble Heritage: the commander is stolen, his holder gains the protection at the holder's upkeep
+players 3
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*3; Grizzly Bears; Mountain
+bf 1 Island*5
+bf 2 Mountain
+hand 1 Mind Control
+hand 0 Lightning Bolt
+hand 2 Lightning Bolt
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+n
+settle
+until 2.Main1
+cast Mind Control > Isamaru, Hound of Konda
+settle
+count 1 Isamaru, Hound of Konda 1
+until 4.Upkeep
+stack 0
+until 5.Upkeep
+stack 1
+settle
+ask yes-no 1
+y
+ask yes-no 0
+y
+settle
+on Grizzly Bears +1/+1 2
+on Isamaru, Hound of Konda +1/+1 2
+pass
+cast Lightning Bolt > p1
+settle
+life 1 37
+pass
+pass
+refuse cast Lightning Bolt > p1

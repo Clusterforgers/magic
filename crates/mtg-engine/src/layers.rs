@@ -1573,6 +1573,11 @@ fn outside_zones(state: &GameState, elsewhere: &[StaticElsewhere]) -> Vec<ZoneKi
     zones
 }
 
+/// Whether a static ability of the game changes spells on the stack.
+pub(crate) fn changes_spells(state: &GameState) -> bool {
+    outside_zones(state, &statics_elsewhere(state)).contains(&ZoneKind::Stack)
+}
+
 /// A static ability of a card outside the battlefield that works in the zone its card is in.
 type StaticElsewhere = (ObjectRef, ZoneKind, HeldAbility);
 

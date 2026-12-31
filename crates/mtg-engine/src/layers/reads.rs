@@ -311,6 +311,7 @@ pub(crate) fn reads_of_ref(reference: &Ref) -> Traits {
         | Ref::TriggeringPlayer
         | Ref::TriggeringFirst
         | Ref::Dealer
+        | Ref::DealerPlayer
         | Ref::Against
         | Ref::Attached
         | Ref::Granter
@@ -391,6 +392,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::R702185Warped
         | Pred::Dungeon
         | Pred::Emblem
+        | Pred::CanBeSacrificed
         | Pred::Ability(_)
         | Pred::Tapped
         | Pred::Untapped
@@ -530,9 +532,9 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         Pred::ChosenSubtype | Pred::NthChosenLandType(_) => Traits::SUBTYPES.or(Traits::TYPES),
         Pred::ChosenAs(_) => Traits::COLORS.or(Traits::TYPES).or(Traits::SUBTYPES),
         Pred::R6600OnlyControllersColor(_) => Traits::COLORS.or(Traits::CONTROL),
-        Pred::SharesSubtype(who) | Pred::SharesCreatureTypeWithEach(who) => {
-            Traits::SUBTYPES.or(reads_of_ref(who))
-        }
+        Pred::SharesSubtype(who)
+        | Pred::SharesLandType(who)
+        | Pred::SharesCreatureTypeWithEach(who) => Traits::SUBTYPES.or(reads_of_ref(who)),
         Pred::Color(_)
         | Pred::Colorless
         | Pred::ChosenColor

@@ -63,6 +63,7 @@ pub(super) fn move_object(
     keep_left_spell(state, id);
     tally_nonland_leaving(state, id, to);
     log_death(state, id, to);
+    keep_convoker(state, id);
     crate::r6100_history::r6100_before_move(state, id, to);
     if let Some(from) = state.object(id).map(GameObject::zone) {
         crate::un33_attractions::fold_left(state, id, from);
@@ -117,6 +118,7 @@ pub(super) fn move_object(
     object.encoded_on = None;
     object.haunting = None;
     object.r707_kept = None;
+    object.aimed_for.clear();
     object.monarch_wait = None;
     object.forget_cast(from, to);
     // What the spell paid for stays with the permanent it becomes, for its abilities to read; a sticker kicker is no cost
@@ -340,6 +342,40 @@ fn log_death(state: &mut GameState, id: ObjectId, to: Zone) {
         && matches!(to, Zone::Graveyard(_))
     {
         state.log_event(TallyEvent::Died, controller, id);
+    }
+}
+
+/// Keeps a creature that leaves the battlefield as it last was there with the spells on the stack it convoked ("a creature
+/// that convoked this spell", CR 608.2h, 702.51).
+fn keep_convoker(state: &mut GameState, id: ObjectId) {
+    let Some(leaving) = state
+        .object(id)
+        .filter(|object| object.zone() == Zone::Battlefield)
+        .map(GameObject::reference)
+    else {
+        return;
+    };
+    let spells: Vec<ObjectId> = state
+        .stack()
+        .iter()
+        .copied()
+        .filter(|spell| {
+            state
+                .object(*spell)
+                .is_some_and(|spell| spell.choices().convoked().contains(&leaving))
+        })
+        .collect();
+    if spells.is_empty() {
+        return;
+    }
+    let Some(shot) = crate::snapshot::snapshot(state, id) else {
+        return;
+    };
+    for spell in spells {
+        if let Some(object) = state.objects.get_mut(&spell) {
+            let taken = object.choices.cost_taken.get_or_insert_with(Box::default);
+            taken.rf1a_convokers_left.push(shot.clone());
+        }
     }
 }
 
@@ -654,6 +690,7 @@ fn spell_cast(
             spell.face_down = Some(FaceDown::R6008Masked);
         }
     }
+    crate::r401_riders::rf1a_on_the_spell(state, player, object)?;
     let (held_as_cast, counted_as_cast) = held_as_cast(state, player, object);
     if let Some(spell) = state.objects.get_mut(&object) {
         spell.held_as_cast = held_as_cast;
@@ -663,6 +700,7 @@ fn spell_cast(
     note_aftermath(state, object, from);
     state.log_event(TallyEvent::SpellCast, player, object);
     crate::r5512_until_cast::r5512_note_cast(state, object);
+    crate::rf1a_aimed::note(state, object);
     if let Some(name) = state
         .objects
         .get(&object)

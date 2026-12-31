@@ -1,0 +1,160 @@
+=== Faerie Artisans: the token is an artifact copy, the next one exiles it
+players 3
+bf 0 Faerie Artisans
+bf 1 Forest*4
+hand 1 Elvish Visionary; Grizzly Bears
+lib 0 Forest*5
+lib 1 Forest*5
+at 2 1 Main1
+do
+cast Elvish Visionary
+settle
+count 0 Elvish Visionary 1
+is Elvish Visionary@0 Artifact
+is Elvish Visionary@0 Creature
+size hand 0 1
+cast Grizzly Bears
+settle
+count 0 Elvish Visionary 0
+count 0 Grizzly Bears 1
+count 1 Elvish Visionary 1
+
+=== Faerie Artisans: own creatures and an opponent's tokens do nothing
+bf 0 Faerie Artisans; Forest*2; Faerie Artisans
+bf 1 Squirrel Nest !a1.1; Forest !s
+hand 0 Grizzly Bears
+at 1 0 Main1
+do
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Faerie Artisans: two artisans keep a token each
+bf 0 Faerie Artisans*2
+bf 1 Forest*4
+hand 1 Grizzly Bears; Elvish Visionary
+at 2 1 Main1
+do
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+cast Elvish Visionary
+settle
+count 0 Grizzly Bears 0
+count 0 Elvish Visionary 2
+
+=== Faerie Artisans: with Parallel Lives both new tokens stay and both go
+bf 0 Faerie Artisans; Parallel Lives
+bf 1 Forest*4
+hand 1 Grizzly Bears; Elvish Visionary
+at 2 1 Main1
+do
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+cast Elvish Visionary
+settle
+count 0 Grizzly Bears 0
+count 0 Elvish Visionary 2
+
+=== Faerie Artisans: Panharmonicon: the second trigger exiles the first token
+bf 0 Faerie Artisans; Panharmonicon
+bf 1 Forest*4
+hand 1 Grizzly Bears
+at 2 1 Main1
+do
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Faerie Artisans: the creature gone in response is still copied
+bf 0 Faerie Artisans; Mountain
+bf 1 Forest*4
+hand 0 Lightning Bolt
+hand 1 Grizzly Bears
+at 2 1 Main1
+do
+cast Grizzly Bears
+resolve
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+count 0 Grizzly Bears 1
+
+=== Faerie Artisans: is zero and the Ballista token dies
+bf 0 Faerie Artisans
+bf 1 Forest*4
+hand 1 Walking Ballista
+at 2 1 Main1
+do
+cast Walking Ballista
+num 2
+settle
+count 1 Walking Ballista 1
+count 0 Walking Ballista 0
+
+=== Faerie Artisans: artisans gone in response: the token is made and the older one exiled
+bf 0 Faerie Artisans
+bf 1 Forest*4; Mountain*2
+hand 1 Grizzly Bears; Elvish Visionary; Lightning Bolt
+lib 0 Forest*5
+lib 1 Forest*5
+at 2 1 Main1
+do
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Elvish Visionary
+resolve
+cast Lightning Bolt > Faerie Artisans
+settle
+count 0 Faerie Artisans 0
+count 0 Elvish Visionary 1
+count 0 Grizzly Bears 0
+
+=== Faerie Artisans: an opponent's artisans copied work on their own
+players 3
+bf 0 Faerie Artisans
+bf 1 Island*4; Forest*2
+bf 2 Forest*4
+hand 1 Faerie Artisans
+hand 2 Grizzly Bears
+at 2 1 Main1
+do
+cast Faerie Artisans
+settle
+count 0 Faerie Artisans 2
+count 1 Faerie Artisans 1
+until 3.Main1
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+count 1 Grizzly Bears 1
+count 0 Faerie Artisans 1
+
+=== Faerie Artisans: a clone copying a bear gives a bear
+bf 0 Faerie Artisans
+bf 1 Island*4; Grizzly Bears
+hand 1 Clone
+at 2 1 Main1
+do
+cast Clone
+resolve
+cards Grizzly Bears
+settle
+count 1 Grizzly Bears 2
+count 0 Grizzly Bears 1
+
+=== Faerie Artisans: two triggers waiting and the artisans gone: the second exiles the first's token
+bf 0 Faerie Artisans; Panharmonicon
+bf 1 Forest*4; Mountain
+hand 1 Grizzly Bears; Lightning Bolt
+at 2 1 Main1
+do
+cast Grizzly Bears
+resolve
+cast Lightning Bolt > Faerie Artisans
+settle
+count 0 Faerie Artisans 0
+count 0 Grizzly Bears 1

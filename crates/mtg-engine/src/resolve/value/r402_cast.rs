@@ -52,8 +52,12 @@ impl Scope<'_> {
     /// (`Amount::CastTargetsOf`): before its targets are announced, the most each specification may take among its legal
     /// targets that match for a reduction and the fewest for an increase, so the spell is judged at its cheapest.
     pub(super) fn r402_cast_targets_of(&self, selector: &Selector) -> Result<i64, ResolveError> {
-        let (Some((spell, caster)), Some(CastTargets { choices, judging })) =
-            (self.casting, self.cast_targets)
+        let (
+            Some((spell, caster)),
+            Some(CastTargets {
+                choices, judging, ..
+            }),
+        ) = (self.casting, self.cast_targets)
         else {
             return Err(ResolveError::Invalid("no spell is being cast".into()));
         };

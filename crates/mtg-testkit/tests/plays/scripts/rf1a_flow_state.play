@@ -1,0 +1,58 @@
+=== Flow State: one of three, itself is no sorcery in the graveyard
+players 2
+bf 0 Island*2
+hand 0 Flow State
+lib 0 Forest; Plains; Swamp; Mountain
+gy 0 Lightning Bolt
+at 1 0 Main1
+do
+cast Flow State
+settle
+refuse cards Forest; Plains
+cards Plains
+settle
+size lib 0 3
+
+=== Flow State: an instant and a sorcery, two of three
+players 2
+bf 0 Island*2
+hand 0 Flow State
+lib 0 Forest; Plains; Swamp; Mountain
+gy 0 Lightning Bolt*2; Dragon Fodder
+at 1 0 Main1
+do
+cast Flow State
+settle
+refuse cards Forest
+cards Plains; Swamp
+settle
+zone hand 0 Plains; Swamp
+size lib 0 2
+
+=== Flow State: two instants are not enough, the opponent's sorcery does not count
+players 2
+bf 0 Island*2
+hand 0 Flow State
+lib 0 Forest; Plains; Swamp; Mountain
+gy 0 Lightning Bolt*2
+gy 1 Dragon Fodder
+at 1 0 Main1
+do
+cast Flow State
+settle
+refuse cards Forest; Plains
+cards Plains
+settle
+zone hand 0 Plains
+
+=== Flow State: one card in the library, both types
+players 2
+bf 0 Island*2
+hand 0 Flow State
+lib 0 Forest
+gy 0 Lightning Bolt; Dragon Fodder
+at 1 0 Main1
+do
+cast Flow State
+settle
+zone hand 0 Forest

@@ -936,7 +936,7 @@ impl<'a> Walker<'a> {
                 }
                 self.expect(Kind::Object, want);
             }
-            Ref::Dealer => {
+            Ref::Dealer | Ref::DealerPlayer => {
                 if !self.scope.in_trigger {
                     self.problem("`Dealer` is only valid in a triggered ability");
                 } else if !self.scope.dealer {
@@ -945,7 +945,14 @@ impl<'a> Walker<'a> {
                     );
                 }
                 self.names_event(r, want);
-                self.expect(Kind::Object, want);
+                self.expect(
+                    if *r == Ref::DealerPlayer {
+                        Kind::Player
+                    } else {
+                        Kind::Object
+                    },
+                    want,
+                );
             }
             Ref::Bound(name) => match self.scope.lookup(name) {
                 None => self.problem(format!("`{name}` is not bound by an earlier step")),
@@ -1189,6 +1196,7 @@ impl<'a> Walker<'a> {
             Pred::Is(r)
             | Pred::SourceOf(r)
             | Pred::SharesSubtype(r)
+            | Pred::SharesLandType(r)
             | Pred::SharesCreatureTypeWithEach(r)
             | Pred::ExiledWith(r)
             | Pred::P170LeftExileWith(r)
@@ -1373,6 +1381,7 @@ impl<'a> Walker<'a> {
             | Pred::Token
             | Pred::Commander
             | Pred::Spell
+            | Pred::CanBeSacrificed
             | Pred::Dungeon
             | Pred::Emblem
             | Pred::Ability(_)
@@ -4757,6 +4766,7 @@ impl Walker<'_> {
             | Ref::OwnerOf(_)
             | Ref::PlayersWhere { .. }
             | Ref::Seated { .. }
+            | Ref::DealerPlayer
             | Ref::R6602FromYou => Kind::Player,
             Ref::Affected
             | Ref::LastExiledWith { .. }
@@ -9110,7 +9120,9 @@ impl Walker<'_> {
                 self.r6f_redirect(when, u32::MAX, to);
                 self.at("most", |w| w.amount(most));
             }
-            ReplaceBy::PreventAnd(effects) | ReplaceBy::PreventNextAnd(effects) => {
+            ReplaceBy::PreventAnd(effects)
+            | ReplaceBy::PreventedAnd(effects)
+            | ReplaceBy::PreventNextAnd(effects) => {
                 self.w9c_prevent_and(when, effects);
             }
             ReplaceBy::WithCounters { count, .. } => {

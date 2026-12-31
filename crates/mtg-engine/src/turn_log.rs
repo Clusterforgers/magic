@@ -13,7 +13,7 @@ use mtg_core::card::{CardType, CardTypes};
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::choose::Target;
-use crate::object::ObjectRef;
+use crate::object::{GameObject, ObjectRef};
 use crate::resolve::Scope;
 use crate::snapshot::Snapshot;
 use crate::state::GameState;
@@ -94,8 +94,9 @@ impl GameState {
         let before = self.tallies.records.len();
         let event = TallyEvent::Activated;
         self.record(event, Some(put.controller), (put.source.id, None), 1);
+        // A token that left as its own cost has no record of its own any more.
         let moved = |record: &&mut Record| {
-            (record.shot.as_ref()).is_some_and(|shot| shot.counter != put.snapshot.counter)
+            (record.shot.as_ref()).is_none_or(|shot| shot.counter != put.snapshot.counter)
         };
         if let Some(record) = self.tallies.records.get_mut(before).filter(moved) {
             record.shot = Some(Arc::new(put.snapshot.clone()));
@@ -103,8 +104,27 @@ impl GameState {
     }
 
     /// Records the activation of a mana ability like that of any other ability (CR 605.1a), except of a land that is
-    /// nothing else: no card counts those, and a turn has many.
-    pub(crate) fn cle2_record_mana_ability(&mut self, player: PlayerId, source: ObjectId) {
+    /// nothing else: no card counts those, and a turn has many. A permanent sacrificed as the cost was activated as the
+    /// permanent it was (CR 602.2b, 608.2h).
+    pub(crate) fn cle2_record_mana_ability(&mut self, player: PlayerId, source: ObjectRef) {
+        let sacrificed = (self.object(source.id).map(GameObject::reference) != Some(source))
+            .then(|| {
+                (self.tallies.logged.iter().rev())
+                    .find(|(event, _, shot)| {
+                        *event == TallyEvent::Sacrificed && shot.reference() == source
+                    })
+                    .map(|(_, _, shot)| Arc::clone(shot))
+            })
+            .flatten();
+        if let Some(shot) = sacrificed {
+            let before = self.tallies.records.len();
+            self.record(TallyEvent::Activated, Some(player), (source.id, None), 1);
+            if let Some(record) = self.tallies.records.get_mut(before) {
+                record.shot = Some(shot);
+            }
+            return;
+        }
+        let source = source.id;
         let only_land = crate::characteristics::characteristics(self, source)
             .is_some_and(|chars| chars.types == CardTypes::default().with(CardType::Land));
         if !only_land {

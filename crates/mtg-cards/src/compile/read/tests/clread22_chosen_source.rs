@@ -15,7 +15,7 @@ fn shield(targets: &str, to: &str, by: &str) -> String {
     )
 }
 
-/// What follows damage from a source of the colors, under `PreventNextAnd` or `PreventAnd`.
+/// What follows damage from a source of the colors, under `PreventNextAnd` or `PreventedAnd`.
 fn follow(kind: &str, colors: &str, step: &str) -> String {
     format!(
         r#"{{"{kind}":[{{"If":{{"condition":{{"Matches":{{"subject":{{"Bound":"source"}},"selector":[{colors}]}}}},"then":[{step}]}}}}]}}"#
@@ -23,7 +23,7 @@ fn follow(kind: &str, colors: &str, step: &str) -> String {
 }
 
 const NEXT: &str = "PreventNextAnd";
-const ALL: &str = "PreventAnd";
+const ALL: &str = "PreventedAnd";
 const RED: &str = r#"{"Color":"Red"}"#;
 const BLACK: &str = r#"{"Color":"Black"}"#;
 const BLACK_OR_RED: &str = r#"{"AnyOf":[{"Color":"Black"},{"Color":"Red"}]}"#;

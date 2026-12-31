@@ -1,0 +1,266 @@
+=== Tarrian's Journal: another artifact or creature for a card, only as a sorcery, never itself
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Memnite; Forest; Bonesplitter
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal
+cards Memnite
+settle
+zone gy 0 Memnite
+size hand 0 1
+until 2.Main1
+pass
+cannot act Tarrian's Journal
+until 3.Main1
+act Tarrian's Journal
+settle
+until 5.Main1
+cannot act Tarrian's Journal
+
+=== Tarrian's Journal: the hand is discarded as the cost, the land comes tapped as the Journal was
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Swamp*2
+hand 0 Shock; Forest
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal#1
+size hand 0 0
+size gy 0 2
+settle
+is The Tomb of Aclazotz Land
+isnt The Tomb of Aclazotz Artifact
+is The Tomb of Aclazotz Legendary
+is The Tomb of Aclazotz Cave
+tapped The Tomb of Aclazotz
+mv The Tomb of Aclazotz 2
+until 3.Main1
+mana The Tomb of Aclazotz
+pool 0 B
+
+=== Tarrian's Journal: an empty hand will do, on the other player's turn too
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Swamp*2
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+until 2.Main1
+pass
+act Tarrian's Journal#1
+settle
+is The Tomb of Aclazotz Land
+
+=== Tarrian's Journal: it dies and is exiled
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Forest*2; Prodigal Sorcerer*2
+gy 0 Grizzly Bears
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal#1
+settle
+until 3.Main1
+act The Tomb of Aclazotz
+settle
+cast gy:Grizzly Bears
+settle
+act Prodigal Sorcerer > Grizzly Bears
+settle
+act Prodigal Sorcerer > Grizzly Bears
+settle
+zone exile Grizzly Bears
+
+=== Tarrian's Journal: the Tomb gone, the permission stays, it ends with the turn
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Forest*2; Mountain
+bf 1 Island*2; Voyaging Satyr
+hand 1 Boomerang
+gy 0 Grizzly Bears; Memnite
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal#1
+settle
+until 3.Main1
+act The Tomb of Aclazotz
+settle
+pass
+cast Boomerang > The Tomb of Aclazotz
+settle
+zone hand 0 Swamp; Tarrian's Journal
+cast gy:Grizzly Bears
+settle
+on Grizzly Bears finality 1
+cannot cast gy:Memnite
+until 5.Main1
+cannot cast gy:Memnite
+
+=== Tarrian's Journal: unused, it ends with the turn
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Forest*2; Mountain
+gy 0 Memnite
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal#1
+settle
+until 3.Main1
+act The Tomb of Aclazotz
+settle
+can cast gy:Memnite
+until 5.Main1
+cannot cast gy:Memnite
+
+=== Tarrian's Journal: used twice in a turn, two creature spells, both marked
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Island*2; Voyaging Satyr
+gy 0 Memnite; Ornithopter; Memnite
+hand 0 -
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal#1
+settle
+until 3.Main1
+act The Tomb of Aclazotz
+settle
+act Voyaging Satyr > The Tomb of Aclazotz
+settle
+act The Tomb of Aclazotz
+settle
+cast gy:Memnite~1
+settle
+cast gy:Ornithopter
+settle
+on Memnite finality 1
+on Ornithopter finality 1
+is Ornithopter Vampire
+cannot cast gy:Memnite
+
+=== Tarrian's Journal: a creature card's adventure is no creature spell, nor is a bestowed Aura
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Island*6; Forest*6; Memnite
+gy 0 Brazen Borrower // Petty Theft; Springheart Nantuko
+bf 1 Memnite
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal#1
+settle
+until 3.Main1
+act The Tomb of Aclazotz
+settle
+cast gy:Brazen Borrower
+settle
+on Brazen Borrower finality 1
+is Brazen Borrower Vampire
+
+=== Tarrian's Journal: bestow
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Island*6; Forest*6; Memnite
+gy 0 Springheart Nantuko
+bf 1 Memnite
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal#1
+settle
+until 3.Main1
+act The Tomb of Aclazotz
+settle
+cast gy:Springheart Nantuko
+settle
+is Springheart Nantuko Creature
+is Springheart Nantuko Vampire
+
+=== Tarrian's Journal: the permanent is a Vampire, and no copy of it as printed
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Forest*2; Mountain*5; Captivating Vampire
+gy 0 Grizzly Bears
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal#1
+settle
+until 3.Main1
+act The Tomb of Aclazotz
+settle
+cast gy:Grizzly Bears
+settle
+is Grizzly Bears Vampire
+is Grizzly Bears Bear
+pt Grizzly Bears 3/3
+on Grizzly Bears finality 1
+
+=== Tarrian's Journal: one creature spell from the graveyard, a Vampire on the stack, a finality counter, exiled when it dies
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Forest*2; Mountain*5
+gy 0 Grizzly Bears; Hill Giant
+hand 0 -
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal#1
+settle
+until 3.Main1
+act The Tomb of Aclazotz
+settle
+cast gy:Grizzly Bears
+is stack:Grizzly Bears Vampire
+is stack:Grizzly Bears Bear
+settle
+is Grizzly Bears Vampire
+on Grizzly Bears finality 1
+cannot cast gy:Hill Giant
+size exile 0
+
+=== Tarrian's Journal: Edgar Markov sees another Vampire spell cast
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Forest*2; Edgar Markov
+gy 0 Grizzly Bears
+lib 0 Swamp*20
+lib 1 Swamp*20
+at 1 0 Main1
+do
+act Tarrian's Journal#1
+settle
+until 3.Main1
+act The Tomb of Aclazotz
+settle
+cast gy:Grizzly Bears
+settle
+count 0 Vampire 1
+
+=== Tarrian's Journal: transform with an empty hand; permission, Vampire, finality
+players 2
+bf 0 Tarrian's Journal // The Tomb of Aclazotz; Swamp*4; Memnite; Captivating Vampire
+gy 0 Bloodghast; Grizzly Bears; Gravecrawler; Ornithopter
+hand 0 Forest*2
+do
+act Tarrian's Journal#1
+settle
+size hand 0 0
+count 0 The Tomb of Aclazotz 1
+until 3.Main1
+act The Tomb of Aclazotz
+settle
+ways
+cast Ornithopter
+is stack:Ornithopter Vampire
+settle
+is Ornithopter Vampire
+is Ornithopter Artifact
+on Ornithopter finality 1
+ways

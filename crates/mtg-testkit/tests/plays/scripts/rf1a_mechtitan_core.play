@@ -1,0 +1,83 @@
+=== Mechtitan Core: Mechtitan: a creature, a Vehicle, a stolen card; back tapped under the owners' control, the Core stays
+players 2
+bf 0 Mechtitan Core; Forest*5; Mountain*4; Memnite; Bonesplitter; Ornithopter; Smuggler's Copter; Grizzly Bears
+bf 1 Ornithopter; Swamp*3
+hand 0 Act of Treason
+hand 1 Doom Blade; Murder
+do
+cast Act of Treason > Ornithopter@1
+settle
+cannot act Memnite
+act Mechtitan Core
+zone exile Memnite; Ornithopter*2; Smuggler's Copter; Mechtitan Core
+settle
+pt Mechtitan 10/10
+is Mechtitan Legendary
+is Mechtitan Construct
+is Mechtitan Artifact
+is Mechtitan White
+is Mechtitan Blue
+is Mechtitan Black
+is Mechtitan Red
+is Mechtitan Green
+is Mechtitan Flying
+is Mechtitan Vigilance
+is Mechtitan Trample
+is Mechtitan Lifelink
+is Mechtitan Haste
+pass
+cast Murder > Mechtitan
+settle
+zone exile Mechtitan Core
+count 0 Ornithopter 1
+count 1 Ornithopter 1
+count 0 Memnite 1
+count 0 Smuggler's Copter 1
+tapped Ornithopter@1
+tapped Memnite
+tapped Smuggler's Copter
+
+=== Mechtitan Core: Mechtitan: three others are not enough, an Equipment does not count
+players 2
+bf 0 Mechtitan Core; Forest*5; Memnite*2; Ornithopter; Bonesplitter; Arcane Signet; Grizzly Bears
+do
+cannot act Mechtitan Core##1
+
+=== Mechtitan Core: Mechtitan: crewed by two power
+players 2
+bf 0 Mechtitan Core; Grizzly Bears
+do
+act Mechtitan Core
+settle
+is Mechtitan Core Creature
+pt Mechtitan Core 2/4
+
+=== Mechtitan Core: Mechtitan: a token doubled, the legend rule sends one away: the cards return; the second leaving brings nothing
+players 2
+bf 0 Mechtitan Core; Parallel Lives; Forest*3; Memnite*4; Mountain*2; Swamp*6
+hand 0 Murder
+do
+act Mechtitan Core
+settle
+cards Mechtitan
+settle
+count 0 Mechtitan 1
+count 0 Memnite 4
+zone exile Mechtitan Core
+cast Murder > Mechtitan
+settle
+count 0 Memnite 4
+
+=== Mechtitan Core: Mechtitan: stolen and bounced, the cards still return to their owner
+players 2
+bf 0 Mechtitan Core; Mountain*5; Memnite*4; Forest*2
+bf 1 Island*6
+hand 1 Unsummon
+do
+act Mechtitan Core
+settle
+pass
+cast Unsummon > Mechtitan
+settle
+count 0 Memnite 4
+zone exile Mechtitan Core

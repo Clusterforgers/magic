@@ -1,0 +1,116 @@
+=== Bandit's Talent: two players: refuse, discard two
+players 2
+bf 0 Swamp*8
+hand 0 Bandit's Talent
+hand 1 Grizzly Bears*3
+do
+cast Bandit's Talent
+settle
+n
+cards Grizzly Bears; Grizzly Bears
+settle
+size hand 1 1
+
+=== Bandit's Talent: two players: pay
+players 2
+bf 0 Swamp*8
+hand 0 Bandit's Talent
+hand 1 Grizzly Bears; Forest*2
+do
+cast Bandit's Talent
+settle
+y
+settle
+size hand 1 2
+zone gy 1 Grizzly Bears
+
+=== Bandit's Talent: levels, upkeep loss at one card, not at two, draws for two
+players 3
+bf 0 Swamp*12; Bandit's Talent
+hand 0 Memnite
+hand 1 Forest
+hand 2 Forest*2
+lib 0 Forest*20
+lib 1 Forest*20
+lib 2 Forest*20
+at 1 0 Main1
+do
+refuse act Bandit's Talent#3
+act Bandit's Talent#1
+settle
+refuse act Bandit's Talent#1
+act Bandit's Talent#3
+settle
+until 2.Upkeep
+stack 1
+settle
+life 1 18
+life 2 20
+life 0 20
+until 3.Upkeep
+stack 0
+until 4.Upkeep
+stack 0
+until 4.Draw
+settle
+size hand 0 2
+
+=== Bandit's Talent: gone in response to the upkeep trigger: the loss still comes
+players 3
+bf 0 Swamp*12; Bandit's Talent
+bf 2 Plains*2
+hand 2 Disenchant
+lib 1 Forest*9
+at 1 0 Main1
+do
+act Bandit's Talent
+settle
+until 2.Upkeep
+stack 1
+pass
+cast Disenchant > Bandit's Talent
+settle
+life 1 18
+
+=== Bandit's Talent: gone in response to the draw trigger: the cards still come
+players 3
+bf 0 Swamp*12; Bandit's Talent
+bf 2 Plains*2
+hand 2 Disenchant
+lib 0 Forest*20
+lib 1 Forest*20
+lib 2 Forest*20
+at 1 0 Main1
+do
+act Bandit's Talent
+settle
+act Bandit's Talent
+settle
+until 2.Upkeep
+settle
+until 3.Upkeep
+settle
+until 4.Draw
+stack 1
+size hand 0 1
+pass
+pass
+cast Disenchant > Bandit's Talent
+settle
+size hand 0 3
+
+=== Bandit's Talent: the hand grows in response: no loss
+players 3
+bf 0 Swamp*12; Bandit's Talent
+bf 1 Island
+hand 1 Ancestral Recall
+lib 1 Forest*9
+at 1 0 Main1
+do
+act Bandit's Talent
+settle
+until 2.Upkeep
+stack 1
+cast Ancestral Recall > p1
+settle
+life 1 20

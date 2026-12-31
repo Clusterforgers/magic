@@ -1,0 +1,55 @@
+=== Stargaze X2: look at four, keep two, lose two
+players 2
+bf 0 Swamp*4
+lib 0 Shock; Forest; Opt; Plains; Island
+hand 0 Stargaze
+do
+cast Stargaze
+num 2
+settle
+cards Shock; Plains
+settle
+zone hand 0 Shock; Plains
+zone gy 0 Stargaze; Forest; Opt
+zone lib 0 Island
+life 0 18
+
+=== Stargaze X3: library of two, both kept, three lost
+players 2
+bf 0 Swamp*5
+lib 0 Shock; Forest
+hand 0 Stargaze
+do
+cast Stargaze
+num 3
+settle
+zone hand 0 Shock; Forest
+zone gy 0 Stargaze
+life 0 17
+
+=== Stargaze X3: library of four
+players 2
+bf 0 Swamp*5
+lib 0 Shock; Forest; Opt; Island
+hand 0 Stargaze
+do
+cast Stargaze
+num 3
+settle
+cards Shock; Opt; Forest
+settle
+zone hand 0 Shock; Forest; Opt
+zone gy 0 Stargaze; Island
+life 0 17
+
+=== Stargaze X0
+players 2
+bf 0 Swamp*2
+lib 0 Shock
+hand 0 Stargaze
+do
+cast Stargaze
+settle
+zone gy 0 Stargaze
+zone lib 0 Shock
+life 0 20

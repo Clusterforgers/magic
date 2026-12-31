@@ -645,6 +645,9 @@ pub struct GameObject {
     pub(crate) ability: Option<Box<AbilityObject>>,
     /// The spell or ability on the stack this one is a copy of (CR 707.10).
     pub(crate) stack_copy: Option<ObjectRef>,
+    /// The permanents a spell or ability on the stack targets "for each opponent", each with the player it was chosen for
+    /// (`rf1a_aimed`); a zone change clears it.
+    pub(crate) aimed_for: Vec<(ObjectRef, PlayerId)>,
 }
 
 /// The prototype form a card prints (CR 718.3): its mana cost, power and toughness.
@@ -711,6 +714,7 @@ impl GameObject {
             choices: Choices::default(),
             ability: None,
             stack_copy: None,
+            aimed_for: Vec::new(),
         }
     }
 
@@ -759,6 +763,7 @@ impl GameObject {
             choices,
             ability: Some(Box::new(ability)),
             stack_copy: None,
+            aimed_for: Vec::new(),
         }
     }
 
@@ -1253,6 +1258,7 @@ impl PartialEq for GameObject {
             && self.choices == other.choices
             && self.ability == other.ability
             && self.stack_copy == other.stack_copy
+            && self.aimed_for == other.aimed_for
     }
 }
 

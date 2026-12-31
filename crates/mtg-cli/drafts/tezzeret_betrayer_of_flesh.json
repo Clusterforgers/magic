@@ -18,14 +18,14 @@
                   "Tally": {
                     "event": "Activated",
                     "who": "You",
-                    "filter": [{ "Type": "Artifact" }]
+                    "filter": [{ "Type": "Artifact" }, { "In": "Battlefield" }]
                   }
                 },
                 "op": "Eq",
                 "right": 0
               }
             },
-            "activating": "Any"
+            "activating": "Every"
           }
         },
         {

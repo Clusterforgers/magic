@@ -784,6 +784,9 @@ fn each_change(
         .map(crate::object::GameObject::reference)?;
     let announced = Choices::default();
     let gathered = gathered(state, spell, player);
+    let as_spell = (!gathered.is_empty())
+        .then(|| crate::rf1a_on_stack::as_spell(state, player, spell))
+        .flatten();
     let on_stack = as_on_stack(state, spell, &gathered);
     let state = on_stack.as_ref().unwrap_or(state);
     for modifier in gathered {
@@ -818,7 +821,11 @@ fn each_change(
         });
         let scope = Scope {
             casting: Some((spell, player)),
-            cast_targets: Some(CastTargets { choices, judging }),
+            cast_targets: Some(CastTargets {
+                choices,
+                judging,
+                as_spell: as_spell.as_ref(),
+            }),
             affected: None,
             candidate: std::cell::Cell::new(None),
             choices: if own { choices } else { &announced },

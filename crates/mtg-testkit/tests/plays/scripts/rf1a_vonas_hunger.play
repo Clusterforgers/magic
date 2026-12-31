@@ -1,0 +1,217 @@
+=== Vona's Hunger: no blessing, each of two opponents sacrifices one of their choice
+players 3
+bf 0 Swamp*3; Memnite
+bf 1 Grizzly Bears; Memnite
+bf 2 Grizzly Bears
+hand 0 Vona's Hunger
+at 1 0 Main1
+do
+cast Vona's Hunger
+resolve
+ask choose-cards 1
+cards Memnite
+settle
+zone gy 1 Memnite
+zone gy 2 Grizzly Bears
+count 0 Memnite 1
+count 1 Grizzly Bears 1
+
+=== Vona's Hunger: ten permanents as it resolves, half rounded up of each, the caster loses none
+players 3
+bf 0 Swamp*9; Memnite
+bf 1 Grizzly Bears; Memnite; Ornithopter
+bf 2 Grizzly Bears
+hand 0 Vona's Hunger
+at 1 0 Main1
+do
+cast Vona's Hunger
+resolve
+ask choose-cards 1
+cards Memnite; Ornithopter
+settle
+zone gy 1 Memnite; Ornithopter
+zone gy 2 Grizzly Bears
+count 0 Memnite 1
+count 1 Grizzly Bears 1
+
+=== Vona's Hunger: on the third seat's turn that player chooses first, then the other
+players 3
+bf 0 Swamp*10
+bf 1 Grizzly Bears; Memnite; Ornithopter
+bf 2 Grizzly Bears; Memnite
+hand 0 Vona's Hunger
+at 1 2 Main1
+do
+pass
+cast Vona's Hunger
+resolve
+ask choose-cards 2
+cards Memnite
+ask choose-cards 1
+count 2 Memnite 1
+cards Memnite; Ornithopter
+settle
+zone gy 1 Memnite; Ornithopter
+zone gy 2 Memnite
+
+=== Vona's Hunger: without the blessing on the third seat's turn the same order, and nothing dies between
+players 3
+bf 0 Swamp*3
+bf 1 Grizzly Bears; Memnite
+bf 2 Grizzly Bears; Memnite
+hand 0 Vona's Hunger
+at 1 2 Main1
+do
+pass
+cast Vona's Hunger
+resolve
+ask choose-cards 2
+cards Memnite
+ask choose-cards 1
+count 2 Memnite 1
+cards Memnite
+settle
+zone gy 1 Memnite
+zone gy 2 Memnite
+
+=== Vona's Hunger: blessed, Blood Artist of one opponent dies with the other's creatures and sees all
+players 3
+bf 0 Swamp*10
+bf 1 Blood Artist
+bf 2 Grizzly Bears; Memnite; Ornithopter
+hand 0 Vona's Hunger
+at 1 0 Main1
+do
+cast Vona's Hunger
+resolve
+cards Memnite; Ornithopter
+target p0
+target p0
+target p0
+settle
+life 0 17
+life 1 23
+
+=== Vona's Hunger: blessed, an opponent without creatures and one whose creatures cannot be sacrificed
+players 4
+bf 0 Swamp*10
+bf 2 Sigarda, Host of Herons; Memnite*3
+bf 3 Memnite*2
+hand 0 Vona's Hunger
+at 1 0 Main1
+do
+cast Vona's Hunger
+resolve
+cards Memnite~1; Memnite~2
+cards Memnite
+settle
+count 2 Memnite 3
+count 3 Memnite 1
+
+=== Vona's Hunger: the blessing stays with nine permanents left
+players 2
+bf 0 Swamp*9; Memnite
+bf 1 Grizzly Bears*4; Mountain
+hand 0 Vona's Hunger*2
+hand 1 Shock
+at 1 0 Main1
+do
+cast Vona's Hunger
+resolve
+cards Grizzly Bears; Grizzly Bears
+settle
+pass
+cast Shock > Memnite
+settle
+cast Vona's Hunger
+resolve
+cards Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+
+=== Vona's Hunger: three of five, no fewer
+players 2
+bf 0 Swamp*10
+bf 1 Grizzly Bears*5
+hand 0 Vona's Hunger
+at 1 0 Main1
+do
+cast Vona's Hunger
+resolve
+refuse cards Grizzly Bears; Grizzly Bears
+cards Grizzly Bears~1; Grizzly Bears~2; Grizzly Bears~3
+settle
+count 1 Grizzly Bears 2
+
+=== Vona's Hunger: blessed, nobody else has a creature
+players 3
+bf 0 Swamp*10; Memnite
+hand 0 Vona's Hunger
+at 1 0 Main1
+do
+cast Vona's Hunger
+settle
+count 0 Memnite 1
+zone gy 0 Vona's Hunger
+
+=== Vona's Hunger: without the blessing each opponent sacrifices one, me none
+players 3
+bf 0 Swamp*3; Memnite
+bf 1 Grizzly Bears*3
+bf 2 Memnite; Hill Giant
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+settle
+cards Grizzly Bears
+settle
+cards Hill Giant
+settle
+count 0 Memnite 1
+count 1 Grizzly Bears 2
+count 2 Hill Giant 0
+count 2 Memnite 1
+
+=== Vona's Hunger: blessing on resolution, half rounded up, none has none, triggers see all
+players 4
+bf 0 Swamp*9; Memnite; Blood Artist
+bf 1 Grizzly Bears*3
+bf 2 Memnite
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+settle
+cards Grizzly Bears*2
+settle
+target p1
+target p1
+target p1
+settle
+count 0 Memnite 1
+count 1 Grizzly Bears 1
+count 2 Memnite 0
+life 0 23
+
+=== Vona's Hunger: an opponent's turn: the active opponent chooses first
+players 3
+at 2 1 Main1
+bf 0 Swamp*10
+bf 1 Grizzly Bears*2; Memnite
+bf 2 Grizzly Bears*2; Memnite
+hand 0 Vona's Hunger
+do
+pass
+pass
+cast Vona's Hunger
+resolve
+ask choose-cards 1
+
+=== Vona's Hunger: with the blessing a creature that can't be sacrificed can't be chosen: another one is
+players 2
+bf 0 Swamp*10
+bf 1 Memnite; Hill Giant; Assault Suit !a1.0
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+settle
+refuse cards Memnite

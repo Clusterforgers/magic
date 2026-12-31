@@ -806,7 +806,7 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             tapped,
             ..
         } => {
-            state.cle2_record_mana_ability(*player, source.id);
+            state.cle2_record_mana_ability(*player, *source);
             if *tapped {
                 crate::r6401_history::r6401_note_tapped_for_mana(state, *player, source.id);
             }

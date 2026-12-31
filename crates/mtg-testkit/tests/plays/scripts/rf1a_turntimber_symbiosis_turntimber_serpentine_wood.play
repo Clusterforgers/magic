@@ -1,0 +1,67 @@
+=== Turntimber Symbiosis: Symbiosis: a three-drop gets three counters, the rest go to the bottom
+players 2
+bf 0 Forest*7
+hand 0 Turntimber Symbiosis // Turntimber, Serpentine Wood
+lib 0 Forest*3; Elvish Visionary; Colossal Dreadmaw; Forest*2; Island*2
+at 1 0 Main1
+do
+cast Turntimber Symbiosis
+settle
+ask choose-cards 0
+cards Elvish Visionary
+settle
+on Elvish Visionary +1/+1 3
+pt Elvish Visionary 4/4
+size hand 0 1
+size lib 0 7
+
+=== Turntimber Symbiosis: Symbiosis: a six-drop gets none
+players 2
+bf 0 Forest*7
+hand 0 Turntimber Symbiosis // Turntimber, Serpentine Wood
+lib 0 Forest*3; Elvish Visionary; Colossal Dreadmaw; Forest*2; Island*2
+at 1 0 Main1
+do
+cast Turntimber Symbiosis
+settle
+cards Colossal Dreadmaw
+top 0 0 -
+pt Colossal Dreadmaw 6/6
+
+=== Turntimber Symbiosis: Symbiosis: choosing none, Forest left on the bottom
+players 2
+bf 0 Forest*7
+hand 0 Turntimber Symbiosis // Turntimber, Serpentine Wood
+lib 0 Forest*3; Elvish Visionary; Colossal Dreadmaw; Forest*2; Island*2
+at 1 0 Main1
+do
+cast Turntimber Symbiosis
+settle
+cards -
+size lib 0 9
+until 3.Main1
+zone hand 0 Island
+
+=== Turntimber Symbiosis: Symbiosis: X is 0, and Clone copying a six-drop still has the counters or not by its own four
+players 2
+bf 0 Forest*7
+bf 1 Colossal Dreadmaw
+hand 0 Turntimber Symbiosis // Turntimber, Serpentine Wood
+lib 0 Hangarback Walker; Forest*8
+at 1 0 Main1
+do
+cast Turntimber Symbiosis
+settle
+cards Hangarback Walker
+settle
+pt Hangarback Walker 3/3
+
+=== Turntimber Symbiosis: Serpentine Wood: tapped, green
+players 2
+hand 0 Turntimber Symbiosis // Turntimber, Serpentine Wood
+at 1 0 Main1
+do
+land Turntimber, Serpentine Wood
+n
+life 0 20
+tapped Turntimber, Serpentine Wood

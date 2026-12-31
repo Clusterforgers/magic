@@ -9,15 +9,13 @@ use super::retarget::{Original, Retargeted, retarget};
 use super::wrong_effect;
 use crate::copies::AbilityCopy;
 use crate::events::Event;
-use crate::object::ObjectKind;
+use crate::object::GameObject;
 use crate::resolve::{Cx, Next, ResolveError, Run};
-use crate::zones::Zone;
 
-/// Each ability the effect names that is still on the stack is copied `count` times, one copy after the other. A copy is
+/// Each ability the effect names is copied, as it is on the stack or as it last was there (CR 608.2h), `count` times, one copy after the other. A copy is
 /// neither activated nor triggered: no trigger sees an activation, no cost is paid and no limit of the ability is used.
 /// It has the source, rules, cause and choices of the original, and when the effect lets them its controller may choose
-/// new targets for it (`retarget`). The ability the effect itself is, a spell and an object that has left the stack are
-/// passed over.
+/// new targets for it (`retarget`). The ability the effect itself is and a spell are passed over.
 ///
 /// A step with k questions runs k + 1 times; every copy's questions are read from the journal in the order of the copies.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
@@ -31,16 +29,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Err(wrong_effect("CopyAbility"));
     };
     let copies = u32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(u32::MAX);
-    let abilities: Vec<_> = cx
-        .scope
-        .r603_stack_objects(what)?
-        .into_iter()
-        .filter(|object| {
-            object.zone() == Zone::Stack
-                && object.kind() == ObjectKind::Ability
-                && object.id() != cx.resolving.object()
-        })
-        .collect();
+    let mut abilities: Vec<&GameObject> = Vec::new();
+    for named in cx.scope.r603_stack_refs(what)? {
+        if let Some(object) = crate::copies::ability_named(cx.state(), named)
+            && object.id() != cx.resolving.object()
+            && !abilities.iter().any(|seen| seen.id() == object.id())
+        {
+            abilities.push(object);
+        }
+    }
     let mut answers = cx.journal().iter();
     let mut planned = Vec::new();
     for object in &abilities {

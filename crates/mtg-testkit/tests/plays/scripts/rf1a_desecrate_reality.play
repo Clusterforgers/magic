@@ -1,0 +1,118 @@
+=== Desecrate Reality: one for each opponent, adamant returns an odd permanent card
+players 4
+bf 0 Wastes*7
+bf 1 Grizzly Bears; Serra Angel
+bf 2 Forest
+bf 3 Grizzly Bears
+gy 0 Hill Giant; Elvish Visionary; Shock; Raging Goblin; Savannah Lions
+hand 0 Desecrate Reality
+do
+cast Desecrate Reality > Grizzly Bears@1; Forest@2; Grizzly Bears@3
+settle
+cards Raging Goblin
+settle
+zone exile Grizzly Bears; Grizzly Bears; Forest
+count 0 Raging Goblin 1
+
+=== Desecrate Reality: an odd one is no target, two of one player neither
+players 3
+bf 0 Wastes*7
+bf 1 Serra Angel; Forest; Savannah Lions
+bf 2 Forest
+hand 0 Desecrate Reality
+do
+refuse cast Desecrate Reality > Serra Angel; Savannah Lions
+
+=== Desecrate Reality: without colorless mana no adamant
+players 3
+bf 0 Forest*5; Wastes*2
+bf 1 Grizzly Bears
+gy 0 Raging Goblin
+hand 0 Desecrate Reality
+do
+cast Desecrate Reality > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+count 0 Raging Goblin 0
+
+=== Desecrate Reality: no target chosen, adamant still
+players 2
+bf 0 Wastes*7
+gy 0 Raging Goblin
+hand 0 Desecrate Reality
+do
+cast Desecrate Reality
+settle
+count 0 Raging Goblin 1
+
+=== Desecrate Reality: its only target gone, nothing at all (608.2b)
+players 2
+bf 0 Wastes*7
+bf 1 Memnite; Grizzly Bears; Island; Swamp*3
+gy 0 Raging Goblin
+hand 0 Desecrate Reality
+hand 1 Unsummon
+do
+cast Desecrate Reality > Grizzly Bears
+pass
+cast Unsummon > Grizzly Bears
+settle
+count 0 Raging Goblin 0
+
+=== Desecrate Reality: a copy has no adamant
+players 2
+bf 0 Wastes*7; Island*2; Island
+bf 1 Grizzly Bears; Forest
+gy 0 Raging Goblin; Elvish Visionary; Hill Giant
+hand 0 Desecrate Reality; Twincast
+do
+mana Wastes
+mana Wastes
+mana Wastes
+mana Wastes
+mana Wastes
+mana Wastes
+mana Wastes
+cast Desecrate Reality > Grizzly Bears
+cast Twincast > stack:Desecrate Reality
+resolve
+n
+stack 2
+resolve
+count 0 Raging Goblin 0
+count 1 Grizzly Bears 0
+
+=== Desecrate Reality: the target of one opponent passes to the other in response and is illegal
+players 3
+bf 0 Wastes*7
+bf 1 Grizzly Bears; Memnite
+bf 2 Island*4; Ornithopter
+gy 0 Raging Goblin
+hand 0 Desecrate Reality
+hand 2 Ray of Command
+do
+cast Desecrate Reality > Grizzly Bears; Ornithopter
+pass
+pass
+cast Ray of Command > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+count 2 Ornithopter 0
+count 2 Grizzly Bears 1
+
+=== Desecrate Reality: Desecrate: the target changes opponents before it resolves
+players 3
+bf 0 Wastes*7
+bf 1 Grizzly Bears
+bf 2 Mountain*3; Forest
+hand 0 Desecrate Reality
+hand 2 Ray of Command
+bf 2 Island*4
+do
+cast Desecrate Reality
+target Grizzly Bears
+pass
+pass
+cast Ray of Command > Grizzly Bears
+settle
+count 2 Grizzly Bears 1

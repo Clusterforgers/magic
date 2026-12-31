@@ -647,9 +647,10 @@ fn of_pred(pred: &Pred) -> Reads {
         | Pred::Drafted(_)
         | Pred::In(ZoneKind::Battlefield) => Reads::NONE,
         Pred::ControlledBy(who) | Pred::OwnedBy(who) | Pred::Is(who) => of_ref(who),
-        Pred::SharesSubtype(with) | Pred::SharesName(with) | Pred::SharesColor(with) => {
-            of_subject(with)
-        }
+        Pred::SharesSubtype(with)
+        | Pred::SharesLandType(with)
+        | Pred::SharesName(with)
+        | Pred::SharesColor(with) => of_subject(with),
         Pred::ExiledWith(with) => Reads::ELSEWHERE.or(of_subject(with)),
         Pred::Foretold => Reads::ELSEWHERE,
         // Its partner may leave, and so may an Aura or an Equipment on it.

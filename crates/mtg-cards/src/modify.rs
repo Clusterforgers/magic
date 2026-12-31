@@ -690,6 +690,8 @@ pub enum Attacked {
     Planeswalkers,
     /// Creatures attacking the players or planeswalkers they control.
     Both,
+    /// Creatures attacking the players or permanents they control, the battles others protect among them (CR 310.8b).
+    Permanents,
 }
 
 /// Which side of the table a rule means: one chosen as its source entered or by its resolution ("left" or "right").
@@ -961,6 +963,10 @@ pub enum Prohibited {
         /// planeswalkers you control this turn".
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         walkers: bool,
+        /// With `you`, the battles the rule's controller controls are out of reach too, whoever protects them (CR
+        /// 310.8b): "they can't attack you or permanents you control during their next turn".
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        battles: bool,
     },
 }
 

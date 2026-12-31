@@ -97,7 +97,9 @@ fn tallied_words(amount: &Amount) -> Option<String> {
         _ => return None,
     };
     let said = match what {
-        TurnTally::DamageTaken => format!("the damage dealt to {seat}"),
+        TurnTally::DamageTaken | TurnTally::DamageTakenTotal => {
+            format!("the damage dealt to {seat}")
+        }
         TurnTally::CombatDamageTaken => format!("the combat damage dealt to {seat}"),
         TurnTally::NoncombatDamageTaken => format!("the noncombat damage dealt to {seat}"),
         TurnTally::Attackers => format!("the number of creatures {have} attacked with"),

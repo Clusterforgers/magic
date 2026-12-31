@@ -111,6 +111,17 @@ pub(crate) fn clread27_own_entering(rules: &Ability) -> bool {
         if matches!(when, ReplaceWhen::Enters { .. }) && is_self(when))
 }
 
+/// `process` of a batch no replacement effect applies to.
+fn unreplaced(
+    state: &GameState,
+    proposed: Vec<Event>,
+    journal: &[(PlayerId, Choice)],
+) -> Result<Processed, EngineError> {
+    let events = damage_counters::apart(state, proposed.clone());
+    let events = mp3_within_limits(state, events);
+    r4708_reveal::r4708_reveals(state, proposed, events, journal)
+}
+
 /// `process` once the faces the entering permanents have up are known.
 fn replaced(
     state: &GameState,
@@ -126,9 +137,7 @@ fn replaced(
         || crate::rule_flips::r_moves_possible(state))
         || proposed.is_empty()
     {
-        let events = damage_counters::apart(state, proposed.clone());
-        let events = mp3_within_limits(state, events);
-        return r4708_reveal::r4708_reveals(state, proposed, events, journal);
+        return unreplaced(state, proposed, journal);
     }
     // A card that enters as one of its faces (a land played as one, a card put onto the battlefield transformed)
     // enters as that face, so the effects that apply to its entering are the face's (CR 614.12, 712.14a): the
@@ -159,9 +168,7 @@ fn replaced(
                 || r6603_transforms::r6603_turns_up_replacement(state, event)
         })
     {
-        let events = damage_counters::apart(state, proposed.clone());
-        let events = mp3_within_limits(state, events);
-        return r4708_reveal::r4708_reveals(state, proposed, events, journal);
+        return unreplaced(state, proposed, journal);
     }
     let original = proposed.clone();
     let left = amounts_left(&shields);
@@ -198,6 +205,7 @@ fn replaced(
             prevented: Vec::new(),
             ce7_added: Vec::new(),
             r5504_first: Vec::new(),
+            twins: Vec::new(),
         };
         step.departures_in_turn_order();
         step.prime();
@@ -206,10 +214,11 @@ fn replaced(
             Run::R109Restart(more) => more_tokens.extend(more),
             Run::Done => {
                 let left: Vec<(PlayerId, Choice)> = step.answers.clone().cloned().collect();
+                let twins = std::mem::take(&mut step.twins);
                 let mut events = step.finish();
                 cost_counters::resettle(&original, &mut events);
                 let mut events = mp3_within_limits(state, events);
-                mp1_named_tokens::renamed(&original, &mut events);
+                mp1_named_tokens::renamed(&original, &mut events, &twins);
                 drawn_names::renamed(state, &original, &mut events);
                 return r4708_reveal::r4708_reveals(state, original, events, &left);
             }
@@ -923,6 +932,7 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
         | ReplaceBy::PreventHalf
         | ReplaceBy::PreventRemovingCounter(_)
         | ReplaceBy::PreventAnd(_)
+        | ReplaceBy::PreventedAnd(_)
         | ReplaceBy::PreventAllBut(_)
         | ReplaceBy::PreventByCounters(_)
         | ReplaceBy::PreventHalfNext
@@ -1160,6 +1170,7 @@ impl Action {
                     | ReplaceBy::PreventAtMost(_)
                     | ReplaceBy::PreventHalf
                     | ReplaceBy::PreventAnd(_)
+                    | ReplaceBy::PreventedAnd(_)
                     | ReplaceBy::PreventCountedAnd { .. }
                     | ReplaceBy::PreventAllBut(_)
                     | ReplaceBy::PreventHalfNext
@@ -1168,10 +1179,14 @@ impl Action {
         )
     }
 
-    /// Whether this does nothing to damage that can't be prevented: a prevention, but for one that also removes a counter,
-    /// which it still removes (CR 615.12).
+    /// Whether this does nothing to damage that can't be prevented: a prevention, but for one that also removes a counter
+    /// or does something else besides, which still happens (CR 615.12).
     fn idle_on_unpreventable(&self) -> bool {
-        self.prevents() && !matches!(self, Action::Replace(ReplaceBy::PreventRemovingCounter(_)))
+        self.prevents()
+            && !matches!(
+                self,
+                Action::Replace(ReplaceBy::PreventRemovingCounter(_) | ReplaceBy::PreventAnd(_))
+            )
     }
 }
 
@@ -1280,6 +1295,8 @@ struct Pass<'a> {
     ce7_added: Vec<ObjectId>,
     /// What the players see before the question the step stops at (`r5504_look`).
     r5504_first: Vec<Event>,
+    /// Each token an effect made once more, before the one made beside it (`mp1_named_tokens`).
+    twins: Vec<(ObjectId, ObjectId)>,
 }
 
 impl Pass<'_> {
@@ -2513,7 +2530,8 @@ impl Pass<'_> {
                     },
                     Some(left) => ReplaceBy::PreventUpTo(*left),
                     None if shield.then.is_empty() => ReplaceBy::Prevent,
-                    None => ReplaceBy::PreventAnd(shield.then.clone()),
+                    None if shield.rf1a_anyway => ReplaceBy::PreventAnd(shield.then.clone()),
+                    None => ReplaceBy::PreventedAnd(shield.then.clone()),
                 }
             };
             found.push(Candidate {
@@ -2868,9 +2886,11 @@ impl Pass<'_> {
             Action::Replace(ReplaceBy::PreventUpTo(left)) => {
                 format!("Prevent the next {left} of that damage (~).")
             }
-            Action::Replace(ReplaceBy::PreventAnd(_) | ReplaceBy::PreventCountedAnd { .. }) => {
-                "Prevent that damage, then do what ~ says.".to_owned()
-            }
+            Action::Replace(
+                ReplaceBy::PreventAnd(_)
+                | ReplaceBy::PreventedAnd(_)
+                | ReplaceBy::PreventCountedAnd { .. },
+            ) => "Prevent that damage, then do what ~ says.".to_owned(),
             Action::Replace(ReplaceBy::RedirectUpTo { most, .. }) => {
                 format!("The next {most} of that damage is dealt elsewhere instead (~).")
             }
@@ -3316,7 +3336,10 @@ impl Pass<'_> {
                 return Ok(asked.map_or(Applied::Done, Applied::Ask));
             }
             (ReplaceBy::Instead(effects) | ReplaceBy::Plus(effects), _)
-            | (ReplaceBy::PreventAnd(effects), Unit::Damage { .. })
+            | (
+                ReplaceBy::PreventAnd(effects) | ReplaceBy::PreventedAnd(effects),
+                Unit::Damage { .. },
+            )
             | (ReplaceBy::PreventCountedAnd { effects, .. }, Unit::Damage { .. }) => {
                 let asked = self.w5d_instead(at, candidate, by, effects, &unit, applied);
                 return Ok(asked.map_or(Applied::Done, Applied::Ask));
@@ -3834,6 +3857,7 @@ impl Pass<'_> {
                     _ => made = run,
                 }
                 let counters = self.cle3_twin_counters(&twins);
+                self.twins.extend(twins);
                 std::iter::once(Item::Tokens(made))
                     .chain(counters)
                     .collect()

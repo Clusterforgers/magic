@@ -30,7 +30,7 @@ After that: a legal ring of its own color and two more ideas of the interface re
 6. **clj3b, fe1oa, dk27a** (what is paid): done; `dk27b` (one mana ability used twice in a payment by hand) is what is left of them.
 7. **us77a, us77b, us77d, us77c** (what an ability does, what a pass skips, why it passed): 32 of 240 test readings failed on the first two alone.
 8. **clj3i, clchecks7** (the judge's record): half of what the judge reported was a gap in the record. Round four needs it.
-9. **rf1a** (57 unread drafts): played lands such as Shatterskull Smashing are among them, and no reader's verdict is on file.
+9. **rf1a** (57 unread drafts): played lands such as Shatterskull Smashing are among them, and their early verdicts name no clause. Read and mended: `research/verdicts-cl-unread.tsv`.
 10. **lv2b** (the live server restarts when it hangs): no agent can do it; an hour by hand.
 
 Judged round four waits for these only so that it does not find the same faults again.

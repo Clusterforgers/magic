@@ -1,0 +1,128 @@
+=== Creative Technique: no copy: only the caster, the land revealed goes to the bottom, the card is cast
+players 3
+bf 0 Mountain*5
+lib 0 Forest; Forest; Lightning Bolt; Forest*3
+hand 0 Creative Technique
+do
+cast Creative Technique
+stack 2
+settle
+n
+settle
+ask yes-no 0
+y
+target p1
+settle
+life 1 17
+size lib 0 5
+zone gy 0 Creative Technique; Lightning Bolt
+
+=== Creative Technique: not cast: it stays in exile
+players 2
+bf 0 Mountain*5
+lib 0 Forest; Lightning Bolt; Forest*3
+hand 0 Creative Technique
+do
+cast Creative Technique
+settle
+n
+settle
+n
+settle
+zone exile Lightning Bolt
+size lib 0 4
+cannot cast Lightning Bolt
+
+=== Creative Technique: only lands: all on the bottom, nothing cast
+players 2
+bf 0 Mountain*5
+lib 0 Forest*4
+hand 0 Creative Technique
+do
+cast Creative Technique
+settle
+n
+settle
+stack 0
+size lib 0 4
+
+=== Creative Technique: both copy: the opponent's first, then mine, then the original
+players 4
+bf 0 Mountain*5
+lib 0 Hill Giant*3
+lib 2 Grizzly Bears*2
+hand 0 Creative Technique
+do
+cast Creative Technique
+settle
+y
+opt 1
+stack 3
+resolve
+ask yes-no 2
+y
+settle
+count 2 Grizzly Bears 1
+ask yes-no 0
+y
+settle
+y
+settle
+count 0 Hill Giant 2
+size lib 2 1
+size lib 0 1
+
+=== Creative Technique: the original countered with the trigger on the stack: the copies still come
+players 2
+bf 0 Mountain*5
+bf 1 Island*2
+lib 0 Hill Giant*3
+lib 1 Grizzly Bears*2
+hand 0 Creative Technique
+hand 1 Counterspell
+do
+cast Creative Technique
+pass
+cast Counterspell > stack:Creative Technique
+settle
+y
+settle
+y
+settle
+y
+settle
+count 0 Hill Giant 1
+count 1 Grizzly Bears 1
+
+=== Creative Technique: a card with X: X is 0
+players 2
+bf 0 Mountain*5
+lib 0 Fireball; Forest
+hand 0 Creative Technique
+do
+cast Creative Technique
+settle
+n
+settle
+y
+target p1
+settle
+life 1 20
+zone gy 0 Fireball; Creative Technique
+
+=== Creative Technique: an adventurer card: either half
+players 2
+bf 0 Mountain*5
+lib 0 Bonecrusher Giant // Stomp; Forest
+hand 0 Creative Technique
+do
+cast Creative Technique
+settle
+n
+settle
+y
+opt 1
+target p1
+settle
+life 1 18
+zone exile Bonecrusher Giant

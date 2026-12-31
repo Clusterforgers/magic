@@ -49,6 +49,7 @@ pub(super) fn who(ctx: &Ctx, reference: &Ref) -> String {
         Ref::TriggeringPlayer => "the triggering player".to_owned(),
         Ref::TriggeringFirst => "the first triggering object".to_owned(),
         Ref::Dealer => "the source of the damage".to_owned(),
+        Ref::DealerPlayer => "the player who controlled it".to_owned(),
         Ref::Against => "what it went against".to_owned(),
         Ref::Attached => "the permanent it is attached to".to_owned(),
         Ref::Granter => "the permanent that gave it this ability".to_owned(),

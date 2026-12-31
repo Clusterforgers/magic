@@ -65,7 +65,7 @@ pub(super) fn read(
     (*count == two && filter.0 == basic_lands()).then_some(())?;
     r.words("that share a land type").then_some(())?;
     let mut preds = filter.0.clone();
-    preds.push(Pred::SharesSubtype(Ref::Bound(first.to_owned())));
+    preds.push(Pred::SharesLandType(Ref::Bound(first.to_owned())));
     preds.push(leaves_out(first));
     Some((up_to_one(), (Selector(preds), up_to_one())))
 }
@@ -122,7 +122,7 @@ pub(super) fn text(
         return Some(format!("{} and {second}", what_text(filter, count)?));
     }
     let (kept, shared) = kept.split_at(kept.len().checked_sub(1)?);
-    let alike = shared == [Pred::SharesSubtype(Ref::Bound(bind.to_owned()))];
+    let alike = shared == [Pred::SharesLandType(Ref::Bound(bind.to_owned()))];
     (alike && kept == filter.0 && filter.0 == basic_lands())
         .then_some(())
         .filter(|()| *count == up_to_one() && *other_count == up_to_one())?;

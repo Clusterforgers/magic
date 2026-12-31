@@ -399,7 +399,7 @@ Still used, by a line that stays, a document or a program's default:
 | `held-cl-read27.tsv` | `fm2a` |
 | `writers-12-alone.tsv`, `pieces-5.tsv` (12 pieces open) | `czh6` |
 | `writers-13-one-card-rows.tsv` | `czg1` |
-| all `verdicts-cl-*.tsv` | together they are the record of which draft a reader judged: `rf1a` (57 without a verdict), `kf1`, `kf2`, `clx8` |
+| all `verdicts-cl-*.tsv` | together they are the record of which draft a reader judged: `kf1`, `kf2`, `clx8` |
 
 Finished, nothing that stays reads them:
 

@@ -28,6 +28,39 @@ pub(crate) fn r401_entering(state: &GameState, id: ObjectId, before: &[Event]) -
     effects
 }
 
+/// Gives the spell `spell`, just cast, the subtypes the permission it was cast through gives it: it has them on the stack
+/// already (CR 601.2a), before the permanent it becomes does.
+pub(crate) fn rf1a_on_the_spell(
+    state: &mut GameState,
+    player: PlayerId,
+    spell: ObjectId,
+) -> Result<(), crate::error::EngineError> {
+    let Some((target, subtypes)) = state.object(spell).map(|spell| {
+        let subtypes = spell.cast_riders().iter().filter_map(|rider| match rider {
+            CastRider::AlsoSubtype(subtype) => Some(subtype.clone()),
+            _ => None,
+        });
+        (spell.reference(), subtypes.collect::<Vec<_>>())
+    }) else {
+        return Ok(());
+    };
+    for subtype in subtypes {
+        let effect = ContinuousEffect::new(
+            EffectId(state.next_effect),
+            Affected::Objects(vec![target]),
+            Modification::AddSubtype(subtype),
+            Duration::Forever,
+            state.next_timestamp,
+        )
+        .begun(player, state.turn().number());
+        crate::fold::create_effect(state, &effect)?;
+        // The cast read the layers before the spell gained anything.
+        state.layers.reset();
+        state.rules_cache.reset();
+    }
+    Ok(())
+}
+
 /// How many effects the events make.
 fn made(events: &[Event]) -> u64 {
     let effects = events

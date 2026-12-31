@@ -1,0 +1,141 @@
+=== Birthing Ritual: sacrifice a two drop, a three drop comes, the rest on the bottom
+players 2
+bf 0 Birthing Ritual; Grizzly Bears
+lib 0 Hill Giant; Eiganjo Exemplar; Kiora, the Rising Tide; Forest*4; Island*3; Forest
+do
+until End
+stack 1
+settle
+top 0 0 Hill Giant
+y
+settle
+refuse cards Hill Giant
+cards Kiora, the Rising Tide
+settle
+count 0 Kiora, the Rising Tide 1
+
+=== Birthing Ritual: not sacrificed: the seven on the bottom, no question more
+players 2
+bf 0 Birthing Ritual; Grizzly Bears
+lib 0 Memnite*7; Island*3
+do
+until End
+settle
+n
+settle
+stack 0
+count 0 Grizzly Bears 1
+count 0 Memnite 0
+size lib 0 10
+
+=== Birthing Ritual: sacrificed, none taken
+players 2
+bf 0 Birthing Ritual; Grizzly Bears
+lib 0 Memnite*7; Island*3
+do
+until End
+settle
+y
+settle
+cards -
+settle
+zone gy 0 Grizzly Bears
+size lib 0 10
+
+=== Birthing Ritual: no creature at the beginning: no trigger
+players 2
+bf 0 Birthing Ritual
+lib 0 Memnite*7
+do
+until End
+stack 0
+
+=== Birthing Ritual: the creature gone in response: nothing
+players 2
+bf 0 Birthing Ritual; Grizzly Bears
+bf 1 Mountain
+hand 1 Lightning Bolt
+lib 0 Memnite*7
+do
+until End
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+stack 0
+ask priority
+size lib 0 7
+
+=== Birthing Ritual: not at the opponent's end step
+players 2
+bf 0 Birthing Ritual; Grizzly Bears
+lib 0 Memnite*9
+lib 1 Forest*9
+at 1 1 Main1
+do
+until 1.End
+stack 0
+
+=== Birthing Ritual: a face-down creature counts 0, a card with X counts 0
+players 2
+bf 0 Birthing Ritual; Ornithopter
+lib 0 Endless One; Hangarback Walker; Isamaru, Hound of Konda; Grizzly Bears; Forest*3
+do
+until End
+settle
+y
+settle
+refuse cards Grizzly Bears
+cards Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+size lib 0 6
+
+=== Birthing Ritual: a library of three
+players 2
+bf 0 Birthing Ritual; Grizzly Bears; Memnite
+lib 0 Hill Giant; Forest; Kiora, the Rising Tide
+do
+until End
+settle
+y
+cards Grizzly Bears
+settle
+cards Kiora, the Rising Tide
+settle
+count 0 Kiora, the Rising Tide 1
+count 0 Memnite 1
+size lib 0 0
+
+=== Birthing Ritual: a clone of a six drop sacrificed: X is 7
+players 2
+bf 0 Birthing Ritual; Island*4
+bf 1 Colossal Dreadmaw
+hand 0 Clone
+lib 0 Clockwork Dragon; Forest*8
+do
+cast Clone
+settle
+cards Colossal Dreadmaw
+settle
+until End
+settle
+y
+settle
+cards Clockwork Dragon
+settle
+count 0 Clockwork Dragon 1
+zone gy 0 Clone
+
+=== Birthing Ritual: the sacrificed one shuffles into the library
+players 2
+bf 0 Birthing Ritual; Darksteel Colossus
+lib 0 Memnite*7
+do
+until End
+settle
+y
+settle
+cards Memnite
+settle
+size lib 0 7
+count 0 Memnite 1

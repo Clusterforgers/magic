@@ -124,7 +124,7 @@ fn each(r: &mut Reader<'_>, attacked: Attacked) -> Option<()> {
     match attacked {
         Attacked::Player => r.need("you"),
         Attacked::Planeswalkers => r.need("a planeswalker you control"),
-        Attacked::Both => None,
+        Attacked::Both | Attacked::Permanents => None,
     }
 }
 
@@ -191,6 +191,7 @@ fn sentences(rule: &GameRule) -> Vec<String> {
             "you or planeswalkers you control",
             vec!["of those creatures"],
         ),
+        Attacked::Permanents => ("you or permanents you control", vec!["of those creatures"]),
         Attacked::Planeswalkers => (
             "planeswalkers you control",
             vec![

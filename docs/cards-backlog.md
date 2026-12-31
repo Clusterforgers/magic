@@ -28,6 +28,10 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 - [ ] (ce9c) The copy of a paradigm spell comes though its card has left exile (CR 608.2h)
 - [ ] (clx9) Vengeance (the back of Hela, Mistress of Darkness, a card of April 2027) plays by its rules once they are published: now it is cast from the graveyard only and exiled, as its reminder text says
 - [ ] (fe1u) The manual panel (`manual.rs`) obeying `Cant` beyond drawing and life changes (the other manual actions bypass prohibitions); `prohibit.rs`, `manual.rs`
+- [ ] (rf1a1) Encroaching Mycosynth, Arcane Adaptation, Conspiracy and six more change a spell you own that another player casts ("cards you own that aren't on the battlefield", CR 108.3)
+- [ ] (rf1a2) A keyword a permanent gives to a spell reads the card as the spell it becomes, as its cost does (`spell_keywords.rs`, `rf1a_on_stack.rs`, CR 601.2a)
+- [ ] (rf1a3) The trigger Captain Howler, Sea Scourge sets up shows its own words, not "Sea Scourge enters, draw a card"
+- [ ] (rf1a4) A card in a graveyard whose size is counted keeps it up to date while its abilities are taken away: beside Yixlid Jailer, Psychosis Crawler keeps the size it had before a draw (`reads_of` in `layers/still.rs` asks the permanents alone)
 
 ## Proof and tools
 

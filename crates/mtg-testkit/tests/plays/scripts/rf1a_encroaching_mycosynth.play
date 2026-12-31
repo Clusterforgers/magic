@@ -1,0 +1,121 @@
+=== Encroaching Mycosynth: permanents of its controller and cards of its owner in every zone, no land, no instant, no opponent's
+players 2
+commander
+bf 0 Encroaching Mycosynth; Grizzly Bears; Forest; Dryad Arbor; Bitterblossom; Tezzeret, Betrayer of Flesh
+bf 1 Memnite; Hill Giant
+hand 0 Grizzly Bears; Shock; Tarfire; Forest; Bonecrusher Giant // Stomp
+hand 1 Grizzly Bears
+gy 0 Grizzly Bears; Shock
+gy 1 Grizzly Bears
+lib 0 Grizzly Bears; Forest
+cmd 0 Isamaru, Hound of Konda
+at 1 0 Main1
+do
+is Grizzly Bears Artifact
+is Grizzly Bears Creature
+is Bitterblossom Artifact
+is Tezzeret, Betrayer of Flesh Artifact
+is Tezzeret, Betrayer of Flesh Planeswalker
+isnt Forest Artifact
+isnt Dryad Arbor Artifact
+isnt Hill Giant Artifact
+is hand:Grizzly Bears@0 Artifact
+isnt hand:Shock@0 Artifact
+isnt hand:Tarfire@0 Artifact
+isnt hand:Forest@0 Artifact
+isnt hand:Grizzly Bears@1 Artifact
+is gy:Grizzly Bears@0 Artifact
+isnt gy:Shock@0 Artifact
+isnt gy:Grizzly Bears@1 Artifact
+is lib:Grizzly Bears@0 Artifact
+is cmd:Isamaru, Hound of Konda@0 Artifact
+is hand:Bonecrusher Giant@0 Artifact
+
+=== Encroaching Mycosynth: a creature spell is an artifact spell and costs less, the opponent's Shatter destroys the creature
+players 2
+bf 0 Encroaching Mycosynth; Etherium Sculptor; Forest
+bf 1 Mountain*2
+hand 0 Grizzly Bears
+hand 1 Shatter
+at 1 0 Main1
+do
+cast Grizzly Bears
+is stack:Grizzly Bears Artifact
+resolve
+pass
+cast Shatter > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears
+
+=== Encroaching Mycosynth: a creature card in the graveyard is the artifact card Trash for Treasure returns
+players 2
+bf 0 Encroaching Mycosynth; Hill Giant; Mountain*3
+hand 0 Trash for Treasure
+gy 0 Colossal Dreadmaw
+at 1 0 Main1
+do
+cast Trash for Treasure
+cards Hill Giant
+target gy:Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+
+=== Encroaching Mycosynth: a permanent turned into a land by an Aura older or younger is no artifact
+players 2
+bf 0 Encroaching Mycosynth; Grizzly Bears; Forest*3; Hill Giant; Song of the Dryads !a0.5
+hand 0 Song of the Dryads
+at 1 0 Main1
+do
+isnt Hill Giant Artifact
+is Hill Giant Land
+cast Song of the Dryads > Grizzly Bears
+settle
+isnt Grizzly Bears Artifact
+is Grizzly Bears Land
+
+=== Encroaching Mycosynth: cast onto a table with the Aura
+players 2
+bf 0 Island*4; Hill Giant; Song of the Dryads !a0.4; Memnite; Bitterblossom
+hand 0 Encroaching Mycosynth
+at 1 0 Main1
+do
+cast Encroaching Mycosynth
+settle
+isnt Hill Giant Artifact
+is Bitterblossom Artifact
+
+=== Encroaching Mycosynth: with Ashaya the creatures are lands and no artifacts
+players 2
+bf 0 Encroaching Mycosynth; Grizzly Bears; Ashaya, Soul of the Wild
+at 1 0 Main1
+do
+is Grizzly Bears Land
+isnt Grizzly Bears Artifact
+
+=== Encroaching Mycosynth: a stolen creature is an artifact, it stops with the control
+players 2
+bf 0 Encroaching Mycosynth; Mountain*3
+bf 1 Hill Giant
+hand 0 Act of Treason
+at 1 0 Main1
+do
+cast Act of Treason > Hill Giant
+settle
+is Hill Giant Artifact
+until 2.Main1
+isnt Hill Giant Artifact
+
+=== Encroaching Mycosynth: a face-down creature spell and permanent, and the token
+players 2
+bf 0 Encroaching Mycosynth; Island*5; Plains*2
+hand 0 Willbender; Raise the Alarm
+at 1 0 Main1
+do
+cast Raise the Alarm
+settle
+is Soldier~1 Artifact
+cast Willbender
+opt 1
+is stack:?Willbender Artifact
+settle
+is ?Willbender Artifact

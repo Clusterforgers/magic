@@ -1,0 +1,187 @@
+=== Ral wins: back with three loyalty, minus two among two targets, a blue permanent draws
+players 2
+seed 1
+bf 0 Ral, Monsoon Mage // Ral, Leyline Prodigy; Mountain*4; Thassa's Oracle !s
+bf 1 Grizzly Bears
+hand 0 Dragon Fodder*2
+lib 0 Forest*20
+at 1 0 Main1
+do
+cast Dragon Fodder
+taps 0 1
+settle
+opt Heads
+y
+resolve
+settle
+on Ral, Leyline Prodigy loyalty 3
+isnt Ral, Leyline Prodigy Creature
+is Ral, Leyline Prodigy Blue
+act Ral, Leyline Prodigy#2
+target Grizzly Bears; p1
+divide Grizzly Bears=1; p1=1
+settle
+damaged Grizzly Bears 1
+life 1 19
+on Ral, Leyline Prodigy loyalty 1
+size hand 0 2
+
+=== Ral wins, no exile: he stays
+players 2
+seed 1
+bf 0 Ral, Monsoon Mage // Ral, Leyline Prodigy; Mountain*4
+hand 0 Dragon Fodder*2
+lib 0 Forest*20
+at 1 0 Main1
+do
+cast Dragon Fodder
+settle
+opt Heads
+n
+settle
+count 0 Ral, Monsoon Mage 1
+count 0 Goblin 2
+life 0 20
+
+=== Ral loses: one damage
+players 2
+seed 3
+bf 0 Ral, Monsoon Mage // Ral, Leyline Prodigy; Mountain*4
+hand 0 Dragon Fodder*2
+lib 0 Forest*20
+at 1 0 Main1
+do
+cast Dragon Fodder
+settle
+opt Heads
+settle
+life 0 19
+count 0 Ral, Monsoon Mage 1
+
+=== Ral minus two with no blue but himself draws nothing, and with two loyalty he is gone
+players 2
+bf 0 Ral, Monsoon Mage // Ral, Leyline Prodigy; Mountain*4
+hand 0 Dragon Fodder*2
+lib 0 Forest*20
+at 1 0 Main1
+seed 1
+do
+cast Dragon Fodder
+settle
+opt Heads
+y
+settle
+act Ral, Leyline Prodigy#2 > p1
+settle
+life 1 18
+size hand 0 1
+
+=== Ral plus one: Dragon Fodder for one until the next turn
+players 2
+bf 0 Ral, Monsoon Mage // Ral, Leyline Prodigy; Mountain*4
+hand 0 Dragon Fodder*2
+lib 0 Forest*20
+lib 1 Forest*20
+at 1 0 Main1
+seed 1
+do
+cast Dragon Fodder
+settle
+opt Heads
+y
+settle
+act Ral, Leyline Prodigy#1
+settle
+on Ral, Leyline Prodigy loyalty 4
+cast Dragon Fodder
+settle
+taps 0 2
+count 0 Goblin 4
+
+=== Ral stolen: back under his owner, no loyalty for the thief's spells
+players 2
+seed 1
+bf 0 Ral, Monsoon Mage // Ral, Leyline Prodigy
+bf 1 Mountain*6
+hand 1 Act of Treason; Dragon Fodder
+lib 0 Forest*20
+lib 1 Forest*20
+at 2 1 Main1
+do
+cast Act of Treason > Ral, Monsoon Mage
+settle
+count 1 Ral, Monsoon Mage 1
+cast Dragon Fodder
+settle
+opt Heads
+y
+settle
+count 0 Ral, Leyline Prodigy 1
+on Ral, Leyline Prodigy loyalty 2
+
+=== Ral: On another's turn no flip
+players 2
+seed 1
+bf 0 Ral, Monsoon Mage // Ral, Leyline Prodigy; Mountain*4
+hand 0 Lightning Bolt
+lib 0 Forest*20
+lib 1 Forest*20
+at 2 1 Upkeep
+do
+pass
+cast Lightning Bolt > p1
+stack 1
+
+=== Ral minus eight
+players 2
+seed 1
+bf 0 Mountain*2; Doubling Season*2; Ral, Monsoon Mage // Ral, Leyline Prodigy
+hand 0 Dragon Fodder
+lib 0 Dragon Fodder; Lightning Bolt; Mountain; Grizzly Bears; Bonecrusher Giant // Stomp; Counterspell; Shatterskull Smashing // Shatterskull, the Hammer Pass; Fire // Ice; Forest*5
+lib 1 Forest*20
+at 1 0 Main1
+do
+cast Dragon Fodder
+settle
+opt Heads
+y
+settle
+on Ral, Leyline Prodigy loyalty 12
+act Ral, Leyline Prodigy#3
+settle
+on Ral, Leyline Prodigy loyalty 4
+size exile 8
+cannot land Mountain
+cannot cast Grizzly Bears
+can cast Dragon Fodder
+can cast Lightning Bolt
+cast Dragon Fodder
+settle
+taps 0 1
+can cast Bonecrusher Giant
+cast Bonecrusher Giant
+
+=== Ral stolen: his owner's own spell of the turn counts
+players 2
+seed 1
+bf 0 Ral, Monsoon Mage // Ral, Leyline Prodigy; Mountain
+hand 0 Lightning Bolt
+bf 1 Mountain*6
+hand 1 Act of Treason; Dragon Fodder
+lib 0 Forest*20
+lib 1 Forest*20
+at 2 1 Main1
+do
+pass
+cast Lightning Bolt > p1
+settle
+until Main2
+cast Act of Treason > Ral, Monsoon Mage
+settle
+cast Dragon Fodder
+settle
+opt Heads
+y
+settle
+count 0 Ral, Leyline Prodigy 1
+on Ral, Leyline Prodigy loyalty 3

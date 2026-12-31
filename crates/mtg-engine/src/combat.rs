@@ -9,8 +9,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::attack_tax;
 use crate::characteristics::{
-    BlockSide, blocker_limits, cant_attack, cant_attack_defender, cant_be_blocked_between,
-    cant_block, cant_block_between, characteristics, controller_of, goaded_by,
+    BlockSide, blocker_limits, cant_attack, cant_attack_at, cant_be_blocked_between, cant_block,
+    cant_block_between, characteristics, controller_of, goaded_by,
 };
 use crate::choose::Target;
 pub use crate::combat_quirks::attacks_despite_defender;
@@ -717,21 +717,13 @@ fn allowed_defenders(
         .iter()
         .copied()
         .filter(|target| {
+            let permanent = match target {
+                AttackTarget::Planeswalker(permanent) => Some(*permanent),
+                AttackTarget::Player(_) => None,
+            };
             defending_player(state, *target).is_none_or(|defender| {
-                !cant_attack_defender(
-                    state,
-                    object,
-                    defender,
-                    matches!(target, AttackTarget::Planeswalker(_)),
-                ) && !crate::prohibit::attack_forbidden(
-                    state,
-                    object,
-                    defender,
-                    match target {
-                        AttackTarget::Planeswalker(walker) => Some(*walker),
-                        AttackTarget::Player(_) => None,
-                    },
-                )
+                !cant_attack_at(state, object, defender, permanent)
+                    && !crate::prohibit::attack_forbidden(state, object, defender, permanent)
             })
         })
         .collect()

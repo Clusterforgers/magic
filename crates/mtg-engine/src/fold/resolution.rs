@@ -371,6 +371,7 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
     state.objects.insert(id, object);
     state.zones.insert(Zone::Stack, id, Placement::Top);
     state.next_object = state.next_object.max(id.get() + 1);
+    crate::rf1a_aimed::note(state, id);
     reset_passes(state);
     Ok(())
 }
@@ -475,6 +476,7 @@ fn end(state: &mut GameState, id: ObjectId, outcome: ResolutionOutcome) -> Resul
                 .and_then(|put| {
                     crate::saga::r288_chapter_number(put.rules()).map(|n| (id, put.source(), n))
                 });
+            crate::copies::keep_left_ability(state, id);
             state.objects.remove(&id);
             state.zones.remove(Zone::Stack, id);
         }

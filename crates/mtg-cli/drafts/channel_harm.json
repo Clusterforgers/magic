@@ -20,7 +20,7 @@
                     }
                   },
                   "by": {
-                    "PreventAnd": [
+                    "PreventedAnd": [
                       {
                         "May": {
                           "effects": [

@@ -1219,6 +1219,7 @@ fn earlier_targets(pred: &Pred, found: &mut Vec<usize>) {
         | Pred::SharesType(by)
         | Pred::SharesTypeOf { with: by, .. }
         | Pred::SharesSubtype(by)
+        | Pred::SharesLandType(by)
         | Pred::SharesName(by)
         | Pred::SharesColor(by)
         | Pred::SharesManaValue(by)

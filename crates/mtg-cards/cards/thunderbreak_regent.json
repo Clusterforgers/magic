@@ -16,11 +16,7 @@
                 "by": [{ "ControlledBy": "Opponents" }]
               }
             },
-            "effects": [
-              {
-                "DealDamage": { "source": "This", "to": { "ControllerOf": "Dealer" }, "amount": 3 }
-              }
-            ]
+            "effects": [{ "DealDamage": { "source": "This", "to": "DealerPlayer", "amount": 3 } }]
           }
         }
       ]

@@ -113,6 +113,8 @@ mod r6500_caps;
 mod r6500_devoured;
 pub mod r6700_flips;
 mod replace_dry;
+mod rf1a_aimed;
+mod rf1a_on_stack;
 mod rmt3_skips;
 mod saga;
 mod sba;

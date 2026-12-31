@@ -237,6 +237,10 @@ pub struct CostTaken {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ObjectRef>>", optional))]
     pub convoked: Vec<ObjectRef>,
+    /// Those of them that left the battlefield while the spell was on the stack, as they last were there (CR 608.2h).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub rf1a_convokers_left: Vec<Snapshot>,
     /// The cards exiled to pay for the spell with delve, as the objects they became in exile (CR 702.66): "exiled with
     /// this creature's delve ability" reads them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -393,6 +397,13 @@ impl Choices {
     /// What the cost took out of its zones, as it was just before (`parts::photographed`).
     pub fn cost_shots(&self) -> &[Snapshot] {
         self.cost_taken.as_deref().map_or(&[], |taken| &taken.shots)
+    }
+
+    /// The creatures that convoked the spell and left the battlefield since, as they last were there.
+    pub fn convokers_left(&self) -> &[Snapshot] {
+        self.cost_taken
+            .as_deref()
+            .map_or(&[], |taken| &taken.rf1a_convokers_left)
     }
 
     /// These choices with `shots` as the objects the cost took.

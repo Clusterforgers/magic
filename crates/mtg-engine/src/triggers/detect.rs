@@ -1867,6 +1867,8 @@ fn about_players_and_permanents(
 #[derive(Debug, Default)]
 struct Used<'a> {
     limits: BTreeSet<(ObjectRef, AbilitySource, usize)>,
+    /// The abilities that triggered on a sacrifice and on nothing that comes of it, in the event at hand.
+    acts: BTreeSet<(ObjectRef, AbilitySource, usize)>,
     delayed: BTreeSet<DelayedId>,
     /// The regeneration shields the batch used up.
     shields: BTreeSet<EffectId>,
@@ -3871,10 +3873,13 @@ fn object_triggers(
                 snapshot: shot.clone(),
                 delayed: None,
             };
+            let by_the_act = ce6_by_the_act(when, happened, &scope);
+            if by_the_act {
+                used.acts.insert((source, address.source, address.ability));
+            }
             // An ability that triggers only once each turn does so once, whatever else is said of it; one that works
             // from another zone than the battlefield triggers again only when the rule names its zone (`again_watches`).
             if limit.is_none() {
-                let by_the_act = ce6_by_the_act(when, happened, &scope);
                 for _ in 0..repeats(
                     state,
                     happened,
@@ -4120,13 +4125,17 @@ fn again_watches(state: &GameState, from: Option<&Selector>, watcher: ObjectRef)
 }
 
 /// Drops the abilities from `first` on that a prohibition keeps from triggering on `happened` (`GameRule::Cant` with a
-/// trigger): its subjects are the players who control the abilities and the objects that have them.
+/// trigger): its subjects are the players who control the abilities and the objects that have them. An ability that
+/// triggers on a sacrifice (`Used::acts`) does not trigger on the death that comes of it (CR 603.2). `deaths` are the moves
+/// from the battlefield among the events, with the state before them.
 fn forbid_triggers(
     state: &GameState,
     happened: &Happened,
-    found: &mut Vec<Triggered>,
-    first: usize,
+    (found, first): (&mut Vec<Triggered>, usize),
+    used: &mut Used,
+    deaths: (&GameState, &[Happened]),
 ) {
+    let acts = std::mem::take(&mut used.acts);
     for (ban, pattern) in crate::prohibit::trigger_bans(state) {
         let mut index = first;
         while index < found.len() {
@@ -4134,7 +4143,10 @@ fn forbid_triggers(
             let scope =
                 Scope::announcing(state, ban.controller, ban.source.unwrap_or(ability.source));
             if crate::prohibit::covers(&ban.who, Some(ability.controller), Some(ability.source.id))
-                && clread12_banned(pattern, happened, &ability.cause, &scope)
+                && (ability.delayed.is_some()
+                    || !acts.contains(&(ability.source, ability.origin, ability.ability)))
+                && (clread12_banned(pattern, happened, &ability.cause, &scope)
+                    || rf1a_died((ban, pattern), happened, ability, deaths))
             {
                 found.remove(index);
             } else {
@@ -4142,6 +4154,43 @@ fn forbid_triggers(
             }
         }
     }
+}
+
+/// Whether `ability` triggered on cards put into a graveyard from anywhere that `ban` keeps from causing it, for each of
+/// them died: the arrival is judged as the move from the battlefield it was. The ability of the card itself, which looks at
+/// the graveyard alone, still triggers.
+fn rf1a_died(
+    (ban, pattern): (&crate::prohibit::Banned, &TriggerPattern),
+    happened: &Happened,
+    ability: &Triggered,
+    (pre, moves): (&GameState, &[Happened]),
+) -> bool {
+    let members = match happened {
+        Happened::Batch(members) => members.as_slice(),
+        one => std::slice::from_ref(one),
+    };
+    let arrived: Vec<ObjectId> = members
+        .iter()
+        .filter_map(|member| match member {
+            Happened::Arrived { object, .. } => Some(*object),
+            _ => None,
+        })
+        .collect();
+    if arrived.is_empty() || ability.cause.subjects.is_empty() {
+        return false;
+    }
+    let scope = Scope::announcing(pre, ban.controller, ban.source.unwrap_or(ability.source));
+    let banned = |id: ObjectId| {
+        moves.iter().any(|moved| {
+            matches!(moved, Happened::Moved { object, from: Zone::Battlefield, .. } if *object == id)
+                && matching(pattern, moved, &scope).is_some()
+        })
+    };
+    ability.cause.subjects.iter().all(|about| {
+        about.object().is_some_and(|about| {
+            about.id != ability.source.id && arrived.contains(&about.id) && banned(about.id)
+        })
+    })
 }
 
 /// The delayed triggered abilities of `post` that trigger on `happened`, judged in `state`.
@@ -4290,6 +4339,20 @@ pub fn detect(pre: &GameState, events: &[Event], post: &GameState) -> Vec<Trigge
     found
 }
 
+/// Whether the event is the tapping of a permanent that has left the battlefield since: the cost that tapped a Treasure
+/// also sacrificed it. It became tapped while it was there, so it is judged as it was then (CR 603.2, 602.2b).
+fn rf1a_tapped_and_gone(happened: &Happened, pre: &GameState, post: &GameState) -> bool {
+    let Happened::Tapped { object, .. } = happened else {
+        return false;
+    };
+    let there = |state: &GameState| {
+        state
+            .object(*object)
+            .is_some_and(|object| object.zone() == Zone::Battlefield)
+    };
+    there(pre) && !there(post)
+}
+
 /// Adds the triggered abilities that trigger on `events`, which the one cause in `used` caused.
 fn detect_caused(
     pre: &GameState,
@@ -4301,7 +4364,11 @@ fn detect_caused(
     let all = happenings(pre, events, post);
     for happened in &all {
         mtg_core::halt::check();
-        let state = if happened.looks_back() { pre } else { post };
+        let state = if happened.looks_back() || rf1a_tapped_and_gone(happened, pre, post) {
+            pre
+        } else {
+            post
+        };
         let first = found.len();
         permanents(state, happened, found, used);
         elsewhere(state, happened, found, used);
@@ -4330,9 +4397,22 @@ fn detect_caused(
                     .filter(|new| new.delayed.is_some() || there(new.source)),
             );
         }
-        forbid_triggers(state, happened, found, first);
+        forbid_triggers(state, happened, (found, first), used, (pre, &all));
     }
     // The events of the batch together, after each of them: what looks back is judged against `pre`, the rest `post`.
+    let died: Vec<Happened> = all
+        .iter()
+        .filter(|happened| {
+            matches!(
+                happened,
+                Happened::Moved {
+                    from: Zone::Battlefield,
+                    ..
+                }
+            )
+        })
+        .cloned()
+        .collect();
     let (back, forward): (Vec<Happened>, Vec<Happened>) =
         all.into_iter().partition(Happened::looks_back);
     let mut starts = Vec::new();
@@ -4345,7 +4425,7 @@ fn detect_caused(
             elsewhere(state, &together, found, used);
             // A delayed trigger waits for a batch as a printed one does ("whenever that creature deals damage this turn").
             delayed(state, post, &together, found, used);
-            forbid_triggers(state, &together, found, first);
+            forbid_triggers(state, &together, (found, first), used, (pre, &died));
         }
     }
     if let [back, forward] = starts[..] {

@@ -773,6 +773,7 @@ impl CardDefinition {
             }
             // "except it's a Zombie": the creature types are these alone; the other subtypes stay (CR 205.1b).
             Modification::SetCreatureTypes(types) => {
+                self.without_defined(defines_creature_types);
                 self.subtypes.retain(|subtype| !subtype.is_creature_type());
                 for subtype in types {
                     if !self.subtypes.contains(subtype) {
@@ -804,6 +805,7 @@ impl CardDefinition {
                 .retain(|rule| !matches!(&**rule, Ability::Keyword(had) if had == keyword)),
             Modification::GrantAbility(ability) => self.rules.push(Arc::clone(ability)),
             Modification::SetColors(colors) => {
+                self.without_defined(defines_colors);
                 self.color_indicator = Some(
                     colors
                         .iter()
@@ -821,7 +823,7 @@ impl CardDefinition {
             } => {
                 self.power = Some(*power);
                 self.toughness = Some(*toughness);
-                self.without_defined_pt();
+                self.without_defined(defines_size);
             }
             Modification::SetLoyalty(Amount::Fixed(loyalty)) => {
                 self.loyalty = Some(u32::try_from(*loyalty).unwrap_or(0));
@@ -831,30 +833,32 @@ impl CardDefinition {
         true
     }
 
-    /// Drops what the characteristic-defining abilities say of power and toughness: a copy whose exceptions set them
-    /// does not copy those abilities (CR 707.9d), so a creature whose power counts something copies as the set size.
-    fn without_defined_pt(&mut self) {
-        let sized = |change: &Modification| {
-            matches!(
-                change,
-                Modification::SetPT { .. }
-                    | Modification::SetPower(_)
-                    | Modification::SetToughness(_)
-            )
-        };
+    /// Drops what the characteristic-defining abilities say of a characteristic the exceptions of a copy set, which
+    /// `defines` tells: a copy does not copy those abilities (CR 707.9d), so a creature whose power counts something
+    /// copies as the set size, and a changeling as the set creature types. An ability that defines something else as
+    /// well keeps that.
+    fn without_defined(&mut self, defines: fn(&Modification) -> bool) {
         self.rules = std::mem::take(&mut self.rules)
             .into_iter()
             .filter_map(|rule| match &*rule {
+                Ability::Keyword(Keyword::Changeling)
+                    if defines(&Modification::AddAllCreatureTypes) =>
+                {
+                    None
+                }
+                Ability::Keyword(Keyword::Devoid) if defines(&Modification::SetColors(vec![])) => {
+                    None
+                }
                 Ability::Static {
                     affected,
                     mods,
                     condition,
                     defining: true,
                     from,
-                } if mods.iter().any(sized) => {
+                } if mods.iter().any(defines) => {
                     let kept: Vec<Modification> = mods
                         .iter()
-                        .filter(|change| !sized(change))
+                        .filter(|change| !defines(change))
                         .cloned()
                         .collect();
                     (!kept.is_empty()).then(|| {
@@ -870,6 +874,31 @@ impl CardDefinition {
                 _ => Some(rule),
             })
             .collect();
+    }
+}
+
+/// Whether a characteristic-defining ability sets power or toughness with the change.
+const fn defines_size(change: &Modification) -> bool {
+    matches!(
+        change,
+        Modification::SetPT { .. } | Modification::SetPower(_) | Modification::SetToughness(_)
+    )
+}
+
+/// Whether a characteristic-defining ability says a color with the change.
+const fn defines_colors(change: &Modification) -> bool {
+    matches!(
+        change,
+        Modification::SetColors(_) | Modification::AddColors(_) | Modification::SetCommanderColor
+    )
+}
+
+/// Whether a characteristic-defining ability says a creature type with the change.
+fn defines_creature_types(change: &Modification) -> bool {
+    match change {
+        Modification::AddAllCreatureTypes | Modification::SetCreatureTypes(_) => true,
+        Modification::AddSubtype(subtype) => subtype.is_creature_type(),
+        _ => false,
     }
 }
 
@@ -929,6 +958,69 @@ mod tests {
         let kept: Vec<Ability> = kept.into_iter().map(parse).collect();
         let rules: Vec<Ability> = goyf.rules.iter().map(|rule| (**rule).clone()).collect();
         assert_eq!(rules, kept);
+    }
+
+    /// A copy whose exceptions set its colors or its creature types keeps no characteristic-defining ability that says them;
+    /// one that adds to them keeps it (CR 707.9d).
+    #[rstest]
+    #[case::changeling_made_a_zombie(
+        r#"{"Keyword":"Changeling"}"#,
+        r#"{"SetCreatureTypes":["Zombie"]}"#,
+        false
+    )]
+    #[case::changeling_also_a_zombie(
+        r#"{"Keyword":"Changeling"}"#,
+        r#"{"AddSubtype":"Zombie"}"#,
+        true
+    )]
+    #[case::changeling_made_black(
+        r#"{"Keyword":"Changeling"}"#,
+        r#"{"SetColors":["Black"]}"#,
+        true
+    )]
+    #[case::changeling_made_an_artifact(
+        r#"{"Keyword":"Changeling"}"#,
+        r#"{"AddType":"Artifact"}"#,
+        true
+    )]
+    #[case::devoid_made_black(r#"{"Keyword":"Devoid"}"#, r#"{"SetColors":["Black"]}"#, false)]
+    #[case::devoid_also_black(r#"{"Keyword":"Devoid"}"#, r#"{"AddColors":["Black"]}"#, true)]
+    #[case::every_type_made_a_zombie(
+        r#"{"Static":{"affected":"This","mods":["AddAllCreatureTypes"],"defining":true}}"#,
+        r#"{"SetCreatureTypes":["Zombie"]}"#,
+        false
+    )]
+    #[case::also_a_cleric_made_a_zombie(
+        r#"{"Static":{"affected":"This","mods":[{"AddSubtype":"Cleric"}],"defining":true}}"#,
+        r#"{"SetCreatureTypes":["Zombie"]}"#,
+        false
+    )]
+    #[case::also_a_gate_made_a_zombie(
+        r#"{"Static":{"affected":"This","mods":[{"AddSubtype":"Gate"}],"defining":true}}"#,
+        r#"{"SetCreatureTypes":["Zombie"]}"#,
+        true
+    )]
+    #[case::all_colors_made_none(
+        r#"{"Static":{"affected":"This","mods":[{"SetColors":["White","Blue"]}],"defining":true}}"#,
+        r#"{"SetColors":[]}"#,
+        false
+    )]
+    #[case::an_effect_on_itself(
+        r#"{"Static":{"affected":"This","mods":["AddAllCreatureTypes"]}}"#,
+        r#"{"SetCreatureTypes":["Zombie"]}"#,
+        true
+    )]
+    fn a_copy_drops_the_abilities_that_define_what_its_exceptions_set(
+        #[case] rule: &str,
+        #[case] exception: &str,
+        #[case] kept: bool,
+    ) {
+        let rule: Ability = serde_json::from_str(rule).unwrap();
+        let mut copy = CardDefinition::new("Copied")
+            .with_type(CardType::Creature)
+            .with_rules(rule);
+        assert!(copy.except(&serde_json::from_str(exception).unwrap()));
+        assert_eq!(copy.rules.len(), usize::from(kept));
     }
 
     #[test]

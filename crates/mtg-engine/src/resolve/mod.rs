@@ -388,7 +388,7 @@ pub(crate) fn spell_target_rules(state: &GameState, id: ObjectId) -> Option<Arc<
 }
 
 /// The rules a stack object runs: those of the ability it is, or the `Spell` ability of its card.
-fn rules_of(state: &GameState, object: &GameObject) -> Option<Arc<Ability>> {
+pub(crate) fn rules_of(state: &GameState, object: &GameObject) -> Option<Arc<Ability>> {
     match object.ability() {
         Some(ability) => Some(ability.shared_rules()),
         None => spell_ability(state, object.id()).map(|(_, rules)| {
@@ -518,6 +518,7 @@ fn scope_of<'a>(
     let ability = object.ability();
     let mut snapshots: Vec<&Snapshot> = resolving.snapshots.iter().collect();
     snapshots.extend(object.choices().cost_shots());
+    snapshots.extend(object.choices().convokers_left());
     if let Some(ability) = ability {
         snapshots.push(ability.snapshot());
         snapshots.extend(ability.cause().iter().flat_map(|c| c.snapshots.iter()));

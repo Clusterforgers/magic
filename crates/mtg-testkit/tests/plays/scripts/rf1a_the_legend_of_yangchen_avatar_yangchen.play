@@ -1,0 +1,189 @@
+=== The Legend of Yangchen: Yangchen I: each player chooses among my opponents' permanents, exiled together
+players 3
+bf 0 Plains*5; Serra Angel
+bf 1 Hill Giant; Grizzly Bears
+bf 2 Colossal Dreadmaw; Craw Wurm
+hand 0 The Legend of Yangchen // Avatar Yangchen
+do
+cast The Legend of Yangchen
+settle
+ask choose-cards 0
+cards Hill Giant
+ask choose-cards 1
+count 1 Hill Giant 1
+cards Colossal Dreadmaw
+ask choose-cards 2
+cards -
+settle
+zone exile Hill Giant; Colossal Dreadmaw
+count 2 Craw Wurm 1
+count 0 Serra Angel 1
+
+=== The Legend of Yangchen: Yangchen II, III: draw three each, then she comes back as the Avatar
+players 3
+bf 0 The Legend of Yangchen // Avatar Yangchen !klore=1; Plains*4
+hand 0 Memnite; Ornithopter
+bf 1 Hill Giant; Grizzly Bears
+lib 0 Forest*19
+lib 1 Island*19
+lib 2 Island*19
+do
+target p1
+settle
+y
+settle
+size hand 1 3
+size hand 0 5
+until 4.Main1
+settle
+count 0 Avatar Yangchen 1
+pt Avatar Yangchen 4/5
+is Avatar Yangchen Flying
+is Avatar Yangchen Creature
+isnt Avatar Yangchen Enchantment
+mv Avatar Yangchen 5
+cast Memnite
+settle
+cast Ornithopter
+target Hill Giant
+settle
+settle
+zone exile Hill Giant
+
+=== The Legend of Yangchen: Yangchen II: no
+players 2
+bf 0 The Legend of Yangchen // Avatar Yangchen !klore=1
+lib 0 Forest*19
+lib 1 Island*19
+do
+target p1
+settle
+n
+settle
+size hand 1 0
+size hand 0 0
+
+=== The Legend of Yangchen: Avatar Yangchen: airbend is seen by Avatar Aang (701.65)
+players 2
+bf 0 The Legend of Yangchen // Avatar Yangchen !klore=2; Avatar Aang // Aang, Master of Elements
+hand 0 Memnite; Ornithopter
+bf 1 Hill Giant
+lib 0 Forest*19
+lib 1 Island*19
+do
+until 3.Main1
+settle
+count 0 Avatar Yangchen 1
+size hand 0 3
+cast Memnite
+settle
+cast Ornithopter
+target Hill Giant
+settle
+zone exile Hill Giant
+size hand 0 2
+
+=== The Legend of Yangchen: Avatar Yangchen: the owner casts what was airbent for two, at sorcery speed
+players 2
+bf 0 The Legend of Yangchen // Avatar Yangchen !klore=2
+hand 0 Memnite; Ornithopter
+bf 1 Hill Giant; Plains*2
+lib 0 Forest*19
+lib 1 Island*19
+do
+until 3.Main1
+settle
+cast Memnite
+settle
+cast Ornithopter
+target Hill Giant
+settle
+pass
+cannot cast exile:Hill Giant
+until 4.Main1
+can cast exile:Hill Giant
+cast exile:Hill Giant
+taps 1 2
+settle
+count 1 Hill Giant 1
+
+=== The Legend of Yangchen: the same with Airbending Lesson: Avatar Aang draws
+players 2
+bf 0 Avatar Aang // Aang, Master of Elements; Plains*3
+hand 0 Airbending Lesson
+bf 1 Hill Giant
+lib 0 Forest*19
+do
+cast Airbending Lesson > Hill Giant
+settle
+size hand 0 2
+
+=== The Legend of Yangchen: Yangchen III: a copy that is no double-faced card stays in exile (712.14a)
+players 2
+bf 1 The Legend of Yangchen // Avatar Yangchen !klore=1
+bf 0 Island*3
+hand 0 Copy Enchantment
+lib 0 Forest*19
+lib 1 Forest*19
+do
+cast Copy Enchantment
+settle
+cards The Legend of Yangchen
+settle
+cards -
+cards -
+settle
+until 2.Draw
+pass
+pass
+target p0
+settle
+n
+settle
+until 3.Main1
+target p1
+settle
+n
+settle
+until 5.Main1
+settle
+zone exile Copy Enchantment
+
+=== The Legend of Yangchen: Yangchen III: the Saga is bounced in response, nothing returns
+players 2
+bf 0 The Legend of Yangchen // Avatar Yangchen !klore=2
+bf 1 Island*3
+hand 1 Boomerang
+do
+pass
+cast Boomerang > The Legend of Yangchen
+settle
+zone hand 0 The Legend of Yangchen
+count 0 Avatar Yangchen 0
+
+=== The Legend of Yangchen: Yangchen II: the opponent has no cards to draw, still three for me
+players 3
+bf 0 The Legend of Yangchen // Avatar Yangchen !klore=1
+lib 0 Forest*19
+lib 1 -
+lib 2 Forest*19
+do
+target p1
+settle
+y
+settle
+size hand 0 3
+left 1
+
+=== The Legend of Yangchen: Yangchen I: with a stolen card its owner; the same permanent twice
+players 3
+bf 0 The Legend of Yangchen // Avatar Yangchen
+bf 1 Hill Giant
+bf 2 Grizzly Bears
+do
+settle
+cards Hill Giant
+cards Hill Giant
+cards Hill Giant
+settle
+zone exile Hill Giant

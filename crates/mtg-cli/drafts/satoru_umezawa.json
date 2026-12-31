@@ -9,14 +9,7 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "R6701WhileActivating": {
-                "inner": {
-                  "ZoneChange": { "what": [{ "Type": "Creature" }], "from": "Battlefield" }
-                },
-                "kind": "Ninjutsu"
-              }
-            },
+            "when": { "Did": { "action": "ActivatedNinjutsu", "who": "You" } },
             "limit": "OncePerTurn",
             "effects": [
               { "LookAtTop": { "count": 3, "as": "top" } },

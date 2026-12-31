@@ -117,7 +117,8 @@ impl Pass<'_> {
     }
 
     /// Prevents all of the damage at `at`; the effects follow once the batch is through (`follow_prevention`), reading
-    /// it as `Instead` does (its recipient, its amount and its source).
+    /// it as `Instead` does (its recipient, its amount and its source). Damage that can't be prevented is dealt, and the
+    /// effects still follow (CR 615.12).
     pub(super) fn w9c_prevent_and(
         &mut self,
         at: usize,
@@ -128,6 +129,11 @@ impl Pass<'_> {
         if let Item::One(Event::DamageDealt { amount, .. }) = &self.slots[at].item {
             let amount = *amount;
             self.note_prevented(at, candidate, effects, amount, &applied);
+        }
+        let unit = self.unit(&self.slots[at].item);
+        if self.unpreventable(&self.slots[at], &unit) {
+            self.slots[at].applied = applied;
+            return;
         }
         self.prevent(at, candidate, &ReplaceBy::Prevent, applied);
     }
@@ -152,7 +158,7 @@ impl Pass<'_> {
 #[cfg(test)]
 mod tests {
     //! Goal: a prevention that names its damage prevents all of it and does what it says with its amount (counters on
-    //! the creature), or all but the amount it keeps, never applies to damage that can't be prevented, and a token
+    //! the creature), or all but the amount it keeps, does for damage that can't be prevented only what does not read the damage prevented, and a token
     //! replacement for one kind of token replaces only the tokens of that kind, as many as there are, splitting a run of
     //! several kinds, and two creatures one batch shuffles into a library are both in it; at two, three and four seats.
     use std::sync::Arc;
@@ -327,14 +333,33 @@ mod tests {
     }
 
     #[rstest]
-    #[case::counters(COUNTERS)]
-    #[case::all_but(ALL_BUT)]
-    #[case::half(HALF)]
-    fn damage_that_cant_be_prevented_is_dealt(#[case] rule: &str) {
-        let game = game(3, &[rule, UNPREVENTABLE]);
+    #[case::that_many_counters(COUNTERS, "PreventAnd", Some(3))]
+    #[case::as_many_as_were_prevented(COUNTERS, "PreventedAnd", None)]
+    #[case::that_many_less(SHEDS, "PreventAnd", Some(-3))]
+    #[case::all_but(ALL_BUT, "PreventAnd", None)]
+    #[case::half(HALF, "PreventAnd", None)]
+    fn damage_that_cant_be_prevented_is_dealt(
+        #[case] rule: &str,
+        #[case] by: &str,
+        #[case] counters: Option<i32>,
+    ) {
+        let rule = rule.replace("PreventAnd", by);
+        let mut game = game(3, &[&rule, UNPREVENTABLE]);
         let (wall, bear) = (at(&game, 1), at(&game, 2));
+        let on = Target::Object(game.object(wall).unwrap().reference());
+        let put = |delta| {
+            Event::CountersChanged(CountersChanged {
+                on,
+                counter: CounterKind::PlusOnePlusOne,
+                delta,
+            })
+        };
+        crate::fold::apply_event(&mut game, &put(5)).unwrap();
         let dealt = hit(bear, wall, 3);
-        assert_eq!(events(&game, vec![dealt.clone()]), [dealt]);
+        let expected: Vec<Event> = std::iter::once(dealt.clone())
+            .chain(counters.map(put))
+            .collect();
+        assert_eq!(events(&game, vec![dealt]), expected);
     }
 
     fn token(game: &GameState, id: u64, kind: CardType) -> Event {

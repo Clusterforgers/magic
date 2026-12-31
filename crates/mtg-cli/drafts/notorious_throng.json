@@ -12,35 +12,19 @@
           "Spell": {
             "effects": [
               {
-                "Together": {
-                  "effects": [
-                    {
-                      "RepeatEach": {
-                        "over": "Opponents",
-                        "as": "opponent",
-                        "effects": [
-                          {
-                            "CreateToken": {
-                              "token": {
-                                "Custom": {
-                                  "name": "Faerie Rogue",
-                                  "colors": ["Black"],
-                                  "types": ["Creature"],
-                                  "subtypes": ["Faerie", "Rogue"],
-                                  "power": 1,
-                                  "toughness": 1,
-                                  "abilities": [{ "Keyword": "Flying" }]
-                                }
-                              },
-                              "count": {
-                                "Tallied": { "who": { "Bound": "opponent" }, "what": "DamageTaken" }
-                              }
-                            }
-                          }
-                        ]
-                      }
+                "CreateToken": {
+                  "token": {
+                    "Custom": {
+                      "name": "Faerie Rogue",
+                      "colors": ["Black"],
+                      "types": ["Creature"],
+                      "subtypes": ["Faerie", "Rogue"],
+                      "power": 1,
+                      "toughness": 1,
+                      "abilities": [{ "Keyword": "Flying" }]
                     }
-                  ]
+                  },
+                  "count": { "Tallied": { "who": "Opponents", "what": "DamageTakenTotal" } }
                 }
               },
               { "If": { "condition": { "CastWith": "Prowl" }, "then": [{ "ExtraTurn": {} }] } }

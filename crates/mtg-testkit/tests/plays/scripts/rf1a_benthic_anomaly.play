@@ -1,0 +1,169 @@
+=== Benthic Anomaly: one creature of each opponent, the sum of their P/T with counters, a colorless Eldrazi
+players 4
+bf 0 Island*7
+bf 1 Mulldrifter !p2; Hill Giant
+bf 2 Isamaru, Hound of Konda
+bf 3 Forest
+hand 0 Benthic Anomaly
+lib 0 Forest*9
+do
+cast Benthic Anomaly
+stack 2
+settle
+cards Mulldrifter
+cards Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+pt Isamaru, Hound of Konda@0 6/6
+isnt Isamaru, Hound of Konda@0 White
+is Isamaru, Hound of Konda@0 Eldrazi
+isnt Isamaru, Hound of Konda@0 Dog
+is Isamaru, Hound of Konda@0 Legendary
+pt Benthic Anomaly 7/8
+
+=== Benthic Anomaly: the copied one has its enters trigger; the Anomaly countered, the token still comes
+players 3
+bf 0 Island*7
+bf 1 Mulldrifter; Island*2
+bf 2 Grizzly Bears
+hand 0 Benthic Anomaly
+hand 1 Counterspell
+lib 0 Forest*9
+do
+cast Benthic Anomaly
+pass
+cast Counterspell > stack:Benthic Anomaly
+settle
+cards Mulldrifter
+settle
+count 0 Benthic Anomaly 0
+count 0 Mulldrifter 1
+pt Mulldrifter@0 4/4
+size hand 0 2
+
+=== Benthic Anomaly: no opponent has a creature: no token
+players 3
+bf 0 Island*7; Grizzly Bears
+hand 0 Benthic Anomaly
+do
+cast Benthic Anomaly
+settle
+count 0 Grizzly Bears 1
+count 0 Benthic Anomaly 1
+
+=== Benthic Anomaly: the first opponent has one, the second none: counted once
+players 3
+bf 0 Island*7
+bf 1 Hill Giant
+hand 0 Benthic Anomaly
+do
+cast Benthic Anomaly
+settle
+pt Hill Giant@0 3/3
+
+=== Benthic Anomaly: a Tarmogoyf: the numbers stay as summed when the graveyards change
+players 2
+bf 0 Island*7; Mountain
+bf 1 Tarmogoyf
+gy 1 Forest; Memnite
+hand 0 Benthic Anomaly; Lightning Bolt
+do
+cast Benthic Anomaly
+settle
+pt Tarmogoyf@0 3/4
+cast Lightning Bolt > p1
+settle
+pt Tarmogoyf@1 4/5
+pt Tarmogoyf@0 3/4
+
+=== Benthic Anomaly: Dryad Arbor: no land and no green, still a creature
+players 2
+bf 0 Island*7
+bf 1 Dryad Arbor
+hand 0 Benthic Anomaly
+do
+cast Benthic Anomaly
+settle
+isnt Dryad Arbor@0 Land
+isnt Dryad Arbor@0 Green
+isnt Dryad Arbor@0 Forest
+is Dryad Arbor@0 Eldrazi
+
+=== Benthic Anomaly: counters and X: a Hangarback Walker with three counters gives a 3/3 without counters
+players 2
+bf 0 Island*7
+bf 1 Hangarback Walker !p3
+hand 0 Benthic Anomaly
+do
+cast Benthic Anomaly
+settle
+pt Hangarback Walker@0 3/3
+on Hangarback Walker@0 +1/+1 0
+
+=== Benthic Anomaly: a copy of the token has its size
+players 2
+bf 0 Island*12
+bf 1 Hill Giant !p2
+hand 0 Benthic Anomaly; Clone
+do
+cast Benthic Anomaly
+settle
+cast Clone
+settle
+cards Hill Giant@0
+settle
+pt Hill Giant@0~2 5/5
+is Hill Giant@0~2 Eldrazi
+isnt Hill Giant@0~2 Red
+
+=== Benthic Anomaly: a changeling: an Eldrazi and nothing else
+players 2
+bf 0 Island*7
+bf 1 Universal Automaton
+hand 0 Benthic Anomaly
+do
+cast Benthic Anomaly
+settle
+is Universal Automaton@0 Eldrazi
+isnt Universal Automaton@0 Goblin
+isnt Universal Automaton@0 Artifact
+is Universal Automaton@1 Goblin
+
+=== Benthic Anomaly: a colour-defining ability is not kept either
+players 2
+bf 0 Island*7
+bf 1 Transguild Courier
+hand 0 Benthic Anomaly
+do
+cast Benthic Anomaly
+settle
+isnt Transguild Courier@0 Red
+is Transguild Courier@0 Eldrazi
+isnt Transguild Courier@0 Golem
+
+=== Benthic Anomaly: the same rule elsewhere: Hour of Eternity on a changeling gives a Zombie alone
+players 2
+bf 0 Island*5
+gy 0 Universal Automaton
+hand 0 Hour of Eternity
+do
+cast Hour of Eternity
+num 1
+target gy:Universal Automaton
+settle
+pt Universal Automaton 4/4
+is Universal Automaton Zombie
+isnt Universal Automaton Goblin
+
+=== Benthic Anomaly: changeling: the token is only an Eldrazi
+players 2
+bf 0 Island*7
+bf 1 Woodland Changeling
+hand 0 Benthic Anomaly
+do
+cast Benthic Anomaly
+settle
+pt Woodland Changeling@0 2/2
+is Woodland Changeling@0 Eldrazi
+isnt Woodland Changeling@0 Goblin
+isnt Woodland Changeling@0 Green

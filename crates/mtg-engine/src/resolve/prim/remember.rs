@@ -10,7 +10,7 @@ use crate::resolve::{Cx, ResolveError, Run};
 
 /// `Remember` adds the objects `what` names (still the objects named) to the slot of the source; `Forget` empties the slot.
 /// A source that has left its zone remembers no objects, since its memory ended with it, unless one of its delayed
-/// triggers still waits. `RememberValue` adds a number.
+/// triggers still waits or another of its abilities is on the stack. `RememberValue` adds a number.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     if let Effect::Remember {
         what,
@@ -26,7 +26,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .state()
         .object(source.id)
         .is_some_and(|object| object.counter() == source.counter)
-        || r6072_kept_by_delayed(cx.state(), source);
+        || r6072_kept_by_delayed(cx.state(), source)
+        || crate::memory::rf1a_waited_on(cx.state(), source, cx.resolving.object());
     let change = match effect {
         Effect::Remember {
             what,

@@ -32,7 +32,9 @@
                               "rule": {
                                 "Cant": {
                                   "who": { "Bound": "player" },
-                                  "action": { "R118Attack": { "you": true, "walkers": true } }
+                                  "action": {
+                                    "R118Attack": { "you": true, "walkers": true, "battles": true }
+                                  }
                                 }
                               },
                               "duration": "TheirNextTurn"

@@ -1,0 +1,128 @@
+=== Luxior: equip planeswalker {1}: a creature of its loyalty, no planeswalker, loyalty abilities still work
+players 3
+bf 0 Luxior, Giada's Gift; Forest*8; Ajani Goldmane !l4; Grizzly Bears
+bf 1 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Luxior, Giada's Gift##0
+target Ajani Goldmane
+settle
+taps 0 1
+pt Ajani Goldmane 4/4
+is Ajani Goldmane Creature
+isnt Ajani Goldmane Planeswalker
+isnt Ajani Goldmane Ajani
+is Ajani Goldmane Legendary
+act Ajani Goldmane##0
+settle
+life 0 22
+on Ajani Goldmane loyalty 5
+pt Ajani Goldmane 5/5
+cannot act Ajani Goldmane
+until Att
+attack Ajani Goldmane>1
+until Dmg
+settle
+life 1 15
+until 4.Main1
+act Ajani Goldmane##1
+settle
+pt Ajani Goldmane 6/6
+on Ajani Goldmane loyalty 4
+on Ajani Goldmane +1/+1 1
+
+=== damage is marked, no loyalty is lost; back to a planeswalker when Luxior goes
+players 2
+bf 0 Luxior, Giada's Gift; Forest*8; Ajani Goldmane !l4; Grizzly Bears
+bf 1 Mountain; Plains*2
+hand 1 Lightning Bolt; Disenchant
+do
+act Luxior, Giada's Gift
+target Ajani Goldmane
+settle
+pass
+cast Lightning Bolt > Ajani Goldmane
+settle
+damaged Ajani Goldmane 3
+on Ajani Goldmane loyalty 4
+pass
+cast Disenchant > Luxior, Giada's Gift
+settle
+is Ajani Goldmane Planeswalker
+is Ajani Goldmane Ajani
+isnt Ajani Goldmane Creature
+on Ajani Goldmane loyalty 4
+count 0 Ajani Goldmane 1
+
+=== Luxior: equip {3} on a creature: a counter of each kind counts; planeswalkers of others are no targets
+players 2
+bf 0 Luxior, Giada's Gift; Forest*8; Triskelion !p3 !c2; Ajani Goldmane !l4
+bf 1 Karn Liberated !l6
+do
+act Luxior, Giada's Gift##1
+target Triskelion
+settle
+taps 0 3
+pt Triskelion 9/9
+act Triskelion > p1
+settle
+pt Triskelion 7/7
+act Luxior, Giada's Gift##0
+refuse target Karn Liberated
+target Ajani Goldmane
+settle
+pt Triskelion 3/3
+pt Ajani Goldmane 4/4
+
+=== Luxior: already animated by it, the equipped planeswalker is a creature: equip {3} and the planeswalker equip
+players 2
+bf 0 Ajani Goldmane !l4; Luxior, Giada's Gift !a0.0; Forest*8
+do
+pt Ajani Goldmane 4/4
+is Ajani Goldmane Creature
+isnt Ajani Goldmane Planeswalker
+attached Luxior, Giada's Gift to Ajani Goldmane
+
+=== Luxior: the last loyalty counter removed: a 0/0 creature dies
+players 2
+bf 0 Karn Liberated !l3; Luxior, Giada's Gift !a0.0; Forest*8
+bf 1 Hill Giant
+do
+act Karn Liberated##1 > Hill Giant
+settle
+zone gy 0 Karn Liberated
+zone exile Hill Giant
+attached Luxior, Giada's Gift to nothing
+
+=== Luxior: a crewed Vehicle stays one with its printed size; Gideon Blackblade keeps 4/4 as base
+players 2
+bf 0 Gideon Blackblade !l4; Luxior, Giada's Gift !a0.0; Forest*8
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pt Gideon Blackblade 8/8
+is Gideon Blackblade Creature
+until 2.Main1
+pt Gideon Blackblade 4/4
+is Gideon Blackblade Creature
+isnt Gideon Blackblade Planeswalker
+
+=== Luxior: no attack on it, it can block
+players 2
+bf 0 Ajani Goldmane !l4; Luxior, Giada's Gift !a0.0; Forest*8
+bf 1 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+at 1 1 Main1
+do
+until Att
+refuse attack Hill Giant>Ajani Goldmane
+attack Hill Giant>0
+until Blk
+block Ajani Goldmane>Hill Giant
+until EndC
+zone gy 1 Hill Giant
+damaged Ajani Goldmane 3
+on Ajani Goldmane loyalty 4

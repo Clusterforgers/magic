@@ -1,0 +1,131 @@
+=== The Second Doctor: planeswalker of the Doctor's controller
+players 3
+at 1 0 Main1
+bf 0 The Second Doctor; Chandra, Torch of Defiance !l5
+bf 1 Hill Giant
+bf 2 Grizzly Bears
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until End
+settle
+n
+settle
+y
+settle
+n
+settle
+until Att
+refuse attack Hill Giant>0
+refuse attack Hill Giant>Chandra, Torch of Defiance
+attack Hill Giant>2
+until 3.Att
+attack Grizzly Bears>0
+
+=== The Second Doctor: Notion Thief: the opponent who chose to draw is banned though the draw was replaced (118.12)
+players 2
+at 1 0 Main1
+bf 0 The Second Doctor; Notion Thief
+bf 1 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+settle
+n
+settle
+y
+settle
+size hand 0 1
+size hand 1 0
+until Att
+turn 3 0
+
+=== The Second Doctor: no maximum hand size
+players 2
+at 2 1 Main1
+bf 0 The Second Doctor
+hand 1 Forest*9
+do
+until 3.Main1
+size hand 1 9
+
+=== The Second Doctor: Doctor gone, ban stays; two Doctors' controller stolen
+players 2
+at 1 0 Main1
+bf 0 The Second Doctor
+bf 1 Hill Giant; Plains
+hand 1 Swords to Plowshares
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+settle
+n
+settle
+y
+settle
+pass
+cast Swords to Plowshares > The Second Doctor
+settle
+until 2.End
+life 0 22
+
+=== The Second Doctor: Doctor: a Siege he controls is a permanent he controls
+players 3
+bf 0 The Second Doctor; Forest*4
+hand 0 Invasion of Zendikar // Awakened Skyclave
+bf 1 Grizzly Bears
+bf 2 Grizzly Bears
+lib 0 Forest*20
+lib 1 Forest*20
+lib 2 Forest*20
+at 1 0 Main1
+do
+cast Invasion of Zendikar
+settle
+opt PlayerId(1)
+settle
+cards -
+settle
+protector Invasion of Zendikar 1
+until End
+settle
+n
+n
+y
+settle
+until 3.Att
+refuse attack Grizzly Bears>0
+refuse attack Grizzly Bears>Invasion of Zendikar
+
+=== The Second Doctor: a drawer may not attack a battle the Doctor's controller controls
+players 3
+at 1 0 Main1
+bf 0 The Second Doctor; Forest*4
+bf 1 Hill Giant
+bf 2 Grizzly Bears
+hand 0 Invasion of Zendikar // Awakened Skyclave
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Invasion of Zendikar
+settle
+opt 1
+settle
+cards -
+settle
+protector Invasion of Zendikar 2
+until End
+settle
+n
+settle
+y
+settle
+n
+settle
+until Att
+refuse attack Hill Giant>0
+refuse attack Hill Giant>Invasion of Zendikar

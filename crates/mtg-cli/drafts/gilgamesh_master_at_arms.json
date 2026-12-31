@@ -89,7 +89,7 @@
                                       "Each": [
                                         { "Subtype": "Equipment" },
                                         { "ControlledBy": "You" },
-                                        { "Is": { "Bound": "kept2" } }
+                                        { "Is": { "Bound": "kept2_moved" } }
                                       ]
                                     },
                                     "as": "attach5"

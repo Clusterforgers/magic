@@ -684,6 +684,9 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
             if let Some(texts) = super::ce6_doubling::ce6_texts(ability, written_variants) {
                 return texts;
             }
+            if let Some(texts) = super::rf1a_twins::texts(ability, written_variants) {
+                return texts;
+            }
             if let Some(texts) = super::mp1_spells::texts(ability, written_of_cards) {
                 return texts;
             }
@@ -694,6 +697,7 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
             if super::written_memo::outer() {
                 super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
                 super::ce6_doubling::ce6_keep(ability, &mut texts);
+                super::rf1a_twins::keep(ability, &mut texts);
                 super::cls3_choice_or_mode::keep(ability, &mut texts);
                 super::cls3_after_choice::keep(ability, written_of_cards, &mut texts);
             }

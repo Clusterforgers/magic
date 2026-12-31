@@ -17,7 +17,18 @@
                   "Players": {
                     "PlayersWhere": {
                       "who": { "OpponentsOf": "Triggering" },
-                      "test": { "Not": { "AttackedThisCombat": "You" } }
+                      "test": {
+                        "Not": {
+                          "CountOf": {
+                            "subject": {
+                              "Each": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }]
+                            },
+                            "selector": [],
+                            "op": "Gt",
+                            "right": 0
+                          }
+                        }
+                      }
                     }
                   }
                 },

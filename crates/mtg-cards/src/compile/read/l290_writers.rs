@@ -30,6 +30,7 @@ pub(super) fn l290_did_text(pattern: &TriggerPattern) -> Option<String> {
         Action::ActivatedExhaust => "an exhaust ability",
         Action::ActivatedExhaustNotMana => "an exhaust ability that isn't a mana ability",
         Action::ActivatedBoast => "a boast ability",
+        Action::ActivatedNinjutsu => "a ninjutsu ability",
         _ => return None,
     };
     what.is_empty().then_some(())?;

@@ -37,7 +37,7 @@
                   "affected": { "Target": 0 },
                   "mods": [
                     "Goaded",
-                    { "CantAttackYou": "Both" },
+                    { "CantAttackYou": "Permanents" },
                     { "CanBlockOnly": [{ "Not": { "ControlledBy": "You" } }] }
                   ],
                   "duration": { "WhileHasCounter": { "Other": "duty" } }

@@ -1,4 +1,5 @@
-//! Which objects share a creature type or a land type (`Pred::SharesSubtype`, `Pred::SharesCreatureTypeWithEach`),
+//! Which objects share a creature type or a land type (`Pred::SharesSubtype`, `Pred::SharesLandType`,
+//! `Pred::SharesCreatureTypeWithEach`),
 //! each read as it is, or as it last was once it has gone.
 
 use mtg_cards::refs::Ref;
@@ -36,8 +37,7 @@ fn share_creature_type(one: &Seen<'_>, other: &Seen<'_>) -> bool {
 }
 
 impl Scope<'_> {
-    /// Whether the object shares a creature type or a land type with one of the objects the reference names
-    /// (`Pred::SharesSubtype`): the only kinds of subtype card text compares.
+    /// Whether the object shares a creature type with one of the objects the reference names (`Pred::SharesSubtype`).
     pub(super) fn shares_subtype(
         &self,
         named: &Ref,
@@ -47,11 +47,23 @@ impl Scope<'_> {
             .objects(named)?
             .into_iter()
             .filter_map(|other| self.seen(other))
+            .any(|theirs| share_creature_type(seen, &theirs)))
+    }
+
+    /// Whether the object shares a land type with one of the objects the reference names (`Pred::SharesLandType`).
+    pub(super) fn rf1a_shares_land_type(
+        &self,
+        named: &Ref,
+        seen: &Seen<'_>,
+    ) -> Result<bool, ResolveError> {
+        Ok(self
+            .objects(named)?
+            .into_iter()
+            .filter_map(|other| self.seen(other))
             .any(|theirs| {
-                share_creature_type(seen, &theirs)
-                    || subtypes_of(&theirs, is_land_type)
-                        .iter()
-                        .any(|subtype| has_subtype(seen, subtype))
+                subtypes_of(&theirs, is_land_type)
+                    .iter()
+                    .any(|subtype| has_subtype(seen, subtype))
             }))
     }
 

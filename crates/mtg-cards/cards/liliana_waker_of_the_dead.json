@@ -11,25 +11,25 @@
           "Loyalty": {
             "cost": { "Plus": 1 },
             "effects": [
+              { "Discard": { "who": "EachPlayer", "as": "discarded" } },
               {
-                "Bind": {
-                  "what": {
+                "LoseLife": {
+                  "who": {
                     "PlayersWhere": {
                       "who": "Opponents",
                       "test": {
-                        "Compare": {
-                          "left": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                        "CountOf": {
+                          "subject": { "Bound": "discarded" },
+                          "selector": [{ "OwnedBy": "You" }],
                           "op": "Eq",
                           "right": 0
                         }
                       }
                     }
                   },
-                  "as": "cant"
+                  "amount": 3
                 }
-              },
-              { "Discard": { "who": "EachPlayer" } },
-              { "LoseLife": { "who": { "Bound": "cant" }, "amount": 3 } }
+              }
             ]
           }
         },

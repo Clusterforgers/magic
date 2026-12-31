@@ -425,6 +425,7 @@ mod r122_01_wholes;
 mod r122_02_wholes;
 mod r123_01_wholes;
 mod r123_02_wholes;
+mod rf1a_twins;
 mod table_work;
 mod un34s_wholes;
 use crate::seek::Seek as _;
@@ -1117,6 +1118,7 @@ pub fn clause_with(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Opt
         .filter(|found| !found.is_manual())
         .map(r117_04_affected::r117_04_affected)
         .map(|found| ce6_doubling::ce6_marked(text, found))
+        .map(|found| rf1a_twins::marked(text, found))
 }
 
 /// The reading of `clause_with` before the object of a group static is named.

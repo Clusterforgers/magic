@@ -25,7 +25,7 @@
                 ]
               }
             },
-            "effects": [{ "DealDamage": { "to": { "ControllerOf": "Dealer" }, "amount": 2 } }]
+            "effects": [{ "DealDamage": { "to": "DealerPlayer", "amount": 2 } }]
           }
         }
       ]
