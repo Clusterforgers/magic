@@ -253,11 +253,11 @@ const NOTE_COMMITS: &str = r"
     CREATE TRIGGER note_seats BEFORE UPDATE ON seats FOR EACH ROW EXECUTE FUNCTION note_commit();
     CREATE TRIGGER note_events BEFORE INSERT ON game_events FOR EACH ROW EXECUTE FUNCTION note_commit();";
 
-/// Holds the write of a result for a second.
+/// Holds the write of a result for three seconds, long enough for a loaded machine.
 const HOLD_RESULT: &str = r"
     CREATE FUNCTION hold_result() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
-        PERFORM pg_sleep(1);
+        PERFORM pg_sleep(3);
         RETURN NEW;
     END $$;
     CREATE TRIGGER hold_result BEFORE UPDATE ON games FOR EACH ROW
