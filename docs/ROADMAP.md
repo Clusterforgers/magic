@@ -96,6 +96,7 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
+- [ ] (uk2) A card copied in a game keeps its printed lines and its picture's identity when the game is read back from its log (`CardDefinition::printed` and its neighbours are not serialized; a copy of The Guardian of Forever then says "Use its ability.")
 - [ ] (us89a) An ability that puts a counter for mana on its own land (Crucible of the Spirit Dragon) waits at another player's object as a scry does, and is offered before its player's own turn (`draw_answers.rs`)
 - [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
 - [ ] (ui91a) A free cast whose condition the card writer has no words for (22 cards, mostly traps: `WORDLESS` in `barred_options.rs`) names what would open it; the others say it ("Only if you control a commander")
