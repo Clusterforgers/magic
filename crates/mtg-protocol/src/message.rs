@@ -237,13 +237,18 @@ pub struct AutoChoices {
 
 /// Which spells and abilities on top of the stack a seat is asked at (see [`AutoChoices::stack_stops`]).
 ///
-/// The server passes for the seat at once at every other object, out of Full Control. The rule reads what every player
-/// sees (who controls the object and what it targets), never the seat's hand or what it could do.
+/// The server passes for the seat at every other object, out of Full Control. `Opponents` and `Aimed` read what every
+/// player sees (who controls the object and what it targets), never the seat's hand or what it could do.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 pub enum StackStops {
     /// Every object, by the usual windows.
     #[default]
     All,
+    /// Every object, but its own only while something it could do may be a response to a spell or ability on the stack.
+    ///
+    /// This level alone reads what the seat could do, so the server passes for the seat after the wait that hides an
+    /// empty hand, never at once.
+    Answerable,
     /// Only an opponent's object: the seat's own and its teammates' resolve unasked.
     Opponents,
     /// Only an opponent's object that targets the seat, a teammate or something one of them controls or owns.
@@ -262,6 +267,7 @@ impl StackStops {
     pub fn as_str(self) -> &'static str {
         match self {
             StackStops::All => "All",
+            StackStops::Answerable => "Answerable",
             StackStops::Opponents => "Opponents",
             StackStops::Aimed => "Aimed",
         }
@@ -500,6 +506,10 @@ pub enum ClientMessage {
     /// `Error{BadMessage}` while this seat's request is open. When other people passed since, each of them is asked
     /// first ([`ServerMessage::GoBackAsked`]); otherwise it happens at once.
     GoBack,
+    /// Takes back the pass this seat gave before it held priority ([`ServerMessage::PassHeld`]): it is asked again.
+    ///
+    /// Nobody else hears of it and nobody is asked. Nothing happens when the pass has taken effect meanwhile.
+    TakeBackPass,
     /// This seat's answer to the open go-back request it is asked about.
     GoBackVote {
         /// True to agree.
@@ -792,6 +802,12 @@ pub enum ServerMessage {
         /// Whether the seat had answered it with a play, which was not made.
         played: bool,
     },
+    /// Whether the table holds a pass this seat gave before it had priority, which takes effect in its turn; until then
+    /// [`ClientMessage::TakeBackPass`] takes it back. Sent to that seat only, when it changes.
+    PassHeld {
+        /// True while the pass waits, false once it was made, dropped or taken back.
+        held: bool,
+    },
     /// What this seat may ask the table to take back now (see [`ClientMessage::TakeBack`]); `None` when nothing.
     ///
     /// Sent when it changes, after the events of the step that changed it.
@@ -996,6 +1012,14 @@ pub enum ServerMessage {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[ts(optional, as = "Option<Vec<crate::pictures::SeatList>>")]
         decks: Vec<crate::pictures::SeatList>,
+    },
+    /// The lines of the deck lists whose number of cards everybody has seen this game changed ([`crate::CardsSeen`]), the
+    /// same for every seat and spectator.
+    ///
+    /// [`ServerMessage::DeckPictures`] starts it anew: the one after it names every line of which a copy has been seen.
+    CardsSeen {
+        /// The lines with their count now.
+        cards: Vec<crate::seen::SeenCard>,
     },
 }
 

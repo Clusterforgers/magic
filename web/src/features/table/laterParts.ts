@@ -3,7 +3,7 @@
  * card preview, the lexicon and its glossary, the by-hand commands and menu, the combat lines, the talk over the table, the
  * reveals, dice and coins of a moment, the panel of the stops, the tour, the notice that somebody sees one's hand, the log,
  * the chat and the stack's list of the side panel, the choice between a card's abilities, the words
- * of the turn cues, what a Delves fight says of a boss's phase and a fallen hero, and every question but those a turn starts
+ * of the turn cues of a phone's note on the stack and of what cost the viewer something, what a Delves fight says of a boss's phase and a fallen hero, and every question but those a turn starts
  * with.
  */
 export { CardPreview } from './CardPreview'
@@ -39,3 +39,5 @@ export { OrderTriggersPrompt } from './prompt/kinds/OrderTriggers'
 export { ScryPrompt } from './prompt/kinds/Scry'
 export { YesNoPrompt } from './prompt/kinds/YesNo'
 export { feedBetween } from './turn/feed'
+export { happenedSince } from './happened'
+export { stackWords } from './stackWords'

@@ -51,6 +51,11 @@ export function MomentStrip({ outline, now, nameOf, textOf, linkOf, onMoment }: 
           // A wheel turns one way and nothing else here scrolls.
           if (event.deltaX === 0) event.currentTarget.scrollLeft += event.deltaY
         }}
+        onFocus={({ target }) => {
+          // A browser leaves a control the row cuts in half where it is; a press keeps its place under the pointer.
+          if (target.matches(':focus-visible'))
+            target.closest('li')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        }}
         className="relative flex min-w-0 flex-1 gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
       >
         {outline.moments.map((moment, place) => {

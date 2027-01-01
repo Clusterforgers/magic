@@ -32,14 +32,14 @@ async function chunks(): Promise<Map<string, number>> {
 const BUDGETS: Readonly<Record<string, number>> = {
   // React and the router, and the frame around every page.
   vendor: 98,
-  app: 118,
+  app: 110,
   // What the game, watch and replay pages share.
   table: 215,
   cards: 40,
   // What the table loads right behind itself.
-  words: 36,
+  words: 39,
   telling: 23,
-  later: 96,
+  later: 98,
 }
 const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
 
@@ -48,7 +48,7 @@ const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
  * loads right behind itself, and what Play loads ahead for the game a player goes to next.
  */
 const VISITS = [
-  { address: '/', kB: 255, files: 18, opens: [], behind: [], ahead: ['table', 'telling', 'later'] },
+  { address: '/', kB: 247, files: 18, opens: [], behind: [], ahead: ['table', 'telling', 'later'] },
   {
     address: '/game/1',
     kB: 535,

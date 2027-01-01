@@ -41,59 +41,38 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 
 ## Next rounds
 
-Under way
-
-- closed on a branch beside this one: us80e
-
 Round 1
 
-- Shorter builds (`Cargo.toml`; first, on a quiet machine): ts1s, us60c; about 4 h
+- Shorter builds (`Cargo.toml`; first, on a quiet machine): us60c; about 2 h
 - On the live server, by the orchestrator, no agent: lv2b, pf4g, a2f, pf1c; about 4 h
 
 Round 2
 
-- Judged games, round four (`research/`, two agents of 24 games): jg4; about 8 h
-- Words of the last questions (`mtg-protocol`, `compile/`): fm2a, mp4e, us59b, uw2c, us60d; about 6 h
-- Cards known to be wrong that are played (drafts and the engine pieces they lack): kf2, t9d; about 6 h
-- Teams on a phone (the phone layout of the table): us77e; about 3 h
-- Steps that do nothing (`mtg-testkit/src/smoke.rs`, two sessions): clchecks5; about 8 h
 - A check no longer than its change (`scripts/check.sh`): ts1f; about 4 h
 
 Round 3
 
-- What round four found (the engine, by cause, up to three agents): jg5; about 16 h
-- Every question in a real game (`web/e2e`): pw1; about 4 h
 - The fourth dungeon (`dungeons/`): r2da-c-e4; about 2 h
-- Boss decks as printed (the corpus): clx8, dl1; about 2 h
-- Loops nobody can end (`loops/watch.rs`): bt-lp1; about 4 h
+- : clsm3; about 1 h
 
 Round 4
 
-- A fresh blind sample (`research/sample-4.*`): sm4; about 4 h
-- Cards known to be wrong that are hardly played (drafts and the engine pieces they lack): kf1; about 5 h
-- Leftovers of single cards (`resolve/`, look-at rights): ce9b, clj3e, ce9a, ce9c; about 4 h
 - One dev table (`bench_table`, `dev_table`): um5; about 4 h
-- What a bot sees on the board (`brain/eval.rs`, two sessions): ai60; about 8 h
+- What a bot sees on the board (`brain/eval.rs`, two sessions): ai60, bc1c; about 11 h
 - Answers that wait (`mana_kinds.rs`, the precon index, `pass_reads.rs`): cf1a, rt1n, pc2b, ts1q; about 6 h
 
 Round 5
 
-- What a phone's strip says (`web/src/features/table`): us79a, us79b; about 2 h
 - Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
 - Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
+- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1e, bc1f, bc1g; about 17 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai63e, ai59b, ai64b; about 8 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i; about 4 h
 - Writers in stages (`mtg-cards/src/compile/read`, one agent alone in that crate, four sessions): pf3; about 16 h
 
-## Cards
-
-- [ ] (us80e) A static ability that measures cards in a graveyard (Carrion Grub) is worked out again when a draw changes what those cards measure (`layers::left_by`, `CardDrawn`)
-- [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
-
 ## Checks and builds
 
-- [ ] (ts1s) `mtg-cards` builds at the level where build and test time together are least (now `opt-level = 3`, 559 of its 658 s are code generation; `docs/testing.md`, Costs)
 - [ ] (us60c) The tests of `mtg-cards` build within 12 GB of address space at the default number of jobs (without incremental compilation LLVM runs out of it at two; one job with `cargo rustc … -- -C codegen-units=256` passes; `docs/testing.md`, Costs)
 - [ ] (ts1f) A diff of card files alone runs only the tests that read cards and the modules and fixture decks that name them (`scripts/check.sh`)
 - [ ] (ts1q) The pass-read games of `mtg-server` answer through `mtg_testkit`'s `apply_answer`, which takes back a block a bot cannot pay for
@@ -104,27 +83,6 @@ Round 5
 - [ ] (d1b) A published release builds and rolls out both images from GitHub Actions (`docs/deploy.md`)
 - [ ] (dep) Cargo and web dependencies are current, alone between two rounds (`docs/agents.md`)
 
-## Table and prompts
-
-- [ ] (us79a) On a phone the effect of an ability on the stack is read whole: cut or under a reveal window it is missed in 14 of 26 readings (`docs/ui-measure.md`, What a part says)
-- [ ] (us79b) A phone names what waits below the top item of the stack, where the strip has room for the count alone
-- [ ] (mp4e) The last "you may" without words of its own has them (`question_words options`: 12 of 1,266 in the corpus, 12 of 128 in the drafts; Aether Searcher, Barrowgoyf, Ludevic, Nick Fury, Soul Echo; Kaito, Panoptic Mirror, Treasure Chest)
-- [ ] (us59b) The last 10 questions of 5 cards that do not say what the choice is for say it (`web/bench/asks-kinds.mjs`: Party Thrasher, Brudiclad, Tandem Lookout, Plargg and Nassari, Ojer Kaslem)
-- [ ] (uw2c) The last 5 triggers of the corpus and 7 of the drafts (`question_words triggers`) say what they do as they are ordered (God-Eternal Kefnet, Legion Reconsecrator, Ob Nixilis, the Adversary, Plumb the Forbidden, Puresteel Angel; Bogardan Phoenix, Celebr-8000, Oglor)
-- [ ] (us60d) The last questions that name nothing name it (Mari's "do you want to do this?", the creature of Archdruid's Charm, the piles of Fact or Fiction)
-- [ ] (us77e) Two-Headed Giant on a phone names the caster and the target of an off-screen player (33 to 35 of 50 sure, the lowest of all sizes and modes)
-- [ ] (pw1) A Playwright spec plays each named flow of `/dev/deal` to its end (`decision-home.spec.ts` covers the kinds on the fixture)
-- [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
-- [ ] (us80i) No batch names an object its viewer may not see: `hidden_info` is red for a paid cost (seed 62, `removed`) and for counters (seed 63, `object`), and its game of prevention (case 2) regenerates nothing
-- [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
-- [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
-- [ ] (uk2) A player sets the text size of the card preview, the panel and the log
-- [ ] (uk4) The builder's search takes typed terms (type, cost, color), and a press on "Did you mean" searches again
-- [ ] (us80a) With a stack stop of its own ("when I could answer it"), a seat is asked at its own spell or ability only where something it could do aims at a spell or ability; the owner says whether it is the default
-- [ ] (us80g) A seat that is away and cannot act shows the others the same clock as one that is away and asked, or neither shows one (`presence.rs`, `tell_away`)
-- [ ] (us80h) A pass given ahead of priority can be taken back until it takes effect
-- [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
-
 ## Live game
 
 - [ ] (lv2b) The `magic` chart carries the three probes of `docs/deploy.md` (Operations), and `scripts/release.sh` waits as long as the startup probe allows
@@ -132,15 +90,36 @@ Round 5
 - [ ] (a2f) `fetch scryfall --printings` has run on the live database, so the table draws precon art
 - [ ] (pf1c) A week of live games has no `slow move` warning (over 250 ms); each stage that causes one is its own line
 
+## Table and prompts
+
+- [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
+- [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
+- [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
+- [ ] (us89a) An ability that puts a counter for mana on its own land (Crucible of the Spirit Dragon) waits at another player's object as a scry does, and is offered before its player's own turn (`draw_answers.rs`)
+- [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
+- [ ] (us85a) "Pay the rest" lays out only payments the engine takes where a land gives extra mana (`payment.ts`; a boss's Overflowing Mana, 2RR: Path of Ancestry and Jungle Shrine for two each, then a Signet, refused as 5 for 4; `spare` and the engine's `mana_cost::spent` follow one rule, so the case needs a game that shows it)
+- [ ] (us85b) On a phone on its side the large card preview leaves the other choices of the question free, and a press beside it closes it (the explore question at 844x390)
+- [ ] (ui90a) While blocks are chosen a turned attacker shows its toughness beside the damage it deals: the badge of the amount dealt covers its power and toughness, and `e2e/combat-forecast.spec.ts` fails on it (`ForecastMarks.tsx`, 14 of 20 cases)
+- [ ] (ui90b) The flows `equip`, `creature-type`, `remove-counters` and `may-of-an-ability` of the measure finish: each waits for a "Confirm payment" or "Confirm" the table no longer asks (`web/bench/flows`)
+- [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
+- [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `plan.oneRow`; a 44 px button beside the hand leaves the boss's name no room)
+- [ ] (uw2d) The trigger of Ob Nixilis, the Adversary says what it does: a copy with a loyalty of its own has words
+- [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words (`sheet_steps`, the lines `raw`), and an object only noted is named by what it is
+
 ## Bots
 
 - [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts do, 77% against 71% (`examples/foresight.rs` from a3740f0c7, `brain/eval.rs`)
+- [ ] (bc1c) The fitted model of who wins reads how near each side is to a combo, and whether a card or mana lacks (`combo::near`)
 - [ ] (ai64a) The evaluation counts cards playable from a graveyard, 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
 - [ ] (ai62d) The evaluation reads commander damage dealt and taken (`Rule::Danger` of a3740f0c7, unmeasured) and evasion beyond flying and menace in `eval::pressure`
 - [ ] (ai62a) An attack counts on the trick in hand, and on what a trigger kills rather than a flat worth (`brain/clash.rs`; `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill`)
 - [ ] (ai62b) A creature that dies in this combat anyway is sacrificed for a small gain (`sacrifice_what_dies_anyway`)
+- [ ] (bc1d) The seat's own combos win duels on decks that hold them, and `Knobs::combos` is on for that half (rule 122, off now: 123 alone changes next to no game; first to weigh: going off without the seat's own nearness in the evaluation, the pull on tutors and the cards held back; `docs/bots.md`, Known combos)
+- [ ] (bc1e) A bot answers its own spell or ability where its combo needs it: a live table does not ask a seat with its own object on top of the stack (Basalt Monolith with Rings of Brighthearth, Dualcaster Mage with Ghostly Flicker, Reiterate; `brain/windows.rs`, `combo_drill`)
 - [ ] (ai63e) Burn spells in hand count together for a kill, and the mana of a counterspell is spent while no opponent can cast what it would stop (`examples/gap_positions.rs`)
+- [ ] (bc1f) A bot goes round the combos that win in combat or draw its library: exert and extra combats (Combat Celebrant, Aggravated Assault), Sensei's Divining Top engines, Food Chain, Displacer Kitten, Abdel Adrian (`combo_drill`: 26% of the 240 most played end in a win, 19% without the rules; `brain/combo/rounds.rs`)
 - [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
+- [ ] (bc1g) A bot stops a pilot's combo measurably often: it keeps the mana for its answer while an opponent's combo lacks one card, and the rules 117 to 121 are on for a level that gains by them (off now: +1.0 ± 1.9 points for Normal; `combo_pilot`, `brain/threat.rs`)
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
 - [ ] (ai64d) Which creature, Treasure, colour or life pays is compared where it matters (`PayChoice::Auto` in `choices::quick_choice`), with ai63c
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
@@ -169,6 +148,10 @@ Round 5
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 of the 250 kB of script a visit to `/` loads)
 - [ ] (pf6g) Tokens that are copies of different permanents share what they have alike on the wire (`mtg-protocol/src/alike.rs`; the raid board's largest message, `docs/performance.md`, Move views)
 
+## Cards
+
+- [ ] (un33d) Attractions: a database test of the lights a stored deck's Attraction deck plays with
+
 ## Delves
 
 - [ ] (pf4d) A paced brain's work (`PACED_WORK`, 1,300 answers a second) is what a live thought plays out now, about 2.5 times as much, and the Delves difficulty is measured with it
@@ -188,7 +171,7 @@ Round 5
 
 ## Not placed yet
 
-- [ ] (ai66a) Hard and Very Hard go at the likeliest to win (rules 113 to 116, `aim=1`) and outlast at 50% or more on the full live clock over 200 and 100 fresh pod deals
+- [ ] (ai66a) Hard and Very Hard with the rules for whom to attack (113 to 116) win over 50% and outlast at 50% or more on the full live clock over 200 and 100 fresh pod deals
 - [ ] (ai66b) Normal aims by the chance to win without outlasting fewer opponents (`threat::aim_worth`)
 - [ ] (ai66c) Hard and Very Hard counter the leader's bomb and fly over the leader's giants at every budget (`counter_the_leaders_bomb`, `fly_over_the_leaders_giants`, `remove_the_leaders_threat`)
 - [ ] (ai66d) Normal casts Blustersquall and uses the +1 of Teyo, Geometric Tactician in a pod again with `Rule::Rivals`, which counts a card given to one opponent for more than its own and the loyalty (`tests/game/unplayed.rs`, parts 9 and 69)
@@ -197,6 +180,5 @@ Round 5
 - [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part
 - [ ] (ch6) Under reduced motion the picker shows a still picture of a result (the `jpg` of KLIPY's answer) in place of its name
 - [ ] (ch7) The search of GIFs offers a few words for a game of Magic ("good game", "nice play", "oops") before anything is typed
-- [ ] (ui84a) Every clause of a read sheet has one sentence a card could print, with the steps small under it: a step still shows inner names (“exiled2”) and shapes no phrase words (“shares color (…)”, “choose value: as name”)
 - [ ] (ui84b) An invitation to check cards that was put away stays away on the account's other devices (`mtg.share-away` is kept per browser)
 - [ ] (ui84c) A reader who is not sure can say what puzzled them, for the next reader of the card (`read_passes` holds no note)

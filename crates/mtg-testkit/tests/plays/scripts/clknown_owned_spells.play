@@ -1,0 +1,55 @@
+=== Biotransference: a creature card you own that another player casts is an artifact spell (CR 108.3)
+players 2
+bf 0 Biotransference
+bf 1 Etali, Primal Storm; Forensic Gadgeteer
+lib 0 Grizzly Bears; Forest*4
+lib 1 Forest*4
+do
+until 2.Att
+attack Etali, Primal Storm>0
+settle
+cards Grizzly Bears
+settle
+count 1 Clue 1
+count 1 Grizzly Bears 1
+isnt Grizzly Bears Artifact
+=== Biotransference: another player's own creature spell stays what it is
+players 2
+bf 0 Biotransference
+bf 1 Etali, Primal Storm; Forensic Gadgeteer
+lib 0 Forest*5
+lib 1 Forest; Grizzly Bears; Forest*4
+do
+until 2.Att
+attack Etali, Primal Storm>0
+settle
+cards Grizzly Bears
+settle
+count 1 Clue 0
+=== Celestial Dawn: a nonland card you own that another player casts is a white spell
+players 2
+bf 0 Celestial Dawn
+bf 1 Etali, Primal Storm; Staff of the Sun Magus
+lib 0 Grizzly Bears; Forest*4
+lib 1 Forest*4
+do
+until 2.Att
+attack Etali, Primal Storm>0
+settle
+cards Grizzly Bears
+settle
+life 1 21
+=== Encroaching Mycosynth: a creature card you own that another player casts is an artifact spell
+players 2
+bf 0 Encroaching Mycosynth
+bf 1 Etali, Primal Storm; Forensic Gadgeteer
+lib 0 Grizzly Bears; Forest*4
+lib 1 Forest*4
+do
+until 2.Att
+attack Etali, Primal Storm>0
+settle
+cards Grizzly Bears
+settle
+count 1 Clue 1
+isnt Grizzly Bears Artifact

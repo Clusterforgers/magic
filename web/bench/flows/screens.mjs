@@ -900,7 +900,7 @@ export const SCREENS = [
     weight: 1,
     dev: true,
     path: BOSS_ATTACK,
-    shows: 'button Attack with all',
+    shows: 'button Attack with all|Choose all*',
     steps: ['card Pelakka Wurm @0', 'player 2', 'button Confirm*'],
     fewest: { clicks: 3, questions: 1 },
     done: async ({ page }) =>
@@ -914,7 +914,7 @@ export const SCREENS = [
     weight: 1,
     dev: true,
     path: BOSS_ATTACK,
-    shows: 'button Attack with all',
+    shows: 'button Attack with all|Choose all*',
     steps: ['button Brood III*'],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => says(page, 'create three 1/1 black Rat'),

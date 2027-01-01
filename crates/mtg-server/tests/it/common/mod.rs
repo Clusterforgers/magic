@@ -209,6 +209,16 @@ pub struct Client {
     pub inbox: Receiver<ServerMessage>,
 }
 
+/// Who is deciding and the deck lists with what everybody has seen of them, which only their own tests read.
+pub fn beside_the_game(message: &ServerMessage) -> bool {
+    matches!(
+        message,
+        ServerMessage::Deciding { .. }
+            | ServerMessage::DeckPictures { .. }
+            | ServerMessage::CardsSeen { .. }
+    )
+}
+
 impl Client {
     pub async fn join(handle: &GameHandle, seat: usize) -> Client {
         let seat = PlayerId::from_index(seat);
@@ -216,30 +226,30 @@ impl Client {
         Client { seat, inbox }
     }
 
-    /// Everything queued for this client right now but `Deciding`, which `drain_all` keeps.
+    /// Everything queued for this client right now but what is told beside the game, which `drain_all` keeps.
     pub fn drain(&mut self) -> Vec<ServerMessage> {
         let mut messages = Vec::new();
         while let Ok(message) = self.inbox.try_recv() {
-            if !matches!(message, ServerMessage::Deciding { .. }) {
+            if !beside_the_game(&message) {
                 messages.push(message);
             }
         }
         messages
     }
 
-    /// Waits for the next message but `Deciding`, which `drain_all` keeps.
+    /// Waits for the next message but what is told beside the game, which `drain_all` keeps.
     pub async fn next(&mut self) -> ServerMessage {
         loop {
             let message = timed(self.inbox.recv())
                 .await
                 .expect("the server closed this client's queue");
-            if !matches!(message, ServerMessage::Deciding { .. }) {
+            if !beside_the_game(&message) {
                 return message;
             }
         }
     }
 
-    /// Every message queued right now, `Deciding` included.
+    /// Every message queued right now, those beside the game included.
     pub fn drain_all(&mut self) -> Vec<ServerMessage> {
         let mut messages = Vec::new();
         while let Ok(message) = self.inbox.try_recv() {

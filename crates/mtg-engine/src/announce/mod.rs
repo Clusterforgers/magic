@@ -54,7 +54,8 @@ mod r121_02_x_per_opponent;
 mod r401_flash;
 pub(crate) mod r5509_flagbearer;
 mod r5523_x_cap;
-pub(crate) use r5523_x_cap::fixed_of;
+pub(crate) use r121_02_x_per_opponent::least_count;
+pub(crate) use r5523_x_cap::{fixed_of, xs_of_targets};
 mod counters_among;
 mod r6012_chosen_type;
 pub(crate) mod r6012f_any_amount;
@@ -261,6 +262,8 @@ pub(crate) struct Granted {
     pub(crate) transformed: bool,
     /// What it is cast for rather than its mana cost (CR 118.9), its amounts counted for the card.
     pub(crate) rather: Option<mtg_cards::cost::Cost>,
+    /// What its caster pays in addition to its other costs (CR 601.2f).
+    pub(crate) additional: Option<mtg_cards::cost::Cost>,
     /// Which mana may pay for the spell (CR 609.4b).
     pub(crate) spend_as: mtg_cards::modify::SpendAs,
     /// The faces the spell may be, where the effect limits what it is; any face when absent (`mp1_spell_limit`).
@@ -984,6 +987,7 @@ impl Pending {
             ability,
             trigger,
             x: self.choices.x,
+            targets: &self.choices.targets,
         })
     }
 }
@@ -1007,6 +1011,8 @@ pub struct Announcing<'a> {
     pub trigger: Option<&'a Triggered>,
     /// The X announced for it, once it is.
     pub x: Option<u32>,
+    /// The targets chosen for it so far, by specification.
+    pub targets: &'a [Vec<Target>],
 }
 
 /// The rules of the spell or ability being announced: an activated ability with the `variant` of its cost chosen
@@ -1029,6 +1035,7 @@ fn rules_of(
             .map(|rules| crate::keywords::splice::with_spliced(state, rules, spliced)),
         What::Ability(address) => object
             .and_then(|_| ability_reader::ability(state, *address))
+            .map(|rules| crate::text_change::clj4b_now(state, *address, rules))
             .map(|rules| crate::r115_cost_choice::r115_as_chosen(rules, variant)),
         What::Trigger(waiting) => Some(Arc::clone(&waiting.rules)),
         What::Attack(..) | What::Block(_) => None,

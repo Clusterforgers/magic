@@ -6,7 +6,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId } from '@/protocol/generated'
 import { cn } from '@/lib/utils'
-import { abilitySays } from './abilitySays'
+import { abilitySays, besides } from './abilitySays'
 import { cardLabel, costPips } from './cardModel'
 import { SymbolText } from './SymbolText'
 import { SIZE } from './cardSize'
@@ -19,9 +19,9 @@ import { isMarkFx, NO_GHOSTS } from './fx/model'
 import type { Ghost } from './fx/model'
 import { ByHandMark } from './manual/ByHand'
 import { ManaPips } from './ManaPips'
-import { useSeatNamer } from './names'
+import { useSeatNamer, useViewerSeat } from './names'
 import { SeatDot } from './PodParts'
-import { stackTopFirst } from './selectors'
+import { seatCountOf, stackTopFirst } from './selectors'
 import { SideContext } from './sideContext'
 import { TopFace } from './TopFace'
 import { chipsThatFit, groupStack, placeGhosts, settledFit } from './stackGroups'
@@ -30,6 +30,9 @@ import { AutoPassButton } from './AutoPassButton'
 import { hasNoLegalTarget } from './stackTargets'
 import { targetsAria, targetsLine } from './stackText'
 import { useRoving } from './useRoving'
+import { ownedTargets } from './stackNote'
+import { useStackNoted } from './StackNote'
+import { HomeSlotsContext } from './prompt/useDecisionHome'
 import { usePreviewHandlers } from './usePreviewHandlers'
 import { useStackEntries, useTargetNamer } from './useStackEntries'
 
@@ -39,6 +42,10 @@ interface ChipProps {
   tabbable: boolean
   /** Past the room of the strip: kept in place to be measured, but neither seen, heard nor reached. */
   hidden: boolean
+  /** What the top ability does stands in the dock (`StackNote`), not here. */
+  noted: boolean
+  /** Whose the top item is is said by name: more players than two, one of whom may be off the screen. */
+  named: boolean
   /** The item's targets as a short line ("Hill Giant, Bo"), "no legal target", or nothing for an item that aims at nothing. */
   aims: string
   /** What a screen reader hears after the label: ", targeting Hill Giant and Bo". */
@@ -59,7 +66,18 @@ const CHIP_ART = {
 /** The most letters of a target that always stand whole on the top chip. */
 const SHORT_AIM = 8
 
-const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empty, ghosts }: ChipProps) {
+const Chip = memo(function Chip({
+  group,
+  top,
+  tabbable,
+  hidden,
+  noted,
+  named,
+  aims,
+  aria,
+  empty,
+  ghosts,
+}: ChipProps) {
   const id = group.ids[0] ?? 0
   const count = group.ids.length
   const object = usePlay((state) => state.objectsById[id])
@@ -67,6 +85,7 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
     object?.source === undefined ? undefined : state.objectsById[object.source]?.name,
   )
   const name = useSeatNamer()
+  const viewer = useViewerSeat()
   const fx = useCardFx(id)
   const handlers = usePreviewHandlers(id)
   if (object === undefined) return null
@@ -76,9 +95,14 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
     object.granter === undefined || holder === undefined
       ? ''
       : `; ${granterHolder(object.granter, holder, name(object.controller))}`
-  const says = top && ability && object.rules_text !== undefined ? abilitySays(object.rules_text) : ''
+  const says =
+    top && !noted && ability && object.rules_text !== undefined ? abilitySays(object.rules_text) : ''
+  // Spoken in the order it is read: the source, what the ability does, then what set it off.
+  const spoken = says === '' ? '' : `: ${says}`
+  const rest =
+    object.rules_text === undefined ? '' : `${besides(object.rules_text, says)}${bearer}`.replace(/^; /u, '')
   const what = ability
-    ? `Ability of ${object.name}${object.rules_text === undefined ? '' : ` (${object.rules_text}${bearer})`}, controlled`
+    ? `Ability of ${object.name}${spoken}${rest === '' ? '' : ` (${rest})`}, controlled`
     : `${cardLabel(object, null)}, cast`
   return (
     <li
@@ -101,13 +125,18 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
           top
             ? cn(
                 'fx-stage-top border-primary',
-                says === '' ? 'max-w-[min(18rem,100%)]' : 'max-w-[min(40rem,100%)]',
+                says === '' && !named ? 'max-w-[min(18rem,100%)]' : 'max-w-[min(40rem,100%)]',
               )
             : 'max-w-[min(12rem,100%)] opacity-80 hover:opacity-100 focus-visible:opacity-100',
           empty && 'border-dashed',
         )}
       >
         {top ? <SeatDot seat={object.controller} /> : null}
+        {top && named ? (
+          <span data-slot="chip-who" aria-hidden="true" className="max-w-20 shrink-0 truncate font-semibold">
+            {object.controller === viewer ? 'You' : name(object.controller)}:
+          </span>
+        ) : null}
         {ability ? (
           <Zap aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
         ) : (
@@ -122,6 +151,7 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
           </span>
         )}
         <span className={cn('truncate', says !== '' && 'min-w-12')}>{object.name}</span>
+        {/* The row draws no space; without it a speech program reads the name and the first word as one. */}{' '}
         {says === '' ? null : (
           <span
             data-slot="chip-says"
@@ -162,13 +192,15 @@ const Chip = memo(function Chip({ group, top, tabbable, hidden, aims, aria, empt
             className={cn(
               'flex h-4 min-w-0 flex-wrap overflow-hidden text-xs font-normal',
               aims.length > SHORT_AIM ? 'shrink-[2]' : 'shrink-0',
+              // Beside the words of an ability, which are cut anyway, a long target keeps its start in view.
+              aims.length > SHORT_AIM && says !== '' && 'min-w-20',
             )}
           >
             <span className="h-4 w-0" />
             <span
               className={cn(
                 'min-w-0 grow truncate leading-4',
-                aims.length > SHORT_AIM && 'basis-12',
+                aims.length > SHORT_AIM && 'basis-14',
                 empty ? 'text-destructive' : 'text-muted-foreground',
               )}
             >
@@ -312,6 +344,11 @@ export function StackChips() {
   const shown = new Set(items.slice(0, fit).filter((item) => typeof item === 'number'))
   const roving = useRoving(leaders.filter((id) => shown.has(id)))
   const side = useContext(SideContext)
+  const small = useContext(HomeSlotsContext)?.small === true
+  const noted = useStackNoted()
+  const named = usePlay(seatCountOf) > 2 && small
+  const viewer = useViewerSeat()
+  const seatName = useSeatNamer()
   if (items.length === 0) return null
   const nextId = groups.find((group) => !shown.has(group.ids[0] ?? 0))?.ids[0]
   const next = nextId === undefined ? undefined : objectsById[nextId]?.name
@@ -324,7 +361,10 @@ export function StackChips() {
       {...coachZone('stack')}
       className="flex min-w-0 shrink items-center gap-2"
     >
-      <span data-slot="stack-label" className="text-xs font-medium text-muted-foreground max-sm:sr-only">
+      <span
+        data-slot="stack-label"
+        className={cn('text-xs font-medium text-muted-foreground max-sm:sr-only', small && 'sr-only')}
+      >
         Stack
       </span>
       <ol
@@ -348,7 +388,15 @@ export function StackChips() {
               top={item === leaders[0]}
               tabbable={item === roving.current}
               hidden={index >= fit}
-              aims={entry === undefined ? '' : targetsLine(entry, names)}
+              noted={noted}
+              named={named}
+              aims={
+                entry === undefined
+                  ? ''
+                  : named
+                    ? ownedTargets(entry, objectsById, viewer, seatName)
+                    : targetsLine(entry, names)
+              }
               aria={entry === undefined ? '' : targetsAria(entry, names)}
               empty={entry !== undefined && hasNoLegalTarget(entry)}
               ghosts={placed.over.get(item) ?? NO_GHOSTS}

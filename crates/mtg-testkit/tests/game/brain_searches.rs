@@ -12,7 +12,7 @@ use mtg_engine::turn::Step;
 use mtg_engine::{Decision, Engine};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
-use mtg_testkit::brain::windows::{Seated, Windows, asked};
+use mtg_testkit::brain::windows::{Seated, Windows, asked, before_its_turn};
 use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Seen, Settings, brain};
 use mtg_testkit::cards::{creature, forest, island, mountain, swamp};
 use mtg_testkit::corpus::card;
@@ -190,7 +190,8 @@ fn only_a_land_that_makes_mana_is_a_source() {
 
 #[test]
 fn a_live_table_asks_no_seat_outside_its_windows() {
-    // Every priority of random games: an own main phase, combat as it is declared, or another seat's object to answer.
+    // Every priority of random games: an own main phase, combat as it is declared, another seat's object to answer, or the end step
+    // right before the own turn.
     let (mut live, mut passed) = (0, 0);
     for seed in 0..4 {
         let mut engine = Engine::new(commander_fuzz_setup(4, seed).unwrap()).unwrap();
@@ -209,7 +210,8 @@ fn a_live_table_asks_no_seat_outside_its_windows() {
                     .any(|id| state.object(*id).unwrap().controller() != decision.player);
                 let ask = asked(state, &decision, Windows::Live);
                 let step = state.turn().step();
-                assert!(!ask || foreign || step != Step::End && step != Step::Upkeep);
+                let between = matches!(step, Step::End | Step::Upkeep);
+                assert!(!ask || foreign || !between || before_its_turn(state, &decision));
                 assert!(asked(state, &decision, Windows::All));
                 (live, passed) = (live + i32::from(ask), passed + i32::from(!ask));
             } else {

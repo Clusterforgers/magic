@@ -201,7 +201,7 @@ impl Pass<'_> {
         if let Some(taken) = pick.unasked(self.state, options) {
             return Ok(Asked::Got(taken));
         }
-        let (min, max) = pick.bounds(options.len());
+        let (min, max) = pick.bounds(self.state, options);
         let total = pick.r6702_cards_total(self.state, options);
         match self.answer() {
             None => Ok(Asked::Ask(Decision {

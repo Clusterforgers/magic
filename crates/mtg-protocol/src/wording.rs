@@ -2,9 +2,10 @@
 
 use mtg_cards::AbilityDef;
 use mtg_cards::ability::{Ability, LoyaltyCost};
-use mtg_cards::compile::render_cost;
+use mtg_cards::compile::{render_cost, render_cost_from};
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::keyword::Keyword;
+pub(crate) use mtg_cards::named::named;
 use mtg_cards::refs::{Pred, Selector};
 use mtg_core::card::{CardType, Supertype};
 use mtg_core::ids::ObjectId;
@@ -112,8 +113,8 @@ pub fn activated_views(
             .unwrap_or_else(|| ActivatedView {
                 ability: None,
                 cost: match &*rules {
-                    Ability::Activated { cost, .. } => {
-                        render_cost(cost).map_or_default(|text| named(&text, name))
+                    Ability::Activated { cost, from, .. } => {
+                        render_cost_from(cost, *from).map_or_default(|text| named(&text, name))
                     }
                     _ => loyalty.map_or_default(loyalty_text),
                 },
@@ -297,38 +298,6 @@ fn view_of(text: &str, rules: &Ability, loyalty: Option<LoyaltyCost>) -> Option<
         unworded: false,
         ways: Vec::new(),
     })
-}
-
-/// The text with the card's name for `~`; in an ability it gives to something else ("gains \"When this creature dies,
-/// …\"") `~` is what has the ability then.
-pub(crate) fn named(text: &str, name: &str) -> String {
-    if !text.contains('"') {
-        return text.replace('~', name);
-    }
-    let mut said = String::with_capacity(text.len());
-    let mut before = "";
-    for (at, part) in text.split('"').enumerate() {
-        if at > 0 {
-            said.push('"');
-        }
-        if at % 2 == 0 {
-            said.push_str(&part.replace('~', name));
-            before = part;
-        } else {
-            let bearer = if before.trim_end().ends_with("with") && before.contains("token") {
-                "this token"
-            } else if before.to_ascii_lowercase().contains("creature") {
-                "this creature"
-            } else {
-                "this permanent"
-            };
-            let granted = part.replace('~', bearer);
-            let mut letters = granted.chars();
-            said.extend(letters.next().map(|first| first.to_ascii_uppercase()));
-            said.push_str(letters.as_str());
-        }
-    }
-    said
 }
 
 /// The cost and the effect of "cost: effect", split at the first colon outside quotes.

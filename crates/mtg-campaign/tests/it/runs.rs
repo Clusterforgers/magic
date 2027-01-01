@@ -126,6 +126,11 @@ fn the_timers_are_chosen_in_the_lobby_and_every_fights_house_rules_keep_them(
     });
     assert_eq!(house.timers, Some(timers), "the fight plays under them");
     assert!(house.teams.is_some(), "and keeps the fight's own rules");
+    assert_eq!(
+        house.open_decks,
+        Some(false),
+        "a boss's deck is not looked through"
+    );
 }
 
 #[test]

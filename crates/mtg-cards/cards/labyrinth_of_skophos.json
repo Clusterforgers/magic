@@ -1,0 +1,32 @@
+{
+  "oracle_id": "9ec5a487-d8ed-459a-8f58-56f6e9a2dfe8",
+  "name": "Labyrinth of Skophos",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Labyrinth of Skophos",
+      "oracle_fingerprint": "85462a0568d68c0619e79f4f31344adf",
+      "abilities": [
+        {
+          "Activated": {
+            "cost": ["Tap"],
+            "effects": [{ "AddMana": { "mana": { "Fixed": ["Colorless"] } } }]
+          }
+        },
+        {
+          "Activated": {
+            "cost": [{ "Mana": "{4}" }, "Tap"],
+            "targets": [
+              {
+                "what": {
+                  "Object": [{ "Type": "Creature" }, { "AnyOf": ["Attacking", "Blocking"] }]
+                }
+              }
+            ],
+            "effects": [{ "RemoveFromCombat": { "what": { "Target": 0 } } }]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -11,14 +11,14 @@
         {
           "Spell": {
             "effects": [
-              { "Let": { "as": "n", "amount": { "Count": [{ "OwnedBy": "You" }] } } },
               {
                 "Move": {
                   "what": { "Each": [{ "OwnedBy": "You" }] },
-                  "to": { "Library": { "place": "Shuffled" } }
+                  "to": { "Library": { "place": "Shuffled" } },
+                  "as": "shuffled"
                 }
               },
-              { "LookAtTop": { "count": { "Bound": "n" }, "as": "top" } },
+              { "LookAtTop": { "count": { "Bound": "shuffled~moved" }, "as": "top" } },
               { "Reveal": { "what": { "Bound": "top" } } },
               {
                 "Move": {

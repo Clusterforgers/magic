@@ -23,8 +23,8 @@
                   "then": [
                     {
                       "May": {
-                        "who": "ActivePlayer",
-                        "effects": [{ "Draw": { "who": "ActivePlayer" } }]
+                        "who": "Triggering",
+                        "effects": [{ "Draw": { "who": "Triggering" } }]
                       }
                     }
                   ]

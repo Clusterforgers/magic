@@ -1,4 +1,5 @@
-// Goal: every layout draws an arrow from each attacker to the player or planeswalker it attacks (a duel, a grid of three to six seats, focus, a team game of 2v2 or Two-Headed Giant, a phone), together with the badge on the defender's pod or tile and its attacked mark; the arrow is strong where the viewer or a teammate attacks or is attacked and faint between two other seats, an attack of the viewer's side at both opponents of a 2v2 reaches both, and the arrows of a spell or ability at a player and a permanent are drawn in every layout as well.
+// Goal: every layout draws an arrow from each attacker to the player or planeswalker it attacks (a duel, a grid of three to six seats, focus, a team game of 2v2 or Two-Headed Giant, a phone), together with the badge on the defender's pod or tile and its attacked mark; the arrow is strong where the viewer or a teammate attacks or is attacked and faint between two other seats, an attack of the viewer's side at both opponents of a 2v2 reaches both, and the arrows of a spell or ability at a player and a permanent are drawn in every layout as well; a finished game has none.
+import { act } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { withTeams } from '@/features/table/dev/endScene'
 import { sidesAttackScene, SIDES_ATTACKERS } from '@/features/table/dev/combatScene'
@@ -92,6 +93,14 @@ describe('an attack at a player', () => {
       table.unmount()
     },
   )
+
+  it.each(LAYOUTS)('$name: no arrow is left once the game is over', (layout) => {
+    const table = render(layout, (fixture) => fixture)
+    expect(attackLines(table)).not.toHaveLength(0)
+    act(() => table.store.setState({ result: 'Draw' }))
+    expect(attackLines(table)).toHaveLength(0)
+    table.unmount()
+  })
 
   it('draws a line at a planeswalker or battle from the attacker as well', () => {
     const table = renderForecastTable({

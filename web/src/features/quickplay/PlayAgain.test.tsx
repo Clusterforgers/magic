@@ -1,4 +1,4 @@
-// Goal: "Play again" makes the same quick game in one press (the deck, the seats, the level and the bots' decks), takes the player to it with its lobby starting by itself, sends once however often it is pressed, and says in words why a game could not be made; only the tab that made a game against bots has a setup to play again.
+// Goal: "Play again" makes the same quick game in one press (the deck, the seats, the level, the bots' decks and free new hands), takes the player to it with its lobby starting by itself, sends once however often it is pressed, and says in words why a game could not be made; only the tab that made a game against bots has a setup to play again.
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -13,13 +13,13 @@ import { loadSetup, saveSetup } from './quickPlay'
 import type { QuickSetup } from './quickPlay'
 
 const PRECON: QuickSetup = {
-  choice: { against: 'bots', players: 3, level: 'hard' },
+  choice: { against: 'bots', players: 3, level: 'hard', freeHands: true },
   deck: { id: 'precon:C17', name: 'Arcane Wizardry', format: 'commander' },
   name: 'Ada',
   botDecks: ['precon:a', 'precon:b'],
 }
 const BURN: QuickSetup = {
-  choice: { against: 'bots', players: 2, level: 'easy' },
+  choice: { against: 'bots', players: 2, level: 'easy', freeHands: false },
   deck: { id: 'd1', name: 'Burn', format: 'freeform' },
   name: 'Ada',
   botDecks: [],
@@ -78,6 +78,7 @@ describe('one press', () => {
       expect(seat).toMatchObject({ bot: true, level: setup.choice.level })
     if (setup.botDecks.length > 0)
       expect(sent?.seats.slice(1).map((seat) => seat.deck)).toEqual(setup.botDecks)
+    expect(sent?.house_rules).toEqual(setup.choice.freeHands ? { free_mulligans: 100 } : undefined)
     // The same bots sit down again: nothing is drawn anew.
     expect(list).not.toHaveBeenCalled()
     // The new game can be played again in its turn.

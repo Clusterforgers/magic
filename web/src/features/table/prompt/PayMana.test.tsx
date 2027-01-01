@@ -1,4 +1,4 @@
-/** Goal: for many costs and source sets (generic, coloured, colourless, floating mana, several colours on one permanent, too little mana) the PayMana prompt marks exactly the sources that still help as legal, builds the payment from clicks and keys in order, enables Confirm only for a payment the engine would accept and sends it as one Manual answer; the payment opens with the game's laid out for a Confirm, a press on another source takes it instead of one laid out, Clear empties it and Pay for me lays it out again (or answers at once with Always pay for me on) and Cancel answers once (Pay for me is disabled with its reason when the game offers none), a source that cannot finish the payment is not offered, a chosen source can be taken back, and a new decision starts clean. */
+/** Goal: for many costs and source sets (generic, coloured, colourless, floating mana, several colours on one permanent, too little mana) the PayMana prompt marks exactly the sources that still help as legal, builds the payment from clicks and keys in order, enables Confirm only for a payment the engine would accept and sends it as one Manual answer; the payment opens with the game's laid out for a Confirm, a press on another source takes it instead of one laid out, Clear empties it and Pay for me lays it out again (or answers at once with Always pay for me on) and Cancel answers once (Pay for me is disabled with its reason when the game offers none), a source that cannot finish the payment is not offered, a chosen source can be taken back, a source that can be used again is with each press while that helps, and a new decision starts clean. */
 import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { AUTO_REASON } from './kinds/PayMana'
@@ -1385,5 +1385,31 @@ describe('what the player is told', () => {
     expect(line.querySelectorAll('[aria-live]')).toHaveLength(1)
     expect(must(line.querySelector('[aria-live]'))).toHaveAttribute('aria-live', 'polite')
     expect(must(line.querySelector('[aria-live]'))).toHaveAttribute('aria-atomic', 'true')
+  })
+})
+
+describe('a source used more than once', () => {
+  it('is used again with each press while that helps, and then taken back', async () => {
+    const object = must(lands[0])
+    const bloom = {
+      ...source(object, 'B'),
+      count: 2,
+      tapless: true,
+      repeat: true,
+      takes: [{ exile: true, count: 1, from: [901, 902, 903] }],
+    }
+    const table = renderPay(payOptions('{4}', [], { sources: [bloom] }))
+    await table.steps(['0'])
+    expect(table.confirm()).toBeDisabled()
+    await table.steps(['0'])
+    expect(table.confirm()).toBeEnabled()
+    await table.steps(['0'])
+    expect(table.confirm()).toBeDisabled()
+    await table.steps(['0'])
+    await table.user.click(table.confirm())
+    const tap = { object, ability: 0 }
+    expect(table.answer).toHaveBeenCalledWith({
+      PayMana: { Manual: { pool: [], taps: [tap, tap], life: 0 } },
+    })
   })
 })

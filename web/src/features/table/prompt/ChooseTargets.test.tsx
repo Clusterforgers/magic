@@ -457,3 +457,49 @@ describe('what a button says of its target', () => {
     },
   )
 })
+
+describe('the targets of a question to harm', () => {
+  const seatsOf = (root: HTMLElement): (string | null)[] =>
+    [...root.querySelectorAll('[data-slot="card-group"]')].map((group) => group.getAttribute('data-seat'))
+  const mixed = (harms: boolean, holders: readonly number[], teams?: number[]) => {
+    const fixture = fixtureOf(12)
+    const shown: Fixture =
+      teams === undefined
+        ? fixture
+        : {
+            ...fixture,
+            view: {
+              ...fixture.view,
+              house_rules: { ...fixture.view.house_rules, teams: { mode: 'teams', seats: teams } },
+            },
+          }
+    const options: TargetOptions = {
+      source: spellOf(fixture).id,
+      spec: 0,
+      legal: objects(holders.flatMap((seat) => creaturesOf(fixture, seat).slice(0, 2))),
+      min: 1,
+      max: 1,
+      can_cancel: true,
+      wording: 'target creature',
+    }
+    return renderDecision(
+      { ChooseTargets: options },
+      {
+        fixture: shown,
+        // A phone offers the cards it does not draw in a window.
+        options: { viewport: { width: 390, height: 844 } },
+        asking: { name: 'Doom Blade', ...(harms ? { harms } : {}) },
+      },
+    ).container
+  }
+
+  it.each([
+    [false, [0, 3, 7], undefined, ['0', '3', '7']],
+    [true, [0, 3, 7], undefined, ['3', '7', '0']],
+    [true, [0, 3, 7, 11], [0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1], ['7', '11', '3', '0']],
+    [true, [7], undefined, ['7']],
+    [false, [7], undefined, [null]],
+  ])('harm %s: those of seats %j with teams %j stand as %j', (harms, holders, teams, order) => {
+    expect(seatsOf(mixed(harms, holders, teams))).toEqual(order)
+  })
+})

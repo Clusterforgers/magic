@@ -30,6 +30,7 @@ impl Writer<'_> {
             at_most: None,
             spell: None,
             rather: None,
+            additional: None,
             spend_as: crate::modify::SpendAs::default(),
             who: Ref::You,
             what: found,

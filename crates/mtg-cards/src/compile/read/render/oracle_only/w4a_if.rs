@@ -168,6 +168,9 @@ fn w4a_if_texts(ability: &Ability, i: usize) -> Vec<String> {
         ability.targets(),
         &mut conditions,
     );
+    // "If A, X. If B, Y. Otherwise, Z.": what B does is a step of both branches, and the card says it once.
+    let shared = w4a_said_after(then, otherwise);
+    let then = shared.unwrap_or(then);
     let thens = w4a_steps_texts(ability, i, then);
     let mut out = Vec::new();
     for condition in &conditions {
@@ -194,7 +197,10 @@ fn w4a_if_texts(ability: &Ability, i: usize) -> Vec<String> {
         .iter()
         .flat_map(|text| {
             others.iter().flat_map(move |other| {
-                let mut both = vec![format!("{text}. Otherwise, {other}")];
+                let mut both = Vec::new();
+                if shared.is_none() {
+                    both.push(format!("{text}. Otherwise, {other}"));
+                }
                 if chained && other.starts_with("if ") {
                     both.push(format!("{text}. {}", capitalize(other)));
                 }
@@ -202,13 +208,45 @@ fn w4a_if_texts(ability: &Ability, i: usize) -> Vec<String> {
             })
         })
         .collect();
-    with_others.extend(super::w4a_if_instead::w4a_instead_texts(
-        &conditions,
-        then,
-        otherwise,
-        &others,
-    ));
+    if shared.is_none() {
+        with_others.extend(super::w4a_if_instead::w4a_instead_texts(
+            &conditions,
+            then,
+            otherwise,
+            &others,
+        ));
+    }
     with_others
+}
+
+/// The steps of `then` before its last one, when that is the conditional step `otherwise` is too, without the other
+/// branch it has there: a card that is a creature and a land does what the card says of both.
+fn w4a_said_after<'a>(then: &'a [Effect], otherwise: &[Effect]) -> Option<&'a [Effect]> {
+    let (last, before) = then.split_last()?;
+    let Effect::If {
+        condition: asked,
+        then: done,
+        otherwise: none,
+    } = last
+    else {
+        return None;
+    };
+    let [
+        Effect::If {
+            condition,
+            then: same,
+            otherwise: rest,
+        },
+    ] = otherwise
+    else {
+        return None;
+    };
+    (!before.is_empty()
+        && none.is_empty()
+        && !rest.is_empty()
+        && asked == condition
+        && done == same)
+        .then_some(before)
 }
 
 /// The wordings of `steps` written in place of the `If` at `i`: one sentence opening in lower case without its period,

@@ -49,6 +49,18 @@ fn steps(effects: Value) -> Value {
     steps(json!([{"Together": {"effects": [{"Move": {"what": {"Target": 0}, "to": "Hand"}}, {"Move": {"what": {"Each": [{"AttachedTo": {"Target": 0}}]}, "to": "Hand"}}]}}])),
     "`AttachedTo`"
 )]
+#[case::an_aura_attached_after_it_entered(
+    "Return this card from your graveyard to the battlefield attached to target creature.",
+    steps(json!([{"Move": {"what": "This", "to": {"Battlefield": {}}}}, {"Attach": {"what": "This", "to": {"Target": 0}}}])),
+    steps(json!([{"Move": {"what": "This", "to": {"BattlefieldAttached": {"to": {"Target": 0}}}}}])),
+    "`BattlefieldAttached`"
+)]
+#[case::a_look_by_the_wrong_player(
+    "Destroy target creature. Its controller manifests dread.",
+    steps(json!([{"LookAtTop": {"who": {"ControllerOf": {"Target": 0}}, "count": 2, "as": "l"}}, {"Choose": {"who": {"ControllerOf": {"Target": 0}}, "from": {"Bound": "l"}, "as": "k"}}])),
+    steps(json!([{"PlayerLooksAtTop": {"who": {"ControllerOf": {"Target": 0}}, "of": {"ControllerOf": {"Target": 0}}, "count": 2, "as": "l"}}, {"Choose": {"who": {"ControllerOf": {"Target": 0}}, "from": {"Bound": "l"}, "as": "k"}}])),
+    "`PlayerLooksAtTop`"
+)]
 #[case::blocked_creatures_after_the_blocker_died(
     "Destroy this creature and all creatures it blocked.",
     steps(json!([{"Destroy": {"what": "This"}}, {"Destroy": {"what": {"Each": [{"BlockedBy": "This"}]}}}])),

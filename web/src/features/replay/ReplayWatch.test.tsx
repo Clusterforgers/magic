@@ -74,6 +74,19 @@ describe('the moments', () => {
     expect(document.querySelectorAll('[data-slot="replay-life"] [data-seat]')).toHaveLength(4)
   })
 
+  it('come whole into the row when the keyboard reaches one', async () => {
+    await open()
+    const shown: Element[] = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      shown.push(this)
+    }
+    for (const chip of chips())
+      for (const one of within(chip as HTMLElement).getAllByRole('button')) {
+        act(() => one.focus())
+        expect(shown.at(-1)).toBe(chip)
+      }
+  })
+
   it('play from their lead-in and stop on what happened', async () => {
     await open()
     const [hit] = short.head.moments

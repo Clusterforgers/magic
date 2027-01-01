@@ -64,6 +64,7 @@ mod tests {
             name: format!("Card {id}"),
             mana_cost: None,
             cost_now: None,
+            halves: Vec::new(),
             supertypes: Vec::new(),
             types: Vec::new(),
             subtypes: Vec::new(),

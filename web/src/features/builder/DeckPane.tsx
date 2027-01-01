@@ -318,7 +318,7 @@ export function DeckPane({
         </header>
         <div
           ref={bodyRef}
-          className="relative min-h-0 flex-1 p-3 max-sm:p-2 sm:overflow-y-auto sm:[scrollbar-gutter:stable]"
+          className="relative min-h-0 flex-1 p-3 max-sm:p-2 not-low:sm:overflow-y-auto not-low:sm:[scrollbar-gutter:stable]"
         >
           <TabsContent value="cards" className="grid gap-4 outline-none">
             {total === 0 && !slot ? (

@@ -850,7 +850,7 @@ async fn a_deck_read_too_late_stays_off_the_seat_of_the_next_player(pool: PgPool
     let join = format!("/api/games/{game}/join");
     assert_eq!(bo.post(server.addr, &join, "{}").await.status, 200);
 
-    let mut lock = pool.begin().await.unwrap();
+    let mut lock = mtg_db::begin(&pool).await.unwrap();
     sqlx::query("LOCK TABLE decks IN ACCESS EXCLUSIVE MODE")
         .execute(&mut *lock)
         .await

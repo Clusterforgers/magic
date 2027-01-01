@@ -1,25 +1,11 @@
 /** Words for where the game is: the turn banner, who has priority, what the game waits for, and mulligan progress. */
+import { STEP_LABEL } from './stepLabel'
 import type { PlayState } from '@/play/store'
 import type { DecisionKind, MulliganStatus, PlayerId, PriorityView, Stage, Step } from '@/protocol/generated'
 
 type Names = (seat: PlayerId) => string
 
-/** Each step as a player says it. */
-export const STEP_LABEL: Record<Step, string> = {
-  Untap: 'Untap',
-  Upkeep: 'Upkeep',
-  Draw: 'Draw',
-  Main1: 'Precombat main',
-  BeginCombat: 'Beginning of combat',
-  DeclareAttackers: 'Declare attackers',
-  DeclareBlockers: 'Declare blockers',
-  FirstStrikeDamage: 'First-strike damage',
-  CombatDamage: 'Combat damage',
-  EndCombat: 'End of combat',
-  Main2: 'Postcombat main',
-  End: 'End step',
-  Cleanup: 'Cleanup',
-}
+export { STEP_LABEL }
 
 /** The name of a decision kind, which the wire spells as the one key of an object. */
 export type DecisionName = DecisionKind extends infer Kind
@@ -240,7 +226,7 @@ export function describeMulligan(status: MulliganStatus, mulligans: number): str
 
 /**
  * What a seat is doing in the opening hands, in a few words for the line that lists every seat: "deciding",
- * "kept", "deciding · 1 mulligan taken", or "declares after Team 1" while a team that shares its turns waits for the
+ * "kept", "deciding · 1 mulligan taken", or "decides after Team 1" while a team that shares its turns waits for the
  * team ahead (`after`). Only what the table view says publicly: the status and the mulligans taken.
  */
 export function describeOpening(
@@ -249,7 +235,7 @@ export function describeOpening(
   after: string | null = null,
 ): string {
   const taken = mulligans === 0 ? '' : ` · ${mulligans} ${mulligans === 1 ? 'mulligan' : 'mulligans'} taken`
-  if (status === 'Deciding' && after !== null) return `declares after ${after}${taken}`
+  if (status === 'Deciding' && after !== null) return `decides after ${after}${taken}`
   if (typeof status !== 'string') return `kept, bottoming ${status.Bottoming}${taken}`
   switch (status) {
     case 'NeedsHand':

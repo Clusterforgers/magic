@@ -61,6 +61,11 @@ mana_cost: ManaCost | null,
  */
 cost_now?: ManaCost, 
 /**
+ * What each half of a split card costs its owner now, in card order: a half is cast and never the card as a whole,
+ * whose `mana_cost` is both together (CR 709.4b); left out for a half in use and for any other card.
+ */
+halves?: Array<ManaCost>, 
+/**
  * Printed supertypes.
  */
 supertypes: Array<Supertype>, 

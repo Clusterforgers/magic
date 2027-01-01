@@ -1,4 +1,4 @@
-// Goal: a batch's public reveals and rolls become moments for every seat (a look or a hidden event never does, nor what the viewer holds in hand), a reveal is sized to the window, and a roll's faces end on the result.
+// Goal: a batch's public reveals and rolls become moments for every seat (a look or a hidden event never does, nor what the viewer holds in hand or was just asked about), a reveal is sized to the window, and a roll's faces end on the result.
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
 import type { ObjectView, Zone } from '@/protocol/generated'
@@ -73,6 +73,23 @@ describe('momentsOf', () => {
       shown,
     )
     expect(momentsOf({ entries: [logged], nameOf, viewer })).toHaveLength(count)
+  })
+
+  it.each([
+    ['their own, just asked about', 0, [0, 1], 0],
+    ['their own, one of them not asked about', 0, [0], 1],
+    ['their own, never asked about', 0, undefined, 1],
+    ["another's, though asked about", 1, [0, 1], 1],
+  ] as const)('a reveal of cards from a library, %s', (_, player, asked, count) => {
+    const shown = [0, 1].map((id): ObjectView => ({ ...card, id, zone: { Library: player } }))
+    const logged = entry(1, { Public: { Revealed: { player, cards: [0, 1] } } }, shown)
+    const moments = momentsOf({
+      entries: [logged],
+      nameOf,
+      viewer: 0,
+      ...(asked === undefined ? {} : { asked: new Set(asked) }),
+    })
+    expect(moments).toHaveLength(count)
   })
 
   it.each([

@@ -26,6 +26,9 @@ impl Running {
             clock_kept: self.clock_kept,
             stepped: self.stepped,
             told_deciding: self.told_deciding.clone(),
+            here: self.here.clone(),
+            told_wait: self.told_wait,
+            told_held: self.told_held.clone(),
             public_lists: self.public_lists.clone(),
             same: self.same.clone(),
         }

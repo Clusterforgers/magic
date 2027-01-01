@@ -342,10 +342,10 @@ describe('attacks being chosen', () => {
     expect(after.d).not.toBe(before.d)
   })
 
-  it('draws every attacker with "Attack with all", as one bundle for a crowd, and none after Clear', async () => {
+  it('draws every attacker with "Choose all attackers", as one bundle for a crowd, and none after Clear', async () => {
     const t = attack()
     expect(t.attackers.length).toBeGreaterThan(BUNDLE_OVER)
-    await t.user.click(screen.getByRole('button', { name: 'Attack with all' }))
+    await t.user.click(screen.getByRole('button', { name: 'Choose all attackers' }))
     expect(t.pending().map((line) => line.key)).toEqual(['pending-bundle:0>seat:1'])
     expect(t.overlay()?.querySelector('[data-layer="lines"] [data-count]')?.getAttribute('data-count')).toBe(
       String(t.attackers.length),

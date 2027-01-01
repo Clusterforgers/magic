@@ -1,5 +1,5 @@
 //! Goal: cards that enter attached to a chosen object or player, at 2 to 4 seats: an Equipment that enters attached to a
-//! creature its controller chooses (or none), a creature that returns as an Aura on a Forest whose granted static gives
+//! creature its controller chooses (none is no answer), a creature that returns as an Aura on a Forest whose granted static gives
 //! the Forest mana abilities in turn, a creature that returns transformed as a Curse on an opponent, and an Aura of
 //! opponents that moves to a player who attacks you, and the Auras and Equipment of a dead creature put onto another
 //! (Cass); each log replays to the live state.
@@ -19,8 +19,7 @@ use rstest::rstest;
 use crate::common::copying::{replays, settle};
 use crate::common::{names, on_battlefield, pid};
 
-/// Answers the questions of the stack until it is empty: the host question of an entering Equipment by `host` (none
-/// when `None`), a may by `yes`, and every other question passively.
+/// Answers the questions of the stack until it is empty: the host question of an entering Equipment by `host`, a may by `yes`, and every other question passively.
 fn resolve_all(driver: &mut Driver, host: Option<&str>, yes: bool) -> Result<bool, ScriptError> {
     let mut asked = false;
     for _ in 0..200 {
@@ -28,7 +27,7 @@ fn resolve_all(driver: &mut Driver, host: Option<&str>, yes: bool) -> Result<boo
         match &decision.kind {
             DecisionKind::Priority(_) if driver.state().stack().is_empty() => return Ok(asked),
             DecisionKind::ChooseCards(options)
-                if options.text.starts_with("You may choose a creature") =>
+                if options.text.starts_with("Choose a creature for it") =>
             {
                 asked = true;
                 assert_eq!(decision.player, pid(0));
@@ -36,6 +35,7 @@ fn resolve_all(driver: &mut Driver, host: Option<&str>, yes: bool) -> Result<boo
                 if let Some(id) = chosen {
                     assert!(options.from.contains(&id));
                 }
+                assert_eq!((options.min, options.max), (1, 1));
                 assert!(options.from.iter().all(|id| {
                     driver
                         .state()
@@ -71,7 +71,6 @@ fn host_of(driver: &Driver, name: &str) -> Option<mtg_core::ids::ObjectId> {
 #[rstest]
 #[case::onto_my_creature(&["Mine"], Some("Mine"), true)]
 #[case::onto_the_second_of_two(&["Mine", "Other"], Some("Other"), true)]
-#[case::declined(&["Mine"], None, true)]
 #[case::with_no_creature_nothing_is_asked(&[], None, false)]
 fn an_equipment_enters_attached_to_a_chosen_creature(
     #[values(2, 3, 4)] seats: usize,
@@ -98,6 +97,34 @@ fn an_equipment_enters_attached_to_a_chosen_creature(
         assert_eq!(characteristics(driver.state(), id).unwrap().power, Some(3));
     }
     replays(&driver, &setup);
+    Ok(())
+}
+
+#[test]
+fn no_host_is_no_answer_beside_a_creature() -> Result<(), ScriptError> {
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(1, 0, Step::Main1)
+            .hand(0, [card("Grifter's Blade").unwrap()])
+            .battlefield(
+                0,
+                [
+                    ready(mountain()),
+                    ready(mountain()),
+                    ready(mountain()),
+                    ready(free_creature("Mine", 2, 2)),
+                ],
+            ),
+    )?;
+    driver.cast("Grifter's Blade")?;
+    while !matches!(driver.decision()?.kind, DecisionKind::ChooseCards(_)) {
+        driver.answer_passively()?;
+    }
+    assert!(
+        driver
+            .answer(Answer::ChooseCards(CardsChoice(Vec::new())))
+            .is_err()
+    );
     Ok(())
 }
 

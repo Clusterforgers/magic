@@ -85,6 +85,8 @@ pass
 pass
 pass
 ask choose-replacement 2
+asks "result":"Deal 10 damage."
+asks "result":"Deal 12 damage."
 replace 0
 ask choose-replacement 0
 
@@ -169,5 +171,7 @@ pass
 pass
 pass
 ask choose-replacement 2
+asks "result":"Deal 6 damage."
+asks "result":"Deal 8 damage."
 replace 0
 ask choose-replacement 0

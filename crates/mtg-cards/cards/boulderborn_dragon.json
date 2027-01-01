@@ -1,0 +1,21 @@
+{
+  "oracle_id": "1654cab1-0697-4547-b1fe-2d0a61385199",
+  "name": "Boulderborn Dragon",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Boulderborn Dragon",
+      "oracle_fingerprint": "834df30df4e14a511816abd52707eed5",
+      "abilities": [
+        { "Keyword": "Flying" },
+        { "Keyword": "Vigilance" },
+        {
+          "Triggered": {
+            "when": { "Attacks": { "what": ["This"] } },
+            "effects": [{ "Surveil": {} }]
+          }
+        }
+      ]
+    }
+  ]
+}

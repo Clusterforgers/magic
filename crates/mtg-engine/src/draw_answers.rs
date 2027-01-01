@@ -1,27 +1,34 @@
-//! Draw answers: whether all a player could answer with is a card-draw ability of their board that waits without loss, or
+//! Draw answers: whether all a player could answer with is an ability that brings them cards and waits without loss, or
 //! an ability that would change nothing.
+//!
+//! What draws, scries, takes a card from the top of the library or fetches a land into the hand or tapped onto the
+//! battlefield gives the same later: such an ability of a permanent waits, until right before its player's next turn
+//! ([`can_prepare`]). A card that is cycled does not: nobody else may learn that it is held, so no later stop could be kept for it. A land that comes tapped answers nothing now; where a permanent of the player reads lands, it may.
 //!
 //! A Clue or a Mind Stone draws the same card before and after another seat's spell, so the server need not stop its
 //! controller for it. The question stays wherever waiting loses something: [`only_waits`] plays the top object of
 //! the stack out on a copy of the state (the engine's own resolution, as the stack forecast does) and says no when one of
 //! the abilities is gone or cannot be used after it (its source destroyed, exiled, tapped or taken, its mana gone, its
-//! activation forbidden, its controller out of the game) and when the public state does not decide what the object does. It
-//! never reads a hidden card. An attack of another seat is judged alike: the damage of the attackers as they stand is
+//! activation forbidden, its controller out of the game) and when the public state does not decide what the object does,
+//! unless its rules handle its controller's own cards and life alone (`own_affairs.rs`: another player's scry, draw or
+//! search). It never reads a hidden card. An attack of another seat is judged alike: the damage of the attackers as they stand is
 //! played out, and the seat is asked when it would lose the draw or the game to it.
 //!
-//! An ability that matters in combat alone waits like a draw while another seat's object is on the stack in a main phase
-//! (`combat_answers.rs`).
+//! An ability that matters in combat alone waits like a draw while another seat's object is on the stack in a main phase,
+//! an upkeep, a draw step or an end step (`combat_answers.rs`).
 //!
 //! An ability that puts counters on, destroys or changes each of a set of objects ("each green creature that entered this turn")
 //! does nothing while no object is in the set, whatever happens next: used now it would resolve first and find none. It
-//! never keeps the question ([`does_nothing`]).
+//! never keeps the question. Nor does one that does something only if a number of the table is reached that is not now (a
+//! hideaway land whose damage was not dealt) ([`does_nothing`]).
 
 use mtg_cards::ability::{Ability, Activators, Timing};
 use mtg_cards::cost::CostItem;
-use mtg_cards::effect::Effect;
+use mtg_cards::effect::{Destination, Effect};
 use mtg_cards::modify::Modification;
-use mtg_cards::refs::{Pred, Ref, Selector};
-use mtg_cards::value::Amount;
+use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
+use mtg_cards::value::{Amount, Condition, CounterKind};
+use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 
 use crate::abilities::AbilityRef;
@@ -30,15 +37,16 @@ use crate::characteristics::{characteristics, controller_of_object};
 use crate::combat_answers;
 use crate::decision::PriorityOptions;
 use crate::forecast;
+use crate::own_affairs;
 use crate::priority::abilities_now;
 use crate::resolve::Scope;
 use crate::stack_forecast;
 use crate::state::GameState;
 use crate::zones::Zone;
 
-/// Whether everything `player` can do now does nothing, draws cards or matters in combat alone, with abilities of their own
-/// permanents, those that do something all still there to use once the object on top of the stack has resolved or, with none, once the damage of the
-/// declared attackers has been dealt.
+/// Whether everything `player` can do now does nothing, brings them cards or matters in combat alone, with abilities of their
+/// own permanents, those that do something all still there to use once the object on top of the stack has resolved or, with
+/// none, once the damage of the declared attackers has been dealt.
 pub fn only_waits(state: &GameState, player: PlayerId, options: &PriorityOptions) -> bool {
     if !only_abilities(options) {
         return false;
@@ -66,7 +74,8 @@ pub fn only_waits(state: &GameState, player: PlayerId, options: &PriorityOptions
         stack_forecast::after_top(state)
     };
     let Some(after) = after else {
-        return false;
+        // A scry or a search has no outcome to read, and takes nothing from anybody else.
+        return own_affairs::top_is_own_affair(state, player);
     };
     let (later, _) = abilities_now(&after, player);
     after.is_alive(player) && useful.iter().all(|ability| later.contains(ability))
@@ -75,6 +84,18 @@ pub fn only_waits(state: &GameState, player: PlayerId, options: &PriorityOptions
 /// Whether `player` can draw a card now with an ability of a permanent they control.
 pub fn can_draw(state: &GameState, player: PlayerId, options: &PriorityOptions) -> bool {
     answers(state, options).any(|ability| draws(state, player, ability))
+}
+
+/// Whether an ability of a permanent of `player` could now fetch a land, or look at the library, for them: what is worth
+/// most right before their own turn, since the land and the source then untap. Everybody sees that it is so.
+pub fn can_prepare(state: &GameState, player: PlayerId, options: &PriorityOptions) -> bool {
+    answers(state, options).any(|ability| {
+        draws(state, player, ability)
+            && ability_reader::ability(state, ability).is_some_and(|rules| {
+                matches!(&*rules, Ability::Activated { effects, .. }
+                    if effects.iter().any(|effect| !matches!(effect, Effect::Draw { .. })))
+            })
+    })
 }
 
 /// Whether the player can do something now and nothing of it but use abilities.
@@ -104,15 +125,14 @@ fn answers(state: &GameState, options: &PriorityOptions) -> impl Iterator<Item =
         .filter(|ability| !crate::payment_mana(state, *ability))
 }
 
-/// Whether `ability` belongs to a permanent of `player` and does nothing but draw them cards.
+/// Whether `ability` belongs to a permanent of `player` and does nothing but bring them cards.
 fn draws(state: &GameState, player: PlayerId, ability: AbilityRef) -> bool {
-    state.object(ability.object).is_some_and(|object| {
-        object.zone() == Zone::Battlefield && controller_of_object(state, object) == player
-    }) && ability_reader::ability(state, ability).is_some_and(|rules| only_draws_cards(&rules))
-}
-
-/// Whether `rules` only draws its controller cards, for mana, `{T}`, life beside `{T}` or its own permanent.
-fn only_draws_cards(rules: &Ability) -> bool {
+    let Some(object) = state.object(ability.object) else {
+        return false;
+    };
+    let Some(rules) = ability_reader::ability(state, ability) else {
+        return false;
+    };
     let Ability::Activated {
         cost,
         timing: Timing::Instant,
@@ -120,23 +140,142 @@ fn only_draws_cards(rules: &Ability) -> bool {
         targets,
         effects,
         ..
-    } = rules
+    } = &*rules
     else {
         return false;
     };
+    object.zone() == Zone::Battlefield
+        && controller_of_object(state, object) == player
+        && waits_to_be_paid(cost)
+        && targets.is_empty()
+        && brings_cards(effects)
+        && (!fetches(effects) || !hears(state, player, &["Land", "Search", "Shuffle"]))
+}
+
+/// Whether `cost` is mana, `{T}`, counters of no use elsewhere, life beside `{T}` or the source itself.
+fn waits_to_be_paid(cost: &mtg_cards::cost::Cost) -> bool {
     let taps = cost.0.contains(&CostItem::Tap);
-    let plain = cost.0.iter().all(|item| match item {
+    cost.0.iter().all(|item| match item {
         CostItem::Mana(_) | CostItem::Tap | CostItem::SacrificeSelf => true,
         // Life for any number of cards is a real answer; life for one card a turn is not.
         CostItem::PayLife(_) => taps,
+        CostItem::PutCounters { counter, .. }
+        | CostItem::RemoveCounters {
+            counter: Some(counter),
+            from: None,
+            ..
+        } => {
+            taps && !matches!(
+                counter,
+                CounterKind::PlusOnePlusOne | CounterKind::MinusOneMinusOne
+            )
+        }
         _ => false,
-    });
-    plain
-        && targets.is_empty()
-        && !effects.is_empty()
-        && effects
-            .iter()
-            .all(|effect| matches!(effect, Effect::Draw { who, .. } if who.is_you()))
+    })
+}
+
+/// Whether `effects` do nothing but bring their controller cards of their own library, or look at it and order it.
+fn brings_cards(effects: &[Effect]) -> bool {
+    let found = |what: &Ref| match what {
+        Ref::Bound(_) => true,
+        Ref::Union(all) => all.iter().all(|one| matches!(one, Ref::Bound(_))),
+        _ => false,
+    };
+    let of_the_top = |from: &Ref| match from {
+        Ref::Bound(_) => true,
+        Ref::Each(selector) => {
+            selector.0.contains(&Pred::In(ZoneKind::Library))
+                && selector
+                    .0
+                    .iter()
+                    .any(|pred| matches!(pred, Pred::Is(Ref::Bound(_))))
+        }
+        _ => false,
+    };
+    let every = |effect: &Effect| match effect {
+        Effect::Draw { who, .. } | Effect::Scry { who, .. } | Effect::LookAtTop { who, .. } => {
+            who.is_you()
+        }
+        Effect::Surveil { who, .. } | Effect::Shuffle { who } => who.is_you(),
+        Effect::Choose { who, from, .. } => who.is_you() && of_the_top(from),
+        Effect::Reveal { what } => found(what),
+        Effect::Search {
+            who,
+            of: None,
+            zone: ZoneKind::Library,
+            also,
+            filter,
+            ..
+        } => who.is_you() && also.is_empty() && finds_lands(filter),
+        Effect::Move { what, to, .. } => {
+            found(what)
+                && match to {
+                    Destination::Hand | Destination::Library { .. } => true,
+                    // Tapped it answers nothing now; it is a land, as only lands are searched for.
+                    Destination::Battlefield {
+                        tapped: true,
+                        under: None,
+                        transformed: false,
+                        counters,
+                    } => counters.is_empty() && fetches(effects),
+                    _ => false,
+                }
+        }
+        _ => false,
+    };
+    let acts = |effect: &Effect| {
+        matches!(
+            effect,
+            Effect::Draw { .. }
+                | Effect::Scry { .. }
+                | Effect::Surveil { .. }
+                | Effect::LookAtTop { .. }
+                | Effect::Search { .. }
+        )
+    };
+    // A search beside a look could put what is no land onto the battlefield.
+    let looks = effects
+        .iter()
+        .any(|effect| matches!(effect, Effect::LookAtTop { .. }));
+    effects.iter().any(acts) && effects.iter().all(every) && !(looks && fetches(effects))
+}
+
+/// Whether one of `effects` searches.
+fn fetches(effects: &[Effect]) -> bool {
+    effects
+        .iter()
+        .any(|effect| matches!(effect, Effect::Search { .. }))
+}
+
+/// Whether only lands meet `filter`.
+pub(crate) fn finds_lands(filter: &Selector) -> bool {
+    const LANDS: [&str; 5] = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
+    let basic = |pred: &Pred| match pred {
+        Pred::Type(CardType::Land) => true,
+        Pred::Subtype(subtype) => LANDS.contains(&subtype.0.as_str()),
+        _ => false,
+    };
+    filter.0.iter().any(|pred| match pred {
+        Pred::AnyOf(ways) => !ways.is_empty() && ways.iter().all(basic),
+        other => basic(other),
+    })
+}
+
+/// Whether the rules of a permanent of `player` name one of `words` elsewhere than in what they cost or fetch: a trigger that
+/// hears it, a static ability that counts it. In doubt they do.
+fn hears(state: &GameState, player: PlayerId, words: &[&str]) -> bool {
+    state.zone(Zone::Battlefield).iter().any(|id| {
+        state
+            .object(*id)
+            .is_some_and(|object| controller_of_object(state, object) == player)
+            && ability_reader::abilities_of(state, *id)
+                .iter()
+                .filter(|(_, rules)| !matches!(&**rules, Ability::Activated { .. }))
+                .any(|(_, rules)| {
+                    serde_json::to_string(&**rules)
+                        .map_or(true, |text| words.iter().any(|word| text.contains(word)))
+                })
+    })
 }
 
 /// Whether `ability` is one of a permanent of `player`, for mana and `{T}` alone, whose every effect destroys, puts counters
@@ -180,6 +319,11 @@ fn does_nothing(state: &GameState, player: PlayerId, ability: AbilityRef) -> boo
         && effects.iter().all(|effect| match effect {
             Effect::PutCounters { on, .. } => finds_none(on),
             Effect::Destroy { what, .. } => finds_none(what),
+            Effect::If {
+                condition,
+                then: _,
+                otherwise,
+            } => otherwise.is_empty() && falls_short(&scope, condition),
             // Any other change can bind objects that come later ("creatures can't block this turn", CR 611.2c).
             Effect::Continuous { affected, mods, .. } => {
                 finds_none(affected)
@@ -192,6 +336,18 @@ fn does_nothing(state: &GameState, player: PlayerId, ability: AbilityRef) -> boo
             }
             _ => false,
         })
+}
+
+/// Whether `condition` holds a number of the table or of the turn against a fixed one, and is not met now.
+fn falls_short(scope: &Scope<'_>, condition: &Condition) -> bool {
+    matches!(
+        condition,
+        Condition::Compare {
+            left: Amount::Tallied { .. } | Amount::Total { .. } | Amount::Count(_),
+            right: Amount::Fixed(_),
+            ..
+        }
+    ) && scope.holds(condition).is_ok_and(|met| !met)
 }
 
 /// `selector` without what it compares with X: the objects it can find for any X ("each nonland permanent with mana

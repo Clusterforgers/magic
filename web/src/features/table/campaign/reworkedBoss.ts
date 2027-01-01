@@ -77,9 +77,12 @@ export function phaseCountdown(view: BossView): PhaseCountdown | null {
       ? undefined
       : `${phaseLabel(upcoming)} ${roundsWords(view.phase_in)}`
   if (current < 0) {
-    const label = countdown ?? phaseLabel(0)
+    const title = `${countdown ?? phaseLabel(0)}.`
+    // The pill holds some twenty letters; the title says the rest.
+    const label =
+      view.phase_in !== undefined && view.phase_in <= 1 ? `${phaseLabel(0)} this round` : title.slice(0, -1)
     const short = view.phase_in === undefined ? phaseLabel(0) : shortCountdown(0, view.phase_in)
-    return { label, begun: false, title: `${label}.`, short, named: 0 }
+    return { label, begun: false, title, short, named: 0 }
   }
   const now = phases[current]
   const label = now?.name ?? phaseLabel(current)

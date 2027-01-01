@@ -19,7 +19,12 @@
                 }
               },
               { "Reveal": { "what": { "Bound": "top" } } },
-              { "Rule": { "rule": { "RevealTop": "You" }, "duration": "UntilEndOfTurn" } },
+              {
+                "Rule": {
+                  "rule": { "RevealTop": "You" },
+                  "duration": { "R611WhileOnTop": { "Bound": "top" } }
+                }
+              },
               {
                 "Rule": {
                   "rule": {
@@ -33,7 +38,7 @@
                       }
                     }
                   },
-                  "duration": "UntilEndOfTurn"
+                  "duration": { "R611WhileOnTop": { "Bound": "top" } }
                 }
               }
             ]

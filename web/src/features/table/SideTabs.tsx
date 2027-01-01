@@ -114,7 +114,7 @@ function panelOf(tab: SideTab): ReactNode {
 /** The panel on show; `tie` names it by its tab. */
 function Panel({ tab, tie }: { tab: SideTab; tie: ComponentProps<'div'> }) {
   return (
-    <div key={tab} data-slot="tabs-content" {...tie} className={cn('min-h-0 flex-1', PANEL_CLASS[tab])}>
+    <div key={tab} data-slot="tabs-content" {...tie} className={cn('reads min-h-0 flex-1', PANEL_CLASS[tab])}>
       {panelOf(tab)}
     </div>
   )

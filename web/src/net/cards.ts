@@ -35,6 +35,10 @@ export const isCardsUnavailable = (error: unknown): boolean =>
 export interface CardQuery {
   /** Free text: the name contains it, or the rules text matches it (`q`). */
   text?: string
+  /** The card's own colours as letters of WUBRG, or `C` for none (`colors`), compared as `colorsMatch` says. */
+  colors?: string
+  /** `includes` them all (as without it), `exactly` them, or none beyond them, `within` (`colors_match`). */
+  colorsMatch?: 'includes' | 'exactly' | 'within'
   /** Colour identity as letters of WUBRG, or `C`: a card matches when its identity lies within them (`identity`). */
   identity?: string
   /** Words that must each appear in the type line (`type`). */
@@ -73,6 +77,8 @@ export function searchParams(query: CardQuery): URLSearchParams {
     if (text !== '') params.set(key, text)
   }
   put('q', query.text)
+  put('colors', query.colors)
+  if (query.colors !== undefined) put('colors_match', query.colorsMatch)
   put('identity', query.identity)
   put('type', query.type)
   put('cmc', query.manaValue)
@@ -91,7 +97,14 @@ function readPage(body: unknown): CardSearchPage | null {
     if (card === null) return null
     cards.push(card)
   }
-  return { cards, total: body.total, page: body.page, per_page: body.per_page }
+  const { suggestions } = body
+  return {
+    cards,
+    total: body.total,
+    page: body.page,
+    per_page: body.per_page,
+    ...(isListOf(suggestions, isText) ? { suggestions } : {}),
+  }
 }
 
 function readDetail(body: unknown): CardDetail | null {

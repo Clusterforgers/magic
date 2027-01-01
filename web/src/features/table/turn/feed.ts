@@ -21,6 +21,7 @@ import { commanderDamageLine } from '../commander'
 import { commanderHits } from '../commanderLog'
 import { eventContexts } from '../eventContext'
 import { describeEvent } from '../eventText'
+import { fighterOf } from '../fighter'
 import { speak, voiced } from '../speech'
 import type { EventNames } from '../eventText'
 import { batchBetween } from '../fx/batch'
@@ -268,6 +269,10 @@ export function deriveFeed(
   const eventNames: EventNames = {
     seat: voiced(names, after.view.spectator === true ? null : viewer),
     card: (id) => after.objectsById[id]?.name ?? before.objectsById[id]?.name ?? 'a card',
+    fighter: fighterOf(
+      after.view.house_rules?.teams,
+      (id) => after.objectsById[id] ?? before.objectsById[id],
+    ),
     fall: (seat) => after.view.players.find((player) => player.seat === seat)?.fall,
   }
   const hosts = hostsBefore(events, before.objectsById)

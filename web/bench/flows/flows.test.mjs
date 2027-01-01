@@ -42,3 +42,13 @@ test.each(FLOWS.map((flow) => [flow.id, flow]))('%s is whole', (_, flow) => {
   if (flow.table === undefined) expect(flow.path).toMatch(/^\//)
   else expect(order(flow.table).cards.length).toBeGreaterThan(0)
 })
+
+test('a payment made at once spares each way it is told of a press', () => {
+  const spared = TABLE.flatMap(({ id, ways = [] }) =>
+    ways.flatMap((way, at) =>
+      way.name === 'the payment made at once' ? [[id, ways[at - 1].steps.length - way.steps.length]] : [],
+    ),
+  )
+  expect(spared.length).toBeGreaterThan(20)
+  expect(spared.filter(([, presses]) => presses < 1)).toEqual([])
+})

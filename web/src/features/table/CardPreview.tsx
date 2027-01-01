@@ -14,7 +14,7 @@ import { BY_HAND_TITLE } from '@/lib/byHand'
 import { READ_IT, UNVERIFIED_MEANING } from '@/lib/toRead'
 import { cn } from '@/lib/utils'
 import type { ObjectId, ObjectView } from '@/protocol/generated'
-import { costPips, costText, typeLine } from './cardModel'
+import { costPips, costText, pricePips, typeLine } from './cardModel'
 import { keywordNotes, manaSaid, rulesOf, stateFacts } from './inspect'
 import { makersOf, tapsFor } from './manaMade'
 import { ManaPips } from './ManaPips'
@@ -62,6 +62,7 @@ import { doorWord, roomTitle } from './rooms'
 import { AutoPassButton } from './AutoPassButton'
 import { isStacked, shownObject, stackSummary } from './stackPreview'
 import { useStackEntries, useTargetNamer } from './useStackEntries'
+import { TEXT_SIZES, useTextSize } from './textSize'
 import { useLinks } from './useLinks'
 import { CustomPreviewBody } from './campaign/CustomPreview'
 import { emblemCard, emblemShown } from './campaign/customCards'
@@ -261,6 +262,8 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
   const signedIn = useAuth((state) => state.status === 'signed-in')
   const { CardAction } = useContext(TableOptionsContext)
   const clear = useKeepClear()
+  const size = useTextSize()
+  const factor = TEXT_SIZES.find(({ value }) => value === size)?.factor ?? 1
   const fit = usePreviewFit(target, clear, fitRoom)
   const { faces, own, flips } = usePreviewFaces(object)
   const [turned, setTurned] = useState<number | null>(null)
@@ -292,6 +295,7 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
   const { dock, beside } = fit
   const wide = (fit.info ?? 0) > 0
   const doors = links.doors
+  const price = pricePips({ mana_cost: object.mana_cost, ...(object.halves && { halves: object.halves }) })
   const mana = other ? null : tapsFor(object)
   // An ability on the stack is told by its summary; the card drawn is its source, whose other rules stay out.
   const ability = held.kind === 'Ability'
@@ -357,7 +361,8 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
     fit,
     [...(reason === undefined ? [] : [reason]), ...room.lines, ...lines, ...below],
     window.innerWidth,
-    room.px + (below.length === 0 ? 0 : HEAD_PX),
+    room.px + (below.length === 0 ? 0 : HEAD_PX * factor),
+    factor,
   )
   const tileRow = (
     <HoldTiles holds={tiles} shown={pinned ? large : null} onShow={pinned ? setLarge : undefined} />
@@ -416,7 +421,7 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
         aria-label={wide ? 'Card details' : undefined}
         role={wide ? 'region' : undefined}
         className={cn(
-          'grid grid-cols-[minmax(0,1fr)] content-start gap-2.5 text-sm [overflow-wrap:anywhere]',
+          'reads grid grid-cols-[minmax(0,1fr)] content-start gap-2.5 text-sm [overflow-wrap:anywhere]',
           wide
             ? 'min-w-0 flex-1 overflow-y-auto pe-1 outline-none focus-visible:ring-2 focus-visible:ring-ring'
             : null,
@@ -445,11 +450,13 @@ function PreviewPanel({ target, room: fitRoom, held, object, sourceObject, onRea
               {other ? (face?.type_line ?? '') : typeLine(object)}
             </p>
           </div>
-          {object.mana_cost === null || other ? null : (
+          {price === null || other ? null : (
             <span data-slot="preview-cost" className="mt-0.5 shrink-0">
-              <span className="sr-only">Mana cost: {costText(object.mana_cost)}</span>
+              <span className="sr-only">
+                Mana cost: {price.map((pip) => (pip.symbol === '/' ? ' or ' : `{${pip.symbol}}`)).join('')}
+              </span>
               <ManaPips
-                pips={costPips(object.mana_cost)}
+                pips={price}
                 sizeClass="size-4.5 text-xs"
                 label="Mana cost"
                 className="[&]:inline-flex"

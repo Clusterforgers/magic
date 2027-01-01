@@ -17,13 +17,8 @@
 /* A window too low for a page with a list that scrolls inside it: a phone on its side, a desktop zoomed to 200 %. */
 @custom-variant low (@media ((max-height: 560px) or ((max-width: 639px) and (max-height: 700px))));
 
-@theme inline {
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
-  --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
-
-  --spacing: 0.25rem;
-
+/* The type scale, apart from the tokens below: its values stay variables, so `.reads` can grow them. */
+@theme {
   --text-label: 0.6875rem;
   --text-label--line-height: 1rem;
   --text-xs: 0.75rem;
@@ -40,6 +35,14 @@
   --text-4xl--line-height: 2.5rem;
   --text-display: clamp(2rem, 4vw, 3rem);
   --text-display--line-height: 1.1;
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-display: 'Cinzel Variable', ui-serif, Georgia, serif;
+
+  --spacing: 0.25rem;
 
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
@@ -636,4 +639,24 @@
   content: attr(data-by);
   font-size: 12px;
   line-height: 16px;
+}
+
+/* What is read at the table (card preview, side panel, log) in the viewer's text size (`features/table/textSize.ts`). */
+:root[data-text-size='large'] .reads {
+  --reads: 1.2;
+}
+:root[data-text-size='largest'] .reads {
+  --reads: 1.4;
+}
+:root[data-text-size] .reads {
+  --text-label: calc(0.6875rem * var(--reads));
+  --text-label--line-height: calc(1rem * var(--reads));
+  --text-xs: calc(0.75rem * var(--reads));
+  --text-xs--line-height: calc(1rem * var(--reads));
+  --text-sm: calc(0.875rem * var(--reads));
+  --text-sm--line-height: calc(1.25rem * var(--reads));
+  --text-base: calc(1rem * var(--reads));
+  --text-base--line-height: calc(1.5rem * var(--reads));
+  --text-lg: calc(1.125rem * var(--reads));
+  --text-lg--line-height: calc(1.75rem * var(--reads));
 }

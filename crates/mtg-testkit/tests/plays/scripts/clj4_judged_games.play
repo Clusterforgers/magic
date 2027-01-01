@@ -1,0 +1,152 @@
+=== Crystalline Crawler: a payment takes a counter for each mana it needs
+players 2
+bf 0 Crystalline Crawler !p3; Plains
+hand 0 Serra Angel; Wrath of God
+do
+cast Wrath of God
+settle
+count 0 Crystalline Crawler 0
+=== Crystalline Crawler: no more mana than it has counters
+players 2
+bf 0 Crystalline Crawler !p2; Plains
+hand 0 Wrath of God
+do
+refuse cast Wrath of God
+=== Pentad Prism: both counters pay for one spell
+players 2
+bf 0 Pentad Prism !c2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+on Pentad Prism charge 0
+=== Treasonous Ogre: the life for three mana is paid three times
+players 2
+bf 0 Treasonous Ogre
+hand 0 Ball Lightning
+do
+cast Ball Lightning
+settle
+life 0 11
+=== Wheel and Deal: the players discard and draw in turn order, whatever order they were chosen in
+players 4
+bf 0 Island*4; Nekusar, the Mindrazer
+hand 0 Wheel and Deal
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+cast Wheel and Deal > p3; p1
+resolve
+asks "triggers":[{"ability":1,"player":1
+=== Nekusar, the Mindrazer: its triggers for two players are its controller's to order
+players 3
+bf 0 Nekusar, the Mindrazer; Swamp*2; Island*3
+hand 0 Prosperity
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Prosperity
+num 2
+resolve
+ask order-triggers 0
+=== Nekusar, the Mindrazer: its triggers for one player do the same in any order
+players 2
+bf 0 Nekusar, the Mindrazer; Island*3
+hand 0 Prosperity
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Prosperity
+num 2
+resolve
+ask priority 0
+=== Citadel of Pain: each teammate takes damage for their own untapped lands
+players 4
+teams two_headed_giant
+at 5 0 Main2
+bf 2 Citadel of Pain
+bf 0 Island*3
+bf 1 Island*1
+life 0 30
+do
+until End
+ask order-triggers 2
+order
+resolve
+resolve
+life 0 26
+=== Lake of the Dead: the Swamp it sacrifices makes its mana first
+players 2
+bf 0 Lake of the Dead; Swamp
+hand 0 Gray Merchant of Asphodel
+do
+cast Gray Merchant of Asphodel
+settle
+count 0 Swamp 0
+count 0 Gray Merchant of Asphodel 1
+=== Lake of the Dead: the Swamp makes mana once
+players 2
+bf 0 Lake of the Dead; Swamp
+hand 0 Massacre Wurm
+do
+refuse cast Massacre Wurm
+=== Tavern Scoundrel: the only source of its {1} is not there to sacrifice
+players 2
+bf 0 Tavern Scoundrel; Lotus Petal; Grizzly Bears; Serra Angel
+do
+act Tavern Scoundrel
+refuse cards Lotus Petal
+cards Serra Angel
+settle
+count 0 Lotus Petal 0
+count 0 Serra Angel 0
+=== Tavern Scoundrel: with other mana anything may be sacrificed
+players 2
+bf 0 Tavern Scoundrel; Lotus Petal; Grizzly Bears; Island
+do
+act Tavern Scoundrel
+cards Lotus Petal
+settle
+count 0 Lotus Petal 0
+count 0 Grizzly Bears 1
+=== Mana Bloom: an ability used once a turn pays for one mana, whatever it has counters for
+players 2
+bf 0 Mana Bloom !c3
+hand 0 Grizzly Bears
+do
+refuse cast Grizzly Bears
+=== Noetic Scales: the creatures of each teammate are held against their own hand
+players 4
+teams two_headed_giant
+at 4 3 End
+bf 2 Noetic Scales
+bf 1 Grizzly Bears*2
+hand 0 Island*3
+hand 1 Island
+lib 0 Island*9
+lib 1 Island*9
+do
+until 5.Upkeep
+order
+resolve
+resolve
+count 1 Grizzly Bears 0
+size hand 1 3
+=== Well of Ideas: each other player draws in the draw step their team shares
+players 4
+teams two_headed_giant
+at 4 3 End
+bf 2 Well of Ideas
+lib 0 Island*9
+lib 1 Island*9
+do
+until 5.Draw
+ask order-triggers 2
+order
+resolve
+resolve
+size hand 0 2
+size hand 1 2

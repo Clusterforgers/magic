@@ -134,6 +134,11 @@ const STOPS: readonly Stop[] = [
   crowded('4 seats, counters and marks on every player', `${PRIORITY}&counters=1&doing=1`),
   table('4 seats, cards that hold something', `${PRIORITY}&holds=1&states=1`),
   table('4 seats, a crowded stack', 'seats=4&crowd=1'),
+  table('4 seats, an ability of a player off a phone', 'seats=4&far=1&prompt=priority'),
+  {
+    ...table('6 seats, an ability of a player off a phone, watched', 'seats=6&far=1&watch=1'),
+    ready: '[data-slot="watching"]',
+  },
   table('4 seats, the whole of a crowded stack open', 'seats=4&crowd=1', {
     press: '[role="tab"]:has-text("Stack"), button[aria-label^="Commands, log, chat and stack"]',
     shows: '[data-slot="stack-group"] button[aria-expanded]',

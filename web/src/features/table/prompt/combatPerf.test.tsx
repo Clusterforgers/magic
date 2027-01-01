@@ -108,7 +108,7 @@ describe('an attack decision at a table of 12 seats', () => {
     const { send, user } = mount()
     send(attack(5))
     reset()
-    await user.click(screen.getByRole('button', { name: 'Attack with all' }))
+    await user.click(screen.getByRole('button', { name: 'Choose all attackers' }))
     expect(new Set(probe.faces.keys())).toEqual(new Set([m1, m2, m3]))
     expect(battlefieldRows()).toEqual([])
   })
@@ -131,11 +131,16 @@ describe('an attack decision at a table of 12 seats', () => {
 describe('a block decision at a table of 12 seats', () => {
   beforeEach(reset)
 
-  it('redraws each of the viewer cards once when it arrives, and no other card and no row', () => {
+  it('redraws each of the viewer cards once when it arrives, the attackers they cannot block, and no other card and no row', () => {
     const { send } = mount()
     reset()
     send(block(5))
-    expect(new Set(probe.faces.keys())).toEqual(own)
+    // An attacker none of them can block says so.
+    const told = fixture.view.combat.attackers
+      .map(({ object }) => object)
+      .filter((id) => id !== t1 && id !== t2)
+    for (const id of own) expect(probe.faces.has(id)).toBe(true)
+    for (const id of probe.faces.keys()) expect(own.has(id) || told.includes(id)).toBe(true)
     for (const count of probe.faces.values()) expect(count).toBe(1)
     expect(battlefieldRows()).toEqual([])
   })

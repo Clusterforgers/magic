@@ -1,4 +1,4 @@
-//! Goal: the house rules a game was made with are stored in its recipe, so a restart brings the game back under them and it ends exactly as the same game played straight on an engine, a lobby read back from its recipe keeps them for the recipe it writes next, and a game made without rules stores a recipe that has no trace of them.
+//! Goal: the house rules a game was made with are stored in its recipe, so a restart brings the game back under them and it ends exactly as the same game played straight on an engine, a lobby read back from its recipe keeps them for the recipe it writes next, a game made without rules stores only that its deck lists are open, and a recipe without a word on them, stored before, resumes with hidden ones.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -69,7 +69,7 @@ fn some_rules() -> HouseRules {
         attack_range: Some(AttackRange::Neighbours),
         open_hands: Some(true),
         revealed_library_top: Some(true),
-        open_decks: Some(true),
+        open_decks: Some(false),
         team_hands: Some(false),
         opening_hand_smoothing: Some(true),
         mulligan_style: Some(MulliganStyle::Vancouver),
@@ -149,7 +149,7 @@ async fn a_game_made_under_house_rules_comes_back_under_them_and_ends_as_the_sam
                 "attack_range": "neighbours",
                 "open_hands": true,
                 "revealed_library_top": true,
-                "open_decks": true,
+                "open_decks": false,
                 "team_hands": false,
                 "opening_hand_smoothing": true,
                 "mulligan_style": "vancouver",
@@ -196,7 +196,7 @@ async fn a_game_made_under_house_rules_comes_back_under_them_and_ends_as_the_sam
 }
 
 #[sqlx::test(migrations = false)]
-async fn a_game_made_without_rules_stores_a_recipe_without_them(pool: PgPool) {
+async fn a_game_made_without_rules_stores_only_that_its_deck_lists_are_open(pool: PgPool) {
     migrate(&pool).await.unwrap();
     let registry = Registry::with_database(&config(5), pool.clone());
     let created = registry.create(&requests(2)).await.unwrap();
@@ -207,8 +207,10 @@ async fn a_game_made_without_rules_stores_a_recipe_without_them(pool: PgPool) {
     let stored = record.unwrap().recipe;
     assert_eq!(
         stored.as_object().unwrap().keys().collect::<Vec<_>>(),
-        ["decks", "fingerprints", "format", "seed"]
+        ["decks", "fingerprints", "format", "house_rules", "seed"]
     );
+    // What a recipe without the word stands for is hidden lists, so a new one says that they are open.
+    assert_eq!(stored["house_rules"], json!({ "open_decks": true }));
 }
 
 #[sqlx::test(migrations = false)]
@@ -220,15 +222,23 @@ async fn a_recipe_stored_before_house_rules_existed_resumes_under_the_format(poo
     let game: GameId = created.id;
     drop(registry);
 
-    // The stored shape of a game made before the field existed is the shape of a game made without rules.
-    let before = GameRecords::new(pool.clone()).get(game).await.unwrap();
-    let stored = before.unwrap().recipe;
-    assert!(stored.get("house_rules").is_none());
-    let decoded: GameRecipe = serde_json::from_value(stored).unwrap();
-    assert!(decoded.house_rules.is_empty());
+    sqlx::query("UPDATE games SET recipe = recipe - 'house_rules' WHERE id = $1")
+        .bind(game.to_string().parse::<uuid::Uuid>().unwrap())
+        .execute(&pool)
+        .await
+        .unwrap();
 
     let registry = Registry::with_database(&config, pool.clone());
     let report = registry.resume().await.unwrap();
     assert_eq!(report.resumed, 1);
     assert!(registry.handle(game).is_some());
+    let (_, house) = registry.deck_rules(game).unwrap();
+    assert_eq!(
+        house,
+        HouseRules {
+            open_decks: Some(false),
+            ..HouseRules::default()
+        },
+        "its lists stay hidden"
+    );
 }

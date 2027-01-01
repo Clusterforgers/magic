@@ -11,6 +11,7 @@ import type { SettledNeed } from './handFit'
 import type { DockLayouts, HandLayout } from './handFit'
 import { HAND_GROW_VAR, handSink } from './layout'
 import { headLabel, seenTop, TOP_WORDS } from './libraryTop'
+import { HandMore } from './HandMore'
 import { HandFan } from './HandFan'
 import type { HandCommander } from './HandFan'
 import { useSeatNamer } from './names'
@@ -340,6 +341,7 @@ export const HandDock = memo(function HandDock({
             grabs={pick}
           />
         )}
+        {layout?.scrolls === true ? <HandMore zone={zone} count={ordered.length} /> : null}
       </div>
     </section>
   )

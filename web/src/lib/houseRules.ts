@@ -29,8 +29,8 @@ export type RuleInput =
       /** The words for the empty choice, in place of "Format’s rule"; for a rule that is no format's own. */
       blank?: string
     }
-  /** On unless its text is "off"; only off is sent. */
-  | { kind: 'switch' }
+  /** A rule the creator may turn over from where every table has it; only its other side, the text `asks`, is sent. */
+  | { kind: 'switch'; asks: 'on' | 'off' }
 
 /** The field text of every rule being edited, by `RuleSpec.id`; an empty or missing text keeps the format's value. */
 export type RuleTexts = Readonly<Record<string, string>>
@@ -97,7 +97,8 @@ function rule<V>(spec: Spec<V>): RuleSpec {
     input,
     apply(rules, text) {
       const trimmed = text.trim()
-      if (trimmed === '' || (input.kind === 'switch' && trimmed === 'on')) return null
+      if (trimmed === '' || (input.kind === 'switch' && trimmed === (input.asks === 'on' ? 'off' : 'on')))
+        return null
       const value = spec.from(trimmed)
       if (value === null) return problem
       spec.put(rules, value)
@@ -170,14 +171,7 @@ const counted = (c: Count): RuleSpec =>
 const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`
 
 type Flag = keyof HouseRules &
-  (
-    | 'mana_burn'
-    | 'blocker_timer'
-    | 'open_hands'
-    | 'revealed_library_top'
-    | 'open_decks'
-    | 'opening_hand_smoothing'
-  )
+  ('mana_burn' | 'blocker_timer' | 'open_hands' | 'revealed_library_top' | 'opening_hand_smoothing')
 
 const flag = (id: Flag, label: string, help: string, group: RuleGroup, on: string, off: string): RuleSpec =>
   rule<boolean>({
@@ -202,26 +196,30 @@ const flag = (id: Flag, label: string, help: string, group: RuleGroup, on: strin
     own: { normal: false, commander: false },
   })
 
-/** A rule that is on unless the creator turns it off; on is never sent, since the server's default is on. */
+/**
+ * A rule that is on unless the creator turns it off; on is never sent, since the server's default is on. With `asks`
+ * "on" the switch is named after what it takes away ("Hide deck lists") and starts off.
+ */
 const defaultOn = (
-  id: 'take_backs' | 'team_hands',
+  key: 'take_backs' | 'team_hands' | 'open_decks',
   label: string,
   help: string,
   group: RuleGroup,
   off: string,
+  asks: 'on' | 'off' = 'off',
 ): RuleSpec =>
   rule<false>({
-    id,
+    id: key,
     label,
     help,
     group,
-    input: { kind: 'switch' },
-    get: (rules) => (rules[id] === false ? false : undefined),
+    input: { kind: 'switch', asks },
+    get: (rules) => (rules[key] === false ? false : undefined),
     put: (rules) => {
-      rules[id] = false
+      rules[key] = false
     },
-    from: (text) => (text === 'off' ? false : null),
-    text: () => 'off',
+    from: (text) => (text === asks ? false : null),
+    text: () => asks,
     show: () => off,
   })
 
@@ -295,6 +293,12 @@ const choice = <V extends string>(c: Choice<V>): RuleSpec =>
     show: (value) => c.options.find((option) => option.value === value)?.phrase ?? value,
     ...(c.own === undefined ? {} : { own: { normal: c.own, commander: c.own } }),
   })
+
+/** The free mulligans of a table where new opening hands cost nothing, however many a player takes: the most the server allows. */
+export const FREE_NEW_HANDS = 100
+
+/** What such a table is called, wherever its rules are named. */
+export const FREE_NEW_HANDS_WORDS = 'Free new opening hands'
 
 /** Every rule the create form edits, in the order of its groups. */
 export const RULES: readonly RuleSpec[] = [
@@ -379,8 +383,8 @@ export const RULES: readonly RuleSpec[] = [
     help: 'Mulligans that put nothing on the bottom. The format has 1 for more than two players, else none.',
     group: 'Mulligans',
     min: 0,
-    max: 100,
-    phrase: (n) => `${plural(n, 'free mulligan')}`,
+    max: FREE_NEW_HANDS,
+    phrase: (n) => (n === FREE_NEW_HANDS ? FREE_NEW_HANDS_WORDS : plural(n, 'free mulligan')),
     // CR 103.5c: the number of players decides, not the format.
     ownAt: (seats) => (seats > 2 ? 1 : 0),
   }),
@@ -539,13 +543,13 @@ export const RULES: readonly RuleSpec[] = [
     'Top cards revealed',
     'Top cards hidden',
   ),
-  flag(
+  defaultOn(
     'open_decks',
-    'Open decks',
-    'Every player may look through every deck list and the tokens it makes.',
+    'Hide deck lists',
+    'Players no longer look through each other’s decks. An unchanged precon stays open, since its list is known.',
     'Table',
-    'Open deck lists',
     'Deck lists hidden',
+    'on',
   ),
   counted({
     key: 'commander_tax',
@@ -700,6 +704,12 @@ export function describeRules(rules: HouseRules | undefined, format: string, sea
   const handicaps = rules.handicaps?.length ?? 0
   return handicaps === 0 ? named : [...named, `Handicaps for ${plural(handicaps, 'player')}`]
 }
+
+/** What a player reads before choosing a deck: whether the others can look through it. */
+export const deckListWords = (rules: HouseRules | undefined): string =>
+  rules?.open_decks === false
+    ? 'Deck lists are hidden. Only an unchanged precon can be looked through.'
+    : 'Everyone at the table can look through every deck.'
 
 /**
  * How many mulligans are free at a table of `seats`, in words: "the first mulligan is free" or "no free mulligan". Null

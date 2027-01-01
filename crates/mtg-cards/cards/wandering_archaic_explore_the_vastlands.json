@@ -46,7 +46,14 @@
                   "over": "EachPlayer",
                   "as": "p",
                   "effects": [
-                    { "LookAtTop": { "who": { "Bound": "p" }, "count": 5, "as": "top" } },
+                    {
+                      "PlayerLooksAtTop": {
+                        "who": { "Bound": "p" },
+                        "of": { "Bound": "p" },
+                        "count": 5,
+                        "as": "top"
+                      }
+                    },
                     {
                       "Choose": {
                         "who": { "Bound": "p" },

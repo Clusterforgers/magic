@@ -11,14 +11,13 @@ import {
   lookLine,
   nextToRead,
   noteProblem,
-  parseReadSearch,
   queueKey,
   queueWords,
-  targetOf,
   toneOf,
   verdictKey,
 } from './model'
 import { readableOf } from './readable'
+import { parseReadSearch, targetOf } from './search'
 
 const ROW = Object.values(READ_CARDS)[0]!.sheet.rows[0]!
 const withState = (state: ReadRow['state'], wording: string | null = null): ReadRow => ({

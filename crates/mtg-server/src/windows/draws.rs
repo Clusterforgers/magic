@@ -1,4 +1,4 @@
-//! Goal: a seat whose only answer to another seat's object is a card-draw ability of its board is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, and always by its own stop; an ability for mana and {T} that would act on each of a set that holds nothing is no reason to ask either, and one that finds something, costs more or does more is; nor is an ability that matters in combat alone, at a spell in a main phase of anybody's turn, unless the spell asks for power, takes the source or the mana, a trigger hears the ability or it does more, and the combat asks about it; the reference rule of the testkit says the same.
+//! Goal: a seat whose only answer to another seat's object is an ability of its board that brings it cards (a draw, a scry, a look at the top of the library, a search for lands that come tapped or to the hand) is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open; what its player does with their own cards alone, a scry, a draw or a search for lands, takes nothing), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, or whatever it holds when a permanent could fetch a land or look at the library, and always by its own stop; an ability for mana and {T} that would act on each of a set that holds nothing is no reason to ask either, nor one whose number is not reached (a hideaway land), and one that finds something, costs more or does more is; so is a land that comes untapped, a search for another card, a land that a permanent hears and a card to cycle; nor is an ability that matters in combat alone, at a spell outside combat on anybody's turn, unless the spell asks for power, takes the source or the mana, a trigger hears the ability or it does more, and the combat asks about it; the reference rule of the testkit says the same.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -42,6 +42,27 @@ fn destroy(kind: CardType) -> Effect {
 fn tap(kind: CardType) -> Effect {
     Effect::Tap {
         what: all(kind),
+        bind: None,
+    }
+}
+
+/// Its player may do `effects`.
+fn perhaps(effects: Vec<Effect>) -> Effect {
+    Effect::May {
+        who: Ref::You,
+        effects,
+        bind: None,
+    }
+}
+
+/// Its player draws a card for each creature's power, all together.
+fn draw_by_power() -> Effect {
+    Effect::Draw {
+        who: Ref::You,
+        count: Amount::Total {
+            of: Selector(vec![Pred::Type(CardType::Creature)]),
+            stat: StatKind::Power,
+        },
         bind: None,
     }
 }
@@ -107,13 +128,121 @@ fn mind_stone() -> Arc<CardDefinition> {
 #[case::the_source_tapped(vec![tap(CardType::Artifact)], Ask)]
 #[case::the_mana_destroyed(vec![destroy(CardType::Land)], Ask)]
 #[case::the_mana_tapped(vec![tap(CardType::Land)], Ask)]
-#[case::an_outcome_that_is_open(vec![draw(1)], Ask)]
+#[case::cards_its_player_draws(vec![draw(1)], Dwell)]
+#[case::an_outcome_that_is_open(vec![perhaps(vec![destroy(CardType::Artifact)])], Ask)]
 fn a_draw_that_waits_is_no_reason_to_ask_and_one_that_is_lost_is(
     #[case] effects: Vec<Effect>,
     #[case] expected: Verdict,
 ) {
     let driver = answering(effects);
     assert_eq!(judged(&driver, &Stops::new(2)), expected);
+}
+
+/// Seat 1 has `board` with four Forests and a Mountain, and `hand`, as seat 0 casts a spell with `effects`.
+fn holding(board: &[&str], hand: &[&str], effects: Vec<Effect>) -> Driver {
+    let card = |name: &&str| mtg_testkit::corpus::card(name).unwrap();
+    let lands = ["Forest", "Forest", "Forest", "Forest", "Mountain"];
+    let mut driver = Driver::from_scenario(
+        Scenario::new(2)
+            .at(2, 0, Step::Main1)
+            .hand(0, [spell(effects)])
+            .hand(1, hand.iter().map(card))
+            .library(1, vec![forest(); 12])
+            .battlefield(1, board.iter().chain(&lands).map(|name| ready(card(name)))),
+    )
+    .unwrap();
+    driver.cast("Foe Spell").unwrap();
+    driver.pass().unwrap();
+    assert_eq!(driver.decision().unwrap().player, ME);
+    driver
+}
+
+#[rstest]
+#[case::a_land_that_comes_tapped(&["Terramorphic Expanse"], &[], Dwell)]
+#[case::one_that_a_creature_fetches(&["Sakura-Tribe Elder"], &[], Dwell)]
+#[case::one_that_comes_untapped(&["Grasslands"], &[], Ask)]
+#[case::one_that_a_permanent_hears(&["Terramorphic Expanse", "Rampaging Baloths"], &[], Ask)]
+#[case::an_artifact_or_a_land(&["Moonsilver Key"], &[], Ask)]
+#[case::a_scry_and_a_draw_for_counters(&["Mazemind Tome"], &[], Dwell)]
+#[case::a_look_at_the_top(&["Icon of Ancestry"], &[], Dwell)]
+#[case::a_card_that_cycles(&[], &["Tranquil Thicket"], Ask)]
+#[case::one_that_cycles_for_a_land(&[], &["Ash Barrens"], Ask)]
+#[case::a_number_not_reached(&["Spinerock Knoll"], &[], Dwell)]
+#[case::all_together(&["Terramorphic Expanse", "Mazemind Tome", "Spinerock Knoll"], &[], Dwell)]
+fn what_brings_cards_later_as_well_is_no_reason_to_ask(
+    #[case] board: &[&str],
+    #[case] hand: &[&str],
+    #[case] expected: Verdict,
+) {
+    let driver = holding(board, hand, vec![gain_life(3)]);
+    assert_eq!(judged(&driver, &Stops::new(2)), expected);
+}
+
+#[rstest]
+#[case::its_land_is_destroyed(&["Terramorphic Expanse"], &[], vec![destroy(CardType::Land)])]
+#[case::its_creature_is_destroyed(&["Sakura-Tribe Elder"], &[], vec![destroy(CardType::Creature)])]
+#[case::its_artifact_is_tapped(&["Mazemind Tome"], &[], vec![tap(CardType::Artifact)])]
+#[case::the_game_ends(&["Terramorphic Expanse"], &[], vec![damage(Ref::Opponents, 40)])]
+fn what_the_object_takes_away_is_asked_before_it(
+    #[case] board: &[&str],
+    #[case] hand: &[&str],
+    #[case] effects: Vec<Effect>,
+) {
+    let driver = holding(board, hand, effects);
+    assert_eq!(judged(&driver, &Stops::new(2)), Ask);
+}
+
+/// Seat 1 has `board` as seat 0 casts a corpus card, for no mana.
+fn beside_a_card(name: &str, board: Vec<Arc<CardDefinition>>) -> Driver {
+    let card = (*mtg_testkit::corpus::card(name).unwrap()).clone();
+    let library = || vec![forest(); 12];
+    let mut driver = Driver::from_scenario(
+        Scenario::new(3)
+            .at(4, 0, Step::Main1)
+            .hand(0, [Arc::new(card.with_mana_cost(cost(0, &[])))])
+            .hand(1, [forest()])
+            .library(0, library())
+            .library(1, library())
+            .battlefield(1, board.into_iter().map(ready)),
+    )
+    .unwrap();
+    driver.cast(name).unwrap();
+    while driver.decision().unwrap().player != ME {
+        driver.pass().unwrap();
+    }
+    assert_eq!(driver.state().stack().len(), 1);
+    driver
+}
+
+/// What another player does with their own cards has no outcome to read, and is no reason to ask all the same.
+#[rstest]
+#[case::looks_and_draws("Ponder", Dwell)]
+#[case::scries("Preordain", Dwell)]
+#[case::scries_one("Opt", Dwell)]
+#[case::surveils("Consider", Dwell)]
+#[case::draws("Harmonize", Dwell)]
+#[case::draws_and_pays_life("Night's Whisper", Dwell)]
+#[case::draws_and_discards("Faithless Looting", Dwell)]
+#[case::searches_for_a_land("Rampant Growth", Dwell)]
+#[case::searches_for_two("Cultivate", Dwell)]
+#[case::searches_for_a_creature("Worldly Tutor", Dwell)]
+#[case::everybody_draws("Windfall", Ask)]
+#[case::everybody_discards("Dark Deal", Ask)]
+#[case::each_opponent_discards("Syphon Mind", Ask)]
+#[case::an_opponent_parts_the_cards("Fact or Fiction", Ask)]
+#[case::plays_the_cards_later("Expressive Iteration", Ask)]
+fn what_another_player_does_with_their_own_cards_takes_nothing(
+    #[case] name: &str,
+    #[case] expected: Verdict,
+    #[values(false, true)] for_combat: bool,
+) {
+    let board = if for_combat {
+        vec![fighter(one_mana(), vec![pump(1, 0)], Vec::new()), forest()]
+    } else {
+        vec![mind_stone(), forest()]
+    };
+    let driver = beside_a_card(name, board);
+    assert_eq!(judged(&driver, &Stops::new(3)), expected);
 }
 
 /// Seat 1 has `source` with a Forest at `life`, and a creature with power 3 of seat 0 attacks `attacked`, among `seats`.
@@ -326,11 +455,14 @@ fn at_a_spell(
 #[case::flying_blocks(one_mana(), vec![Modification::AddKeyword(Keyword::Flying)], Ask)]
 #[case::it_gives_itself_up(vec![CostItem::SacrificeSelf], vec![pump(1, 0)], Ask)]
 #[case::it_pays_life(vec![CostItem::PayLife(Amount::one())], vec![pump(1, 0)], Ask)]
-fn an_ability_for_combat_alone_is_no_reason_to_ask_in_a_main_phase(
+fn an_ability_for_combat_alone_is_no_reason_to_ask_outside_combat(
     #[case] costs: Vec<CostItem>,
     #[case] mods: Vec<Modification>,
     #[case] expected: Verdict,
-    #[values((0, Step::Main1), (0, Step::Main2), (2, Step::Main1), (1, Step::Main1), (1, Step::Main2))]
+    #[values(
+        (0, Step::Upkeep), (0, Step::Main1), (0, Step::Main2), (0, Step::End), (2, Step::Main1), (2, Step::End),
+        (1, Step::Upkeep), (1, Step::Draw), (1, Step::Main1), (1, Step::Main2), (1, Step::End)
+    )]
     at: (usize, Step),
     #[values(false, true)] beside_a_draw: bool,
 ) {
@@ -343,13 +475,23 @@ fn an_ability_for_combat_alone_is_no_reason_to_ask_in_a_main_phase(
     assert_eq!(judged(&driver, &Stops::new(3)), expected);
 }
 
+/// Nothing asks again before the attack once its beginning is over, so the question stays there.
+#[rstest]
+fn an_ability_for_combat_is_asked_about_as_combat_begins(#[values(0, 1)] active: usize) {
+    let board = vec![fighter(one_mana(), vec![pump(1, 0)], Vec::new()), forest()];
+    let driver = at_a_spell(active, Step::BeginCombat, vec![gain_life(3)], board);
+    assert_eq!(judged(&driver, &Stops::new(3)), Ask);
+}
+
 #[rstest]
 #[case::nothing_to_do_with_it(vec![gain_life(3)], Dwell)]
 #[case::it_is_destroyed(vec![destroy(CardType::Creature)], Ask)]
 #[case::its_mana_is_destroyed(vec![destroy(CardType::Land)], Ask)]
 #[case::small_creatures_are_destroyed(vec![destroy_by_power(Cmp::Le, 3)], Ask)]
 #[case::large_creatures_are_destroyed(vec![destroy_by_power(Cmp::Ge, 4)], Ask)]
-#[case::an_outcome_that_is_open(vec![draw(1)], Ask)]
+#[case::cards_its_player_draws(vec![draw(1)], Dwell)]
+#[case::cards_for_the_power_there_is(vec![draw_by_power()], Ask)]
+#[case::an_outcome_that_is_open(vec![perhaps(vec![destroy(CardType::Land)])], Ask)]
 fn what_the_spell_does_to_the_fighter_keeps_the_question(
     #[case] effects: Vec<Effect>,
     #[case] expected: Verdict,
@@ -460,5 +602,33 @@ fn the_last_moment_to_draw_asks_a_seat_with_an_empty_hand(
         driver.pass().unwrap();
     }
     assert_eq!(driver.state().turn().step(), Step::End);
+    assert_eq!(judged(&driver, &Stops::new(3)), expected);
+}
+
+#[rstest]
+#[case::a_land("Terramorphic Expanse", 0, Ask)]
+#[case::a_land_from_a_creature("Sakura-Tribe Elder", 0, Ask)]
+#[case::a_look_at_the_library("Mazemind Tome", 0, Ask)]
+#[case::before_the_turn_of_another("Terramorphic Expanse", 2, Pass)]
+#[case::a_draw_alone("Mind Stone", 0, Pass)]
+fn the_last_moment_to_fetch_or_look_asks_whatever_the_hand_holds(
+    #[case] source: &str,
+    #[case] active: usize,
+    #[case] expected: Verdict,
+    #[values(1, 3)] hand: usize,
+) {
+    let mut board = vec![ready(mtg_testkit::corpus::card(source).unwrap())];
+    board.extend((0..4).map(|_| ready(forest())));
+    let mut driver = Driver::from_scenario(
+        Scenario::new(3)
+            .at(3, active, Step::End)
+            .hand(1, vec![instant("Dear", 9, &[]); hand])
+            .library(1, vec![forest(); 6])
+            .battlefield(1, board),
+    )
+    .unwrap();
+    while driver.decision().unwrap().player != ME {
+        driver.pass().unwrap();
+    }
     assert_eq!(judged(&driver, &Stops::new(3)), expected);
 }

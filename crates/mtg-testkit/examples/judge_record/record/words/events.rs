@@ -1,5 +1,7 @@
 //! The words of what an effect does: every event that is no play, no move and no damage, life or counter.
 
+use std::collections::BTreeSet;
+
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Event;
 use mtg_engine::events::Bending;
@@ -120,7 +122,7 @@ impl Scribe {
             return format!("{} {before} {}{after}", seat(player), self.name(object));
         }
         self.game_words(state, event)
-            .or_else(|| self.zone_words(event))
+            .or_else(|| self.zone_words(state, event))
             .or_else(|| self.object_words(state, event))
             .or_else(|| self.keyword_words(event))
             .or_else(|| self.chance_words(event))
@@ -155,6 +157,7 @@ impl Scribe {
                 extra_turn,
                 combat,
                 while_resolving,
+                land_mana,
             } => {
                 let when = match (while_resolving, extra_turn, combat) {
                     (Some(id), ..) => format!("while {} resolves", self.name(*id)),
@@ -162,7 +165,16 @@ impl Scribe {
                     (.., true) => "during their next combat phase".to_owned(),
                     _ => "during their next turn".to_owned(),
                 };
-                format!("{} is to control {} {when}", seat(*by), seat(*player))
+                let lands = if *land_mana {
+                    ", and only their lands make mana for them"
+                } else {
+                    ""
+                };
+                format!(
+                    "{} is to control {} {when}{lands}",
+                    seat(*by),
+                    seat(*player)
+                )
             }
             Event::GameRestarted { by, kept } => format!(
                 "THE GAME RESTARTS by {}; kept in exile: {}",
@@ -259,7 +271,7 @@ impl Scribe {
 
     /// The words of cards looked at, revealed and moved, of life paid and of mana.
     #[expect(clippy::too_many_lines, reason = "one arm for each event")]
-    fn zone_words(&self, event: &Event) -> Option<String> {
+    fn zone_words(&self, state: &GameState, event: &Event) -> Option<String> {
         let cards = |cards: &[ObjectId]| match cards {
             [] => "nothing".to_owned(),
             cards => self.names_of(cards.iter().copied()),
@@ -344,7 +356,17 @@ impl Scribe {
                 cards(&kept.graveyard)
             ),
             Event::Revealed(shown) => {
-                format!("{} reveals {}", seat(shown.player), cards(&shown.cards))
+                let owners: BTreeSet<PlayerId> = shown
+                    .cards
+                    .iter()
+                    .filter_map(|id| Some(state.object(*id)?.owner()))
+                    .collect();
+                let of = match owners.iter().collect::<Vec<_>>().as_slice() {
+                    [owner] if **owner != shown.player => format!(" of {}", seat(**owner)),
+                    _ => String::new(),
+                };
+                let cards = cards(&shown.cards);
+                format!("{} reveals {cards}{of}", seat(shown.player))
             }
             Event::FirstDrawRevealed { player, card, .. } => format!(
                 "{} reveals {}, the first card drawn",

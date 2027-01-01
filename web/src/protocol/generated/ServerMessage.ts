@@ -29,6 +29,7 @@ import type { PlayerId } from "./PlayerId";
 import type { Refusal } from "./Refusal";
 import type { RevealedDeck } from "./RevealedDeck";
 import type { SeatList } from "./SeatList";
+import type { SeenCard } from "./SeenCard";
 import type { StateView } from "./StateView";
 import type { Stop } from "./Stop";
 import type { TakeBackOffer } from "./TakeBackOffer";
@@ -249,7 +250,11 @@ decision: DecisionId,
 /**
  * Whether the seat had answered it with a play, which was not made.
  */
-played: boolean, } | { "type": "TakeBackOffer", 
+played: boolean, } | { "type": "PassHeld", 
+/**
+ * True while the pass waits, false once it was made, dropped or taken back.
+ */
+held: boolean, } | { "type": "TakeBackOffer", 
 /**
  * The last action of the seat that a take-back would undo.
  */
@@ -395,4 +400,8 @@ cards: Array<PictureCard>,
 /**
  * Each seat's list with the tokens it can make, in seat order; a seat with nothing to show is left out.
  */
-decks?: Array<SeatList>, };
+decks?: Array<SeatList>, } | { "type": "CardsSeen", 
+/**
+ * The lines with their count now.
+ */
+cards: Array<SeenCard>, };

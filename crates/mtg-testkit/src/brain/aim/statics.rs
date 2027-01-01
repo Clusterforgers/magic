@@ -207,6 +207,7 @@ impl<'a> Reader<'a> {
             GameRule::CantBeRegenerated(who) | GameRule::DamageStaysOn(who) => {
                 (self.whose(who), -0.5)
             }
+            GameRule::DamageStaysFrom(who) => (self.whose(who), 0.5),
             GameRule::IgnoreHexproof {
                 what: Some(what), ..
             } => (self.whose(what), -2.0),

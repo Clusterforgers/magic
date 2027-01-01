@@ -3,7 +3,15 @@
  * flipped. Pure: what stands, for how long and how large. `store.ts` holds them, `TableMoments.tsx` draws them.
  */
 import type { LogEntry } from '@/play/store'
-import type { CoinSide, Event, ObjectId, ObjectView, PlayerId, Zone } from '@/protocol/generated'
+import type {
+  CoinSide,
+  DecisionKind,
+  Event,
+  ObjectId,
+  ObjectView,
+  PlayerId,
+  Zone,
+} from '@/protocol/generated'
 import { eventContexts } from '../eventContext'
 
 /** Cards a player revealed to every seat. */
@@ -43,7 +51,7 @@ export interface CoinMoment {
 /** One thing that stands over the table for a while. */
 export type Moment = RevealMoment | RollMoment | CoinMoment
 
-/** How long a reveal stands before it goes by itself, in ms; a click, Escape, Dismiss or the viewer's next answer ends it sooner. */
+/** How long a reveal stands before it goes by itself, in ms; a click, Escape, Dismiss the viewer's next answer or a question for attackers or blockers ends it sooner. */
 export const REVEAL_MS = 6000
 
 /** How long a die stands: the roll takes `ROLL_TICKS` ticks, the result stays the rest of the time, in ms. */
@@ -71,6 +79,13 @@ export interface MomentInput {
   nameOf(id: number): string | undefined
   /** The viewer's own seat, null for a spectator. */
   viewer: PlayerId | null
+  /** The cards the viewer's own questions just showed them (`askedCards`). */
+  asked?: ReadonlySet<ObjectId>
+}
+
+/** The cards a question lays before the viewer to choose from. */
+export function askedCards(kind: DecisionKind | undefined): readonly ObjectId[] {
+  return kind !== undefined && 'ChooseCards' in kind ? kind.ChooseCards.from : []
 }
 
 /** Whether every one of `cards` lies in the hand of `seat`, who holds them before their eyes already. */
@@ -111,9 +126,10 @@ function coinOf(event: Payload): Omit<CoinMoment, 'kind' | 'key' | 'why'> | null
  * a look at a library (`LibraryLooked`) is the looker's alone and a hidden event names no card, so neither makes a
  * moment. A reveal whose cards the viewer's view never held makes none, nor does one of cards in the viewer's own hand: no
  * window covers their table to show them what they hold. The spell or ability that was resolving at the
- * event is the reason a line gives.
+ * event is the reason a line gives. Nor does one of the viewer's own cards that a question of theirs just showed them (what
+ * they searched for, the card they explored): they chose what became of it a moment ago.
  */
-export function momentsOf({ entries, earlier = [], nameOf, viewer }: MomentInput): Moment[] {
+export function momentsOf({ entries, earlier = [], nameOf, viewer, asked }: MomentInput): Moment[] {
   const contexts = eventContexts([...earlier, ...entries].map((entry) => entry.event)).slice(earlier.length)
   const moments: Moment[] = []
   entries.forEach((entry, index) => {
@@ -124,7 +140,8 @@ export function momentsOf({ entries, earlier = [], nameOf, viewer }: MomentInput
     const key = `${entry.seq}`
     if ('Revealed' in event) {
       const cards = entry.seen ?? []
-      if (cards.length > 0 && !inHandOf(cards, viewer))
+      const known = event.Revealed.player === viewer && cards.every(({ id }) => asked?.has(id) === true)
+      if (cards.length > 0 && !known && !inHandOf(cards, viewer))
         moments.push({ kind: 'reveal', key, player: event.Revealed.player, cards, from: entry.seq, why })
       return
     }

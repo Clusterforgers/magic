@@ -1,0 +1,107 @@
+=== each player draws as many cards as were shuffled in, without the commander that went to the command zone (903.9b, 608.2h)
+players 2
+commander
+bf 0 Forest*2; Island; Mountain*2
+cmd 0 Grizzly Bears
+hand 0 Unsummon; Winds of Change; Opt*2
+hand 1 Opt*3
+lib 0 Forest*20
+lib 1 Forest*20
+do
+cast Grizzly Bears
+settle
+cast Unsummon > Grizzly Bears
+settle
+n
+settle
+zone hand 0 Winds of Change; Opt; Opt; Grizzly Bears
+cast Winds of Change
+settle
+y
+settle
+zone cmd 0 Grizzly Bears
+size hand 0 2
+size hand 1 3
+=== a commander shuffled into the library is one of the cards drawn for
+players 2
+commander
+bf 0 Forest*2; Island; Mountain*2
+cmd 0 Grizzly Bears
+hand 0 Unsummon; Winds of Change; Opt*2
+lib 0 Forest*20
+do
+cast Grizzly Bears
+settle
+cast Unsummon > Grizzly Bears
+settle
+n
+settle
+cast Winds of Change
+settle
+n
+settle
+size hand 0 3
+=== the trigger of Whirlpool Warrior counts the same way
+players 2
+commander
+bf 0 Forest*2; Island*4
+cmd 0 Grizzly Bears
+hand 0 Unsummon; Whirlpool Warrior; Opt*2
+lib 0 Forest*20
+do
+cast Grizzly Bears
+settle
+cast Unsummon > Grizzly Bears
+settle
+n
+settle
+cast Whirlpool Warrior
+settle
+y
+settle
+size hand 0 2
+=== the cards put on the bottom are the cards drawn for (Teferi's Puzzle Box)
+players 2
+commander
+at 2 1 Main2
+bf 0 Teferi's Puzzle Box; Forest*2; Island
+cmd 0 Grizzly Bears
+hand 0 Opt*2; Unsummon
+lib 0 Forest*20
+do
+until 3.Upkeep
+size hand 0 3
+until 3.Draw
+settle
+ask order-cards 0
+cards Forest; Opt; Opt; Unsummon
+size hand 0 4
+=== its ruling: a commander put into the command zone is one of the four returned (Flood of Tears)
+players 2
+commander
+bf 0 Island*6; Forest*2; Memnite*3
+cmd 0 Grizzly Bears
+hand 0 Flood of Tears
+lib 0 Forest*20
+do
+cast Grizzly Bears
+settle
+until 3.Main1
+cast Flood of Tears
+settle
+y
+settle
+cards Memnite
+settle
+count 0 Memnite 1
+zone cmd 0 Grizzly Bears
+=== three are too few
+players 2
+bf 0 Island*6; Memnite*3
+hand 0 Flood of Tears
+lib 0 Forest*20
+do
+cast Flood of Tears
+settle
+ask priority
+size hand 0 3

@@ -193,7 +193,7 @@ async fn a_failing_and_a_hanging_database_lose_the_counts_and_nothing_waits(pool
     let (handle, mut clients, counts) = counted().await;
 
     // The table is locked by another transaction: the write waits, the game does not.
-    let mut lock = pool.begin().await.unwrap();
+    let mut lock = mtg_db::begin(&pool).await.unwrap();
     sqlx::query("LOCK TABLE choice_times IN ACCESS EXCLUSIVE MODE")
         .execute(&mut *lock)
         .await

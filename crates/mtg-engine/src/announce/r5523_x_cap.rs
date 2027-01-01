@@ -6,6 +6,7 @@ use mtg_cards::cost::{Cost, CostItem};
 use mtg_core::ids::PlayerId;
 
 use super::{Ctx, What};
+use crate::choose::{Choices, Target, legal_targets};
 use crate::object::GameObject;
 use crate::resolve::Scope;
 use crate::state::GameState;
@@ -88,6 +89,44 @@ pub(super) fn r116_x_of_targets<'a>(ctx: &Ctx<'a>) -> Option<&'a mtg_cards::valu
         }
         _ => None,
     })
+}
+
+/// Every X the legal targets of the activated ability `rules` of `object` give when its text defines X from its only
+/// target, the least first; `None` when it defines none so. One of them must be payable for the ability to be offered, as only those are
+/// offered as targets.
+pub(crate) fn xs_of_targets(
+    state: &GameState,
+    player: PlayerId,
+    object: &GameObject,
+    rules: &Ability,
+) -> Option<Vec<u32>> {
+    let (Ability::Activated { cost, .. }, [spec]) = (rules, rules.targets()) else {
+        return None;
+    };
+    let amount = cost.0.iter().find_map(|item| match item {
+        CostItem::XIs(amount) if r116_names_target(&serde_json::to_value(amount).ok()?) => {
+            Some(amount)
+        }
+        _ => None,
+    })?;
+    let x_at = |target: Target| {
+        let choices = Choices {
+            targets: vec![vec![target]],
+            ..Choices::default()
+        };
+        let scope = Scope {
+            choices: &choices,
+            ..Scope::announcing(state, player, object.reference())
+        };
+        let value = scope.amount(amount).ok()?;
+        Some(u32::try_from(value.max(0)).unwrap_or(u32::MAX))
+    };
+    let mut xs: Vec<u32> = legal_targets(state, spec, object.id(), player)
+        .into_iter()
+        .filter_map(x_at)
+        .collect();
+    xs.sort_unstable();
+    Some(xs)
 }
 
 /// The X a spell's required additional cost defines from the spell's targets ("collect evidence X, where X is the total

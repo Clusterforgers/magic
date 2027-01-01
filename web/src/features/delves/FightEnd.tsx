@@ -110,7 +110,7 @@ function FightResult(props: {
         aria-labelledby="fight-over-title"
         data-slot="fight-result"
         data-won={won}
-        className="flex max-h-full w-full max-w-xl flex-col gap-4 rounded-xl border bg-popover p-4 text-popover-foreground shadow-e3"
+        className="flex h-full max-h-192 w-full max-w-xl flex-col gap-4 overflow-y-auto rounded-xl border bg-popover p-4 text-popover-foreground shadow-e3"
       >
         <header className="flex shrink-0 items-start gap-3">
           <span
@@ -156,9 +156,10 @@ function FightResult(props: {
             ))}
           </ul>
         )}
-        <div className="flex min-h-0 flex-col gap-1">
+        {/* The log takes the height the window leaves, so a phone reads more than a few lines at once. */}
+        <div className="flex min-h-24 flex-1 flex-col gap-1">
           <h3 className="text-sm font-medium">The last turns</h3>
-          <div data-slot="fight-log" className="h-48 min-h-0 rounded-md border bg-background/50">
+          <div data-slot="fight-log" className="min-h-0 flex-1 rounded-md border bg-background/50">
             <LogPanel />
           </div>
         </div>

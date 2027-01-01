@@ -83,6 +83,8 @@ interface SeatTileProps {
   zonesBelow?: boolean
   /** Those chips stand beside this very tile, so it leaves out the hand and the library too where they have a chip. */
   zonesBeside?: boolean
+  /** The library has a button of its own right beside the tile (`TileLibrary`), which counts it. */
+  libraryBeside?: boolean
   /** The seat's own pod stands under the tiles and has all its figures: the tile says so instead of repeating them. */
   podBelow?: boolean
   /** One line: the name row only, its figures left to the spoken name and the board a press opens. */
@@ -102,6 +104,7 @@ export const SeatTile = memo(function SeatTile({
   onFocusSeat,
   zonesBelow = false,
   zonesBeside = false,
+  libraryBeside = false,
   podBelow = false,
   line = false,
 }: SeatTileProps) {
@@ -212,7 +215,7 @@ export const SeatTile = memo(function SeatTile({
         onFocusSeat(seat)
       }}
       className={cn(
-        line ? 'min-w-32' : 'min-w-44',
+        libraryBeside ? 'min-w-0' : line ? 'min-w-32' : 'min-w-44',
         '@container/tile relative grid h-full flex-1 grid-cols-[minmax(0,1fr)] content-center gap-0.5 overflow-hidden plaque rounded-lg px-2 py-0.5 text-left text-xs ring-1 ring-foreground/10 outline-none hover:brightness-125 focus-visible:ring-3 focus-visible:ring-foreground',
         focused && 'ring-2 ring-primary',
         attacked && ATTACKED_EDGE,
@@ -256,7 +259,6 @@ export const SeatTile = memo(function SeatTile({
           <AttackBadges seat={seat} />
           <SeatForecast seat={seat} />
           <WalkerForecast seat={seat} short />
-          <LifeForecast seat={seat} />
           {eliminated ? (
             <SeatOut as="span" seat={seat} className="text-lg leading-6 font-semibold" />
           ) : (
@@ -278,6 +280,7 @@ export const SeatTile = memo(function SeatTile({
               {lifeFigure(player.life).text}
             </LifeFx>
           )}
+          <LifeForecast seat={seat} />
         </span>
       </span>
       {/* What does not fit is not drawn and the "+N" at the end counts it; the spoken name has it all. */}
@@ -303,7 +306,7 @@ export const SeatTile = memo(function SeatTile({
               )}
               {/* What may end its game, then what the seat holds back: its hand, its other poison, what binds it, what it could pay. */}
               {poison?.level === 'danger' ? harmful : null}
-              {low ? zone('library') : null}
+              {low && !libraryBeside ? zone('library') : null}
               {came === 0 || focused ? null : (
                 <span data-slot="tile-news" className="font-semibold text-foreground">
                   {came} new
@@ -317,7 +320,7 @@ export const SeatTile = memo(function SeatTile({
                 density="tile"
                 pickable={defender.state !== undefined}
               />
-              {low || (zonesBeside && chipped.library) ? null : zone('library')}
+              {low || libraryBeside || (zonesBeside && chipped.library) ? null : zone('library')}
               <RevealedFigure player={player} />
               {zones.includes('graveyard') ? zone('graveyard') : null}
               <LiveManaPool
@@ -334,7 +337,7 @@ export const SeatTile = memo(function SeatTile({
               {zones.filter((one) => !['hand', 'library', 'graveyard'].includes(one)).map(zone)}
               <PlayerCounterChips owner={name} player={player} density="tile" harmful={false} />
               {/* The clocks sit with the figures, so the name row keeps its room for the name and the life. */}
-              <BankMark seat={seat} />
+              <BankMark seat={seat} plain />
               <TurnTimeMark seat={seat} />
               <DamageChips chips={chips.damage.filter((chip) => !threats.includes(chip))} density="tile" />
               <TaxChips chips={chips.tax} density="tile" />

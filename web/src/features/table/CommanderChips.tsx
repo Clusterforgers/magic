@@ -184,7 +184,12 @@ export function DamageChips({
         <Swords aria-hidden="true" className="size-3.5 shrink-0" />
         {/* A long name gives way, never the figure; in the list of a pod it is whole (`data-words`, `podRow.css`). */}
         {compact ? null : (
-          <span aria-hidden="true" data-words="" className="min-w-0 truncate">
+          // On a tile that a phone's strip makes narrow the figure stands alone, so what may kill the seat is never counted away.
+          <span
+            aria-hidden="true"
+            data-words=""
+            className={cn('min-w-0 truncate', density === 'tile' && '@max-[9.5rem]/tile:hidden')}
+          >
             {chip.name}{' '}
           </span>
         )}

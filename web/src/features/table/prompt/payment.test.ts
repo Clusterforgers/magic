@@ -18,6 +18,7 @@ import {
   poolLeft,
   resolutions,
   toPayment,
+  usableAgain,
 } from './payment'
 import type { LifeSymbols, Spend } from './payment'
 import { costWords } from './payText'
@@ -612,5 +613,29 @@ describe('sources that make several mana or cost mana', () => {
   ])('%s', (_what, names, index, kept) => {
     const left = withoutSpend(tapsOf(names), index)
     expect(left.map((spend) => (spend.kind === 'tap' ? spend.option.source.object : 0))).toEqual(kept)
+  })
+})
+
+describe('a permanent that taps for mana beside an ability that leaves it as it is (Calciform Pools)', () => {
+  const tap = source(1, 'C')
+  const stays: ManaOption = {
+    ...source(1, 'U'),
+    source: { object: 1, ability: 1 },
+    count: 2,
+    tapless: true,
+  }
+  const again: ManaOption = { ...stays, repeat: true }
+  const spent: ManaOption = { ...stays, sacrifice: true }
+  it.each([
+    ['its ability after its tap', [tap], stays, true],
+    ['its tap after its ability', [stays], tap, true],
+    ['its tap twice', [tap], tap, false],
+    ['the ability twice', [stays], stays, false],
+    ['an ability that may be used again, after both', [tap, again], again, true],
+    ['nothing after an ability that sacrifices it', [spent], tap, false],
+    ['no ability that sacrifices it after its tap', [tap], spent, false],
+  ])('uses %s: %#', (_, before, next, allowedNow) => {
+    const spends: Spend[] = before.map((option) => ({ kind: 'tap', option }))
+    expect(usableAgain(spends, next)).toBe(allowedNow)
   })
 })

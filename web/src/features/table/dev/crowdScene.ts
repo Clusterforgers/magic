@@ -143,3 +143,32 @@ function crowdedCombat(view: StateView): StateView {
 export function withCrowd(fixture: Fixture): Fixture {
   return { ...fixture, view: crowdedStack(crowdedCombat(fixture.view)) }
 }
+
+/**
+ * The scene of `?far=1`: over the fixture's stack a trigger of the active seat, and on top an ability of the last seat
+ * (whose pod lies off a phone's screen) that aims at a creature of the seat before it.
+ */
+export function withFarAbility(fixture: Fixture): Fixture {
+  const { view } = fixture
+  const last = view.players.length - 1
+  const source = creaturesOf(view, last)[1]
+  const aimed = creaturesOf(view, last - 1)[2]
+  const below = creaturesOf(view, view.turn.active)[0]
+  if (source === undefined || aimed === undefined || below === undefined) return fixture
+  const next = Math.max(...view.objects.map((object) => object.id)) + 1
+  const target: Target = { Object: { id: aimed.id, counter: 0 } }
+  const added = [
+    ability(next, below, 'Whenever another creature enters, you gain 1 life.', []),
+    ability(
+      next + 1,
+      source,
+      'When this creature enters, exile target creature an opponent controls until this creature leaves the battlefield. That player creates a 1/1 white Spirit creature token with flying.',
+      [target],
+    ),
+  ]
+  const cards = [...(view.stack.cards ?? []), ...added.map((object) => object.id)]
+  return {
+    ...fixture,
+    view: { ...view, objects: [...view.objects, ...added], stack: { count: cards.length, cards } },
+  }
+}

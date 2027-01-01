@@ -110,7 +110,7 @@ impl DelveStore {
         status: &str,
         members: &[Uuid],
     ) -> Result<(), RecordError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         for (at, event) in events.iter().enumerate() {
             let seq = i32::try_from(from + at)
                 .map_err(|_| RecordError::Encode("too many delve events".into()))?;

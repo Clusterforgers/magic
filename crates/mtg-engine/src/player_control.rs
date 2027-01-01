@@ -32,6 +32,9 @@ pub struct PlayerControl {
     /// It lasts while this spell or ability resolves, this turn.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub while_resolving: Option<ObjectId>,
+    /// The player activates only mana abilities of lands they control while it lasts.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub land_mana: bool,
 }
 
 impl GameState {
@@ -43,18 +46,26 @@ impl GameState {
     /// Who controls `player` now: the controller of the latest control under way this turn that is still in the game,
     /// or the player themselves (CR 722.1).
     pub fn player_controller(&self, player: PlayerId) -> PlayerId {
-        self.player_controls
-            .iter()
-            .rev()
-            .find(|control| {
-                control.player == player
-                    && control.turn == Some(self.turn.number)
-                    && self.is_alive(control.by)
-                    && control.while_resolving.is_none_or(|spell| {
-                        self.resolving().is_some_and(|now| now.object() == spell)
-                    })
-            })
-            .map_or(player, |control| control.by)
+        self.control_of(player).map_or(player, |control| control.by)
+    }
+
+    /// Whether `player` can activate only mana abilities of lands they control now ("the player can activate mana
+    /// abilities only if they're from lands that player controls").
+    pub(crate) fn only_land_mana(&self, player: PlayerId) -> bool {
+        self.control_of(player)
+            .is_some_and(|control| control.land_mana)
+    }
+
+    /// The latest control of `player` under way whose controller is still in the game.
+    fn control_of(&self, player: PlayerId) -> Option<&PlayerControl> {
+        self.player_controls.iter().rev().find(|control| {
+            control.player == player
+                && control.turn == Some(self.turn.number)
+                && self.is_alive(control.by)
+                && control
+                    .while_resolving
+                    .is_none_or(|spell| self.resolving().is_some_and(|now| now.object() == spell))
+        })
     }
 
     /// The players whose cards `viewer` sees as their own: `viewer`, and each player they control now (CR 722.3).
@@ -108,7 +119,7 @@ pub(crate) fn gain(
     (player, by): (PlayerId, PlayerId),
     extra_turn: bool,
     combat: bool,
-    while_resolving: Option<ObjectId>,
+    (while_resolving, land_mana): (Option<ObjectId>, bool),
 ) {
     state.player_controls.push(PlayerControl {
         player,
@@ -117,6 +128,7 @@ pub(crate) fn gain(
         turn: while_resolving.map(|_| state.turn.number),
         combat,
         while_resolving,
+        land_mana,
     });
 }
 
@@ -205,7 +217,7 @@ mod tests {
     fn a_control_waits_for_the_players_next_turn_and_ends_after_it() {
         let mut game = game();
         game.turn.number = 4;
-        gain(&mut game, (B, A), false, false, None);
+        gain(&mut game, (B, A), false, false, (None, false));
         assert_eq!(game.player_controller(B), B);
         turn_began(&mut game, 5, C);
         assert_eq!(game.player_controller(B), B);
@@ -223,8 +235,8 @@ mod tests {
     #[test]
     fn the_latest_control_wins_and_an_extra_turn_follows() {
         let mut game = game();
-        gain(&mut game, (B, A), false, false, None);
-        gain(&mut game, (B, C), true, false, None);
+        gain(&mut game, (B, A), false, false, (None, false));
+        gain(&mut game, (B, C), true, false, (None, false));
         game.turn.number = 2;
         turn_began(&mut game, 2, B);
         assert_eq!(game.player_controller(B), C);
@@ -243,7 +255,7 @@ mod tests {
         #[case] controlled: bool,
     ) {
         let mut game = game();
-        gain(&mut game, (B, A), false, true, None);
+        gain(&mut game, (B, A), false, true, (None, false));
         game.turn.number = 3;
         game.turn.active = active;
         turn_began(&mut game, 3, active);
@@ -257,7 +269,7 @@ mod tests {
     #[test]
     fn r6701_a_combat_control_waits_past_a_turn_without_combat() {
         let mut game = game();
-        gain(&mut game, (B, A), false, true, None);
+        gain(&mut game, (B, A), false, true, (None, false));
         game.turn.number = 3;
         game.turn.active = B;
         turn_began(&mut game, 3, B);

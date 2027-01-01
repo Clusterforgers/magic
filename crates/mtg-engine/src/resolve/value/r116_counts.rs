@@ -4,8 +4,8 @@
 use std::collections::BTreeSet;
 
 use mtg_cards::refs::Selector;
-use mtg_core::card::{CardType, Subtype};
-use mtg_core::subtypes::KNOWN_SUBTYPES;
+use mtg_core::card::CardType;
+use mtg_core::subtypes::CREATURE_TYPES;
 
 use super::{ResolveError, Scope};
 
@@ -18,10 +18,7 @@ impl Scope<'_> {
                 continue;
             };
             if seen.chars.all_creature_types && seen.chars.types.contains(CardType::Creature) {
-                let every = KNOWN_SUBTYPES
-                    .iter()
-                    .filter(|name| Subtype((**name).to_owned()).is_creature_type())
-                    .count();
+                let every = CREATURE_TYPES.len();
                 return Ok(i64::try_from(every).unwrap_or(i64::MAX));
             }
             let printed = seen.printed_subtypes();

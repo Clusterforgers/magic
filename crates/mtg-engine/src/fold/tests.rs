@@ -395,6 +395,7 @@ fn cause() -> Cause {
         against: None,
         counters: Vec::new(),
         r111_paid: Vec::new(),
+        bound: Vec::new(),
         r113_spent_from: Vec::new(),
         event: None,
         ability: None,

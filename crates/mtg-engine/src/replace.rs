@@ -52,6 +52,7 @@ use crate::error::EngineError;
 use crate::events::{DeathCause, Event, ResolutionOutcome, StateRule, ZoneCause};
 use crate::keywords::{self, Holder, OptionalKind};
 use crate::object::{Chosen, GameObject, ObjectKind, ObjectRef};
+use crate::replace_results::Subject;
 use crate::resolve::{Scope, zone_kind};
 use crate::rules::{DamageShield, Rule, RuleEffect, damage_cant_be_prevented, damage_stays_on};
 use crate::state::GameState;
@@ -73,6 +74,8 @@ pub enum Processed {
         first: Vec<Event>,
         /// The events the step was given.
         proposed: Vec<Event>,
+        /// What a question of the order of effects is about, among the events of the batch; empty for another question.
+        about: Vec<Subject>,
     },
 }
 
@@ -187,6 +190,7 @@ fn replaced(
             sources: sources.into(),
             shields: shields.clone(),
             left: left.clone(),
+            r615_prevented: BTreeMap::new(),
             touched: Vec::new(),
             spent: BTreeSet::new(),
             next_source: BTreeMap::new(),
@@ -206,6 +210,7 @@ fn replaced(
             ce7_added: Vec::new(),
             r5504_first: Vec::new(),
             twins: Vec::new(),
+            about: Vec::new(),
         };
         step.departures_in_turn_order();
         step.prime();
@@ -220,6 +225,7 @@ fn replaced(
                 let mut events = mp3_within_limits(state, events);
                 mp1_named_tokens::renamed(&original, &mut events, &twins);
                 drawn_names::renamed(state, &original, &mut events);
+                clj3e_commanders::recounted(&original, &mut events);
                 return r4708_reveal::r4708_reveals(state, original, events, &left);
             }
         }
@@ -508,6 +514,7 @@ fn paradigm_effects() -> Vec<mtg_cards::effect::Effect> {
             at_most: None,
             spell: None,
             rather: None,
+            additional: None,
             spend_as: mtg_cards::modify::SpendAs::default(),
             who: Ref::You,
             what: Ref::Bound("paradigm".to_owned()),
@@ -523,7 +530,7 @@ fn paradigm_effects() -> Vec<mtg_cards::effect::Effect> {
 }
 
 /// Whether a delayed trigger is the one paradigm sets up.
-fn is_paradigm_cast(rules: &Ability) -> bool {
+pub(crate) fn is_paradigm_cast(rules: &Ability) -> bool {
     matches!(rules, Ability::Triggered { effects, .. } if *effects == paradigm_effects())
 }
 
@@ -939,6 +946,7 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
         | ReplaceBy::PreventAllButNext(_)
         | ReplaceBy::Cap(_)
         | ReplaceBy::PreventAmount(_)
+        | ReplaceBy::R615PreventOfEachSource(_)
         | ReplaceBy::R110MayPreventAmount(_)
         | ReplaceBy::PreventAtMost(_)
         | ReplaceBy::RedirectUpTo { .. }
@@ -1093,7 +1101,7 @@ fn foremost(candidates: &[Candidate]) -> Vec<&Candidate> {
 }
 
 /// The effects one of which applies next, and whether the affected player is asked which (CR 616.1).
-fn order_of(candidates: &[Candidate]) -> (Vec<&Candidate>, bool) {
+fn order_of<'a>(state: &GameState, candidates: &'a [Candidate]) -> (Vec<&'a Candidate>, bool) {
     let pool = foremost(candidates);
     // Preventing all of it twice is the same whichever comes first.
     let alike = pool
@@ -1104,7 +1112,8 @@ fn order_of(candidates: &[Candidate]) -> (Vec<&Candidate>, bool) {
     // its controller chooses (CR 616.1, the Spelunking ruling).
     let pool = ce7_tap_order::contested(pool, candidates);
     let contested = ce7_tap_order::is_contested(&pool);
-    let asked = pool.len() > 1 && !alike && (!apart || contested);
+    let asked =
+        pool.len() > 1 && !alike && (!apart || contested) && !bc1a_alike::same_copies(state, &pool);
     (pool, asked)
 }
 
@@ -1193,6 +1202,7 @@ impl Action {
                 ReplaceBy::Prevent
                     | ReplaceBy::PreventUpTo(_)
                     | ReplaceBy::PreventAmount(_)
+                    | ReplaceBy::R615PreventOfEachSource(_)
                     | ReplaceBy::R110MayPreventAmount(_)
                     | ReplaceBy::PreventAtMost(_)
                     | ReplaceBy::PreventHalf
@@ -1291,6 +1301,9 @@ struct Pass<'a> {
     shields: Vec<RuleEffect>,
     /// What the prevention shields that prevent a given amount still prevent, as the batch has used them so far.
     left: BTreeMap<EffectId, u32>,
+    /// What a `ReplaceBy::R615PreventOfEachSource` has prevented of the damage each source deals in the batch, by the object
+    /// that has the ability and the source of the damage.
+    r615_prevented: BTreeMap<(ObjectId, ObjectId), u32>,
     /// The shields the batch used, in the order it used them.
     touched: Vec<EffectId>,
     /// The regeneration shields the batch used.
@@ -1324,9 +1337,23 @@ struct Pass<'a> {
     r5504_first: Vec<Event>,
     /// Each token an effect made once more, before the one made beside it (`mp1_named_tokens`).
     twins: Vec<(ObjectId, ObjectId)>,
+    /// What the question of the order of effects the step stops at is about (`replace_results`).
+    about: Vec<Subject>,
 }
 
 impl Pass<'_> {
+    /// Notes that the question about to be asked is about the slots in `asked`.
+    fn ask_about(&mut self, asked: std::ops::Range<usize>) {
+        let slots = self.slots.get(asked).unwrap_or_default();
+        self.about = slots
+            .iter()
+            .filter_map(|slot| match &slot.item {
+                Item::One(event) => Subject::of(event),
+                Item::Tokens(run) => run.first().map(|token| Subject::Tokens(token.controller)),
+            })
+            .collect();
+    }
+
     /// Notes the objects that activated an ability in the batch and the next id the batch has not given.
     fn prime(&mut self) {
         self.activated = self
@@ -1902,7 +1929,8 @@ impl Pass<'_> {
     fn stays(&self, unit: &Unit) -> bool {
         matches!(
             unit,
-            Unit::Damage { target: DamageTarget::Object(to), .. } if damage_stays_on(self.state, *to)
+            Unit::Damage { source, target: DamageTarget::Object(to), .. }
+                if damage_stays_on(self.state, *source, *to)
         )
     }
 
@@ -3013,13 +3041,34 @@ impl Pass<'_> {
                 continue;
             }
             let candidates = self.candidates(next)?;
-            let (pool, asked) = order_of(&candidates);
+            let (pool, asked) = order_of(self.state, &candidates);
             if asked || pool.first().is_some_and(|c| is_optional(&c.action)) {
                 first = place;
                 found = Some(next);
             }
         }
         Ok(found)
+    }
+
+    /// Asks `player` which effect of `pool` applies first to the slot `at`.
+    fn which_first(&mut self, at: usize, player: PlayerId, pool: &[&Candidate]) -> Decision {
+        self.ask_about(at..at + 1);
+        Decision {
+            player,
+            kind: DecisionKind::ChooseReplacement(ReplacementOptions {
+                candidates: pool
+                    .iter()
+                    .map(|c| ReplacementCandidate {
+                        source: c.object.id,
+                        ability: c.origin.ability_index(),
+                        shield: c.origin.shield(),
+                        text: self.words(c),
+                        result: String::new(),
+                    })
+                    .collect(),
+                text: self.describe(&self.slots[at].item),
+            }),
+        }
     }
 
     /// Applies the effects to the items in order until none applies.
@@ -3064,7 +3113,7 @@ impl Pass<'_> {
                 at += 1;
                 continue;
             } else {
-                let (pool, asked) = order_of(&candidates);
+                let (pool, asked) = order_of(self.state, &candidates);
                 if (asked || pool.first().is_some_and(|c| is_optional(&c.action)))
                     && let Some(sooner) = self.sooner_in_turn_order(at)?
                 {
@@ -3081,22 +3130,7 @@ impl Pass<'_> {
                     let player = self.affected(&unit);
                     match self.answer() {
                         None => {
-                            return Ok(Run::Ask(Decision {
-                                player,
-                                kind: DecisionKind::ChooseReplacement(ReplacementOptions {
-                                    candidates: pool
-                                        .iter()
-                                        .map(|c| ReplacementCandidate {
-                                            source: c.object.id,
-                                            ability: c.origin.ability_index(),
-                                            shield: c.origin.shield(),
-                                            text: self.words(c),
-                                            result: String::new(),
-                                        })
-                                        .collect(),
-                                    text: self.describe(&self.slots[at].item),
-                                }),
-                            }));
+                            return Ok(Run::Ask(self.which_first(at, player, &pool)));
                         }
                         Some((who, Choice::Replacement(index)))
                             if *who == player && *index < pool.len() =>
@@ -3138,23 +3172,29 @@ impl Pass<'_> {
         at: usize,
         chosen: Candidate,
     ) -> Result<Asked<(usize, Candidate)>, EngineError> {
-        let (Origin::Shield(_), Action::Replace(ReplaceBy::PreventUpTo(left))) =
-            (chosen.origin, &chosen.action)
-        else {
+        let (left, each_source) = match (chosen.origin, &chosen.action) {
+            (Origin::Shield(_), Action::Replace(ReplaceBy::PreventUpTo(left))) => {
+                (u64::from(*left), false)
+            }
+            (_, Action::Replace(ReplaceBy::R615PreventOfEachSource(Amount::Fixed(left)))) => {
+                (u64::try_from(*left).unwrap_or(0), true)
+            }
+            _ => return Ok(Asked::Got((at, chosen))),
+        };
+        let unit = self.unit(&self.slots[at].item);
+        let Unit::Damage { source: dealer, .. } = unit else {
             return Ok(Asked::Got((at, chosen)));
         };
-        let left = u64::from(*left);
-        let unit = self.unit(&self.slots[at].item);
-        if !matches!(unit, Unit::Damage { .. }) {
-            return Ok(Asked::Got((at, chosen)));
-        }
         let player = self.affected(&unit);
         let mut group: Vec<(usize, Event, Candidate)> = Vec::new();
         for slot in at..self.slots.len() {
             let Item::One(event @ Event::DamageDealt { .. }) = &self.slots[slot].item else {
                 continue;
             };
-            if self.affected(&self.unit(&self.slots[slot].item)) != player {
+            let other = self.unit(&self.slots[slot].item);
+            let apart =
+                each_source && !matches!(other, Unit::Damage { source, .. } if source == dealer);
+            if apart || self.affected(&other) != player {
                 continue;
             }
             let found = self.candidates(slot)?;
@@ -3346,6 +3386,7 @@ impl Pass<'_> {
             (
                 ReplaceBy::Prevent
                 | ReplaceBy::PreventUpTo(_)
+                | ReplaceBy::R615PreventOfEachSource(_)
                 | ReplaceBy::PreventHalf
                 | ReplaceBy::PreventHalfNext,
                 Unit::Damage { .. },
@@ -3761,11 +3802,19 @@ impl Pass<'_> {
         };
         let most = match by {
             ReplaceBy::PreventUpTo(most) => *most,
+            ReplaceBy::R615PreventOfEachSource(Amount::Fixed(most)) => {
+                u32::try_from(*most).unwrap_or(0)
+            }
             ReplaceBy::PreventHalf => amount.div_ceil(2),
             ReplaceBy::PreventHalfNext => amount / 2,
             _ => u32::MAX,
         };
         let taken = most.min(amount);
+        if matches!(by, ReplaceBy::R615PreventOfEachSource(_)) {
+            *(self.r615_prevented)
+                .entry((candidate.object.id, source))
+                .or_default() += taken;
+        }
         if let Origin::Shield(id) = candidate.origin
             && let Some(left) = self.left.get_mut(&id)
         {
@@ -4080,6 +4129,7 @@ impl Pass<'_> {
                     at_most: None,
                     spell: None,
                     rather: None,
+                    additional: None,
                     spend_as: mtg_cards::modify::SpendAs::default(),
                     who: Ref::You,
                     what: Ref::This,
@@ -5518,6 +5568,7 @@ fn zone_word(zone: Zone) -> &'static str {
     }
 }
 
+mod bc1a_alike;
 mod ce6_stays_out;
 mod ce6_token_piles;
 mod ce7_added_attackers;
@@ -5665,6 +5716,7 @@ mod w13a_moved;
 mod w5d_instead;
 
 mod after_prevention;
+mod clj3e_commanders;
 mod drawn_names;
 mod mp1_named_tokens;
 mod r109_tokens_enter;

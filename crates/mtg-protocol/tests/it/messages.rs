@@ -58,8 +58,8 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::json;
 
-const CLIENT_VARIANTS: usize = 33;
-const SERVER_VARIANTS: usize = 40;
+const CLIENT_VARIANTS: usize = 34;
+const SERVER_VARIANTS: usize = 42;
 
 const YIELDS: [YieldUntil; 3] = [
     YieldUntil::Resolve,
@@ -174,6 +174,7 @@ fn client_index(message: &ClientMessage) -> usize {
         ClientMessage::ChatGif { .. } => 29,
         ClientMessage::WatchFrom { .. } => 30,
         ClientMessage::HideHand { .. } => 31,
+        ClientMessage::TakeBackPass => 33,
     }
 }
 
@@ -220,6 +221,8 @@ fn server_index(message: &ServerMessage) -> usize {
         ServerMessage::TableReacted { .. } => 37,
         ServerMessage::HandHidden { .. } => 38,
         ServerMessage::Withdrawn { .. } => 39,
+        ServerMessage::PassHeld { .. } => 40,
+        ServerMessage::CardsSeen { .. } => 41,
     }
 }
 
@@ -635,6 +638,9 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                     origin: mtg_engine::abilities::AbilitySource::default(),
                     text: "Draw a card.".into(),
                     cause: Some(b),
+                    player: Some(PlayerId(1)),
+                    controller: Some(PlayerId(1)),
+                    amount: Some(3),
                 },
                 TriggerEntry {
                     source: ObjectRef { id: b, counter: 0 },
@@ -648,6 +654,9 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
                     ),
                     text: String::new(),
                     cause: None,
+                    player: None,
+                    controller: None,
+                    amount: None,
                 },
             ],
         }),
@@ -777,6 +786,7 @@ fn client_samples() -> Vec<ClientMessage> {
         ClientMessage::GoBackVote { approve: true },
         ClientMessage::GoBackVote { approve: false },
         ClientMessage::CancelGoBack,
+        ClientMessage::TakeBackPass,
         ClientMessage::Consult {
             to: PlayerId(1),
             advice: OpeningAdvice::Bottom(vec![ObjectId(4), ObjectId(9)]),
@@ -927,7 +937,7 @@ fn mode_welcomes() -> [ServerMessage; 3] {
 }
 
 /// Every combination of the auto choices.
-fn auto_choices() -> [AutoChoices; 384] {
+fn auto_choices() -> [AutoChoices; 512] {
     std::array::from_fn(|bits| AutoChoices {
         order_triggers: bits & 1 != 0,
         assign_damage: bits & 2 != 0,
@@ -936,7 +946,12 @@ fn auto_choices() -> [AutoChoices; 384] {
         auto_pay: bits & 16 != 0,
         auto_pay_all: bits & 32 != 0,
         show_payment: bits & 64 != 0,
-        stack_stops: [StackStops::All, StackStops::Opponents, StackStops::Aimed][bits / 128],
+        stack_stops: [
+            StackStops::All,
+            StackStops::Answerable,
+            StackStops::Opponents,
+            StackStops::Aimed,
+        ][bits / 128],
     })
 }
 
@@ -1108,6 +1123,7 @@ fn server_samples() -> Vec<ServerMessage> {
         watchers: watchers(),
     });
     out.extend([true, false].map(|on| ServerMessage::HandHidden { on }));
+    out.extend([true, false].map(|held| ServerMessage::PassHeld { held }));
     out.extend([true, false].map(|played| ServerMessage::Withdrawn {
         decision: DecisionId(9),
         played,
@@ -1198,6 +1214,17 @@ fn server_samples() -> Vec<ServerMessage> {
                 power: Some(1),
                 toughness: Some(1),
             }],
+        }],
+    });
+    out.push(ServerMessage::CardsSeen {
+        cards: vec![mtg_protocol::SeenCard {
+            seat: PlayerId(1),
+            name: "Mountain".into(),
+            identity: Some(mtg_cards::CardIdentity {
+                oracle_id: "o".into(),
+                printing_id: None,
+            }),
+            count: 2,
         }],
     });
     let offer = TakeBackOffer {
@@ -1742,6 +1769,7 @@ fn client_wire_shape_is_flat_and_tagged(
 #[case(ServerMessage::Watching { side: Some(PlayerId(1)), table_only: false }, json!({"type": "Watching", "side": 1}))]
 #[case(ServerMessage::Watching { side: None, table_only: true }, json!({"type": "Watching", "table_only": true}))]
 #[case(ServerMessage::HandHidden { on: true }, json!({"type": "HandHidden", "on": true}))]
+#[case(ServerMessage::PassHeld { held: true }, json!({"type": "PassHeld", "held": true}))]
 #[case(ServerMessage::Withdrawn { decision: DecisionId(9), played: true }, json!({"type": "Withdrawn", "decision": 9, "played": true}))]
 fn server_wire_shape_is_flat_and_tagged(
     #[case] message: ServerMessage,

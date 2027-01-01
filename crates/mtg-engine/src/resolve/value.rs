@@ -144,6 +144,8 @@ pub struct Scope<'a> {
     pub(crate) cast_x: Option<(ObjectId, u32)>,
     /// What the spell being cast has announced, which `Pred::Targeting` reads whoever's ability asks.
     pub(crate) cast_targets: Option<CastTargets<'a>>,
+    /// What the spell being cast is on the stack, when that is not what its card is where it is (`rf1a_on_stack`).
+    pub(crate) as_spell: Option<&'a crate::characteristics::Characteristics>,
     /// The object a static ability's change is being worked out for (`Ref::Affected`), and where a read of it is noted.
     pub(crate) affected: Option<(ObjectRef, &'a std::cell::Cell<bool>)>,
     /// The object a `Pred::Test` is judging (`Ref::Candidate`).
@@ -197,8 +199,6 @@ pub(crate) struct CastTargets<'a> {
     /// The targets are not announced yet: the cost is judged by those the spell may take (the priority decision, the steps
     /// before the targets).
     pub(crate) judging: Option<Judging<'a>>,
-    /// What the spell is on the stack, when that is not what its card is where it is (`rf1a_on_stack`).
-    pub(crate) as_spell: Option<&'a crate::characteristics::Characteristics>,
 }
 
 /// What is known of an object: the object itself if it is still the one that was named, else how it was.
@@ -254,6 +254,10 @@ impl<'a> Seen<'a> {
     /// [`Self::printed`] of an object that is, or was, face up: a face-down one has no name and no mana cost (CR 708.2a).
     pub(super) fn face_up(&self) -> Option<&'a CardDefinition> {
         let face_down = match self.shot {
+            // A card exiled face down that left exile is known by where it went (CR 406.3, 400.7j).
+            Some(shot) if shot.zone == Zone::Exile => shot
+                .face_down
+                .and(self.card.and_then(GameObject::face_down)),
             Some(shot) => shot.face_down,
             None => self.card.and_then(GameObject::face_down),
         };
@@ -371,6 +375,20 @@ fn colors_among(mana: &[ManaType]) -> usize {
         .iter()
         .filter(|kind| **kind != ManaType::Colorless && mana.contains(kind))
         .count()
+}
+
+/// Whether the alternatives name every zone a card of the game can lie in: "wherever it is", which asks for no zone.
+fn anywhere(alternatives: &[Pred]) -> bool {
+    [
+        ZoneKind::Battlefield,
+        ZoneKind::Hand,
+        ZoneKind::Library,
+        ZoneKind::Graveyard,
+        ZoneKind::Exile,
+        ZoneKind::Stack,
+    ]
+    .iter()
+    .all(|kind| alternatives.contains(&Pred::In(*kind)))
 }
 
 /// The zone one alternative of "in this zone or that" names: `In`, a spell or an ability (the stack), or a conjunction
@@ -633,6 +651,7 @@ impl<'a> Scope<'a> {
             casting: None,
             cast_x: None,
             cast_targets: None,
+            as_spell: None,
             affected: None,
             candidate: std::cell::Cell::new(None),
             chooser: std::cell::Cell::new(None),
@@ -693,6 +712,37 @@ impl<'a> Scope<'a> {
             cause: Some(cause),
             snapshots: cause.snapshots.iter().collect(),
             ..Scope::announcing(state, controller, source)
+        }
+    }
+
+    /// The scope the choices of an ability of the object `source` are worked out in as it is announced or put on the stack,
+    /// with the event of a trigger: a permanent whose trigger tells of it leaving is read as it last was (CR 603.10a, 608.2h).
+    pub(crate) fn of_source(
+        state: &'a GameState,
+        controller: PlayerId,
+        source: ObjectId,
+        cause: Option<&'a Cause>,
+    ) -> Self {
+        let live = state.object(source);
+        let gone = live.is_none_or(|object| object.zone() != Zone::Battlefield);
+        let left = cause
+            .into_iter()
+            .flat_map(|cause| &cause.snapshots)
+            .find(|shot| gone && shot.id == source && shot.zone == Zone::Battlefield);
+        let origin = match (left, live) {
+            (Some(shot), _) => ObjectRef {
+                id: source,
+                counter: shot.counter,
+            },
+            (None, Some(object)) => object.reference(),
+            (None, None) => ObjectRef {
+                id: source,
+                counter: 0,
+            },
+        };
+        match cause {
+            Some(cause) => Scope::triggered(state, controller, origin, cause),
+            None => Scope::announcing(state, controller, origin),
         }
     }
 
@@ -1390,9 +1440,8 @@ impl<'a> Scope<'a> {
                 });
             }
             let (mut chars, controller) = seen_as(self.state, reference.id)?;
-            if let (Some((spell, _)), Some(cast)) = (self.casting, &self.cast_targets)
+            if let (Some((spell, _)), Some(as_spell)) = (self.casting, self.as_spell)
                 && spell == object.id()
-                && let Some(as_spell) = cast.as_spell
             {
                 chars = Cow::Borrowed(as_spell);
             }
@@ -1513,6 +1562,19 @@ impl<'a> Scope<'a> {
             return self.w7d_legal_now(index);
         };
         self.mp5_still_named(at_start)
+    }
+
+    /// `targets` with several players among them in turn order from the active player, whatever order they were chosen in:
+    /// so they act, draw and discard (CR 101.4, 121.2c).
+    fn players_in_turn(&self, mut targets: Vec<Target>) -> Vec<Target> {
+        let player = |target: &Target| target.player();
+        if targets.len() > 1 && targets.iter().all(|target| player(target).is_some()) {
+            let order = crate::stack::apnap_order(self.state);
+            targets.sort_by_key(|target| {
+                player(target).and_then(|player| order.iter().position(|seat| *seat == player))
+            });
+        }
+        targets
     }
 
     /// Those of the targets recorded as the resolution began that still count: one that did not move, or that an earlier
@@ -1922,7 +1984,7 @@ impl<'a> Scope<'a> {
             Ref::Target(index) if self.choices.way == Some(CastWay::Overload) => {
                 self.each_target(usize::from(*index))?
             }
-            Ref::Target(index) => self.chosen(usize::from(*index)),
+            Ref::Target(index) => self.players_in_turn(self.chosen(usize::from(*index))),
             Ref::Triggering => match (self.r603_parties(), self.carried_triggering()) {
                 // "That creature" of a becomes-the-target event is the object that became the target alone.
                 (Some(parties), _) => parties[..1].to_vec(),
@@ -1969,8 +2031,9 @@ impl<'a> Scope<'a> {
                 .map(Target::Player)
                 .collect(),
             Ref::MostLife => self.most_life().into_iter().map(Target::Player).collect(),
-            Ref::ActivePlayer => state
-                .active_player()
+            Ref::ActivePlayer => self
+                .whose_step()
+                .or_else(|| state.active_player())
                 .map(Target::Player)
                 .into_iter()
                 .collect(),
@@ -2550,6 +2613,18 @@ impl<'a> Scope<'a> {
             })
             .filter(|now| now.kind() != ObjectKind::Ability && now.zone() != Zone::Battlefield)
             .collect()
+    }
+
+    /// The one of the teammates taking their turn together whom the triggering event was about: "each player's end step"
+    /// comes for each of them, and what it says of that player is theirs (CR 805.4).
+    fn whose_step(&self) -> Option<PlayerId> {
+        if !self.state.shares_turns() {
+            return None;
+        }
+        let [Target::Player(player)] = self.cause?.subjects[..] else {
+            return None;
+        };
+        self.state.is_active(player).then_some(player)
     }
 
     /// The objects a reference names that are still the objects it named, each once: one that has changed zones since
@@ -4397,7 +4472,9 @@ impl<'a> Scope<'a> {
         // A selector that names its zones ("if it's still on the battlefield") measures only what is there now.
         let zoned = of.0.iter().any(|pred| match pred {
             Pred::In(_) => true,
-            Pred::AnyOf(list) => list.iter().all(|one| alternative_zone(one).is_some()),
+            Pred::AnyOf(list) => {
+                list.iter().all(|one| alternative_zone(one).is_some()) && !anywhere(list)
+            }
             _ => false,
         });
         if zoned {
@@ -6313,6 +6390,7 @@ mod tests {
             against: None,
             counters: Vec::new(),
             r111_paid: Vec::new(),
+            bound: Vec::new(),
             r113_spent_from: Vec::new(),
             event: None,
             ability: None,

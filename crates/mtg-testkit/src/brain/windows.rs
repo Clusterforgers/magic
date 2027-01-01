@@ -3,6 +3,7 @@
 
 use std::time::Instant;
 
+use mtg_core::ids::PlayerId;
 use mtg_engine::decision::{Answer, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_engine::{Decision, DecisionKind, Engine, GameState};
@@ -78,6 +79,10 @@ impl SeatBrain for Seated {
 
     fn set_asked(&mut self, at: Instant) {
         self.inner.set_asked(at);
+    }
+
+    fn set_lists(&mut self, open: &[PlayerId]) {
+        self.inner.set_lists(open);
     }
 }
 

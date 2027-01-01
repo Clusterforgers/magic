@@ -20,6 +20,7 @@ mod normalize;
 mod read;
 use crate::seek::Seek as _;
 pub(crate) use read::r116_is_reminder_token;
+pub(crate) use read::{every_zone, spend_text, yours_in_every_zone};
 pub use un34_sheets::sticker_keywords;
 pub(crate) use un34_sheets::sticker_line;
 mod tables;
@@ -52,9 +53,9 @@ pub use read::{
     condition_text, counting_text, cza_calls_itself_that, cza_pair_says, die_row, die_row_texts,
     either_way_pair_texts, ep23_three_texts, equip_line, escalate_cost, escalate_reads,
     forecast_lines, form_text, keyword_grant, keyword_text, mode_line, r304b_triple_texts,
-    r4708_reveal_group_texts, reinforce_line, render_ability, render_cost, render_mode,
-    render_variants, rules_words, same_text, same_written_text, static_pair_texts, subject_group,
-    table_words, target_phrases, without_header, written_variants, written_within,
+    r4708_reveal_group_texts, reinforce_line, render_ability, render_cost, render_cost_from,
+    render_mode, render_variants, rules_words, same_text, same_written_text, static_pair_texts,
+    subject_group, table_words, target_phrases, without_header, written_variants, written_within,
 };
 pub use read::{ClxReach, clx_says, clx_walk, czc_try_words};
 

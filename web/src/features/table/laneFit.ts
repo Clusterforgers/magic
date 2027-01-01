@@ -291,6 +291,21 @@ export function laneHeight(
   return least
 }
 
+/** The most a raised floor gives way so that the lines of a zone show whole. */
+const FLOOR_GIVE = 0.92
+
+/**
+ * The floor a scrolling zone `boxHeight` px high takes in the place of `floor`: the card width at which the lines it
+ * shows end with the zone, so none is cut through its power and toughness. It gives way only within `FLOOR_GIVE`:
+ * narrower cards lose their marks of combat, which say more than a whole line does.
+ */
+export function wholeLineFloor(boxHeight: number, floor: number, limits: LaneLimits = LANE_LIMITS): number {
+  const line = Math.round(floor * CARD_ASPECT) + limits.rowGap
+  const lines = Math.max(1, Math.ceil((boxHeight + limits.rowGap) / line))
+  const width = Math.floor(((boxHeight + limits.rowGap) / lines - limits.rowGap) / CARD_ASPECT)
+  return width < floor * FLOOR_GIVE ? floor : Math.min(floor, width)
+}
+
 function hiddenBelow(bands: readonly BandPlace[], boxHeight: number, limits: LaneLimits): number {
   let hidden = 0
   let top = 0

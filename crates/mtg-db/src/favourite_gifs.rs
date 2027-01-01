@@ -42,7 +42,7 @@ impl FavouriteGifRepo {
 
     /// Keeps `gif` for `user`; keeping it again changes nothing. False when `user` holds `max` others already.
     pub async fn add(&self, user: Uuid, gif: &StoredGif, max: u32) -> Result<bool, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         sqlx::query!(
             "SELECT pg_advisory_xact_lock($1, hashtext($2::text))",
             ACCOUNT_LOCK_CLASS,

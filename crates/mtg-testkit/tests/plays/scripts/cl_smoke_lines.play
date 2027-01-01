@@ -1,0 +1,117 @@
+=== 514.2: "this turn" of a delayed trigger ends before the triggers of the cleanup step resolve
+players 2
+at 3 0 Draw
+bf 0 Thunder of Unity !klore=1
+hand 0 Basking Rootwalla; Forest*6
+do
+until Clean
+cards Basking Rootwalla
+settle
+y
+settle
+count 0 Basking Rootwalla 1
+life 0 20
+life 1 20
+=== 514.2: the same trigger works while the turn lasts
+players 2
+at 3 0 Draw
+bf 0 Thunder of Unity !klore=1; Forest
+hand 0 Basking Rootwalla
+do
+until Main1
+settle
+cast Basking Rootwalla
+settle
+life 0 21
+life 1 19
+=== 608.2d: an Aura with nothing to enchant is not offered
+players 2
+bf 0 Armored Skyhunter
+lib 0 Wild Growth; Pacifism; Colossus Hammer; Divination*5
+do
+until Att
+attack Armored Skyhunter>1
+settle
+ask choose-cards 0
+refuse cards Wild Growth
+cards Colossus Hammer
+settle
+cards -
+settle
+count 0 Colossus Hammer 1
+count 0 Wild Growth 0
+=== 608.2d: the only land makes the same Aura a choice
+players 2
+bf 0 Armored Skyhunter
+bf 1 Forest
+lib 0 Wild Growth; Divination*6
+do
+until Att
+attack Armored Skyhunter>1
+settle
+cards Wild Growth
+settle
+attached Wild Growth to Forest
+=== paradigm: the copy is made though the card left exile with the trigger on the stack
+players 2
+bf 0 Swamp*5
+bf 1 Plains
+hand 0 Decorum Dissertation
+hand 1 Pull from Eternity
+lib 0 Forest*20
+do
+cast Decorum Dissertation > p0
+settle
+life 0 18
+until 3.Main1
+pass
+cast Pull from Eternity > exile:Decorum Dissertation
+settle
+y
+target p1
+settle
+zone gy 0 Decorum Dissertation
+life 1 18
+=== 903.9b: a commander put into the command zone is no card shuffled into a library
+players 2
+commander
+bf 0 Forest*11
+cmd 0 Grizzly Bears
+cmd 1 Hill Giant
+hand 0 The Great Aurora; Divination
+bf 1 Memnite
+lib 0 Forest*20
+lib 1 Mountain*20
+do
+cast Grizzly Bears
+settle
+cast The Great Aurora
+settle
+y
+cards -
+cards -
+settle
+zone cmd 0 Grizzly Bears
+size hand 0 12
+size hand 1 1
+=== 903.9b: a commander shuffled into the library is one of those cards
+players 2
+commander
+bf 0 Forest*11
+cmd 0 Grizzly Bears
+hand 0 The Great Aurora; Divination
+bf 1 Memnite
+lib 0 Forest*20
+lib 1 Mountain*20
+do
+cast Grizzly Bears
+settle
+cast The Great Aurora
+settle
+n
+n
+cards -
+cards -
+settle
+size hand 0 13
+size hand 1 1

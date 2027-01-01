@@ -42,6 +42,11 @@ test('a stack stops level is set from the Stops panel of the dock, held by the s
     await level(page, "Opponents' only").click()
     await openStops(page)
     await expect(stackStops(page)).toHaveAttribute('data-level', 'Opponents')
+    await stackStops(page).click()
+    await level(page, 'My own only if I can respond').click()
+    await openStops(page)
+    await expect(stackStops(page)).toHaveAttribute('data-level', 'Answerable')
+    await expect(stackStops(page)).toHaveAccessibleName('Stack stops: my own only if I can respond')
     for (const player of players) expect(player.errors, `${player.name}'s page errors`).toEqual([])
   } finally {
     await Promise.all(players.map(({ context }) => context.close()))

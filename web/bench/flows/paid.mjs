@@ -8,7 +8,10 @@ export const PAID_AT_ONCE = 'd30efbd58'
 
 const PAYS = /^(button (Confirm payment|Confirm\*)|key Enter)$/
 
-/** The flows whose lands pay in one way only, with the Confirms that pay, counted from 0. */
+/**
+ * The flows whose lands pay in one way only, with the Confirms that pay, counted from 0. A path that pays with `owed` presses
+ * only where it is asked and needs no entry.
+ */
 const SPARED = {
   'cast-creature': [0],
   removal: [0],
@@ -48,17 +51,6 @@ const SPARED = {
   mutate: [0],
   spree: [0],
   piles: [0],
-  'pay-any-amount': [0],
-  'one-from-each-graveyard': [0],
-  escalate: [0],
-  'x-of-targets': [0],
-  'graveyard-ability': [0],
-  'graveyard-full-hand': [0],
-  'quick-targets': [0],
-  'graveyard-cast': [0],
-  'equal-triggers': [0],
-  'divided-by-a-trigger': [0],
-  'spree-copy': [0],
   'kicker-short': [0],
   'way-short': [0],
   'evoke-only': [0],
@@ -68,7 +60,6 @@ const SPARED = {
   'take-a-pile': [0],
   'pay-for-a-study': [0],
   'cycling-only': [0],
-  'exile-cast': [0, 1],
   'late-stack': [0],
   'late-wipe': [0],
 }

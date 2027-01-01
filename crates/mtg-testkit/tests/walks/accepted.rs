@@ -180,3 +180,18 @@ pub const ALONE: &[(&str, &[&str])] = &[
         &["Unforgiving One"],
     ),
 ];
+
+/// The cards whose floating mana the offer of plays leaves out: rightly, or as an open item its reason names.
+pub const FLOATED: &[(&str, &[&str])] = &[
+    (
+        "the mana comes at instant speed alone, before the spell is announced, and the hand that holds the spell goes for it (CR 601.2g)",
+        &["Diamond Lion", "Lion's Eye Diamond"],
+    ),
+    (
+        "beside it a sorcery can't be cast (CR 101.2)",
+        &["Nikya of the Old Ways"],
+    ),
+];
+
+/// The cards that treat two teammates apart for a reason of their own.
+pub const MIXED: &[(&str, &[&str])] = &[];

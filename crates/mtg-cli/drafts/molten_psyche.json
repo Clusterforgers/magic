@@ -16,20 +16,18 @@
                   "as": "player",
                   "effects": [
                     {
-                      "Let": {
-                        "as": "n",
-                        "amount": {
-                          "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }]
-                        }
+                      "Move": {
+                        "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }] },
+                        "to": { "Library": { "place": "Shuffled" } },
+                        "as": "shuffled"
                       }
                     },
                     {
-                      "Move": {
-                        "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }] },
-                        "to": { "Library": { "place": "Shuffled" } }
+                      "Draw": {
+                        "who": { "Bound": "player" },
+                        "count": { "Bound": "shuffled~moved" }
                       }
-                    },
-                    { "Draw": { "who": { "Bound": "player" }, "count": { "Bound": "n" } } }
+                    }
                   ]
                 }
               },

@@ -2,7 +2,7 @@
  * The trigger-order prompt: the list on screen is in resolution order (the top trigger resolves first), while the
  * answer lists the triggers in the order they go on the stack, the last on top. These are the two orders and the words.
  */
-import type { TriggerEntry } from '@/protocol/generated'
+import type { PlayerId, TriggerEntry } from '@/protocol/generated'
 import { granterName, granterOfOrigin } from '../granter'
 import { countOf } from './combatText'
 
@@ -47,13 +47,15 @@ export function isDefaultOrder(shown: readonly number[]): boolean {
 export function triggerLabels(
   entries: readonly TriggerEntry[],
   names: readonly (string | undefined)[],
+  about: readonly string[] = [],
 ): string[] {
   const plain = entries.map((entry, index) => {
     // The Ring's ability is the Ring's, whoever bears it.
     const granter = granterOfOrigin(entry.origin)
     const name = granter === undefined ? (names[index] ?? 'A card') : granterName(granter)
     const when = entry.when ?? ''
-    return `${name}: ${when === '' ? `ability ${entry.ability + 1}` : when}`
+    const whom = about[index] ?? ''
+    return `${name}: ${when === '' ? `ability ${entry.ability + 1}` : when}${whom === '' ? '' : `, ${whom}`}`
   })
   const total = new Map<string, number>()
   for (const label of plain) total.set(label, (total.get(label) ?? 0) + 1)
@@ -66,10 +68,40 @@ export function triggerLabels(
   })
 }
 
-/** What tells two triggers apart: who triggered, on what event of which object, and what the trigger does. */
+/** What a trigger says: who triggered, on what event, and what the trigger does. */
+function words(entry: TriggerEntry, name: string | undefined): string {
+  const { when, text, origin, ability } = entry
+  return JSON.stringify([name, when, text, origin, text === undefined ? ability : null])
+}
+
+/** What tells two triggers apart: what they say and the object, the player and the amount of their events. */
 function sameness(entry: TriggerEntry, name: string | undefined): string {
-  const { when, text, cause, origin, ability } = entry
-  return JSON.stringify([name, when, text, cause, origin, text === undefined ? ability : null])
+  return JSON.stringify([words(entry, name), entry.controller, entry.cause, entry.player, entry.amount])
+}
+
+/**
+ * Whose each trigger is where it is a teammate's ("Ben's"), and whom or how much it is about ("for Anna", "for 5",
+ * "for Anna, 5") where another of the list says the same words about someone else or another amount; empty for the rest.
+ */
+export function aboutWords(
+  entries: readonly TriggerEntry[],
+  names: readonly (string | undefined)[],
+  seatName: (seat: PlayerId) => string,
+): string[] {
+  const said = entries.map((entry, index) => words(entry, names[index]))
+  return entries.map((entry, index) => {
+    const alike = entries.filter((_, other) => said[other] === said[index])
+    const parts = [
+      ...(entry.player !== undefined && alike.some((other) => other.player !== entry.player)
+        ? [seatName(entry.player)]
+        : []),
+      ...(entry.amount !== undefined && alike.some((other) => other.amount !== entry.amount)
+        ? [String(entry.amount)]
+        : []),
+    ]
+    const whose = entry.controller === undefined ? [] : [`${seatName(entry.controller)}'s`]
+    return [...whose, ...(parts.length === 0 ? [] : [`for ${parts.join(', ')}`])].join(', ')
+  })
 }
 
 /**

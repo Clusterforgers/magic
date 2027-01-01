@@ -47,7 +47,7 @@ pub fn wanted(seen: &Seen<'_>, name: &str, most: usize) -> usize {
     (0..=most).find(|more| kills(*more)).unwrap_or(0).max(few)
 }
 
-/// How often a loop the engine offers is worth running: until it has killed an opponent, or made what the seat wants of
+/// How often a loop the engine offers is worth running: until it has killed the opponents it hurts, or made what the seat wants of
 /// its tokens ([`wanted`]), or [`MOST`] times when it makes none; a round that costs the seat life is paid for with half
 /// of it, or with all but one where that wins the game.
 pub fn rounds(state: &GameState, seat: PlayerId, options: &LoopOptions) -> u32 {
@@ -69,10 +69,15 @@ pub fn rounds(state: &GameState, seat: PlayerId, options: &LoopOptions) -> u32 {
             (whole(wanted(&seen, &token.name, MOST)) + each - 1) / each
         })
         .max();
-    let use_of = if foes.iter().any(|foe| lost(*foe) > 0) {
-        i64::from(options.max)
-    } else {
-        needed.unwrap_or(whole(MOST))
+    // An opponent who is still there without life cannot lose it: hurting them more is worth nothing.
+    let deaths = foes.iter().filter_map(|foe| {
+        let (life, each) = (i64::from(seen.life(*foe)), lost(*foe));
+        (each > 0 && life > 0).then(|| (life + each - 1) / each)
+    });
+    let use_of = match deaths.max() {
+        // What they gain in between is made up for.
+        Some(rounds) => 2 * rounds + whole(FEW),
+        None => needed.unwrap_or(whole(MOST)),
     };
     let (life, own) = (i64::from(seen.life(seat)), lost(seat));
     let paid = if own <= 0 {

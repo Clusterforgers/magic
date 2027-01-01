@@ -297,8 +297,10 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
               </Button>
             ) : null
           ) : (
-            // Nothing chosen says what that does; the width holds either word, so nothing moves with the first pick.
+            // Nothing chosen says what that does, and quietly: a press meant for the main button that stood here a moment ago
+            // must not throw the search away. The width holds either word, so nothing moves with the first pick.
             <Button
+              variant={chosen.length === 0 && bounds.lo === 0 && total > 0 ? 'outline' : 'default'}
               className={cn('h-9 px-4', bounds.lo === 0 && 'min-w-32')}
               disabled={!legal}
               onClick={() => confirm(chosen)}
@@ -323,7 +325,14 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
           ) : null}
         </>
       )}
-      {onPress ? null : (
+      {onPress ? (
+        // No button answers it, so the place of the buttons says where the answer is.
+        listed.length === 0 && warning === null ? (
+          <p data-slot="press-hint" aria-hidden="true" className="text-sm text-muted-foreground">
+            Press one on the table.
+          </p>
+        ) : null
+      ) : (
         <p
           data-slot="cards-count"
           aria-hidden="true"

@@ -1,4 +1,4 @@
-//! Goal: "Always pay for me" pays whenever plain mana pays, at tables of two to four seats: monocolored hybrid (The Reaper, King No More from a land of any colour, two Glades and two Swamps), hybrid and Phyrexian symbols with mana, a source's plain ability; it asks only when the rest needs a Treasure or life, and the question says why; with "…even with other costs" those are paid too; without any setting a payment that can be made in one way only asks nothing, one of two kinds of land asks, and "Always show the payment" and Full Control ask both.
+//! Goal: "Always pay for me" pays whenever plain mana pays, at tables of two to four seats: monocolored hybrid (The Reaper, King No More from a land of any colour, two Glades and two Swamps), hybrid and Phyrexian symbols with mana, a source's plain ability; it asks only when the rest needs a Treasure or life, and the question says why; with "…even with other costs" those are paid too; without any setting a payment that can be made in one way only, or that leaves all that any other would (a Mountain beside a land of any colour or a Treasure), asks nothing, one of two lands that each do what the other does not asks, and "Always show the payment" and Full Control ask both.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -217,20 +217,25 @@ async fn even_with_other_costs_pays_what_plain_mana_cannot(
 }
 
 #[rstest]
-#[case::one_way(&["Mountain", "Mountain", "Forest"], AutoChoices::default(), FullControlMode::Off, 0)]
-#[case::two_ways(&["Mountain", "Prism"], AutoChoices::default(), FullControlMode::Off, 1)]
-#[case::a_treasure_could_pay(&["Mountain", "Treasure"], AutoChoices::default(), FullControlMode::Off, 1)]
-#[case::always_shown(&["Mountain"], AutoChoices { show_payment: true, ..AutoChoices::default() }, FullControlMode::Off, 1)]
-#[case::full_control(&["Mountain"], AutoChoices::default(), FullControlMode::Held, 1)]
-#[case::paid_for_me_all_the_same(&["Mountain", "Prism"], AutoChoices { show_payment: true, ..paying(false) }, FullControlMode::Off, 0)]
+#[case::one_way("Red", &["Mountain", "Mountain", "Forest"], AutoChoices::default(), FullControlMode::Off, 0)]
+#[case::two_ways("Hybrid", &["Mountain", "Forest"], AutoChoices::default(), FullControlMode::Off, 1)]
+#[case::one_leaves_more("Red", &["Mountain", "Prism"], AutoChoices::default(), FullControlMode::Off, 0)]
+#[case::a_treasure_could_pay("Red", &["Mountain", "Treasure"], AutoChoices::default(), FullControlMode::Off, 0)]
+#[case::only_a_treasure_pays("Red", &["Forest", "Treasure"], AutoChoices::default(), FullControlMode::Off, 1)]
+#[case::always_shown("Red", &["Mountain"], AutoChoices { show_payment: true, ..AutoChoices::default() }, FullControlMode::Off, 1)]
+#[case::always_shown_though_one_leaves_more("Red", &["Mountain", "Prism"], AutoChoices { show_payment: true, ..AutoChoices::default() }, FullControlMode::Off, 1)]
+#[case::full_control("Red", &["Mountain"], AutoChoices::default(), FullControlMode::Held, 1)]
+#[case::full_control_though_one_leaves_more("Red", &["Mountain", "Prism"], AutoChoices::default(), FullControlMode::Held, 1)]
+#[case::paid_for_me_all_the_same("Red", &["Mountain", "Prism"], AutoChoices { show_payment: true, ..paying(false) }, FullControlMode::Off, 0)]
 #[tokio::test(start_paused = true)]
 async fn a_payment_with_one_way_asks_nothing_unless_it_is_to_be_shown(
     #[values(2, 3, 4)] seats: usize,
+    #[case] held: &str,
     #[case] lands: &[&str],
     #[case] choices: AutoChoices,
     #[case] mode: FullControlMode,
     #[case] questions: usize,
 ) {
-    let sent = cast(table(seats, "Red", lands), seats, choices, mode).await;
+    let sent = cast(table(seats, held, lands), seats, choices, mode).await;
     assert_eq!(asked(&sent).len(), questions, "{sent:?}");
 }

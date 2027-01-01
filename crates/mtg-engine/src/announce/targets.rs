@@ -16,7 +16,6 @@ use crate::choose::{
     one_more_words, options_for, reads_x, spec_bases, targets_met, wanted_words, without_earlier,
 };
 use crate::decision::{Decision, DecisionKind};
-use crate::object::{GameObject, ObjectRef};
 use crate::resolve::Scope;
 use crate::rng::GameRng;
 
@@ -565,17 +564,7 @@ fn chooser(
     let Targetable::ChosenBy { who, .. } = &specs[index].what else {
         return ctx.player;
     };
-    let origin = ctx.state.object(ctx.source).map_or(
-        ObjectRef {
-            id: ctx.source,
-            counter: 0,
-        },
-        GameObject::reference,
-    );
-    let mut scope = match ctx.cause() {
-        Some(cause) => Scope::triggered(ctx.state, ctx.player, origin, cause),
-        None => Scope::announcing(ctx.state, ctx.player, origin),
-    };
+    let mut scope = Scope::of_source(ctx.state, ctx.player, ctx.source, ctx.cause());
     scope.choices = choices;
     let named = scope.players(who).unwrap_or_default();
     ctx.state

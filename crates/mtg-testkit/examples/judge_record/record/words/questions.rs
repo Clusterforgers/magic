@@ -5,19 +5,19 @@ use std::fmt::Write as _;
 use std::sync::Arc;
 
 use mtg_cards::ability::{Ability, LoyaltyCost};
-use mtg_cards::compile::{AskedPlace, asked_clause, render_cost};
+use mtg_cards::compile::{AskedPlace, asked_clause, render_cost_from};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::abilities::{AbilityObject, AbilityRef, AbilitySource};
 use mtg_engine::ability_reader::{ability, keyword_adding};
 use mtg_engine::choose::{
-    CardsChoice, ChoiceOption, CostsChoice, CountersChoice, CountersOn, DivideChoice, ModeChoice,
-    NameChoice, NumberChoice, OptionChoice, OrderChoice, ReplacementChoice, ScryChoice, Target,
-    TargetChoice, TriggersChoice, YesNoChoice,
+    CardsChoice, ChoiceOption, CostsChoice, CountersChoice, CountersOn, DivideChoice, ModeBar,
+    ModeChoice, NameChoice, NumberChoice, OptionChoice, OrderChoice, ReplacementChoice, ScryChoice,
+    Target, TargetChoice, TriggersChoice, YesNoChoice,
 };
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{
     Answer, AttackOptions, DecisionKind, MulliganChoice, PayChoice, PriorityAction,
-    PriorityOptions, Unplayable, Why,
+    PriorityOptions, Unplayable, UnplayableCard, Why,
 };
 use mtg_engine::loops::LoopAnswer;
 use mtg_engine::mana::Payment;
@@ -69,7 +69,7 @@ impl Scribe {
                 self.line(&words);
             }
             (kind, answer) => {
-                let asked = self.question(state, kind, answer);
+                let asked = seats_named(&self.question(state, kind, answer));
                 let words = format!(
                     "  {player} asked {} {asked} => {}{by}",
                     kind.name(),
@@ -159,10 +159,15 @@ impl Scribe {
             DecisionKind::ChooseOption(options) => {
                 let taken: Vec<String> =
                     options.options.iter().map(|one| self.option(one)).collect();
+                let barred = options
+                    .barred
+                    .iter()
+                    .map(|one| format!("{} ({})", self.option(&one.option), self.bar(&one.why)));
                 format!(
-                    "{} of [{}]",
+                    "{} of [{}]{}",
                     about(options.source, &options.text),
-                    taken.join(", ")
+                    taken.join(", "),
+                    not_open(barred)
                 )
             }
             DecisionKind::ChooseCards(options) => format!(
@@ -210,11 +215,22 @@ impl Scribe {
                         words
                     })
                     .collect();
+                let barred = options.barred.iter().map(|mode| {
+                    let label = mode.label.as_ref();
+                    let label = label.map_or_else(String::new, |label| format!(" “{label}”"));
+                    let why = match mode.why {
+                        ModeBar::Used => "chosen before",
+                        ModeBar::NoTarget | ModeBar::XTarget { .. } => "no legal target",
+                        ModeBar::Cost => "its cost can't be paid",
+                    };
+                    format!("{}{label} ({why})", mode.index + 1)
+                });
                 format!(
-                    "for {} ({}) of [{}]",
+                    "for {} ({}) of [{}]{}",
                     self.name(options.source),
                     between(options.min, Some(options.max)),
-                    modes.join(", ")
+                    modes.join(", "),
+                    not_open(barred)
                 )
             }
             DecisionKind::ChooseNumber(options) => format!(
@@ -249,12 +265,17 @@ impl Scribe {
                     .iter()
                     .map(|target| self.target(target))
                     .collect();
+                let barred = options.barred.iter().map(|one| {
+                    let target = self.target(&one.target);
+                    format!("{target} (it would leave none for {})", one.wants)
+                });
                 format!(
-                    "for {} “{}” ({}), legal [{}]",
+                    "for {} “{}” ({}), legal [{}]{}",
                     self.name(options.source),
                     options.wording,
                     between(options.min, Some(options.max)),
-                    legal.join(", ")
+                    legal.join(", "),
+                    not_open(barred)
                 )
             }
             DecisionKind::ChooseCosts(options) => {
@@ -263,10 +284,15 @@ impl Scribe {
                     .iter()
                     .map(|cost| format!("{} “{}”", cost.index + 1, cost.label))
                     .collect();
+                let barred = options.barred.iter().map(|cost| {
+                    let why = self.bar(&cost.why);
+                    format!("{} “{}” ({why})", cost.index + 1, cost.label)
+                });
                 format!(
-                    "which optional costs of {} to pay: [{}]",
+                    "which optional costs of {} to pay: [{}]{}",
                     self.name(options.source),
-                    costs.join(", ")
+                    costs.join(", "),
+                    not_open(barred)
                 )
             }
             DecisionKind::OrderTriggers(options) => {
@@ -276,7 +302,11 @@ impl Scribe {
                     .enumerate()
                     .map(|(at, entry)| {
                         let words = &entry.text;
-                        format!("{} {} “{words}”", at + 1, self.name(entry.source.id))
+                        let whose = entry
+                            .controller
+                            .map_or_else(String::new, |player| format!(" ({})", seat(player)));
+                        let source = self.name(entry.source.id);
+                        format!("{} {source}{whose} “{words}”", at + 1)
                     })
                     .collect();
                 format!(
@@ -662,7 +692,7 @@ impl Scribe {
                 continue;
             };
             let cost = match &*rules {
-                Ability::Activated { cost, .. } => render_cost(cost),
+                Ability::Activated { cost, from, .. } => render_cost_from(cost, *from),
                 Ability::Loyalty { cost, .. } => Some(loyalty(*cost)),
                 _ => None,
             };
@@ -692,6 +722,18 @@ impl Scribe {
             ),
             _ => self.why(reason, why),
         }
+    }
+
+    /// Why a card can't be played: what each of its ways or faces lacks when it has several.
+    fn why_unplayable(&self, card: &UnplayableCard) -> String {
+        if card.options.len() < 2 {
+            return self.why_of(card.card, card.reason, card.why.as_ref());
+        }
+        let ways = card
+            .options
+            .iter()
+            .map(|way| format!("{}: {}", self.option(&way.option), self.bar(&way.why)));
+        ways.collect::<Vec<_>>().join("; ")
     }
 
     /// Writes what a seat may do and what is refused it, when that differs from the last such line.
@@ -766,10 +808,8 @@ impl Scribe {
                 .iter()
                 .filter(|card| card.reason != Unplayable::LandPlayed)
             {
-                refused
-                    .entry(self.why_of(card.card, card.reason, card.why.as_ref()))
-                    .or_default()
-                    .push(card.card);
+                let why = self.why_unplayable(card);
+                refused.entry(why).or_default().push(card.card);
             }
             for (reason, cards) in refused {
                 list(&format!("not castable ({reason}):"), self.names_of(cards));
@@ -802,6 +842,11 @@ impl Scribe {
         }
         self.line(&offer);
         self.offered = offer;
+    }
+
+    /// Why an option of a question is not open.
+    fn bar(&self, why: &Why) -> String {
+        self.why(Unplayable::Restricted, Some(why))
     }
 
     /// Why something can't be done: what the engine names, else the kind of the refusal.
@@ -886,6 +931,43 @@ impl Scribe {
             })
             .collect::<Vec<_>>()
             .join(", ")
+    }
+}
+
+/// `text` with the record's names of the players in place of the seats the engine counts from one: "Have seat 2 draw a
+/// card?" is "Have P1 draw a card?".
+fn seats_named(text: &str) -> String {
+    let mut parts = text.split("seat ");
+    let mut named = parts.next().unwrap_or_default().to_owned();
+    for part in parts {
+        let digits = part.len()
+            - part
+                .trim_start_matches(|sign: char| sign.is_ascii_digit())
+                .len();
+        let (number, rest) = part.split_at(digits);
+        match number
+            .parse::<usize>()
+            .ok()
+            .and_then(|seat| seat.checked_sub(1))
+        {
+            Some(index) => {
+                let _ = write!(named, "P{index}{rest}");
+            }
+            None => {
+                let _ = write!(named, "seat {part}");
+            }
+        }
+    }
+    named
+}
+
+/// The options of a question that are not open, each with its reason; nothing without any.
+fn not_open(barred: impl Iterator<Item = String>) -> String {
+    let barred: Vec<String> = barred.collect();
+    if barred.is_empty() {
+        String::new()
+    } else {
+        format!(", not open [{}]", barred.join(", "))
     }
 }
 

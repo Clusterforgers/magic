@@ -277,7 +277,7 @@ export class Person {
           .selectOption({ label: name })
           .catch(() => undefined)
     }
-    if (strong.length === able.length) await this.button('Attack with all')
+    if (strong.length === able.length) await this.button('Attack with all', 'Choose all attackers')
     else for (const one of strong.slice(0, 6)) await this.press(this.card(one.id))
     if (!(await this.button('Confirm attack', /^Attack/))) await this.button('No attack')
     return `attack ${name} with ${strong.length} of ${able.length}`

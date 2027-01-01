@@ -163,6 +163,15 @@ const Table = memo(function Table() {
   const section = useRef<HTMLElement>(null)
   useTheirHead(section, onHead, `${ready}|${plan.shape}|${plan.boards.join(',')}`)
   const regions = useBoardSplit(table.regions, plan, 0, head, 0)
+  // A phone shows one opponent's board: one pressed for a look gives way as the next turn begins, or the player whose
+  // turn it is would act out of sight. A wide table keeps it until Follow the turn is chosen.
+  const small = regions.phone || regions.landscape
+  const turn = usePlay((state) => state.view?.turn.number ?? null)
+  const lookedAt = useRef(turn)
+  useEffect(() => {
+    if (small && lookedAt.current !== null && lookedAt.current !== turn) follow()
+    lookedAt.current = turn
+  }, [small, turn, follow])
   const size: CardSize = plan.compact ? 'compact' : 'normal'
   // A crash report says which table it happened at.
   const screenHint = `table ${plan.mode} ${seatCount} seats${regions.phone ? ' phone' : ''}`
@@ -205,7 +214,10 @@ const Table = memo(function Table() {
                           <p className="p-6 text-sm text-muted-foreground">Waiting for the table…</p>
                         ) : (
                           <SideProvider kind={regions.side} foldable={regions.foldable}>
-                            <HomeSlotsProvider phone={regions.phone}>
+                            <HomeSlotsProvider
+                              phone={regions.phone}
+                              small={regions.phone || regions.landscape}
+                            >
                               <BoardContexts phone={regions.phone}>
                                 {/* The opening hand floats in the overlay at every table but a phone's, upright or on its side: a
                                   phone's low room holds no row of cards with its answers, so the hand stays in its dock. */}

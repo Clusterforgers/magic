@@ -2,6 +2,7 @@
  * Whole games against bots at the live pace, played in the page as a person would: docs/ui-measure.md, An evening.
  *
  *   node web/bench/evening.mjs --ref <commit> --out <dir> [--only game-1,game-5] [--minutes 90] [--together 3]
+ *     [--stack-stops Answerable]
  */
 import { chromium } from '@playwright/test'
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -14,7 +15,8 @@ import { LOOKS_AT, tell } from './evening/told.mjs'
 import { places, watch } from './evening/watch.mjs'
 import { build, describe, serve } from './lib/build.mjs'
 import { readFrame } from './lib/frame.mjs'
-import { Seat, kindOf, order } from './lib/table.mjs'
+import { start } from './evening/start.mjs'
+import { kindOf } from './lib/table.mjs'
 
 const { values: options } = parseArgs({
   options: {
@@ -23,6 +25,8 @@ const { values: options } = parseArgs({
     only: { type: 'string' },
     minutes: { type: 'string', default: '90' },
     together: { type: 'string', default: '3' },
+    // The level of the "Stack stops" setting the player holds: All, Answerable, Opponents or Aimed.
+    'stack-stops': { type: 'string', default: 'All' },
   },
 })
 if (options.ref === undefined || options.out === undefined)
@@ -98,26 +102,6 @@ function nameOf(event) {
   return typeof inside === 'string' ? inside : Object.keys(inside)[0]
 }
 
-async function start(servers, game, table) {
-  const body = JSON.stringify(order(table))
-  const headers = { 'content-type': 'application/json' }
-  const response = await fetch(`${servers.orders}/table`, { method: 'POST', headers, body })
-  if (!response.ok) throw new Error(`no table for ${game.id}: ${await response.text()}`)
-  const { game: id, tokens } = await response.json()
-  const seat = new Seat(`${servers.server.replace('http', 'ws')}/ws/${id}/${tokens[0]}`, table.seats[0].name)
-  seat.reply = () => undefined
-  await seat.join(id, servers.protocol)
-  seat.say({ type: 'Ready' })
-  // The bots sit down and ready themselves: the game starts, and the page joins it at its opening hand.
-  const began = new Promise((resolve, reject) => {
-    seat.heard = ({ type }) => type === 'Decision' && resolve()
-    setTimeout(() => reject(new Error(`${game.id} never began`)), 20_000)
-  })
-  await began
-  seat.close()
-  return `${servers.web}/game/${id}#seat=0&token=${tokens[0]}`
-}
-
 async function play(browser, servers, game) {
   const place = path.join(out, game.id)
   mkdirSync(path.join(place, 'pictures'), { recursive: true })
@@ -141,6 +125,13 @@ async function play(browser, servers, game) {
     serviceWorkers: 'block',
   })
   await context.addInitScript(watch)
+  // The page gives the table the choices of its own device as it joins, so the level is held there.
+  const choices = { order_triggers: false, assign_damage: false, smart_stops: false }
+  if (options['stack-stops'] !== 'All')
+    await context.addInitScript(
+      (held) => localStorage.setItem('mtg.autoChoices', held),
+      JSON.stringify({ ...choices, stack_stops: options['stack-stops'] }),
+    )
   const page = await context.newPage()
   const seen = table(names)
   seen.foes = foesOf(KINDS[game.kind](game.from))
@@ -208,7 +199,7 @@ async function play(browser, servers, game) {
       }
     })
   })
-  const address = await start(servers, game, made)
+  const address = await start(servers, game.id, made)
   await page.goto(address)
   const person = new Person(page, seen, touch)
   const until = Date.now() + Number(options.minutes) * 60_000

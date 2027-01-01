@@ -7,10 +7,15 @@
 
 mod effects;
 mod generic;
+mod left_out;
+mod more;
+mod names;
 mod parts;
 mod phrase;
+mod plain;
 mod rows;
 mod steps;
+mod written;
 
 pub(crate) use rows::printed_words;
 
@@ -42,10 +47,13 @@ impl Step {
     }
 }
 
-/// What an amount counts, in words: the card writer's ("the number of creatures you control"), else the review sheet's.
-pub fn amount_words(amount: &crate::value::Amount) -> String {
-    crate::compile::counting_text(amount)
-        .unwrap_or_else(|| phrase::amount(&phrase::Ctx::none(), amount))
+/// What an amount counts, in words: the card writer's ("the number of creatures you control"), else the review sheet's;
+/// `None` when a part of it has no words.
+pub fn amount_words(amount: &crate::value::Amount) -> Option<String> {
+    crate::compile::counting_text(amount).or_else(|| {
+        let words = phrase::amount(&phrase::Ctx::none(), amount);
+        (!words.contains(written::RAW)).then_some(words)
+    })
 }
 
 /// How the rules stand against one clause of the printed text.
@@ -141,6 +149,21 @@ pub fn sheet(card: &Card, printed: &PrintedCard) -> ReadSheet {
 /// How long an effect lasts, in the words of a card ("until end of turn").
 pub fn duration_wording(duration: &crate::modify::Duration) -> String {
     phrase::duration(duration)
+}
+
+/// The steps of one ability as the sheet shows them.
+pub fn ability_steps(ability: &Ability) -> Vec<Step> {
+    steps::ability(ability)
+}
+
+pub(crate) use phrase::counter_text as counter_words;
+pub use phrase::nth_target;
+pub use plain::{plain_trigger, plain_words};
+
+/// How many steps of an ability show a part by its name in the card files, for want of words.
+pub fn unphrased_steps(ability: &Ability) -> usize {
+    let raw = |step: &&Step| step.text.contains(written::RAW);
+    steps::worded(ability).iter().filter(raw).count()
 }
 
 /// The words of one ability as the sheet shows them: the renderer's first, else the first wording the checker accepts.

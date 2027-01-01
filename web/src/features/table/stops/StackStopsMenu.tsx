@@ -19,7 +19,7 @@ import { STACK_STOPS_WORDS, stackStopsName } from './stackStops'
 
 /**
  * "Stack stops", the last auto-pass line of the dock's "Stops" panel: one button, named by the level held, whose menu picks which spells and abilities on the stack the
- * seat is asked at (`AutoChoices.stack_stops`, saved with the account like the other auto choices): all of them, only
+ * seat is asked at (`AutoChoices.stack_stops`, saved with the account like the other auto choices): all of them, its own only where it could respond, only
  * opponents', or only what targets the seat or its side. The button is filled while a level other than the first is
  * held and shows what the server holds, so it changes when the server says so. Full Control asks at everything while
  * it is on.

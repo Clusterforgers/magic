@@ -63,7 +63,7 @@ const FIXED = {
   'pay.confirm': { label: 'Confirm' },
   'pay.meter': { label: 'the cost' },
   'sheet.grab': { label: 'the payment' },
-  'attack.all': { label: 'Attack with all' },
+  'attack.all': { label: 'Choose all' },
   'attack.confirm': { label: 'Attack' },
   'attack.none': { label: 'No attack' },
   'block.confirm': { label: 'Block' },

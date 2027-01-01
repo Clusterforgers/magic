@@ -2,12 +2,14 @@
 //! takes the first. Teammates count as the seat's own side.
 
 use mtg_core::card::CardType;
+use mtg_core::ids::PlayerId;
 use mtg_engine::choose::{Target, TargetChoice, TargetOptions};
 use mtg_engine::decision::Answer;
 use mtg_engine::object::{GameObject, PermanentState};
 use mtg_engine::zones::Zone;
 
 use super::aim;
+use super::combo;
 use super::eval::{creature_value, permanent_value};
 use super::knobs::{Rule, follows};
 use super::seen::Seen;
@@ -35,11 +37,12 @@ pub(super) fn worth(seen: &Seen<'_>, target: Target) -> (f64, bool) {
             };
             let worth = match seen.zone(id) {
                 Some(Zone::Battlefield) => seen.body(id).map_or(0.0, |body| {
-                    if body.is_creature() {
+                    let worth = if body.is_creature() {
                         creature_value(&body)
                     } else {
                         permanent_value(&body)
-                    }
+                    };
+                    worth + combo_part(seen, id, controller)
                 }),
                 _ => 1.0 + f64::from(seen.mana_value(id)),
             };
@@ -47,6 +50,17 @@ pub(super) fn worth(seen: &Seen<'_>, target: Target) -> (f64, bool) {
             let worth = worth * threat_factor(seen, controller);
             (worth, !seen.is_teammate(controller))
         }
+    }
+}
+
+/// What the combos that hang on the permanent `id` of `controller` add to its worth as a target.
+fn combo_part(seen: &Seen<'_>, id: mtg_core::ids::ObjectId, controller: PlayerId) -> f64 {
+    let card = seen.card(id).filter(|card| combo::piece(card).is_some());
+    match card {
+        Some(card) if combo::counts(seen, controller) => {
+            combo::piece_worth(seen, card, controller, &seen.bodies())
+        }
+        _ => 0.0,
     }
 }
 
@@ -87,6 +101,10 @@ fn threat_factor(seen: &Seen<'_>, controller: mtg_core::ids::PlayerId) -> f64 {
 /// hitting, and so on alternating, then the seat's side's players; removal and burn keep only opposing targets while
 /// there are any.
 pub fn rank_targets(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
+    let pieces = combo::going::aimed(seen, options);
+    if !pieces.is_empty() {
+        return pieces;
+    }
     let ranked = burnt(seen, options, sides_ranked(seen, options));
     spotlit(seen, options, ranked)
 }

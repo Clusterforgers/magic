@@ -2,6 +2,7 @@
 //! either ends the game in a draw, runs it to its end, or offers its driver a shortcut of a number of iterations.
 
 mod circle;
+mod equal;
 mod maze;
 mod shape;
 mod watch;
@@ -9,6 +10,7 @@ mod watch;
 use mtg_core::ids::PlayerId;
 use serde::{Deserialize, Serialize};
 
+pub(crate) use equal::{POLICIES, Policy, answer as equal_answer, between_equals};
 pub(crate) use maze::position;
 pub(crate) use shape::{shape as shape_at, stack_names};
 pub(crate) use watch::{Found, How, Taken, Watch, absolute};

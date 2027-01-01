@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import catalog from './catalog.json'
+import { inName } from './inName'
 import { mentions, pieces, searchTerms, termFor, TERMS } from './index'
 
 const RUST = resolve(process.cwd(), '../crates/mtg-cards/src/keyword.rs')
@@ -75,6 +76,23 @@ describe('pieces', () => {
 
   it.each([['Unflyingly'], ['Wardrobe'], ['Bashing the cascades']])('does not mark a part of %s', (text) => {
     expect(mentions(text)).toEqual([])
+  })
+
+  it.each([
+    ['Storm-Kiln Artist resolves', []],
+    ['Cy casts Generous Gift', []],
+    ['You play Myriad Landscape', []],
+    ['Bo casts Flying Men', []],
+    ['Bo casts Spell with Storm', ['Storm']],
+    ["Di's Storm copies Grapeshot", ['Storm']],
+    ['Runeclaw Bear gains flying', ['Flying']],
+    ['Runeclaw Bear gains Flying until end of turn', ['Flying']],
+  ])('marks no word of a card name in the sentence "%s"', (text, terms) => {
+    expect(
+      pieces(text, inName)
+        .flatMap((piece) => piece.term ?? [])
+        .map((term) => term.title),
+    ).toEqual(terms)
   })
 
   it('does not mark everyday verbs', () => {

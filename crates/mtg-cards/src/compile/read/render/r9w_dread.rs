@@ -15,12 +15,28 @@ const STEPS: usize = 5;
 /// The player who manifests dread and the name of the manifested creature, when the effects open with the four steps
 /// of manifest dread and the log of it with the card put into the graveyard, all by that one player.
 fn dread(effects: &[Effect]) -> Option<(&Ref, Option<&str>)> {
-    let [
+    let (
         Effect::LookAtTop {
+            who: who @ Ref::You,
+            count: Amount::Fixed(2),
+            bind: looked,
+        }
+        | Effect::PlayerLooksAtTop {
             who,
             count: Amount::Fixed(2),
             bind: looked,
+            ..
         },
+        steps,
+    ) = effects.split_first()?
+    else {
+        return None;
+    };
+    // Who manifests dread looks at their own library, and nobody else learns the cards.
+    if matches!(&effects[0], Effect::PlayerLooksAtTop { of, .. } if of != who) {
+        return None;
+    }
+    let [
         Effect::Choose {
             who: chooser,
             from: Ref::Bound(from),
@@ -50,7 +66,7 @@ fn dread(effects: &[Effect]) -> Option<(&Ref, Option<&str>)> {
             to: None,
         },
         ..,
-    ] = effects
+    ] = steps
     else {
         return None;
     };

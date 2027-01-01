@@ -1,0 +1,23 @@
+{
+  "oracle_id": "ebe9dad7-d74d-4fa8-b17a-88ff79209379",
+  "name": "Heart-Piercer Bow",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Heart-Piercer Bow",
+      "oracle_fingerprint": "d8a0924b130ff62b8db38e74c3b5ef90",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "Attacks": { "what": [{ "Is": "Attached" }] } },
+            "targets": [
+              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "Defending" }] } }
+            ],
+            "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 1 } }]
+          }
+        },
+        { "Keyword": { "Equip": "{1}" } }
+      ]
+    }
+  ]
+}

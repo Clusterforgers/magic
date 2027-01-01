@@ -63,6 +63,16 @@ impl Engine {
             return Ok(());
         };
         let bounded = found.bounded();
+        // Choices between equals end nothing: whoever makes them has no way out of a loop that runs by itself.
+        if !bounded
+            && !found.wear.up
+            && !found.draws()
+            && !found.mandatory()
+            && self.no_way_out(&found)
+        {
+            events.extend(self.draw_by_loop(&found.cards)?);
+            return Ok(());
+        }
         let driven = !found.drivers.is_empty();
         // A cycle that shows cards of a library gives its players something new to act on, so nobody's passes are given
         // for them; the driver of a loop that mills chose it, and may say how often.

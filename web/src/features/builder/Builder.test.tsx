@@ -458,7 +458,7 @@ describe('the fit of the page', () => {
 
   it('is as tall as the window under the header from sm up, a column that gives the rest to the two panes', async () => {
     await renderBuilder()
-    expect(page()).toHaveClass('sm:h-[calc(100dvh-3.5rem-1px)]', 'flex', 'flex-col')
+    expect(page()).toHaveClass('not-low:sm:h-[calc(100dvh-3.5rem-1px)]', 'flex', 'flex-col')
     expect(page()).toHaveAttribute('data-width', 'wider')
     const panes = searchPane().parentElement
     expect(panes).toBe(deckPane().parentElement)
@@ -476,7 +476,7 @@ describe('the fit of the page', () => {
     const hits = searchPane().querySelector('.min-h-0.flex-1')
     const lines = deckPane().querySelector('.min-h-0.flex-1')
     for (const region of [hits, lines]) {
-      expect(region).toHaveClass('sm:overflow-y-auto', 'sm:[scrollbar-gutter:stable]')
+      expect(region).toHaveClass('not-low:sm:overflow-y-auto', 'not-low:sm:[scrollbar-gutter:stable]')
     }
     for (const element of [page(), searchPane().parentElement, hits, lines]) {
       expect(unprefixed(element).filter((name) => /^(h-|max-h-|overflow-)/.test(name))).toEqual([])

@@ -26,6 +26,11 @@ pub struct Knobs {
     pub hold_base: f64,
     /// What each card in the opponents' hands adds to it.
     pub hold_per_card: f64,
+    /// What it is worth more where a combo is sure to come.
+    pub hold_combo: f64,
+    /// The rules on known combos in play (`docs/bots.md`, Known combos): 1 for all, 2 for those on the combos of others
+    /// ([`Rule::Nearing`] to [`Rule::Timely`]), 3 for the seat's own ([`Rule::Assemble`], [`Rule::Shield`]), 0 for none.
+    pub combos: f64,
     /// Each further piece of held interaction counts this share of the one before.
     pub hold_decay: f64,
     /// A held wipe's share of the hold value.
@@ -70,7 +75,8 @@ pub struct Knobs {
     /// The pack of rules that is left out whole, for measuring ([`pack_of`]); 0 for none.
     pub pack: f64,
     /// Whether a brain that searches ahead follows the rules for whom to attack too ([`Rule::Contender`] to
-    /// [`Rule::Steady`]); 0 leaves them to Normal, as Hard and Very Hard outlast fewer opponents with them.
+    /// [`Rule::Steady`]): it goes at the likeliest winner and spares the weakest, and outlasts one to three opponents
+    /// in a hundred fewer; 0 leaves them to Normal.
     pub aim: f64,
 }
 
@@ -311,6 +317,22 @@ pub enum Rule {
     Rivals = 115,
     /// Among several opponents a simulation chooses the creatures of an attack, not whom it goes at.
     Steady = 116,
+    /// How near a player is to a known combo counts in what they threaten and in their chance to win
+    /// ([`super::combo::near`]).
+    Nearing = 117,
+    /// An opposing permanent counts by the combos that hang on it, and an opponent's standing by the nearest one.
+    Pieces = 118,
+    /// A spell threatens what the combo it completes does, and a tutor what it finds.
+    Stops = 119,
+    /// An answer in hand is worth more the nearer an opponent is to a combo.
+    Kept = 120,
+    /// An instant that removes something waits while a combo lacks a card: the card that completes it shows on the stack.
+    Timely = 121,
+    /// The seat finds the missing card of its own combo, holds what the combo casts from hand and plays it when it wins
+    /// ([`super::combo::plan`]).
+    Assemble = 122,
+    /// The seat's own pieces of a combo are not given up or risked for less.
+    Shield = 123,
 }
 }
 
@@ -323,11 +345,18 @@ pub fn follows(rule: Rule) -> bool {
     let left_out = (knobs.without - number).abs() < 0.5
         || knobs.pack > 0.5 && (is(pack_of(rule)) || is(PACKS) && new(rule));
     let aims = !matches!(rule as u8, 113..=116) || knobs.aim > 0.5 || !looks_ahead();
-    knobs.sense >= number && !left_out && alone && aims
+    // 1 for both halves, 2 for the combos of others alone, 3 for the seat's own.
+    let half = |half: f64| (knobs.combos - 1.0).abs() < 0.5 || (knobs.combos - half).abs() < 0.5;
+    let combos = match rule as u8 {
+        117..=121 => half(2.0),
+        122 | 123 => half(3.0),
+        _ => true,
+    };
+    knobs.sense >= number && !left_out && alone && aims && combos
 }
 
 /// The packs of rules there are; one of them is left out whole by the knob `pack`.
-pub const PACKS: f64 = 10.0;
+pub const PACKS: f64 = 12.0;
 
 /// Whether `rule` came after the last release: together they are the last pack, which plays as the released bots do.
 fn new(rule: Rule) -> bool {
@@ -335,10 +364,11 @@ fn new(rule: Rule) -> bool {
 }
 
 /// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90), 2 answers to a play's other questions (60 to
-/// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89 and 112), 5 blocks by arithmetic (73 and 74), 6 what a play
-/// gives up or sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the turn (100, 102
-/// and 105 to 107), 9 what no zone shows (103, 104 and 108); 0 for the rules before them. The last pack is those that are
-/// new since the last release, whatever else they belong to.
+/// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89 and 112), 5 blocks by arithmetic (73 and 74),
+/// 6 what a play gives up or sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the
+/// turn (100, 102 and 105 to 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121), 11 the
+/// seat's own (from 122); 0 for the rules before them. The last pack is those that are new since the last release,
+/// whatever else they belong to.
 fn pack_of(rule: Rule) -> f64 {
     match rule as u8 {
         60..=69 => 2.0,
@@ -348,6 +378,8 @@ fn pack_of(rule: Rule) -> f64 {
         80..=89 | 112 => 4.0,
         101 | 109..=111 => 7.0,
         103 | 104 | 108 => 9.0,
+        117..=121 => 10.0,
+        122.. => 11.0,
         100.. => 8.0,
         53.. => 1.0,
         _ => 0.0,
@@ -366,6 +398,8 @@ impl Knobs {
         reactive: 0.25,
         hold_base: 4.0,
         hold_per_card: 1.6,
+        hold_combo: 10.0,
+        combos: 0.0,
         hold_decay: 0.5,
         wipe: 1.4,
         counter: 1.0,
@@ -382,11 +416,11 @@ impl Knobs {
         spread: 0.2,
         keen: 1.0,
         rivals: 1.0,
-        sense: 119.0,
+        sense: 129.0,
         without: 0.0,
         only: 0.0,
         pack: 0.0,
-        aim: 0.0,
+        aim: 1.0,
     };
 
     /// The constants every brain plays with.

@@ -1,6 +1,7 @@
 //! Commander games for tests: legendary commanders and pairs of partners, 100-card singleton decks built from the corpus
 //! within the color identity of their commanders, and setups of 2 to 6 seats.
 
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
 use mtg_cards::CardDefinition;
@@ -13,6 +14,8 @@ use mtg_engine::GameSetup;
 use mtg_engine::format::Commander;
 use mtg_engine::rng::GameRng;
 
+use crate::brain::combo::table::{Combo, Kind, Table};
+use crate::brain::combo::{piece, seeks};
 use crate::cards::{cost, land, wastes};
 use crate::corpus::{self, CorpusError};
 
@@ -80,18 +83,18 @@ fn playable() -> Result<Vec<Arc<CardDefinition>>, CorpusError> {
 }
 
 /// A corpus card the engine plays whole, with what the deck builders read of it.
-struct Playable {
-    card: Arc<CardDefinition>,
+pub(crate) struct Playable {
+    pub(crate) card: Arc<CardDefinition>,
     /// Its color identity (CR 903.4).
-    identity: ColorSet,
+    pub(crate) identity: ColorSet,
     /// Whether a singleton deck holds one copy of it.
-    single: bool,
+    pub(crate) single: bool,
     /// Whether it can lead a deck.
-    leader: bool,
+    pub(crate) leader: bool,
 }
 
 /// The corpus cards the engine plays whole, read once for the process: the identity of a card scans all its rules.
-fn playable_read() -> Result<&'static [Playable], CorpusError> {
+pub(crate) fn playable_read() -> Result<&'static [Playable], CorpusError> {
     static PLAYABLE: OnceLock<Result<Vec<Playable>, CorpusError>> = OnceLock::new();
     PLAYABLE
         .get_or_init(|| {
@@ -111,7 +114,7 @@ fn playable_read() -> Result<&'static [Playable], CorpusError> {
 
 /// `size` cards for the deck of `commanders`: the `required` cards, distinct playable corpus cards within their color
 /// identities together, and basic lands to fill.
-fn deck_for(
+pub(crate) fn deck_for(
     rng: &mut GameRng,
     playable: &[Playable],
     commanders: &[&CardDefinition],
@@ -191,6 +194,105 @@ pub fn themed_deck(
     let commander = Arc::clone(&leader.card);
     let deck = deck_for(rng, playable, &[&commander], &required, DECK_CARDS);
     Ok((deck, commander))
+}
+
+/// The cards of known combos and the tutors a [`combo_deck`] holds at most.
+const COMBO_CARDS: usize = 24;
+const COMBO_TUTORS: usize = 6;
+/// The most played combos of a colour identity a [`combo_deck`] draws from.
+const COMBO_POOL: usize = 60;
+
+/// The known combos that win or go on without end and that `cards` holds whole, the most played first.
+pub fn combos_among(cards: &[Arc<CardDefinition>]) -> Vec<&'static Combo> {
+    let table = Table::known();
+    let held: HashSet<u16> = cards.iter().filter_map(|card| piece(card)).collect();
+    let whole = |combo: &&Combo| combo.parts.iter().all(|part| held.contains(&part.card));
+    let counted = table.combos.iter().filter(|c| c.kind != Kind::Value);
+    counted.filter(whole).collect()
+}
+
+/// A Commander deck as [`commander_deck`] makes one: with `whole` it holds a few of the known combos most played in its
+/// colours and tutors to find them, else none, though cards of combos may be among its others.
+pub fn combo_deck(
+    rng: &mut GameRng,
+    whole: bool,
+) -> Result<(Vec<Arc<CardDefinition>>, Arc<CardDefinition>), CorpusError> {
+    let playable = playable_read()?;
+    let leaders: Vec<_> = playable
+        .iter()
+        .filter(|read| read.leader && read.identity.len() >= 2)
+        .collect();
+    let leader = leaders
+        .get(rng.index(leaders.len().max(1)))
+        .ok_or_else(|| CorpusError::Data("the corpus has no commander".into()))?;
+    let commander = Arc::clone(&leader.card);
+    if !whole {
+        let mut deck = deck_for(rng, playable, &[&commander], &[], DECK_CARDS);
+        let basics = basics(leader.identity);
+        // A combo whole in the deck gives up its last card for a land.
+        for next in 0..DECK_CARDS {
+            let mut all = deck.clone();
+            all.push(Arc::clone(&commander));
+            let found = combos_among(&all);
+            let Some(combo) = found.first() else { break };
+            let part = |card: &Arc<CardDefinition>| piece(card).is_some_and(|at| combo.takes(at));
+            let Some(at) = deck.iter().rposition(part) else {
+                break;
+            };
+            deck[at] = Arc::clone(&basics[next % basics.len()]);
+        }
+        return Ok((deck, commander));
+    }
+    let mut own: HashMap<u16, &Arc<CardDefinition>> = HashMap::new();
+    let mut tutors: Vec<Arc<CardDefinition>> = Vec::new();
+    for read in playable.iter().filter(|read| {
+        read.single
+            && read.identity.is_subset_of(leader.identity)
+            && read.card.name != commander.name
+    }) {
+        if let Some(at) = piece(&read.card) {
+            own.insert(at, &read.card);
+        }
+        if seeks(&read.card) {
+            tutors.push(Arc::clone(&read.card));
+        }
+    }
+    let table = Table::known();
+    let mut combos: Vec<&Combo> = table
+        .combos
+        .iter()
+        .filter(|combo| combo.kind != Kind::Value)
+        .filter(|combo| combo.parts.iter().all(|part| own.contains_key(&part.card)))
+        .take(COMBO_POOL)
+        .collect();
+    rng.shuffle(&mut combos);
+    let mut required: Vec<Arc<CardDefinition>> = Vec::new();
+    for part in combos.iter().flat_map(|combo| &combo.parts) {
+        if let Some(card) = own.get(&part.card)
+            && required.len() < COMBO_CARDS
+            && !required.iter().any(|kept| kept.name == card.name)
+        {
+            required.push(Arc::clone(card));
+        }
+    }
+    rng.shuffle(&mut tutors);
+    tutors.retain(|card| required.iter().all(|kept| kept.name != card.name));
+    required.extend(tutors.into_iter().take(COMBO_TUTORS));
+    let deck = deck_for(rng, playable, &[&commander], &required, DECK_CARDS);
+    Ok((deck, commander))
+}
+
+/// A Commander game of `players` seats with [`combo_deck`]s, fully determined by `seed`.
+pub fn combo_setup(players: usize, seed: u64, whole: bool) -> Result<GameSetup, CorpusError> {
+    let mut decks = Vec::with_capacity(players);
+    let mut commanders = Vec::with_capacity(players);
+    for seat in 0u64..players as u64 {
+        let mut rng = GameRng::substream(seed, 9_700 + seat);
+        let (deck, commander) = combo_deck(&mut rng, whole)?;
+        decks.push(deck);
+        commanders.push(vec![commander]);
+    }
+    Ok(GameSetup::new(Arc::new(Commander), seed, decks).with_commanders(commanders))
 }
 
 /// A deck and its pair of partners.

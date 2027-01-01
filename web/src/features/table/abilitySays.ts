@@ -46,3 +46,13 @@ export function abilitySays(text: string): string {
   const small = /^[A-Z][a-z']* [a-zX\d{+]/u.test(effect) && cost !== null
   return (small ? effect.charAt(0).toLowerCase() + effect.slice(1) : effect).replace(/\.$/u, '')
 }
+
+/** What `text` holds before `says`, its effect (`abilitySays`): the event or the cost. The whole text where it does not end in it. */
+export function besides(text: string, says: string): string {
+  const whole = text.trimEnd().replace(/\.$/u, '')
+  if (says === '' || !whole.toLowerCase().endsWith(says.toLowerCase())) return text
+  return whole
+    .slice(0, whole.length - says.length)
+    .trimEnd()
+    .replace(/[,:]$/u, '')
+}

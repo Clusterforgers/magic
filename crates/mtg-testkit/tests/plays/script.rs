@@ -12,7 +12,8 @@
 //! `attack A>1; B>1 band A; B` declares a band and `attack A>1 enlist A with B` taps B, `name CARD` names a card, `ignore NAME` pays to ignore that permanent's
 //! effect, `calloff NAME` to call off the delayed trigger that card set up `mv NAME N` is the mana value of an object and `companion` puts the companion into the hand. A face-down object is `?CARD` or `down:CARD`; `faceup`,
 //! `foretell`, `plot` and `suspend CARD` are the special actions of those names. Targets follow ` > `, those of several specifications with
-//! ` | ` between. `ask KIND [SEAT]` states who decides what, `asks WORDS` that the question says these words, `barred NAME; mode N` what it
+//! ` | ` between. `ask KIND [SEAT]` states who decides what, `asks WORDS` that the question says these words, `sources NAME; NAME` what the payment lets
+//! the seat tap for mana, `barred NAME; mode N` what it
 //! shows and does not let be chosen, `refuse LINE` that the engine does not take the line;
 //! `resolve` passes until the top of the stack is gone. The lines between `round` and `end` are played again until a loop is
 //! offered or the game ends, at most twelve times; `loop offered SEAT`, `loop draw` and `loop none` say what came of it,
@@ -1112,7 +1113,6 @@ impl Table {
                 self.targets(rest)?;
                 self.announce(None)?;
             }
-            "drop" => self.give(Answer::ChooseTargets(TargetChoice::Remove))?,
             // About new targets for a copy: y leaves the question to the `target` line after it, n keeps the targets.
             "y" | "n" if self.keeps_targets() => {
                 if word == "n" {
@@ -1561,6 +1561,23 @@ impl Table {
                     got.join("; ")
                 };
                 Table::holds(&got, rest, "barred")
+            }
+            // `sources NAME; NAME`: the names of what the payment open now lets the seat tap for mana, each once.
+            "sources" => {
+                let asked = self.asked()?;
+                let mut got: Vec<String> = Vec::new();
+                for one in asked["sources"].as_array().ok_or("no payment is open")? {
+                    let id = one["source"]["object"]
+                        .as_u64()
+                        .ok_or("a source has no object")?;
+                    let name = state
+                        .object(ObjectId(id))
+                        .map_or_default(|o| o.card().name.clone());
+                    if !got.contains(&name) {
+                        got.push(name);
+                    }
+                }
+                Table::holds(&got.join("; "), rest, "sources")
             }
             // `pool SEAT RGC`: the mana in the pool by letter, restricted mana with it, in the order WUBRGC; `-` for none.
             "pool" => {

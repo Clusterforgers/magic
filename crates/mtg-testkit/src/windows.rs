@@ -183,7 +183,10 @@ pub fn asks(state: &GameState, decision: &Decision) -> bool {
                 && state.turn().step() == Step::DeclareAttackers
                 && !attacked(state, seat);
             (options.can_act && !idle && !later && is_default(state, seat))
-                || (last_moment(state, seat) && draw_answers::can_draw(state, seat, options))
+                || (last_moment(state, seat)
+                    && (draw_answers::can_prepare(state, seat, options)
+                        || (state.zone(Zone::Hand(seat)).is_empty()
+                            && draw_answers::can_draw(state, seat, options))))
         }
         _ => true,
     }
@@ -216,13 +219,12 @@ fn others_object(state: &GameState, seat: PlayerId) -> bool {
         .any(|other| other != seat)
 }
 
-/// Whether this is the end step before a turn of `seat`, which has nothing in hand, with nothing on the stack and no
-/// other turn to come first.
+/// Whether this is the end step before a turn of `seat`, with nothing on the stack and no other turn to come first.
 fn last_moment(state: &GameState, seat: PlayerId) -> bool {
     if state.turn().step() != Step::End || state.is_active(seat) || !state.stack().is_empty() {
         return false;
     }
-    let waiting = !state.extra_turns().is_empty() || !state.zone(Zone::Hand(seat)).is_empty();
+    let waiting = !state.extra_turns().is_empty();
     let next = state.next_turn_seat(state.turn().active());
     !waiting
         && next.is_some_and(|next| {

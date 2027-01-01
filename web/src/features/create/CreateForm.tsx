@@ -6,6 +6,7 @@ import { anchor } from '@/features/learn/anchors'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { useAuth, useAuthStore } from '@/features/auth/context'
+import { FREE_NEW_HANDS } from '@/lib/houseRules'
 import { saveInvites } from '@/lib/invites'
 import { fragmentOf, seatLinkPath } from '@/lib/seatLink'
 import type { Api, CreatedGame, CreateGameRequest, DeckInfo } from '@/net/api'
@@ -38,6 +39,7 @@ import {
 } from './form'
 import type { Draft } from './form'
 import { GameCreated } from './GameCreated'
+import { FreeHandsSwitch } from './FreeHandsSwitch'
 import { FormatField } from './FormatField'
 import { GameModeField } from './GameModeField'
 import { HostFields } from './HostFields'
@@ -270,6 +272,12 @@ export function CreateForm({ api, decks, precons = preconsApi }: CreateFormProps
               onChange={(visibility) => setDraft((current) => chooseVisibility(current, visibility))}
             />
           )}
+          <FreeHandsSwitch
+            on={draft.rules.free_mulligans?.trim() === String(FREE_NEW_HANDS)}
+            onChange={(on) =>
+              setDraft((current) => editRule(current, 'free_mulligans', on ? String(FREE_NEW_HANDS) : ''))
+            }
+          />
           <HouseRulesField
             draft={draft}
             problems={showProblems ? rules : null}

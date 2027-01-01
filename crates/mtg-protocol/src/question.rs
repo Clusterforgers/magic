@@ -8,7 +8,7 @@ use std::borrow::Cow;
 
 use mtg_cards::cost::CostItem;
 use mtg_cards::effect::{Destination, Effect, Place, branches};
-use mtg_cards::modify::Modification;
+use mtg_cards::modify::{GameRule, Modification};
 use mtg_cards::refs::{Pred, Ref};
 use mtg_cards::trigger::{ReplaceBy, ReplaceWhen};
 use mtg_cards::value::{Amount, Condition};
@@ -121,6 +121,8 @@ pub(crate) struct Asked<'a> {
     pub(crate) name: &'a str,
     /// Whether the seat that answers is the "you" of the text.
     pub(crate) own: bool,
+    /// Who the "you" of the text is, as the seat that answers reads it: "you", else "seat 2".
+    pub(crate) you: &'a str,
     /// The names of the objects the spell or ability targets as one list ("Serra Angel and Craw Wurm"), as the seat
     /// reads them, and whether it is more than one.
     pub(crate) chosen: Option<(&'a str, bool)>,
@@ -289,24 +291,37 @@ fn quoted(text: &str, at: usize) -> bool {
 fn sentence(text: &str, start: usize, end: usize) -> (usize, usize) {
     let from = text[..start]
         .rmatch_indices(['.', '\n', '\u{2022}'])
-        .find(|(at, mark)| {
-            *mark != "." || (text[at + 1..].starts_with([' ', '\n']) && !quoted(text, *at))
+        .find_map(|(at, mark)| match mark {
+            "." => period(text, at),
+            _ => Some(at + mark.len()),
         })
-        .map_or(0, |(at, mark)| at + mark.len());
+        .unwrap_or(0);
     let to = text[end..]
         .match_indices(['.', '\n'])
         .map(|(at, mark)| (end + at, mark))
-        .find(|(at, mark)| {
-            *mark == "\n"
-                || (!quoted(text, *at)
-                    && text[at + 1..]
-                        .chars()
-                        .next()
-                        .is_none_or(char::is_whitespace))
+        .find_map(|(at, mark)| match mark {
+            // Without its period, but with the quote it closes.
+            "." => period(text, at).map(|after| if after == at + 1 { at } else { after }),
+            _ => Some(at),
         })
-        .map_or(text.len(), |(at, _)| at);
+        .unwrap_or(text.len());
     let lead = text[from..start].len() - text[from..start].trim_start().len();
     (from + lead, to)
+}
+
+/// Where the sentence the period at `at` ends is over: after it, or after the quote it closes (`... with "{T}: Add {G}." Then
+/// ...`); `None` for a period inside a sentence.
+fn period(text: &str, at: usize) -> Option<usize> {
+    if !quoted(text, at) {
+        let next = text[at + 1..].chars().next();
+        return next.is_none_or(char::is_whitespace).then_some(at + 1);
+    }
+    let rest = text[at + 1..].strip_prefix('"')?;
+    // `Say "It's the . . ." and the name of a card.` goes on.
+    let next = rest.trim_start().chars().next();
+    let over = next.is_none_or(|next| next.is_uppercase() || next == '\u{2022}');
+    let apart = rest.is_empty() || rest.starts_with(char::is_whitespace);
+    (over && apart).then_some(at + 2)
 }
 
 /// The sentence that says what happens to the target the clause marks: "Destroy target artifact".
@@ -475,6 +490,17 @@ fn with_the_rest(rest: &str, said: &str, asked: &Asked<'_>) -> Option<String> {
 
 /// The question of a process that may be done again: "Repeat: reveal the top card of your library?".
 fn repeat_question(asked: &Asked<'_>) -> Option<String> {
+    // A process that opens with a payment says what it costs: "Pay {B} to repeat this process?".
+    let process = asked.effects.iter().find_map(|effect| match effect {
+        Effect::RepeatWhile { effects, .. } => effects.first(),
+        _ => None,
+    });
+    if let Some(Effect::Pay { cost, .. }) = process
+        && let Some(cost) =
+            mtg_cards::compile::render_cost(cost).filter(|cost| cost.starts_with('{'))
+    {
+        return Some(format!("Pay {cost} to repeat this process?"));
+    }
     let text = asked.text?;
     let from = bytes_of(text, asked.clause?)?.0;
     let (from, to) = sentence(text, from, from);
@@ -624,6 +650,7 @@ pub(crate) fn x_kept_for(lines: &[String], name: &str) -> Option<String> {
             clause: None,
             name,
             own: true,
+            you: "you",
             chosen: None,
             effects: &[],
             later: Vec::new(),
@@ -778,10 +805,15 @@ fn event_len(text: &str, name: &str) -> usize {
 pub(crate) fn may_question(asked: &Asked<'_>) -> Option<String> {
     let text = asked.text?;
     let marked = asked.clause.and_then(|clause| bytes_of(text, clause));
+    // A clause that offers nothing is what the offer follows: "Roll a d6."
+    let marked = marked.and_then(|(start, end)| Some((start, may_in(text.get(start..end)?)?)));
     let (start, at) = match marked {
-        Some((start, end)) => (start, may_in(text.get(start..end)?)?),
+        Some(place) => place,
         // Without a "you may" the player it names answers, whose turn of phrase is "its controller may".
-        None => only_may(text, asked.own).or_else(|| only_may(text, false))?,
+        None => match only_may(text, asked.own).or_else(|| only_may(text, false)) {
+            Some(place) => place,
+            None => return unless_question(text, asked),
+        },
     };
     let (from, to) = sentence(text, start + at, start + at + 1);
     let said = text.get((start + at).max(from)..to)?;
@@ -799,10 +831,43 @@ pub(crate) fn may_question(asked: &Asked<'_>) -> Option<String> {
     } else {
         said
     };
-    let said = with_chosen(
+    let mut said = with_chosen(
         &spoken_to(said, asked, &text[start.max(from)..start + at])?,
         asked.chosen,
     );
+    // "You may choose a token you control. If you do, ...": what it is chosen for is part of the question.
+    if said.starts_with("choose ")
+        && let Some(Effect::May { effects, .. }) = asked.effects.first()
+        && let Some(purpose) = chosen_for(&Asked {
+            effects,
+            later: Vec::new(),
+            ..*asked
+        })
+    {
+        said = format!("{said} {purpose}");
+    }
+    Some(format!("{}?", cut(&capitalized(&said))))
+}
+
+/// The question of a text that says "may" with its one "unless": "Sacrifice that artifact?" for "~ deals 2 damage to that
+/// player unless they sacrifice that artifact".
+fn unless_question(text: &str, asked: &Asked<'_>) -> Option<String> {
+    let lead = if asked.own {
+        " unless you "
+    } else {
+        " unless they "
+    };
+    let (before, after) = text.split_once(lead)?;
+    if quoted(text, before.len()) || after.contains(" unless ") || after.contains(" may ") {
+        return None;
+    }
+    let (_, to) = sentence(text, before.len() + 1, before.len() + lead.len());
+    let said = text.get(before.len() + lead.len()..to)?;
+    let verb = capitalized(said.split(' ').next()?);
+    if !VERBS.contains(&verb.as_str()) {
+        return None;
+    }
+    let said = spoken_to(said, asked, if asked.own { "you may " } else { "" })?;
     Some(format!("{}?", cut(&capitalized(&said))))
 }
 
@@ -948,7 +1013,7 @@ fn spoken_to(said: &str, asked: &Asked<'_>, subject: &str) -> Option<String> {
         said.split(|c: char| !c.is_alphanumeric() && c != '\'')
             .any(|word| wanted.contains(&word.to_ascii_lowercase().as_str()))
     };
-    if words(&["you", "your", "theirs", "they're"]) {
+    if words(&["theirs", "they're"]) {
         return None;
     }
     // "search their library for up to two basic land cards, put them onto the battlefield": the cards, no players.
@@ -959,11 +1024,64 @@ fn spoken_to(said: &str, asked: &Asked<'_>, subject: &str) -> Option<String> {
     {
         return None;
     }
+    // "they own" is the reader's, and "you" of the text another player.
+    let said = as_another(said, asked.you)?;
     Some(
         said.replace("their ", "your ")
             .replace("they control", "you control")
             .replace("they own", "you own"),
     )
+}
+
+/// The verbs a text has "you" do, as another player does them.
+const DONE: [(&str, &str); 14] = [
+    ("control", "controls"),
+    ("create", "creates"),
+    ("discard", "discards"),
+    ("draw", "draws"),
+    ("gain", "gains"),
+    ("have", "has"),
+    ("lose", "loses"),
+    ("own", "owns"),
+    ("pay", "pays"),
+    ("put", "puts"),
+    ("remove", "removes"),
+    ("return", "returns"),
+    ("reveal", "reveals"),
+    ("sacrifice", "sacrifices"),
+];
+
+/// `said` with `name` for the "you" of the text: "gain control of a creature seat 2 controls", "have seat 2 put that card
+/// into seat 2's hand"; `None` for a turn of phrase it does not know, and without a name for it.
+fn as_another(said: &str, name: &str) -> Option<String> {
+    let mut told = Vec::new();
+    let mut last = "";
+    let mut words = said.split(' ').peekable();
+    while let Some(word) = words.next() {
+        let bare = word.trim_end_matches([',', '.', '"', ')']);
+        let mark = &word[bare.len()..];
+        match bare {
+            "you" | "your" if name == "you" => return None,
+            "your" => told.push(format!("{name}'s{mark}")),
+            "you" => {
+                told.push(format!("{name}{mark}"));
+                // "to you", "attack you": the one it is done to; "have you draw": what follows stays.
+                let object = !mark.is_empty()
+                    || ["to", "by", "from", "of", "for", "with", "attack", "on"].contains(&last)
+                    || words.peek().is_none();
+                if !object && !["have", "has"].contains(&last) {
+                    let verb = words.next()?;
+                    let plain = verb.trim_end_matches([',', '.']);
+                    let (_, done) = DONE.iter().find(|(does, _)| *does == plain)?;
+                    told.push(format!("{done}{}", &verb[plain.len()..]));
+                }
+            }
+            "you're" | "you've" | "yours" | "yourself" | "You" | "Your" => return None,
+            _ => told.push(word.to_owned()),
+        }
+        last = bare;
+    }
+    Some(told.join(" "))
 }
 
 /// `said` as something to do: "Deal 3 damage to any target" for "Lightning Bolt deals 3 damage to any target", "Gain
@@ -1101,7 +1219,11 @@ fn chosen_for(asked: &Asked<'_>) -> Option<Cow<'static, str>> {
             return found;
         }
     }
-    None
+    // An opponent takes a card away from those that may be cast.
+    let mut after = rest.iter().chain(asked.later.iter().copied());
+    let kept_out = after.any(|effect| leaves_out(effect, bind));
+    let casts = after.any(|effect| matches!(effect, Effect::CastFromZone { .. }));
+    (kept_out && casts).then_some(Cow::Borrowed("that may not be cast"))
 }
 
 /// What a sacrifice after a choice makes of the permanents chosen, bound to `names`: they are what goes, or what stays
@@ -1179,7 +1301,7 @@ fn parted(options: &CardsOptions, asked: &Asked<'_>) -> Option<String> {
             let [Effect::May { .. }, ..] = rest else {
                 return None;
             };
-            Some("Split these cards into two piles: choose the cards of one pile.".to_owned())
+            Some("Split the cards shown into two piles: choose the cards of one pile.".to_owned())
         }
         _ => None,
     }
@@ -1305,9 +1427,29 @@ fn place(to: &Destination, own: bool) -> Option<&'static str> {
     })
 }
 
+/// Whether `pred` takes the cards bound as `bind`, among others or alone.
+fn is_one(pred: &Pred, bind: &str) -> bool {
+    match pred {
+        Pred::Is(Ref::Bound(name)) => name == bind,
+        Pred::AnyOf(ways) => ways.iter().any(|way| is_one(way, bind)),
+        _ => false,
+    }
+}
+
+/// Whether the choice `effect` leaves out what is bound as `bind`: "from among the other cards exiled this way".
+fn leaves_out(effect: &Effect, bind: &str) -> bool {
+    matches!(effect, Effect::Choose { from: Ref::Each(among), .. }
+        if among.0.iter().any(|pred| matches!(pred, Pred::Not(inner) if is_one(inner, bind))))
+}
+
 /// What `effect` does to the cards bound as `bind`.
 fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<Cow<'static, str>> {
-    let reads = |what: &Ref| matches!(what, Ref::Bound(name) if name == bind);
+    let reads = |what: &Ref| match what {
+        Ref::Bound(name) => name == bind,
+        // "Those cards" of several choices at once.
+        Ref::Each(among) => among.0.iter().any(|pred| is_one(pred, bind)),
+        _ => false,
+    };
     // A price that keeps the card from what happens to it: "pay 4 life or put the card on top of your library".
     if let Effect::Pay { cost, unpaid, .. } = effect
         && let [CostItem::PayLife(Amount::Fixed(life))] = cost.0.as_slice()
@@ -1352,6 +1494,17 @@ fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<Cow<'static, str>> 
         }
         Effect::PutCounters { on, .. } if reads(on) => Some("to put counters on"),
         Effect::CastFromZone { what, .. } if reads(what) => Some("to cast"),
+        Effect::Rule {
+            rule: GameRule::MayCast(may),
+            ..
+        } if may.only.as_ref().is_some_and(reads) => Some(match (own, may.play) {
+            (true, true) => "that you may play",
+            (true, false) => "that you may cast",
+            (false, true) => "that may be played",
+            (false, false) => "that may be cast",
+        }),
+        Effect::Pair { what, with } if reads(what) || reads(with) => Some("to pair with"),
+        Effect::BecomeCopy { of, .. } if reads(of) => Some("to copy"),
         other => {
             return branches(other)
                 .into_iter()
@@ -1379,6 +1532,7 @@ mod tests {
             clause: Some((units(at), units(at + marked.len()))),
             name: "Fury, the Loud",
             own,
+            you: if own { "you" } else { "seat 1" },
             chosen: None,
             effects: &[],
             later: Vec::new(),
@@ -1552,7 +1706,43 @@ mod tests {
         "That player may have you draw a card.",
         "That player may have you draw a card.",
         false,
+        Some("Have seat 1 draw a card?")
+    )]
+    #[case::they_about_what_is_yours(
+        "An opponent may gain control of a creature you control of their choice.",
+        "An opponent may gain control of a creature you control of their choice.",
+        false,
+        Some("Gain control of a creature seat 1 controls of your choice?")
+    )]
+    #[case::they_about_what_you_do(
+        "Target opponent may choose that until your next upkeep, you remove a counter instead.",
+        "Target opponent may choose that until your next upkeep, you remove a counter instead.",
+        false,
+        Some("Choose that until seat 1's next upkeep, seat 1 removes a counter instead?")
+    )]
+    #[case::they_about_you_in_other_words(
+        "That player may let you scry 2.",
+        "That player may let you scry 2.",
+        false,
         None
+    )]
+    #[case::a_clause_that_offers_nothing(
+        "Roll a d6. You may have it become an X/X.",
+        "Roll a d6.",
+        true,
+        Some("Have it become an X/X?")
+    )]
+    #[case::unless_they(
+        "Fury deals 2 damage to that player unless they sacrifice that artifact.",
+        "Fury deals 2 damage",
+        false,
+        Some("Sacrifice that artifact?")
+    )]
+    #[case::what_a_token_has(
+        "You may create a token with \"{T}: Add {G}.\" You can't attack.",
+        "You may create a token",
+        true,
+        Some("Create a token with \"{T}: Add {G}.\"?")
     )]
     #[case::you_is_another_player("You may draw a card.", "You may draw a card.", false, None)]
     fn a_may_without_words_is_asked_in_the_words_of_the_card(
@@ -2087,6 +2277,26 @@ mod tests {
     }
 
     #[rstest]
+    #[case::mana(
+        r#"{"Pay":{"cost":"{B}","paid":[{"Draw":{}}]}}"#,
+        Some("Pay {B} to repeat this process?")
+    )]
+    #[case::no_payment(r#"{"Draw":{}}"#, Some("Repeat: draw a card?"))]
+    fn a_process_that_costs_mana_says_so(#[case] first: &str, #[case] expected: Option<&str>) {
+        let effects: Vec<Effect> = serde_json::from_str(&format!(
+            r#"[{{"RepeatWhile":{{"condition":"InCombat","effects":[{first}],"most":100,"ask":"You"}}}}]"#
+        ))
+        .unwrap();
+        let text = "Draw a card. You may repeat this process.";
+        let mut asked = asked(text, "Draw a card.", true);
+        asked.effects = &effects;
+        assert_eq!(
+            question(&yes_no("Repeat this process?"), &asked).as_deref(),
+            expected
+        );
+    }
+
+    #[rstest]
     #[case::a_step_again(
         "Reveal the top card of your library. You may repeat this process.",
         "Reveal the top card of your library.",
@@ -2172,6 +2382,26 @@ mod tests {
     #[case::at_a_price(
         r#"[{"Pay":{"cost":[{"PayLife":4}],"unpaid":[{"Move":{"what":{"Bound":"a"},"to":{"Library":{"place":"Top"}}}}]}}]"#,
         Some("to put on top of the library or to pay 4 life for")
+    )]
+    #[case::to_play(
+        r#"[{"Rule":{"rule":{"MayCast":{"from":"Exile","only":{"Bound":"a"},"play":true}},"duration":"UntilEndOfTurn"}}]"#,
+        Some("that you may play")
+    )]
+    #[case::a_partner(
+        r#"[{"Pair":{"what":"This","with":{"Bound":"a"}}}]"#,
+        Some("to pair with")
+    )]
+    #[case::a_model(
+        r#"[{"BecomeCopy":{"what":"This","of":{"Bound":"a"},"duration":"Forever"}}]"#,
+        Some("to copy")
+    )]
+    #[case::with_those_of_another_choice(
+        r#"[{"Move":{"what":{"Each":[{"AnyOf":[{"Is":{"Bound":"a"}},{"Is":{"Bound":"c"}}]},{"In":"Library"}]},"to":{"Battlefield":{}}}}]"#,
+        Some("to put onto the battlefield")
+    )]
+    #[case::kept_from_a_cast(
+        r#"[{"Choose":{"from":{"Each":[{"In":"Exile"},{"Not":{"Is":{"Bound":"a"}}}]},"as":"c"}},{"CastFromZone":{"what":{"Bound":"c"},"free":true}}]"#,
+        Some("that may not be cast")
     )]
     #[case::something_else(r#"[{"Draw":{}}]"#, None)]
     fn a_choice_says_what_for(#[case] then: &str, #[case] expected: Option<&str>) {

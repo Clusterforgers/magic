@@ -194,6 +194,12 @@ pub(crate) struct Running {
     stepped: Option<usize>,
     /// The seats the table was last told it waits for (`ServerMessage::Deciding`).
     told_deciding: Vec<DecidingView>,
+    /// Which seats have a client, as the table last looked (`away.rs`).
+    here: Vec<away::Here>,
+    /// The wait for a seat that is away the table was last told of.
+    told_wait: Option<DecisionId>,
+    /// The seats that were last told their pass is held (`ahead.rs`).
+    told_held: Vec<bool>,
     /// The seats whose deck list is public whatever the house rules say: an unchanged precon.
     public_lists: Vec<PlayerId>,
     /// The answers seats gave for groups of equal triggers (`same.rs`).
@@ -219,6 +225,7 @@ fn asked(engine: &Engine) -> Vec<PlayerId> {
 }
 
 mod ahead;
+mod away;
 mod manual;
 mod opening;
 mod resting;
@@ -242,7 +249,11 @@ impl Running {
         banks.watch(engine.state());
         let mut times = TurnTimes::new(engine.state().players().len());
         times.watch(engine.state(), &asked(&engine), Instant::now());
+        let here = vec![away::Here::default(); engine.state().players().len()];
         Running {
+            here,
+            told_wait: None,
+            told_held: vec![false; engine.state().players().len()],
             engine,
             pending: None,
             side: Vec::new(),
@@ -276,6 +287,8 @@ impl Running {
         running.times = self.times.clone();
         running.watch_times();
         running.told_deciding.clone_from(&self.told_deciding);
+        running.here.clone_from(&self.here);
+        running.told_held.clone_from(&self.told_held);
         running
     }
 
@@ -335,24 +348,26 @@ impl Running {
         let seat = self.expiring().map(|p| p.decision.player);
         if let Some(seat) = seat {
             self.banks.ran_out(seat, self.turn_of(seat));
+            self.misses(seat);
         }
     }
 
     /// Gives the pending decision's clock one more extension if its seat holds one.
     ///
     /// Only a decision that was sent is extended (a decision held back for a dwell never is): the deadline
-    /// moves by the extension's length and the countdown shows at once. `None` when there is nothing to extend, so the
-    /// table answers for the seat.
+    /// moves by the extension's length and the countdown shows at once. Priority of a seat that is away is not extended:
+    /// nobody is there to use it. `None` when there is nothing to extend, so the table answers for the seat.
     pub(crate) fn extend(&mut self) -> Option<Extended> {
         let length = self
             .pace
             .clocks(self.engine.state().ruleset().timers())
             .extension?;
-        let (seat, due, hidden) = self
-            .expiring()
-            .map(|p| (p.decision.player, p.due, p.hidden))?;
+        let (seat, due, waits) = self.expiring().map(|p| {
+            let waits = p.hidden || self.is_waited_for(&p.decision);
+            (p.decision.player, p.due, waits)
+        })?;
         let due = due?;
-        if hidden || !self.banks.spend(seat) {
+        if waits || !self.banks.spend(seat) {
             return None;
         }
         self.banks.ran_out(seat, self.turn_of(seat));
@@ -381,9 +396,10 @@ impl Running {
         self.expiring().and_then(|p| p.due)
     }
 
-    /// The seat and kind of the pending decision when it was sent (so its clock is a response clock, not a dwell).
+    /// The seat and kind of the pending decision when it was sent, or its seat is away and waited for all the same (so
+    /// its clock is a response clock, not a dwell).
     pub(crate) fn sent_decision(&self) -> Option<(PlayerId, &'static str)> {
-        let pending = self.expiring().filter(|p| !p.hidden)?;
+        let pending = self.expiring().filter(|p| self.on_clock(p))?;
         Some((pending.decision.player, pending.decision.kind.name()))
     }
 
@@ -441,6 +457,7 @@ impl Running {
         }
         let verdict = match windows::verdict(decision, stops, yields, self.engine.state()) {
             Verdict::Dwell if self.pace.dwell.is_off() => Verdict::Pass,
+            Verdict::Ask if self.is_missed(decision) => Verdict::Dwell,
             other => other,
         };
         (verdict, None)
@@ -469,18 +486,26 @@ impl Running {
     }
 
     /// Pays for an announced spell or ability at once when it can be paid for in one way only
-    /// ([`mtg_engine::Engine::pays_one_way`]), unless the seat wants to see every payment
+    /// ([`mtg_engine::Engine::pays_one_way`]) or when one payment leaves all that any other would
+    /// ([`mtg_engine::Engine::best_payment`]), unless the seat wants to see every payment
     /// ([`AutoChoices::show_payment`]).
-    fn pays_one_way(&self, decision: &Decision, stops: &Stops) -> Option<Answer> {
-        let asked = stops.auto_choices(decision.player).show_payment;
-        (!asked && self.engine.pays_one_way())
-            .then_some(Answer::PayMana(mtg_engine::decision::PayChoice::Auto))
+    fn pays_without_loss(&self, decision: &Decision, stops: &Stops) -> Option<Answer> {
+        use mtg_engine::decision::PayChoice;
+        let pays = matches!(decision.kind, mtg_engine::DecisionKind::PayMana(_));
+        if !pays || stops.auto_choices(decision.player).show_payment {
+            return None;
+        }
+        if self.engine.pays_one_way() {
+            return Some(Answer::PayMana(PayChoice::Auto));
+        }
+        let best = self.engine.best_payment()?;
+        Some(Answer::PayMana(PayChoice::Manual(best)))
     }
 
     /// The answer the table gives for `decision` when its seat is out of Full Control, which asks every question: the
     /// engine's when the rules leave one ([`mtg_engine::choose::sole_answer`]), else the payment of nothing
-    /// ([`pays_nothing`](Self::pays_nothing)) and the payment that can be made in one way only
-    /// ([`pays_one_way`](Self::pays_one_way)), else the seat's rule for its own triggers
+    /// ([`pays_nothing`](Self::pays_nothing)) and the payment that gives nothing up
+    /// ([`pays_without_loss`](Self::pays_without_loss)), else the seat's rule for its own triggers
     /// ([`auto_skips`]), else the plain answer of a kind the seat
     /// lets the server answer ([`AutoChoices`]).
     fn auto_answer(&self, decision: &Decision, stops: &Stops) -> Option<Answer> {
@@ -495,7 +520,7 @@ impl Running {
         let state = self.engine.state();
         mtg_engine::choose::sole_answer(state, decision)
             .or_else(|| self.pays_nothing(decision))
-            .or_else(|| self.pays_one_way(decision, stops))
+            .or_else(|| self.pays_without_loss(decision, stops))
             .or_else(|| auto_skips::answer(decision, stops, state))
             .or_else(|| chosen_answer(decision, stops.auto_choices(decision.player)))
     }
@@ -574,7 +599,16 @@ impl Running {
         let ahead = self.take_ahead(decision.player).filter(|_| priority);
         if let Some(ahead) = ahead.filter(|p| p.hidden == dwell) {
             if dwell {
-                self.pending = Some(ahead);
+                // The clock of a seat that is away starts as it holds priority, like that of a question.
+                let clock = self.clock_of(&decision);
+                let clock = clock.filter(|_| self.is_waited_for(&decision));
+                let now = Instant::now();
+                let due = clock.map_or(ahead.due, |span| now.checked_add(span));
+                self.pending = Some(Pending {
+                    due,
+                    given: None,
+                    ..ahead
+                });
                 return None;
             }
             // Otherwise the seat is asked something else by now.
@@ -589,6 +623,7 @@ impl Running {
             Duration::ZERO
         };
         if dwell {
+            let wait = self.wait_for(&decision, wait);
             let now = Instant::now();
             self.pending = Some(Pending {
                 id,
@@ -664,11 +699,12 @@ impl Running {
     }
 
     /// Milliseconds before the table answers for `seat`: the time left on its decision that was sent, `None` when it has
-    /// none on a clock. A decision held back for its dwell was never sent, so it has none here either.
+    /// none on a clock. A decision held back for its dwell was never sent, so it has none here either, but for that of a
+    /// seat that is away, which waits on the clock of a question.
     pub(crate) fn time_left(&self, seat: PlayerId) -> Option<u64> {
         let pending = self
             .all()
-            .find(|p| p.decision.player == seat && !p.hidden)?;
+            .find(|p| p.decision.player == seat && self.on_clock(p))?;
         let due = pending.due?;
         Some(millis(due.saturating_duration_since(Instant::now())))
     }
@@ -755,8 +791,7 @@ impl Running {
                     .shown_at
                     .map(|at| millis(at.saturating_duration_since(now)))
                     .filter(|ms| *ms > 0),
-                asking: mtg_protocol::AskingView::in_game(&self.engine, seat, &pending.decision)
-                    .map(Box::new),
+                asking: crate::asked::asking_view(&self.engine, &pending.decision),
             });
         }
         if let Some(result) = self.engine.result() {
@@ -780,14 +815,14 @@ impl Running {
     }
 
     /// The pictures `seat` may load ahead and the lists it may look through ([`mtg_protocol::deck_pictures`],
-    /// [`mtg_protocol::deck_lists`]); none when no card has a picture.
+    /// [`mtg_protocol::deck_lists`]); none when there is neither. A card without a picture is listed by its name.
     pub(crate) fn deck_pictures(&self, seat: PlayerId) -> Option<ServerMessage> {
         let public = self.public_lists();
         let setup = self.engine.setup();
         let cards = mtg_protocol::deck_pictures(setup, seat, &public);
         let decks = mtg_protocol::deck_lists(setup, seat, &public);
-        // A table without a single picture (built-in and test decks) is told nothing, its lists included.
-        (!cards.is_empty()).then_some(ServerMessage::DeckPictures { cards, decks })
+        (!(cards.is_empty() && decks.is_empty()))
+            .then_some(ServerMessage::DeckPictures { cards, decks })
     }
 
     /// Applies `seat`'s answer to the decision `id`, if that decision is pending for that seat.
@@ -802,13 +837,7 @@ impl Running {
         if self.all().find(|p| p.id == id).is_none_or(|p| p.hidden) {
             return Err(Rejection::stale());
         }
-        if pace::is_removal(&answer) && self.is_pending_for(seat, id) {
-            return Err(Rejection::new(
-                ErrorCode::IllegalAnswer,
-                "only the clock removes a triggered ability",
-            ));
-        }
-        self.apply_answer(seat, id, answer)
+        self.apply_answer(seat, id, answer, Engine::apply_for)
     }
 
     /// The kind of the decision `id` that `seat` was sent and has not answered, and when it was asked.
@@ -840,6 +869,7 @@ impl Running {
         seat: PlayerId,
         id: DecisionId,
         answer: Answer,
+        apply: fn(&mut Engine, PlayerId, Answer) -> Result<Vec<Event>, EngineError>,
     ) -> Result<Step, Rejection> {
         if !self.is_pending_for(seat, id) {
             return Err(Rejection::stale());
@@ -849,7 +879,7 @@ impl Running {
         let beside = self.is_team_side(id);
         let from = self.engine.announcement().map(|(_, answers)| answers);
         let back = from.filter(|_| matches!(answer, Answer::Back(_)));
-        self.step(seat, beside, |engine| engine.apply_for(seat, answer))
+        self.step(seat, beside, |engine| apply(engine, seat, answer))
             .map(|step| {
                 if let Some(answers) = back {
                     self.stepped_back(answers);
@@ -922,7 +952,7 @@ impl Running {
             }
             _ => answer,
         };
-        self.apply_answer(seat, id, answer)
+        self.apply_answer(seat, id, answer, Engine::apply_late)
     }
 
     /// Passes for every seat the windows pass for at once ([`windows::verdict`]: not in Full Control, not at a window
@@ -1361,7 +1391,8 @@ mod tests {
                 messages.as_slice(),
                 [
                     ServerMessage::Snapshot { .. },
-                    ServerMessage::Deciding { .. }
+                    ServerMessage::Deciding { .. },
+                    ServerMessage::DeckPictures { .. }
                 ]
             ),
             "a snapshot taken meanwhile does not hand the seat the decision: {messages:?}"
@@ -1450,6 +1481,7 @@ mod tests {
                 ServerMessage::Snapshot { .. },
                 ServerMessage::Deciding { .. },
                 ServerMessage::Decision { id, .. },
+                ServerMessage::DeckPictures { .. },
             ] if *id == issued.id
         ));
         assert!(running.answer(SEATS[0], issued.id, pace::pass()).is_ok());

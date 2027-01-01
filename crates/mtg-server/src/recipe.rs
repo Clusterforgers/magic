@@ -557,16 +557,19 @@ impl GameRecipe {
         (table != unwritten_free_mulligans(self.format)).then_some(table)
     }
 
-    /// The form a game is stored in: it names the free mulligans of its table where none would stand for another number.
+    /// The form a game is stored in: it names the free mulligans of its table where none would stand for another number,
+    /// and always says whether the deck lists are open, since a recipe that does not was made with hidden ones.
     pub(crate) fn to_stored(&self) -> Result<serde_json::Value, serde_json::Error> {
         let mut stored = self.clone();
         let free = &mut stored.house_rules.free_mulligans;
         *free = free.or(self.unstored_free_mulligans());
+        stored.house_rules.open_decks.get_or_insert(true);
         serde_json::to_value(stored)
     }
 
     /// Reads a recipe as it was stored: one that names no free mulligans keeps those it was made with, and one that names
-    /// those of its table has no house rule for them.
+    /// those of its table has no house rule for them. So with the deck lists: hidden where nothing is said, and no house
+    /// rule where they are open.
     pub(crate) fn from_stored(stored: serde_json::Value) -> Result<GameRecipe, serde_json::Error> {
         let mut recipe: GameRecipe = serde_json::from_value(stored)?;
         if let Some(table) = recipe.unstored_free_mulligans() {
@@ -576,6 +579,8 @@ impl GameRecipe {
                 .unwrap_or_else(|| unwritten_free_mulligans(recipe.format));
             recipe.house_rules.free_mulligans = (kept != table).then_some(kept);
         }
+        let open = recipe.house_rules.open_decks.unwrap_or(false);
+        recipe.house_rules.open_decks = (!open).then_some(false);
         Ok(recipe)
     }
 
@@ -1154,6 +1159,41 @@ mod tests {
     }
 
     #[rstest]
+    fn a_new_game_has_open_deck_lists_and_a_stored_one_those_it_was_made_with(
+        #[values(FormatKind::Normal, FormatKind::Commander)] format: FormatKind,
+        #[values(2, 4)] seats: usize,
+        #[values(None, Some(true), Some(false))] set: Option<bool>,
+    ) {
+        let deck = match format {
+            FormatKind::Normal => "mono-green".to_owned(),
+            FormatKind::Commander => demo::commander_stand_in_id(100),
+        };
+        let house = HouseRules {
+            open_decks: set,
+            ..HouseRules::default()
+        };
+        let plain = GameRecipe::of(format, 1, vec![DeckRef::Demo { id: deck }; seats])
+            .with_house_rules(house);
+        let open = |recipe: &GameRecipe| recipe.build().unwrap().ruleset().open_decks();
+        assert_eq!(open(&plain), set.unwrap_or(true));
+        let back = GameRecipe::from_stored(plain.to_stored().unwrap()).unwrap();
+        assert_eq!(open(&back), open(&plain));
+        if set != Some(true) {
+            assert_eq!(back, plain, "the house rules are those the table set");
+        }
+
+        // Stored before a recipe always said it.
+        let old = GameRecipe::from_stored(serde_json::to_value(&plain).unwrap()).unwrap();
+        assert_eq!(
+            open(&old),
+            set == Some(true),
+            "hidden where nothing was said"
+        );
+        let again = GameRecipe::from_stored(old.to_stored().unwrap()).unwrap();
+        assert_eq!(open(&again), open(&old), "stored again it is the same game");
+    }
+
+    #[rstest]
     #[case::played_with_a_free_one(None)]
     #[case::played_without(Some(0))]
     #[case::played_with_two(Some(2))]
@@ -1181,6 +1221,7 @@ mod tests {
         });
         let fight = GameRecipe::from_stored(stored).unwrap();
         assert_eq!(fight.house_rules.free_mulligans, free);
+        assert_eq!(fight.house_rules.open_decks, Some(false));
         let again = GameRecipe::from_stored(fight.to_stored().unwrap()).unwrap();
         assert_eq!(again, fight);
     }

@@ -1,7 +1,8 @@
 //! Goal: a creature that must enter as a copy (`ReplaceBy::AsCopy` with `must`, Essence of the Wild) becomes a copy of
 //! the permanent without a question, only when its controller is the one the replacement names; lands of a chosen
 //! nonbasic type (`ValueKind::NonbasicLandType`, March from Velis Vel) become copies of a creature with haste until end of
-//! turn and lands of another type do not, at any table size.
+//! turn and lands of another type do not, at any table size. Of several such effects the player orders those that make
+//! different copies alone.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -99,6 +100,36 @@ fn r370_a_creature_enters_as_a_copy_unasked(
         characteristics(driver.state(), ogre).unwrap().power,
         Some(3)
     );
+    Ok(())
+}
+
+/// Effects that make the same copy count as one: nobody orders them, and the creature is placed at once.
+#[rstest]
+fn bc1a_effects_that_make_the_same_copy_are_not_ordered(
+    #[values(2, 3, 4, 6)] essences: usize,
+    #[values(false, true)] another: bool,
+) -> Result<(), ScriptError> {
+    let essence = card("Essence of the Wild").unwrap();
+    let mut board = vec![ready(Arc::clone(&essence)); essences];
+    if another {
+        let mut other = essence.as_ref().clone();
+        other.name = "Essence of the Tame".into();
+        board.push(ready(Arc::new(other)));
+    }
+    let scenario = Scenario::new(2).battlefield(0, board);
+    let mut driver = Driver::from_scenario(scenario.hand(0, [free_creature("Cub", 2, 2)]))?;
+    let begun = std::time::Instant::now();
+    driver.cast("Cub")?;
+    let mut ordered = 0;
+    while !driver.state().stack().is_empty() || driver.state().resolving().is_some() {
+        let order = matches!(driver.decision()?.kind, DecisionKind::ChooseReplacement(_));
+        ordered += usize::from(order);
+        driver.answer_passively()?;
+    }
+    assert_eq!(ordered > 0, another, "{ordered} questions of order");
+    assert!(driver.id_of("Cub").is_err(), "the Cub is a copy now");
+    let took = begun.elapsed();
+    assert!(another || took.as_millis() < 100, "{took:?}");
     Ok(())
 }
 

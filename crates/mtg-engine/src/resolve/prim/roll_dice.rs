@@ -9,9 +9,11 @@ use crate::choose::{ChoiceOption, OptionChooser, Optioned, pick_options};
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::rng::GameRng;
 
-/// Whether the total is in the range of the row.
+/// Whether the total is in the range of the row. A row from 1 with no end is what a roll does whatever its result, also
+/// one lowered to 0.
 fn holds(row: &DieRow, total: i64) -> bool {
-    total >= i64::from(row.from) && row.to.is_none_or(|to| total <= i64::from(to))
+    let whatever = row.from <= 1 && row.to.is_none();
+    whatever || total >= i64::from(row.from) && row.to.is_none_or(|to| total <= i64::from(to))
 }
 
 /// The different numbers the dice rolled, in the order rolled.
@@ -300,6 +302,25 @@ mod tests {
     use crate::zones::Zone;
 
     const ME: PlayerId = PlayerId(0);
+
+    #[rstest]
+    #[case::whatever_the_result(1, None, &[-2, 0, 1, 30], &[])]
+    #[case::the_low_row(1, Some(9), &[1, 9], &[0, 10])]
+    #[case::the_high_row(10, None, &[10, 40], &[0, 9])]
+    fn a_row_holds_the_totals_of_its_range(
+        #[case] from: u32,
+        #[case] to: Option<u32>,
+        #[case] held: &[i64],
+        #[case] left: &[i64],
+    ) {
+        let row = DieRow {
+            from,
+            to,
+            effects: Vec::new(),
+        };
+        assert!(held.iter().all(|total| holds(&row, *total)));
+        assert!(!left.iter().any(|total| holds(&row, *total)));
+    }
 
     fn game(seed: u64) -> GameState {
         let mut game = state(

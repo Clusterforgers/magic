@@ -19,18 +19,13 @@
             "cost": "{B}",
             "effects": [
               {
-                "Let": {
-                  "as": "returned",
-                  "amount": { "Count": [{ "ExiledWith": "This" }, { "In": "Exile" }] }
-                }
-              },
-              {
                 "Move": {
                   "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
-                  "to": "Hand"
+                  "to": "Hand",
+                  "as": "moved"
                 }
               },
-              { "LoseLife": { "amount": { "Bound": "returned" } } }
+              { "LoseLife": { "amount": { "Bound": "moved~moved" } } }
             ]
           }
         }

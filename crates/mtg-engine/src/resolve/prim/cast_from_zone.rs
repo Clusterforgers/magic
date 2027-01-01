@@ -229,6 +229,7 @@ fn granted(
         way,
         transformed,
         rather,
+        additional,
         spend_as,
         at_most,
         spell,
@@ -247,6 +248,10 @@ fn granted(
         way: *way,
         transformed: *transformed,
         rather: rather
+            .as_ref()
+            .map(|cost| counted_names(cx, cost))
+            .transpose()?,
+        additional: additional
             .as_ref()
             .map(|cost| counted_names(cx, cost))
             .transpose()?,
@@ -270,18 +275,25 @@ fn made(
         way: granted.way,
         transformed: granted.transformed,
         rather: granted.rather,
+        additional: granted.additional,
         spend_as: granted.spend_as,
         faces: granted.faces,
     }))
 }
 
-/// The name the question gives the spell: that of the one face it can be cast as, else that of the card.
+/// The name the question gives the spell: that of the back face for a card cast transformed (a defeated battle), of the
+/// one face it can be cast as, else that of the card.
 fn only_name(
     state: &crate::state::GameState,
     player: PlayerId,
     card: &GameObject,
     granted: &Granted,
 ) -> String {
+    if granted.transformed
+        && let Some(back) = card.card().faces.get(1)
+    {
+        return back.name.clone();
+    }
     if granted.faces.is_some()
         && crate::faces::is_multi_face(state, card.id())
         && let [face] = crate::faces::grantable_faces(state, player, card.id(), granted).as_slice()

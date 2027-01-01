@@ -1,6 +1,6 @@
 /** The place in a replay an address holds: the step, the seat it is seen from and what plays (`docs/replays.md`, Watching). */
 import type { MomentKind, PlayerId, ReplayMoment } from '@/protocol/generated'
-import { isKnownKind } from './momentWords'
+import { isKnownKind } from './momentKinds'
 
 /** What an address starts by itself: the highlights, or the one moment at its step. */
 export type PlaceShow = 'highlights' | 'moment'

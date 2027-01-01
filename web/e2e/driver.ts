@@ -90,7 +90,7 @@ export function look(arg: { me: string; answered: string | null }): Observed | n
     // The band's answers and what the prompt draws in the Stack column or the decision sheet, which carry the kind too.
     buttons: Array.from(document.querySelectorAll<HTMLButtonElement>('[data-decision] button')).map(
       (button) => ({
-        // The accessible name, as `getByRole` reads it: the combat bar's buttons show "All" and are named "Attack with all".
+        // The accessible name, as `getByRole` reads it: the combat bar's buttons show "All" and are named "Choose all attackers".
         label: (button.getAttribute('aria-label') ?? button.textContent ?? '').trim(),
         disabled: button.disabled || button.getAttribute('aria-disabled') === 'true',
       }),
@@ -573,12 +573,12 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
   },
 
   async DeclareAttackers({ player, style, seen }) {
-    if (!enabled(seen, 'Attack with all')) {
+    if (!enabled(seen, 'Choose all attackers')) {
       await button(player.page, 'No attack').click()
       return 'has nothing to attack with'
     }
     const at = await aimAt(player.page, style.aim ?? [])
-    await button(player.page, 'Attack with all').click()
+    await button(player.page, 'Choose all attackers').click()
     await button(player.page, 'Confirm attack').click()
     return `attacks ${at ?? 'with everything'}`
   },

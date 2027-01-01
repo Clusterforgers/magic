@@ -382,11 +382,14 @@ export function PayColumn({
         </div>
       ) : null}
       {why === '' ? null : (
-        <p data-slot="pay-cost-why" className="text-[0.8125rem] leading-[1.125rem]">
+        <p data-slot="pay-cost-why" className="text-[calc(0.8125rem*var(--reads,1))] leading-[1.385]">
           <SymbolText text={why} />
         </p>
       )}
-      <p data-slot="pay-note" className="text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
+      <p
+        data-slot="pay-note"
+        className="text-[calc(0.8125rem*var(--reads,1))] leading-[1.385] text-muted-foreground"
+      >
         {note !== ''
           ? note
           : covered
@@ -424,7 +427,7 @@ export function PayColumn({
               // The next one to tap: the one waiting for its colour, else the first that still helps.
               const free =
                 row.ids.find((id) => id === asking) ??
-                row.ids.find((id) => !taken.includes(id) && fitting(id).length > 0) ??
+                row.ids.find((id) => fitting(id).length > 0) ??
                 row.ids.find((id) => !taken.includes(id))
               const last = used.at(-1)
               return (
@@ -541,7 +544,7 @@ function SourceRow({
           <span
             data-slot="row-name"
             title={name}
-            className="line-clamp-2 text-[0.8125rem] leading-[1.125rem] font-semibold break-words"
+            className="line-clamp-2 text-[calc(0.8125rem*var(--reads,1))] leading-[1.385] font-semibold break-words"
           >
             {name}
             {many ? (

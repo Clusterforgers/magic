@@ -10,7 +10,9 @@ use mtg_engine::Decision;
 use mtg_engine::Engine;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::turn::Step;
-use mtg_protocol::{ClientMessage, DecisionId, ErrorCode, ServerMessage, StopSide, TableView};
+use mtg_protocol::{
+    ClientMessage, DecisionId, ErrorCode, SeatList, ServerMessage, StopSide, TableView,
+};
 use mtg_testkit::brain::windows::before_its_turn;
 use mtg_testkit::brain::{self, Level, SeatBrain};
 use serde::{Deserialize, Serialize};
@@ -222,6 +224,8 @@ pub struct BotBrain {
     answers: u32,
     /// How long it waits before it lets something go; drawn as [`letting_go`] says once it first does.
     pauses: Option<Waits>,
+    /// The players whose whole deck list the table shows this seat.
+    lists: Vec<PlayerId>,
 }
 
 impl std::fmt::Debug for BotBrain {
@@ -261,6 +265,7 @@ impl BotBrain {
             turn: None,
             answers: 0,
             pauses: None,
+            lists: Vec::new(),
         }
     }
 
@@ -295,6 +300,12 @@ impl BotBrain {
     /// Whether the brain searches the table, so the bot fetches a copy of the engine before it answers.
     pub fn reads_table(&self) -> bool {
         self.level != BotLevel::Easy
+    }
+
+    /// Notes whose whole deck list the table shows this seat.
+    pub fn shows(&mut self, lists: &[SeatList]) {
+        let whole = lists.iter().filter(|list| list.whole);
+        self.lists = whole.map(|list| list.seat).collect();
     }
 
     /// Notes the turn the table is in, which starts a new count of answers when it changes.
@@ -341,6 +352,7 @@ impl BotBrain {
             turn: self.turn,
             answers: self.answers,
             pauses: None,
+            lists: self.lists.clone(),
         };
         let asked_at = std::time::Instant::now();
         let asked = decision.clone();
@@ -352,6 +364,7 @@ impl BotBrain {
             if let Some(brain) = alone.brain.as_mut() {
                 brain.set_budget(share);
                 brain.set_asked(asked_at);
+                brain.set_lists(&alone.lists);
             }
             // A step of the engine that runs on after the wait ends too, so the slot comes back.
             let answer = halt::until(Halt::when(given_up), || {
@@ -642,6 +655,7 @@ async fn play(
                 let pause = brain.pause(pace.delay);
                 waiting = Some(Waiting::new(id, decision, quiet, pace.delay, pause));
             }
+            ServerMessage::DeckPictures { decks, .. } => brain.shows(&decks),
             // Asked ahead of its turn, and the round ended before that came.
             ServerMessage::Withdrawn { decision, .. } => {
                 waiting.take_if(|held| held.id == decision);
@@ -796,7 +810,7 @@ fn far_future() -> Instant {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: an Easy bot plays a land whenever it can, and every bot after [`TURN_ANSWERS`] answers in one turn only passes until the turn changes, so a loop of free plays cannot hold the table; only a searching bot fetches the table, a stored bot seat reads back with its level (a bare seat as Easy), the thinking slots cap the bots searching at once (half the cores, one per game) and shrink their budgets while others wait, a search past its deadline is stopped and gives its slot back, and every level's clock ends well before the think deadline; a bot lets go after a wait drawn as that of a seat that cannot act is; a bot brain reads the content's Satchel cues.
+    //! Goal: an Easy bot plays a land whenever it can, and every bot after [`TURN_ANSWERS`] answers in one turn only passes until the turn changes, so a loop of free plays cannot hold the table; only a searching bot fetches the table, a stored bot seat reads back with its level (a bare seat as Easy), the thinking slots cap the bots searching at once (half the cores, one per game) and shrink their budgets while others wait, a search past its deadline is stopped and gives its slot back, and every level's clock ends well before the think deadline; a bot lets go after a wait drawn as that of a seat that cannot act is; a bot brain reads the content's Satchel cues and is told the deck lists the table shows whole.
     #![allow(clippy::unwrap_used)]
     use mtg_core::ids::ObjectId;
     use mtg_engine::decision::PriorityOptions;
@@ -1129,5 +1143,39 @@ mod tests {
             "the slot stayed taken"
         );
         assert!(ended.load(Ordering::SeqCst), "the search never ended");
+    }
+
+    /// A brain that keeps whose deck lists it was told before it answered.
+    struct Reader {
+        told: Arc<std::sync::Mutex<Vec<PlayerId>>>,
+    }
+
+    impl SeatBrain for Reader {
+        fn choose(&mut self, _decision: &Decision, _table: Option<&Engine>) -> Answer {
+            Answer::Priority(PriorityAction::Pass)
+        }
+
+        fn set_lists(&mut self, open: &[PlayerId]) {
+            *self.told.lock().unwrap() = open.to_vec();
+        }
+    }
+
+    #[tokio::test]
+    async fn a_brain_is_told_the_lists_the_table_shows_whole() {
+        let told = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let reader = Reader {
+            told: Arc::clone(&told),
+        };
+        let mut bot = BotBrain::new(1, SEAT, BotLevel::Normal).with_brain(Box::new(reader));
+        let list = |seat, whole| SeatList {
+            seat,
+            whole,
+            cards: Vec::new(),
+            tokens: Vec::new(),
+        };
+        bot.shows(&[list(PlayerId(0), true), list(PlayerId(2), false)]);
+        let decision = priority(vec![ObjectId(4)], vec![]);
+        bot.think(decision, None, &Thinkers::new(1)).await;
+        assert_eq!(*told.lock().unwrap(), [PlayerId(0)]);
     }
 }

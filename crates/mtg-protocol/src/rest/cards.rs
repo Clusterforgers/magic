@@ -90,6 +90,10 @@ pub struct CardSearchPage {
     pub page: u32,
     /// Cards per page after the cap; the last page may hold fewer.
     pub per_page: u32,
+    /// Names close to a free text that found nothing, best first; each finds a card under the other criteria.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<String>>", optional)]
+    pub suggestions: Vec<String>,
 }
 
 /// One face of a card.

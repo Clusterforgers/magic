@@ -49,7 +49,7 @@ function aimedAt(option: AttackerOption, aim: AttackTarget | undefined): AttackT
   )
 }
 
-/** How soon after "Attack with all" a press on the button that took its place counts as the same press doubled. */
+/** How soon after "Choose all attackers" a press on the button that took its place counts as the same press doubled. */
 const SECOND_PRESS_MS = 300
 
 /**
@@ -511,7 +511,7 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
                 ? `Press creatures to attack ${names.short(aim)}. Press a player to switch.`
                 : `Choose the creatures that attack${aim === undefined ? '' : ` ${names.short(aim)}`}, or choose No attack.`
   const [groupCreature] = useObjects(group.slice(0, 1))
-  // One of the two "Attack with all" is drawn at a time: the main button, or the helper beside a choice begun.
+  // One of the two "Choose all attackers" is drawn at a time: the main button, or the helper beside a choice begun.
   const allAnchor = anchor('attack.all')
   const cleared = selection.ids.size === required.length && missing.length === 0
 
@@ -591,7 +591,8 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
       ) : several && aim !== undefined ? (
         <NativeSelect
           size="sm"
-          className="max-w-44"
+          // Gives way to the buttons beside it, so they share one line: a second one covers the board on a low window.
+          className="max-w-44 min-w-28 flex-1"
           aria-label="Attack at"
           value={targetKey(aim)}
           onChange={(event) => pickAim(event.target.value)}
@@ -624,7 +625,25 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           onClick={allAt}
         />
       ) : null}
-      <BarButton variant="outline" label="Clear" word="Clear" disabled={cleared} onClick={clear} />
+      {/* Before Clear, which keeps its place as this comes and goes. */}
+      {declared.length === 0 || left.length === 0 ? null : (
+        <BarButton
+          variant="outline"
+          icon={Swords}
+          label="Choose all attackers"
+          {...allAnchor}
+          word="All"
+          onClick={attackWithAll}
+        />
+      )}
+      <BarButton
+        data-slot="attack-clear"
+        variant="outline"
+        label="Clear"
+        word="Clear"
+        disabled={cleared}
+        onClick={clear}
+      />
       {building === null ? (
         mayBand ? (
           <BarButton
@@ -653,16 +672,6 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
             onClick={() => setBuilding(null)}
           />
         </>
-      )}
-      {declared.length === 0 || left.length === 0 ? null : (
-        <BarButton
-          variant="outline"
-          icon={Swords}
-          label="Attack with all"
-          {...allAnchor}
-          word="All"
-          onClick={attackWithAll}
-        />
       )}
       {exertable.map((object, index) => {
         const name = exertableCreatures[index]?.name ?? 'creature'
@@ -702,14 +711,14 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           />
         )
       })}
-      {/* As in Arena the main button attacks with everything while nothing is chosen, and sends what is chosen after. */}
+      {/* The main button chooses everything while nothing is chosen, and sends what is chosen after. */}
       {declared.length === 0 && legal.length > 0 ? (
         <BarButton
           icon={Swords}
-          label="Attack with all"
+          label="Choose all attackers"
           {...allAnchor}
           // How many that is: the creatures that cannot attack stay out of it.
-          word={`Attack with all (${legal.length})`}
+          word={`Choose all (${legal.length})`}
           keepWord
           onClick={attackWithAll}
         />
@@ -720,6 +729,8 @@ export const DeclareAttackersPrompt: PromptComponent<'DeclareAttackers'> = ({ op
           {...anchor('attack.confirm')}
           word={declared.length > 1 ? `Attack (${declared.length})` : 'Attack'}
           keepWord
+          // As wide for one attacker as for nine, so No attack beside it stands still.
+          className="min-w-27"
           disabled={declared.length === 0 || brokenJoins(options.joins, declaredIds).length > 0}
           style={settling ? { pointerEvents: 'none' } : undefined}
           onClick={() => {

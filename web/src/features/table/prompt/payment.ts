@@ -50,6 +50,37 @@ export function usedBy(spend: Spend): string | undefined {
   }
 }
 
+/** The most times a payment uses one ability (`mana_repeat::MOST`). */
+const MOST_USES = 8
+
+/** True when using `option` neither taps, sacrifices nor exiles its source. */
+const stays = (option: ManaOption): boolean =>
+  option.tapless === true && option.sacrifice !== true && option.exile !== true
+
+/**
+ * True when the payment `spends` can use `option` once more: a source joins it once, and one that neither taps nor
+ * sacrifices itself (`ManaOption.repeat`: Cadaverous Bloom, Skirk Prospector) as often as others are left for it to take.
+ */
+export function usableAgain(spends: readonly Spend[], option: ManaOption): boolean {
+  const itself = `o:${option.source.object}`
+  if (spends.some((spend) => spend.kind !== 'tap' && usedBy(spend) === itself)) return false
+  const taps = spends.flatMap((spend) => (spend.kind === 'tap' ? [spend.option] : []))
+  const uses = taps.filter((tap) => tap.source.object === option.source.object)
+  // An ability that leaves its permanent as it is joins the tap of that permanent (`mana_repeat::apart`: Calciform Pools).
+  const apart = !uses.some((tap) => tap.sacrifice === true || tap.exile === true)
+  const before = apart ? uses.filter((tap) => stays(tap) === stays(option)) : uses
+  if (before.length === 0) return option.sacrifice !== true || uses.length === 0
+  if (option.repeat !== true || before.some((tap) => tap.repeat !== true)) return false
+  if (before.length >= MOST_USES) return false
+  return (option.takes ?? []).every((take) => {
+    const shared = taps
+      .flatMap((tap) => tap.takes ?? [])
+      .filter((other) => other.from.some((id) => take.from.includes(id)))
+    const open = new Set([take, ...shared].flatMap((other) => other.from))
+    return shared.reduce((sum, other) => sum + other.count, take.count) <= open.size
+  })
+}
+
 /** Where the generic-only payments (improvise, delve, a creature convoked for {1}) count in a tally of mana. */
 const GENERIC = MANA_TYPES.length
 
@@ -465,7 +496,7 @@ function lifeSupersets(cost: ManaCost, life: LifeSymbols, maxLife: number): Life
 
 /**
  * True when more of the floating mana, the sources of `reach` not used yet and life for more Phyrexian symbols (within
- * `maxLife`) can finish the payment so the engine accepts it. Each permanent is used once; additions are tried in one
+ * `maxLife`) can finish the payment so the engine accepts it. Each permanent is used as `usableAgain` says; additions are tried in one
  * order (a set, not a sequence), and a payment with waste goes on only while a source that costs mana could still
  * take the extra mana. Permanents with the same options are one choice, a payment stops growing once it has more
  * pieces than mana to use, and the answers are kept for the decision (`reach`), so a crowded board stays quick.
@@ -514,14 +545,13 @@ function greedy(
     if (covers(cost, now, life)) return now
     const here = closest(cost, now, life)
     if (here === undefined) return undefined
-    const taken = new Set(now.flatMap((spend) => usedBy(spend) ?? []))
     const pieces: Spend[] = MANA_TYPES.flatMap((mana): Spend[] =>
       poolLeft(pool, now, mana) > 0 ? [{ kind: 'pool', mana }] : [],
     )
     const kinds = new Set<string>()
     for (const option of options) {
       const kind = `${kindOf(option, known)}${prefer(option) ? '+' : ''}`
-      if (taken.has(`o:${option.source.object}`) || kinds.has(kind)) continue
+      if (!usableAgain(now, option) || kinds.has(kind)) continue
       kinds.add(kind)
       if (canFund(now, option)) pieces.push({ kind: 'tap', option })
     }
@@ -672,7 +702,7 @@ function search(
       found = { spends: now, life: paid }
       return true
     }
-    const used = (option: ManaOption): boolean => taken.has(`o:${option.source.object}`)
+    const used = (option: ManaOption): boolean => !usableAgain(now, option)
     // As the game's own payment (`mana_cost::CHAIN`), a search adds sources that cost mana only up to a few in all.
     const chained = now.filter((spend) => spend.kind === 'tap' && costsMana(spend.option)).length < CHAIN
     const sinks = chained && options.some((option) => costsMana(option) && !used(option))
@@ -691,7 +721,8 @@ function search(
       const kind = `${kindOf(option, known)}${prefer(option) ? '+' : ''}`
       if (tried.has(kind) || !canFund(now, option)) continue
       tried.add(kind)
-      if (walk(paid, [...now, { kind: 'tap', option }], at + 1, MANA_TYPES.length)) return true
+      const from = option.repeat === true ? at : at + 1
+      if (walk(paid, [...now, { kind: 'tap', option }], from, MANA_TYPES.length)) return true
     }
     // Cards that pay alike (delve, improvise) are tried as the first one left, so their order never multiplies the search.
     const alike = new Set<string>()
@@ -830,7 +861,7 @@ export function poolLeft(pool: ManaPool, spends: readonly Spend[], mana: ManaTyp
 
 /**
  * True when `spend` may join the payment: floating mana is left for it, a permanent is tapped once (the engine would
- * tap it again for a second ability), a source that costs mana comes after the mana that pays for it, and nothing
+ * tap it again for a second ability; `usableAgain` has the exception), a source that costs mana comes after the mana that pays for it, and nothing
  * is wasted. With `reach` (every source of the decision) "nothing is wasted" means the payment can still be
  * finished from what is left (`completable`); without it, that all the mana chosen has a place in the cost.
  */
@@ -844,7 +875,11 @@ export function allowed(
 ): boolean {
   if (spend.kind === 'pool' && poolLeft(pool, spends, spend.mana) <= 0) return false
   const key = usedBy(spend)
-  if (key !== undefined && spends.some((other) => usedBy(other) === key)) return false
+  const used =
+    spend.kind === 'tap'
+      ? !usableAgain(spends, spend.option)
+      : key !== undefined && spends.some((other) => usedBy(other) === key)
+  if (used) return false
   if (spend.kind === 'restricted' && !spendAllows(reach?.spend, spend.restricted.only)) return false
   if (spend.kind === 'tap') {
     if (!usableByHand(spend.option, reach?.spend)) return false

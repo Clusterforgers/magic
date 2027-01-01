@@ -122,7 +122,7 @@ fn variants_at(
 /// `cost` with a waterbend part as the generic mana it is ("waterbend {5}" is {5}, which artifacts and creatures may help
 /// pay: `help::offered`) and "waterbend {X}" left out, its X being one `{X}` of the spell (`r109_waterbend_x`); `None` for
 /// a waterbend of another amount.
-pub(super) fn r109_waterbend_as_mana(cost: &Cost) -> Option<Cost> {
+pub(crate) fn r109_waterbend_as_mana(cost: &Cost) -> Option<Cost> {
     let mut items = Vec::with_capacity(cost.0.len());
     for item in &cost.0 {
         match item {

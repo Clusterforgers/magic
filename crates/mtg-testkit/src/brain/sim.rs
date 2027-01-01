@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use mtg_core::ids::PlayerId;
 use mtg_engine::choose::{Target, TargetChoice};
 use mtg_engine::decision::{Answer, DecisionKind, MulliganChoice, PayChoice, PriorityAction};
+use mtg_engine::loops::LoopAnswer;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
@@ -267,6 +268,8 @@ pub struct Search {
     judging: bool,
     /// Whether this simulation looked at the modes or extra costs of a play already: one question of each is enough.
     looked: bool,
+    /// The rounds the seat runs of any loop the engine offers it; 0 for what the loop itself is worth.
+    loops: u32,
 }
 
 /// Lands and permanent spells the seat plays by itself in one look-ahead simulation, its most expensive castable first.
@@ -305,7 +308,14 @@ impl Search {
             judged: false,
             judging: false,
             looked: false,
+            loops: 0,
         }
+    }
+
+    /// From now on the seat runs each loop the engine offers it until it has what it wants of it, `rounds` times at most;
+    /// with 0 as often as at any other time.
+    pub const fn run_loops(&mut self, rounds: u32) {
+        self.loops = rounds;
     }
 
     /// This search with main-phase plays in its simulations judged by casting them ([`Search::judged_play`]).
@@ -342,6 +352,16 @@ impl Search {
     /// Whether another simulation may start.
     pub fn can_simulate(&self) -> bool {
         self.sims_left > 0 && !self.late()
+    }
+
+    /// The simulations left.
+    pub const fn left(&self) -> u32 {
+        self.sims_left
+    }
+
+    /// Takes `simulations` more from the budget, for one that was longer than others.
+    pub const fn charge(&mut self, simulations: u32) {
+        self.sims_left = self.sims_left.saturating_sub(simulations);
     }
 
     /// Takes one combat forecast from the budget; false once it is spent.
@@ -619,6 +639,10 @@ impl Search {
             return no;
         }
         match &decision.kind {
+            DecisionKind::Loop(options) if own && self.loops > 0 && options.max > 0 => {
+                let needed = super::wanted::rounds(engine.state(), player, options).max(1);
+                Answer::Loop(LoopAnswer::Repeat(needed.min(self.loops).min(options.max)))
+            }
             DecisionKind::Loop(options) => {
                 crate::loop_answer::simulated(engine.state(), player, options)
             }

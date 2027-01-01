@@ -1,0 +1,71 @@
+=== Isochron Scepter in the main phase: a copy that is cast only during combat is not cast (CR 601.3)
+players 2
+bf 0 Mountain*6
+bf 1 Grizzly Bears
+hand 0 Isochron Scepter; Panic
+do
+cast Isochron Scepter
+settle
+y
+settle
+cards Panic
+settle
+act Isochron Scepter
+settle
+noevent SpellCast Panic
+=== Isochron Scepter at the beginning of combat: the same copy is cast
+players 2
+bf 0 Mountain*6
+bf 1 Grizzly Bears
+hand 0 Isochron Scepter; Panic
+do
+cast Isochron Scepter
+settle
+y
+settle
+cards Panic
+settle
+until Begin
+act Isochron Scepter
+settle
+y
+target Grizzly Bears
+settle
+until 2.Upkeep
+settle
+size hand 0 1
+=== Bloodbraid Elf: a card cast only during combat found by cascade in the main phase is not cast
+players 2
+bf 0 Mountain*2; Forest*2
+bf 1 Grizzly Bears
+hand 0 Bloodbraid Elf
+lib 0 Panic; Forest*4
+do
+cast Bloodbraid Elf
+settle
+count 0 Bloodbraid Elf 1
+size lib 0 5
+=== Omnispell Adept in the main phase: only a card that may be cast now is offered
+players 2
+bf 0 Island*3; Omnispell Adept
+bf 1 Grizzly Bears
+hand 0 Panic; Shock
+do
+act Omnispell Adept
+settle
+y
+target Grizzly Bears
+settle
+zone hand 0 Panic
+zone gy 0 Shock
+=== Word of Command in the main phase: a card cast only during combat stays in the hand
+players 2
+bf 0 Swamp*2; Grizzly Bears
+bf 1 Mountain
+hand 0 Word of Command
+hand 1 Panic
+do
+cast Word of Command
+target p1
+settle
+zone hand 1 Panic

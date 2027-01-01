@@ -1,0 +1,27 @@
+{
+  "oracle_id": "0d899095-cef7-43d2-aaf7-eb73b62f5ec8",
+  "name": "Igneous Cur",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Igneous Cur",
+      "oracle_fingerprint": "027b5a75578463588b855a0cb25175d2",
+      "abilities": [
+        {
+          "Activated": {
+            "cost": "{1}{R}",
+            "effects": [
+              {
+                "Continuous": {
+                  "affected": "This",
+                  "mods": [{ "ModifyPT": { "power": 2, "toughness": 0 } }],
+                  "duration": "UntilEndOfTurn"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

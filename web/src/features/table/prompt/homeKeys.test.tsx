@@ -111,7 +111,7 @@ describe('the keys of a decision', () => {
   })
 
   it.each([
-    ['the primary answer over what takes a choice back', 'attack', 'Attack with all'],
+    ['the primary answer over what takes a choice back', 'attack', 'Choose all attackers'],
     ['the first mode, not what backs out', 'mode', /^(?!Cancel)/],
     ['the first player of a target question', 'targets', /\(you\)|Alice|Bo/],
   ])('lands with A on %s', async (_what, prompt, name) => {

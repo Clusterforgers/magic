@@ -2,6 +2,7 @@
 import type { AbilitySource } from "./AbilitySource";
 import type { ObjectId } from "./ObjectId";
 import type { ObjectRef } from "./ObjectRef";
+import type { PlayerId } from "./PlayerId";
 
 /**
  * One triggered ability waiting for the stack.
@@ -33,4 +34,17 @@ text?: string,
  * The object whose event triggered it (the creature that entered), while it lies face up on the battlefield or on
  * the stack; left out otherwise.
  */
-cause?: ObjectId, };
+cause?: ObjectId, 
+/**
+ * The player its event was about (who drew the card, who was dealt the damage), "that player" of its words; left out
+ * when it was about none or several.
+ */
+player?: PlayerId, 
+/**
+ * The teammate whose ability it is; left out for one of the player who puts them in order.
+ */
+controller?: PlayerId, 
+/**
+ * How much its event was about (the damage dealt); left out when it counts nothing.
+ */
+amount?: number, };

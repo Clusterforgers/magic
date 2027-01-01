@@ -2,6 +2,8 @@ import { Skull } from 'lucide-react'
 import { useMemo } from 'react'
 import { cn } from '@/lib/utils'
 import type { PlayerForecast, PlayerId } from '@/protocol/generated'
+import { usePlay } from '@/features/game/gameContext'
+import { lifeSharer } from '@/lib/teams'
 import { usePlayerOutlook } from './drawn'
 import { useBlockPreview } from './forecast'
 import { forecastSentences, lifeWords } from './forecastText'
@@ -27,13 +29,16 @@ function useTip(outlook: PlayerForecast, choice: boolean): string {
 }
 
 /**
- * What combat would do to a seat's life, as a small chip beside the life figure: an arrow to the life after it ("→ 17",
- * which reads as still to come where a change alone read as done), red for a loss, green for a gain, and a skull on a filled chip when the damage
- * would end the game for it. Nothing when nobody attacks the seat or no forecast holds. A screen reader hears the
+ * What combat would do to a seat's life, as a small chip right after the life figure, so the two read as one: "20 → 17".
+ * Before the figure the chip read as the damage. It is red for a loss, green for a gain, and a skull on a filled chip when the damage
+ * would end the game for it. The pods of a team with one life both say what an attack at either does to it. Nothing when nobody attacks the seat or no forecast holds. A screen reader hears the
  * sentence ("Life would go from 20 to 17"); the tooltip adds the forecast's sentences.
  */
 export function LifeForecast({ seat }: { seat: PlayerId }) {
-  const outlook = usePlayerOutlook(seat)
+  const mate = usePlay((state) => lifeSharer(state.view?.house_rules?.teams, seat))
+  const own = usePlayerOutlook(seat)
+  const shared = usePlayerOutlook(mate)
+  const outlook = own ?? shared
   if (outlook === null) return null
   return <Chip outlook={outlook} />
 }

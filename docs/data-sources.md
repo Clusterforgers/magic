@@ -101,3 +101,11 @@ Forge's card scripts (GPLv3) cross-check the compiler (`forge-check`) and feed t
 ## phase-rs card data
 
 phase-rs (MIT or Apache-2.0) publishes its parsed cards as one `card-data.json`. `mtg-cli refute --phase <file>` reads it from an owner-provided path outside the repository and compares facts (actions, amounts, targets, durations, "may", events, costs), never rules. It is data only: none of its code runs, nothing of it is stored, and the output names the file's SHA-256. A card it reads only in part (`Unimplemented`) never counts against what ours holds.
+
+## Known combos
+
+`crates/mtg-testkit/data/combos.tsv` holds the known combos of two and three cards that at least a hundred decks play. They are data of [Commander Spellbook](https://commanderspellbook.com), free to use with credit and never sold; nothing is fetched from its site.
+
+- `node scripts/combos.mjs <combos.tsv> [--cards <cards.jsonl>]` writes the table from an export (a combo a line: popularity, mana, cards with their zones, results, id, whether it needs more). It keeps a combo when Commander allows its cards and `not_automatic.tsv` names none of them, and sorts the results by what they do to a game: it wins, it goes on without end (mana, draw, tokens, life), or it is mere value.
+- The table holds 2,860 combos of two cards and 9,512 of three: 3,779 win, 5,718 go on without end, 2,875 are value.
+- The bots read it once per process ([bots.md](bots.md#known-combos)).

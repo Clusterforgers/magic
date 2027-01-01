@@ -60,6 +60,8 @@ pub(crate) struct Taken {
     pub answer: Answer,
     /// How it was given.
     pub how: How,
+    /// It chose between equals (`equal.rs`), so another answer in its place is the same round of a loop.
+    pub equal: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -187,6 +189,8 @@ pub(crate) struct Watch {
     turn: u32,
     /// Iterations run by shortcuts this turn.
     pub run: u32,
+    /// This is a copy of the game that walks a loop to see whether it comes back (`engine/equal_run.rs`).
+    pub proving: bool,
     /// Triggers that bring each other back without a priority point between them.
     pub(super) circle: super::circle::Circle,
     /// The run of answers nobody could refuse, whose rounds may differ.
@@ -341,26 +345,11 @@ impl Watch {
         {
             return None;
         }
-        let window = marks[first].next_object;
-        let mut answers: Option<Vec<Value>> = None;
-        for k in 0..CYCLES {
-            let (from, to) = (&marks[last - (k + 1) * period], &marks[last - k * period]);
-            let cycle: Vec<Value> = self
-                .answers(from, to)?
-                .iter()
-                .map(|taken| relative(&taken.answer, window, from.next_object))
-                .collect::<Option<_>>()?;
-            match &answers {
-                Some(seen) if *seen != cycle => return None,
-                Some(_) => {}
-                None => answers = Some(cycle),
-            }
-        }
+        let relative = self.same_answers(&marks[first..=last], period)?;
         let from = &marks[last - period];
         let to = &marks[last];
         let worn = [0, 1, 2, 3].map(|k| marks[first + k * period].board.worn.as_slice());
         let taken = self.answers(from, to)?;
-        let relative = answers?;
         let mut drivers = Vec::new();
         let mut responders = Vec::new();
         for answer in taken {
@@ -399,6 +388,38 @@ impl Watch {
             life: life_changes(from, to),
             log: (from.log, to.log),
         })
+    }
+
+    /// The answers of the last cycle, each by what it names, when the cycles between `marks` were given the same ones; a
+    /// choice between equals is the same whatever it named.
+    fn same_answers(&self, marks: &[Arc<Mark>], period: usize) -> Option<Vec<Value>> {
+        let last = marks.len().checked_sub(1)?;
+        let window = marks[0].next_object;
+        let mut answers: Option<Vec<Value>> = None;
+        let mut seen: Option<Vec<Value>> = None;
+        for k in 0..CYCLES {
+            let (from, to) = (&marks[last - (k + 1) * period], &marks[last - k * period]);
+            let taken = self.answers(from, to)?;
+            let cycle: Vec<Value> = taken
+                .iter()
+                .map(|taken| relative(&taken.answer, window, from.next_object))
+                .collect::<Option<_>>()?;
+            let told: Vec<Value> = (taken.iter().zip(&cycle))
+                .map(|(taken, value)| {
+                    if taken.equal {
+                        Value::from(taken.kind)
+                    } else {
+                        value.clone()
+                    }
+                })
+                .collect();
+            match &seen {
+                Some(seen) if *seen != told => return None,
+                Some(_) => {}
+                None => (seen, answers) = (Some(told), Some(cycle)),
+            }
+        }
+        answers
     }
 
     fn answers(&self, from: &Mark, to: &Mark) -> Option<&[Arc<Taken>]> {

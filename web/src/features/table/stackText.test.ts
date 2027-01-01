@@ -102,6 +102,8 @@ describe('the trigger line', () => {
       { objects: ['Hill Giant'], players: [1], amount: 3 },
       'on Hill Giant, Bo (3)',
     ],
+    ['a player a delayed trigger keeps', { players: [0], kept: [1] }, 'on Ana for Bo'],
+    ['a kept player alone', { kept: [1] }, 'for Bo'],
   ])('%s', (_case, trigger, expected) => {
     expect(triggerLine(trigger, seat)).toBe(expected)
   })

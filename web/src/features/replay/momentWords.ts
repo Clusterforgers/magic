@@ -33,9 +33,6 @@ export const MOMENT_ICON: Record<MomentKind, LucideIcon> = {
   Commander: CrownIcon,
 }
 
-/** Whether the page knows this kind of moment; a newer server may send others, which are left out. */
-export const isKnownKind = (kind: string): kind is MomentKind => Object.hasOwn(MOMENT_ICON, kind)
-
 /** Who and what the words are about. */
 export interface MomentNames {
   seat(seat: PlayerId): string

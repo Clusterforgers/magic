@@ -107,4 +107,10 @@ steps?: Array<AnnouncedStep>,
  * How many equal triggers ask this one after the other, the asking one among them: one answer may stand for them all
  * (`ClientMessage::AnswerSame`). Left out for a question that stands alone.
  */
-same?: number, };
+same?: number, 
+/**
+ * Whether what the asking spell or ability does to the target it asks for harms it, so an opponent's is the likely
+ * one and the table offers those first; left out where it helps, where that depends on the game and for any other
+ * question. The server sets it.
+ */
+harms?: boolean, };

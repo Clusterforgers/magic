@@ -1,0 +1,12 @@
+{
+  "oracle_id": "6a0419c3-4bfa-46c1-932b-fe10f2fa2ad7",
+  "name": "Alpine Watchdog",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Alpine Watchdog",
+      "oracle_fingerprint": "713185635adb649f365b07ed8e8b0bd3",
+      "abilities": [{ "Keyword": "Vigilance" }]
+    }
+  ]
+}

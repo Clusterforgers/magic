@@ -1,4 +1,4 @@
-// Goal: the controls dock offers "Back to <step>" only for the seat's own offer while the game runs and the connection is up, sends GoBack on a press or on Backspace with nothing focused (never from a field or with a modifier), asks a seat waited on with Allow and Decline and has the asker wait with Cancel at two and four seats, and words every refusal and ending in a line that goes by itself; the log names the step and whose turn it is.
+// Goal: the controls dock offers "Back to <step>" only for the seat's own offer while the game runs and the connection is up, sends GoBack on a press or on Backspace with nothing focused (never from a field or with a modifier), asks a seat waited on with Allow and Decline and has the asker wait with Cancel at two and four seats, and words every refusal and ending in a line that goes by itself; the log names the step and whose turn it is. A pass the table holds is taken back first, in the same place and with the same key, for as long as it is held.
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GoBackRequest, PlayState } from '@/play/store'
@@ -12,10 +12,11 @@ const offerOf = (step: Step, player = 0): GoBackOffer => ({ player, step, active
 /** A table whose seat 0 holds the given go-back state, with spies on the session's go-back calls. */
 function renderGoBack(change: Partial<PlayState>, seats = 2) {
   const goBack = vi.fn(() => true)
+  const takeBackPass = vi.fn(() => true)
   const dismissGoBackRefusal = vi.fn()
   const table = renderTable({
     seats,
-    session: { goBack, dismissGoBackRefusal },
+    session: { goBack, takeBackPass, dismissGoBackRefusal },
     state: (state) => ({ ...state, phase: 'playing', status: 'open', ...change }),
   })
   const dock = (): HTMLElement => {
@@ -23,7 +24,7 @@ function renderGoBack(change: Partial<PlayState>, seats = 2) {
     if (region === null) throw new Error('no controls dock')
     return region
   }
-  return { ...table, goBack, dismissGoBackRefusal, dock }
+  return { ...table, goBack, takeBackPass, dismissGoBackRefusal, dock }
 }
 
 afterEach(() => {
@@ -75,6 +76,37 @@ describe('the Back button', () => {
     const { goBack, user } = renderGoBack({ goBackOffer: null })
     await user.keyboard('{Backspace}')
     expect(goBack).not.toHaveBeenCalled()
+  })
+})
+
+describe('a pass the table holds', () => {
+  it.each([2, 4])('is taken back by a press or Backspace before any step, at %i seats', async (seats) => {
+    const { goBack, takeBackPass, dock, user, update } = renderGoBack(
+      { passHeld: true, goBackOffer: offerOf('Main1') },
+      seats,
+    )
+    expect(within(dock()).queryByRole('button', { name: /^Back to/ })).toBeNull()
+    await user.keyboard('{Backspace}')
+    const button = within(dock()).getByRole('button', { name: 'Take back pass' })
+    await user.click(button)
+    button.blur()
+    expect(takeBackPass).toHaveBeenCalledTimes(2)
+    expect(goBack).not.toHaveBeenCalled()
+    // It took effect: the step is what goes back now.
+    update(() => ({ passHeld: false }))
+    expect(within(dock()).queryByRole('button', { name: 'Take back pass' })).toBeNull()
+    await user.keyboard('{Backspace}')
+    expect(goBack).toHaveBeenCalledTimes(1)
+  })
+
+  it('is not offered while offline or once the game is over', () => {
+    const { update } = renderGoBack({ passHeld: true })
+    const button = () => screen.queryByRole('button', { name: 'Take back pass' })
+    expect(button()).not.toBeNull()
+    update(() => ({ status: 'reconnecting' }))
+    expect(button()).toBeNull()
+    update(() => ({ status: 'open', phase: 'over' }))
+    expect(button()).toBeNull()
   })
 })
 

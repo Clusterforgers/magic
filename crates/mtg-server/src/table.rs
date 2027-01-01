@@ -178,6 +178,7 @@ impl Task {
                         | ClientMessage::NotReady
                         | ClientMessage::CancelYield
                         | ClientMessage::CancelGoBack
+                        | ClientMessage::TakeBackPass
                         | ClientMessage::Concede
                 ),
                 Command::Table { .. } => true,

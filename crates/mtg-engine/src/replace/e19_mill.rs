@@ -105,6 +105,7 @@ impl Pass<'_> {
                 [only] => only.clone(),
                 _ => match self.answer() {
                     None => {
+                        self.ask_about(at..end);
                         return Ok(Some(Decision {
                             player,
                             kind: DecisionKind::ChooseReplacement(ReplacementOptions {

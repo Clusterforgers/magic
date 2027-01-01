@@ -15,8 +15,9 @@
             "effects": [
               { "Counter": { "what": { "Target": 0 } } },
               {
-                "LookAtTop": {
+                "PlayerLooksAtTop": {
                   "who": { "ControllerOf": { "Target": 0 } },
+                  "of": { "ControllerOf": { "Target": 0 } },
                   "count": 2,
                   "as": "looked"
                 }

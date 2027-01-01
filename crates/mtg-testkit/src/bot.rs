@@ -29,11 +29,6 @@ use mtg_engine::{Decision, Engine, EngineError, Event, GameState};
 
 use crate::windows::{Mode, SeatWindows, Side, Stop};
 
-/// The answer to a question for a card name: none.
-fn no_name() -> Answer {
-    Answer::ChooseName(mtg_engine::choose::NameChoice(String::new()))
-}
-
 /// Picks random legal answers from a seeded generator, so a bot game is reproducible from its seed.
 #[derive(Debug, Clone)]
 pub struct RandomBot {
@@ -871,7 +866,7 @@ impl RandomBot {
             }
             DecisionKind::ChooseMode(options) => self.modes(options),
             DecisionKind::ChooseNumber(options) => self.number(options),
-            DecisionKind::ChooseName(_) => no_name(),
+            DecisionKind::ChooseName(options) => Answer::ChooseName(options.kinds.absent()),
             DecisionKind::DivideAmount(options) => {
                 Answer::DivideAmount(DivideChoice::Division(self.share_out(options)))
             }
@@ -1011,6 +1006,9 @@ impl RandomBot {
         } else {
             None
         };
+        // The random payments read {S} as generic mana: only one that snow mana makes up is an answer.
+        let manual =
+            manual.filter(|payment| options.cost.snow() == 0 || pays_with_snow(options, payment));
         let mut choices = Vec::new();
         if options.can_cancel {
             choices.push(PayChoice::Cancel);
@@ -1423,7 +1421,8 @@ impl RandomBot {
     }
 
     /// Any number of the modes offered between the bounds, in no particular order, a mode more than once only where it
-    /// may repeat; modes with costs take the cheapest set, the one that can be paid for. A bot never backs out of a cast.
+    /// may repeat; modes with costs take the cheapest set, the one that can be paid for, and with a favoured card as often a dearer one
+    /// alone or more of them. A bot never backs out of a cast.
     fn modes(&mut self, options: &mtg_engine::choose::ModeOptions) -> Answer {
         let offered: Vec<usize> = options.modes.iter().map(|mode| mode.index).collect();
         let spread = usize::try_from(options.max.saturating_sub(options.min)).unwrap_or(0) + 1;
@@ -1432,7 +1431,15 @@ impl RandomBot {
             Vec::new()
         } else if !options.cheapest.is_empty() {
             let fewest = options.min.max(1) as usize;
-            options.cheapest.iter().copied().take(fewest).collect()
+            if self.favoured.is_none() {
+                options.cheapest.iter().copied().take(fewest).collect()
+            } else if fewest == 1 && self.rng.below(2) == 0 {
+                vec![offered[self.rng.index(offered.len())]]
+            } else {
+                let most = options.cheapest.len().min(options.max as usize);
+                let taken = fewest + self.rng.index(most.saturating_sub(fewest) + 1);
+                options.cheapest.iter().copied().take(taken).collect()
+            }
         } else if options.repeat {
             (0..wanted)
                 .map(|_| offered[self.rng.index(offered.len())])
@@ -1558,6 +1565,21 @@ impl RandomBot {
     }
 }
 
+/// Whether the payment, one without helpers, pays the cost with as much snow mana as it asks for.
+fn pays_with_snow(options: &PayOptions, payment: &Payment) -> bool {
+    options.help.is_empty()
+        && check_payment(
+            &options.cost,
+            &options.pool,
+            &options.sources,
+            &[],
+            options.life,
+            &options.spend,
+            payment,
+        )
+        .is_ok()
+}
+
 #[cfg(test)]
 mod tests {
     //! Goal: every answer the bot gives is legal for the decision, across all decision kinds.
@@ -1568,8 +1590,11 @@ mod tests {
         phyrexian_bear, swamp, wastes,
     };
     use crate::scenario::{Scenario, ready};
+    use mtg_cards::CardDefinition;
+    use mtg_core::card::Supertype;
     use mtg_engine::turn::Step;
     use proptest::prelude::*;
+    use std::sync::Arc;
 
     proptest! {
         #[test]
@@ -1615,6 +1640,37 @@ mod tests {
                 let Some(decision) = engine.decision().cloned() else { break };
                 let answer = bot.choose(&decision);
                 prop_assert!(engine.apply(answer).is_ok(), "bot gave an illegal answer to {decision:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_snow_cost_is_paid_with_snow_mana() {
+        let snow = |land: &CardDefinition| land.clone().with_supertype(Supertype::Snow);
+        for seed in 0..40 {
+            let mut cold = CardDefinition::clone(&bear());
+            cold.mana_cost = Some(ManaCost::from_symbols([
+                mtg_core::mana::ManaSymbol::Generic(1),
+                mtg_core::mana::ManaSymbol::Snow,
+            ]));
+            let lands = [forest(), forest(), forest()].map(ready);
+            let mut engine = Scenario::new(2)
+                .hand(0, std::iter::repeat_n(Arc::new(cold), 7))
+                .battlefield(
+                    0,
+                    lands.into_iter().chain([ready(Arc::new(snow(&forest())))]),
+                )
+                .build()
+                .unwrap();
+            let mut bot = RandomBot::new(seed, 0)
+                .with_partial_payments()
+                .with_symbol_choices();
+            for _ in 0..60 {
+                let Some(decision) = engine.decision().cloned() else {
+                    break;
+                };
+                let answer = bot.choose(&decision);
+                assert!(engine.apply(answer).is_ok(), "seed {seed}: {decision:?}");
             }
         }
     }

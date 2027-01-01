@@ -9,7 +9,7 @@ use crate::seek::Seek as _;
 use mtg_core::card::CardType;
 
 /// Every zone of a game, as the selector of a static ability over all of them lists it.
-pub const EVERY_ZONE: [ZoneKind; 7] = [
+pub(crate) const EVERY_ZONE: [ZoneKind; 7] = [
     ZoneKind::Battlefield,
     ZoneKind::Stack,
     ZoneKind::Hand,
@@ -18,6 +18,37 @@ pub const EVERY_ZONE: [ZoneKind; 7] = [
     ZoneKind::Exile,
     ZoneKind::Command,
 ];
+
+/// "you control" on the battlefield, "you control" or "you own" in any other zone: a spell you own that another player
+/// casts is one of the "cards you own that aren't on the battlefield" (CR 108.3).
+pub(crate) fn yours_in_every_zone() -> [Pred; 2] {
+    let controlled = || Pred::ControlledBy(Ref::You);
+    [
+        Pred::AnyOf(vec![controlled(), Pred::OwnedBy(Ref::You)]),
+        Pred::AnyOf(vec![
+            controlled(),
+            Pred::Not(Box::new(Pred::In(ZoneKind::Battlefield))),
+        ]),
+    ]
+}
+
+/// Whether a predicate lists every zone.
+pub(crate) fn every_zone(pred: &Pred) -> bool {
+    matches!(pred, Pred::AnyOf(list) if list.len() == EVERY_ZONE.len()
+        && EVERY_ZONE.iter().all(|zone| list.contains(&Pred::In(*zone))))
+}
+
+/// The parts with [`yours_in_every_zone`] said as "you control"; `None` when they name the controller alone, which leaves
+/// out the spells of the owner (a land is never a spell).
+fn said_as_yours(mut rest: Vec<Pred>) -> Option<Vec<Pred>> {
+    let yours = yours_in_every_zone();
+    if let Some(at) = rest.windows(2).position(|pair| pair == yours) {
+        rest.splice(at..at + 2, [Pred::ControlledBy(Ref::You)]);
+        return Some(rest);
+    }
+    let alone = rest.contains(&Pred::ControlledBy(Ref::You));
+    (!alone || rest.contains(&Pred::Type(CardType::Land))).then_some(rest)
+}
 
 /// Adds the other printed wordings of ep22's writers to `texts`: "Put an additional counter of that kind on that
 /// permanent" for "Give that permanent another counter of that kind", "For each flip you win, S" for "S for each coin
@@ -64,11 +95,7 @@ pub(super) fn texts(ability: &Ability) -> Vec<String> {
     else {
         return Vec::new();
     };
-    let every = |pred: &Pred| {
-        matches!(pred, Pred::AnyOf(list) if list.len() == EVERY_ZONE.len()
-            && EVERY_ZONE.iter().all(|zone| list.contains(&Pred::In(*zone))))
-    };
-    if !selector.0.iter().any(every) {
+    if !selector.0.iter().any(every_zone) {
         return super::r5504_everywhere::r5504_texts(
             selector,
             mods,
@@ -77,7 +104,15 @@ pub(super) fn texts(ability: &Ability) -> Vec<String> {
             *from,
         );
     }
-    let rest: Vec<Pred> = selector.0.iter().filter(|p| !every(p)).cloned().collect();
+    let rest: Vec<Pred> = selector
+        .0
+        .iter()
+        .filter(|p| !every_zone(p))
+        .cloned()
+        .collect();
+    let Some(rest) = said_as_yours(rest) else {
+        return Vec::new();
+    };
     if rest.is_empty() {
         return super::r5504_everywhere::r5504_all_texts(
             mods,
@@ -103,6 +138,7 @@ pub(super) fn texts(ability: &Ability) -> Vec<String> {
             );
         }
     };
+    let creatures = rest == [Pred::Type(CardType::Creature), Pred::ControlledBy(Ref::You)];
     let plain = Ability::Static {
         affected: Ref::Each(Selector(rest)),
         mods: mods.clone(),
@@ -116,14 +152,8 @@ pub(super) fn texts(ability: &Ability) -> Vec<String> {
         && !*defining
         && *from == ZoneKind::Battlefield
     {
-        written.extend(match selector.0.as_slice() {
-            [
-                Pred::Type(CardType::Creature),
-                Pred::ControlledBy(Ref::You),
-                _,
-            ] => Some("Creatures you control are every creature type.".to_owned()),
-            _ => None,
-        });
+        written
+            .extend(creatures.then(|| "Creatures you control are every creature type.".to_owned()));
     }
     // "Lands you control and land cards you own that aren't on the battlefield are Deserts": a land is never a spell, so
     // the land cards outside the battlefield are every other zone.

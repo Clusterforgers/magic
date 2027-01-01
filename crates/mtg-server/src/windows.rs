@@ -24,6 +24,8 @@
 //!    after it or after the damage (a Clue, a Mind Stone; [`draw_answers::only_waits`]) is passed for as one that cannot act: the
 //!    same dwell, so nobody learns which of the two it was. Such a draw has its last useful moment at the end step before
 //!    the seat's own turn, so a seat with no card in hand is asked there; hand size, board and mana are public.
+//!    One that could fetch a land or look at its library with a permanent then ([`draw_answers::can_prepare`]) is asked
+//!    there whatever it holds: the land and the source untap at once.
 //!
 //!    A seat that nobody attacks, nor its team, is passed for the same way at the attackers of another seat's turn
 //!    ([`attack_elsewhere`]): it is asked once about that combat, at the blockers.
@@ -41,12 +43,12 @@
 //!    yields: a yield is the seat's own choice to hurry.
 
 use mtg_core::ids::PlayerId;
-use mtg_engine::draw_answers;
 use mtg_engine::player::Player;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, DecisionKind, GameState};
-use mtg_protocol::{FullControlMode, StopSide};
+use mtg_engine::{draw_answers, own_answers};
+use mtg_protocol::{FullControlMode, StackStops, StopSide};
 
 use crate::stops::Stops;
 use crate::yields::Yields;
@@ -233,9 +235,14 @@ pub(crate) fn verdict(
     // Neither ends a yield, for the same reason.
     let last_draw = window.step == Step::End
         && !window.stack
-        && draws_before_its_turn(state, seat)
-        && draw_answers::can_draw(state, seat, options);
+        && before_its_turn(state, seat)
+        && (draw_answers::can_prepare(state, seat, options)
+            || (state.zone(Zone::Hand(seat)).is_empty()
+                && draw_answers::can_draw(state, seat, options)));
+    let answerable = stops.auto_choices(seat).stack_stops == StackStops::Answerable;
     let useful = options.can_act
+        // Behind the same dwell as a seat that cannot act, since it reads the hand.
+        && (!answerable || own_answers::may_respond(state, seat, options))
         && !attack_elsewhere(state, seat, window)
         && !(window.others_do() && draw_answers::only_waits(state, seat, options));
     let judged = judge(window, useful, stop || hold || last_draw, mode, yielding);
@@ -257,12 +264,10 @@ fn attack_elsewhere(state: &GameState, seat: PlayerId, window: Window) -> bool {
         })
 }
 
-/// Whether `seat` holds no card and the turn after this one is its own, or its team's where teams share turns.
-fn draws_before_its_turn(state: &GameState, seat: PlayerId) -> bool {
-    let empty = state.zone(Zone::Hand(seat)).is_empty();
+/// Whether the turn after this one is `seat`'s own, or its team's where teams share turns.
+fn before_its_turn(state: &GameState, seat: PlayerId) -> bool {
     let next = state.next_turn_seat(state.turn().active());
-    empty
-        && !state.is_active(seat)
+    !state.is_active(seat)
         && state.extra_turns().is_empty()
         && next.is_some_and(|next| {
             next == seat || (state.shares_turns() && state.are_teammates(next, seat))
@@ -287,6 +292,9 @@ mod boards;
 
 #[cfg(test)]
 mod draws;
+
+#[cfg(test)]
+mod own;
 
 #[cfg(test)]
 mod spirits;

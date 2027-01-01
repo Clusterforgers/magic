@@ -79,7 +79,7 @@ pub(super) fn next(
             settled += 1;
             continue;
         }
-        let (min, max) = pick.bounds(candidates.len());
+        let (min, max) = pick.bounds(state, &candidates);
         let total = pick.r6702_cards_total(state, &candidates);
         done.asked = Some(Phase::Parts);
         return Next::Ask(Decision {
@@ -223,8 +223,10 @@ fn turn_up_ways(
         barred.push(BarredOption {
             at,
             option: label(&up),
-            why: part
-                .unwrap_or_else(|| crate::why::mana(up.mana.clone(), seat.mana(), &sources, 0)),
+            why: part.unwrap_or_else(|| {
+                let spend = crate::mp6_turn_up::special(state, card, &up).r111_by(state, player);
+                crate::why::mana(up.mana.clone(), seat.mana(), &sources, 0, &spend)
+            }),
             short,
         });
     }

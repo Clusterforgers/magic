@@ -6,6 +6,7 @@ mod brain_abilities;
 mod brain_aim;
 mod brain_clash;
 mod brain_clock;
+mod brain_combos;
 mod brain_due;
 mod brain_fleeting;
 mod brain_guards;

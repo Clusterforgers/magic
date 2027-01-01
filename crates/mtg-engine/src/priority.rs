@@ -517,7 +517,7 @@ pub(crate) fn activation(
                     &sources,
                 )
             } else {
-                crate::why::mana(mana.clone(), seat.mana(), &sources, 0)
+                crate::why::mana(mana.clone(), seat.mana(), &sources, 0, &spend)
             };
             return Hindered(Unplayable::Mana, Some(why));
         }
@@ -540,7 +540,8 @@ pub(crate) fn activation(
                 ))
     };
     // "X can't be 0": the least X must be paid for.
-    let least = crate::announce::least_of(&cost);
+    let least = crate::announce::least_of(&cost)
+        .max(crate::announce::least_count(state, player, object, &cost));
     // An X the text defines is no choice: what it comes to now is what is paid (CR 107.3c).
     let fixed = crate::announce::fixed_of(state, player, object, &cost).unwrap_or(0);
     if fixed != 0 && !affords(fixed) {
@@ -565,6 +566,20 @@ pub(crate) fn activation(
     }
     if !announceable(state, player, object.id(), rules) {
         return targets();
+    }
+    // An X its target defines ("X is twice the mana value of that spell") must be payable for one of them.
+    if let Some(xs) = crate::announce::xs_of_targets(state, player, object, rules)
+        && let Some(&least) = xs.first()
+        && !xs.iter().any(|x| affords(*x))
+    {
+        return x_short(
+            state,
+            player,
+            (object, address, rules),
+            &price,
+            least,
+            Short::Fixed,
+        );
     }
     if picks_by_x {
         // What the cost takes may fit X = 3 and not X = 2, so every X is tried.
@@ -615,9 +630,10 @@ fn x_short(
     let mana = rul5_mana_at(state, player, (object, address, rules), price, least);
     let mut sources = at.sources(state, player, object.id());
     r5506_leave_to_parts(&mut sources, at.parts.iter(), &claimed);
+    let spend = &Spend::for_ability(state, object.id(), at.x > 0).of_ability(state, address, rules);
     let why = match short {
-        Short::Least => crate::why::least_x(least, Some((mana, seat.mana(), &sources))),
-        Short::Fixed => crate::why::mana(mana, seat.mana(), &sources, 0),
+        Short::Least => crate::why::least_x(least, Some((mana, seat.mana(), &sources, spend))),
+        Short::Fixed => crate::why::mana(mana, seat.mana(), &sources, 0, spend),
     };
     Activation::Hindered(Unplayable::Mana, Some(why))
 }
@@ -709,7 +725,7 @@ fn loyalty_mana_short(
     let mana = rul5_spent_as(state, player, spend_as, mana);
     let life = crate::r4707_pay_costs::r4707_phyrexian_life(state, player, seat.life());
     (!can_afford(&mana, seat.mana(), &sources, life, &spend))
-        .then(|| crate::why::mana(mana, seat.mana(), &sources, 0))
+        .then(|| crate::why::mana(mana, seat.mana(), &sources, 0, &spend))
 }
 
 /// The mana of the total cost of the ability with `x` announced: the X first, then what cost modifiers change (CR 601.2f).

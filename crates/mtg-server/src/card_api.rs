@@ -11,7 +11,9 @@ use axum::http::StatusCode;
 use mtg_cards::support::Reason;
 use mtg_core::color::{Color, ColorSet};
 use mtg_db::codec::{legality_keyword, ruling_source_keyword};
-use mtg_db::{Card, CardSearch, ColorFilter, ColorMatch, Page, PrintingImages, SortKey};
+use mtg_db::{
+    Card, CardRepo, CardSearch, ColorFilter, ColorMatch, DbError, Page, PrintingImages, SortKey,
+};
 use mtg_import::ids::OracleId;
 use mtg_import::scryfall::ImageUris;
 use mtg_protocol::rest::{
@@ -36,6 +38,9 @@ const MAX_TYPE_TERM_CHARS: usize = 40;
 const MAX_FORMAT_CHARS: usize = 32;
 /// Highest mana value a filter may name (Gleemax costs a million).
 const MAX_MANA_VALUE: f64 = 1_000_000.0;
+/// Names near a text that found nothing which are looked at, and how many of them are offered.
+const NEAR_NAMES: u32 = 6;
+const OFFERED_NAMES: usize = 3;
 
 /// The parameters `GET /api/cards` knows.
 const PARAMETERS: [&str; 9] = [
@@ -277,8 +282,31 @@ pub(crate) fn hit(rules: &Rules, card: &Card, images: Option<&PrintingImages>) -
     }
 }
 
+/// Names close to a free text that found nothing, best first: those that find a card under the other
+/// criteria, so a press on one never finds nothing again.
+async fn near_names(repo: &CardRepo, criteria: &CardSearch) -> Result<Vec<String>, DbError> {
+    let Some(text) = &criteria.text else {
+        return Ok(Vec::new());
+    };
+    let mut found = Vec::new();
+    for near in repo.suggest(text, NEAR_NAMES).await? {
+        let named = CardSearch {
+            text: Some(near.name.clone()),
+            ..criteria.clone()
+        };
+        if repo.search(&named, Page::new(1, 0)).await?.total > 0 {
+            found.push(near.name);
+        }
+        if found.len() == OFFERED_NAMES {
+            break;
+        }
+    }
+    Ok(found)
+}
+
 /// `GET /api/cards`: the cards that match the query, a page at a time. Free text matches the name or
-/// the rules text, names first; the other parameters narrow the result (see `docs/server.md`).
+/// the rules text, names first; the other parameters narrow the result (see `docs/server.md`). A text that finds nothing comes back with
+/// the names it may have meant.
 pub(crate) async fn search(
     State(app): State<AppState>,
     query: Result<Query<HashMap<String, String>>, QueryRejection>,
@@ -296,6 +324,13 @@ pub(crate) async fn search(
         .search(&criteria, Page::new(per_page, offset))
         .await
         .map_err(|error| failed(&error))?;
+    let suggestions = if found.total == 0 {
+        near_names(&repo, &criteria)
+            .await
+            .map_err(|error| failed(&error))?
+    } else {
+        Vec::new()
+    };
     let ids: Vec<OracleId> = found.cards.iter().map(|c| c.oracle_id.clone()).collect();
     let images = repo
         .default_images(&ids)
@@ -312,6 +347,7 @@ pub(crate) async fn search(
         total: found.total,
         page,
         per_page,
+        suggestions,
     }))
 }
 

@@ -428,7 +428,7 @@ fn a_manual_clause_says_why_it_is_played_by_hand() {
 
 #[rstest]
 #[case::fabricate(r#"{"Fabricate":{"count":2}}"#, "fabricate: count 2", None)]
-#[case::bolster(r#"{"Bolster":{"count":1}}"#, "bolster: count 1", Some("Bolster 1."))]
+#[case::bolster(r#"{"Bolster":{"count":1}}"#, "bolster 1", Some("Bolster 1."))]
 #[case::time_travel(r#"{"TimeTravel":{}}"#, "time travel", Some("Time travel."))]
 fn a_construct_is_shown_by_its_steps_with_or_without_a_writer(
     #[case] effect: &str,

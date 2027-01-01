@@ -25,6 +25,7 @@ import type {
   PictureCard,
   PlayerId,
   SeatList,
+  SeenCard,
   StateView,
   Stop,
   TakeBackOffer,
@@ -230,6 +231,8 @@ export interface PlayState {
   deckPictures: PictureCard[]
   /** Each seat's deck as this viewer may look through it, with the tokens it can make (`DeckPictures.decks`). */
   deckLists: SeatList[]
+  /** The lines of the deck lists of which everybody has seen a copy this game, with how many. */
+  seenCards: SeenCard[]
   /** Who watches the game and from which side, as the server last told this page (`Spectators`); empty before any word. */
   watchers: readonly WatcherView[]
   /** Whether this seat keeps its hand from spectators (`HandHidden`). */
@@ -249,6 +252,8 @@ export interface PlayState {
   takeBackRequest: TakeBackRequest | null
   /** The last ending or refusal of a take-back, until it is dismissed or a new request opens. */
   takeBackNotice: TakeBackNotice | null
+  /** The table holds a pass this seat gave before it had priority, which it may still take back (`PassHeld`). */
+  passHeld: boolean
   /** The earlier step this seat may go back to (`GoBackOffer`), or null while none. */
   goBackOffer: GoBackOffer | null
   /** Why the seat's last `GoBack` was refused, until it is dismissed or the seat goes back. */
@@ -347,6 +352,7 @@ export function initialPlayState(): PlayState {
     deciding: [],
     deckPictures: [],
     deckLists: [],
+    seenCards: [],
     watchers: [],
     handHidden: false,
     watchSide: null,
@@ -355,6 +361,7 @@ export function initialPlayState(): PlayState {
     takeBackOffer: null,
     takeBackRequest: null,
     takeBackNotice: null,
+    passHeld: false,
     goBackOffer: null,
     goBackRefused: null,
     goBackRequest: null,

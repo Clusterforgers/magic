@@ -1,4 +1,4 @@
-// Goal: the deck builder is no wider than a touch phone, whose buttons are 44 px: at 390 and 360 px every view of the deck (pictures, list, stats, played by hand) and the search leave the page still sideways, and a tile's controls stay inside its tile, on the dev route (no server).
+// Goal: the deck builder is no wider than a touch phone, whose buttons are 44 px: at 390 and 360 px every view of the deck (pictures, list, stats, played by hand) and the search leave the page still sideways, and a tile's controls stay inside its tile, and at a desktop zoomed to 200 % the cards scroll with the page while Save stays in sight, on the dev route (no server).
 import type { Page } from '@playwright/test'
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
@@ -44,3 +44,32 @@ for (const width of [390, 360]) {
     })
   }
 }
+
+test.describe('zoomed to 200 %', () => {
+  test.use({ hasTouch: false, isMobile: false })
+
+  for (const [width, height] of [
+    [700, 450],
+    [640, 360],
+  ] as const) {
+    test(`the cards scroll with the page at ${width} by ${height}, never in a slit of their own`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto(`${DEV_WEB_URL}/dev/builder?deck=mixed`)
+      const last = page.locator('li[data-line]').last()
+      await last.scrollIntoViewIfNeeded()
+      const slits = await page.evaluate(() =>
+        [...document.querySelectorAll('main *')]
+          .filter(
+            (one) =>
+              /auto|scroll/.test(getComputedStyle(one).overflowY) && one.scrollHeight > one.clientHeight + 1,
+          )
+          .map((one) => `${one.clientHeight} px of ${one.scrollHeight}`),
+      )
+      expect(slits).toEqual([])
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(height)
+      await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeInViewport()
+    })
+  }
+})

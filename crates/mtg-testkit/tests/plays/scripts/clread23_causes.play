@@ -353,7 +353,6 @@ attack Ogre Battlecaster>1
 target Shock
 settle
 y
-y
 target p1
 resolve
 pt Ogre Battlecaster 4/3

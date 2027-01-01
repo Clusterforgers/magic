@@ -87,7 +87,7 @@ async fn deleting_an_account_s_favourites_leaves_the_others(pool: PgPool) {
     repo.add(user(1), "c19-merciless-rage").await.unwrap();
     repo.add(user(2), "c19-merciless-rage").await.unwrap();
 
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     let gone = FavouritePreconRepo::delete_all_of(&mut tx, user(1))
         .await
         .unwrap();
@@ -100,7 +100,7 @@ async fn deleting_an_account_s_favourites_leaves_the_others(pool: PgPool) {
 
 #[sqlx::test(migrations = false)]
 async fn a_database_without_the_table_holds_no_favourites(pool: PgPool) {
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     let gone = FavouritePreconRepo::delete_all_of(&mut tx, user(1))
         .await
         .unwrap();

@@ -30,6 +30,20 @@ impl Pass<'_> {
                 0 => None,
                 most => Some(ReplaceBy::PreventUpTo(most)),
             },
+            // What the same source deals to others in the batch has used some of it already.
+            ReplaceBy::R615PreventOfEachSource(amount) => {
+                let Item::One(Event::DamageDealt { source: dealer, .. }) = &self.slots[at].item
+                else {
+                    return Ok(None);
+                };
+                let used = self.r615_prevented.get(&(source.object.id, *dealer));
+                match worked(amount)?.saturating_sub(used.copied().unwrap_or(0)) {
+                    0 => None,
+                    most => Some(ReplaceBy::R615PreventOfEachSource(
+                        mtg_cards::value::Amount::Fixed(i32::try_from(most).unwrap_or(i32::MAX)),
+                    )),
+                }
+            }
             // The number is fixed now; whether it applies is asked as it is applied (`r110_may_prevent`).
             ReplaceBy::R110MayPreventAmount(amount) => match worked(amount)? {
                 0 => None,

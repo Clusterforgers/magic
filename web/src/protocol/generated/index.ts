@@ -484,6 +484,7 @@ export type { SeatList } from "./SeatList";
 export type { SeatStats } from "./SeatStats";
 export type { SeatTeamBody } from "./SeatTeamBody";
 export type { Sector } from "./Sector";
+export type { SeenCard } from "./SeenCard";
 export type { Selector } from "./Selector";
 export type { ServerMessage } from "./ServerMessage";
 export type { SetMatchOutcome } from "./SetMatchOutcome";

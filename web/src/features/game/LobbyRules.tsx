@@ -1,5 +1,5 @@
-import { ScrollTextIcon } from 'lucide-react'
-import { describeRules, freeMulliganWords, gameFormat } from '@/lib/houseRules'
+import { BookOpenIcon, BookLockIcon, ScrollTextIcon } from 'lucide-react'
+import { deckListWords, describeRules, freeMulliganWords, gameFormat } from '@/lib/houseRules'
 import type { HouseRules } from '@/protocol/generated'
 
 interface LobbyRulesProps {
@@ -10,9 +10,9 @@ interface LobbyRulesProps {
   seats: number
 }
 
-/** "House rules: Starting life 30 · 2 free mulligans": the rules that differ from the format's own; nothing when none do. */
+/** "House rules: Starting life 30 · 2 free mulligans": the rules that differ from the format's own; nothing when none do. `LobbyDeckLists` says that the lists are hidden. */
 export function LobbyRules({ rules, format, seats }: LobbyRulesProps) {
-  const words = describeRules(rules, gameFormat(format), seats)
+  const words = describeRules({ ...rules, open_decks: true }, gameFormat(format), seats)
   if (words.length === 0) return null
   return (
     <p data-slot="lobby-rules" className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
@@ -20,6 +20,17 @@ export function LobbyRules({ rules, format, seats }: LobbyRulesProps) {
       <span className="[overflow-wrap:anywhere]">
         <span className="font-medium text-foreground">House rules:</span> {words.join(' · ')}
       </span>
+    </p>
+  )
+}
+
+/** Whether everyone can look through the decks, said before a deck is chosen. */
+export function LobbyDeckLists({ rules }: Pick<LobbyRulesProps, 'rules'>) {
+  const Icon = rules?.open_decks === false ? BookLockIcon : BookOpenIcon
+  return (
+    <p data-slot="lobby-deck-lists" className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
+      {deckListWords(rules)}
     </p>
   )
 }

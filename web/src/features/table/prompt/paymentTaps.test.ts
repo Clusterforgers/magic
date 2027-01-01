@@ -1,8 +1,8 @@
-/** Goal: tapping creatures for convoke (as mana of a colour they have, or as {1}), tapping artifacts for improvise and exiling graveyard cards for delve are read as the engine reads them: the colour meets a coloured symbol and spills into the generic part, improvise and delve pay generic mana only and never a colour or a source's own cost, nothing paid is wasted, each permanent or card is used once (a creature that is also a mana source is tapped once), the payment sends each kind in its own field, and a payment is offered only while it can be finished from what is left. */
+/** Goal: tapping creatures for convoke (as mana of a colour they have, or as {1}), tapping artifacts for improvise and exiling graveyard cards for delve are read as the engine reads them: the colour meets a coloured symbol and spills into the generic part, improvise and delve pay generic mana only and never a colour or a source's own cost, nothing paid is wasted, each permanent or card is used once (a creature that is also a mana source is tapped once), a source that neither taps nor sacrifices itself is used as often as others are left for it to take, the payment sends each kind in its own field, and a payment is offered only while it can be finished from what is left. */
 import { describe, expect, it } from 'vitest'
-import type { Color } from '@/protocol/generated'
+import type { Color, ManaOption } from '@/protocol/generated'
 import { cost, poolOf, source } from '@/test-utils/mana'
-import { allowed, completable, covers, genericOf, owed, toPayment, usedBy } from './payment'
+import { allowed, completable, completion, covers, genericOf, owed, toPayment, usedBy } from './payment'
 import type { Reach, Spend } from './payment'
 import { costWords } from './payText'
 
@@ -96,5 +96,54 @@ describe('the payment on the wire', () => {
       delve: [4, 5],
     })
     expect(toPayment(lands('G'))).toEqual({ pool: [], taps: [{ object: 100, ability: 0 }], life: 0 })
+  })
+})
+
+/** Cadaverous Bloom: each use exiles one card of the hand and adds two black or two green mana. */
+const bloom = (object: number, letter: string, hand: number[]): ManaOption => ({
+  ...source(object, letter, letter === 'B' ? 0 : 1),
+  count: 2,
+  tapless: true,
+  repeat: true,
+  takes: [{ exile: true, count: 1, from: hand }],
+})
+
+describe('a source used more than once', () => {
+  const none = poolOf('')
+  const tap = (option: ManaOption): Spend => ({ kind: 'tap', option })
+  const ways = (hand: number[]): ManaOption[] => [bloom(1, 'B', hand), bloom(1, 'G', hand)]
+  const reach = (sources: ManaOption[]): Reach => ({ sources, maxLife: 0 })
+
+  it.each<[string, string, ManaOption[], boolean]>([
+    ['two uses take two cards', '{4}', ways([10, 11]), true],
+    ['each use in its own colour', '{B}{B}{G}{G}', ways([10, 11]), true],
+    ['one card is one use', '{4}', ways([10]), false],
+    ['four uses', '{8}', ways([10, 11, 12, 13]), true],
+    ['two of them draw on one hand', '{8}', [...ways([10, 11]), bloom(2, 'B', [10, 11])], false],
+    ['two of them share three cards', '{6}', [...ways([10, 11, 12]), bloom(2, 'B', [10, 11, 12])], true],
+    ['with a land beside it', '{4}{U}', [...ways([10, 11]), source(5, 'U')], true],
+    ['a land is still tapped once', '{2}', [source(5, 'U')], false],
+  ])('%s', (_name, text, sources, ok) => {
+    expect(completable(cost(text), none, [], [], reach(sources))).toBe(ok)
+    const whole = completion(cost(text), none, [], [], reach(sources))
+    expect(whole !== undefined && covers(cost(text), whole.spends)).toBe(ok)
+  })
+
+  it.each<[string, Spend[], ManaOption, boolean]>([
+    ['again while a card is left', [tap(bloom(1, 'B', [10, 11]))], bloom(1, 'B', [10, 11]), true],
+    ['again in the other colour', [tap(bloom(1, 'B', [10, 11]))], bloom(1, 'G', [10, 11]), true],
+    ['not without a card', [tap(bloom(1, 'B', [10]))], bloom(1, 'B', [10]), false],
+    ['after another ability taps it', [tap(source(1, 'U', 3))], bloom(1, 'B', [10, 11]), true],
+    ['not once it convokes', [convoke(1)], bloom(1, 'B', [10, 11]), false],
+  ])('%s', (_name, spends, option, ok) => {
+    expect(allowed(cost('{8}'), none, spends, tap(option))).toBe(ok)
+  })
+
+  it('names the source once for each use', () => {
+    const twice = [tap(bloom(1, 'B', [10, 11])), tap(bloom(1, 'B', [10, 11]))]
+    expect(toPayment(twice).taps).toEqual([
+      { object: 1, ability: 0 },
+      { object: 1, ability: 0 },
+    ])
   })
 })

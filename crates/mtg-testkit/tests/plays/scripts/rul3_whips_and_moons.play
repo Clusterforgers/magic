@@ -341,6 +341,7 @@ bf 3 Memnite; Grizzly Bears
 at 1 0 End
 do
 until 2.Upkeep
+order
 stack 2
 settle
 cards Memnite

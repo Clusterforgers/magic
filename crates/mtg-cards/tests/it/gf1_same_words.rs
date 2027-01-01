@@ -23,10 +23,6 @@ const SAME: &[(&str, &str)] = &[
         "the land is fixed as the effect begins, before the Aura is gone",
     ),
     (
-        "when ~ enters, shuffle the cards from your hand into your library, then draw that many cards.",
-        "counted before they are shuffled or as they are",
-    ),
-    (
         "at the beginning of the end step, if there are two or more ki counters on ~",
         "the count of ~ with two ki counters is one exactly when it has two",
     ),

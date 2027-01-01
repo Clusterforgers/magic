@@ -89,7 +89,7 @@ impl CardRulesRepo {
     ///
     /// A row for a card the database does not hold, or with the status `Manual`, is an error and nothing is written.
     pub async fn put(&self, rows: &[NewRules]) -> Result<u64, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         let mut written = 0;
         for row in rows {
             let Some(oracle_id) = uuid_of(&row.oracle_id) else {

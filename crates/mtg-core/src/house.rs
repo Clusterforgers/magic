@@ -253,7 +253,7 @@ pub struct HouseRules {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub revealed_library_top: Option<bool>,
-    /// Whether every seat's deck list is public: every viewer may look through each seat's whole list.
+    /// Whether every seat's deck list is public, on when left out: every viewer may look through each seat's whole list.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub open_decks: Option<bool>,

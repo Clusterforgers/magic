@@ -664,12 +664,13 @@ fn apply_turn(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             extra_turn,
             combat,
             while_resolving,
+            land_mana,
         } => crate::player_control::gain(
             state,
             (*player, *by),
             *extra_turn,
             *combat,
-            *while_resolving,
+            (*while_resolving, *land_mana),
         ),
         Event::ExtraTurnSkipped { player } => {
             if state.extra_turns.pop().map(|turn| turn.player) != Some(*player) {

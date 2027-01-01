@@ -322,7 +322,7 @@ test.describe('the decision homes', () => {
         expect(at.under, step).toBeLessThanOrEqual(at.answers + 1)
         expect(at.foot, step).toBeLessThanOrEqual(1)
         if (step === 'nothing chosen')
-          await page.getByRole('button', { name: 'Attack with all', exact: true }).click()
+          await page.getByRole('button', { name: 'Choose all attackers', exact: true }).click()
       }
     })
 
@@ -352,7 +352,7 @@ test.describe('the decision homes', () => {
         // One that is cut across says that the row goes on.
         expect(at.cut, `${step}: cut`).toBeLessThanOrEqual(whole ? 0 : 1)
         if (step === 'nothing chosen')
-          await page.getByRole('button', { name: 'Attack with all', exact: true }).click()
+          await page.getByRole('button', { name: 'Choose all attackers', exact: true }).click()
       }
     })
 

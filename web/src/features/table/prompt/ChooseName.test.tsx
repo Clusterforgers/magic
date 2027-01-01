@@ -1,4 +1,4 @@
-/** Goal: the ChooseName prompt searches the whole catalog by what is typed (no list comes with the decision), offers at most eight names of cards of the kinds the source names (types it must have, types it must not have, none basic), one for each part of a card of two parts and judged by that part, answers with the name clicked, Enter takes the exact or only name, "Name no card" answers with an empty name, and a hand looked at before naming is offered by its names. */
+/** Goal: the ChooseName prompt searches the whole catalog by what is typed (no list comes with the decision), offers at most eight names of cards of the kinds the source names (types it must have, types it must not have, none basic), one for each part of a card of two parts and judged by that part, answers with the name clicked, Enter takes the exact or only name, a name has to be given and what is typed is taken while the catalog cannot be searched, and a hand looked at before naming is offered by its names. */
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cardsApi } from '@/net/cards'
@@ -59,10 +59,16 @@ describe('the prompt', () => {
     expect(answer.mock.calls).toEqual([[{ ChooseName: 'Duress' }]])
   })
 
-  it('names no card on request', async () => {
-    const { user, answer } = mount([])
-    await user.click(screen.getByRole('button', { name: 'Name no card' }))
-    expect(answer.mock.calls).toEqual([[{ ChooseName: '' }]])
+  it('takes what is typed while the catalog cannot be searched, and never an empty name', async () => {
+    const { user, answer, search } = mount([])
+    expect(screen.queryByRole('button', { name: /^Name/ })).toBeNull()
+    search.mockRejectedValue(new Error('offline'))
+    await user.type(screen.getByRole('searchbox'), ' Sol Ring ')
+    const button = await screen.findByRole('button', { name: 'Name what I typed' })
+    await user.click(button)
+    expect(answer.mock.calls).toEqual([[{ ChooseName: 'Sol Ring' }]])
+    await user.clear(screen.getByRole('searchbox'))
+    expect(button).toBeDisabled()
   })
 
   it('leaves lands out for a nonland name', async () => {

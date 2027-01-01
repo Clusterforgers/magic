@@ -14,7 +14,7 @@ use crate::choose::Target;
 use crate::exile_return::holds;
 use crate::memory::recall;
 use crate::object::{Chosen, FaceDown, GameObject, ObjectRef};
-use crate::resolve::Scope;
+use crate::resolve::{Bindings, Scope};
 use crate::rules::{Cast, Rule, cast_permissions};
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -62,6 +62,10 @@ pub struct Lasting<'a> {
     pub ability: Option<&'a Ability>,
     /// The objects the delayed trigger names, still the objects it named.
     pub about: Vec<ObjectId>,
+    /// The players the delayed trigger keeps ([`players_kept`]).
+    pub players: Vec<PlayerId>,
+    /// Whether the delayed trigger triggers once and is gone.
+    pub once: bool,
 }
 
 /// Whether an ability of `id` reads the cards exiled with it, so the link means something to a player.
@@ -237,6 +241,32 @@ fn named_by(state: &GameState, delayed: &crate::triggers::Delayed) -> Vec<Object
     about
 }
 
+/// The players a delayed trigger keeps by a name its rules read ("its controller draws a card at the beginning of the next
+/// upkeep"): its words name them only as "that player".
+pub fn players_kept(rules: &Ability, bindings: &Bindings) -> Vec<PlayerId> {
+    let Ok(written) = serde_json::to_string(rules) else {
+        return Vec::new();
+    };
+    let read = |name: &str| {
+        let reference = match name.strip_prefix(crate::resolve::W7D_LEGAL) {
+            Some(index) => format!("{{\"Target\":{index}}}"),
+            None => format!("{{\"Bound\":{}}}", serde_json::Value::from(name)),
+        };
+        written.contains(&reference)
+    };
+    let mut kept: Vec<PlayerId> = Vec::new();
+    for (_, bound) in bindings.iter().filter(|(name, _)| read(name)) {
+        for target in bound {
+            if let Target::Player(player) = target
+                && !kept.contains(player)
+            {
+                kept.push(*player);
+            }
+        }
+    }
+    kept
+}
+
 /// Whether a rule that lasts is told somewhere else: a permission or a look about cards in exile stands on those cards.
 fn shown_on_cards(rule: &Rule) -> bool {
     match rule {
@@ -261,6 +291,8 @@ pub fn lasting(state: &GameState) -> Vec<Lasting<'_>> {
             duration: Some(delayed.duration().clone()).filter(|d| *d != Duration::Forever),
             ability: Some(delayed.rules()),
             about: named_by(state, delayed),
+            players: players_kept(delayed.rules(), delayed.bindings()),
+            once: delayed.triggers_once(),
         })
         .collect();
     for effect in state.rule_effects() {
@@ -279,6 +311,8 @@ pub fn lasting(state: &GameState) -> Vec<Lasting<'_>> {
             duration: Some(effect.duration.clone()),
             ability: None,
             about: Vec::new(),
+            players: Vec::new(),
+            once: false,
         };
         if !out.contains(&entry) {
             out.push(entry);

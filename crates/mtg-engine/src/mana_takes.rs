@@ -3,8 +3,9 @@
 //!
 //! A source with such a cost lists, for each part, the permanents it may take (`ManaOption::takes`). A payment is
 //! valid when every part gets as many permanents as it takes, no permanent is taken twice and no permanent that another
-//! source of the payment uses for its mana is taken; of several uses of one permanent the last may take it. That keeps the order of the activations out of the rules: a
-//! permanent that makes mana first and is taken after is activated by hand before the payment. The engine picks the
+//! source of the payment uses for its mana is taken; of several uses of one permanent the last may take it. A permanent
+//! that only taps for its mana (`makes_first`) may still be sacrificed by another source: the payment uses it first. The
+//! engine picks the
 //! permanents (`assignment`); [`solving`] finds the payment that is wanted most among those whose sources can all take.
 
 use std::borrow::Cow;
@@ -14,6 +15,7 @@ use mtg_core::ids::ObjectId;
 use crate::mana::{ManaOption, ManaSource, Payment};
 use crate::mana_repeat;
 use crate::parts::{Kind, Part};
+use crate::spend::Step;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -49,10 +51,21 @@ pub(crate) fn assignment(options: &[&ManaOption]) -> Option<Vec<Vec<Vec<ObjectId
                     let own = source == *id;
                     !options.iter().enumerate().any(|(other, o)| {
                         mana_repeat::real(o.source.object) == *id
-                            && if own { other > owner } else { other != owner }
+                            && if own {
+                                other > owner
+                            } else {
+                                other != owner && !(take.sacrifice && makes_first(o))
+                            }
                     })
                 })
                 .collect();
+            if take.sacrifice {
+                // It takes what makes no mana for this payment first: the maker may be worth keeping.
+                from.sort_by_key(|id| {
+                    let mut others = options.iter().enumerate().filter(|(at, _)| *at != owner);
+                    others.any(|(_, o)| mana_repeat::real(o.source.object) == *id)
+                });
+            }
             if again {
                 // It takes another one first: the permanent is worth more uses later.
                 from.sort_by_key(|id| *id == source);
@@ -81,6 +94,22 @@ pub(crate) fn assignment(options: &[&ManaOption]) -> Option<Vec<Vec<Vec<ObjectId
         taken[slot.owner][slot.part].extend(id);
     }
     Some(taken)
+}
+
+/// Whether a source only taps itself for its mana, so that the payment uses it before the others and a cost may sacrifice
+/// it afterwards, tapped as it is (a Swamp and Lake of the Dead, CR 601.2g, 605.3b).
+pub(crate) fn makes_first(option: &ManaOption) -> bool {
+    !option.tapless && option.is_free()
+}
+
+/// Puts the steps of the sources that only tap themselves before the others when one of `sources` sacrifices something:
+/// it may take what has made its mana.
+pub(crate) fn makers_first(steps: &mut [Step], sources: &[ManaOption]) {
+    let option = |step: &Step| sources.iter().find(|option| option.source == step.source);
+    let sacrifices = |option: &ManaOption| option.takes.iter().any(|take| take.sacrifice);
+    if steps.iter().filter_map(option).any(sacrifices) {
+        steps.sort_by_key(|step| !option(step).is_some_and(makes_first));
+    }
 }
 
 /// Fills the slots of `order` one after the other with permanents no other slot has.
@@ -357,7 +386,7 @@ pub(crate) fn sources_of<'a>(
 
 #[cfg(test)]
 mod tests {
-    //! Goal: the permanents the sources of a payment take are found when each part gets as many as it takes, none twice and none that another source of the payment uses for its mana, and a payment whose sources cannot take is planned again without them.
+    //! Goal: the permanents the sources of a payment take are found when each part gets as many as it takes, none twice and none that another source of the payment uses for its mana unless it only taps for it and is sacrificed after, and a payment whose sources cannot take is planned again without them.
     use mtg_core::mana::ManaType;
     use rstest::rstest;
 
@@ -420,6 +449,31 @@ mod tests {
             all.dedup();
             assert_eq!(all.len(), total, "no permanent twice");
         }
+    }
+
+    #[rstest]
+    #[case::a_land_that_makes_mana_first(true, false, true)]
+    #[case::one_that_is_tapped_twice(false, false, false)]
+    #[case::one_that_its_own_mana_sacrifices(true, true, false)]
+    fn a_permanent_that_only_taps_for_mana_may_be_sacrificed_after(
+        #[case] sacrificed: bool,
+        #[case] itself: bool,
+        #[case] taken: bool,
+    ) {
+        let mut lake = taker(1, &[(1, &[2])]);
+        lake.takes[0].sacrifice = sacrificed;
+        let mut swamp = taker(2, &[]);
+        swamp.sacrifice = itself;
+        assert_eq!(assignment(&[&lake, &swamp]).is_some(), taken);
+        // The payment uses it first, wherever it stands.
+        let step = |option: &ManaOption| Step {
+            source: option.source,
+            paid: Vec::new(),
+            restricted: Vec::new(),
+        };
+        let mut steps = [step(&lake), step(&swamp)];
+        makers_first(&mut steps, &[lake.clone(), swamp.clone()]);
+        assert_eq!(steps[0].source == swamp.source, taken);
     }
 
     #[test]

@@ -4,7 +4,12 @@
 use mtg_cards::effect::{Destination, Effect, branches};
 use mtg_cards::refs::Ref;
 
-use crate::attach::{legal_host, legal_host_entering, legal_player_host};
+use mtg_core::ids::PlayerId;
+
+use crate::attach::{
+    hosts_when_entering, legal_host, legal_host_entering, legal_player_host,
+    player_hosts_when_entering,
+};
 use crate::choose::Target;
 use crate::object::ObjectRef;
 use crate::resolve::{Cx, tree};
@@ -14,6 +19,18 @@ use crate::zones::Zone;
 /// attached to, and those a later step can't attach where it says or another pass of the repeat attaches elsewhere. A
 /// choice for anything else, or for something not named yet, stays as it is.
 pub(super) fn keep(cx: &Cx<'_>, bind: &str, all: &mut Vec<Target>, own: &mut [Vec<Target>]) {
+    if let Some(under) = ce9b_enters_later(cx, bind) {
+        let fits = |target: &Target| {
+            target
+                .object()
+                .is_none_or(|card| ce9b_may_enter(cx, card, under))
+        };
+        all.retain(fits);
+        for mine in own {
+            mine.retain(fits);
+        }
+        return;
+    }
     if let Some(hosts) = ce8_hosts_later(cx, bind) {
         let elsewhere = cx.resolving.cle2_passes.ce8_chosen(bind);
         let fits = |target: &Target| {
@@ -107,6 +124,61 @@ fn steps_after<T>(cx: &Cx<'_>, find: impl Fn(&[Effect]) -> Option<T>) -> Option<
         &object.choices().modes,
         cx.resolving.position(),
     )?)
+}
+
+/// Whose control cards enter the battlefield under.
+#[derive(Debug, Clone, Copy)]
+enum Ce9bUnder {
+    /// Their owners'.
+    Owners,
+    /// The player's.
+    Player(PlayerId),
+}
+
+/// For a choice bound to `bind` that a later step puts onto the battlefield as chosen: whose control the cards enter
+/// under.
+fn ce9b_enters_later(cx: &Cx<'_>, bind: &str) -> Option<Ce9bUnder> {
+    let under = steps_after(cx, |later| {
+        later.iter().find_map(|step| match step {
+            Effect::Move {
+                what: Ref::Bound(name),
+                to:
+                    Destination::Battlefield {
+                        under,
+                        transformed: false,
+                        ..
+                    },
+                ..
+            } if name == bind => Some(under.clone()),
+            _ => None,
+        })
+    })?;
+    match under {
+        None => Some(Ce9bUnder::Owners),
+        Some(under) => cx
+            .scope
+            .players(&under)
+            .ok()?
+            .first()
+            .copied()
+            .map(Ce9bUnder::Player),
+    }
+}
+
+/// Whether the card can be put onto the battlefield: an Aura with nothing to enchant can't (CR 303.4g).
+fn ce9b_may_enter(cx: &Cx<'_>, card: ObjectRef, under: Ce9bUnder) -> bool {
+    let state = cx.state();
+    let Some(card) = state.object(card.id) else {
+        return true;
+    };
+    let controller = match under {
+        Ce9bUnder::Owners => card.owner(),
+        Ce9bUnder::Player(player) => player,
+    };
+    card.zone() == Zone::Battlefield
+        || hosts_when_entering(state, card, controller).is_none_or(|hosts| {
+            !hosts.is_empty() || !player_hosts_when_entering(state, card, controller).is_empty()
+        })
 }
 
 /// The players and objects the next step attaches one thing chosen as `bind` to.

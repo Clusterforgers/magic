@@ -167,12 +167,44 @@ pub fn play_game_with(
     play_game_with_bots(setup, seed, options, bots)
 }
 
+/// The payment the table makes for a seat that is out of Full Control: the only one, or one that leaves all that any other
+/// would.
+fn table_pays(engine: &Engine) -> Option<PayChoice> {
+    if engine.pays_one_way() {
+        return Some(PayChoice::Auto);
+    }
+    engine.best_payment().map(PayChoice::Manual)
+}
+
 /// Like [`play_game_with`] with the bots given, one for each seat in table order, in place of the seeded ones.
 pub fn play_game_with_bots(
     setup: GameSetup,
     seed: u64,
     options: PlayOptions,
+    bots: Vec<RandomBot>,
+) -> Result<GameOutcome, GameFailure> {
+    play_game_watched(setup, seed, options, bots, &mut |_| {})
+}
+
+/// 1 for a question of the order of replacement effects; it is asked only when two or more apply (CR 616.1).
+fn asks_an_order(decision: &Decision) -> Result<usize, FailureKind> {
+    let DecisionKind::ChooseReplacement(options) = &decision.kind else {
+        return Ok(0);
+    };
+    if options.candidates.len() < 2 {
+        let message = "an order of replacement effects was asked of fewer than two".to_owned();
+        return Err(FailureKind::BadEnding(message));
+    }
+    Ok(1)
+}
+
+/// [`play_game_with_bots`] with `watch` shown the engine as the game begins and after every answer.
+pub fn play_game_watched(
+    setup: GameSetup,
+    seed: u64,
+    options: PlayOptions,
     mut bots: Vec<RandomBot>,
+    watch: &mut dyn FnMut(&Engine),
 ) -> Result<GameOutcome, GameFailure> {
     let fail = |kind: FailureKind, events: &[Event]| GameFailure {
         seed,
@@ -194,6 +226,7 @@ pub fn play_game_with_bots(
     let mut watchdog = Watchdog::for_game(seed, &setup).with_time_limit(options.time_limit);
     let mut engine = Engine::new(setup).map_err(|e| fail(e.into(), &[]))?;
     observe(&mut checker, &engine).map_err(|v| fail(v.into(), engine.events()))?;
+    watch(&engine);
 
     let mut windows = table_windows(&mut bots, &engine, options);
     let pass = Answer::Priority(PriorityAction::Pass);
@@ -212,15 +245,7 @@ pub fn play_game_with_bots(
             let message = format!("decision for unknown {:?}", decision.player);
             return Err(fail(FailureKind::BadEnding(message), engine.events()));
         };
-        if let DecisionKind::ChooseReplacement(options) = &decision.kind {
-            // The order is asked only when two or more effects apply (CR 616.1).
-            if options.candidates.len() < 2 {
-                let message =
-                    "an order of replacement effects was asked of fewer than two".to_owned();
-                return Err(fail(FailureKind::BadEnding(message), engine.events()));
-            }
-            replacement_asks += 1;
-        }
+        replacement_asks += asks_an_order(&decision).map_err(|kind| fail(kind, engine.events()))?;
         if matches!(decision.kind, DecisionKind::ChooseOption(_)) {
             option_asks += 1;
         }
@@ -239,10 +264,11 @@ pub fn play_game_with_bots(
         let answer = if table_passes {
             auto_passes += 1;
             pass.clone()
-        } else if windows.mode(decision.player) == Mode::Off && engine.pays_one_way() {
-            // The table makes a payment with one way for a seat that is out of Full Control.
+        } else if windows.mode(decision.player) == Mode::Off
+            && let Some(payment) = table_pays(&engine)
+        {
             auto_passes += 1;
-            Answer::PayMana(PayChoice::Auto)
+            Answer::PayMana(payment)
         } else if let Some(action) = scripted {
             manual_actions += 1;
             Answer::Priority(PriorityAction::Manual(action))
@@ -260,6 +286,7 @@ pub fn play_game_with_bots(
             windows.passed(decision.player);
         }
         answers += 1;
+        watch(&engine);
         let state = engine.state();
         if let Some(report) = watchdog.tally(state, decision.player, decision.kind.name(), &given) {
             return Err(fail(runaway(options, report), engine.events()));

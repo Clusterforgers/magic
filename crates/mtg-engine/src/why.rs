@@ -10,8 +10,9 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::{ManaCost, ManaSymbol, ManaType};
 
 use crate::decision::{HostBy, ShortMana, Why};
-use crate::mana::{ManaOption, ManaPool};
+use crate::mana::{ManaOption, ManaPool, usable};
 use crate::object::{GameObject, ObjectRef};
+use crate::spend::Spend;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -98,8 +99,16 @@ pub(crate) fn split_second(state: &GameState) -> Option<Why> {
 
 /// `cost` against the mana at hand: the pool and one use of each source, and the kinds of mana the cost asks for by a
 /// symbol of one kind that neither the pool nor any source makes, or makes too little of; `tax` is the commander tax
-/// `cost` includes.
-pub(crate) fn mana(cost: ManaCost, pool: &ManaPool, sources: &[ManaOption], tax: u32) -> Why {
+/// `cost` includes. Mana that `spend` may not use is not at hand.
+pub(crate) fn mana(
+    cost: ManaCost,
+    pool: &ManaPool,
+    sources: &[ManaOption],
+    tax: u32,
+    spend: &Spend,
+) -> Why {
+    let sources = &*usable(sources, spend, i32::MAX);
+    let pool = &pool.usable_for(spend);
     let at_hand = at_hand(pool, sources, None);
     let mut asked: Vec<(ManaType, u32)> = Vec::new();
     for symbol in cost.symbols() {
@@ -152,9 +161,16 @@ fn at_hand(pool: &ManaPool, sources: &[ManaOption], kind: Option<ManaType>) -> u
 
 /// The least X of a cost that cannot be paid at that X: `short` is its mana there against the pool and the sources when
 /// the mana is what falls short, `None` when another part of the cost is.
-pub(crate) fn least_x(least: u32, short: Option<(ManaCost, &ManaPool, &[ManaOption])>) -> Why {
+pub(crate) fn least_x(
+    least: u32,
+    short: Option<(ManaCost, &ManaPool, &[ManaOption], &Spend)>,
+) -> Why {
     let (cost, at_hand) = match short {
-        Some((cost, pool, sources)) => (Some(cost), Some(self::at_hand(pool, sources, None))),
+        Some((cost, pool, sources, spend)) => {
+            let sources = usable(sources, spend, i32::MAX);
+            let at_hand = self::at_hand(&pool.usable_for(spend), &sources, None);
+            (Some(cost), Some(at_hand))
+        }
         None => (None, None),
     };
     Why::LeastX {

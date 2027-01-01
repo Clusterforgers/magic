@@ -75,7 +75,8 @@ describe('the clicks of a block', () => {
     const t = table(blockers)
     for (const click of clicks) await t.user.click(t.card(click))
     expect(await confirmed(t)).toEqual([{ DeclareBlockers: sent }])
-    expect(t.notes().size).toBe(0)
+    // The cards of a block wear no note; an attacker nobody may block does.
+    for (const id of sent.flat()) expect(t.notes().has(id)).toBe(false)
   })
 
   it('takes a block back with a second click on the blocker, and Confirm waits again', async () => {
@@ -127,11 +128,12 @@ describe('the clicks of a block', () => {
     expect(screen.queryByRole('combobox', { name: /^Attacker .* blocks$/ })).toBeNull()
   })
 
-  it('writes no label on any card, and says the block in the spoken name', async () => {
+  it('writes no label on the cards of a block, and says the block in the spoken name', async () => {
     const t = table(BOTH)
     await t.user.click(t.card(b1))
     await t.user.click(t.card(a1))
-    expect(t.container.querySelector('[data-slot="card-note"]')).toBeNull()
+    for (const id of [b1, a1])
+      expect(t.container.querySelector(`[data-object-id="${id}"] [data-slot="card-note"]`)).toBeNull()
     expect(t.card(b1)).toHaveAccessibleName(/blocking/)
     expect(t.card(a1)).toHaveAccessibleName(/blocked by/)
   })

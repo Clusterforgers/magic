@@ -52,7 +52,7 @@ export const MOVES = [
   {
     id: 'attack',
     table: table([], [5, 0, 'BeginCombat']),
-    shows: 'button Attack with all|All',
+    shows: 'button Attack with all|Choose all*|All',
     steps: [],
     press: 'card Centaur Courser @0',
   },

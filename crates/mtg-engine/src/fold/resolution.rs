@@ -331,7 +331,7 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
             ability: put.ability,
             source: put.origin,
         };
-        let rules = ability_reader::ability_as_it_was(state, address, put.as_it_was())
+        let rules = crate::text_change::clj4b_as_changed(state, address, put.as_it_was())
             .ok_or_else(|| invalid(format!("{source:?} has no ability {}", put.ability)))?;
         if let Some(kind) =
             crate::activation_kind::specific_as_it_was(state, address, &rules, put.as_it_was())

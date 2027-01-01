@@ -90,7 +90,10 @@ describe.each(MODES)('a delayed trigger that asks how many cards to draw in %s',
     if (home === 'panel') {
       expect(shown.one('[data-slot="decision-detail"]').textContent).toContain(words)
     } else {
-      expect(chips.some((label) => label.includes(`(${words})`))).toBe(true)
+      // The name opens with what the chip shows: the effect before its event, on a phone's chip of the name alone neither.
+      const [event, effect] = [words.slice(0, words.indexOf(',')), words.slice(words.indexOf(',') + 2, -1)]
+      const said = home === 'bar' ? ` (${words})` : `: ${effect} (${event})`
+      expect(chips.some((label) => label.includes(said))).toBe(true)
     }
   })
 })

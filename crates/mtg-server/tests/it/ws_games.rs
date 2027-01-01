@@ -196,7 +196,7 @@ async fn a_seat_that_returns_with_its_token_is_resynced_and_the_game_ends_the_sa
     assert_eq!(status.result, Some(alone.result));
 }
 
-/// A fuzz setup whose every card has a distinct name that says whose it is.
+/// A fuzz setup with hidden deck lists whose every card has a distinct name that says whose it is.
 fn unique_setup(players: usize, seed: u64) -> GameSetup {
     let mut setup = fuzz_setup(players, seed);
     for (seat, player) in setup.players.iter_mut().enumerate() {
@@ -212,6 +212,7 @@ fn unique_setup(players: usize, seed: u64) -> GameSetup {
             .collect();
     }
     setup.validate_decks = false;
+    setup.house_rules.open_decks = Some(false);
     setup
 }
 

@@ -230,7 +230,7 @@ impl FilmStore {
 
     /// Lists the moments of some of the films whose moments are not listed yet; answers of how many.
     pub(crate) async fn list_moments(&self) -> Result<usize, RecordError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         let games = sqlx::query_scalar!(
             "SELECT game_id FROM game_films WHERE NOT listed ORDER BY game_id LIMIT 50 FOR UPDATE",
         )

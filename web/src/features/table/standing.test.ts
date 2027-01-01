@@ -40,6 +40,12 @@ describe('standingLines', () => {
     ],
     [lasts({ waits: true, text: 'sacrifice it' }), 0, 'Sacrifice it.', ''],
     [lasts({ waits: true }), 0, 'An ability of it waits to happen.', ''],
+    [
+      lasts({ waits: true, text: 'That player draws a card.', players: [0] }),
+      1,
+      'That player draws a card. (Ana)',
+      '',
+    ],
   ])('%j for viewer %s', (entry, viewer, text, until) => {
     expect(standingLines([entry], at(viewer))).toMatchObject([{ title: 'Silence', text, until, seat: 1 }])
   })

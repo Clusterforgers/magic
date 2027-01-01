@@ -1,4 +1,4 @@
-//! Goal: a seat's stack stops decide at the table which spells and abilities on top of the stack it is asked at, for every stack scenario and setting: `All` asks as before, `Opponents` lets its own objects resolve, `Aimed` also lets an opponent's object that targets nothing of the seat's resolve; Full Control asks anyway, a level set at a decision it leaves out passes at once, and the pass comes with no wait whether the seat holds a response or not.
+//! Goal: a seat's stack stops decide at the table which spells and abilities on top of the stack it is asked at, for every stack scenario and setting: `All` asks as before, `Answerable` lets its own objects resolve where it holds no response, `Opponents` lets its own objects resolve, `Aimed` also lets an opponent's object that targets nothing of the seat's resolve; Full Control asks anyway, a level set at a decision it leaves out passes at once, at the seat's own spell too, and the pass comes with no wait whether the seat holds a response or not.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -217,6 +217,7 @@ async fn a_level_asks_the_seat_exactly_at_an_opponents_objects_it_keeps(
 /// its own spell.
 #[rstest]
 #[case::all_asks_again(StackStops::All, true)]
+#[case::answerable_lets_it_resolve(StackStops::Answerable, false)]
 #[case::opponents_lets_it_resolve(StackStops::Opponents, false)]
 #[case::aimed_lets_it_resolve(StackStops::Aimed, false)]
 #[tokio::test(start_paused = true)]
@@ -255,6 +256,44 @@ async fn a_seats_own_spell_on_top_asks_it_only_at_all(
     if !asked {
         assert_eq!(waiting(&handle).await, Some(PlayerId::from_index(FOE)));
     }
+}
+
+/// Seat 1 stands at the question over its own spell when it picks a level: one that leaves the question out takes it
+/// back, `All` keeps it.
+#[rstest]
+#[case::all_keeps_it(StackStops::All, ME)]
+#[case::answerable_takes_it_back(StackStops::Answerable, FOE)]
+#[case::opponents_takes_it_back(StackStops::Opponents, FOE)]
+#[case::aimed_takes_it_back(StackStops::Aimed, FOE)]
+#[tokio::test(start_paused = true)]
+async fn a_level_picked_at_the_question_over_ones_own_spell_counts_there(
+    #[case] level: StackStops,
+    #[case] then: usize,
+) {
+    let (handle, mut clients) = table(2, StackStops::All, Dwell::OFF).await;
+    plays(&handle, &mut clients[FOE], Play::PingAt(ME)).await;
+    let mut cast = false;
+    loop {
+        let (id, decision) = clients[ME].decision().await;
+        let answer = match &decision.kind {
+            DecisionKind::Priority(options) if !cast => {
+                Answer::Priority(PriorityAction::CastSpell(options.castable[0]))
+            }
+            DecisionKind::PayMana(_) => Answer::PayMana(PayChoice::Auto),
+            _ => break,
+        };
+        cast = true;
+        let message = ClientMessage::Answer {
+            decision: id,
+            answer,
+        };
+        send(&handle, &clients[ME], message).await;
+    }
+    assert_eq!(waiting(&handle).await, Some(PlayerId::from_index(ME)));
+    let choices = holding(level);
+    let message = ClientMessage::AutoChoices { choices };
+    send(&handle, &clients[ME], message).await;
+    assert_eq!(waiting(&handle).await, Some(PlayerId::from_index(then)));
 }
 
 /// The pass for an object the level leaves out comes at once whatever the seat holds, with the dwell on: a seat with a

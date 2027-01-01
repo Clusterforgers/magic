@@ -92,7 +92,7 @@ open_hands?: boolean,
  */
 revealed_library_top?: boolean, 
 /**
- * Whether every seat's deck list is public: every viewer may look through each seat's whole list.
+ * Whether every seat's deck list is public, on when left out: every viewer may look through each seat's whole list.
  */
 open_decks?: boolean, 
 /**

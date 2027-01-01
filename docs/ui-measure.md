@@ -2,17 +2,17 @@
 
 How a new version of the interface is compared with an old one: the flows, the measures, what counts as better, the readers and the runner (`web/bench/`). A change of the interface is merged only when it is better by [What counts as better](#what-counts-as-better).
 
-| Question                                                        | Section                                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Compare two versions; the runner's options                      | [Run](#run)                                                              |
-| Add or change a flow, and set its `fewest`                      | [Flows](#flows), [Fewest](#fewest)                                       |
-| What is measured and which change matters                       | [Measures](#measures), [Expert time](#expert-time)                       |
-| Is it better, may it be merged                                  | [What counts as better](#what-counts-as-better), [Results](#results)     |
-| What a screen says to somebody who sees it first                | [Readers](#readers), [Moments](#moments), [Crowded tables](#crowded-tables) |
-| Find questions that say too little; count what a play asks      | [What a question says](#what-a-question-says), [How many questions a play asks](#how-many-questions-a-play-asks) |
-| Play whole games; ask what just happened                        | [An evening](#an-evening), [What happened](#what-happened)               |
-| Which finding to mend first                                     | [Ranking findings](#ranking-findings)                                    |
-| Trust the runner; what it cannot see                            | [Controls](#controls), [Limits](#limits)                                 |
+| Question                                                   | Section                                                                                                          |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Compare two versions; the runner's options                 | [Run](#run)                                                                                                      |
+| Add or change a flow, and set its `fewest`                 | [Flows](#flows), [Fewest](#fewest)                                                                               |
+| What is measured and which change matters                  | [Measures](#measures), [Expert time](#expert-time)                                                               |
+| Is it better, may it be merged                             | [What counts as better](#what-counts-as-better), [Results](#results)                                             |
+| What a screen says to somebody who sees it first           | [Readers](#readers), [Moments](#moments), [Crowded tables](#crowded-tables)                                      |
+| Find questions that say too little; count what a play asks | [What a question says](#what-a-question-says), [How many questions a play asks](#how-many-questions-a-play-asks) |
+| Play whole games; ask what just happened                   | [An evening](#an-evening), [What happened](#what-happened)                                                       |
+| Which finding to mend first                                | [Ranking findings](#ranking-findings)                                                                            |
+| Trust the runner; what it cannot see                       | [Controls](#controls), [Limits](#limits)                                                                         |
 
 ## Run
 
@@ -90,7 +90,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 | Accessibility faults        | elements axe-core faults (WCAG 2 A and AA) on the start screen                   | less   | 1                 | 0.2              |
 | Contrast faults             | those of them that are about contrast                                            | less   | 1                 | 0.2              |
 | Smallest side pressed       | the smaller exposed side of the smallest target on the path                      | more   | 4 px              | 2 px             |
-| Controls under 44 px        | on the start screen, touch only                                                  | less   | 1                 | 0.5              |
+| Controls under 44 px        | on the start screen, touch only; none under a window                              | less   | 1                 | 0.5              |
 | First click right           | readers                                                                          | more   | 25 points         | 5 points         |
 | Question understood         | readers                                                                          | more   | 25 points         | 5 points         |
 
@@ -149,7 +149,9 @@ node web/bench/asks-kinds.mjs words.jsonl [--list "names nothing"]
 - A kind is a pattern over the words, so it finds candidates and proves nothing: fresh readers decide. `asks-readers.mjs prepare` draws the same moments with two versions of the page and deals them so that no reader sees a question twice; `judge` lists the answers without their version, for a judge who writes `judged/marks*.json` (each field right or not, and `unsaid`, how many the reader says the app leaves out); `score` holds them side by side. A reader says what is asked, which card asks, what the first button does and what it means to choose nothing.
 - Two versions of the engine ask the same moments: the games are seeded and no bot reads a question's words.
 
-The same example counts without a page: `question_words lines` the lines and target questions of every corpus card and draft that are not in the card's words, `question_words triggers` the triggers a player orders without a word of what they do, `question_words options` the options offered by their place and the "you may" without a question, `question_words games <every nth card> <seconds>` the questions of seeded games that say no more than that something is chosen. A card's own "Choose target creature." counts as such a question.
+`question_words asks-of <out> <card>...` asks the same of named cards, and `question_words say <card>...` prints the words of their "you may", options, triggers and delayed triggers.
+
+The same example counts without a page: `question_words lines` the lines and target questions of every corpus card and draft that are not in the card's words, `question_words triggers` the triggers a player orders without a word of what they do, `question_words options` the options offered by their place and the "you may" without a question, `question_words later` the delayed triggers without a sentence of the card or without words, `question_words keywords` prints what every trigger a keyword adds says, `question_words games <every nth card> <seconds>` the questions of seeded games that say no more than that something is chosen. A card's own "Choose target creature." counts as such a question.
 
 ### How many questions a play asks
 
@@ -159,6 +161,8 @@ The same example counts without a page: `question_words lines` the lines and tar
 
 `node web/bench/evening.mjs --ref <commit> --out <dir>` plays six whole four-seat Commander games against bots at the live pace, three at 1400 px, one at 1280 and two at 390, each with another precon and a fixed seed (`evening/decks.mjs`); `evening/person.mjs` answers in the page as a person would. `evening.md` holds for each game and turn the seconds waited for others and those a question stood, the questions and how many had one sensible answer, the presses, how often the eye changed its place and what moved under the pointer. A bot thinks by the clock, so two runs are nearly the same game and not quite: compare what a hundred turns cost, never single turns, nor an hour, which holds more turns of a quicker game. A question ends with an answer or a yield; what follows is waiting.
 
+`--stack-stops Answerable` gives the player that level of the "Stack stops" setting; without it they hold the one an account starts with.
+
 `--only commander-1400,duel-390,giant-844,boss-1400` plays an evening of one kind at one size instead: a four-seat Commander game, a duel, Two-Headed Giant or a boss fight at 1400x900, 390x844 or 844x390 (`KINDS` and `GAMES` in `decks.mjs`). Beside every question a picture is taken 0.9 s after what a player looks up for (`LOOKS_AT` in `evening/told.mjs`: a spell, an ability, an attack, damage, a death), and the record tells those events in words.
 
 `node web/bench/readers.mjs walk --run <dir> --games duel-390 --moments 20 --from 0.15` deals one game to one reader, picture by picture in its order: whose turn it is, what happened since the picture before, what can be done, the press, what is expected of it, how sure they are from 1 to 5 and what they could not explain. `key.json` holds what was true at each. Bare passes one after another are left out.
@@ -167,11 +171,13 @@ The same example counts without a page: `question_words lines` the lines and tar
 
 `node web/bench/readers.mjs evening --run <dir> --moments 33 --readers 5` deals moments of the recording to fresh readers, who say whose turn it is, what just happened, what is asked and what they would press; a moment two or more misread is a finding.
 
+`node web/bench/evening/hand.mjs --ref <commit> --out <dir> --games giant-390,boss-390` seats somebody who sees the screen alone, a person or a reader, at a table of bots: they touch, hold and swipe over HTTP, one port a game, and get the picture of what followed after those of what the others did meanwhile. `presses.jsonl` keeps every touch with its time. The player's diary of what they looked at twice, scrolled for or pressed again is the finding.
+
 ### Interruptions
 
 `node web/bench/evening/interruptions.mjs <dir> [<dir of the other version>]` counts in the records of an evening what holds a player up, for a hundred turns with the interval over the games: every stop by whose turn it is and what is on the stack, every question by its kind, each with its presses and seconds; notices that cover buttons while a question stands; waits for the others and for the table's answer to a press; and what moves, scrolls or takes the focus with no press before it. `node web/bench/evening/rounds.mjs <dir> ...` tells how long an object stands on the stack before it resolves, by kind of table and by whether the player was asked meanwhile.
 
-`STOPS_OUT=<file> STOPS_GAMES=<n> cargo test -p mtg-server --lib interruptions::count -- --ignored` plays `n` bot games of each kind of table through the server's own windows and writes every question with what the seat could do, what it did, and how many different tables the answers lead to. A change to the stops is judged on it by the moments it takes away at which somebody acted: none may be lost. A bot that never acts at a stop proves little, since bots miss plays people make; readers who are not told what is asked judge a sample of the stops.
+`STOPS_OUT=<file> STOPS_GAMES=<n> cargo test -p mtg-server --lib interruptions::count -- --ignored` plays `n` bot games of each kind of table (precons, decks that players built, a duel, Two-Headed Giant, a boss fight) through the server's own windows and writes every question with what the seat could do, what it did, and how many different tables the answers lead to. A payment also tells whether the table makes it (`best`) and which cards of the hand, the board and the library it would put out of reach (`lost`, always empty). With `STOPS_ALL=1` a seed plays the same game before and after a change, so each question is compared with itself. `STOPS_ANSWERABLE=1` gives every seat that stack stops level, and `responds` tells of each stop whether the seat held a response. A change to the stops is judged on it by the moments it takes away at which somebody acted: none may be lost. A bot that never acts at a stop proves little, since bots miss plays people make; readers who are not told what is asked judge a sample of the stops.
 
 ### Faults
 
@@ -197,23 +203,34 @@ node web/bench/faults/pages.mjs --at <web> --pages /,/new,/precons --presses 6 -
 
 `node web/bench/evening/said.mjs --run <evening dir> --ref <commit> --out facts.jsonl` lists what the strip, the pass buttons, the signs by a name and the forecast said at every moment of recorded games that stood still; with `--moments <list.json> --out <dir> --as=-b` it takes pictures of chosen moments in another version of the page. Both versions then show the same games at the same moments, and readers answer one question about one part.
 
+- The five rows of a phone's strip and note come from 36 moments of six games (a duel, commander, Two-Headed Giant and a boss at 390x844 and 844x390), eight readers, two of each moment and version.
+- The two rows of what cost you something come from the 22 moments of the same six games at which the viewer's life or board had shrunk by another's doing since their last question, eight readers, two of each moment and version. Two more moments, a loss by the viewer's own spell, get no note on purpose and are left out.
+- The row of the hand comes from eight moments with cards past the edge and four readers. Asked for it, readers found the cards without the sign too (7 of 8, by the sliver and the count of the hand); the sign makes it certain, 5 of 5 against 3 or 4.
 - The question is open. "Has that already happened?" gives the answer away: with it every version of the forecast is understood alike, without it 26 % take today's for done.
 - Ask for what the picture says and not for what the reader knows of the card: readers know most cards, so an ability without its words is still explained right in 83 % of readings.
 - A part that a version hides at a moment stays in the count of that version.
 - The same readers' shares of the older page and of the forms that stand (60 readers, 1,214 readings, most often two of each moment and version, the difference over the moments with its 95 % interval):
 
-| Part                                                                   | Asked                           | Older page | Now        | Difference    |
-| ---------------------------------------------------------------------- | ------------------------------- | ---------- | ---------- | ------------- |
-| the effect beside an ability's name                                    | what it does, from the picture  | 11 of 44   | 30 of 44   | +43 (25 to 61) |
-| "+1 more: Merfolk Sovereign" on a wide screen                           | what resolves next              | 14 of 32   | 32 of 32   | +56 (31 to 81) |
-| "all steps", "only you" under End turn                                 | how far it goes, told not guessed | 11 of 42 | 37 of 42   | +62 (43 to 81) |
-| "only you" where a team shares the turn                                | may the teammate still act      | 8 of 22    | 22 of 22   | +64 (45 to 82) |
-| "Passing for you: no stop at Upkeep"                                   | why nothing is asked            | 38 of 62   | 52 of 62   | +23 (5 to 40) |
-| the same in a phone's dock beside Stops                                | why nothing is asked, certain   | 0 of 36    | 30 of 36   | +83 (67 to 97) |
-| "deciding", "priority" by a name                                       | what the sign means             | 4 of 46    | 43 of 46   | +85 (72 to 96) |
-| "→ 17" beside a life total                                             | is the loss still to come       | 25 of 34   | 34 of 34   | +26 (12 to 44) |
+| Part                                            | Asked                                    | Older page | Now      | Difference      |
+| ----------------------------------------------- | ---------------------------------------- | ---------- | -------- | --------------- |
+| the effect beside an ability's name             | what it does, from the picture           | 11 of 44   | 30 of 44 | +43 (25 to 61)  |
+| "+1 more: Merfolk Sovereign" on a wide screen   | what resolves next                       | 14 of 32   | 32 of 32 | +56 (31 to 81)  |
+| "all steps", "only you" under End turn          | how far it goes, told not guessed        | 11 of 42   | 37 of 42 | +62 (43 to 81)  |
+| "only you" where a team shares the turn         | may the teammate still act               | 8 of 22    | 22 of 22 | +64 (45 to 82)  |
+| "Passing for you: no stop at Upkeep"            | why nothing is asked                     | 38 of 62   | 52 of 62 | +23 (5 to 40)   |
+| the same in a phone's dock beside Stops         | why nothing is asked, certain            | 0 of 36    | 30 of 36 | +83 (67 to 97)  |
+| "deciding", "priority" by a name                | what the sign means                      | 4 of 46    | 43 of 46 | +85 (72 to 96)  |
+| "Dee:" on the top chip and in a phone's note    | whose it is                              | 58 of 72   | 70 of 72 | +17 (6 to 29)   |
+| "→ Cy's Hill Giant" there                       | at what and whose                        | 34 of 40   | 40 of 40 | +15 (0 to 30)   |
+| the effect in a phone's note on the stack       | what it does, read whole                 | 10 of 66   | 62 of 66 | +79 (64 to 91)  |
+| "Then Merfolk Sovereign, then 2 more" there     | what resolves next                       | 3 of 36    | 32 of 36 | +81 (61 to 94)  |
+| a phone's strip and note together               | sure of all four, 4 or 5 of 5            | 29 of 72   | 61 of 72 | +44 (29 to 60)  |
+| the note says what cost you life or a permanent | how much and which cards                 | 4 of 44    | 40 of 44 | +82 (64 to 95)  |
+| the same                                        | by what                                  | 1 of 44    | 44 of 44 | +98 (93 to 100) |
+| "+2" at the edge of a hand that runs past it    | how many cards are out of sight, certain | 0 of 8     | 7 of 8   | +88 (63 to 100) |
+| "→ 17" beside a life total                      | is the loss still to come                | 25 of 34   | 34 of 34 | +26 (12 to 44)  |
 
-- Turned down: "-3 soon" (as clear, but it pushes the life total out of a narrow box), a second line under both pass buttons (no clearer than one, and two words more a flow), "No stop at Upkeep, so you pass · to be asked, press Stops" (no clearer than the short line), the controller's name before the ability (no clearer than the dot), "+2 wait below" (no clearer than "+2 more"), an hourglass for the word "deciding" (18 of 20; it stands where a long name or a team's chip leaves no room).
+- Turned down: "-3 soon" (as clear, but it pushes the life total out of a narrow box), a second line under both pass buttons (no clearer than one, and two words more a flow), "No stop at Upkeep, so you pass · to be asked, press Stops" (no clearer than the short line), the controller's name before the ability on a wide screen (no clearer than the dot), "+2 wait below" (no clearer than "+2 more"), an hourglass for the word "deciding" (18 of 20; it stands where a long name or a team's chip leaves no room).
 
 ### Crowded tables
 

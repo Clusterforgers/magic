@@ -150,6 +150,11 @@ impl Delayed {
         self.origin
     }
 
+    /// Whether it triggers once and is gone.
+    pub const fn triggers_once(&self) -> bool {
+        self.once
+    }
+
     /// The triggered ability that waits.
     pub fn rules(&self) -> &Ability {
         &self.rules
@@ -279,6 +284,7 @@ impl Delayed {
             | Duration::WhileTapped
             | Duration::WhileMonarch(_)
             | Duration::R113While(_)
+            | Duration::R611WhileOnTop(_)
             | Duration::R6112bWhileAttached(_)
             | Duration::UntilItsControllersNextUntapStep
             | Duration::NextUntapStep

@@ -188,7 +188,7 @@ impl FeedbackRepo {
 
     /// Stores a piece of `user`, unless a limit or an admin says no.
     pub(crate) async fn send(&self, user: UserId, piece: &Piece) -> Result<Sent, sqlx::Error> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         sqlx::query!("SELECT pg_advisory_xact_lock($1)", SEND_LOCK)
             .execute(&mut *tx)
             .await?;
@@ -337,7 +337,7 @@ impl FeedbackRepo {
 
     /// Counts `user` for a plan that is not done, once however often they say it. False when there is no such plan.
     pub(crate) async fn me_too(&self, user: UserId, plan: Uuid) -> Result<bool, sqlx::Error> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         let there = sqlx::query!(
             "SELECT id FROM feedback_plans WHERE id = $1 AND done_in IS NULL FOR SHARE",
             plan
@@ -501,7 +501,7 @@ impl FeedbackRepo {
 
     /// Plans a piece under a new plan.
     pub(crate) async fn plan_new(&self, id: Uuid, plan: &NewPlan) -> Result<Answered, sqlx::Error> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         if let Some(stop) = lock_open(&mut tx, id).await? {
             return Ok(stop);
         }
@@ -526,7 +526,7 @@ impl FeedbackRepo {
 
     /// Puts a piece under a plan that exists.
     pub(crate) async fn plan_under(&self, id: Uuid, plan: Uuid) -> Result<Answered, sqlx::Error> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         if let Some(stop) = lock_open(&mut tx, id).await? {
             return Ok(stop);
         }
@@ -546,7 +546,7 @@ impl FeedbackRepo {
 
     /// Answers a piece with "Not now" and why.
     pub(crate) async fn not_now(&self, id: Uuid, reason: &str) -> Result<Answered, sqlx::Error> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         if let Some(stop) = lock_open(&mut tx, id).await? {
             return Ok(stop);
         }
@@ -559,7 +559,7 @@ impl FeedbackRepo {
 
     /// Makes a piece new again. A plan it leaves with nobody behind it goes.
     pub(crate) async fn reopen(&self, id: Uuid) -> Result<Answered, sqlx::Error> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         let Some(row) = sqlx::query!(
             "SELECT plan_id FROM feedback WHERE id = $1 AND NOT taken_back FOR UPDATE",
             id
@@ -615,7 +615,7 @@ impl FeedbackRepo {
         account: UserId,
         closed: bool,
     ) -> Result<Answered, sqlx::Error> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = mtg_db::begin(&self.pool).await?;
         let Some(row) = sqlx::query!(
             "SELECT is_admin FROM users WHERE id = $1 FOR UPDATE",
             account.uuid()

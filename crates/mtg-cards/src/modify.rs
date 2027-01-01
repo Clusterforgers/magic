@@ -524,6 +524,10 @@ pub enum Duration {
     /// effect ("gain control of that permanent for as long as that Aura is attached to it", CR 611.2b): it ends the first
     /// time it is not, and never begins when it is not attached then. Only a continuous effect lasts this way.
     R6112bWhileAttached(#[cfg_attr(feature = "ts", ts(type = "unknown"))] Box<Ref>),
+    /// Until end of turn, for as long as the card the reference names as the rule begins stays on top of its library ("Until
+    /// end of turn, for as long as that card remains on top of your library, play with the top card of your library
+    /// revealed"): it ends the first time the card is not on top and does not come back. Only a rule lasts this way.
+    R611WhileOnTop(#[cfg_attr(feature = "ts", ts(type = "unknown"))] Box<Ref>),
     /// Without end (until the object or the game is gone).
     Forever,
     /// Until the controller of the effect pays this mana as a special action, any time they have priority ("you may pay
@@ -1216,6 +1220,9 @@ pub enum GameRule {
     /// Damage that would be dealt to the permanents can't be prevented or dealt instead to another permanent or player
     /// (CR 614.9, 614.17).
     DamageStaysOn(Ref),
+    /// Damage these sources would deal to a creature can't be prevented or dealt instead to another permanent or player
+    /// (CR 614.9, 614.17); what they deal to a player or another permanent can.
+    DamageStaysFrom(Ref),
     /// The players can't gain life.
     CantGainLife(Ref),
     /// The players can't lose life (CR 119.8): damage is dealt to them without a loss of life, they pay no life, and an

@@ -1647,7 +1647,7 @@ pub enum ReplaceBy {
     /// As the Aura is turned face up, its controller may attach it to a permanent the selector names that it could
     /// enchant (CR 708.8, 303.4): "As this Aura is turned face up, you may attach it to a creature." Only `TurnedFaceUp`.
     R6702MayAttach(Selector),
-    /// As the Equipment enters, its controller may choose a permanent the selector names that it could be attached to,
+    /// As the Equipment enters, its controller chooses a permanent the selector names that it could be attached to,
     /// and it enters attached to that permanent (CR 301.5, 614.12): "As this Equipment enters, choose a creature you
     /// control it could be attached to. If you do, it enters attached to that creature." Only `Enters` of itself.
     R109EntersAttached(Selector),
@@ -1824,6 +1824,10 @@ pub enum ReplaceBy {
     /// Up to an amount worked out as the event happens of the damage is prevented ("prevent X of that damage, where X
     /// is the number of creatures you control"); only a static ability uses it.
     PreventAmount(Amount),
+    /// `PreventAmount` over all the damage one source deals at once ("If a creature would deal combat damage to you and/or
+    /// one or more creatures you control, prevent X of that damage"): what is dealt to several shares the amount, and the
+    /// player it is dealt to says what is prevented first (CR 615.7); only a static ability uses it.
+    R615PreventOfEachSource(Amount),
     /// `PreventAmount` that the replacement's controller may apply or not, asked at each event (CR 615.1): "you may
     /// prevent X of that damage, where X is the number of Clerics you control"; only a static ability uses it.
     R110MayPreventAmount(Amount),

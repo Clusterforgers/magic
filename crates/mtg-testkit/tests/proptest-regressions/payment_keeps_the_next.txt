@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc fdc02f2fadb597d286e4fbe7c88852a3535c332fb6ca2a65d7f4d39ec4391b6c # shrinks to spell = 0, hand = [0], picks = [0, 0]
+cc e846792b2f844a48b318a69c20f7b1798a4252d99a9d2d026676d5f19e75e410 # shrinks to spell = 1, hand = [4, 1, 1], picks = [0, 2, 3, 0, 0, 9]

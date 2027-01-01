@@ -51,6 +51,7 @@ fn table(blooms: &[(u64, &str)], hand: &[u64], lands: &str) -> Vec<ManaOption> {
                 extra: true,
                 tapless: true,
                 repeat: true,
+                lasts: u32::MAX,
                 takes: vec![Take {
                     sacrifice: false,
                     exile: true,

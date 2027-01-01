@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { parseReadSearch, targetOf } from '@/features/reads/model'
+import { parseReadSearch, targetOf } from '@/features/reads/search'
 import { ReadPage } from '@/features/reads/ReadPage'
 
 function ReviewRoute() {

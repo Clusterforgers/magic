@@ -85,7 +85,7 @@ describe('the Priority prompt at the by-hand window', () => {
     send(decision(4, 0))
     await waitFor(() =>
       expect(prompt()).toMatch(
-        /^(Responding to|Nothing to play|No legal move|Play|Cast|Tap|Use|Unlock|Pay|Bring)/,
+        /^(Responding to|No play|Nothing to play|No legal move|Play|Cast|Tap|Use|Unlock|Pay|Bring)/,
       ),
     )
     expect(prompt()).not.toBe(byHandText(spell.name))
@@ -102,7 +102,7 @@ describe('the Priority prompt at the by-hand window', () => {
     send(decision(1, viewer))
     await waitFor(() =>
       expect(prompt()).toMatch(
-        /^(Responding to|Nothing to play|No legal move|Play|Cast|Tap|Use|Unlock|Pay|Bring)/,
+        /^(Responding to|No play|Nothing to play|No legal move|Play|Cast|Tap|Use|Unlock|Pay|Bring)/,
       ),
     )
     expect(prompt()).not.toContain('by hand')

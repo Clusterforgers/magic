@@ -35,8 +35,8 @@ pub(super) fn for_each_player(
     let ([only], true) = (&causes[..], scope.state.shares_turns()) else {
         return causes;
     };
-    let several =
-        matches!(whose, Ref::Opponents) || (whose.is_each_player() && names_player(rules));
+    let several = matches!(whose, Ref::Opponents | Ref::OtherPlayers)
+        || (whose.is_each_player() && names_player(rules));
     let ([Target::Player(first)], true, Ok(theirs)) =
         (&only.subjects[..], several, scope.players(whose))
     else {
@@ -94,7 +94,7 @@ fn for_each_attacker(causes: Vec<Cause>, at_least: u32, scope: &Scope<'_>) -> Ve
     found
 }
 
-/// Whether the ability names the player of its event.
+/// Whether the ability names the player of its event. "The active player" (Belbe, Corrupted Observer) names no one of a team.
 fn names_player(rules: &Ability) -> bool {
     fn named(value: &serde_json::Value) -> bool {
         match value {
@@ -133,11 +133,16 @@ mod tests {
     const ANY: &str = r#"{"StepBegins":{"step":"Upkeep"}}"#;
     const MINE: &str = r#"{"StepBegins":{"step":"Upkeep","whose":"You"}}"#;
     const THAT_PLAYER: &str = r#"{"Draw":{"who":"Triggering"}}"#;
+    const OTHERS: &str = r#"{"StepBegins":{"step":"Upkeep","whose":"OtherPlayers"}}"#;
+    const WHOSE_TURN: &str = r#"{"Draw":{"who":"ActivePlayer"}}"#;
     const YOU: &str = r#"{"Draw":{}}"#;
 
     #[rstest]
     #[case::each_opponents(TeamMode::TwoHeadedGiant, 2, THEIRS, YOU, 2)]
     #[case::each_players_who_draws(TeamMode::TwoHeadedGiant, 2, ANY, THAT_PLAYER, 2)]
+    #[case::each_step_of_the_active_player(TeamMode::TwoHeadedGiant, 2, ANY, WHOSE_TURN, 1)]
+    #[case::each_other_players(TeamMode::TwoHeadedGiant, 2, OTHERS, YOU, 2)]
+    #[case::the_teammates(TeamMode::TwoHeadedGiant, 1, OTHERS, YOU, 1)]
     #[case::each_one(TeamMode::TwoHeadedGiant, 2, ANY, YOU, 1)]
     #[case::its_own(TeamMode::TwoHeadedGiant, 1, MINE, YOU, 1)]
     #[case::the_active_players_own(TeamMode::TwoHeadedGiant, 0, MINE, YOU, 1)]

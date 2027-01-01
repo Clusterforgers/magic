@@ -3,6 +3,7 @@ import { chromium } from '@playwright/test'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
+import { account, answerFrom } from '../lib/account.mjs'
 import { listen, look, noticed } from './look.mjs'
 
 const { values: options } = parseArgs({
@@ -16,6 +17,8 @@ const { values: options } = parseArgs({
     seed: { type: 'string', default: '1' },
     state: { type: 'string' },
     alone: { type: 'boolean', default: false },
+    // A signed-in player's decks, games and stats answer the pages (`lib/account.mjs`).
+    account: { type: 'boolean', default: false },
     theme: { type: 'string', default: 'dark' },
   },
 })
@@ -56,6 +59,7 @@ async function walk({ url, size }) {
     ...(options.state === undefined ? {} : { storageState: options.state }),
   })
   const page = await context.newPage()
+  if (options.account) await answerFrom(page, account())
   let doing = 'opened'
   const note = (kind, text) => {
     // No game server stands behind the development pages: what they ask of it says nothing.

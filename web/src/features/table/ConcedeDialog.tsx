@@ -8,11 +8,23 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { useGame, usePlay } from '@/features/game/gameContext'
+import { teamCount, teamOf } from '@/lib/teams'
+import type { Teams } from '@/protocol/generated'
 import { seatCountOf } from './selectors'
 
 interface ConcedeDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+}
+
+/**
+ * What a concession does, in one or two sentences. A team that shares its life goes out with the player who concedes
+ * (CR 810.8a), and with two teams that ends the game.
+ */
+export function concedeWords(seats: number, seat: number | null, teams: Teams | null | undefined): string {
+  if (seat !== null && teamOf(teams, seat) !== null && teams?.mode === 'two_headed_giant')
+    return `Your whole team loses the game at once, and that cannot be taken back. ${teamCount(teams) > 2 ? 'The other teams play on.' : 'The other team wins.'}`
+  return `You lose the game at once and cannot take it back. ${seats > 2 ? 'The other players play on.' : 'Your opponent wins.'}`
 }
 
 /**
@@ -23,6 +35,8 @@ interface ConcedeDialogProps {
 export function ConcedeDialog({ open, onOpenChange }: ConcedeDialogProps) {
   const { session } = useGame()
   const seats = usePlay(seatCountOf)
+  const seat = usePlay((state) => state.seat)
+  const teams = usePlay((state) => state.view?.house_rules?.teams)
   const [refused, setRefused] = useState(false)
 
   const change = (next: boolean): void => {
@@ -37,10 +51,7 @@ export function ConcedeDialog({ open, onOpenChange }: ConcedeDialogProps) {
     <AlertDialog open={open} onOpenChange={change}>
       <AlertDialogContent>
         <AlertDialogTitle>Concede the game?</AlertDialogTitle>
-        <AlertDialogDescription>
-          You lose the game at once and cannot take it back.
-          {seats > 2 ? ' The other players play on.' : ' Your opponent wins.'}
-        </AlertDialogDescription>
+        <AlertDialogDescription>{concedeWords(seats, seat, teams)}</AlertDialogDescription>
         {refused ? (
           <p role="alert" className="rounded-md bg-destructive/10 px-2 py-1 text-sm text-destructive">
             Could not reach the game. Check the connection and try again.

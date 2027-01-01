@@ -171,6 +171,8 @@ describe('a payment', () => {
     expect(line).toHaveAttribute('data-home', 'panel')
     const dock = table.one('[data-slot="decision-dock"] [data-slot="dock-answers"]')
     expect(dock).toHaveAttribute('data-decision-id', line.getAttribute('data-decision-id'))
+    // The answers say what they answer, where the eye is.
+    expect(dock.querySelector('[data-slot="dock-asks"]')).toHaveTextContent(/^Pay for \S/)
     expect(line.querySelector('[data-slot="prompt-actions"]')).toBeNull()
     expect(table.all('[data-slot="answer-jump"]')).toHaveLength(0)
     await table.user.keyboard('a')

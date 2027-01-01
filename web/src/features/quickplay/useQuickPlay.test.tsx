@@ -15,7 +15,7 @@ import type { QuickChoice } from './quickPlay'
 import { useQuickPlay } from './useQuickPlay'
 
 const BURN = { id: 'd1', name: 'Burn', format: 'freeform' }
-const BOTS: QuickChoice = { against: 'bots', players: 3, level: 'hard' }
+const BOTS: QuickChoice = { against: 'bots', players: 3, level: 'hard', freeHands: false }
 
 afterEach(() => {
   window.localStorage.clear()

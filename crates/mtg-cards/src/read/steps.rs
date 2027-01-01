@@ -1,8 +1,8 @@
 //! An ability as steps: what the game asks, checks and does for it, from a walk of the whole ability.
 
 use super::phrase::{self, Ctx};
-use super::{Step, effects, parts};
-use crate::ability::{Ability, CostChange, Limit, LoyaltyCost, Timing};
+use super::{Step, effects, left_out, names, parts, written};
+use crate::ability::{Ability, Activators, CostChange, Limit, LoyaltyCost, Timing};
 use crate::refs::{Selector, ZoneKind};
 use crate::value::{Amount, Condition};
 
@@ -34,15 +34,68 @@ pub(super) fn label(ability: &Ability) -> String {
         Ability::CircleColors(_) => "deck-building choice".to_owned(),
         Ability::R120DiscardAnyTime => "special action".to_owned(),
         Ability::Sticker(_) => "sticker".to_owned(),
-        Ability::Keyword(keyword) => format!("keyword {}", parts::keyword(&ctx, keyword)),
+        Ability::Keyword(keyword) => {
+            format!("keyword {}", parts::keyword(&ctx, keyword)).replace(written::RAW, "")
+        }
         Ability::Manual { .. } => "played by hand".to_owned(),
     }
 }
 
-/// The steps of one ability.
+/// The steps of one ability; a part the words leave out gets a step of its own at the end, so the sheet hides nothing.
 pub(super) fn ability(ability: &Ability) -> Vec<Step> {
+    let mut out = unnamed(ability);
+    names::worded(ability, &mut out);
+    for step in &mut out {
+        articles(&mut step.text);
+    }
+    out
+}
+
+/// The steps of one ability with the names its steps give what they find, as the rules file has them.
+pub(super) fn unnamed(ability: &Ability) -> Vec<Step> {
+    let mut out = worded(ability);
+    let unsaid = left_out::left_out(ability, &out);
+    out.extend(unsaid);
+    for step in &mut out {
+        step.text.retain(|letter| letter != written::RAW);
+    }
+    out
+}
+
+/// "a artifact" as "an artifact": the words of a kind and of what stands before it come from different places.
+pub(super) fn articles(text: &mut String) {
+    const LEADS: [&str; 5] = ["a", "e", "i", "o", "un"];
+    let mut from = 0;
+    while let Some(at) = text[from..].find("a ").map(|at| from + at) {
+        let after = text[at + 2..].to_lowercase();
+        from = at + 2;
+        let alone = text[..at]
+            .chars()
+            .next_back()
+            .is_none_or(|letter| " (".contains(letter));
+        if alone && LEADS.iter().any(|lead| after.starts_with(lead)) && !after.starts_with("one") {
+            text.insert(at + 1, 'n');
+        }
+    }
+}
+
+/// The steps the words give an ability.
+pub(super) fn worded(ability: &Ability) -> Vec<Step> {
     let mut out = Vec::new();
     ability_into(ability, 0, &mut out);
+    let acts = matches!(
+        ability,
+        Ability::Spell { .. }
+            | Ability::Activated { .. }
+            | Ability::Loyalty { .. }
+            | Ability::Triggered { .. }
+    );
+    if !acts
+        && out.iter().any(|step| step.text.contains(written::RAW))
+        && let Some(text) = written::ability(&Ctx::none(), ability)
+    {
+        return vec![Step::new(0, text)];
+    }
     out
 }
 
@@ -92,6 +145,20 @@ fn bounds(limit: Option<Limit>, from: ZoneKind, depth: u8, out: &mut Vec<Step>) 
     }
 }
 
+/// Who may activate an ability when it is not the controller alone.
+const fn activators(by: Activators) -> Option<&'static str> {
+    match by {
+        Activators::Controller => None,
+        Activators::Anyone => Some("any player may activate it"),
+        Activators::Opponents => Some("only opponents may activate it"),
+        Activators::Owner => Some("only its owner may activate it"),
+        Activators::R113AttachedController => {
+            Some("only the controller of the permanent it is attached to may activate it")
+        }
+        Activators::R6022Granter => Some("only the player who gave it may activate it"),
+    }
+}
+
 /// Adds the steps of an ability at a depth.
 pub(super) fn ability_into(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
     match ability {
@@ -108,7 +175,7 @@ pub(super) fn ability_into(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
             timing,
             condition,
             limit,
-            by: _,
+            by,
             from,
             uncopiable,
             targets: specs,
@@ -119,8 +186,13 @@ pub(super) fn ability_into(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
                 depth,
                 format!("cost: {}", parts::cost(&ctx, cost)),
             ));
-            if *timing == Timing::Sorcery {
-                out.push(Step::new(depth, "only as a sorcery"));
+            match timing {
+                Timing::Instant => {}
+                Timing::Sorcery => out.push(Step::new(depth, "only as a sorcery")),
+                Timing::AsInstant => out.push(Step::new(depth, "only as an instant")),
+            }
+            if let Some(who) = activators(*by) {
+                out.push(Step::new(depth, who));
             }
             gate(&ctx, "only if", condition.as_ref(), depth, out);
             bounds(*limit, *from, depth, out);
@@ -289,12 +361,14 @@ fn costs(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
         Ability::CostModifier { .. } => cost_modifier(ability, depth, out),
         Ability::AdditionalCost { cost, required, .. } => {
             let how = if *required { "must pay" } else { "may pay" };
+            let paid = parts::cost(&ctx, cost);
             out.push(Step::new(
                 depth,
-                format!(
-                    "as an additional cost, you {how}: {}",
-                    parts::cost(&ctx, cost)
-                ),
+                if paid.starts_with("X is ") {
+                    format!("as you cast this spell, {paid}")
+                } else {
+                    format!("as an additional cost, you {how}: {paid}")
+                },
             ));
         }
         Ability::FreeCast { condition, cost } => {
@@ -360,8 +434,14 @@ fn costs(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
             cost,
             condition,
             from,
+            flash,
             ..
         } => {
+            let flash = if *flash {
+                " as though it had flash"
+            } else {
+                ""
+            };
             let by = cost.as_ref().map_or_else(String::new, |cost| {
                 format!(" by paying {}", parts::cost(&ctx, cost))
             });
@@ -372,7 +452,7 @@ fn costs(ability: &Ability, depth: u8, out: &mut Vec<Step>) {
             };
             out.push(Step::new(
                 depth,
-                format!("may be cast{place} in place of its mana cost{by}"),
+                format!("may be cast{place} in place of its mana cost{by}{flash}"),
             ));
             gate(&ctx, "if", condition.as_ref(), depth, out);
         }
@@ -582,12 +662,12 @@ mod tests {
     )]
     #[case::exile_until_a_nonland_card(
         r#"{"Spell":{"targets":[{"what":{"Object":["Spell"]}}],"effects":[{"ExileUntil":{"filter":[{"Not":{"Type":"Land"}},{"Not":{"SharesName":{"Target":0}}}],"as":"found","exiled_as":"exiled"}}]}}"#,
-        &["exile cards from the top of your library until a nonland card with a different name than target spell is exiled, called “found”"][..],
+        &["exile cards from the top of your library until a nonland card with a different name than target spell is exiled"][..],
         &["permanent", "SharesName"][..]
     )]
     #[case::a_number_chosen(
         r#"{"Spell":{"effects":[{"ChooseValue":{"who":"Opponents","kind":{"Number":[0,2]},"as":"drawn"}},{"Draw":{"who":"Opponents","count":{"ChosenAs":"drawn"}}}]}}"#,
-        &["each opponent chooses a number from 0 to 2, called “drawn”"][..],
+        &["each opponent chooses a number from 0 to 2", "draws cards equal to the chosen number"][..],
         &["ChooseValue"][..]
     )]
     #[case::cast_free(
@@ -627,22 +707,22 @@ mod tests {
     )]
     #[case::a_named_spell(
         r#"{"Spell":{"effects":[{"ChooseValue":{"kind":{"CardName":[]},"as":"name"}},{"Rule":{"rule":{"Cant":{"who":"EachPlayer","action":{"Cast":{"filter":[{"ChosenAs":"name"}]}}}},"duration":"UntilYourNextTurn"}}]}}"#,
-        &["players can't cast spells with the chosen “name” until your next turn"][..],
+        &["players can't cast spells with the chosen card name until your next turn"][..],
         &["permanent"][..]
     )]
     #[case::some_of_the_named(
         r#"{"Spell":{"effects":[{"If":{"condition":{"CountOf":{"subject":{"Bound":"seen"},"selector":[{"Named":"Opt"}],"op":"Ge","right":1}},"then":[{"Draw":{}}]}}]}}"#,
-        &["if at least one of “seen” is a card named Opt:"][..],
+        &["if at least one of the seen ones is a card named Opt:"][..],
         &["op ge", "selector", "permanent"][..]
     )]
     #[case::none_of_the_named(
         r#"{"Spell":{"effects":[{"If":{"condition":{"CountOf":{"subject":{"Bound":"gone"},"selector":[{"Subtype":"Forest"}],"op":"Eq","right":0}},"then":[{"Draw":{}}]}}]}}"#,
-        &["if none of “gone” is a Forest:"][..],
+        &["if none of the gone ones is a Forest:"][..],
         &["count of", "right 0"][..]
     )]
     #[case::several_of_the_named(
         r#"{"Spell":{"effects":[{"If":{"condition":{"CountOf":{"subject":{"Bound":"gone"},"selector":[{"Subtype":"Forest"}],"op":"Lt","right":3}},"then":[{"Draw":{}}]}}]}}"#,
-        &["if the number of “gone” that are Forests is less than 3:"][..],
+        &["if the number of the gone ones that are Forests is less than 3:"][..],
         &["op lt"][..]
     )]
     #[case::that_player_chooses(
@@ -672,7 +752,7 @@ mod tests {
     )]
     #[case::a_choice_of_nothing(
         r#"{"Spell":{"effects":[{"Choose":{"from":{"Bound":"top"},"count":{"min":0,"max":0},"as":"kept"}}]}}"#,
-        &["choose none of “top”, called “kept”"][..],
+        &["choose none of the top ones"][..],
         &["up to 0"][..]
     )]
     #[case::blockers_by_power(
@@ -692,7 +772,7 @@ mod tests {
     )]
     #[case::some_of_the_named_twice(
         r#"{"Spell":{"effects":[{"If":{"condition":{"CountOf":{"subject":{"Each":[{"AnyOf":[{"Is":{"Bound":"a"}},{"Is":{"Bound":"b"}}]}]},"selector":[{"Named":"Opt"}],"op":"Ge","right":1}},"then":[{"Draw":{}}]}}]}}"#,
-        &["if at least one of “a” or “b” is a card named Opt:"][..],
+        &["if at least one of one among the a ones or one among the b ones is a card named Opt:"][..],
         &["permanent"][..]
     )]
     #[case::the_top_card(
@@ -707,17 +787,17 @@ mod tests {
     )]
     #[case::a_card_cast_from_exile(
         r#"{"Spell":{"effects":[{"Rule":{"rule":{"MayCast":{"what":[{"Not":{"Type":"Land"}}],"from":"Exile","only":{"Bound":"found"}}},"duration":"Forever"}}]}}"#,
-        &["you may cast nonland cards (only “found”) from exile"][..],
+        &["you may cast nonland cards (only the found ones) from exile"][..],
         &["permanents"][..]
     )]
     #[case::one_card_of_two_types(
         r#"{"Spell":{"effects":[{"Choose":{"from":{"Each":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]},{"In":"Hand"},{"OwnedBy":"You"}]},"as":"picked"}}]}}"#,
-        &["choose one instant or sorcery in your hand, called “picked”"][..],
+        &["choose one instant or sorcery in your hand"][..],
         &["one of each"][..]
     )]
     #[case::the_others_named(
         r#"{"Spell":{"effects":[{"Choose":{"from":{"Bound":"top"},"count":{"min":2,"max":2},"as":"kept","rest_as":"rest"}}]}}"#,
-        &["choose 2 of “top”, called “kept”, and the others “rest”"][..],
+        &["choose 2 of the top ones"][..],
         &[][..]
     )]
     #[case::a_spell_with_one_target(
@@ -742,6 +822,31 @@ mod tests {
         for words in unsaid {
             assert!(!text.contains(words), "{text}");
         }
+    }
+
+    #[rstest]
+    #[case::damage_dealt_at_once(
+        r#"{"Spell":{"effects":[{"Together":{"effects":[{"DealDamage":{"to":"You","amount":1}},{"DealDamage":{"to":"Opponents","amount":1}}]}}]}}"#,
+        "at the same time:"
+    )]
+    #[case::damage_dealt_in_turn(
+        r#"{"Spell":{"effects":[{"DealDamage":{"to":"You","amount":1}},{"DealDamage":{"to":"Opponents","amount":1}}]}}"#,
+        "deal 1 damage to you"
+    )]
+    #[case::all_choose_first(
+        r#"{"Spell":{"effects":[{"RepeatEach":{"over":"EachPlayer","as":"p","effects":[{"Choose":{"who":{"Bound":"p"},"from":{"Each":[{"Type":"Creature"}]},"as":"pick"}},{"Destroy":{"what":{"Bound":"pick"}}}]}}]}}"#,
+        "for each player (all choose first, then all of it happens at once):"
+    )]
+    #[case::one_after_another(
+        r#"{"Spell":{"effects":[{"RepeatEach":{"over":"EachPlayer","as":"p","effects":[{"CastFromZone":{"who":{"Bound":"p"},"what":"This","free":true}}]}}]}}"#,
+        "for each player (one after another: each finishes before the next begins):"
+    )]
+    #[case::things_have_no_turn(
+        r#"{"Spell":{"effects":[{"RepeatEach":{"over":{"Each":[{"Type":"Creature"}]},"as":"c","effects":[{"DealDamage":{"to":{"Bound":"c"},"amount":1}}]}}]}}"#,
+        "for each creature:"
+    )]
+    fn a_sheet_says_what_happens_at_the_same_time(#[case] json: &str, #[case] first: &str) {
+        assert_eq!(shown(json)[0], first);
     }
 
     #[test]

@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use mtg_engine::Event;
 use serde_json::Value;
-use sqlx::{Connection, PgPool, Postgres, Transaction};
+use sqlx::{PgPool, Postgres, Transaction};
 
 use crate::game_id::GameId;
 use crate::store::{EventStore, StoreError};
@@ -99,11 +99,11 @@ impl PgEventStore {
             .map_err(|e| StoreError::Corrupt(format!("game {game}: event does not encode: {e}")))?;
 
         let started = Instant::now();
-        let mut connection = self.pool.acquire().await?;
+        let connection = self.pool.acquire().await?;
         let waited = started.elapsed();
         // The commit's WAL flush costs 1 to 1.8 s on the replicated volume: a database crash can lose the last ~0.5 s
         // of moves, never corrupt the log.
-        let mut tx = connection.begin().await?;
+        let mut tx = mtg_db::begin_on(connection).await?;
         do_not_wait_for_disk(&mut tx).await?;
         sqlx::query!(
             "SELECT pg_advisory_xact_lock($1, hashtext($2::text))",
@@ -179,7 +179,7 @@ async fn do_not_wait_for_disk(tx: &mut Transaction<'_, Postgres>) -> Result<(), 
 pub(crate) async fn unflushed(
     pool: &PgPool,
 ) -> Result<Transaction<'static, Postgres>, sqlx::Error> {
-    let mut tx = pool.begin().await?;
+    let mut tx = mtg_db::begin(pool).await?;
     do_not_wait_for_disk(&mut tx).await?;
     Ok(tx)
 }

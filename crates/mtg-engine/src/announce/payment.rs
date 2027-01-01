@@ -45,15 +45,18 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Next {
                 true,
             ))
         }
-        (What::Spell(spell), Some(cost)) => pay(
-            ctx,
-            *spell,
-            cost,
-            total.sources,
-            total.help,
-            (total.life, true),
-            total.spend,
-        ),
+        (What::Spell(spell), Some(cost)) => {
+            let next = pay(
+                ctx,
+                *spell,
+                cost,
+                total.sources,
+                total.help,
+                (total.life, true),
+                total.spend,
+            );
+            keeping(ctx, work.choices, next)
+        }
         // An attack is paid for by `attack_tax::next` and never gets here.
         (What::Spell(_) | What::Attack(..), None) | (What::Attack(..) | What::Block(_), _) => {
             Next::Drop
@@ -69,19 +72,33 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Next {
                     None => 0,
                 };
             match mana {
-                Some(cost) => pay(
-                    ctx,
-                    ability.object,
-                    cost,
-                    total.sources,
-                    total.help,
-                    (total.life + roll_life, rolled.is_empty()),
-                    total.spend,
-                ),
+                Some(cost) => {
+                    let next = pay(
+                        ctx,
+                        ability.object,
+                        cost,
+                        total.sources,
+                        total.help,
+                        (total.life + roll_life, rolled.is_empty()),
+                        total.spend,
+                    );
+                    keeping(ctx, work.choices, next)
+                }
                 None => activate(ctx, *ability, work),
             }
         }
     }
+}
+
+/// `next` with a payment proposed that keeps the player's next spell in reach ([`crate::mana_keep`]).
+fn keeping(ctx: &Ctx<'_>, choices: &Choices, mut next: Next) -> Next {
+    if let Next::Ask(decision) = &mut next
+        && let DecisionKind::PayMana(options) = &mut decision.kind
+        && let Some(payment) = crate::mana_keep::keeping(ctx.state, ctx.player, options, choices)
+    {
+        options.proposal = Some(Box::new(payment));
+    }
+    next
 }
 
 /// The events of an activation that has no mana to pay: it goes on the stack at once.

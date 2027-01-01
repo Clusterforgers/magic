@@ -425,12 +425,26 @@ export function withAbilityCues(notes: CardNotes, cues: ReadonlyMap<ObjectId, st
   return out
 }
 
-/** The line of one mana ability in a chooser: the mana it adds, told apart by place on the card when two add the same. */
+/** From this number on an option is a variant the engine made of a printed one (`STRIDE` in `mana_bonus.rs`). */
+const VARIANT_FROM = 1 << 14
+
+/**
+ * The mana of `option` in words, told apart by its number on the card where two of `all` say the same ("red (ability 2)").
+ * A variant's number is one no player can count to (`VARIANT_FROM` on): it is told by its place in `all`.
+ */
+export function manaWords(option: ManaOption, all: readonly ManaOption[]): string {
+  const wordsOf = (one: ManaOption): string =>
+    madeWords({ ...givesOfOptions([one]), cost: [], sacrifice: false })
+  const words = wordsOf(option)
+  if (all.filter((other) => wordsOf(other) === words).length < 2) return words
+  const { ability } = option.source
+  const place = ability < VARIANT_FROM ? ability : all.findIndex((other) => other.source.ability === ability)
+  return `${words} (ability ${place + 1})`
+}
+
+/** The line of one mana ability in a chooser: the mana it adds. */
 function manaPlay(option: ManaOption, all: readonly ManaOption[]): Play {
-  const gives = { ...givesOfOptions([option]), cost: [], sacrifice: false }
-  const colour = madeWords(gives)
-  const twins = all.filter((other) => other.produces === option.produces).length > 1
-  const label = twins ? `${colour} (ability ${option.source.ability + 1})` : colour
+  const label = manaWords(option, all)
   const exiling = option.exile === true ? ', exiling it' : ''
   return {
     key: `mana-${option.source.ability}`,

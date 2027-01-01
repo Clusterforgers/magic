@@ -5,8 +5,9 @@ import type { StoreApi } from 'zustand/vanilla'
 import { browserTimers } from '@/net/timers'
 import type { Timers } from '@/net/timers'
 import type { PlayStore } from '@/play/store'
+import type { DecisionKind } from '@/protocol/generated'
 import { batchBetween } from '../fx/batch'
-import { LEAST_MS, momentMs, momentsOf, withMoments } from './moments'
+import { LEAST_MS, askedCards, momentMs, momentsOf, withMoments } from './moments'
 import type { Moment } from './moments'
 
 /** What stands now. Replaced, never changed. */
@@ -93,13 +94,31 @@ export function createMoments(timers: Timers = browserTimers): Moments {
 /** How many entries before a batch are searched for the spell that is resolving. */
 const LOOK_BACK = 200
 
+/** Whether the viewer is asked for attackers, blockers or cards, which are pressed where a moment stands. */
+const asksUnderneath = (kind: DecisionKind | undefined): boolean =>
+  typeof kind === 'object' &&
+  ('DeclareAttackers' in kind || 'DeclareBlockers' in kind || askedCards(kind).length > 0)
+
 /**
  * Puts the moments of every batch the play store applies from now on on show; returns the function that stops
- * watching. An answer of the viewer ends those they had time to see. A snapshot (a resync, a reconnect) is no batch, so it replays nothing.
+ * watching. An answer of the viewer and a
+ * question answered under them (attackers, blockers, cards) end those they had time to see, and a reveal of the very cards
+ * a question now offers is not told twice. A snapshot (a resync, a reconnect) is no batch, so it replays nothing.
  */
 export function watchMoments(store: PlayStore, moments: Moments): () => void {
+  // What the viewer's questions showed since they last had priority: an ability may ask about several cards in a row and
+  // reveal them all after.
+  let asked = new Set(askedCards(store.getState().pending?.decision.kind))
   return store.subscribe((next, prev) => {
+    const seen = asked
+    if (next.pending !== null && next.pending.id !== prev.pending?.id) {
+      const { kind } = next.pending.decision
+      asked = new Set('Priority' in kind ? [] : [...asked, ...askedCards(kind)])
+    }
     if (next.answered !== null && next.answered !== prev.answered) moments.playOn()
+    const kind = next.pending?.decision.kind
+    const underneath = asksUnderneath(kind)
+    if (underneath && next.pending?.id !== prev.pending?.id) moments.playOn()
     const step = batchBetween(prev, next)
     if (step === null) return
     const nameOf = (id: number): string | undefined =>
@@ -112,8 +131,13 @@ export function watchMoments(store: PlayStore, moments: Moments): () => void {
         earlier,
         nameOf,
         viewer: next.view?.spectator === true ? null : next.seat,
-      }),
+        asked: seen,
+      }).filter(
+        (moment) =>
+          moment.kind !== 'reveal' || !moment.cards.every(({ id }) => askedCards(kind).includes(id)),
+      ),
     )
+    if (underneath) moments.playOn()
   })
 }
 

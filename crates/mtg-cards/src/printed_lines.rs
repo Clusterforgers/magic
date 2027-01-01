@@ -13,7 +13,7 @@ use crate::cost::Cost;
 use crate::effect::{Effect, Mode, branches};
 use crate::frame_words::frame_words;
 use crate::refs::Pred;
-use crate::trigger::{ReplaceWhen, TriggerPattern};
+use crate::trigger::{ReplaceWhen, Step, TriggerPattern};
 use serde_json::Value;
 
 /// The printed words of one rule.
@@ -34,6 +34,8 @@ pub struct PrintedLines {
     rules: Arc<[(Arc<Ability>, PrintedLine)]>,
     /// What each "When you do, ..." of a rule does, with its own words: it is an ability of its own once it triggers.
     then: Arc<[(Vec<Effect>, PrintedLine)]>,
+    /// What each delayed trigger a rule sets up does, with the sentence that sets it up.
+    later: Arc<[(Vec<Effect>, String)]>,
     /// The words chosen as the card enters, each with the ability it gives ("Khans", "At the beginning of ...").
     given: Arc<[(String, String)]>,
 }
@@ -57,9 +59,14 @@ impl PrintedLines {
             .iter()
             .filter_map(|(rules, line)| when_you_do(rules, line))
             .collect();
+        let later = lines
+            .iter()
+            .flat_map(|(rules, line)| set_up_later(rules, &line.text))
+            .collect();
         PrintedLines {
             rules: lines.into(),
             then,
+            later,
             given: Arc::default(),
         }
     }
@@ -112,6 +119,14 @@ impl PrintedLines {
         })
     }
 
+    /// The sentence that sets up the delayed trigger that does `effects`.
+    pub fn later(&self, effects: &[Effect]) -> Option<&str> {
+        self.later
+            .iter()
+            .find(|(does, _)| does == effects)
+            .map(|(_, sentence)| sentence.as_str())
+    }
+
     /// The line of the modal rule whose modes are `modes`.
     pub fn of_modes(&self, modes: &[Mode]) -> Option<&PrintedLine> {
         self.rules
@@ -119,6 +134,199 @@ impl PrintedLines {
             .find(|(rules, _)| modal(rules.effects()).is_some_and(|known| known == modes))
             .map(|(_, line)| line)
     }
+}
+
+/// The event of a delayed trigger as a sentence names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Later {
+    /// "at the beginning of the next end step", "at end of combat": the words that name the step.
+    Step(&'static str),
+    /// "When that creature dies, ...", "Whenever you cast a spell this turn, ...".
+    Event,
+}
+
+impl Later {
+    /// The event a pattern waits for.
+    fn of(when: &TriggerPattern) -> Later {
+        match when {
+            // "your next main phase" is the first or the second.
+            TriggerPattern::AnyOf(ways)
+                if ways
+                    .iter()
+                    .all(|way| matches!(way, TriggerPattern::StepBegins { .. })) =>
+            {
+                ways.first().map_or(Later::Event, Later::of)
+            }
+            TriggerPattern::R110ThatCombatBegins(_) => Later::Step("beginning of combat"),
+            TriggerPattern::StepBegins { step, .. } => Later::Step(match step {
+                Step::Upkeep => "upkeep",
+                Step::Draw => "draw step",
+                Step::Main1 | Step::Main2 => "main phase",
+                Step::BeginCombat => "beginning of combat",
+                Step::EndCombat => "end of combat",
+                Step::End => "end step",
+                Step::Cleanup => "cleanup step",
+                _ => "step",
+            }),
+            _ => Later::Event,
+        }
+    }
+
+    /// Whether a sentence sets up a trigger on this event, read outside quotes; `way` is how it may say so.
+    fn stands_in(self, sentence: &str, way: Said) -> bool {
+        let said = unquoted(sentence);
+        let has = |words: &[&str]| words.iter().any(|word| said.contains(word));
+        match (way, self) {
+            (Said::Plainly, Later::Step(step)) => {
+                (said.contains("t the beginning of ") || step == "end of combat")
+                    && said.contains(step)
+            }
+            (Said::Plainly, Later::Event) => EVENT_LEADS.iter().any(|lead| said.starts_with(lead)),
+            // "At the beginning of that combat, untap ...", "During your next untap step, ...".
+            (Said::Within, Later::Step(step)) => {
+                step == "beginning of combat"
+                    && said.contains("t the beginning of ")
+                    && has(&[" of that combat", " of the next combat"])
+                    || said.starts_with("During ") && has(&[" next untap step", " next turn"])
+                    || step == "main phase" && said.starts_with("After the ") && said.contains(step)
+            }
+            // "Until end of turn, whenever a player gains life, ...", "Exile that token when ~ leaves the battlefield."
+            (Said::Within, Later::Event) => {
+                has(&[" when ", " whenever "]) && !has(&[" when you do", " when they do"])
+            }
+            // "Exile target creature until target enchantment you control leaves the battlefield."
+            (Said::Until, Later::Event) => said
+                .split_once(" until ")
+                .is_some_and(|(_, end)| end.contains(" leaves the battlefield")),
+            (Said::Until, Later::Step(_)) => false,
+        }
+    }
+}
+
+/// How a sentence may set up a delayed trigger, the plainest first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Said {
+    /// The event leads the sentence, or the step stands in it by its name.
+    Plainly,
+    /// The event stands somewhere in the sentence.
+    Within,
+    /// The sentence says how long something lasts.
+    Until,
+}
+
+/// How a sentence that waits for an event begins.
+const EVENT_LEADS: [&str; 3] = ["When ", "Whenever ", "The next time "];
+
+/// The sentences of `text`, one with quotes whole.
+fn sentences(text: &str) -> Vec<&str> {
+    let mut found = Vec::new();
+    for line in text.split(['\n', '\u{2022}']) {
+        let mut from = 0;
+        for (at, _) in line.match_indices(' ') {
+            let before = &line[from..at];
+            let quoted = before.matches('"').count() % 2 == 1;
+            if !quoted && before.trim_end_matches(['"', '\'']).ends_with('.') {
+                found.push(before);
+                from = at + 1;
+            }
+        }
+        found.push(&line[from..]);
+    }
+    // When an ability may be activated is nothing it does.
+    found.retain(|sentence| {
+        !sentence.trim().is_empty() && !sentence.trim_start().starts_with("Activate only ")
+    });
+    found.iter().map(|sentence| sentence.trim()).collect()
+}
+
+/// The ability in the one pair of quotes of `sentence`, when it waits for an event: what an object a card makes "gains".
+fn quoted_event(sentence: &str) -> Option<&str> {
+    let mut parts = sentence.split('"');
+    let (_, given) = (parts.next()?, parts.next()?);
+    let waits = EVENT_LEADS.iter().any(|lead| given.starts_with(lead));
+    (waits && parts.count() == 1).then_some(given)
+}
+
+/// The delayed triggers among `effects`, at any depth, in order.
+fn delayed<'a>(effects: &'a [Effect], found: &mut Vec<(&'a TriggerPattern, &'a Vec<Effect>)>) {
+    for effect in effects {
+        if let Effect::DelayedTrigger { when, effects, .. } = effect {
+            found.push((when, effects));
+        } else {
+            for inner in branches(effect) {
+                delayed(inner, found);
+            }
+        }
+    }
+}
+
+/// The delayed triggers `rules` set up, each with the sentence of `text` that sets it up; none where the sentences and the
+/// triggers do not match one to one.
+fn set_up_later(rules: &Ability, text: &str) -> Vec<(Vec<Effect>, String)> {
+    let mut found = Vec::new();
+    delayed(rules.effects(), &mut found);
+    if found.is_empty() {
+        return Vec::new();
+    }
+    // The event and the cost of the rule itself are no trigger it sets up.
+    let own = match rules {
+        Ability::Triggered { .. } => effect_start(text),
+        _ => colon(text).map(|at| at + 1),
+    };
+    let sentences = sentences(text.get(own.unwrap_or(0)..).unwrap_or(text));
+    let kinds: Vec<Later> = found.iter().map(|(when, _)| Later::of(when)).collect();
+    let mut made = Vec::new();
+    for (at, (kind, (_, effects))) in kinds.iter().zip(&found).enumerate() {
+        let alike = kinds.iter().filter(|other| *other == kind).count();
+        let before = kinds[..at].iter().filter(|other| *other == kind).count();
+        let fitting = [Said::Plainly, Said::Within, Said::Until]
+            .into_iter()
+            .map(|way| {
+                let fits = |said: &&&str| kind.stands_in(said, way);
+                sentences.iter().filter(fits).copied().collect::<Vec<_>>()
+            })
+            .chain([sentences
+                .iter()
+                .filter(|_| *kind == Later::Event)
+                .filter_map(|said| quoted_event(said))
+                .collect()])
+            .find(|fitting| !fitting.is_empty())
+            .filter(|fitting| fitting.len() == alike);
+        if let Some(sentence) = fitting.and_then(|fitting| fitting.get(before).copied()) {
+            let mut said = whole_sentence(sentence);
+            // "If you do, ..." carries on the sentence before it.
+            let next = sentences
+                .iter()
+                .position(|other| *other == sentence)
+                .and_then(|at| sentences.get(at + 1));
+            if let Some(next) = next.filter(|next| {
+                let carries = [
+                    "If you do, ",
+                    "If they do, ",
+                    "You may choose new targets ",
+                    "You may cast the copy ",
+                ];
+                carries.iter().any(|lead| next.starts_with(lead))
+                    && !kinds.iter().any(|kind| kind.stands_in(next, Said::Within))
+            }) {
+                said = format!("{said} {next}");
+            }
+            made.push(((*effects).clone(), said));
+        }
+    }
+    made
+}
+
+/// A sentence that follows another as one that stands alone: without its "Then" or "If you do", a capital first.
+fn whole_sentence(sentence: &str) -> String {
+    let rest = ["Then ", "If you do, "]
+        .iter()
+        .find_map(|lead| sentence.strip_prefix(lead))
+        .unwrap_or(sentence);
+    let mut chars = rest.chars();
+    chars
+        .next()
+        .map_or_default(|first| first.to_uppercase().chain(chars).collect())
 }
 
 /// The effects of the one reflexive ability in `rules` with its words in `line`; `None` where either is not alone.
@@ -213,10 +421,31 @@ impl Key {
 
 /// The printed line of each of `abilities`, the rules of a face printed with `oracle`; `spell` for an instant or sorcery.
 pub fn printed_lines(oracle: &str, spell: bool, abilities: &[Ability]) -> Vec<Option<PrintedLine>> {
+    let triggered = abilities
+        .iter()
+        .any(|ability| matches!(ability, Ability::Triggered { .. }));
     let mut lines: Vec<(Key, Paragraph)> = Vec::new();
+    // The triggers told in the middle of a line, by the number of lines before them.
+    let mut within: Vec<(usize, Paragraph)> = Vec::new();
     for paragraph in paragraphs(oracle) {
-        let Some((key, text)) = line_key(&paragraph.text, spell) else {
+        let found = line_key(&paragraph.text, spell);
+        if !matches!(
+            found,
+            Some((Key::Triggered | Key::Chapter(_) | Key::Spell, _))
+        ) && let Some(text) = later_trigger(&paragraph.text)
+        {
+            let modes = Vec::new();
+            within.push((lines.len(), Paragraph { text, modes }));
+        }
+        let Some((key, text)) = found else {
             continue;
+        };
+        // "At the beginning of each of that player's upkeeps, ...": of a spell without a trigger, what it sets up.
+        let sets_up = spell && !triggered && !paragraph.text.starts_with("When you cast ");
+        let key = if sets_up && key == Key::Triggered {
+            Key::Spell
+        } else {
+            key
         };
         // The lines of a spell are one ability.
         if key == Key::Spell
@@ -278,13 +507,116 @@ pub fn printed_lines(oracle: &str, spell: bool, abilities: &[Ability]) -> Vec<Op
             }
             let merged = firsts(keys.len(), key, false) != found.len();
             if firsts(keys.len(), key, merged) != found.len() {
-                return None;
+                return (*key == Key::Triggered)
+                    .then(|| by_event(at, abilities, &keys, &found, &within))
+                    .flatten();
             }
             // The place of the first rule of its line.
             let place = firsts(at + 1, key, merged).checked_sub(1)?;
             fitting(ability, found.get(place)?)
         })
         .collect()
+}
+
+/// The line of the trigger at `at` where triggers and lines are not as many: with the ones told in the middle of a line they
+/// are, all wait for one event and one line tells it, or its event is that of one line and no other trigger.
+fn by_event(
+    at: usize,
+    abilities: &[Ability],
+    keys: &[Option<Key>],
+    lines: &[&Paragraph],
+    within: &[(usize, Paragraph)],
+) -> Option<PrintedLine> {
+    let others: Vec<(usize, &TriggerPattern)> = abilities
+        .iter()
+        .enumerate()
+        .filter(|(other, _)| keys.get(*other) == Some(&Some(Key::Triggered)))
+        .filter_map(|(other, ability)| match ability {
+            Ability::Triggered { when, .. } => Some((other, when)),
+            _ => None,
+        })
+        .collect();
+    let (_, own) = others.iter().find(|(other, _)| *other == at)?;
+    let ability = abilities.get(at)?;
+    if lines.is_empty()
+        && let [(_, told)] = within
+        && others.len() == 1
+    {
+        return fitting(ability, told);
+    }
+    let same = others.iter().filter(|(_, when)| when == own).count();
+    let every = lines
+        .iter()
+        .copied()
+        .chain(within.iter().map(|(_, line)| line));
+    if same == others.len()
+        && let [only] = every.clone().collect::<Vec<_>>().as_slice()
+    {
+        return fitting(ability, only);
+    }
+    if same != 1 {
+        return None;
+    }
+    let event = event_words(own)?;
+    let mut told = every.filter(|line| tells(&line.text, &event));
+    let line = told.next()?;
+    told.next().is_none().then(|| fitting(ability, line))?
+}
+
+/// The event of a trigger as the card writer says it: "When ~ enters".
+fn event_words(when: &TriggerPattern) -> Option<String> {
+    let plain = Ability::Triggered {
+        when: when.clone(),
+        intervening_if: None,
+        limit: None,
+        from: crate::refs::ZoneKind::Battlefield,
+        targets: Vec::new(),
+        effects: vec![Effect::Draw {
+            who: crate::refs::Ref::You,
+            count: crate::value::Amount::Fixed(1),
+            bind: None,
+        }],
+    };
+    let text = crate::compile::table_words(&plain)?;
+    let event = text.get(..effect_start(&text)?)?;
+    Some(event.trim_end_matches(", ").to_owned())
+}
+
+/// Whether the printed `line` waits for `event`, its source by any name for the `~` of the event.
+fn tells(line: &str, event: &str) -> bool {
+    let Some(told) = effect_start(line).and_then(|at| line.get(..at)) else {
+        return false;
+    };
+    let told = told.trim_end_matches(", ");
+    // An ability word before the event: "Landfall \u{2014} Whenever ...".
+    let told = told.rsplit(" \u{2014} ").next().unwrap_or(told);
+    // A card says "When" of what the writer says "Whenever" of.
+    let bare = |event: &str| event.replacen("Whenever ", "When ", 1);
+    let (told, event) = (bare(told), bare(event));
+    match event.split_once('~') {
+        None => told == event,
+        Some((before, after)) => told
+            .strip_prefix(before)
+            .and_then(|rest| rest.strip_suffix(after))
+            .is_some_and(|name| {
+                let another = ["a ", "an ", "another ", "one or more "];
+                !name.is_empty() && !another.iter().any(|lead| name.starts_with(lead))
+            }),
+    }
+}
+
+/// The trigger the line `text` tells after another sentence: "You may reveal the first card you draw each turn. Whenever
+/// you reveal an instant card this way, ...".
+fn later_trigger(text: &str) -> Option<String> {
+    let told = sentences(text);
+    let (first, rest) = told.split_first()?;
+    let at = rest.iter().position(|sentence| {
+        ["When ", "Whenever ", "At the beginning of "]
+            .iter()
+            .any(|lead| sentence.starts_with(lead))
+    })?;
+    // What an activated ability sets up as it resolves is no ability of the card.
+    (colon(first).is_none()).then(|| rest[at..].join(" "))
 }
 
 /// Whether `ability` waits for an attack or a block.
@@ -300,9 +632,24 @@ fn fights(ability: &Ability) -> bool {
     )
 }
 
+/// Where the effect of a chapter begins: after its numbers ("I, II \u{2014} Draw a card.").
+fn chapter_start(text: &str) -> Option<usize> {
+    let (numbers, effect) = text.split_once(" \u{2014} ")?;
+    let numeral = |part: &str| {
+        !part.is_empty()
+            && part
+                .chars()
+                .all(|sign| matches!(sign, 'I' | 'V' | 'X' | 'L' | 'C'))
+    };
+    (!effect.is_empty() && numbers.split(", ").all(numeral)).then(|| text.len() - effect.len())
+}
+
 /// Where the effect of the triggered ability `text` begins, after the event it waits for; `None` when no event can be
 /// told from the effect.
 pub fn effect_start(text: &str) -> Option<usize> {
+    if let Some(at) = chapter_start(text) {
+        return Some(at);
+    }
     // The event ends at the first comma that is no part of a list ("creatures, planeswalkers, or battles"): one
     // before "or" or "and", or before an item of a word or two that such a comma follows.
     let joins = |rest: &str| rest.starts_with("or ") || rest.starts_with("and ");
@@ -441,6 +788,14 @@ fn paragraphs(oracle: &str) -> Vec<Paragraph> {
     let mut found: Vec<Paragraph> = Vec::new();
     for line in oracle.lines() {
         let line = without_reminder(line);
+        // "1\u{2014}9 | You draw a card.", "\u{2022} 2 \u{2014} menace": what a die gives belongs to the line that rolls it.
+        if is_result(&line)
+            && let Some(above) = found.last_mut()
+            && above.text.to_ascii_lowercase().contains("roll")
+        {
+            above.text = format!("{}\n{line}", above.text);
+            continue;
+        }
         let line = without_charge(&line).to_owned();
         if line.is_empty() {
             continue;
@@ -466,6 +821,21 @@ fn paragraphs(oracle: &str) -> Vec<Paragraph> {
         }
     }
     found
+}
+
+/// Whether `line` is a row of a table of results: "1 | ...", "2\u{2014}9 | ...", "15+ | ...".
+fn is_result(line: &str) -> bool {
+    let row = match line.strip_prefix('\u{2022}') {
+        Some(bullet) => bullet.split_once(" \u{2014} "),
+        None => line.split_once(" | "),
+    };
+    row.is_some_and(|(rolled, _)| {
+        let rolled = rolled.trim();
+        !rolled.is_empty()
+            && rolled
+                .chars()
+                .all(|sign| sign.is_ascii_digit() || matches!(sign, '\u{2014}' | '\u{2013}' | '+'))
+    })
 }
 
 /// `line` without the charge counters a spacecraft needs for it: "8+ | Whenever ~ attacks, ...".
@@ -665,6 +1035,17 @@ fn rule_key(ability: &Ability) -> Option<Key> {
         }),
         Ability::Triggered { when, .. } => match when {
             TriggerPattern::Chapter { number } => Key::Chapter(vec![*number]),
+            // "I, II \u{2014} ...": one ability for two chapters.
+            TriggerPattern::AnyOf(ways) if !ways.is_empty() => {
+                let numbers: Option<Vec<u32>> = ways
+                    .iter()
+                    .map(|way| match way {
+                        TriggerPattern::Chapter { number } => Some(*number),
+                        _ => None,
+                    })
+                    .collect();
+                numbers.map_or(Key::Triggered, Key::Chapter)
+            }
             _ => Key::Triggered,
         },
         Ability::Spell { .. } => Key::Spell,
@@ -791,8 +1172,39 @@ mod tests {
     )]
     #[case::a_line_too_many(
         "When ~ enters, draw a card.\nWhen ~ dies, you gain 1 life.\nWhenever ~ attacks, you lose 1 life.",
-        &[triggered(ENTERS, "", DRAW), triggered(DIES, "", GAIN)],
-        &[None, None]
+        &[triggered(ENTERS, "", DRAW), triggered(r#"{"Cycled":{"what":["This"]}}"#, "", GAIN)],
+        &[Some("When ~ enters, draw a card."), None]
+    )]
+    #[case::by_the_event_of_another_name(
+        "When Storm Crow enters, draw a card.\nWhenever Storm Crow attacks, you gain 1 life.\nWhen another creature enters, you lose 1 life.",
+        &[triggered(ENTERS, "", DRAW), triggered(r#"{"Attacks":{"what":["This"]}}"#, "", GAIN)],
+        &[
+            Some("When Storm Crow enters, draw a card."),
+            Some("Whenever Storm Crow attacks, you gain 1 life."),
+        ]
+    )]
+    #[case::told_after_another_sentence(
+        "You may reveal the first card you draw each turn. Whenever you reveal a land card this way, draw a card.",
+        &[triggered(ENTERS, "", DRAW)],
+        &[Some("Whenever you reveal a land card this way, draw a card.")]
+    )]
+    #[case::what_an_activated_ability_sets_up_is_no_line(
+        "{1}: Tap target land. When you do, draw a card.",
+        &[triggered(ENTERS, "", DRAW)],
+        &[None]
+    )]
+    #[case::a_table_of_results(
+        "When ~ enters, roll a d20.\n1\u{2014}9 | Draw a card.\n10+ | You gain 1 life.",
+        &[triggered(ENTERS, "", DRAW)],
+        &[Some("When ~ enters, roll a d20.\n1\u{2014}9 | Draw a card.\n10+ | You gain 1 life.")]
+    )]
+    #[case::one_ability_for_two_chapters(
+        "I, II \u{2014} Draw a card.\nIII \u{2014} You gain 1 life.",
+        &[
+            triggered(r#"{"AnyOf":[{"Chapter":{"number":1}},{"Chapter":{"number":2}}]}"#, "", DRAW),
+            triggered(r#"{"Chapter":{"number":3}}"#, "", GAIN),
+        ],
+        &[Some("I, II \u{2014} Draw a card."), Some("III \u{2014} You gain 1 life.")]
     )]
     #[case::chapters_of_one_line(
         "I, II \u{2014} Draw a card.\nIII \u{2014} You gain 1 life.",
@@ -1021,6 +1433,71 @@ mod tests {
         assert_eq!(of(&waits).as_deref(), expected);
         let another: Ability = serde_json::from_str(&triggered(ENTERS, "", GAIN)).unwrap();
         assert_eq!(of(&another), None);
+    }
+
+    #[rstest]
+    #[case::after_the_event("When ~ enters, draw a card.", Some("draw a card."))]
+    #[case::after_a_list(
+        "Whenever a land, artifact, or creature enters, draw a card.",
+        Some("draw a card.")
+    )]
+    #[case::a_chapter_with_a_comma(
+        "III \u{2014} Draw two cards, then discard a card.",
+        Some("Draw two cards, then discard a card.")
+    )]
+    #[case::two_chapters("I, II \u{2014} Draw a card.", Some("Draw a card."))]
+    #[case::no_event("Draw a card.", None)]
+    fn an_effect_begins_after_its_event(#[case] text: &str, #[case] effect: Option<&str>) {
+        assert_eq!(effect_start(text).map(|at| &text[at..]), effect);
+    }
+
+    #[rstest]
+    #[case::the_step_by_its_name(
+        "Exile target creature. Return that card at the beginning of the next end step.",
+        r#"{"StepBegins":{"step":"End"}}"#,
+        Some("Return that card at the beginning of the next end step.")
+    )]
+    #[case::in_the_middle(
+        "Until end of turn, whenever a player gains life, draw a card.",
+        r#"{"LifeGained":{"who":"EachPlayer"}}"#,
+        Some("Until end of turn, whenever a player gains life, draw a card.")
+    )]
+    #[case::with_what_carries_it_on(
+        "When you next cast a spell this turn, copy it. You may choose new targets for the copy. Draw a card.",
+        r#"{"LifeGained":{"who":"You"}}"#,
+        Some(
+            "When you next cast a spell this turn, copy it. You may choose new targets for the copy."
+        )
+    )]
+    #[case::how_long_it_lasts(
+        "Exile target creature until ~ leaves the battlefield.",
+        r#"{"LifeGained":{"who":"You"}}"#,
+        Some("Exile target creature until ~ leaves the battlefield.")
+    )]
+    #[case::what_a_token_has(
+        "Create a token with \"When this token dies, draw a card.\" Sacrifice it at the beginning of the next end step.",
+        r#"{"StepBegins":{"step":"End"}}"#,
+        Some("Sacrifice it at the beginning of the next end step.")
+    )]
+    #[case::another_step(
+        "Return that card at the beginning of the next end step.",
+        r#"{"StepBegins":{"step":"Upkeep"}}"#,
+        None
+    )]
+    fn a_delayed_ability_has_the_sentence_that_sets_it_up(
+        #[case] text: &str,
+        #[case] when: &str,
+        #[case] expected: Option<&str>,
+    ) {
+        let sets_up = format!(r#"{{"DelayedTrigger":{{"when":{when},"effects":[{GAIN}]}}}}"#);
+        let rules: Ability = serde_json::from_str(&activated(r#""{1}""#, "", &sets_up)).unwrap();
+        let line = PrintedLine {
+            text: text.to_owned(),
+            modes: Vec::new(),
+        };
+        let printed = PrintedLines::new(vec![(Arc::new(rules), line)]);
+        let does: Vec<Effect> = serde_json::from_str(&format!("[{GAIN}]")).unwrap();
+        assert_eq!(printed.later(&does), expected);
     }
 
     #[rstest]

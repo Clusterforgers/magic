@@ -90,7 +90,13 @@ pub(super) fn why_mana(ctx: &Ctx<'_>, total: &Total) -> Option<Why> {
         }
         _ => 0,
     };
-    Some(crate::why::mana(cost, pool, &total.sources, tax))
+    Some(crate::why::mana(
+        cost,
+        pool,
+        &total.sources,
+        tax,
+        &total.spend,
+    ))
 }
 
 /// The least part of `cost` whose mana, given on top, leaves a rest that `pays`: the fewest symbols, generic mana before

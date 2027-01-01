@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ability::Ability;
 use crate::compile::{ClauseKind, classify_clause};
-use crate::effect::{Mode, is_false};
+use crate::effect::{Effect, Mode, is_false};
 use crate::keyword::Keyword;
 use crate::modify::Modification;
 use crate::printed_lines::{PrintedLine, PrintedLines};
@@ -313,6 +313,11 @@ impl CardDefinition {
     /// The printed line of `rules`, a rule of this card or of one of its faces.
     pub fn printed_line(&self, rules: &Ability) -> Option<&PrintedLine> {
         self.sides().find_map(|side| side.printed.of(rules))
+    }
+
+    /// The sentence of this card, or of one of its faces, that sets up the delayed trigger that does `effects`.
+    pub fn printed_later(&self, effects: &[Effect]) -> Option<&str> {
+        self.sides().find_map(|side| side.printed.later(effects))
     }
 
     /// The printed words of the mode at `index` of the modal rule of this card, or of one of its faces, with `modes`.

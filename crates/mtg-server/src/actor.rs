@@ -12,7 +12,8 @@ use mtg_engine::error::SetupError;
 use mtg_engine::{Engine, EngineError, GameSetup};
 use mtg_protocol::chat::ChatWho;
 use mtg_protocol::{
-    AskingView, ClientMessage, ErrorCode, KeptViews, PROTOCOL_VERSION, ServerMessage, Stop,
+    AskingView, CardsSeen, ClientMessage, ErrorCode, KeptViews, PROTOCOL_VERSION, ServerMessage,
+    Stop,
 };
 use thiserror::Error;
 use tokio::sync::{mpsc, watch};
@@ -331,6 +332,7 @@ fn launch<S: EventStore>(
         choice_times: crate::choice_times::ChoiceTimes::default(),
         times: MoveTimes::default(),
         views: KeptViews::default(),
+        cards_told: None,
         ticket: Ticket::default(),
         asked: Vec::new(),
         words_ahead: config.words_ahead,
@@ -401,6 +403,8 @@ pub(crate) struct GameActor<S> {
     pub(crate) words_ahead: bool,
     /// What each viewer saw when the last move was shown, for the next one.
     pub(crate) views: KeptViews,
+    /// The cards of the decks everybody has seen, as the table was last told them.
+    pub(crate) cards_told: Option<Arc<CardsSeen>>,
     /// Whether the work being done may still write to the store.
     pub(crate) ticket: Ticket,
     /// What asks each decision of the last step, computed before the step was saved.
@@ -437,6 +441,7 @@ impl<S: EventStore> GameActor<S> {
             choice_times: self.choice_times.clone(),
             times: MoveTimes::default(),
             views: self.views.clone(),
+            cards_told: self.cards_told.clone(),
             words_ahead: self.words_ahead,
             ticket: Ticket::default(),
             asked: self.asked.clone(),
@@ -461,6 +466,7 @@ impl<S: EventStore> GameActor<S> {
         }
         self.show_watchers();
         self.announce_departures();
+        self.tell_held_passes();
         self.pause_turn_time();
         Ok(())
     }
@@ -553,6 +559,9 @@ impl<S: EventStore> GameActor<S> {
             return;
         };
         self.choice_times.joined(seat);
+        if let Phase::Running(running) = &mut self.phase {
+            running.comes_back(seat, &self.stops, &self.yields);
+        }
         let welcome = ServerMessage::Welcome {
             protocol_version: PROTOCOL_VERSION,
             game: self.id.to_string(),
@@ -605,6 +614,13 @@ impl<S: EventStore> GameActor<S> {
                     presence::stamp(&mut state.table, &connected);
                 }
                 self.seats.send(seat, message);
+            }
+            if running.holds_pass(seat) {
+                self.seats
+                    .send(seat, ServerMessage::PassHeld { held: true });
+            }
+            if let Some(seen) = self.cards_seen() {
+                self.seats.send(seat, seen);
             }
             self.take_back_sync(seat);
             self.go_back_sync(seat);
@@ -696,6 +712,7 @@ impl<S: EventStore> GameActor<S> {
                 return self.vote_go_back(seat, approve).await;
             }
             ClientMessage::CancelGoBack => self.cancel_go_back(seat),
+            ClientMessage::TakeBackPass => self.take_back_pass(seat),
             ClientMessage::Resync => match self.phase {
                 Phase::Running(_) => self.sync(seat),
                 Phase::Lobby { .. } => self.refuse(seat, not_started()),

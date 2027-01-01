@@ -11,7 +11,7 @@ import { GROUP_OTHERS_BELOW, groupPermanents } from './group'
 import type { Groupable, Stack } from './group'
 import { fitHeld } from './holdFit'
 import type { FitHold } from './holdFit'
-import { LANE_LIMITS, fitLanes } from './laneFit'
+import { LANE_LIMITS, fitLanes, wholeLineFloor } from './laneFit'
 import type { LaneCounts, LaneFit } from './laneFit'
 import { NO_PILES } from './prompt/attackPiles'
 import type { Piles } from './prompt/attackPiles'
@@ -385,10 +385,15 @@ export function layoutSeat({
   const fit = (counts: LaneCounts): LaneFit => {
     const first =
       hold === undefined ? fitLanes(box, counts, facing, limits) : fitHeld(box, counts, facing, limits, hold)
+    if (!first.scrolls || floor <= LANE_LIMITS.minWidth) return first
     // Clear of the dock's corner comes before a raised floor: the cards go under it rather than under the dock.
-    if (!first.scrolls || box.notch === undefined || floor <= LANE_LIMITS.minWidth) return first
-    const lower = fitLanes(box, counts, facing, { ...limits, minWidth: LANE_LIMITS.minWidth })
-    return lower.scrolls ? first : lower
+    if (box.notch !== undefined) {
+      const lower = fitLanes(box, counts, facing, { ...limits, minWidth: LANE_LIMITS.minWidth })
+      return lower.scrolls ? first : lower
+    }
+    // A zone that scrolls shows whole lines: a floor a little too high for them gives way.
+    const whole = wholeLineFloor(box.height, floor)
+    return whole === floor ? first : fitLanes(box, counts, facing, { ...limits, minWidth: whole })
   }
   const countsOf = (rows: SeatLayout['rows'], of: RowStacks): LaneCounts => ({
     ...laneCounts(rows, held),

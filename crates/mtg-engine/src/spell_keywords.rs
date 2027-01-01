@@ -36,6 +36,13 @@ pub(crate) fn given_to_spell(state: &GameState, caster: PlayerId, spell: ObjectI
             }
         }
     }
+    let next = |effect: &crate::rules::RuleEffect| matches!(effect.rule, Rule::NextSpell { .. });
+    let as_spell = state
+        .rule_effects
+        .iter()
+        .any(next)
+        .then(|| crate::rf1a_on_stack::as_spell(state, caster, spell))
+        .flatten();
     for effect in &state.rule_effects {
         let Rule::NextSpell {
             what,
@@ -46,6 +53,7 @@ pub(crate) fn given_to_spell(state: &GameState, caster: PlayerId, spell: ObjectI
         };
         let scope = Scope {
             casting: Some((spell, caster)),
+            as_spell: as_spell.as_ref(),
             ..Scope::announcing(state, effect.controller, effect.source.unwrap_or(target))
         };
         if effect.controller == caster
@@ -100,6 +108,9 @@ fn mods_naming_spell(state: &GameState, caster: PlayerId, spell: ObjectId) -> Ve
         return found;
     };
     let statics = naming_statics(state);
+    let as_spell = (!statics.is_empty())
+        .then(|| crate::rf1a_on_stack::as_spell(state, caster, spell))
+        .flatten();
     for (id, abilities) in statics.iter() {
         let Some(object) = state.object(*id) else {
             continue;
@@ -117,6 +128,7 @@ fn mods_naming_spell(state: &GameState, caster: PlayerId, spell: ObjectId) -> Ve
             };
             let scope = Scope {
                 casting: Some((spell, caster)),
+                as_spell: as_spell.as_ref(),
                 ..Scope::announcing(state, controller, object.reference())
             };
             let applies = scope.selects(selector, target).unwrap_or(false)

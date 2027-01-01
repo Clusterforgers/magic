@@ -7,7 +7,7 @@ import type {
   ReplayMoment,
   ReplayTurn,
 } from '@/protocol/generated'
-import { isKnownKind } from './momentWords'
+import { isKnownKind } from './momentKinds'
 
 /** The turns, the lives and the moments of a replay. */
 export interface Outline {

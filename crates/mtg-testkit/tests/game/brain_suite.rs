@@ -46,6 +46,7 @@ fn every_case_builds_with_a_decision_for_seat_0() {
         Theme::Combat,
         Theme::Play,
         Theme::Pick,
+        Theme::Combo,
     ] {
         assert!(all.iter().any(|case| case.theme == theme), "{theme:?}");
     }
@@ -75,11 +76,15 @@ fn a_brain_that_never_acts_fails_the_cases_that_need_action() {
 #[case::normal(Level::Normal, 0.9)]
 #[case::hard(Level::Hard, 0.9)]
 fn each_level_keeps_its_floor(#[case] level: Level, #[case] floor: f64) {
-    let verdicts = score(level, 7, false);
+    // The cases of combos ask for rules that wait for their knob: `brain_combos` holds them whole with it.
+    let verdicts: Vec<_> = score(level, 7, false)
+        .into_iter()
+        .map(Result::unwrap)
+        .filter(|verdict| verdict.case.theme != Theme::Combo)
+        .collect();
     let total = verdicts.len();
     let mut failed = Vec::new();
     for verdict in verdicts {
-        let verdict = verdict.unwrap();
         if !verdict.passed {
             failed.push(verdict.case.name);
         }

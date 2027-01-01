@@ -38,6 +38,7 @@ fn paid() -> Granted {
         way: None,
         transformed: false,
         rather: None,
+        additional: None,
         spend_as: mtg_cards::modify::SpendAs::default(),
     }
 }
@@ -132,6 +133,7 @@ pub(super) fn r7011_cast_pass(
                 way: None,
                 transformed: false,
                 rather: None,
+                additional: None,
                 spend_as: mtg_cards::modify::SpendAs::default(),
             }),
             _ => return Err(unexpected("a card that is not offered")),

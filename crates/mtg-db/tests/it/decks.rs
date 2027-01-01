@@ -343,7 +343,7 @@ async fn deleting_all_of_an_owner_takes_every_deck_and_line_and_only_theirs(pool
         .await
         .unwrap();
 
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     let gone = mtg_db::DeckRepo::delete_all_of(&mut tx, owner(1))
         .await
         .unwrap();
@@ -360,7 +360,7 @@ async fn deleting_all_of_an_owner_takes_every_deck_and_line_and_only_theirs(pool
         .unwrap();
     assert_eq!(left, 2, "only the other owner's lines remain");
 
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     let again = mtg_db::DeckRepo::delete_all_of(&mut tx, owner(1))
         .await
         .unwrap();

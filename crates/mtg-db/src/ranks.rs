@@ -34,7 +34,7 @@ impl RankRepo {
                 values.push(rank);
             }
         }
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         sqlx::query!("DELETE FROM card_ranks")
             .execute(&mut *tx)
             .await?;

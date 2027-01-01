@@ -1,6 +1,7 @@
 /** The words of the Mulligan prompt: what the hand is, what keeping and a mulligan cost and who else is still deciding. */
 import type { PlayState } from '@/play/store'
 import type { MulliganOptions, PlayerId } from '@/protocol/generated'
+import { FREE_NEW_HANDS } from '@/lib/houseRules'
 import { cards } from './countedText'
 
 /** What an opening hand leaves to play with: "6 cards (7 dealt, 1 to the bottom), then scry 1". */
@@ -9,6 +10,13 @@ function leaves(dealt: number, bottom: number, scry: number): string {
   return `${left}${scry === 0 ? '' : `, then scry ${scry}`}`
 }
 
+/** Whether the table's new hands are free however many are taken, so that no count is worth a word. */
+const newHandsAreFree = (options: MulliganOptions): boolean =>
+  options.can_mulligan &&
+  options.free_mulligans >= FREE_NEW_HANDS &&
+  options.bottom_if_mulligan <= options.bottom_if_keep &&
+  (options.hand_if_mulligan ?? options.hand.length) >= options.hand.length
+
 /**
  * The question, and how many cards keeping and another mulligan leave to play with. The counts come from the engine's
  * options (the format decides which mulligans are free); nothing is worked out here but what is left of a hand.
@@ -16,6 +24,8 @@ function leaves(dealt: number, bottom: number, scry: number): string {
 export function mulliganText(options: MulliganOptions): string {
   const { hand, mulligans_taken: taken, can_mulligan: can } = options
   const { bottom_if_keep: keep, bottom_if_mulligan: next } = options
+  if (newHandsAreFree(options))
+    return `Keep this hand, or mulligan for a new one? New hands are free: you play with ${leaves(hand.length, keep, options.scry_if_keep ?? 0)} either way.`
   const kept = `Keep: you play with ${leaves(hand.length, keep, options.scry_if_keep ?? 0)}.`
   if (!can) return `Keep this hand? ${kept} You cannot take another mulligan.`
   const size = options.hand_if_mulligan ?? hand.length
@@ -30,6 +40,7 @@ export function shortMulliganText(options: MulliganOptions): string {
   const scries = (count: number): string => (count === 0 ? '' : ` (scry ${count})`)
   const question = `Keep and play with ${cards(Math.max(0, hand.length - keep))}${scries(options.scry_if_keep ?? 0)}?`
   if (!can) return `${question} You cannot take another mulligan.`
+  if (newHandsAreFree(options)) return `${question} A mulligan is a free new hand.`
   const size = options.hand_if_mulligan ?? hand.length
   const free = size >= hand.length && next <= keep ? ' is free and' : ''
   return `${question} A mulligan${free} leaves ${Math.max(0, size - next)}${scries(options.scry_if_mulligan ?? 0)}.`

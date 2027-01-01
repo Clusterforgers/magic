@@ -1,4 +1,4 @@
-// Goal: a card that comes under a mouse at rest after a press (a box closed over it) waits for a real move, a card the mouse moves onto answers at once, and a finger's press is known until a key or the mouse follows it.
+// Goal: a card that comes under a mouse at rest after a press (a box closed over it) waits for a real move, as does one that opens under a finger's tap, a card the mouse moves onto answers at once, and a finger's press is known until a key or the mouse follows it.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { onceMoved, pressedByFinger } from './pointerRest'
 
@@ -21,7 +21,8 @@ describe('a pointer that enters a card', () => {
     ['a few pixels on', [100, 100], [104, 100], 'mouse', true],
     ['at the press', [100, 100], [100, 100], 'mouse', false],
     ['a pixel off the press', [100, 100], [101, 101], 'mouse', false],
-    ['after a finger', [100, 100], [100, 100], 'touch', true],
+    ['where a finger pressed', [100, 100], [100, 100], 'touch', false],
+    ['far from where a finger pressed', [100, 100], [160, 100], 'touch', true],
   ] as const)('%s', (_what, down, enter, kind, at_once) => {
     const element = card()
     const then = vi.fn()

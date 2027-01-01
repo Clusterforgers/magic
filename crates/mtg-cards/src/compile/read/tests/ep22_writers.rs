@@ -113,15 +113,25 @@ const ARTIFACTS: &str = "Creatures you control are artifacts in addition to thei
 
 fn everywhere(kind: &str, who: &str, zones: &str) -> String {
     format!(
-        r#"{{"Static":{{"affected":{{"Each":[{{"Type":"{kind}"}},{{"ControlledBy":"{who}"}},{zones}]}},"mods":[{{"AddType":"Artifact"}}]}}}}"#
+        r#"{{"Static":{{"affected":{{"Each":[{{"Type":"{kind}"}},{who},{zones}]}},"mods":[{{"AddType":"Artifact"}}]}}}}"#
     )
 }
 
+/// "You control, and those you own that aren't on the battlefield": a spell another player casts of your card is one.
+const YOURS: &str = r#"{"AnyOf":[{"ControlledBy":"You"},{"OwnedBy":"You"}]},{"AnyOf":[{"ControlledBy":"You"},{"Not":{"In":"Battlefield"}}]}"#;
+
 #[rstest]
-#[case::every_zone(everywhere("Creature", "You", ALL_ZONES), true)]
-#[case::some_zones(everywhere("Creature", "You", SOME_ZONES), false)]
-#[case::an_opponent_s(everywhere("Creature", "Opponents", ALL_ZONES), false)]
-#[case::another_type(everywhere("Enchantment", "You", ALL_ZONES), false)]
+#[case::every_zone(everywhere("Creature", YOURS, ALL_ZONES), true)]
+#[case::controlled_alone_leaves_out_your_cards_another_casts(
+    everywhere("Creature", r#"{"ControlledBy":"You"}"#, ALL_ZONES),
+    false
+)]
+#[case::some_zones(everywhere("Creature", YOURS, SOME_ZONES), false)]
+#[case::an_opponent_s(
+    everywhere("Creature", r#"{"ControlledBy":"Opponents"}"#, ALL_ZONES),
+    false
+)]
+#[case::another_type(everywhere("Enchantment", YOURS, ALL_ZONES), false)]
 fn ep22_every_zone_writes_as_printed(#[case] json: String, #[case] reads: bool) {
     let found = written_variants(&ability(&json));
     assert_eq!(

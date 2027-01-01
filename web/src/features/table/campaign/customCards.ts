@@ -54,7 +54,7 @@ function cardOf(ability: BossAbility, content: DelveContent | null): CustomCardV
 /** The kicker of a boss ability: "Innate · Level III", "Phase 1 · in force", "Phase 2 at round 14", "Boss relic". */
 export function abilityKicker(ability: BossAbility, kindWords: Record<BossAbilityKind, string>): string {
   if (ability.kind === 'phase') return `${ability.when ?? 'Phase'} · in force`
-  if (ability.kind === 'next-phase') return ability.when ?? 'Next phase'
+  if (ability.kind === 'next-phase') return ability.when ?? 'Phase to come'
   return ability.when === undefined ? kindWords[ability.kind] : `${kindWords[ability.kind]} · ${ability.when}`
 }
 

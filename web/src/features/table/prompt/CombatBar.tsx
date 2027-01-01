@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 export interface BarButtonProps extends Omit<ComponentProps<typeof Button>, 'children' | 'size'> {
   /** Left out for a word no picture says ("Clear"): the word then stands in every home. */
   icon?: LucideIcon
-  /** The accessible name and the tooltip: "Attack with all". */
+  /** The accessible name and the tooltip: "Choose all attackers". */
   label: string
   /** The short word the eye reads beside the icon: "All"; hidden in a narrow home, where the icon stands for it. */
   word: string

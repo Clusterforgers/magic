@@ -72,6 +72,9 @@ const CLREAD17_PLAY_ONLY: &str =
 const R5502_COMBAT_ONLY: &str =
     "only a rule that a creature attacks lasts until its controller's next combat phase ends";
 
+/// Only a rule follows a card on top of a library.
+const R611_RULE_ONLY: &str = "only a rule lasts while a card stays on top of its library";
+
 const SKIP_ONLY: &str = "only the rule that a player skips a turn lasts until the turn is skipped";
 
 /// Only the rule that a player skips a step or combat lasts until it is skipped.
@@ -99,6 +102,7 @@ fn prevents_in_part(by: &ReplaceBy) -> bool {
         by,
         ReplaceBy::PreventUpTo(_)
             | ReplaceBy::PreventAmount(_)
+            | ReplaceBy::R615PreventOfEachSource(_)
             | ReplaceBy::R110MayPreventAmount(_)
             | ReplaceBy::PreventAtMost(_)
             | ReplaceBy::PreventCounted(_)
@@ -5814,6 +5818,7 @@ impl Walker<'_> {
                 bind,
                 otherwise,
                 rather,
+                additional,
                 free,
                 at_most,
                 spell,
@@ -5832,6 +5837,9 @@ impl Walker<'_> {
                         w.problem("a card cast for another cost is not cast free or for a way of its own");
                     }
                     w.at("rather", |w| w.rather_cost(cost));
+                }
+                if let Some(cost) = additional {
+                    w.at("additional", |w| w.permission_cost(cost));
                 }
                 if let Some(way) = way
                     && !matches!(
@@ -6052,7 +6060,14 @@ impl Walker<'_> {
                 by,
                 extra_turn,
                 while_resolving,
+                land_mana,
             } => {
+                if *land_mana {
+                    w.uses("Effect", "ControlPlayer.LandMana");
+                    if while_resolving.is_none() {
+                        w.problem("mana of lands alone goes with a control while a spell resolves");
+                    }
+                }
                 w.at("who", |w| w.reference(who, Kind::Player));
                 w.at("by", |w| w.reference(by, Kind::Player));
                 if let Some(spell) = while_resolving {
@@ -6757,6 +6772,9 @@ impl Walker<'_> {
                 if matches!(duration, Duration::UntilSkipped | Duration::UntilSkippedThisTurn | Duration::TheirNextTurn) {
                     w.problem(RMT3_SKIP_ONLY);
                 }
+                if matches!(duration, Duration::R611WhileOnTop(_)) {
+                    w.problem(R611_RULE_ONLY);
+                }
                 if *duration == Duration::UntilCastFromExile {
                     w.problem(E17A_CAST_ONLY);
                 }
@@ -6778,6 +6796,10 @@ impl Walker<'_> {
                 }
                 if matches!(duration, Duration::UntilPaid(_)) {
                     w.problem(E15G_PAID_ONLY);
+                }
+                if let Duration::R611WhileOnTop(card) = duration {
+                    w.uses("Rule", "Duration.R611WhileOnTop");
+                    w.at("duration", |w| w.reference(card, Kind::Object));
                 }
                 if *duration == Duration::UntilTheirNextTurn {
                     w.uses("Rule", "Duration.UntilTheirNextTurn");
@@ -7004,6 +7026,9 @@ impl Walker<'_> {
                 }
                 if matches!(duration, Duration::UntilSkipped | Duration::UntilSkippedThisTurn | Duration::TheirNextTurn) {
                     w.problem(RMT3_SKIP_ONLY);
+                }
+                if matches!(duration, Duration::R611WhileOnTop(_)) {
+                    w.problem(R611_RULE_ONLY);
                 }
                 if *duration == Duration::UntilCastFromExile {
                     w.problem(E17A_CAST_ONLY);
@@ -7895,6 +7920,7 @@ impl Walker<'_> {
             | GameRule::CantBeCountered(who)
             | GameRule::CantBeRegenerated(who)
             | GameRule::DamageStaysOn(who)
+            | GameRule::DamageStaysFrom(who)
             | GameRule::Combat { who, .. } => {
                 if let GameRule::Combat {
                     quirk: crate::modify::CombatQuirk::AttackIfAnyAttacks(among),
@@ -9097,6 +9123,7 @@ impl Walker<'_> {
             ReplaceBy::AddAmount(amount)
             | ReplaceBy::R6100AtLeast(amount)
             | ReplaceBy::PreventAmount(amount)
+            | ReplaceBy::R615PreventOfEachSource(amount)
             | ReplaceBy::R110MayPreventAmount(amount)
             | ReplaceBy::MayAddAmount(amount) => {
                 self.at("amount", |w| w.amount(amount));
@@ -10702,6 +10729,8 @@ mod tests {
     #[case::a_move_to_the_battlefield(r#"{"Spell":{"effects":[{"Move":{"what":"This","to":{"Battlefield":{}}}}]}}"#, &["Ability.Spell", "Effect.Move", "Effect.Move.Battlefield"])]
     #[case::r5515_a_move_attached_to_a_player_transformed(r#"{"Spell":{"targets":[{"what":"Opponent"}],"effects":[{"Move":{"what":"This","to":{"BattlefieldAttached":{"to":{"Target":0},"transformed":true,"under":"You"}}}}]}}"#, &["Ability.Spell", "Effect.Move", "Effect.Move.Battlefield", "Effect.Move.Attached", "Effect.Move.Transformed"])]
     #[case::r5515_a_move_enchanting_only_creatures(r#"{"Spell":{"effects":[{"Move":{"what":{"Each":[{"Subtype":"Aura"},{"In":"Graveyard"},{"OwnedBy":"You"}]},"to":{"BattlefieldEnchanting":{"only":[{"Type":"Creature"}]}}}}]}}"#, &["Ability.Spell", "Effect.Move", "Effect.Move.Battlefield", "Effect.Move.Enchanting"])]
+    #[case::a_cast_for_more(r#"{"Spell":{"effects":[{"Exile":{"what":"This","as":"card"}},{"CastFromZone":{"what":{"Bound":"card"},"additional":"{R}{R}"}}]}}"#, &["Ability.Spell", "Cost.Mana", "Effect.CastFromZone", "Effect.Exile"])]
+    #[case::a_rule_while_a_card_is_on_top(r#"{"Spell":{"effects":[{"Bind":{"what":{"Each":[{"In":"Library"},{"OwnedBy":"You"},"TopOfLibrary"]},"as":"top"}},{"Rule":{"rule":{"RevealTop":"You"},"duration":{"R611WhileOnTop":{"Bound":"top"}}}}]}}"#, &["Ability.Spell", "Effect.Bind", "Effect.Rule", "Pred.TopOfLibrary", "Rule.Duration.R611WhileOnTop", "Rule.RevealTop"])]
     #[case::a_cast_transformed(r#"{"Spell":{"effects":[{"Exile":{"what":"This","as":"card"}},{"CastFromZone":{"what":{"Bound":"card"},"free":true,"transformed":true}}]}}"#, &["Ability.Spell", "Effect.Exile", "Effect.CastFromZone", "Effect.CastFromZone.Transformed"])]
     #[case::a_move_to_the_battlefield_transformed(r#"{"Spell":{"effects":[{"Move":{"what":"This","to":{"Battlefield":{"transformed":true}}}}]}}"#, &["Ability.Spell", "Effect.Move", "Effect.Move.Battlefield", "Effect.Move.Transformed"])]
     #[case::a_move_to_the_top_in_a_random_order(r#"{"Spell":{"effects":[{"Move":{"what":"This","to":{"Library":{"place":"Top","order":"Random"}}}}]}}"#, &["Ability.Spell", "Effect.Move", "Effect.Move.Random.Top"])]

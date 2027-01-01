@@ -155,23 +155,68 @@ pub fn folder(folder: &Path) -> Result<Vec<Deck>, String> {
 /// The first `count` tables of `decks`, `seats` at each, or as many as there are: every deck plays once, in an order
 /// drawn from the round, before one plays again but to fill the last table of the round.
 pub fn tables(decks: &[Deck], seats: usize, count: usize) -> Vec<Vec<Deck>> {
-    let shared: Vec<Arc<Deck>> = decks.iter().cloned().map(Arc::new).collect();
-    let seats = seats.min(shared.len());
-    let mut out: Vec<Vec<Deck>> = Vec::new();
-    let mut round = 0;
-    while seats > 0 && out.len() < count {
-        let mut order = shared.clone();
-        if round > 0 {
+    dealt(decks, &vec![seats; count])
+}
+
+/// Tables of `decks` with the seats each of `seats` names, dealt as [`tables`] says.
+pub fn dealt(decks: &[Deck], seats: &[usize]) -> Vec<Vec<Deck>> {
+    let mut order: Vec<Arc<Deck>> = decks.iter().cloned().map(Arc::new).collect();
+    let first = order.clone();
+    let (mut round, mut next) = (0, 0);
+    let mut out = Vec::new();
+    for &seats in seats {
+        let seats = seats.min(order.len());
+        if seats == 0 {
+            break;
+        }
+        if next >= order.len() {
+            (round, next) = (round + 1, 0);
+            order.clone_from(&first);
             GameRng::substream(round, 90_300).shuffle(&mut order);
         }
-        round += 1;
-        for start in (0..order.len()).step_by(seats) {
-            let seated = order.iter().cycle().skip(start).take(seats);
-            out.push(seated.map(|deck| Deck::clone(deck)).collect());
-        }
+        let seated = order.iter().cycle().skip(next).take(seats);
+        out.push(seated.map(|deck| Deck::clone(deck)).collect());
+        next += seats;
     }
-    out.truncate(count);
     out
+}
+
+/// The kinds of game `words` names, one for each game: `pod*16,giant*4,duel*4` for 16 tables of four, then four
+/// Two-Headed Giants, then four duels.
+pub fn kinds(words: &str) -> Result<Vec<Kind>, String> {
+    let mut out = Vec::new();
+    for part in words.split(',') {
+        let (kind, games) = part.split_once('*').unwrap_or((part, "1"));
+        let kind = match kind {
+            "pod" => Kind::Pod,
+            "giant" => Kind::Giant,
+            "duel" => Kind::Duel,
+            _ => return Err(format!("{part}: no pod, giant or duel")),
+        };
+        let games: usize = games
+            .parse()
+            .map_err(|error| format!("{part}: how many games ({error})"))?;
+        out.extend(std::iter::repeat_n(kind, games));
+    }
+    Ok(out)
+}
+
+/// A kind of game between lists.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// Four players, each for themselves.
+    Pod,
+    /// Two teams of two.
+    Giant,
+    /// Two players.
+    Duel,
+}
+
+impl Kind {
+    /// How many play it.
+    pub fn seats(self) -> usize {
+        if self == Self::Duel { 2 } else { SEATS }
+    }
 }
 
 /// The seats of a table of lists when nothing says how many.

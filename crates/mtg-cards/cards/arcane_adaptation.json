@@ -18,7 +18,8 @@
             "affected": {
               "Each": [
                 { "Type": "Creature" },
-                { "ControlledBy": "You" },
+                { "AnyOf": [{ "ControlledBy": "You" }, { "OwnedBy": "You" }] },
+                { "AnyOf": [{ "ControlledBy": "You" }, { "Not": { "In": "Battlefield" } }] },
                 {
                   "AnyOf": [
                     { "In": "Battlefield" },

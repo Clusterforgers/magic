@@ -17,6 +17,7 @@ fn cast(play: bool) -> Effect {
         at_most: None,
         spell: None,
         rather: None,
+        additional: None,
         spend_as: crate::modify::SpendAs::default(),
         who: Ref::You,
         what: exiled(),

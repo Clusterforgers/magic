@@ -21,7 +21,7 @@ describe('LearnCard', () => {
     ['a game played, some lessons', 2, true, null],
   ])('%s', async (_, done, played, title) => {
     doneStore.setState({ done: COURSE.slice(0, done).map((lesson) => lesson.id) })
-    if (played) saveChoice({ against: 'bots', players: 3, level: 'normal' })
+    if (played) saveChoice({ against: 'bots', players: 3, level: 'normal', freeHands: false })
     await renderInRouter(<LearnCard />)
     expect(screen.queryByRole('heading')?.textContent ?? null).toBe(title)
     if (title !== null) {

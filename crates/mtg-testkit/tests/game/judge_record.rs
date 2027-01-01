@@ -246,10 +246,10 @@ fn told(name: &str, next: &str) -> String {
 }
 
 #[rstest]
-#[case::hideaway("Watcher for Tomorrow", "Grizzly Bears", &["TRIGGERS: Watcher for Tomorrow", "“hideaway 4”"])]
-#[case::hideaway_of_a_land("Mosswort Bridge", "Grizzly Bears", &["TRIGGERS: Mosswort Bridge", "“hideaway 4”"])]
+#[case::hideaway("Watcher for Tomorrow", "Grizzly Bears", &["TRIGGERS: Watcher for Tomorrow", "“hideaway 4: Look at the top four cards"])]
+#[case::hideaway_of_a_land("Mosswort Bridge", "Grizzly Bears", &["TRIGGERS: Mosswort Bridge", "“hideaway 4: Look at the top four cards"])]
 #[case::partner_with("Rocksteady, Mutant Marauder", "Bebop, Skull & Crossbones", &["TRIGGERS: Rocksteady", "Target player may put", "yes-no"])]
-#[case::cascade("Bloodbraid Elf", "Grizzly Bears", &["TRIGGERS: Bloodbraid Elf", "“cascade”"])]
+#[case::cascade("Bloodbraid Elf", "Grizzly Bears", &["TRIGGERS: Bloodbraid Elf", "“cascade: Exile cards from the top"])]
 #[case::scry("Faerie Seer", "Grizzly Bears", &["TRIGGERS: Faerie Seer", "scry 2", "scries: on top"])]
 #[case::may("Affectionate Indrik", "Grizzly Bears", &["yes-no for Affectionate Indrik", "fight"])]
 #[case::may_draw("Arboreal Grazer", "Grizzly Bears", &["yes-no for Arboreal Grazer", "land"])]
@@ -352,6 +352,51 @@ fn a_folder_of_plain_lists_is_played_and_its_head_names_what_is_not() {
     assert_eq!(code(&told.protocol), Vec::<String>::new());
 }
 
+/// Decks that are a name alone.
+fn blank(count: usize) -> Vec<Deck> {
+    let deck = |at: usize| Deck {
+        name: at.to_string(),
+        commanders: Vec::new(),
+        cards: Vec::new(),
+        replaced: Vec::new(),
+        notes: Vec::new(),
+    };
+    (0..count).map(deck).collect()
+}
+
+#[rstest]
+#[case::each_kind_after_the_other(12, "pod*3,giant*2,duel*2", &[(4, false), (4, false), (4, false), (4, true), (4, true), (2, false), (2, false)])]
+#[case::one_of_a_kind(4, "duel,giant", &[(2, false), (4, true)])]
+#[case::no_team_without_four(3, "giant*2", &[(3, false), (3, false)])]
+fn games_of_each_kind_are_dealt_from_one_pile(
+    #[case] decks: usize,
+    #[case] kinds: &str,
+    #[case] seated: &[(usize, bool)],
+) {
+    let tables = record::of_kinds(&blank(decks), &lists::kinds(kinds).unwrap(), 301);
+    let sizes: Vec<(usize, bool)> = tables
+        .iter()
+        .map(|table| (table.decks.len(), table.house.teams.is_some()))
+        .collect();
+    assert_eq!(sizes, seated);
+    assert_eq!(tables[0].number, 301);
+    let mut pile: Vec<&String> = Vec::new();
+    for deck in tables.iter().flat_map(|table| &table.decks) {
+        if pile.len() == decks {
+            pile.clear();
+        }
+        assert!(!pile.contains(&&deck.name) || decks < 4, "{}", deck.name);
+        pile.push(&deck.name);
+    }
+}
+
+#[rstest]
+#[case("team*2")]
+#[case("pod*many")]
+fn a_kind_no_table_has_is_refused(#[case] kinds: &str) {
+    assert!(lists::kinds(kinds).is_err());
+}
+
 #[rstest]
 #[case::two_at_a_table_of_four(2, 4, 3, &[2, 2, 2])]
 #[case::one_deck(1, 4, 2, &[1, 1])]
@@ -363,15 +408,7 @@ fn every_deck_plays_before_one_plays_again(
     #[case] count: usize,
     #[case] seated: &[usize],
 ) {
-    let decks: Vec<Deck> = (0..decks)
-        .map(|at| Deck {
-            name: at.to_string(),
-            commanders: Vec::new(),
-            cards: Vec::new(),
-            replaced: Vec::new(),
-            notes: Vec::new(),
-        })
-        .collect();
+    let decks = blank(decks);
     let tables = lists::tables(&decks, seats, count);
     let sizes: Vec<usize> = tables.iter().map(Vec::len).collect();
     assert_eq!(sizes, seated);

@@ -453,8 +453,12 @@ impl<S: EventStore> GameActor<S> {
             .into_iter()
             .filter_map(|seat| running.deck_pictures(seat).map(|message| (seat, message)))
             .collect();
+        let seen = self.cards_seen();
         for (seat, message) in told {
             self.seats.send(seat, message);
+            if let Some(seen) = &seen {
+                self.seats.send(seat, seen.clone());
+            }
         }
     }
 

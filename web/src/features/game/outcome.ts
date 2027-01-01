@@ -1,6 +1,6 @@
 /** Words for how a game ended: the headline for this seat, and what happened to each player. */
 import { shortCard } from '@/lib/shortCard'
-import { memberNames, teamLabel, teamMembers, teamOf, winningSeats } from '@/lib/teams'
+import { memberNames, teamLabel, teamMembers, teamName, teamOf, winningSeats } from '@/lib/teams'
 import type { Fall, GameResult, LossReason, PlayerId, PlayerView, Teams } from '@/protocol/generated'
 import { loopDrawLine as loopDrawText } from '@/features/table/loopText'
 import { sentenceCase, speak, VIEWER, voiced } from '@/features/table/speech'
@@ -136,6 +136,36 @@ const lossOf = (player: PlayerView, name: Names): string =>
   player.lost === null ? '' : describeLoss(player.lost, player.fall, { seat: player.seat, name })
 
 /**
+ * The losses as sentences without a full stop. A team that shares its life falls once, however many players it has: it
+ * is named as a whole, with the fall of the member whose loss says how. One player's concession takes both out
+ * (CR 810.8a) and the view does not say whose it was.
+ */
+function lossLines(
+  lost: readonly PlayerView[],
+  me: PlayerId | null,
+  teams: Teams | null | undefined,
+  name: Names,
+): string[] {
+  const told = voiced(name, me)
+  const fallen = new Set<number>()
+  return lost.flatMap((player) => {
+    const team = teamOf(teams, player.seat)
+    const members = lost.filter(({ seat }) => teamOf(teams, seat) === team)
+    const whole =
+      team !== null &&
+      teams?.mode === 'two_headed_giant' &&
+      members.length > 1 &&
+      members.length === teamMembers(teams, team).length
+    if (!whole) return [speak(`${told(player.seat)} ${lossOf(player, told)}`)]
+    if (fallen.has(team)) return []
+    fallen.add(team)
+    const teller = members.find(({ fall }) => fall !== undefined) ?? player
+    const who = teamOf(teams, me ?? -1) === team ? 'Your team' : teamName(teams, team, name)
+    return [`${who} ${speak(lossOf(teller, told))}`]
+  })
+}
+
+/**
  * Headline and detail of a finished game for the seat `me`; `players` may be empty when no view ever arrived. A team's
  * win names the team and its players, and is "Your team won" for each of them. A draw by a loop that would never end
  * (`loopDraw`, the loop's cards) says so.
@@ -148,11 +178,8 @@ export function describeResult(
   teams?: Teams | null,
   loopDraw?: readonly string[] | null,
 ): Outcome {
-  const told = voiced(name, me)
-  const losses = toldLosses(players, me).map((player) =>
-    speak(`${told(player.seat)} ${lossOf(player, told)}`),
-  )
-  const how = sentence(losses)
+  const lostNow = toldLosses(players, me)
+  const how = sentence(lossLines(lostNow, me, teams, name))
   if (result === 'Draw' && loopDraw != null)
     return { headline: 'The game is a draw', detail: `${loopDrawText(loopDraw)}.` }
   if (result === 'Draw') return { headline: 'The game is a draw', detail: how ?? 'Nobody won.' }

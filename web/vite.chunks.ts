@@ -23,13 +23,16 @@ const LATER = /\/src\/features\/table\/laterParts\.ts$/
 /** What starts a quick game, which every page with a deck loads whole. */
 const QUICK_PLAY = /\/src\/features\/quickplay\//
 
+/** What only the pages of the dev server run: a build leaves their code out, though the route files still name it. */
+const DEV_ONLY = /\/src\/features\/[^?]*(?:\/dev\/|\/devSearch\.ts)/
+
 /** Every module that loads when `roots` do; with `later`, also what they load on demand. */
 function loadedWith(roots: readonly string[], context: Context, later = false): Set<string> {
   const found = new Set(roots)
   // A set visits what is added while it is walked.
   for (const id of found) {
     const module = context.getModuleInfo(id)
-    for (const next of module?.importedIds ?? []) found.add(next)
+    for (const next of module?.importedIds ?? []) if (!DEV_ONLY.test(next)) found.add(next)
     if (later) for (const next of module?.dynamicallyImportedIds ?? []) found.add(next)
   }
   return found

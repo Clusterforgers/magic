@@ -1,19 +1,22 @@
-//! Goal: each seat is told the pictures of its own deck as the game starts and again when it reconnects, a spectator only the public ones, and no message to a seat names a card of another seat's hidden deck; under the open-deck house rule every seat and spectator is told every list whole.
+//! Goal: each seat is told the pictures of its own deck as the game starts and again when it reconnects, a spectator only the public ones, and no message to a seat names a card of another seat's hidden deck; at a table with open deck lists every seat and spectator is told every list whole, and as the game goes on each is told the same cards everybody has seen of them, whole again when it reconnects.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use crate::common;
 
-use common::{Client, game_id, roomy, table_setup};
+use common::{Client, game_id, roomy, start_table, table_setup};
 use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_engine::GameSetup;
 use mtg_protocol::{ClientMessage, ServerMessage};
 use mtg_server::{GameHandle, MemoryStore, spawn_game_with};
+use mtg_testkit::RandomBot;
 
-/// The fuzz table with every library card pictured as `s<seat>-<index>`.
+/// The fuzz table with hidden lists and every library card pictured as `s<seat>-<index>`.
 fn pictured(players: usize) -> GameSetup {
     let mut setup = table_setup(players, 3);
+    setup.house_rules.open_decks = Some(false);
     for (at, seat) in setup.players.iter_mut().enumerate() {
         for (index, card) in seat.library.iter_mut().enumerate() {
             let mut def: CardDefinition = (**card).clone();
@@ -126,17 +129,19 @@ fn whole_seats(messages: &[ServerMessage]) -> Vec<usize> {
 }
 
 #[rstest::rstest]
-#[case::hidden(false, &[0], &[1])]
-#[case::open_decks(true, &[0, 1], &[0, 1])]
+#[case::hidden(Some(false), &[0], &[1])]
+#[case::open(Some(true), &[0, 1], &[0, 1])]
+#[case::nothing_said(None, &[0, 1], &[0, 1])]
 #[tokio::test]
 async fn each_seat_looks_through_the_lists_the_table_makes_public(
-    #[case] open: bool,
+    #[case] rule: Option<bool>,
     #[case] seat_0: &[usize],
     #[case] seat_1: &[usize],
 ) {
     let expected = [seat_0, seat_1];
+    let open = rule.unwrap_or(true);
     let mut setup = pictured(2);
-    setup.house_rules.open_decks = Some(open);
+    setup.house_rules.open_decks = rule;
     let handle = spawn_game_with(game_id(32), setup, MemoryStore::new(), roomy()).unwrap();
     let mut clients = vec![
         Client::join(&handle, 0).await,
@@ -157,4 +162,76 @@ async fn each_seat_looks_through_the_lists_the_table_makes_public(
     let mut inbox = handle.watch().await.unwrap();
     let messages: Vec<_> = std::iter::from_fn(|| inbox.try_recv().ok()).collect();
     assert_eq!(names_seat(&messages, 0) && names_seat(&messages, 1), open);
+}
+
+#[tokio::test]
+async fn decks_without_pictures_are_listed_by_name() {
+    let handle =
+        spawn_game_with(game_id(34), table_setup(2, 3), MemoryStore::new(), roomy()).unwrap();
+    start_table(&handle, 2).await;
+    let mut again = Client::join(&handle, 1).await;
+    let mut watching = handle.watch().await.unwrap();
+    let watched: Vec<_> = std::iter::from_fn(|| watching.try_recv().ok()).collect();
+    assert_eq!(whole_seats(&watched), [0, 1]);
+    assert_eq!(whole_seats(&again.drain_all()), [0, 1]);
+}
+
+/// The marks a client that heard `messages` shows: the count of each line, by its picture.
+fn marked(messages: &[ServerMessage]) -> BTreeMap<(usize, String), u32> {
+    let mut marks = BTreeMap::new();
+    for message in messages {
+        match message {
+            ServerMessage::DeckPictures { .. } => marks.clear(),
+            ServerMessage::CardsSeen { cards } => {
+                for card in cards {
+                    let id = card.identity.clone().unwrap().oracle_id;
+                    marks.insert((card.seat.index(), id), card.count);
+                }
+            }
+            _ => {}
+        }
+    }
+    marks
+}
+
+#[tokio::test]
+async fn everybody_is_told_the_same_cards_everybody_has_seen() {
+    let mut setup = pictured(2);
+    setup.house_rules.open_decks = None;
+    let handle = spawn_game_with(game_id(33), setup, MemoryStore::new(), roomy()).unwrap();
+    let (mut clients, _) = start_table(&handle, 2).await;
+    let mut heard = [Vec::new(), Vec::new()];
+    let mut watching = handle.watch().await.unwrap();
+    // Seeded random bots answer for both seats, for some turns.
+    let mut brains = [RandomBot::new(5, 0), RandomBot::new(5, 1)];
+    for _ in 0..400 {
+        for (at, client) in clients.iter_mut().enumerate() {
+            for message in client.drain_all() {
+                if let ServerMessage::Decision { id, decision, .. } = &message {
+                    let answer = brains[at].choose(decision);
+                    let answer = ClientMessage::Answer {
+                        decision: *id,
+                        answer,
+                    };
+                    handle.send(client.seat, answer).await.unwrap();
+                }
+                heard[at].push(message);
+            }
+        }
+        handle.status().await.unwrap();
+    }
+    let watched: Vec<_> = std::iter::from_fn(|| watching.try_recv().ok()).collect();
+    for (at, client) in clients.iter_mut().enumerate() {
+        heard[at].extend(client.drain_all());
+    }
+    let marks = marked(&heard[0]);
+    assert!(marks.len() > 3, "only {marks:?}");
+    assert_eq!(marked(&heard[1]), marks);
+    assert_eq!(marked(&watched), marks);
+
+    let mut again = Client::join(&handle, 0).await;
+    assert_eq!(marked(&again.drain_all()), marks);
+    let mut late = handle.watch().await.unwrap();
+    let late: Vec<_> = std::iter::from_fn(|| late.try_recv().ok()).collect();
+    assert_eq!(marked(&late), marks);
 }

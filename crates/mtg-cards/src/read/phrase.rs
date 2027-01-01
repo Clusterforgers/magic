@@ -1,6 +1,7 @@
 //! Noun phrases of the rules: who, which objects, how many, under what condition, for how long.
 
-use super::{generic, parts};
+use super::{generic, more, parts, written};
+use crate::compile::{every_zone, yours_in_every_zone};
 use crate::modify::Duration;
 use crate::refs::{Bounds, Pred, Ref, Selector, TargetSet, TargetSpec, Targetable, ZoneKind};
 use crate::trigger::TriggerPattern;
@@ -12,7 +13,7 @@ pub(super) struct Ctx<'a> {
     /// The ability's target specifications.
     pub targets: &'a [TargetSpec],
     /// Whether the rules object is a spell as this is done, not a permanent.
-    spell: bool,
+    pub spell: bool,
     /// Whether what triggered the ability is a player ("that player").
     by_player: bool,
     /// How deep the phrases of targets nest, which stops a target that names itself.
@@ -119,7 +120,7 @@ pub(super) fn who(ctx: &Ctx, reference: &Ref) -> String {
         Ref::Monarch => "the monarch".to_owned(),
         Ref::Spotlit => "the hero in the spotlight".to_owned(),
         Ref::Chosen => "the chosen object".to_owned(),
-        Ref::Promised => "the promised object".to_owned(),
+        Ref::Promised => "the opponent you promised a gift".to_owned(),
         Ref::R4700OtherChosen => "the other chosen player".to_owned(),
         Ref::R110Seat(seat) => format!("the player in seat {seat}"),
         Ref::R6112FixedPlayer(inner) => who(ctx, inner),
@@ -233,11 +234,22 @@ pub(super) fn whose(ctx: &Ctx, reference: &Ref) -> String {
     }
 }
 
-/// The target the n-th specification asks for, "target 1" when the ability has no such specification.
+/// What a target is called where nothing says what it is: "the target", "the second target".
+pub fn nth_target(index: u8) -> String {
+    match index {
+        0 => "the target".to_owned(),
+        1 => "the second target".to_owned(),
+        2 => "the third target".to_owned(),
+        _ => format!("target {}", u16::from(index) + 1),
+    }
+}
+
+/// The target the n-th specification asks for, "the target" when the ability has no such specification.
 fn target(ctx: &Ctx, index: u8) -> String {
     match ctx.targets.get(usize::from(index)) {
         Some(spec) if ctx.depth < 3 => spec_text(&ctx.deeper(), spec),
-        _ => format!("target {}", u16::from(index) + 1),
+        // A delayed ability names the targets of the one that set it up, which it doesn't hold.
+        _ => nth_target(index),
     }
 }
 
@@ -379,12 +391,18 @@ enum Part {
 
 /// A selector as a noun phrase: "tapped creature you control".
 pub(super) fn selector(ctx: &Ctx, objects: &Selector) -> String {
-    noun_phrase(ctx, objects, false, default_noun(objects))
+    written::settle(
+        noun_phrase(ctx, objects, false, default_noun(objects)),
+        || written::selector(ctx, objects, false),
+    )
 }
 
 /// A selector as a plural noun phrase: "tapped creatures you control".
 pub(super) fn selectors(ctx: &Ctx, objects: &Selector) -> String {
-    noun_phrase(ctx, objects, true, default_noun(objects))
+    written::settle(
+        noun_phrase(ctx, objects, true, default_noun(objects)),
+        || written::selector(ctx, objects, true),
+    )
 }
 
 /// A selector of the source of damage as a noun phrase: a selector that names no kind of object is any source, a spell
@@ -433,9 +451,35 @@ pub(super) fn named_kind(ctx: &Ctx, objects: &Selector, kind: &str, plural: bool
         .join(" ")
 }
 
+/// The parts of a selector over every zone: "you control, and those you own that aren't on the battlefield".
+fn in_every_zone(ctx: &Ctx, objects: &Selector) -> Vec<Part> {
+    let [yours, elsewhere] = yours_in_every_zone();
+    let mut said = Vec::new();
+    let mut owned = false;
+    for pred in &objects.0 {
+        if *pred == yours || *pred == Pred::ControlledBy(Ref::You) {
+            owned = true;
+        } else if *pred != elsewhere && !every_zone(pred) {
+            said.push(part(ctx, pred));
+        }
+    }
+    said.push(Part::After(
+        if owned {
+            "you control, and those you own that aren't on the battlefield"
+        } else {
+            "in every zone"
+        }
+        .to_owned(),
+    ));
+    said
+}
+
 /// The parts of a selector in its order, a hand, library or graveyard and its owner as one: "in your library", "in
 /// target player's hand".
 fn placed(ctx: &Ctx, objects: &Selector) -> Vec<Part> {
+    if objects.0.iter().any(every_zone) {
+        return in_every_zone(ctx, objects);
+    }
     let zone = objects.0.iter().find_map(|pred| match pred {
         Pred::In(ZoneKind::Hand) => Some("hand"),
         Pred::In(ZoneKind::Library) => Some("library"),
@@ -489,7 +533,13 @@ fn default_noun(objects: &Selector) -> &'static str {
         .0
         .iter()
         .any(|pred| matches!(pred, Pred::In(zone) if *zone != ZoneKind::Battlefield));
-    if elsewhere { "card" } else { "permanent" }
+    if elsewhere {
+        "card"
+    } else if names_objects(objects) {
+        "one"
+    } else {
+        "permanent"
+    }
 }
 
 /// A selector as a noun phrase, in the singular or the plural.
@@ -541,6 +591,10 @@ fn part(ctx: &Ctx, pred: &Pred) -> Part {
     match pred {
         Pred::This => Part::Kind(source_noun(ctx).to_owned()),
         Pred::Other => Part::Before("other".to_owned()),
+        Pred::Is(of @ (Ref::Bound(_) | Ref::Remembered { .. })) => {
+            Part::After(format!("among {}", who(ctx, of)))
+        }
+        Pred::Is(of @ Ref::Attached) => Part::After(format!("that is {}", who(ctx, of))),
         Pred::Is(reference) => Part::Kind(who(ctx, reference)),
         Pred::Type(card_type) => Part::Type(lower(card_type)),
         Pred::Supertype(supertype) => Part::Before(lower(supertype)),
@@ -581,18 +635,16 @@ fn part(ctx: &Ctx, pred: &Pred) -> Part {
         Pred::HasAnyCounter => Part::After("with a counter".to_owned()),
         Pred::SingleTarget => Part::After("with a single target".to_owned()),
         Pred::Targeting(what) => Part::After(format!("that targets {}", selector(ctx, what))),
-        Pred::ChosenAs(name) => Part::After(format!("with the chosen \u{201c}{name}\u{201d}")),
+        Pred::ChosenAs(name) => Part::After(format!("with \u{201c}{name}\u{201d}")),
         Pred::TopOfLibrary => Part::After("on top of that library".to_owned()),
         Pred::Named(name) => Part::After(format!("named {name}")),
         Pred::OriginallyPrintedIn(set) => Part::After(format!(
             "with a name originally printed in the {} expansion",
             set.title()
         )),
-        Pred::Compare { stat, op, to } => Part::After(format!(
-            "with {} {}",
-            stat_text(*stat),
-            limit(*op, &amount(ctx, to))
-        )),
+        Pred::Compare { stat, op, to } => {
+            Part::After(format!("with {}", compared(ctx, *stat, *op, to)))
+        }
         Pred::SharesName(of) => Part::After(format!("with the same name as {}", who(ctx, of))),
         Pred::AttackingPlayerOrPlaneswalker(Ref::You) => {
             Part::After("attacking you or a planeswalker you control".to_owned())
@@ -611,7 +663,9 @@ fn part(ctx: &Ctx, pred: &Pred) -> Part {
                 .collect::<Vec<_>>()
                 .join(" or "),
         ),
-        other => Part::After(generic::node(ctx, other)),
+        other => {
+            Part::After(more::quality(ctx, other).unwrap_or_else(|| generic::node(ctx, other)))
+        }
     }
 }
 
@@ -660,7 +714,7 @@ pub(super) fn zone_text(zone: ZoneKind) -> &'static str {
 }
 
 /// A kind of counter as words.
-pub(super) fn counter_text(counter: &CounterKind) -> String {
+pub(crate) fn counter_text(counter: &CounterKind) -> String {
     match counter {
         CounterKind::PlusOnePlusOne => "+1/+1".to_owned(),
         CounterKind::MinusOneMinusOne => "-1/-1".to_owned(),
@@ -707,6 +761,11 @@ fn stat_text(stat: StatKind) -> &'static str {
     }
 }
 
+/// "mana value 4 or less": a characteristic within a bound.
+pub(super) fn compared(ctx: &Ctx, stat: StatKind, op: Cmp, to: &Amount) -> String {
+    format!("{} {}", stat_text(stat), limit(op, &amount(ctx, to)))
+}
+
 /// "2 or less", "at most the number of Islands you control": a bound on a value, as a selector says it.
 fn limit(op: Cmp, right: &str) -> String {
     let counted = right.contains(' ');
@@ -724,7 +783,7 @@ fn limit(op: Cmp, right: &str) -> String {
 }
 
 /// "is at least 3": a comparison with its right side.
-fn comparison(op: Cmp, right: &str) -> String {
+pub(super) fn comparison(op: Cmp, right: &str) -> String {
     let word = match op {
         Cmp::Eq => "is",
         Cmp::Ne => "is not",
@@ -738,6 +797,11 @@ fn comparison(op: Cmp, right: &str) -> String {
 
 /// An amount as words: a number, X, or what it counts.
 pub(super) fn amount(ctx: &Ctx, value: &Amount) -> String {
+    written::settle(amount_typed(ctx, value), || written::amount(ctx, value))
+}
+
+/// [`amount`] in the words of the sheet alone.
+fn amount_typed(ctx: &Ctx, value: &Amount) -> String {
     match value {
         Amount::Fixed(number) => number.to_string(),
         Amount::X => "X".to_owned(),
@@ -807,7 +871,7 @@ pub(super) fn amount(ctx: &Ctx, value: &Amount) -> String {
             "the number of colors in {} commanders' color identity",
             whose(ctx, player)
         ),
-        other => generic::node(ctx, other),
+        other => more::amount(ctx, other).unwrap_or_else(|| generic::node(ctx, other)),
     }
 }
 
@@ -823,8 +887,13 @@ pub(super) fn counted(ctx: &Ctx, count: &Amount, noun: &str) -> String {
 
 /// A condition as words.
 pub(super) fn condition(ctx: &Ctx, cond: &Condition) -> String {
+    written::settle(condition_typed(ctx, cond), || written::condition(ctx, cond))
+}
+
+/// [`condition`] in the words of the sheet alone.
+fn condition_typed(ctx: &Ctx, cond: &Condition) -> String {
     match cond {
-        Condition::Not(inner) => format!("not ({})", condition(ctx, inner)),
+        Condition::Not(inner) => format!("it is not so that {}", condition(ctx, inner)),
         Condition::All(parts) => parts
             .iter()
             .map(|part| condition(ctx, part))
@@ -908,7 +977,7 @@ pub(super) fn condition(ctx: &Ctx, cond: &Condition) -> String {
             "the speed of {} is greater than each other player's speed",
             who(ctx, players)
         ),
-        other => generic::node(ctx, other),
+        other => more::condition(ctx, other).unwrap_or_else(|| generic::node(ctx, other)),
     }
 }
 
@@ -1028,6 +1097,9 @@ pub(super) fn duration(value: &Duration) -> String {
             )
         }
         Duration::R113While(_) => "for as long as its condition holds".to_owned(),
+        Duration::R611WhileOnTop(_) => {
+            "until end of turn, for as long as that card stays on top of its library".to_owned()
+        }
         Duration::R6112bWhileAttached(_) => {
             "for as long as that attachment stays attached to it".to_owned()
         }
@@ -1135,7 +1207,7 @@ mod tests {
     )]
     #[case::life(r#"{"Life":"You"}"#, "your life total")]
     #[case::sum(r#"{"Sum":[{"TargetCount":0},-1]}"#, "the number of targets - 1")]
-    #[case::fallback(r#"{"Devotion":["Black"]}"#, "devotion black")]
+    #[case::fallback(r#"{"Devotion":["Black"]}"#, "your devotion to black")]
     fn amounts_read_as_numbers_or_what_they_count(#[case] json: &str, #[case] shown: &str) {
         let amount_value: Amount = serde_json::from_str(json).unwrap();
         assert_eq!(amount(&Ctx::none(), &amount_value), shown);

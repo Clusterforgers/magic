@@ -309,7 +309,7 @@ export const ASKS = [
     steps: [
       'hand Ravenous Chupacabra',
       PAY,
-      'button Confirm*',
+      'button Confirm order',
       'card Centaur Courser @1',
       'card Grizzly Bears @1',
       'pass',

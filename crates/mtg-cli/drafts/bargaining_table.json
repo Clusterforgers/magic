@@ -9,16 +9,7 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [
-              {
-                "Changed": {
-                  "change": "Increase",
-                  "mana": "{1}",
-                  "per": { "LowestHand": "Opponents" }
-                }
-              },
-              "Tap"
-            ],
+            "cost": [{ "Mana": "{X}" }, "Tap", { "R121XIsPerOpponent": [{ "In": "Hand" }] }],
             "effects": [{ "Draw": {} }]
           }
         }

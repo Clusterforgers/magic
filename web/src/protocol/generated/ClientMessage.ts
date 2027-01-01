@@ -130,7 +130,7 @@ until: YieldUntil, } | { "type": "CancelYield" } | { "type": "TakeBack" } | { "t
 /**
  * True to agree.
  */
-approve: boolean, } | { "type": "GoBack" } | { "type": "GoBackVote", 
+approve: boolean, } | { "type": "GoBack" } | { "type": "TakeBackPass" } | { "type": "GoBackVote", 
 /**
  * True to agree.
  */

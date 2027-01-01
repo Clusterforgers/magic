@@ -37,6 +37,24 @@ export function opponentsFirst<T extends { Player: PlayerId }>(
   return players.toSorted((a, b) => place(a) - place(b))
 }
 
+/**
+ * The seats in the order their permanents stand among the targets of what `harms` them: as `opponentsFirst`. Any other
+ * question names none, so its targets keep the order the game gave them.
+ */
+export function likelySeats(
+  harms: boolean,
+  seats: Iterable<PlayerId>,
+  self: PlayerId | null,
+  allies: readonly PlayerId[],
+): PlayerId[] {
+  if (!harms) return []
+  return opponentsFirst(
+    [...new Set(seats)].map((Player) => ({ Player })),
+    self,
+    allies,
+  ).map(({ Player }) => Player)
+}
+
 /** How many targets are asked for: "1 target", "2 targets", "up to 2 targets", "1 to 3 targets". */
 export function boundsWords(min: number, max: number): string {
   if (min === max) return countOf(max, 'target')

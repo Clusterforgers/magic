@@ -68,6 +68,10 @@ export function lifeHolder(teams: Teams | null | undefined, seat: number): numbe
   return team === null ? seat : (teamMembers(teams, team)[0] ?? seat)
 }
 
+/** The teammate whose life is also `seat`'s in Two-Headed Giant, else `seat` itself. */
+export const lifeSharer = (teams: Teams | null | undefined, seat: number): number =>
+  teams?.mode === 'two_headed_giant' ? (teammates(teams, seat)[0] ?? seat) : seat
+
 /** How many teams the table has: one more than the highest team number. */
 export const teamCount = (teams: Teams | null | undefined): number =>
   teams == null || teams.seats.length === 0 ? 0 : Math.max(...teams.seats) + 1

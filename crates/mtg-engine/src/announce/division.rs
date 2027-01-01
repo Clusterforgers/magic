@@ -15,7 +15,6 @@ use crate::choose::{Choices, DivideOptions, SharedAmount, Target, TargetOptions}
 use crate::damage::lethal_for_excess;
 use crate::decision::DecisionKind;
 use crate::keywords::has_keyword;
-use crate::object::{GameObject, ObjectRef};
 use crate::resolve::Scope;
 
 pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
@@ -127,14 +126,7 @@ pub(super) fn amount(ctx: &Ctx<'_>, choices: &Choices, spec: &TargetSpec) -> Opt
 
 /// The amount to divide, worked out with what has been announced so far (X may be part of it).
 fn total_of(ctx: &Ctx<'_>, choices: &Choices, divide: &Amount) -> Option<u32> {
-    let origin = ctx.state.object(ctx.source).map_or(
-        ObjectRef {
-            id: ctx.source,
-            counter: 0,
-        },
-        GameObject::reference,
-    );
-    let mut scope = Scope::announcing(ctx.state, ctx.player, origin);
+    let mut scope = Scope::of_source(ctx.state, ctx.player, ctx.source, ctx.cause());
     scope.choices = choices;
     u32::try_from(scope.amount(divide).ok()?).ok()
 }

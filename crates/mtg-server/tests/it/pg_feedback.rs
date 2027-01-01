@@ -787,7 +787,7 @@ async fn a_role_with_the_views_alone_reads_no_table_and_writes_nothing(pool: PgP
         ("UPDATE feedback_review SET review = 'friends'", false),
     ] {
         // Rolled back, so the role never outlives the test.
-        let mut tx = w.pool.begin().await.unwrap();
+        let mut tx = mtg_db::begin(&w.pool).await.unwrap();
         for setup in [
             "CREATE ROLE feedback_test_reader NOLOGIN",
             "GRANT SELECT ON feedback_planned, feedback_new TO feedback_test_reader",

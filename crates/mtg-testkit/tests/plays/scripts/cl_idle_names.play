@@ -1,0 +1,91 @@
+=== 603.10a, 608.2h: a dies trigger divides as many counters as the creature had (Quirion Beastcaller)
+players 2
+bf 0 Quirion Beastcaller !p3; Grizzly Bears; Hill Giant; Swamp*3
+hand 0 Murder
+do
+cast Murder > Quirion Beastcaller
+settle
+target Grizzly Bears; Hill Giant
+divide Grizzly Bears=2; Hill Giant=1
+settle
+pt Grizzly Bears 4/4
+pt Hill Giant 4/4
+=== the same for the power it had, grown by its counters (Orca, Siege Demon)
+players 2
+bf 0 Orca, Siege Demon !p3; Swamp*3
+bf 1 Craw Wurm; Hill Giant
+hand 0 Murder
+do
+cast Murder > Orca, Siege Demon
+settle
+target Craw Wurm; Hill Giant
+divide Craw Wurm=5; Hill Giant=3
+settle
+count 1 Craw Wurm 0
+count 1 Hill Giant 0
+=== "you may sacrifice it": the creature that dealt the damage pays (Ogre-Head Helm)
+players 2
+bf 0 Ogre-Head Helm !a0.1; Hill Giant; Craw Wurm
+hand 0 Opt; Opt
+lib 0 Forest*6
+do
+until Att
+attack Hill Giant>1
+settle
+until Dmg
+settle
+y
+settle
+count 0 Hill Giant 0
+count 0 Ogre-Head Helm 1
+count 0 Craw Wurm 1
+size hand 0 3
+=== 400.7e, 400.7j: a dead card exiled by its own trigger's price comes back (Lamplight Phoenix)
+players 2
+bf 0 Lamplight Phoenix; Swamp*3
+hand 0 Murder
+gy 0 Craw Wurm; Hill Giant
+do
+cast Murder > Lamplight Phoenix
+settle
+y
+settle
+cards Craw Wurm
+settle
+count 0 Lamplight Phoenix 1
+=== it needs the evidence, and its own card is none
+players 2
+bf 0 Lamplight Phoenix; Swamp*3
+hand 0 Murder
+do
+cast Murder > Lamplight Phoenix
+settle
+refuse y
+=== 603.12: a trigger that waits for a roll reads its result, a six here (Slight Malfunction)
+players 2
+seed 3
+bf 0 Mountain*4
+bf 1 Memnite; Memnite; Grizzly Bears
+hand 0 Slight Malfunction
+do
+cast Slight Malfunction
+mode 1
+settle
+target Memnite; Grizzly Bears
+settle
+count 1 Memnite 1
+damaged Grizzly Bears 1
+=== the result, not the damage dealt, bounds the total (Ancient Brass Dragon)
+players 2
+seed 2
+bf 0 Ancient Brass Dragon
+gy 1 Craw Wurm; Colossal Dreadmaw
+do
+until Att
+attack Ancient Brass Dragon>1
+until Dmg
+settle
+target Craw Wurm; Colossal Dreadmaw
+settle
+count 0 Craw Wurm 1
+count 0 Colossal Dreadmaw 1

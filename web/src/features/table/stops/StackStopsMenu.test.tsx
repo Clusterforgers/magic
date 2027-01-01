@@ -1,4 +1,4 @@
-// Goal: the stack stops button sits in the auto-pass group in every layout, names and shows the level the server holds, its menu offers the three levels with what each does and asks the server for the one picked with every other auto choice kept, and it moves only when the server answers; a level is kept across a reload and sent at Welcome.
+// Goal: the stack stops button sits in the auto-pass group in every layout, names and shows the level the server holds, its menu offers the four levels, the first held by a player who set nothing, with what each does and asks the server for the one picked with every other auto choice kept, and it moves only when the server answers; a level is kept across a reload and sent at Welcome.
 import { act, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AutoChoices, StackStops } from '@/protocol/generated'
@@ -9,7 +9,7 @@ import { renderTableWithStops } from '@/test-utils/stopsPanel'
 import { STACK_STOPS_WORDS } from './stackStops'
 
 const OFF: AutoChoices = { order_triggers: false, assign_damage: false, smart_stops: false }
-const LEVELS: StackStops[] = ['All', 'Opponents', 'Aimed']
+const LEVELS: StackStops[] = ['All', 'Answerable', 'Opponents', 'Aimed']
 
 async function renderMenu(
   auto: AutoChoices,
@@ -39,7 +39,8 @@ describe('the stack stops button', () => {
 
   it.each(LEVELS)('names and marks the level %s the server holds', async (level) => {
     const { button } = await renderMenu(withStackStops(OFF, level))
-    expect(button()).toHaveAccessibleName(`Stack stops: ${STACK_STOPS_WORDS[level].label.toLowerCase()}`)
+    const [first = '', ...rest] = STACK_STOPS_WORDS[level].label
+    expect(button()).toHaveAccessibleName(`Stack stops: ${first.toLowerCase()}${rest.join('')}`)
     expect(button()).toHaveAttribute('data-level', level)
   })
 
@@ -96,6 +97,9 @@ describe('the stack stops level', () => {
     ['Opponents', 'All', true],
     ['Aimed', 'All', true],
     ['Aimed', 'Opponents', true],
+    ['Answerable', 'All', true],
+    ['All', 'Answerable', true],
+    ['Answerable', 'Answerable', false],
     ['All', 'Aimed', true],
     ['Aimed', 'Aimed', false],
     ['All', 'All', false],

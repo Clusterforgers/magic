@@ -10,6 +10,8 @@ use mtg_cards::effect::Effect;
 use mtg_cards::refs::{Pred, Ref, Selector, Targetable, ZoneKind};
 use mtg_cards::value::{Amount, Cmp, Condition};
 use mtg_core::card::CardType;
+use mtg_engine::choose::TargetChoice;
+use mtg_engine::decision::Answer;
 use mtg_engine::events::ResolutionOutcome;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -321,8 +323,7 @@ fn a_trigger_with_a_target_that_cannot_be_met_is_removed_and_the_game_goes_on()
 }
 
 #[test]
-fn choosing_no_target_removes_a_trigger_and_a_spell_may_still_be_taken_back()
--> Result<(), ScriptError> {
+fn only_the_clock_removes_a_trigger_that_has_a_target() -> Result<(), ScriptError> {
     let raider = creature_with(
         "Raider",
         vec![aimed_at(
@@ -337,6 +338,12 @@ fn choosing_no_target_removes_a_trigger_and_a_spell_may_still_be_taken_back()
     // The trigger cannot be backed out of with a cancel.
     let refused = driver.cancel_targets();
     assert!(refused.is_err(), "a trigger is not cancelled like a cast");
+    // Nor does its player take it off the stack while a target is legal, alone or among answers given as one (CR 603.3d).
+    let none = Answer::ChooseTargets(TargetChoice::Remove);
+    for refused in [none.clone(), Answer::AsOne(vec![none])] {
+        assert!(driver.answer(refused).is_err());
+    }
+    // The table does it for a seat whose time ran out.
     let events = driver.remove_trigger()?;
     assert!(
         events

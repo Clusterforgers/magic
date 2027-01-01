@@ -8,3 +8,10 @@ export function bankText(bank: number, spent: boolean): string {
   const held = `${timeoutsText(bank)} left`
   return spent ? `Timeout used, ${held}` : held
 }
+
+/** What a timeout is, what happens without one and how a seat earns one, a sentence each. */
+export const TIMEOUT_WORDS: readonly string[] = [
+  'A timeout is more time: when the clock runs out, one is spent and the clock goes on.',
+  'With none left, the table answers for the player.',
+  'Three own turns in a row in time earn one, up to three.',
+]

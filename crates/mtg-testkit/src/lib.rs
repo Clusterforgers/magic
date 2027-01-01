@@ -102,6 +102,7 @@ pub mod pair_cards;
 pub mod part_cards;
 pub mod party_cards;
 pub mod pay_cards;
+pub mod pilot_decks;
 pub mod player_keyword_cards;
 pub mod playout_boards;
 pub mod prepare_cards;

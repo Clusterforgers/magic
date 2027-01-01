@@ -182,6 +182,18 @@ fn becomes_late(first: &Value, second: &Value) -> bool {
             })
 }
 
+/// A card attached right after it came onto the battlefield.
+fn attached_late(first: &Value, second: &Value) -> bool {
+    first.pointer("/Move/to/Battlefield").is_some() && second.get("Attach").is_some()
+}
+
+/// The top cards of a player's library looked at by the controller, for that player to choose from.
+fn looks_for_another(first: &Value, second: &Value) -> bool {
+    first
+        .pointer("/LookAtTop/who")
+        .is_some_and(|who| second.pointer("/Choose/who") == Some(who))
+}
+
 /// Counters put on a token right after it was created, or on a card right after it came onto the battlefield, also
 /// behind a condition ("if its mana cost contains {X}, it enters with ...").
 fn counters_late(first: &Value, second: &Value) -> bool {
@@ -359,6 +371,10 @@ fn alone(rules: &Value, found: &mut Vec<String>) {
         }
     };
     report(
+        in_a_row(rules, looks_for_another),
+        "a player chooses among cards the controller looked at: `PlayerLooksAtTop` (CR 701.62a)",
+    );
+    report(
         any(rules, |key, value| {
             key == "If" && total_after_the_choice(value)
         }),
@@ -529,6 +545,10 @@ fn with_the_text(text: &Text, rules: &Value, found: &mut Vec<String>) {
             || text.says("onto/to the battlefield with * counter/counters on it/them"))
             && in_a_row(rules, counters_late),
         "it enters with its counters, it is not given them afterwards (CR 122.6, 614.1c)",
+    );
+    report(
+        text.says("onto/to the battlefield attached to") && in_a_row(rules, attached_late),
+        "it enters attached, it is not attached afterwards: `BattlefieldAttached` (CR 303.4f)",
     );
     report(
         counts_on_the_source(text, rules),

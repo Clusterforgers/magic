@@ -2,6 +2,7 @@
  * The parts of the table that load right behind it (`laterParts.ts`), each drawn where it stands. The table asks for
  * them as it mounts and a page that opens on the table before that, so they are in before a player can press one.
  */
+import { useEffect, useState } from 'react'
 import type { ComponentType } from 'react'
 import { lazyPart } from './lazyPart'
 import type { LazyPart } from './lazyPart'
@@ -63,6 +64,25 @@ export const TOUR = laterPart('TableTour')
 
 /** What a batch brought the turn cues (`turn/feed.ts`), or null while the code that words it is on its way. */
 export const feedNow = (): Parts['feedBetween'] | null => partsNow()?.feedBetween ?? null
+
+/** The second chunk once it is in, for code that words something with it; the caller draws anew as it arrives. */
+export function useParts(): Parts | null {
+  const [parts, setParts] = useState(partsNow)
+  useEffect(() => {
+    if (parts !== null) return undefined
+    let gone = false
+    loadParts().then(
+      (loaded) => {
+        if (!gone) setParts(loaded)
+      },
+      () => undefined,
+    )
+    return () => {
+      gone = true
+    }
+  }, [parts])
+  return parts
+}
 
 /** Loads every part of the second chunk; a load that fails shows where the part is drawn. */
 export function loadLater(): void {

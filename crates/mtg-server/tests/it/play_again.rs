@@ -75,6 +75,24 @@ fn names(info: &Value) -> Vec<&str> {
     seats.iter().map(|s| s["name"].as_str().unwrap()).collect()
 }
 
+/// The rules a quick game is made with stay with its table.
+#[rstest]
+#[case::nothing_said(json!({}), Value::Null)]
+#[case::free_new_hands(json!({ "free_mulligans": 100 }), json!({ "free_mulligans": 100 }))]
+#[case::lists_hidden(json!({ "open_decks": false }), json!({ "open_decks": false }))]
+#[tokio::test]
+async fn the_next_game_has_the_new_hands_and_the_deck_lists_of_the_last(
+    #[case] rules: Value,
+    #[case] kept: Value,
+) {
+    let server = server().await;
+    let (game, tokens) = made(&server, 2, 1, rules).await;
+    finish(&server, &game, 2).await;
+    let table = again(&server, &game, &tokens[0]).await.json();
+    let told = info(&server, table["game"].as_str().unwrap()).await;
+    assert_eq!(told["house_rules"], kept);
+}
+
 #[rstest]
 #[case::two(2, 0)]
 #[case::four(4, 1)]

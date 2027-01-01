@@ -1,0 +1,42 @@
+{
+  "oracle_id": "86fb1fc1-7784-4c94-a80c-21ad87e50fc4",
+  "name": "Viashivan Dragon",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Viashivan Dragon",
+      "oracle_fingerprint": "cdd584c4d4d6b190ebe9b232b11ef727",
+      "abilities": [
+        { "Keyword": "Flying" },
+        {
+          "Activated": {
+            "cost": "{R}",
+            "effects": [
+              {
+                "Continuous": {
+                  "affected": "This",
+                  "mods": [{ "ModifyPT": { "power": 1, "toughness": 0 } }],
+                  "duration": "UntilEndOfTurn"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Activated": {
+            "cost": "{G}",
+            "effects": [
+              {
+                "Continuous": {
+                  "affected": "This",
+                  "mods": [{ "ModifyPT": { "power": 0, "toughness": 1 } }],
+                  "duration": "UntilEndOfTurn"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

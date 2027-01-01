@@ -12,18 +12,13 @@
             "when": { "StepBegins": { "step": "Draw" } },
             "effects": [
               {
-                "Let": {
-                  "as": "n",
-                  "amount": { "Count": [{ "In": "Hand" }, { "OwnedBy": "Triggering" }] }
-                }
-              },
-              {
                 "Move": {
                   "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "Triggering" }] },
-                  "to": { "Library": { "place": "Bottom" } }
+                  "to": { "Library": { "place": "Bottom" } },
+                  "as": "moved"
                 }
               },
-              { "Draw": { "who": "Triggering", "count": { "Bound": "n" } } }
+              { "Draw": { "who": "Triggering", "count": { "Bound": "moved~moved" } } }
             ]
           }
         }

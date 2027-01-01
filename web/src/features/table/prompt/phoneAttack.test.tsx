@@ -20,7 +20,9 @@ async function attack(seats: number) {
       </TableOptionsContext>
     </GameContext>,
   )
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Attack with all' })).toBeInTheDocument())
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Choose all attackers' })).toBeInTheDocument(),
+  )
   const pending = must(store.getState().pending)
   const { kind } = pending.decision
   if (typeof kind === 'string' || !('DeclareAttackers' in kind))
@@ -49,7 +51,7 @@ describe('whom to attack', () => {
     await user.click(must(choices().at(-1)))
     expect(chosen().at(-1)).toBe(true)
     expect(chosen().filter(Boolean)).toHaveLength(1)
-    await user.click(screen.getByRole('button', { name: 'Attack with all' }))
+    await user.click(screen.getByRole('button', { name: 'Choose all attackers' }))
     // The buttons take no press for a moment after the attack fills.
     await waitFor(async () => {
       await user.click(screen.getByRole('button', { name: 'Confirm attack' }))

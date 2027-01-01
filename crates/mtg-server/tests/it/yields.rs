@@ -211,11 +211,13 @@ fn shape(message: &ServerMessage) -> String {
         ServerMessage::Working { .. } => "working".into(),
         ServerMessage::Deciding { .. } => "deciding".into(),
         ServerMessage::Withdrawn { .. } => "withdrawn".into(),
+        ServerMessage::PassHeld { .. } => "pass held".into(),
         ServerMessage::Spectators { .. } => "spectators".into(),
         ServerMessage::Watching { .. } => "watching".into(),
         ServerMessage::HandHidden { .. } => "hand hidden".into(),
         ServerMessage::DecksRevealed { .. } => "decks revealed".into(),
         ServerMessage::DeckPictures { .. } => "deck pictures".into(),
+        ServerMessage::CardsSeen { .. } => "cards seen".into(),
         ServerMessage::TakeBackOffer { .. }
         | ServerMessage::TakeBackAsked { .. }
         | ServerMessage::TakeBackEnded { .. }

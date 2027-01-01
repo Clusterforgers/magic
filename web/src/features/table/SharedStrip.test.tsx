@@ -138,6 +138,11 @@ describe('what it says', () => {
         expect(note()).toHaveAttribute('aria-hidden', 'true')
       }
       table.update((state) => ({ view: { ...must(state.view), priority: { holder: 1, passed: [] } } }))
+      // Another seat holds it: over a stack, which takes the strip's line, the dock says for whom the game waits.
+      expect(note()?.textContent ?? null).toBe(
+        dock ? must(document.querySelector('[data-slot="waiting-line"]')).getAttribute('title') : null,
+      )
+      table.update((state) => ({ view: { ...must(state.view), stack: { count: 0, cards: [] } } }))
       expect(note()).toBeNull()
     },
   )
@@ -155,7 +160,10 @@ describe('what it says', () => {
         return { ...state, objectsById: { ...state.objectsById, [top]: object } }
       },
     })
-    expect(strip().querySelector('[data-slot="chip-says"]')?.textContent ?? null).toBe(says)
+    const drawn = strip().querySelector('[data-slot="chip-says"]')
+    expect(drawn?.textContent ?? null).toBe(says)
+    // The name and the first word stay two words to a speech program.
+    if (says !== null) expect(must(drawn?.closest('button')).textContent).toContain(` ${says}`)
   })
 
   it('has the stack chips', () => {

@@ -161,7 +161,7 @@ impl DeckGroupRepo {
         name: &str,
         max: u32,
     ) -> Result<StoredGroup, CreateGroupError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         lock(&mut tx, owner).await?;
         let held = sqlx::query_scalar!(
             r#"SELECT count(*) AS "count!" FROM deck_groups WHERE owner = $1"#,
@@ -197,7 +197,7 @@ impl DeckGroupRepo {
         id: Uuid,
         change: &GroupChange,
     ) -> Result<Option<StoredGroup>, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         let changed = sqlx::query!(
             "UPDATE deck_groups SET name = COALESCE($3, name), collapsed = COALESCE($4, collapsed)
              WHERE owner = $1 AND id = $2",
@@ -234,7 +234,7 @@ impl DeckGroupRepo {
     /// Puts the groups of `owner` in the order of `ids`, which must name each of them exactly once;
     /// false (nothing changed) otherwise.
     pub async fn reorder(&self, owner: Uuid, ids: &[Uuid]) -> Result<bool, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         lock(&mut tx, owner).await?;
         let mut held = sqlx::query_scalar!("SELECT id FROM deck_groups WHERE owner = $1", owner)
             .fetch_all(&mut *tx)
@@ -265,7 +265,7 @@ impl DeckGroupRepo {
         deck: DeckId,
         group: Uuid,
     ) -> Result<Filing, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         if let Some(refused) = held(&mut tx, owner, deck, group).await? {
             return Ok(refused);
         }
@@ -288,7 +288,7 @@ impl DeckGroupRepo {
         deck: DeckId,
         group: Uuid,
     ) -> Result<Filing, DbError> {
-        let mut tx = self.pool.begin().await?;
+        let mut tx = crate::begin(&self.pool).await?;
         if let Some(refused) = held(&mut tx, owner, deck, group).await? {
             return Ok(refused);
         }

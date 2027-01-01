@@ -250,7 +250,7 @@ async fn the_log_commits_without_waiting_for_the_disk_and_the_connection_keeps_i
 
     store.append(game_id(1), 0, &numbered(2)).await.unwrap();
     store.rewind(game_id(1), 1, &numbered(1)).await.unwrap();
-    let mut plain = single.begin().await.unwrap();
+    let mut plain = mtg_db::begin(&single).await.unwrap();
     sqlx::query("INSERT INTO game_events (game_id, seq, event) VALUES ($1, 0, '{}')")
         .bind(game_id(2).uuid())
         .execute(&mut *plain)

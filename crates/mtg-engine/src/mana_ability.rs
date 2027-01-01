@@ -27,7 +27,7 @@ use mtg_core::mana::ManaType;
 
 use crate::abilities::AbilityRef;
 use crate::ability_reader::{abilities_of, each_ability_of};
-use crate::characteristics::{Characteristics, controller_of_object};
+use crate::characteristics::{Characteristics, characteristics, controller_of_object};
 use crate::choose::CountersOn;
 use crate::error::EngineError;
 use crate::events::{Event, ZoneCause};
@@ -595,13 +595,18 @@ fn rule_mana(
         only.extend(crate::spend::snow_rider(state, id));
         let once = shape.limit.is_some();
         let cost = crate::activation_kind::mana_modified(state, id, shape.mana.clone());
-        // Every use takes others, so what limits the uses is what the cost takes.
+        // Every use takes others or pays from what is left, so what limits the uses is what the cost takes and pays.
+        let lasts = pays
+            .iter()
+            .map(|part| part.uses(&owner))
+            .collect::<Option<Vec<u32>>>()
+            .filter(|uses| uses.len() == shape.pays.len())
+            .map(|uses| uses.into_iter().min());
         let repeat = !tap
             && !sacrifice
             && !shape.exile
             && !once
-            && !takes.is_empty()
-            && shape.pays.is_empty()
+            && lasts.is_some_and(|most| most.is_some() || !takes.is_empty())
             && cost.symbols().is_empty()
             && shape.condition.is_none()
             && shape.times.is_one();
@@ -646,6 +651,7 @@ fn rule_mana(
                         pinned.get(variant).copied().flatten(),
                     ),
                     repeat,
+                    lasts: lasts.flatten().unwrap_or(u32::MAX),
                     priority_only: shape.priority_only,
                     nonland: false,
                     other_use: false,
@@ -710,9 +716,21 @@ fn options_now(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
     let mut found = own_options(state, player);
     found.extend(hand_options(state, player));
     found.extend(r6051_emblem_options(state, player));
+    if state.only_land_mana(player) {
+        found.retain(|option| own_land(state, player, option.source.object));
+    }
     // The replacement comes first: the mana a triggered mana ability adds is not mana the permanent produced (CR 605.1b).
     let found = crate::mana_replace::fold(state, player, found);
     mana_bonus::fold(state, player, found)
+}
+
+/// Whether `id` is a land `player` controls.
+fn own_land(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
+    state.object(id).is_some_and(|object| {
+        object.zone() == Zone::Battlefield
+            && controller_of_object(state, object) == player
+            && characteristics(state, id).is_some_and(|chars| chars.types.contains(CardType::Land))
+    })
 }
 
 /// The mana abilities of the permanents `player` can activate now, each with the mana it makes of its own: what other

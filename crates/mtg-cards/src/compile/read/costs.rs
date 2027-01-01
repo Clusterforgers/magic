@@ -725,6 +725,16 @@ pub fn text(cost: &Cost) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join(", "))
 }
 
+/// [`text`] of an ability that works from `zone`: its source is exiled from there.
+pub fn text_from(cost: &Cost, zone: ZoneKind) -> Option<String> {
+    let place = match zone {
+        ZoneKind::Graveyard => return text(cost),
+        ZoneKind::Hand => "Exile ~ from your hand",
+        _ => "Exile ~",
+    };
+    text(cost).map(|text| text.replace("Exile ~ from your graveyard", place))
+}
+
 #[allow(clippy::too_many_lines)]
 fn item_text(item: &CostItem) -> Option<String> {
     if let Some(text) = super::t20e_payments::t20e_exiled_to_graveyard_text(item) {

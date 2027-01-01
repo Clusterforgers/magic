@@ -183,7 +183,7 @@ export function inactiveNotes(
   return notes
 }
 
-/** Why the whole hand waits, in a few words after "nothing to play": what `IDLE_WORDS` knows of its cards' reasons. */
+/** Why the whole hand waits, in a few words after "no play" or "nothing to play": what `IDLE_WORDS` knows of its cards' reasons. */
 const IDLE_WORDS: readonly (readonly [readonly HandReason[], string])[] = [
   [['Mana'], ': too little mana'],
   [['LandPlayed'], ': land played'],

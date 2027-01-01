@@ -355,6 +355,16 @@ impl ManaPool {
         self.total().saturating_sub(left.total())
     }
 
+    /// The pool without the restricted mana `spend` may not use.
+    pub(crate) fn usable_for(&self, spend: &Spend) -> ManaPool {
+        let barred: Vec<usize> = (0..)
+            .zip(self.restricted())
+            .filter(|(_, unit)| !spend.allows(&unit.only))
+            .map(|(at, _)| at)
+            .collect();
+        self.without_restricted(&barred)
+    }
+
     /// What `spend` may use of the pool: the mana without a restriction and the restricted mana it allows.
     pub(crate) fn floating(&self, spend: &Spend) -> Floating {
         let mut floating = Floating {
@@ -500,10 +510,14 @@ pub struct ManaOption {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Take>>", optional))]
     pub takes: Vec<Take>,
-    /// A payment may use it more than once: it neither taps nor sacrifices its source and costs only what it takes (Cadaverous Bloom, Skirk Prospector), so every use takes others; left out means a payment uses it once.
+    /// A payment may use it more than once: it neither taps nor sacrifices its source and costs only what it takes (Cadaverous Bloom, Skirk Prospector), so every use takes others, or counters, life and energy the payer has more of (Crystalline Crawler); left out means a payment uses it once.
     #[serde(default, skip_serializing_if = "is_false")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub repeat: bool,
+    /// How many uses the counters, the life and the energy its cost asks for last; engine only.
+    #[serde(skip)]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub lasts: u32,
     /// "Activate only as an instant" (Lion's Eye Diamond): offered at priority only, never as a source of a payment; left out
     /// means both.
     #[serde(default, skip_serializing_if = "is_false")]
@@ -608,6 +622,7 @@ impl ManaOption {
             cost: ManaCost::ZERO,
             takes: Vec::new(),
             repeat: false,
+            lasts: 0,
             priority_only: false,
             nonland: false,
             other_use: false,
@@ -2171,6 +2186,7 @@ fn check_expanded(
             match outcome {
                 Ok((made, mut steps)) => {
                     let used = clj3_riders_paid(&mut steps, payment, &sources);
+                    crate::mana_takes::makers_first(&mut steps, &sources);
                     let mut paid = split_spent(made, payment, &sources, &used);
                     paid.steps = steps;
                     return Ok(paid);
@@ -2468,6 +2484,18 @@ mod tests {
         life: i32,
     ) -> Option<Payment> {
         super::auto_payment(cost, pool, sources, life, &Spend::other())
+    }
+
+    /// Mana that may be spent on creature spells alone is at hand for a creature spell and for nothing else.
+    #[test]
+    fn mana_a_payment_may_not_use_is_not_usable() {
+        let only: Vec<SpendOn> =
+            serde_json::from_str(r#"[{"Spell":{"types":["Creature"]}}]"#).unwrap();
+        let mut pool = ManaPool::default();
+        pool.add(ManaType::Red);
+        pool.add_restricted(ManaType::Green, only, ManaLasts::Step);
+        assert_eq!(pool.total(), 2);
+        assert_eq!(pool.usable_for(&Spend::other()).total(), 1);
     }
 
     fn check_payment(
@@ -3391,7 +3419,8 @@ mod tests {
     /// Whether `payment` pays for `cost` according to the independent check and the payer has the life: for one way to
     /// pay the cost, the mana it makes covers it and no part of the payment could be left out.
     /// Whether the sources of `payment` can take what their costs take, found by trying every permanent for every slot:
-    /// none twice and none that another source of the payment makes its mana with.
+    /// none twice and none that another source of the payment makes its mana with, unless that one has only been tapped
+    /// for it and is sacrificed then (CR 601.2g).
     fn takes_hold(payment: &Payment, sources: &[ManaOption]) -> bool {
         fn go(slots: &[Vec<ObjectId>], taken: &mut Vec<ObjectId>) -> bool {
             let Some((first, rest)) = slots.split_first() else {
@@ -3422,9 +3451,18 @@ mod tests {
                     .filter(|id| {
                         // A permanent used several times is there to take only for its last use.
                         let own = option.source.object == *id;
-                        used.iter()
-                            .enumerate()
-                            .all(|(other, o)| o.source.object != *id || (own && other <= at))
+                        let only_tapped = |o: &ManaOption| {
+                            let pays = o.life + o.energy > 0 || o.cost.mana_value() > 0;
+                            !(o.tapless || o.sacrifice || o.exile || pays) && o.takes.is_empty()
+                        };
+                        used.iter().enumerate().all(|(other, o)| {
+                            o.source.object != *id
+                                || if own {
+                                    other <= at
+                                } else {
+                                    take.sacrifice && only_tapped(o)
+                                }
+                        })
                     })
                     .collect();
                 slots.extend(std::iter::repeat_n(from, take.count as usize));
@@ -3853,6 +3891,7 @@ mod tests {
                     };
                     if *again {
                         source.repeat = true;
+                        source.lasts = u32::MAX;
                         source.tapless = true;
                         source.sacrifice = false;
                         source.extra = true;

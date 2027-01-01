@@ -1,4 +1,4 @@
-//! Goal: the table cannot tell a seat with a play from one without by what it is sent or when, at the windows the dwell hides. In two games with the same seed that differ by one card in a hidden hand, an instant the seat can cast against one it cannot afford, an attack that ends the game and a creature spell with the ability that triggers as it enters, the other seat (able to act or idle) is sent the same kinds of message, batches and views, each batch arriving 250 to 700 ms after the one before it on a paused clock, and nothing that depends on the hand (a yield, a stop, an error); a seat that is not stopped for a draw that waits hides it the same way; with the dwell switched off the same comparison finds the difference, and so it does in a seat's own main phase with an empty stack, which the dwell leaves alone. A seat that asks for its next window (a click on an instant while passing) is asked there whether it can act or not, and the table cannot tell that either.
+//! Goal: the table cannot tell a seat with a play from one without by what it is sent or when, at the windows the dwell hides. In two games with the same seed that differ by one card in a hidden hand, an instant the seat can cast against one it cannot afford, an attack that ends the game and a creature spell with the ability that triggers as it enters, the other seat (able to act or idle) is sent the same kinds of message, batches and views, each batch arriving 250 to 700 ms after the one before it on a paused clock, and nothing that depends on the hand (a yield, a stop, an error); a seat that is not stopped for a draw that waits hides it the same way, and so does one with the `Answerable` stack stops that is not stopped at its own spell or ability because nothing it holds is a response; with the dwell switched off the same comparison finds the difference, and so it does in a seat's own main phase with an empty stack, which the dwell leaves alone. A seat that asks for its next window (a click on an instant while passing) is asked there whether it can act or not, and the table cannot tell that either.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -19,7 +19,7 @@ use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{PayChoice, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_engine::{Answer, Decision, DecisionKind, Event, GameSetup};
-use mtg_protocol::{ClientMessage, FullControlMode, ServerMessage};
+use mtg_protocol::{AutoChoices, ClientMessage, FullControlMode, ServerMessage, StackStops};
 use mtg_server::{Dwell, EventStore, GameConfig, MemoryStore, Pace, spawn_game_with};
 use mtg_testkit::cards::{damage, forest, free_creature, gain_life, giant, instant};
 use mtg_testkit::trigger_cards::{aimed_at, creature_with, trigger as ability, when};
@@ -287,7 +287,9 @@ fn dwell_range() -> std::ops::RangeInclusive<u64> {
 // `TakeBackOffer` is about the seat's own last action; the other seats' answers end it the same way in both games.
 // `GoBackOffer` is about the seat's own passes and the events since; other people's passes never change it, so
 // it is the same in both games.
-const MAY_BE_SENT: [&str; 9] = [
+// `DeckPictures` is told as the game starts and as cards are met; `CardsSeen` counts what everybody saw. Neither says
+// where an unseen card is, and `told` holds both to the same words in both games.
+const MAY_BE_SENT: [&str; 11] = [
     "Welcome",
     "Lobby",
     "Events",
@@ -297,6 +299,8 @@ const MAY_BE_SENT: [&str; 9] = [
     "Deciding",
     "TakeBackOffer",
     "GoBackOffer",
+    "DeckPictures",
+    "CardsSeen",
 ];
 
 /// Everything that differs between what the seats that do not hold the card were sent in the two games, and everything
@@ -567,6 +571,131 @@ async fn a_seat_that_is_not_stopped_for_its_waiting_draw_looks_like_one_that_thi
     let without = run(Card::Unaffordable).await;
     assert_eq!(differences(&with_a_play, &without), Vec::<String>::new());
     assert_eq!(asked(&with_a_play).len(), asked(&without).len() + 1);
+}
+
+/// What the caster of [`own_spell_game`] holds beside the spell it casts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Held {
+    /// A free instant that counters a spell.
+    Response,
+    /// A free instant that gains life: a play, and no response to its own spell.
+    Play,
+    /// A card it cannot cast.
+    Nothing,
+}
+
+/// Seat 0 casts, in its first main phase of turn 2, a sorcery that takes the last life of seat 1 or, with `trigger`, a
+/// creature whose ability does so as it enters, and holds `held` and a creature that is castable over an empty stack.
+fn own_spell_game(held: Held, trigger: bool) -> GameSetup {
+    let free = |name: &str, kind, targets, effects| {
+        let card = CardDefinition::new(name)
+            .with_type(kind)
+            .with_mana_cost(ManaCost::default());
+        Arc::new(card.with_rules(Ability::Spell { targets, effects }))
+    };
+    let doom = Effect::LoseLife {
+        who: Ref::Opponents,
+        amount: Amount::Fixed(3),
+    };
+    let spell = if trigger {
+        creature_with("Drifter", vec![ability(when::this_enters(), vec![doom])])
+    } else {
+        free("Doom", CardType::Sorcery, Vec::new(), vec![doom])
+    };
+    let held = match held {
+        Held::Response => {
+            // Under the name of the other cards: deck lists are open, so another name would tell the games apart.
+            let mut pact = (*mtg_testkit::corpus::card("Pact of Negation").unwrap()).clone();
+            pact.name = "Trick".into();
+            Arc::new(pact)
+        }
+        Held::Play => free("Trick", CardType::Instant, Vec::new(), vec![gain_life(3)]),
+        Held::Nothing => trick(Card::Unaffordable),
+    };
+    quiet()
+        .at(2, 0, Step::Main1)
+        .hand(0, [spell, free_creature("Idler", 1, 1), held])
+        .life(1, 3)
+        .setup()
+        .unwrap()
+}
+
+/// A bot that casts its first card over an empty stack, where its creature can be cast as well, and passes over its own
+/// spell or ability.
+fn casting_once(decision: &Decision) -> Answer {
+    match &decision.kind {
+        DecisionKind::Priority(options) if options.castable.len() < 2 => {
+            Answer::Priority(PriorityAction::Pass)
+        }
+        _ => casting(decision),
+    }
+}
+
+/// The games of [`own_spell_game`] with these two hands, the caster with this level of stack stops.
+async fn own_spell_games(
+    hands: [Held; 2],
+    trigger: bool,
+    level: StackStops,
+    dwell: Dwell,
+) -> [Run; 2] {
+    let choices = AutoChoices {
+        stack_stops: level,
+        ..AutoChoices::default()
+    };
+    let requests = [ClientMessage::AutoChoices { choices }];
+    let brains: [fn(&Decision) -> Answer; 2] = [casting_once, passive];
+    let play = |held| {
+        let setup = own_spell_game(held, trigger);
+        play_requesting(setup, 0, dwell, brains, STACK_THINKING_MS, &requests)
+    };
+    [play(hands[0]).await, play(hands[1]).await]
+}
+
+/// How often the holder was asked over its own spell or ability: every priority question but the one it cast at.
+fn asked_over_its_own(run: &Run) -> usize {
+    asked(run).len() - 1
+}
+
+#[rstest]
+#[tokio::test(start_paused = true)]
+async fn the_table_cannot_tell_who_has_no_response_to_an_own_spell_or_ability(
+    #[values(
+        [Held::Response, Held::Play],
+        [Held::Response, Held::Nothing],
+        [Held::Play, Held::Nothing]
+    )]
+    hands: [Held; 2],
+    #[values(false, true)] trigger: bool,
+    #[values(StackStops::Answerable, StackStops::All)] level: StackStops,
+) {
+    let runs = own_spell_games(hands, trigger, level, Dwell::DEFAULT).await;
+    assert_eq!(differences(&runs[0], &runs[1]), Vec::<String>::new());
+    assert_eq!(runs[0].log, runs[1].log);
+    assert_ne!(runs[0].hash, runs[1].hash);
+    assert!(runs.iter().all(ended), "the spell ends the game");
+    let windows = 1 + usize::from(trigger);
+    for (run, held) in runs.iter().zip(hands) {
+        let expected = match (held, level) {
+            // It counters the spell and finds nothing to counter once the ability waits alone.
+            (Held::Response, _) => 1,
+            (Held::Play, StackStops::All) => windows,
+            (Held::Play | Held::Nothing, _) => 0,
+        };
+        assert_eq!(asked_over_its_own(run), expected, "{held:?}");
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn with_the_dwell_switched_off_the_same_comparison_finds_who_has_no_response() {
+    let hands = [Held::Response, Held::Play];
+    let runs = own_spell_games(hands, false, StackStops::Answerable, Dwell::OFF).await;
+    let found = differences(&runs[0], &runs[1]);
+    assert!(
+        found
+            .iter()
+            .any(|difference| difference.contains("batches differ")),
+        "the pace tells the games apart without a dwell: {found:?}"
+    );
 }
 
 /// `run` as far as the batch that ends turn `number`, that one included.

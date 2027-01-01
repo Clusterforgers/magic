@@ -45,7 +45,7 @@ function PhasePill({ player, boss }: { player: PlayerView; boss: BossView }) {
       className={cn(
         // It gives way once the turn badge is down to whose turn it is; its own width picks its words (a container
         // query): the phase and the next at its widest, the phase, the short countdown, then the icon alone.
-        '@container flex h-7 w-27 min-w-7 items-center justify-center gap-1 rounded-full border px-1.5 text-xs font-semibold outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring xl:w-40 xl:px-2 2xl:w-72',
+        '@container flex h-7 w-27 min-w-7 items-center justify-center gap-0.5 rounded-full border px-1 xl:gap-1 text-xs font-semibold outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring xl:w-40 xl:px-2 2xl:w-72',
         countdown.begun ? 'border-boss bg-boss text-on-boss' : 'border-boss/60 bg-boss/10 text-foreground',
       )}
     >

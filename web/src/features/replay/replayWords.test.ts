@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import type { ReplayMoment } from '@/protocol/generated'
 import { shortCard } from '@/lib/shortCard'
-import { MOMENT_ICON, isKnownKind, momentText } from './momentWords'
+import { isKnownKind } from './momentKinds'
+import { MOMENT_ICON, momentText } from './momentWords'
 import { askedMoment, momentSearch, parseReplaySearch, replayPath } from './place'
 
 const NAMES = ['Ada', 'Bo', 'Cy']

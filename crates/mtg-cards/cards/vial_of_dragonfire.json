@@ -1,0 +1,20 @@
+{
+  "oracle_id": "17be934e-1e33-4b95-a984-242fa018e280",
+  "name": "Vial of Dragonfire",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Vial of Dragonfire",
+      "oracle_fingerprint": "3dde9c9702397d4552c3c3b85689272c",
+      "abilities": [
+        {
+          "Activated": {
+            "cost": [{ "Mana": "{2}" }, "Tap", "SacrificeSelf"],
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 2 } }]
+          }
+        }
+      ]
+    }
+  ]
+}

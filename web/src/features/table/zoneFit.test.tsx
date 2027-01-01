@@ -1,16 +1,30 @@
-// Goal: a battlefield fits its cards to the room its zone has: without layout the cards keep the sizes they were given; with it each row takes the card width the fit engine answers for the seat's rows (lands at 0.8), a face drops to the short variant under 76 px, a zone that cannot fit at the floor says how many permanents are cut off, a resize fits again while a question right after it moves nothing, and a zone that scrolls fades the edge that hides more; with stacks on, the rows draw exactly the boxes the fit counts, tapped or not, and the count and the fade still show at the floor.
+// Goal: a battlefield fits its cards to the room its zone has: without layout the cards keep the sizes they were given; with it each row takes the card width the fit engine answers for the seat's rows (lands at 0.8), a face drops to the short variant under 76 px, a zone that cannot fit at the floor says how many permanents are cut off clear of the dock over its corner, a resize fits again while a question right after it moves nothing, and a zone that scrolls fades the edge that hides more; with stacks on, the rows draw exactly the boxes the fit counts, tapped or not, and the count and the fade still show at the floor.
 import { act, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PriorityOptions } from '@/protocol/generated'
 import type { RowKind } from './cardModel'
 import { LAND_SCALE } from './fit'
 import type { FitBox } from './fit'
+import type { DockNotch } from './dockNotch'
 import { noteResize } from './resizeSettle'
 import { battlefieldStacks, layoutSeat } from './rowStacks'
 import { fadeOf } from './useEdgeFade'
 import { must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import type { TableHarness } from '@/test-utils/tableHarness'
+
+/** The corner the dock covers of the viewer's own board, which jsdom cannot measure; null leaves the board whole. */
+const dock = vi.hoisted((): { notch: DockNotch | null } => ({ notch: null }))
+vi.mock('./dockNotch', async (original) => {
+  const real = await original<typeof import('./dockNotch')>()
+  return {
+    ...real,
+    useDockNotch: (...args: Parameters<typeof real.useDockNotch>) => {
+      const measured = real.useDockNotch(...args)
+      return args[1] && dock.notch !== null ? dock.notch : measured
+    },
+  }
+})
 
 /** A `ResizeObserver` the test fires by hand, since jsdom has no layout. */
 class FakeObserver {
@@ -47,6 +61,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   FakeObserver.all.clear()
+  dock.notch = null
 })
 
 const resized = (): void => {
@@ -199,6 +214,23 @@ describe('a battlefield with room', () => {
     const pill = document.querySelector('[data-battlefield-seat="1"] [data-slot="more-hidden"]')
     expect(pill).toHaveTextContent(`+${fit.hidden}`)
     expect(fit.hidden).toBeGreaterThan(0)
+  })
+
+  it.each([0, 120, 290])('keeps the count clear of a dock that covers %i px of its corner', (width) => {
+    room.width = 640
+    room.height = 60
+    const corner = width === 0 ? null : { width, height: 60 }
+    dock.notch = { covered: corner, kept: corner }
+    renderTable({ seats: 2 })
+    const right = (seat: number) =>
+      must(
+        document.querySelector<HTMLElement>(
+          `[data-battlefield-seat="${seat}"] :is([data-slot="more-hidden"], [data-slot="lit-below"])`,
+        ),
+      ).style.right
+    expect(right(0)).toBe(`${8 + width}px`)
+    // The dock never lies over an opponent's board.
+    expect(right(1)).toBe('8px')
   })
 
   it('shows no count when everything fits', () => {

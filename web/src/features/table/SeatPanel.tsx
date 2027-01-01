@@ -67,6 +67,7 @@ import { PlayerCounterChips } from './PlayerCounterChips'
 import { BlessingMark, PlayerEffectChips } from './PlayerEffectChips'
 import { CompanionChip } from './CompanionChip'
 import { LibraryChip } from './DeckListDialog'
+import { hasMore, listOf } from './deckLists'
 import { StickerSheetsChip } from './StickerSheetsChip'
 import { ZoneButton, ZoneFigure } from './ZoneButton'
 import { PodList, PodRow } from './PodRow'
@@ -240,6 +241,7 @@ export const SeatPanel = memo(function SeatPanel({
   const attacked = useAttacked(seat)
   const waited = useWaitedOn(seat)
   const team = useSeatTeam(seat)
+  const decked = usePlay((state) => hasMore(listOf(state.deckLists, seat)))
   const commanderGame = usePlay((state) => state.view?.format.toLowerCase() === 'commander')
   const room = usePodRoom()
   const watchable = useWatchable(seat)
@@ -396,7 +398,7 @@ export const SeatPanel = memo(function SeatPanel({
       {player.boss ? <BossChip compact={!line} /> : null}
       {player.spirit ? <SpiritMark compact={line} /> : null}
       {defender.state === 'chosen' ? (
-        <Crosshair aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+        <Crosshair aria-hidden="true" data-slot="aim-mark" className="size-3.5 shrink-0 text-primary" />
       ) : null}
       {/* A column gives the mark's room to the name: the pod at your own board needs no word for it. */}
       {flags.yours ? (
@@ -527,7 +529,6 @@ export const SeatPanel = memo(function SeatPanel({
             <AttackBadges seat={seat} />
             <SeatForecast seat={seat} />
             <WalkerForecast seat={seat} />
-            <LifeForecast seat={seat} />
             <Life
               seat={seat}
               life={player.life}
@@ -537,6 +538,7 @@ export const SeatPanel = memo(function SeatPanel({
               team={team}
               spirit={player.spirit === true}
             />
+            <LifeForecast seat={seat} />
             {fold && oneRow ? (
               <button
                 type="button"
@@ -736,7 +738,6 @@ export const SeatPanel = memo(function SeatPanel({
             {plan.oneRow && attacked ? null : <AttackBadges seat={seat} merged />}
             <WalkerForecast seat={seat} short />
             <SeatForecast seat={seat} />
-            {loss}
             <Life
               seat={seat}
               life={player.life}
@@ -745,6 +746,7 @@ export const SeatPanel = memo(function SeatPanel({
               team={team}
               spirit={player.spirit === true}
             />
+            {loss}
             {plan.oneRow ? (
               // A column too low for the row of zones: your graveyard, or what another holds, stands for them all, and
               // under an attack the attackers do, so the name keeps its room.
@@ -775,28 +777,35 @@ export const SeatPanel = memo(function SeatPanel({
           </span>
         </div>
         {plan.oneRow ? null : (
-          // One press area as wide as the pod: five of a finger's width would not stand side by side in it.
-          <PodList
-            slot="pod-zones"
-            owner={owner}
-            label={`${owner}'s zones and marks, opens the list`}
-            title={`Everything about ${owner}`}
-            className="relative -mx-0.5 flex h-7 shrink-0 items-center justify-between rounded-lg border border-border-strong/60 px-1.5 text-muted-foreground pointer-coarse:h-9"
-            list={everything}
-          >
-            {zones.map(([zone, ids, count]) =>
-              zone === 'command' && count === 0 ? null : (
-                <ZoneFigure
-                  key={zone}
-                  zone={zone}
-                  ids={ids}
-                  count={count}
-                  sign
-                  coach={zone === 'graveyard' ? graveyardCoach : undefined}
-                />
-              ),
-            )}
-          </PodList>
+          // One press area for the piles: five of a finger's width would not stand side by side in the pod. The library
+          // whose list may be looked through stands beside it, so the list is one press away.
+          <div className="relative -mx-0.5 flex h-7 shrink-0 items-center gap-1 pointer-coarse:h-9">
+            {decked ? <LibraryChip seat={seat} owner={owner} count={counts.library} density="line" /> : null}
+            <PodList
+              slot="pod-zones"
+              owner={owner}
+              label={`${owner}'s zones and marks, opens the list`}
+              title={`Everything about ${owner}`}
+              className={cn(
+                'relative flex h-full min-w-0 flex-1 items-center justify-between rounded-lg border border-border-strong/60 text-muted-foreground',
+                decked ? 'px-1' : 'px-1.5',
+              )}
+              list={everything}
+            >
+              {zones.map(([zone, ids, count]) =>
+                (zone === 'command' && count === 0) || (zone === 'library' && decked) ? null : (
+                  <ZoneFigure
+                    key={zone}
+                    zone={zone}
+                    ids={ids}
+                    count={count}
+                    sign
+                    coach={zone === 'graveyard' ? graveyardCoach : undefined}
+                  />
+                ),
+              )}
+            </PodList>
+          </div>
         )}
         {chipsRow ? (
           <PodRow coach={manaCoach} slot="pod-more" owner={owner} className={POD_LINE_H}>

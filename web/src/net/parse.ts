@@ -26,7 +26,6 @@ import type {
   EventView,
   ForecastDamage,
   FullControlMode,
-  GameResult,
   LobbySeat,
   LogName,
   ObjectKind,
@@ -37,7 +36,6 @@ import type {
   Why,
   PlayerForecast,
   PlayerView,
-  SeatDeck,
   ServerMessage,
   StateView,
   Target,
@@ -56,14 +54,16 @@ import type {
   PictureCard,
   RevealedDeck,
   SeatList,
+  SeenCard,
   TokenPicture,
   WorkStage,
   YieldUntil,
 } from '@/protocol/generated'
 import { isChatLine, isChatLines, isChatPerson, isChatReactions, isChatRefusal } from './talkFrames'
-import { isCount, isFlag, isInt, isListOf, isRecord, isText } from './check'
+import { isCount, isFlag, isInt, isListOf, isOneKey, isRecord, isText } from './check'
 import { withWholeObjects, wholeObjects } from './alike'
 import { isTeams, readHouseRules } from './houseRules'
+import { isGameResult, readSeatDeck } from './seatFacts'
 import { isOptionalForecast } from './stackForecast'
 
 /** Frames longer than this many characters are dropped unread; the biggest real message is a snapshot of about 50 KB. */
@@ -110,6 +110,7 @@ const MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   Bank: true,
   Presence: true,
   Withdrawn: true,
+  PassHeld: true,
   TakeBackOffer: true,
   TakeBackAsked: true,
   TakeBackEnded: true,
@@ -121,6 +122,7 @@ const MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   EndedByAdmin: true,
   DecksRevealed: true,
   DeckPictures: true,
+  CardsSeen: true,
   Working: true,
 }
 
@@ -295,7 +297,6 @@ const isLogName = (value: unknown): value is LogName =>
   isRecord(value) && isCount(value.object) && isText(value.name) && value.name !== ''
 // An externally tagged enum value: a bare name for a unit variant, a one-key object for the others.
 const isTag = (value: unknown): boolean => isText(value) || isRecord(value)
-const isOneKey = (value: Record<string, unknown>): boolean => Object.keys(value).length === 1
 
 function isZone(value: unknown): boolean {
   return isRecord(value) && isCount(value.count) && (value.cards === null || isIdList(value.cards))
@@ -329,13 +330,6 @@ function isAttacker(value: unknown): value is AttackerView {
     isTag(value.target) &&
     isFlag(value.blocked) &&
     isIdList(value.blockers)
-  )
-}
-
-/** True for a game result: `"Draw"`, `{ Winner: seat }` or `{ Team: team }`. */
-export function isGameResult(value: unknown): value is GameResult {
-  return (
-    value === 'Draw' || (isRecord(value) && isOneKey(value) && (isCount(value.Winner) || isCount(value.Team)))
   )
 }
 
@@ -502,18 +496,6 @@ export function isStateView(value: unknown): value is StateView {
   return isRecord(value) && isListOf(value.objects, isObjectView) && isTableView(value)
 }
 
-/**
- * The deck a seat shows the table: its name and format, how many cards are played by hand and how many rules of the
- * format it breaks (a server from before that warning sends none, read as zero). Null when a fact is missing.
- */
-export function readSeatDeck(value: unknown): SeatDeck | null {
-  if (!isRecord(value) || !isText(value.name) || !isText(value.format) || !isCount(value.manual_cards))
-    return null
-  const warnings = value.warnings === undefined ? 0 : value.warnings
-  if (!isCount(warnings)) return null
-  return { name: value.name, format: value.format, manual_cards: value.manual_cards, warnings }
-}
-
 /** A seat of the lobby as the wire may send it; the deck is read on its own. */
 type SentLobbySeat = Omit<LobbySeat, 'deck'> & { deck?: unknown }
 
@@ -575,6 +557,14 @@ function isListCard(value: unknown): value is ListCard {
     isText(value.group)
   )
 }
+
+/** A line of a seat's list and how many of its copies everybody has seen. */
+const isSeenCard = (value: unknown): value is SeenCard =>
+  isRecord(value) &&
+  isCount(value.seat) &&
+  isText(value.name) &&
+  (value.identity === undefined || isIdentity(value.identity)) &&
+  isCount(value.count)
 
 /** A token a deck can make: its name, its types and, optionally, colours, subtypes and power/toughness. */
 function isTokenPicture(value: unknown): value is TokenPicture {
@@ -724,7 +714,8 @@ function isAutoChoices(value: unknown): value is SentAutoChoices {
     (value.auto_pay === undefined || isFlag(value.auto_pay)) &&
     (value.auto_pay_all === undefined || isFlag(value.auto_pay_all)) &&
     (value.show_payment === undefined || isFlag(value.show_payment)) &&
-    (value.stack_stops === undefined || ['All', 'Opponents', 'Aimed'].includes(value.stack_stops as string))
+    (value.stack_stops === undefined ||
+      ['All', 'Answerable', 'Opponents', 'Aimed'].includes(value.stack_stops as string))
   )
 }
 
@@ -1049,6 +1040,9 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
       if (!isCount(v.decision)) return '"decision" must be a whole number'
       if (typeof v.played !== 'boolean') return '"played" must be true or false'
       return { type, decision: v.decision, played: v.played }
+    case 'PassHeld':
+      if (typeof v.held !== 'boolean') return '"held" must be true or false'
+      return { type, held: v.held }
     case 'TakeBackOffer':
       if (v.offer !== null && !isTakeBackOffer(v.offer))
         return '"offer" must be null or a take-back offer (player, kind, name, at)'
@@ -1094,6 +1088,9 @@ function build(type: ServerMessage['type'], v: Record<string, unknown>): Built {
       if (v.decks !== undefined && !isListOf(v.decks, isSeatList))
         return '"decks" must be a list of seat lists (seat, whole, cards, tokens)'
       return v.decks === undefined ? { type, cards: v.cards } : { type, cards: v.cards, decks: v.decks }
+    case 'CardsSeen':
+      if (!isListOf(v.cards, isSeenCard)) return '"cards" must be a list of seen cards (seat, name, count)'
+      return { type, cards: v.cards }
     default: {
       // Compile-time exhaustiveness: a new `ServerMessage` variant stops building here until it is handled.
       const unhandled: never = type

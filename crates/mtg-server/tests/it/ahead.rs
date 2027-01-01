@@ -1,4 +1,4 @@
-//! Goal: a seat asked ahead of its turn is asked alone and answers as if in turn: nobody hears of the question or the answer, a pass takes effect once the seat holds priority, and a play is made at that moment and never sooner, at a table of any size; the first play ends the round, so every other question is withdrawn from the seats that had not passed, with word of a play that was dropped; a stop, Full Control or a yield set meanwhile counts for the question at once; an answer that does not fit, or a second one, is refused and changes nothing; a seat that joins again finds its question; and its response clock starts when it holds priority.
+//! Goal: a seat asked ahead of its turn is asked alone and answers as if in turn: nobody hears of the question or the answer, a pass takes effect once the seat holds priority, and a play is made at that moment and never sooner, at a table of any size; the first play ends the round, so every other question is withdrawn from the seats that had not passed, with word of a play that was dropped; a stop, Full Control or a yield set meanwhile counts for the question at once; an answer that does not fit, or a second one, is refused and changes nothing; a seat that joins again finds its question; and its response clock starts when it holds priority. A pass given ahead is taken back until it takes effect, however often: the seat alone hears that it is held and that it is asked again, under a new number, and after it took effect there is nothing to take back.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -174,6 +174,16 @@ impl Table {
                 Some((ms(*at), said))
             })
             .collect()
+    }
+
+    /// What `from` was told of a pass the table holds for it, and when.
+    fn held(&self, from: usize) -> Vec<(u64, bool)> {
+        let heard = self.tapes[from].heard();
+        let told = heard.iter().filter_map(|(at, message)| match message {
+            ServerMessage::PassHeld { held } => Some((ms(*at), *held)),
+            _ => None,
+        });
+        told.collect()
     }
 
     /// The seats that passed and the seats that cast, in order, since seat 0's spell.
@@ -416,4 +426,86 @@ async fn a_teammate_beside_the_holder_plays_at_once_and_passes_in_turn() {
             assert_eq!(table.log().await, ["0 passes", "1 passes"]);
         }
     }
+}
+
+#[rstest]
+#[tokio::test(start_paused = true)]
+async fn a_pass_given_ahead_is_taken_back_until_it_takes_effect(
+    #[values(3, 4, 6)] seats: usize,
+    #[values(1, 2)] times: u64,
+    #[values(true, false)] plays: bool,
+) {
+    let last = seats - 1;
+    let table = Table::cast(seats, &[last], None).await;
+    let mut held = Vec::new();
+    for time in 0..times {
+        table.run_to(100 + 100 * time).await;
+        let passed = table.answer(last, PASS).await;
+        table.heard(last);
+        table.run_to(150 + 100 * time).await;
+        table.send(last, ClientMessage::TakeBackPass).await;
+        held.extend([(100 + 100 * time, true), (150 + 100 * time, false)]);
+        assert_eq!(table.held(last), held);
+        assert_eq!(
+            table.heard(last),
+            said(&[(150 + 100 * time, "asked")]),
+            "it is asked again"
+        );
+        assert_ne!(table.tapes[last].last_decision().unwrap().0, passed);
+        // A second press on the way to the question it had answered is no pass of the new one.
+        let stale = ClientMessage::Answer {
+            decision: passed,
+            answer: PASS,
+        };
+        table.send(last, stale).await;
+        assert_eq!(table.heard(last).last().unwrap().1, "StaleDecision");
+    }
+    if plays {
+        table.play(last).await;
+    } else {
+        table.answer(last, PASS).await;
+    }
+    for n in 1..last {
+        table.run_to(DWELL - 1).await;
+        assert_eq!(table.held(n), [], "seat {n} is told nothing");
+    }
+    table.run_to(DWELL).await;
+    let last_said = &table.log().await[last];
+    let wanted = if plays { "casts" } else { "passes" };
+    assert_eq!(*last_said, format!("{last} {wanted}"));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_pass_that_took_effect_or_was_never_given_is_not_taken_back() {
+    let table = Table::cast(4, &[3], None).await;
+    table.heard(2);
+    for n in [1, 2, 3] {
+        table.send(n, ClientMessage::TakeBackPass).await;
+        assert_eq!(table.held(n), []);
+    }
+    table.answer(3, PASS).await;
+    table.run_to(DWELL).await;
+    let log = table.log().await;
+    table.heard(3);
+    table.send(3, ClientMessage::TakeBackPass).await;
+    assert_eq!(table.log().await, log);
+    assert!(
+        table
+            .heard(3)
+            .iter()
+            .all(|(_, said)| !said.starts_with("asked"))
+    );
+    assert_eq!(table.held(3).last().map(|(_, held)| *held), Some(false));
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_seat_that_joins_again_is_told_of_the_pass_it_can_take_back() {
+    let mut table = Table::cast(4, &[3], None).await;
+    table.answer(3, PASS).await;
+    let inbox = table.handle.join(seat(3)).await.unwrap();
+    table.tapes[3] = Tape::listen(inbox, table.since);
+    table.settle().await;
+    assert_eq!(table.held(3), [(0, true)]);
+    table.send(3, ClientMessage::TakeBackPass).await;
+    assert!(table.tapes[3].last_decision().is_some());
 }

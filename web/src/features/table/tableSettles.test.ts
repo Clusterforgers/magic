@@ -1,4 +1,4 @@
-//! Goal: the board split of the table is a fixed point of what it measures, so the layout settles in one pass at every seat count from 2 to 8, in grid and default mode, at 1280x720, 1920x1080 and 2180x1290, the pod lines chosen for a window are chosen again from the table they give, and the grid's boards share one card size.
+//! Goal: the board split of the table is a fixed point of what it measures, so the layout settles in one pass at every seat count from 2 to 8, in grid and default mode, at 1280x720, 1920x1080 and 2180x1290, the pod lines chosen for a window are chosen again from the table they give, and the grid's boards share one card size down to a whole face, under which only the crowded board goes.
 import { describe, expect, it } from 'vitest'
 import { fixtureState } from './dev/devGame'
 import { buildFixture } from './dev/fixture'
@@ -116,10 +116,20 @@ describe('the grid card size', () => {
       [1, 2, 3],
       new Map([
         [1, 90],
-        [2, 60],
+        [2, 80],
         [3, 120],
       ]),
-      60,
+      80,
+    ],
+    // One crowded board does not take the names off the cards of the others.
+    [
+      [1, 2, 3],
+      new Map([
+        [1, 90],
+        [2, 45],
+        [3, 120],
+      ]),
+      76,
     ],
     // A seat no longer in the grid does not count.
     [
@@ -156,9 +166,8 @@ describe('the grid card size', () => {
     const alone = new Map(table.seats.boards.map((seat) => [seat, fitOf(seat, null) ?? 0]))
     const most = gridMost(table.seats.boards, alone)
     const shared = table.seats.boards.map((seat) => fitOf(seat, most))
-    // Every board draws the one size, and a board's own fit (what it reports) does not move under the cap.
-    expect(new Set(shared).size).toBe(1)
-    expect(shared[0]).toBe(most)
+    // Every board draws the one size its room allows, and its own fit (what it reports) does not move under the cap.
+    expect(shared).toEqual(table.seats.boards.map((seat) => Math.min(alone.get(seat) ?? 0, most ?? 0)))
     expect(
       gridMost(table.seats.boards, new Map(table.seats.boards.map((seat) => [seat, fitOf(seat, null) ?? 0]))),
     ).toBe(most)

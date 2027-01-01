@@ -12,18 +12,13 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
-                "Let": {
-                  "as": "n",
-                  "amount": { "Count": [{ "In": "Hand" }, { "OwnedBy": "You" }] }
-                }
-              },
-              {
                 "Move": {
                   "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
-                  "to": { "Library": { "place": "Shuffled" } }
+                  "to": { "Library": { "place": "Shuffled" } },
+                  "as": "moved"
                 }
               },
-              { "Draw": { "count": { "Bound": "n" } } }
+              { "Draw": { "count": { "Bound": "moved~moved" } } }
             ]
           }
         },
@@ -37,20 +32,15 @@
                   "as": "player",
                   "effects": [
                     {
-                      "Let": {
-                        "as": "n",
-                        "amount": {
-                          "Count": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }]
-                        }
+                      "Move": {
+                        "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }] },
+                        "to": { "Library": { "place": "Shuffled" } },
+                        "as": "moved"
                       }
                     },
                     {
-                      "Move": {
-                        "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Bound": "player" } }] },
-                        "to": { "Library": { "place": "Shuffled" } }
-                      }
-                    },
-                    { "Draw": { "who": { "Bound": "player" }, "count": { "Bound": "n" } } }
+                      "Draw": { "who": { "Bound": "player" }, "count": { "Bound": "moved~moved" } }
+                    }
                   ]
                 }
               }

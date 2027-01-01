@@ -488,6 +488,7 @@ const RUNS: &[&str] = &[
     "Effect.R6701ControlCombat",
     "Effect.ControlPlayer.By",
     "Effect.ControlPlayer.WhileResolving",
+    "Effect.ControlPlayer.LandMana",
     "Effect.RestartGame",
     "Effect.RingTempts",
     "Effect.Venture",
@@ -546,6 +547,7 @@ const RUNS: &[&str] = &[
     "ReplaceBy.R6100AtLeast",
     "ReplaceBy.MayAddAmount",
     "ReplaceBy.PreventAmount",
+    "ReplaceBy.R615PreventOfEachSource",
     "ReplaceBy.R110MayPreventAmount",
     "ReplaceBy.PreventAtMost",
     "Effect.CreateToken",
@@ -630,6 +632,7 @@ const RUNS: &[&str] = &[
     "Duration.R6112bWhileAttached",
     "Duration.WhileTapped",
     "Rule.Duration.WhileTapped",
+    "Rule.Duration.R611WhileOnTop",
     "Rule.Duration.Clread17UntilExilesAnother",
     "Duration.WhileMonarch",
     "Duration.UntilItsControllersNextUntapStep",
@@ -691,6 +694,7 @@ const RUNS: &[&str] = &[
     "Rule.CantBeCountered",
     "Rule.CantBeRegenerated",
     "Rule.DamageStaysOn",
+    "Rule.DamageStaysFrom",
     "Rule.CantGainLife",
     "Rule.CantLoseLife",
     "Rule.NoLifeLossFromDamage",
@@ -1863,6 +1867,8 @@ mod tests {
     #[case::spells_that_cant_be_countered("Rule.CantBeCountered", true)]
     #[case::no_regeneration("Rule.CantBeRegenerated", true)]
     #[case::damage_that_stays("Rule.DamageStaysOn", true)]
+    #[case::damage_of_one_source_that_stays("Rule.DamageStaysFrom", true)]
+    #[case::a_control_with_mana_of_lands_alone("Effect.ControlPlayer.LandMana", true)]
     #[case::no_life_gain("Rule.CantGainLife", true)]
     #[case::no_life_loss("Rule.CantLoseLife", true)]
     #[case::no_life_loss_from_damage("Rule.NoLifeLossFromDamage", true)]

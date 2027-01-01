@@ -10,6 +10,7 @@ import { fixtureState } from './dev/devGame'
 import { buildFixture } from './dev/fixture'
 import { PHONE_FLOOR_PX } from './boardFloor'
 import { fitLanes, LANE_LIMITS as FIT_LIMITS } from './laneFit'
+import { CARD_ASPECT } from './fit'
 import type { FitBox } from './fit'
 import { GROUP_OTHERS_BELOW } from './group'
 import { POD_COLUMN_PX, regionSizes, ZONE_GAP_PX } from './layout'
@@ -372,13 +373,34 @@ describe('a raised floor (a phone)', () => {
   it.each([
     [phone, PHONE_FLOOR_PX],
     [{ width: 300, height: 90 }, PHONE_FLOOR_PX],
-    [{ width: 300, height: 90 }, 80],
+    [{ width: 300, height: 112 }, 80],
   ])('never draws a card under it in %o at %i px, and scrolls instead', (box, least) => {
     const fit = must(layoutSeat({ ...input, box, least }).fit)
     expect(fit.cardWidth).toBeGreaterThanOrEqual(least)
     expect(fit.scrolls).toBe(true)
     expect(fit.hidden).toBeGreaterThan(0)
   })
+
+  it.each([84, 88, 90, 120, 170, 178, 186, 200])(
+    'gives way in a zone %i px high that is a little too low for whole lines, so no first line is cut',
+    (height) => {
+      const fit = must(layoutSeat({ ...input, box: { width: 340, height }, least: PHONE_FLOOR_PX }).fit)
+      const line = Math.round(fit.cardWidth * CARD_ASPECT)
+      expect(line).toBeLessThanOrEqual(height)
+      const lines = Math.floor((height + FIT_LIMITS.rowGap) / (line + FIT_LIMITS.rowGap))
+      // A second line that is nearly whole is taken in, and the cards give no more than that asks.
+      if (height >= 170) expect(lines).toBe(2)
+      expect(fit.cardWidth).toBeGreaterThanOrEqual(PHONE_FLOOR_PX * 0.92)
+    },
+  )
+
+  it.each([30, 45, 60, 62, 70, 80])(
+    'keeps its width in a zone %i px high, where cards of whole lines would lose their marks of combat',
+    (height) => {
+      const fit = must(layoutSeat({ ...input, box: { width: 340, height }, least: PHONE_FLOOR_PX }).fit)
+      expect(fit.cardWidth).toBeGreaterThanOrEqual(PHONE_FLOOR_PX)
+    },
+  )
 
   it('merges identical cards when the zone scrolls at it, so fewer boxes scroll', () => {
     expect(layoutSeat({ ...input, box: phone, least: PHONE_FLOOR_PX }).merged).toBe(true)

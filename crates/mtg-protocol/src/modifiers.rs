@@ -1,11 +1,12 @@
 //! What changes an object now, in words, each with its source as the viewer may know it (`ObjectView.modifiers`): the
 //! engine's modifiers (`mtg_engine::modifiers`) worded, and identical ones from sources of one name added together.
 
+use mtg_cards::CardDefinition;
 use mtg_cards::ability::{Ability, CostChange};
 use mtg_cards::effect::{Destination, Effect, branches};
 use mtg_cards::modify::{Attacked, Duration};
 use mtg_cards::read::duration_wording;
-use mtg_cards::refs::{Pred, Ref};
+use mtg_cards::refs::{Pred, Ref, ZoneKind};
 use mtg_cards::trigger::{Step, TriggerPattern};
 use mtg_core::color::ColorSet;
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -377,6 +378,132 @@ pub(crate) fn playable_views(
         .collect()
 }
 
+/// The words of a delayed trigger: the sentence of `card` that sets it up, else what the card writer says of it, with "the
+/// next" step where it triggers `once`; `about` is how many objects it names.
+pub fn delayed_words(
+    ability: &Ability,
+    card: Option<&CardDefinition>,
+    once: bool,
+    about: usize,
+) -> Option<String> {
+    if let Some(sentence) = card.and_then(|card| card.printed_later(ability.effects())) {
+        return Some(sentence.to_owned());
+    }
+    let of_its_kind = |text: String| match ability {
+        Ability::Triggered {
+            when: TriggerPattern::StepBegins { .. },
+            ..
+        } if once => next_step(&text),
+        _ if once => next_event(text),
+        _ => text,
+    };
+    rules_words_of(ability)
+        .map(of_its_kind)
+        .or_else(|| keyword_later(ability))
+        .or_else(|| fate_words(ability, about))
+        .or_else(|| mtg_cards::read::plain_trigger(ability, "this permanent").map(of_its_kind))
+}
+
+/// The delayed trigger a keyword of its own sets up, in the words of the keyword's reminder: warp (CR 702.185a),
+/// decayed and earthbend (CR 701.65a).
+fn keyword_later(ability: &Ability) -> Option<String> {
+    let Ability::Triggered { when, effects, .. } = ability else {
+        return None;
+    };
+    match (when, effects.as_slice()) {
+        (
+            TriggerPattern::StepBegins {
+                step: Step::End, ..
+            },
+            [
+                Effect::Exile {
+                    what: Ref::Bound(name),
+                    ..
+                },
+                ..,
+            ],
+        ) if name == "warped" => Some(
+            "Exile this permanent at the beginning of the next end step, then you may cast it from exile on a later turn."
+                .to_owned(),
+        ),
+        // Decayed (CR 702.147a) and "sacrifice it at the beginning of the next cleanup step" of a card with flash.
+        (
+            TriggerPattern::StepBegins {
+                step: step @ (Step::EndCombat | Step::Cleanup),
+                ..
+            },
+            [
+                Effect::Sacrifice {
+                    who: Ref::ControllerOf(of),
+                    filter,
+                    ..
+                },
+            ],
+        ) if matches!(filter.0.as_slice(), [Pred::Is(what)] if *what == **of) => Some(
+            if *step == Step::EndCombat {
+                "At end of combat, sacrifice this permanent."
+            } else {
+                "At the beginning of the next cleanup step, sacrifice this permanent."
+            }
+            .to_owned(),
+        ),
+        (
+            TriggerPattern::AnyOf(ways),
+            [
+                Effect::Move {
+                    what: Ref::Triggering,
+                    to:
+                        Destination::Battlefield {
+                            tapped: true,
+                            under: Some(Ref::You),
+                            ..
+                        },
+                    ..
+                },
+            ],
+        ) if matches!(ways.as_slice(), [died, exiled]
+            if leaves_for(died, ZoneKind::Graveyard) && leaves_for(exiled, ZoneKind::Exile)) =>
+        {
+            Some(
+                "When that permanent dies or is exiled, return it to the battlefield tapped under your control."
+                    .to_owned(),
+            )
+        }
+        _ => None,
+    }
+}
+
+/// Whether the event is something leaving the battlefield for `zone`.
+fn leaves_for(when: &TriggerPattern, zone: ZoneKind) -> bool {
+    matches!(when, TriggerPattern::ZoneChange { from: Some(ZoneKind::Battlefield), to: Some(to), .. } if *to == zone)
+}
+
+/// "Whenever you cast an instant spell, ..." as a trigger that waits for one alone: "When you next cast an instant spell".
+fn next_event(text: String) -> String {
+    match text.strip_prefix("Whenever you cast ") {
+        Some(rest) => format!("When you next cast {rest}"),
+        None => match text.strip_prefix("Whenever ") {
+            Some(rest) => format!("When {rest}"),
+            None => text,
+        },
+    }
+}
+
+/// "At the beginning of each upkeep, ..." as a trigger that waits for one step alone: "At the beginning of the next upkeep".
+fn next_step(text: &str) -> String {
+    let (event, rest) = text.split_at(text.find(", ").unwrap_or(text.len()));
+    let event = if event.contains("next ") {
+        event.to_owned()
+    } else if event.contains(" of each ") {
+        event.replacen(" of each ", " of the next ", 1)
+    } else if event.contains(" of your ") {
+        event.replacen(" of your ", " of your next ", 1)
+    } else {
+        event.replacen("'s ", "'s next ", 1)
+    };
+    format!("{event}{rest}")
+}
+
 /// What a delayed trigger does to the `about` objects it names, where the card writer has no words for "that creature"
 /// apart from the spell that named it: "At the beginning of the next end step, sacrifice it."
 fn fate_words(ability: &Ability, about: usize) -> Option<String> {
@@ -502,7 +629,8 @@ pub(crate) fn lasting_views(state: &GameState, viewer: Viewer) -> Vec<LastingVie
                 text: match entry.ability {
                     _ if !named_source => None,
                     Some(ability) => {
-                        rules_words_of(ability).or_else(|| fate_words(ability, entry.about.len()))
+                        let card = state.source_object(entry.source).map(GameObject::card);
+                        delayed_words(ability, card, entry.once, entry.about.len())
                     }
                     None => rule_words(state, entry.source, &source),
                 }
@@ -511,6 +639,7 @@ pub(crate) fn lasting_views(state: &GameState, viewer: Viewer) -> Vec<LastingVie
                 id,
                 controller: entry.controller,
                 waits: entry.ability.is_some(),
+                players: entry.players,
                 about: entry
                     .about
                     .into_iter()

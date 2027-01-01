@@ -79,7 +79,14 @@ fn run_to(driver: &mut Driver, picks: &Picks, step: Option<Step>) -> Result<(), 
                     .take(1)
                     .collect(),
             )),
-            DecisionKind::YesNo(_) => Answer::YesNo(YesNoChoice(picks.cast)),
+            DecisionKind::YesNo(options) => {
+                // The spell is the back face, so the question names that one and not the battle.
+                assert_eq!(
+                    options.text,
+                    format!("Cast {EPHARA} without paying its mana cost?")
+                );
+                Answer::YesNo(YesNoChoice(picks.cast))
+            }
             _ => Driver::passive_answer(&decision),
         };
         driver.answer(answer)?;

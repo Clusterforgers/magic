@@ -61,3 +61,11 @@
     }
   }
 }
+
+/* An upright phone keeps the names and lives of the seats in the strip of tiles under the bar: the banner stands below
+   the strip, in the empty left end of the board's head. */
+@media (orientation: portrait) {
+  [data-slot='turn-banner'][data-place='below']:is([data-tiles-under-bar] *) {
+    margin: 4.4rem auto 0 0.5rem;
+  }
+}

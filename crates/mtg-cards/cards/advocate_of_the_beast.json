@@ -1,0 +1,30 @@
+{
+  "oracle_id": "1208cb6e-34b4-4a23-9a5b-a01229113e38",
+  "name": "Advocate of the Beast",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Advocate of the Beast",
+      "oracle_fingerprint": "e02777ab777ec9f3612ce4c172f2300b",
+      "abilities": [
+        {
+          "Triggered": {
+            "when": { "StepBegins": { "step": "End", "whose": "You" } },
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    { "Type": "Creature" },
+                    { "Subtype": "Beast" },
+                    { "ControlledBy": "You" }
+                  ]
+                }
+              }
+            ],
+            "effects": [{ "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } }]
+          }
+        }
+      ]
+    }
+  ]
+}

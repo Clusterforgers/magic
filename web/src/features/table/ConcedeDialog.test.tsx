@@ -5,10 +5,11 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Session } from '@/play/session'
 import { appendLog } from '@/play/store'
 import type { PlayState } from '@/play/store'
-import type { LossReason } from '@/protocol/generated'
+import type { LossReason, Teams } from '@/protocol/generated'
 import { clone, must } from '@/test-utils/batches'
 import { startSession } from '@/test-utils/harness'
 import { renderLiveTable, renderTable } from '@/test-utils/tableHarness'
+import { concedeWords } from './ConcedeDialog'
 import { fixtureLookup } from './dev/devGame'
 import { buildFixture } from './dev/fixture'
 import { LogPanel } from './LogPanel'
@@ -58,6 +59,21 @@ describe('asking first', () => {
     const { user } = setup(seats)
     await ask(user)
     expect(must(dialog())).toHaveTextContent(words)
+  })
+
+  it.each<[string, number, Teams | null, string]>([
+    ['two teams of one life', 4, { mode: 'two_headed_giant', seats: [0, 0, 1, 1] }, 'The other team wins.'],
+    [
+      'three teams of one life',
+      6,
+      { mode: 'two_headed_giant', seats: [0, 0, 1, 1, 2, 2] },
+      'The other teams play on.',
+    ],
+    ['teams with a life each', 4, { mode: 'teams', seats: [0, 0, 1, 1] }, 'The other players play on.'],
+    ['no teams', 4, null, 'The other players play on.'],
+  ])('says what a concession does to %s', (_what, seats, teams, words) => {
+    expect(concedeWords(seats, 0, teams)).toContain(words)
+    expect(concedeWords(seats, 0, teams).includes('whole team')).toBe(teams?.mode === 'two_headed_giant')
   })
 
   it('sends one Concede when confirmed and closes the question', async () => {

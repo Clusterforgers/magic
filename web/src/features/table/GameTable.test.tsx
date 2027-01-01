@@ -179,6 +179,8 @@ describe('choosing the opponent to focus', () => {
       update((state) => {
         const view = clone(must(state.view))
         view.turn.active = seat
+        // The combat of the turn before is over.
+        view.combat.attackers = []
         return { view }
       })
     await openMenu(user)
@@ -194,6 +196,30 @@ describe('choosing the opponent to focus', () => {
     expect(panels(container)).toEqual([5, 0])
     expect(screen.queryByRole('button', { name: 'Follow the turn' })).toBeNull()
   })
+
+  it.each([
+    ['upright', { width: 390, height: 844 }],
+    ['on its side', { width: 844, height: 390 }],
+  ])(
+    'gives a board pressed on a phone %s back to the turn as the next one begins',
+    async (_how, viewport) => {
+      const { container, user, update } = renderTable({ seats: 4, options: { viewport } })
+      const turnOf = (seat: number, next: boolean): void =>
+        update((state) => {
+          const view = clone(must(state.view))
+          view.turn.active = seat
+          view.combat.attackers = []
+          if (next) view.turn.number += 1
+          return { view }
+        })
+      turnOf(1, true)
+      await user.click(tile(container, 3))
+      turnOf(1, false)
+      expect(tile(container, 3)).toHaveAttribute('aria-current', 'true')
+      turnOf(2, true)
+      expect(tile(container, 2)).toHaveAttribute('aria-current', 'true')
+    },
+  )
 
   it('keeps showing a chosen opponent when the turn passes to the viewer', async () => {
     const { container, user, update } = renderTable({ fixture: buildFixture({ seats: 6, permanents: 2 }) })
@@ -212,6 +238,7 @@ describe('choosing the opponent to focus', () => {
       state: (state) => {
         const view = clone(must(state.view))
         view.priority = { holder: 5, passed: [] }
+        view.combat.attackers = []
         return { ...state, view }
       },
     })

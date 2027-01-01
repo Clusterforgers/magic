@@ -644,6 +644,11 @@ pub fn by_hand(name: &str) -> bool {
     })
 }
 
+/// How well the engine plays a card, where the card is made ready.
+pub fn support(name: &str) -> Option<Support> {
+    made().get(&name.to_lowercase()).map(|made| made.support)
+}
+
 fn root(path: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path)
 }

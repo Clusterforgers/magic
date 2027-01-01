@@ -1,4 +1,4 @@
-/** Goal: the life each seat would have after combat damage is one small chip beside its life figure or at the end of its name row (an arrow to the life after it, which reads as still to come, red or green by its way, a skull when lethal) that takes no row of its own, is named by a sentence, has the forecast's sentences as its tooltip, and is gone while there is no forecast. */
+/** Goal: the life each seat would have after combat damage is one small chip right after its life figure (an arrow to the life after it, which reads as still to come, red or green by its way, a skull when lethal) that takes no row of its own, is named by a sentence, stands on both pods of a team with one life, has the forecast's sentences as its tooltip, and is gone while there is no forecast. */
 import { describe, expect, it } from 'vitest'
 import type { PlayerForecast } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
@@ -70,6 +70,38 @@ describe('the chip on a seat panel', () => {
     expect(chip.hasAttribute('data-lethal')).toBe(lethal)
     expect(chip).toHaveAttribute('role', 'img')
     expect(chip.title.split('\n').length).toBeGreaterThan(1)
+  })
+
+  it.each([
+    { mode: 'two_headed_giant' as const, seats: [0, 0, 1, 1], shown: [0, 1] },
+    { mode: 'teams' as const, seats: [0, 0, 1, 1], shown: [0] },
+  ])('stands on every pod whose life an attack takes ($mode)', ({ mode, seats, shown }) => {
+    const table = renderForecastTable({ seats: 4, layout: { mode: 'grid' } })
+    const view = must(table.store.getState().view)
+    table.setView({
+      house_rules: { ...view.house_rules, teams: { mode, seats } },
+      combat_forecast: {
+        ...table.forecast(),
+        players: [forecastOf({ damage: 4, life: 30, life_after: 26 })],
+      },
+    })
+    expect([0, 1, 2, 3].filter((seat) => table.life(seat) !== null)).toEqual(shown)
+    for (const seat of shown) expect(must(table.life(seat))).toHaveTextContent('→ 26')
+  })
+
+  it.each([2, 4, 6])('stands after the life at a table of %i, so the two read as one', (seats) => {
+    const table = renderForecastTable({ seats })
+    table.setView({
+      combat_forecast: {
+        ...table.forecast(),
+        players: Array.from({ length: seats }, (_, player) =>
+          forecastOf({ player, damage: 4, life: 20, life_after: 16 }),
+        ),
+      },
+    })
+    const chips = [...table.container.querySelectorAll('[data-slot="life-forecast"]')]
+    expect(chips.length).toBeGreaterThan(1)
+    for (const chip of chips) expect(chip.previousElementSibling?.textContent).toMatch(/\d/u)
   })
 
   it('sits beside the life figure, or at the end of the name row of a pod whose life shares a row with its counts, and gives it no row', () => {

@@ -333,6 +333,8 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
     const drawn = facing === 'near' ? outwards : [...outwards].reverse()
     return drawn.map((lanes) => ({ key: lanes.join('-'), lanes: lanes.map((lane) => ({ lane })), height: 0 }))
   }, [fit, kept, facing])
+  // What a count at the foot of the board keeps free at its right: the corner the dock covers.
+  const clear = { right: 8 + (box?.notch?.width ?? 0) }
   return (
     <section
       aria-label={`${owner}'s battlefield`}
@@ -400,7 +402,8 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
           tabIndex={-1}
           data-slot="lit-below"
           onClick={lit.show}
-          className="absolute right-2 bottom-1 flex items-end pointer-coarse:h-11"
+          style={clear}
+          className="absolute bottom-1 flex items-end pointer-coarse:h-11"
         >
           <span className="flex items-center gap-1 rounded-full bg-primary px-2 text-xs font-semibold text-on-primary tabular-nums pointer-coarse:py-1">
             {lit.count} more below
@@ -411,7 +414,8 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
         <span
           aria-hidden="true"
           data-slot="more-hidden"
-          className="pointer-events-none absolute right-2 bottom-1 rounded-full bg-foreground px-2 text-xs font-medium text-background tabular-nums"
+          style={clear}
+          className="pointer-events-none absolute bottom-1 rounded-full bg-foreground px-2 text-xs font-medium text-background tabular-nums"
         >
           +{fit.hidden}
           {came.count > 0 ? ' · new' : null}

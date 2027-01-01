@@ -1,11 +1,12 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import type { CSSProperties, KeyboardEvent } from 'react'
+import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
 import { Card } from './Card'
 import type { CardSize } from './cardSize'
 import { HeadMarks } from './HeadMarks'
-import { CardStack } from './CardStack'
+import { CardStack, FaceFoot } from './CardStack'
 import { CardWidthContext } from './ImageFace'
 import { GhostCard } from './fx/GhostCard'
 import { withGhosts } from './fx/ghosts'
@@ -112,6 +113,43 @@ function TuckedCards({ ids, size, each, lift, current }: TuckedProps) {
       style={{ top: lift - (ids.length - at) * each, zIndex: at }}
     />
   ))
+}
+
+interface CloseStackProps {
+  /** The first card of the open stack, which carries the chip. */
+  id: ObjectId
+  count: number
+  /** The next card of the pile lies over all but its name line. */
+  covered: boolean
+  /** The row draws its cards from the top of their boxes instead of in the middle. */
+  fanned: boolean
+  onClose: (id: ObjectId) => void
+}
+
+/** The "×N" chip on the first card of an open stack: a press closes the stack. It stands on the foot of the face. */
+function CloseStack({ id, count, covered, fanned, onClose }: CloseStackProps) {
+  const tapped = usePlay((state) => state.objectsById[id]?.permanent?.tapped === true)
+  const chip = (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={`Close the stack of ${count}`}
+      aria-expanded={true}
+      onClick={() => onClose(id)}
+      className={cn(
+        'pointer-events-auto absolute hit-area rounded-full bg-foreground px-1.5 text-xs leading-4 font-semibold text-background tabular-nums ring-2 ring-primary',
+        covered ? 'top-0.5 -right-1 z-20' : '-bottom-1 -left-1',
+      )}
+    >
+      ×{count}
+    </button>
+  )
+  if (covered) return chip
+  return (
+    <FaceFoot tapped={tapped} className={fanned || tapped ? 'self-start' : 'self-center'}>
+      {chip}
+    </FaceFoot>
+  )
 }
 
 /**
@@ -293,19 +331,13 @@ export function CardRow({
                 : null}
               {covered ? <HeadMarks id={item} /> : null}
               {closes ? (
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={`Close the stack of ${entry.ids.length}`}
-                  aria-expanded={true}
-                  onClick={() => toggle(item)}
-                  className={cn(
-                    'absolute hit-area rounded-full bg-foreground px-1.5 text-xs leading-4 font-semibold text-background tabular-nums ring-2 ring-primary',
-                    covered ? 'top-0.5 -right-1 z-20' : '-bottom-1 -left-1',
-                  )}
-                >
-                  ×{entry.ids.length}
-                </button>
+                <CloseStack
+                  id={item}
+                  count={entry.ids.length}
+                  covered={covered}
+                  fanned={fanned}
+                  onClose={toggle}
+                />
               ) : null}
             </li>
           )

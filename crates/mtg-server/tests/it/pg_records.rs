@@ -73,7 +73,12 @@ async fn a_new_game_is_stored_with_its_recipe_its_seats_and_only_the_digests_of_
         2,
         "a new game keeps its decks' fingerprints"
     );
-    assert_eq!(record.recipe, serde_json::to_value(&recipe).unwrap());
+    let mut stored = serde_json::to_value(&recipe).unwrap();
+    stored["house_rules"] = serde_json::json!({"open_decks": true});
+    assert_eq!(
+        record.recipe, stored,
+        "a new game says that its lists are open"
+    );
     let rebuilt: GameRecipe = serde_json::from_value(record.recipe).unwrap();
     assert_eq!(rebuilt.seed, u64::MAX, "a seed past 2^63 survives jsonb");
 
@@ -248,11 +253,11 @@ const NOTE_COMMITS: &str = r"
     CREATE TRIGGER note_seats BEFORE UPDATE ON seats FOR EACH ROW EXECUTE FUNCTION note_commit();
     CREATE TRIGGER note_events BEFORE INSERT ON game_events FOR EACH ROW EXECUTE FUNCTION note_commit();";
 
-/// Holds the write of a result for a second.
+/// Holds the write of a result for three seconds, long enough for a loaded machine.
 const HOLD_RESULT: &str = r"
     CREATE FUNCTION hold_result() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
-        PERFORM pg_sleep(1);
+        PERFORM pg_sleep(3);
         RETURN NEW;
     END $$;
     CREATE TRIGGER hold_result BEFORE UPDATE ON games FOR EACH ROW

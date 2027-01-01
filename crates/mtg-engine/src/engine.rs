@@ -1,6 +1,7 @@
 //! The public driver: advance until a player must decide, then validate and apply answers.
 
 pub(crate) mod anyway;
+mod equal_run;
 mod give_up;
 mod loop_run;
 mod maze_run;
@@ -17,10 +18,10 @@ use crate::announce::{
 };
 use crate::answers::{Outcome, handle};
 use crate::characteristics::controller_of_object;
-use crate::choose::{Choice, Target};
+use crate::choose::{Choice, Target, TargetChoice};
 use crate::decision::{Answer, Decision, DecisionKind, Unplayable};
 use crate::effects::{ContinuousEffect, Duration, Modification, Selector};
-use crate::error::{EngineError, PreviewError};
+use crate::error::{EngineError, IllegalAnswer, PreviewError};
 use crate::events::Event;
 use crate::flow::{Progress, next};
 use crate::fold::apply_event;
@@ -77,6 +78,18 @@ pub fn replay(setup: &GameSetup, events: &[Event]) -> Result<GameState, EngineEr
         apply_event(&mut state, event)?;
     }
     Ok(state)
+}
+
+/// Refuses the answer that takes a triggered ability off the stack, alone or among answers given as one: a target is
+/// legal whenever the question is asked, so the player chooses one (CR 603.3d).
+fn no_trigger_removed(answer: &Answer) -> Result<(), EngineError> {
+    match answer {
+        Answer::ChooseTargets(TargetChoice::Remove) => {
+            Err(IllegalAnswer::NotOffered("remove").into())
+        }
+        Answer::AsOne(answers) => answers.iter().try_for_each(no_trigger_removed),
+        _ => Ok(()),
+    }
 }
 
 /// The `events` that finish the announcement `pending`, behind the log notes it gathered.
@@ -254,6 +267,21 @@ impl Engine {
             })
     }
 
+    /// The payment of an announced spell or ability that leaves its payer at least as well off as every other
+    /// (`mana_best.rs`), so the pending question asks nothing; `None` where payments differ in what they leave.
+    pub fn best_payment(&self) -> Option<crate::mana::Payment> {
+        self.announcement()?;
+        let decision = self.decision.as_ref()?;
+        match &decision.kind {
+            crate::decision::DecisionKind::PayMana(options)
+                if !options.attack && !options.block =>
+            {
+                crate::mana_best::best_payment(&self.state, decision.player, options)
+            }
+            _ => None,
+        }
+    }
+
     /// The pending decision; `None` once the game is over.
     pub fn decision(&self) -> Option<&Decision> {
         self.shown.as_ref()
@@ -354,9 +382,21 @@ impl Engine {
         player: PlayerId,
         answer: Answer,
     ) -> Result<Vec<Event>, EngineError> {
+        no_trigger_removed(&answer)?;
+        self.apply_late(player, answer)
+    }
+
+    /// [`apply_for`](Engine::apply_for) with the answer the table gives for a seat whose time ran out, which alone may
+    /// take a triggered ability off the stack that has a legal target ([`TargetChoice::Remove`]): a player has to choose
+    /// one (CR 603.3d).
+    pub fn apply_late(
+        &mut self,
+        player: PlayerId,
+        answer: Answer,
+    ) -> Result<Vec<Event>, EngineError> {
         let primary = self.shown.as_ref().ok_or(EngineError::NoDecision)?;
         if primary.player == player {
-            return self.apply(answer);
+            return self.apply_any(answer);
         }
         if !self.opening() {
             let side = self
@@ -393,6 +433,12 @@ impl Engine {
     /// Illegal answers return an error and leave the engine untouched. On success returns every
     /// event produced, including the automatic steps that followed the answer.
     pub fn apply(&mut self, answer: Answer) -> Result<Vec<Event>, EngineError> {
+        no_trigger_removed(&answer)?;
+        self.apply_any(answer)
+    }
+
+    /// [`apply`](Engine::apply) with any answer, also the table's own.
+    fn apply_any(&mut self, answer: Answer) -> Result<Vec<Event>, EngineError> {
         if self.state.loop_offer().is_some() && !self.looping {
             return self.answer_loop(answer);
         }
@@ -463,9 +509,11 @@ impl Engine {
         {
             return self.undo_mana(decision.player, source);
         }
-        let watched = self
-            .loop_how(decision, &answer)
-            .map(|how| (how, decision.kind.name(), answer.clone()));
+        let watched = self.loop_how(decision, &answer).map(|how| {
+            let equal = how == crate::loops::How::Chose
+                && crate::loops::between_equals(&self.state, decision);
+            (how, equal, decision.kind.name(), answer.clone())
+        });
         let given = answer.clone();
         let outcome = handle(
             &self.state,
@@ -536,12 +584,13 @@ impl Engine {
             take_back::next_last(self.last.take(), &self.state, self.mana_run.as_ref(), &step);
         self.mana_run = take_back::next_run(self.mana_run.take(), &step);
         self.passes = crate::go_back::next_passes(std::mem::take(&mut self.passes), &step, place);
-        if let Some((how, kind, answer)) = watched {
+        if let Some((how, equal, kind, answer)) = watched {
             let taken = crate::loops::Taken {
                 player,
                 kind,
                 answer,
                 how,
+                equal,
             };
             self.watch_loops(taken, &mut events)?;
         }
@@ -1213,12 +1262,13 @@ impl Engine {
                 mut decision,
                 first,
                 proposed,
+                about,
             } => {
                 self.fold_and_log(first)?;
                 if let DecisionKind::ChooseReplacement(options) = &mut decision.kind {
                     crate::replace_results::fill(
                         &self.state,
-                        &proposed,
+                        (&proposed, &about),
                         &journal,
                         decision.player,
                         options,
@@ -1290,7 +1340,7 @@ impl Engine {
         if open {
             return Ok(());
         }
-        // The tenth permanent gives the blessing at once, before what triggers on its arrival is judged (CR 702.131c).
+        // The tenth permanent gives the blessing at once, the third of a story its story, before what triggers on its arrival is judged (CR 702.131c).
         for event in crate::citys_blessing::arrivals(&self.state, &self.events[start..]) {
             apply_event(&mut self.state, &event)?;
             self.events.push(event);

@@ -5,7 +5,8 @@
 //! setting are passed for at the same objects whatever they hold, and the pass at once shows the setting alone, as a
 //! yield does. An object the setting asks at goes on to the windows ([`crate::windows`]): asked when the seat can act,
 //! passed for after the dwell when it cannot.
-//! - `All` passes nothing here.
+//! - `All` passes nothing here, and neither does `Answerable`: it reads what the seat could do, so the windows judge it
+//!   behind their wait ([`crate::windows`]).
 //! - `Opponents` passes an object of the seat or of a teammate.
 //! - `Aimed` also passes an opponent's object unless it targets the seat, a teammate or an object one of them controls
 //!   or owns (a permanent, a spell or ability on the stack, a card in a graveyard).
@@ -40,7 +41,8 @@ fn asks_at(level: StackStops, state: &GameState, seat: PlayerId, top: ObjectId) 
     };
     let theirs = state.is_opponent(seat, object.controller());
     match level {
-        StackStops::All => true,
+        // `Answerable` reads what the seat could do, so the windows judge it, behind their wait.
+        StackStops::All | StackStops::Answerable => true,
         StackStops::Opponents => theirs,
         StackStops::Aimed => {
             let aimed = object.choices().targets.iter().flatten();
@@ -178,7 +180,7 @@ mod tests {
         stops
     }
 
-    /// Each row: the stack, then whether `Opponents` and `Aimed` pass for the seat there. `All` never passes.
+    /// Each row: the stack, then whether `Opponents` and `Aimed` pass for the seat there. `All` and `Answerable` never do.
     #[rstest]
     #[case::my_spell_at_a_foe(Top::Spell(ME, Aim::Seat(FOE)), true, true)]
     #[case::my_spell_at_myself(Top::Spell(ME, Aim::Seat(ME)), true, true)]
@@ -206,6 +208,7 @@ mod tests {
         let state = driver.state();
         let levels = [
             (StackStops::All, false),
+            (StackStops::Answerable, false),
             (StackStops::Opponents, opponents),
             (StackStops::Aimed, aimed),
         ];

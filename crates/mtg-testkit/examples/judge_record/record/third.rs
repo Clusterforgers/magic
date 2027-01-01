@@ -34,10 +34,13 @@ const PRODUCTS: [&str; 6] = ["40k", "who", "pip", "cmm", "cmr", "m3c"];
 /// The house rules of game `n`: teams for a Two-Headed Giant.
 pub fn house_rules(n: usize) -> HouseRules {
     let giant = SECOND_ROUND + DUELS;
+    teams((giant + 1..=giant + GIANTS).contains(&n))
+}
+
+/// The house rules of a Two-Headed Giant, or of a game without teams.
+pub fn teams(giant: bool) -> HouseRules {
     HouseRules {
-        teams: (giant + 1..=giant + GIANTS)
-            .contains(&n)
-            .then(|| Teams::even(TeamMode::TwoHeadedGiant, 2, 2)),
+        teams: giant.then(|| Teams::even(TeamMode::TwoHeadedGiant, 2, 2)),
         ..HouseRules::default()
     }
 }

@@ -33,7 +33,13 @@
                   "effects": [
                     {
                       "Choose": {
-                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "from": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "ControlledBy": "You" },
+                            { "EnchantableBy": { "Bound": "aura" } }
+                          ]
+                        },
                         "as": "host"
                       }
                     },

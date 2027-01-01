@@ -30,6 +30,7 @@ Adriana, Captain of the Guard
 Adric, Mathematical Genius
 Adventurous Eater // Have a Bite
 Adversary by Algorithm
+Advocate of the Beast
 Aegis of the Legion
 Aerialephant
 Aeromunculus
@@ -66,6 +67,7 @@ All of History, All at Once
 Alms Collector
 Alpha Deathclaw
 Alphinaud Leveilleur
+Alpine Watchdog
 Alrund, God of the Cosmos // Hakka, Whispering Raven
 Altar's Reap
 Alter Reality
@@ -374,6 +376,7 @@ Boros Garrison
 Boros Signet
 Borrowing 100,000 Arrows
 Bosh, Iron Golem
+Boulderborn Dragon
 Bounty of Skemfar
 Bounty of the Hunt
 Box of Free-Range Goblins
@@ -1436,6 +1439,7 @@ Haze of Rage
 Headless Rider
 Headless Skaab
 Heart of Kiran
+Heart-Piercer Bow
 Hearthhull, the Worldseed
 Heartless Act
 Heartwood Storyteller
@@ -1537,6 +1541,7 @@ Ichor Elixir
 Ichor Rats
 Idol of Oblivion
 Idyllic Beachfront
+Igneous Cur
 Igneous Inspiration
 Ill-Tempered Cyclops
 Illicit Shipment
@@ -1765,6 +1770,7 @@ Kydele, Chosen of Kruphix
 Kyler, Sigardian Emissary
 Kyren Sniper
 L'Rell, Fierce Visionary
+Labyrinth of Skophos
 Lady of Laughter
 Land Equilibrium
 Land Grant
@@ -1794,6 +1800,7 @@ Legolas Greenleaf
 Leitmotif Composer
 Leonardo, the Balance
 Leonin Arbiter
+Leonin Relic-Warder
 Leori, Sparktouched Hunter
 Letter of Acceptance
 Leviathan
@@ -2709,6 +2716,7 @@ Sceptre of Eternal Glory
 Schema Thief
 Scheming Aspirant
 Scion of Calamity
+Scion of Darkness
 Scion of Oona
 Scorn-Blade Berserker
 Scotty, Miracle Worker
@@ -2958,6 +2966,7 @@ Spirit of the Hearth
 Spiritual Visit
 Spit Flame
 Spiteful Visions
+Spitting Drake
 Spitting Image
 Splicer's Skill
 Spoils of Adventure
@@ -3518,7 +3527,9 @@ Vesuva
 Vesuvan Shapeshifter
 Veteran Motorist
 Veteran's Powerblade
+Vial of Dragonfire
 Viashino Weaponsmith
+Viashivan Dragon
 Vibranium Strike Gauntlets
 Vigean Hydropon
 Vile Requiem

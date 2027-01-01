@@ -382,7 +382,7 @@ async fn the_version_moves_with_the_current_drafts_and_the_verdicts_and_with_not
     let again = repo.version().await.unwrap();
     assert_ne!(again, judged, "a repeated verdict is another row");
 
-    let mut tx = pool.begin().await.unwrap();
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
     mtg_db::ReadRepo::delete_all_of(&mut tx, user)
         .await
         .unwrap();

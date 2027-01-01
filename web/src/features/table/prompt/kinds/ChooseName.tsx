@@ -48,7 +48,7 @@ export function nameable(hits: CardHit[], kinds: NameKinds, typed = ''): Named[]
 
 /**
  * ChooseName: any card of the game may be named (CR 201.3), so the prompt searches the whole catalog by what is typed
- * and answers with the name chosen. The list holds at most eight names, only of cards the source lets be named. "Name no card" answers with an empty name, which is what the response clock gives.
+ * and answers with the name chosen. The list holds at most eight names, only of cards the source lets be named. A name has to be given; while the catalog cannot be searched, what is typed is taken as it stands.
  */
 export const ChooseNamePrompt: PromptComponent<'ChooseName'> = ({ options }) => {
   const { answer } = usePrompt()
@@ -120,10 +120,20 @@ export const ChooseNamePrompt: PromptComponent<'ChooseName'> = ({ options }) => 
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
           />
-          <Button type="button" variant="outline" className="h-10 px-4" onClick={() => name('')}>
-            Name no card
-          </Button>
-          {failed ? <span role="alert">The card search is not available.</span> : null}
+          {failed ? (
+            <>
+              <span role="alert">The card search is not available.</span>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 px-4"
+                disabled={typed.trim() === ''}
+                onClick={() => name(typed.trim())}
+              >
+                Name what I typed
+              </Button>
+            </>
+          ) : null}
           {looked.length > 0 ? (
             <div
               role="group"

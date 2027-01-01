@@ -675,9 +675,10 @@ function DragFace({
       aria-hidden="true"
       data-slot="hand-drag-face"
       data-play={play}
-      style={style}
+      // The row's own width stays behind: the card alone is lifted, not a sheet as wide as the hand.
+      style={{ ...style, width: undefined }}
       className={cn(
-        'pointer-events-none relative rounded-md bg-table shadow-lg motion-safe:transition-[rotate,scale,box-shadow] motion-safe:duration-fast motion-safe:ease-out',
+        'pointer-events-none relative w-fit rounded-md bg-table shadow-lg motion-safe:transition-[rotate,scale,box-shadow] motion-safe:duration-fast motion-safe:ease-out',
         play === undefined && 'rotate-2',
         play === 'can' &&
           'scale-105 shadow-[0_0_16px_color-mix(in_oklch,var(--primary)_60%,transparent)] ring-2 ring-primary',

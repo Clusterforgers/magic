@@ -8,8 +8,7 @@ import { Link as LinkIcon, Unlink } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ObjectView } from '@/protocol/generated'
 import {
-  costNow,
-  costPips,
+  pricePips,
   counterChips,
   frameOf,
   keywordLine,
@@ -333,7 +332,7 @@ export function TextFace({
   const modified = statBadge(object, usePrinted(object), stat)?.modified ?? null
   // A compact face that draws its cost keeps two lines of name, so the name and the cost fit the top a hand row shows.
   const narrow = size === 'compact' && width < NARROW_PX
-  const shownCost = costNow(object)
+  const shownCost = pricePips(object)
   const height = turned ? (width * 5) / 7 : (width * 7) / 5
   // A token whose picture is missing still looks like a card: the card back's colours, its name, "Token" and its type.
   const token = object.kind === 'Token'
@@ -376,7 +375,7 @@ export function TextFace({
         nameLines: turned && size === 'compact' ? 1 : kindLine ? 2 : rows,
         costLines: priced
           ? rowsOf(
-              costPips(shownCost).map(() => ({ px: PIP_PX - 2 })),
+              shownCost.map(() => ({ px: PIP_PX - 2 })),
               width - nameSides,
             )
           : 0,
@@ -421,7 +420,7 @@ export function TextFace({
         'relative flex w-(--card-w) flex-col overflow-hidden text-left text-card-foreground ring-1 ring-foreground/15',
         parts.body,
         stacked ? PILE : 'shadow-[0_2px_6px_oklch(0_0_0/0.45)]',
-        turned ? 'h-[calc(var(--card-w)*5/7)]' : 'h-(--card-h)',
+        turned ? 'h-[calc(var(--card-w)*5/7)] self-start' : 'h-(--card-h)',
         TAP_MOTION,
         fit ? null : classes.vars,
         dark ? cn(TOKEN_BORDER[frame], 'bg-card-back text-white') : FRAME[frame],
@@ -447,7 +446,7 @@ export function TextFace({
       </span>
       {priced && drawn.cost ? (
         <ManaPips
-          pips={costPips(shownCost)}
+          pips={shownCost}
           sizeClass={classes.pip}
           label={object.cost_now === undefined ? 'Mana cost' : 'Mana cost now'}
           className="px-1 pt-0.5"

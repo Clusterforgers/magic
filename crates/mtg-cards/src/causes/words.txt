@@ -5,7 +5,7 @@
 # `each` before the words: as many places in the rules as in the text.
 sorcery_speed | activate only as a sorcery | Sorcery
 no_regeneration | can't be regenerated | regenerate CantBeRegenerated
-clause_missing | can't be prevented | unpreventable r109_unpreventable DamageCantBePrevented CantBePrevented DamageStaysOn
+clause_missing | can't be prevented | unpreventable r109_unpreventable DamageCantBePrevented CantBePrevented DamageStaysOn DamageStaysFrom
 clause_missing | only once each turn | limit once GainAbilitiesOfOnceEachTurn CrewOnce
 clause_missing | without paying its/their mana cost/costs | free FreeCast Free
 as_it_enters | enters with | Enters EntersWithCounter EntersWith SpellEntersWith counters SpellCast Moved Move R6012fPayAnyAmount Alternative AltCast

@@ -287,6 +287,12 @@ pub(super) fn candidates_of(
         let own = vec![cards.clone(); choosers.len()];
         return Ok((cards, own));
     }
+    // What the cost moved is chosen from where the cost put it (CR 400.7, "one of the exiled cards").
+    if matches!(from, mtg_cards::refs::Ref::Paid) {
+        let cards = where_the_cost_put(cx, cx.scope.refs(from)?);
+        let own = vec![cards.clone(); choosers.len()];
+        return Ok((cards, own));
+    }
     if choosers.is_empty() {
         return Ok((cx.scope.refs(from)?, Vec::new()));
     }
@@ -309,6 +315,24 @@ pub(super) fn candidates_of(
         all
     };
     Ok((all, own))
+}
+
+/// The objects a cost took, each that it moved to a public zone as the card it became there.
+fn where_the_cost_put(cx: &Cx<'_>, paid: Vec<Target>) -> Vec<Target> {
+    paid.into_iter()
+        .map(|target| {
+            let Target::Object(taken) = target else {
+                return target;
+            };
+            cx.state()
+                .object(taken.id)
+                .filter(|now| {
+                    now.counter() == taken.counter + 1
+                        && !matches!(now.zone(), Zone::Hand(_) | Zone::Library(_))
+                })
+                .map_or(target, |now| Target::Object(now.reference()))
+        })
+        .collect()
 }
 
 /// The amount as a count, no more than `total`.

@@ -463,7 +463,8 @@ pub enum TargetChoice {
     Shares(Vec<(Target, u32)>),
     /// Back out of the cast or activation (when `can_cancel`).
     Cancel,
-    /// Choose no target for a triggered ability, which is then removed instead of going on the stack (when `triggered`).
+    /// No target for a triggered ability, which is then removed instead of going on the stack (when `triggered`): the
+    /// table's answer for a seat whose time ran out (`Engine::apply_late`), refused from a player, who has a legal target.
     Remove,
 }
 
@@ -713,17 +714,17 @@ fn legal_up_to(
     let mut scope = Scope::announcing(state, controller, source);
     scope.choices = &announced;
     scope.cause = cause;
-    // A reflexive trigger reads what the payment before it took (`Ref::Paid`).
-    let paid: crate::resolve::Bindings = cause
-        .filter(|cause| !cause.r111_paid.is_empty())
-        .map_or_default(|cause| {
-            [(
+    // A reflexive trigger reads what the payment before it took (`Ref::Paid`) and the names its targets name.
+    let mut paid = crate::resolve::Bindings::default();
+    if let Some(cause) = cause {
+        paid.extend(cause.bound.iter().cloned());
+        if !cause.r111_paid.is_empty() {
+            paid.insert(
                 crate::resolve::R5520_PAID.to_owned(),
                 cause.r111_paid.clone(),
-            )]
-            .into_iter()
-            .collect()
-        });
+            );
+        }
+    }
     if !paid.is_empty() {
         scope.bindings = &paid;
     }
@@ -989,13 +990,6 @@ pub(crate) fn options_for(
         if let Amount::Fixed(n) = amount {
             return Some(u32::try_from(*n).unwrap_or(0));
         }
-        let origin = state.object(source).map_or(
-            ObjectRef {
-                id: source,
-                counter: 0,
-            },
-            GameObject::reference,
-        );
         let announced = Choices {
             x,
             modes_by: modes_by.and_then(|player| u8::try_from(player.index()).ok()),
@@ -1006,10 +1000,7 @@ pub(crate) fn options_for(
             ..Choices::default()
         };
         // A trigger's bounds may be its count ("up to X target creatures, where X is the number of cards milled").
-        let mut scope = match cause {
-            Some(cause) => Scope::triggered(state, controller, origin, cause),
-            None => Scope::announcing(state, controller, origin),
-        };
+        let mut scope = Scope::of_source(state, controller, source, cause);
         scope.choices = &announced;
         Some(u32::try_from(scope.amount(amount).ok()?).unwrap_or(0))
     };

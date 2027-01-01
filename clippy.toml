@@ -1,2 +1,7 @@
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
+disallowed-methods = [
+    { path = "sqlx::Pool::begin", reason = "a dropped start leaves the transaction open; use `mtg_db::begin`" },
+    { path = "sqlx::Connection::begin", reason = "a dropped start leaves the transaction open; use `mtg_db::begin_on`" },
+    { path = "sqlx::Transaction::begin", reason = "a dropped start leaves the transaction open; use `mtg_db::begin`" },
+]

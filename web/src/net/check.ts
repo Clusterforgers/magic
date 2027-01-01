@@ -29,3 +29,6 @@ export function isFlag(value: unknown): value is boolean {
 export function isListOf<T>(value: unknown, guard: (item: unknown) => item is T): value is T[] {
   return Array.isArray(value) && value.every((item) => guard(item))
 }
+
+/** True for an object with exactly one key, as the wire writes a tagged value. */
+export const isOneKey = (value: Record<string, unknown>): boolean => Object.keys(value).length === 1

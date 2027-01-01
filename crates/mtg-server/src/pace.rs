@@ -355,10 +355,8 @@ pub(crate) fn fallback(decision: &Decision) -> Option<Answer> {
         } else {
             NumberChoice::Number(lowest_number(options))
         })),
-        // No card named: the answer that decides the least, and the same for every seat.
-        DecisionKind::ChooseName(_) => Some(Answer::ChooseName(mtg_engine::choose::NameChoice(
-            String::new(),
-        ))),
+        // A name has to be given (CR 201.3): a card nobody plays, the same for every seat.
+        DecisionKind::ChooseName(options) => Some(Answer::ChooseName(options.kinds.absent())),
         DecisionKind::ChooseCosts(options) => Some(Answer::ChooseCosts(if options.can_cancel {
             CostsChoice::Cancel
         } else {
@@ -1054,6 +1052,9 @@ mod tests {
                     origin: mtg_engine::abilities::AbilitySource::default(),
                     text: String::new(),
                     cause: None,
+                    player: None,
+                    controller: None,
+                    amount: None,
                 })
                 .collect(),
         })
@@ -1643,14 +1644,14 @@ mod tests {
         number(2, None, false),
         Some(Answer::ChooseNumber(NumberChoice::Number(2)))
     )]
-    #[case::no_card_is_named(
+    #[case::a_card_nobody_plays_is_named(
         DecisionKind::ChooseName(mtg_engine::choose::NameOptions {
             source: ObjectId(1),
             text: String::new(),
             kinds: mtg_engine::choose::NameKinds::default(),
             looked: Vec::new(),
         }),
-        Some(Answer::ChooseName(mtg_engine::choose::NameChoice(String::new())))
+        Some(Answer::ChooseName(mtg_engine::choose::NameChoice("Storm Crow".to_owned())))
     )]
     #[case::optional_costs_are_taken_back(
         costs(2, true),

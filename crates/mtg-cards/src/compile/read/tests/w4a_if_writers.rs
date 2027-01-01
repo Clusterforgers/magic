@@ -1,6 +1,18 @@
 //! Goal: a conditional step reads back as the oracle words it ("If X, Y.", "Y if X.", "Otherwise, Z.", "If you can't, Z.", "Then if X, Y.", "Z. If X, create N of those tokens instead."); another condition, number, kind, player or branch never does.
 use super::*;
 
+/// The rules of `W4A_TELLER` where a creature card that is a land does what a land card does too, or `other` if given.
+fn w4a_teller_both(other: Option<&str>) -> String {
+    let land = r#"{"If":{"condition":{"Matches":{"subject":{"Target":0},"selector":[{"Type":"Land"}]}},"then":[{"CreateToken":{"token":{"Named":"treasure"}}}]}}"#;
+    W4A_TELLER.replace(
+        r#""toughness":2}}}}],"otherwise""#,
+        &format!(
+            r#""toughness":2}}}}}}}},{}],"otherwise""#,
+            other.unwrap_or(land)
+        ),
+    )
+}
+
 /// Whether some wording the checker accepts for the rules is the clause.
 fn w4a_written(json: &str, clause: &str) -> bool {
     written_variants(&mp1_spells::compiled(&ability(json), clause))
@@ -39,6 +51,7 @@ const W4A_OOZE_TEXT: &str = "{G}: Exile target card from a graveyard. If it was 
 #[case::step_if(W4A_HIGH_SCORE, W4A_HIGH_SCORE_TEXT)]
 #[case::instead(W4A_DEVOTION, W4A_DEVOTION_TEXT)]
 #[case::chain(W4A_TELLER, W4A_TELLER_TEXT)]
+#[case::chain_of_a_card_of_both_types(&w4a_teller_both(None), W4A_TELLER_TEXT)]
 #[case::step_if_otherwise(W4A_EMPATHY, W4A_EMPATHY_TEXT)]
 #[case::three_conditions(W4A_REVELRY, W4A_REVELRY_TEXT)]
 #[case::free_cast(W4A_EXPANSION, W4A_EXPANSION_TEXT)]
@@ -65,6 +78,8 @@ fn w4a_the_oracle_wording_reads_back(#[case] json: &str, #[case] clause: &str) {
 #[case::devotion_from_exile(&W4A_DEVOTION.replace(r#""CastFrom":"Graveyard""#, r#""CastFrom":"Exile""#), W4A_DEVOTION_TEXT)]
 #[case::devotion_branches_swapped(&W4A_DEVOTION.replace(r#""count":10"#, r#""count":0"#).replace(r#""count":5"#, r#""count":10"#).replace(r#""count":0"#, r#""count":5"#), W4A_DEVOTION_TEXT)]
 #[case::teller_artifact(&W4A_TELLER.replace(r#""Land""#, r#""Artifact""#), W4A_TELLER_TEXT)]
+#[case::teller_both_with_another_step(&w4a_teller_both(Some(r#"{"If":{"condition":{"Matches":{"subject":{"Target":0},"selector":[{"Type":"Land"}]}},"then":[{"Draw":{}}]}}"#)), W4A_TELLER_TEXT)]
+#[case::teller_both_whatever_it_is(&w4a_teller_both(Some(r#"{"CreateToken":{"token":{"Named":"treasure"}}}"#)), W4A_TELLER_TEXT)]
 #[case::teller_flat(&W4A_TELLER.replace(r#""otherwise":[{"If""#, r#""otherwise":[]}},{"If""#).replace(r#"{"GainLife":{"amount":3}}]}}]}}]}}"#, r#"{"GainLife":{"amount":3}}]}}]}}"#), W4A_TELLER_TEXT)]
 #[case::empathy_minus_counter(&W4A_EMPATHY.replace(r#""counter":"+1/+1""#, r#""counter":"-1/-1""#), W4A_EMPATHY_TEXT)]
 #[case::empathy_their_creature(&W4A_EMPATHY.replace(r#""from":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}"#, r#""from":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}"#), W4A_EMPATHY_TEXT)]

@@ -245,7 +245,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height })
     await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=declareattackers`)
     await page
-      .getByRole('button', { name: /Attack with all/ })
+      .getByRole('button', { name: /Choose all attackers/ })
       .first()
       .waitFor()
     const pod = page.locator('section[data-seat="2"][data-defender]')

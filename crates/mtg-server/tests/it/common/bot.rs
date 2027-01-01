@@ -205,11 +205,13 @@ impl Bot {
             | ServerMessage::Working { .. }
             | ServerMessage::Deciding { .. }
             | ServerMessage::Withdrawn { .. }
+            | ServerMessage::PassHeld { .. }
             | ServerMessage::Spectators { .. }
             | ServerMessage::Watching { .. }
             | ServerMessage::HandHidden { .. }
             | ServerMessage::DecksRevealed { .. }
             | ServerMessage::DeckPictures { .. }
+            | ServerMessage::CardsSeen { .. }
             | ServerMessage::TakeBackOffer { .. }
             | ServerMessage::TakeBackAsked { .. }
             | ServerMessage::TakeBackEnded { .. }

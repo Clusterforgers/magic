@@ -168,7 +168,7 @@ export function GameOver({
             {seats.map((entry) => (
               <li
                 key={entry.seat}
-                className="grid gap-0 px-4 pb-1 text-sm sm:gap-y-1 sm:py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-x-4"
+                className="grid gap-0 px-4 pb-1 text-sm sm:gap-y-1 sm:py-3 sm:grid-cols-[minmax(45%,1fr)_auto] sm:items-center sm:gap-x-4"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <SeatFace seat={entry.seat} />

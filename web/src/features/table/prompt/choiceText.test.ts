@@ -1,6 +1,7 @@
 // Goal: the questions of effects are put in the words of the card when the engine gave them and in plain ones when not, the number keys cover the first ten entries, a mode is chosen, repeated or taken back by the rules of its bounds, and the answer lists the chosen modes in the order they happen; modes counted in pawprints fit within the most.
 import { describe, expect, it } from 'vitest'
 import {
+  noYesReason,
   askerWords,
   modeBounds,
   modeKeysWords,
@@ -208,4 +209,14 @@ describe('modes counted in pawprints', () => {
     expect(modeWeight({ index: 1, label: null, weight: 3 })).toBe(3)
     expect(modeWeight({ index: 1, label: null })).toBe(1)
   })
+})
+
+describe('noYesReason', () => {
+  it.each([
+    ['Pay {2}?', 'Yes', "You can't pay that."],
+    ['Echo {3}?', 'Pay {3}', "You can't pay that."],
+    ['Put a land card from your hand onto the battlefield?', 'Put', 'You have nothing to put.'],
+    ['Sacrifice a creature?', 'Yes', 'You have nothing to sacrifice.'],
+    ['Do this again?', 'Yes', "You can't do that now."],
+  ])('%s answered by "%s" says "%s"', (question, yes, says) => expect(noYesReason(question, yes)).toBe(says))
 })

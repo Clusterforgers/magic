@@ -111,7 +111,7 @@ export function renderDecision(
   return { ...table, fixture, answer, card, hasCard, marks, notes, text, button }
 }
 
-/** Waits until the button that took the place of "Attack with all" takes presses. */
+/** Waits until the button that took the place of "Choose all attackers" takes presses. */
 export async function settled(): Promise<void> {
   await waitFor(() => {
     const confirm = screen.getByRole('button', { name: 'Confirm attack' })

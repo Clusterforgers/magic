@@ -60,7 +60,7 @@ describe('describeOpening', () => {
   })
 
   it('says whom a seat waits for while its team declares after another', () => {
-    expect(describeOpening('Deciding', 1, 'Team 1')).toBe('declares after Team 1 · 1 mulligan taken')
+    expect(describeOpening('Deciding', 1, 'Team 1')).toBe('decides after Team 1 · 1 mulligan taken')
     expect(describeOpening('Kept', 0, 'Team 1')).toBe('kept')
   })
 })
@@ -113,9 +113,9 @@ describe('the opening hands list', () => {
     const seats = Array.from(list().querySelectorAll('[data-seat-status]'))
     expect(seats.map((item) => item.textContent)).toEqual([
       YOU_WAIT,
-      'Bo: declares after Team 1',
+      'Bo: decides after Team 1',
       'Cy: deciding',
-      'Dee: declares after Team 1',
+      'Dee: decides after Team 1',
     ])
     expect(seats.map((item) => item.getAttribute('data-status'))).toEqual([
       'choosing',

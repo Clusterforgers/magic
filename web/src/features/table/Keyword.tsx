@@ -1,7 +1,7 @@
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import { pieces } from '@/lib/glossary'
 import { showLexicon } from './lexicon/lexiconStore'
-import type { Term } from '@/lib/glossary'
+import type { Skip, Term } from '@/lib/glossary'
 
 /** A keyword word with its reminder text on hover, focus or press, and a way into the lexicon. */
 export function KeywordWord({ term, children }: { term: Term; children: string }) {
@@ -33,11 +33,11 @@ export function KeywordWord({ term, children }: { term: Term; children: string }
   )
 }
 
-/** A text (a card's ability, a log line) with each keyword word in it made into a `KeywordWord`. */
-export function KeywordText({ text }: { text: string }) {
+/** A text with each keyword word in it made into a `KeywordWord`; `skip`: the matches that are none (`pieces`). */
+export function KeywordText({ text, skip }: { text: string; skip?: Skip | undefined }) {
   return (
     <span>
-      {pieces(text).map((piece, index) =>
+      {pieces(text, skip).map((piece, index) =>
         piece.term === undefined ? (
           <span key={index}>{piece.text}</span>
         ) : (

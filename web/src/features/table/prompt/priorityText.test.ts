@@ -35,7 +35,7 @@ describe('priorityText', () => {
   })
 
   it.each([
-    [options(), null, ': too little mana', 'Nothing to play: too little mana.'],
+    [options(), null, ': too little mana', 'No play: too little mana.'],
     [
       options(),
       growth,
@@ -142,7 +142,10 @@ describe('the moment a seat is asked at', () => {
       combat: { attackers: attacked.map((target, object) => ({ object, target })) },
       house_rules: teams === undefined ? undefined : { teams },
     }) as never
-  const walker = { 50: { id: 50, controller: 1 } } as never
+  const walker = {
+    50: { id: 50, controller: 1 },
+    60: { id: 60, controller: 2, name: 'Invasion of Zendikar' },
+  } as never
   const [you, bo, cy] = [{ Player: 0 }, { Player: 1 }, { Player: 2 }]
   const giants = { mode: 'two_headed_giant', seats: [0, 1, 0, 1] }
 
@@ -152,6 +155,11 @@ describe('the moment a seat is asked at', () => {
     ["another's main phase", at('Main1', 2, []), ''],
     ['an attack at you', at('DeclareAttackers', 2, [you, you]), 'Cy attacks you: '],
     ['an attack at another', at('DeclareAttackers', 2, [bo]), 'Cy attacks Bo: '],
+    [
+      'an attack at you and at a battle of the attacker',
+      at('DeclareAttackers', 2, [you, { Planeswalker: 60 }]),
+      'Cy attacks you and Invasion of Zendikar: ',
+    ],
     ['an attack at both, you first', at('DeclareAttackers', 2, [bo, you]), 'Cy attacks you and Bo: '],
     ['an attack at three', at('DeclareAttackers', 3, [cy, bo, you]), 'Seat 3 attacks you, Bo and Cy: '],
     [

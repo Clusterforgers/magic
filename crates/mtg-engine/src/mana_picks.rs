@@ -167,7 +167,7 @@ fn next(
                 settled.extend(places);
                 continue;
             }
-            let (min, max) = pick.bounds(from.len());
+            let (min, max) = pick.bounds(state, &from);
             let question = CardsOptions {
                 source,
                 from,

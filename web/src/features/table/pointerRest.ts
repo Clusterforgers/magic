@@ -1,6 +1,7 @@
 /**
  * Whether the mouse moved since its last press. A box that closes on a press leaves the pointer over whatever lay under
- * it, and the browser reports an enter there: nobody looked at that card, so its preview waits for a real move.
+ * it, and the browser reports an enter there: nobody looked at that card, so its preview waits for a real move. A finger
+ * leaves the browser's own mouse where it touched, so a box that opens under a tap reports the same enter.
  */
 
 /** How far the pointer goes before it counts as moved, in px. */
@@ -20,7 +21,7 @@ if (typeof window !== 'undefined') {
       finger = event.pointerType === 'touch'
       key = false
       // A press made by a program or a screen reader has no place, 0 by 0.
-      press = event.pointerType === 'mouse' && (x !== 0 || y !== 0) ? { x, y } : null
+      press = event.pointerType !== 'pen' && (x !== 0 || y !== 0) ? { x, y } : null
       pressed = finger || press !== null
     },
     true,

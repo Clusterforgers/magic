@@ -1,6 +1,10 @@
 //! The smoke gate of the read tier: plays one card in bot games at two and four seats under every invariant and the
 //! watchdog, counts how the games used it, and names the first game that failed or that never met the card.
 
+mod furnish;
+pub mod idle;
+mod seats;
+
 use std::collections::BTreeSet;
 use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -11,12 +15,16 @@ use mtg_cards::CardDefinition;
 use mtg_core::card::CardType;
 use mtg_core::color::{Color, ColorSet};
 use mtg_core::ids::ObjectId;
+use mtg_core::mana::ManaType;
 use mtg_engine::format::Normal;
-use mtg_engine::{Engine, Event, GameSetup};
+use mtg_engine::{Event, GameSetup, GameState, PresetPermanent};
 use thiserror::Error;
 
-use crate::cards::{cost, land};
-use crate::harness::{FailureKind, PlayOptions, bots_for, play_game_with_bots};
+use crate::cards::{cost, land, wastes};
+use crate::harness::{FailureKind, PlayOptions, bots_for, play_game_watched};
+
+use furnish::furnish;
+use idle::{Idle, Watch};
 
 /// The table sizes a card is played at.
 pub const SEATS: [usize; 2] = [2, 4];
@@ -45,6 +53,16 @@ const TIME_LIMIT: Duration = Duration::from_secs(20);
 
 /// Permanents of no use but as targets in a library: artifacts and enchantments, two of each.
 const TARGETS: usize = 4;
+
+/// The mana value from which a card's games begin with lands in play: random bots spend their mana before they hold as
+/// much, so no game that begins with none ever casts such a card.
+const DEAR: u32 = 9;
+
+/// The most any card costs (Draco): a card that costs more is one no game can cast.
+const DEAREST: u32 = 16;
+
+/// Lands of a dear card's cost that the draws of the game still have to find.
+const TO_FIND: u32 = 2;
 
 /// Colours a library produces mana of at most.
 const MOST_COLORS: usize = 3;
@@ -146,7 +164,7 @@ pub enum SmokeFailure {
 }
 
 /// What the gate found out about one card.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct SmokeReport {
     /// The card's name.
     pub card: String,
@@ -156,6 +174,8 @@ pub struct SmokeReport {
     pub uses: Uses,
     /// The first failure; none when the card passes.
     pub failure: Option<SmokeFailure>,
+    /// What each step of the card came to in the games.
+    pub idle: Idle,
 }
 
 impl SmokeReport {
@@ -180,11 +200,12 @@ pub fn smoke_card(card: &CardDefinition, seeds: &[u64]) -> SmokeReport {
         games: 0,
         uses: Uses::default(),
         failure: None,
+        idle: Idle::default(),
     };
     'games: for &seed in seeds {
         for seats in SEATS {
             report.games += 1;
-            match play_one(&card, GameAt { seats, seed }) {
+            match play_one(&card, GameAt { seats, seed }, &mut report.idle) {
                 Ok(uses) => report.uses.add(uses),
                 Err(failure) => {
                     report.failure = Some(failure);
@@ -201,12 +222,49 @@ pub fn smoke_card(card: &CardDefinition, seeds: &[u64]) -> SmokeReport {
     report
 }
 
-/// The game of `seats` seats and `seed` the gate plays: every library is the same forty cards, shuffled by the seed.
+/// The lands in play as the games of `card` begin: none, or all but [`TO_FIND`] of those that cast a card of [`DEAR`]
+/// mana or more. They make what its cost asks for, first the mana the lands of its library do not make, and then the
+/// colours of that library in turn.
+fn lands_in_play(card: &CardDefinition) -> Vec<PresetPermanent> {
+    let dearest = card.each_face().max_by_key(|face| face.mana_value());
+    let value = dearest.map_or(0, CardDefinition::mana_value);
+    if !(DEAR..=DEAREST).contains(&value) {
+        return Vec::new();
+    }
+    let colors = colors_needed(card);
+    let cost = dearest.and_then(|face| face.mana_cost.as_ref());
+    let mut asked: Vec<Option<Color>> = ManaType::ALL
+        .into_iter()
+        .flat_map(|mana| {
+            let count = cost.map_or(0, |cost| cost.required(mana));
+            (0..count).map(move |_| mana.color())
+        })
+        .collect();
+    asked.sort_by_key(|made| made.is_some_and(|color| colors.contains(&color)));
+    asked
+        .into_iter()
+        .chain(colors.iter().copied().map(Some).cycle())
+        .take((value - TO_FIND) as usize)
+        .map(|made| PresetPermanent::new(made.map_or_else(wastes, land)))
+        .collect()
+}
+
+/// The game of `seats` seats and `seed` the gate plays: every library is the same forty cards, shuffled by the seed, and the
+/// seats have what the card's rules ask of them ([`seats`]).
 pub fn smoke_setup(card: &Arc<CardDefinition>, seats: usize, seed: u64) -> GameSetup {
     let library = smoke_library(card);
     let mut setup = GameSetup::new(Arc::new(Normal), seed, vec![library; seats]);
+    for player in &mut setup.players {
+        player.battlefield = lands_in_play(card);
+    }
     // The libraries are shorter than a deck of the format and hold more copies than it allows.
     setup.validate_decks = false;
+    let colors = colors_needed(card).into_iter();
+    seats::seat(
+        card,
+        colors.fold(ColorSet::EMPTY, ColorSet::with),
+        &mut setup,
+    );
     setup
 }
 
@@ -273,11 +331,20 @@ fn target_permanent(kind: CardType, slot: usize) -> Arc<CardDefinition> {
 }
 
 /// One library: [`COPIES`] of the card, [`LANDS`] lands that make its colours in turn, a few artifacts and enchantments,
-/// and creatures of every colour to fill it, so that there is something of each kind to target, block and attack with.
+/// and creatures of every colour to fill it, so that there is something of each kind to target, block and attack with;
+/// what the card's rules name besides stands on them ([`furnish`]).
 fn smoke_library(card: &Arc<CardDefinition>) -> Vec<Arc<CardDefinition>> {
     let colors = colors_needed(card);
+    let mut lands: Vec<_> = (0..LANDS)
+        .map(|at| land(colors[at % colors.len()]))
+        .collect();
+    let creatures = LIBRARY - COPIES - LANDS - TARGETS;
+    let mut creatures: Vec<_> = (0..creatures)
+        .map(|slot| filler_creature(slot, Color::ALL[slot % 5]))
+        .collect();
+    furnish(card, &mut lands, &mut creatures);
     let mut library: Vec<Arc<CardDefinition>> = vec![Arc::clone(card); COPIES];
-    library.extend((0..LANDS).map(|at| land(colors[at % colors.len()])));
+    library.append(&mut lands);
     library.extend((0..TARGETS).map(|slot| {
         let kind = if slot % 2 == 0 {
             CardType::Artifact
@@ -286,33 +353,33 @@ fn smoke_library(card: &Arc<CardDefinition>) -> Vec<Arc<CardDefinition>> {
         };
         target_permanent(kind, slot / 2)
     }));
-    let creatures = LIBRARY - COPIES - LANDS - TARGETS;
-    library.extend((0..creatures).map(|slot| filler_creature(slot, Color::ALL[slot % 5])));
+    library.append(&mut creatures);
     library
 }
 
-/// The objects of the card in the opening state of `setup`.
+/// The opening state of `setup` and the objects of the card in it.
 fn card_objects(
     setup: &GameSetup,
     name: &str,
-) -> Result<BTreeSet<ObjectId>, mtg_engine::EngineError> {
-    let engine = Engine::new(setup.clone())?;
-    Ok(engine
-        .state()
+) -> Result<(GameState, BTreeSet<ObjectId>), mtg_engine::EngineError> {
+    let state = GameState::from_setup(setup)?;
+    let objects = state
         .objects()
         .filter(|object| object.card().name == name)
         .map(mtg_engine::object::GameObject::id)
-        .collect())
+        .collect();
+    Ok((state, objects))
 }
 
 /// Plays the game at `at`, and counts the uses of the card in it.
-fn play_one(card: &Arc<CardDefinition>, at: GameAt) -> Result<Uses, SmokeFailure> {
+fn play_one(card: &Arc<CardDefinition>, at: GameAt, idle: &mut Idle) -> Result<Uses, SmokeFailure> {
     let setup = smoke_setup(card, at.seats, at.seed);
     let detail = |error: &dyn fmt::Display| error.to_string();
-    let objects = card_objects(&setup, &card.name).map_err(|error| SmokeFailure::Engine {
-        at,
-        detail: detail(&error),
-    })?;
+    let (began, objects) =
+        card_objects(&setup, &card.name).map_err(|error| SmokeFailure::Engine {
+            at,
+            detail: detail(&error),
+        })?;
     // Odd seeds also pay in part and choose how to pay hybrid and Phyrexian symbols.
     let odd = at.seed % 2 == 1;
     let options = PlayOptions {
@@ -327,11 +394,17 @@ fn play_one(card: &Arc<CardDefinition>, at: GameAt) -> Result<Uses, SmokeFailure
         .into_iter()
         .map(|bot| bot.favouring(card.name.clone()))
         .collect();
+    let mut watch = Watch::default();
     let played = catch_unwind(AssertUnwindSafe(|| {
-        play_game_with_bots(setup, at.seed, options, bots)
+        play_game_watched(setup, at.seed, options, bots, &mut |engine| {
+            watch.look(engine, &objects);
+        })
     }));
     match played {
-        Ok(Ok(outcome)) => Ok(count_uses(&outcome.events, &objects)),
+        Ok(Ok(outcome)) => {
+            idle.count(began, &outcome.events, &watch);
+            Ok(count_uses(&outcome.events, &objects))
+        }
         Ok(Err(failure)) => Err(match failure.kind {
             FailureKind::Invariant(violation) => SmokeFailure::Invariant {
                 at,
@@ -427,6 +500,7 @@ mod tests {
     use mtg_cards::cost::{Cost, CostItem};
     use mtg_cards::mana::ManaCostX;
     use mtg_core::ids::PlayerId;
+    use mtg_core::mana::{ManaCost, ManaSymbol};
     use mtg_engine::choose::Choices;
     use mtg_engine::events::ResolutionOutcome;
     use rstest::rstest;
@@ -449,6 +523,35 @@ mod tests {
 
     fn plain(card: &Arc<CardDefinition>) -> CardDefinition {
         (**card).clone()
+    }
+
+    #[rstest]
+    #[case::cheap(8, 0)]
+    #[case::dear(9, 7)]
+    #[case::dearer(12, 10)]
+    #[case::the_dearest_there_is(16, 14)]
+    #[case::nobody_can_pay(20, 0)]
+    fn a_dear_card_begins_with_lands_and_is_cast(#[case] value: u32, #[case] lands: usize) {
+        let card = creature("Dear", value, &[], 9, 9);
+        for seats in SEATS {
+            let setup = smoke_setup(&card, seats, 1);
+            assert!(setup.players.iter().all(|p| p.battlefield.len() == lands));
+        }
+        let report = smoke_card(&card, &DEFAULT_SEEDS);
+        assert_eq!(report.uses.cast > 0, value < 20, "{report:?}");
+    }
+
+    #[rstest]
+    #[case::every_color(&[ManaSymbol::Colored(Color::White), ManaSymbol::Colored(Color::Blue), ManaSymbol::Colored(Color::Black), ManaSymbol::Colored(Color::Red), ManaSymbol::Colored(Color::Green)])]
+    #[case::twice_every_color(&[ManaSymbol::Colored(Color::White), ManaSymbol::Colored(Color::White), ManaSymbol::Colored(Color::Blue), ManaSymbol::Colored(Color::Blue), ManaSymbol::Colored(Color::Black), ManaSymbol::Colored(Color::Black), ManaSymbol::Colored(Color::Red), ManaSymbol::Colored(Color::Red), ManaSymbol::Colored(Color::Green), ManaSymbol::Colored(Color::Green)])]
+    #[case::colorless(&[ManaSymbol::Colorless, ManaSymbol::Colorless])]
+    fn a_dear_card_begins_with_the_mana_its_cost_asks_for(#[case] symbols: &[ManaSymbol]) {
+        let generic = 10 - u32::try_from(symbols.len()).unwrap();
+        let mut card = CardDefinition::clone(&creature("Dear", 1, &[], 9, 9));
+        let asked = std::iter::once(ManaSymbol::Generic(generic)).chain(symbols.iter().copied());
+        card.mana_cost = Some(ManaCost::from_symbols(asked));
+        let report = smoke_card(&card, &[1, 2, 3, 4]);
+        assert!(report.uses.cast > 0, "{report:?}");
     }
 
     #[rstest]

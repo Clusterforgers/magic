@@ -53,6 +53,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 pub use as_one::{AsOne, Then, as_one};
 pub use asked::{
     AskedAt, AskedPart, asked_at, effect_on_card, effects_from, modes_asked, stack_rules,
+    step_on_card,
 };
 pub use counted::amounts_ahead;
 pub(crate) use inline::{
@@ -272,6 +273,8 @@ pub struct Cast {
     pub transformed: bool,
     /// What it is cast for rather than its mana cost.
     pub rather: Option<mtg_cards::cost::Cost>,
+    /// What its caster pays in addition to its other costs.
+    pub additional: Option<mtg_cards::cost::Cost>,
     /// Which mana may pay for it.
     pub spend_as: mtg_cards::modify::SpendAs,
     /// The faces the spell may be, where the effect limits what it is; any face when absent.
@@ -545,6 +548,7 @@ fn scope_of<'a>(
         casting: None,
         cast_x: None,
         cast_targets: None,
+        as_spell: None,
         affected: None,
         candidate: std::cell::Cell::new(None),
         chooser: std::cell::Cell::new(None),
@@ -906,6 +910,7 @@ pub(crate) fn next(state: &GameState) -> flow::Progress {
             way,
             transformed,
             rather,
+            additional,
             spend_as,
             faces,
         })) => flow::Progress::Put(Box::new(Pending::during_resolution(
@@ -916,6 +921,7 @@ pub(crate) fn next(state: &GameState) -> flow::Progress {
                 way,
                 transformed,
                 rather,
+                additional,
                 spend_as,
                 faces,
             },

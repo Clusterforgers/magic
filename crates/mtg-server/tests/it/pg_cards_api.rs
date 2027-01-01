@@ -1,4 +1,4 @@
-//! Goal: the public card endpoints answer over real HTTP on Postgres from the recorded Scryfall fixture: free text, color, identity, type, mana value and format filters return exactly the cards they should in a stable order, pages tile the result and report its total, the page size is capped, bad queries are 400s that say why, each hit carries what a deck list needs (ids, cost, types, colors, art, support), a card's page carries its faces, legalities, printings and rulings, unknown ids are 404, and a server without a database says so.
+//! Goal: the public card endpoints answer over real HTTP on Postgres from the recorded Scryfall fixture: free text, color, identity, type, mana value and format filters return exactly the cards they should in a stable order, pages tile the result and report its total, the page size is capped, a text that finds nothing names the cards it may have meant and only those the other filters let through, bad queries are 400s that say why, each hit carries what a deck list needs (ids, cost, types, colors, art, support), a card's page carries its faces, legalities, printings and rulings, unknown ids are 404, and a server without a database says so.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::net;
@@ -80,6 +80,32 @@ async fn search(server: &TestServer, query: &str) -> Value {
     let reply = get(server.addr, &format!("/api/cards{query}")).await;
     assert_eq!(reply.status, 200, "{query}: {}", reply.text());
     reply.json()
+}
+
+/// A misspelt text and the first name it is answered with, or none where the filters let no near name through.
+#[sqlx::test(migrations = false)]
+async fn a_text_that_finds_nothing_names_what_it_may_have_meant(pool: PgPool) {
+    let server = start(&pool, Caps::everything()).await;
+    for (query, meant) in [
+        ("?q=lightening%20bolt", Some("Lightning Bolt")),
+        ("?q=sol%20rnig", Some("Sol Ring")),
+        (
+            "?q=lightening%20bolt&colors=R&cmc=1",
+            Some("Lightning Bolt"),
+        ),
+        ("?q=lightening%20bolt&type=creature", None),
+        ("?q=zzzzzz", None),
+        ("?type=planet", None),
+        ("?q=lightning%20bolt", None),
+    ] {
+        let page = search(&server, query).await;
+        let first = page["suggestions"].get(0).and_then(Value::as_str);
+        assert_eq!(first, meant, "{query}: {page}");
+        if let Some(name) = first {
+            let again = search(&server, &format!("?q={}", name.replace(' ', "%20"))).await;
+            assert_eq!(names(&again)[0], name, "a press on it finds it");
+        }
+    }
 }
 
 /// A query and the cards it must return, in order.

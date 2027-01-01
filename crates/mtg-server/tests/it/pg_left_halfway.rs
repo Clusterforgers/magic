@@ -40,7 +40,7 @@ async fn a_visitor_who_leaves_during_the_join_blocks_nobody(pool: PgPool) {
         let game = table(&server, &ann, size).await;
         let join = format!("/api/games/{game}/join");
 
-        let mut lock = pool.begin().await.unwrap();
+        let mut lock = mtg_db::begin(&pool).await.unwrap();
         sqlx::query("SELECT 1 FROM seats FOR UPDATE")
             .execute(&mut *lock)
             .await

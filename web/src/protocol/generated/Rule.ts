@@ -131,7 +131,7 @@ this_turn: boolean,
 /**
  * The keyword lasts until the next turn of the player who spent the mana.
  */
-until_your_next_turn?: boolean, } } | { "CantBeRegenerated": Array<ObjectRef> } | { "DamageStaysOn": Array<ObjectRef> } | { "CantGainLife": Array<PlayerId> } | { "CantLoseLife": Array<PlayerId> } | { "NoLifeLossFromDamage": Array<PlayerId> } | { "LifeFloor": { 
+until_your_next_turn?: boolean, } } | { "CantBeRegenerated": Array<ObjectRef> } | { "DamageStaysOn": Array<ObjectRef> } | { "DamageStaysFrom": Array<ObjectRef> } | { "CantGainLife": Array<PlayerId> } | { "CantLoseLife": Array<PlayerId> } | { "NoLifeLossFromDamage": Array<PlayerId> } | { "LifeFloor": { 
 /**
  * The players.
  */

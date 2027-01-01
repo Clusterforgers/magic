@@ -115,6 +115,7 @@ fn an_empty_trigger_view_is_left_out_of_the_json() {
         players: vec![PlayerId(1)],
         objects: Vec::new(),
         amount: None,
+        kept: Vec::new(),
     };
     assert_eq!(serde_json::to_string(&view).unwrap(), r#"{"players":[1]}"#);
 }

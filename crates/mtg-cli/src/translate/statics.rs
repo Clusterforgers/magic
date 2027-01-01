@@ -335,6 +335,21 @@ fn zoned(ctx: &Ctx, valid: &str, zone: Option<&str>) -> Tr<Value> {
         // owner.
         Some("All") if valid.ends_with(".YouCtrl") && !valid.contains(',') => {
             let mut preds = selector_any(ctx, valid)?;
+            // A spell you own that another player casts is a card you own that isn't on the battlefield; a land is never
+            // a spell.
+            let yours = json!({"ControlledBy": "You"});
+            if let (false, Some(at)) = (
+                valid == "Land.YouCtrl",
+                preds.iter().position(|pred| *pred == yours),
+            ) {
+                preds.splice(
+                    at..=at,
+                    [
+                        json!({"AnyOf": [yours.clone(), {"OwnedBy": "You"}]}),
+                        json!({"AnyOf": [yours, {"Not": {"In": "Battlefield"}}]}),
+                    ],
+                );
+            }
             let zones: Vec<Value> = EP22_ZONES.iter().map(|zone| json!({"In": zone})).collect();
             preds.push(json!({"AnyOf": zones}));
             Ok(json!({"Each": preds}))

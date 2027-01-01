@@ -316,7 +316,7 @@ describe('the ways on', () => {
     ['a game somebody watched a quick game or a new one', 'another', true, ['Quick game'], 1],
   ])('offers after %s', async (_, kept, watch, names, created) => {
     saveSetup(kept, {
-      choice: { against: 'bots', players: 2, level: 'normal' },
+      choice: { against: 'bots', players: 2, level: 'normal', freeHands: false },
       deck: { id: 'd1', name: 'Burn', format: 'freeform' },
       name: 'Ada',
       botDecks: [],

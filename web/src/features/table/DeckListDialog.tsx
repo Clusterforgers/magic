@@ -3,19 +3,20 @@
  * public list (an unchanged precon, the open-deck house rule) whole by group with their pictures, of a hidden deck only
  * its command zone, and the tokens the listed cards make. Opened from the seat's library chip and the table menu.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { whenIdle } from '@/features/cards/prefetch'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { PlayerId, SeatList } from '@/protocol/generated'
-import { hasMore, listOf, listWords } from './deckLists'
+import { hasMore, listOf, listWords, seenOf } from './deckLists'
 import { lazyPart } from './lazyPart'
 import { useSeatNamer, useViewerSeat } from './names'
 import { DENSITY, libraryTone, ZONE_ICON } from './PodParts'
 import type { ChipDensity } from './PodParts'
 import { libraryLabel, libraryLevel } from './podFigures'
+import { playerOf } from './selectors'
 
 /** The list of `seat` as the server last told it, or null. */
 function useSeatList(seat: PlayerId): SeatList | null {
@@ -36,18 +37,27 @@ export function DeckListDialog({ seat, open, onOpenChange }: DeckListDialogProps
   const list = useSeatList(seat)
   const name = useSeatNamer()(seat)
   const own = useViewerSeat() === seat
+  const marks = usePlay((state) => state.seenCards)
+  const seen = useMemo(() => seenOf(marks, seat), [marks, seat])
   useEffect(() => void BODY.load().catch(() => undefined), [])
+  const title = useRef<HTMLHeadingElement>(null)
   if (list === null) return null
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-slot="deck-list-dialog">
-        <DialogTitle>{own ? 'Your deck' : `${name}’s deck`}</DialogTitle>
+      {/* A focused card shows its large picture, which would lie over the list the moment it opens. */}
+      <DialogContent data-slot="deck-list-dialog" initialFocus={title}>
+        <DialogTitle ref={title} tabIndex={-1} className="outline-none">
+          {own ? 'Your deck' : `${name}’s deck`}
+        </DialogTitle>
         <DialogDescription>{listWords(list, name, own)}</DialogDescription>
-        <BODY.Part list={list} owner={own ? 'you' : name} />
+        <BODY.Part list={list} seen={seen} owner={own ? 'you' : name} />
       </DialogContent>
     </Dialog>
   )
 }
+
+const opensWords = (list: SeatList, owner: string): string =>
+  list.whole ? `open ${owner}’s deck list` : `open what is public of ${owner}’s deck`
 
 interface LibraryChipProps {
   seat: PlayerId
@@ -83,22 +93,24 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
       </span>
     )
   }
-  const opens = list.whole ? `open ${owner}’s deck list` : `open what is public of ${owner}’s deck`
   return (
     <>
       <Button
         variant={density === 'tile' ? 'ghost' : 'outline'}
         size="xs"
         aria-haspopup="dialog"
-        aria-label={`${label}, ${opens}`}
+        aria-label={`${label}, ${opensWords(list, owner)}`}
         title={`${label} · Deck list`}
         data-zone="library"
-        data-give={libraryLevel(count) === 'plain' ? '1' : undefined}
+        // The list is one press away on every pod: its chip is among the last to give way.
+        data-give="-1"
         data-list={list.whole ? 'whole' : 'public'}
         onClick={() => setOpen(true)}
         className={cn(
           'min-w-0 text-xs',
           density === 'panel' ? 'gap-1 px-1.5' : 'gap-0.5 px-0.5',
+          // Beside the zone chips of a line it keeps a finger's 44 px, as they do (`ZoneButton`).
+          density === 'line' && 'pointer-coarse:min-w-11',
           libraryLevel(count) !== 'plain' && libraryTone(count),
         )}
       >
@@ -107,6 +119,42 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
           {count}
         </span>
       </Button>
+      <DeckListDialog seat={seat} open={open} onOpenChange={setOpen} />
+    </>
+  )
+}
+
+/**
+ * The library of a seat beside its tile in the strip, where the tile is one button and can hold none: a press opens the
+ * list at once, at every table size. `line`: a strip one line high, whose count only the name tells.
+ */
+export function TileLibrary({ seat, line = false }: { seat: PlayerId; line?: boolean }) {
+  const list = useSeatList(seat)
+  const owner = useSeatNamer()(seat)
+  const count = usePlay((state) => playerOf(state, seat)?.library.count ?? 0)
+  const [open, setOpen] = useState(false)
+  useEffect(() => whenIdle(() => void BODY.load().catch(() => undefined)), [])
+  if (!hasMore(list)) return null
+  const Icon = ZONE_ICON.library
+  const label = libraryLabel(count)
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`${label}, ${opensWords(list, owner)}`}
+        title={`${label} · Deck list`}
+        data-zone="library"
+        data-list={list.whole ? 'whole' : 'public'}
+        onClick={() => setOpen(true)}
+        className={cn(
+          'grid h-full w-8 shrink-0 pointer-coarse:w-11 content-center justify-items-center gap-0.5 rounded-lg plaque text-xs font-medium tabular-nums ring-1 ring-foreground/10 outline-none hover:brightness-125 focus-visible:ring-3 focus-visible:ring-foreground',
+          libraryTone(count),
+        )}
+      >
+        <Icon aria-hidden="true" className="size-4" />
+        {line ? null : <span aria-hidden="true">{count}</span>}
+      </button>
       <DeckListDialog seat={seat} open={open} onOpenChange={setOpen} />
     </>
   )

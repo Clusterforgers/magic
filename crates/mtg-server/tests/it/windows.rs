@@ -318,11 +318,13 @@ fn order(messages: &[ServerMessage]) -> Vec<&'static str> {
             ServerMessage::Working { .. } => "working",
             ServerMessage::Deciding { .. } => "deciding",
             ServerMessage::Withdrawn { .. } => "withdrawn",
+            ServerMessage::PassHeld { .. } => "pass held",
             ServerMessage::Spectators { .. } => "spectators",
             ServerMessage::Watching { .. } => "watching",
             ServerMessage::HandHidden { .. } => "hand hidden",
             ServerMessage::DecksRevealed { .. } => "decks revealed",
             ServerMessage::DeckPictures { .. } => "deck pictures",
+            ServerMessage::CardsSeen { .. } => "cards seen",
             ServerMessage::TakeBackOffer { .. }
             | ServerMessage::TakeBackAsked { .. }
             | ServerMessage::TakeBackEnded { .. }

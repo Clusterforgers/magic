@@ -5,6 +5,7 @@ import type {
   ListCard,
   ListGroup,
   PlayerId,
+  SeenCard,
   SeatList,
   TokenPicture,
 } from '@/protocol/generated'
@@ -53,6 +54,33 @@ export const listOf = (lists: readonly SeatList[], seat: PlayerId): SeatList | n
 /** Whether a seat's list has anything the dialog would show beyond what its pod already does: a whole list or a token. */
 export const hasMore = (list: SeatList | null): list is SeatList =>
   list !== null && (list.whole || list.tokens.length > 0)
+
+const lineKey = ({ name, identity }: Pick<ListCard, 'name' | 'identity'>): string =>
+  JSON.stringify([name, identity?.oracle_id ?? null, identity?.printing_id ?? null])
+
+/** How many copies of a line everybody has seen this game. */
+export type SeenOf = (card: ListCard) => number
+
+/** The copies of each line of `seat`'s list that everybody has seen this game (`ServerMessage.CardsSeen`). */
+export function seenOf(seen: readonly SeenCard[], seat: PlayerId): SeenOf {
+  const counts = new Map(seen.filter((card) => card.seat === seat).map((card) => [lineKey(card), card.count]))
+  return (card) => counts.get(lineKey(card)) ?? 0
+}
+
+/** The marks after a `CardsSeen`: its counts take the place of the earlier ones, a count of 0 takes a mark back. */
+export function mergeSeen(before: readonly SeenCard[], news: readonly SeenCard[]): SeenCard[] {
+  const key = (card: SeenCard): string => `${card.seat} ${lineKey(card)}`
+  const marks = new Map(before.map((card) => [key(card), card]))
+  for (const card of news) {
+    if (card.count === 0) marks.delete(key(card))
+    else marks.set(key(card), card)
+  }
+  return [...marks.values()]
+}
+
+/** The words of a mark: "seen", or "3 of 8 seen" for a line of several copies. */
+export const seenWords = (seen: number, count: number): string =>
+  count === 1 ? 'seen' : `${seen} of ${count} seen`
 
 /** The sentence under the dialog's title: how many cards it lists, and what of a hidden deck stays hidden. */
 export function listWords(list: SeatList, owner: string, own: boolean): string {

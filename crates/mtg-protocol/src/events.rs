@@ -11,6 +11,7 @@ use mtg_engine::events::{Counted, Event, ZoneCause};
 use mtg_engine::manual::{ManualAction, ManualZone};
 use mtg_engine::object::{GameObject, ObjectRef};
 use mtg_engine::resolve::Shown;
+use mtg_engine::setup::GameSetup;
 use mtg_engine::snapshot::Snapshot;
 use mtg_engine::state::GameState;
 use mtg_engine::tokens::{TokenCreated, nothing};
@@ -22,6 +23,7 @@ use ts_rs::TS;
 use crate::diff::{ObjectDiff, diff};
 use crate::error::ProtocolError;
 use crate::project::{OpenViews, zone_is_visible_in};
+use crate::seen::CardsSeen;
 use crate::view::{ObjectView, TableView};
 use crate::viewer::Viewer;
 
@@ -857,6 +859,7 @@ fn redact_triggers(before: &GameState, event: &Event, viewer: Viewer) -> Option<
             || cause
                 .subjects
                 .iter()
+                .chain(cause.bound.iter().flat_map(|(_, named)| named))
                 .filter_map(|subject| subject.object())
                 .any(|object| !knows(before, object.id, viewer))
             || cause
@@ -996,12 +999,31 @@ pub struct KeptViews {
     /// The log position the views are of.
     at: u64,
     seen: BTreeMap<Viewer, Arc<Vec<Arc<ObjectView>>>>,
+    /// The cards of the decks everybody has seen, which moves on with every move it is of.
+    cards: Option<Arc<CardsSeen>>,
 }
 
 impl KeptViews {
     /// Forgets every view: the log was cut or another one took its place.
     pub fn forget(&mut self) {
         self.seen.clear();
+        self.cards = None;
+    }
+
+    /// The cards of the decks everybody has seen in the game `setup` once its `events` happened: those kept if they are
+    /// of that place in the log, else read from the log.
+    pub fn cards_seen(
+        &mut self,
+        setup: &GameSetup,
+        events: &[Event],
+    ) -> Result<Arc<CardsSeen>, ProtocolError> {
+        let at = events.len() as u64;
+        if let Some(kept) = self.cards.as_ref().filter(|kept| kept.at() == at) {
+            return Ok(Arc::clone(kept));
+        }
+        let read = Arc::new(CardsSeen::of_log(setup, events)?);
+        self.cards = Some(Arc::clone(&read));
+        Ok(read)
     }
 
     /// The view `viewer` had at `from_seq`, if it was kept.
@@ -1047,11 +1069,21 @@ fn project_after(
             .collect()
     };
     let mut state = before.clone();
-    let folded = fold_for(&mut state, events, viewers)?;
+    let mut cards = kept.cards.take().filter(|cards| cards.at() == from_seq);
+    let folded = fold_for(
+        &mut state,
+        events,
+        viewers,
+        cards.as_mut().map(Arc::make_mut),
+    )?;
     let state = after.unwrap_or(&state);
     let _readings = state.keep_readings();
     let views = OpenViews::of(state);
     kept.at = from_seq + events.len() as u64;
+    if let Some(cards) = &mut cards {
+        Arc::make_mut(cards).reach(kept.at);
+    }
+    kept.cards = cards;
     kept.seen.clear();
     Ok(viewers
         .iter()
@@ -1106,7 +1138,7 @@ impl StepProjector {
 
     /// The batches of the next step, `events`, folded in: one for each viewer, in their order.
     pub fn step(&mut self, events: &[Event]) -> Result<Vec<EventBatch>, ProtocolError> {
-        let folded = fold_for(&mut self.state, events, &self.viewers)?;
+        let folded = fold_for(&mut self.state, events, &self.viewers, None)?;
         let _readings = self.state.keep_readings();
         let views = OpenViews::of(&self.state);
         let batches = self
@@ -1173,11 +1205,13 @@ struct Folded {
     skipped: Vec<u64>,
 }
 
-/// Folds `events` into `state`, judging each against the state just before it for each of `viewers`.
+/// Folds `events` into `state`, judging each against the state just before it for each of `viewers`, and notes in `cards`
+/// what each showed everybody.
 fn fold_for(
     state: &mut GameState,
     events: &[Event],
     viewers: &[Viewer],
+    mut cards: Option<&mut CardsSeen>,
 ) -> Result<Folded, ProtocolError> {
     let mut views: Vec<Vec<EventView>> = viewers.iter().map(|_| Vec::new()).collect();
     let mut sightings: Vec<Vec<ObjectView>> = viewers.iter().map(|_| Vec::new()).collect();
@@ -1212,6 +1246,9 @@ fn fold_for(
         // A loop's iterations reach the client as its summary alone: the table and object diff carry their result.
         if *folded {
             apply_event(state, event)?;
+            if let Some(cards) = cards.as_deref_mut() {
+                cards.note(state, event);
+            }
             continue;
         }
         for (list, viewer) in views.iter_mut().zip(viewers) {
@@ -1222,6 +1259,9 @@ fn fold_for(
         }
         let leaving = unrevealed_miracle(state, event);
         apply_event(state, event)?;
+        if let Some(cards) = cards.as_deref_mut() {
+            cards.note(state, event);
+        }
         // Whether to reveal a miracle is its owner's to decide, so the others are not told that one triggered.
         if let Some(card) = leaving.or_else(|| unrevealed_miracle(state, event)) {
             for ((list, viewer), skipped) in views.iter_mut().zip(viewers).zip(&mut skipped) {
@@ -1968,6 +2008,7 @@ mod tests {
                 dealers: Vec::new(),
                 counters: Vec::new(),
                 r111_paid: Vec::new(),
+                bound: Vec::new(),
                 r113_spent_from: Vec::new(),
                 subjects: vec![Target::Object(reference)],
                 snapshots: vec![snapshot(&t.state, subject).unwrap()],
@@ -2043,6 +2084,19 @@ mod tests {
             Err(HiddenEvent::TriggerRemoved { source, ability: 1 })
         );
         assert_eq!(told(&t.state, &removed(&on_the_table), OTHER), Ok(()));
+    }
+
+    #[test]
+    fn a_reflexive_trigger_whose_targets_name_a_card_only_its_owner_can_see_is_shown_without_it() {
+        let t = table();
+        for (card, told_to_all) in [(t.hand, false), (t.creature, true)] {
+            let named = t.state.object(card).unwrap().reference();
+            let mut trigger = triggered_on(&t, t.creature);
+            trigger.cause.bound = vec![("found".to_owned(), vec![Target::Object(named)])];
+            let event = Event::AbilityTriggered(Box::new(trigger));
+            assert_eq!(told(&t.state, &event, OWNER), Ok(()));
+            assert_eq!(told(&t.state, &event, OTHER).is_ok(), told_to_all);
+        }
     }
 
     #[test]
