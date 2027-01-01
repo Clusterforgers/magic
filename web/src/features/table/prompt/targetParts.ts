@@ -89,7 +89,8 @@ function partWords({ options, question }: TargetPart, chosen: number): string {
     2,
   )
   const whole = `${words.slice(0, 1).toUpperCase()}${words.slice(1)}`
-  return chosen === 0 ? whole : `${whole.replace(/\.$/u, '')} (${chosen} chosen).`
+  const bare = whole.replace(/\.$/u, '')
+  return chosen === 0 ? `${bare}.` : `${bare} (${chosen} chosen).`
 }
 
 /** What is still asked: the words of every part that has room, in their order. */

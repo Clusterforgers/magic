@@ -177,6 +177,7 @@ fn asked(engine: &Engine, decision: &Decision) -> Asked {
         .as_one()
         .map_or((0, ""), |run| match run.then.as_deref() {
             // The cards of a cost are asked one payment after another.
+            Some(Then::Cards(_)) if decision.kind.name() == "yes-no" => (1, "CardsOfYes"),
             Some(Then::Cards(options)) => {
                 (u32::MAX, if options.min > 0 { "CardsOfX" } else { "Cards" })
             }

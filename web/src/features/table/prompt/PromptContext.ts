@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Answer, AskingView, Decision, DecisionId, NumberOptions, ObjectId } from '@/protocol/generated'
+import type { Answer, AskingView, Decision, DecisionId, NumberOptions, ObjectId, YesNoOptions } from '@/protocol/generated'
 import type { DecisionName } from '../turnText'
 
 /** The cards a prompt has selected, in the order they were chosen. Empty again whenever the decision changes. */
@@ -24,6 +24,8 @@ export interface PromptApi {
   asking?: AskingView
   /** The options of the X that the targets asked for count, when they are asked in its place. */
   counts?: NumberOptions
+  /** The "you may" that the cards asked for stand for: choosing them is its yes, and No is an answer beside them. */
+  may?: YesNoOptions
   /**
    * Sends the answer, once: false when the connection refused it, when this decision was already answered, or when
    * the server has moved on to another decision.

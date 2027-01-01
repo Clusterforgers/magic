@@ -1,4 +1,4 @@
-/** Goal: an X whose targets count it is asked as its targets, a cost paid any number of times as its cards, and both are answered with the number first; every other decision and answer passes as it is. */
+/** Goal: an X whose targets count it is asked as its targets, a cost paid any number of times as its cards, and both are answered with the number first; a may as the cards its yes leads to, which are the yes; every other decision and answer passes as it is. */
 import { describe, expect, it } from 'vitest'
 import type { Answer, AskingView, CardsOptions, Decision, Target, TargetOptions } from '@/protocol/generated'
 import { asAnswered, asShown } from './jointly'
@@ -32,7 +32,7 @@ describe('the targets X counts', () => {
     [targets(2, 3), { AsOne: [{ ChooseNumber: { Number: 2 } }, targets(2, 3)] }],
     ['Undo' as const, 'Undo'],
   ])('%j is sent as %j', (given, sent) => {
-    expect(asAnswered(number, given)).toEqual(sent)
+    expect(asAnswered({ counts: number }, given)).toEqual(sent)
   })
 
   it.each<AskingView | undefined>([
@@ -42,7 +42,7 @@ describe('the targets X counts', () => {
     { name: 'Cultivate', as_one: { times: 1, then: { Split: 1 } } },
   ])('and nothing else is changed: %j', (other) => {
     expect(asShown(x, other)).toEqual({ decision: x })
-    expect(asAnswered(undefined, targets(2))).toEqual(targets(2))
+    expect(asAnswered({}, targets(2))).toEqual(targets(2))
   })
 })
 
@@ -71,6 +71,28 @@ describe('the cards of a cost paid any number of times', () => {
     [{ ChooseCards: [3, 2] }, { AsOne: [{ ChooseNumber: { Number: 2 } }, { ChooseCards: [3, 2] }] }],
     ['Undo', 'Undo'],
   ])('%j is sent as %j', (given, sent) => {
-    expect(asAnswered(times, given)).toEqual(sent)
+    expect(asAnswered({ counts: times }, given)).toEqual(sent)
+  })
+})
+
+describe('the cards a yes leads to', () => {
+  const Cards: CardsOptions = { source: 1, from: [2, 3], min: 1, max: 1, text: 'Sacrifice a creature.' }
+  const YesNo = { source: 1, text: 'Sacrifice a creature?' }
+  const asked: Decision = { player: 0, kind: { YesNo } }
+  const asking: AskingView = { name: 'Ogre', as_one: { times: 1, then: { Cards } } }
+
+  it('are asked in place of the yes, but for triggers that share one answer', () => {
+    expect(asShown(asked, asking)).toEqual({
+      decision: { player: 0, kind: { ChooseCards: Cards } },
+      may: YesNo,
+    })
+    expect(asShown(asked, { ...asking, same: 2 })).toEqual({ decision: asked })
+  })
+
+  it.each<[Answer, Answer]>([
+    [{ ChooseCards: [3] }, { AsOne: [{ YesNo: true }, { ChooseCards: [3] }] }],
+    [{ YesNo: false }, { YesNo: false }],
+  ])('%j is sent as %j', (given, sent) => {
+    expect(asAnswered({ may: YesNo }, given)).toEqual(sent)
   })
 })

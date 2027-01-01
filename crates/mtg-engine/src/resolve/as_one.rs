@@ -6,7 +6,8 @@
 //! Nothing may be learnt between the single questions: every card asked about is one the player sees, and what follows
 //! an answer moves, marks or ends that card alone, with no draw, no look, no roll and no further choice.
 //!
-//! A question whose answer leads straight to one more (`Then`) is asked with it: how much to pay with whether to pay,
+//! A question whose answer leads straight to one more (`Then`) is asked with it: how much to pay with whether to pay, which
+//! cards with whether to do it ("you may sacrifice a creature"),
 //! where the cards of a search go with the search, the targets with the X that counts them, the cards of a cost with how
 //! often it is paid or the X that counts them, the targets of one specification with those of the next. The engine still takes the answers in the order of the rules: X is announced before its targets
 //! (CR 601.2b, 601.2c), and a cost paid three times picks its card three times.
@@ -23,7 +24,7 @@ use serde::{Deserialize, Serialize};
 use super::{Progress, Resolving, prim, rules_of, run_step, scope_of, tree};
 use crate::choose::{
     CardsChoice, CardsOptions, Choice, LaterTargets, NumberChoice, NumberOptions, Target,
-    TargetChoice, TargetOptions,
+    TargetChoice, TargetOptions, YesNoChoice,
 };
 use crate::decision::{Answer, Decision, DecisionKind};
 use crate::error::{EngineError, IllegalAnswer};
@@ -62,7 +63,8 @@ pub enum Then {
     Number(NumberOptions),
     /// The targets X counts, once X is announced: from the least X to the greatest, each as many targets as X.
     Targets(TargetOptions),
-    /// The cards that pay a cost any number of times, once the number is announced: one each time.
+    /// The cards that pay a cost any number of times, once the number is announced: one each time; or the cards a yes
+    /// leads to ("you may sacrifice a creature").
     Cards(CardsOptions),
     /// The targets of the specifications after the one asked for, each chosen whatever the others are.
     Others(Vec<LaterTargets>),
@@ -134,6 +136,21 @@ impl Then {
                 if cards.len() != expected {
                     return Err(IllegalAnswer::WrongCount {
                         expected,
+                        got: cards.len(),
+                    });
+                }
+                let twice = (cards.iter().enumerate()).any(|(at, card)| cards[..at].contains(card));
+                if twice || cards.iter().any(|card| !options.from.contains(card)) {
+                    return Err(IllegalAnswer::NotOffered("card"));
+                }
+                Ok(())
+            }
+            (Then::Cards(options), Answer::YesNo(yes), Answer::ChooseCards(cards)) if yes.0 => {
+                let cards = &cards.0;
+                let count = u32::try_from(cards.len()).unwrap_or(u32::MAX);
+                if count < options.min || count > options.max {
+                    return Err(IllegalAnswer::WrongCount {
+                        expected: usize::try_from(options.min).unwrap_or(usize::MAX),
                         got: cards.len(),
                     });
                 }
@@ -590,9 +607,41 @@ impl crate::engine::Engine {
             let targets = self.targets_of_x().map(Then::Targets);
             let then = targets
                 .or_else(|| self.cards_of_times().map(Then::Cards))
-                .or_else(|| self.targets_after().map(Then::Others))?;
+                .or_else(|| self.targets_after().map(Then::Others))
+                .or_else(|| self.cards_of_yes().map(Then::Cards))?;
             Some(AsOne::then(then))
         })
+    }
+
+    /// The cards a yes to the pending question of a resolution has the same player choose among, with nothing logged
+    /// between but the yes: each is a card the player sees, and none lies in a library, which a yes would have to open.
+    fn cards_of_yes(&self) -> Option<CardsOptions> {
+        let asked = self.decision_owned()?;
+        let plain = matches!(&asked.kind, DecisionKind::YesNo(options)
+            if !options.only_no && !options.commander_return && options.either.is_none());
+        if !plain || self.state().resolving().is_none() {
+            return None;
+        }
+        let mut ahead = self.clone();
+        let events = ahead.apply(Answer::YesNo(YesNoChoice(true))).ok()?;
+        let quiet =
+            (events.iter()).all(|event| matches!(event, crate::events::Event::ChoiceMade { .. }));
+        let next = ahead.decision_owned().filter(|_| quiet)?;
+        let DecisionKind::ChooseCards(options) = &next.kind else {
+            return None;
+        };
+        let seen = options.from.iter().all(|id| {
+            self.state().object(*id).is_some_and(|object| {
+                let target = Target::Object(ObjectRef {
+                    id: *id,
+                    counter: object.counter(),
+                });
+                !matches!(object.zone(), Zone::Library(_))
+                    && seen_card(self.state(), asked.player, &target).is_some()
+            })
+        });
+        (next.player == asked.player && seen && options.max > 0 && !options.from.is_empty())
+            .then(|| options.clone())
     }
 
     /// Takes one answer to several questions: each is given in its turn. When the next question is not the one expected

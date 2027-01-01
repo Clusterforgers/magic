@@ -785,7 +785,7 @@ export function createSession(deps: SessionDeps): Session {
       !socket.send({
         type: same ? 'AnswerSame' : 'Answer',
         decision: pending.id,
-        answer: asAnswered(pending.counts, answer),
+        answer: asAnswered(pending, answer),
       })
     )
       return false

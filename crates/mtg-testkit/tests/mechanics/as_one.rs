@@ -98,10 +98,13 @@ fn table(name: &str, seed: u64) -> Engine {
             .flat_map(|land| std::iter::repeat_n(*land, 4))
             .map(|land| ready(card(land).unwrap())),
     );
-    if name == "Decimate" {
-        // One more of each kind it destroys.
-        mine.extend(["Sol Ring", "Pacifism"].map(|kind| ready(card(kind).unwrap())));
-    }
+    let more: &[&str] = match name {
+        // One of each kind it destroys.
+        "Decimate" => &["Sol Ring", "Propaganda"],
+        "Seeds of Strength" => &["Plains"],
+        _ => &[],
+    };
+    mine.extend(more.iter().map(|kind| ready(card(kind).unwrap())));
     if lies {
         mine.push(ready(Arc::clone(&asking)));
     }
@@ -716,13 +719,13 @@ fn x_is_announced_before_the_targets_it_counts_and_each_can_be_asked_again() {
 /// Each kind of target offers what it offers alone, in the order of the card, and says which it must differ from; a
 /// target that hangs on an earlier one is asked for after it.
 #[rstest]
-#[case::four_kinds("Decimate", Some(&[&[], &[], &[]]))]
-#[case::another("Consume Strength", Some(&[&[0]]))]
-#[case::the_same_may_be_named_again("Seeds of Strength", Some(&[&[], &[]]))]
-#[case::one_kind("Forked Bolt", None)]
+#[case::four_kinds("Decimate", vec![vec![]; 3])]
+#[case::another("Consume Strength", vec![vec![0]])]
+#[case::the_same_may_be_named_again("Seeds of Strength", vec![vec![]; 2])]
+#[case::one_kind("Forked Bolt", vec![])]
 fn targets_that_hang_on_no_other_are_offered_together(
     #[case] name: &str,
-    #[case] apart: Option<&[&[u32]]>,
+    #[case] apart: Vec<Vec<u32>>,
 ) {
     let mut engine = at_question(name, |engine| {
         matches!(
@@ -731,20 +734,15 @@ fn targets_that_hang_on_no_other_are_offered_together(
         )
     });
     let later = match engine.as_one().and_then(|run| run.then.map(|then| *then)) {
-        Some(Then::Others(later)) => Some(later),
-        None => None,
+        Some(Then::Others(later)) => later,
+        None => Vec::new(),
         then => panic!("{then:?}"),
     };
-    let places = later.as_ref().map(|later| {
-        later
-            .iter()
-            .map(|one| one.apart.as_slice())
-            .collect::<Vec<_>>()
-    });
-    assert_eq!(places.as_deref(), apart);
+    let places: Vec<Vec<u32>> = later.iter().map(|one| one.apart.clone()).collect();
+    assert_eq!(places, apart);
     // Asked one after the other each question is the one shown before, less what it must differ from.
     let mut chosen: Vec<Target> = Vec::new();
-    for one in later.unwrap_or_default() {
+    for one in later {
         let DecisionKind::ChooseTargets(now) = engine.decision().unwrap().kind.clone() else {
             panic!("a target is asked");
         };

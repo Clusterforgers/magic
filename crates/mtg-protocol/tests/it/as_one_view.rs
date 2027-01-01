@@ -129,7 +129,7 @@ fn targets_asked_for_together_each_have_their_question(
     #[case] questions: &[&str],
 ) {
     let lands = ["Forest", "Mountain", "Swamp"].map(|land| (0..4).map(move |_| land));
-    let kinds = ["Sol Ring", "Pacifism", "Grizzly Bears", "Grizzly Bears"];
+    let kinds = ["Sol Ring", "Propaganda", "Grizzly Bears", "Grizzly Bears"];
     let mut engine = Scenario::new(2)
         .at(2, 0, Step::Main1)
         .hand(0, [card(name).unwrap()])
