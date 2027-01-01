@@ -161,7 +161,12 @@ impl Window {
     /// Whether a seat that cannot act waits here ([`Verdict::Dwell`]) instead of being passed for at once: at every
     /// default window but the seat's own main phase with an empty stack, where what a seat holds shows anyway.
     pub(crate) fn dwells(self) -> bool {
-        self.is_default() && !(self.own_turn && self.step.is_main() && !self.stack)
+        self.is_default() && !self.is_open_main()
+    }
+
+    /// Whether it is a main phase of the seat's own turn with an empty stack.
+    pub(crate) fn is_open_main(self) -> bool {
+        self.own_turn && self.step.is_main() && !self.stack
     }
 }
 

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { fakeFetch, jsonResponse } from '@/test-utils/fakeFetch'
 import type { FetchCall } from '@/test-utils/fakeFetch'
+import { lobbyRow } from '@/test-utils/lobbies'
 import { createApi } from './api'
 import type { Teams } from '@/protocol/generated'
 import type { Api, LobbyListing } from './api'
@@ -47,6 +48,7 @@ const calls: [string, (api: Api) => Promise<unknown>, () => Response][] = [
     (api) => api.joinGame(GAME, { name: 'Bo' }),
     () => jsonResponse(200, { game: GAME, seat: 1, token: 't' }),
   ],
+  ['lookByCode', (api) => api.lookByCode('ABCD2345'), () => jsonResponse(200, lobbyRow())],
   [
     'joinByCode',
     (api) => api.joinByCode('ABCD2345', { name: 'Bo' }),

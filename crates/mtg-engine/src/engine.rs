@@ -309,6 +309,17 @@ impl Engine {
         }
     }
 
+    /// The cards that pay a cost as often as it is paid, while the pending decision asks how often.
+    pub(crate) fn cards_of_times(&self) -> Option<crate::choose::CardsOptions> {
+        let (pending, decision) = self.being_announced()?;
+        match &decision.kind {
+            crate::decision::DecisionKind::ChooseNumber(options) => {
+                pending.cards_of_times(&self.state, options)
+            }
+            _ => None,
+        }
+    }
+
     /// The pending decision as the engine asks it: of the player it is about, whoever answers it (CR 722).
     pub fn decision_owned(&self) -> Option<&Decision> {
         self.decision.as_ref()

@@ -24,31 +24,77 @@ interface TransportProps {
   playback: Playback
   turns: readonly ReplayTurn[]
   last: number
-  /** Leaves the first and the last step to the time line, where there is no room. */
+  /** Leaves the first and the last step to the two ends of the time line, where there is no room. */
   short?: boolean
+}
+
+interface StepButtonProps {
+  label: string
+  /** The key that does the same. */
+  hotkey: string
+  Icon: LucideIcon
+  off: boolean
+  onPress: () => void
+}
+
+function StepButton({ label, hotkey, Icon, off, onPress }: StepButtonProps) {
+  return (
+    <Button
+      size="icon-sm"
+      variant="ghost"
+      aria-label={label}
+      title={`${label} (${hotkey})`}
+      disabled={off}
+      onClick={onPress}
+    >
+      <Icon aria-hidden="true" />
+    </Button>
+  )
+}
+
+interface EndProps {
+  index: number
+  onStep: (step: number) => void
+}
+
+/** To the first step of the film. */
+export function FirstStep({ index, onStep }: EndProps) {
+  return (
+    <StepButton
+      label="First step"
+      hotkey="Home"
+      Icon={ChevronFirst}
+      off={index === 0}
+      onPress={() => onStep(0)}
+    />
+  )
+}
+
+/** To the last step of the film. */
+export function LastStep({ index, last, onStep }: EndProps & { last: number }) {
+  return (
+    <StepButton
+      label="Last step"
+      hotkey="End"
+      Icon={ChevronLast}
+      off={index === last}
+      onPress={() => onStep(last)}
+    />
+  )
 }
 
 /** First, a turn back, a step back, play, a step on, a turn on, last. */
 export function Transport({ playback, turns, last, short = false }: TransportProps) {
   const { index, go } = playback
   const running = playback.show !== 'off'
-  const step = (label: string, key: string, Icon: LucideIcon, to: number, off: boolean): ReactNode => (
-    <Button
-      size="icon-sm"
-      variant="ghost"
-      aria-label={label}
-      title={`${label} (${key})`}
-      disabled={off}
-      onClick={() => go(to)}
-    >
-      <Icon aria-hidden="true" />
-    </Button>
+  const step = (label: string, hotkey: string, Icon: LucideIcon, to: number, off: boolean): ReactNode => (
+    <StepButton label={label} hotkey={hotkey} Icon={Icon} off={off} onPress={() => go(to)} />
   )
   const start = index === 0
   const end = index === last
   return (
     <div data-slot="replay-transport" className="flex shrink-0 items-center">
-      {short ? null : step('First step', 'Home', ChevronFirst, 0, start)}
+      {short ? null : <FirstStep index={index} onStep={go} />}
       {step('Turn back', 'Shift ←', ChevronsLeft, turnStep(turns, index, -1, last), start)}
       {step('Step back', '←', ChevronLeft, index - 1, start)}
       <Button
@@ -63,7 +109,7 @@ export function Transport({ playback, turns, last, short = false }: TransportPro
       </Button>
       {step('Step forward', '→', ChevronRight, index + 1, end)}
       {step('Turn forward', 'Shift →', ChevronsRight, turnStep(turns, index, 1, last), end)}
-      {short ? null : step('Last step', 'End', ChevronLast, last, end)}
+      {short ? null : <LastStep index={index} last={last} onStep={go} />}
     </div>
   )
 }

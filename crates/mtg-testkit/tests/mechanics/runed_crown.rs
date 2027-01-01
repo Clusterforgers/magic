@@ -1,4 +1,4 @@
-//! Goal: Runed Crown ("When this Equipment enters, you may search your library, hand, and/or graveyard for a Rune card and put it onto the battlefield attached to this Equipment. If you search your library this way, shuffle.") searches the zones the player chooses and no others, whether or not each holds a Rune card: the Rune found enters attached to the Crown, a search that finds nothing or a player who declines puts nothing onto the battlefield, the library is shuffled exactly when it was searched, each zone searched is one `CardsFound` and the log replays to the state it was played to.
+//! Goal: Runed Crown ("When this Equipment enters, you may search your library, hand, and/or graveyard for a Rune card and put it onto the battlefield attached to this Equipment. If you search your library this way, shuffle.") searches every zone it names, and asks the player which of them only where a search of the library could cost them something (a card they know lies in it, a trigger on the search or the shuffle, a rule of another player); a choice searches the zones chosen and no others, whether or not each holds a Rune card: the Rune found enters attached to the Crown, a search that finds nothing or a player who declines puts nothing onto the battlefield, the library is shuffled exactly when it was searched, each zone searched is one `CardsFound` and the log replays to the state it was played to.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_core::ids::ObjectId;
@@ -33,6 +33,11 @@ fn game(seats: usize, holds: [bool; 3]) -> Scenario {
         scenario = scenario.graveyard(0, [rune()]);
     }
     scenario
+}
+
+/// The same with a permanent that shows the top card, which a shuffle hides: the zones are a choice.
+fn known_top(seats: usize, holds: [bool; 3]) -> Scenario {
+    game(seats, holds).battlefield(0, [ready(card("Courser of Kruphix").unwrap())])
 }
 
 /// Casts the Crown and resolves it up to the first question of its trigger.
@@ -136,8 +141,8 @@ fn the_zones_chosen_are_searched_and_the_library_is_shuffled_only_when_it_was_on
     #[values(true, false)] take: bool,
 ) -> Result<(), ScriptError> {
     let (label, zones) = SEARCHES[search];
-    let setup = game(seats, holds).setup().unwrap();
-    let mut driver = Driver::from_scenario(game(seats, holds))?;
+    let setup = known_top(seats, holds).setup().unwrap();
+    let mut driver = Driver::from_scenario(known_top(seats, holds))?;
     enter(&mut driver, seats)?;
     say(&mut driver, true)?;
     // Three zones are named, so the player is asked which of them to search.
@@ -215,7 +220,6 @@ fn a_search_offers_the_cards_of_every_zone_it_looks_in_to_the_searcher_alone(
     let mut driver = Driver::from_scenario(game(seats, holds))?;
     enter(&mut driver, seats)?;
     say(&mut driver, true)?;
-    choose_zones(&mut driver, "Library, hand and graveyard")?;
     let decision = driver.decision()?.clone();
     assert_eq!(decision.player, pid(0), "the searcher alone is asked");
     let mut places: Vec<Zone> = offered(&driver).into_iter().map(|(_, zone)| zone).collect();
@@ -228,5 +232,49 @@ fn a_search_offers_the_cards_of_every_zone_it_looks_in_to_the_searcher_alone(
             Zone::Library(pid(0))
         ]
     );
+    Ok(())
+}
+
+/// Whether the pending question is which zones to search.
+fn asks_zones(driver: &Driver) -> bool {
+    matches!(
+        driver.decision().map(|decision| &decision.kind),
+        Ok(DecisionKind::ChooseOption(_))
+    )
+}
+
+#[rstest]
+#[case::nothing(None, false)]
+#[case::a_creature_that_cares_about_neither(Some((1, "Llanowar Elves")), false)]
+#[case::the_top_card_is_known_to_all(Some((0, "Courser of Kruphix")), true)]
+#[case::the_top_card_of_another_library(Some((1, "Courser of Kruphix")), false)]
+#[case::a_trigger_on_the_search(Some((1, "Archivist of Oghma")), true)]
+#[case::their_own_archivist(Some((0, "Archivist of Oghma")), false)]
+#[case::a_trigger_on_the_shuffle(Some((1, "Cosi's Trickster")), true)]
+#[case::another_player_searches_for_them(Some((1, "Opposition Agent")), true)]
+#[case::only_the_top_is_searched(Some((1, "Aven Mindcensor")), true)]
+fn which_zones_is_asked_only_where_the_library_could_cost_something(
+    #[values(2, 4)] seats: usize,
+    #[case] beside: Option<(usize, &str)>,
+    #[case] asked: bool,
+) -> Result<(), ScriptError> {
+    let mut scenario = game(seats, [true, true, true]);
+    if let Some((seat, name)) = beside {
+        scenario = scenario.battlefield(seat, [ready(card(name).unwrap())]);
+    }
+    let setup = scenario.clone().setup().unwrap();
+    let mut driver = Driver::from_scenario(scenario)?;
+    enter(&mut driver, seats)?;
+    say(&mut driver, true)?;
+    assert_eq!(asks_zones(&driver), asked, "{beside:?}");
+    if !asked {
+        assert_eq!(offered(&driver).len(), 3, "every place is open");
+        let taken = offered(&driver)[0].0;
+        driver.answer(Answer::ChooseCards(CardsChoice(vec![taken])))?;
+        settle(&mut driver)?;
+        assert_eq!(found(&driver).len(), 3);
+        assert_eq!(shuffles(&driver), 1);
+        replays(&driver, &setup);
+    }
     Ok(())
 }

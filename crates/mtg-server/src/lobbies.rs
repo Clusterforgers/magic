@@ -18,8 +18,9 @@ use axum::response::{IntoResponse, Response};
 use mtg_core::ids::PlayerId;
 use mtg_protocol::SeatDeck;
 use mtg_protocol::rest::{
-    ChooseDeck, DeckChoiceErrorCode, HostInvite, HostInvites, JoinCodeRequest, JoinRequest, Joined,
-    LobbyErrorCode, LobbyGame, LobbyList, SeatTeamBody, TeamsBody, VisibilityBody,
+    ChooseDeck, DeckChoiceErrorCode, FillWithBot, HostInvite, HostInvites, JoinCodeRequest,
+    JoinRequest, Joined, LobbyErrorCode, LobbyGame, LobbyList, LookCodeRequest, SeatTeamBody,
+    TeamsBody, VisibilityBody,
 };
 use sha2::{Digest, Sha256};
 
@@ -123,6 +124,12 @@ impl From<TableError> for ApiError {
                 LobbyErrorCode::NotClaimed,
                 "that seat was made with the game, not taken through the game browser or a code",
             ),
+            TableError::Taken => failure(
+                StatusCode::CONFLICT,
+                LobbyErrorCode::Full,
+                "that seat is taken",
+            ),
+            TableError::Random(_) => ApiError::internal(),
             TableError::Started => failure(
                 StatusCode::CONFLICT,
                 LobbyErrorCode::Started,
@@ -342,6 +349,35 @@ async fn brought(
     }
 }
 
+/// `POST /api/join/look`: the game a join code names, in its lobby or running, without a seat taken, so the page of a
+/// link says who invites before it asks for a name. A wrong code counts as one does in [`join_by_code`], and a game that
+/// is over answers as an unknown one. The code travels in the body, which no log keeps.
+pub(crate) async fn look_by_code(
+    State(app): State<AppState>,
+    request: Request,
+) -> Result<Json<LobbyGame>, ApiError> {
+    if app.stopping() {
+        return Err(shutting_down());
+    }
+    let address = client_address(&request, app.config().auth.trusted_proxies);
+    let me = app
+        .auth()
+        .session_user(request.headers())
+        .await
+        .ok()
+        .flatten()
+        .map(|user| user.id);
+    let body = read_json::<LookCodeRequest>(request).await?;
+    let found = app
+        .registry()
+        .find_by_code(&body.code, address, Instant::now())
+        .map_err(|blocked| turned_away(blocked, LobbyErrorCode::TooManyAttempts, "wrong codes"))?;
+    let id = found.ok_or_else(ApiError::not_found)?;
+    let game = app.registry().invited_to(id).await;
+    game.map(|game| Json(view(game, me)))
+        .ok_or_else(ApiError::not_found)
+}
+
 /// `POST /api/join`: takes a seat of the game a join code names, public or not. A game that has
 /// started is named in the refusal, so that the page can offer to watch it.
 pub(crate) async fn join_by_code(
@@ -497,6 +533,37 @@ pub(crate) async fn release(
         return Err(forbidden("only the host can remove a player"));
     }
     app.registry().release(game, seat, by).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `PUT /api/games/{id}/seats/{n}/bot`: the host gives the open seat `n` to a bot before the game starts.
+pub(crate) async fn fill_with_bot(
+    State(app): State<AppState>,
+    path: Result<Path<(String, String)>, PathRejection>,
+    request: Request,
+) -> Result<StatusCode, ApiError> {
+    let Path((game, seat)) = path.map_err(|_| ApiError::not_found())?;
+    let game: GameId = game.parse().map_err(|_| ApiError::not_found())?;
+    let seat = seat_number(&seat).ok_or_else(ApiError::not_found)?;
+    if app.stopping() {
+        return Err(shutting_down());
+    }
+    let headers = request.headers().clone();
+    let body = read_json::<FillWithBot>(request).await?;
+    let by = as_host(&app, &headers, game).await?;
+    let format = app
+        .registry()
+        .describe(game)
+        .await
+        .map_or(FormatKind::Normal, |found| found.format);
+    let seed = crate::random_deck::seed_for(&game.to_string(), seat.index());
+    let deck = deck_choice::resolve_for(&app, &headers, &body.deck, format, seed)
+        .await
+        .map_err(Refused::into_error)?;
+    let level = crate::bots::BotLevel::default();
+    app.registry()
+        .fill_with_bot(game, seat, by, level, deck)
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

@@ -121,12 +121,14 @@ describe('beside other controls on a phone', () => {
 })
 
 describe('the front page', () => {
-  const show = async (api: AgainApi) =>
-    renderInRouter(
+  const show = async (again: AgainApi) => {
+    const api = { ...again, getGame: () => Promise.reject(new Error('no game')) }
+    return renderInRouter(
       <AuthContext.Provider value={auth()}>
         <ContinueGames api={api} />
       </AuthContext.Provider>,
     )
+  }
 
   it('offers a guest the table of the game just finished', async () => {
     saveLastTable({ game: 'g1', token: 'tok', others: ['Ada'], at: Date.now() })

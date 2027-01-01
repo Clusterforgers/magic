@@ -1,9 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
+import { useEffect } from 'react'
 import type { ElementType, ReactNode } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { takeNewerPage } from '@/lib/newPage'
 import { cn } from '@/lib/utils'
+import { OLD_PAGE_TEXT } from '@/net/socket'
 import { UNREACHABLE_AFTER } from './connection'
 import type { Connection } from './connection'
 
@@ -17,6 +20,8 @@ interface ConnectionNoticeProps {
   via?: 'link' | 'session'
   /** Starts again from the first attempt. */
   onRetry(): void
+  /** Loads the page again, which is all that helps a page from before an update. */
+  onReload?(): void
 }
 
 interface Words {
@@ -92,6 +97,13 @@ function wordsFor(
         alert: true,
       }
     case 'stopped':
+      if (connection.reason === OLD_PAGE_TEXT)
+        return {
+          title: 'The game was updated',
+          body: connection.reason,
+          retry: 'Load the page again',
+          alert: true,
+        }
       return {
         title: 'The connection ended',
         body: connection.reason ?? 'The server closed the connection.',
@@ -108,14 +120,22 @@ function wordsFor(
   }
 }
 
-/** Says where the connection stands when it is not open, and offers a way forward when waiting will not help. */
+/**
+ * Says where the connection stands when it is not open, and offers a way forward when waiting will not help. A page from
+ * before an update takes the new one by itself (`takeNewerPage`); its button does it at once.
+ */
 export function ConnectionNotice({
   connection,
   standalone,
   missing,
   via = 'link',
   onRetry,
+  onReload = () => location.reload(),
 }: ConnectionNoticeProps) {
+  const old = connection.kind === 'stopped' && connection.reason === OLD_PAGE_TEXT
+  useEffect(() => {
+    if (old) void takeNewerPage()
+  }, [old])
   const { title, body, retry, alert, bad } = wordsFor(connection, missing, via)
   const Heading: ElementType = standalone ? 'h1' : 'h2'
   const heading = (
@@ -148,7 +168,7 @@ export function ConnectionNotice({
       <AlertDescription className="text-foreground">{body}</AlertDescription>
       <div className="mt-2 flex flex-wrap gap-2">
         {retry === undefined ? null : (
-          <Button type="button" onClick={onRetry}>
+          <Button type="button" onClick={old ? onReload : onRetry}>
             {retry}
           </Button>
         )}

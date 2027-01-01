@@ -1,6 +1,7 @@
 // Goal: a game page joins by seat link when the address has one and through the signed-in session when it has not, keeps the same credential on every reconnect, tells everybody else what to do instead of showing a blank page, and never puts a token anywhere the session does the work.
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { keepSeat } from '@/lib/keptSeats'
 import { PROTOCOL_VERSION } from '@/protocol/generated'
 import { listed, startAccounts } from '@/test-utils/accountsServer'
 import type { AccountsScript } from '@/test-utils/accountsServer'
@@ -167,6 +168,15 @@ describe('the game route', () => {
     await screen.findByRole('heading', { name: 'Connecting to the game…' })
     expect(app.sockets.map((socket) => socket.url)).toEqual([`${SOCKET}/${tokenOf(1)}`])
     expect(document.body.innerHTML).not.toContain(tokenOf(1))
+  })
+
+  it('joins a guest without a seat link by the seat this browser kept of this game alone', async () => {
+    keepSeat({ game: GAME, seat: 1, token: tokenOf(1) })
+    keepSeat({ game: 'another', seat: 0, token: tokenOf(0) })
+    const app = await open(`/game/${GAME}`)
+    await screen.findByRole('heading', { name: 'Connecting to the game…' })
+    expect(app.sockets.map((socket) => socket.url)).toEqual([`${SOCKET}/${tokenOf(1)}`])
+    localStorage.clear()
   })
 
   it('does not wait for the account when the address has a seat link', async () => {

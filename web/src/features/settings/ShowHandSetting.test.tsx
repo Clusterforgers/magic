@@ -29,6 +29,7 @@ describe('the account’s switch', () => {
   it.each([true, false])('starts at %s and changes with one press', async (start) => {
     const sent = await shown(start)
     expect(toggle().getAttribute('aria-checked')).toBe(String(start))
+    expect(toggle().closest('label')).toHaveTextContent(start ? 'They see your cards' : 'They see card backs')
     await userEvent.click(toggle())
     await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe(String(!start)))
     expect(sent).toEqual([!start])

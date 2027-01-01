@@ -532,6 +532,16 @@ pub fn spawn_bot_seat_with(
     })
 }
 
+/// A task that stops when its owner does: a dropped handle alone would leave it running, so a bot taken from its seat
+/// would sit down there again.
+struct EndsWithOwner(JoinHandle<()>);
+
+impl Drop for EndsWithOwner {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
 /// Runs [`run_seat`] and starts it again, with a fresh brain, whenever its task dies.
 async fn supervise(handle: GameHandle, bot: BotSeat, seed: u64, brain: BotBrain, pace: BotPace) {
     let mut brain = Some(brain);
@@ -540,8 +550,9 @@ async fn supervise(handle: GameHandle, bot: BotSeat, seed: u64, brain: BotBrain,
         let first = brain
             .take()
             .unwrap_or_else(|| BotBrain::new(seed ^ restarts, bot.seat, bot.level));
-        let run = tokio::spawn(run_seat(handle.clone(), bot.seat, first, pace.clone()));
-        match run.await {
+        let seat = run_seat(handle.clone(), bot.seat, first, pace.clone());
+        let mut run = EndsWithOwner(tokio::spawn(seat));
+        match (&mut run.0).await {
             Ok(()) => return,
             Err(died) => {
                 restarts += 1;
@@ -594,21 +605,35 @@ async fn run_seat(handle: GameHandle, seat: PlayerId, mut brain: BotBrain, pace:
     }
 }
 
-/// [`spawn_bot_seat`] for each of `seats`.
+/// [`spawn_bot_seat`] for each of `seats`, each until its [`BotLife`] is dropped.
 pub(crate) fn spawn_bot_seats(
     handle: &GameHandle,
     seats: &[BotSeat],
     seed: u64,
     pace: &BotPace,
-    removed: &watch::Receiver<Removal>,
-) {
+) -> Vec<BotLife> {
     let pace = BotPace {
         delay: pace.delay,
         thinkers: pace.thinkers.for_game(),
     };
-    for bot in seats {
-        spawn_bot_seat(handle.clone(), *bot, seed, pace.clone(), removed.clone());
-    }
+    seats
+        .iter()
+        .map(|bot| {
+            let (alive, removed) = watch::channel(Removal::Dropped);
+            spawn_bot_seat(handle.clone(), *bot, seed, pace.clone(), removed);
+            BotLife {
+                seat: bot.seat,
+                _alive: alive,
+            }
+        })
+        .collect()
+}
+
+/// Keeps the bot of a seat playing; dropped, it stops, with its game or because the host took it from its seat.
+pub(crate) struct BotLife {
+    /// The seat the bot plays.
+    pub(crate) seat: PlayerId,
+    _alive: watch::Sender<Removal>,
 }
 
 /// How the server's bots answer: the wait before each answer and the slots they think in.

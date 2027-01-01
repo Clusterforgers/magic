@@ -152,7 +152,7 @@ describe('naming the rules that differ', () => {
   })
 
   it.each([
-    [undefined, /^Everyone .* can look through every deck/],
+    [undefined, /^Everyone can see every deck list/],
     [{}, /^Everyone/],
     [{ open_decks: true }, /^Everyone/],
     [{ open_decks: false }, /^Deck lists are hidden/],

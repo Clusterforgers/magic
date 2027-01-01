@@ -11,6 +11,8 @@ const GIFT_IN_ONE_PRESS = '4f76190bc'
 const ONE_MODE_ANSWERS = '4f76190bc'
 /** A search asks for the places of its cards with the cards. */
 const PLACES_ASKED = 'ac4b1da1d'
+/** A cost paid many times asks for its cards at once, a search of two places opens both. */
+const ONE_QUESTION = '6a70c79ba'
 const TARGET_KEPT = '4f76190bc'
 
 const rich = {
@@ -125,6 +127,82 @@ export const ABILITIES = [
     ],
     fewest: { clicks: 4, questions: 3 },
     done: ({ view }) => on(view, 'Forest', 0).length === 4 && gone(view, 'Island', 0),
+  },
+  {
+    id: 'cost-many-times',
+    goal: 'Cast Plumb the Forbidden and sacrifice Grizzly Bears and Hill Giant for it.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority', 'ChooseNumber', 'ChooseCards', 'PayMana'],
+    table: duel({
+      hand: ['Plumb the Forbidden'],
+      battlefield: ['Swamp*2', 'Grizzly Bears', 'Hill Giant', 'Serra Angel'],
+    }),
+    ways: [
+      {
+        name: 'how often, then a creature each time',
+        until: ONE_QUESTION,
+        steps: [
+          'hand Plumb the Forbidden',
+          'button 2',
+          'card Grizzly Bears @0',
+          'card Hill Giant @0',
+          'pass',
+        ],
+      },
+      {
+        name: 'the creatures',
+        since: ONE_QUESTION,
+        steps: [
+          'hand Plumb the Forbidden',
+          'card Grizzly Bears @0',
+          'card Hill Giant @0',
+          'button Confirm*',
+          'pass',
+        ],
+      },
+    ],
+    fewest: { clicks: 4, questions: 3 },
+    done: ({ view }) => gone(view, 'Grizzly Bears', 0) && gone(view, 'Hill Giant', 0),
+  },
+  {
+    id: 'search-either-place',
+    goal: 'Cast Finale of Devastation with X 4 and put Hill Giant onto the battlefield.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority', 'ChooseNumber', 'PayMana', 'ChooseOption', 'ChooseCards'],
+    table: duel({
+      hand: ['Finale of Devastation'],
+      battlefield: ['Forest*6'],
+      library: ['Hill Giant', 'Grizzly Bears*4', 'Forest*9'],
+    }),
+    ways: [
+      {
+        name: 'the places, then the card',
+        until: ONE_QUESTION,
+        steps: [
+          'hand Finale of Devastation',
+          'button 4, total*',
+          'button Library and graveyard*',
+          'pick Hill Giant',
+          'button Confirm*',
+          'pass',
+        ],
+      },
+      {
+        name: 'the card, both places open',
+        since: ONE_QUESTION,
+        steps: [
+          'hand Finale of Devastation',
+          'button 4, total*',
+          'pick Hill Giant',
+          'button Confirm*',
+          'pass',
+        ],
+      },
+    ],
+    fewest: { clicks: 4, questions: 3 },
+    done: ({ view }) => on(view, 'Hill Giant', 0).length === 1,
   },
   {
     id: 'copy-new-target',

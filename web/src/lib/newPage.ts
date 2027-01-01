@@ -125,6 +125,11 @@ async function look(reload: () => void): Promise<Served> {
   return 'new'
 }
 
+/** Takes the newer page the server serves, once nothing is half done on this one; nothing when this is the newest. */
+export async function takeNewerPage(reload: () => void = () => location.reload()): Promise<void> {
+  await look(reload)
+}
+
 /**
  * What `load` brings, however long it takes: while the connection is gone it is tried again, and when the server
  * serves a newer page it stays open until that page is taken. It fails only when this very page lacks the code.

@@ -1,4 +1,4 @@
-import { Circle, CircleCheck, CircleDashed, TriangleAlertIcon, UserMinus } from 'lucide-react'
+import { BotIcon, Circle, CircleCheck, CircleDashed, TriangleAlertIcon, UserMinus } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Pill } from '@/components/Pill'
 import type { PillTone } from '@/components/Pill'
@@ -51,14 +51,20 @@ interface LobbySeatRowProps {
     /** Asks the question; gets the button, where focus goes back to on No. */
     onPress(opener: HTMLElement): void
   }
+  /** Set on an open seat of the host's page: a bot may play it. */
+  fill?: {
+    disabled: boolean
+    onPress(): void
+  }
 }
 
 /**
  * One seat of the lobby: a dot for whether a client is connected, the seat and its name (long ones wrap), a mark on
  * this page's own seat, and in words whether the seat is ready, not ready yet or not here. The words carry
- * everything the dot and the icon show. The host's rows of joined players also have a Remove button.
+ * everything the dot and the icon show. The host's rows of joined players also have a Remove button, those of open
+ * seats one that lets a bot play.
  */
-export function LobbySeatRow({ row, format, account, host = false, team, remove }: LobbySeatRowProps) {
+export function LobbySeatRow({ row, format, account, host = false, team, remove, fill }: LobbySeatRowProps) {
   const state = seatState(row)
   const { label, Icon, tone } = STATES[state]
   return (
@@ -146,6 +152,20 @@ export function LobbySeatRow({ row, format, account, host = false, team, remove 
           >
             <UserMinus aria-hidden="true" />
             Remove
+          </Button>
+        )}
+        {fill === undefined ? null : (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-slot="fill-seat"
+            disabled={fill.disabled}
+            aria-label={`Add a bot to seat ${row.seat + 1}`}
+            onClick={fill.onPress}
+          >
+            <BotIcon aria-hidden="true" />
+            Add a bot
           </Button>
         )}
         <Pill tone={tone} data-slot="seat-state" className="shrink-0">

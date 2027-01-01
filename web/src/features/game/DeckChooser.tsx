@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { CircleAlertIcon, EyeIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { anchor } from '@/features/learn/anchors'
@@ -6,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/features/auth/context'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import type { GameFormat } from '@/lib/houseRules'
@@ -104,6 +106,8 @@ export function DeckChooser({
   deckGroupsApi = sharedGroups,
 }: DeckChooserProps) {
   const { problem } = choice
+  const canSignIn = useAuth((state) => state.status === 'signed-out')
+  const back = `/game/${encodeURIComponent(game)}`
   const kinds = deckKinds(format, signedIn)
   const first = kinds[0]?.kind ?? 'precons'
   const [tab, setTab] = useState<Kind>(first)
@@ -168,7 +172,8 @@ export function DeckChooser({
     title.current?.scrollIntoView?.({ block: 'nearest' })
   }, [folded])
   const known = selected !== null && current != null && selected.name === current.name
-  const previewName = selected === null || known || ready ? null : selected.name
+  // Where no preview stands beside the list, the first row was selected unseen and the words would name a stranger.
+  const previewName = selected === null || known || ready || !watching ? null : selected.name
   useEffect(() => {
     onPreview?.(previewName === null ? null : { name: previewName })
   }, [onPreview, previewName])
@@ -293,6 +298,19 @@ export function DeckChooser({
                   </TabsTrigger>
                 ))}
               </TabsList>
+              {signedIn || !canSignIn ? null : (
+                <p data-slot="own-deck" className="text-sm text-muted-foreground">
+                  Your own deck?{' '}
+                  <Link to="/login" search={{ next: back }} className="underline underline-offset-3">
+                    Sign in
+                  </Link>{' '}
+                  or{' '}
+                  <Link to="/register" search={{ next: back }} className="underline underline-offset-3">
+                    register
+                  </Link>
+                  , your seat stays yours.
+                </p>
+              )}
               {kinds.map((entry) => (
                 <TabsContent
                   key={entry.kind}

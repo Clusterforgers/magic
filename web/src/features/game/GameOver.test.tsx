@@ -1,10 +1,11 @@
 // Goal: the game over screen says the result in words and in a picture for every ending (a win, a loss, a draw, a concession, a result with no board to read), celebrates a winner or a winning team for every seat (the burst for each winner, a banner naming them for the others), names a winning team and its players as decoration that keeps still under reduced motion, gives each seat's time on its own turns, fits the window under the header with only the list of seats scrolling, and offers the ways on: the same table again after a game with others, the same quick game after one against bots, a quick or a new game for a watcher, who is told of the players by name whichever side they sat on, the Play page and, for an account, My games and Stats; every player has room for the awards, a guest too, and a watcher has none.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { useIsFitWindow } from '@/components/appChrome'
+import { AuthContext } from '@/features/auth/context'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { createAuthStore } from '@/features/auth/store'
 import { createSession } from '@/play/session'
@@ -19,6 +20,7 @@ import { lateJoin } from '@/test-utils/transcripts'
 import { GameContext } from './gameContext'
 import type { GameContextValue } from './gameContext'
 import { GameOver } from './GameOver'
+import type { KnownGame } from './useGameInfo'
 import { pieceFlight, WinBurst, WIN_PIECES } from './WinBurst'
 
 interface Ending {
@@ -264,6 +266,40 @@ describe('the ways on', () => {
       'Another deck',
     ])
     expect(document.querySelector('[data-slot="end-awards"]')).not.toBeNull()
+  })
+
+  it.each([
+    ['the seats of friends', ['Ana', 'Bo'], false, true],
+    ['a watcher of friends', ['Ana', 'Bo'], true, true],
+    ['bots alone', ['Ana', 'Bot 1'], false, false],
+  ])('keeps the talk of the table for %s', async (_what, names, watch, talks) => {
+    const ended = endedGame({ result: { Winner: 0 }, lost: { 1: 'Conceded' } })
+    const seats = names.map((name, seat) => ({ seat, name }))
+    const game = { started: true, seats, connected: [], ready: [], result: null }
+    await renderInRouter(
+      shown({ ...ended, lookup: { ...ended.lookup, game: game as unknown as KnownGame } }, watch),
+    )
+    act(() => ended.session.store.setState({ chat: [{ from: 1, text: 'One more?' }] }))
+    const talk = screen.queryByRole('region', { name: 'Chat with the table' })
+    expect(talk !== null).toBe(talks)
+    if (talk !== null) expect(talk).toHaveTextContent('Bo: One more?')
+  })
+
+  it('says to who is signed out that the replay asks for an account', async () => {
+    const store = createAuthStore({
+      api: startAccounts({ users: {} }).api,
+      initial: { status: 'signed-out', user: null },
+    })
+    await renderInRouter(
+      <AuthContext value={store}>
+        {shown(endedGame({ result: { Winner: 0 }, lost: { 1: 'ZeroLife' } }))}
+      </AuthContext>,
+    )
+    expect(screen.queryByRole('link', { name: 'Watch the replay' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Sign in for the replay' })).toHaveAttribute(
+      'href',
+      '/login?next=%2Freplay%2Fover',
+    )
   })
 
   it('keeps no room for awards on the page of who only watched', async () => {

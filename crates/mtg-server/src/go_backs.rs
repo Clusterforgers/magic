@@ -61,6 +61,11 @@ impl GoBacks {
         }
     }
 
+    /// Notes that no bot plays `seat` any more.
+    pub(crate) fn unmark_bot(&mut self, seat: PlayerId) {
+        self.bots.retain(|bot| *bot != seat);
+    }
+
     /// Whether a server bot plays `seat`.
     pub(crate) fn is_bot(&self, seat: PlayerId) -> bool {
         self.bots.contains(&seat)

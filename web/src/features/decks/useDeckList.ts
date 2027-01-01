@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import type { DecksApi } from '@/net/decks'
 import { deckListKey, listCache } from '@/net/listCache'
 import type { DeckListItem } from '@/protocol/generated'
@@ -20,12 +20,19 @@ function failed(error: unknown): DeckListState {
 /**
  * Reads `GET /api/decks` on every mount and when `reload` is called, through the list cache (`listCache`): a list seen
  * before shows at once, marked as refreshing, while the new one is read, so neither a reopened chooser nor a reload
- * flashes; a server without decks is its own state, not a failure.
+ * flashes; the same when the page comes back into view, since a deck may have been made in another tab. A server without decks is its own state, not a failure.
  */
 export function useDeckList(api: Pick<DecksApi, 'list'>): { state: DeckListState; reload: () => void } {
   const query = useQuery({ queryKey: deckListKey(api), queryFn: () => api.list() }, listCache)
   const { refetch } = query
   const reload = useCallback(() => void refetch(), [refetch])
+  useEffect(() => {
+    const back = (): void => {
+      if (document.visibilityState === 'visible') reload()
+    }
+    document.addEventListener('visibilitychange', back)
+    return () => document.removeEventListener('visibilitychange', back)
+  }, [reload])
 
   let state: DeckListState = { status: 'loading' }
   if (query.isFetching && query.isError) {

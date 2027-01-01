@@ -1,4 +1,4 @@
-//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, the targets X counts after the X of CR 601.2b, the places of the cards a search finds); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
+//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, the targets X counts after the X of CR 601.2b, the cards that pay a cost any number of times, the places of the cards a search finds); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -7,6 +7,7 @@ use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;
 use mtg_core::card::CardType;
+use mtg_core::color::Color;
 use mtg_core::mana::ManaCost;
 use mtg_engine::choose::{
     CardsChoice, CostsChoice, DivideChoice, NumberChoice, OptionChoice, Target, TargetChoice,
@@ -18,7 +19,7 @@ use mtg_engine::resolve::{AsOne, Then};
 use mtg_engine::turn::Step;
 use mtg_engine::{Answer, Engine, EngineError, Event, StepChoice};
 use mtg_testkit::bot::RandomBot;
-use mtg_testkit::cards::{forest, free_creature};
+use mtg_testkit::cards::{creature, forest, free_creature};
 use mtg_testkit::corpus::card;
 use mtg_testkit::{Scenario, ready};
 use proptest::prelude::*;
@@ -100,10 +101,22 @@ fn table(name: &str, seed: u64) -> Engine {
     if lies {
         mine.push(ready(Arc::clone(&asking)));
     }
+    // Cards of its color pay for a March.
+    let color = match name {
+        "March of Swirling Mist" => Some(Color::Blue),
+        "March of Wretched Sorrow" => Some(Color::Black),
+        _ => None,
+    };
+    let mut hand = if lies { Vec::new() } else { vec![asking] };
+    hand.extend(
+        color.iter().flat_map(|color| {
+            (0..3).map(|at| creature(&format!("Spare {at}"), 9, &[*color], 1, 1))
+        }),
+    );
     Scenario::new(2)
         .seed(seed)
         .at(2, 0, if lies { Step::Upkeep } else { Step::Main1 })
-        .hand(0, if lies { Vec::new() } else { vec![asking] })
+        .hand(0, hand)
         .battlefield(0, mine)
         .battlefield(
             1,
@@ -175,6 +188,15 @@ fn leading_to(then: &Then, kind: &DecisionKind, picks: &mut Picks<'_>) -> Vec<An
             }
             answers
         }
+        (Then::Cards(options), DecisionKind::ChooseNumber(_)) => {
+            let times = picks.below(options.max as usize + 1);
+            let mut answers = vec![number(u32::try_from(times).unwrap())];
+            if times > 0 {
+                let cards = some_of(&options.from, times, picks);
+                answers.push(Answer::ChooseCards(CardsChoice(cards)));
+            }
+            answers
+        }
         (Then::Split(first), DecisionKind::ChooseCards(options)) => {
             let count = picks.below(options.max as usize + 1);
             let found = some_of(&options.from, count, picks);
@@ -213,6 +235,26 @@ fn answers_of(run: &AsOne, kind: &DecisionKind, picks: &mut Picks<'_>) -> Vec<An
 /// The single answers `answer` stands for, given one after the other.
 fn one_by_one(engine: &mut Engine, answer: &Answer) -> Vec<Event> {
     match answer {
+        // A cost paid several times asks for its card each time, but for one that is left alone.
+        Answer::AsOne(answers)
+            if let [
+                Answer::ChooseNumber(NumberChoice::Number(times)),
+                Answer::ChooseCards(cards),
+            ] = answers.as_slice() =>
+        {
+            let mut events = engine.apply(answers[0].clone()).unwrap();
+            assert_eq!(cards.0.len(), *times as usize);
+            for card in &cards.0 {
+                if matches!(
+                    engine.decision().map(|d| &d.kind),
+                    Some(DecisionKind::ChooseCards(_))
+                ) {
+                    let one = Answer::ChooseCards(CardsChoice(vec![*card]));
+                    events.extend(engine.apply(one).unwrap());
+                }
+            }
+            events
+        }
         Answer::AsOne(answers) => answers
             .iter()
             .flat_map(|answer| engine.apply(answer.clone()).unwrap())
@@ -323,6 +365,10 @@ fn play_both_ways(name: &str, seed: u64, bytes: &[u8]) -> usize {
 #[case::a_small_choice_for_each("Top or Bottom")]
 #[case::how_much_with_whether("Minds Aglow")]
 #[case::the_targets_x_counts("Curse of the Swine")]
+#[case::the_creatures_a_cost_sacrifices("Plumb the Forbidden")]
+#[case::the_creatures_a_cost_taps("Explosive Singularity")]
+#[case::the_cards_a_cost_exiles("March of Swirling Mist")]
+#[case::the_cards_a_cost_exiles_before_a_target("March of Wretched Sorrow")]
 #[case::a_search_with_two_places("Cultivate")]
 #[case::another_search_with_two_places("Peregrination")]
 fn one_answer_is_the_single_answers(#[case] name: &str) {
@@ -339,14 +385,15 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(24))]
     #[test]
     fn any_answer_at_once_reaches_the_states_of_the_single_ones(
-        which in 0usize..13,
+        which in 0usize..16,
         seed in 0u64..1_000,
         bytes in proptest::collection::vec(any::<u8>(), 1..24),
     ) {
         let name = [
             "Forked Bolt", "Fury", "Verdurous Gearhulk", "Magma Opus", "Culling Ritual",
             "Any Combination", "Sylvan Library", "Pay or Sacrifice", "May Tap", "Top or Bottom",
-            "Minds Aglow", "Curse of the Swine", "Cultivate",
+            "Minds Aglow", "Curse of the Swine", "Cultivate", "Plumb the Forbidden",
+            "Explosive Singularity", "March of Swirling Mist",
         ][which];
         play_both_ways(name, seed, &bytes);
     }
@@ -515,6 +562,12 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
             vec![number(2), targets(&[options.legal[0]; 2])],
             vec![number(1), targets(&[Target::Player(pid(0))])],
         ],
+        (Then::Cards(options), _) => vec![
+            vec![number(2), cards(&options.from[..1])],
+            vec![number(1), cards(&options.from[..2])],
+            vec![number(2), cards(&[options.from[0]; 2])],
+            vec![number(1), cards(&[mtg_core::ids::ObjectId(u64::MAX)])],
+        ],
         (Then::Split(_), DecisionKind::ChooseCards(options)) => vec![
             vec![cards(&options.from[..1]), cards(&options.from[..1])],
             vec![cards(&options.from[..2]), cards(&options.from[..2])],
@@ -528,6 +581,7 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
 #[rstest]
 #[case("Minds Aglow")]
 #[case("Curse of the Swine")]
+#[case("Plumb the Forbidden")]
 #[case("Cultivate")]
 fn a_second_answer_that_does_not_follow_from_the_first_changes_nothing(#[case] name: &str) {
     let mut engine = at_question(name, |engine| engine.as_one().is_some());
@@ -540,6 +594,53 @@ fn a_second_answer_that_does_not_follow_from_the_first_changes_nothing(#[case] n
         );
         assert_eq!((engine.state_hash(), engine.events().len()), (hash, log));
     }
+}
+
+/// The cost is one question in the words of the card, whatever the number of cards; the log and the steps are those of
+/// each card picked alone. A cost of mana, and one whose cards are too few for the words, keeps the number.
+#[rstest]
+#[case("Plumb the Forbidden", "Sacrifice any number of creatures.", 3)]
+#[case(
+    "Explosive Singularity",
+    "Tap any number of untapped creatures you control.",
+    3
+)]
+#[case(
+    "March of Swirling Mist",
+    "Exile any number of blue cards from your hand.",
+    3
+)]
+fn a_cost_paid_any_number_of_times_asks_for_its_cards_at_once(
+    #[case] name: &str,
+    #[case] words: &str,
+    #[case] most: u32,
+) {
+    let engine = at_question(name, |engine| engine.as_one().is_some());
+    let Some(Then::Cards(options)) = engine.as_one().and_then(|run| run.then.map(|then| *then))
+    else {
+        panic!("the cards come with the number");
+    };
+    assert_eq!((options.min, options.max), (0, most));
+    assert_eq!((options.text.as_str(), options.can_cancel), (words, true));
+    let mut engine = engine;
+    let last = options.from[most as usize - 1];
+    let taken = vec![last, options.from[0]];
+    engine
+        .apply(Answer::AsOne(vec![
+            Answer::ChooseNumber(NumberChoice::Number(2)),
+            Answer::ChooseCards(CardsChoice(taken.clone())),
+        ]))
+        .unwrap();
+    let picked: Vec<_> = engine
+        .announced_steps(pid(0))
+        .into_iter()
+        .filter_map(|step| match step.chose {
+            StepChoice::Cards { cards, .. } => Some(cards),
+            _ => None,
+        })
+        .flatten()
+        .collect();
+    assert_eq!(picked, taken);
 }
 
 #[test]

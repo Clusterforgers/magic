@@ -13,6 +13,7 @@ export type LobbyApi = Pick<
   | 'leaveGame'
   | 'hostInvites'
   | 'releaseSeat'
+  | 'fillWithBot'
   | 'setVisibility'
   | 'setTeams'
   | 'setSeatTeam'

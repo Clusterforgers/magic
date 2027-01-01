@@ -29,7 +29,9 @@ export const CODED_GAME = 'coded-game'
  * `CODED_GAME`, unless a test says otherwise.
  */
 export interface FakeLobbies {
-  api: Pick<Api, 'listLobbies' | 'joinGame' | 'joinByCode'>
+  api: Pick<Api, 'listLobbies' | 'joinGame' | 'joinByCode' | 'lookByCode'>
+  /** The mock behind `api.lookByCode`: Bo's game `CODED_GAME`, two of four seats taken. */
+  lookByCode: Mock<Api['lookByCode']>
   /** The mock behind `api.listLobbies`; `mock.calls[n][0]` is the listing call n was given. */
   listLobbies: Mock<Api['listLobbies']>
   /** The mock behind `api.joinGame`; give it `mockRejectedValueOnce` to make a join fail. */
@@ -64,8 +66,10 @@ export function fakeLobbies(initial: LobbyGame[] = []): FakeLobbies {
   })
   const joinGame = vi.fn<Api['joinGame']>(async (game) => ({ game, seat: 1, token: 'tok-1' }))
   const joinByCode = vi.fn<Api['joinByCode']>(async () => ({ game: CODED_GAME, seat: 1, token: 'tok-1' }))
+  const lookByCode = vi.fn<Api['lookByCode']>(async () => lobbyRow({ game: CODED_GAME }))
   return {
-    api: { listLobbies, joinGame, joinByCode },
+    api: { listLobbies, joinGame, joinByCode, lookByCode },
+    lookByCode,
     listLobbies,
     joinGame,
     joinByCode,

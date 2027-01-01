@@ -223,7 +223,7 @@ describe('frames', () => {
   })
 
   it.each([
-    ['UnsupportedVersion', /protocol versions/],
+    ['UnsupportedVersion', /from before an update/],
     ['UnknownGame', /does not exist/],
   ])('an Error{%s} stops the socket for good with a readable reason', (code, reason) => {
     const t = setup()

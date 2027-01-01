@@ -458,6 +458,7 @@ impl Running {
         let verdict = match windows::verdict(decision, stops, yields, self.engine.state()) {
             Verdict::Dwell if self.pace.dwell.is_off() => Verdict::Pass,
             Verdict::Ask if self.is_missed(decision) => Verdict::Dwell,
+            Verdict::Pass if self.tells_by_passing(decision, yields) => Verdict::Dwell,
             other => other,
         };
         (verdict, None)
@@ -600,10 +601,7 @@ impl Running {
         if let Some(ahead) = ahead.filter(|p| p.hidden == dwell) {
             if dwell {
                 // The clock of a seat that is away starts as it holds priority, like that of a question.
-                let clock = self.clock_of(&decision);
-                let clock = clock.filter(|_| self.is_waited_for(&decision));
-                let now = Instant::now();
-                let due = clock.map_or(ahead.due, |span| now.checked_add(span));
+                let due = self.wait_ends(&decision, ahead.due);
                 self.pending = Some(Pending {
                     due,
                     given: None,
@@ -623,13 +621,13 @@ impl Running {
             Duration::ZERO
         };
         if dwell {
-            let wait = self.wait_for(&decision, wait);
             let now = Instant::now();
+            let due = self.wait_ends(&decision, Some(now.checked_add(wait).unwrap_or(now)));
             self.pending = Some(Pending {
                 id,
                 decision,
                 asked: now,
-                due: Some(now.checked_add(wait).unwrap_or(now)),
+                due,
                 shown_at: None,
                 hidden: true,
                 given: None,

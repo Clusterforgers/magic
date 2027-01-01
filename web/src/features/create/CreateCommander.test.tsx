@@ -147,7 +147,7 @@ describe('creating the game', () => {
 
   it('gives free new opening hands in one press, and keeps the number for those who type it', async () => {
     const { server, user } = await openCreateForm({}, 'default')
-    const free = screen.getByRole('switch', { name: 'Free new opening hands' })
+    const free = screen.getByRole('switch', { name: 'Free new opening hands, any number' })
     expect(free).not.toBeChecked()
     await user.click(free)
     expect(free).toBeChecked()

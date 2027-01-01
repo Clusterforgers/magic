@@ -1,13 +1,16 @@
 // Goal: the game page shows the right screen for every state of the connection (no seat link, connecting, reconnecting with its attempt number, cannot reach after five failures with a retry that starts over, a refused or replaced seat, the server's notice) and never leaves two sockets open.
-import { screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { fireEvent, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { saveInvites } from '@/lib/invites'
 import { PROTOCOL_VERSION } from '@/protocol/generated'
 import { jsonResponse } from '@/test-utils/fakeFetch'
 import { tokenOf } from '@/test-utils/fakeServer'
 import { GAME_ID, renderGame } from '@/test-utils/gameHarness'
 import type { GameHarness } from '@/test-utils/gameHarness'
+import { OLD_PAGE_TEXT } from '@/net/socket'
+import { renderInRouter } from '@/test-utils/router'
 import { UNREACHABLE_AFTER } from './connection'
+import { ConnectionNotice } from './ConnectionNotice'
 
 afterEach(() => {
   window.sessionStorage.clear()
@@ -162,6 +165,25 @@ describe('a connection that ended for good', () => {
     ).not.toBeNull()
     h.join()
     expect(screen.getByRole('heading', { name: 'Waiting for players' })).toBeInTheDocument()
+  })
+
+  it('offers the page anew, not the connection, to a page from before an update', async () => {
+    const h = await renderGame()
+    h.join()
+    h.deliver({ type: 'Error', code: 'UnsupportedVersion', message: 'speak 3' })
+    expect(screen.getByRole('heading', { name: 'The game was updated' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Load the page again' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Connect again' })).toBeNull()
+  })
+
+  it('loads the page again on the press', async () => {
+    const [onRetry, onReload] = [vi.fn(), vi.fn()]
+    const connection = { kind: 'stopped', reason: OLD_PAGE_TEXT } as const
+    await renderInRouter(
+      <ConnectionNotice {...{ connection, standalone: true, missing: false, onRetry, onReload }} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Load the page again' }))
+    expect([onRetry.mock.calls.length, onReload.mock.calls.length]).toEqual([0, 1])
   })
 
   it('says the game is gone when the server does not know it', async () => {

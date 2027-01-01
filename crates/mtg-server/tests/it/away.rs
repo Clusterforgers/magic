@@ -1,4 +1,4 @@
-//! Goal: a seat whose player went away shows the others the same whether it could act or not. In two games with the same seed that differ by one card in the hidden hand of the seat that is away, an instant it can cast against one it cannot, every other seat of a table of two to four is sent the same messages at the same moments: the time it has before the table answers for it, the wait, the passes. Once a clock ran out on it the table waits for it no longer than for a seat that cannot act, however many windows come; when it comes back it is asked again wherever it can act, and with the dwell switched off the same comparison finds the difference.
+//! Goal: a seat whose player went away shows the others the same whether it could act or not. In two games with the same seed that differ by one card in the hidden hand of the seat that is away, an instant it can cast against one it cannot, every other seat of a table of two to four is sent the same messages at the same moments: the time it has before the table answers for it, the wait, the passes, and a turn of its own, in which the game stands until it is back. Once a clock ran out on it the table waits for it no longer than for a seat that cannot act, however many windows come; when it comes back it is asked again wherever it can act, and with the dwell switched off the same comparison finds the difference.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -20,8 +20,6 @@ const DWELL: u64 = 600;
 const CLOCK: u64 = 10_000;
 /// The creatures seat 0 casts, one after the other: each is a window for every other seat.
 const SPELLS: usize = 3;
-/// Up to here the turn is seat 0's; in its own turn a player has no clock and is waited for, which shows that they can act.
-const OWN_TURN: u64 = 13_800;
 
 /// Seat 0 casts its spells in its main phase; the last seat holds an instant it can cast (`able`) or cannot pay for.
 fn setup(seats: usize, able: bool) -> GameSetup {
@@ -58,19 +56,16 @@ enum Goes {
 /// A message as a neighbour sees it: its time, its kind and all it says of who is waited for.
 fn seen(tape: &Tape) -> Vec<(u64, String)> {
     let heard = tape.heard();
-    let told = heard
-        .iter()
-        .filter(|(at, _)| ms(*at) < OWN_TURN)
-        .map(|(at, message)| {
-            let said = match message {
-                ServerMessage::Presence { .. } | ServerMessage::Deciding { .. } => {
-                    serde_json::to_string(message).unwrap()
-                }
-                ServerMessage::Events(batch) => serde_json::to_string(&batch.events).unwrap(),
-                other => kind(other).clone(),
-            };
-            (ms(*at), said)
-        });
+    let told = heard.iter().map(|(at, message)| {
+        let said = match message {
+            ServerMessage::Presence { .. } | ServerMessage::Deciding { .. } => {
+                serde_json::to_string(message).unwrap()
+            }
+            ServerMessage::Events(batch) => serde_json::to_string(&batch.events).unwrap(),
+            other => kind(other).clone(),
+        };
+        (ms(*at), said)
+    });
     told.collect()
 }
 
@@ -82,13 +77,26 @@ async fn run(
     dwell: Dwell,
     back: u64,
 ) -> (Vec<Vec<(u64, String)>>, bool) {
+    run_with(seats, able, goes, dwell, back, None, 0).await
+}
+
+/// [`run`] with a clock for the active player (`own`), heard for `after` ms more once the seat is back.
+async fn run_with(
+    seats: usize,
+    able: bool,
+    goes: Goes,
+    dwell: Dwell,
+    back: u64,
+    own: Option<u64>,
+    after: u64,
+) -> (Vec<Vec<(u64, String)>>, bool) {
     let config = GameConfig {
         pace: Pace {
             dwell,
             response: Some(Duration::from_millis(CLOCK)),
             blocks: None,
             think: None,
-            active: None,
+            active: own.map(Duration::from_millis),
             extension: Some(Duration::from_secs(20)),
             relaxed: None,
             ..Pace::default()
@@ -126,6 +134,7 @@ async fn run(
     handle.status().await.unwrap();
     tokio::task::yield_now().await;
     let asked = returned.last_decision().is_some();
+    tokio::time::sleep_until(since + Duration::from_millis(back + after)).await;
     (tapes.iter().map(seen).collect(), asked)
 }
 
@@ -145,6 +154,33 @@ async fn nobody_can_tell_whether_a_seat_that_is_away_could_act(
         return;
     }
     assert_eq!(able, unable);
+}
+
+/// The turn of the seat that is away comes at about 14 s. Without a clock the game stands in its first main phase until
+/// the seat is back; with one it goes on when that ends. Neither tells whether the seat could act.
+#[rstest]
+#[tokio::test(start_paused = true)]
+async fn the_own_turn_of_a_seat_that_is_away_tells_nothing(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(None, Some(8_000))] own: Option<u64>,
+) {
+    let (dwell, back) = (Dwell::fixed(DWELL), 60_000);
+    let (able, asked) = run_with(seats, true, Goes::AtOnce, dwell, back, own, 0).await;
+    let (unable, idle) = run_with(seats, false, Goes::AtOnce, dwell, back, own, 0).await;
+    assert_eq!(able, unable);
+    let last_word = unable[0]
+        .iter()
+        .rev()
+        .find(|(_, said)| said.contains("StepBegan"));
+    let stands = last_word.is_some_and(|(at, _)| *at < 20_000);
+    assert_eq!(stands, own.is_none(), "{last_word:?}");
+    if own.is_none() {
+        assert!(asked && !idle);
+        // Back with nothing to do, it is passed for and the turn goes on.
+        let (gone_on, _) = run_with(seats, false, Goes::AtOnce, dwell, back, own, 3_000).await;
+        let moved = |(at, said): &&(u64, String)| *at > back && said.contains("StepBegan");
+        assert!(gone_on[0].iter().any(|one| moved(&one)));
+    }
 }
 
 #[tokio::test(start_paused = true)]

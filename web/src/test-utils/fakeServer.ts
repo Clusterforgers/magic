@@ -27,6 +27,8 @@ export interface ServerScript {
   invites?: (call: FetchCall) => Response | Promise<Response>
   /** Answers `GET /api/lobbies`; an empty list by default. */
   lobbies?: (call: FetchCall) => Response | Promise<Response>
+  /** Answers `POST /api/join/look`; by default the server cannot say, so the page shows its form as it is. */
+  look?: (call: FetchCall) => Response | Promise<Response>
   /** Answers `POST /api/join`; gets the parsed JSON body. Seat 1 of `MADE_GAME` by default. */
   join?: (body: unknown, call: FetchCall) => Response | Promise<Response>
   /**
@@ -114,7 +116,7 @@ const isChange = (path: string, method: string | undefined): boolean =>
   method === 'PATCH' ||
   method === 'DELETE' ||
   (method === 'POST' && /\/(leave|seats\/\d+\/release)$/.test(path)) ||
-  (method === 'PUT' && (path.endsWith('/teams') || /\/seats\/\d+\/team$/.test(path)))
+  (method === 'PUT' && (path.endsWith('/teams') || /\/seats\/\d+\/(team|bot)$/.test(path)))
 
 /** Builds a REST client whose `fetch` is answered by `script`; unknown paths get the server's 404. */
 export function startServer(script: ServerScript = {}, decks: DeckInfo[] = DECKS): FakeServer {
@@ -149,6 +151,9 @@ export function startServer(script: ServerScript = {}, decks: DeckInfo[] = DECKS
       const body: unknown = typeof call.init.body === 'string' ? JSON.parse(call.init.body) : null
       creates.push(body)
       return script.create?.(body, call) ?? createdReply(body)
+    }
+    if (path === '/api/join/look') {
+      return script.look?.(call) ?? jsonResponse(500, { error: 'internal', message: 'no answer' })
     }
     if (path === '/api/join' && call.init?.method === 'POST') {
       const body: unknown = typeof call.init.body === 'string' ? JSON.parse(call.init.body) : null

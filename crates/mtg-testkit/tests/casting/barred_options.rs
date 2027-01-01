@@ -157,6 +157,18 @@ fn the_question_names_every_option_and_bars_what_cannot_be_chosen(
     "UUUUUUU",
     "a creature of its kind you control dealt combat damage to a player this turn"
 )]
+#[case::their_search(
+    "Archive Trap",
+    "UUUUU",
+    "an opponent searched their library this turn"
+)]
+#[case::attackers("Lethargy Trap", "UUUU", "three or more creatures are attacking")]
+#[case::their_life("Needlebite Trap", "BBBBBBB", "an opponent gained life this turn")]
+#[case::behind_the_price(
+    "Blasphemous Edict",
+    "BBBBB",
+    "there are thirteen or more creatures on the battlefield"
+)]
 fn a_closed_way_names_its_condition(
     #[values(2, 3, 4)] players: usize,
     #[case] name: &str,
@@ -173,50 +185,33 @@ fn a_closed_way_names_its_condition(
     Ok(())
 }
 
-/// The free casts of the corpus whose condition has no words yet: their line says only that it is not met.
-const WORDLESS: [&str; 22] = [
-    "Archive Trap",
-    "Arrow Volley Trap",
-    "Baloth Cage Trap",
-    "Blasphemous Edict",
-    "Cobra Trap",
-    "Inferno Trap",
-    "Lavaball Trap",
-    "Lethargy Trap",
-    "Mindbreak Trap",
-    "Needlebite Trap",
-    "Nemesis Trap",
-    "Once Upon a Time",
-    "Patrician's Scorn",
-    "Permafrost Trap",
-    "Pitfall Trap",
-    "Ravenous Trap",
-    "Refraction Trap",
-    "Ricochet Trap",
-    "Runeflare Trap",
-    "Slingbow Trap",
-    "Summoning Trap",
-    "Whiplash Trap",
-];
-
-/// A new card whose free cast sets a condition has words for it.
+/// Every card of the corpus whose free cast sets a condition has words for it, those of the card writer or its own.
 #[test]
 fn every_condition_of_a_free_cast_has_words() {
     let corpus = mtg_testkit::corpus::corpus().unwrap();
+    let mut own = 0;
     let silent: Vec<&str> = corpus
         .names()
         .filter(|name| {
             corpus.card(name).is_ok_and(|card| {
                 card.rules.iter().any(|rule| {
-                    matches!(&**rule, Ability::FreeCast { condition: Some(condition), .. }
-                        if !matches!(condition, Condition::Not(_))
-                            && mtg_cards::compile::condition_text(condition).is_none())
+                    let Ability::FreeCast {
+                        condition: Some(condition),
+                        ..
+                    } = &**rule
+                    else {
+                        return false;
+                    };
+                    let worded = matches!(condition, Condition::Not(_))
+                        || mtg_cards::compile::condition_text(condition).is_some();
+                    own += usize::from(!worded);
+                    !worded && card.printed.other_price_if().is_none()
                 })
             })
         })
-        .filter(|name| !WORDLESS.contains(name))
         .collect();
     assert!(silent.is_empty(), "{silent:?}");
+    assert!(own >= 22, "{own} cards speak for themselves");
 }
 
 /// The whole cost is told with an extra cost that is short of mana as with one that can be paid.

@@ -17,7 +17,7 @@ export function ShowHandSwitch() {
       <span className="grid gap-0.5">
         <span aria-hidden="true">Spectators see my hand</span>
         <span className="text-xs text-muted-foreground">
-          {hidden ? 'They see card backs in this game.' : 'Off, they see card backs in this game.'}
+          {hidden ? 'They see card backs in this game.' : 'They see your cards in this game.'}
         </span>
       </span>
     </label>

@@ -19,6 +19,7 @@ import { Pill } from '@/components/Pill'
 import { TeamBadge } from '@/components/TeamBadge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
+import { LobbyChat } from '@/features/chat/LobbyChat'
 import { saveLastTable } from '@/features/again/lastTable'
 import { TableAgain } from '@/features/again/TableAgain'
 import { WatchNext } from '@/features/again/WatchNext'
@@ -54,6 +55,9 @@ const ICON: Record<EndKind, LucideIcon> = {
   conceded: FlagIcon,
 }
 
+/** In a low window the looks back stand under the ways on, which would be out of sight below them. */
+const BELOW_IN_LOW = '[@media(max-height:500px)]:order-1'
+
 /** The small line above the headline; a concession and a seat that left say so here as well as in the sentence. */
 const EYEBROW: Record<EndKind, string> = {
   won: 'Game over',
@@ -66,8 +70,9 @@ const EYEBROW: Record<EndKind, string> = {
  * The end of the game: who won and how, how each seat finished, the awards of the game for an account that
  * played it, its best moments in the replay, and the ways on: the same quick game again, the same table again after a
  * game with others, or a quick game and a new one for a watcher and after a tournament match, then the looks back and the Play page, and last the reader's share of the week (`ShareInvite`). The main navigation has the other pages. `onReview` adds a button that closes the result for a look at the final table and log (see
- * `ReviewBar`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
- * buttons stay in view at any size.
+ * `ReviewBar`). The table's talk goes on above them in one row (`LobbyChat`). The page fits the window under the header; only the list of seats scrolls, so the headline and the
+ * buttons stay in view at any size. In a low window (a phone on its side) the page scrolls: the talk and the ways on
+ * come first, then the seats in full.
  */
 export function GameOver({
   onReview,
@@ -89,6 +94,7 @@ export function GameOver({
     useShallow((state) => ({ result: state.result, seat: playedSeat(state), view: state.view })),
   )
   const signedIn = useAuth((state) => state.status === 'signed-in')
+  const signedOut = useAuth((state) => state.status === 'signed-out')
   const { play, dialog } = useQuickPlay()
   // A quick game against bots of this tab is played again in one press; any other game offers the dialog.
   const [setup] = useState(() => {
@@ -163,7 +169,10 @@ export function GameOver({
           // A long table of seats scrolls inside its list, so the headline and the buttons stay in the window.
           <ul
             aria-label="How each seat finished"
-            className="surface min-h-0 divide-y overflow-y-auto overscroll-contain"
+            className={cn(
+              'surface min-h-0 divide-y overflow-y-auto overscroll-contain [@media(max-height:500px)]:shrink-0',
+              BELOW_IN_LOW,
+            )}
           >
             {seats.map((entry) => (
               <li
@@ -190,15 +199,20 @@ export function GameOver({
         )}
         {seat !== null && !watch && from === undefined ? (
           // The room of the awards stands from the start: they arrive a moment later and nothing moves.
-          <div data-slot="end-awards" className="h-19 shrink-0 sm:h-15">
+          <div data-slot="end-awards" className={cn('h-19 shrink-0 sm:h-15', BELOW_IN_LOW)}>
             <AWARDS.Part game={game} nameOf={name} token={signedIn ? undefined : token} />
           </div>
         ) : null}
         {signedIn ? (
-          <div data-slot="end-moments" className="h-11 shrink-0">
+          <div data-slot="end-moments" className={cn('h-11 shrink-0', BELOW_IN_LOW)}>
             <MOMENTS.Part game={game} teams={teams} nameOf={name} />
           </div>
         ) : null}
+        {company === '' || from !== undefined || setup !== null ? null : (
+          <div className="shrink-0">
+            <LobbyChat />
+          </div>
+        )}
         <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
           {watch && signedIn ? (
             <WatchNext
@@ -252,14 +266,26 @@ export function GameOver({
                 Look at the table and log
               </Button>
             )}
-            <Link
-              to="/replay/$gameId"
-              params={{ gameId: game }}
-              data-slot="replay-open"
-              className={cn(buttonVariants({ variant: 'outline' }), 'max-sm:flex-1')}
-            >
-              Watch the replay
-            </Link>
+            {signedOut ? (
+              // A replay asks for an account, so the button says it before the press.
+              <Link
+                to="/login"
+                search={{ next: `/replay/${encodeURIComponent(game)}` }}
+                data-slot="replay-open"
+                className={cn(buttonVariants({ variant: 'outline' }), 'max-sm:flex-1')}
+              >
+                Sign in for the replay
+              </Link>
+            ) : (
+              <Link
+                to="/replay/$gameId"
+                params={{ gameId: game }}
+                data-slot="replay-open"
+                className={cn(buttonVariants({ variant: 'outline' }), 'max-sm:flex-1')}
+              >
+                Watch the replay
+              </Link>
+            )}
             <Link to="/" className={cn(buttonVariants({ variant: 'outline' }), 'max-sm:flex-1')}>
               Back to Play
             </Link>

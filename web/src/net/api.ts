@@ -22,6 +22,7 @@ import {
   readGameInfo,
   readHostInvites,
   readJoined,
+  readLobbyGame,
   readLobbyList,
   readNextGame,
   readNextGameBody,
@@ -193,12 +194,16 @@ export interface Api {
   listLobbies(previous?: LobbyListing): Promise<LobbyListing>
   /** `POST /api/games/{id}/join`: takes the first open seat of a public game. */
   joinGame(game: string, join?: JoinOptions): Promise<Joined>
+  /** `POST /api/join/look`: the game a join code names, in its lobby or running; no seat is taken. */
+  lookByCode(code: string): Promise<LobbyGame>
   /** `POST /api/join`: takes the first open seat of the game a join code names. */
   joinByCode(code: string, join?: JoinOptions): Promise<Joined>
   /** `POST /api/games/{id}/leave`: the holder of a claimed seat gives it back before the game starts. */
   leaveGame(game: string, as?: SeatCredential): Promise<void>
   /** `POST /api/games/{id}/seats/{n}/release`: the host removes the player in seat `n` before the game starts. */
   releaseSeat(game: string, seat: number, as?: SeatCredential): Promise<void>
+  /** `PUT /api/games/{id}/seats/{n}/bot`: the host gives open seat `n` to a bot that plays `deck`. */
+  fillWithBot(game: string, seat: number, deck: string, as?: SeatCredential): Promise<void>
   /** `GET /api/games/{id}/next`: the table that plays a finished game again; null while nobody opened it. */
   nextGame(game: string, as?: SeatCredential): Promise<NextGame | null>
   /** The same question from an account that watched the game: the game to watch next; null until it runs. */
@@ -425,6 +430,7 @@ export function createApi(options: ApiOptions = {}): Api {
     },
     joinGame: (id, join = {}) =>
       lobbyCall(`${game(id)}/join`, readJoined, change('POST', {}, joinBody(join))),
+    lookByCode: (code) => lobbyCall('/api/join/look', readLobbyGame, change('POST', {}, { code })),
     joinByCode: (code, join = {}) =>
       lobbyCall('/api/join', readJoined, change('POST', {}, { code, ...joinBody(join) })),
     leaveGame: async (id, as = {}) => {
@@ -433,6 +439,10 @@ export function createApi(options: ApiOptions = {}): Api {
     releaseSeat: async (id, seat, as = {}) => {
       if (!isCount(seat)) throw new LobbyError('invalid_request', 0, 'That is not a seat number.')
       await lobbyCall(`${game(id)}/seats/${seat}/release`, () => true, change('POST', as), 204)
+    },
+    fillWithBot: async (id, seat, deck, as = {}) => {
+      if (!isCount(seat)) throw new LobbyError('invalid_request', 0, 'That is not a seat number.')
+      await lobbyCall(`${game(id)}/seats/${seat}/bot`, () => true, change('PUT', as, { deck }), 204)
     },
     nextGame: async (id, as = {}) =>
       (

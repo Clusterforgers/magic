@@ -57,6 +57,48 @@ function renderCost(count: number) {
   return { ...table, group: () => screen.getByRole('group', { name: 'Cards to choose from' }) }
 }
 
+describe('the cards of a cost paid any number of times', () => {
+  // They stand in the place of "how many times": the count says what the cards chosen leave for the X still to come.
+  const counts = { source, min: 0, max: 3, text: 'Choose how many times to pay it.', x_left: [1, 3, 5, 7] }
+  const paid = (from: ObjectId[], withX: boolean) => {
+    const { x_left, ...plain } = counts
+    const Cards = {
+      source,
+      from,
+      min: 0,
+      max: from.length,
+      text: 'Exile any number of blue cards from your hand.',
+      can_cancel: true,
+    }
+    return renderDecision(
+      { ChooseNumber: withX ? { ...plain, x_left } : plain },
+      {
+        fixture,
+        asking: { name: sourceName, question: 'How many times?', as_one: { times: 1, then: { Cards } } },
+      },
+    )
+  }
+  const count = (table: ReturnType<typeof paid>): string =>
+    must(table.container.querySelector('[data-slot="cards-count"]')).textContent ?? ''
+
+  it.each([true, false])('are asked in the words of the cost, an X after it: %s', async (withX) => {
+    const table = paid(hand.slice(0, 3), withX)
+    expect(table.text()).toContain(`${sourceName}: Exile any number of blue cards from your hand.`)
+    expect(count(table)).toMatch(withX ? /· X up to 1$/ : /0 chosen$/)
+    const cards = within(screen.getByRole('group', { name: 'Cards to choose from' })).getAllByRole('button')
+    for (const at of [2, 0]) await table.user.click(must(cards[at]))
+    expect(count(table)).toMatch(withX ? /· X up to 5$/ : /2 chosen$/)
+    await table.user.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(table.answer.mock.calls).toEqual([[{ ChooseCards: [hand[2], hand[0]] }]])
+  })
+
+  it('may be none, which says so', async () => {
+    const table = paid(hand.slice(0, 3), true)
+    await table.user.click(screen.getByRole('button', { name: 'Exile none' }))
+    expect(table.answer.mock.calls).toEqual([[{ ChooseCards: [] }]])
+  })
+})
+
 describe('the words', () => {
   it.each([
     ['Discard two cards.', 2, 2, 7, `${sourceName}: Discard two cards.`, 'Choose 2 of 7'],

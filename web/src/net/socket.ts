@@ -115,7 +115,8 @@ export function phoneFlag(screen: { width: number; height: number } | undefined 
 
 const REPLACED_TEXT = 'This seat was opened in another window or tab, which took it over.'
 // The seat was given back or the host removed its player: its token opens nothing now, so retrying cannot help.
-const REMOVED_TEXT = 'You were removed from this game.'
+/** What a player reads whose seat the host gave away. */
+export const REMOVED_TEXT = 'You were removed from this game.'
 // The host ended the lobby: its links and code open nothing any more, so the game cannot come back either.
 const CLOSED_TEXT = 'The host closed this game.'
 
@@ -133,9 +134,11 @@ const STOP_REASONS: Readonly<Record<number, string>> = {
   1009: 'A message was too big for the server',
 }
 
+/** What a player reads whose page is from before a release the server has made. */
+export const OLD_PAGE_TEXT = 'This page is from before an update. Load it again and you are back in the game.'
+
 const FATAL_ERRORS: Readonly<Partial<Record<ErrorCode, string>>> = {
-  UnsupportedVersion:
-    'This page and the server speak different protocol versions. Reload the page; if that does not help, the app needs an update.',
+  UnsupportedVersion: OLD_PAGE_TEXT,
   UnknownGame: 'This game does not exist any more.',
 }
 

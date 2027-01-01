@@ -638,6 +638,7 @@ describe('parseFrame checks the fields of each message', () => {
       whole,
       { as_one: { times: 4 } },
       { as_one: { times: 2, cards: [3, 4], most_yes: 1 } },
+      { as_one: { times: 1, then: { Cards: { source: 1, from: [2], min: 0, max: 1 } } } },
     ]) {
       const message = { ...samples.Decision, asking }
       expect(parseFrame(wire(message))).toEqual({ ok: true, message })
@@ -655,6 +656,7 @@ describe('parseFrame checks the fields of each message', () => {
       { cause: { object: 1 } },
       { run: { id: 1, index: 1 } },
       { as_one: { cards: [1] } },
+      { as_one: { times: 1, then: { Cards: { source: 1, min: 0, max: 1 } } } },
       { as_one: { times: 2, cards: 'x' } },
       { as_one: { times: 2, most_yes: -1 } },
       { run: { ...run, entries: [{ name: 3 }] } },

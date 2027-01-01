@@ -13,7 +13,7 @@ What players and spectators can say to each other during a game, and the rules t
 ## Who speaks
 
 - Players and spectators share one chat, in the lobby, at the table and on the watch page. A spectator's line carries the account's name and the mark "watching"; a player's name has the colour of their seat.
-- In the lobby the chat is one row with the newest line beside Ready, which opens the chat over the page: it stays in sight however many seats the game has.
+- In the lobby the chat is one row with the newest line beside Ready, which opens the chat over the page: it stays in sight however many seats the game has. The same row stands on the result page over the ways on, for players and watchers of a game with other people.
 - A spectator may see hands ([watching.md](watching.md)), so a line or a reaction of theirs could give something away: the mark says "watching, sees hands" from the moment they sit beside a player on. It stays when they move, leave and come again or the player hides the hand, since they have seen it, and it stands beside a player who hides as well, so nobody learns from it who does.
 - Each player can hide what spectators write and react with, and mute one person; it is their own setting and nobody is told.
 - The server keeps the last 100 lines of a running game in memory, so whoever joins or reconnects reads them. Nothing said is written to the database.

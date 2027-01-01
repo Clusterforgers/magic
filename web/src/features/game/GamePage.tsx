@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { PageShell } from '@/components/PageShell'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { loadInvites } from '@/lib/invites'
+import { forgetSeat, keepSeat } from '@/lib/keptSeats'
 import type { SeatLink } from '@/lib/seatLink'
 import { api as sharedApi } from '@/net/api'
 import type { Api } from '@/net/api'
@@ -12,7 +13,9 @@ import { decksApi as sharedDecks } from '@/net/decks'
 import { preconsApi as sharedPrecons } from '@/net/precons'
 import type { PreconsApi } from '@/net/precons'
 import type { DecksApi } from '@/net/decks'
+import { REMOVED_TEXT } from '@/net/socket'
 import { browserTimers } from '@/net/timers'
+import { useAuth } from '@/features/auth/context'
 import { createSession } from '@/play/session'
 import type { Session, SessionDeps } from '@/play/session'
 import type { PlayState } from '@/play/store'
@@ -108,6 +111,7 @@ export function GamePage({
         key={`${gameId}/${link.seat}/${link.token}`}
         gameId={gameId}
         token={link.token}
+        sat={link.seat}
         name={joinName(gameId, link.seat)}
         api={api}
         decks={decks}
@@ -137,6 +141,8 @@ interface SeatedGameProps {
   gameId: string
   /** The seat token, or undefined to join through the session cookie. */
   token: string | undefined
+  /** The seat the token opens, which a guest's browser keeps. */
+  sat?: number
   /** The name sent in `Join`. */
   name: string
   /** A spectator's session, through the session cookie. */
@@ -163,6 +169,23 @@ const screenState = (state: PlayState) => ({
 /** The name sent in `Join`: the one the host gave the seat when this tab made the game, else "Seat N". */
 function joinName(gameId: string, seat: number): string {
   return loadInvites(gameId)?.seats.find((invite) => invite.seat === seat)?.name ?? `Seat ${seat + 1}`
+}
+
+/**
+ * Keeps a guest's seat in this browser once the server let them in, and forgets it when the game is gone or the host
+ * gave the seat away. Nobody is known to be a guest before the server has said who is signed in.
+ */
+function useKeptSeat(game: string, link: SeatLink | null, seated: boolean, gone: boolean): void {
+  const guest = useAuth((state) => state.status !== 'loading' && state.status !== 'signed-in')
+  const seat = link?.seat
+  const token = link?.token
+  useEffect(() => {
+    if (gone) forgetSeat(game)
+    else if (guest && seated && seat !== undefined && token !== undefined) {
+      const code = loadInvites(game)?.code
+      keepSeat({ game, seat, token, ...(code === undefined ? {} : { code }) })
+    }
+  }, [game, seat, token, guest, seated, gone])
 }
 
 /** Keeps `session` connected while the page is mounted. */
@@ -197,6 +220,7 @@ function useScreensAhead(standing: boolean, end: Screen, lesson: boolean): void 
 function SeatedGame({
   gameId,
   token,
+  sat,
   watch = false,
   name,
   api,
@@ -227,6 +251,12 @@ function SeatedGame({
   const context = useMemo(() => ({ game: gameId, session, lookup }), [gameId, session, lookup])
 
   const connection = connectionOf(state)
+  useKeptSeat(
+    gameId,
+    token === undefined || sat === undefined || tutorial !== null ? null : { seat: sat, token },
+    state.seat !== null,
+    lookup.missing || connection.kind === 'closed' || state.notice === REMOVED_TEXT,
+  )
   const [review, setReview] = useState(false)
   const over = state.phase === 'over' && state.result !== null
   const ended =

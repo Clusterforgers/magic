@@ -76,7 +76,7 @@ impl Registry {
     /// [`MAX_LISTED_LOBBIES`]. Invite games, started games and games whose actor is gone are
     /// never in it.
     pub async fn lobbies(&self) -> Vec<ListedGame> {
-        self.listed(|visibility, status| {
+        self.listed(None, |visibility, status| {
             (visibility == Visibility::Public && !status.started).then_some(false)
         })
         .await
@@ -85,21 +85,34 @@ impl Registry {
     /// The running games of either visibility, which any signed-in visitor may watch (and only a signed-in visitor is shown), newest first, at most
     /// [`MAX_LISTED_LOBBIES`]. Lobbies, ended games, tutorials and games whose actor is gone are never in it.
     pub async fn running(&self) -> Vec<ListedGame> {
-        self.listed(|_, status| (status.started && status.result.is_none()).then_some(true))
-            .await
+        self.listed(None, |_, status| {
+            (status.started && status.result.is_none()).then_some(true)
+        })
+        .await
     }
 
-    /// The newest games `pick` lists, at most [`MAX_LISTED_LOBBIES`]; `pick` says whether a game is listed and
+    /// The game `id` as a list would show it, of either visibility, in its lobby or running; `None` once it is over or
+    /// gone. For a visitor whose join code names it.
+    pub async fn invited_to(&self, id: GameId) -> Option<ListedGame> {
+        self.listed(Some(id), |_, status| {
+            status.result.is_none().then_some(status.started)
+        })
+        .await
+        .pop()
+    }
+
+    /// The newest games `pick` lists, of all or the one game `only`, at most [`MAX_LISTED_LOBBIES`]; `pick` says whether a game is listed and
     /// whether as running.
     async fn listed(
         &self,
+        only: Option<GameId>,
         pick: impl Fn(Visibility, &GameStatus) -> Option<bool>,
     ) -> Vec<ListedGame> {
         let (now, wall) = (Instant::now(), SystemTime::now());
         let mut candidates: Vec<(Instant, GameHandle, Visibility, ListedGame)> = self
             .games()
             .iter()
-            .filter(|(_, entry)| entry.practice.is_none())
+            .filter(|(id, entry)| entry.practice.is_none() && only.is_none_or(|only| only == **id))
             .map(|(id, entry)| {
                 let age = now.saturating_duration_since(entry.created);
                 let listed = ListedGame {

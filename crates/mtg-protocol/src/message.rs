@@ -22,7 +22,7 @@ use crate::events::{EventBatch, EventView, LogHost, LogName};
 use crate::view::StateView;
 
 /// Version of this wire protocol; both sides state it in the handshake.
-pub const PROTOCOL_VERSION: u32 = 2;
+pub const PROTOCOL_VERSION: u32 = 3;
 
 /// Identifies one pending decision so a stale answer cannot be applied to a later one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]

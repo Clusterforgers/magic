@@ -559,7 +559,12 @@ fn game_routes() -> Router<AppState> {
             "/api/games/{id}/seats/{seat}/deck",
             put(lobbies::choose_deck),
         )
+        .route(
+            "/api/games/{id}/seats/{seat}/bot",
+            put(lobbies::fill_with_bot),
+        )
         .route("/api/join", post(lobbies::join_by_code))
+        .route("/api/join/look", post(lobbies::look_by_code))
         .route("/api/lobbies", get(lobbies::list))
 }
 

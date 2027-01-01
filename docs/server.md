@@ -233,6 +233,7 @@ What a spectator sees and who may see hands: [watching.md](watching.md). What th
 
 How the brains decide: [bots.md](bots.md).
 
+- `PUT /api/games/{id}/seats/{n}/bot` with `{deck}` lets the host give an open seat of a lobby to a Normal bot (`registry/fill.rs`), so a table does not wait for a friend who stays away. It is named, stored and resumed like a bot made with the game, and the host removes it like a player who joined. A Delves fight refuses it; a game played on from a replay keeps the seat's deck. A bot stops when its `BotLife` is dropped, with the game or its seat.
 - A seat of `POST /api/games` with `bot: true` is played by the server (`bots.rs`): a held seat other than seat 0, with a deck, named "Bot" ("Bot 1", "Bot 2", … for several). Its `level` is `easy`, `normal` (default), `hard` or `very_hard`. `GameRecipe.bots` lists `{seat, level}` so a resumed game hands them to bots again; a bare seat number is an Easy bot.
 - `spawn_bot_seat` joins, sends `Ready` (again whenever the roster shows it not ready) and answers each decision after `ServerConfig.bot_delay` (`BOT_DELAY`, 800 ms) through `GameHandle`, so every answer is checked, logged and clocked like a player's. An answer that plays nothing (a pass, no attack, no block; `lets_go`) waits as a seat that cannot act does: a draw between 250 and 700 ms (`letting_go`), so a bot's pass tells neither that it could act nor that it could not. It rejoins a second after a drop, and a dead bot task restarts with a fresh brain.
 - A bot above Easy holds a kept stop at the end step of the others (`END_STEP_STOP`). It thinks at the one before its own turn and answers a pass there without the delay, so nobody sees a pause; a play waits the delay.
@@ -266,6 +267,7 @@ What a film is, its head, moments and playing on: [replays.md](replays.md). The 
 - `release`, `PATCH` and `DELETE` are the host's (403 `forbidden`); a player gives a seat back with `leave`. After the start they answer 409 `started`.
 - A join checks the body and name before the game or code. A signed-in visitor is named after the account unless `name` is sent; a guest needs 1 to 32 characters without control or invisible marks (400 `invalid_name`).
 - An unknown id, an invite game reached by id and a wrong code are one byte-identical 404; a right code reaches any game, so a full or started one gets 409 `full` or `started`. That refusal names the started game, so the page can offer to watch it; an account that sits in the game is handed its seat back, started or not.
+- `POST /api/join/look` answers the row of `GET /api/lobbies` of the game a code names, listed or not, in its lobby or running, so the page of a link says who invites, how full it is and that it began before it asks for a name. It takes no seat; a wrong code and a game that is over are the 404 of `POST /api/join`, and its misses count with those.
 - `POST /api/join` counts wrong codes per address (5 a minute, then 429 even for a right code). `GET /api/lobbies` counts every request, 304s too (`AttemptLimits::lobby_requests_per_ip`, 240 a minute: a Play page asks every 5 s, and a household shares an address); precon endpoints count apart (`precon_requests_per_ip`, 60).
 - The lobby list has a strong `ETag` over its rows. 503 `lobbies_unavailable` means shutting down.
 
@@ -567,7 +569,7 @@ The messages are in [protocol.md](protocol.md), Take-backs; what may be taken ba
 - The decision is held back (`Running::settle`): never sent, an answer for it is stale. At its `due` time `expire` passes through `fall_back` in a step of its own, so other seats see a seat that could act and passed.
 - The wait is uniform in 250 to 700 ms (`MTG_DWELL_MS`), drawn per seat from an OS-seeded generator independent of the game. It is wall clock only: log, event order and state hash equal those without dwell. `Dwell::OFF` (also `Pace::MANUAL`) passes at once.
 - A stop, Full Control or auto-pass off sends the decision at once; a yield passes at once; a concession ends the wait.
-- It hides whether a seat could act in a combat window or with a spell on the stack. It does not hide its own main phase with an empty stack, how long an acting seat takes, or its choice of stops and yields.
+- It hides whether a seat could act in a combat window or with a spell on the stack. It hides its own main phase with an empty stack only while it is away. It does not hide how long an acting seat takes, or its choice of stops and yields.
 
 ### Waiting side by side
 
@@ -599,7 +601,8 @@ While a seat's client is gone (`running/away.rs`), the table waits for it the sa
 - Once a clock has run out on it, the table waits for it no more: each of its windows on a clock takes one dwell, able or not, until its player is back.
 - Its player is asked at the window that is open on return wherever the rules above ask.
 - Without a dwell (`MTG_DWELL_MS=0`) nothing hides who can act, for a seat that is away as for any other.
-- Its own turn and a table with `timers: Off` are waited for as ever: there the game stands until its player answers.
+- In its own turn the game stands until its player is back, at every default window and in its open main phase, able or not and with any clock: a pass would tell that it can do nothing. Only a yield it gave passes for it. Back again, it is asked where it could act, and a window it could not act in takes one dwell.
+- With `timers: Off` a seat that can act in another's turn is waited for as ever: the game stands until its player answers.
 
 ### Choice times
 

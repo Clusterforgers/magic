@@ -708,8 +708,8 @@ export function describeRules(rules: HouseRules | undefined, format: string, sea
 /** What a player reads before choosing a deck: whether the others can look through it. */
 export const deckListWords = (rules: HouseRules | undefined): string =>
   rules?.open_decks === false
-    ? 'Deck lists are hidden. Only an unchanged precon can be looked through.'
-    : 'Everyone at the table can look through every deck.'
+    ? 'Deck lists are hidden, except an unchanged precon’s.'
+    : 'Everyone can see every deck list.'
 
 /**
  * How many mulligans are free at a table of `seats`, in words: "the first mulligan is free" or "no free mulligan". Null

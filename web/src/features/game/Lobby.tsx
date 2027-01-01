@@ -16,6 +16,7 @@ import { arrived, readiesOnArrival, startsOnArrival } from '@/lib/startOnArrival
 import { gameFormat } from '@/lib/houseRules'
 import { MODE_WORDS, modeOf, teamChoices, teamOf } from '@/lib/teams'
 import type { DecksApi } from '@/net/decks'
+import { describeLobbyError, LobbyError } from '@/net/lobbyErrors'
 import { preconsApi as sharedPrecons } from '@/net/precons'
 import type { PreconsApi } from '@/net/precons'
 import { LobbyChat } from '@/features/chat/LobbyChat'
@@ -25,6 +26,7 @@ import { Invites } from './Invites'
 import { CopyInvite, JoinInvite } from './JoinInvite'
 import { lobbyRows, lobbyStatus, mayReady, removable, summaryText } from './lobbyModel'
 import type { LobbyRow, ReadyFacts } from './lobbyModel'
+import { RANDOM_PRECON } from './randomDeck'
 import { ReadyBar } from './ReadyBar'
 import { LobbyQuestion } from './LobbyQuestion'
 import { LobbyDeckLists, LobbyMulligans, LobbyRules } from './LobbyRules'
@@ -82,7 +84,7 @@ export interface LobbyProps {
  * are played by hand), whether it is here and whether it is ready, a line that sums it up, who may find the game, this
  * seat's deck chooser until it is ready, and this seat's Ready, which needs a deck and can be taken back until the game
  * starts. The host also gets the invite link and the code, a toggle for who may find the game, a Remove button on
- * every player who joined and Close game; everyone else gets Leave game. Each of those that cannot be undone asks
+ * every player who joined, Add a bot on every open seat and Close game; everyone else gets Leave game. Each of those that cannot be undone asks
  * first. The server pushes the roster at every change; before the socket opens (and while it is down) the REST
  * lookup stands in.
  */
@@ -150,6 +152,21 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
   // A seat the roster shows without a deck cannot press Ready: the server would refuse it, so the button says why.
   const needsDeck = !ready && mine !== undefined && !mayReady(mine)
   const editable = controls.stopped === null
+  const [fillProblem, setFillProblem] = useState<string | null>(null)
+  // A friend who stays away holds nobody up: a bot takes the open seat, and Remove opens it again.
+  function fillSeat(open: number): void {
+    setFillProblem(null)
+    void controls
+      .run(() => api.fillWithBot(game, open, RANDOM_PRECON, controls.credential))
+      .then((outcome) => {
+        // The button went with the press, so the list it stood in takes the focus; the row stays in sight.
+        if (outcome.kind === 'done') seatsHeading.current?.focus({ preventScroll: true })
+        if (outcome.kind !== 'failed') return
+        const words = describeLobbyError(outcome.error, 'bot')
+        if (outcome.error instanceof LobbyError && outcome.error.code === 'started') controls.stop(words)
+        else setFillProblem(words)
+      })
+  }
   // The host puts any seat on a team, a player their own seat.
   const seatRow = (row: LobbyRow) => {
     const team = teamOf(shownTeams, row.seat)
@@ -183,6 +200,11 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
                 disabled: controls.busy,
                 onPress: (opener) => controls.ask({ kind: 'remove', seat: row.seat, name: row.name }, opener),
               }
+            : undefined
+        }
+        fill={
+          host && editable && !row.named && lookup.game?.delve === undefined
+            ? { disabled: controls.busy, onPress: () => fillSeat(row.seat) }
             : undefined
         }
       />
@@ -319,6 +341,11 @@ export function Lobby({ api, decks, token, precons = sharedPrecons }: LobbyProps
                 </p>
               )}
             </>
+          )}
+          {fillProblem === null ? null : (
+            <p data-slot="lobby-fill-problem" role="alert" className="text-sm text-destructive">
+              {fillProblem}
+            </p>
           )}
           <p
             data-slot="lobby-removed"

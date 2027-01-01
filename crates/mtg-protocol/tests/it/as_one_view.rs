@@ -75,6 +75,7 @@ fn a_question_says_how_many_belong_together(
 #[rstest]
 #[case::how_much("Minds Aglow", 'n', &[])]
 #[case::the_targets_of_x("Curse of the Swine", 't', &[])]
+#[case::the_cards_of_a_cost("Plumb the Forbidden", 'c', &[])]
 #[case::two_places("Cultivate", 's', &["onto the battlefield tapped", "into your hand"])]
 #[case::two_places_again("Peregrination", 's', &["onto the battlefield tapped", "into your hand"])]
 fn a_question_says_what_its_answer_leads_to(
@@ -82,11 +83,13 @@ fn a_question_says_what_its_answer_leads_to(
     #[case] then: char,
     #[case] places: &[&str],
 ) {
-    let lands = ["Forest", "Island"].map(|land| (0..4).map(move |_| ready(card(land).unwrap())));
+    let lands =
+        ["Forest", "Island", "Swamp"].map(|land| (0..4).map(move |_| ready(card(land).unwrap())));
     let mut engine = Scenario::new(2)
         .at(2, 0, Step::Main1)
         .hand(0, [card(name).unwrap()])
         .battlefield(0, lands.into_iter().flatten())
+        .battlefield(0, (0..3).map(|_| ready(free_creature("Ox", 2, 2))))
         .battlefield(1, (0..2).map(|_| ready(free_creature("Bear", 2, 2))))
         .library(0, (0..9).map(|_| forest()))
         .library(1, (0..9).map(|_| forest()))
@@ -104,6 +107,7 @@ fn a_question_says_what_its_answer_leads_to(
         Then::Number(_) => 'n',
         Then::Targets(_) => 't',
         Then::Split(_) => 's',
+        Then::Cards(_) => 'c',
     };
     assert_eq!(
         (led, view.places.as_slice()),

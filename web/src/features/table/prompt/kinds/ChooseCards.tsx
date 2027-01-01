@@ -22,6 +22,7 @@ import { kindsOf, standTogether, withoutKind } from '../cardKinds'
 import { askerWords } from '../choiceText'
 import { equalCards, equalNames } from '../equalCards'
 import { awayOf, inLibrary } from '../lookText'
+import { xLeftAt, xLeftWords } from '../numberChoice'
 import { markCards, useCardMarks, useCardNotes } from '../marks'
 import type { CardNotes } from '../marks'
 import { clashWarning, TARGETED_BADGE } from '../costTarget'
@@ -58,10 +59,11 @@ const NONE: readonly ObjectId[] = []
  * out of with Undo or Escape, which pays nothing; there the last card of an exact or full number answers
  * (`answersWhenFull`). With room for several the quick selection buttons (`QuickSelect`) add
  * every card, the viewer's own or their teammates', or take all back. A search whose cards go to two places says
- * which card goes where, in the order of the presses; Swap turns them round.
+ * which card goes where, in the order of the presses; Swap turns them round. Cards that pay a cost any number of times
+ * (`counts`) are asked in place of the number, and the count says what they leave for the X still to come.
  */
 const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
-  const { answer, asking, selection } = usePrompt()
+  const { answer, asking, counts, selection } = usePrompt()
   const own = useOwnCardIds()
   const from = useMemo(() => distinctCards(options.from), [options.from])
   const total = from.length
@@ -222,7 +224,9 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   }
   const totalWords = cardsTotalWords(from, cardsTotal, chosen)
   const asker = askerWords(source?.name)
-  const words = asking?.question ?? options.text ?? ''
+  // Cards that say how often a cost is paid are asked in the place of the number, whose question `asking` holds.
+  const words = (counts === undefined ? asking?.question : undefined) ?? options.text ?? ''
+  const left = counts === undefined ? undefined : xLeftWords(xLeftAt(counts, chosen.length))
   // Until the chosen cards make the total the question stays: the count beside the answers tells how far they are.
   const short = totalWords !== '' && !legal && chosen.length > 0 && chosen.length >= bounds.lo
   const text =
@@ -252,7 +256,9 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       cardsProgress(asker, chosen.length, bounds)
     )
   const progress =
-    (total > 0 && hi > 0 ? ` · ${chosen.length} chosen` : '') + (totalWords === '' ? '' : ` · ${totalWords}`)
+    (total > 0 && hi > 0 ? ` · ${chosen.length} chosen` : '') +
+    (totalWords === '' ? '' : ` · ${totalWords}`) +
+    (left === undefined ? '' : ` · ${left}`)
 
   return (
     <PromptLayout

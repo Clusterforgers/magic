@@ -76,7 +76,11 @@ pub(crate) fn way_condition(card: &GameObject, way: CastWay) -> Option<Why> {
                     Condition::Not(turn) if **turn == Condition::YourTurn => {
                         Some("it's not your turn".to_owned())
                     }
-                    other => mtg_cards::compile::condition_text(other),
+                    // The card says what the writer has no words for.
+                    other => mtg_cards::compile::condition_text(other).or_else(|| {
+                        let printed = card.card().printed.other_price_if();
+                        printed.map(str::to_owned)
+                    }),
                 }
             }
             Ability::AltCast {

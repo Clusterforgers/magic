@@ -85,10 +85,10 @@ pub use fix_marks::{
     MAX_FIX_NOTE_CHARS,
 };
 pub use lobbies::{
-    ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, GameInfo, GameOrigin, GameSeat, HostInvite,
-    HostInvites, JoinCodeRequest, JoinRequest, Joined, LobbyCommander, LobbyErrorCode, LobbyGame,
-    LobbyList, NextGame, NextGameBody, PlayOnOffer, PlayOnRequest, PlayOnSeat, SeatTeamBody,
-    StartedBody, TeamsBody, Visibility, VisibilityBody,
+    ChooseDeck, DeckBlockedBody, DeckChoiceErrorCode, FillWithBot, GameInfo, GameOrigin, GameSeat,
+    HostInvite, HostInvites, JoinCodeRequest, JoinRequest, Joined, LobbyCommander, LobbyErrorCode,
+    LobbyGame, LobbyList, LookCodeRequest, NextGame, NextGameBody, PlayOnOffer, PlayOnRequest,
+    PlayOnSeat, SeatTeamBody, StartedBody, TeamsBody, Visibility, VisibilityBody,
 };
 pub use precons::{
     PRECON_DECK_PREFIX, PreconBoard, PreconCardView, PreconErrorCode, PreconList, PreconListItem,

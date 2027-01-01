@@ -17,6 +17,7 @@ mod again;
 mod cause;
 mod claims;
 mod departure;
+mod fill;
 mod invites;
 mod listing;
 mod play_on;
@@ -373,6 +374,8 @@ struct Entry {
     last_action: Instant,
     /// The seats bots play.
     bots: Vec<PlayerId>,
+    /// What keeps those bots playing.
+    bot_lives: Vec<crate::bots::BotLife>,
     /// Dropped with the entry, which tells every socket of the game to close; a game closed by its
     /// host says so first.
     alive: watch::Sender<Removal>,
@@ -420,6 +423,7 @@ impl Entry {
             events_seen: None,
             last_action: Instant::now(),
             bots: parts.bots,
+            bot_lives: Vec::new(),
             alive,
             practice: None,
         }
@@ -1104,9 +1108,10 @@ impl Registry {
         seats: &[crate::bots::BotSeat],
         seed: u64,
     ) {
-        let removed = self.games().get(&id).map(|entry| entry.alive.subscribe());
-        if let Some(removed) = removed {
-            crate::bots::spawn_bot_seats(handle, seats, seed, &self.shared.bots, &removed);
+        let lives = crate::bots::spawn_bot_seats(handle, seats, seed, &self.shared.bots);
+        // A game that left meanwhile drops the lives, and with them the bots.
+        if let Some(entry) = self.games().get_mut(&id) {
+            entry.bot_lives.extend(lives);
         }
     }
 

@@ -1,6 +1,6 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { CircleAlertIcon, EyeIcon } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { CircleAlertIcon, DoorOpenIcon, EyeIcon } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Loading } from '@/components/Loading'
 import { PageShell } from '@/components/PageShell'
@@ -13,12 +13,14 @@ import { useAuth } from '@/features/auth/context'
 import { nameProblem } from '@/features/create/form'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { codeText } from '@/lib/joinCode'
+import { keptSeatFor, keptSeatOf } from '@/lib/keptSeats'
 import { cn } from '@/lib/utils'
 import { api as sharedApi } from '@/net/api'
 import type { Api } from '@/net/api'
-import { isJoinCode, normalizeCode } from './format'
+import { formatName, isFull, isJoinCode, isSeated, normalizeCode, seatsText } from './format'
 import { loadGuestName, saveGuestName } from './guestName'
-import { CODE_SHAPE } from './joinErrors'
+import { CODE_SHAPE, NO_GAME_WITH_CODE } from './joinErrors'
+import { useInvite } from './useInvite'
 import { useJoinGame } from './useJoinGame'
 import type { JoinGame } from './useJoinGame'
 
@@ -26,15 +28,56 @@ const route = getRouteApi('/join/$code')
 
 const NAME_HINT = 'Choose the name the other players see at the table.'
 
-/** The code the page is about, large enough to check against what the host said. */
-function CodeLine({ shown }: { shown: string }) {
+/**
+ * The code the page is about, large enough to check against what the host said. Once the game is known, what it is
+ * stands over the code in place of the label, so nothing below moves.
+ */
+function CodeLine({ shown, about = null }: { shown: string; about?: string | null }) {
   return (
-    <dl className="grid gap-1">
-      <dt className="text-sm text-muted-foreground">Join code</dt>
-      <dd data-slot="join-code" className="font-mono text-2xl tracking-widest">
-        {shown}
-      </dd>
-    </dl>
+    <div className="grid gap-1">
+      <p aria-live="polite" className="text-sm text-muted-foreground">
+        {about ?? <span aria-hidden="true">Join code</span>}
+      </p>
+      <dl>
+        <dt className="sr-only">Join code</dt>
+        <dd data-slot="join-code" className="font-mono text-2xl tracking-widest">
+          {shown}
+        </dd>
+      </dl>
+    </div>
+  )
+}
+
+/** The way back to the seat this browser holds in the game, and to a seat for somebody else who sits beside. */
+function Seated({ game, onAnother }: { game: string; onAnother?: () => void }) {
+  const back = useRef<HTMLAnchorElement>(null)
+  const said = useId()
+  useEffect(() => {
+    back.current?.focus()
+  }, [])
+  return (
+    <>
+      <p id={said} className="font-semibold">
+        You already have a seat in this game.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          ref={back}
+          to="/game/$gameId"
+          params={{ gameId: game }}
+          aria-describedby={said}
+          className={cn(buttonVariants({ size: 'lg' }))}
+        >
+          <DoorOpenIcon aria-hidden="true" />
+          Back to my seat
+        </Link>
+        {onAnother === undefined ? null : (
+          <Button type="button" size="lg" variant="outline" onClick={onAnother}>
+            Take another seat
+          </Button>
+        )}
+      </div>
+    </>
   )
 }
 
@@ -198,12 +241,14 @@ export interface JoinCodePageProps {
   /** The code as the address holds it: any case, with or without the hyphen. */
   code: string
   /** The client; the shared one by default. */
-  api?: Pick<Api, 'joinGame' | 'joinByCode'>
+  api?: Pick<Api, 'joinGame' | 'joinByCode' | 'lookByCode'>
 }
 
 /**
- * `/join/$code`: where an invite link leads. It shows the code in its normal form and one Join button; a guest also
- * gives a name here, and a signed-in visitor joins as the account. A code that cannot be one is said so without asking
+ * `/join/$code`: where an invite link leads. It says whose game it is, its format and how many seats are taken, shows
+ * the code in its normal form and one Join button; a guest also
+ * gives a name here, and a signed-in visitor joins as the account. A guest whose browser kept a seat of the game is led
+ * back to it, as is an account that sits in it. A code that cannot be one is said so without asking
  * the server. A code no open game has, or a game that is full or started, ends in a sentence and the way back to Play or
  * to Create game, and one that started is offered to watch; a failure that sending again could mend stays on the form.
  */
@@ -213,8 +258,17 @@ export function JoinCodePage({ code, api = sharedApi }: JoinCodePageProps) {
   const status = useAuth((state) => state.status)
   const username = useAuth((state) => state.user?.username ?? null)
   const join = useJoinGame(api)
-  const late = join.codeFailure?.game
-  const spent = join.codeFailure?.final === true ? join.codeFailure.text : null
+  // A guest who lost the tab presses the same link again.
+  const [another, setAnother] = useState(false)
+  const kept = useMemo(() => keptSeatFor(normal), [normal])
+  const asks = isJoinCode(normal) && (kept === null || another)
+  const invite = useInvite(api, asks ? normal : null)
+  const game = invite === null || invite === 'gone' ? null : invite.game
+  const late = join.codeFailure?.game ?? (game?.running === true ? game.game : undefined)
+  const own = another ? null : (kept ?? (late === undefined ? null : keptSeatOf(late)))
+  const seat = own?.game ?? (game !== null && isSeated(game) ? game.game : null)
+  const spent =
+    join.codeFailure?.final === true ? join.codeFailure.text : invite === 'gone' ? NO_GAME_WITH_CODE : null
 
   let body: ReactNode
   if (!isJoinCode(normal)) {
@@ -223,17 +277,34 @@ export function JoinCodePage({ code, api = sharedApi }: JoinCodePageProps) {
         {`${CODE_SHAPE} Ask the host for the link again, or type the code on the Play page.`}
       </DeadEnd>
     )
-  } else if (spent !== null) {
+  } else if (seat !== null) {
+    body = (
+      <>
+        <CodeLine shown={codeText(normal)} />
+        <Seated game={seat} {...(kept === null ? {} : { onAnother: () => setAnother(true) })} />
+      </>
+    )
+  } else if (spent !== null || late !== undefined) {
     body = (
       <>
         <CodeLine shown={codeText(normal)} />
         {late === undefined ? <DeadEnd title="Could not join">{spent}</DeadEnd> : <Late game={late} />}
       </>
     )
-  } else {
+  } else if (game !== null && isFull(game) && !join.busy) {
     body = (
       <>
         <CodeLine shown={codeText(normal)} />
+        <DeadEnd title="The game is full">{`All ${game.total} seats are taken.`}</DeadEnd>
+      </>
+    )
+  } else {
+    body = (
+      <>
+        <CodeLine
+          shown={codeText(normal)}
+          about={game === null ? null : `${formatName(game.format)} · ${seatsText(game)} seats taken`}
+        />
         {status === 'loading' ? (
           <Loading label="Checking your sign-in…">
             <Skeleton className="h-11 w-full" />
@@ -247,7 +318,9 @@ export function JoinCodePage({ code, api = sharedApi }: JoinCodePageProps) {
 
   return (
     <PageShell width="narrow" className="grid gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Join a game</h1>
+      <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">
+        {game === null ? 'Join a game' : `Join ${game.host}'s game`}
+      </h1>
       <div className="surface grid gap-4 p-6">{body}</div>
     </PageShell>
   )

@@ -102,6 +102,9 @@ describe('a library that runs out', () => {
   ])('of %i cards is %s and says what it means', (count, level) => {
     expect(libraryLevel(count)).toBe(level)
     expect(libraryLabel(count).includes('loses')).toBe(level !== 'plain')
+    // Nothing can happen to a player who is out.
+    expect(libraryLevel(count, true)).toBe('plain')
+    expect(libraryLabel(count, true)).not.toContain('loses')
   })
 })
 

@@ -364,4 +364,20 @@ describe('the room of a sign beside a name', () => {
     expect(word?.className.includes('@max-[13rem]:hidden') ?? false).toBe(room === 'narrow')
     expect(container.innerHTML.includes('@min-[13rem]:hidden')).toBe(room === 'narrow')
   })
+
+  // A tile of a phone leaves 88 px beside the life total, where even "Ada" cuts "deciding" to "decid".
+  it.each([
+    ['word', '7.75rem'],
+    ['narrow', '13rem'],
+    ['shared', '20rem'],
+  ] as const)('in the room "%s" the small sign stands for the word below %s', (room, width) => {
+    const { container } = render(<PriorityDot label="has priority" room={room} />)
+    const word = must(
+      [...container.querySelectorAll('span')].find(
+        (part) => part.textContent === 'priority' && part.childElementCount === 0,
+      ),
+    )
+    expect(word).toHaveClass(`@max-[${width}]:hidden`)
+    expect(word.nextElementSibling).toHaveClass(`@min-[${width}]:hidden`)
+  })
 })

@@ -91,6 +91,20 @@ describe('code that does not come', () => {
   })
 })
 
+describe('a page the server speaks another protocol than', () => {
+  it.each([
+    ['/assets/index-old.js', 0],
+    ['/assets/index-new.js', 1],
+    [null, 0],
+  ])('served %s is loaded anew %d times', async (entry, times) => {
+    served = entry
+    const reload = vi.fn<() => void>()
+    void lib.takeNewerPage(reload)
+    await wait(5000)
+    expect(reload).toHaveBeenCalledTimes(times)
+  })
+})
+
 describe('a page with something half done', () => {
   it.each([
     [

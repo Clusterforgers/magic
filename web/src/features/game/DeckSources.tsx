@@ -1,12 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { LibraryIcon } from 'lucide-react'
-import { useMemo } from 'react'
+import { LibraryIcon, UploadIcon } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { EmptyState } from '@/components/EmptyState'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { useDecks } from '@/features/create/useDecks'
 import type { GroupLike } from '@/features/decks/groups/grouping'
 import { useDeckList } from '@/features/decks/useDeckList'
+import { lazyPart } from '@/features/table/lazyPart'
 import type { GameFormat } from '@/lib/houseRules'
 import type { DecksApi } from '@/net/decks'
 import type { SeatDeck } from '@/protocol/generated'
@@ -17,6 +18,9 @@ import type { ListState } from './DeckList'
 import type { DeckChoice } from './useDeckChoice'
 import type { LobbyApi } from './useLobbyControls'
 import type { PreconChoices } from './usePreconChoices'
+
+// Few import in a lobby, so the dialog's code comes with the first press.
+const IMPORT = lazyPart(() => import('@/features/decks/ImportDialog').then((module) => module.ImportDialog))
 
 /** What every source of decks takes from the chooser. */
 interface SourceProps {
@@ -117,7 +121,7 @@ interface PreconList {
   reload(): void
 }
 
-/** The signed-in account's decks that the game's format takes, and the precons it starred. */
+/** The signed-in account's decks that the game's format takes, and the precons it starred; an imported one is taken. */
 export function OwnSource({
   decks,
   precons,
@@ -132,6 +136,7 @@ export function OwnSource({
   groups?: readonly GroupLike[]
 }) {
   const { state, reload } = useDeckList(decks)
+  const [importing, setImporting] = useState(false)
   const commander = source.format === 'commander'
   const starred = useMemo(
     () =>
@@ -161,58 +166,88 @@ export function OwnSource({
         ? { status: 'failed', message: state.message }
         : { status: 'loading' }
   const hidden = total - entries.length
+  const importButton = (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={source.choice.pending !== null}
+      onClick={() => setImporting(true)}
+    >
+      <UploadIcon aria-hidden="true" />
+      Import a deck
+    </Button>
+  )
   return (
-    <List
-      label="Your decks"
-      state={list}
-      entries={entries}
-      retry={reload}
-      groups={groups}
-      colours={entries.some((entry) => entry.identity !== null)}
-      empty={
-        total === 0 ? (
-          <EmptyState
-            icon={LibraryIcon}
-            as="h3"
-            title="You have no saved decks yet"
-            action={
-              <Link
-                to="/decks"
-                target="_blank"
-                className={buttonVariants({ variant: 'outline', size: 'sm' })}
-              >
-                Build or import a deck
-              </Link>
-            }
-          >
-            Build one in the deck builder or import a list, then come back and choose it. The precons are one
-            tab away.
-          </EmptyState>
-        ) : (
-          <Note slot="decks-none-fit">
-            None of your decks is a {commander ? 'Commander deck' : 'Normal-format deck'}.
-          </Note>
-        )
-      }
-      note={
-        <>
-          {hidden > 0 && entries.length > 0 ? (
-            <Note slot="decks-hidden">
-              {hidden} {hidden === 1 ? 'deck is' : 'decks are'} in other formats and not shown.
-            </Note>
-          ) : null}
-          {favourites.size > 0 && precons.state.status === 'failed' ? (
-            <Note slot="favourites-failed">
-              Your favourite precons could not be loaded.{' '}
-              <button type="button" className="underline underline-offset-3" onClick={precons.reload}>
-                Try again
-              </button>
-            </Note>
-          ) : null}
-        </>
-      }
-      {...source}
-    />
+    <>
+      {importing ? (
+        <IMPORT.Part
+          api={decks}
+          onSaved={(deck) => {
+            reload()
+            source.choice.choose({ id: deck.id, name: deck.name })
+          }}
+          onClosed={() => setImporting(false)}
+        />
+      ) : null}
+      <List
+        label="Your decks"
+        state={list}
+        entries={entries}
+        retry={reload}
+        groups={groups}
+        colours={entries.some((entry) => entry.identity !== null)}
+        empty={
+          total === 0 ? (
+            <EmptyState
+              icon={LibraryIcon}
+              as="h3"
+              title="You have no saved decks yet"
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  {importButton}
+                  <Link
+                    to="/decks"
+                    target="_blank"
+                    className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                  >
+                    Build a deck
+                  </Link>
+                </div>
+              }
+            >
+              Import a list and play it here at once. The precons are one tab away.
+            </EmptyState>
+          ) : (
+            <div className="grid justify-items-start gap-2">
+              <Note slot="decks-none-fit">
+                None of your decks is a {commander ? 'Commander deck' : 'Normal-format deck'}.
+              </Note>
+              {importButton}
+            </div>
+          )
+        }
+        note={
+          <>
+            {total > 0 ? <div>{importButton}</div> : null}
+            {hidden > 0 && entries.length > 0 ? (
+              <Note slot="decks-hidden">
+                {hidden} {hidden === 1 ? 'deck is' : 'decks are'} in other formats and not shown.
+              </Note>
+            ) : null}
+            {favourites.size > 0 && precons.state.status === 'failed' ? (
+              <Note slot="favourites-failed">
+                Your favourite precons could not be loaded.{' '}
+                <button type="button" className="underline underline-offset-3" onClick={precons.reload}>
+                  Try again
+                </button>
+              </Note>
+            ) : null}
+          </>
+        }
+        {...source}
+      />
+    </>
   )
 }
 

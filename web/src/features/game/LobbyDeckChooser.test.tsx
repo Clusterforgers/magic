@@ -227,7 +227,7 @@ describe('the decks on offer', () => {
       script: { myDecks: () => jsonResponse(200, { decks: [] }) },
     })
     expect(await screen.findByText(/You have no saved decks yet/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Build or import a deck' })).toHaveAttribute('href', '/decks')
+    expect(screen.getByRole('button', { name: 'Import a deck' })).toBeEnabled()
     await h.user.click(screen.getByRole('tab', { name: 'Built-in' }))
     expect(await screen.findByRole('listbox', { name: 'Built-in decks' })).toBeInTheDocument()
   })
@@ -488,6 +488,26 @@ describe('Ready needs a deck', () => {
     expect(screen.getByRole('heading', { name: 'Your deck' })).toHaveFocus()
     h.deliver(lobbyMessage(WITH_DECK))
     expect(screen.queryByRole('button', { name: 'Choose a deck' })).toBeNull()
+  })
+
+  it.each([
+    [1400, 900, 'deck-title'],
+    [390, 844, 'deck-title'],
+    [844, 390, null],
+  ])('brings decks into sight at %dx%d', async (_width, height, id) => {
+    const at: Element[] = []
+    const scroll = function (this: Element): void {
+      at.push(this)
+    }
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scroll, configurable: true })
+    const before = window.innerHeight
+    window.innerHeight = height
+    const h = await openChooser()
+    await screen.findByRole('listbox')
+    await h.user.click(screen.getByRole('button', { name: 'Choose a deck' }))
+    window.innerHeight = before
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+    expect(at.at(-1)).toBe(id === null ? screen.getByRole('listbox') : document.getElementById(id))
   })
 
   it('opens Ready when the roster shows the seat’s deck, and locks the chooser once the seat is ready', async () => {

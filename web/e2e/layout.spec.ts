@@ -204,7 +204,7 @@ const STOPS: readonly Stop[] = [
     async open(page, context) {
       const { code } = await makeGame(context.request, unique('Host'), 'invite', 2)
       await page.goto(`/join/${code}`)
-      await expect(page.getByRole('heading', { level: 1, name: 'Join a game' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: /^Join Host/ })).toBeVisible()
     },
   },
   {
