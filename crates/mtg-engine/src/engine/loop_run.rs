@@ -8,8 +8,8 @@ use crate::decision::{Answer, Decision, DecisionKind, PriorityAction};
 use crate::error::{EngineError, IllegalAnswer};
 use crate::events::Event;
 use crate::loops::{
-    How, LOOP_CAP, LOOP_PROOF, LOOP_WORK, LoopAnswer, LoopCycle, LoopLife, LoopOffer, LoopOptions,
-    LoopStep, LoopSummary, LoopTokens, Taken,
+    How, LOOP_CAP, LOOP_LEAVES, LOOP_PROOF, LOOP_WORK, LoopAnswer, LoopCycle, LoopLife, LoopOffer,
+    LoopOptions, LoopStep, LoopSummary, LoopTokens, Taken,
 };
 use crate::state::{GameResult, Stage};
 
@@ -83,6 +83,8 @@ impl Engine {
             // No one can do anything else: a loop that never ends is a draw (CR 104.4b), one that ends runs to its end.
             // Counters and damage that pile up on a permanent may end it, so it first runs on for a while.
             let times = match (bounded, found.wear.up) {
+                // Once the life or the poison has done all it can, a player it did not end the game for stays.
+                (true, _) if !found.spends() => found.ends_in.unwrap_or(LOOP_CAP).min(LOOP_CAP),
                 (true, _) => LOOP_CAP,
                 (false, true) => LOOP_PROOF,
                 (false, false) => 0,
@@ -107,6 +109,8 @@ impl Engine {
             &found.responders
         };
         let player = self.first_in_turn_order(candidates);
+        let asked = self.watch.offered(found.key);
+        let endless = !bounded && (!driven || (found.unrefused && asked >= LOOP_LEAVES));
         let options = LoopOptions {
             cards: found.cards.clone(),
             per_iteration: LoopStep {
@@ -120,8 +124,8 @@ impl Engine {
             mandatory: !driven,
             bounded,
             max: LOOP_CAP.saturating_sub(self.watch.run),
-            asked: self.watch.offered(found.key),
-            can_draw: !driven && !bounded,
+            asked,
+            can_draw: endless,
         };
         // The offer is logged, so an engine rebuilt from the log asks it again.
         let offer = LoopOffer {

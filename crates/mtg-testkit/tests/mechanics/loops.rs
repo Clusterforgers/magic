@@ -1,4 +1,4 @@
-//! Goal: loops at tables of two to four seats with corpus cards (CR 104.4b, 732): a loop of mandatory actions that never ends is a draw for everyone still in the game, one that ends (a life drain) runs to the end of the game, a loop driven by a choice ("may", a target, an activation) is offered to its driver, who runs N iterations in one batch summed up by one event, a player who could respond is asked about a mandatory loop and may let it be a draw, a loop whose only choices are between equals (the order of equal triggers, which of equal legends stays) is a draw however they are made, and a third player can still respond once the batch is over; a loop offer survives a rebuild of the engine from the log, and a game taken up from its log anywhere in a loop comes to the same offer or the same draw.
+//! Goal: loops at tables of two to four seats with corpus cards (CR 104.4b, 732): a loop of mandatory actions that never ends is a draw for everyone still in the game, one that ends (a life drain) runs to the end of the game, a drain at a player who stays in the game without life is a draw, by itself or on the word of whoever aims it once no target was a way out, a loop driven by a choice ("may", a target, an activation) is offered to its driver, who runs N iterations in one batch summed up by one event, a player who could respond is asked about a mandatory loop and may let it be a draw, a loop whose only choices are between equals (the order of equal triggers, which of equal legends stays) is a draw however they are made, and a third player can still respond once the batch is over; a loop offer survives a rebuild of the engine from the log, and a game taken up from its log anywhere in a loop comes to the same offer or the same draw.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -237,6 +237,102 @@ fn a_life_drain_loop_is_no_draw_and_ends_with_the_game(
     } else {
         assert!(offers >= 1);
     }
+    Ok(())
+}
+
+/// Seat 0 gains life with a drain that feeds itself; seat 1 has `keeper`, which keeps its player in the game without life.
+fn drain_table(seats: usize, keeper: &str) -> Driver {
+    let mut permanents: Vec<_> = (0..3).map(|_| ready(land(Color::White))).collect();
+    permanents.push(ready(card("Sanguine Bond").unwrap()));
+    permanents.push(ready(card("Exquisite Blood").unwrap()));
+    let scenario = Scenario::new(seats)
+        .hand(0, [card("Renewed Faith").unwrap()])
+        .battlefield(0, permanents)
+        .battlefield(1, [ready(card(keeper).unwrap())]);
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    driver.cast("Renewed Faith").unwrap();
+    driver
+}
+
+/// Aims every target at `seat`.
+fn aimed(seat: usize) -> impl FnMut(&Driver, &Decision) -> Option<Answer> {
+    move |_, decision| match &decision.kind {
+        DecisionKind::ChooseTargets(_) => Some(Answer::ChooseTargets(TargetChoice::Targets(vec![
+            Target::Player(pid(seat)),
+        ]))),
+        _ => None,
+    }
+}
+
+#[rstest]
+fn a_life_drain_loop_at_a_player_who_cannot_lose_is_a_draw(
+    #[values("Herald of Eternal Dawn", "Darksteel Angel", "Phyrexian Unlife")] keeper: &str,
+) -> Result<(), ScriptError> {
+    let mut driver = drain_table(2, keeper);
+    let offer = play(&mut driver, 4000, |_, _| None)?;
+    assert_eq!(offer, None, "no one has a choice, so no one is asked");
+    assert!(driver.state().player(pid(1)).unwrap().life() <= 0);
+    assert_eq!(driver.state().result(), Some(GameResult::Draw));
+    assert!(driver.engine().events().len() < 2_000, "found soon");
+    let replayed = replay(driver.engine().setup(), driver.engine().events()).unwrap();
+    assert_eq!(replayed.state_hash(), driver.state().state_hash());
+    Ok(())
+}
+
+#[rstest]
+#[case::goes_on(false)]
+#[case::stops(true)]
+fn a_drain_aimed_only_at_a_player_who_cannot_lose_may_be_called_a_draw(
+    #[values(3, 4)] seats: usize,
+    #[values("Herald of Eternal Dawn", "Phyrexian Unlife")] keeper: &str,
+    #[case] stops: bool,
+) -> Result<(), ScriptError> {
+    let mut driver = drain_table(seats, keeper);
+    for _ in 0..20 {
+        let (asked, options) = play(&mut driver, 4000, aimed(1))?.expect("the driver is asked");
+        assert_eq!(asked, pid(0));
+        if options.can_draw {
+            assert!(!options.bounded && options.asked >= 5, "{options:?}");
+            driver.answer(Answer::Loop(LoopAnswer::Draw))?;
+            assert_eq!(driver.state().result(), Some(GameResult::Draw));
+            return Ok(());
+        }
+        let times = if options.bounded {
+            100.min(options.max)
+        } else {
+            1
+        };
+        driver.answer(Answer::Loop(if stops {
+            LoopAnswer::Stop
+        } else {
+            LoopAnswer::Repeat(times)
+        }))?;
+    }
+    panic!("no draw was offered");
+}
+
+#[rstest]
+fn a_drain_first_aimed_at_those_who_can_lose_ends_in_a_draw_with_the_one_who_cannot(
+    #[values(3, 4)] seats: usize,
+) -> Result<(), ScriptError> {
+    let mut driver = drain_table(seats, "Herald of Eternal Dawn");
+    for target in (2..seats).chain([1]) {
+        while driver.state().is_alive(pid(target)) && driver.state().result().is_none() {
+            let Some((_, options)) = play(&mut driver, 4000, |d, decision| {
+                d.state()
+                    .is_alive(pid(target))
+                    .then(|| aimed(target)(d, decision))?
+            })?
+            else {
+                break;
+            };
+            let all = options.max.max(1);
+            driver.answer(Answer::Loop(LoopAnswer::Repeat(all)))?;
+        }
+    }
+    assert!((2..seats).all(|seat| !driver.state().is_alive(pid(seat))));
+    assert!(driver.state().is_alive(pid(1)));
+    assert_eq!(driver.state().result(), Some(GameResult::Draw));
     Ok(())
 }
 

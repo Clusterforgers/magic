@@ -98,16 +98,17 @@ fn lost(options: &LoopOptions, player: PlayerId) -> i64 {
     -own.map(|life| life.change).sum::<i64>()
 }
 
-/// Whether every round of the loop costs each opponent of `seat` life and the last of them dies before the seat does.
+/// Whether every round of the loop costs each opponent of `seat` life and the last of them dies before the seat does; one
+/// who is still there without life does not die of it.
 pub fn wins_first(state: &GameState, seat: PlayerId, options: &LoopOptions) -> bool {
     let seen = Seen::new(state, seat);
     let (life, own) = (i64::from(seen.life(seat)), lost(options, seat));
     let foes = seen.opponents();
     !foes.is_empty()
         && foes.iter().all(|foe| {
-            let each = lost(options, *foe);
-            each > 0 && {
-                let rounds = (i64::from(seen.life(*foe)) + each - 1) / each;
+            let (left, each) = (i64::from(seen.life(*foe)), lost(options, *foe));
+            each > 0 && left > 0 && {
+                let rounds = (left + each - 1) / each;
                 own <= 0 || rounds <= (life - 1) / own
             }
         })

@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use mtg_cards::value::CounterKind;
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde_json::Value;
 
@@ -81,6 +82,7 @@ struct Board {
     counts: Counts,
     worn: Vec<Worn>,
     lives: Vec<(PlayerId, i64)>,
+    poison: Vec<i64>,
     stack: Vec<String>,
 }
 
@@ -93,6 +95,11 @@ impl Board {
                 .players()
                 .iter()
                 .map(|player| (player.id, i64::from(player.life)))
+                .collect(),
+            poison: state
+                .players()
+                .iter()
+                .map(|player| i64::from(player.counters_of(&CounterKind::Poison)))
                 .collect(),
             stack: shape::stack_names(state),
         }
@@ -122,6 +129,11 @@ pub(crate) struct Found {
     pub key: u64,
     /// The life changes of one cycle.
     pub life: Vec<super::LoopLife>,
+    /// The cycles until the loss of life or the poison of each player has done all it can; none where it ends nothing,
+    /// for a player who stays in the game without life or with the poison that loses it.
+    pub ends_in: Option<u32>,
+    /// Every choice of the cycle names targets or orders triggers, so nobody can refuse the next one.
+    pub unrefused: bool,
     /// The log positions the last cycle spans.
     pub log: (usize, usize),
 }
@@ -129,15 +141,7 @@ pub(crate) struct Found {
 impl Found {
     /// Something runs out or fills up each cycle, so the loop ends by itself: life or poison, or what it spends.
     pub(crate) fn bounded(&self) -> bool {
-        self.spends()
-            || self
-                .delta
-                .iter()
-                .any(|((measure, _), change)| match measure {
-                    Measure::Life => *change < 0,
-                    Measure::Poison => *change > 0,
-                    _ => false,
-                })
+        self.spends() || self.ends_in.is_some()
     }
 
     /// The loop spends something other than life: mana, cards, permanents or the counters of a permanent that stays.
@@ -386,6 +390,11 @@ impl Watch {
             cards,
             key,
             life: life_changes(from, to),
+            ends_in: ends_in(state, from, to),
+            unrefused: taken.iter().all(|answer| {
+                answer.how != How::Chose
+                    || matches!(answer.kind, "choose-targets" | "order-triggers")
+            }),
             log: (from.log, to.log),
         })
     }
@@ -439,6 +448,23 @@ fn life_changes(from: &Mark, to: &Mark) -> Vec<super::LoopLife> {
             change: after.1 - before.1,
         })
         .collect()
+}
+
+/// The cycles until every player who loses life or gets poison between the two points is out of what keeps them in the
+/// game. One who is out of it and still there stays whatever is taken more (CR 104.3, 704.5a).
+fn ends_in(state: &GameState, from: &Mark, to: &Mark) -> Option<u32> {
+    let limit = i64::from(state.ruleset().poison_threshold());
+    let lives = from.board.lives.iter().zip(&to.board.lives);
+    let life = lives.filter_map(|(before, after)| cycles_to(after.1, before.1 - after.1));
+    let poison = from.board.poison.iter().zip(&to.board.poison);
+    let poison = poison.filter_map(|(before, after)| cycles_to(limit - after, after - before));
+    let most = life.chain(poison).max()?;
+    Some(u32::try_from(most).unwrap_or(u32::MAX))
+}
+
+/// How often `each` is taken from `left` before nothing is left; none where nothing is taken or nothing is left.
+fn cycles_to(left: i64, each: i64) -> Option<i64> {
+    (left > 0 && each > 0).then(|| (left + each - 1) / each)
 }
 
 /// The names of the objects on the stack at the cycle's points and of the sources of the abilities activated in it.
