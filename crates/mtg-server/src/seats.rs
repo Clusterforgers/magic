@@ -366,10 +366,13 @@ impl Seats {
     }
 
     /// Resolves once some seat's or spectator's client has gone away without leaving (its queue is closed), at once
-    /// if one already has; never while every client listens. The closed queue stays until [`Seats::connected`] (a
-    /// seat's) or [`Seats::spectator_news`] (a spectator's) sweeps it.
+    /// if one already has; never while every client listens. A seat's client stays gone until [`Seats::take_gone`],
+    /// whoever swept its queue before, and a spectator's queue stays until [`Seats::spectator_news`] sweeps it.
     pub(crate) async fn client_gone(&self) {
-        let sinks = self.with(|lines| lines.sinks());
+        let (untold, sinks) = self.with(|lines| (lines.gone, lines.sinks()));
+        if untold {
+            return;
+        }
         let mut closed: Vec<Pin<Box<dyn Future<Output = ()> + Send + '_>>> = sinks
             .iter()
             .map(|sink| Box::pin(sink.closed()) as Pin<Box<dyn Future<Output = ()> + Send + '_>>)
@@ -982,11 +985,15 @@ mod tests {
         timeout(Duration::from_secs(5), seats.client_gone())
             .await
             .expect("a closed queue ends the wait");
-        // It stays ended until the closed queue is swept, so the caller must sweep.
+        // It stays ended until the caller takes the news, also once something else has swept the closed queue.
         timeout(Duration::from_secs(5), seats.client_gone())
             .await
             .expect("still closed");
         assert_eq!(seats.connected(), [PlayerId(0)]);
+        timeout(Duration::from_secs(5), seats.client_gone())
+            .await
+            .expect("swept, and nobody was told");
+        assert!(seats.take_gone());
         assert!(
             timeout(Duration::from_millis(30), seats.client_gone())
                 .await
