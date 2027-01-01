@@ -1,4 +1,4 @@
-//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, the targets X counts after the X of CR 601.2b, the cards that pay a cost any number of times, the places of the cards a search finds, the targets of several kinds of CR 601.2c); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
+//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, which cards a may takes, the targets X counts after the X of CR 601.2b, the cards that pay a cost any number of times, the places of the cards a search finds, the targets of several kinds of CR 601.2c); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -66,6 +66,18 @@ fn asking_card(name: &str) -> Arc<CardDefinition> {
         "Any Combination" => sorcery(
             name,
             r#"[{"AddMana":{"mana":{"AnyCombination":{"count":4}}}}]"#,
+        ),
+        "May Sacrifice" => sorcery(
+            name,
+            r#"[{"May":{"effects":[{"Sacrifice":{"filter":[{"Type":"Creature"}]}}]}},{"Draw":{}}]"#,
+        ),
+        "Two or Life" => sorcery(
+            name,
+            r#"[{"Pay":{"cost":[{"ReturnToHand":{"filter":[{"Type":"Land"}],"count":2}}],"unpaid":[{"LoseLife":{"amount":3}}]}}]"#,
+        ),
+        "May Search" => sorcery(
+            name,
+            r#"[{"May":{"effects":[{"Search":{"filter":[{"Type":"Land"}],"as":"found"}},{"Move":{"what":{"Bound":"found"},"to":"Hand"}},{"Shuffle":{}}]}}]"#,
         ),
         "May Draw" => for_each(name, r#"[{"May":{"effects":[{"Draw":{}}]}}]"#),
         "Pay Mana" => for_each(
@@ -185,6 +197,18 @@ fn leading_to(then: &Then, kind: &DecisionKind, picks: &mut Picks<'_>) -> Vec<An
             let span = options.max.unwrap() - options.min + 1;
             let paid = options.min + u32::try_from(picks.below(span as usize)).unwrap();
             vec![Answer::YesNo(YesNoChoice(true)), number(paid)]
+        }
+        (Then::Cards(options), DecisionKind::YesNo(_)) => {
+            if picks.below(4) == 0 {
+                return vec![Answer::YesNo(YesNoChoice(false))];
+            }
+            let least = options.min as usize;
+            let count = least + picks.below(options.max as usize - least + 1);
+            let cards = some_of(&options.from, count, picks);
+            vec![
+                Answer::YesNo(YesNoChoice(true)),
+                Answer::ChooseCards(CardsChoice(cards)),
+            ]
         }
         (Then::Targets(options), DecisionKind::ChooseNumber(_)) => {
             let x = options.min as usize + picks.below((options.max - options.min + 1) as usize);
@@ -404,6 +428,8 @@ fn play_both_ways(name: &str, seed: u64, bytes: &[u8]) -> usize {
 #[case::another_target("Consume Strength")]
 #[case::three_targets_that_may_be_one("Seeds of Strength")]
 #[case::mine_and_theirs("Prey Upon")]
+#[case::a_may_with_its_card("May Sacrifice")]
+#[case::a_price_of_cards("Two or Life")]
 fn one_answer_is_the_single_answers(#[case] name: &str) {
     let merged: usize = (0..12u64)
         .map(|seed| {
@@ -418,7 +444,7 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(24))]
     #[test]
     fn any_answer_at_once_reaches_the_states_of_the_single_ones(
-        which in 0usize..20,
+        which in 0usize..22,
         seed in 0u64..1_000,
         bytes in proptest::collection::vec(any::<u8>(), 1..24),
     ) {
@@ -427,7 +453,7 @@ proptest! {
             "Any Combination", "Sylvan Library", "Pay or Sacrifice", "May Tap", "Top or Bottom",
             "Minds Aglow", "Curse of the Swine", "Cultivate", "Plumb the Forbidden",
             "Explosive Singularity", "March of Swirling Mist", "Decimate", "Consume Strength",
-            "Seeds of Strength", "Prey Upon",
+            "Seeds of Strength", "Prey Upon", "May Sacrifice", "Two or Life",
         ][which];
         play_both_ways(name, seed, &bytes);
     }
@@ -461,6 +487,7 @@ fn asks_a_choice(engine: &Engine) -> bool {
 #[case::a_payment_asks_which_mana("Pay Mana")]
 #[case::another_player_answers_in_between("Each Pays")]
 #[case::more_follows_for_each("Tap and Lose")]
+#[case::a_yes_opens_the_library("May Search")]
 fn a_choice_with_something_in_between_stands_alone(#[case] name: &str) {
     let mut engine = at_question(name, asks_a_choice);
     assert_eq!(engine.as_one(), None);
@@ -596,6 +623,13 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
             vec![number(2), targets(&[options.legal[0]; 2])],
             vec![number(1), targets(&[Target::Player(pid(0))])],
         ],
+        (Then::Cards(options), DecisionKind::YesNo(_)) => vec![
+            vec![yes(false), cards(&options.from[..1])],
+            vec![yes(true), cards(&[])],
+            vec![yes(true), cards(&options.from[..options.max as usize + 1])],
+            vec![yes(true), cards(&[mtg_core::ids::ObjectId(u64::MAX)])],
+            vec![yes(true), number(1)],
+        ],
         (Then::Cards(options), _) => vec![
             vec![number(2), cards(&options.from[..1])],
             vec![number(1), cards(&options.from[..2])],
@@ -631,6 +665,8 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
 #[case("Plumb the Forbidden")]
 #[case("Cultivate")]
 #[case("Consume Strength")]
+#[case("May Sacrifice")]
+#[case("Two or Life")]
 fn a_second_answer_that_does_not_follow_from_the_first_changes_nothing(#[case] name: &str) {
     let mut engine = at_question(name, |engine| engine.as_one().is_some());
     let (hash, log) = (engine.state_hash(), engine.events().len());

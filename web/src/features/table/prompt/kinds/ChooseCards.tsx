@@ -357,7 +357,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
             <Button
               ref={refusal}
               variant="outline"
-              className="h-10 min-w-24 px-4"
+              className="h-auto min-h-10 min-w-24 px-4 whitespace-normal"
               data-answer="no"
               aria-label={no}
               aria-keyshortcuts="N"

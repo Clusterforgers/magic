@@ -74,8 +74,24 @@ const SAID = 'in-[[data-slot=strip-row]:has([data-slot=chip-says])]:sr-only'
 /** On a phone on its side, whose dock has those words, whose the top item is and at whose card it aims takes the room. */
 const SAID_SMALL = 'in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:sr-only'
 
+/**
+ * Between an answer and the next question nobody is waited for: beside the recap those words would only take its room for
+ * a moment, and it would wrap to two lines and back.
+ */
+const BETWEEN = 'in-[[data-slot=strip-row]:has([data-slot=recap])]:sr-only'
+
 /** Who has priority over the key to the combat lines: two short lines, together the height of a stack chip. */
-function StripMeta({ holder, small, className }: { holder: string; small: boolean; className?: string }) {
+function StripMeta({
+  holder,
+  small,
+  between,
+  className,
+}: {
+  holder: string
+  small: boolean
+  between: boolean
+  className?: string
+}) {
   return (
     <div
       data-slot="strip-meta"
@@ -90,7 +106,12 @@ function StripMeta({ holder, small, className }: { holder: string; small: boolea
         <p
           data-slot="priority"
           title={holder}
-          className={cn('text-muted-foreground max-sm:sr-only', ROOMY, small ? SAID_SMALL : SAID)}
+          className={cn(
+            'text-muted-foreground max-sm:sr-only',
+            ROOMY,
+            small ? SAID_SMALL : SAID,
+            between && BETWEEN,
+          )}
         >
           {holder}
         </p>
@@ -144,6 +165,8 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
       : (status.split(' · ')[0] ?? '')
   const rest = status.slice(lead.length)
   const short = passing ? passingShort(lead) : lead
+  const answered = usePlay((state) => state.answered !== null)
+  const between = waiting.kind === 'idle' && (answered || !passing)
   const sheet = useRef<HTMLDivElement>(null)
   const underDock = useUnderDock(sheet)
   return (
@@ -203,6 +226,7 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
                   passing && ROOMY,
                   // On a phone the dock says it beside the Stops button (`PassingNote`), so the strip keeps its room.
                   passing && 'max-sm:sr-only',
+                  between && BETWEEN,
                   // Over a stack a phone's line is that of the top item, whose and at whom; its dock says whom the game waits for.
                   'max-sm:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:sr-only',
                 )}
@@ -236,7 +260,12 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
               <OpeningStatus />
             </div>
             <TeamConsult phone />
-            <StripMeta holder={passing ? '' : holder} small={small} className="ms-auto shrink-0 items-end" />
+            <StripMeta
+              holder={passing ? '' : holder}
+              small={small}
+              between={between}
+              className="ms-auto shrink-0 items-end"
+            />
           </div>
           <div
             // A phone's strip has room for one of the two: beside a spell on the stack the ticker only says it again.

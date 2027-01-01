@@ -4,6 +4,9 @@ import { bo, duel, gone, life, on, tapped } from './told.mjs'
 /** The commit from which the cards a cost needs are asked with their number, and targets of several kinds together. */
 export const TOGETHER = '08c890741'
 
+/** The commit from which the cards a yes leads to are asked with it. */
+export const CHOSEN_IS_YES = '89eae595b'
+
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
 const KINDS = ['Priority', 'ChooseTargets', 'PayMana']
@@ -86,5 +89,30 @@ export const ONCE = [
     ],
     fewest: { clicks: 6, questions: 3 },
     done: ({ view }) => life(view, 1) === 10 && on(view, 'Grizzly Bears', 0).filter(tapped).length === 3,
+  },
+  {
+    id: 'may-with-its-card',
+    goal: 'Cast Faerie Impostor and return Silvercoat Lion to your hand for it.',
+    asks: CAST,
+    weight: 2,
+    kinds: ['Priority', 'YesNo', 'ChooseCards', 'PayMana'],
+    table: duel(
+      { hand: ['Faerie Impostor'], battlefield: ['Island*3', 'Silvercoat Lion', 'Hill Giant'] },
+      bo,
+    ),
+    ways: [
+      {
+        name: 'yes, then the card',
+        until: CHOSEN_IS_YES,
+        steps: ['hand Faerie Impostor', PAY, 'pass', 'css [data-answer="yes"]', 'card Silvercoat Lion @0'],
+      },
+      {
+        name: 'the card',
+        since: CHOSEN_IS_YES,
+        steps: ['hand Faerie Impostor', PAY, 'pass', 'card Silvercoat Lion @0'],
+      },
+    ],
+    fewest: { clicks: 3, questions: 3 },
+    done: ({ view }) => gone(view, 'Silvercoat Lion', 0) && on(view, 'Faerie Impostor', 0).length === 1,
   },
 ]
