@@ -1025,6 +1025,7 @@ fn block_pairs(
                 keywords::Combatant::of(state, object),
                 BlockSide::of(state, object),
             );
+            mtg_core::halt::spend_on(attackers.len());
             let can_block: Vec<usize> = attackers
                 .iter()
                 .enumerate()
@@ -1052,6 +1053,7 @@ fn block_pairs(
 /// Whether the rules on the pair let `blocker` block `attacker` (evasion, protection, "can't be blocked by"), as both
 /// are now, attacking or not: neither is asked whether it is tapped or how many blockers the attacker needs.
 pub fn pair_may_block(state: &GameState, attacker: ObjectId, blocker: ObjectId) -> bool {
+    mtg_core::halt::spend(1);
     let (sent, wall) = (
         keywords::Combatant::of(state, attacker),
         keywords::Combatant::of(state, blocker),

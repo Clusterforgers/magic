@@ -1,9 +1,10 @@
 //! Attacks and blocks: blocks chosen greedily by the engine's combat forecast, quick attacks by what the battlefield
 //! shows, and planned attacks by simulating each candidate through the defenders' likely blocks.
 
-use std::cell::OnceCell;
-use std::collections::BTreeMap;
+use std::cell::{OnceCell, RefCell};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
+use mtg_core::halt;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Engine;
 use mtg_engine::combat::{AttackTarget, blockers_needed, defending_player, pair_may_block};
@@ -161,6 +162,19 @@ fn kills(attacker: &Body, blocker: &Body) -> bool {
 /// The least share of its worth a creature that dies takes with it, whatever it leaves.
 const LOST_ANYWAY: f64 = 0.2;
 
+/// [`worth_in_fight`] for whoever asks it of every pair of creatures: worked out once for each.
+fn worths_in_fight(seen: &Seen<'_>, bodies: &[Body]) -> impl Fn(&Body) -> f64 {
+    let known: RefCell<HashMap<ObjectId, f64>> = RefCell::default();
+    move |body| {
+        let held = known.borrow().get(&body.id).copied();
+        held.unwrap_or_else(|| {
+            let worth = worth_in_fight(seen, body, bodies);
+            known.borrow_mut().insert(body.id, worth);
+            worth
+        })
+    }
+}
+
 /// What the creature `body` is worth when it may die in a fight: its body, and what it does beyond it.
 pub(super) fn worth_in_fight(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
     let beyond = if follows(Rule::Keepers) {
@@ -202,6 +216,41 @@ fn trades_up(blocker: &Body, attacker: &Body, worth: impl Fn(&Body) -> f64) -> b
         && worth(blocker) < worth(attacker)
 }
 
+/// The attack of a seat that had no time to weigh one: everything it has at an opponent who dies of it although each of
+/// their team's untapped creatures stops the attacker that hits hardest; none when nobody does.
+pub fn swarm(seen: &Seen<'_>, options: &AttackOptions) -> Option<Attack> {
+    let sent: HashSet<ObjectId> = options
+        .attackers
+        .iter()
+        .map(|option| option.object)
+        .collect();
+    let bodies = seen.bodies();
+    let mut hits: Vec<i32> = bodies
+        .iter()
+        .filter(|body| sent.contains(&body.id))
+        .map(|body| body.strength().max(0))
+        .collect();
+    hits.sort_unstable_by_key(|hit| std::cmp::Reverse(*hit));
+    let dies = |player: PlayerId| {
+        let walls = bodies.iter().filter(|body| {
+            body.is_creature() && !body.tapped && seen.same_team(body.controller, player)
+        });
+        let past = hits.iter().skip(walls.count());
+        past.fold(0i32, |sum, hit| sum.saturating_add(*hit)) >= seen.life(player)
+    };
+    let player = offered_players(options)
+        .into_iter()
+        .find(|player| !seen.same_team(*player, seen.seat()) && dies(*player))?;
+    let target = AttackTarget::Player(player);
+    let attack: Attack = options
+        .attackers
+        .iter()
+        .filter(|option| option.defenders.contains(&target))
+        .map(|option| (option.object, target))
+        .collect();
+    (options.cost_of(&attack).symbols().is_empty() && options.accepts(&attack)).then_some(attack)
+}
+
 /// Every permanent `seen` reads, by id.
 pub fn bodies_by_id(seen: &Seen<'_>) -> BTreeMap<ObjectId, Body> {
     seen.bodies()
@@ -209,6 +258,9 @@ pub fn bodies_by_id(seen: &Seen<'_>) -> BTreeMap<ObjectId, Body> {
         .map(|body| (body.id, body))
         .collect()
 }
+
+/// The most pairs of an attacker and a blocker that are compared one by one.
+const PAIRS: usize = 250_000;
 
 /// The damage `attackers` deal the team of `player` whatever its untapped creatures block: each blocks one attacker it
 /// can, so that the most power is stopped. A menace attacker counts as stopped by one blocker and trample as nothing,
@@ -225,6 +277,7 @@ pub fn sure_damage(
         .filter(|body| body.is_creature() && !body.cant_attack && attackers.contains(&body.id))
         .collect();
     attacking.sort_by_key(|body| (std::cmp::Reverse(hits(body)), body.id));
+    halt::spend_on(bodies.len() / 8 * attackers.len() / 8);
     let blockers: Vec<&Body> = bodies
         .iter()
         .filter(|body| {
@@ -234,6 +287,11 @@ pub fn sure_damage(
                 && seen.same_team(body.controller, player)
         })
         .collect();
+    if attacking.len() * blockers.len() > PAIRS {
+        // Each blocker stops the one that hits hardest, whether it could or not.
+        let past = attacking.iter().skip(blockers.len());
+        return past.fold(0, |sum, body| sum.saturating_add(hits(body)));
+    }
     // By attacker the blockers able to stop it; by blocker the attacker it stops. Taken by falling damage, an attacker
     // that finds a blocker, others moved over for it, keeps one: the most damage is stopped.
     let able: Vec<Vec<usize>> = attacking
@@ -331,7 +389,7 @@ pub fn aims(
         .map(Body::power)
         .sum();
     let all: Vec<Body> = bodies.values().cloned().collect();
-    let worth = |body: &Body| worth_in_fight(seen, body, &all);
+    let worth = &worths_in_fight(seen, &all);
     let mut found: Vec<Aimed> = Vec::new();
     let mut worths: Vec<f64> = Vec::new();
     let boss = super::spotlight::boss_seat(seen);
@@ -388,6 +446,7 @@ pub fn aims(
                 blocker.controller == player && blocker.is_creature() && !blocker.tapped
             })
             .filter(|blocker| {
+                halt::spend_on(bodies.len() / 8);
                 bodies.values().any(|attacker| {
                     attacker.controller == seen.seat()
                         && attacker.is_creature()

@@ -101,14 +101,19 @@ pub(crate) fn r6603_can_activate(
 /// (The Wandering Emperor, Teferi, Master of Time).
 #[must_use]
 pub fn mp4_own_any_time(state: &GameState, player: PlayerId, object: &GameObject) -> bool {
-    abilities_of(state, object.id()).iter().any(|(_, ability)| {
-        matches!(&**ability, Ability::InstantActivation { kind: ActivationKind::Loyalty, condition }
+    let opens = |ability: &Ability| {
+        matches!(ability, Ability::InstantActivation { kind: ActivationKind::Loyalty, condition }
         if condition.as_ref().is_none_or(|held| {
             Scope::announcing(state, player, object.reference())
                 .holds(held)
                 .unwrap_or(false)
         }))
-    })
+    };
+    // Asked of every planeswalker in every window, so a permanent's abilities are read where they are kept.
+    match state.layers().get(object.id()) {
+        Some(held) => held.abilities.iter().any(|held| opens(&held.body)),
+        None => (abilities_of(state, object.id()).iter()).any(|(_, ability)| opens(ability)),
+    }
 }
 
 /// The change of loyalty counters paying `cost` makes, with the X announced for a `-X`; `None` for a `-X` that has

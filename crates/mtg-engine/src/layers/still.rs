@@ -26,9 +26,11 @@ use mtg_cards::keyword::Keyword;
 use mtg_cards::modify::Modification as Mod;
 use mtg_cards::refs::{Pred, Ref, Selector as Wanted, ZoneKind};
 use mtg_cards::value::{Amount, Condition, CounterKind};
+use mtg_core::card::CardType;
 use mtg_core::ids::ObjectId;
 
-use super::{Held, Ids, Layers};
+use super::{Applied, Held, Ids, Layers};
+use crate::abilities::Grant;
 use crate::ability_reader::{added_by, printed, rules_of_every_face};
 use crate::by_id::ById;
 use crate::card_facts::{beyond_the_battlefield, may_apply_elsewhere, may_define};
@@ -113,6 +115,19 @@ impl Reads {
     const GRAVES: Reads = Reads(1 << 7);
     /// Other permanents than the one it changes and the source: how many there are, what one of them is.
     const BOARD: Reads = Reads(1 << 8);
+    /// How many artifacts there are, where a size counts them by their type and controller alone ([`of_size`]).
+    const ARTIFACTS: Reads = Reads(1 << 9);
+    /// How many creatures, in the same way.
+    const CREATURES: Reads = Reads(1 << 10);
+    /// How many enchantments, in the same way.
+    const ENCHANTMENTS: Reads = Reads(1 << 11);
+    /// How many lands, in the same way.
+    const LANDS: Reads = Reads(1 << 12);
+    /// How many permanents of any of these types.
+    const KINDS: Reads = Reads::ARTIFACTS
+        .or(Reads::CREATURES)
+        .or(Reads::ENCHANTMENTS)
+        .or(Reads::LANDS);
     /// Every object outside the battlefield.
     const ELSEWHERE: Reads = Reads::CARDS.or(Reads::STACK).or(Reads::GRAVES);
     /// Anything: what is not named here.
@@ -124,6 +139,15 @@ impl Reads {
 
     const fn meets(self, other: Reads) -> bool {
         self.0 & other.0 != 0
+    }
+
+    /// The same where nothing tells which permanents it is read for: who counts some may read any.
+    const fn any_kind(self) -> Reads {
+        if self.meets(Reads::KINDS) {
+            self.or(Reads::BOARD)
+        } else {
+            self
+        }
     }
 
     /// What a reader of this reads when the cards outside the battlefield show what `shown` tells ([`shown_elsewhere`]).
@@ -316,10 +340,11 @@ fn names_alone(effect: &ContinuousEffect) -> Option<Vec<ObjectId>> {
 /// effect that came since reads one permanent for another or the order of two effects may hang on a permanent left out.
 pub(super) fn patched(state: &GameState, before: Layers, changed: &[ObjectId]) -> Option<Layers> {
     let reached = |held: Option<&Held>| held.is_some_and(Held::reaches_others);
+    let read = state.layers_read().all;
     if before.held.is_empty()
         || before.contested
         || changed.iter().any(|id| reached(before.get(*id)))
-        || state.layers_read().all.meets(Reads::BOARD)
+        || read.meets(Reads::BOARD)
     {
         return None;
     }
@@ -332,9 +357,7 @@ pub(super) fn patched(state: &GameState, before: Layers, changed: &[ObjectId]) -
             .filter(|object| here(id) && object.kind() != ObjectKind::Ability)
     };
     // A card elsewhere that an effect may reach is held by a whole pass alone.
-    if state.layers_read().all.meets(Reads::ELSEWHERE)
-        && changed.iter().any(|id| present(*id).is_none())
-    {
+    if read.meets(Reads::ELSEWHERE) && changed.iter().any(|id| present(*id).is_none()) {
         return None;
     }
     let registered: Vec<&ContinuousEffect> = state
@@ -357,6 +380,9 @@ pub(super) fn patched(state: &GameState, before: Layers, changed: &[ObjectId]) -
     if made.contested || changed.iter().any(|id| reached(made.get(*id))) {
         return None;
     }
+    if read.meets(Reads::KINDS) && !counts_stand(state, &before, &made, &known, read) {
+        return None;
+    }
     before.reaching();
     let mut held = before.held;
     for id in changed {
@@ -372,6 +398,50 @@ pub(super) fn patched(state: &GameState, before: Layers, changed: &[ObjectId]) -
         picks: super::picked::Picks::new(),
         reaching: before.reaching,
     })
+}
+
+/// Whether `made`, a pass over the permanents `changed` and those that reach others, is right where a size counts the
+/// permanents of a type (`read`), which that pass does not see: no permanent came to be one of them or stopped being one,
+/// no changed permanent has such a size or counts for itself, and the rest of the pass is as it was.
+fn counts_stand(
+    state: &GameState,
+    before: &Layers,
+    made: &Layers,
+    changed: &Ids<'_>,
+    read: Reads,
+) -> bool {
+    let kind = |held: Option<&Held>| held.map(|held| (held.chars.types, held.controller));
+    let counted = |held: Option<&Held>| held.is_some_and(|held| read.meets(of_kind(held)));
+    let counting = |id: ObjectId| {
+        let object = state.object(id);
+        object.is_none_or(|object| of_permanent(object).0.meets(Reads::KINDS))
+    };
+    let counts = |applied: &Applied| match applied.origin {
+        Grant::Static { source, .. } => counting(source),
+        _ => false,
+    };
+    let left = before.held.ids().iter();
+    let gone = left.filter(|id| changed.has(**id) && made.get(**id).is_none());
+    gone.chain(made.held.ids()).all(|id| {
+        let (was, is) = (before.get(*id), made.get(*id));
+        if !changed.has(*id) {
+            return was == is;
+        }
+        (kind(was) == kind(is) || !counted(was) && !counted(is))
+            && !is.is_some_and(|held| counting(*id) || held.applied.iter().any(counts))
+    })
+}
+
+/// The counts a permanent is in by its types.
+fn of_kind(held: &Held) -> Reads {
+    let kinds = [
+        (CardType::Artifact, Reads::ARTIFACTS),
+        (CardType::Creature, Reads::CREATURES),
+        (CardType::Enchantment, Reads::ENCHANTMENTS),
+        (CardType::Land, Reads::LANDS),
+    ];
+    let held = |(kind, _): &(CardType, Reads)| held.chars.types.contains(*kind);
+    all(kinds.into_iter().filter(held).map(|(_, count)| count))
 }
 
 /// Whether damage to `target` takes counters off it: loyalty or defense (CR 120.3c, 120.3h).
@@ -398,7 +468,10 @@ fn of_permanent(object: &GameObject) -> (Reads, bool) {
         .fold((Reads::NONE, true), |(read, own), rules| {
             (read.or(of_rules(rules)), own && for_itself(rules))
         });
-    (read.0, read.1 && !read.0.meets(Reads::BOARD))
+    (
+        read.0,
+        read.1 && !read.0.meets(Reads::BOARD.or(Reads::KINDS)),
+    )
 }
 
 /// Whether what an ability reads tells of its source alone.
@@ -472,7 +545,7 @@ pub(super) fn reads_of(state: &GameState, permanents: &Standing) -> (Reads, Read
     if !(beyond(&read) || looked_at || held) {
         return (read, Reads::NONE);
     }
-    let shown = shown_elsewhere(state);
+    let shown = shown_elsewhere(state).any_kind();
     // A permanent that reads another through a card elsewhere reads the board, which no pass over a few permanents can.
     let read = if held || shown.meets(Reads::BOARD) && looked_at {
         read.or(shown)
@@ -558,7 +631,7 @@ fn of_given(rules: &Ability) -> Reads {
             of_rules(rules).or(Reads::BOARD)
         }
         Ability::Keyword(keyword) => of_given_keyword(keyword),
-        _ => of_rules(rules),
+        _ => of_rules(rules).any_kind(),
     }
 }
 
@@ -577,7 +650,7 @@ fn of_rules(rules: &Ability) -> Reads {
             ..
         } => condition
             .as_ref()
-            .map_or(Reads::NONE, of_condition)
+            .map_or(Reads::NONE, |held| of_condition_for(affected, held))
             .or(of_ref(affected))
             .or(all(mods.iter().map(of_mod))),
         Ability::Keyword(keyword) => of_keyword(keyword),
@@ -590,6 +663,23 @@ fn of_keyword(keyword: &Keyword) -> Reads {
         .iter()
         .filter(|rules| matches!(***rules, Ability::Static { .. }))
         .map(|rules| of_rules(rules)))
+}
+
+/// What the condition of a static ability reads that changes `affected`: one about the permanent it is attached to reads
+/// that one alone where it changes no other, and a number of permanents its source holds to for itself is a size
+/// ([`of_size`]).
+fn of_condition_for(affected: &Ref, condition: &Condition) -> Reads {
+    match (affected, condition) {
+        (
+            Ref::Attached,
+            Condition::Matches {
+                subject: Ref::Attached,
+                selector,
+            },
+        ) => of_selector(selector),
+        (Ref::This, Condition::Compare { left, right, .. }) => of_size(left).or(of_size(right)),
+        _ => of_condition(condition),
+    }
 }
 
 fn of_condition(condition: &Condition) -> Reads {
@@ -674,6 +764,33 @@ fn of_amount(amount: &Amount) -> Reads {
         }
         _ => Reads::ALL,
     }
+}
+
+/// What an amount reads that is the size of a creature, or part of it. One that counts the permanents of a type, whoever
+/// controls them or you do, reads no more than who of that type is there: no counter and no size changes it.
+fn of_size(amount: &Amount) -> Reads {
+    match amount {
+        Amount::Count(counted) => of_type(counted).unwrap_or_else(|| of_amount(amount)),
+        Amount::Sum(parts) => all(parts.iter().map(of_size)),
+        Amount::Times { of, .. } | Amount::Half { of, .. } => of_size(of),
+        _ => of_amount(amount),
+    }
+}
+
+/// The count a selector names that picks permanents by one type and their controller alone.
+fn of_type(counted: &Wanted) -> Option<Reads> {
+    let mut found = None;
+    for pred in &counted.0 {
+        match pred {
+            Pred::Type(CardType::Artifact) => found = Some(Reads::ARTIFACTS),
+            Pred::Type(CardType::Creature) => found = Some(Reads::CREATURES),
+            Pred::Type(CardType::Enchantment) => found = Some(Reads::ENCHANTMENTS),
+            Pred::Type(CardType::Land) => found = Some(Reads::LANDS),
+            Pred::ControlledBy(Ref::You) | Pred::Other | Pred::In(ZoneKind::Battlefield) => {}
+            _ => return None,
+        }
+    }
+    found
 }
 
 /// What an amount reads that looks at every object `counted` names.
@@ -809,11 +926,10 @@ fn names_a_zone(pred: &Pred) -> bool {
 fn of_mod(change: &Mod) -> Reads {
     match change {
         Mod::ModifyPT { power, toughness } | Mod::SetPT { power, toughness } => {
-            of_amount(power).or(of_amount(toughness))
+            of_size(power).or(of_size(toughness))
         }
-        Mod::SetPower(amount) | Mod::SetToughness(amount) | Mod::BlocksAdditionalPer(amount) => {
-            of_amount(amount)
-        }
+        Mod::SetPower(amount) | Mod::SetToughness(amount) => of_size(amount),
+        Mod::BlocksAdditionalPer(amount) => of_amount(amount),
         Mod::AddType(_)
         | Mod::RemoveType(_)
         | Mod::SetTypes(_)
@@ -870,13 +986,17 @@ fn of_mod(change: &Mod) -> Reads {
 }
 
 fn of_effect(state: &GameState, effect: &ContinuousEffect) -> Reads {
-    let lasts = matches!(
-        effect.duration,
+    let lasts = match &effect.duration {
         Duration::UntilEndOfTurn
-            | Duration::Forever
-            | Duration::WhileSourceOnBattlefield
-            | Duration::Ce7UntilSourceLeaves
-    );
+        | Duration::Forever
+        | Duration::WhileSourceOnBattlefield
+        | Duration::Ce7UntilSourceLeaves => true,
+        // The counter lies on the one permanent the effect changes.
+        Duration::WhileHasCounter(_) => {
+            matches!(&effect.selector, Selector::Objects(named) if named.len() == 1)
+        }
+        _ => false,
+    };
     let picks_permanents = match &effect.selector {
         // A card elsewhere the pass holds is read there.
         Selector::Objects(named) => named.iter().all(|named| {
@@ -914,6 +1034,7 @@ fn of_change(change: &Modification) -> Reads {
         | Modification::CantAttack
         | Modification::CantBlock
         | Modification::CantBeBlocked
+        | Modification::CantAttackYou { .. }
         | Modification::DoesntUntap
         | Modification::AddSupertype(_)
         | Modification::RemoveSupertype(_)
@@ -1207,6 +1328,7 @@ mod tests {
     #[rstest]
     #[case::until_end_of_turn(Duration::UntilEndOfTurn, true)]
     #[case::forever(Duration::Forever, true)]
+    #[case::with_a_counter(Duration::WhileHasCounter(Box::new(CounterKind::Loyalty)), true)]
     #[case::until_end_of_combat(Duration::UntilEndOfCombat, false)]
     #[case::until_your_next_turn(Duration::UntilYourNextTurn, false)]
     fn a_resolved_effect_reads_the_permanents_alone_while_its_duration_does(

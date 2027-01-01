@@ -8,7 +8,7 @@ How load time, table speed, bot load, payments, the checker's judging and the me
 | Why is a deck list or a precon page slow? | [Deck lists](#deck-lists), [Precon views](#precon-views) |
 | Why is a move slow at the server? What does `slow move` in the log say? | [Profile](#profile), Server; [Move views](#move-views), [Questions](#questions), [Game work](#game-work), [Game writes](#game-writes) |
 | What does an engine answer cost, and what must a change to the engine keep? | [Bot games](#bot-games), [Playouts](#playouts), [Bot thought](#bot-thought) |
-| What about huge boards? | [Paying on a crowded board](#paying-on-a-crowded-board), [Crowds](#crowds), [Crowded boards](#crowded-boards) |
+| What about huge boards? | [Paying on a crowded board](#paying-on-a-crowded-board), [Crowds](#crowds), [Thoughts in a crowd](#thoughts-in-a-crowd), [Crowded boards](#crowded-boards) |
 | How much do bots take from the server? | [Bot load](#bot-load) |
 | Why is judging cards slow? | [Judging](#judging), [Cards to read](#cards-to-read) |
 | How much memory do the card jobs hold? | [Card memory](#card-memory) |
@@ -181,12 +181,14 @@ What an engine answer costs where a bot plays its candidate moves out: every ins
 | Everything worked out at each event, for each permanent alone | 2,226 | 3,502 | 1,755 | 342 | 852 | 603 (55 answers) | 380 | 2,273 |
 | With the rules below | 504 | 407 | 588 | 86 | 184 | 239 | 123 | 1,776 |
 
+- What a thought pays for ending among thousands of permanents ([Thoughts in a crowd](#thoughts-in-a-crowd)), in instructions of these boards: `early` +0.11%, `raid` +0.01%, `tokens` +0.15%, `sweep` +0.17%, `hoard` +0.18%, `big` +0.24%, `rocks` +0.33%, `swarm` -1.3%.
 - On games as they are dealt the gain is smaller: a bot game (`action_cost 1 4 0`, 1,552 answers, 32 turns) takes 779 M instructions, 0.50 M an answer.
 - What is left: the forecast of blocks (34% of `raid`, most of it the damage steps it plays out), the mana options of a board (15% of `swarm` and `hoard`, 13% of `rocks`), what a permanent was as it left (9% of `raid`; most of it the first pass over the layers, so noting creatures alike once saves under 3%), whole passes while an effect counts or picks by other permanents (6–8% of `big`, `tokens`, `rocks` and `raid`).
 
 Rules:
 
-- **Changed permanents alone**: an event that changes a few permanents works out those alone (`still::Left::Except`; [engine.md](engine.md), Continuous effects). An effect names what it reads: one whose reads are not named (`still::of_mod`, `of_condition`, `of_amount`: `Reads::ALL`) drops the layers of every permanent at each event. 21 of the 2,999 static abilities of the corpus that change what permanents are read everything, and `layers/still/walk.rs` holds the count. What the log of the turn or the source itself keeps reads `Reads::PAST`: any event may write it, so an effect on its own source alone is worked out alone after each and one on other permanents runs the whole pass.
+- **Changed permanents alone**: an event that changes a few permanents works out those alone (`still::Left::Except`; [engine.md](engine.md), Continuous effects). An effect names what it reads: one whose reads are not named (`still::of_mod`, `of_condition`, `of_amount`: `Reads::ALL`) drops the layers of every permanent at each event. 21 of the 2,999 static abilities of the corpus that change what permanents are read everything, and `layers/still/walk.rs` holds the count. What the log of the turn or the source itself keeps reads `Reads::PAST`: any event may write it, so an effect on its own source alone is worked out alone after each and one on other permanents runs the whole pass. A size, or a condition a permanent holds to for itself, that counts permanents of one type reads that type alone (`of_size`, `Reads::KINDS`): the changed permanents are patched and stay so while none came to be of the type or stopped being it (`counts_stand`). An effect that lasts while one permanent has a counter reads that permanent.
+- **A permanent judged before it enters** (CR 614.12): the state with it on the battlefield is made once for a batch, from what is kept of the state before (`replace/mp6_entering.rs`, `Judged`), not once for each replacement effect.
 - **Who is tried**: the search for dependencies (CR 613.8) tries an effect only against one that touches what it reads, and a selector that tells each permanent by itself only on the permanents that one changes (`Pass::next`, `changes_who`). One Aura that takes abilities among a hundred others would else be tried against every static ability of the table, again after each effect: a game of 61 turns (`long_games`, deal 2142171) is thought out in 37 s instead of 113 s. `layers/crowd.rs` bounds the tries.
 - **Lists kept with the layers**: watchers, replacement effects and what works outside the battlefield are kept with the layers and dropped with them. Such a list is mended for the objects an event changed (`layers::lists_but_for`) and made afresh when an effect that reaches others came or went.
 - **Cheapest question first**: a check asks what is cheap and rules most out first (the time, the tap, the type), and whether a thing can be done stops at the first way.
@@ -235,6 +237,32 @@ The game keeps about 1.1 kB for each event of its log.
 - Rules: an event asks only the watchers that can hear it (`triggers/heard.rs`); equal triggers are found equal by what they share and not compared one by one (`triggers/alike.rs`); the objects on the stack and the permanents of a loop's point are read as runs of equal ones (`loops/shape.rs`); a patch of the layers moves what was kept (`layers.rs`, `Kept::take_before`); a copy of the engine shares the log (`engine/log.rs`). An attacker is found by its id (`CombatState::attacker`), and the next triggers stand at the front of the queue. What is left is one pass over the board an answer, mostly the offers of the player with priority.
 - Limits: what one effect and one answer may do is bounded ([engine.md](engine.md), Bounds), and so is the log of a game ([server.md](server.md), Game work).
 - Bound: `tests/cost/main.rs` holds what a trigger allocates for each permanent more and `layers/changed.rs` what a death copies, by counts; `tests/walks/crowds.rs` plays random games over mixed crowds in a debug build, which compares everything kept with a fresh one.
+
+## Thoughts in a crowd
+
+How long a bot thinks among thousands of permanents, where a single answer of the engine takes longer than its clock ([bots.md](bots.md), Clock).
+
+- Method: the `mtg-testkit` example `crowd_thought <level> <table|all> [permanents] [answers]` lays the tables of `crowd::Throng` (token doublers with an Astral Dragon in hand, a mixed crowd, tokens alike under an anthem, creatures under Coats of Arms) for three seats and prints the longest thought by kind of question, in processor time.
+- The longest thought on the live clock, in seconds; "before" stops between the steps of a search alone:
+
+| Table | Normal before, 1,500 | Normal, 1,500 | Hard, 1,500 | Normal, 18,000 | Very Hard, 18,000 |
+| --- | --- | --- | --- | --- | --- |
+| `doubled` | 1.8 | 0.3 | 1.0 | 0.3 | 0.9 |
+| `mixed` | 7.8 | 0.6 | 1.2 | 1.1 | 1.0 |
+| `alike` | 2.6 | 0.3 | 1.2 | 0.5 | 1.0 |
+| `counted` | 2.5 | 0.8 | 1.2 | 0.7 | 1.1 |
+
+Before, Hard at 18,000 permanents does not end a thought in 50 s.
+
+- Cause: the clock was read once for so many events, steps or passes, whatever each of them walked over. Between two readings lay whole passes over the board, the pairs of every attacker with every blocker, a worth worked out again for each pair, and the words that tell a person what each order of replacement effects comes to, worked out by making the tokens up to forty times over.
+- Rules:
+  - A walk says how long it is (`halt::spend_on`), and the flags and the clock are read each 64 units of work, about eight events. Outside a work that can be given up nothing is counted.
+  - A thought without a clock ends after so much work, so the same seed gives the same game (`clock::WORK`).
+  - A playout is asked its questions without words (`priority::as_playout`), and a person's question of replacement effects leaves out what each choice comes to where working that out takes too long (`replace_results::MOST_WORK`).
+  - Of a crowd of equal triggers that resolve one by one a seat thinks over a part (`brain/together.rs`; [bots.md](bots.md), Loops).
+  - Above 250,000 pairs of attackers and blockers the sure damage takes each blocker to stop the hardest hitter.
+- What is left: `mixed` at 19,800 permanents takes 6 GB before a bot thinks, 9 GB in a debug build: the layers note each effect for each permanent it changes (`Held::applied`), and thousands there change all others.
+- Bound: `tests/game/brain_throng.rs` lays 19,800 permanents, where a battlefield holds 20,000 (5,000 for `mixed`), and holds that each level ends its thoughts below the server's deadline, and that a thought without a clock gives the same answers twice.
 
 ## Crowded boards
 

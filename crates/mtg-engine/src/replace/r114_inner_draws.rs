@@ -67,6 +67,7 @@ impl Pass<'_> {
             clw_at: 0,
             twins: Vec::new(),
             about: Vec::new(),
+            judged: std::cell::RefCell::default(),
         };
         let ran = pass
             .run()

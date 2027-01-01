@@ -138,6 +138,20 @@ fn clw_allowed(state: &GameState, proposed: Vec<Event>) -> Vec<Event> {
     allowed
 }
 
+/// Whether a rule puts something in the place of `event` although no card does.
+fn changed_by_a_rule(state: &GameState, event: &Event) -> bool {
+    let item = Item::One(event.clone());
+    leaves_stack_exiled(state, &item)
+        || returns_by_buyback(state, &item)
+        || exiles_by_adventure(state, &item)
+        || exiles_by_rebound(state, &item)
+        || exiles_by_paradigm(state, &item)
+        || moves_by_a_rule(state, event)
+        || shield_counter::saved_by_shield_counter(state, event)
+        || r401_riders::r401_exiled_instead(state, event)
+        || r6603_transforms::r6603_turns_up_replacement(state, event)
+}
+
 /// `process` once the faces the entering permanents have up are known.
 fn replaced(
     state: &GameState,
@@ -171,18 +185,7 @@ fn replaced(
         && !proposed
             .iter()
             .any(|event| entering(state, event).is_some())
-        && !proposed.iter().any(|event| {
-            let item = Item::One(event.clone());
-            leaves_stack_exiled(state, &item)
-                || returns_by_buyback(state, &item)
-                || exiles_by_adventure(state, &item)
-                || exiles_by_rebound(state, &item)
-                || exiles_by_paradigm(state, &item)
-                || moves_by_a_rule(state, event)
-                || shield_counter::saved_by_shield_counter(state, event)
-                || r401_riders::r401_exiled_instead(state, event)
-                || r6603_transforms::r6603_turns_up_replacement(state, event)
-        })
+        && !proposed.iter().any(|event| changed_by_a_rule(state, event))
     {
         return unreplaced(state, proposed, journal);
     }
@@ -225,6 +228,7 @@ fn replaced(
             clw_at: 0,
             twins: Vec::new(),
             about: Vec::new(),
+            judged: std::cell::RefCell::default(),
         };
         step.departures_in_turn_order();
         step.prime();
@@ -1381,6 +1385,8 @@ struct Pass<'a> {
     twins: Vec<(ObjectId, ObjectId)>,
     /// What the question of the order of effects the step stops at is about (`replace_results`).
     about: Vec<Subject>,
+    /// The last permanent judged as it will be on the battlefield (`mp6_as_entered`): each effect asks it again.
+    judged: std::cell::RefCell<Option<mp6_entering::Judged>>,
 }
 
 impl Pass<'_> {
@@ -3098,6 +3104,8 @@ impl Pass<'_> {
     /// Asks `player` which effect of `pool` applies first to the slot `at`.
     fn which_first(&mut self, at: usize, player: PlayerId, pool: &[&Candidate]) -> Decision {
         self.ask_about(at..at + 1);
+        let read = crate::priority::is_read();
+        let written = |words: &dyn Fn() -> String| if read { words() } else { String::new() };
         Decision {
             player,
             kind: DecisionKind::ChooseReplacement(ReplacementOptions {
@@ -3107,11 +3115,11 @@ impl Pass<'_> {
                         source: c.object.id,
                         ability: c.origin.ability_index(),
                         shield: c.origin.shield(),
-                        text: self.words(c),
+                        text: written(&|| self.words(c)),
                         result: String::new(),
                     })
                     .collect(),
-                text: self.describe(&self.slots[at].item),
+                text: written(&|| self.describe(&self.slots[at].item)),
             }),
         }
     }
@@ -4000,6 +4008,9 @@ impl Pass<'_> {
                 crate::bound::at_once(self.slots.len().saturating_add(size(more(1))))?;
             }
             Item::One(_) => {}
+        }
+        if let Item::Tokens(run) = &self.slots[at].item {
+            mtg_core::halt::spend_on(run.len());
         }
         let item = self.slots[at].item.clone();
         let mut twins: Vec<(ObjectId, ObjectId)> = Vec::new();

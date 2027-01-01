@@ -61,11 +61,13 @@ pub mod winner;
 use std::collections::HashMap;
 use std::time::Instant;
 
+use mtg_core::halt::{self, Halt};
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::Target;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::loops::LoopAnswer;
 use mtg_engine::turn::Step;
+use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
 
 pub use deep::Deep;
@@ -223,6 +225,10 @@ pub struct HeuristicBot {
     history: deep::History,
     /// When the decision being answered was asked.
     started: Instant,
+    /// When its search ends at the latest.
+    cap: Instant,
+    /// The answer the decision under way gets when its time ends before a better one is found.
+    standing: Option<Answer>,
     /// When the next decision was asked, if the caller said ([`SeatBrain::set_asked`]).
     next_asked: Option<Instant>,
     /// The bot backed out of paying for its attack: the declaration that comes back does only what the rules require.
@@ -299,7 +305,9 @@ impl HeuristicBot {
             budget: 1.0,
             history: deep::History::default(),
             started: Instant::now(),
+            cap: clock::cap(Instant::now()),
             next_asked: None,
+            standing: None,
             backed_out: false,
             together: together::Together::default(),
             again: Again::default(),
@@ -481,7 +489,7 @@ impl HeuristicBot {
             sims: COMBO_SIMS,
             ..self.settings.quick()
         };
-        let mut search = Search::new(self.seat, settings, key).capped(clock::cap(self.started));
+        let mut search = Search::new(self.seat, settings, key).capped(self.cap);
         let pool = seen.state().player(self.seat);
         if follows(Rule::Assemble)
             && pool.is_some_and(|player| player.mana().total() >= rounds::FLOATS)
@@ -586,7 +594,7 @@ impl HeuristicBot {
         let DecisionKind::Priority(options) = &decision.kind else {
             return None;
         };
-        self.started = Instant::now();
+        self.begin(Instant::now(), Some(engine));
         let key = self.asked_at(engine);
         let seen = Seen::new(engine.state(), self.seat);
         let play = decks::knowing(&seen, |_| true, || self.finish(engine, options, key))?;
@@ -607,7 +615,7 @@ impl HeuristicBot {
                 ..self.settings.quick()
             };
             let seen = Seen::new(engine.state(), self.seat);
-            let mut search = Search::new(self.seat, settings, key).capped(clock::cap(self.started));
+            let mut search = Search::new(self.seat, settings, key).capped(self.cap);
             let pieces = if follows(Rule::Assault) {
                 combo::assault::laid(&seen)
             } else {
@@ -797,8 +805,7 @@ impl HeuristicBot {
         key: u64,
         pending: bool,
     ) -> Answer {
-        let mut search =
-            Search::new(self.seat, self.settings, key).capped(clock::cap(self.started));
+        let mut search = Search::new(self.seat, self.settings, key).capped(self.cap);
         let world;
         // Every level: the real table's hidden cards and coming coins are not the seat's to know.
         let engine = if pending && looks_ahead(engine, decision) {
@@ -819,10 +826,10 @@ impl HeuristicBot {
                 }
                 let mut held = self.held(engine);
                 let mut play = priority::plan_priority(&mut search, engine, options, &held);
+                self.standing = Some(Answer::Priority(play.clone()));
                 while self.undone(engine, &Answer::Priority(play.clone()), key) {
                     held.push(play);
-                    let mut again =
-                        Search::new(self.seat, self.settings, key).capped(clock::cap(self.started));
+                    let mut again = Search::new(self.seat, self.settings, key).capped(self.cap);
                     play = priority::plan_priority(&mut again, engine, options, &held);
                 }
                 if play != PriorityAction::Pass {
@@ -1075,6 +1082,7 @@ impl HeuristicBot {
         let held = self.held(engine);
         let full = self.played.len() >= TURN_PLAYS;
         let prior = self.heuristic(decision, engine, key, true);
+        self.standing = Some(prior.clone());
         if full {
             return (prior, Vec::new());
         }
@@ -1198,6 +1206,58 @@ fn exposed(seen: &Seen<'_>, attack: &combat::Attack) -> bool {
 }
 
 impl HeuristicBot {
+    /// Begins a decision asked at `started`.
+    fn begin(&mut self, started: Instant, table: Option<&Engine>) {
+        let laid = table.map_or(0, |engine| engine.state().zone(Zone::Battlefield).len());
+        self.started = started;
+        self.cap = clock::cap_on(started, laid);
+    }
+
+    /// The answer of the heuristics and searches within the time of a decision: a timed brain stops every loop of its search
+    /// at the decision cap, one without a clock after so much work ([`clock::WORK`]), and a step under way then is given up
+    /// too.
+    fn within_time(&mut self, decision: &Decision, engine: &Engine) -> Answer {
+        self.standing = None;
+        let (stop, halt) = if self.settings.time.is_some() {
+            (clock::Stop::at(self.cap), Halt::at(self.cap))
+        } else {
+            let most = halt::spent() + clock::WORK;
+            (
+                clock::Stop::after(most),
+                Halt::after(most + clock::SIMULATION_WORK),
+            )
+        };
+        let thought = halt::caught(|| {
+            halt::until(halt, || {
+                clock::stopping(stop, || self.answer(decision, engine))
+            })
+        });
+        thought.unwrap_or_else(|| self.cut_short(decision, engine))
+    }
+
+    /// The answer to `decision` when its time ended inside one step of the thought: the best found so far, else what the
+    /// rules require ([`given_up`]).
+    fn cut_short(&mut self, decision: &Decision, engine: &Engine) -> Answer {
+        let found = self.standing.take().or_else(|| match &decision.kind {
+            DecisionKind::DeclareAttackers(options) => {
+                let seen = Seen::new(engine.state(), self.seat);
+                let most = Halt::after(halt::spent() + clock::SIMULATION_WORK);
+                halt::caught(|| halt::until(most, || combat::swarm(&seen, options)))
+                    .flatten()
+                    .map(Answer::DeclareAttackers)
+            }
+            _ => None,
+        });
+        let answer = found.unwrap_or_else(|| given_up(decision));
+        if let Answer::Priority(play) = &answer
+            && *play != PriorityAction::Pass
+            && self.played.last() != Some(play)
+        {
+            self.played.push(play.clone());
+        }
+        answer
+    }
+
     /// Plays `answer` with the plays of this turn back at `before`.
     fn settled(&mut self, before: Vec<PriorityAction>, answer: Answer) -> Answer {
         self.played = before;
@@ -1228,7 +1288,8 @@ impl SeatBrain for HeuristicBot {
     }
 
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
-        self.started = self.next_asked.take().unwrap_or_else(Instant::now);
+        self.begin(self.next_asked.unwrap_or_else(Instant::now), table);
+        self.next_asked = None;
         // An answer that was halted may have left the quick ones.
         self.settings = self.level;
         if let Some(engine) = table.filter(|engine| engine.decision() == Some(decision))
@@ -1238,19 +1299,17 @@ impl SeatBrain for HeuristicBot {
             return answer;
         }
         let answer = match table {
-            // A timed brain stops every loop of its search at the decision cap.
-            Some(engine) if self.settings.time.is_some() => {
-                clock::stopping(clock::Stop::at(clock::cap(self.started)), || {
-                    self.answer(decision, engine)
-                })
-            }
-            Some(engine) => self.answer(decision, engine),
+            Some(engine) => self.within_time(decision, engine),
             None => self.random.choose(decision),
         };
         if let Some(engine) = table {
             self.again.note(engine, decision, &answer);
             if engine.decision() == Some(decision) {
                 self.together.note(engine, self.seat, &answer);
+                // A seat in the middle of its own combo may wait for one of them.
+                if answer == Answer::Priority(PriorityAction::Pass) && self.script.is_over() {
+                    self.together.note_pass(engine, self.seat);
+                }
             }
         }
         self.payable(decision, answer, table)

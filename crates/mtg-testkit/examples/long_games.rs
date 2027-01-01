@@ -13,6 +13,7 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
+use mtg_core::halt;
 use mtg_core::ids::PlayerId;
 use mtg_engine::Engine;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
@@ -107,7 +108,7 @@ fn main() {
             .collect();
         let game = Stopwatch::start();
         let (mut all, mut turn) = (Spent::default(), Spent::default());
-        let mut longest = Duration::ZERO;
+        let (mut longest, mut work) = (Duration::ZERO, 0);
         let mut now = engine.state().turn().number();
         while let Some(decision) = engine.decision().cloned() {
             if game.worked() > most {
@@ -116,7 +117,7 @@ fn main() {
             let state = engine.state();
             let crowded = matches!(decision.kind, DecisionKind::Priority(_))
                 && state.zone(Zone::Battlefield).len() > CROWDED_TABLE;
-            let clock = Stopwatch::start();
+            let (clock, before) = (Stopwatch::start(), halt::spent());
             let answer = if crowded {
                 Answer::Priority(PriorityAction::Pass)
             } else {
@@ -125,6 +126,7 @@ fn main() {
             let took = clock.worked();
             turn.thought += took;
             longest = longest.max(took);
+            work = work.max(halt::spent() - before);
             if took > slow {
                 let text = words(&engine, &answer);
                 let text: String = text.chars().take(160).collect();
@@ -167,7 +169,7 @@ fn main() {
             }
         }
         println!(
-            "== seed {seed}: {:?} after {} answers and {now} turns; thought {:.1?} (longest {longest:.1?}), engine {:.1?}, checks {:.1?}; the turn under way {:.1?}, {} answers",
+            "== seed {seed}: {:?} after {} answers and {now} turns; thought {:.1?} (longest {longest:.1?}, most work {work}), engine {:.1?}, checks {:.1?}; the turn under way {:.1?}, {} answers",
             engine.result(),
             all.answers,
             all.thought,

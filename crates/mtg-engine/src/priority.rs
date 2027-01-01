@@ -931,6 +931,7 @@ pub(crate) fn abilities_where(
     let mut found = Vec::new();
     let mut inactive = Vec::new();
     for &id in state.zone(Zone::Battlefield) {
+        mtg_core::halt::spend(1);
         let Some(object) = state.object(id) else {
             continue;
         };
@@ -946,6 +947,7 @@ pub(crate) fn abilities_where(
             if !allowed {
                 continue;
             }
+            mtg_core::halt::check();
             match activation(state, player, object, address, &rules) {
                 Activation::Ready => found.push(address),
                 Activation::Hindered(reason, why) if controller == player => {
@@ -1129,6 +1131,11 @@ pub(crate) fn as_playout<T>(run: impl FnOnce() -> T) -> T {
     working_out(Worked::Plays, run)
 }
 
+/// Whether a person may read what this thread works out now, so decisions say their reasons and what an effect does.
+pub(crate) fn is_read() -> bool {
+    WORKED.with(std::cell::Cell::get) == Worked::All
+}
+
 /// Runs `run` as a loop shortcut does: the priority decisions made meanwhile offer a pass alone, which every
 /// priority decision allows, since walking the battlefield for every other option at each of them makes a loop that
 /// adds a permanent each cycle cost the square of its iterations.
@@ -1274,7 +1281,7 @@ pub(crate) fn priority_options(state: &GameState, player: PlayerId) -> PriorityO
         castable: &castable,
     };
     let at_hand = (&pool, &*all_mana, life);
-    let unplayable = if WORKED.with(std::cell::Cell::get) == Worked::All {
+    let unplayable = if is_read() {
         unplayable::unplayable(state, player, &judged, &offered, at_hand, restricted)
     } else {
         Vec::new()

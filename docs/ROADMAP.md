@@ -64,7 +64,7 @@ Round 4
 Round 5
 
 - Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1r; about 9 h
-- Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai59b, ai64b; about 5 h
+- Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai64b; about 3 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i, bc1n; about 6 h
 - Writers in stages (`mtg-cards/src/compile/read`, one agent alone in that crate, four sessions): pf3; about 16 h
@@ -102,17 +102,16 @@ Round 5
 - [ ] (bc1d) The seat's own combos win duels on decks that hold them, and `Knobs::combos` is on for that half (rule 122, off now: 123 alone changes next to no game; first to weigh: going off without the seat's own nearness in the evaluation, the pull on tutors and the cards held back; `docs/bots.md`, Known combos)
 - [ ] (bt1b) Rules 130 to 136 and 138 to 142 are measured on precons with the cards they are for swapped into each deck, as `WALKERS=<n>` does (exert, flashback, attack triggers that kill, two burn spells, lands held down, effects that end for a payment); one that gains nothing there is deleted, 131 first, which loses at tables of four
 - [ ] (bc1q) What a play changes at a table of four is measured and learned on a large machine: 1,000 close decisions by Normal's games in place of 80 by the quick policy (`pairs play pod`, `docs/bots.md`, What a play changes)
-- [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
 - [ ] (bc1r) A bot finishes the known combos it still loses in `combo_drill` (793 of 2,734 won with `normal*1:combos=3`): six that it won without rule 143 (Felidar Guardian with Saheeli Rai stops after two rounds, Retraction Helix with Valley Floodcaller), Underworld Breach with a wheel or Brain Freeze, Displacer Kitten with Teferi, bounce lands with Hullbreaker Horror or Kodama, Dualcaster Mage with Snap, Smothering Tithe with wheels (`brain/combo/rounds.rs`)
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
 - [ ] (bt1c) A payment compares Treasures, convoking creatures and life beside plain lands (`brain/purse.rs` leaves every payment that takes one to the game)
 - [ ] (bt1d) Normal says why it empties The Aetherspark for two cards at a table of four where the evaluation reads the +1 at 7.7 more, and takes the better one (`unplayed` with `WHY`; `judge_plays` in `brain/priority.rs`)
-- [ ] (bt1g) A thought of Normal at a table of a hundred permanents takes under a second of work: it takes up to 1.5 s, half of it whole passes after an event while an Aura counts enchantments or a loss of abilities decides an order (`long_games pod normal*1:with=132 normal*1 0 400 2142171`, turn 60; `still::patched`)
-- [ ] (bt1h) A thought of Normal among thousands of permanents ends within its time: one look at Astral Dragon with Doubling Season takes 159 s (`combo_drill normal*1:combos=3`, combos 1297, 1484, 2406, 2481 and 2500; the drill ends at 2406 and 2481; `mtg_core::halt`)
+- [ ] (bt1i) A thought of Normal at a table of a hundred permanents takes under a second of work: it takes up to 1.3 s, nearly half of it the search for the effect that applies next (`long_games pod normal*1:with=132 normal*1 0 400 2142171`, turn 60; `layers::Pass::next`, `static_footprint`)
+- [ ] (bt1j) A table of 19,800 permanents of which thousands change all others is laid in under 1 GB: it takes 6 GB, one note for each effect and permanent (`Held::applied`, `layers.rs`; `crowd_thought normal mixed 19800`)
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
 - [ ] (ai56) The abilities the unplayed bench never sees used fall below 187 of 889 cards (`examples/unplayed.rs`)
-- [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
+- [ ] (ai59g) Counter Intelligence (EOC) is read turn by turn as the 41 other precons are, where the card download holds it (`examples/deck_lives`, `docs/bots.md`, Where a deck loses)
 - [ ] (ai36a) The levels of the bots are as far apart as the owner wants: Hard beats Normal by 61.6 ± 3.8 % and Very Hard Hard by 48 ± 7 % in duels now
 
 ## Speed

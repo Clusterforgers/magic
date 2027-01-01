@@ -5,7 +5,7 @@
 //! own turns against seats that hold lands alone. The level is a name of `config` (`normal*1:combos=1`). It prints how
 //! each combo ended, and the share the bot won the game with by kind; `HELD=1` leaves every card in the hand that may be
 //! cast from there, `BARE=1` lays a library of lands alone, `STEP=<n>` takes every n-th combo. A card that asks something as
-//! it enters lies in the hand. A game ends after [`SECONDS`] or with [`CROWD`] permanents.
+//! it enters lies in the hand. `CARD=<name>` takes the combos with that card alone. A game ends after [`SECONDS`] or with [`CROWD`] permanents.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -15,7 +15,7 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
@@ -37,6 +37,7 @@ use mtg_testkit::brain::{Level, SeatBrain, brain};
 use mtg_testkit::cards::{forest, island, mountain, plains, swamp};
 use mtg_testkit::corpus::card;
 use mtg_testkit::scenario::ready;
+use mtg_testkit::stopwatch::Stopwatch;
 
 #[allow(dead_code)]
 #[path = "config/mod.rs"]
@@ -191,6 +192,7 @@ fn played(mut engine: Engine, own: Box<dyn SeatBrain>, seats: usize) -> (bool, u
     bots.extend((1..seats).map(|seat| brain(Level::Normal, 7, PlayerId::from_index(seat), false)));
     let last = engine.state().turn().number() + (TURNS - 1) * seats as u32;
     let mut asked = 0;
+    let mut longest = Duration::ZERO;
     let begun = Instant::now();
     for _ in 0..20_000 {
         let Some(decision) = engine.decision().cloned() else {
@@ -203,7 +205,9 @@ fn played(mut engine: Engine, own: Box<dyn SeatBrain>, seats: usize) -> (bool, u
         }
         let seat = decision.player.index();
         asked += usize::from(seat == 0);
+        let clock = Stopwatch::start();
         let answer = bots[seat].choose(&decision, Some(&engine));
+        longest = longest.max(clock.worked());
         if std::env::var("TRACE").is_ok() && seat == 0 {
             println!(
                 "  {:?} {:?} -> {answer:?}",
@@ -225,7 +229,7 @@ fn played(mut engine: Engine, own: Box<dyn SeatBrain>, seats: usize) -> (bool, u
     (
         won,
         asked,
-        format!("life {lives:?} permanents {board} mana {floating}"),
+        format!("life {lives:?} permanents {board} mana {floating}, longest thought {longest:.1?}"),
     )
 }
 
@@ -239,6 +243,7 @@ fn main() {
     let (threads, first) = (number(4, 4), number(5, 0));
     let held = std::env::var("HELD").is_ok();
     let step = std::env::var("STEP").map_or(1, |step| step.parse().unwrap());
+    let only = std::env::var("CARD").ok();
     let known = Table::known();
     let combos: Vec<&Combo> = known
         .combos
@@ -247,6 +252,17 @@ fn main() {
             "W" => combo.kind == Kind::Wins,
             "E" => combo.kind == Kind::Endless,
             _ => combo.kind != Kind::Value,
+        })
+        .filter(|combo| {
+            let has = |card: &str| {
+                let named = |part: &mtg_testkit::brain::combo::table::Part| {
+                    known
+                        .card(part.card)
+                        .is_some_and(|piece| piece.name.contains(card))
+                };
+                combo.parts.iter().any(named)
+            };
+            only.as_deref().is_none_or(has)
         })
         .filter(|combo| table(combo, seats, held).is_some())
         .skip(first)

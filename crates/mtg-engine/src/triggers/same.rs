@@ -175,6 +175,30 @@ impl Engine {
         };
         (same.times() > 1).then_some(same)
     }
+
+    /// The triggers on top of the stack that are equal and aim at nothing, the next to resolve first: whoever lets one of
+    /// them resolve is asked the same about the next.
+    pub fn equal_on_top(&self) -> Vec<ObjectId> {
+        let state = self.state();
+        let waiting = state.zones.get(Zone::Stack).iter().rev();
+        let mut waiting = waiting.map_while(|id| state.object(*id));
+        let Some(first) = waiting.next() else {
+            return Vec::new();
+        };
+        let aims = |object: &GameObject| !object.choices().targets.is_empty();
+        if first
+            .ability()
+            .is_none_or(|ability| ability.cause.is_none())
+            || aims(first)
+        {
+            return Vec::new();
+        }
+        let behind = waiting.take_while(|next| !aims(next) && equal_on_stack(state, first, next));
+        std::iter::once(first)
+            .chain(behind)
+            .map(GameObject::id)
+            .collect()
+    }
 }
 
 /// Whether `player` has a card left to draw.
