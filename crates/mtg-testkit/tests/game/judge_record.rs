@@ -202,12 +202,13 @@ fn a_mana_ability_is_never_told_as_on_the_stack(#[case] name: &str) {
     assert!(!lines().any(stacked), "{protocol}");
 }
 
-/// With one in play and one in the graveyard, the ability that works in the graveyard alone is refused the one in play.
+/// With one in play and one in the graveyard, an ability that works in the graveyard alone is told of the card there, by its
+/// zone, and not of the one in play (CR 113.6).
 #[rstest]
 #[case::with_a_cost("Metalwork Colossus")]
 #[case::with_mana("Reassembling Skeleton")]
 #[case::to_the_hand("Sanitarium Skeleton")]
-fn an_ability_of_another_zone_is_refused_the_card_in_play(#[case] name: &str) {
+fn an_ability_of_another_zone_is_told_of_the_card_there_alone(#[case] name: &str) {
     let mut engine = Scenario::new(2)
         .battlefield(0, [ready(card(name).unwrap())])
         .graveyard(0, [card(name).unwrap()])
@@ -224,7 +225,9 @@ fn an_ability_of_another_zone_is_refused_the_card_in_play(#[case] name: &str) {
     let protocol = scribe.finish("").0;
     let told = protocol.split("not usable: ").nth(1).unwrap_or_default();
     assert!(
-        told.starts_with(name) && told.contains(" on the battlefield ("),
+        told.starts_with(name)
+            && told.contains(" on the P0 graveyard (")
+            && !told.contains(" on the battlefield ("),
         "{protocol}"
     );
 }
