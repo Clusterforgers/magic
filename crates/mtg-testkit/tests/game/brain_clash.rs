@@ -139,7 +139,7 @@ fn the_engine_takes_the_attack_weighed(#[case] seats: usize) {
         let options = offered(&engine);
         let seen = Seen::new(engine.state(), pid(0));
         let held = safe_attack(&seen, &options);
-        let attack = better_attack(&seen, &options, held.clone());
+        let attack = better_attack(&seen, &options, held.clone(), &[]);
         other += usize::from(attack != held);
         let decision = engine.decision().unwrap().clone();
         let answer = Answer::DeclareAttackers(attack);
@@ -173,7 +173,7 @@ fn numbers_decide_whether_a_swarm_goes(
         .build()
         .unwrap();
     let seen = Seen::new(engine.state(), pid(0));
-    let attack = better_attack(&seen, &offered(&engine), Vec::new());
+    let attack = better_attack(&seen, &offered(&engine), Vec::new(), &[]);
     assert_eq!(!attack.is_empty(), goes, "{attack:?}");
 }
 

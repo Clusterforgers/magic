@@ -7,11 +7,16 @@ use std::collections::BTreeMap;
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 use mtg_engine::characteristics::goaded_by;
+use mtg_engine::combat::{blockers_needed, pair_may_block};
+use mtg_engine::state::GameState;
 
+use super::again;
+use super::bound;
 use super::combo;
 use super::kept::lent;
 use super::knobs::{Rule, follows};
 use super::later;
+use super::peril;
 use super::seen::{Body, Seen};
 use super::threat::{DANGER_SCALE, danger_of, engine_beside, held_interaction, nearing};
 
@@ -22,7 +27,7 @@ const HELD_SHARE: f64 = 1.0;
 pub const DECIDED: f64 = 1_000_000.0;
 
 /// What a card in hand is worth.
-const CARD: f64 = 2.2;
+pub(super) const CARD: f64 = 2.2;
 
 /// Mana sources counted at the higher rate; past them a source is worth [`LATE_SOURCE`].
 const RAMP_SOURCES: usize = 6;
@@ -453,10 +458,11 @@ fn team_terms(seen: &Seen<'_>, bodies: &[Body]) -> BTreeMap<u32, TeamTerms> {
         add_standing(seen, player, bodies, standing);
         // Two-Headed Giant: one life total for the team, counted once.
         if !seen.shares_life() || !life_counted.contains(&team) {
+            let life = peril::life_left(seen, player);
             standing.life += if flat && team != own_team {
-                flat_life_value(seen.life(player))
+                flat_life_value(life)
             } else {
-                life_value(seen.life(player))
+                life_value(life)
             };
             standing.fixed -= 4.0 * f64::from(seen.poison(player));
             life_counted.push(team);
@@ -497,7 +503,10 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
     if seen.library_size(player) == 0 {
         terms.fixed -= 30.0;
     }
-    terms.fixed += later::worth(seen, player);
+    terms.fixed += later::worth(seen, player) + bound::worth(seen, player);
+    if follows(Rule::Graves) {
+        terms.fixed += again::worth(seen, player);
+    }
     let nearness = follows(if seen.is_teammate(player) {
         Rule::Assemble
     } else {
@@ -533,10 +542,17 @@ struct Attacker<'b> {
     team: u32,
     /// The teams that goad it.
     goaded_by: Vec<u32>,
+    /// The damage it still has to deal to one player of each team to win as a commander.
+    finishes: Vec<(u32, i32)>,
 }
 
 /// The creatures of a table as attackers and blockers, read once for every two teams.
 pub struct Field<'b> {
+    state: &'b GameState,
+    /// Whether the rules on who may block whom are asked, beyond flying and menace.
+    evasion: bool,
+    /// Whether what a trampler deals past its blocker counts.
+    trample: bool,
     /// The strongest first.
     attackers: Vec<Attacker<'b>>,
     /// Each with its team.
@@ -549,9 +565,12 @@ pub struct Field<'b> {
 
 impl<'b> Field<'b> {
     /// The field `bodies` make.
-    pub fn new(seen: &Seen<'_>, bodies: &'b [Body]) -> Field<'b> {
+    pub fn new(seen: &Seen<'b>, bodies: &'b [Body]) -> Field<'b> {
         let goads = follows(Rule::Goads);
         let mut field = Field {
+            state: seen.state(),
+            evasion: follows(Rule::Unblocked),
+            trample: follows(Rule::Trample),
             attackers: Vec::new(),
             blockers: Vec::new(),
             teams: Vec::new(),
@@ -579,6 +598,7 @@ impl<'b> Field<'b> {
                     body,
                     team,
                     goaded_by: by.map(|player| seen.team_of(player)).collect(),
+                    finishes: peril::finishes(seen, body.id),
                 });
             }
         }
@@ -592,6 +612,12 @@ impl<'b> Field<'b> {
     /// or reach, a menace attacker only by two. A team whose turn it is now blocks with its untapped creatures only (its
     /// attackers stay tapped through the other team's turn); otherwise its creatures untap first.
     pub fn pressure(&self, attackers: u32, defender: u32) -> i32 {
+        self.strike(attackers, defender).0
+    }
+
+    /// [`Field::pressure`], and whether a commander among the attackers gets through for the rest of the damage that
+    /// wins the game.
+    fn strike(&self, attackers: u32, defender: u32) -> (i32, bool) {
         // A creature goaded by the defender attacks another player if there is one.
         let mut others = self.alive.iter();
         let elsewhere = others.any(|team| ![attackers, defender].contains(team));
@@ -599,7 +625,7 @@ impl<'b> Field<'b> {
             attacker.team == attackers && !(elsewhere && attacker.goaded_by.contains(&defender))
         });
         let Some(first) = attacking.next() else {
-            return 0;
+            return (0, false);
         };
         let now = self.teams.iter().find(|(team, _)| *team == defender);
         let now = now.is_some_and(|(_, active)| *active);
@@ -609,24 +635,47 @@ impl<'b> Field<'b> {
             .filter(|(team, body)| *team == defender && !(now && body.tapped))
             .map(|(_, body)| *body)
             .collect();
-        let mut through = 0;
-        for Attacker { body, .. } in std::iter::once(first).chain(attacking) {
-            let mut able = (0..blockers.len()).filter(|at| {
-                let blocker = blockers.get(*at);
-                blocker.is_some_and(|blocker| body.blockable_by(blocker))
-            });
-            let one = able.next();
-            let last = if body.keys.menace { able.next() } else { one };
-            if let (Some(one), Some(last)) = (one, last) {
-                blockers.remove(last);
-                if last != one {
-                    blockers.remove(one);
-                }
+        let (mut through, mut beheaded) = (0, false);
+        for attacker in std::iter::once(first).chain(attacking) {
+            let body = attacker.body;
+            let needs = if self.evasion {
+                blockers_needed(self.state, body.id).max(1)
             } else {
-                through += body.strength() * if body.keys.double_strike { 2 } else { 1 };
-            }
+                1 + usize::from(body.keys.menace)
+            };
+            let able: Vec<usize> = blockers
+                .iter()
+                .enumerate()
+                .filter(|(_, blocker)| {
+                    body.blockable_by(blocker)
+                        && (!self.evasion || pair_may_block(self.state, body.id, blocker.id))
+                })
+                .map(|(at, _)| at)
+                .take(needs)
+                .collect();
+            let strikes = if body.keys.double_strike { 2 } else { 1 };
+            let hit = if able.len() < needs {
+                body.strength() * strikes
+            } else {
+                let mut soaked = 0;
+                for at in able.into_iter().rev() {
+                    soaked += match blockers.remove(at).toughness() {
+                        0 => 0,
+                        _ if body.keys.deathtouch => 1,
+                        toughness => toughness,
+                    };
+                }
+                if self.trample && body.keys.trample {
+                    (body.strength() * strikes - soaked).max(0)
+                } else {
+                    0
+                }
+            };
+            through += hit;
+            let left = attacker.finishes.iter().find(|(team, _)| *team == defender);
+            beheaded |= left.is_some_and(|(_, left)| hit >= *left);
         }
-        through
+        (through, beheaded)
     }
 }
 
@@ -656,17 +705,17 @@ fn threats(seen: &Seen<'_>, bodies: &[Body]) -> Vec<Threats> {
         .iter()
         .filter(|(team, _)| *team != own_team)
         .map(|(team, life)| {
-            let against_us = field.pressure(*team, own_team);
-            let ours = field.pressure(own_team, *team);
+            let (against_us, beheaded) = field.strike(*team, own_team);
+            let (ours, beheads) = field.strike(own_team, *team);
             Threats {
                 against: life_loss(own_life, against_us),
-                against_lethal: against_us >= own_life,
+                against_lethal: beheaded || against_us >= own_life,
                 ours: if flat {
                     flat_life_value(*life) - flat_life_value(*life - ours)
                 } else {
                     life_loss(*life, ours)
                 },
-                ours_lethal: ours >= *life,
+                ours_lethal: beheads || ours >= *life,
             }
         })
         .collect()

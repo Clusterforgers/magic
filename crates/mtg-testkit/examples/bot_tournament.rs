@@ -2,8 +2,8 @@
 //! bot_tournament -- <strong> <weak> [games] [mode] [first seed] [threads]`, a level being `easy`, `normal`, `hard` or
 //! `veryhard` (`old-<level>` for main's frozen brains, `plain-<level>` without the common-sense rules), a mode `1v1`, `2v2`, `3ffa`, `4ffa`, `pod` (four seats, two of each side, alternating), `cpod` (a pod of
 //! random Commander decks), `precon` (a pod of the real Commander precons of the local card data) or `tables` (a pod of the detectors' precon lists, themed and random decks), `combos` (a pod of
-//! Commander decks with known combos and tutors for them), `nocombos` (one of decks that hold none whole) or `duels` (two
-//! seats, the duel decks and themed Commander decks in turn). Games are untimed, so
+//! Commander decks with known combos and tutors for them), `nocombos` (one of decks that hold none whole), `giant` (Two-Headed
+//! Giant with themed Commander decks) or `duels` (two seats, the duel decks and themed Commander decks in turn). Games are untimed, so
 //! each result replays with its seed (`TIMED=1` times them; `DUEL=1` seats two instead of four in `precon`, `combos` and `nocombos`). `DECKS` picks the decks: `2` (default, the creature
 //! mirrors), `3` (with Izzet), `interaction` (every pairing with an interaction deck), `auras` (the Aura deck
 //! against the decks that hold Auras) or `all`. Each deal is played once
@@ -452,6 +452,8 @@ fn main() {
     let timed = std::env::var("TIMED").is_ok();
     let (seats, teams) = match mode.as_str() {
         "1v1" | "duels" => (2, None),
+        // The themed Commander decks of Two-Headed Giant; the setup brings its teams.
+        "giant" => (4, Some(Teams::even(TeamMode::TwoHeadedGiant, 2, 2))),
         "2v2" => (4, Some(Teams::even(TeamMode::Teams, 2, 2))),
         "3ffa" => (3, None),
         "precon" if std::env::var("DUEL").is_ok() => (2, None),
@@ -532,7 +534,7 @@ fn main() {
                         mode.as_str(),
                         "pod" | "cpod" | "tables" | "precon" | "combos" | "nocombos"
                     );
-                    let rotations = if pod { 2 } else { seats };
+                    let rotations = if pod || teams.is_some() { 2 } else { seats };
                     let seed = first + game / rotations as u64;
                     let pairing = pairings[usize::try_from(seed).unwrap() % pairings.len()];
                     let decks: Vec<Duel> = (0..seats)
@@ -552,11 +554,11 @@ fn main() {
                     } else if mode == "precon" {
                         let decks = precons::seats(seed, seats);
                         precons::pod(seed, decks.into_iter().map(precons::precon).collect())
-                    } else if mode == "tables" || mode == "duels" {
-                        let of = if mode == "duels" {
-                            Mode::Duel
-                        } else {
-                            Mode::Pod
+                    } else if matches!(mode.as_str(), "tables" | "duels" | "giant") {
+                        let of = match mode.as_str() {
+                            "duels" => Mode::Duel,
+                            "giant" => Mode::Giant,
+                            _ => Mode::Pod,
                         };
                         mtg_testkit::sense::decks::table(of, seed).unwrap()
                     } else {
@@ -565,10 +567,7 @@ fn main() {
                     // The strong side moves round the table: a seat in free-for-all, a team in 2v2.
                     let at = usize::try_from(game).unwrap() % rotations;
                     let strong_seat = |seat: usize| match &teams {
-                        Some(teams) => {
-                            teams.team_of(PlayerId::from_index(seat))
-                                == teams.team_of(PlayerId::from_index(at % 2))
-                        }
+                        Some(teams) => teams.team_of(PlayerId::from_index(seat)) as usize == at % 2,
                         // A pod seats two of each side, alternating, so equal brains score 50%.
                         None if pod => seat % 2 == at % 2,
                         None => seat == at,
@@ -670,10 +669,11 @@ fn main() {
                             }
                         }
                         Ok(GameResult::Team(team)) => {
-                            let ours = teams
-                                .as_ref()
-                                .map(|t| t.team_of(PlayerId::from_index(at % 2)));
-                            if Some(team) == ours { "win" } else { "loss" }
+                            if team as usize == at % 2 {
+                                "win"
+                            } else {
+                                "loss"
+                            }
                         }
                         Ok(_) => "draw",
                         Err(failure) => {

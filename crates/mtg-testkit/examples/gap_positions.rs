@@ -1,7 +1,8 @@
 //! Hand-made positions for gaps the finder of overlooked moves names (`examples/bot_gaps.rs`), and whether each level
 //! plays the better move there:
 //!
-//! `cargo run --release -p mtg-testkit --example gap_positions` (`VERBOSE=1` prints every answer too)
+//! `cargo run --release -p mtg-testkit --example gap_positions` (`VERBOSE=1` prints every answer too, `CONFIG=<config>`
+//! asks a level with changed settings in place of Easy)
 #![allow(clippy::unwrap_used, clippy::print_stdout, clippy::pedantic)]
 
 use std::sync::Arc;
@@ -29,6 +30,9 @@ use mtg_testkit::overlooked::show::words;
 use mtg_testkit::overlooked::wide::attack_of;
 use mtg_testkit::{Scenario, ready, sick, with_counters};
 
+#[allow(dead_code)]
+mod config;
+
 /// A position: its name, the table, and whether an answer of seat 0 is the better move; a win
 /// this turn always is.
 struct Position {
@@ -47,10 +51,20 @@ const ASKED: usize = 60;
 
 /// Whether `level` makes the better move before the turn it stands in is over.
 fn plays(position: &Position, level: Level) -> bool {
+    let changed = std::env::var("CONFIG")
+        .ok()
+        .filter(|_| level == Level::Easy);
+    let changed = changed.and_then(|name| config::named(&name));
     let mut table = position.table.clone();
     let turn = table.state().turn().number();
     let mut brains: Vec<Box<dyn SeatBrain>> = (0..table.state().players().len())
-        .map(|at| brain(level, 7, PlayerId::from_index(at), false))
+        .map(|at| {
+            let seat = PlayerId::from_index(at);
+            match &changed {
+                Some(config) => config::make(config, 7, seat),
+                None => brain(level, 7, seat, false),
+            }
+        })
         .collect();
     for _ in 0..ASKED {
         let Some(decision) = table.decision().cloned() else {

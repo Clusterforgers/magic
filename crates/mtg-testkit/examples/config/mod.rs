@@ -1,12 +1,12 @@
 //! Levels with changed settings, by name: `<level>*<share>[:<setting>=<value>,...]` thinks what the level's clock buys
 //! at a live table (`Settings::paced`) times `share`, whatever the machine's load; `@` in place of `*` thinks on the
 //! clock times `share`. The settings are those of the tree search and the policy constants (`veryhard*0.5:doubt=0.5`);
-//! `windows=all` seats it at a table that asks at every priority, `windows=bare` at one that asks it no end step.
+//! `with=130` plays a rule that is off, and again for each further one; `windows=all` seats it at a table that asks at every priority, `windows=bare` at one that asks it no end step.
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::Answer;
 use mtg_engine::{Decision, Engine};
-use mtg_testkit::brain::knobs::{Knobs, PACKS, names_rule, with_knobs};
+use mtg_testkit::brain::knobs::{Knobs, PACKS, names_rule, on_trial, with_knobs};
 use mtg_testkit::brain::windows::Windows;
 use mtg_testkit::brain::{Deep, HeuristicBot, SeatBrain, Settings};
 
@@ -78,6 +78,7 @@ pub fn named(name: &str) -> Option<Config> {
         match name {
             "sense" => knobs.sense = value,
             "without" => knobs.without = left_out(value),
+            "with" => knobs.trial |= on_trial(left_out(value) as u32),
             "only" => knobs.only = value,
             "pack" => {
                 assert!(

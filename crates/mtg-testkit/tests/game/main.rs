@@ -28,6 +28,7 @@ mod brain_sturdy;
 mod brain_suite;
 mod brain_taxed;
 mod brain_together;
+mod brain_trials;
 mod brain_truce;
 mod brain_unplayed;
 mod brain_unseen;

@@ -223,6 +223,7 @@ Of twenty or more equal triggers that ask the same yes, option or mode (`brain/t
 Rules against plays no person would make are numbered in `knobs::Rule`, each with a line on what it does. A new rule takes a new number there and is read with `follows(Rule::Name)`. Tools switch them by settings (`examples/config`):
 
 - `sense=<n>` plays only those up to `n`; `without=<n>` leaves one out, so one rule is weighed among all the others; `only=<n>` plays one past 79 alone beside those before; `pack=<n>` leaves a group out whole (`knobs::pack_of`).
+- `with=<n>` switches one on that is off, beside all the others, and may be given several times (`normal*1:with=136,with=137`).
 - A number that names no rule is refused.
 
 A rule stays when neither the games won nor the opponents outlasted lie below even with their whole 95% interval and the lower end of the opponents outlasted is above 48%. It is a gain when a share lies above even with its whole interval.
@@ -239,12 +240,13 @@ Cards of the pool that offer or ask something of the seat, by kind:
 | A turn skipped for something | 10 | `Rule::Due` |
 | A loss at a step to come | 12 | `Rule::Due`; a Pact is paid |
 | Extra turns | 45 | `Rule::Due` |
-| Exert | 28 | not used |
+| Exert, enlist | 32 | `Rule::Effort`, off |
 | Unleash | 17 | the search decides |
 | May stay tapped | 46 | the search decides |
 | An opponent chooses between two harms | 47 | the search decides |
-| The seat's lands stay tapped | 5 | not seen |
-| The seat casts no more spells this turn | 6 | not seen |
+| The seat's lands stay tapped | 5 | `Rule::Bound`, off |
+| The seat casts no more spells this turn | 6 | `Rule::Bound`, off |
+| Pay to end or ignore an effect | 16 | `Rule::Relief`, off |
 
 ## Measuring
 
@@ -698,6 +700,52 @@ What it does to play:
 - **Aim** counts at every level, and only while an opponent is near a known combo (`Knobs::winner_aim` 2, `Knobs::winner_from` 0.25 of `combo::Near::chance`): attacks, burn and removal at a table of several opponents then go by the model's chances, else by the danger. The model goes at who is about to win; at tables without one it aims worse than the danger (44.8 ± 3.4% won), so it has no say there. The limit was chosen on one set of deals out of 0, 0.02, 0.1 and 0.25 and confirmed on others.
 - **Simulations** stay off: play in duels is worse, and an answer takes 6% longer. In the suite the seat spends counterspells, removal and wipes on small creatures (183 of 209 cases, 191 without). In the games the model learns from, answers still in hand go with games lost, for a seat that cannot use them loses: the model reads what goes with winning, not what a play changes. With the evaluation's worth of the answers in hand added, 186 cases and even play in too few deals to tell.
 - **Playouts** stay off for Hard and Very Hard: too little to tell. At `hard*0.3` a search makes three rollouts, and the suite falls from 187 to 182 cases.
+
+### Terms and fights on trial
+
+Rules 130 to 142 are off (`Knobs::sense` 129); `with=<n>` switches one on.
+
+| Rule | What it does |
+| --- | --- |
+| 130 `Danger` (`brain/peril.rs`) | life counts for less the nearer one commander's damage is to losing the game, and a commander that gets through for the rest is lethal |
+| 131 `Unblocked` | the next attack is read with the engine's rules on who may block whom (fear, shadow, skulk, horsemanship, "can't be blocked") |
+| 132 `Trample` | the damage past the blockers of a trampler counts |
+| 133 `Graves` (`brain/again.rs`) | a card with flashback, escape, unearth and the like in the graveyard is worth 0.35 of a card, four at most |
+| 134 `Volley` (`brain/volley.rs`) | burn in hand is added up for a kill, proven on a copy |
+| 135 `Unneeded` | the mana of a counterspell counts a quarter while no opponent holds a card or a commander |
+| 136 `Doomed` | a creature that dies in this combat costs next to nothing to sacrifice |
+| 137 `Tricks` | an attack is weighed with the pump spell in hand on the creature it does most for |
+| 138 `Onset` (`brain/charge.rs`) | the triggers of attacking are played on a copy; an attack whose triggers kill goes ahead |
+| 139 `Effort` (`brain/charge.rs`) | exert and enlist, where the turn ends better for it |
+| 140 `Purse` (`brain/purse.rs`) | of payments that tap as many plain sources, one that leaves the colours of the hand |
+| 141 `Relief` | paying to end or ignore an effect is a play like the others |
+| 142 `Bound` (`brain/bound.rs`) | lands that stay tapped and a turn without spells cost the mana the hand would take |
+
+The bar, set before the first game, is that of [the model of who wins](#the-model-of-who-wins): `normal*1:with=<n>` against `normal*1`, each deal both ways, 1000 deals of `duels` from 2111000 + 2000 (n − 130), 200 of `tables` from 2140000 + 1000 (n − 130), 60 of `giant` from 2160500 + 1000 (n − 130). A rule goes on when it wins more with the whole 95% interval at a table and its middle is under 49% at none, or when it is even while a pilot wins clearly fewer, and the mean answer takes at most 3% longer. No match is made longer.
+
+| Rule | Duels | Tables | Two-Headed Giant | Answer time in duels |
+| --- | --- | --- | --- | --- |
+| 130 `Danger` | 50.0 ± 0.3% | 49.8 ± 1.5% | 47.5 ± 4.1% | +0.1% |
+| 131 `Unblocked` | 50.0 ± 0.2% | 48.9 ± 1.5% | 48.3 ± 2.3% | -0.5% |
+| 132 `Trample` | 49.8 ± 0.4% | 50.1 ± 2.6% | 50.0 ± 0.0% | -1.2% |
+| 133 `Graves` | 50.0 ± 0.0% | not played | not played | +0.3% |
+| 134 `Volley` | 50.0 ± 0.0% | not played | not played | +0.2% |
+| 135 `Unneeded` | 49.9 ± 0.1% | not played | not played | -0.3% |
+| 136 `Doomed` | 50.0 ± 0.1% | not played | not played | +0.6% |
+| 137 `Tricks` | 50.4 ± 0.5% | 50.0 ± 1.0% | 50.0 ± 0.0% | -3.1% |
+| 138 `Onset` | 49.9 ± 0.1% | not played | not played | +0.3% |
+| 139 `Effort` | 50.0 ± 0.0% | not played | not played | -0.4% |
+| 140 `Purse` | 50.0 ± 0.2% | not played | not played | -0.1% |
+| 136 to 139 together, 2000 deals of duels | 49.9 ± 0.4% | 49.5 ± 1.5% | 50.0 ± 2.3% | +0.3% |
+
+None meets the bar, so none is on at any level. "Not played" is a match that is open, not an even one. What the matches say:
+
+- The rules decide next to no deal. Of 1000 deals of duels the result changes with the rule in 0 (133, 134), 2 (136, 138), 3 (131), 7 (130), 15 (132) and 29 (137), of which 137 wins 19. Of 200 tables 130 changes 9 (4 won) and 137 changes 4 (2 won).
+- The duel decks and themed decks hold few of the cards the rules are for. Rules 141 and 142 have no match, and the real precons are not measured (they need the card download).
+- Rules 136 to 139 together, a second look at 137 in other company, score even over 2000 further deals: the lead of 137 alone does not repeat.
+- Each of 136 to 139 makes the position of the suite it is for (`sacrifice_what_dies_anyway`, `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill`, `exert_for_the_second_combat`) and loses none: 193 of 209 each, 196 with all rules, 192 without. Rule 134 kills with two and three Lightning Bolts where no level does (`gap_positions`). `tests/game/brain_trials.rs` holds the positions of each rule.
+- 131 costs games at a table of four: its seats outlast the others in 48.7 ± 0.9%. In Two-Headed Giant the middle of 130 and of 131 is under 49% with the interval across even; 132 and 137 change no deal there.
+- The evaluation: `eval_blind 130 131 132 133` gives four flashback cards in a graveyard 3.1 instead of 0, a 3/3 with fear 0.27 more. `foresight` on 180 positions of duels: the log loss changes by −0.0007 ± 0.0010 with 130, 0 with 131, −0.0005 ± 0.0033 with 132, +0.0001 ± 0.0004 with 133 and −0.0010 ± 0.0032 with all four; and on 42 positions of Commander tables by 0 with 130 and 131, −0.0012 ± 0.0025 with 132, +0.0001 ± 0.0002 with 133 and −0.0026 ± 0.0047 with all four: no term shows a gain.
 
 ### Blocks by arithmetic
 

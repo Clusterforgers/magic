@@ -129,6 +129,12 @@ pub fn plays(seen: &Seen<'_>, options: &PriorityOptions) -> Vec<PriorityAction> 
         let paid = options.r114_payable.iter();
         plays.extend(paid.map(|paid| PriorityAction::R114PayToDo(paid.effect)));
     }
+    if follows(Rule::Relief) {
+        let endable = options.endable.iter();
+        plays.extend(endable.map(|ends| PriorityAction::EndEffect(ends.effect)));
+        let ignorable = options.ignorable.iter();
+        plays.extend(ignorable.map(|paid| PriorityAction::IgnoreEffect(paid.object)));
+    }
     if options.companion {
         plays.push(PriorityAction::BringCompanion);
     }
@@ -373,6 +379,9 @@ pub fn plan_priority(
     }
     if window == Window::Idle {
         return PriorityAction::Pass;
+    }
+    if let Some(play) = super::volley::begun(search, engine, &seen, &options.castable) {
+        return play;
     }
     let plays: Vec<PriorityAction> = plays(&seen, options)
         .into_iter()
