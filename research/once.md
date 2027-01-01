@@ -1,0 +1,54 @@
+How many questions one play asks of one player in a row, by cause, which of them are asked as one, and why the others stand apart.
+
+## How it is counted
+
+- A question counts when it follows another of the same player in the same cast, activation, trigger or resolution and nothing between the two could tell the player something: no card drawn, looked at, revealed or moved out of a library, no die, coin or other player's choice (`mtg_testkit::once`).
+- **Cards**: every card of the corpus and every draft that plays automatically, 19,521 in all, cast, activated and resolving on the boards of the card walks (`WALK_REPORT=<path> cargo test -p mtg-testkit --test walks once::`). 6,253 of them ask at least two questions in a row; for most the second is the payment.
+- **Games**: 120 games of bots through the server's own windows, 24 each of Commander precons, built decks, duels, Two-Headed Giant and boss fights, 3,261 turns of any seat and 36,981 questions (`STOPS_ONCE=1 STOPS_OUT=<file> STOPS_GAMES=24 cargo test -p mtg-server --lib interruptions::count -- --ignored`). The bots answer one question after another, so the same games are counted before and after.
+- "Apart" is what a player is still asked one after the other.
+
+## What follows what
+
+| Cause                                       | Cards | Cards, apart now | In 100 turns | In 100 turns, apart now |
+| ------------------------------------------- | ----- | ---------------- | ------------ | ----------------------- |
+| The payment of a play                       | 5,402 | 5,402            | 21.7         | 21.7                    |
+| Something else (below)                      | 251   | 251              | 5.4          | 5.4                     |
+| The next trigger, another ability           | 252   | 252              | 4.9          | 4.9                     |
+| A yes and the cards it takes                | 331   | 66               | 4.8          | 2.3                     |
+| The cards of a cost and then targets        | 147   | 147              | 2.8          | 2.8                     |
+| Modes and then targets                      | 216   | 216              | 2.1          | 2.1                     |
+| The same question again in a resolution     | 42    | 42               | 1.8          | 1.8                     |
+| Targets of several kinds                    | 346   | 0                | 1.7          | 0                       |
+| A yes and something other than cards        | 33    | 33               | 1.6          | 1.6                     |
+| A face, a way or an option and then more    | 178   | 178              | 1.4          | 1.4                     |
+| Equal triggers                              | 23    | 23               | 1.2          | 1.2                     |
+| A kicker and then targets                   | 144   | 144              | 1.0          | 1.0                     |
+| X and then targets X does not count         | 201   | 201              | 0.6          | 0.6                     |
+| X and as many targets                       | 24    | 0                | 0.5          | 0                       |
+| The same small choice for each card or mana | 39    | 0                | 0.4          | 0                       |
+| Targets that hang on the first              | 44    | 44               | under 0.1    | under 0.1               |
+| A cost any number of times and its cards    | 37    | 7                | under 0.1    | under 0.1               |
+
+A card can stand in several rows. The rows "X and as many targets" and "The same small choice" were joined before this count.
+
+## What is one question
+
+- **The cards of a cost paid several times** (uk5): the cards are asked for and their number is the number. Explosive Singularity with six creatures to tap asks once, not seven times. What cannot be paid stays in sight with its reason.
+- **Targets of several kinds**: "Destroy target artifact, target creature, target enchantment and target land" marks the targets of every kind at once. A press fills the first kind still open that takes it; each can be taken back before the last.
+- **A may with the cards it takes**: "You may sacrifice a creature" asks for the creature with a button for the no beside it.
+
+One answer carries the single answers in the order of the rules (CR 601.2b, 601.2c, 608.2c). The engine checks and logs each as it does alone, and a refused one takes all of them back. Bots, replays and a page that does not know the joint form answer one by one.
+
+## What stays apart
+
+- **The payment**: what a spell costs is fixed after everything else is announced (CR 601.2f to 601.2h). It is one press, and the price stands on it.
+- **The next trigger**: each is an ability of its own with its own text; two abilities in one question would hide which is which.
+- **A yes that opens a library**: what lies there is seen only after the yes (CR 701.23a). Together with cards in a hidden zone this is all that is left of "a yes and the cards it takes".
+- **The cards of a cost and then targets**: "Sacrifice a creature: it deals damage to target creature" gives one card on the table two meanings, and a press would have to guess whether it pays or is aimed at. Open as (uk5a).
+- **Modes, kickers, faces and ways before targets**: the choice decides which targets there are. Open as (uk5b).
+- **X and then targets**: where X is the damage or the size, the targets do not say what X is, and some are legal only for some X.
+- **Equal triggers**: the page already offers one answer for all of them (`asking.same`), which the bots do not use.
+- **The same question again**: nearly all depend on the answer before (a spell cast for free, a creature that explores before the next is chosen) or open a library again.
+- **Targets that hang on the first**: "target land that player controls", "a card from that player's graveyard". The list stands in `tests/walks/once.rs` (`ON_THE_FIRST`); the walk fails on a card that asks for a second target alone and is not on it.
+- **Something else**: a third of it is the rules' own (the order of triggers after a choice), a quarter one card that explores with every creature, the rest single cards.
+
