@@ -1,9 +1,11 @@
-// Goal: a spectator's table is drawn from the side they sit on: the bar names the side and what is seen from it, one press or key moves to each other side and back to the table, a hidden hand is card backs with its sentence, an account that had a seat is offered no side, and nothing of a player's controls shows; a player sees who watches from where, is told once by a notice they answer in one press, and turns their hand off and on for this game; a player who is out with their whole team has the same bar in place of their controls, with the sides of those who still play, and keeps their own seat.
+// Goal: a spectator's table is drawn from the side they sit on: the bar names the side and what is seen from it, one press or key moves to each other side and back to the table, a hidden hand is card backs with its sentence, an account that had a seat is offered no side, nothing of a player's controls shows, and nobody at the table is called "you" on any side or in a film; a player sees who watches from where, is told once by a notice they answer in one press, and turns their hand off and on for this game; a player who is out with their whole team has the same bar in place of their controls, with the sides of those who still play, and keeps their own seat.
 import { fireEvent, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderTable } from '@/test-utils/tableHarness'
+import type { TableSetup } from '@/test-utils/tableHarness'
 import type { PlayState } from '@/play/store'
 import type { PlayerId, WatcherView } from '@/protocol/generated'
+import { useViewerSeat } from './names'
 import { sideOfKey } from './watching/useWatchKeys'
 import { watchedNotices } from './watching/watchedStore'
 import { mayLook, watchingText, whereWatches, whoWatches } from './watching/watcherWords'
@@ -22,7 +24,8 @@ function spectating({ side = null, hiding = [], tableOnly = false }: Watch = {})
     const seats = view.players.length
     return {
       ...state,
-      seat: seats,
+      // As the session has it: the side's seat is the one the table is drawn from.
+      seat: side ?? seats,
       pending: null,
       watchSide: side,
       tableOnly,
@@ -50,7 +53,52 @@ beforeEach(() => {
   watchedNotices.setState({ games: new Set() })
 })
 
+/** The seat the words of a table call "you". */
+function Viewer() {
+  return <output data-slot="viewer">{String(useViewerSeat())}</output>
+}
+
+describe('who a table calls "you"', () => {
+  it.each<[string, TableSetup, string]>([
+    ['a player', {}, '0'],
+    ['a spectator of the table', { state: spectating() }, 'null'],
+    ['a spectator on a side', { state: spectating({ side: 1 }) }, 'null'],
+    ['a film seen from a seat', { options: { replay: true } }, 'null'],
+  ])('is the seat of %s alone', (_, setup, seat) => {
+    const { container } = renderTable({ ...setup, ui: <Viewer /> })
+    expect(slot(container, 'viewer')).toHaveTextContent(seat)
+  })
+})
+
 describe('a spectator’s table', () => {
+  it.each<[string, (state: PlayState) => PlayState]>([
+    [
+      'the opening hands',
+      (state) => ({
+        ...state,
+        view: state.view && {
+          ...state.view,
+          stage: 'Mulligan',
+          players: state.view.players.map((player) => ({ ...player, mulligan: 'Deciding' })),
+        },
+      }),
+    ],
+    ['combat', (state) => state],
+  ])('speaks of nobody at the table as "you" while it is drawn from a side, in %s', (_, change) => {
+    const { container } = renderTable({ state: (state) => change(spectating({ side: 0 })(state)) })
+    const spoken = [...container.querySelectorAll('[data-region] *, [role="status"], section')]
+      .filter((node) => node.closest('[data-slot="watching"]') === null)
+      .flatMap((node) => [
+        node.getAttribute('aria-label') ?? '',
+        ...[...node.childNodes]
+          .filter((child) => child.nodeType === 3)
+          .map((child) => child.textContent ?? ''),
+      ])
+      .filter((text) => /\byou(rs?)?\b/i.test(text))
+    expect(spoken).toEqual([])
+    expect(screen.queryByRole('tab', { name: /^Commands/ })).toBeNull()
+  })
+
   it('names the side and shows its hand, with none of the player’s controls', () => {
     const { container } = renderTable({ state: spectating({ side: 0 }) })
     const bar = slot(container, 'watching') as HTMLElement

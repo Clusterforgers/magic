@@ -20,11 +20,11 @@
 //!    empty stack, where what a seat holds shows anyway (a land or a spell is played in plain sight) and it is passed
 //!    for at once.
 //!
-//!    A seat whose only answers to another seat's object, or to the attack of another seat's turn, are card-draw abilities of its own board that are still there
-//!    after it or after the damage (a Clue, a Mind Stone; [`draw_answers::only_waits`]) is passed for as one that cannot act: the
+//!    A seat whose only answers to another seat's object, or to the attack of another seat's turn, are abilities of its own board that draw a card or store mana on a land and are still there
+//!    after it or after the damage (a Clue, a Mind Stone, Crucible of the Spirit Dragon; [`draw_answers::only_waits`]) is passed for as one that cannot act: the
 //!    same dwell, so nobody learns which of the two it was. Such a draw has its last useful moment at the end step before
 //!    the seat's own turn, so a seat with no card in hand is asked there; hand size, board and mana are public.
-//!    One that could fetch a land or look at its library with a permanent then ([`draw_answers::can_prepare`]) is asked
+//!    One that could fetch a land, look at its library or store mana with a permanent then ([`draw_answers::can_prepare`]) is asked
 //!    there whatever it holds: the land and the source untap at once.
 //!
 //!    A seat that nobody attacks, nor its team, is passed for the same way at the attackers of another seat's turn

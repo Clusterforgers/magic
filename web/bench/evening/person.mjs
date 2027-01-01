@@ -1,4 +1,7 @@
-/** A plain player: what they would answer to a question, and the presses that say it on the page. */
+/**
+ * A plain player: what they would answer to a question, and the presses that say it on the page. They sit at `table.me`,
+ * the first seat where it is left out.
+ */
 import { exposed } from '../lib/page.mjs'
 
 /** How long a player looks before the first press, in ms, by what is asked: a glance, a choice, a plan. */
@@ -36,8 +39,12 @@ export class Person {
     return this.table.objects.get(id) ?? { id, name: `#${id}`, types: [] }
   }
 
+  get me() {
+    return this.table.me ?? 0
+  }
+
   hand() {
-    return this.objects().filter((one) => one.zone.Hand === 0)
+    return this.objects().filter((one) => one.zone.Hand === this.me)
   }
 
   creatures(seat) {
@@ -49,7 +56,8 @@ export class Person {
   /** The step's turn is the player's own, or their team's where it shares one. */
   get own() {
     return (
-      this.table.turn.active === 0 || (this.table.shared && !this.table.foes.includes(this.table.turn.active))
+      this.table.turn.active === this.me ||
+      (this.table.shared && !this.table.foes.includes(this.table.turn.active))
     )
   }
 
@@ -139,6 +147,8 @@ export class Person {
     for (let tries = 0; tries < 6; tries += 1) {
       if (await this.gone(id, 200)) return 'answers'
       const pressed =
+        // What tells a fallen hero what a Spirit does stands over the table until it is read.
+        (await this.button(/^Haunt the fight$/)) ||
         (await this.button(/^Confirm/, /^OK$/, /^Done/, /^(No (target|mode)s?|Find nothing|\w+ none)$/)) ||
         (await this.outcome()) ||
         (await this.css(
@@ -171,7 +181,7 @@ export class Person {
 
   async Mulligan(options) {
     const lands = this.hand().filter((one) => is(one, 'Land')).length
-    const taken = this.table.players?.[0]?.mulligans ?? 0
+    const taken = this.table.players?.[this.me]?.mulligans ?? 0
     const back = (lands < 2 || lands > 5) && taken < 1 && options !== null
     await this.button(back ? 'Mulligan' : 'Keep')
     return back ? 'mulligan' : 'keep'
@@ -199,7 +209,7 @@ export class Person {
     const [ability] = (options.abilities ?? []).filter(({ object }) => {
       const one = this.object(object)
       const equip = one.subtypes?.includes('Equipment') && one.attached_to === undefined
-      return free(object) && ((equip && this.creatures(0).length > 0) || is(one, 'Planeswalker'))
+      return free(object) && ((equip && this.creatures(this.me).length > 0) || is(one, 'Planeswalker'))
     })
     return ability === undefined ? null : { id: ability.object, play: 'ability' }
   }
@@ -224,7 +234,7 @@ export class Person {
       return this.Priority(options, id)
     }
     const { step } = this.table.turn
-    const attackers = this.creatures(0).some(
+    const attackers = this.creatures(this.me).some(
       (one) => !one.permanent?.tapped && !one.permanent?.summoning_sick,
     )
     const over =
@@ -288,7 +298,7 @@ export class Person {
       (one) => one.target.Player !== undefined && !this.table.foes.includes(one.target.Player),
     )
     const hurt = coming.reduce((sum, one) => sum + (this.object(one.object).power ?? 0), 0)
-    const life = this.table.players?.[0]?.life ?? 40
+    const life = this.table.players?.[this.me]?.life ?? 40
     const pairs = []
     const taken = new Set()
     for (const option of options.blockers) {
@@ -334,9 +344,9 @@ export class Person {
   async ChooseTargets(options, id) {
     const text = this.object(options.source).rules_text ?? ''
     const rank = (target) => {
-      if (target.Player !== undefined) return target.Player === 0 ? (HARMS.test(text) ? -50 : 1) : 0
+      if (target.Player !== undefined) return target.Player === this.me ? (HARMS.test(text) ? -50 : 1) : 0
       const object = this.object(target.Object.id)
-      const theirs = object.controller !== 0
+      const theirs = object.controller !== this.me
       return (theirs === HARMS.test(text) ? 100 : -100) + worth(object)
     }
     const ranked = options.legal.toSorted((a, b) => rank(b) - rank(a))

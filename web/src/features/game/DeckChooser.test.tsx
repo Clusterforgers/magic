@@ -393,6 +393,10 @@ describe('states', () => {
   it('lets an account without decks import one here, or build one', async () => {
     width(true)
     const { user } = await open({ switches: { list: 'empty' } })
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Your decks' })).toHaveAttribute('aria-selected', 'false'),
+    )
+    await user.click(screen.getByRole('tab', { name: 'Your decks' }))
     expect(await screen.findByRole('heading', { name: 'You have no saved decks yet' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Build a deck' })).toHaveAttribute('href', '/decks')
     await user.click(screen.getByRole('button', { name: 'Import a deck' }))

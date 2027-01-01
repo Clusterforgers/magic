@@ -878,7 +878,7 @@ impl Running {
         let passes = answer == pace::pass();
         // A teammate's answer beside the holder leaves the holder's decision, its id and its clock as they were.
         let beside = self.is_team_side(id);
-        let from = self.engine.announcement().map(|(_, answers)| answers);
+        let from = self.engine.answers_taken();
         let back = from.filter(|_| matches!(answer, Answer::Back(_)));
         self.step(seat, beside, |engine| apply(engine, seat, answer))
             .map(|step| {

@@ -132,7 +132,7 @@ export function WatchDock({ watching }: { watching: Watching }) {
       {tableOnly ? null : (
         <div
           className={cn(
-            'grid min-h-0 grid-cols-[repeat(auto-fill,minmax(5rem,1fr))] gap-1 overflow-y-auto pointer-coarse:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] pointer-coarse:gap-1.5 [@media(max-height:30rem)]:flex [@media(max-height:30rem)]:overflow-x-auto',
+            'grid min-h-0 grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-1 overflow-y-auto pointer-coarse:grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] pointer-coarse:gap-1.5 [@media(max-height:30rem)]:flex [@media(max-height:30rem)]:overflow-x-auto',
             // A phone keeps the line under them for the note on the stack: more sides than its row holds scroll sideways.
             phone && seats.length > PHONE_SIDES && 'flex shrink-0 overflow-x-auto [&>button]:shrink-0',
           )}

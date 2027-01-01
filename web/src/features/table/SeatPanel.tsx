@@ -171,7 +171,7 @@ function Life({ seat, life, as, className, team, spirit = false }: LifeProps) {
       </span>
       {small ? (
         // Where the name shares a narrow row with the life the word goes first; the smaller figure still says it.
-        <span aria-hidden="true" className="text-xs font-medium @min-[14rem]:@max-[22rem]:hidden">
+        <span aria-hidden="true" className="text-xs font-medium low:hidden @min-[14rem]:@max-[22rem]:hidden">
           shared
         </span>
       ) : null}

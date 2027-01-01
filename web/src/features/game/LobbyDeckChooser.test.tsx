@@ -221,15 +221,17 @@ describe('the decks on offer', () => {
     expect(await screen.findByText('Legal in Normal')).toBeInTheDocument()
   })
 
-  it('says so when a signed-in player has no stored deck, and keeps the built-in decks one tab away', async () => {
+  it('starts a signed-in player without a stored deck at the decks that come with the game, and says so one tab away', async () => {
     const h = await openChooser({
       signedIn: true,
       script: { myDecks: () => jsonResponse(200, { decks: [] }) },
     })
+    expect(await screen.findByRole('listbox', { name: 'Built-in decks' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Built-in' })).toHaveAttribute('aria-selected', 'true')
+    await h.user.click(screen.getByRole('tab', { name: 'Your decks' }))
     expect(await screen.findByText(/You have no saved decks yet/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Import a deck' })).toBeEnabled()
-    await h.user.click(screen.getByRole('tab', { name: 'Built-in' }))
-    expect(await screen.findByRole('listbox', { name: 'Built-in decks' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Your decks' })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('says why the stored decks are missing and offers another try, with the built-in decks still usable', async () => {

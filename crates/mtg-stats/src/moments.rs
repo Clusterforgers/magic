@@ -174,6 +174,15 @@ impl Blow {
         let best = self.cards.iter().max_by_key(|(_, amount)| **amount)?;
         (best.1.saturating_mul(2) >= self.total).then(|| best.0.clone())
     }
+
+    /// Names in `one` the card that did it, and whether others helped.
+    fn credit(&self, one: &mut ReplayMoment) {
+        one.card = self.card();
+        one.others = one
+            .card
+            .as_ref()
+            .is_some_and(|card| self.cards.get(card).is_some_and(|did| *did < self.total));
+    }
 }
 
 /// What happened in one step.
@@ -590,7 +599,9 @@ impl<'a> Finder<'a> {
             let mut one = moment(MomentKind::Knockout, since, at, by.unwrap_or(*seat), weight);
             one.against = by.map(|_| player(*seat));
             one.amount = blow.and_then(|blow| blow.taken.get(seat).copied());
-            one.card = blow.and_then(Blow::card);
+            if let Some(blow) = blow {
+                blow.credit(&mut one);
+            }
             self.found.push(one);
         }
         for (by, blow) in &now.blows {
@@ -621,7 +632,7 @@ impl<'a> Finder<'a> {
                 weight,
             );
             one.amount = Some(blow.total);
-            one.card = blow.card();
+            blow.credit(&mut one);
             one.against = match blow.taken.keys().collect::<Vec<_>>()[..] {
                 [only] => Some(player(*only)),
                 _ => None,
@@ -656,7 +667,9 @@ impl<'a> Finder<'a> {
                 _ => None,
             };
             one.amount = blow.map(|blow| blow.total);
-            one.card = blow.and_then(Blow::card);
+            if let Some(blow) = blow {
+                blow.credit(&mut one);
+            }
         }
         self.found.push(one);
     }
@@ -671,6 +684,7 @@ fn moment(kind: MomentKind, since: u32, at: u32, seat: usize, weight: u32) -> Re
         against: None,
         amount: None,
         card: None,
+        others: false,
         on: None,
         weight,
     }

@@ -216,6 +216,7 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         | Event::AbilityActivated { .. }
         | Event::ResolutionBegan { .. }
         | Event::ChoiceMade { .. }
+        | Event::PilesReopened { .. }
         | Event::StepDone { .. }
         | Event::R115Continued { .. }
         | Event::ResolutionEnded { .. } => resolution::apply(state, event),

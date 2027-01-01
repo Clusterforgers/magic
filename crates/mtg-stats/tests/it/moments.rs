@@ -239,6 +239,33 @@ fn a_big_hit_takes_a_fifth_of_a_players_life_at_once(
 }
 
 #[rstest]
+#[case::alone(&[("Titan", 1, 6)], Some("Titan"), false)]
+#[case::beside_a_smaller_one(&[("Titan", 1, 4), ("Cub", 1, 2)], Some("Titan"), true)]
+#[case::beside_an_equal_one(&[("Titan", 1, 3), ("Cub", 1, 3)], Some("Titan"), true)]
+#[case::nobody_did_half(&[("Titan", 1, 2), ("Cub", 1, 2), ("Rat 1", 1, 2)], None, false)]
+fn a_moment_says_when_others_hit_beside_its_card(
+    #[case] hits: &[(&str, usize, u32)],
+    #[case] card: Option<&str>,
+    #[case] others: bool,
+) {
+    let board = Board::new(3, None);
+    let hits = hits
+        .iter()
+        .map(|(card, other, amount)| board.hit(0, card, *other, *amount))
+        .collect();
+    let log = [
+        vec![turn(1, 0), board.enters(0, "Titan"), priority()],
+        board.attack(0, "Titan", 1, hits),
+    ];
+    let found = board.found(log.concat());
+    let told: Vec<_> = found
+        .iter()
+        .map(|one| (one.card.as_deref(), one.others))
+        .collect();
+    assert_eq!(told, [(card, others)]);
+}
+
+#[rstest]
 #[case::the_second_is_greater(5, 7, 7)]
 #[case::the_first_is_greater(9, 6, 9)]
 fn two_blows_of_one_attack_are_one_moment(

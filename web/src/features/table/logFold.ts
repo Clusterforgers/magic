@@ -86,6 +86,16 @@ export interface FoldOptions {
   heads?: ReadonlyMap<number, string>
 }
 
+/** Whether the team declared its attack after the head's choice at `index`: the declaration names everybody's attackers. */
+function declares(log: readonly LogEntry[], index: number): boolean {
+  for (const { event } of log.slice(index + 1)) {
+    if (!('Public' in event) || typeof event.Public === 'string') continue
+    if ('AttackersDeclared' in event.Public) return true
+    if ('StepBegan' in event.Public || 'AttackChoicesRefused' in event.Public) return false
+  }
+  return false
+}
+
 /**
  * The lines of a log: one sentence for every event that is news at the table. What only paid for a play is left out
  * (`payingEvents`), and so is the game's own housekeeping (`bookkeepingEvents`). A seat receiving priority says nothing,
@@ -253,6 +263,9 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
     }
     // The cast line before it says how the spell was paid.
     if (view !== null && typeof view !== 'string' && 'SpellPaid' in view) return
+    if (view !== null && typeof view !== 'string' && 'AttackersChosen' in view) {
+      if (view.AttackersChosen.attackers.length === 0 || declares(log, index)) return
+    }
     // What a source keeps in mind is bookkeeping: the lines of what it does with it tell the players.
     if (remembers(event)) return
     if (view !== null && typeof view !== 'string') noteMoves(view)

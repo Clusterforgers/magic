@@ -6,6 +6,8 @@ export type Wire = Record<string, unknown> & { id: number; name: string }
 /** The table as the page's seat sees it, folded from its own messages. */
 export interface Seen {
   names: string[]
+  /** The seat of this player; the first where it is left out. */
+  me?: number
   foes: number[]
   shared: boolean
   objects: Map<number, Wire>

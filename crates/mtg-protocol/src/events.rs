@@ -552,6 +552,7 @@ fn redact(before: &GameState, event: &Event, viewer: Viewer) -> Option<HiddenEve
         | Event::R110ChoiceRevealed { .. }
         | Event::R111ChoiceKept { .. }
         | Event::R112Grouped { .. }
+        | Event::PilesReopened { .. }
         | Event::AttachedToPlayer { .. }
         | Event::Unattached { .. }
         | Event::Paired { .. }

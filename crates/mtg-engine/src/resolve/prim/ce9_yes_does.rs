@@ -260,6 +260,7 @@ const fn is_record(event: &Event) -> bool {
         event,
         Event::StepDone { .. }
             | Event::ChoiceMade { .. }
+            | Event::PilesReopened { .. }
             | Event::OptionTaken { .. }
             | Event::ConditionsFailed { .. }
             | Event::PriorityGranted { .. }

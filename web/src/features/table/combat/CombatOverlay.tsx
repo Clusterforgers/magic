@@ -1,7 +1,7 @@
 import { useContext, useLayoutEffect, useMemo, useRef } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
-import { useSeatNamer } from '../names'
+import { useSeatNamer, useViewerSeat } from '../names'
 import { laysOutCards } from '../prompt/cardPrompts'
 import { useAttachLines } from './attachLines'
 import { clearOf, labelPoint, shiftInto } from './geometry'
@@ -59,7 +59,7 @@ function Layer({ drawn, layer, className }: LayerProps) {
  */
 function BundleLabels({ drawn }: { drawn: readonly DrawnLine[] }) {
   const seat = useSeatNamer()
-  const viewer = usePlay((state) => state.seat)
+  const viewer = useViewerSeat()
   const objects = usePlay((state) => state.objectsById)
   const bundles = drawn.filter((entry) => entry.count !== undefined)
   const layer = useRef<HTMLDivElement>(null)

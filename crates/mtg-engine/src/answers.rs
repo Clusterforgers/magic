@@ -383,8 +383,14 @@ pub(crate) fn handle(
         (kind, Answer::Undo) => undo(pending.is_some(), kind),
         (kind, Answer::Back(n)) => {
             let announces = pending.is_some_and(|pending| pending.player == player);
+            let made = || crate::resolve::piles_made(state, decision).unwrap_or_default();
             if announces && kind.can_undo() {
                 Ok(Outcome::StepBack(n))
+            } else if pending.is_none() && made().iter().any(|step| step.back == Some(n)) {
+                Ok(Outcome::Events(vec![Event::PilesReopened {
+                    player,
+                    stand: n,
+                }]))
             } else {
                 Err(IllegalAnswer::NotOffered("a step back").into())
             }

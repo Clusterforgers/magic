@@ -1074,6 +1074,13 @@ pub enum Event {
         /// The spell or ability.
         object: ObjectId,
     },
+    /// A player who separates objects into piles goes back to an earlier pile: the step keeps its first answers alone.
+    PilesReopened {
+        /// Who separates.
+        player: PlayerId,
+        /// How many answers of the step stand.
+        stand: u32,
+    },
     /// A permanent keeps a value its ability chose as its own choice, public ("II — Choose a card name.").
     R111ChoiceKept {
         /// The permanent.
@@ -2199,6 +2206,7 @@ impl Event {
             | Event::DelayedTriggerExpired { .. }
             | Event::ResolutionBegan { .. }
             | Event::ChoiceMade { .. }
+            | Event::PilesReopened { .. }
             | Event::OptionTaken { .. }
             | Event::StepDone { .. }
             | Event::R115Continued { .. }

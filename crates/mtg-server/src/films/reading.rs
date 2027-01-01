@@ -37,6 +37,7 @@ fn explains(event: &Event) -> bool {
             | Event::AbilityPutOnStack(_)
             | Event::ResolutionBegan { .. }
             | Event::ChoiceMade { .. }
+            | Event::PilesReopened { .. }
             | Event::StepDone { .. }
             | Event::ConditionsFailed { .. }
             | Event::ResolutionEnded { .. }

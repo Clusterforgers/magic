@@ -1,5 +1,6 @@
 // The marks of the table and the scenes that show them, for the paint audit (`paintAudit.ts`, `paint-marks.spec.ts`).
 import type { Page, Route } from '@playwright/test'
+import { cardPicture } from '../vite.pictures'
 import type { Mark, Side } from './paintAudit'
 
 /** A card of the table, not a chip of the stack. */
@@ -241,33 +242,6 @@ export const MARKS = {
 
 /** The name of a mark in `MARKS`. */
 export type MarkName = keyof typeof MARKS
-
-/**
- * The picture of a card as a printed one is built: a black border, a light name line, art that is bright on one card
- * and dark on the next, a light text box and a stat box. The cloud holds no real pictures and the audit needs none.
- */
-export function cardPicture(seed: string): string {
-  let hash = 7
-  for (const letter of seed) hash = (hash * 31 + letter.charCodeAt(0)) % 9973
-  const hue = (hash * 47) % 360
-  const light = [22, 48, 78, 92][hash % 4] ?? 48
-  const frame = `hsl(${hue} 35% ${hash % 3 === 0 ? 24 : 62}%)`
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="488" height="680" viewBox="0 0 488 680">` +
-    `<rect width="488" height="680" rx="24" fill="#111"/><rect x="18" y="18" width="452" height="620" rx="14" fill="${frame}"/>` +
-    `<rect x="30" y="30" width="428" height="44" rx="10" fill="hsl(${hue} 30% 85%)"/><rect x="42" y="42" width="190" height="20" fill="#222"/>` +
-    `<circle cx="430" cy="52" r="15" fill="hsl(${hue} 60% 45%)"/><circle cx="396" cy="52" r="15" fill="#bbb"/>` +
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 60% ${light}%)"/>` +
-    `<stop offset="1" stop-color="hsl(${(hue + 70) % 360} 55% ${Math.max(10, light - 25)}%)"/></linearGradient></defs>` +
-    `<rect x="36" y="80" width="416" height="306" fill="url(#g)"/><circle cx="250" cy="235" r="95" fill="hsl(${(hue + 180) % 360} 50% ${100 - light}%)"/>` +
-    `<rect x="30" y="392" width="428" height="40" rx="8" fill="hsl(${hue} 30% 85%)"/><rect x="42" y="403" width="230" height="17" fill="#333"/>` +
-    `<rect x="36" y="438" width="416" height="188" fill="hsl(${hue} 25% 90%)"/>` +
-    [455, 480, 505, 530]
-      .map((y) => `<rect x="50" y="${y}" width="${330 + (y % 60)}" height="11" fill="#444"/>`)
-      .join('') +
-    `<rect x="372" y="606" width="86" height="42" rx="10" fill="hsl(${hue} 25% 82%)"/><rect x="392" y="618" width="46" height="18" fill="#222"/></svg>`
-  )
-}
 
 /** Answers the page's requests for cards and pictures, so `cards=real` draws pictures without a server. */
 export async function withPictures(page: Page): Promise<void> {

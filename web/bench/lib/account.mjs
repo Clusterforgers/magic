@@ -30,6 +30,17 @@ const FILM = (() => {
   }
 })()
 
+/** A Delves run of three heroes at two of its stops, and what the page knows of its world. */
+const DELVE = JSON.parse(readFileSync(path.join(import.meta.dirname, 'delve.json'), 'utf8'))
+
+/** The run `view` after the first hero's answer: a vote stands on its room, and what was offered is gone. */
+function delved(view, action) {
+  const next = structuredClone(view)
+  if (action.kind === 'vote') next.run.votes[0] = action.node
+  else next.run.heroes[0].offers = []
+  return next
+}
+
 const NOW = Date.now()
 const ago = (days) => new Date(NOW - days * 86_400_000).toISOString().replace(/\.\d+/, '')
 const id = (name) => `oracle-${name.toLowerCase().replace(/\W+/g, '-')}`
@@ -283,6 +294,7 @@ export function account({ signedIn: atFirst = true, left = 'lobby' } = {}) {
   const views = new Map([['d1', viewOf(decks[0], BURN)]])
   const games = GAMES.map((game) => (game.status === 'lobby' ? { ...game, status: left } : game))
   const said = []
+  const runs = structuredClone(DELVE.views)
   const guest = [401, { error: 'unauthenticated', message: 'sign in first' }]
   return {
     answer(method, path, body, query = new URLSearchParams()) {
@@ -314,6 +326,12 @@ export function account({ signedIn: atFirst = true, left = 'lobby' } = {}) {
         return [method === 'POST' ? 201 : 200, { left_today: 5 - said.length, closed: false, items: said }]
       }
       if (path === '/api/me/games') return [200, { games }]
+      if (path === '/api/delves/content') return [200, DELVE.content]
+      const run = /^\/api\/delves\/([a-z]+)(\/act)?$/.exec(path)
+      if (run !== null && runs[run[1]] !== undefined) {
+        if (run[2] !== undefined) runs[run[1]] = delved(runs[run[1]], body)
+        return [200, runs[run[1]]]
+      }
       if (path.endsWith('/play-on'))
         return [200, method === 'POST' ? { game: 'on1', seat: 0, here: [], started: false } : PLAY_ON]
       if (path.endsWith('/replay')) return [200, FILM.replay]

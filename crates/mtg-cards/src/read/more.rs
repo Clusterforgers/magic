@@ -1000,8 +1000,12 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
             if *new_targets {
                 text += " and may choose new targets for the copy";
             }
-            for change in except {
-                let _ = write!(text, ", except it {}", parts::modification(ctx, change));
+            if !except.is_empty() {
+                let changes: Vec<String> = except
+                    .iter()
+                    .map(|change| parts::modification(ctx, change))
+                    .collect();
+                let _ = write!(text, ", except it {}", changes.join(" and "));
             }
             text
         }

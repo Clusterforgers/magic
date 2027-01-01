@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
-import { usePlay } from '@/features/game/gameContext'
 import type { CombatForecast, ObjectId } from '@/protocol/generated'
-import { useSeatNamer } from '../names'
+import { useSeatNamer, useViewerSeat } from '../names'
 import { uniqueNames } from '../prompt/combatText'
 import { useObjects } from '../prompt/useCombatNames'
 import type { ForecastNames } from './forecastText'
@@ -24,7 +23,7 @@ export function cardsOf(forecast: CombatForecast | null): ObjectId[] {
  */
 export function useForecastNames(forecast: CombatForecast | null): ForecastNames {
   const seatName = useSeatNamer()
-  const viewer = usePlay((state) => state.seat)
+  const viewer = useViewerSeat()
   const ids = useMemo(() => cardsOf(forecast), [forecast])
   const objects = useObjects(ids)
   return useMemo(() => {

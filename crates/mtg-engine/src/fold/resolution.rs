@@ -95,6 +95,12 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                 .push((*player, choice.clone()));
             Ok(())
         }
+        Event::PilesReopened { stand, .. } => {
+            resolving_mut(state)?
+                .journal
+                .truncate(usize::try_from(*stand).unwrap_or(usize::MAX));
+            Ok(())
+        }
         Event::StepDone {
             position,
             bound,

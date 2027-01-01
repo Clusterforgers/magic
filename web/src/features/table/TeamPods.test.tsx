@@ -38,6 +38,8 @@ describe('pods at a table with teams', () => {
     expect([0, 1, 2, 3].map((seat) => root(seat).dataset.team)).toEqual(['0', '0', '1', '1'])
     expect([0, 1, 2, 3].map(shared)).toEqual(['team', 'teammate', 'team', 'teammate'])
     expect(root(1).querySelector('[data-slot="life"]')).toHaveTextContent(/shared/)
+    // On a low window the word goes, so the name beside it stays whole.
+    expect(must(root(1).querySelector('[data-slot="life"] [aria-hidden]'))).toHaveClass('low:hidden')
     expect(root(0).querySelector('[data-slot="life"]')).not.toHaveTextContent(/^shared/)
     expect(root(2).querySelector('[data-slot="life"]')).toHaveTextContent(/Team life, shared with/)
   })

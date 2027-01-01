@@ -374,6 +374,7 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
   - an answer of another seat (an assist, an opponent's choice).
 - The mana an ability activated for the payment added stays.
 - `Engine::announced_steps(seat)` lists the seat's own answers, `back` left out where there is no way back, and is empty for every other seat.
+- The piles a player makes while a spell or ability resolves are steps too (`StepChoice::Pile`, `r112_piles::made`): a separator of three or more piles goes back with `Back(n)` to the first `n` piles, since nothing hidden is shown between them. `Event::PilesReopened` takes the later answers out of the journal of the resolution, and the step runs again from there.
 
 ## Replacement
 

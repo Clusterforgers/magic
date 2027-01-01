@@ -1,10 +1,18 @@
-// Goal: the game mode of the create form fits the seats to the mode (Two-Headed Giant takes 4, Teams an even count from 4, Free-for-all keeps them), refuses a count the mode cannot play, and sends the engine's default teams in the house rules, in both formats and with or without a link per seat.
+// Goal: the game mode of the create form fits the seats to the mode (Two-Headed Giant takes 4, Teams an even count from 4, Free-for-all keeps them), refuses a count the mode cannot play, and sends the engine's default teams in the house rules, in both formats and with or without a link per seat; in Two-Headed Giant the creator's other head is a friend while a bot can sit across.
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { DECKS } from '@/test-utils/decks'
 import { chooseSeatLinks, openCreateForm, typeSeats } from '@/test-utils/createForm'
 import type { GameMode } from '@/lib/teams'
-import { chooseFormat, chooseMode, defaultDraft, modeProblem, resizeSeats, toRequest } from './form'
+import {
+  chooseBots,
+  chooseFormat,
+  chooseMode,
+  defaultDraft,
+  modeProblem,
+  resizeSeats,
+  toRequest,
+} from './form'
 
 describe('the mode in the form model', () => {
   it.each<[GameMode, number, number]>([
@@ -41,6 +49,16 @@ describe('the mode in the form model', () => {
     const request = toRequest(draft)
     if (seats === undefined) expect(request).not.toHaveProperty('house_rules')
     else expect(request.house_rules?.teams).toEqual({ mode, seats })
+  })
+
+  it.each<[GameMode, number, number[]]>([
+    ['two_headed_giant', 1, [0, 1, 0, 1]],
+    ['two_headed_giant', 2, [0, 1, 1, 0]],
+    ['two_headed_giant', 3, [0, 1, 1, 0]],
+    ['teams', 2, [0, 1, 0, 1]],
+  ])('%s with %i bots after the creator sends the teams %j', (mode, bots, seats) => {
+    const draft = chooseBots(chooseMode(defaultDraft(DECKS), DECKS, mode), bots)
+    expect(toRequest(draft).house_rules?.teams).toEqual({ mode, seats })
   })
 
   it('keeps the seats of a team mode when the format changes', () => {

@@ -30,6 +30,18 @@ describe('momentText', () => {
   it.each<[Partial<ReplayMoment>, string]>([
     [{ against: 0, amount: 47, card: 'Craterhoof Behemoth' }, 'Bo’s Craterhoof Behemoth hits Ada for 47'],
     [{ against: 0, amount: 9 }, 'Bo hits Ada for 9'],
+    [
+      { against: 0, amount: 6, card: 'Goblin Piker', others: true },
+      'Bo’s Goblin Piker and others hit Ada for 6',
+    ],
+    [
+      { kind: 'Knockout', against: 0, amount: 6, card: 'Goblin Piker', others: true },
+      'Bo’s Goblin Piker and others knock out Ada',
+    ],
+    [
+      { kind: 'End', amount: 6, card: 'Goblin Piker', others: true },
+      'Bo wins with Goblin Piker and others for 6',
+    ],
     [{ amount: 30, card: 'Gary, the Grey // Gary' }, 'Bo’s Gary hits the table for 30'],
     [{ kind: 'CloseCall', seat: 2, amount: 1 }, 'Cy lives at 1'],
     [{ kind: 'Comeback', amount: 2 }, 'Bo is back from 2 life'],

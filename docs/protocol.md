@@ -213,6 +213,7 @@ What a player reads before choosing: what X can still be, what each choice costs
 - A cost's picks are asked before targets (an X counted from targets after), so `TargetOptions.paid` and `CardsOptions.targeted` can mark what the other took. Both only inform.
 - `Answer::Undo` backs out at any question with `can_cancel` (`DecisionKind::can_undo`); `ChooseOption` and `ChooseCards` of a cost have only it. Elsewhere it is refused (`NotOffered`).
 - `Answer::Back(n)` goes back to a step of the announcement: its first `n` answers stand and the next question comes as a new `Decision`, with nothing else sent to anyone ([engine.md](engine.md), Announcement).
+- The same answer goes back to an earlier pile of a player who separates cards into piles; `AskingView.steps` has the piles made.
 - `Decision.asking.steps` lists what the seat answered so far, in order, as `AnnouncedStep {back?, chose}` (`StepChoice`). A press on a step sends its `back`; a step without one has no way back. An answer another seat gave is no step.
 - `PayOptions.can_cancel` allows `PayChoice::Cancel`; `PayChoice::Complete(Payment)` sends a partial payment for the engine to finish; a rejected answer leaves the decision pending.
 - `PayOptions.proposal` is the payment the game would make (`mana::propose`, present while `auto_available`), laid out from the start to confirm or change. `PayOptions.ability` names the ability paid for.

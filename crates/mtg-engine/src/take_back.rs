@@ -393,6 +393,7 @@ pub(crate) fn class(event: &Event, player: PlayerId) -> Option<TakeBackRefusal> 
         | Event::DelayedTriggerCreated(_)
         | Event::DelayedTriggerExpired { .. }
         | Event::ChoiceMade { .. }
+        | Event::PilesReopened { .. }
         | Event::OptionTaken { .. }
         | Event::AbilityLeftToTable(_)
         | Event::ByHandDue(_)

@@ -18,10 +18,9 @@ import { DevTurnChange } from './DevTurnChange'
 import { devDeckLists, devSeenCards } from './deckListScene'
 import { doingApi, doingDetail } from './doingCards'
 import { fixtureGame } from './devGame'
-import { FIXTURE_MARKER, buildFixture } from './fixture'
-import { FRONT_OF, SHOWCASE_NAMES, fetchRealIds } from './realCards'
-import type { RealIds } from './realCards'
-import { printedDetail, STATES_BASE_PERMANENTS, withStates } from './states'
+import { FIXTURE_MARKER } from './fixture'
+import { REAL_IDS } from './realCards'
+import { printedDetail } from './states'
 import { roomDetail, roomsApi } from './roomsScene'
 import { revealApi } from './momentScene'
 import { parseStopSpec } from './stopSpec'
@@ -32,31 +31,6 @@ import { holdTipStore } from '../holdTip'
 import { tourStore } from '../tour/tourStore'
 import { TOUR } from '../tour/tourSteps'
 import { setSideFolded } from '../sideFold'
-
-/** The oracle ids of the fixture's cards from the server (`?cards=real`), read once; none until they arrive. */
-function useRealIds(
-  on: boolean,
-  seats: number,
-  hand: number | undefined,
-  states: boolean,
-): RealIds | undefined {
-  const [ids, setIds] = useState<RealIds | undefined>(undefined)
-  useEffect(() => {
-    if (!on) return
-    let live = true
-    const table = states
-      ? withStates(buildFixture({ seats, hand, permanents: STATES_BASE_PERMANENTS }))
-      : buildFixture({ seats, hand })
-    const names = table.view.objects.map((object) => object.name)
-    void fetchRealIds(cardsApi, [...names, ...SHOWCASE_NAMES, ...Object.values(FRONT_OF)]).then((found) => {
-      if (live) setIds(found)
-    })
-    return () => {
-      live = false
-    }
-  }, [on, seats, hand, states])
-  return on ? ids : undefined
-}
 
 /** Opens the tour at a step (`?tour=`) and the lexicon at a search (`?lexicon=`) once the table is up. */
 function useDevHelp(tour: string | undefined, lexicon: string | undefined): void {
@@ -151,7 +125,7 @@ export function DevTableRoute() {
     if (side !== undefined) setSideFolded(side === 'folded')
     return side
   })
-  const real = useRealIds(cards === 'real', seats, hand, states === true)
+  const real = cards === 'real' ? REAL_IDS : undefined
   const game = useMemo(() => {
     // The state cards compare with printed numbers that come from the fixture, unless real cards bring their own.
     if (states === true) setDetailFetcher(cards === 'real' ? (id) => cardsApi.get(id) : printedDetail)

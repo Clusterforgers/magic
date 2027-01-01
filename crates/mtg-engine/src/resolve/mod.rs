@@ -63,8 +63,9 @@ pub(crate) use inline::{
 pub use left::LeftToTable;
 pub(crate) use left::{given_up, spell_given_up, trigger_given_up};
 pub use meant::{Meant, meant, meant_ahead};
-pub(crate) use prim::{first_step_done, lower};
+pub(crate) use prim::{first_step_done, lower, piles_made};
 pub use prim::{may_words, option_words};
+pub(crate) use tree::effect_at;
 pub use value::{Bindings, ResolveError, Scope};
 pub(crate) use value::{CastTargets, Judging, R5520_PAID, zone_kind};
 

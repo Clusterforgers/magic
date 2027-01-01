@@ -68,7 +68,11 @@ function DeckCard({
         )}
       >
         <span className="relative block">
-          <CommanderArt cards={entry.commanders} colours={lettersOf(entry)} className="aspect-[2/1] w-full" />
+          <CommanderArt
+            cards={entry.commanders}
+            colours={lettersOf(entry)}
+            className="aspect-[2/1] w-full low:aspect-[4/1]"
+          />
           {picked ? (
             <span className="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-primary text-on-primary shadow-e2">
               <CheckIcon aria-hidden="true" className="size-4" />
@@ -110,7 +114,7 @@ export function DeckPreview({ entry }: { entry: DeckEntry | undefined }) {
       <CommanderArt
         cards={entry.commanders}
         colours={lettersOf(entry)}
-        className="aspect-[3/1] w-full lg:aspect-[4/3]"
+        className="aspect-[4/3] w-full low:aspect-[3/1]"
         label={entry.commanderNames.length > 0 ? `Art of ${entry.commanderNames.join(' and ')}` : undefined}
       />
       <figcaption className="grid gap-2 p-4">
@@ -130,6 +134,10 @@ export function DeckPreview({ entry }: { entry: DeckEntry | undefined }) {
     </figure>
   )
 }
+
+/** The dialog a picker stands in: wide, and on a low window all but as high as it, without the line under its title. */
+export const PICKER_DIALOG =
+  'max-w-6xl p-4 sm:p-6 low:max-h-[97dvh] low:gap-2 low:pt-3 low:[&>[data-slot=dialog-description]]:sr-only'
 
 /** The picker's body; the lobby puts it in a dialog. `entries` is null while the lists load. */
 export function DeckPicker({
@@ -186,7 +194,7 @@ export function DeckPicker({
     onTake(id)
   }
   return (
-    <div className="grid min-h-0 gap-4" data-slot="deck-picker">
+    <div className="grid min-h-0 gap-4 low:gap-2" data-slot="deck-picker">
       <RandomDeckChoice
         signedIn
         groups={groups}
@@ -285,14 +293,16 @@ export function DeckPicker({
             })
           )}
         </div>
-        <aside
-          aria-label="Picked deck"
-          className="order-first hidden sm:block lg:sticky lg:top-0 lg:order-none lg:self-start"
-        >
+        {/* Beside the decks or not at all: over them it would push every deck below the fold, and the picked one is marked. */}
+        <aside aria-label="Picked deck" className="hidden lg:sticky lg:top-0 lg:block lg:self-start">
           <DeckPreview entry={pickedEntry} />
         </aside>
       </div>
-      <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t bg-popover pt-3">
+      {/* Down to the dialog's edge, over its padding, so no deck shows below the buttons. */}
+      <div
+        data-slot="picker-answers"
+        className="sticky -bottom-4 -mx-4 -mb-4 flex flex-wrap justify-end gap-2 border-t bg-popover px-4 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 low:py-2"
+      >
         <Button type="button" variant="ghost" onClick={onCancel}>
           Cancel
         </Button>

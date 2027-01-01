@@ -1737,6 +1737,7 @@ function describePublic(event: Event, n: EventNames, context?: EventContext): Lo
   if ('StepAdded' in event)
     return line(`An additional ${STEP_LABEL[event.StepAdded.step].toLowerCase()} follows this step`)
   if ('StepBegan' in event) return quiet(`${STEP_LABEL[event.StepBegan.step]} begins`)
+  if ('PilesReopened' in event) return quiet(`${n.seat(event.PilesReopened.player)} makes a pile again`)
   if ('AnnouncementRewound' in event) {
     const { player, object, reason, activated } = event.AnnouncementRewound
     const verb = activated === true ? 'activate' : 'play'

@@ -171,6 +171,8 @@ export interface ResultView {
   chips: Chip[]
   /** One line per gamble: "Won the 60% gamble". */
   rolls: string[]
+  /** An answer to a scene that changed nothing; a card or relic taken says itself what it did. */
+  nothing: boolean
 }
 
 /** The panel's rows from the run's results: the viewer's own first, then the others' in the order they answered. */
@@ -187,6 +189,7 @@ export function resultViews(
       who: mine ? 'You' : (heroes[result.hero]?.name ?? 'A hero'),
       what: result.what,
       chips: result.outcomes.flatMap((o) => chipOf(o, heroes[result.hero]?.deck?.commanders[0]?.name) ?? []),
+      nothing: result.what.startsWith('chose ') && result.outcomes.length + result.rolls.length === 0,
       rolls: result.rolls.map((r) => `${r.won ? 'Won' : 'Lost'} the ${r.odds}% gamble`),
     }
   })

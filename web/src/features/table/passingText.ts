@@ -36,6 +36,7 @@ export function usePassing(): boolean {
     return (
       !replay &&
       view?.stage === 'Turns' &&
+      view.spectator !== true &&
       seat !== null &&
       priority !== null &&
       priorityHolders(priority).includes(seat) &&

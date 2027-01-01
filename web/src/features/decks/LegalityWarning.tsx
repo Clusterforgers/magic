@@ -12,6 +12,8 @@ interface LegalityWarningProps {
   issues: readonly Pick<Issue, 'code'>[] | number
   /** The sentences listed under the title, where there is room; none for a one-line warning. */
   lines?: readonly { key: string; text: string }[]
+  /** The issues scroll in three lines of their own beside other things on a wide page, which keep their room. */
+  low?: boolean
   /** The `data-slot` the warning carries, for pages that look for it. */
   slot?: string
   /** Words after the title, such as " (as saved)". */
@@ -23,7 +25,15 @@ interface LegalityWarningProps {
  * A deck that breaks its format's rules, as a warning: an icon and "Not legal in Commander: 2 banned cards", then that it
  * can still be played and, where there is room, each issue. Never colour alone, never a refusal.
  */
-export function LegalityWarning({ format, issues, lines, aside, slot, className }: LegalityWarningProps) {
+export function LegalityWarning({
+  format,
+  issues,
+  lines,
+  low = false,
+  aside,
+  slot,
+  className,
+}: LegalityWarningProps) {
   const id = useId()
   return (
     <section
@@ -40,7 +50,14 @@ export function LegalityWarning({ format, issues, lines, aside, slot, className 
       </p>
       <p className="pl-6 text-foreground">{STILL_PLAYS}</p>
       {lines === undefined || lines.length === 0 ? null : (
-        <ul aria-label="Legality issues" className="grid list-disc gap-1 pl-12 text-foreground">
+        <ul
+          aria-label="Legality issues"
+          tabIndex={low ? 0 : undefined}
+          className={cn(
+            'grid list-disc gap-1 pl-12 text-foreground',
+            low && 'min-[1000px]:max-h-18 min-[1000px]:overflow-y-auto',
+          )}
+        >
           {lines.map((line) => (
             <li key={line.key}>{line.text}</li>
           ))}

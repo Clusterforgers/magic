@@ -42,12 +42,15 @@ export const spread = (names = []) =>
     return Array.from({ length: Number(count ?? 1) }, () => name)
   })
 
+/** The players of a table whose flow names none, by seat. */
+const NAMES = ['You', 'Bo', 'Cy', 'Di', 'Eli', 'Fay']
+
 const permanent = (one) => (typeof one === 'string' ? { card: one } : one)
 
 /** The body `POST /table` takes for a flow's `table` (`flows/table.mjs`). */
 export function order(table) {
   const seats = table.seats.map((seat, index) => ({
-    name: seat.name ?? ['You', 'Bo', 'Cy', 'Di'][index],
+    name: seat.name ?? NAMES[index],
     ...(seat.life === undefined ? {} : { life: seat.life }),
     hand: spread(seat.hand),
     battlefield: spread(seat.battlefield).map(permanent),
@@ -313,11 +316,7 @@ export async function seatGame(servers, flow) {
   const socketOf = (seat) => `${servers.server.replace('http', 'ws')}/ws/${game}/${tokens[seat]}`
   const across = tokens.slice(1).map((_, index) => {
     const seat = index + 1
-    return new Seat(
-      socketOf(seat),
-      flow.table.seats[seat].name ?? ['Bo', 'Cy', 'Di'][index],
-      flow.across?.[seat],
-    )
+    return new Seat(socketOf(seat), flow.table.seats[seat].name ?? NAMES[seat], flow.across?.[seat])
   })
   // The player's own seat readies here and plays the flow's lead, if it has one; the page takes it from there.
   const mine = new Seat(socketOf(0), 'You', flow.lead?.lines, flow.lead?.until)

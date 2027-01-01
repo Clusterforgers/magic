@@ -183,8 +183,13 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
     }
   }, [game, first, session])
 
+  // One step forward plays what happened; anything further is another place in the film, whose way there does not play.
+  const drawn = useRef({ at, seat, jumps: 0 })
   useEffect(() => {
     if (cursor === null) return
+    const before = drawn.current
+    const jumps = before.seat === seat && at === before.at + 1 ? before.jumps : before.jumps + 1
+    drawn.current = { at, seat, jumps }
     const frame = cursor(at)
     store.setState({
       ...initialPlayState(),
@@ -195,6 +200,7 @@ export function ReplayTable({ game, first, head, fetch, options, start, place, o
       objectsById: indexById(frame.view.objects),
       seq: frame.seq,
       log: frame.log,
+      snapshots: jumps,
       phase: 'playing',
     })
   }, [cursor, at, seat, first, store])

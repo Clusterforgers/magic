@@ -6,9 +6,10 @@
 //! Celestial Toymaker hands its controller the pile the defending player chose and costs each opponent 2 life at the
 //! end step for each spell or ability that grouped cards into piles this turn; Raging River lets only fliers and the
 //! pile with the chosen label block each attacker; Ferris Wheel holds a creature out until a visit roll of 3 or less and
-//! never takes it again. Each log replays.
+//! never takes it again. A separator goes back to an earlier pile of their own and no further. Each log replays.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use mtg_engine::StepChoice;
 use mtg_engine::characteristics::characteristics;
 use mtg_engine::choose::{CardsChoice, NumberChoice, OptionChoice, YesNoChoice};
 use mtg_engine::decision::{Answer, Decision, DecisionKind};
@@ -282,6 +283,106 @@ fn r112_whims_of_the_fates_sacrifices_one_pile_each(
         assert_eq!(left, 2, "seat {seat} sacrificed one pile of one creature");
     }
     replays(&scenario, &driver);
+}
+
+/// The piles the asked player made so far, each with its way back.
+fn made(driver: &Driver) -> Vec<(Option<u32>, String, usize)> {
+    let asked = driver.decision().unwrap().player;
+    driver
+        .engine()
+        .announced_steps(asked)
+        .into_iter()
+        .map(|step| match step.chose {
+            StepChoice::Pile { name, cards } => (step.back, name, cards.len()),
+            other => panic!("not a pile: {other:?}"),
+        })
+        .collect()
+}
+
+#[rstest]
+fn ui91c_a_separator_goes_back_to_an_earlier_pile_of_their_own(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(0, 1, 2)] first: usize,
+) {
+    let mut scenario = Scenario::new(seats)
+        .hand(0, [card("Whims of the Fates").unwrap()])
+        .battlefield(0, lands(6, mountain));
+    for seat in 1..seats {
+        scenario = scenario.battlefield(
+            seat,
+            ["A", "B", "C", "D"].map(|name| ready(free_creature(&format!("{name}{seat}"), 1, 1))),
+        );
+    }
+    let mut driver = Driver::from_scenario(scenario.clone()).unwrap();
+    cast(&mut driver, "Whims of the Fates");
+    let mut reopened = Vec::new();
+    settle(&mut driver, |driver, decision| {
+        let DecisionKind::ChooseCards(options) = &decision.kind else {
+            return None;
+        };
+        let steps = made(driver);
+        let seat = decision.player.index();
+        let mine = driver
+            .state()
+            .zone(Zone::Battlefield)
+            .iter()
+            .filter(|id| driver.state().object(**id).unwrap().controller() == decision.player)
+            .count();
+        assert!(steps.len() <= 1, "only the piles of the player asked");
+        let Some((back, name, count)) = steps.first().cloned() else {
+            assert_eq!(
+                options.from.len(),
+                mine,
+                "the first pile is asked of everything"
+            );
+            let take = if reopened.contains(&seat) { 1 } else { first };
+            return Some(Answer::ChooseCards(CardsChoice(
+                options.from[..take].to_vec(),
+            )));
+        };
+        assert_eq!(name, "first");
+        assert_eq!(options.from.len(), mine - count);
+        let back = back.expect("nothing hidden was shown since");
+        for other in [back + 1, back + 7] {
+            assert!(
+                driver.engine().clone().apply(Answer::Back(other)).is_err(),
+                "only to a pile made"
+            );
+        }
+        if back > 0 {
+            assert!(
+                driver
+                    .engine()
+                    .clone()
+                    .apply(Answer::Back(back - 1))
+                    .is_err(),
+                "never into another player's piles"
+            );
+        }
+        if reopened.contains(&seat) {
+            assert_eq!(count, 1, "the pile made again stands");
+            return None;
+        }
+        reopened.push(seat);
+        Some(Answer::Back(back))
+    });
+    assert_eq!(reopened, (0..seats).collect::<Vec<_>>());
+    replays(&scenario, &driver);
+}
+
+#[rstest]
+fn ui91c_another_choice_of_cards_has_no_way_back(#[values(2, 3)] seats: usize) {
+    let scenario = Scenario::new(seats)
+        .hand(0, [card("Whims of the Fates").unwrap()])
+        .battlefield(0, lands(6, mountain));
+    let mut driver = Driver::from_scenario(scenario).unwrap();
+    cast(&mut driver, "Whims of the Fates");
+    settle(&mut driver, |driver, decision| {
+        if matches!(decision.kind, DecisionKind::ChooseCards(_)) && made(driver).is_empty() {
+            assert!(driver.engine().clone().apply(Answer::Back(0)).is_err());
+        }
+        None
+    });
 }
 
 #[rstest]

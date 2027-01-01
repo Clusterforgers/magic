@@ -1,4 +1,4 @@
-//! Goal: what a seat answers and takes back while it announces a spell is its own: in two games that differ only in the steps it took back, every other seat and a spectator are sent the same messages at the same moments, and nothing at all between the first question and the payment, whether the spell is cast or taken back; the log and the state end the same; the seat itself is told its steps, after a reconnect too; going back and answering again buys it no time; and another seat's step back is refused to that seat alone.
+//! Goal: what a seat answers and takes back while it announces a spell is its own: in two games that differ only in the steps it took back, every other seat and a spectator are sent the same messages at the same moments, and nothing at all between the first question and the payment, whether the spell is cast or taken back; the log and the state end the same; the seat itself is told its steps, after a reconnect too; going back and answering again buys it no time, in an announcement and among the piles an effect has it make; and another seat's step back is refused to that seat alone.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -7,13 +7,14 @@ use std::time::Duration;
 
 use common::{Tape, Taped, game_id, passive, roomy, seat, without_turn_time};
 use mtg_core::ids::PlayerId;
-use mtg_engine::choose::{NumberChoice, Target, TargetChoice};
+use mtg_engine::choose::{CardsChoice, NumberChoice, Target, TargetChoice};
 use mtg_engine::decision::{PayChoice, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_engine::{Answer, DecisionKind, Event, GameSetup, StepChoice};
 use mtg_protocol::{ClientMessage, DecisionName, FullControlMode, ServerMessage};
 use mtg_server::{Dwell, EventStore, GameConfig, GameHandle, MemoryStore, Pace, spawn_game_with};
-use mtg_testkit::cards::{giant, island};
+use mtg_testkit::cards::{giant, island, mountain};
+use mtg_testkit::corpus::card;
 use mtg_testkit::x_cards::stroke;
 use mtg_testkit::{Scenario, ready};
 use rstest::rstest;
@@ -24,6 +25,9 @@ const CASTER: usize = 1;
 
 /// The response clock of the table in milliseconds.
 const RESPONSE: u64 = 10_000;
+
+/// The clock of the active player at a table that sets one, in milliseconds.
+const ACTIVE: u64 = 20_000;
 
 /// The table paces of the server without a dwell.
 const PACE: Pace = Pace {
@@ -45,6 +49,17 @@ fn game(seats: usize) -> GameSetup {
         .fold(table, |table, n| table.library(n, vec![giant(); 30]))
         .hand(CASTER, [stroke().unwrap()])
         .battlefield(CASTER, vec![ready(island()); 5])
+        .setup()
+        .unwrap()
+}
+
+/// Seat 1 holds Whims of the Fates in its own main phase, can pay for it and has every permanent to separate.
+fn piles() -> GameSetup {
+    let table = Scenario::new(2).seed(7).at(2, CASTER, Step::Main1);
+    (0..2)
+        .fold(table, |table, n| table.library(n, vec![giant(); 30]))
+        .hand(CASTER, [card("Whims of the Fates").unwrap()])
+        .battlefield(CASTER, vec![ready(mountain()); 9])
         .setup()
         .unwrap()
 }
@@ -84,12 +99,13 @@ struct Table {
 
 impl Table {
     async fn announcing(seats: usize) -> Table {
+        Table::casting(seats, game(seats), PACE).await
+    }
+
+    async fn casting(seats: usize, game: GameSetup, pace: Pace) -> Table {
         let store = MemoryStore::new();
-        let config = GameConfig {
-            pace: PACE,
-            ..roomy()
-        };
-        let handle = spawn_game_with(game_id(1), game(seats), store.clone(), config).unwrap();
+        let config = GameConfig { pace, ..roomy() };
+        let handle = spawn_game_with(game_id(1), game, store.clone(), config).unwrap();
         let start = Instant::now();
         let mut tapes = Vec::new();
         for n in 0..seats {
@@ -318,6 +334,42 @@ async fn going_back_and_forth_ends_with_the_first_clock() {
         "priority",
         "the table took the cast back"
     );
+}
+
+#[tokio::test(start_paused = true)]
+async fn going_back_to_an_earlier_pile_runs_on_its_clock() {
+    // The caster is the active player, whose questions have a clock only at a table that sets one.
+    let active = Some(Duration::from_millis(ACTIVE));
+    let pace = Pace { active, ..PACE };
+    let table = Table::casting(2, piles(), pace).await;
+    table.perform(&[(1_000, Act::Pay)]).await;
+    let (_, priority) = table.tapes[CASTER].last_decision().unwrap();
+    table.answer(passive(&priority)).await;
+    let pile = |count: usize| {
+        let (_, decision) = table.tapes[CASTER].last_decision().unwrap();
+        let DecisionKind::ChooseCards(options) = decision.kind else {
+            panic!("no pile is asked: {}", decision.kind.name());
+        };
+        Answer::ChooseCards(CardsChoice(options.from[..count].to_vec()))
+    };
+    table.until(2_000).await;
+    let (kind, first, steps) = table.question();
+    assert_eq!((kind, steps), ("choose-cards", 0));
+    assert_eq!(first, Some(ACTIVE));
+    table.answer(pile(2)).await;
+    let (_, whole, steps) = table.question();
+    assert_eq!(steps, 1);
+    let whole = whole.unwrap();
+    for (at, answer, steps) in [(1, None, 0), (2, Some(3), 1), (3, None, 0), (4, Some(1), 1)] {
+        table.until(2_000 + at * 1_000).await;
+        table.answer(answer.map_or(Answer::Back(0), &pile)).await;
+        let left = Some(whole - at * 1_000);
+        assert_eq!(
+            table.question(),
+            ("choose-cards", left, steps),
+            "second {at}"
+        );
+    }
 }
 
 #[tokio::test(start_paused = true)]

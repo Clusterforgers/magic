@@ -1303,6 +1303,7 @@ pub(crate) fn leaves_alone(event: &Event) -> bool {
             | Event::StepDone { .. }
             | Event::R115Continued { .. }
             | Event::ChoiceMade { .. }
+            | Event::PilesReopened { .. }
             | Event::OptionTaken { .. }
             | Event::LoopOffered(_)
             | Event::LoopStopped { .. }

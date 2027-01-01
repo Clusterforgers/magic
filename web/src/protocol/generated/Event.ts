@@ -1020,7 +1020,15 @@ chosen: Chosen, } } | { "R112Grouped": {
 /**
  * The spell or ability.
  */
-object: ObjectId, } } | { "R111ChoiceKept": { 
+object: ObjectId, } } | { "PilesReopened": { 
+/**
+ * Who separates.
+ */
+player: PlayerId, 
+/**
+ * How many answers of the step stand.
+ */
+stand: number, } } | { "R111ChoiceKept": { 
 /**
  * The permanent.
  */

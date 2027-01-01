@@ -808,6 +808,9 @@ fn modification_typed(ctx: &Ctx, change: &Modification) -> String {
         Modification::LoseAbilitiesExceptMana => {
             "loses all abilities except mana abilities".to_owned()
         }
+        Modification::SetLoyalty(loyalty) => {
+            format!("has starting loyalty {}", phrase::amount(ctx, loyalty))
+        }
         Modification::CantAttack => "can't attack".to_owned(),
         Modification::CantBlock => "can't block".to_owned(),
         Modification::CantBeBlocked => "can't be blocked".to_owned(),

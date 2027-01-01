@@ -53,6 +53,7 @@ How to change a type a step is made of:
 
 - A reaction to the table ([chat.md](chat.md)) made while the game runs is kept with its place in the log, up to 500 a game; one in the lobby or after the end is not. The film tells each at the step the table showed then (`mtg_stats::stood_at`).
 - The replay shows them where they were made, drawn as at the table: those of every step walked past, those of the step alone after a jump, none on the way back, at most six at once. Who turned reactions off or muted somebody sees none of them here either.
+- A jump and a change of sides draw the table as it stands there: no flight, arrow or turn banner of the steps between (`snapshots` in `fx/batch.ts`).
 - A moment weighs 12 more for each other person who reacted from its first step to two steps after it, for three people at most; whose moment it is does not count. Presses do not count, only people.
 
 ## Play on
@@ -72,7 +73,7 @@ From a step of a replay its player opens a new game that begins there, against b
 ## Watching
 
 - Under the table stands the time line: the turns as bands in their players' colors, every life as a thin line, the moments as marks, one slider over all of it. A phone has it on top of its controls.
-- Beside the "Highlights" button stand the moments as sentences ("Bo's Craterhoof hits for 47", "Cy lives at 1") in the order they happened. A press plays one from a step before it began and stops on what happened.
+- Beside the "Highlights" button stand the moments as sentences ("Bo's Craterhoof hits for 47", "Bo’s Goblin Piker and others hit Ada for 6" where more than one card did it, "Cy lives at 1") in the order they happened. A press plays one from a step before it began and stops on what happened.
 - A phone keeps a whole moment in view beside "Play on": there "Highlights" is its sign alone, and the notes ("Rebuilt", "Ends early") are one sign that says all of them.
 - "Highlights" plays the moments alone, one after the other: 1.6 s to find one's way after a jump, 1.1 s a step, 3.2 s on what happened; moments that touch play as one, and the last one ends it. The speed (½ to 4) divides these as it does the 0.9 s of a plain step.
 - A pinned card's preview goes to the next step in which the card does something: the next line of the log that names it, taps and mana left out.

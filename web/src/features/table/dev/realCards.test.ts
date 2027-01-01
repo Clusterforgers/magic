@@ -1,32 +1,31 @@
-// Goal: `/dev/table?cards=real` identifies the fixture's cards by the exact names the card search answers (a double-faced card by its front), leaves tokens and abilities alone, and puts the showcase on the viewer's battlefield.
+// Goal: `/dev/table?cards=real` identifies the fixture's cards by the card fixtures' own ids at every number of seats, without a server (a double-faced card by its front), leaves tokens and abilities alone, and puts the showcase on the viewer's battlefield.
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { CardsApi } from '@/net/cards'
-import type { CardHit, CardSearchPage } from '@/protocol/generated'
 import { buildFixture } from './fixture'
-import { fetchRealIds, withRealCards } from './realCards'
+import { FRONT_OF, REAL_IDS, SHOWCASE_NAMES, withRealCards } from './realCards'
 
-const hit = (name: string, oracle_id: string): CardHit => ({ name, oracle_id }) as unknown as CardHit
+const CORPUS = path.resolve('../crates/mtg-cards/tests/fixtures/corpus')
 
-const api: CardsApi = {
-  search: ({ text }) =>
-    Promise.resolve({
-      cards: [
-        hit(`${text ?? ''} Jr.`, 'wrong'),
-        hit(
-          text === 'Delver of Secrets' ? 'Delver of Secrets // Insectile Aberration' : (text ?? ''),
-          `id:${text ?? ''}`,
-        ),
-      ],
-    } as unknown as CardSearchPage),
-  get: () => Promise.reject(new Error('unused')),
+/** The oracle id of the record of a card, or undefined where the corpus has none by that name. */
+function recorded(name: string): string | undefined {
+  const slug = name
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/['’,.!]|\p{Mn}/gu, '')
+    .replace(/[^a-z0-9]+/g, '_')
+  const file = path.join(CORPUS, `${slug}.json`)
+  if (!existsSync(file)) return undefined
+  const card = JSON.parse(readFileSync(file, 'utf8')) as { name: string; oracle_id: string }
+  return card.name.split(' // ')[0] === name ? card.oracle_id : undefined
 }
 
 describe('real cards for the dev table', () => {
-  it.each([
-    ['Grizzly Bears', 'id:Grizzly Bears'],
-    ['Delver of Secrets', 'id:Delver of Secrets'],
-  ])('finds %s', async (name, id) => {
-    expect(await fetchRealIds(api, [name, name])).toEqual({ [name]: id })
+  it.each([2, 4, 6])('knows every card of a table of %i that the corpus knows', (seats) => {
+    const names = buildFixture({ seats }).view.objects.map((object) => FRONT_OF[object.name] ?? object.name)
+    const known = [...new Set([...names, ...SHOWCASE_NAMES])].filter((name) => recorded(name) !== undefined)
+    expect(known.length).toBeGreaterThan(10)
+    for (const name of known) expect(REAL_IDS[name], name).toBe(recorded(name))
   })
 
   it('identifies the cards and adds the showcase to the battlefield', () => {

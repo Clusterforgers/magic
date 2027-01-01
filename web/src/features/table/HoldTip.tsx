@@ -1,6 +1,7 @@
 import { useContext, useEffect } from 'react'
 import { useStore } from 'zustand'
 import { usePlay } from '@/features/game/gameContext'
+import { playedSeat } from '@/play/store'
 import { holdTipStore, holdTipTold, tellHoldTip } from './holdTip'
 import { TableOptionsContext, TOUR_BY_DEFAULT } from './tableOptions'
 import { tourSeen, tourStore } from './tour/tourStore'
@@ -12,7 +13,7 @@ import { tourSeen, tourStore } from './tour/tourStore'
 export function HoldTip() {
   const told = useStore(holdTipStore, (state) => state.told)
   const touring = useStore(tourStore, (state) => state.step !== null)
-  const playing = usePlay((state) => state.seat !== null && state.view?.stage === 'Turns')
+  const playing = usePlay((state) => playedSeat(state) !== null && state.view?.stage === 'Turns')
   const auto = useContext(TableOptionsContext).tour ?? TOUR_BY_DEFAULT
   useEffect(() => {
     // A browser under automation is no new player; a mouse reads a card by resting on it.

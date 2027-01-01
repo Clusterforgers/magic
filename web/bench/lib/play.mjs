@@ -348,7 +348,22 @@ const readToTheEnd = (page) =>
     return panel.querySelector('[data-slot="preview-name"]')?.textContent ?? null
   })
 
+/** Takes the option `label` of the native list under `spot`, which the browser opens outside the page; false where there is none. */
+const takeOption = (page, spot, label) =>
+  page.evaluate(
+    ({ x, y, label }) => {
+      const list = document.elementFromPoint(x, y)?.closest('select')
+      const option = [...(list?.options ?? [])].find((one) => one.label === label)
+      if (option === undefined) return false
+      list.selectedIndex = option.index
+      list.dispatchEvent(new Event('change', { bubbles: true }))
+      return true
+    },
+    { ...spot, label },
+  )
+
 async function press(page, step, spot, size) {
+  if (step.text !== undefined && (await takeOption(page, spot, step.text))) return
   if (step.how !== undefined) return gesture(page, step.how, spot, size)
   if (size.touch) await page.touchscreen.tap(spot.x, spot.y)
   else await page.mouse.click(spot.x, spot.y)
@@ -428,7 +443,7 @@ async function restless(page) {
 const OWED = /^owed /
 
 /**
- * `css textarea << 4 Shock|20 Mountain` pastes the lines after the press; `field Name = Ada` types after the press; `pick Elf until button Confirm*` presses again while Confirm stays off, for
+ * `css textarea << 4 Shock|20 Mountain` pastes the lines after the press; `field Name = Ada` types after the press, and takes the entry Ada of a list; `pick Elf until button Confirm*` presses again while Confirm stays off, for
  * a version whose first press only shows the card. `rest hand Shock` brings the mouse over it, `hold` keeps the press
  * down until it counts as held, `owed` is a press only while the app asks for mana, `right` is the mouse's other button, `wheel` turns the wheel over it and `swipe` is a finger that scrolls it; everything else is one press.
  */

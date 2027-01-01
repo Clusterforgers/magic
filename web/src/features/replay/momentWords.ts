@@ -59,6 +59,9 @@ export function momentText(moment: ReplayMoment, names: MomentNames): string {
   const on = moment.on === null || moment.on === undefined ? null : shortCard(moment.on)
   // "Bo's Craterhoof Behemoth", or "Bo" where no one card did it.
   const doer = card === null ? who : `${who}’s ${card}`
+  const others = card !== null && moment.others === true
+  // The blow of an attack is the whole attack's: the card that did most of it is named first.
+  const attack = others ? `${doer} and others` : doer
   const amount = moment.amount ?? 0
   switch (moment.kind) {
     case 'End': {
@@ -66,14 +69,17 @@ export function momentText(moment: ReplayMoment, names: MomentNames): string {
       const winner = names.winner ?? who
       if (amount === 0) return `${winner} ${winner.includes(' and ') ? 'win' : 'wins'} the game`
       const team = winner !== who
-      const hit = card === null ? `a hit for ${amount}` : `${team ? doer : card} for ${amount}`
+      const hit =
+        card === null
+          ? `a hit for ${amount}`
+          : `${team ? doer : card}${others ? ' and others' : ''} for ${amount}`
       return `${winner} ${winner.includes(' and ') ? 'win' : 'wins'} with ${hit}`
     }
     case 'Knockout':
       if (whom === null) return `${who} is out of the game`
-      return `${doer} knocks out ${whom}`
+      return `${attack} ${others ? 'knock' : 'knocks'} out ${whom}`
     case 'BigHit':
-      return `${doer} hits ${whom ?? 'the table'} for ${amount}`
+      return `${attack} ${others ? 'hit' : 'hits'} ${whom ?? 'the table'} for ${amount}`
     case 'BoardWipe':
       return whom === null
         ? `${doer} sweeps the table: ${amount} gone`

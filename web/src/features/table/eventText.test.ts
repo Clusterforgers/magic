@@ -368,6 +368,7 @@ const PUBLIC: Record<VariantName<Event>, [Event, string]> = {
   StepAdded: [{ StepAdded: { step: 'Upkeep' } }, 'An additional upkeep follows this step'],
   StepBegan: [{ StepBegan: { step: 'DeclareAttackers' } }, 'Declare attackers begins'],
   NothingToDo: [{ NothingToDo: { player: 0, kind: 'Attack' } }, 'Ana has no possible attackers'],
+  PilesReopened: [{ PilesReopened: { player: 1, stand: 0 } }, 'Bo makes a pile again'],
   AnnouncementRewound: [
     { AnnouncementRewound: { player: 0, object: 3, reason: 'Mana' } },
     'Ana cannot play Forest: not enough mana',
