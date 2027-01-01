@@ -586,7 +586,7 @@ pub fn aim_worth(seen: &Seen<'_>, player: PlayerId, bodies: &[Body]) -> f64 {
 /// [`aim_worth`] of each of `players`; with the knob [`super::knobs::Knobs::winner_aim`] by the chances the model of who
 /// wins gives them.
 pub fn aim_worths(seen: &Seen<'_>, players: &[PlayerId], bodies: &[Body]) -> Vec<f64> {
-    if super::knobs::knobs().winner_aim > if looks_ahead() { 1.5 } else { 0.5 } {
+    if aims_by_the_model(seen, bodies) {
         let dangers = super::winner::dangers(seen, bodies);
         let of = |player: &PlayerId| {
             let danger = dangers.iter().find(|(of, _)| of == player);
@@ -596,6 +596,14 @@ pub fn aim_worths(seen: &Seen<'_>, players: &[PlayerId], bodies: &[Body]) -> Vec
     }
     let worth = |player: &PlayerId| read_worth(seen, *player, bodies);
     players.iter().map(worth).collect()
+}
+
+/// Whether the model of who wins says whom to go at: it tells a player who is about to win with a combo from the others.
+fn aims_by_the_model(seen: &Seen<'_>, bodies: &[Body]) -> bool {
+    let knobs = super::knobs::knobs();
+    let near = |player: &PlayerId| combo::near(seen, *player, bodies).chance() >= knobs.winner_from;
+    knobs.winner_aim > if looks_ahead() { 1.5 } else { 0.5 }
+        && (knobs.winner_from <= 0.0 || seen.opponents().iter().any(near))
 }
 
 /// [`aim_worth`] without the model.

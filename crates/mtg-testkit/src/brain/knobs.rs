@@ -84,6 +84,9 @@ pub struct Knobs {
     /// Who aims attacks and harm at a table of several opponents by the model's chances of each, in place of
     /// [`Knobs::aim`]: 0 no one, 1 a brain that does not search ahead, 2 every brain.
     pub winner_aim: f64,
+    /// How near an opponent has to be to a combo ([`super::combo::Near::chance`]) before [`Knobs::winner_aim`] counts; 0
+    /// at every table.
+    pub winner_from: f64,
 }
 
 /// Defines the rules and [`names_rule`], which knows the number of each.
@@ -429,6 +432,7 @@ impl Knobs {
         aim: 1.0,
         winner: 0.0,
         winner_aim: 1.0,
+        winner_from: 0.0,
     };
 
     /// The constants every brain plays with.
