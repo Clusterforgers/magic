@@ -9,19 +9,47 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    {
+                      "Type": "Creature"
+                    }
+                  ]
+                }
+              }
+            ],
             "effects": [
               {
                 "Continuous": {
-                  "affected": { "Target": 0 },
-                  "mods": [{ "ModifyPT": { "power": 2, "toughness": 0 } }],
+                  "affected": {
+                    "Target": 0
+                  },
+                  "mods": [
+                    {
+                      "ModifyPT": {
+                        "power": 2,
+                        "toughness": 0
+                      }
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

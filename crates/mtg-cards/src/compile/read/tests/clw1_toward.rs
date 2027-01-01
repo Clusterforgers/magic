@@ -62,7 +62,7 @@ use crate::compile::clw1_of_each_type;
     &[(r#",{"Bound":"exiled_again"}]"#, r#",{"Bound":"other"}]"#)],
 )]
 #[case::later_by_its_controller(
-    r#"{"Spell":{"targets":[{"what":{"Object":["Spell"]}}],"effects":[{"Counter":{"what":{"Target":0}}},{"Bind":{"what":{"ControllerOf":{"Target":0}},"as":"controller"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"ChooseValue":{"who":{"Bound":"controller"},"kind":{"Number":[0,2]},"as":"number2"}},{"Draw":{"who":{"Bound":"controller"},"count":{"ChosenAs":"number2"}}}]}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"Draw":{}}]}}]}}"#,
+    r#"{"Spell":{"targets":[{"what":{"Object":["Spell"]}}],"effects":[{"Counter":{"what":{"Target":0}}},{"Bind":{"what":{"ControllerOf":{"Target":0}},"as":"controller"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"later_turn":true,"effects":[{"ChooseValue":{"who":{"Bound":"controller"},"kind":{"Number":[0,2]},"as":"number2"}},{"Draw":{"who":{"Bound":"controller"},"count":{"ChosenAs":"number2"}}}]}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"later_turn":true,"effects":[{"Draw":{}}]}}]}}"#,
     "Counter target spell. Its controller may draw up to two cards at the beginning of the next turn's upkeep.\nYou draw a card at the beginning of the next turn's upkeep.",
     &[("Its controller", "Its owner"), ("Its controller", "You"), ("up to two", "up to three"), ("may draw up to two cards", "draws two cards"), ("the next turn's upkeep", "the next end step")],
     &[("[0,2]", "[0,3]"), ("[0,2]", "[1,2]"), (r#"{"ControllerOf":{"Target":0}}"#, r#"{"OwnerOf":{"Target":0}}"#), (r#"{"step":"Upkeep"}"#, r#"{"step":"Upkeep","whose":"You"}"#)],

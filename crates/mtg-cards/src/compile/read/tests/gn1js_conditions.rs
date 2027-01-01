@@ -42,7 +42,7 @@ const EVERFLAME: &str = r#"{"Activated":{"cost":"{R}","effects":[{"If":{"conditi
 const ORDEAL: &str = r#"{"Triggered":{"when":{"Attacks":{"what":[{"Is":"Attached"}]}},"effects":[{"PutCounters":{"on":"Triggering","counter":"+1/+1"}},{"If":{"condition":{"CountOf":{"subject":"Triggering","selector":[{"CounterCount":{"kind":"+1/+1","op":"Ge","to":3}}],"op":"Ge","right":1}},"then":[{"Sacrifice":{"filter":["This"]}}]}}]}}"#;
 
 /// Sphinx's Insight, as its draft words it.
-const INSIGHT: &str = r#"{"Spell":{"effects":[{"Draw":{"count":2}},{"If":{"condition":{"All":[{"CountOf":{"subject":"This","selector":[{"WasCast":{}}],"op":"Ge","right":1}},{"Any":[{"Step":"Main1"},{"Step":"Main2"}]},"YourTurn"]},"then":[{"GainLife":{"amount":2}}]}}]}}"#;
+const INSIGHT: &str = r#"{"Spell":{"effects":[{"Draw":{"count":2}},{"If":{"condition":{"All":[{"CountOf":{"subject":"This","selector":[{"WasCast":{"by":"You"}}],"op":"Ge","right":1}},{"Any":[{"Step":"Main1"},{"Step":"Main2"}]},"YourTurn"]},"then":[{"GainLife":{"amount":2}}]}}]}}"#;
 
 /// Feudkiller's Verdict, as its draft words it.
 const VERDICT: &str = r#"{"Spell":{"effects":[{"GainLife":{"amount":10}},{"If":{"condition":{"Compare":{"left":{"Life":"You"},"op":"Gt","right":{"LowestLife":"Opponents"}}},"then":[{"CreateToken":{"token":{"Custom":{"name":"Giant Warrior","colors":["White"],"types":["Creature"],"subtypes":["Giant","Warrior"],"power":5,"toughness":5}}}}]}}]}}"#;

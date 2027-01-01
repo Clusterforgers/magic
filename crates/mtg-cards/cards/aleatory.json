@@ -7,18 +7,41 @@
       "name": "Aleatory",
       "oracle_fingerprint": "3aeaecdad314d93f8bcfaa06b1f5b6ee",
       "abilities": [
-        { "CastOnly": { "condition": "AfterBlockers" } },
+        {
+          "CastOnly": {
+            "condition": "AfterBlockers"
+          }
+        },
         {
           "Spell": {
-            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    {
+                      "Type": "Creature"
+                    }
+                  ]
+                }
+              }
+            ],
             "effects": [
               {
                 "FlipCoin": {
                   "win": [
                     {
                       "Continuous": {
-                        "affected": { "Target": 0 },
-                        "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }],
+                        "affected": {
+                          "Target": 0
+                        },
+                        "mods": [
+                          {
+                            "ModifyPT": {
+                              "power": 1,
+                              "toughness": 1
+                            }
+                          }
+                        ],
                         "duration": "UntilEndOfTurn"
                       }
                     }
@@ -27,8 +50,17 @@
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

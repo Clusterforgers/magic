@@ -2160,6 +2160,7 @@ mod tests {
                 when: TriggerPattern::AnyOf(Vec::new()),
                 once: true,
                 this_turn: false,
+                later_turn: false,
                 until: None,
                 targets: Vec::new(),
                 effects: Vec::new(),

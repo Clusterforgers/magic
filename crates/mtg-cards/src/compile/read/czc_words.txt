@@ -2608,7 +2608,7 @@ step {"If":{"condition":{"Compare":{"left":"ResolvedThisTurn","op":"Le","right":
   create a <k named> token if this is the first or second time this ability has resolved this turn . otherwise , <e steps>
 step {"Continuous":{"affected":"$t:target","mods":[{"SetPT":{"power":"$p:num","toughness":"$h:num"}},{"AddType":"Artifact"},{"AddType":"Creature"},{"AddKeyword":"$k"}],"duration":"$d"}}
   <t obj> becomes an artifact creature with base power and toughness <p pt h> and gains <k kw> <d time>
-cond {"All":[{"CountOf":{"subject":"This","selector":[{"WasCast":{}}],"op":"Ge","right":1}},{"Any":[{"Step":"Main1"},{"Step":"Main2"}]},"YourTurn"]}
+cond {"All":[{"CountOf":{"subject":"This","selector":[{"WasCast":{"by":"You"}}],"op":"Ge","right":1}},{"Any":[{"Step":"Main1"},{"Step":"Main2"}]},"YourTurn"]}
   you cast ~ during your main phase
 cond {"Compare":{"left":{"Counters":{"on":"This","counter":"$c"}},"op":"Ge","right":"$n:num"}}
   there are <n n> or more <c ctr> counters on it

@@ -5,12 +5,12 @@ Back for Seconds	right	plain, edge and hindered plays pass	JSON read against the
 Baki's Curse	right	two Auras, Equipment, Aura of any player	plays and JSON agree with the text	proven
 Blood on the Snow	right	six and two snow mana, planeswalker mode, copy	Plays as the text and rulings say.	draft: a clause has no words yet
 Borderland Explorer	right	three seats, Rest in Peace, one refuses; discards are chosen before any is made	plays and JSON agree with the text	proven
-Burn from Within	wrong	X=2 aimed at a player whose damage Pariah moves onto a Darksteel Myr	The Myr keeps indestructible and stays (and would not be exiled if it died); the text acts on any creature "dealt damage this way", but the JSON looks at Target 0 only. Aimed at a creature itself it is right.	mended in the draft
+Burn from Within	wrong	X=2 aimed at a player whose damage Pariah moves onto a Darksteel Myr	The Myr keeps indestructible and stays (and would not be exiled if it died); the text acts on any creature "dealt damage this way", but the JSON looks at Target 0 only. Aimed at a creature itself it is right.	mended in the draft; proven
 Call Damage Control	right	all plays	plays and JSON agree with text and rulings	draft: a clause has no words yet
 Captain Howler, Sea Scourge	right	two discarded at once, an opponent's creature aimed at, double strike with two triggers	Plays as the text says (ward played too: {2} and 2 life).	proven
 Cemetery Illuminator	right	once a turn, in the foe's turn, blinked, an adventure side	plays and JSON agree with the text	draft: a clause has no words yet
 Chaotic Transformation	right	each type, no match, same target twice, stolen creature, one target gone	plays and JSON agree with the text	draft: a clause has no words yet
-Cybership	wrong	turned a face-down morph card up	After being turned face up the card stays a 2/2 Cyberman artifact; ruling: the effect making it a Cyberman ends and it is whatever is printed (Battering Craghorn 3/1, Exalted Angel 4/5).	mended in the engine for 6 cards
+Cybership	wrong	turned a face-down morph card up	After being turned face up the card stays a 2/2 Cyberman artifact; ruling: the effect making it a Cyberman ends and it is whatever is printed (Battering Craghorn 3/1, Exalted Angel 4/5).	mended in the engine for 6 cards; proven
 Death Match	right	opponent chooses and may refuse; hexproof judged by the enchantment's controller; creature gone before it resolves	JSON read against the text, no fault found	proven
 Decoy Gambit	right	all plays	all choices come before draws and returns, a stolen target is not asked about	draft: a clause has no words yet
 Desperate Research	right	three of the name, basic name refused, short library	Plays as the text says.	proven
@@ -44,7 +44,7 @@ Madame Null, Power Broker	right	plain, edge and hindered plays pass	JSON read ag
 Master Chef	right	commander alone, stolen by an opponent, returned at once with others	Plays as the text and rulings say.	proven
 Mega Flare	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	proven
 Mitotic Manipulation	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	draft: a clause has no words yet
-Nephalia Academy	right	all plays	plays and JSON agree with text and rulings	draft: a clause has no words yet
+Nephalia Academy	right	all plays	plays and JSON agree with text and rulings	draft: a clause has no words yet; proven
 Nissa's Judgment	right	all plays	plays and JSON agree with text and rulings	proven
 Nissa's Triumph	right	snow and nonbasic Forest, foe's Nissa, two Nissas	plays and JSON agree with the text	proven
 Phyrexian Dreadnought	right	all plays	right; offers also itself as the 12 power, as the rules allow	draft: a clause has no words yet
@@ -55,17 +55,17 @@ Pyromancer's Gauntlet	wrong	Slice and Dice cycled, its trigger deals 1 to each c
 Radagast of Rhosgobel	right	all plays	plays and JSON agree with text and rulings	draft: a clause has no words yet
 Rashmi and Ragavan	right	free, too dear and paid, refused, not next turn, Rashmi as the first spell	plays and JSON agree with the text	draft: a clause has no words yet
 Reckless Velocitaur	right	two crewing in the main phase, combat, opponent's turn, a Mount	Plays as the text says.	proven
-Ride Down	wrong	blocker that entered the battlefield blocking (Flash Foliage)	The attacker gains trample; ruling: attackers of a creature not declared as a blocker that combat do not gain trample.	open, clride
-Sacred Boon	wrong	cast in the main phase, damage prevented in the end step	The end-step trigger is made only when damage is prevented: none is on the stack at this end step, and damage prevented in it gives counters at the NEXT turn's end step; it should trigger at the first end step after the spell resolves (CR 603.7), counting what was prevented by its resolution.	open, clprev
-Scars of the Veteran	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	draft: a clause has no words yet
+Ride Down	wrong	blocker that entered the battlefield blocking (Flash Foliage)	The attacker gains trample; ruling: attackers of a creature not declared as a blocker that combat do not gain trample.	open, clride; draft
+Sacred Boon	wrong	cast in the main phase, damage prevented in the end step	The end-step trigger is made only when damage is prevented: none is on the stack at this end step, and damage prevented in it gives counters at the NEXT turn's end step; it should trigger at the first end step after the spell resolves (CR 603.7), counting what was prevented by its resolution.	open, clprev; draft
+Scars of the Veteran	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	draft: a clause has no words yet; proven
 Seasons Past	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	draft: a clause has no words yet
 See the Truth	right	hand, flashback by Snapcaster Mage, a copy of the flashed back one	Plays as the text and rulings say.	proven
 Shadow of Mortality	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	draft: a clause has no words yet
-Shard Convergence	wrong	an opponent controls Ob Nixilis, Unshackled	Four Search effects make four searches: Ob Nixilis triggers four times (40 life) and should trigger once, for the card says to search once for all four cards (CR 701.23). What is found is right. Krosan Verge in the corpus is built and fails the same way.	mended in the engine for 14 cards
+Shard Convergence	wrong	an opponent controls Ob Nixilis, Unshackled	Four Search effects make four searches: Ob Nixilis triggers four times (40 life) and should trigger once, for the card says to search once for all four cards (CR 701.23). What is found is right. Krosan Verge in the corpus is built and fails the same way.	mended in the engine for 14 cards; proven
 Sin Prodder	right	three seats, killed in answer, land of value 0	plays and JSON agree with the text	proven
 Smelting Vat	right	total of four, land of mana value zero, alone	Plays as the text says.	draft: a clause has no words yet
 Sorceress's Schemes	right	all plays	right; the target prompt says 'target permanent you own' (wording only)	draft: a clause has no words yet
-Stalwart Successor	wrong	a creature entering with counters (Endless One X=2)	Does not trigger for counters a creature enters with; CR 122.6 counts these as counters put on it, so it should get one more (3, not 2).	mended in the engine
+Stalwart Successor	wrong	a creature entering with counters (Endless One X=2)	Does not trigger for counters a creature enters with; CR 122.6 counts these as counters put on it, so it should get one more (3, not 2).	mended in the engine; draft
 Steamcore Scholar	right	instant, flier, two lands, one card held	plays and JSON agree with the text	proven
 Stilt-Man, Towering Terror	right	two Villains on one player, one on another; return after my next turn; sacrifice refused	JSON read against the text, no fault found	proven
 Stroke of Luck	wrong	the plain case and a short library	The life lost is 4 minus the cards looked at, not the cards put into the hand: two Shocks taken from four cards cost 0 life instead of 2, one of a two-card library costs 2 instead of 1, an empty library costs 4 instead of 0 (the count of "top" follows the cards into hand and library).	mended in the draft
@@ -79,14 +79,14 @@ Their Number Is Legion	right	X 2, countered and recast, Doubling Season	plays an
 Too Evil to Stay Dead	wrong	teamwork chosen, creature card of mana value 6 in the graveyard	With the teamwork cost chosen only cards of mana value 4 or less are legal targets, and the spell is not castable with only a bigger card there; it should target any creature card in your graveyard. The Test on AdditionalCostPaid in the target is not true while targets are chosen.	mended in the draft
 Unexpected Results	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	draft: a clause has no words yet
 Unforgiving Overtake	right	all plays	plays and JSON agree with text and rulings	proven
-Unnatural Summons	wrong	Darksteel Colossus and Grizzly Bears on top, the Bears chosen	The Colossus is put into the graveyard first and shuffles the library, then Manifest takes the new top card (a Plains); CR 701.62a manifests the chosen card first and then moves the rest. The shared manifest dread steps of the corpus have the same order. Cost, rebound and the plain case are right.	mended in 35 rules files
+Unnatural Summons	wrong	Darksteel Colossus and Grizzly Bears on top, the Bears chosen	The Colossus is put into the graveyard first and shuffles the library, then Manifest takes the new top card (a Plains); CR 701.62a manifests the chosen card first and then moves the rest. The shared manifest dread steps of the corpus have the same order. Cost, rebound and the plain case are right.	mended in 35 rules files; draft
 Voice of Resurgence	right	killed by the spell in your turn, own spell, countered spell, opponent's turn	Plays as the text and rulings say.	proven
 Volatile Arsonist // Dire-Strain Anarchist	right	three targets, night, Furnace of Rath	plays and JSON agree with the text	proven
 Volcanic Eruption	right	indestructible, Rest in Peace, X 0, lifelink once, Blood Moon	plays and JSON agree with the text	proven
 We Say Thee Nay!	right	without teamwork, with a summoning-sick creature, a copy	Plays as the text says; the cost label reads "you control you control".	proven
 Wildfire Howl	right	all plays	plays and JSON agree with text and rulings	draft: a clause has no words yet
 Winter, Cynical Opportunist	right	four types with a finality counter, three types, refused	Plays as the text says; the question of the "may" has an empty text.	proven
-Yedora, Grave Gardener	wrong	a Forest that is a card with morph (Exalted Angel) is turned face up	It stays a Forest land and no creature (4/5, no type Creature); by the ruling the effect ends when it is turned face up and it is the printed creature again. "becomes" under R6502BattlefieldAs has no end at turning up.	mended in the engine for 6 cards
+Yedora, Grave Gardener	wrong	a Forest that is a card with morph (Exalted Angel) is turned face up	It stays a Forest land and no creature (4/5, no type Creature); by the ruling the effect ends when it is turned face up and it is the printed creature again. "becomes" under R6502BattlefieldAs has no end at turning up.	mended in the engine for 6 cards; draft
 Zara, Renegade Recruiter	right	all plays	right; the question says 'from your hand' though it is the defender's (wording only)	proven
 Ziatora's Envoy	wrong	top card split, adventure or modal double-faced with a land back, 5 damage	Judges the whole card: a split card of total value 8 with a half of 2, Beanstalk Giant's adventure of 3 and the land back of Turntimber Symbiosis go to hand unasked; the spell as cast counts (CR 709.3a, 715.3a, 601.3e) and a land face may be played.	mended in the draft
 Zimone's Experiment	right	land and creature, two lands, none, Dryad Arbor	Plays as the text says.	draft: its words stand on one card
@@ -125,7 +125,7 @@ Yennett, Cryptic Sovereign	right	odd, even, refused, no legal target, X is 0, co
 Noble Heritage	right	refusal after an earlier counter that turn, stolen commander, Solemnity, no creature	plays as written; "who does" read from counters got in this resolution	proven
 Planeswalker's Mischief	right	free cast, not cast after Disenchant, own Dissipate	plays as written	proven
 Desecrate Reality	right	two opponents, no target with 2 and 3 colorless, copy, fizzled, changed controller	plays as written	proven
-Library of Lat-Nam	wrong	cast in the first of two upkeeps of a turn (Leyline of Anticipation, Paradox Haze)	The three cards are drawn in the second upkeep of the same turn; the text says the next turn's upkeep, so nothing may trigger before the following turn (DelayedTrigger on any upkeep has no word for a later turn). Shared by every card with these words (Arcane Denial and some 55 in the corpus), not a slip of this draft; the rest of the card is right.	line clnxtu; draft: a clause has no words yet
+Library of Lat-Nam	wrong	cast in the first of two upkeeps of a turn (Leyline of Anticipation, Paradox Haze)	The three cards are drawn in the second upkeep of the same turn; the text says the next turn's upkeep, so nothing may trigger before the following turn (DelayedTrigger on any upkeep has no word for a later turn). Shared by every card with these words (Arcane Denial and some 55 in the corpus), not a slip of this draft; the rest of the card is right.	mended for the 57 cards that say "the next turn's upkeep"; draft: a clause has no words yet
 Radagast the Brown	right	left creature, token copy, shared Food type, changeling, refusal	plays as written	proven
 Thunderous Orator	right	eight keywords, flyer dead before and after resolution	plays as written	proven
 Psychic Theft	right	paid cast, end step cast countered, Dissipate, own hand	plays as written	proven

@@ -289,14 +289,14 @@ fn changeable_targets(
     let random = matches!(way, Way::Random | Way::R113RandomNotYours);
     let state = cx.state();
     let chain = Chain::new(state, judged, original, way);
-    let mut changeable = Vec::new();
-    let single = original.choices.targets.iter().flatten().count() == 1;
+    let mut changeable: Vec<(usize, String, Vec<Target>)> = Vec::new();
+    let sole = names_one(original.choices);
     for (at, spec) in chain.specs.iter().enumerate() {
         let Some(kept) = original.choices.targets.get(at).filter(|t| !t.is_empty()) else {
             continue;
         };
         let another = way.to_another();
-        if way == Way::Keep || ((another || random) && !single) {
+        if way == Way::Keep || ((another || random) && !sole) {
             break;
         }
         let mut legal = chain.legal(at, original.choices);
@@ -322,7 +322,10 @@ fn changeable_targets(
                         }
                 });
             }
-            if !legal.is_empty() {
+            // What is named in several places becomes one new target that is legal in each of them (CR 115.7a).
+            if let (true, Some((_, _, first))) = (another, changeable.first_mut()) {
+                first.retain(|target| legal.contains(target));
+            } else {
                 changeable.push((at, wording::spec(spec), legal));
             }
             continue;
@@ -331,7 +334,16 @@ fn changeable_targets(
             changeable.push((at, wording::spec(spec), legal));
         }
     }
+    changeable.retain(|(_, _, legal)| !legal.is_empty());
     changeable
+}
+
+/// Whether the targets are one object or player, named in one place or in several.
+fn names_one(choices: &Choices) -> bool {
+    let mut targets = choices.targets.iter().flatten();
+    targets
+        .next()
+        .is_some_and(|first| targets.all(|other| other == first))
 }
 
 /// The questions of `way` for `original`, whose new choices start as `copy`. The first player answers them and the second
@@ -432,7 +444,14 @@ pub(super) fn ask(
             Some((who, Choice::Targets(targets)))
                 if *who == player && fits(targets, &legal, count) =>
             {
-                copy.targets[at].clone_from(targets);
+                if may {
+                    copy.targets[at].clone_from(targets);
+                } else {
+                    // The one target changes in every place that names it.
+                    for place in copy.targets.iter_mut().filter(|place| !place.is_empty()) {
+                        place.clone_from(targets);
+                    }
+                }
             }
             Some(other) => return Err(unexpected(other)),
         }
@@ -485,6 +504,27 @@ fn divided_again(
             (renamed.unwrap_or(*target), *share)
         })
         .collect()
+}
+
+/// "Change the target to `onto`": the one target of `original` becomes `onto` in each place that names it and where `onto`
+/// is a legal target; nothing changes for a spell that names several.
+pub(super) fn every_to(
+    cx: &Cx<'_>,
+    judged: PlayerId,
+    original: Original<'_>,
+    onto: Target,
+) -> Retargeted {
+    let mut copy = original.choices.clone();
+    if names_one(original.choices) {
+        let chain = Chain::new(cx.state(), judged, original, Way::Another);
+        for (at, place) in copy.targets.iter_mut().enumerate() {
+            if !place.is_empty() && chain.legal(at, original.choices).contains(&onto) {
+                *place = vec![onto];
+            }
+        }
+        copy.division = divided_again(&original.choices.division, &original.choices.targets, &copy);
+    }
+    Retargeted::Done(copy)
 }
 
 /// "Change a target of it to `onto`" (CR 115.7c): one target of `original` becomes `onto` when `onto` is a legal target

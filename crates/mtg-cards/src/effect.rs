@@ -79,7 +79,8 @@ pub(crate) const fn yes() -> bool {
 /// How an effect changes the targets of a spell or ability (CR 115.7).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum NewTargets {
-    /// "Change the target": the only target of a spell or ability becomes another legal target, or stays when there is none.
+    /// "Change the target": the only target of a spell or ability becomes another legal target, or the object `onto` names
+    /// ("change the target to ~"), or stays when it can't. One named several times changes in every place (CR 115.9c).
     Another,
     /// "You may choose new targets": each target may become any legal target (CR 115.7b).
     Choose,
@@ -2972,6 +2973,9 @@ pub enum Effect {
         /// It waits only until the end of the turn it was set up in ("when you next cast a spell this turn").
         #[serde(default, skip_serializing_if = "is_false")]
         this_turn: bool,
+        /// Its event counts only in a later turn than the one it was set up in ("the next turn's upkeep").
+        #[serde(default, skip_serializing_if = "is_false")]
+        later_turn: bool,
         /// It waits until this runs out instead ("until your next turn, whenever ..."), also when it triggers once.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         until: Option<Duration>,

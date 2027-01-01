@@ -4194,6 +4194,7 @@ impl Pass<'_> {
                 },
                 once: true,
                 this_turn: false,
+                later_turn: false,
                 until: None,
                 effects: vec![mtg_cards::effect::Effect::CastFromZone {
                     at_most: None,
@@ -4257,6 +4258,7 @@ impl Pass<'_> {
                 },
                 once: false,
                 this_turn: false,
+                later_turn: false,
                 until: Some(mtg_cards::modify::Duration::Forever),
                 effects: paradigm_effects(),
                 targets: Vec::new(),

@@ -1253,6 +1253,7 @@ fn repeated(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool 
             effects,
             once,
             this_turn,
+            later_turn,
             until,
             targets,
             unless_paid,
@@ -1260,6 +1261,7 @@ fn repeated(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool 
             let scope = match until {
                 Some(until) => format!(" {}", phrase::duration(until)),
                 None if *this_turn => " this turn".to_owned(),
+                None if *later_turn => " in a later turn".to_owned(),
                 None => String::new(),
             };
             let times = if *once { "the next time" } else { "each time" };

@@ -9,7 +9,16 @@
       "abilities": [
         {
           "CastOnly": {
-            "condition": { "Any": [{ "Step": "BeginCombat" }, { "Step": "DeclareAttackers" }] }
+            "condition": {
+              "Any": [
+                {
+                  "Step": "BeginCombat"
+                },
+                {
+                  "Step": "DeclareAttackers"
+                }
+              ]
+            }
           }
         },
         {
@@ -17,15 +26,34 @@
             "effects": [
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Type": "Creature" }] },
-                  "mods": [{ "AddKeyword": "Menace" }],
+                  "affected": {
+                    "Each": [
+                      {
+                        "Type": "Creature"
+                      }
+                    ]
+                  },
+                  "mods": [
+                    {
+                      "AddKeyword": "Menace"
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

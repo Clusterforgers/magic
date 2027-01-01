@@ -168,9 +168,9 @@ fn done_by(step: &Effect, name: &str) -> bool {
 /// Whether the reference can be a group of players; a name is one when it holds players (the engine asks what it holds).
 fn players(over: &Ref) -> bool {
     if let Ref::Union(several) = over {
-        return several.iter().all(|one| {
-            players(one) || matches!(one, Ref::You | Ref::Defending | Ref::Triggering)
-        });
+        return several
+            .iter()
+            .all(|one| players(one) || matches!(one, Ref::You | Ref::Defending | Ref::Triggering));
     }
     matches!(
         over,

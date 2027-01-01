@@ -186,6 +186,10 @@ fn single_kind(ability: &Ability) -> Vec<String> {
     let Some(noun) = phrase_text(aim, Form::Target) else {
         return Vec::new();
     };
+    // A spell that names the one thing in several places changes in all of them, not in one.
+    if serde_json::to_string(ability).is_ok_and(|json| json.contains(r#""to":"One""#)) {
+        return Vec::new();
+    }
     let plain = TargetSpec {
         what: Targetable::Object(Selector(vec![Pred::Spell, Pred::SingleTarget])),
         ..spec.clone()

@@ -18,6 +18,7 @@ impl Writer<'_> {
                     to: None,
                 },
             this_turn: true,
+            later_turn: false,
             effects,
             targets,
             until: None,

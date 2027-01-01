@@ -64,6 +64,7 @@ fn later(effects: &[Effect]) -> Option<(String, usize)> {
                 },
             once: true,
             this_turn: false,
+            later_turn: false,
             targets: delayed_targets,
             effects: later,
             unless_paid: None,

@@ -9,19 +9,52 @@
       "abilities": [
         {
           "Activated": {
-            "cost": ["Tap", "SacrificeSelf"],
-            "targets": [{ "what": { "Object": [{ "OwnedBy": "You" }] } }],
+            "cost": [
+              "Tap",
+              "SacrificeSelf"
+            ],
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    {
+                      "OwnedBy": "You"
+                    }
+                  ]
+                }
+              }
+            ],
             "effects": [
               {
                 "Move": {
-                  "what": { "Each": [{ "Subtype": "Aura" }, { "AttachedTo": { "Target": 0 } }] },
+                  "what": {
+                    "Each": [
+                      {
+                        "Subtype": "Aura"
+                      },
+                      {
+                        "AttachedTo": {
+                          "Target": 0
+                        }
+                      }
+                    ]
+                  },
                   "to": "Hand"
                 }
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

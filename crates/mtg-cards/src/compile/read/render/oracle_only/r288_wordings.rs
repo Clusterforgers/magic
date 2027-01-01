@@ -579,6 +579,7 @@ fn delayed_this_turn(effects: &[Effect]) -> Vec<String> {
             when,
             once: false,
             this_turn: false,
+            later_turn: false,
             until: None,
             targets,
             effects,

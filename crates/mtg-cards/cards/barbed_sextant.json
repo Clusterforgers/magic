@@ -9,13 +9,34 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [{ "Mana": "{1}" }, "Tap", "SacrificeSelf"],
+            "cost": [
+              {
+                "Mana": "{1}"
+              },
+              "Tap",
+              "SacrificeSelf"
+            ],
             "effects": [
-              { "AddMana": { "mana": { "AnyColor": 1 } } },
+              {
+                "AddMana": {
+                  "mana": {
+                    "AnyColor": 1
+                  }
+                }
+              },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

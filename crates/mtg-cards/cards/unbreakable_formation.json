@@ -24,7 +24,7 @@
                       {
                         "CountOf": {
                           "subject": "This",
-                          "selector": [{ "WasCast": {} }],
+                          "selector": [{ "WasCast": { "by": "You" } }],
                           "op": "Ge",
                           "right": 1
                         }

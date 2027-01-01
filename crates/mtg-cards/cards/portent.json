@@ -9,20 +9,60 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [{ "what": "Player" }],
-            "effects": [
-              { "LookAtTop": { "who": { "Target": 0 }, "count": 3, "as": "top" } },
+            "targets": [
               {
-                "Move": {
-                  "what": { "Bound": "top" },
-                  "to": { "Library": { "place": "Top", "order": "Chosen" } }
+                "what": "Player"
+              }
+            ],
+            "effects": [
+              {
+                "LookAtTop": {
+                  "who": {
+                    "Target": 0
+                  },
+                  "count": 3,
+                  "as": "top"
                 }
               },
-              { "May": { "effects": [{ "Shuffle": { "who": { "Target": 0 } } }] } },
+              {
+                "Move": {
+                  "what": {
+                    "Bound": "top"
+                  },
+                  "to": {
+                    "Library": {
+                      "place": "Top",
+                      "order": "Chosen"
+                    }
+                  }
+                }
+              },
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "Shuffle": {
+                        "who": {
+                          "Target": 0
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

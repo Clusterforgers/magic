@@ -4353,6 +4353,7 @@ fn delayed(
     for waiting in post.delayed() {
         if used.delayed.contains(&waiting.id())
             || waiting.lapsed(post)
+            || waiting.waits_for_a_later_turn(post)
             || waiting
                 .shield
                 .is_some_and(|shield| !used.shields.contains(&shield))
@@ -5634,6 +5635,7 @@ mod tests {
             when: pattern(r#"{"StepBegins":{"step":"End"}}"#),
             once,
             this_turn: false,
+            later_turn: false,
             until: None,
             effects: gain(),
             targets: Vec::new(),
@@ -5674,6 +5676,39 @@ mod tests {
             Event::StepBegan { step: Step::End },
         ];
         assert_eq!(fire(&waiting, &both).1.len(), 1);
+    }
+
+    #[rstest]
+    #[case::the_next_one(false, 1, 0)]
+    #[case::one_of_the_next_turn(true, 0, 1)]
+    fn a_delayed_trigger_waits_for_a_step_of_a_later_turn_where_it_says_so(
+        #[case] later_turn: bool,
+        #[case] this: usize,
+        #[case] next: usize,
+    ) {
+        let pre = board(with("Quiet", Vec::new()));
+        let mut created = delayed_end_step(true, &pre);
+        if let Event::DelayedTriggerCreated(created) = &mut created {
+            created.later_turn = later_turn;
+        }
+        let waiting = fold(&pre, &[created]);
+        let end = Event::StepBegan { step: Step::End };
+        let (post, found) = fire(&waiting, std::slice::from_ref(&end));
+        assert_eq!(found.len(), this, "a step of the same turn");
+        let fired: Vec<Event> = (found.into_iter())
+            .map(|found| Event::AbilityTriggered(Box::new(found)))
+            .chain([Event::TurnBegan {
+                number: 2,
+                active: FOE,
+                extra: false,
+            }])
+            .collect();
+        let later = fold(&post, &fired);
+        assert_eq!(
+            fire(&later, std::slice::from_ref(&end)).1.len(),
+            next,
+            "a step of the next turn"
+        );
     }
 
     #[test]

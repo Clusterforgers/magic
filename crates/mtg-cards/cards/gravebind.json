@@ -9,18 +9,41 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    {
+                      "Type": "Creature"
+                    }
+                  ]
+                }
+              }
+            ],
             "effects": [
               {
                 "Rule": {
-                  "rule": { "CantBeRegenerated": { "Target": 0 } },
+                  "rule": {
+                    "CantBeRegenerated": {
+                      "Target": 0
+                    }
+                  },
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

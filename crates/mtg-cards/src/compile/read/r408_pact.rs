@@ -18,6 +18,7 @@ fn r408_pact_line(effect: &Effect) -> Option<String> {
         effects,
         once: true,
         this_turn: false,
+        later_turn: false,
         until: None,
         targets,
         unless_paid: None,

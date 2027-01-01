@@ -1331,6 +1331,7 @@ fn effect() -> impl Strategy<Value = Effect> {
                     when,
                     once,
                     this_turn: false,
+                    later_turn: false,
                     targets: Vec::new(),
                     effects,
                     unless_paid: None,

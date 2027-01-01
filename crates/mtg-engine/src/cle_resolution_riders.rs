@@ -96,6 +96,7 @@ pub(crate) fn cle_entering(state: &GameState, id: ObjectId) -> Option<Event> {
         },
         once: true,
         this_turn: false,
+        later_turn: false,
         until: None,
         targets: Vec::new(),
         effects,

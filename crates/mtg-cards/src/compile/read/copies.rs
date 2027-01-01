@@ -172,6 +172,7 @@ pub fn token_copy(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             },
             once: true,
             this_turn: false,
+            later_turn: false,
             targets: Vec::new(),
             effects: vec![if verb == "exile" {
                 Effect::Exile {
@@ -477,6 +478,7 @@ fn populate_later(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             },
             once: true,
             this_turn: false,
+            later_turn: false,
             targets: Vec::new(),
             effects: vec![sacrifice_them(token)],
             unless_paid: None,
@@ -1355,6 +1357,7 @@ pub(super) fn delay_text(created: &Effect, delayed: &Effect, plural: bool) -> Op
             },
         once: true,
         this_turn: false,
+        later_turn: false,
         targets: delayed_targets,
         effects,
         unless_paid: None,

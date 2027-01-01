@@ -9,25 +9,49 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    {
+                      "Type": "Creature"
+                    }
+                  ]
+                }
+              }
+            ],
             "effects": [
               {
                 "Continuous": {
-                  "affected": { "Target": 0 },
-                  "mods": [{ "AddKeyword": "Haste" }],
+                  "affected": {
+                    "Target": 0
+                  },
+                  "mods": [
+                    {
+                      "AddKeyword": "Haste"
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "Continuous": {
-                  "affected": { "Target": 0 },
+                  "affected": {
+                    "Target": 0
+                  },
                   "mods": [
                     {
                       "GrantAbility": {
                         "Activated": {
                           "cost": "{0}",
                           "limit": "OncePerGame",
-                          "effects": [{ "Untap": { "what": "This" } }]
+                          "effects": [
+                            {
+                              "Untap": {
+                                "what": "This"
+                              }
+                            }
+                          ]
                         }
                       }
                     }
@@ -37,8 +61,17 @@
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

@@ -61,9 +61,14 @@ fn says(json: &str, text: &str) -> bool {
     false
 )]
 #[case::single_creature(
-    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":["Spell",{"R114TargetsOnlyOne":[{"Type":"Creature"}]}]}}],"effects":[{"ChangeTargets":{"what":{"Target":0},"to":"One","onto":"This"}}]}}"#,
+    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":["Spell",{"R114TargetsOnlyOne":[{"Type":"Creature"}]}]}}],"effects":[{"ChangeTargets":{"what":{"Target":0},"to":"Another","onto":"This"}}]}}"#,
     "When ~ enters, change the target of target spell that targets only a single creature to ~.",
     true
+)]
+#[case::one_place_of_a_single_creature(
+    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":["Spell",{"R114TargetsOnlyOne":[{"Type":"Creature"}]}]}}],"effects":[{"ChangeTargets":{"what":{"Target":0},"to":"One","onto":"This"}}]}}"#,
+    "When ~ enters, change the target of target spell that targets only a single creature to ~.",
+    false
 )]
 #[case::single_target_of_any_kind(
     r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":["Spell","SingleTarget"]}}],"effects":[{"ChangeTargets":{"what":{"Target":0},"to":"One","onto":"This"}}]}}"#,

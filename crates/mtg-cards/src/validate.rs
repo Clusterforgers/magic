@@ -6600,14 +6600,14 @@ impl Walker<'_> {
                     w.uses("NewTargets", "R113RandomNotYours");
                 }
                 match (to, onto) {
-                    (NewTargets::One, Some(onto)) => {
+                    (NewTargets::One | NewTargets::Another, Some(onto)) => {
                         w.at("onto", |w| w.reference(onto, Kind::Object));
                     }
                     (NewTargets::One, None) => {
                         w.problem("a change of one target names the object it changes to");
                     }
                     (_, Some(_)) => {
-                        w.problem("only a change of one target names the object it changes to");
+                        w.problem("only a change of the target or of one names the object it changes to");
                     }
                     (_, None) => {}
                 }

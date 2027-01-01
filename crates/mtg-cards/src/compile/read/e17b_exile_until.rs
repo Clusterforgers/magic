@@ -372,6 +372,7 @@ pub fn add(ability: &Ability, texts: &mut Vec<String>) {
                 when: TriggerPattern::SpellCast { by: Ref::You, .. },
                 once: true,
                 this_turn: true,
+                later_turn: false,
                 until: None,
                 ..
             }

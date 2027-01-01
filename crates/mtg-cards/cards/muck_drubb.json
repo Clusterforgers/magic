@@ -17,7 +17,7 @@
               }
             ],
             "effects": [
-              { "ChangeTargets": { "what": { "Target": 0 }, "to": "One", "onto": "This" } }
+              { "ChangeTargets": { "what": { "Target": 0 }, "to": "Another", "onto": "This" } }
             ]
           }
         },

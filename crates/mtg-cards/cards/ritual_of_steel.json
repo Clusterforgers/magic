@@ -7,15 +7,39 @@
       "name": "Ritual of Steel",
       "oracle_fingerprint": "2511913c844c71cd9da0c76a1b70302c",
       "abilities": [
-        { "Keyword": { "Enchant": [{ "Type": "Creature" }] } },
+        {
+          "Keyword": {
+            "Enchant": [
+              {
+                "Type": "Creature"
+              }
+            ]
+          }
+        },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  "This"
+                ],
+                "to": "Battlefield"
+              }
+            },
             "effects": [
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]
@@ -24,7 +48,14 @@
         {
           "Static": {
             "affected": "Attached",
-            "mods": [{ "ModifyPT": { "power": 0, "toughness": 2 } }]
+            "mods": [
+              {
+                "ModifyPT": {
+                  "power": 0,
+                  "toughness": 2
+                }
+              }
+            ]
           }
         }
       ]

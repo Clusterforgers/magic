@@ -7,15 +7,39 @@
       "name": "Vampirism",
       "oracle_fingerprint": "b8368fa010cdf1b31b04325f186eec55",
       "abilities": [
-        { "Keyword": { "Enchant": [{ "Type": "Creature" }] } },
+        {
+          "Keyword": {
+            "Enchant": [
+              {
+                "Type": "Creature"
+              }
+            ]
+          }
+        },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  "This"
+                ],
+                "to": "Battlefield"
+              }
+            },
             "effects": [
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]
@@ -29,16 +53,32 @@
                 "ModifyPT": {
                   "power": {
                     "Count": [
-                      { "Type": "Creature" },
-                      { "Not": { "Is": "Attached" } },
-                      { "ControlledBy": "You" }
+                      {
+                        "Type": "Creature"
+                      },
+                      {
+                        "Not": {
+                          "Is": "Attached"
+                        }
+                      },
+                      {
+                        "ControlledBy": "You"
+                      }
                     ]
                   },
                   "toughness": {
                     "Count": [
-                      { "Type": "Creature" },
-                      { "Not": { "Is": "Attached" } },
-                      { "ControlledBy": "You" }
+                      {
+                        "Type": "Creature"
+                      },
+                      {
+                        "Not": {
+                          "Is": "Attached"
+                        }
+                      },
+                      {
+                        "ControlledBy": "You"
+                      }
                     ]
                   }
                 }
@@ -50,12 +90,27 @@
           "Static": {
             "affected": {
               "Each": [
-                { "Type": "Creature" },
-                { "Not": { "Is": "Attached" } },
-                { "ControlledBy": "You" }
+                {
+                  "Type": "Creature"
+                },
+                {
+                  "Not": {
+                    "Is": "Attached"
+                  }
+                },
+                {
+                  "ControlledBy": "You"
+                }
               ]
             },
-            "mods": [{ "ModifyPT": { "power": -1, "toughness": -1 } }]
+            "mods": [
+              {
+                "ModifyPT": {
+                  "power": -1,
+                  "toughness": -1
+                }
+              }
+            ]
           }
         }
       ]

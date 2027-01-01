@@ -297,6 +297,7 @@ fn revealed_trigger(
         when: when.clone(),
         once: only_if.is_none(),
         this_turn: false,
+        later_turn: false,
         // One that may trigger again waits on for the whole game, not for the turn.
         until: only_if.as_ref().map(|_| Duration::Forever),
         effects: effects.clone(),

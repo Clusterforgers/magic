@@ -49,6 +49,7 @@ impl Writer<'_> {
                     },
                 once: true,
                 this_turn: false,
+                later_turn: false,
                 targets: delayed_targets,
                 effects: later,
                 unless_paid: None,

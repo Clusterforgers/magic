@@ -9,19 +9,40 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [{ "what": "AnyTarget" }],
+            "targets": [
+              {
+                "what": "AnyTarget"
+              }
+            ],
             "effects": [
               {
                 "Shield": {
-                  "when": { "Damage": { "to": { "Target": 0 } } },
-                  "by": { "PreventUpTo": 1 },
+                  "when": {
+                    "Damage": {
+                      "to": {
+                        "Target": 0
+                      }
+                    }
+                  },
+                  "by": {
+                    "PreventUpTo": 1
+                  },
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

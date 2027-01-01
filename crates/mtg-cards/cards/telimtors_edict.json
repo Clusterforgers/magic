@@ -12,16 +12,42 @@
             "targets": [
               {
                 "what": {
-                  "Object": [{ "AnyOf": [{ "ControlledBy": "You" }, { "OwnedBy": "You" }] }]
+                  "Object": [
+                    {
+                      "AnyOf": [
+                        {
+                          "ControlledBy": "You"
+                        },
+                        {
+                          "OwnedBy": "You"
+                        }
+                      ]
+                    }
+                  ]
                 }
               }
             ],
             "effects": [
-              { "Exile": { "what": { "Target": 0 } } },
+              {
+                "Exile": {
+                  "what": {
+                    "Target": 0
+                  }
+                }
+              },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

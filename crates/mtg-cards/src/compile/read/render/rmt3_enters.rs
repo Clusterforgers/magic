@@ -150,6 +150,7 @@ pub(super) fn rmt3_next_cast_text(effect: &Effect) -> Option<String> {
         when: when @ TriggerPattern::SpellCast { by: Ref::You, .. },
         once: true,
         this_turn: true,
+        later_turn: false,
         targets: delayed_targets,
         effects,
         unless_paid: None,

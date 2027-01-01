@@ -29,6 +29,7 @@ pub(super) fn ep24_retarget_text(effect: &Effect, spec: &TargetSpec) -> Option<S
             format!("change the target of {target}. The new target must be a player")
         }
         (NewTargets::Choose, None) => format!("you may choose new targets for {target}"),
+        (NewTargets::Another, Some(Ref::This)) => format!("change the target of {target} to ~"),
         (NewTargets::One, Some(Ref::This)) if target.ends_with(SINGLE) => {
             format!("change the target of {target} to ~")
         }

@@ -9,18 +9,38 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [{ "what": "Player" }],
+            "targets": [
+              {
+                "what": "Player"
+              }
+            ],
             "effects": [
               {
                 "Rule": {
-                  "rule": { "Cant": { "who": { "Target": 0 }, "action": "PlayLand" } },
+                  "rule": {
+                    "Cant": {
+                      "who": {
+                        "Target": 0
+                      },
+                      "action": "PlayLand"
+                    }
+                  },
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

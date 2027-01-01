@@ -9,20 +9,56 @@
       "abilities": [
         {
           "Activated": {
-            "cost": ["Tap", "SacrificeSelf"],
-            "targets": [{ "what": "Player" }],
+            "cost": [
+              "Tap",
+              "SacrificeSelf"
+            ],
+            "targets": [
+              {
+                "what": "Player"
+              }
+            ],
             "effects": [
               {
                 "ChooseAtRandom": {
-                  "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
+                  "from": {
+                    "Each": [
+                      {
+                        "In": "Hand"
+                      },
+                      {
+                        "OwnedBy": {
+                          "Target": 0
+                        }
+                      }
+                    ]
+                  },
                   "as": "card"
                 }
               },
-              { "LookAtHand": { "of": { "Target": 0 }, "only": { "Bound": "card" } } },
+              {
+                "LookAtHand": {
+                  "of": {
+                    "Target": 0
+                  },
+                  "only": {
+                    "Bound": "card"
+                  }
+                }
+              },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

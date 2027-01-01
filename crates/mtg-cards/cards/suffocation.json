@@ -11,8 +11,19 @@
           "CastOnly": {
             "condition": {
               "R111DamagedThisTurnBy": [
-                { "Color": "Red" },
-                { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
+                {
+                  "Color": "Red"
+                },
+                {
+                  "AnyOf": [
+                    {
+                      "Type": "Instant"
+                    },
+                    {
+                      "Type": "Sorcery"
+                    }
+                  ]
+                }
               ]
             }
           }
@@ -24,8 +35,19 @@
                 "DealDamage": {
                   "to": {
                     "R111LastDamagedYou": [
-                      { "Color": "Red" },
-                      { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
+                      {
+                        "Color": "Red"
+                      },
+                      {
+                        "AnyOf": [
+                          {
+                            "Type": "Instant"
+                          },
+                          {
+                            "Type": "Sorcery"
+                          }
+                        ]
+                      }
                     ]
                   },
                   "amount": 4
@@ -33,8 +55,17 @@
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

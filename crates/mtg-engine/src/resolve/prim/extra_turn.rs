@@ -58,6 +58,7 @@ fn r6703_end_trigger(
         },
         once: true,
         this_turn: true,
+        later_turn: false,
         until: None,
         targets: Vec::new(),
         effects: at_end.to_vec(),

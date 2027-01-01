@@ -179,6 +179,7 @@ fn delayed(
         },
         once: true,
         this_turn: true,
+        later_turn: false,
         until: None,
         effects: rider.effects.clone(),
         targets: Vec::new(),

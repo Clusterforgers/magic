@@ -9,27 +9,64 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [{ "what": "Opponent" }],
+            "targets": [
+              {
+                "what": "Opponent"
+              }
+            ],
             "effects": [
-              { "ChooseValue": { "kind": { "CardName": [] }, "as": "name" } },
-              { "Mill": { "who": { "Target": 0 }, "as": "milled2" } },
+              {
+                "ChooseValue": {
+                  "kind": {
+                    "CardName": []
+                  },
+                  "as": "name"
+                }
+              },
+              {
+                "Mill": {
+                  "who": {
+                    "Target": 0
+                  },
+                  "as": "milled2"
+                }
+              },
               {
                 "If": {
                   "condition": {
                     "CountOf": {
-                      "subject": { "Bound": "milled2" },
-                      "selector": [{ "ChosenAs": "name" }],
+                      "subject": {
+                        "Bound": "milled2"
+                      },
+                      "selector": [
+                        {
+                          "ChosenAs": "name"
+                        }
+                      ],
                       "op": "Ge",
                       "right": 1
                     }
                   },
-                  "then": [{ "Draw": {} }]
+                  "then": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]

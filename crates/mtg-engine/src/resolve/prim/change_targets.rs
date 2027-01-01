@@ -2,7 +2,7 @@
 
 use mtg_cards::effect::{Effect, NewTargets};
 
-use super::retarget::{Original, Retargeted, Way, ask, one_to};
+use super::retarget::{Original, Retargeted, Way, ask, every_to, one_to};
 use super::wrong_effect;
 use crate::choose::Target;
 use crate::events::Event;
@@ -32,10 +32,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let way = way_of(*to);
     // "To ~" with nothing left to name changes nothing.
     let onto = match (to, onto) {
-        (NewTargets::One, Some(onto)) => match cx.scope.live_objects(onto)?.first() {
-            Some(object) => Some(Target::Object(object.reference())),
-            None => return Ok(Run::events(Vec::new())),
-        },
+        (NewTargets::One | NewTargets::Another, Some(onto)) => {
+            match cx.scope.live_objects(onto)?.first() {
+                Some(object) => Some(Target::Object(object.reference())),
+                None => return Ok(Run::events(Vec::new())),
+            }
+        }
         _ => None,
     };
     let state = cx.state();
@@ -73,6 +75,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         };
         let controller = object.controller();
         let changed = match onto {
+            Some(onto) if *to == NewTargets::Another => every_to(cx, controller, original, onto),
             Some(onto) => one_to(cx, (chooser, controller), &mut answers, original, onto)?,
             None => ask(
                 cx,

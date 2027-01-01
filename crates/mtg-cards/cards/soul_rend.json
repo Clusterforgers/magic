@@ -9,25 +9,59 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    {
+                      "Type": "Creature"
+                    }
+                  ]
+                }
+              }
+            ],
             "effects": [
               {
                 "If": {
                   "condition": {
                     "CountOf": {
-                      "subject": { "Target": 0 },
-                      "selector": [{ "Color": "White" }],
+                      "subject": {
+                        "Target": 0
+                      },
+                      "selector": [
+                        {
+                          "Color": "White"
+                        }
+                      ],
                       "op": "Eq",
                       "right": 1
                     }
                   },
-                  "then": [{ "Destroy": { "what": { "Target": 0 }, "regenerate": false } }]
+                  "then": [
+                    {
+                      "Destroy": {
+                        "what": {
+                          "Target": 0
+                        },
+                        "regenerate": false
+                      }
+                    }
+                  ]
                 }
               },
               {
                 "DelayedTrigger": {
-                  "when": { "StepBegins": { "step": "Upkeep" } },
-                  "effects": [{ "Draw": {} }]
+                  "when": {
+                    "StepBegins": {
+                      "step": "Upkeep"
+                    }
+                  },
+                  "later_turn": true,
+                  "effects": [
+                    {
+                      "Draw": {}
+                    }
+                  ]
                 }
               }
             ]
