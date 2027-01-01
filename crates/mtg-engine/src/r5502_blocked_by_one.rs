@@ -5,6 +5,8 @@
 //! it takes the place of a blocker no rule makes block, and the only one of the kind blocking another such attacker
 //! stays there.
 
+use std::collections::BTreeSet;
+
 use mtg_cards::modify::CombatQuirk;
 use mtg_core::ids::ObjectId;
 
@@ -12,22 +14,21 @@ use crate::decision::{BlockOptions, BlockerOption};
 use crate::resolve::Scope;
 use crate::state::GameState;
 
+/// Each attacker some of `blockers` could block, once, in the order they name them.
+pub(crate) fn could_be_blocked(blockers: &[BlockerOption]) -> Vec<ObjectId> {
+    let mut seen = BTreeSet::new();
+    let named = blockers.iter().flat_map(|option| &option.can_block);
+    named.copied().filter(|id| seen.insert(*id)).collect()
+}
+
 /// Each attacker some offered blocker could block that must be blocked by a creature of a kind, with the offered
 /// blockers of that kind that could block it.
 pub(crate) fn r5502_blocked_by_one(
     state: &GameState,
     blockers: &[BlockerOption],
 ) -> Vec<(ObjectId, Vec<ObjectId>)> {
-    let mut attackers: Vec<ObjectId> = Vec::new();
-    for option in blockers {
-        for attacker in &option.can_block {
-            if !attackers.contains(attacker) {
-                attackers.push(*attacker);
-            }
-        }
-    }
     let mut found = Vec::new();
-    for attacker in attackers {
+    for attacker in could_be_blocked(blockers) {
         let Some(held) = state.object(attacker) else {
             continue;
         };

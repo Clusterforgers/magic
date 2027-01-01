@@ -35,6 +35,8 @@ pub struct WorkLimits {
     pub limit: Duration,
     /// Given-up works of one game that may still run before its moves are refused unheard.
     pub lost_per_game: usize,
+    /// The events the log of a game may hold; a game with more takes no play until some are taken back.
+    pub events: usize,
     /// Called on the game's thread before each stretch of its work, so a test can slow one game down.
     pub probe: Option<Probe>,
 }
@@ -49,6 +51,7 @@ impl Default for WorkLimits {
             notice: Duration::from_secs(1),
             limit: Duration::from_secs(15),
             lost_per_game: 2,
+            events: 250_000,
             probe: None,
         }
     }
@@ -187,6 +190,11 @@ impl GameWork {
             limit: self.limit.saturating_mul(times),
             ..self.clone()
         }
+    }
+
+    /// The events the log of the game may hold.
+    pub(crate) fn most_events(&self) -> usize {
+        self.pool.shared.limits.events
     }
 
     /// Whether as many given-up works of the game still run as may before its moves are refused.

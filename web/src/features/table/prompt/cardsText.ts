@@ -62,7 +62,9 @@ const VERBS =
  */
 export function noneLabel(text: string): string {
   if (/ for (?:this|\S.*) to enter as a copy of\.$/u.test(text)) return 'Enter as itself'
-  const words = text.replace(/^you may /iu, '')
+  // Of several sentences the one that leaves the number open is the choice: "Reveal the top X cards. You may put …".
+  const open = text.split(/(?<=\.) /u).find((said) => /\byou may\b|\bup to\b|\bany number of\b/iu.test(said))
+  const words = (open ?? text).replace(/^(?:then )?(?:you may )?/iu, '')
   const purpose = /^choose .*? to (?!\d|one\b|two\b|three\b)(\w+)/iu.exec(words)?.[1]
   const verb = (purpose ?? words.split(/[ ,.]/u)[0] ?? '').toLowerCase()
   const named = NONE_BY_VERB[verb]

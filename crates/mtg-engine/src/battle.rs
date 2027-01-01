@@ -7,6 +7,8 @@
 //! many defense counters off it (the fold of `DamageDealt`). The Siege's own rules (the choice and the cast of the
 //! card transformed once it is defeated) are the abilities of its card.
 
+use std::sync::LazyLock;
+
 use mtg_cards::value::CounterKind;
 use mtg_core::card::{CardType, Subtype};
 use mtg_core::ids::{ObjectId, PlayerId};
@@ -177,10 +179,12 @@ fn has_ability_waiting(state: &GameState, source: ObjectRef) -> bool {
         })
 }
 
+/// The defense counter kind, made once: every pass of the state-based actions asks for it.
+static DEFENSE: LazyLock<CounterKind> = LazyLock::new(CounterKind::defense);
+
 /// The battles put into their owners' graveyards now (CR 704.5v): those with no defense that are not the source of an
 /// ability that has triggered and not yet left the stack. A battle in `gone` leaves in this pass already.
 pub(crate) fn state_based(state: &GameState, gone: &[ObjectId]) -> Vec<Event> {
-    let defense = CounterKind::defense();
     state
         .zone(Zone::Battlefield)
         .iter()
@@ -191,7 +195,7 @@ pub(crate) fn state_based(state: &GameState, gone: &[ObjectId]) -> Vec<Event> {
                 && crate::characteristics::held_by_the_living(state, object)
                 && object
                     .permanent()
-                    .is_some_and(|permanent| permanent.counters_of(&defense) == 0)
+                    .is_some_and(|permanent| permanent.counters_of(&DEFENSE) == 0)
                 && !has_ability_waiting(state, object.reference())
         })
         .map(|object| Event::ZoneChanged {

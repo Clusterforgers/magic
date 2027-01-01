@@ -7,6 +7,7 @@ use mtg_core::ids::ObjectId;
 use mtg_engine::choose::{NameOptions, Target, TargetOptions};
 use mtg_engine::zones::Zone;
 
+use super::super::kept::lent_ref;
 use super::super::seen::Seen;
 use super::piece;
 
@@ -17,10 +18,7 @@ thread_local! {
 
 /// Runs `work` while the seat plays the combo of `pieces`; with none of them as at any other time.
 pub fn with<T>(pieces: &[u16], work: impl FnOnce() -> T) -> T {
-    let before = PIECES.with(|kept| kept.replace(pieces.to_vec()));
-    let result = work();
-    PIECES.with(|kept| kept.replace(before));
-    result
+    lent_ref(&PIECES, pieces.to_vec(), work)
 }
 
 /// Whether `id` is a card of the combo under way.

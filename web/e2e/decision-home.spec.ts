@@ -88,6 +88,7 @@ const PROMPTS = [
   'order',
   'pay',
   'x',
+  'x-wide',
   'scry',
   'order-cards',
   'divide',

@@ -444,6 +444,7 @@ export function TextFace({
           </span>
         ) : null}
       </span>
+      {/* Between two parts of the face, so what is read off it says "Hill Giant 3/3" as the card's name does. */}{' '}
       {priced && drawn.cost ? (
         <ManaPips
           pips={shownCost}
@@ -605,7 +606,7 @@ export function TextFace({
         >
           {size === 'compact' ? note.label.replace(/^Pay /, '') : note.label}
         </span>
-      )}
+      )}{' '}
       {full && drawn.type > 0 ? (
         <span
           data-slot="card-type-line"
@@ -619,7 +620,7 @@ export function TextFace({
         >
           {token ? `Token ${typeLine(object)}` : typeLine(object)}
         </span>
-      ) : null}
+      ) : null}{' '}
       {full && keywords !== null && drawn.keywords > 0 ? (
         <span
           data-slot="card-keywords"
@@ -632,7 +633,7 @@ export function TextFace({
         >
           {keywords}
         </span>
-      ) : null}
+      ) : null}{' '}
       {pt === null && stat === null ? (
         // The mana strip lies over the bottom left of the face, so the type line moves up clear of it.
         <span

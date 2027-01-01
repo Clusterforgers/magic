@@ -1,6 +1,6 @@
-/** Goal: an X whose targets count it is asked as its targets and answered with the X first; every other decision and answer passes as it is. */
+/** Goal: an X whose targets count it is asked as its targets, a cost paid any number of times as its cards, and both are answered with the number first; every other decision and answer passes as it is. */
 import { describe, expect, it } from 'vitest'
-import type { Answer, AskingView, Decision, Target, TargetOptions } from '@/protocol/generated'
+import type { Answer, AskingView, CardsOptions, Decision, Target, TargetOptions } from '@/protocol/generated'
 import { asAnswered, asShown } from './jointly'
 
 const object = (id: number): Target => ({ Object: { id, counter: 0 } })
@@ -43,5 +43,34 @@ describe('the targets X counts', () => {
   ])('and nothing else is changed: %j', (other) => {
     expect(asShown(x, other)).toEqual({ decision: x })
     expect(asAnswered(undefined, targets(2))).toEqual(targets(2))
+  })
+})
+
+describe('the cards of a cost paid any number of times', () => {
+  const Cards: CardsOptions = {
+    source: 1,
+    from: [2, 3],
+    min: 0,
+    max: 2,
+    text: 'Sacrifice any number of creatures.',
+    can_cancel: true,
+  }
+  const times = { ...number, text: 'Choose how many times to pay Sacrifice a creature.' }
+
+  it('are asked in place of the number', () => {
+    const asked: Decision = { player: 0, kind: { ChooseNumber: times } }
+    expect(asShown(asked, { name: 'Plumb the Forbidden', as_one: { times: 1, then: { Cards } } })).toEqual({
+      decision: { player: 0, kind: { ChooseCards: Cards } },
+      counts: times,
+    })
+  })
+
+  it.each<[Answer, Answer]>([
+    [{ ChooseCards: [] }, { ChooseNumber: { Number: 0 } }],
+    [{ ChooseCards: [3] }, { AsOne: [{ ChooseNumber: { Number: 1 } }, { ChooseCards: [3] }] }],
+    [{ ChooseCards: [3, 2] }, { AsOne: [{ ChooseNumber: { Number: 2 } }, { ChooseCards: [3, 2] }] }],
+    ['Undo', 'Undo'],
+  ])('%j is sent as %j', (given, sent) => {
+    expect(asAnswered(times, given)).toEqual(sent)
   })
 })

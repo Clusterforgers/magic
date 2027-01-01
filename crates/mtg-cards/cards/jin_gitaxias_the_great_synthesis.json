@@ -81,37 +81,9 @@
             "when": { "Chapter": { "number": 3 } },
             "effects": [
               {
-                "RepeatWhile": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Hand" },
-                          { "OwnedBy": "You" },
-                          { "Not": { "Type": "Land" } }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "effects": [
-                    {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "In": "Hand" },
-                            { "OwnedBy": "You" },
-                            { "Not": { "Type": "Land" } }
-                          ]
-                        },
-                        "as": "spell"
-                      }
-                    },
-                    { "CastFromZone": { "what": { "Bound": "spell" }, "free": true } }
-                  ],
-                  "most": 100,
-                  "ask": "You"
+                "P160CastWithin": {
+                  "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "free": true
                 }
               },
               { "Exile": { "what": "This", "as": "exiled" } },

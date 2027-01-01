@@ -153,7 +153,7 @@ export const SeatTile = memo(function SeatTile({
   const shown = revealedOf(player).all
   const zones = chipZones(counts).filter((zone) => !(zonesBelow && LISTED_BELOW.includes(zone)))
   const zone = (one: ZoneKey) => <CountChip key={one} zone={one} count={counts[one]} density="tile" />
-  const low = libraryLevel(counts.library) !== 'plain'
+  const low = libraryLevel(counts.library, player.lost !== null) !== 'plain'
   // Two ways to lose are both worth more than the name of one commander, which the list of the pod says.
   const manyDeaths = threats.length > 1 || low || poison?.level === 'warn' || poison?.level === 'danger'
   const deaths = threats.length + (poison?.level === 'danger' ? 1 : 0)

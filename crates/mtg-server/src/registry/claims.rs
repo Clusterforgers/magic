@@ -104,9 +104,15 @@ pub enum TableError {
     /// The seat pressed Ready; it takes that back before it changes its deck.
     #[error("the seat is ready")]
     Ready,
+    /// Somebody sits there already.
+    #[error("the seat is taken")]
+    Taken,
     /// The change could not be saved.
     #[error(transparent)]
     Record(#[from] RecordError),
+    /// The operating system could not supply random bytes for the seat's token.
+    #[error(transparent)]
+    Random(#[from] RandomError),
     /// The teams do not fit the table.
     #[error("house_rules.{0}")]
     Teams(HouseRuleError),
@@ -117,19 +123,19 @@ pub enum TableError {
 
 /// What a change to one game's table works with, taken from its entry so no lock is held across
 /// an await.
-struct Table {
-    handle: GameHandle,
-    turn: Arc<tokio::sync::Mutex<()>>,
+pub(super) struct Table {
+    pub(super) handle: GameHandle,
+    pub(super) turn: Arc<tokio::sync::Mutex<()>>,
     /// The format the game is played under, which judges the decks its seats choose.
-    format: FormatKind,
+    pub(super) format: FormatKind,
     /// What the creator set in place of the format's values, which the decks are judged under.
-    house_rules: HouseRules,
+    pub(super) house_rules: HouseRules,
     /// The records to write to: present when the game is in the database.
-    records: Option<GameRecords>,
+    pub(super) records: Option<GameRecords>,
     /// The seat of the host.
-    host: PlayerId,
+    pub(super) host: PlayerId,
     /// Whether the game goes on from a replay, so its decks and teams are those of the old game.
-    played_on: bool,
+    pub(super) played_on: bool,
 }
 
 impl Registry {
@@ -301,6 +307,7 @@ impl Registry {
         {
             *slot = SeatSlot::open();
         }
+        self.bot_gone(game, seat);
         tracing::info!(%game, seat = seat.get(), by = by.get(), "seat released");
         Ok(())
     }
@@ -473,7 +480,7 @@ impl Registry {
 
     /// The parts of a game's entry a change to its table needs, if the game is alive and `shown`
     /// accepts it.
-    fn table(&self, game: GameId, shown: impl Fn(&Entry) -> bool) -> Option<Table> {
+    pub(super) fn table(&self, game: GameId, shown: impl Fn(&Entry) -> bool) -> Option<Table> {
         let games = self.games();
         let entry = games.get(&game).filter(|entry| shown(entry))?;
         let records = self.shared.records.clone().filter(|_| entry.recorded);
@@ -489,7 +496,7 @@ impl Registry {
     }
 
     /// Gives a seat back in the database after the actor refused it; the claim failed either way.
-    async fn undo_claim(&self, table: &Table, game: GameId, seat: PlayerId) {
+    pub(super) async fn undo_claim(&self, table: &Table, game: GameId, seat: PlayerId) {
         if let Some(records) = &table.records
             && let Err(error) = records.release_seat(game, seat).await
         {

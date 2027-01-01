@@ -59,6 +59,10 @@ export function DeckListDialog({ seat, open, onOpenChange }: DeckListDialogProps
 const opensWords = (list: SeatList, owner: string): string =>
   list.whole ? `open ${owner}’s deck list` : `open what is public of ${owner}’s deck`
 
+/** Whether the seat is out of the game: an empty library cannot hurt it any more. */
+const useIsOut = (seat: PlayerId): boolean =>
+  usePlay((state) => (playerOf(state, seat)?.lost ?? null) !== null)
+
 interface LibraryChipProps {
   seat: PlayerId
   owner: string
@@ -72,10 +76,11 @@ interface LibraryChipProps {
  */
 export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
   const list = useSeatList(seat)
+  const out = useIsOut(seat)
   const [open, setOpen] = useState(false)
   useEffect(() => whenIdle(() => void BODY.load().catch(() => undefined)), [])
   const Icon = ZONE_ICON.library
-  const label = libraryLabel(count)
+  const label = libraryLabel(count, out)
   if (!hasMore(list)) {
     return (
       <span
@@ -83,8 +88,8 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
         aria-label={label}
         title={label}
         data-zone="library"
-        data-give={libraryLevel(count) === 'plain' ? '1' : undefined}
-        className={cn(DENSITY[density].chip, libraryTone(count))}
+        data-give={libraryLevel(count, out) === 'plain' ? '1' : undefined}
+        className={cn(DENSITY[density].chip, libraryTone(count, out))}
       >
         <Icon aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon)} />
         <span aria-hidden="true" className="tabular-nums">
@@ -111,7 +116,7 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
           density === 'panel' ? 'gap-1 px-1.5' : 'gap-0.5 px-0.5',
           // Beside the zone chips of a line it keeps a finger's 44 px, as they do (`ZoneButton`).
           density === 'line' && 'pointer-coarse:min-w-11',
-          libraryLevel(count) !== 'plain' && libraryTone(count),
+          libraryLevel(count, out) !== 'plain' && libraryTone(count, out),
         )}
       >
         <Icon aria-hidden="true" className={DENSITY[density].icon} />
@@ -130,13 +135,14 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
  */
 export function TileLibrary({ seat, line = false }: { seat: PlayerId; line?: boolean }) {
   const list = useSeatList(seat)
+  const out = useIsOut(seat)
   const owner = useSeatNamer()(seat)
   const count = usePlay((state) => playerOf(state, seat)?.library.count ?? 0)
   const [open, setOpen] = useState(false)
   useEffect(() => whenIdle(() => void BODY.load().catch(() => undefined)), [])
   if (!hasMore(list)) return null
   const Icon = ZONE_ICON.library
-  const label = libraryLabel(count)
+  const label = libraryLabel(count, out)
   return (
     <>
       <button
@@ -149,7 +155,7 @@ export function TileLibrary({ seat, line = false }: { seat: PlayerId; line?: boo
         onClick={() => setOpen(true)}
         className={cn(
           'grid h-full w-8 shrink-0 pointer-coarse:w-11 content-center justify-items-center gap-0.5 rounded-lg plaque text-xs font-medium tabular-nums ring-1 ring-foreground/10 outline-none hover:brightness-125 focus-visible:ring-3 focus-visible:ring-foreground',
-          libraryTone(count),
+          libraryTone(count, out),
         )}
       >
         <Icon aria-hidden="true" className="size-4" />

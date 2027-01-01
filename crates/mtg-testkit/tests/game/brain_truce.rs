@@ -16,7 +16,7 @@ use rstest::rstest;
 use crate::common::pid;
 
 /// Whether seat 0 with `own` creatures takes what `offer` of seat 1 with `life` life left offers, at a table of `seats`.
-fn takes(offer: &str, level: Level, seats: usize, own: usize, life: i32, knobs: Knobs) -> bool {
+fn takes(offer: &str, level: Level, seats: usize, own: usize, life: i32, knobs: &Knobs) -> bool {
     let army = (0..own).map(|_| ready(free_creature("Soldier", 2, 2)));
     let mut table = Scenario::new(seats)
         .at(5, 0, Step::End)
@@ -36,7 +36,7 @@ fn takes(offer: &str, level: Level, seats: usize, own: usize, life: i32, knobs: 
         );
         if asked && decision.player == pid(0) {
             let mut bot = brain(level, 1, pid(0), false);
-            let answer = with_knobs(knobs, || bot.choose(&decision, Some(driver.engine())));
+            let answer = with_knobs(*knobs, || bot.choose(&decision, Some(driver.engine())));
             return match answer {
                 Answer::ChooseCards(picked) => !picked.0.is_empty(),
                 other => other == Answer::YesNo(YesNoChoice(true)),
@@ -66,11 +66,11 @@ fn an_offer_is_taken_for_an_attack_worth_less(
     #[case] life: i32,
     #[case] taken: bool,
 ) {
-    assert_eq!(takes(offer, level, seats, own, life, Knobs::TUNED), taken);
+    assert_eq!(takes(offer, level, seats, own, life, &Knobs::TUNED), taken);
     let mut before = Knobs::TUNED;
     before.without = f64::from(Rule::Truce as u8);
     assert!(
-        takes(offer, level, seats, own, life, before),
+        takes(offer, level, seats, own, life, &before),
         "the rule changes nothing"
     );
 }

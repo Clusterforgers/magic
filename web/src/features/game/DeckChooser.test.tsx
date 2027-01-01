@@ -1,10 +1,12 @@
 // Goal: the deck chooser is a master-detail: rows with a summary each, search and filters, a selection that previews the deck (commanders, legality at the table, support, its cards) and is taken by a press on its row, "Use this deck", Enter or a double click, with arrow keys through the list, designed loading, empty and failed states, the preview beside the list on a wide page and in a dialog on a narrow one.
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { DeckInfo } from '@/net/api'
 import { AuthContext } from '@/features/auth/context'
 import { createAuthStore, offlineAccounts } from '@/features/auth/store'
+import type { AuthStatus } from '@/features/auth/store'
+import type { DecksApi } from '@/net/decks'
 import { must } from '@/test-utils/batches'
 import { renderInRouter } from '@/test-utils/router'
 import { deckFacts, lobbyDecks, lobbyPrecons } from './dev/deckApis'
@@ -27,6 +29,10 @@ interface Scene {
   format?: 'normal' | 'commander'
   switches?: DevDeckSwitches
   signedIn?: boolean
+  /** The guest's state; a server without accounts unless told otherwise. */
+  status?: AuthStatus
+  /** How the account's decks are listed. */
+  list?: DecksApi['list']
   ready?: boolean
   current?: Parameters<typeof DeckChooser>[0]['current']
   chosenId?: string | null
@@ -40,6 +46,8 @@ async function open({
   format = 'commander',
   switches = {},
   signedIn = true,
+  status = 'unavailable',
+  list,
   ready = false,
   current = null,
   chosenId = null,
@@ -57,13 +65,14 @@ async function open({
     api: { ...offlineAccounts, myGames: async () => [] },
     initial: signedIn
       ? { status: 'signed-in', user: { id: 'u', username: 'Ada_L', is_admin: false } }
-      : { status: 'unavailable' },
+      : { status },
   })
+  const decks = lobbyDecks(format === 'commander' ? { ...switches, format } : switches)
   await renderInRouter(
     <AuthContext value={auth}>
       <DeckChooser
         api={{ listDecks: async () => builtIn }}
-        decks={lobbyDecks(format === 'commander' ? { ...switches, format } : switches)}
+        decks={list === undefined ? decks : { ...decks, list }}
         precons={lobbyPrecons(switches)}
         favouritesApi={favourites}
         game="g1"
@@ -381,11 +390,37 @@ describe('states', () => {
     expect(document.querySelector('[data-slot="decks-loading"]')).not.toBeNull()
   })
 
-  it('leads an account without decks to the deck builder', async () => {
+  it('lets an account without decks import one here, or build one', async () => {
     width(true)
-    await open({ switches: { list: 'empty' } })
+    const { user } = await open({ switches: { list: 'empty' } })
     expect(await screen.findByRole('heading', { name: 'You have no saved decks yet' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Build or import a deck' })).toHaveAttribute('href', '/decks')
+    expect(screen.getByRole('link', { name: 'Build a deck' })).toHaveAttribute('href', '/decks')
+    await user.click(screen.getByRole('button', { name: 'Import a deck' }))
+    expect(await screen.findByRole('dialog', undefined, { timeout: 5000 })).toBeInTheDocument()
+  })
+
+  it('offers the import beside the decks an account has, and reads the list again when the page comes back', async () => {
+    width(true)
+    const list = vi.fn(lobbyDecks({ format: 'commander' }).list)
+    await open({ list })
+    await waitFor(() => expect(deckRows().length).toBeGreaterThan(0))
+    expect(screen.getByRole('button', { name: 'Import a deck' })).toBeEnabled()
+    const asked = list.mock.calls.length
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    await waitFor(() => expect(list.mock.calls.length).toBeGreaterThan(asked))
+  })
+
+  it.each([
+    ['signed-out', false, true],
+    ['unavailable', false, false],
+    ['signed-in', true, false],
+  ] as const)('%s: says that an account brings own decks: %s, %s', async (status, signedIn, said) => {
+    width(true)
+    await open({ signedIn, status })
+    const links = screen.queryAllByRole('link', { name: /^(Sign in|register)$/ })
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      said ? ['/login?next=%2Fgame%2Fg1', '/register?next=%2Fgame%2Fg1'] : [],
+    )
   })
 
   it('says why the list is missing and offers another try', async () => {

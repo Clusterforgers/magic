@@ -12,7 +12,9 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::{ManaCost, ManaSymbol, ManaType};
 use serde::{Deserialize, Serialize};
 
+use crate::announce::What;
 use crate::mana::ManaSource;
+use crate::object::GameObject;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -176,6 +178,22 @@ impl Spend {
             ce7_wishes: Vec::new(),
             ce8_reserved: 0,
         }
+    }
+
+    /// The payment once X is chosen: it counts in the mana value of the spell ("a spell with mana value 6 or greater", CR
+    /// 202.3e), of which the card that is not on the stack yet tells nothing.
+    #[must_use]
+    pub(crate) fn clp_at_x(mut self, state: &GameState, what: &What, x: Option<u32>) -> Self {
+        if let (What::Spell(spell), Some(x)) = (what, x)
+            && !self.traits.face_down
+            && let Some(object) = state
+                .object(*spell)
+                .filter(|object| object.zone() != Zone::Stack)
+        {
+            let symbols = u32::from(object.card().x_in_cost);
+            self.traits.value = self.traits.value.saturating_add(symbols.saturating_mul(x));
+        }
+        self
     }
 
     /// The payment for a creature card cast for its bestow cost: an Aura spell, no creature spell (CR 702.103b).
@@ -342,13 +360,27 @@ pub(crate) fn traits_of(state: &GameState, id: ObjectId) -> SpendTraits {
     })
 }
 
+/// What a token that has ceased to exist was printed as: a Treasure sacrificed for its mana is still the Treasure the
+/// mana came from (CR 608.2h).
+fn clp_ceased_traits(state: &GameState, id: ObjectId) -> SpendTraits {
+    let Some(card) = state.source_object(id).map(GameObject::card) else {
+        return SpendTraits::default();
+    };
+    SpendTraits {
+        types: card.types.iter().copied().collect(),
+        supertypes: card.supertypes.iter().copied().collect(),
+        subtypes: card.subtypes.clone(),
+        ..SpendTraits::default()
+    }
+}
+
 /// [`traits_of`], worked out afresh.
 fn traits_now(state: &GameState, id: ObjectId) -> SpendTraits {
     let (Some(object), Some(chars)) = (
         state.object(id),
         crate::characteristics::borrowed(state, id),
     ) else {
-        return SpendTraits::default();
+        return clp_ceased_traits(state, id);
     };
     let card = object.card();
     let mut subtypes: Vec<_> = card

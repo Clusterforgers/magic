@@ -21,7 +21,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     else {
         return Err(wrong_effect("ExtraTurn"));
     };
-    let turns = cx.scope.amount(count)?.max(0);
+    let turns = cx.times(count)?;
     let r6703_end = r6703_end_trigger(cx, at_end)?;
     let named = cx.scope.players(who)?;
     let mut events = Vec::new();

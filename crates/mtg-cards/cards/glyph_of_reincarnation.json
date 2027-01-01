@@ -23,29 +23,42 @@
               },
               {
                 "RepeatEach": {
-                  "over": { "Each": [{ "Is": { "Bound": "died" } }, { "In": "Graveyard" }] },
+                  "over": { "Bound": "died" },
                   "as": "dead",
                   "effects": [
                     {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "Type": "Creature" },
-                            { "In": "Graveyard" },
-                            {
-                              "OwnedBy": {
-                                "R111BlockedController": {
-                                  "of": { "Bound": "dead" },
-                                  "by": { "Target": 0 }
-                                }
-                              }
-                            }
-                          ]
+                      "If": {
+                        "condition": {
+                          "Compare": {
+                            "left": { "CleDied": [{ "Is": { "Bound": "dead" } }] },
+                            "op": "Ge",
+                            "right": 1
+                          }
                         },
-                        "as": "pick"
+                        "then": [
+                          {
+                            "Choose": {
+                              "from": {
+                                "Each": [
+                                  { "Type": "Creature" },
+                                  { "In": "Graveyard" },
+                                  {
+                                    "OwnedBy": {
+                                      "R111BlockedController": {
+                                        "of": { "Bound": "dead" },
+                                        "by": { "Target": 0 }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "as": "pick"
+                            }
+                          },
+                          { "Move": { "what": { "Bound": "pick" }, "to": { "Battlefield": {} } } }
+                        ]
                       }
-                    },
-                    { "Move": { "what": { "Bound": "pick" }, "to": { "Battlefield": {} } } }
+                    }
                   ]
                 }
               }

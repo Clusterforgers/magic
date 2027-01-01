@@ -10,6 +10,8 @@ import { continueText } from '@/features/games/format'
 import { openGames, rememberedOpenGames, SHOWN_OPEN_GAMES } from '@/features/games/openGames'
 import { cn } from '@/lib/utils'
 import { api as sharedApi } from '@/net/api'
+import type { Api } from '@/net/api'
+import { useKeptGames } from './useKeptGames'
 
 const ROW = 'flex min-w-0 flex-1 gap-2 max-sm:basis-full max-sm:flex-col'
 
@@ -18,9 +20,10 @@ const ROW = 'flex min-w-0 flex-1 gap-2 max-sm:basis-full max-sm:flex-col'
  * listing (one request when the page opens), so a lobby left before everybody was ready is found again however full it
  * is; My games has the others and the errors. Until the listing answers, the links that stood here last keep their
  * place empty, so nothing below moves. The table of the game this tab just finished comes first, for a guest too
- * (`AgainLink`). A guest, a user with no such game and a listing that fails show nothing.
+ * (`AgainLink`), then the games a guest of this browser has a seat in (`useKeptGames`). A user with no such game and a
+ * listing that fails show nothing.
  */
-export function ContinueGames({ api = sharedApi }: { api?: AgainApi }) {
+export function ContinueGames({ api = sharedApi }: { api?: AgainApi & Pick<Api, 'getGame'> }) {
   const offer = useAgainOffer(api)
   const store = useAuthStore()
   const status = useAuth((state) => state.status)
@@ -29,6 +32,9 @@ export function ContinueGames({ api = sharedApi }: { api?: AgainApi }) {
   const open = useAuth(
     useShallow((state) => (state.games.status === 'ready' ? openGames(state.games.games) : [])),
   ).filter((game) => game.game !== offer?.next?.game)
+  const kept = useKeptGames(api).filter(
+    ({ game }) => game !== offer?.next?.game && !open.some((one) => one.game === game),
+  )
   const waiting = useAuth(
     (state) =>
       state.status === 'loading' ||
@@ -50,14 +56,18 @@ export function ContinueGames({ api = sharedApi }: { api?: AgainApi }) {
       </div>
     )
   }
-  if (open.length === 0 && again === null) return null
+  const links = [
+    ...open.slice(0, SHOWN_OPEN_GAMES).map((game) => ({ ...game, text: continueText(game) })),
+    ...kept,
+  ]
+  if (links.length === 0 && again === null) return null
   const more = open.length - SHOWN_OPEN_GAMES
   return (
     <section aria-label="Your games" className={ROW}>
       {again}
-      {open.slice(0, SHOWN_OPEN_GAMES).map((game) => {
+      {links.map((game) => {
         const Icon = game.status === 'lobby' ? DoorOpenIcon : PlayIcon
-        const text = continueText(game)
+        const { text } = game
         return (
           <Link
             key={game.game}

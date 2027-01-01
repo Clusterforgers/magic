@@ -1,0 +1,41 @@
+card	verdict	where	state	fault	proven
+amareth_the_lustrous	right				yes
+borborygmos_and_fblthp	right				yes
+bottle_cap_blast	fault	engine	mended	excess is counted before the damage is raised or prevented	yes
+brain_pry	fault	card data	mended	the draw asked for the name among the cards revealed, not for a discard	no: back in the drafts
+channel_harm	right				yes
+chaos_harlequin	right				yes
+conjurers_ban	right				yes
+day_of_black_sun	right				yes
+ed_e_lonesome_eyebot	right				yes
+eerie_ultimatum	right				no: back in the drafts
+fangs_of_kalonia	right				yes
+flameskull	right				yes
+flux	right				yes
+guidelight_pathmaker	right				yes
+harsh_mercy	right				yes
+ib_halfheart_goblin_tactician	right				yes
+infernal_harvest	right				yes
+inkshield	right				yes
+intruders_inquisition	fault	engine	mended	excess is counted before the damage is raised or prevented	yes
+mission_briefing	right				yes
+panoptic_mirror	right				yes
+primal_surge	right				yes
+pulling_teeth	right				no: back in the drafts
+rune_snag	right				yes
+shellfish_scholar	right				yes
+shifting_shadow	right				yes
+shifty_doppelganger	fault	card data	mended	it came back under its owner, not under who activated it	yes
+six_sided_die	right				yes
+skeleton_scavengers	right				yes
+skeletonize	right				yes
+sunken_palace	right				yes
+syncopate	right				yes
+the_council_of_four	right				yes
+the_wandering_minstrel	right				no: back in the drafts
+thranduils_decree	fault	card data	mended	the leave to cast covered an instant another effect exiled	yes
+ugins_nexus	right				yes
+urabrask_the_great_work	right				no: back in the drafts
+warden_of_the_grove	fault	shared macro	clend	who controls the Warden chooses, not who controls the creature	yes
+wolf_strike	right				yes
+xanders_pact	right				yes

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ManaOption, Payment } from '@/protocol/generated'
 import { cost, manaOfLetter, poolOf, source } from '@/test-utils/mana'
-import { completion, covers, fromPayment, toPayment } from './payment'
+import { completion, covers, fromPayment, owed, toPayment } from './payment'
 import type { Spend } from './payment'
 
 /** A payment of floating mana `floating` (letters), taps `[object, ability]` and `life`. */
@@ -90,4 +90,34 @@ describe('completion', () => {
   ])('finds nothing for %s', (_what, text, given) => {
     expect(completion(cost(text), poolOf(''), given, [], { sources, maxLife: 0 })).toBeUndefined()
   })
+
+  // Overflowing Mana: a land makes one more of what it makes; the Signet beside them would be one source too many.
+  const twice = (object: number, letters: string): ManaOption[] =>
+    [...letters].map((letter, ability) => ({ ...source(object, letter, ability), count: 2 }))
+  const signet = { ...source(3, 'R'), also: ['White' as const], cost: cost('{1}') }
+  const doubled = [...twice(1, 'WUBRG'), ...twice(2, 'RGW'), signet]
+
+  it.each(['{2}{R}{R}', '{2}{R}{W}', '{3}{R}', '{4}', '{1}{R}', '{3}{R}{R}', '{4}{R}'])(
+    'lays out no source for %s that could be left out where lands make extra mana',
+    (text) => {
+      for (const first of [undefined, ...doubled]) {
+        for (const liked of doubled) {
+          const given: Spend[] = first === undefined ? [] : [{ kind: 'tap', option: first }]
+          const reach = { sources: doubled, maxLife: 0 }
+          const whole = completion(cost(text), poolOf(''), given, [], reach, (option) => option === liked)
+          if (whole === undefined) continue
+          expect(owed(cost(text), whole.spends)).toEqual([])
+          for (const spend of whole.spends) {
+            expect(
+              owed(
+                cost(text),
+                whole.spends.filter((other) => other !== spend),
+              ),
+            ).not.toEqual([])
+          }
+        }
+      }
+      expect(completion(cost(text), poolOf(''), [], [], { sources: doubled, maxLife: 0 })).toBeDefined()
+    },
+  )
 })

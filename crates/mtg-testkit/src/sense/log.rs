@@ -66,8 +66,7 @@ impl Log {
 
     /// Tells every event not told yet.
     pub fn catch_up(&mut self, engine: &Engine) {
-        let events = engine.events();
-        for event in events.get(self.told..).unwrap_or_default() {
+        for event in engine.events_since(self.told) {
             match event {
                 Event::TurnBegan { number, active, .. } => {
                     self.close();
@@ -87,7 +86,7 @@ impl Log {
                 }
             }
         }
-        self.told = events.len();
+        self.told = engine.logged();
     }
 }
 

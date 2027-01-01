@@ -207,7 +207,7 @@ export const SIGHT = [
     weight: 2,
     kinds: ['Priority', 'PayMana', 'YesNo'],
     table: duel({ hand: ['Reclamation Sage'], battlefield: ['Forest*3', 'Sol Ring'] }, bo),
-    steps: ['hand Reclamation Sage', PAY, 'css [data-answer=no]'],
+    steps: ['hand Reclamation Sage', `owed ${PAY}`, 'css [data-answer=no]'],
     fewest: { clicks: 3, questions: 3 },
     done: ({ view }) => on(view, 'Reclamation Sage', 0).length === 1 && on(view, 'Sol Ring', 0).length === 1,
   },

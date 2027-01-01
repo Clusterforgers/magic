@@ -190,8 +190,10 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
                 ctx.what,
                 choices,
                 match any {
-                    Some(any) => any.spend(spend(ctx, choices.way)),
-                    None => spend(ctx, choices.way),
+                    Some(any) => {
+                        any.spend(spend(ctx, choices.way).clp_at_x(ctx.state, ctx.what, choices.x))
+                    }
+                    None => spend(ctx, choices.way).clp_at_x(ctx.state, ctx.what, choices.x),
                 },
             )
         },

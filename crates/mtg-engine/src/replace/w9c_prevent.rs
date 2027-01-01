@@ -209,11 +209,16 @@ mod tests {
         game.zone(Zone::Battlefield)[index]
     }
 
-    /// The events of the batch, with the record of each prevention left out.
+    /// The events of the batch, with the record of each prevention and of who puts the counters left out.
     fn events(game: &GameState, batch: Vec<Event>) -> Vec<Event> {
         all_events(game, batch)
             .into_iter()
-            .filter(|event| !matches!(event, Event::DamagePrevented { .. }))
+            .filter(|event| {
+                !matches!(
+                    event,
+                    Event::DamagePrevented { .. } | Event::R115CountersPutBy { .. }
+                )
+            })
             .collect()
     }
 

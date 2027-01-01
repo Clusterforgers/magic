@@ -30,7 +30,7 @@ max: number,
  */
 asked: number, 
 /**
- * The loop never ends by itself and no one has to act: the asked player may let it go on, and the game is a draw
- * (CR 104.4b).
+ * The loop never ends by itself and no one has to act, or nobody found a way out of it with the targets they chose:
+ * the asked player may let it go on, and the game is a draw (CR 104.4b).
  */
 can_draw: boolean, };

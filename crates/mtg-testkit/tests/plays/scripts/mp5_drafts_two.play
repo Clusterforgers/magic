@@ -391,7 +391,6 @@ act Silent-Blade Oni
 settle
 until Dmg
 settle
-cards Lightning Bolt
 y
 target p2
 settle

@@ -95,8 +95,45 @@
       }
      },
      {
-      "If": {
-       "condition": {
+      "Reflexive": {
+       "targets": [
+        {
+         "what": {
+          "Object": [
+           {
+            "Type": "Creature"
+           },
+           {
+            "ControlledBy": "You"
+           }
+          ]
+         }
+        }
+       ],
+       "effects": [
+        {
+         "PutCounters": {
+          "on": {
+           "Target": 0
+          },
+          "counter": "+1/+1"
+         }
+        },
+        {
+         "Continuous": {
+          "affected": {
+           "Target": 0
+          },
+          "mods": [
+           {
+            "AddKeyword": "Trample"
+           }
+          ],
+          "duration": "UntilEndOfTurn"
+         }
+        }
+       ],
+       "if": {
         "Compare": {
          "left": {
           "Counters": {
@@ -109,70 +146,7 @@
          "op": "Ge",
          "right": 4
         }
-       },
-       "then": [
-        {
-         "Reflexive": {
-          "targets": [
-           {
-            "what": {
-             "Object": [
-              {
-               "Type": "Creature"
-              },
-              {
-               "ControlledBy": "You"
-              }
-             ]
-            }
-           }
-          ],
-          "effects": [
-           {
-            "If": {
-             "condition": {
-              "Compare": {
-               "left": {
-                "Counters": {
-                 "on": "This",
-                 "counter": {
-                  "Other": "quest"
-                 }
-                }
-               },
-               "op": "Ge",
-               "right": 4
-              }
-             },
-             "then": [
-              {
-               "PutCounters": {
-                "on": {
-                 "Target": 0
-                },
-                "counter": "+1/+1"
-               }
-              },
-              {
-               "Continuous": {
-                "affected": {
-                 "Target": 0
-                },
-                "mods": [
-                 {
-                  "AddKeyword": "Trample"
-                 }
-                ],
-                "duration": "UntilEndOfTurn"
-               }
-              }
-             ]
-            }
-           }
-          ]
-         }
-        }
-       ]
+       }
       }
      }
     ]

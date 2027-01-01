@@ -26,16 +26,23 @@
           }
         },
         {
-          "Static": {
-            "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] },
-            "mods": [
-              {
-                "GrantAbility": {
-                  "Rule": { "rule": { "IgnoreHexproof": { "by": "EachPlayer", "what": "This" } } }
-                }
-              },
-              { "RemoveKeywordKind": "Ward" }
-            ]
+          "Rule": {
+            "rule": {
+              "IgnoreHexproof": {
+                "by": "EachPlayer",
+                "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] }
+              }
+            }
+          }
+        },
+        {
+          "Rule": {
+            "rule": {
+              "Cant": {
+                "who": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] },
+                "action": { "ClpTriggerOfKeyword": "Ward" }
+              }
+            }
           }
         }
       ]

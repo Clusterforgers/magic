@@ -1,4 +1,4 @@
-// Goal: the page an invite link opens shows the code in its normal form, whatever case and hyphens the address had, above one Join button; a signed-in visitor joins in one click and a guest gives a name on the page, remembered for the next time, both through the Play page's hook, one request at a time, to the seat link in the fragment (the bare page for an account's seat); a code that cannot be one is said so without a request; a code no open game has, a full game and a started one end in a sentence with the ways to Play and to Create a game, the words for an unknown, a closed and an invite game being the same; a started game the server names is offered to watch first; every failure that sending again can mend stays on the form with the wait from Retry-After; and focus lands on the first control the person needs.
+// Goal: the page of an invite link names the game's host, format and seats before it asks for a name, and a running, full, unknown or already held game says so at once; the page an invite link opens shows the code in its normal form, whatever case and hyphens the address had, above one Join button; a signed-in visitor joins in one click and a guest gives a name on the page, remembered for the next time, both through the Play page's hook, one request at a time, to the seat link in the fragment (the bare page for an account's seat); a code that cannot be one is said so without a request; a code no open game has, a full game and a started one end in a sentence with the ways to Play and to Create a game, the words for an unknown, a closed and an invite game being the same; a started game the server names is offered to watch first; a guest whose browser kept a seat of the game is led back to it first; every failure that sending again can mend stays on the form with the wait from Retry-After; and focus lands on the first control the person needs.
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -6,9 +6,10 @@ import { AuthProvider } from '@/features/auth/AuthProvider'
 import { createAuthStore, offlineAccounts } from '@/features/auth/store'
 import type { AuthStatus, AuthStore } from '@/features/auth/store'
 import type { AccountsApi } from '@/net/accounts'
+import { keepSeat, keptSeats } from '@/lib/keptSeats'
 import { LobbyError } from '@/net/lobbyErrors'
-import type { Joined, LobbyErrorCode, UserView } from '@/protocol/generated'
-import { fakeLobbies } from '@/test-utils/lobbies'
+import type { Joined, LobbyErrorCode, LobbyGame, UserView } from '@/protocol/generated'
+import { fakeLobbies, lobbyRow } from '@/test-utils/lobbies'
 import type { FakeLobbies } from '@/test-utils/lobbies'
 import { renderInRouter } from '@/test-utils/router'
 import { CODE_SHAPE, NO_GAME_WITH_CODE } from './joinErrors'
@@ -72,7 +73,7 @@ describe('the page', () => {
     await open()
     expect(screen.getByRole('heading', { level: 1, name: 'Join a game' })).toBeInTheDocument()
     expect(document.title).toBe('Join a game · Magic')
-    expect(screen.getByText('Join code')).toBeVisible()
+    expect(screen.getByText('Join code', { selector: 'dt' })).toBeInTheDocument()
     expect(codeShown()).toHaveTextContent(/^K7M2-9QXA$/)
     expect(screen.getAllByRole('button')).toEqual([joinButton()])
   })
@@ -93,6 +94,76 @@ describe('the page', () => {
       expect(lobbies.joinGame).not.toHaveBeenCalled()
     },
   )
+})
+
+describe('the game the link leads to', () => {
+  const told = (over: Partial<LobbyGame>) => {
+    const lobbies = fakeLobbies()
+    lobbies.lookByCode.mockResolvedValue(lobbyRow({ game: 'coded-game', ...over }))
+    return lobbies
+  }
+
+  it.each([
+    ['normal', 1, 2, 'Normal · 1 of 2 seats taken'],
+    ['commander', 3, 4, 'Commander · 3 of 4 seats taken'],
+  ])(
+    'is named with its host, format and seats before a name is asked (%s)',
+    async (format, filled, total, line) => {
+      const { lobbies } = await open({ lobbies: told({ host: 'Ann', format, filled, total }) })
+      expect(await screen.findByRole('heading', { level: 1, name: "Join Ann's game" })).toBeVisible()
+      expect(screen.getByText(line)).toBeVisible()
+      expect(nameField()).toHaveFocus()
+      expect(lobbies.lookByCode).toHaveBeenCalledExactlyOnceWith(CODE)
+      expect(lobbies.joinByCode).not.toHaveBeenCalled()
+    },
+  )
+
+  it('offers to watch a game that runs, and asks for no name first', async () => {
+    const { lobbies } = await open({ lobbies: told({ running: true, filled: 4, total: 4 }) })
+    expect(await screen.findByRole('link', { name: 'Watch' })).toHaveAttribute('href', '/watch/coded-game')
+    expect(screen.queryByLabelText('Your name')).not.toBeInTheDocument()
+    expect(lobbies.joinByCode).not.toHaveBeenCalled()
+  })
+
+  it('says that a game is full before a name is typed in vain', async () => {
+    await open({ lobbies: told({ filled: 4, total: 4 }) })
+    expect(await screen.findByText('The game is full')).toBeVisible()
+    expect(screen.getByText('All 4 seats are taken.')).toBeVisible()
+    expect(screen.queryByLabelText('Your name')).not.toBeInTheDocument()
+  })
+
+  it('leads an account that sits in it back to its seat, however full', async () => {
+    await open({
+      lobbies: told({ filled: 4, total: 4, seated: true }),
+      store: accountStore('signed-in'),
+    })
+    expect(await screen.findByRole('link', { name: 'Back to my seat' })).toHaveAttribute(
+      'href',
+      '/game/coded-game',
+    )
+  })
+
+  it('says at once that no open game has the code', async () => {
+    const lobbies = fakeLobbies()
+    lobbies.lookByCode.mockRejectedValue(new LobbyError('not_found', 404, 'no such resource'))
+    await open({ lobbies })
+    expect(await screen.findByText(NO_GAME_WITH_CODE)).toBeVisible()
+    expect(screen.queryByLabelText('Your name')).not.toBeInTheDocument()
+  })
+
+  it('leaves the form as it is when the server cannot say', async () => {
+    const lobbies = fakeLobbies()
+    lobbies.lookByCode.mockRejectedValue(new LobbyError('network', 0, 'Failed to fetch'))
+    const { user } = await open({ lobbies })
+    expect(screen.getByRole('heading', { level: 1, name: 'Join a game' })).toBeVisible()
+    await joinAs(user, 'Cy')
+    await waitFor(() => expect(stub()).toHaveTextContent(CODED))
+  })
+
+  it('asks nothing for a code that cannot be one', async () => {
+    const { lobbies } = await open({ code: 'nope' })
+    expect(lobbies.lookByCode).not.toHaveBeenCalled()
+  })
 })
 
 describe('a signed-in visitor', () => {
@@ -186,9 +257,26 @@ describe('a guest', () => {
     expect(localStorage.getItem('magic.guestName')).toBe('Cy')
     first.view.unmount()
 
-    await open()
+    await open({ code: 'ZZZZ2345' })
     expect(nameField()).toHaveValue('Cy')
     await waitFor(() => expect(nameField()).toHaveFocus())
+  })
+
+  it('who lost the tab is led back to the seat by the same link, and may take another for somebody beside', async () => {
+    const first = await open()
+    await joinAs(first.user, 'Cy')
+    await waitFor(() => expect(stub()).toHaveTextContent(CODED))
+    first.view.unmount()
+
+    const { lobbies, user } = await open()
+    const back = screen.getByRole('link', { name: 'Back to my seat' })
+    expect(back).toHaveAttribute('href', '/game/coded-game')
+    expect(back).toHaveAccessibleDescription('You already have a seat in this game.')
+    await waitFor(() => expect(back).toHaveFocus())
+    expect(document.body.innerHTML).not.toContain('tok-1')
+    await user.click(screen.getByRole('button', { name: 'Take another seat' }))
+    await joinAs(user, 'Di')
+    expect(lobbies.joinByCode).toHaveBeenCalledOnce()
   })
 
   it('joins all the same when the browser keeps nothing', async () => {
@@ -350,6 +438,23 @@ describe('a code the server refuses', () => {
     await waitFor(() => expect(watch).toHaveFocus())
     expect(playLink()).toHaveAttribute('href', '/')
     expect(screen.queryByRole('button', { name: 'Join game' })).not.toBeInTheDocument()
+  })
+
+  it('leads back to the seat this browser holds in a started game, whatever link it came by', async () => {
+    keepSeat({ game: 'g7', seat: 2, token: 'tok-7' })
+    const lobbies = fakeLobbies()
+    lobbies.joinByCode.mockRejectedValueOnce(new LobbyError('started', 409, 'x', null, [], 'g7'))
+    const { user } = await open({ lobbies })
+    await joinAs(user, 'Cy')
+    expect(await screen.findByRole('link', { name: 'Back to my seat' })).toHaveAttribute('href', '/game/g7')
+    expect(screen.queryByRole('link', { name: 'Watch' })).toBeNull()
+  })
+
+  it('keeps no seat of a signed-in visitor, whose account knows it', async () => {
+    const { user } = await open({ store: accountStore('signed-in') })
+    await user.click(joinButton())
+    await waitFor(() => expect(stub()).toBeInTheDocument())
+    expect(keptSeats()).toEqual([])
   })
 
   it.each(noGame)(

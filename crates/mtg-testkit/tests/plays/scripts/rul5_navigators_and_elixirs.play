@@ -237,8 +237,6 @@ hand 1 Confiscate
 do
 cast Invasion of Ikoria
 settle
-opt Library
-settle
 until Att
 attack Grizzly Bears>Invasion of Ikoria
 pass

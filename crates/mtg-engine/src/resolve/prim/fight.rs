@@ -11,7 +11,7 @@ use crate::combat::DamageTarget;
 use crate::damage::{self, Dealer};
 use crate::events::Event;
 use crate::object::ObjectRef;
-use crate::resolve::{Cx, LET, Next, ResolveError, Run};
+use crate::resolve::{Cx, Next, ResolveError, Run, excess_names};
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -52,12 +52,14 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let state = cx.state();
     let mut events: Vec<Event> = Vec::new();
     let mut beyond = 0_u32;
+    let mut fought = Vec::new();
     for first in cx.scope.objects(what)? {
         for second in cx.scope.objects(with)? {
             let (Some(a), Some(b)) = (fighter(state, first), fighter(state, second)) else {
                 continue;
             };
             if excess_as.is_some() {
+                fought.push(b.id);
                 let deathtouch = Dealer::live(state, a.id).has_deathtouch();
                 beyond = beyond.saturating_add(damage::beyond_lethal(
                     state,
@@ -91,7 +93,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         events,
         bound: excess_as
             .iter()
-            .map(|name| (format!("{LET}{beyond}:{name}"), Vec::new()))
+            .flat_map(|name| excess_names(cx.resolving, &fought, beyond, name))
             .collect(),
         snapshots: Vec::new(),
         next: Next::Sibling,

@@ -214,6 +214,25 @@ pub(crate) fn cost_words(mana: &ManaCost, parts: &[Part]) -> String {
     words.join(", ")
 }
 
+/// The label of a way to cast a card for `mana` and `parts`: "Cast for {1}{G}, discard a card", and what is done alone
+/// where no mana is paid, "Pay 4 life, exile a red card from your hand".
+fn paid_label(mana: &ManaCost, parts: &[Part]) -> String {
+    let bare = mana.mana_value() == 0 && !parts.is_empty();
+    let mut words: Vec<String> = Vec::new();
+    if !bare {
+        words.push(format!("Cast for {mana}"));
+    }
+    for part in parts {
+        let part = part.text();
+        words.push(if words.is_empty() {
+            part
+        } else {
+            crate::wording::lower_first(&part)
+        });
+    }
+    words.join(", ")
+}
+
 /// Whether `player` can give what the parts of a way take besides mana for the card `id`.
 fn parts_payable(state: &GameState, player: PlayerId, id: ObjectId, parts: &[Part]) -> bool {
     parts.is_empty()
@@ -349,6 +368,7 @@ pub(crate) fn every(
                         (way.alternative == Some(CastWay::Mutate))
                             .then(|| crate::why::host(state, player, id, way.alternative))?
                     })
+                    .or_else(|| crate::why::way_condition(state.object(id)?, way.alternative?))
                     .unwrap_or(Why::OwnCondition);
                 (way, Some(why))
             })
@@ -388,14 +408,30 @@ fn plain_beside_flash(state: &GameState, player: PlayerId, id: ObjectId) -> Opti
     let open = card.zone() == Zone::Hand(player) && !ep29_instant(state, card, &permissions);
     ep29_paid_flash(state, player, &permissions, open)?;
     let cost = card.card().mana_cost.as_ref()?;
-    with_required(state, player, id, vec![printed_way(cost, false)]).pop()
+    with_required(
+        state,
+        player,
+        id,
+        vec![printed_way(card.card(), cost, false)],
+    )
+    .pop()
 }
 
-/// The way to cast a card for the mana cost printed on it.
-fn printed_way(cost: &ManaCost, instant: bool) -> Way {
+/// The mana cost `card` is cast for as it is printed, its `{X}` with it: "{X}{G}{G}".
+fn printed_cost(card: &mtg_cards::CardDefinition, cost: &ManaCost) -> String {
+    let x = "{X}".repeat(usize::from(card.x_in_cost));
+    if x.is_empty() || *cost != ManaCost::ZERO {
+        format!("{x}{cost}")
+    } else {
+        x
+    }
+}
+
+/// The way to cast `card` for the mana cost printed on it.
+fn printed_way(card: &mtg_cards::CardDefinition, cost: &ManaCost, instant: bool) -> Way {
     Way {
         alternative: None,
-        label: format!("Cast for {cost}"),
+        label: format!("Cast for {}", printed_cost(card, cost)),
         mana: None,
         instant,
         variant: 0,
@@ -522,7 +558,10 @@ fn listed_in(state: &GameState, player: PlayerId, id: ObjectId, closed: bool) ->
     if let Some(cost) = printed
         && let Some(added) = added
     {
-        let mut way = added.onto(printed_way(cost, instant || paid_flash), printed);
+        let mut way = added.onto(
+            printed_way(card.card(), cost, instant || paid_flash),
+            printed,
+        );
         if paid_flash {
             let whole = way.cost(printed).unwrap_or(ManaCost::ZERO);
             way.label = format!("Cast with flash for {}", cost_words(&whole, &way.parts));
@@ -791,7 +830,7 @@ pub(crate) fn instead_way(
     )?)?;
     Some(Way {
         alternative: Some(CastWay::Alternative),
-        label: format!("Cast for {}", cost_words(&mana, &parts)),
+        label: paid_label(&mana, &parts),
         mana: Some(mana),
         instant,
         variant: 0,
@@ -984,7 +1023,7 @@ fn w14c_printed_alternative(
         .find_map(|cost| cast_cost_counting(cost, true))?;
     Some(Way {
         alternative: Some(CastWay::Free),
-        label: format!("Cast for {}", cost_words(&mana, &parts)),
+        label: paid_label(&mana, &parts),
         mana: Some(mana),
         instant,
         variant: 0,
@@ -1552,7 +1591,7 @@ fn granted_before_required(
         .as_ref()
         .map(|cost| Way {
             alternative: None,
-            label: format!("Cast for {cost}"),
+            label: format!("Cast for {}", printed_cost(card.card(), cost)),
             mana: None,
             instant: true,
             variant: 0,

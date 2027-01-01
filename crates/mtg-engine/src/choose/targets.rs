@@ -733,11 +733,6 @@ fn legal_up_to(
         .flat_map(|c| c.snapshots.iter())
         .chain(known.iter().copied())
         .collect();
-    let origin = keywords::Source {
-        object: source,
-        snapshots: &scope.snapshots,
-        r6097_colorless: false,
-    };
     // A card named by no kind of ability is one whose cast is being announced, from wherever it lies.
     let cast_by = state
         .object(source.id)
@@ -750,6 +745,12 @@ fn legal_up_to(
                 )
         })
         .map(|_| controller);
+    let origin = keywords::Source {
+        object: source,
+        snapshots: &scope.snapshots,
+        r6097_colorless: false,
+        cast_by,
+    };
     let forbidden = |target: Target| {
         crate::prohibit::forbidden(
             state,

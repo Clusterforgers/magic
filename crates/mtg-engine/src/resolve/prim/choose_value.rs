@@ -16,6 +16,7 @@ use crate::choose::{
     pick_options,
 };
 use crate::decision::{Decision, DecisionKind};
+use crate::error::IllegalAnswer;
 use crate::object::Chosen;
 use crate::resolve::{CHOSEN_VALUE, Cx, Next, ResolveError, Run};
 
@@ -327,10 +328,7 @@ fn name(
     let kinds = NameKinds::of(filter);
     match cx.journal() {
         [(who, Choice::Name(name))] if *who == player && kinds.exclude(cx.state(), name) => {
-            Err(ResolveError::Invalid(format!(
-                "{name} is no name {player:?} may choose here: {}",
-                kinds.question()
-            )))
+            Err(ResolveError::Illegal(IllegalAnswer::NotOffered("name")))
         }
         [(who, Choice::Name(name))] if *who == player => {
             Ok(Ok((!name.is_empty()).then(|| Chosen::Name(name.clone()))))

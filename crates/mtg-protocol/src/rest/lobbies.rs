@@ -238,6 +238,22 @@ pub struct JoinCodeRequest {
     pub deck: Option<String>,
 }
 
+/// The body of `PUT /api/games/{id}/seats/{n}/bot`, with which the host gives an open seat to a bot.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct FillWithBot {
+    /// The deck the bot plays; see [`JoinRequest::deck`].
+    pub deck: String,
+}
+
+/// The body of `POST /api/join/look`, which answers the [`LobbyGame`] a join code names and takes no seat.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct LookCodeRequest {
+    /// The code as typed; see [`JoinCodeRequest::code`].
+    pub code: String,
+}
+
 /// The seat a join gives the visitor, and the game it is in.
 ///
 /// `Debug` never prints the token.

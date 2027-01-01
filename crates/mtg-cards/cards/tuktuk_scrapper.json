@@ -36,9 +36,8 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": { "Arrived": { "of": { "Target": 0 }, "zone": "Graveyard" } },
-                      "selector": [],
+                    "Compare": {
+                      "left": { "CleDied": [{ "Type": "Artifact" }] },
                       "op": "Ge",
                       "right": 1
                     }

@@ -5,7 +5,7 @@
 //! the abilities that worked, and the objects as they were. Every other event is judged against the state after.
 
 use std::collections::BTreeSet;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use mtg_cards::ability::{Ability, Limit};
 use mtg_cards::did::Action;
@@ -27,6 +27,7 @@ pub(crate) use by_hand::waits_by_hand;
 pub use by_hand::{ByHandDue, due};
 
 use super::clj4b_left_graveyard as arrivals;
+use super::heard::Heard;
 use super::{DelayedId, Triggered, x_read};
 use crate::abilities::{AbilityRef, AbilitySource, Cause};
 use crate::ability_reader::{provided_here, rul5_kept_here};
@@ -3867,7 +3868,7 @@ fn object_triggers(
             };
             let mut cause = cause;
             if cause.event.is_none() {
-                cause.event = r111_on_trigger::r111_event(happened);
+                cause.event = r111_on_trigger::r111_event(happened, source.id, &cause.subjects);
             }
             let granter = r60310_kept(state, used.after, address, &cause.snapshots);
             cause.snapshots.extend(granter);
@@ -3885,8 +3886,9 @@ fn object_triggers(
                 used.acts.insert((source, address.source, address.ability));
             }
             // An ability that triggers only once each turn does so once, whatever else is said of it; one that works
-            // from another zone than the battlefield triggers again only when the rule names its zone (`again_watches`).
-            if limit.is_none() {
+            // from another zone than the battlefield triggers again only when the rule names its zone (`again_watches`). The
+            // Ring's abilities are an emblem's, and no permanent's (CR 701.54c).
+            if limit.is_none() && address.source.ring().is_none() {
                 for _ in 0..repeats(
                     state,
                     happened,
@@ -3906,17 +3908,35 @@ fn object_triggers(
 /// The objects of a state that have a triggered ability where they are, with those abilities: only these can trigger on
 /// any event. Listed once for as long as the layers are kept (`GameState::watching_permanents`), since an object's abilities change
 /// only with them.
-#[derive(Debug, PartialEq)]
-pub(crate) struct Watchers(Box<[(ObjectId, Watched)]>);
+#[derive(Debug)]
+pub(crate) struct Watchers(Box<[(ObjectId, Watched)]>, OnceLock<Heard>);
+
+impl PartialEq for Watchers {
+    fn eq(&self, other: &Self) -> bool {
+        self.0 == other.0
+    }
+}
 
 /// The triggered abilities of an object with their addresses.
-type Watched = Arc<[(AbilityRef, Arc<Ability>)]>;
+pub(super) type Watched = Arc<[(AbilityRef, Arc<Ability>)]>;
 
 impl Watchers {
+    fn new(all: Box<[(ObjectId, Watched)]>) -> Self {
+        Watchers(all, OnceLock::new())
+    }
+
+    /// The places of the watchers `happened` can set off (`heard`); few are all asked, which costs less than to sort them.
+    fn hearing(&self, happened: &Happened) -> impl Iterator<Item = usize> + '_ {
+        let few = self.0.len() <= super::heard::FEW;
+        let sorted = (!few).then(|| self.1.get_or_init(|| Heard::of(&self.0)).by(happened));
+        let all = if few { 0..self.0.len() } else { 0..0 };
+        all.chain(sorted.into_iter().flatten())
+    }
+
     /// The permanents, in battlefield order.
     pub(crate) fn permanents(state: &GameState) -> Watchers {
         let here = state.zone(Zone::Battlefield).iter();
-        Watchers(here.filter_map(|id| Self::permanent(state, *id)).collect())
+        Watchers::new(here.filter_map(|id| Self::permanent(state, *id)).collect())
     }
 
     /// The permanent `id` with its triggered abilities, if it has one.
@@ -3934,9 +3954,12 @@ impl Watchers {
     /// id order).
     pub(crate) fn permanents_but_for(&self, state: &GameState, changed: &[ObjectId]) -> Watchers {
         let here = state.zone(Zone::Battlefield);
-        let mut fresh: Vec<(ObjectId, Watched)> = changed
+        let there = |id: &ObjectId| {
+            (state.object(*id)).is_some_and(|object| object.zone() == Zone::Battlefield)
+        };
+        let fresh: Vec<(ObjectId, Watched)> = changed
             .iter()
-            .filter(|id| here.contains(id))
+            .filter(|id| there(id))
             .filter_map(|id| Self::permanent(state, *id))
             .collect();
         let mut kept = self
@@ -3946,18 +3969,22 @@ impl Watchers {
             .cloned()
             .peekable();
         if fresh.is_empty() {
-            return Watchers(kept.collect());
+            return Watchers::new(kept.collect());
         }
         // In battlefield order, as a new list is.
         let mut all = Vec::with_capacity(self.0.len() + fresh.len());
+        let mut left = fresh.len();
         for id in here {
             if let Some(watcher) = kept.next_if(|(kept, _)| kept == id) {
                 all.push(watcher);
-            } else if let Ok(at) = fresh.binary_search_by_key(id, |(id, _)| *id) {
-                all.push(fresh.remove(at));
+            } else if left > 0
+                && let Ok(at) = fresh.binary_search_by_key(id, |(id, _)| *id)
+            {
+                left -= 1;
+                all.push(fresh[at].clone());
             }
         }
-        Watchers(all.into())
+        Watchers::new(all.into())
     }
 
     /// Each object with its triggered abilities.
@@ -3969,7 +3996,7 @@ impl Watchers {
     /// command zone, a library, the stack), in id order.
     pub(crate) fn elsewhere(state: &GameState) -> Watchers {
         if !state.possible.elsewhere {
-            return Watchers(Box::default());
+            return Watchers::new(Box::default());
         }
         let working = state.working_objects();
         Self::among(
@@ -3987,7 +4014,7 @@ impl Watchers {
     }
 
     fn among(objects: impl Iterator<Item = (ObjectId, Vec<(AbilityRef, Arc<Ability>)>)>) -> Self {
-        Watchers(
+        Watchers::new(
             objects
                 .filter_map(|(id, mut abilities)| {
                     abilities.retain(|(_, rules)| matches!(**rules, Ability::Triggered { .. }));
@@ -4022,10 +4049,14 @@ fn triggered_among(
     found: &mut Vec<Triggered>,
     used: &mut Used,
 ) {
-    for (id, abilities) in &watchers.0 {
-        let Some(object) = state.object(*id) else {
-            continue;
+    let mut ask = |at: usize| {
+        let Some((id, abilities)) = watchers.0.get(at) else {
+            return 0;
         };
+        let Some(object) = state.object(*id) else {
+            return 0;
+        };
+        let before = found.len();
         object_triggers(
             state,
             object,
@@ -4035,6 +4066,22 @@ fn triggered_among(
             found,
             used,
         );
+        found.len() - before
+    };
+    if cfg!(debug_assertions) {
+        let mut hearing = watchers.hearing(happened).peekable();
+        for at in 0..watchers.0.len() {
+            let (triggered, heard) = (ask(at), hearing.next_if_eq(&at).is_some());
+            debug_assert!(
+                triggered == 0 || heard,
+                "{:?} hears {happened:?}",
+                watchers.0[at]
+            );
+        }
+        return;
+    }
+    for at in watchers.hearing(happened) {
+        ask(at);
     }
 }
 
@@ -4081,7 +4128,7 @@ fn ce6_by_the_act(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'
 }
 
 /// How many additional times a triggered ability of a permanent `controller` controls triggers on `happened`: once for
-/// each rule in force that says so and whose event this is.
+/// each rule in force that says so and whose event this is, whoever controls the rule when it names the permanents.
 fn repeats(
     state: &GameState,
     happened: &Happened,
@@ -4092,7 +4139,8 @@ fn repeats(
 ) -> usize {
     triggers_again(state)
         .iter()
-        .filter(|again| again.controller == controller)
+        // A rule that names the permanents says itself whose they are ("equipped creature").
+        .filter(|again| again.from.is_some() || again.controller == controller)
         .filter(|again| {
             !by_the_act || matches!(again.cause, None | Some(TriggerPattern::Sacrificed { .. }))
         })
@@ -4106,12 +4154,53 @@ fn repeats(
         })
         .filter(|again| {
             let scope = Scope::announcing(state, again.controller, again.source);
-            again
-                .cause
-                .as_ref()
-                .is_none_or(|cause| clread12_caused(cause, happened, triggered, &scope))
+            again.cause.as_ref().is_none_or(|cause| {
+                clread12_caused(cause, happened, triggered, &scope)
+                    || clp_attacking_caused(state, cause, happened, &scope)
+            })
         })
         .count()
+}
+
+/// Whether a creature `cause` names by its attack ("a creature attacking causes") is one of those whose attack `happened`
+/// tells in another form: alone, together, or of a player ("whenever you attack", "whenever a creature attacks alone").
+fn clp_attacking_caused(
+    state: &GameState,
+    cause: &TriggerPattern,
+    happened: &Happened,
+    scope: &Scope<'_>,
+) -> bool {
+    let TriggerPattern::Attacks { what } = cause else {
+        return false;
+    };
+    let at_player = |player: PlayerId| -> Vec<ObjectId> {
+        let attackers = state.combat.attackers().iter();
+        attackers
+            .filter(|attacker| attacker.target == AttackTarget::Player(player))
+            .map(|attacker| attacker.object)
+            .collect()
+    };
+    let attackers = match happened {
+        Happened::AttackedAlone { attacker } | Happened::AttackedPlayer { attacker, .. } => {
+            vec![*attacker]
+        }
+        Happened::AttackedTogether { attackers }
+        | Happened::AttackedTogetherAt { attackers, .. }
+        | Happened::R5502AttackedAtOrWalkers { attackers, .. }
+        | Happened::Clread17AttackedWalker { attackers, .. } => attackers.clone(),
+        Happened::PlayerAttacked { at } => at_player(*at),
+        Happened::PlayerAttacks { by, at, .. } => {
+            let mut theirs = at_player(*at);
+            theirs.retain(|attacker| controller_of(state, *attacker) == Some(*by));
+            theirs
+        }
+        _ => return false,
+    };
+    attackers.into_iter().any(|attacker| {
+        state
+            .object(attacker)
+            .is_some_and(|object| scope.selects(what, object.reference()).unwrap_or(false))
+    })
 }
 
 /// Whether a rule that makes triggered abilities trigger again covers the abilities of `watcher` by where it is: a
@@ -4143,6 +4232,19 @@ fn forbid_triggers(
     deaths: (&GameState, &[Happened]),
 ) {
     let acts = std::mem::take(&mut used.acts);
+    if crate::prohibit::clp_silences_keywords(state) {
+        let tail = found.split_off(first.min(found.len()));
+        found.extend(tail.into_iter().filter(|ability| {
+            let address = AbilityRef {
+                object: ability.source.id,
+                ability: ability.ability,
+                source: ability.origin,
+            };
+            crate::ability_reader::keyword_adding(state, address).is_none_or(|keyword| {
+                !crate::prohibit::clp_keyword_silenced(state, ability.source.id, &keyword)
+            })
+        }));
+    }
     for (ban, pattern) in crate::prohibit::trigger_bans(state) {
         let mut index = first;
         while index < found.len() {

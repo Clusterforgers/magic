@@ -27,63 +27,17 @@
                   "when": { "StepBegins": { "step": "End" } },
                   "effects": [
                     {
-                      "Together": {
-                        "effects": [
-                          {
-                            "Move": {
-                              "what": {
-                                "Each": [
-                                  { "Is": { "Bound": "exiled" } },
-                                  { "In": "Exile" },
-                                  { "Type": "Creature" },
-                                  { "Not": { "Type": "Planeswalker" } }
-                                ]
-                              },
-                              "to": { "Battlefield": { "counters": [["+1/+1", 1]] } }
-                            }
-                          },
-                          {
-                            "Move": {
-                              "what": {
-                                "Each": [
-                                  { "Is": { "Bound": "exiled" } },
-                                  { "In": "Exile" },
-                                  { "Type": "Planeswalker" },
-                                  { "Not": { "Type": "Creature" } }
-                                ]
-                              },
-                              "to": { "Battlefield": { "counters": [["loyalty", 1]] } }
-                            }
-                          },
-                          {
-                            "Move": {
-                              "what": {
-                                "Each": [
-                                  { "Is": { "Bound": "exiled" } },
-                                  { "In": "Exile" },
-                                  { "Type": "Creature" },
-                                  { "Type": "Planeswalker" }
-                                ]
-                              },
-                              "to": {
-                                "Battlefield": { "counters": [["+1/+1", 1], ["loyalty", 1]] }
-                              }
-                            }
-                          },
-                          {
-                            "Move": {
-                              "what": {
-                                "Each": [
-                                  { "Is": { "Bound": "exiled" } },
-                                  { "In": "Exile" },
-                                  { "Not": { "Type": "Creature" } },
-                                  { "Not": { "Type": "Planeswalker" } }
-                                ]
-                              },
-                              "to": { "Battlefield": {} }
-                            }
+                      "Move": {
+                        "what": { "Bound": "exiled" },
+                        "to": {
+                          "R6502BattlefieldAs": {
+                            "becomes": [],
+                            "r122_typed_counters": [
+                              [[{ "Type": "Creature" }], "+1/+1", 1],
+                              [[{ "Type": "Planeswalker" }], "loyalty", 1]
+                            ]
                           }
-                        ]
+                        }
                       }
                     }
                   ]

@@ -315,6 +315,11 @@ impl CardDefinition {
         self.sides().find_map(|side| side.printed.of(rules))
     }
 
+    /// The words, as printed, of the triggered ability `rules` that this card, or one of its faces, gives to an object.
+    pub fn printed_granted(&self, rules: &Ability) -> Option<&str> {
+        self.sides().find_map(|side| side.printed.granted(rules))
+    }
+
     /// The sentence of this card, or of one of its faces, that sets up the delayed trigger that does `effects`.
     pub fn printed_later(&self, effects: &[Effect]) -> Option<&str> {
         self.sides().find_map(|side| side.printed.later(effects))

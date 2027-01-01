@@ -7,7 +7,7 @@ import './combat.css'
 
 interface ForecastMarksProps {
   outlook: CreatureOutlook
-  /** The card lies on its side, so the card as seen is a band, five sevenths of its width high, across the middle of its button. */
+  /** The card lies on its side, so the card as seen is a band, five sevenths of its width high, at the top of its button. */
   tapped: boolean
   /** A compact card has room for the skull only. */
   compact: boolean
@@ -81,8 +81,8 @@ export function ForecastMarks({ outlook, tapped, compact, cornerTaken = false }:
       className={cn(
         'pointer-events-none absolute inset-x-0 overflow-hidden rounded-md',
         tapped
-          ? // A turned picture stands at the top of its box, a turned text face in the middle.
-            'top-[calc((var(--card-h)-var(--card-w)*5/7)/2)] h-[calc(var(--card-w)*5/7)] group-has-[[data-slot=card-picture]]/card:top-0'
+          ? // A turned face, picture or text, stands at the top of its box.
+            'top-0 h-[calc(var(--card-w)*5/7)]'
           : 'inset-y-0',
       )}
     >

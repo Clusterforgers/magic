@@ -30,6 +30,10 @@ impl SeatBrain for Knobbed {
         let inner = &mut self.inner;
         with_knobs(self.knobs, || inner.choose(decision, table))
     }
+
+    fn holds_priority(&self) -> bool {
+        self.inner.holds_priority()
+    }
 }
 
 /// The brain of `config` for `seat`.
@@ -84,6 +88,11 @@ pub fn named(name: &str) -> Option<Config> {
             }
             "aim" => knobs.aim = value,
             "combos" => knobs.combos = value,
+            "winner" => knobs.winner = value,
+            "winner_aim" => knobs.winner_aim = value,
+            "winner_from" => knobs.winner_from = value,
+            "answers" => knobs.answers = value,
+            "reserve" => knobs.reserve = value,
             "margin" => knobs.margin = value,
             "tap_out" => knobs.tap_out = value,
             "reactive" => knobs.reactive = value,

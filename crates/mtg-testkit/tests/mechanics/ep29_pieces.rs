@@ -152,8 +152,13 @@ fn permanent(name: &str, rules: &str) -> Arc<CardDefinition> {
     )
 }
 
-/// The life seat 0 gains from one roll of a d6 with `advantages` rules that add a die, and the dice logged as rolled.
-fn rolled(seed: u64, advantages: usize, seats: usize) -> Result<(i32, Vec<u32>), ScriptError> {
+/// The life seat 0 gains from one roll of a d6 with `advantages` rules that add a die, the dice logged as rolled and
+/// those logged as ignored.
+fn rolled(
+    seed: u64,
+    advantages: usize,
+    seats: usize,
+) -> Result<(i32, Vec<u32>, Vec<u32>), ScriptError> {
     let mut permanents = vec![ready(permanent("Roller", ROLLER))];
     for at in 0..advantages {
         permanents.push(ready(permanent(&format!("Guide {at}"), ADVANTAGE)));
@@ -166,27 +171,39 @@ fn rolled(seed: u64, advantages: usize, seats: usize) -> Result<(i32, Vec<u32>),
     driver.begin_activation("Roller")?;
     resolve(&mut driver, seats)?;
     let gained = driver.state().player(PlayerId(0)).unwrap().life() - 20;
-    let dice = driver
-        .engine()
-        .events()
-        .iter()
-        .filter_map(|event| match event {
-            mtg_engine::Event::DieRolled { result, .. } => Some(*result),
-            _ => None,
-        })
-        .collect();
-    Ok((gained, dice))
+    let events = driver.engine().events();
+    let dice = events.iter().filter_map(|event| match event {
+        mtg_engine::Event::DieRolled { result, .. } => Some(*result),
+        _ => None,
+    });
+    let ignored = events.iter().filter_map(|event| match event {
+        mtg_engine::Event::R706DieIgnored {
+            roller: PlayerId(0),
+            effect: None,
+            result,
+            ..
+        } => Some(*result),
+        _ => None,
+    });
+    Ok((gained, dice.collect(), ignored.collect()))
 }
 
 /// "Roll that many dice plus one and ignore the lowest roll": one die is logged and read, the highest of the dice rolled,
-/// so over many seeds the results run higher with each rule that adds a die and never fall outside the die.
+/// so over many seeds the results run higher with each rule that adds a die and never fall outside the die. Each die that
+/// does not count is logged as ignored, none higher than the one that does (CR 706.6).
 #[rstest]
 fn an_extra_die_keeps_the_highest(#[values(2, 3)] seats: usize) -> Result<(), ScriptError> {
     let mut totals = [0i32; 3];
     for seed in 0..40 {
         for (advantages, total) in totals.iter_mut().enumerate() {
-            let (gained, dice) = rolled(seed, advantages, seats)?;
+            let (gained, dice, ignored) = rolled(seed, advantages, seats)?;
             assert_eq!(dice.len(), 1, "one roll counts");
+            assert_eq!(
+                ignored.len(),
+                advantages,
+                "each die in vain is told: {ignored:?}"
+            );
+            assert!(ignored.iter().all(|die| (1..=dice[0]).contains(die)));
             assert_eq!(
                 i64::from(gained),
                 i64::from(dice[0]),

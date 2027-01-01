@@ -41,10 +41,20 @@ fn unrevealed(state: &GameState, entry: &PendingTrigger) -> bool {
 
 /// The first trigger whose card its owner has not been asked to reveal.
 fn waiting(state: &GameState) -> Option<&PendingTrigger> {
+    // The triggers of a crowd share their rules, which are then read once.
+    let mut plain: Option<&Ability> = None;
     state
         .pending_triggers()
         .iter()
         .map(|entry| &**entry)
+        .filter(|entry| {
+            let known = plain.is_some_and(|rules| std::ptr::eq(rules, entry.rules()));
+            let miracle = !known && of_miracle(entry.rules());
+            if !miracle {
+                plain = Some(entry.rules());
+            }
+            miracle
+        })
         .find(|entry| unrevealed(state, entry))
 }
 

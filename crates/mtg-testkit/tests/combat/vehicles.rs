@@ -170,6 +170,22 @@ fn crew_asks_which_creatures_and_refuses_too_little_power_without_a_trace(
         asked(&driver),
         (vec!["Bear".into(), "Mouse".into(), "Wolf".into()], 1, 3)
     );
+    let DecisionKind::ChooseCards(options) = &driver.decision()?.kind else {
+        panic!("crew asks for creatures");
+    };
+    let total = options
+        .total
+        .as_ref()
+        .expect("the question counts the power");
+    assert_eq!(
+        (
+            total.values.as_slice(),
+            total.most,
+            total.least,
+            total.stat.as_str()
+        ),
+        ([2, 1, 3].as_slice(), 3, true, "power")
+    );
     let before = driver.state().state_hash();
     let error = pick(&mut driver, &["Bear"]).unwrap_err();
     assert!(

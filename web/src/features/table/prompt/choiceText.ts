@@ -94,7 +94,9 @@ export function optionLabel(
   }
   if ('Color' in option) return option.Color
   if ('Side' in option) return option.Side
-  return 'Secret' in option ? option.Secret : withSeatNames(option.Label, seatName)
+  const words = 'Secret' in option ? option.Secret : withSeatNames(option.Label, seatName)
+  // A word of the card ("death", "left") opens a button as every other label does.
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
 /** One mode as its button names it: the card's words for it, with the cost it adds; never its place on the card. */

@@ -7,6 +7,7 @@ use std::hash::{Hash, Hasher};
 
 use std::collections::BTreeMap;
 
+use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::value::CounterKind;
 use mtg_core::ids::PlayerId;
@@ -61,14 +62,43 @@ pub(crate) fn shape(state: &GameState, holder: PlayerId) -> u64 {
     hasher.finish()
 }
 
-/// The names of the objects on the stack, bottom first.
-pub(crate) fn stack_names(state: &GameState) -> Vec<String> {
-    state
-        .stack()
-        .iter()
-        .filter_map(|id| state.object(*id))
-        .map(|object| object.card().name.clone())
-        .collect()
+/// The names of the objects on the stack, bottom first, objects of one name side by side as one with how many they are.
+pub(crate) fn stack_names(state: &GameState) -> Vec<(String, usize)> {
+    let mut names: Vec<(String, usize)> = Vec::new();
+    let mut last: Option<&CardDefinition> = None;
+    for object in state.stack().iter().filter_map(|id| state.object(*id)) {
+        let card = object.card();
+        match names.last_mut() {
+            Some((name, many))
+                if last.is_some_and(|last| std::ptr::eq(last, card)) || *name == card.name =>
+            {
+                *many += 1;
+            }
+            _ => names.push((card.name.clone(), 1)),
+        }
+        last = Some(card);
+    }
+    names
+}
+
+/// The key of the object before, for the next one that differs in nothing the key says: a crowd of equal tokens is
+/// hashed once.
+struct Run<'a, T> {
+    last: Option<(&'a CardDefinition, T, u64)>,
+}
+
+impl<'a, T: Copy + PartialEq + Hash> Run<'a, T> {
+    /// The key of an object of `card` that is `what` beside its name, under `tag`.
+    fn key(&mut self, tag: &str, card: &'a CardDefinition, what: T) -> u64 {
+        match &self.last {
+            Some((last, was, key)) if std::ptr::eq(*last, card) && *was == what => *key,
+            _ => {
+                let key = key_of((tag, &card.name, what));
+                self.last = Some((card, what, key));
+                key
+            }
+        }
+    }
 }
 
 /// The counts of the point: per player life, poison and other counters, zone sizes and floating mana; per kind of
@@ -107,6 +137,7 @@ pub(crate) fn counts(state: &GameState) -> Counts {
             add(measure, key_of((name, id)), size);
         }
     }
+    let mut run = Run { last: None };
     for id in state.zone(Zone::Battlefield) {
         let Some(object) = state.object(*id) else {
             continue;
@@ -117,23 +148,19 @@ pub(crate) fn counts(state: &GameState) -> Counts {
             let key = key_of(("on", name, object.controller(), kind));
             add(Measure::Counters, key, i64::from(*count));
         }
-        let key = key_of((
-            name,
+        let what = (
             object.controller(),
             object.owner(),
             object.kind(),
             object.face_down.is_some(),
             permanent.map(|p| (p.tapped, p.damage > 0, p.attached_to.is_some())),
-        ));
+        );
+        let key = run.key("permanent", object.card(), what);
         add(Measure::Other, key, 1);
     }
+    let mut run = Run { last: None };
     for object in state.stack().iter().filter_map(|id| state.object(*id)) {
-        let key = key_of((
-            "stack",
-            object.kind(),
-            &object.card().name,
-            object.controller(),
-        ));
+        let key = run.key("stack", object.card(), (object.kind(), object.controller()));
         add(Measure::Stack, key, 1);
     }
     let sizes = [

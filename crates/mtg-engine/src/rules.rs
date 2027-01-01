@@ -984,7 +984,15 @@ impl RuleEffect {
         ) && !self.spent(state)
             && (self.duration != Duration::WhileTapped || self.r5509_stays_tapped(state))
             && self.r611_stays_on_top(state)
+            && self.clp_sees_its_source(state)
             && !self.clread17_followed(state))
+    }
+
+    /// Whether a rule that lasts "for as long as" its source remains on the battlefield can see it: a source that is phased
+    /// out ends the rule for good (CR 702.26f). Every such rule is about something else than its source.
+    fn clp_sees_its_source(&self, state: &GameState) -> bool {
+        self.duration != Duration::WhileSourceOnBattlefield
+            || crate::effects::phased_in(state, self.source)
     }
 
     /// Whether the card a `Duration::R611WhileOnTop` rule follows is still the top card of a library; true for any other

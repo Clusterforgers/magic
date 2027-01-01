@@ -2,6 +2,8 @@
 //! sacrifice of a Saga whose last chapter ability has left the stack. The chapter abilities are triggered abilities of
 //! the card (`TriggerPattern::Chapter`) that the trigger detection fires as lore counters reach their number.
 
+use std::sync::LazyLock;
+
 use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::trigger::TriggerPattern;
@@ -136,11 +138,13 @@ fn has_chapter_waiting(state: &GameState, source: ObjectRef) -> bool {
         })
 }
 
+/// The lore counter kind, made once: every pass of the state-based actions asks for it.
+static LORE: LazyLock<CounterKind> = LazyLock::new(CounterKind::lore);
+
 /// The Sagas that are sacrificed now (CR 714.4): those with as many lore counters as their last chapter number, or
 /// more, that are not the source of a chapter ability on its way to the stack or on it. A Saga in `gone` leaves in
 /// this pass already.
 pub(crate) fn sacrifices(state: &GameState, gone: &[ObjectId]) -> Vec<Event> {
-    let lore = CounterKind::lore();
     state
         .zone(Zone::Battlefield)
         .iter()
@@ -148,7 +152,7 @@ pub(crate) fn sacrifices(state: &GameState, gone: &[ObjectId]) -> Vec<Event> {
         .filter(|object| {
             let held = object
                 .permanent()
-                .map_or(0, |permanent| permanent.counters_of(&lore));
+                .map_or(0, |permanent| permanent.counters_of(&LORE));
             held > 0
                 && !gone.contains(&object.id())
                 && held_by_the_living(state, object)

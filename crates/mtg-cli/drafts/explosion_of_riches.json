@@ -10,13 +10,7 @@
         {
           "Spell": {
             "effects": [
-              { "Draw": {} },
-              {
-                "Reflexive": {
-                  "targets": [{ "what": { "AtRandom": "Opponent" } }],
-                  "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 5 } }]
-                }
-              },
+              { "Draw": { "as": "drawn" } },
               {
                 "RepeatEach": {
                   "over": "OtherPlayers",
@@ -25,20 +19,36 @@
                     {
                       "May": {
                         "who": { "Bound": "player" },
-                        "effects": [{ "Draw": { "who": { "Bound": "player" } } }]
+                        "effects": [{ "Draw": { "who": { "Bound": "player" }, "as": "theirs" } }]
                       }
                     },
+                    { "Bind": { "what": { "Bound": "theirs" }, "as": "others", "adds": true } }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "drawn" },
+                  "as": "card",
+                  "effects": [
                     {
-                      "If": {
-                        "condition": "Performed",
-                        "then": [
-                          {
-                            "Reflexive": {
-                              "targets": [{ "what": { "AtRandom": "Opponent" } }],
-                              "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 5 } }]
-                            }
-                          }
-                        ]
+                      "Reflexive": {
+                        "targets": [{ "what": { "AtRandom": "Opponent" } }],
+                        "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 5 } }]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "RepeatEach": {
+                  "over": { "Bound": "others" },
+                  "as": "other_card",
+                  "effects": [
+                    {
+                      "Reflexive": {
+                        "targets": [{ "what": { "AtRandom": "Opponent" } }],
+                        "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 5 } }]
                       }
                     }
                   ]

@@ -1,6 +1,6 @@
 //! Combat state and the legality of attacks and blocks.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use mtg_cards::modify::Blocking;
 use mtg_core::card::CardType;
@@ -299,6 +299,24 @@ impl CombatState {
             .map_or(0, |(_, total)| *total)
     }
 
+    /// The attacker `id`. They mostly stand in id order, where it is found without a look at each.
+    pub(crate) fn attacker(&self, id: ObjectId) -> Option<&Attacker> {
+        let at = self.place_of(id)?;
+        self.attackers.get(at)
+    }
+
+    /// The attacker `id`, to be changed.
+    pub(crate) fn attacker_mut(&mut self, id: ObjectId) -> Option<&mut Attacker> {
+        let at = self.place_of(id)?;
+        self.attackers.get_mut(at)
+    }
+
+    fn place_of(&self, id: ObjectId) -> Option<usize> {
+        // A creature attacks once, so what the search finds is the attacker even where the order does not hold.
+        let found = self.attackers.binary_search_by_key(&id, |a| a.object);
+        (found.ok()).or_else(|| self.attackers.iter().position(|a| a.object == id))
+    }
+
     /// Whether the declare-attackers choice has been made this turn.
     pub const fn attackers_declared(&self) -> bool {
         self.attackers_declared
@@ -330,9 +348,8 @@ impl CombatState {
     /// Whether `id` is an attacking creature no creature was declared to block, once its defending player, with a team
     /// that shares its turns the whole team, has declared blockers (CR 509.1h, 805.10d).
     pub(crate) fn is_unblocked(&self, state: &GameState, id: ObjectId) -> bool {
-        self.attackers.iter().any(|a| {
-            a.object == id
-                && !a.blocked
+        self.attacker(id).is_some_and(|a| {
+            !a.blocked
                 && a.defender(state)
                     .map_or(!self.blockers_declared.is_empty(), |defender| {
                         self.blockers_declared.contains(&defender)
@@ -343,12 +360,16 @@ impl CombatState {
 
     /// Whether `id` is an attacking creature that is blocked (CR 509.1h), whether or not its blockers are still there.
     pub(crate) fn is_blocked(&self, id: ObjectId) -> bool {
-        self.attackers.iter().any(|a| a.object == id && a.blocked)
+        self.attacker(id).is_some_and(|a| a.blocked)
     }
 
     /// Whether `id` is a blocking creature.
     pub(crate) fn is_blocking(&self, id: ObjectId) -> bool {
-        self.attackers.iter().any(|a| a.blockers.contains(&id))
+        // Every block there was is kept, so most creatures are known by that alone.
+        let blocked = self.r6400_blocked_by.iter().any(|(_, by)| *by == id);
+        let holds = || self.attackers.iter().any(|a| a.blockers.contains(&id));
+        debug_assert!(blocked || !holds(), "a block of {id:?} was not noted");
+        blocked && holds()
     }
 
     /// Whether `id` attacks and no other creature does (CR 506.5).
@@ -358,8 +379,8 @@ impl CombatState {
 
     /// Whether `id` blocks and no other creature does (CR 506.5), whichever attackers it blocks.
     pub(crate) fn is_blocking_alone(&self, id: ObjectId) -> bool {
-        let mut blocking = self.attackers.iter().flat_map(|a| &a.blockers).peekable();
-        blocking.peek().is_some() && blocking.all(|blocker| *blocker == id)
+        let mut blocking = self.attackers.iter().flat_map(|a| &a.blockers);
+        self.is_blocking(id) && blocking.all(|blocker| *blocker == id)
     }
 
     /// The band the attacker `id` is in (CR 702.22c).
@@ -400,7 +421,7 @@ impl CombatState {
     /// if it was a planeswalker or a battle (CR 506.4c).
     pub(crate) fn remove_object(&mut self, id: ObjectId) {
         self.permanent_left(id);
-        if let Some(attacker) = self.attackers.iter().find(|a| a.object == id) {
+        if let Some(attacker) = self.attacker(id) {
             let target = attacker.target;
             self.left.push((id, target));
         }
@@ -1124,11 +1145,10 @@ fn name_requirements(
         // One that may block others beside them is offered those too.
         option.named = named;
     }
-    some.retain(|attacker| {
-        blockers
-            .iter()
-            .any(|option| option.can_block.contains(attacker))
-    });
+    let could: BTreeSet<ObjectId> = (blockers.iter())
+        .flat_map(|option| option.can_block.iter().copied())
+        .collect();
+    some.retain(|attacker| could.contains(attacker));
     (some, forced)
 }
 
@@ -1137,14 +1157,15 @@ pub(crate) fn check_attackers(
     options: &AttackOptions,
     answer: &[(ObjectId, AttackTarget)],
 ) -> Result<(), IllegalAnswer> {
-    for (i, (object, target)) in answer.iter().enumerate() {
-        if answer[..i].iter().any(|(o, _)| o == object) {
+    let offered: BTreeMap<ObjectId, &AttackerOption> =
+        (options.attackers.iter().rev().map(|a| (a.object, a))).collect();
+    let mut named = BTreeSet::new();
+    for (object, target) in answer {
+        if !named.insert(*object) {
             return Err(IllegalAnswer::Duplicate("attacker"));
         }
-        let allowed = options
-            .attackers
-            .iter()
-            .find(|a| a.object == *object)
+        let allowed = offered
+            .get(object)
             .ok_or(IllegalAnswer::NotOffered("attacker"))?;
         if !allowed.defenders.contains(target) {
             return Err(IllegalAnswer::NotOffered("defender"));
@@ -1159,7 +1180,7 @@ pub(crate) fn check_attackers(
     // the declaration or those at each defender it may attack for nothing are filled with creatures that must.
     if !excused
         && options.required.iter().any(|required| {
-            !declared.contains(required) && !options.w10a_excused_at(*required, answer)
+            !named.contains(required) && !options.w10a_excused_at(*required, answer)
         })
     {
         return Err(IllegalAnswer::Required("attacker"));

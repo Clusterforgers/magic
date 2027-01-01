@@ -1,4 +1,4 @@
-// Goal: the page an invite link opens takes a guest from the link to the lobby: /join/{code}, typed in lower case with a hyphen as people paste it, shows the code grouped in capitals, asks for a name on the page, opens the seat the server gave in the lobby (the seat link in the address fragment survives a reload) and shows the new name to the host; a code no game has ends in one sentence with the ways to Play and to Create a game, a link that holds no code says so without a request, and both pages fit the window at 1280x720 and 390 wide without scrolling.
+// Goal: the page an invite link opens takes a guest from the link to the lobby: /join/{code}, typed in lower case with a hyphen as people paste it, names the host's game and shows the code grouped in capitals, asks for a name on the page, opens the seat the server gave in the lobby (the seat link in the address fragment survives a reload) and shows the new name to the host; a code no game has ends at once in one sentence with the ways to Play and to Create a game, a link that holds no code says so without a request, and both pages fit the window at 1280x720 and 390 wide without scrolling.
 import { expect, test } from './test'
 import type { Browser, Page, Response } from '@playwright/test'
 import { seatRows } from './lobby'
@@ -48,11 +48,10 @@ async function fitsOnItsOwnPage(
   }
 }
 
-/** Gives a name and presses Join on a join page whose code no game has, waits for the sentence and returns the answer. */
-async function missCode(page: Page): Promise<Response> {
-  const answered = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/join')
-  await page.getByLabel('Your name').fill('Ivy')
-  await page.getByRole('button', { name: 'Join game' }).click()
+/** Opens the join page of a code no game has, waits for the sentence and returns the answer. */
+async function missCode(page: Page, path: string): Promise<Response> {
+  const answered = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/join/look')
+  await page.goto(path)
   const answer = await answered
   await expect(page.getByRole('alert')).toContainText('No open game with that code.')
   return answer
@@ -103,7 +102,7 @@ test('a guest follows an invite link, gives a name on the page and lands in the 
 
     // As a link survives a chat message: lower case with a hyphen in the middle.
     await guestPage.goto(`/join/${grouped.toLowerCase()}`)
-    await expect(guestPage.getByRole('heading', { level: 1, name: 'Join a game' })).toBeVisible()
+    await expect(guestPage.getByRole('heading', { level: 1, name: `Join ${host}'s game` })).toBeVisible()
     await expect(guestPage.getByText(grouped, { exact: true })).toBeVisible()
     const name = guestPage.getByLabel('Your name')
     await expect(name).toBeFocused()
@@ -127,7 +126,7 @@ test('a guest follows an invite link, gives a name on the page and lands in the 
   }
 })
 
-test('a code no game has ends in one sentence with the ways on, and a link with no code sends nothing', async ({
+test('a code no game has ends at once in one sentence with the ways on, and a link with no code sends nothing', async ({
   browser,
   page,
 }) => {
@@ -135,23 +134,22 @@ test('a code no game has ends in one sentence with the ways on, and a link with 
   const joins: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('request', (request) => {
-    if (new URL(request.url()).pathname === '/api/join') joins.push(request.postData() ?? '')
+    if (new URL(request.url()).pathname.startsWith('/api/join')) joins.push(request.postData() ?? '')
   })
   const main = page.getByRole('main')
 
   // A code of the right shape that no game holds: the answer is the Play page's sentence, nothing more.
-  await page.goto('/join/ABCD2345')
+  const miss = await missCode(page, '/join/ABCD2345')
   await expect(page.getByText('ABCD-2345', { exact: true })).toBeVisible()
-  const miss = await missCode(page)
   await expect(main.getByRole('link', { name: 'Play' })).toBeFocused()
   await expect(main.getByRole('link', { name: 'Create game' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Join game' })).toHaveCount(0)
   expect(joins).toHaveLength(1)
   // The page that is resized gets the server's own answer again: a second miss would spend the address's budget.
   const replay = { status: miss.status(), headers: miss.headers(), body: await miss.body() }
-  await fitsOnItsOwnPage(browser, '/join/ABCD2345', async (other) => {
-    await other.route('**/api/join', (route) => route.fulfill(replay))
-    await missCode(other)
+  await fitsOnItsOwnPage(browser, '/', async (other) => {
+    await other.route('**/api/join/look', (route) => route.fulfill(replay))
+    await missCode(other, '/join/ABCD2345')
   })
   await main.getByRole('link', { name: 'Create game' }).click()
   await expect(page.getByRole('heading', { name: 'Create a game' })).toBeVisible()

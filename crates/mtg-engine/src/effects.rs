@@ -797,7 +797,7 @@ pub(crate) fn lasts(
 
 /// Whether the source is not phased out: an effect that lasts "for as long as you control ~" can't see a permanent that is,
 /// and ends (CR 702.26f).
-fn phased_in(state: &GameState, source: Option<ObjectRef>) -> bool {
+pub(crate) fn phased_in(state: &GameState, source: Option<ObjectRef>) -> bool {
     source.is_none_or(|source| !crate::phasing::is_phased_out(state, source.id))
 }
 

@@ -5,7 +5,8 @@ import type { ClearBox } from './previewClear'
 
 /**
  * The attribute of an element the preview keeps clear of. Its value ranks it (`fitClear`): `answers` (the prompt's
- * buttons and the pass controls, each button measured on its own, the primary one marked), `text` (the sentence),
+ * buttons and the pass controls, each button measured on its own, the primary one marked), `choices` (the cards a
+ * question offers, each measured on its own as far as its row shows it), `text` (the sentence),
  * `soft` (the strip while it holds a decision), `pod` (a seat's pod or tile), and empty for a dock.
  */
 export const KEEP_CLEAR_ATTR = 'data-keep-clear'
@@ -26,6 +27,19 @@ function answersOf(element: Element): ClearBox[] {
   }))
 }
 
+/** The cards on offer in `element`, cut to what the row that scrolls them shows. */
+function choicesOf(element: Element): ClearBox[] {
+  const row = anchorOf(element)
+  return [...element.querySelectorAll('button[data-candidate]')].map((button) => {
+    const box = anchorOf(button)
+    const left = Math.max(box.left, row.left)
+    const top = Math.max(box.top, row.top)
+    const width = Math.min(box.left + box.width, row.left + row.width) - left
+    const height = Math.min(box.top + box.height, row.top + row.height) - top
+    return { left, top, width, height, kind: 'choice' as const }
+  })
+}
+
 /** The box of the words in `element`, which a block sentence leaves narrower than its row; the element's where unmeasured. */
 function wordsOf(element: Element): ClearBox {
   const range = typeof document.createRange === 'function' ? document.createRange() : null
@@ -44,6 +58,7 @@ export function keepClearBoxes(): ClearBox[] {
       const answers = answersOf(element).filter(drawn)
       return answers.length > 0 ? answers : [box].filter(drawn)
     }
+    if (value === 'choices') return choicesOf(element).filter(drawn)
     if (value === 'soft') return [{ ...box, soft: true }].filter(drawn)
     if (value === 'text') return [wordsOf(element)].filter(drawn)
     if (value === 'pod') return [{ ...box, kind: 'pod' as const }].filter(drawn)

@@ -1,8 +1,12 @@
-//! Goal: giving a seat back, removing a player and listing or hiding the game over real HTTP: the holder of a claimed seat leaves with its token, only the host removes a player or switches the visibility (which the lookup of the game then reports), a stranger learns nothing (one 404 whatever is wrong), a seat made with the game cannot be given back, after the start every change answers 409 started, the old token dies with the seat, and a foreign origin is refused on every call that changes something (closing the game included) while a listed origin may use the new methods and headers.
+//! Goal: giving a seat back, removing a player, giving an open seat to a bot and listing or hiding the game over real HTTP: a bot takes an open seat for the host alone, readies itself so the game starts with the people who came, and is removed like a player, after which a person may join there; the holder of a claimed seat leaves with its token, only the host removes a player or switches the visibility (which the lookup of the game then reports), a stranger learns nothing (one 404 whatever is wrong), a seat made with the game cannot be given back, after the start every change answers 409 started, the old token dies with the seat, and a foreign origin is refused on every call that changes something (closing the game included) while a listed origin may use the new methods and headers.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::net;
 
+use std::time::Duration;
+
+use mtg_core::ids::PlayerId;
+use mtg_protocol::ClientMessage;
 use net::lobby::{self, Made, bearer, call, join, listed, lobbies, post_as};
 use net::{Reply, TestServer, bot_config};
 use rstest::rstest;
@@ -274,6 +278,96 @@ async fn the_host_removes_a_player_and_that_players_token_dies() {
     assert_eq!(socket.welcome(id).await.index(), 2);
 }
 
+/// Waits until the bot has pressed Ready and the table has as many ready seats as it waits for.
+async fn started(server: &TestServer, game: &str) -> bool {
+    let handle = server.registry.handle(game.parse().unwrap()).unwrap();
+    for _ in 0..200 {
+        if handle.status().await.unwrap().started {
+            return true;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    false
+}
+
+#[tokio::test]
+async fn a_bot_takes_the_seat_of_a_friend_who_stays_away_and_the_game_starts() {
+    let server = server().await;
+    let table = table(&server).await;
+    let id = &table.game.id;
+    let filled = lobby::fill_with_bot(server.addr, id, "3", table.game.host()).await;
+    assert!(is_empty_204(&filled), "{}", filled.text());
+    assert_eq!(names(&server, id).await, ["Ann", "Bo", "Cy", "Bot"]);
+    let handle = server.registry.handle(id.parse().unwrap()).unwrap();
+    assert!(
+        !handle.status().await.unwrap().started,
+        "three still choose"
+    );
+    for seat in 0..3 {
+        let ready = handle.send(PlayerId::from_index(seat), ClientMessage::Ready);
+        ready.await.unwrap();
+    }
+    assert!(started(&server, id).await, "the bot readied itself");
+}
+
+#[tokio::test]
+async fn a_bot_is_removed_like_a_player_and_a_person_joins_there() {
+    let server = server().await;
+    let table = table(&server).await;
+    let id = &table.game.id;
+    for _ in 0..2 {
+        let filled = lobby::fill_with_bot(server.addr, id, "3", table.game.host()).await;
+        assert!(is_empty_204(&filled), "{}", filled.text());
+        let removed = post_as(server.addr, &release_path(id, "3"), table.game.host()).await;
+        assert!(is_empty_204(&removed), "{}", removed.text());
+        assert_eq!(names(&server, id).await, ["Ann", "Bo", "Cy", ""]);
+    }
+    let di = join(server.addr, id, &json!({ "name": "Di" }), &[]).await;
+    assert_eq!((di.status, &di.json()["seat"]), (200, &json!(3)));
+    let mut socket = net::connect(server.addr, id, di.json()["token"].as_str().unwrap()).await;
+    assert_eq!(socket.welcome(id).await.index(), 3);
+    // A bot that came back would take the connection and press Ready for Di.
+    tokio::time::sleep(Duration::from_millis(1_500)).await;
+    let handle = server.registry.handle(id.parse().unwrap()).unwrap();
+    for seat in 0..3 {
+        let ready = handle.send(PlayerId::from_index(seat), ClientMessage::Ready);
+        ready.await.unwrap();
+    }
+    assert!(!handle.status().await.unwrap().started, "Di still chooses");
+}
+
+#[rstest]
+#[case::somebody_sits_there("1", "host", 409, "full")]
+#[case::the_hosts_own_seat("0", "host", 409, "full")]
+#[case::a_seat_no_game_has("12", "host", 404, "not_found")]
+#[case::not_a_number("x", "host", 404, "not_found")]
+#[case::a_player_asks("3", "bo", 403, "forbidden")]
+#[case::a_stranger_asks("3", "nobody", 404, "not_found")]
+#[tokio::test]
+async fn only_the_host_fills_only_an_open_seat(
+    #[case] seat: &str,
+    #[case] who: &str,
+    #[case] status: u16,
+    #[case] code: &str,
+) {
+    let server = server().await;
+    let table = table(&server).await;
+    let id = &table.game.id;
+    let token = match who {
+        "host" => table.game.host().to_owned(),
+        "bo" => table.bo.clone(),
+        _ => "A".repeat(table.bo.len()),
+    };
+    let reply = lobby::fill_with_bot(server.addr, id, seat, &token).await;
+    assert_eq!(
+        (reply.status, reply.error_code().as_str()),
+        (status, code),
+        "{}",
+        reply.text()
+    );
+    assert_eq!(names(&server, id).await, ["Ann", "Bo", "Cy", ""]);
+}
+
 #[tokio::test]
 async fn only_the_host_removes_a_player() {
     let server = server().await;
@@ -482,6 +576,7 @@ async fn a_foreign_origin_is_refused_on_every_call_that_changes_something() {
     let bo = bearer(&table.bo);
     let guest = json!({ "name": "Zed" }).to_string();
     let with_code = json!({ "code": table.game.code, "name": "Zed" }).to_string();
+    let look_body = json!({ "code": table.game.code }).to_string();
     let calls: Vec<(&str, String, Option<&str>, String)> = vec![
         ("POST", "/api/games".to_owned(), Some(&*guest), host.clone()),
         (
@@ -494,6 +589,18 @@ async fn a_foreign_origin_is_refused_on_every_call_that_changes_something() {
             "POST",
             "/api/join".to_owned(),
             Some(&*with_code),
+            host.clone(),
+        ),
+        (
+            "POST",
+            "/api/join/look".to_owned(),
+            Some(&*look_body),
+            host.clone(),
+        ),
+        (
+            "PUT",
+            format!("/api/games/{id}/seats/3/bot"),
+            Some(r#"{"deck":"mono-red"}"#),
             host.clone(),
         ),
         ("POST", leave_path(id), None, bo.clone()),

@@ -322,7 +322,6 @@ lib 0 Shivan Dragon; Forest*3
 do
 land Mountain
 resolve
-opt Library and hand
 ask choose-cards 0
 cards Shivan Dragon
 settle

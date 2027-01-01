@@ -103,7 +103,12 @@ const FULL: readonly Full[] = [
     path: '/dev/table?result=won&seats=4',
     fitsFrom: 0,
     actions: { 'Play again': '[data-slot="table-again"] button', 'Back to Play': 'main a[href="/"]' },
-    exempt: ['[aria-hidden="true"]:has(> [data-slot="win-piece"])', '[data-slot="end-moments"]'],
+    // The chat's row shows the newest line in short, with an ellipsis; a press opens it whole.
+    exempt: [
+      '[aria-hidden="true"]:has(> [data-slot="win-piece"])',
+      '[data-slot="end-moments"]',
+      ':has(> [data-slot="chat-last"])',
+    ],
     signedIn: true,
     ready: 'main ul[aria-label="Best moments of this game"]',
   },

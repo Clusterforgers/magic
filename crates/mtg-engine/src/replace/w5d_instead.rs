@@ -18,6 +18,7 @@ use crate::resolve::{Inline, w5d_run_instead};
 use crate::snapshot::Snapshot;
 use crate::state::GameState;
 use crate::zones::Zone;
+use mtg_core::ids::PlayerId;
 
 /// What running the effects of a replacement came to for the pass.
 pub(super) enum Ran {
@@ -175,6 +176,9 @@ impl Pass<'_> {
                         order.clear();
                     }
                 }
+                if entering.is_none() {
+                    events = self.clp_put_by(candidate.controller, events);
+                }
                 Ran::Events(events)
             }
             // The cast and the steps after it go on as part of the resolution the event is in (CR 608.2g); with nothing
@@ -198,6 +202,26 @@ impl Pass<'_> {
             Ok(Inline::Ask(decision)) => Ran::Ask(decision),
             Ok(Inline::Declined | Inline::R115Continue { .. }) | Err(_) => Ran::Kept,
         }
+    }
+
+    /// The events with the counters they put said to be put by `controller`, who controls the effect that puts them in
+    /// place of another event, where someone else caused the batch (CR 122.6).
+    fn clp_put_by(&self, controller: PlayerId, events: Vec<Event>) -> Vec<Event> {
+        if self.putter.is_some_and(|(player, _)| player == controller)
+            || events
+                .iter()
+                .any(|event| matches!(event, Event::R115CountersPutBy { .. }))
+        {
+            return events;
+        }
+        let mut out = Vec::with_capacity(events.len());
+        for event in events {
+            if matches!(&event, Event::CountersChanged(changed) if changed.delta > 0) {
+                out.push(Event::R115CountersPutBy { player: controller });
+            }
+            out.push(event);
+        }
+        out
     }
 
     /// The state with the cards the batch's other events take from a library or a graveyard and the permanents another

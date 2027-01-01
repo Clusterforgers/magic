@@ -1,7 +1,7 @@
 {
   "oracle_id": "c098c507-5154-423a-a70b-f6dfd4959cf6",
   "name": "Sunken Palace",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Sunken Palace",
@@ -15,9 +15,36 @@
           }
         },
         {
-          "Manual": {
-            "reason": "you apply this activated ability by hand",
-            "span": { "start": 39, "end": 267 }
+          "Activated": {
+            "cost": [
+              { "Mana": "{1}{U}" },
+              "Tap",
+              { "ExileFromGraveyard": { "filter": [], "count": 7 } }
+            ],
+            "effects": [
+              {
+                "AddMana": {
+                  "mana": { "Fixed": ["Blue"] },
+                  "when_spent": {
+                    "spell": {},
+                    "abilities": true,
+                    "effects": [
+                      {
+                        "If": {
+                          "condition": {
+                            "Matches": { "subject": "Triggering", "selector": ["Spell"] }
+                          },
+                          "then": [{ "CopySpell": { "what": "Triggering", "new_targets": true } }],
+                          "otherwise": [
+                            { "CopyAbility": { "what": "Dealer", "new_targets": true } }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         }
       ]

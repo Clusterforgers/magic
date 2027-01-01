@@ -1,8 +1,10 @@
 /** What stands under the table of a replay: the time line, the highlights button and the moments. */
 import type { ReactNode } from 'react'
 import { InfoIcon } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import type { PlayerId, ReplayMoment } from '@/protocol/generated'
 import { MomentStrip } from './MomentStrip'
+import { FirstStep, LastStep } from './ReplayControls'
 import { TimeLine } from './TimeLine'
 import type { Outline } from './outline'
 
@@ -63,10 +65,11 @@ export interface FootProps {
   status: ReactNode
 }
 
-/** The time line with what loads or failed over it. */
+/** The time line with what loads or failed over it; on a phone the first and the last step stand at its two ends. */
 export function Line({ outline, index, narrow, nameOf, textOf, onStep, onMoment, status }: FootProps) {
   return (
-    <div className="relative flex min-w-0 px-3">
+    <div className={cn('relative flex min-w-0', narrow ? 'items-center gap-3 px-1.5' : 'px-3')}>
+      {narrow ? <FirstStep index={index} onStep={onStep} /> : null}
       <TimeLine
         outline={outline}
         index={index}
@@ -76,6 +79,7 @@ export function Line({ outline, index, narrow, nameOf, textOf, onStep, onMoment,
         onStep={onStep}
         onMoment={onMoment}
       />
+      {narrow ? <LastStep index={index} last={outline.total - 1} onStep={onStep} /> : null}
       {status}
     </div>
   )

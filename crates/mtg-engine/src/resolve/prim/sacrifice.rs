@@ -65,6 +65,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 })
                 .map(|permanent| permanent.id)
                 .filter(|id| crate::prohibit::may_sacrifice(state, player, *id))
+                .filter(|id| !cx.resolving.cle2_passes.sacrifice_promised(*id))
                 .collect(),
             min: fewest,
             max: take,

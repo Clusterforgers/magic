@@ -24,10 +24,19 @@ struct Reads {
     source: bool,
 }
 
-/// Whether `one` and `other` do the same whichever goes first, though two cards have them: equal cards with one rule,
-/// no target but players and "any target", no "if" and no limit, whose effects read neither which of the cards they come from nor, unless both
-/// triggered on the same thing, what they triggered on.
-pub(super) fn alike(state: &GameState, one: &PendingTrigger, other: &PendingTrigger) -> bool {
+/// Whether `one` and each of `others` do the same whichever goes first, though different cards have them: equal cards with
+/// one rule, no target but players and "any target", no "if" and no limit, whose effects read neither which of the cards
+/// they come from nor, unless both triggered on the same thing, what they triggered on.
+pub(super) fn all_alike<'a>(
+    state: &GameState,
+    one: &PendingTrigger,
+    mut others: impl Iterator<Item = &'a PendingTrigger>,
+) -> bool {
+    interchangeable(one).is_some_and(|reads| others.all(|other| swapped(state, one, other, reads)))
+}
+
+/// What the effects of `one` read beside the table, when nothing else tells it from an equal trigger.
+fn interchangeable(one: &PendingTrigger) -> Option<Reads> {
     let Ability::Triggered {
         intervening_if: None,
         limit: None,
@@ -36,23 +45,29 @@ pub(super) fn alike(state: &GameState, one: &PendingTrigger, other: &PendingTrig
         ..
     } = one.rules()
     else {
-        return false;
+        return None;
     };
     let mut reads = Reads::default();
-    if !targets.iter().all(|target| aimed(target, &mut reads))
-        || one.trigger.delayed.is_some()
-        || other.trigger.delayed.is_some()
-        || one.rules() != other.rules()
-        || !same_card(state, one, other)
-        || !effects.iter().all(|effect| plain(effect, &mut reads))
-    {
-        return false;
-    }
+    (one.trigger.delayed.is_none()
+        && targets.iter().all(|target| aimed(target, &mut reads))
+        && effects.iter().all(|effect| plain(effect, &mut reads)))
+    .then_some(reads)
+}
+
+/// Whether `other` is a trigger equal to `one`, whose effects read `reads`.
+fn swapped(state: &GameState, one: &PendingTrigger, other: &PendingTrigger, reads: Reads) -> bool {
     let (a, b) = (&one.trigger, &other.trigger);
-    let same_cause = a.cause.subjects == b.cause.subjects && a.cause.snapshots == b.cause.snapshots;
-    let same_looks = a.snapshot.characteristics == b.snapshot.characteristics
-        && a.snapshot.keywords == b.snapshot.keywords;
-    (same_cause || !reads.cause) && (same_looks || !reads.source)
+    let same_cause =
+        || a.cause.subjects == b.cause.subjects && a.cause.snapshots == b.cause.snapshots;
+    let same_looks = || {
+        a.snapshot.characteristics == b.snapshot.characteristics
+            && a.snapshot.keywords == b.snapshot.keywords
+    };
+    b.delayed.is_none()
+        && (std::ptr::eq(one.rules(), other.rules()) || one.rules() == other.rules())
+        && same_card(state, one, other)
+        && (!reads.cause || same_cause())
+        && (!reads.source || same_looks())
 }
 
 /// Whether `target` is one that every equal trigger may aim at alike: its controller chooses as each goes on the stack.
@@ -83,7 +98,7 @@ fn same_card(state: &GameState, one: &PendingTrigger, other: &PendingTrigger) ->
             .map(GameObject::card)
     };
     match (name(one), name(other)) {
-        (Some(a), Some(b)) => a.name == b.name,
+        (Some(a), Some(b)) => std::ptr::eq(a, b) || a.name == b.name,
         _ => false,
     }
 }

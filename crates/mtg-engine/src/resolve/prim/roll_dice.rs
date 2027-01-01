@@ -6,6 +6,7 @@ use mtg_core::ids::PlayerId;
 
 use super::wrong_effect;
 use crate::choose::{ChoiceOption, OptionChooser, Optioned, pick_options};
+use crate::events::Event;
 use crate::resolve::{Cx, Next, ResolveError, Run};
 use crate::rng::GameRng;
 
@@ -47,11 +48,35 @@ fn c11e_chosen_last(
     )
 }
 
+/// The dice of one roll as they fell, before the player changes any.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Rolls {
+    /// The dice whose results count, in the order rolled.
+    pub(crate) kept: Vec<u32>,
+    /// The dice ignored for being the lowest, the lowest first (CR 706.6).
+    pub(crate) ignored: Vec<u32>,
+}
+
+impl Rolls {
+    /// The events that tell which dice `player` rolled in vain.
+    pub(crate) fn ignored_events(&self, player: PlayerId) -> Vec<Event> {
+        self.ignored
+            .iter()
+            .map(|result| Event::R706DieIgnored {
+                roller: player,
+                chooser: player,
+                effect: None,
+                result: *result,
+            })
+            .collect()
+    }
+}
+
 /// "Roll that many dice plus one and ignore the lowest roll" (`GameRule::ExtraDie`), once for each such rule: `dice` plus
 /// `extra` dice come one after another from the next substream of the game's random stream, the `extra` lowest are
-/// ignored and the others are kept in the order rolled. Only the kept dice are logged, as the rolls whose results count;
-/// they spend the substream the extra dice came from.
-fn ep29_with_extra(state: &crate::state::GameState, sides: u32, dice: u32, extra: u32) -> Vec<u32> {
+/// ignored and the others are kept in the order rolled. Only the kept dice are logged as rolls, whose results count; they
+/// spend the substream the extra dice came from.
+fn ep29_with_extra(state: &crate::state::GameState, sides: u32, dice: u32, extra: u32) -> Rolls {
     let mut rng = GameRng::substream(state.seed(), state.rng_index());
     let all: Vec<u32> = (0..dice.saturating_add(extra))
         .map(|_| u32::try_from(rng.below(u64::from(sides))).unwrap_or(0) + 1)
@@ -63,11 +88,18 @@ fn ep29_with_extra(state: &crate::state::GameState, sides: u32, dice: u32, extra
         .into_iter()
         .take(usize::try_from(extra).unwrap_or(0))
         .collect();
-    all.iter()
+    let kept = all
+        .iter()
         .enumerate()
         .filter(|(at, _)| !ignored.contains(at))
         .map(|(_, result)| *result)
-        .collect()
+        .collect();
+    let ignored = ignored
+        .iter()
+        .filter_map(|at| all.get(*at))
+        .copied()
+        .collect();
+    Rolls { kept, ignored }
 }
 
 /// "Ignore all but the highest roll": where the highest number rolled is (the earliest of equal ones), which moves last,
@@ -97,16 +129,20 @@ pub(crate) fn rolls(
     player: PlayerId,
     sides: u32,
     dice: u32,
-) -> Vec<u32> {
+) -> Rolls {
     let extra = crate::rules::ep29_extra_dice(state, player);
-    if extra == 0 {
-        (0..dice)
+    if extra == 0 || dice == 0 {
+        let kept = (0..dice)
             .map(|at| {
                 let below = GameRng::substream(state.seed(), state.rng_index() + u64::from(at))
                     .below(u64::from(sides));
                 u32::try_from(below).unwrap_or(0) + 1
             })
-            .collect()
+            .collect();
+        Rolls {
+            kept,
+            ignored: Vec::new(),
+        }
     } else {
         ep29_with_extra(state, sides, dice, extra)
     }
@@ -142,7 +178,7 @@ fn r5507_roll_many(
         .players(who)?
         .into_iter()
         .find(|player| state.is_alive(*player));
-    let dice = u32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(0);
+    let dice = u32::try_from(cx.times(count)?).unwrap_or(0);
     // The roll is logged as the results stand once the player has changed them (`r6402_change_roll`).
     let (rolled, events) = match player {
         Some(player) => {
@@ -219,7 +255,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Ok(Run::events(Vec::new()));
     };
     let dice = match highest {
-        Some(count) => u32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(0),
+        Some(count) => u32::try_from(cx.times(count)?).unwrap_or(0),
         None => *dice,
     };
     let natural = rolls(state, player, *sides, dice);

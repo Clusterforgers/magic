@@ -302,6 +302,15 @@ export function lobbyApi(
         return { lobby: { seats, needed: seats.filter((entry) => !entry.ready).length } }
       })
     },
+    fillWithBot: async (_game, seat) => {
+      session.store.setState((state) => {
+        if (state.lobby === null) return {}
+        const seats = state.lobby.seats.map((entry) =>
+          entry.seat === seat ? { ...entry, name: 'Bot', connected: true, ready: true } : entry,
+        )
+        return { lobby: { ...state.lobby, seats, needed: seats.filter((entry) => !entry.ready).length } }
+      })
+    },
     listDecks: async () => DEMO_DECKS,
     chooseDeck: async (_game, seat, id) => {
       await new Promise((resolve) => setTimeout(resolve, 400))

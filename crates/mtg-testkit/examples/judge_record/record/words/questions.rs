@@ -882,6 +882,7 @@ impl Scribe {
             }
             Why::SorcerySpeed => "only at sorcery speed".to_owned(),
             Why::OwnCondition => "its own condition is not met".to_owned(),
+            Why::Unmet { needs } => format!("only if {needs}"),
             Why::Counters {
                 counter,
                 needs,

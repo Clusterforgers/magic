@@ -7,8 +7,9 @@
 //! an answer moves, marks or ends that card alone, with no draw, no look, no roll and no further choice.
 //!
 //! A question whose answer leads straight to one more (`Then`) is asked with it: how much to pay with whether to pay,
-//! where the cards of a search go with the search, the targets with the X that counts them. The engine still takes the
-//! answers in the order of the rules: X is announced before its targets (CR 601.2b, 601.2c).
+//! where the cards of a search go with the search, the targets with the X that counts them, the cards of a cost with how
+//! often it is paid. The engine still takes the answers in the order of the rules: X is announced before its targets
+//! (CR 601.2b, 601.2c), and a cost paid three times picks its card three times.
 
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::effect::{Destination, Effect};
@@ -18,7 +19,10 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use serde::{Deserialize, Serialize};
 
 use super::{Progress, Resolving, prim, rules_of, run_step, scope_of, tree};
-use crate::choose::{Choice, NumberChoice, NumberOptions, Target, TargetChoice, TargetOptions};
+use crate::choose::{
+    CardsChoice, CardsOptions, Choice, NumberChoice, NumberOptions, Target, TargetChoice,
+    TargetOptions,
+};
 use crate::decision::{Answer, Decision, DecisionKind};
 use crate::error::{EngineError, IllegalAnswer};
 use crate::object::ObjectRef;
@@ -56,6 +60,8 @@ pub enum Then {
     Number(NumberOptions),
     /// The targets X counts, once X is announced: from the least X to the greatest, each as many targets as X.
     Targets(TargetOptions),
+    /// The cards that pay a cost any number of times, once the number is announced: one each time.
+    Cards(CardsOptions),
     /// Which of the cards a search finds go to the first of two places: this many, once more than that are found.
     Split(u32),
 }
@@ -67,7 +73,10 @@ impl Then {
             (self, kind),
             (Then::Number(_), DecisionKind::ChooseNumber(_))
                 | (Then::Targets(_), DecisionKind::ChooseTargets(_))
-                | (Then::Split(_), DecisionKind::ChooseCards(_))
+                | (
+                    Then::Cards(_) | Then::Split(_),
+                    DecisionKind::ChooseCards(_)
+                )
         )
     }
 
@@ -108,6 +117,25 @@ impl Then {
                 }
                 Ok(())
             }
+            (
+                Then::Cards(options),
+                Answer::ChooseNumber(NumberChoice::Number(times)),
+                Answer::ChooseCards(cards),
+            ) => {
+                let expected = usize::try_from(*times).unwrap_or(usize::MAX);
+                let cards = &cards.0;
+                if cards.len() != expected {
+                    return Err(IllegalAnswer::WrongCount {
+                        expected,
+                        got: cards.len(),
+                    });
+                }
+                let twice = (cards.iter().enumerate()).any(|(at, card)| cards[..at].contains(card));
+                if twice || cards.iter().any(|card| !options.from.contains(card)) {
+                    return Err(IllegalAnswer::NotOffered("card"));
+                }
+                Ok(())
+            }
             (Then::Split(count), Answer::ChooseCards(found), Answer::ChooseCards(kept)) => {
                 let expected = usize::try_from(*count).unwrap_or(usize::MAX);
                 if kept.0.len() != expected || found.0.len() <= expected {
@@ -134,6 +162,20 @@ impl AsOne {
             then: Some(Box::new(then)),
             ..AsOne::default()
         }
+    }
+
+    /// `answers` as the engine takes them: the cards that pay a cost several times one after the other.
+    fn each_taken(&self, answers: Vec<Answer>) -> Vec<Answer> {
+        if !matches!(self.then.as_deref(), Some(Then::Cards(_))) {
+            return answers;
+        }
+        let single = |answer| match answer {
+            Answer::ChooseCards(cards) => (cards.0.into_iter())
+                .map(|card| Answer::ChooseCards(CardsChoice(vec![card])))
+                .collect(),
+            other => vec![other],
+        };
+        answers.into_iter().flat_map(single).collect()
     }
 
     /// Checks that `answers` holds one answer `asked` allows for each question and no more yeses than can be paid for.
@@ -513,8 +555,9 @@ impl crate::engine::Engine {
     /// The questions that belong to the pending one and may be answered with it (`Answer::AsOne`).
     pub fn as_one(&self) -> Option<AsOne> {
         as_one(self.state(), self.decision_owned()?).or_else(|| {
-            let options = self.targets_of_x()?;
-            Some(AsOne::then(Then::Targets(options)))
+            let targets = self.targets_of_x().map(Then::Targets);
+            let then = targets.or_else(|| self.cards_of_times().map(Then::Cards))?;
+            Some(AsOne::then(then))
         })
     }
 
@@ -532,6 +575,7 @@ impl crate::engine::Engine {
             .as_one()
             .ok_or(IllegalAnswer::NotOffered("one answer to several questions"))?;
         run.check(&asked.kind, &answers)?;
+        let answers = run.each_taken(answers);
         let mut events = Vec::new();
         for (at, answer) in answers.into_iter().enumerate() {
             let expected = at == 0

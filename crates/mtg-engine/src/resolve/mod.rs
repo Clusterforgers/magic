@@ -47,7 +47,7 @@ mod value_test_tests;
 use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
-use mtg_cards::effect::Effect;
+use mtg_cards::effect::{Destination, Effect};
 use mtg_core::ids::{ObjectId, PlayerId};
 
 pub use as_one::{AsOne, Then, as_one};
@@ -90,8 +90,30 @@ pub(crate) const W6C_PAID_X: &str = "~x:";
 
 /// The prefix of a bound name in a finished step that keeps a number (`~let:<number>:<name>`) for `Amount::Bound` instead.
 pub(crate) const LET: &str = "~let:";
+/// The prefix of a bound name in a finished step whose kept number becomes the excess damage the step dealt, once the damage
+/// is dealt (`~excess:<entries before the step>:<objects, by commas>:<name>`).
+pub(crate) const EXCESS: &str = "~excess:";
 /// What follows a bound name in the kept number of how many objects the step that bound it moved.
 pub(crate) const MOVED: &str = "~moved";
+
+/// The bound names that keep the excess damage a step deals to `to` under `name`: `foreseen` where the step runs inside
+/// another event, and what is dealt after every replacement and prevention once a resolution folds it (CR 120.10).
+pub(crate) fn excess_names(
+    resolving: &Resolving,
+    to: &[ObjectId],
+    foreseen: u32,
+    name: &str,
+) -> Vec<(String, Vec<Target>)> {
+    let to: Vec<String> = to.iter().map(|id| id.0.to_string()).collect();
+    let before = resolving.clexc_excess.len();
+    vec![
+        (format!("{LET}{foreseen}:{name}"), Vec::new()),
+        (
+            format!("{EXCESS}{before}:{}:{name}", to.join(",")),
+            Vec::new(),
+        ),
+    ]
+}
 
 /// The name of the kept number of how many objects the step that bound `name` moved.
 pub(crate) fn moved_count(name: &str, moved: usize) -> String {
@@ -149,6 +171,8 @@ pub struct Resolving {
     pub(crate) g10c_dealt: u32,
     /// The same damage by what it was dealt to, which "each player dealt damage this way" reads.
     pub(crate) ce6_dealt: Vec<(Target, u32)>,
+    /// The part of that damage beyond lethal by the permanent it was dealt to (CR 120.10), in the order dealt.
+    pub(crate) clexc_excess: Vec<(ObjectId, u32)>,
     /// The dice rolled so far in the resolution, in the order logged, which "the result" reads.
     pub(crate) rolled: Vec<u32>,
     /// Who rolled each die of `rolled`, with its result, which "the highest result" among players reads.
@@ -197,6 +221,7 @@ impl Resolving {
             r6702_flips: 0,
             g10c_dealt: 0,
             ce6_dealt: Vec::new(),
+            clexc_excess: Vec::new(),
             rolled: Vec::new(),
             r6601_rollers: Vec::new(),
             destroyed: Vec::new(),
@@ -340,6 +365,13 @@ impl Cx<'_> {
     /// The player who controls the spell or ability.
     pub const fn controller(&self) -> PlayerId {
         self.scope.controller
+    }
+
+    /// How many times `amount` tells an effect to do its thing, none when it is negative; refused when a game has no room
+    /// for as many (`bound`).
+    pub(crate) fn times(&self, amount: &mtg_cards::value::Amount) -> Result<usize, ResolveError> {
+        let times = usize::try_from(self.scope.amount(amount)?.max(0)).unwrap_or(usize::MAX);
+        Ok(crate::bound::at_once(times)?)
     }
 
     /// The answers given to this step so far.
@@ -567,6 +599,47 @@ fn scope_of<'a>(
         noted: None,
         cle3_mana: None,
     }
+}
+
+/// The counters the move under way gives a card that enters as a permanent of some kind (`r122_typed_counters`), each with
+/// whether `arrived` is one in `after`, the game with it on the battlefield. None outside such a move.
+pub(crate) fn clp_typed_counters(
+    state: &GameState,
+    after: &GameState,
+    arrived: ObjectRef,
+) -> Vec<(mtg_cards::value::CounterKind, i32, bool)> {
+    let found = || {
+        let resolving = state.resolving()?;
+        let object = state.object(resolving.object)?;
+        let rules = rules_of(state, object)?;
+        let Effect::Move {
+            to:
+                Destination::R6502BattlefieldAs {
+                    r122_typed_counters: typed,
+                    ..
+                },
+            ..
+        } = tree::effect_at(
+            rules.effects(),
+            &object.choices().modes,
+            resolving.position(),
+        )?
+        else {
+            return None;
+        };
+        let scope = scope_of(state, object, resolving, &rules);
+        let judged = Scope {
+            state: after,
+            ..scope.clone()
+        };
+        let each = typed.iter().filter_map(|(filter, kind, count)| {
+            let count = i32::try_from(scope.amount(count).ok()?).ok()?;
+            let matches = judged.selects(filter, arrived).ok()?;
+            (count > 0).then(|| (kind.clone(), count, matches))
+        });
+        Some(each.collect())
+    };
+    found().unwrap_or_default()
 }
 
 /// The objects `named` stands for in the resolution under way, which a payment asked for by it speaks of ("you may exile

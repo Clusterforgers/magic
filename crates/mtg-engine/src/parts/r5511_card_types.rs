@@ -33,6 +33,17 @@ pub(super) fn r5511_types_among(state: &GameState, objects: &[ObjectId]) -> u32 
     u32::try_from(among).unwrap_or(u32::MAX)
 }
 
+/// The card types of `object` as bits, one for each of `R5511_TYPES`.
+pub(super) fn type_bits(state: &GameState, object: ObjectId) -> u32 {
+    characteristics(state, object).map_or(0, |chars| {
+        R5511_TYPES
+            .iter()
+            .enumerate()
+            .filter(|(_, card_type)| chars.types.contains(**card_type))
+            .fold(0, |bits, (at, _)| bits | 1 << at)
+    })
+}
+
 /// "Exile cards from your graveyard with four or more card types among them."
 pub(super) fn r5511_text(count: usize) -> String {
     format!("Exile cards from your graveyard with {count} or more card types among them.")

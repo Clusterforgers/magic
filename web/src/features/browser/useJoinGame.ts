@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { useAuthStore } from '@/features/auth/context'
+import { keepSeat } from '@/lib/keptSeats'
 import { fragmentOf, seatLinkPath } from '@/lib/seatLink'
 import type { Api } from '@/net/api'
 import type { Joined, LobbyGame } from '@/protocol/generated'
@@ -93,7 +94,12 @@ export function useJoinGame(
   }
 
   // Opens the game page: the seat link in the fragment, or, for an account that already held a seat, the bare page.
-  function open(joined: Joined): void {
+  function open(joined: Joined, target: JoinTarget): void {
+    // A guest has no account to find the seat again by.
+    if (joined.token !== null && auth.getState().status !== 'signed-in') {
+      const { game, seat, token } = joined
+      keepSeat({ game, seat, token, ...(target.kind === 'code' ? { code: target.code } : {}) })
+    }
     const page = { to: '/game/$gameId', params: { gameId: joined.game } } as const
     if (joined.token === null) void navigate(page)
     else void navigate({ ...page, hash: fragmentOf(seatLinkPath(joined.game, joined.seat, joined.token)) })
@@ -113,7 +119,7 @@ export function useJoinGame(
       return target.kind === 'game' ? joinFailure(error) : codeFailure(error)
     }
     // Left busy on purpose: the page is about to be replaced, and no second seat should be taken meanwhile.
-    open(joined)
+    open(joined, target)
     return null
   }
 

@@ -82,12 +82,13 @@ pub(super) fn move_object(
     if to == Zone::Battlefield {
         state.next_timestamp += 1;
     }
+    // Who controlled it as it left, before a move out of play gives it back to its owner.
+    let controlled_by = crate::characteristics::controller_of(state, id);
     let object = state
         .objects
         .get_mut(&id)
         .ok_or_else(|| invalid(format!("unknown object {id:?}")))?;
-    // Who controlled it as it left, before a move out of play gives it back to its owner.
-    let controlled_by = object.controller;
+    let controlled_by = controlled_by.unwrap_or(object.controller);
     let was_token = object.is_token();
     let from = object.zone;
     if !state.zones.remove(from, id) {
@@ -338,7 +339,8 @@ fn log_death(state: &mut GameState, id: ObjectId, to: Zone) {
     let on_battlefield = state
         .object(id)
         .filter(|object| object.zone() == Zone::Battlefield);
-    if let Some(controller) = on_battlefield.map(GameObject::controller)
+    if let Some(controller) =
+        on_battlefield.map(|object| crate::characteristics::controller_of_object(state, object))
         && matches!(to, Zone::Graveyard(_))
     {
         state.log_event(TallyEvent::Died, controller, id);
@@ -430,7 +432,7 @@ fn tally_nonland_leaving(state: &mut GameState, id: ObjectId, to: Zone) {
     let Some(controller) = state
         .object(id)
         .filter(|object| object.zone() == Zone::Battlefield)
-        .map(GameObject::controller)
+        .map(|object| crate::characteristics::controller_of_object(state, object))
     else {
         return;
     };
@@ -657,8 +659,9 @@ fn spell_cast(
     state.commanders.cast(object, from);
     state.satchels.cast(object, from);
     // Read before the spell joins the stack; a spell cast while another resolves is cast off sorcery timing.
-    let off_sorcery_timing =
-        !crate::priority::sorcery_timing(state, player) || state.resolving().is_some();
+    let off_sorcery_timing = (!crate::priority::sorcery_timing(state, player)
+        || state.resolving().is_some())
+        && !crate::keywords::r6f_cast_by_another_leave(state, player, object, choices.way);
     r112_to_stack(state, player, object, r112_gained)?;
     if first_of_game && let Some(spell) = state.objects.get(&object).map(GameObject::reference) {
         state.tally_object(spell, Some(player), Tally::R117FirstOfGame);
@@ -859,7 +862,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                     "{object:?} is an ability, which does not change zones"
                 )));
             }
-            let before = state.objects.get(object).map(|o| o.controller);
+            let before = crate::characteristics::controller_of(state, *object);
             log_sacrifice(state, (*cause, *from), before, *object);
             super::r285_ruin::log_ruin(state, *cause, *from, *object);
             let apart = state

@@ -368,6 +368,44 @@ fn a_card_held_in_another_zone_outlives_its_effect(
     }
 }
 
+/// A crowd that dies one by one, the layers read after each death: a patch moves what was kept and copies none of it, as long
+/// as no other state holds it; one that a twin holds is copied once.
+#[rstest]
+fn a_death_copies_nothing_of_the_crowd(
+    #[values(40, 160)] crowd: usize,
+    #[values(false, true)] twin: bool,
+) {
+    let mut game = table(ANTHEM);
+    for event in tokens(&game, &vec![(0, false, false); crowd]) {
+        apply_event(&mut game, &event).unwrap();
+    }
+    everything(&game);
+    let goblins: Vec<ObjectId> = (game.objects())
+        .filter(|object| object.card().name == "Goblin")
+        .map(crate::object::GameObject::id)
+        .collect();
+    COPIED.with(|count| count.set(0));
+    let held = twin.then(|| game.twin());
+    for goblin in goblins.iter().skip(1) {
+        let dies = Event::ZoneChanged {
+            object: *goblin,
+            from: Zone::Battlefield,
+            to: Zone::Graveyard(ME),
+            cause: ZoneCause::Moved,
+        };
+        apply_event(&mut game, &dies).unwrap();
+        let power = characteristics(&game, goblins[0]).unwrap().power;
+        assert_eq!(power, Some(2));
+    }
+    let copied = COPIED.with(Cell::get);
+    assert!(
+        copied <= usize::from(twin) * (crowd + 20),
+        "{copied} copied"
+    );
+    drop(held);
+    made_anew(&game, &"a crowd that died");
+}
+
 /// Tokens as one effect makes them, each of one of three kinds, some tapped, some attacking.
 fn tokens(game: &GameState, made: &[(u8, bool, bool)]) -> Vec<Event> {
     let first = game.next_object().get();

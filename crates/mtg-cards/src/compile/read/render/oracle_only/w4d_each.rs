@@ -146,8 +146,19 @@ fn performed(chance: &Value, after: &Value, bound: &Value, member: &str) -> Opti
     let chance = chance.get("May")?;
     (chance.get("who")? == bound).then_some(())?;
     let after = after.get("If")?;
-    (after.get("condition")? == "Performed").then_some(())?;
-    let taken = for_you(chance.get("effects")?.as_array()?, bound);
+    let mut steps = chance.get("effects")?.as_array()?.clone();
+    // "Who drew a card this way" asks for the card, and not whether the player chose to draw (CR 118.12): the step names it.
+    let condition = after.get("condition")?;
+    if let [step] = steps.as_mut_slice()
+        && let Some(draw) = step.get_mut("Draw").and_then(Value::as_object_mut)
+    {
+        let name = draw.remove("as")?;
+        let drawn = json!({"CountOf": {"subject": {"Bound": name}, "selector": [], "op": "Ge", "right": 1}});
+        (*condition == drawn).then_some(())?;
+    } else {
+        (condition == "Performed").then_some(())?;
+    }
+    let taken = for_you(&steps, bound);
     let then = after.get("then")?.as_array()?;
     let mut texts = Vec::new();
     for step in &taken {

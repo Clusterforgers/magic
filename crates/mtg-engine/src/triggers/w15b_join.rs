@@ -15,15 +15,18 @@ fn w15b_no_players(trigger: &Triggered) -> bool {
 }
 
 /// Folds the triggers that the second group found (`found[forward..]`) into the triggers of the same ability that the
-/// first group found (`found[back..forward]`): the subjects and snapshots of both, and the counts added up.
+/// first group found (`found[back..forward]`): the subjects and snapshots of both, and the counts added up. An ability
+/// that triggers more than once for the batch (CR 603.2d) keeps each time: the nth of one group joins the nth of the other.
 pub(super) fn w15b_join_passes(found: &mut Vec<Triggered>, back: usize, forward: usize) {
     if forward > found.len() || back > forward {
         return;
     }
     let later = found.split_off(forward);
+    let mut joined = vec![false; forward - back];
     for trigger in later {
-        let same = found[back..].iter_mut().find(|earlier| {
-            earlier.source == trigger.source
+        let same = (found[back..forward].iter_mut().zip(&mut joined)).find(|(earlier, joined)| {
+            !**joined
+                && earlier.source == trigger.source
                 && earlier.ability == trigger.ability
                 && earlier.origin == trigger.origin
                 && earlier.controller == trigger.controller
@@ -32,10 +35,11 @@ pub(super) fn w15b_join_passes(found: &mut Vec<Triggered>, back: usize, forward:
                 && w15b_no_players(earlier)
                 && w15b_no_players(&trigger)
         });
-        let Some(earlier) = same else {
+        let Some((earlier, joined)) = same else {
             found.push(trigger);
             continue;
         };
+        *joined = true;
         for subject in trigger.cause.subjects {
             if !earlier.cause.subjects.contains(&subject) {
                 earlier.cause.subjects.push(subject);

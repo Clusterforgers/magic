@@ -24,6 +24,12 @@ const BOSS_ATTACK = '/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=decla
 /** The commits from which players give feedback, and a planned title that looks alike takes a "Me too". */
 const FEEDBACK = 'e3fa215da'
 const FEEDBACK_PLANNED = 'e3fa215da'
+/** The commit from which a guest's browser keeps their seat. */
+const KEPT_SEATS = '4976e4d47'
+/** The commit from which an invite link names its game and says at once that it began. */
+const NAMED_GAME = '8dc34e9c6'
+/** The commit from which the host gives an open seat to a bot. */
+const BOT_FOR_SEAT = '1aa124a20'
 /** The commit from which a player sees who watches and hides their hand from them. */
 const WATCHED_BY = '74907b6fc'
 
@@ -208,14 +214,35 @@ export const SCREENS = [
     done: ({ url }) => url.pathname.startsWith('/game/'),
   },
   {
+    id: 'seat-back',
+    goal: 'You joined this game as Ada and your phone closed the page. The link of your friend is all you have: sit down again.',
+    asks: /game|join|seat|name/i,
+    weight: 3,
+    path: '/join',
+    invited: true,
+    before: ['css main input = Ada', 'button Join*'],
+    starts: 'css [data-slot="ready-bar"]',
+    otherTab: 'first',
+    ways: [{ name: 'the seat the browser kept', since: KEPT_SEATS, steps: ['link Back to my seat'] }],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.locator('[data-slot="ready-bar"]').count()) > 0,
+  },
+  {
     id: 'late-watch',
     goal: 'A friend sent you this link, but you are late: the game is on. See how it goes, as Ada.',
     asks: /game|join|name|started|watch/i,
     weight: 2,
     path: '/join',
     begun: true,
-    steps: ['css main input = Ada', 'button Join*', 'link Watch*'],
-    fewest: { clicks: 3, questions: 2 },
+    ways: [
+      {
+        name: 'a name first',
+        until: NAMED_GAME,
+        steps: ['css main input = Ada', 'button Join*', 'link Watch*'],
+      },
+      { name: 'told at once', since: NAMED_GAME, steps: ['link Watch*'] },
+    ],
+    fewest: { clicks: 1, questions: 1 },
     done: ({ url }) => url.pathname.startsWith('/watch/'),
   },
   {
@@ -337,6 +364,20 @@ export const SCREENS = [
     steps: ['button Ready'],
     fewest: { clicks: 1, questions: 1 },
     done: ({ page }) => says(page, /^Not ready$/),
+  },
+  {
+    id: 'lobby-bot',
+    goal: 'One seat is still empty and your friend is not coming. Let a bot play there.',
+    asks: /ready|deck|wait|lobby|seat|bot/i,
+    weight: 2,
+    dev: true,
+    path: '/dev/lobby',
+    before: ['css [data-slot="remove-player"]', 'css [role="alertdialog"] button >> text=/^Remove/'],
+    starts: 'button Ready',
+    ways: [{ name: 'the button on the seat', since: BOT_FOR_SEAT, steps: ['button Add a bot*'] }],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) =>
+      (await page.locator('[data-slot="seat-name"]', { hasText: /^Bot$/ }).count()) > 0,
   },
   {
     id: 'lobby-deck',
@@ -793,6 +834,23 @@ export const SCREENS = [
         .first()
         .inputValue()
         .catch(() => '0')) !== '0',
+  },
+  {
+    id: 'replay-end',
+    goal: 'You are watching a finished game. Go to the very end of it.',
+    asks: /replay|step|end|last|watch|game/i,
+    weight: 1,
+    dev: true,
+    path: '/dev/replay?game=commander',
+    shows: 'button Step forward',
+    steps: ['button Last step'],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ page }) =>
+      page
+        .getByLabel('Step', { exact: true })
+        .first()
+        .evaluate((line) => line.value !== '0' && line.value === line.max)
+        .catch(() => false),
   },
   {
     id: 'replay-turn',

@@ -493,10 +493,11 @@ impl<S: EventStore> GameActor<S> {
                 seat,
                 name,
                 deck,
+                bot,
                 reply,
             } => {
                 // A caller that stopped waiting needs no answer.
-                let _ = reply.send(self.seat_at(seat, name, deck).await);
+                let _ = reply.send(self.seat_at(seat, name, deck, bot).await);
             }
             Command::Deck { seat, deck, reply } => {
                 // A caller that stopped waiting needs no answer.

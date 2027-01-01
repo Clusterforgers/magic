@@ -11,15 +11,19 @@
           "Spell": {
             "effects": [
               {
-                "Destroy": {
-                  "what": { "Each": [{ "Type": "Artifact" }] },
-                  "regenerate": false,
-                  "as": "destroyed"
+                "Choose": {
+                  "from": { "Each": [{ "Type": "Artifact" }] },
+                  "count": {
+                    "min": { "Count": [{ "Type": "Artifact" }] },
+                    "max": { "Count": [{ "Type": "Artifact" }] }
+                  },
+                  "as": "those"
                 }
               },
+              { "Destroy": { "what": { "Bound": "those" }, "regenerate": false } },
               {
                 "RepeatEach": {
-                  "over": { "Bound": "destroyed" },
+                  "over": { "Bound": "those" },
                   "as": "artifact",
                   "effects": [
                     {

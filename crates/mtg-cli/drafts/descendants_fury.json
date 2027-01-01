@@ -31,7 +31,7 @@
                             "RevealUntil": {
                               "filter": [
                                 { "Type": "Creature" },
-                                { "SharesSubtype": { "Bound": "sacrificed" } }
+                                { "SharesSubtype": { "Departed": { "Bound": "sacrificed" } } }
                               ],
                               "as": "found",
                               "revealed_as": "revealed"

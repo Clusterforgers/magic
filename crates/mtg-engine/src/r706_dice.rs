@@ -207,7 +207,7 @@ pub(crate) fn r706_ignore(
         changed.events.push(Event::R706DieIgnored {
             roller: player,
             chooser,
-            effect,
+            effect: Some(effect),
             result,
         });
     }

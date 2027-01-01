@@ -26,19 +26,10 @@
             "effects": [
               { "ExileTop": { "who": "EachPlayer", "as": "exiled" } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "Is": { "Bound": "exiled" } },
-                      { "In": "Exile" },
-                      { "Not": { "Type": "Land" } }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "card"
+                "CastFromZone": {
+                  "what": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] }
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "card" } } }
+              }
             ]
           }
         }

@@ -30,6 +30,9 @@ const TOO_LONG: &str =
 const FAILED: &str = "The server failed on that move, so it was taken back. Try something else.";
 /// What a seat is told while given-up moves of the game still run.
 const STILL_BUSY: &str = "The table is still busy with an earlier move. Try again in a moment.";
+/// What a seat is told once the log of the game is as long as a game's may be ([`WorkLimits::events`]).
+pub(crate) const FULL: &str = "This game has grown as large as the table can hold. Take back a play, go back a step or concede; \
+     nothing else goes on.";
 
 /// The answer to a caller that waits, which the loop can still give when the work that owes it is given up.
 #[derive(Debug)]
@@ -189,6 +192,27 @@ impl Task {
         }
     }
 
+    /// Whether the task makes the log longer without an end: an answer, a clock's own, a manual action. Taking back, going
+    /// back and conceding stay open to a full game.
+    fn plays_on(&self) -> bool {
+        match self {
+            Task::Command(command) => matches!(
+                **command,
+                Command::Message {
+                    message: ClientMessage::Answer { .. }
+                        | ClientMessage::AnswerSame { .. }
+                        | ClientMessage::Manual { .. }
+                        | ClientMessage::AutoPass { .. }
+                        | ClientMessage::Yield { .. }
+                        | ClientMessage::EndTurnByHand { .. },
+                    ..
+                }
+            ),
+            Task::Expire | Task::Deferred | Task::Held => true,
+            Task::StartUp | Task::Departures => false,
+        }
+    }
+
     /// Whether the task lets a client see the table or leave the game, which an overrun game still allows for a while.
     fn comes_or_goes(&self) -> bool {
         let Task::Command(command) = self else {
@@ -258,7 +282,12 @@ pub(crate) async fn play<S: EventStore>(
             },
         };
         if (task.computes() && work.overrun()) || (task.comes_or_goes() && work.overrun_twice()) {
-            turn_away(&mut actor, task, &glance);
+            turn_away(&mut actor, task, &glance, STILL_BUSY);
+            continue;
+        }
+        if task.plays_on() && actor.events() >= work.most_events() {
+            tracing::warn!(game = %actor.id, events = actor.events(), "a game is full; it takes no more plays");
+            turn_away(&mut actor, task, &glance, FULL);
             continue;
         }
         let Some((back, status)) = carry_out(actor, task, &work, &glance).await else {
@@ -282,22 +311,23 @@ pub(crate) async fn play<S: EventStore>(
     seats.close();
 }
 
-/// Refuses `task` unheard, since given-up works of the game still hold threads.
+/// Refuses `task` unheard for `reason`: given-up works of the game still hold threads, or its log is full.
 fn turn_away<S: EventStore>(
     actor: &mut GameActor<S>,
     task: Task,
     glance: &watch::Sender<Option<GameStatus>>,
+    reason: &str,
 ) {
     match task {
         Task::Expire => actor.answer_later(ANSWER_AGAIN),
         Task::Deferred => {
             if let Some(seat) = actor.drop_deferred() {
-                Waiting::Seat(seat).refuse(actor, STILL_BUSY, None);
+                Waiting::Seat(seat).refuse(actor, reason, None);
             }
         }
         Task::Held => {
             if let Some(seat) = actor.drop_held() {
-                Waiting::Seat(seat).refuse(actor, STILL_BUSY, None);
+                Waiting::Seat(seat).refuse(actor, reason, None);
                 actor.ask_again_of(seat);
             }
         }
@@ -308,7 +338,7 @@ fn turn_away<S: EventStore>(
                 Waiting::Seat(seat) => Some(*seat),
                 _ => None,
             };
-            waiting.refuse(actor, STILL_BUSY, status);
+            waiting.refuse(actor, reason, status);
             // Its prompt closed with the answer it sent.
             if let Some(seat) = seat {
                 actor.ask_again_of(seat);

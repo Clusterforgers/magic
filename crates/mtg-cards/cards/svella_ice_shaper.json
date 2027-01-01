@@ -39,19 +39,11 @@
             "effects": [
               { "LookAtTop": { "count": 4, "as": "top" } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "Is": { "Bound": "top" } },
-                      { "Not": { "Type": "Land" } },
-                      { "In": "Library" }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked2"
+                "CastFromZone": {
+                  "what": { "Each": [{ "Is": { "Bound": "top" } }, { "In": "Library" }] },
+                  "free": true
                 }
               },
-              { "CastFromZone": { "what": { "Bound": "picked2" }, "free": true } },
               {
                 "Move": {
                   "what": { "Each": [{ "Is": { "Bound": "top" } }, { "In": "Library" }] },

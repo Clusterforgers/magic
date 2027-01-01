@@ -243,6 +243,7 @@ export async function open(room, servers, flow, size) {
     })
   }
   page.on('websocket', heard)
+  let began = ''
   if (flow.table !== undefined) {
     const game = await seatGame(servers, flow)
     seen.across = game.across
@@ -266,7 +267,8 @@ export async function open(room, servers, flow, size) {
             : flow.out === true
               ? await outOf(servers)
               : flow.path
-    await page.goto(`${flow.dev === true ? servers.dev : servers.web}${path}`)
+    began = `${flow.dev === true ? servers.dev : servers.web}${path}`
+    await page.goto(began)
   }
   if (flow.before !== undefined) {
     // What the player did before the flow starts; none of it is measured.
@@ -279,12 +281,13 @@ export async function open(room, servers, flow, size) {
     }
     if (flow.starts !== undefined) await locate(page, flow.starts).waitFor({ timeout: 15_000 })
   }
-  if (flow.otherTab === true) {
-    // The same address in a tab that never saw the first one: only what the browser and the server keep is there.
+  if (flow.otherTab !== undefined) {
+    // A tab that never saw the first one: only what the browser and the server keep is there. It opens the address the
+    // first one stands at, or for 'first' the one it began with.
     const next = await context.newPage()
     if (world !== null) await answerFrom(next, world)
     next.on('websocket', heard)
-    await next.goto(page.url())
+    await next.goto(flow.otherTab === 'first' ? began : page.url())
     await page.close()
     page = next
   }

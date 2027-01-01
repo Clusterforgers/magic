@@ -1,6 +1,7 @@
 //! Loops (CR 104.4b, CR 732): the engine notes the state at every priority decision, finds a cycle that repeats, and
 //! either ends the game in a draw, runs it to its end, or offers its driver a shortcut of a number of iterations.
 
+pub(crate) mod attack;
 mod circle;
 mod equal;
 mod maze;
@@ -11,7 +12,7 @@ use mtg_core::ids::PlayerId;
 use serde::{Deserialize, Serialize};
 
 pub(crate) use equal::{POLICIES, Policy, answer as equal_answer, between_equals};
-pub(crate) use maze::position;
+pub(crate) use maze::{glance, position};
 pub(crate) use shape::{shape as shape_at, stack_names};
 pub(crate) use watch::{Found, How, Taken, Watch, absolute};
 
@@ -21,6 +22,10 @@ pub const LOOP_CAP: u32 = 10_000;
 /// The iterations a loop no one can stop runs before it is called endless, where it piles up counters or damage on a
 /// permanent that an ability may wait for (Darksteel Reactor).
 pub const LOOP_PROOF: u32 = 200;
+
+/// The offers a turn of a loop whose only choices are targets and orders of triggers before its player may call it a
+/// draw: nobody could refuse to go on, and as many ways out were left.
+pub const LOOP_LEAVES: u32 = 5;
 
 /// The work one shortcut may do: the permanents and the objects on the stack summed over its iterations. Every step of the engine
 /// reads every permanent, so a loop that makes a permanent each time costs the square of its iterations; the shortcut
@@ -43,8 +48,8 @@ pub struct LoopOptions {
     pub max: u32,
     /// How many times this loop was offered before in this turn.
     pub asked: u32,
-    /// The loop never ends by itself and no one has to act: the asked player may let it go on, and the game is a draw
-    /// (CR 104.4b).
+    /// The loop never ends by itself and no one has to act, or nobody found a way out of it with the targets they chose:
+    /// the asked player may let it go on, and the game is a draw (CR 104.4b).
     pub can_draw: bool,
 }
 

@@ -40,7 +40,11 @@ short?: Array<ShortMana>,
 /**
  * The commander tax the cost includes (CR 903.8), for a commander cast from the command zone.
  */
-tax?: number, } } | "SorcerySpeed" | "OwnCondition" | { "Counters": { 
+tax?: number, } } | "SorcerySpeed" | "OwnCondition" | { "Unmet": { 
+/**
+ * What must hold.
+ */
+needs: string, } } | { "Counters": { 
 /**
  * The kind, as a card names it ("charge").
  */

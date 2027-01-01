@@ -468,7 +468,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     if number == 0 || players.is_empty() {
         return Ok(none_made(bind.as_ref()));
     }
-    let each = number * made_from.len();
+    let each = number.saturating_mul(made_from.len());
+    crate::bound::tokens(state, each.saturating_mul(players.len()))?;
     let mut hosts = R6601Hosts::new(cx);
     let mut aims: Vec<(PlayerId, Vec<Option<AttackTarget>>)> = Vec::with_capacity(players.len());
     // "Tapped and attacking that player or a planeswalker they control": the controller chooses among them.
@@ -644,7 +645,10 @@ impl<'a> R6601Hosts<'a> {
         let Some(object) = scratch.object(token.object) else {
             return Ok(None);
         };
-        let objects = attach::hosts_when_entering(scratch, object, controller).unwrap_or_default();
+        let mut objects =
+            attach::hosts_when_entering(scratch, object, controller).unwrap_or_default();
+        // A permanent that enters with it is nothing it can enchant (CR 303.4f).
+        objects.retain(|host| self.state.object(*host).is_some());
         let players = attach::player_hosts_when_entering(scratch, object, controller);
         let host = match (objects.as_slice(), players.as_slice()) {
             ([], []) => None,

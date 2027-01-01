@@ -48,15 +48,15 @@ export function zoneLabel(zone: ZoneKey, count: number): string {
   return `${ZONE_NAME[zone]} ${cardCount(count)}`
 }
 
-/** How near an empty library is, in the levels of commander damage: a warning from six cards, red from two. */
-export function libraryLevel(count: number): DamageLevel {
-  return count <= 2 ? 'danger' : count <= 6 ? 'warn' : 'plain'
+/** How near an empty library is, in the levels of commander damage: a warning from six cards, red from two; none for a player who is `out`. */
+export function libraryLevel(count: number, out = false): DamageLevel {
+  return out ? 'plain' : count <= 2 ? 'danger' : count <= 6 ? 'warn' : 'plain'
 }
 
 /** What a library's figure is called, a nearly empty one with what that means: "Library 2 cards, a draw from an empty library loses". */
-export function libraryLabel(count: number): string {
+export function libraryLabel(count: number, out = false): string {
   const label = zoneLabel('library', count)
-  return libraryLevel(count) === 'plain' ? label : `${label}, a draw from an empty library loses`
+  return libraryLevel(count, out) === 'plain' ? label : `${label}, a draw from an empty library loses`
 }
 
 /** What a chip adds to its name when `legal` cards of the zone can be played or used now: "2 can be played or used"; empty for none. */
@@ -179,7 +179,7 @@ export function tileName(facts: TileFacts): string {
     facts.came === undefined || facts.came === 0 ? null : `${facts.came} new since your last turn`,
     ...(facts.counters ?? []),
     `${cardCount(counts.hand)} in hand`,
-    libraryLevel(counts.library) !== 'plain'
+    libraryLevel(counts.library, facts.eliminated) !== 'plain'
       ? `only ${counts.library} in library`
       : `${counts.library} in library`,
     `${counts.graveyard} in graveyard`,

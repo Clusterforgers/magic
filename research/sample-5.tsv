@@ -1,0 +1,41 @@
+number	group	card	situations	verdict	fault
+1	touched	delina_wild_mage	12	right	
+2	proven	dissection_tools	13	right	
+3	touched	flesh_duplicate	12	right	
+4	touched	beseech_the_mirror	17	right	
+5	touched	braids_arisen_nightmare	16	faulty	the types of a sacrificed token or animated land are read from the graveyard
+6	touched	valgavoth_terror_eater	21	right	
+7	proven	profts_eidetic_memory	7	right	
+8	proven	practiced_offense	7	right	
+9	touched	wand_of_wonder	9	right	
+10	touched	gandalf_the_white	19	right	
+11	proven	liliana_waker_of_the_dead	10	right	
+12	touched	laezels_acrobatics	14	edge	a card Containment Priest kept in exile does not return at the end step
+13	proven	the_parting_of_the_ways	8	right	
+14	touched	nowhere_to_run	10	right	
+15	proven	rionya_fire_dancer	11	right	
+16	touched	struggle_for_project_purity	14	right	
+17	proven	in_the_darkness_bind_them	6	right	
+18	proven	force_of_vigor	9	right	
+19	proven	fathom_fleet_captain	11	right	
+20	proven	wulfgar_of_icewind_dale	26	faulty	"whenever you attack" and its like trigger once; the Ring's loot, an emblem's, twice
+21	touched	gwenom_remorseless	7	right	
+22	proven	nest_of_scarabs	12	edge	counters put in place of damage count as put by who dealt it
+23	touched	well_of_lost_dreams	6	right	
+24	proven	glissa_sunslayer	9	right	
+25	proven	the_stasis_coffin	8	right	
+26	touched	doppelgang	9	edge	an Aura token may enchant a creature token that enters with it
+27	touched	abundance	9	faulty	the second draw of an instruction is asked about before the first has happened
+28	touched	wedding_ring	8	right	
+29	proven	gatta_and_luzzu	16	edge	the same
+30	touched	ultima_origin_of_oblivion	11	right	
+31	proven	deepfathom_echo	12	right	
+32	proven	master_of_ceremonies	8	right	
+33	proven	crystalline_giant	9	right	
+34	touched	liliana_of_the_veil	11	right	
+35	proven	wild_ricochet	12	right	
+36	touched	semesters_end	15	edge	Hardened Scales adds one to each of two lots of entering counters
+37	touched	kin_tree_nurturer	8	right	
+38	proven	uncivil_unrest	17	edge	the same
+39	touched	turntimber_symbiosis_turntimber_serpentine_wood	12	edge	the same
+40	proven	adrix_and_nev_twincasters	8	right	

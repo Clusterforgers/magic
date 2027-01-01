@@ -66,7 +66,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         mana = if cx.scope.holds(when)? { instead } else { base };
     }
     let state = cx.state();
-    let mut times = usize::try_from(cx.scope.amount(times)?.max(0)).unwrap_or(0);
+    let mut times = cx.times(times)?;
     let players: Vec<PlayerId> = cx
         .scope
         .players(who)?
@@ -113,9 +113,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         // A triggered mana ability adds its mana with the tap that triggered it (`mana_bonus`), never on the stack.
         Produce::OfTapped => return unsupported("Effect.AddMana.OfTapped.Stack"),
         // "Add mana equal to enchanted permanent's mana cost": one list for each way to read its symbols.
-        Produce::CostOf(of) => {
+        Produce::CostOf(of) | Produce::ClpColoredCostOf(of) => {
             let objects = cx.scope.objects(of)?;
-            let symbols: Vec<mtg_core::mana::ManaSymbol> = match objects.as_slice() {
+            let mut symbols: Vec<mtg_core::mana::ManaSymbol> = match objects.as_slice() {
                 [object] => state
                     .object(object.id)
                     .filter(|found| found.face_down().is_none())
@@ -123,9 +123,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     .map_or_default(|cost| cost.symbols().to_vec()),
                 _ => Vec::new(),
             };
-            let Some(lists) = r5511_cost_lists(&symbols) else {
+            let colored = matches!(mana, Produce::ClpColoredCostOf(_));
+            symbols.retain(|symbol| !colored || !symbol.colors().is_empty());
+            let Some(mut lists) = r5511_cost_lists(&symbols) else {
                 return unsupported("Effect.AddMana.CostOf.Snow");
             };
+            // A hybrid of a color and colorless stands for its color alone here.
+            lists.retain(|list| !colored || !list.contains(&ManaType::Colorless));
             let added = Added {
                 players: &players,
                 times,
@@ -137,8 +141,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
         // Each mana of the combination is picked as it is added: the pick is asked once for each of them.
         Produce::AnyCombination { count, among } => {
-            let count = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(0);
-            times = times.saturating_mul(count);
+            times = crate::bound::at_once(times.saturating_mul(cx.times(count)?))?;
             let types = if among.is_empty() {
                 COLORS.iter().copied().map(mana_of).collect()
             } else {
@@ -185,7 +188,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             return Ok(Run::events(events));
         }
         Produce::AnyColor(each) => {
-            let each = u32::try_from(cx.scope.amount(each)?.max(0)).unwrap_or(0);
+            let each = u32::try_from(cx.times(each)?).unwrap_or(0);
             (COLORS.iter().copied().map(mana_of).collect(), each)
         }
         Produce::Instead { .. } => return unsupported("Effect.AddMana.Instead.Nested"),
@@ -204,7 +207,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
         Produce::OneOf(types) => (types.clone(), 1),
         Produce::R112OneOfCount { among, count } => {
-            let each = u32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(0);
+            let each = u32::try_from(cx.times(count)?).unwrap_or(0);
             if each == 0 {
                 return Ok(Run::events(events));
             }
@@ -227,7 +230,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                         )
                         .unwrap_or(u32::MAX),
                     );
-                    let added = usize::try_from(held).unwrap_or(0).saturating_mul(times);
+                    let added = crate::bound::at_once(
+                        usize::try_from(held).unwrap_or(0).saturating_mul(times),
+                    )?;
                     events.extend(std::iter::repeat_n(
                         Event::ManaAdded {
                             player: *player,

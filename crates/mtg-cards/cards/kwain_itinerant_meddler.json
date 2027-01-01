@@ -19,12 +19,19 @@
                     {
                       "May": {
                         "who": { "Bound": "player" },
-                        "effects": [{ "Draw": { "who": { "Bound": "player" } } }]
+                        "effects": [{ "Draw": { "who": { "Bound": "player" }, "as": "drawn" } }]
                       }
                     },
                     {
                       "If": {
-                        "condition": "Performed",
+                        "condition": {
+                          "CountOf": {
+                            "subject": { "Bound": "drawn" },
+                            "selector": [],
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
                         "then": [{ "GainLife": { "who": { "Bound": "player" }, "amount": 1 } }]
                       }
                     }

@@ -1,0 +1,1719 @@
+=== Renegade Silent: a borrowed one comes back in the thief's untap step, under its owner's control
+players 2
+bf 0 Mountain*3; Grizzly Bears
+bf 1 Renegade Silent; Hill Giant
+hand 0 Act of Treason
+do
+cast Act of Treason > Renegade Silent
+settle
+until End
+target Hill Giant
+settle
+count 0 Renegade Silent 0
+until 2.Main1
+count 0 Renegade Silent 0
+count 1 Renegade Silent 0
+until Att
+refuse attack -
+attack Hill Giant>0
+until 3.Upkeep
+count 0 Renegade Silent 0
+count 1 Renegade Silent 1
+pt Renegade Silent 4/4
+
+=== Renegade Silent: an extra turn is the next turn, which ends the first goad and brings it back
+players 2
+bf 0 Island*5; Renegade Silent
+bf 1 Hill Giant; Runeclaw Bear
+hand 0 Time Warp
+do
+cast Time Warp > p0
+settle
+until End
+target Hill Giant
+settle
+count 0 Renegade Silent 0
+until 2.Main1
+turn 2 0
+count 0 Renegade Silent 1
+until End
+target Runeclaw Bear
+settle
+until 3.Att
+refuse attack -
+refuse attack Hill Giant>0
+attack Runeclaw Bear>0
+
+=== Iridescent Hornbeetle: counters put before it came count, on the dead and the borrowed too, not those on an opponent's creature
+players 2
+bf 0 Forest*8; Mountain*3; Grizzly Bears; Carrion Feeder
+bf 1 Hill Giant; Runeclaw Bear
+hand 0 Battlegrowth*3; Act of Treason; Iridescent Hornbeetle
+do
+cast Battlegrowth > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Battlegrowth > Runeclaw Bear
+settle
+cast Act of Treason > Hill Giant
+settle
+cast Battlegrowth > Hill Giant
+settle
+cast Iridescent Hornbeetle
+settle
+until End
+settle
+count 0 Insect 3
+until 3.End
+settle
+count 0 Insect 3
+
+=== Gerrard, Weatherlight Hero: who sacrifices a borrowed one gets their own dead of this turn back, and Gerrard is exiled
+players 2
+bf 0 Mountain*3; Swamp*3; Carrion Feeder; Grizzly Bears
+bf 1 Gerrard, Weatherlight Hero; Hill Giant
+gy 0 Runeclaw Bear
+hand 0 Act of Treason; Murder
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Murder > Hill Giant
+settle
+cast Act of Treason > Gerrard, Weatherlight Hero
+settle
+act Carrion Feeder
+cards Gerrard, Weatherlight Hero
+settle
+count 0 Grizzly Bears 1
+count 0 Runeclaw Bear 0
+zone exile Gerrard, Weatherlight Hero
+zone gy 1 Hill Giant
+
+=== Gerrard, Weatherlight Hero: the dead of the turn before and a card that left the graveyard and was discarded stay
+players 2
+bf 0 Carrion Feeder; Grizzly Bears; Gerrard, Weatherlight Hero; Hill Giant; Runeclaw Bear; Swamp; Mountain*2
+hand 0 Raise Dead; Tormenting Voice
+lib 0 Forest*9
+do
+act Carrion Feeder
+cards Hill Giant
+settle
+until 3.Main1
+act Carrion Feeder
+cards Runeclaw Bear
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Raise Dead > gy:Runeclaw Bear
+settle
+cast Tormenting Voice
+cards Runeclaw Bear
+settle
+act Carrion Feeder
+cards Gerrard, Weatherlight Hero
+settle
+count 0 Grizzly Bears 1
+count 0 Runeclaw Bear 0
+count 0 Hill Giant 0
+zone exile Gerrard, Weatherlight Hero
+
+=== Nahiri, the Harbinger: with the turn ended the fetched creature goes back at the next turn's end step
+players 2
+bf 0 Nahiri, the Harbinger !l8; Sundial of the Infinite; Plains
+lib 0 Hill Giant; Forest*9
+do
+act Nahiri, the Harbinger#2
+settle
+cards Hill Giant
+settle
+is Hill Giant Haste
+act Sundial of the Infinite
+settle
+until 2.Main2
+count 0 Hill Giant 1
+until 2.End
+settle
+count 0 Hill Giant 0
+zone hand 0 Hill Giant
+
+=== Nahiri, the Harbinger: a fetched creature that left and came back stays, without haste
+players 2
+bf 0 Nahiri, the Harbinger !l8; Plains
+hand 0 Cloudshift
+lib 0 Hill Giant; Forest*9
+do
+act Nahiri, the Harbinger#2
+settle
+cards Hill Giant
+settle
+cast Cloudshift > Hill Giant
+settle
+isnt Hill Giant Haste
+until 2.Main1
+count 0 Hill Giant 1
+
+=== The Sensational She-Hulk: a refusal leaves the one time of the turn open, and the next turn has its own
+players 2
+bf 0 Mountain*9; Forest*3; Plains*3; Jennifer Walters // The Sensational She-Hulk
+hand 0 Shock*4
+hand 1 Shock
+bf 1 Mountain
+do
+act Jennifer Walters
+settle
+cast Shock > The Sensational She-Hulk
+settle
+target p1
+settle
+n
+settle
+life 1 20
+cast Shock > The Sensational She-Hulk
+settle
+target p1
+settle
+y
+settle
+life 1 18
+pass
+cannot Shock
+until 2.Main1
+pass
+cast Shock > The Sensational She-Hulk
+settle
+target p1
+settle
+y
+settle
+life 1 16
+
+=== Cait Sith, Fortune Teller: every combat of the turn exiles a card, both are played this turn and no later
+players 2
+bf 0 Cait Sith, Fortune Teller; Grizzly Bears; Mountain*9
+hand 0 Relentless Assault
+lib 0 Hill Giant; Shock; Gray Ogre; Forest*9
+do
+until Begin
+settle
+scry -
+settle
+target Grizzly Bears
+settle
+pt Grizzly Bears 6/2
+until Main2
+cast Relentless Assault
+settle
+until Begin
+settle
+scry -
+settle
+target Grizzly Bears
+settle
+pt Grizzly Bears 7/2
+can Shock
+until Main2
+can Hill Giant
+can Shock
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+until 2.Upkeep
+pass
+cannot Shock
+
+=== Village Watch: a spell in another's turn leaves it night, a countered second spell still makes it day
+players 2
+bf 0 Village Watch // Village Reavers; Island*2
+bf 1 Mountain*9
+hand 0 Counterspell
+hand 1 Shock*3
+do
+pass
+cast Shock > p0
+settle
+until 2.Main1
+count 0 Village Reavers 1
+cast Shock > p0
+settle
+cast Shock > p0
+pass
+cast Counterspell > stack:Shock
+settle
+life 0 16
+until 3.Upkeep
+count 0 Village Reavers 0
+pt Village Watch 4/3
+
+=== Hunter's Blowgun: a borrowed creature has deathtouch only in the turn of the Blowgun's controller
+players 2
+bf 0 Mountain*3
+bf 1 Grizzly Bears; Hunter's Blowgun !a1.0
+hand 0 Act of Treason
+do
+cast Act of Treason > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+is Grizzly Bears Reach
+isnt Grizzly Bears Deathtouch
+until 2.Main1
+isnt Grizzly Bears Reach
+is Grizzly Bears Deathtouch
+
+=== Promise of Aclazotz: cast in the end step it waits for the next own one, and the sacrificed token is not there to copy
+players 2
+bf 0 Leyline of Anticipation; Swamp*2; Forest*4; Hill Giant
+hand 0 Promise of Aclazotz // Foul Rebirth; Beast Within
+lib 0 Forest*9
+do
+cast Beast Within > Forest
+settle
+until End
+cast Promise of Aclazotz
+opt 0
+settle
+stack 0
+ask priority
+until 2.End
+stack 0
+until 3.End
+settle
+y
+settle
+cards Beast
+settle
+count 0 Beast 0
+count 0 Hill Giant 1
+
+=== Reenact the Crime: a countered card was put there this turn, one of earlier not
+players 2
+bf 0 Island*9; Island
+bf 1 Island*2
+gy 0 Counsel of the Soratami
+hand 0 Divination; Reenact the Crime
+hand 1 Counterspell
+lib 0 Forest*9
+do
+cast Divination
+pass
+cast Counterspell > stack:Divination
+settle
+size hand 0 1
+refuse cast Reenact the Crime > gy:Counsel of the Soratami
+undo
+cast Reenact the Crime > gy:Divination
+settle
+y
+settle
+size hand 0 2
+zone exile Divination
+zone gy 0 Counsel of the Soratami; Reenact the Crime
+
+=== Rite of Harmony: cast twice it draws twice for an enchantment creature, again for one that comes back, and nothing in the next turn
+players 2
+bf 0 Forest*9; Plains*4; Leyline of Anticipation
+hand 0 Rite of Harmony; Courser of Kruphix; Cloudshift; Grizzly Bears
+lib 0 Wastes*20
+do
+cast Rite of Harmony
+settle
+cast Rite of Harmony
+settle
+cast Courser of Kruphix
+settle
+size hand 0 4
+cast Cloudshift > Courser of Kruphix
+settle
+size hand 0 5
+until 2.Upkeep
+pass
+cast Grizzly Bears
+settle
+size hand 0 4
+
+=== Prowl, Stoic Strategist: the owner plays the card in their own turn, Prowl draws and turns; the second creature of one turn turns him back
+players 2
+bf 0 Prowl, Stoic Strategist // Prowl, Pursuit Vehicle; Forest*5; Mountain*4
+bf 1 Hill Giant !t; Mountain*4
+hand 0 Grizzly Bears; Runeclaw Bear; Gray Ogre
+lib 0 Wastes*20
+do
+until Att
+attack Prowl, Stoic Strategist>1
+settle
+target Hill Giant
+settle
+zone exile Hill Giant
+until 2.Main1
+size hand 0 3
+cast Hill Giant
+settle
+size hand 0 4
+count 1 Hill Giant 1
+isnt Prowl, Pursuit Vehicle Creature
+until 3.Main1
+pt Prowl, Pursuit Vehicle 2/3
+cast Grizzly Bears
+settle
+pt Prowl, Pursuit Vehicle 3/4
+until 5.Main1
+cast Runeclaw Bear
+settle
+pt Prowl, Pursuit Vehicle 4/5
+cast Gray Ogre
+settle
+pt Prowl, Stoic Strategist 6/6
+
+=== Prowl, Stoic Strategist: come back as a new one he neither draws nor turns for the card, which is played all the same
+players 2
+bf 0 Prowl, Stoic Strategist // Prowl, Pursuit Vehicle; Plains
+bf 1 Hill Giant !t; Mountain*4
+hand 0 Cloudshift
+lib 0 Wastes*20
+do
+until Att
+attack Prowl, Stoic Strategist>1
+settle
+target Hill Giant
+settle
+until Main2
+cast Cloudshift > Prowl, Stoic Strategist
+settle
+until 2.Main1
+size hand 0 0
+cast Hill Giant
+settle
+count 1 Hill Giant 1
+size hand 0 0
+count 0 Prowl, Stoic Strategist 1
+
+=== Vampire Socialite: life lost before she came and gained back counts this turn, not in the next
+players 2
+bf 0 Swamp*9; Mountain*2; Vampire Nighthawk; Leyline of Anticipation
+hand 0 Shock; Vampire Socialite; Child of Night; Vampire Interloper
+hand 1 Healing Salve
+bf 1 Plains
+do
+cast Shock > p1
+settle
+cast Vampire Socialite
+settle
+pt Vampire Nighthawk 3/4
+pt Vampire Socialite 2/2
+cast Child of Night
+settle
+pt Child of Night 3/2
+until 2.Main1
+cast Healing Salve
+mode 0
+target p1
+settle
+pass
+cast Vampire Interloper
+settle
+pt Vampire Interloper 2/1
+
+=== Elegy Acolyte: a warped spell that was countered is enough for the Robot, a phased out creature and a land are not
+players 2
+bf 0 Swamp*3; Elegy Acolyte; Island*2
+bf 1 Island*2
+hand 0 Susurian Voidborn
+hand 1 Counterspell
+do
+cast Susurian Voidborn
+opt Warp
+pass
+cast Counterspell > stack:Susurian Voidborn
+settle
+until End
+settle
+count 0 Robot 1
+until 3.End
+settle
+count 0 Robot 1
+
+=== Elegy Acolyte: two combats of a turn draw twice, and a permanent gone before it came makes the Robot
+players 2
+bf 0 Swamp*4; Mountain*5; Grizzly Bears; Carrion Feeder; Runeclaw Bear; Aggravated Assault
+hand 0 Elegy Acolyte
+lib 0 Forest*9
+do
+act Carrion Feeder
+cards Runeclaw Bear
+settle
+cast Elegy Acolyte
+settle
+until Att
+attack Grizzly Bears>1; Carrion Feeder>1
+until Main2
+size hand 0 1
+life 0 19
+act Aggravated Assault
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+size hand 0 2
+life 0 18
+until End
+settle
+count 0 Robot 1
+
+=== Ob Nixilis, the Ascended: life gained before the Angel came counts once, and an opponent's turn asks anew
+players 2
+bf 0 Plains*9
+bf 1 Hill Giant !t; Darksteel Myr !t
+hand 0 Healing Salve*2; Ob Nixilis, the Ascended
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cast Ob Nixilis, the Ascended
+settle
+life 0 24
+until End
+settle
+count 0 Angel 1
+until 2.End
+settle
+count 0 Angel 1
+until 3.Main1
+until 4.Upkeep
+pass
+cast Healing Salve
+mode 0
+target p0
+settle
+until 4.End
+settle
+count 0 Angel 2
+
+=== From the Rubble: cast in the end step it waits for the extra turn's, and what it returned is exiled when it dies
+players 2
+bf 0 Leyline of Anticipation; Plains*6; Island*5; Carrion Feeder
+gy 0 Grizzly Bears
+hand 0 From the Rubble; Time Warp
+lib 0 Forest*9
+do
+cast Time Warp > p0
+settle
+until End
+cast From the Rubble
+settle
+opt Bear
+settle
+count 0 Grizzly Bears 0
+ask priority
+until 2.End
+target gy:Grizzly Bears
+settle
+turn 2 0
+count 0 Grizzly Bears 1
+act Carrion Feeder
+cards Grizzly Bears
+settle
+zone exile Grizzly Bears
+
+=== Oath of Liliana: a planeswalker that came before it and is gone counts, in this turn's end step alone
+players 2
+bf 0 Swamp*9
+bf 1 Hill Giant; Grizzly Bears; Runeclaw Bear
+hand 0 Liliana of the Veil; Oath of Liliana
+hand 1 Hero's Downfall
+bf 1 Swamp*3
+do
+cast Liliana of the Veil
+settle
+act Liliana of the Veil#1 > p1
+settle
+cards Grizzly Bears
+settle
+pass
+cast Hero's Downfall > Liliana of the Veil
+settle
+count 0 Liliana of the Veil 0
+cast Oath of Liliana
+settle
+cards Runeclaw Bear
+settle
+until End
+settle
+count 0 Zombie 1
+until 2.End
+settle
+count 0 Zombie 1
+
+=== Vampire Gourmand: unblockable through the second combat of the turn though nothing is sacrificed there
+players 2
+bf 0 Vampire Gourmand; Grizzly Bears; Ornithopter; Mountain*5; Aggravated Assault
+bf 1 Hill Giant
+lib 0 Forest*9
+do
+until Att
+attack Vampire Gourmand>1
+settle
+y
+settle
+cards Ornithopter
+settle
+size hand 0 1
+until Main2
+life 1 18
+act Aggravated Assault
+settle
+until Att
+attack Vampire Gourmand>1; Grizzly Bears>1
+settle
+n
+settle
+until Blk
+refuse block Hill Giant>Vampire Gourmand
+block Hill Giant>Grizzly Bears
+until Main2
+life 1 16
+
+=== Haze Frog: its own damage is dealt, and a second combat of the turn is without damage too
+players 2
+bf 0 Hill Giant; Grizzly Bears; Mountain*5; Aggravated Assault
+bf 1 Forest*5
+hand 1 Haze Frog
+do
+until Begin
+pass
+cast Haze Frog
+settle
+until Att
+attack Hill Giant>1; Grizzly Bears>1
+until Blk
+block Haze Frog>Hill Giant
+until Main2
+damaged Hill Giant 2
+count 1 Haze Frog 1
+life 1 20
+act Aggravated Assault
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 20
+
+=== Ethereal Investigator: cards drawn before it came count, so the third makes nothing; an opponent's turn counts anew
+players 4
+bf 0 Island*13
+hand 0 Divination; Ethereal Investigator
+lib 0 Forest*20
+do
+cast Divination
+settle
+cast Ethereal Investigator
+settle
+count 0 Clue 3
+act Clue
+settle
+count 0 Spirit 0
+until 2.Upkeep
+pass
+pass
+pass
+act Clue
+settle
+count 0 Spirit 0
+pass
+pass
+pass
+act Clue
+settle
+count 0 Spirit 1
+
+=== Fevered Visions: cast in the end step it skips that one, and the card it draws is the fourth
+players 2
+bf 0 Leyline of Anticipation; Mountain*3; Island*3
+hand 0 Fevered Visions; Forest*4
+hand 1 Forest
+lib 0 Forest*20
+lib 1 Forest*20
+do
+until 2.End
+pass
+cast Fevered Visions
+settle
+size hand 1 2
+until 3.End
+size hand 0 5
+settle
+size hand 0 6
+life 0 20
+until 4.End
+size hand 1 3
+settle
+size hand 1 4
+life 1 18
+
+=== Canoptek Tomb Sentinel: unearthed it exiles; blinked it comes from exile, exiles nothing and stays
+players 2
+bf 0 Plains*8
+bf 1 Hill Giant; Grizzly Bears
+gy 0 Canoptek Tomb Sentinel
+hand 0 Cloudshift
+do
+act Canoptek Tomb Sentinel
+settle
+target Hill Giant
+settle
+zone exile Hill Giant
+cast Cloudshift > Canoptek Tomb Sentinel
+settle
+ask priority 0
+count 1 Grizzly Bears 1
+until 2.Main1
+count 0 Canoptek Tomb Sentinel 1
+
+=== Rite of the Raging Storm: with the turn ended the Rager lives until the next player's end step, and it never attacks the Rite's controller
+players 3
+bf 0 Rite of the Raging Storm
+bf 1 Sundial of the Infinite; Plains
+do
+until 2.Upkeep
+settle
+count 1 Lightning Rager 1
+until Att
+refuse attack Lightning Rager>0
+attack Lightning Rager>2
+until Main2
+life 2 15
+act Sundial of the Infinite
+settle
+until 3.Main2
+count 1 Lightning Rager 1
+count 2 Lightning Rager 1
+until 3.End
+settle
+count 1 Lightning Rager 0
+count 2 Lightning Rager 0
+
+=== The Blue Spirit: a creature spell cast before it came was the turn's first, and each turn has its own
+players 2
+bf 0 Island*4; Forest*4
+hand 0 Ornithopter; The Blue Spirit; Grizzly Bears; Runeclaw Bear
+lib 0 Wastes*20
+do
+cast Ornithopter
+settle
+cast The Blue Spirit
+settle
+until Begin
+cannot Grizzly Bears
+until 2.Begin
+pass
+can Runeclaw Bear
+cast Grizzly Bears
+settle
+size hand 0 2
+pass
+cannot Runeclaw Bear
+
+=== Turn Inside Out: two of them on an opponent's creature are two manifests for their caster
+players 2
+bf 0 Mountain*2; Swamp*3
+bf 1 Grizzly Bears
+hand 0 Turn Inside Out*2; Murder
+lib 0 Forest*3; Island*9
+do
+cast Turn Inside Out > Grizzly Bears
+settle
+cast Turn Inside Out > Grizzly Bears
+settle
+pt Grizzly Bears 8/2
+cast Murder > Grizzly Bears
+settle
+cards Forest
+settle
+cards Forest
+settle
+count 0 ?Forest 2
+size gy 0 5
+
+=== Turn Inside Out: a creature that left and came back is another, and so is the next turn
+players 2
+bf 0 Mountain*2; Plains; Carrion Feeder; Grizzly Bears; Hill Giant
+hand 0 Turn Inside Out*2; Cloudshift
+lib 0 Forest*9
+do
+cast Turn Inside Out > Grizzly Bears
+settle
+cast Turn Inside Out > Hill Giant
+settle
+cast Cloudshift > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+act Carrion Feeder
+cards Grizzly Bears
+settle
+ask priority 0
+size lib 0 9
+until 2.Main1
+pass
+act Carrion Feeder
+cards Hill Giant
+settle
+size lib 0 9
+
+=== Ghoulish Procession: a death before it came leaves the one time of the turn open, and the next turn has its own
+players 2
+bf 0 Swamp*2; Carrion Feeder; Grizzly Bears; Runeclaw Bear; Hill Giant; Ornithopter
+hand 0 Ghoulish Procession
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Ghoulish Procession
+settle
+act Carrion Feeder
+cards Runeclaw Bear
+settle
+count 0 Zombie 1
+act Carrion Feeder
+cards Hill Giant
+settle
+count 0 Zombie 1
+until 2.Main1
+pass
+act Carrion Feeder
+cards Ornithopter
+settle
+count 0 Zombie 2
+
+=== Neera, Wild Mage: a refusal uses up the one time of the turn, and the next turn has its own
+players 2
+bf 0 Neera, Wild Mage; Mountain*3
+hand 0 Shock*3
+lib 0 Forest*2; Hill Giant; Forest*4
+do
+cast Shock > p1
+settle
+n
+settle
+life 1 18
+cast Shock > p1
+settle
+ask priority
+life 1 16
+until 2.Main1
+pass
+cast Shock > p1
+settle
+y
+settle
+y
+settle
+count 0 Hill Giant 1
+life 1 16
+size hand 0 0
+
+=== Radiant Scrollwielder: the exiled card is cast though the Dwarf is gone, and countered it is exiled
+players 2
+bf 0 Radiant Scrollwielder; Mountain*3; Carrion Feeder
+bf 1 Island*2
+gy 0 Shock
+hand 1 Counterspell
+lib 0 Forest*9
+do
+until 3.Upkeep
+settle
+zone exile Shock
+act Carrion Feeder
+cards Radiant Scrollwielder
+settle
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 20
+zone exile Shock
+
+=== Radiant Scrollwielder: two upkeeps are two cards of this turn, each with lifelink, and none is cast in the next
+players 2
+bf 0 Radiant Scrollwielder; Mountain*3; Island
+hand 0 Paradox Haze
+gy 0 Shock*3
+lib 0 Forest*9
+do
+cast Paradox Haze > p0
+settle
+until 3.Upkeep
+settle
+until 3.Main1
+size exile 2
+cast Shock > p1
+settle
+life 0 22
+life 1 18
+until 4.Upkeep
+pass
+cannot Shock
+size exile 2
+
+=== Yuna, Grand Summoner: a countered creature spell was the next one
+players 2
+bf 0 Yuna, Grand Summoner; Forest*4
+bf 1 Island*2
+hand 0 Ornithopter; Grizzly Bears
+hand 1 Counterspell
+do
+mana Yuna, Grand Summoner for G
+cast Ornithopter
+pass
+cast Counterspell > stack:Ornithopter
+settle
+cast Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+
+=== Yuna, Grand Summoner: the next turn's creature spell enters without, this turn's with two
+players 2
+bf 0 Yuna, Grand Summoner; Forest*4
+hand 0 Ambush Viper; Grizzly Bears
+do
+mana Yuna, Grand Summoner for G
+cast Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+until 3.Main1
+mana Yuna, Grand Summoner for G
+until 4.Main1
+pass
+cast Ambush Viper
+settle
+pt Ambush Viper 2/1
+
+=== Pegasus Guardian: a borrowed creature that went before it came counts, one of another's turn does not
+players 2
+bf 0 Mountain*3; Plains*6; Carrion Feeder; Hill Giant
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Pegasus Guardian // Rescue the Foal
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Pegasus Guardian
+opt 0
+settle
+until End
+settle
+count 0 Pegasus 1
+until 2.Main1
+pass
+act Carrion Feeder
+cards Hill Giant
+settle
+until 3.End
+settle
+count 0 Pegasus 1
+
+=== Blaster Hulk: energy paid before counts for the cost, in that turn only
+players 2
+bf 0 Mountain*7
+bf 1 Hill Giant
+hand 0 Harnessed Lightning; Blaster Hulk
+lib 0 Wastes*9
+do
+cannot Blaster Hulk
+cast Harnessed Lightning > Hill Giant
+settle
+y
+num 3
+settle
+counters 0 energy 0
+count 1 Hill Giant 0
+can Blaster Hulk
+until 3.Main1
+cannot Blaster Hulk
+
+=== Planetarium of Wan Shi Tong: a refusal leaves the one time open, a spell cast closes it until the next turn
+players 2
+bf 0 Planetarium of Wan Shi Tong; Island*5
+hand 0 Opt*3
+lib 0 Hill Giant; Gray Ogre; Forest*2; Grizzly Bears; Forest*9
+do
+act Planetarium of Wan Shi Tong
+settle
+scry -
+settle
+n
+settle
+count 0 Hill Giant 0
+cast Opt
+settle
+scry -
+settle
+y
+settle
+y
+settle
+count 0 Gray Ogre 1
+cast Opt
+settle
+scry -
+settle
+ask priority 0
+until 2.Main1
+pass
+cast Opt
+settle
+scry -
+settle
+y
+settle
+y
+settle
+count 0 Grizzly Bears 1
+
+=== Foe-Razer Regent: a fight in the end step counts at the next turn's, though the Dragon is gone
+players 2
+bf 0 Foe-Razer Regent; Mountain*2; Swamp*3; Grizzly Bears
+bf 1 Ornithopter
+hand 0 Pit Fight; Murder
+do
+until End
+cast Pit Fight > Grizzly Bears | Ornithopter
+settle
+cast Murder > Foe-Razer Regent
+settle
+pt Grizzly Bears 2/2
+until 2.Main2
+pt Grizzly Bears 2/2
+until 2.End
+settle
+pt Grizzly Bears 4/4
+
+=== Skybind: an enchantment of the end step keeps the creature away until the next end step, Skybind gone or not
+players 2
+bf 0 Leyline of Anticipation; Skybind; Plains*9; Forest*3
+bf 1 Hill Giant
+hand 0 Glorious Anthem; Beast Within
+do
+until End
+cast Glorious Anthem
+settle
+target Hill Giant
+settle
+cast Beast Within > Skybind
+settle
+count 1 Hill Giant 0
+until 2.Main2
+count 1 Hill Giant 0
+until 2.End
+settle
+count 1 Hill Giant 1
+
+=== Greasefang, Okiba Boss: with the turn ended the Vehicle stays until the end step of Greasefang's own next turn
+players 2
+bf 0 Greasefang, Okiba Boss; Sundial of the Infinite; Plains
+gy 0 Smuggler's Copter
+lib 0 Forest*9
+do
+until Begin
+target gy:Smuggler's Copter
+settle
+is Smuggler's Copter Haste
+act Sundial of the Infinite
+settle
+until 2.End
+settle
+count 0 Smuggler's Copter 1
+until 3.Main2
+count 0 Smuggler's Copter 1
+until 3.End
+settle
+count 0 Smuggler's Copter 0
+
+=== Surge to Victory: a second combat copies again, for a creature that came later too
+players 2
+bf 0 Grizzly Bears; Aggravated Assault; Mountain*12
+gy 0 Divination
+hand 0 Surge to Victory; Raging Goblin
+lib 0 Wastes*20
+do
+cast Surge to Victory > gy:Divination
+settle
+pt Grizzly Bears 5/2
+until Att
+attack Grizzly Bears>1
+until Dmg
+settle
+y
+settle
+size hand 0 3
+until Main2
+cast Raging Goblin
+settle
+pt Raging Goblin 1/1
+act Aggravated Assault
+settle
+until Att
+attack Grizzly Bears>1; Raging Goblin>1
+until Dmg
+settle
+y
+settle
+y
+settle
+size hand 0 6
+life 1 9
+
+=== Spider-Man 2099: an extra turn is one of the first three, and another's turn is none of them
+players 2
+bf 0 Leyline of Anticipation; Island*6; Mountain
+hand 0 Spider-Man 2099; Time Warp
+do
+cannot Spider-Man 2099
+cast Time Warp > p0
+settle
+until 2.Main1
+turn 2 0
+cannot Spider-Man 2099
+until 3.Main1
+pass
+can Spider-Man 2099
+until 4.Main1
+turn 4 0
+cannot Spider-Man 2099
+until 6.Main1
+can Spider-Man 2099
+
+=== Spider-Man 2099: a countered spell from the graveyard was cast, one of the turn before does not count
+players 2
+bf 0 Spider-Man 2099; Island*3
+bf 1 Island*2
+gy 0 Think Twice
+hand 1 Counterspell
+do
+cast Think Twice
+pass
+cast Counterspell > stack:Think Twice
+settle
+until End
+target p1
+settle
+life 1 18
+until 3.End
+stack 0
+life 1 18
+
+=== Pain Distributor: the Devil was the first spell of the turn, each player and each turn has its own
+players 2
+bf 0 Mountain*6
+bf 1 Mountain*4
+hand 0 Pain Distributor; Shock*2
+hand 1 Shock
+do
+cast Pain Distributor
+settle
+count 0 Treasure 0
+cast Shock > p1
+settle
+count 0 Treasure 0
+pass
+cast Shock > p0
+settle
+count 1 Treasure 1
+count 0 Treasure 0
+until 2.Main1
+pass
+cast Shock > p1
+settle
+count 0 Treasure 1
+life 1 16
+
+=== Nacatl War-Pride: with the turn ended the copies last until the next turn's end step
+players 2
+bf 0 Nacatl War-Pride; Sundial of the Infinite; Plains
+bf 1 Hill Giant; Runeclaw Bear
+do
+until Att
+attack Nacatl War-Pride>1
+settle
+count 0 Nacatl War-Pride 3
+act Sundial of the Infinite
+settle
+until 2.Main2
+count 0 Nacatl War-Pride 3
+until 2.End
+settle
+count 0 Nacatl War-Pride 1
+
+=== Shardmage's Rescue: hexproof ends with the turn and comes again when the Aura does
+players 2
+bf 0 Plains*3; Grizzly Bears
+hand 0 Shardmage's Rescue; Flicker of Fate
+do
+cast Shardmage's Rescue > Grizzly Bears
+settle
+is Grizzly Bears Hexproof
+pt Grizzly Bears 3/3
+until 2.Main1
+isnt Grizzly Bears Hexproof
+pt Grizzly Bears 3/3
+pass
+cast Flicker of Fate > Shardmage's Rescue
+settle
+is Grizzly Bears Hexproof
+until 3.Upkeep
+isnt Grizzly Bears Hexproof
+
+=== Susurian Voidborn: an extra turn is a later turn for the warped card, which then stays
+players 2
+bf 0 Island*5; Swamp*3
+hand 0 Susurian Voidborn; Time Warp
+do
+cast Time Warp > p0
+settle
+cast Susurian Voidborn
+opt Warp
+settle
+until End
+settle
+zone exile Susurian Voidborn
+ask priority 0
+cannot Susurian Voidborn
+until 2.Main1
+turn 2 0
+cast Susurian Voidborn
+settle
+until 3.Main1
+count 0 Susurian Voidborn 1
+
+=== Susurian Voidborn: with the turn ended the warped one goes in the next turn's end step
+players 2
+bf 0 Swamp; Plains; Sundial of the Infinite
+hand 0 Susurian Voidborn
+do
+cast Susurian Voidborn
+settle
+act Sundial of the Infinite
+settle
+until 2.Main2
+count 0 Susurian Voidborn 1
+until 2.End
+settle
+zone exile Susurian Voidborn
+
+=== Living Breakthrough: the ban lasts until its player's next turn though it is gone, and counts every spell
+players 2
+bf 0 Inventive Iteration // Living Breakthrough !klore=2; Mountain; Swamp*3
+bf 1 Mountain*3; Swamp*3
+hand 0 Shock; Murder
+hand 1 Shock*2; Murder; Terminate
+lib 0 Forest*9
+do
+until 3.Main1
+count 0 Living Breakthrough 1
+cast Shock > p1
+settle
+cast Murder > Living Breakthrough
+settle
+count 0 Living Breakthrough 0
+pass
+cannot Shock
+cannot Murder
+until 4.Main1
+cannot Shock
+cannot Murder
+until 5.Upkeep
+pass
+can Shock
+
+=== The Book of Exalted Deeds: life gained before it came counts, an opponent's turn neither counts nor asks
+players 2
+bf 0 Plains*5
+hand 0 Healing Salve*2; The Book of Exalted Deeds
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+cast The Book of Exalted Deeds
+settle
+until End
+settle
+count 0 Angel 1
+until 2.Main1
+pass
+cast Healing Salve
+mode 0
+target p0
+settle
+until 2.End
+settle
+count 0 Angel 1
+until 3.End
+settle
+count 0 Angel 1
+
+=== Jaheira's Respite: only the attackers of its player count, and a second combat of the turn deals nothing
+players 3
+bf 0 Hill Giant; Grizzly Bears; Runeclaw Bear; Aggravated Assault; Mountain*5
+bf 1 Forest*5
+lib 1 Forest*9
+hand 1 Jaheira's Respite
+do
+until Att
+attack Hill Giant>1; Grizzly Bears>1; Runeclaw Bear>2
+pass
+cast Jaheira's Respite
+settle
+cards Forest; Forest
+settle
+count 1 Forest 7
+taps 1 7
+until Main2
+life 1 20
+life 2 20
+act Aggravated Assault
+settle
+until Att
+attack Hill Giant>1; Grizzly Bears>2
+until Main2
+life 1 20
+life 2 20
+
+=== Nuka-Nuke Launcher: an extra turn between does not end it, the defending player's next turn does
+players 2
+bf 0 Grizzly Bears; Nuka-Nuke Launcher !a0.0; Island*5
+bf 1 Mountain*3
+hand 0 Time Warp
+hand 1 Shock*4
+lib 1 Forest*30
+do
+cast Time Warp > p0
+settle
+until Att
+attack Grizzly Bears>1
+settle
+pass
+cast Shock > p0
+settle
+counters 1 rad 2
+until 2.Main1
+turn 2 0
+pass
+cast Shock > p0
+settle
+counters 1 rad 4
+until 3.Upkeep
+cast Shock > p0
+settle
+counters 1 rad 6
+until 4.Upkeep
+pass
+cast Shock > p0
+settle
+counters 1 rad 6
+
+=== Activated Sleeper: the dead of this turn alone are offered, and in a turn without a death it dies itself
+players 2
+bf 0 Swamp*6; Carrion Feeder; Hill Giant; Grizzly Bears
+gy 1 Gray Ogre
+hand 0 Activated Sleeper*2
+do
+act Carrion Feeder
+cards Hill Giant
+settle
+until 2.Main1
+pass
+act Carrion Feeder
+cards Grizzly Bears
+settle
+pass
+cast Activated Sleeper
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+is Grizzly Bears Phyrexian
+until 3.Main1
+count 0 Grizzly Bears 1
+cast Activated Sleeper
+settle
+zone gy 0 Activated Sleeper; Grizzly Bears; Hill Giant
+
+=== Bioengineered Future: lands that entered before it and are gone count, not in the next turn
+players 2
+bf 0 Forest*7
+hand 0 Evolving Wilds; Bioengineered Future; Grizzly Bears; Ambush Viper
+lib 0 Forest*9
+do
+land Evolving Wilds
+act Evolving Wilds
+settle
+cards Forest
+settle
+cast Bioengineered Future
+settle
+cast Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+until 2.Main1
+pass
+cast Ambush Viper
+settle
+pt Ambush Viper 2/1
+
+=== Sygg, River Cutthroat: three lost before he came are enough, two and two of two opponents are not
+players 3
+bf 0 Mountain*3; Swamp*2
+hand 0 Lightning Bolt; Shock*2; Sygg, River Cutthroat
+lib 0 Forest*9
+do
+cast Lightning Bolt > p1
+settle
+cast Sygg, River Cutthroat
+settle
+until End
+settle
+y
+settle
+size hand 0 3
+until 4.Main1
+cast Shock > p1
+settle
+cast Shock > p2
+settle
+until End
+stack 0
+size hand 0 2
+
+=== Bigger on the Inside: the cascade is for the next spell of this turn, one alone
+players 2
+bf 0 Forest*9; Mountain*4; Bigger on the Inside !a0.0
+hand 0 Hill Giant; Gray Ogre; Ambush Viper
+lib 0 Ornithopter; Forest; Memnite; Forest*20
+do
+act Forest > p0
+settle
+opt 4
+settle
+cast Hill Giant
+settle
+y
+settle
+count 0 Ornithopter 1
+cast Gray Ogre
+settle
+count 0 Gray Ogre 1
+count 0 Memnite 0
+until 3.Main1
+act Forest > p0
+settle
+opt 4
+settle
+until 4.Main1
+pass
+cast Ambush Viper
+settle
+count 0 Ambush Viper 1
+count 0 Memnite 0
+
+=== Soulbright Flamekin: the count begins anew with a new object and a new turn
+players 2
+bf 0 Soulbright Flamekin; Mountain*16; Plains
+hand 0 Cloudshift
+do
+act Soulbright Flamekin > Soulbright Flamekin
+settle
+act Soulbright Flamekin > Soulbright Flamekin
+settle
+cast Cloudshift > Soulbright Flamekin
+settle
+act Soulbright Flamekin > Soulbright Flamekin
+settle
+ask priority 0
+act Soulbright Flamekin > Soulbright Flamekin
+settle
+ask priority 0
+act Soulbright Flamekin > Soulbright Flamekin
+settle
+y
+settle
+pool 0 RRRRRRRR
+until 2.Main1
+pass
+act Soulbright Flamekin > Soulbright Flamekin
+settle
+ask priority
+
+=== Karn's Temporal Sundering: an opponent's extra turn comes before their own
+players 2
+bf 0 Island*6; Isamaru, Hound of Konda
+bf 1 Hill Giant
+hand 0 Karn's Temporal Sundering
+do
+cast Karn's Temporal Sundering > p1 | Hill Giant
+settle
+zone hand 1 Hill Giant
+zone exile Karn's Temporal Sundering
+until 2.Main1
+turn 2 1
+until 3.Main1
+turn 3 1
+until 4.Main1
+turn 4 0
+
+=== Dalkovan Encampment: every attack of the turn brings two, all go in its end step, and the next turn brings none
+players 2
+bf 0 Dalkovan Encampment; Plains*3; Mountain*5; Aggravated Assault; Grizzly Bears
+do
+act Dalkovan Encampment
+settle
+until Att
+attack Grizzly Bears>1
+settle
+count 0 Warrior 2
+until Main2
+life 1 16
+act Aggravated Assault
+settle
+until Att
+attack Grizzly Bears>1
+settle
+count 0 Warrior 4
+until Main2
+life 1 12
+until End
+settle
+count 0 Warrior 0
+until 3.Att
+attack Grizzly Bears>1
+settle
+count 0 Warrior 0
+
+=== Coronation of Chaos: an extra turn ends the goad and the ban on blocking
+players 2
+bf 0 Island*5; Mountain*3; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Time Warp; Coronation of Chaos
+do
+cast Time Warp > p0
+settle
+cast Coronation of Chaos > Hill Giant
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 18
+until 2.Att
+attack Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears
+until 3.Att
+attack -
+
+=== Coronation of Chaos: without an extra turn the goaded creature attacks and blocks nothing this turn
+players 2
+bf 0 Mountain*3; Grizzly Bears
+bf 1 Hill Giant; Runeclaw Bear
+hand 0 Coronation of Chaos
+do
+cast Coronation of Chaos > Hill Giant
+settle
+until Att
+attack Grizzly Bears>1
+until Blk
+refuse block Hill Giant>Grizzly Bears
+block -
+until 2.Att
+refuse attack -
+attack Hill Giant>0
+
+=== Timestream Navigator: in an opponent's turn the extra turn comes before the own one
+players 2
+bf 0 Timestream Navigator; Island*10
+lib 0 Forest*9
+do
+until 2.Main1
+pass
+act Timestream Navigator
+settle
+size lib 0 10
+until 3.Main1
+turn 3 0
+until 4.Main1
+turn 4 0
+until 5.Main1
+turn 5 1
+
+=== Breeches, Brazen Plunderer: two opponents hit at once are one trigger and two cards, a second combat is another, and the turn ends it
+players 3
+bf 0 Breeches, Brazen Plunderer; Timestream Navigator; Mountain*9; Aggravated Assault
+lib 0 Forest*9
+lib 1 Grizzly Bears; Giant Growth; Forest*9
+lib 2 Runeclaw Bear; Forest*9
+do
+until Att
+attack Breeches, Brazen Plunderer>1; Timestream Navigator>2
+until Dmg
+stack 1
+settle
+zone exile Grizzly Bears; Runeclaw Bear
+until Main2
+cast Runeclaw Bear
+settle
+count 0 Runeclaw Bear 1
+act Aggravated Assault
+settle
+until Att
+attack Breeches, Brazen Plunderer>1
+until Dmg
+settle
+zone exile Grizzly Bears; Giant Growth
+until Main2
+can Giant Growth
+can Grizzly Bears
+until 2.Upkeep
+pass
+cannot Giant Growth
+
+=== Lobelia Sackville-Baggins: a borrowed creature died into its owner's graveyard this turn, the older card is no target
+players 2
+bf 0 Mountain*3; Swamp*3; Carrion Feeder
+bf 1 Hill Giant
+gy 1 Colossal Dreadmaw
+hand 0 Act of Treason; Lobelia Sackville-Baggins
+do
+cast Act of Treason > Hill Giant
+settle
+act Carrion Feeder
+cards Hill Giant
+settle
+cast Lobelia Sackville-Baggins
+settle
+refuse target gy:Colossal Dreadmaw
+target gy:Hill Giant
+settle
+zone exile Hill Giant
+count 0 Treasure 3
+
+=== Malcator, Purity Overseer: artifacts that came before him and are gone count, in this turn alone
+players 2
+bf 0 Plains; Island*2; Arcbound Ravager !p1
+hand 0 Ornithopter; Memnite; Malcator, Purity Overseer
+do
+cast Ornithopter
+settle
+cast Memnite
+settle
+act Arcbound Ravager
+cards Memnite
+settle
+cast Malcator, Purity Overseer
+settle
+count 0 Phyrexian Golem 1
+until End
+settle
+count 0 Phyrexian Golem 2
+until 3.End
+settle
+count 0 Phyrexian Golem 2
+
+=== Tomb Tyrant: the Zombie sacrificed for the cost is not yet in the graveyard, and another's turn is no time
+players 2
+bf 0 Tomb Tyrant; Swamp*6; Walking Corpse; Carrion Feeder; Diregraf Ghoul
+gy 0 Gravecrawler; Walking Corpse
+lib 0 Forest*9
+do
+cannot Tomb Tyrant
+act Carrion Feeder
+cards Diregraf Ghoul
+settle
+can Tomb Tyrant
+until 2.Main1
+pass
+cannot Tomb Tyrant
+until 3.Main1
+act Tomb Tyrant
+cards Walking Corpse
+settle
+size gy 0 3
+
+=== Virtue of Courage: every source of the turn exiles its cards, and they are played this turn only
+players 2
+bf 0 Virtue of Courage // Embereth Blaze; Mountain*9
+hand 0 Shock*2
+lib 0 Lightning Bolt; Forest; Giant Growth; Shock; Forest*9
+do
+cast Shock > p1
+settle
+y
+settle
+size exile 2
+land Forest
+cast Lightning Bolt > p1
+settle
+y
+settle
+can Shock
+size exile 3
+until 2.Main1
+pass
+cast Shock > p1
+settle
+y
+settle
+size exile 5
+life 1 13
+cannot Shock
+
+=== Osseous Sticktwister: flashed in during the end step it waits for the extra turn's, and hits who gives nothing
+players 3
+bf 0 Leyline of Anticipation; Island*5; Swamp*2
+bf 2 Hill Giant
+hand 0 Time Warp; Osseous Sticktwister
+gy 0 Grizzly Bears; Shock; Sol Ring; Forest
+lib 0 Forest*9
+do
+cast Time Warp > p0
+settle
+until End
+cast Osseous Sticktwister
+settle
+ask priority 0
+life 1 20
+until 2.End
+settle
+opt damage
+settle
+ask choose-option 2
+life 1 20
+life 0 20
+opt sacrifices
+settle
+life 1 18
+life 2 20
+life 0 22
+
+=== Haze Frog: come back as a new one it is an other creature to the first shield
+players 2
+bf 0 Hill Giant
+bf 1 Forest*5; Plains
+hand 1 Haze Frog; Cloudshift
+do
+until Begin
+pass
+cast Haze Frog
+settle
+pass
+cast Cloudshift > Haze Frog
+settle
+until Att
+attack Hill Giant>1
+until Blk
+block Haze Frog>Hill Giant
+until Main2
+damaged Hill Giant 0
+count 1 Haze Frog 1

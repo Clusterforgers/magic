@@ -65,6 +65,11 @@ describe('the list', () => {
       ['Khans: Draw a card.', 'Dragons: You gain 1 life.'],
     ],
     [undefined, ['Khans', 'Dragons']],
+    // The card may say nothing of one of them.
+    [
+      ['each vote, draw a card.', ''],
+      ['Khans: each vote, draw a card.', 'Dragons'],
+    ],
   ])('says with a word of the card what it gives: %j', (gives, names) => {
     renderDecision(
       { ChooseOption: { source, options: [{ Label: 'Khans' }, { Label: 'Dragons' }], text: 'Choose one.' } },
@@ -72,6 +77,11 @@ describe('the list', () => {
     )
     const buttons = within(screen.getByRole('group', { name: 'Options' })).getAllByRole('button')
     expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(names)
+  })
+
+  it('opens a word of the card with a capital letter, as every button does', () => {
+    const { buttons } = mount([{ Label: 'death' }, { Secret: 'taxes' }], 'Vote for death or taxes.')
+    expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual(['Death', 'Taxes'])
   })
 
   it('draws a color with its symbol and a label without one', () => {

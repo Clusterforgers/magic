@@ -175,6 +175,7 @@ function isWhy(value: unknown): value is Why {
     case 'ForbiddenBy':
       return inner.name === undefined || isText(inner.name)
     case 'Part':
+    case 'Unmet':
       return isText(inner.needs)
     case 'Counters':
       return isText(inner.counter) && isCount(inner.needs) && isCount(inner.has)
@@ -599,12 +600,14 @@ const isRunEntry = (value: unknown): value is RunEntryView =>
   [value.object, value.source].every((id) => id === undefined || isCount(id)) &&
   [value.name, value.text].every((words) => words === undefined || isText(words))
 
-/** The question an answer leads to: a number, targets or how many cards go to the first place. */
+/** The question an answer leads to: a number, targets, the cards of a cost or how many cards go to the first place. */
 function isThen(value: unknown): boolean {
   if (!isRecord(value)) return false
   if (value.Split !== undefined) return isCount(value.Split)
   if (value.Number !== undefined) return isRecord(value.Number) && isCount(value.Number.min)
-  const { Targets } = value
+  const { Cards, Targets } = value
+  if (Cards !== undefined)
+    return isRecord(Cards) && isCount(Cards.min) && isCount(Cards.max) && Array.isArray(Cards.from)
   return isRecord(Targets) && isCount(Targets.min) && isCount(Targets.max) && Array.isArray(Targets.legal)
 }
 

@@ -385,6 +385,40 @@ fn a_loop_that_wins_is_run_until_it_has_won(
     assert_eq!(end.result(), Some(GameResult::Winner(pid(0))));
 }
 
+/// Combats that bring the next one: each attack untaps the attackers and adds a combat phase, and whoever is attacked
+/// gains more than it loses. The coin hides the loop from the engine, so the bot itself stops attacking; without the coin
+/// the engine offers the loop.
+#[rstest]
+fn combats_that_win_nothing_end(
+    #[values(Level::Easy, Level::Normal, Level::Hard)] level: Level,
+    #[values("", r#",{"FlipCoin":{}}"#)] coin: &str,
+    #[values(2, 3)] seats: usize,
+) {
+    let raider = made(
+        "Raider",
+        &format!(
+            r#"{{"Triggered":{{"when":{{"Attacks":{{"what":["This"]}}}},"effects":[{{"Untap":{{"what":{{"Each":[{{"Type":"Creature"}},{{"ControlledBy":"You"}}]}}}}}},{{"AddPhase":{{"phases":["Combat"]}}}}{coin}]}}}}"#
+        ),
+    );
+    let relief = r#"{"Triggered":{"when":{"AttacksPlayer":{"what":[{"Type":"Creature"}],"at":"You"}},"effects":[{"GainLife":{"who":"You","amount":5}}]}}"#;
+    let relief = CardDefinition::new("Relief")
+        .with_type(CardType::Enchantment)
+        .with_rules(serde_json::from_str(relief).unwrap());
+    let relief = Arc::new(relief);
+    let mut start = Scenario::new(seats)
+        .at(5, 0, Step::Main1)
+        .battlefield(0, vec![ready(raider); 3]);
+    for seat in 0..seats {
+        start = start.library(seat, (0..20).map(|_| forest()));
+        if seat > 0 {
+            start = start.battlefield(seat, [ready(Arc::clone(&relief))]);
+        }
+    }
+    let (end, answers) = counted(start.build().unwrap(), level, 1, 2000);
+    let combats = end.state().turn().combats();
+    assert!(combats <= 130 && answers <= 1500, "{combats} combats");
+}
+
 /// While the seat always puts what brings the loop back on top, what the loop is run for piles up below: with the first
 /// ones waiting it goes on top.
 #[rstest]

@@ -1,6 +1,8 @@
 /** Goal: the top stack item's forecast draws one dark badge on each card it changes and a chip on each seat pod whose life it changes, at two to four seats, and the badges leave with the item. */
 import { describe, expect, it } from 'vitest'
+import { render } from '@testing-library/react'
 import { SeatPanel } from '../SeatPanel'
+import { ForecastBadge } from './ForecastBadge'
 import { buildFixture } from '@/features/table/dev/fixture'
 import type { Fixture } from '@/features/table/dev/fixture'
 import { forecastStackTable } from '@/features/table/dev/previewScenes'
@@ -27,6 +29,17 @@ function scene(seats: number): { fixture: Fixture; target: ObjectId; seat: numbe
 const badges = (container: HTMLElement, place: 'card' | 'pod'): HTMLElement[] => [
   ...container.querySelectorAll<HTMLElement>(`[data-slot='stack-forecast'][data-place='${place}']`),
 ]
+
+it.each([
+  [false, 'top-1/2'],
+  [true, 'top-[calc(var(--card-w)*5/14)]'],
+])(
+  'stands across the middle of the face as seen, which lies at the top of its box (turned: %s)',
+  (turned, middle) => {
+    const { container } = render(<ForecastBadge words="3 damage" place="card" turned={turned} />)
+    expect(container.firstElementChild).toHaveClass(middle)
+  },
+)
 
 describe.each([2, 3, 4])('at %i seats', (seats) => {
   it('badges the target card and the seat that loses life, and nothing else', () => {

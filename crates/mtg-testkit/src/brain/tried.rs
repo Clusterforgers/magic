@@ -7,6 +7,8 @@ use std::cell::RefCell;
 use mtg_engine::Decision;
 use mtg_engine::decision::{Answer, PriorityAction};
 
+use super::kept::lent_ref;
+
 thread_local! {
     /// The question watched and the answers simulated for it, while [`watched`] runs.
     static TRIED: RefCell<Option<(Decision, Vec<Answer>)>> = const { RefCell::new(None) };
@@ -29,10 +31,11 @@ pub(crate) fn note(decision: &Decision, answer: &Answer) {
 /// Runs `work` and returns with its result the different answers to `decision` that were simulated on this thread
 /// meanwhile.
 pub fn watched<T>(decision: &Decision, work: impl FnOnce() -> T) -> (T, Vec<Answer>) {
-    TRIED.set(Some((decision.clone(), Vec::new())));
-    let result = work();
-    let tried = TRIED.take().map_or_default(|(_, tried)| tried);
-    (result, tried)
+    lent_ref(&TRIED, Some((decision.clone(), Vec::new())), || {
+        let result = work();
+        let tried = TRIED.take().map_or_default(|(_, tried)| tried);
+        (result, tried)
+    })
 }
 
 /// A play that was simulated and put aside.
@@ -60,9 +63,10 @@ pub(crate) fn refuse(play: &PriorityAction, why: &'static str, gain: f64) {
 
 /// Runs `work` and returns with its result the plays that were put aside on this thread meanwhile.
 pub fn refusals<T>(work: impl FnOnce() -> T) -> (T, Vec<Refusal>) {
-    REFUSED.set(Some(Vec::new()));
-    let result = work();
-    (result, REFUSED.take().unwrap_or_default())
+    lent_ref(&REFUSED, Some(Vec::new()), || {
+        let result = work();
+        (result, REFUSED.take().unwrap_or_default())
+    })
 }
 
 #[cfg(test)]

@@ -28,7 +28,9 @@ describe('targets with their shares', () => {
     const { user, card, confirm, notes, answer } = mount({ can_cancel })
     await user.click(card(foeA))
     expect(notes().get(foeA)).toBe('1')
-    expect(confirm()).toBeDisabled()
+    // Where the last press answers there is no Confirm that could not be pressed.
+    if (can_cancel) expect(screen.queryByRole('button', { name: 'Confirm targets' })).toBeNull()
+    else expect(confirm()).toBeDisabled()
     await user.click(card(foeA))
     expect(notes().get(foeA)).toBe('2 · dies')
     await user.click(card(foeB))
@@ -49,7 +51,7 @@ describe('targets with their shares', () => {
   })
 
   it('give what is left with one button, and Undo takes back one press', async () => {
-    const { user, card, button, confirm, notes, answer } = mount()
+    const { user, card, button, notes, answer } = mount()
     await user.click(card(foeA))
     await user.click(button('Give all 3'))
     expect(notes().get(foeA)).toBe('3 · dies')
@@ -66,7 +68,7 @@ describe('targets with their shares', () => {
       ),
     )
     await user.click(within(screen.getByRole('group', { name: 'Players' })).getByRole('button'))
-    await user.click(confirm())
+    expect(answer).toHaveBeenCalledTimes(1)
     expect(answer.mock.calls[0]?.[0]).toEqual({
       ChooseTargets: {
         Shares: [

@@ -16,7 +16,7 @@ use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::{DelayedId, Triggered};
-use crate::abilities::{AbilityRef, AbilitySource, Cause, PutOnStack};
+use crate::abilities::{AbilityRef, AbilitySource, Cause, Grant, PutOnStack};
 use crate::ability_reader;
 use crate::announce::Pending;
 use crate::choose::{TriggerEntry, TriggersOptions};
@@ -118,7 +118,8 @@ impl PendingTrigger {
             .filter(|object| object.face_down().is_none())
             .map(crate::object::GameObject::card);
         let name = card.map_or("this permanent", |card| card.name.as_str());
-        effect_words(&self.rules, name, card)
+        given_words(state, self.trigger.origin, &self.rules, name)
+            .unwrap_or_else(|| effect_words(&self.rules, name, card))
     }
 
     /// The object whose event triggered it, while it lies where every player sees it.
@@ -187,7 +188,7 @@ impl TriggerRun {
 
 /// Adds `member` to the run of `round` and `controller`, and forgets the runs that have left the stack.
 fn join_run(state: &mut GameState, round: u32, controller: PlayerId, member: RunMember) {
-    let stack = state.zones.get(crate::zones::Zone::Stack).to_vec();
+    let stack = state.zones.get(crate::zones::Zone::Stack);
     state
         .trigger_runs
         .retain(|run| run.members.iter().any(|m| stack.contains(&m.object)));
@@ -203,6 +204,44 @@ fn join_run(state: &mut GameState, round: u32, controller: PlayerId, member: Run
             members: vec![member],
         }),
     }
+}
+
+/// What the triggered ability `rules` that another object gave to one named `name` does, as the card that gives it prints
+/// it, without the event it waits for: "You may have it fight Grothama, All-Devouring." None where the ability is of the
+/// object itself, and where no quote of the giving card is known to be this ability.
+pub fn given_words(
+    state: &GameState,
+    origin: AbilitySource,
+    rules: &Ability,
+    name: &str,
+) -> Option<String> {
+    let AbilitySource::Granted(grant) = origin else {
+        return None;
+    };
+    let giver = match grant {
+        Grant::Static { source, .. } => source,
+        Grant::Effect(effect) => {
+            let mut effects = state.effects().iter();
+            effects.find(|held| held.id == effect)?.source?.id
+        }
+        _ => return None,
+    };
+    let giver = state
+        .source_object(giver)
+        .filter(|giver| giver.face_down().is_none())?;
+    let mut words = giver.card().printed_granted(rules)?.to_owned();
+    for own in [
+        "creature",
+        "permanent",
+        "land",
+        "artifact",
+        "enchantment",
+        "token",
+    ] {
+        words = words.replace(&format!("this {own}"), "~");
+    }
+    // The name comes last: one with a comma would end the event early.
+    Some(named(&without_event(&words), name))
 }
 
 /// What a triggered ability does in the words of its card, without the event it waits for: "You may pay {1}. If you
@@ -349,14 +388,17 @@ pub(crate) fn group(state: &GameState, player: PlayerId) -> Vec<usize> {
 
 /// The queue positions of the triggers of the next round whose controller is one of `theirs`.
 fn waiting_of(state: &GameState, theirs: impl Fn(PlayerId) -> bool) -> Vec<usize> {
-    let Some(round) = state.pending_triggers.iter().map(|e| e.round).min() else {
+    // Rounds only grow, so the next one stands at the front.
+    debug_assert!(state.pending_triggers.is_sorted_by_key(|e| e.round));
+    let Some(round) = state.pending_triggers.first().map(|e| e.round) else {
         return Vec::new();
     };
     state
         .pending_triggers
         .iter()
         .enumerate()
-        .filter(|(_, e)| e.round == round && theirs(e.trigger.controller))
+        .take_while(|(_, e)| e.round == round)
+        .filter(|(_, e)| theirs(e.trigger.controller))
         .map(|(at, _)| at)
         .collect()
 }
@@ -468,7 +510,7 @@ fn order_matters(state: &GameState, group: &[usize]) -> bool {
             of_one_source(first, e)
                 && taker(state, first) == taker(state, e)
                 && of_one_kind(first, e)
-        }) || entries().all(|e| super::alike::alike(state, first, e)))
+        }) || super::alike::all_alike(state, first, entries().map(|e| &**e)))
 }
 
 /// Whom a waiting ability of the monarch or the initiative gives the title to (CR 725.2, 726.2): the controller of what
@@ -1204,7 +1246,7 @@ mod tests {
         assert_eq!(effect_words(rules, "Solitude", None), expected);
     }
 
-    /// An ability another permanent gave speaks of the permanent that gave it (Grothama, All-Devouring).
+    /// Where no card is known to print it, an ability another permanent gave still says what it does.
     #[test]
     fn a_granted_trigger_says_what_it_does() {
         let rules: Ability = serde_json::from_str(

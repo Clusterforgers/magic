@@ -38,6 +38,10 @@ pub struct PrintedLines {
     later: Arc<[(Vec<Effect>, String)]>,
     /// The words chosen as the card enters, each with the ability it gives ("Khans", "At the beginning of ...").
     given: Arc<[(String, String)]>,
+    /// The triggered abilities the face gives to objects, with what stands in quotes for each.
+    granted: Arc<[(Ability, String)]>,
+    /// What opens the other price of the spell, where exactly one line sets a condition for it.
+    opens: Option<Arc<str>>,
 }
 
 impl PartialEq for PrintedLines {
@@ -68,10 +72,54 @@ impl PrintedLines {
             then,
             later,
             given: Arc::default(),
+            granted: Arc::default(),
+            opens: None,
         }
     }
 
-    /// The lines with what each word chosen as the card enters gives, read from the whole text of the face.
+    /// The lines with the words of each triggered ability that `rules` give to objects, read from the whole text of the
+    /// face: the quote that waits for its event, or the one at its place where quotes and abilities are as many.
+    #[must_use]
+    pub fn with_granted(mut self, oracle: &str, rules: &[Arc<Ability>]) -> PrintedLines {
+        let quotes = quoted_triggers(&without_reminder(oracle));
+        if quotes.is_empty() {
+            return self;
+        }
+        let mut granted: Vec<Ability> = Vec::new();
+        for rule in rules {
+            if let Ok(value) = serde_json::to_value(&**rule) {
+                granted_triggers(&value, &mut granted);
+            }
+        }
+        let as_many = granted.len() == quotes.len();
+        let words = granted.iter().enumerate().filter_map(|(at, ability)| {
+            let Ability::Triggered { when, .. } = ability else {
+                return None;
+            };
+            let event = event_words(when);
+            let told: Vec<&String> = quotes
+                .iter()
+                .filter(|quote| event.as_ref().is_some_and(|event| tells(quote, event)))
+                .collect();
+            let quote = match told.as_slice() {
+                [only] => *only,
+                _ => quotes.get(at).filter(|_| as_many)?,
+            };
+            Some((ability.clone(), quote.clone()))
+        });
+        self.granted = words.collect();
+        self
+    }
+
+    /// The words, as printed, of the triggered ability `rules` that the face gives to an object.
+    pub fn granted(&self, rules: &Ability) -> Option<&str> {
+        let mut granted = self.granted.iter();
+        let found = granted.find(|(known, _)| known == rules);
+        found.map(|(_, words)| words.as_str())
+    }
+
+    /// The lines with what each word chosen as the card enters gives and what opens the spell's other price, read from the
+    /// whole text of the face.
     #[must_use]
     pub fn with_choices(mut self, oracle: &str) -> PrintedLines {
         let mut below = false;
@@ -88,7 +136,14 @@ impl PrintedLines {
             }
         }
         self.given = given.into();
+        let mut opens = oracle.lines().filter_map(other_price_if);
+        self.opens = opens.next().filter(|_| opens.next().is_none());
         self
+    }
+
+    /// What lets the spell be cast for its other price, in the words of the card: "an opponent gained life this turn".
+    pub fn other_price_if(&self) -> Option<&str> {
+        self.opens.as_deref()
     }
 
     /// What the word `chosen` as the card enters gives it.
@@ -134,6 +189,26 @@ impl PrintedLines {
             .find(|(rules, _)| modal(rules.effects()).is_some_and(|known| known == modes))
             .map(|(_, line)| line)
     }
+}
+
+/// The condition of a line that lets its spell be cast for another price: "If an opponent gained life this turn, you may
+/// pay {B} rather than pay this spell's mana cost."
+fn other_price_if(line: &str) -> Option<Arc<str>> {
+    const PRICES: [&str; 3] = [
+        " rather than pay this spell's mana cost",
+        "cast it without paying its mana cost",
+        "cast this spell without paying its mana cost",
+    ];
+    let line = without_reminder(line);
+    let line = line.strip_suffix('.')?;
+    let (condition, offer) = if let Some(rest) = line.strip_prefix("If ") {
+        rest.split_once(", you may ")?
+    } else {
+        let (offer, condition) = line.strip_prefix("You may ")?.rsplit_once(" if ")?;
+        (condition, offer)
+    };
+    let plain = !condition.contains(". ") && !condition.contains('"');
+    (plain && PRICES.iter().any(|price| offer.ends_with(price))).then(|| condition.into())
 }
 
 /// The event of a delayed trigger as a sentence names it.
@@ -245,6 +320,46 @@ fn quoted_event(sentence: &str) -> Option<&str> {
     let (_, given) = (parts.next()?, parts.next()?);
     let waits = EVENT_LEADS.iter().any(|lead| given.starts_with(lead));
     (waits && parts.count() == 1).then_some(given)
+}
+
+/// What stands in quotes in `text` and waits for an event, each wording once.
+fn quoted_triggers(text: &str) -> Vec<String> {
+    let mut found: Vec<String> = Vec::new();
+    for line in text.lines() {
+        for quote in line.split('"').skip(1).step_by(2) {
+            let quote = quote.trim_end_matches(',');
+            let waits = EVENT_LEADS.iter().any(|lead| quote.starts_with(lead))
+                || quote.starts_with("At the ");
+            if waits && !found.iter().any(|known| known == quote) {
+                found.push(quote.to_owned());
+            }
+        }
+    }
+    found
+}
+
+/// The triggered abilities the rules `value` give to objects, at any depth, each once.
+fn granted_triggers(value: &Value, found: &mut Vec<Ability>) {
+    match value {
+        Value::Object(fields) => {
+            for (name, inner) in fields {
+                if name == "GrantAbility"
+                    && let Ok(given) = serde_json::from_value::<Ability>(inner.clone())
+                    && matches!(given, Ability::Triggered { .. })
+                    && !found.contains(&given)
+                {
+                    found.push(given);
+                }
+                granted_triggers(inner, found);
+            }
+        }
+        Value::Array(list) => {
+            for inner in list {
+                granted_triggers(inner, found);
+            }
+        }
+        _ => {}
+    }
 }
 
 /// The delayed triggers among `effects`, at any depth, in order.
@@ -1576,5 +1691,39 @@ mod tests {
             &[format!(r#"{{"Spell":{{"effects":[{DRAW}]}}}}"#)],
         );
         assert_eq!(texts(&found), [Some("You gain 2 life.\nDraw a card.")]);
+    }
+
+    #[rstest]
+    #[case::ahead(
+        "If an opponent gained life this turn, you may pay {B} rather than pay this spell's mana cost.\nTarget player loses 5 life and you gain 5 life.",
+        Some("an opponent gained life this turn")
+    )]
+    #[case::behind(
+        "You may pay {B} rather than pay this spell's mana cost if there are thirteen or more creatures on the battlefield.\nEach player sacrifices thirteen creatures of their choice.",
+        Some("there are thirteen or more creatures on the battlefield")
+    )]
+    #[case::for_nothing(
+        "If this spell is the first spell you've cast this game, you may cast it without paying its mana cost.",
+        Some("this spell is the first spell you've cast this game")
+    )]
+    #[case::a_comma_inside(
+        "If you control a Plains, an Island, or a Swamp, you may cast this spell without paying its mana cost.",
+        Some("you control a Plains, an Island, or a Swamp")
+    )]
+    #[case::no_condition("You may pay 1 life rather than pay this spell's mana cost.", None)]
+    #[case::two_prices(
+        "If you control a Plains, you may cast this spell without paying its mana cost.\nIf you control a Forest, you may pay {G} rather than pay this spell's mana cost.",
+        None
+    )]
+    #[case::another_spell(
+        "If you control a Plains, you may cast that card without paying its mana cost.",
+        None
+    )]
+    fn the_condition_of_another_price_is_the_cards_own(
+        #[case] oracle: &str,
+        #[case] wanted: Option<&str>,
+    ) {
+        let lines = PrintedLines::default().with_choices(oracle);
+        assert_eq!(lines.other_price_if(), wanted);
     }
 }

@@ -56,6 +56,44 @@ pub(crate) fn condition(object: &GameObject, condition: &Condition) -> Why {
     Why::OwnCondition
 }
 
+/// The condition that keeps the way `way` of casting `card` closed, in words; `None` for a way that sets none.
+pub(crate) fn way_condition(card: &GameObject, way: CastWay) -> Option<Why> {
+    let needs = match way {
+        CastWay::Spectacle => "an opponent lost life this turn".to_owned(),
+        CastWay::Freerunning => {
+            "an Assassin or commander you control dealt combat damage to a player this turn"
+                .to_owned()
+        }
+        CastWay::Prowl => {
+            "a creature of its kind you control dealt combat damage to a player this turn"
+                .to_owned()
+        }
+        CastWay::Surge => "you or a teammate cast another spell this turn".to_owned(),
+        CastWay::Sneak => "it's your declare blockers step".to_owned(),
+        _ => crate::ability_reader::printed_rules(card.card()).find_map(|rule| match &**rule {
+            Ability::FreeCast { condition, .. } if way == CastWay::Free => {
+                match condition.as_ref()? {
+                    Condition::Not(turn) if **turn == Condition::YourTurn => {
+                        Some("it's not your turn".to_owned())
+                    }
+                    // The card says what the writer has no words for.
+                    other => mtg_cards::compile::condition_text(other).or_else(|| {
+                        let printed = card.card().printed.other_price_if();
+                        printed.map(str::to_owned)
+                    }),
+                }
+            }
+            Ability::AltCast {
+                way: own,
+                condition,
+                ..
+            } if *own == way => mtg_cards::compile::condition_text(condition.as_ref()?),
+            _ => None,
+        })?,
+    };
+    Some(Why::Unmet { needs })
+}
+
 /// The rule found by [`crate::prohibit::forbidder`], named by the object that put it in force while every player can
 /// see that object: a face-up permanent, a spell or ability on the stack, or an object in the command zone.
 pub(crate) fn forbidden_by(state: &GameState, source: Option<ObjectRef>) -> Why {

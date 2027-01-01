@@ -59,7 +59,7 @@ describe('ForecastMarks', () => {
     expect(upright.root.className).not.toContain('h-[calc(var(--card-w)*5/7)]')
     const turned = mark({ damage: 1, dies: true }, { tapped: true })
     expect(turned.root.className).toContain('h-[calc(var(--card-w)*5/7)]')
-    expect(turned.root.className).toContain('top-[calc((var(--card-h)-var(--card-w)*5/7)/2)]')
+    expect(turned.root.className).toContain('top-0')
     expect(turned.root).not.toHaveClass('inset-y-0')
   })
 
@@ -134,12 +134,6 @@ describe('ForecastMarks', () => {
       ).not.toBeNull()
     },
   )
-
-  it('stands on a turned picture, which lies at the top of its box', () => {
-    expect(mark({ damage: 1, dies: false }, { tapped: true }).root.className).toContain(
-      'card-picture]]/card:top-0',
-    )
-  })
 
   it('joins the skull to the damage badge on a compact card on its side, which has no room for a third row', () => {
     const { damage, doomed } = mark({ damage: 6, dies: true, dealt: 2 }, { tapped: true, compact: true })

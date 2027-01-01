@@ -17,39 +17,49 @@
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": { "Count": [{ "Is": "Triggering" }, { "In": "Battlefield" }] },
+                      "left": {
+                        "Count": [
+                          { "Is": "Triggering" },
+                          { "In": "Battlefield" },
+                          { "CanGetCounter": "+1/+1" }
+                        ]
+                      },
                       "op": "Ge",
                       "right": 1
                     }
                   },
                   "then": [
                     {
-                      "Either": {
-                        "first": [
-                          {
-                            "PutCounters": {
-                              "on": "Triggering",
-                              "counter": "+1/+1",
-                              "count": { "Stat": { "of": "Triggering", "stat": "Toughness" } }
+                      "OneOf": {
+                        "who": { "ControllerOf": "Triggering" },
+                        "options": [
+                          [
+                            {
+                              "PutCounters": {
+                                "on": "Triggering",
+                                "counter": "+1/+1",
+                                "count": { "Stat": { "of": "Triggering", "stat": "Toughness" } }
+                              }
                             }
-                          }
-                        ],
-                        "second": [
-                          {
-                            "CreateToken": {
-                              "token": {
-                                "Sized": {
-                                  "size": { "Stat": { "of": "Triggering", "stat": "Toughness" } },
-                                  "token": {
-                                    "name": "Spirit",
-                                    "colors": ["White"],
-                                    "types": ["Creature"],
-                                    "subtypes": ["Spirit"]
+                          ],
+                          [
+                            {
+                              "CreateToken": {
+                                "who": { "ControllerOf": "Triggering" },
+                                "token": {
+                                  "Sized": {
+                                    "size": { "Stat": { "of": "Triggering", "stat": "Toughness" } },
+                                    "token": {
+                                      "name": "Spirit",
+                                      "colors": ["White"],
+                                      "types": ["Creature"],
+                                      "subtypes": ["Spirit"]
+                                    }
                                   }
                                 }
                               }
                             }
-                          }
+                          ]
                         ]
                       }
                     }
@@ -57,6 +67,7 @@
                   "otherwise": [
                     {
                       "CreateToken": {
+                        "who": { "ControllerOf": "Triggering" },
                         "token": {
                           "Sized": {
                             "size": { "Stat": { "of": "Triggering", "stat": "Toughness" } },

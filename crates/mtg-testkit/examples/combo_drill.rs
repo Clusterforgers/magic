@@ -1,6 +1,6 @@
 //! Which known combos a bot carries out: `cargo run --release -p mtg-testkit --example combo_drill -- <level> [combos]
 //! [seats] [W|E|all] [threads] [first]` lays each of the most played combos of the corpus before seat 0 (its cards where
-//! it wants them, lands for it and an outlet in hand) and lets the bot play [`TURNS`] of its own turns against seats that
+//! it wants them, lands for it, an outlet in hand, and a bear where the combo wants something more) and lets the bot play [`TURNS`] of its own turns against seats that
 //! hold lands alone. The level is a name of `config` (`normal*1:combos=1`). It prints each combo that did not win and
 //! the share won by kind; `HELD=1` leaves every card in the hand that may be cast from there.
 #![allow(
@@ -89,10 +89,14 @@ fn table(combo: &Combo, seats: usize, held: bool) -> Option<Engine> {
     if combo.kind == Kind::Endless {
         hand.push(card("Walking Ballista").ok()?);
     }
+    // A combo that wants something more (a creature to copy, one that attacks) finds it.
+    let more = combo
+        .more
+        .then(|| ready(card("Grizzly Bears").expect("a card of the corpus")));
     let mut scenario = Scenario::new(seats)
         .format(Arc::new(Commander))
         .at(9, 0, Step::Main1)
-        .battlefield(0, lands.into_iter().chain(board))
+        .battlefield(0, lands.into_iter().chain(board).chain(more))
         .hand(0, hand)
         .graveyard(0, grave)
         .commanders(0, leaders);

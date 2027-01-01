@@ -150,7 +150,7 @@ pub(crate) fn roll_events(
         Ok(Ok(changed)) => changed,
         Ok(Err(ask)) => return Err(Box::new(ask)),
         // An answer that doesn't fit leaves the roll as it fell.
-        Err(_) => crate::resolve::prim::r6402_change_roll::R6402Changed::new(&natural),
+        Err(_) => crate::resolve::prim::r6402_change_roll::R6402Changed::new(player, &natural),
     };
     let result = changed.results.last().copied().unwrap_or(0);
     let mut events = changed.events.clone();

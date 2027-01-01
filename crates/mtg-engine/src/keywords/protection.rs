@@ -48,6 +48,7 @@ impl KeywordRules for Protection {
         }
         let mut scope = Scope::announcing(state, controller, anchor);
         scope.snapshots = source.snapshots.to_vec();
+        scope.casting = source.cast_by.map(|caster| (source.object.id, caster));
         if source.r6097_colorless {
             scope.r6097_colorless = Some(source.object);
         }
@@ -136,6 +137,7 @@ mod tests {
             object: named,
             snapshots: &[],
             r6097_colorless: false,
+            cast_by: None,
         };
         assert!(!protected_from(&game, holder, without));
         let known = [&shot];
@@ -143,6 +145,7 @@ mod tests {
             object: named,
             snapshots: &known,
             r6097_colorless: false,
+            cast_by: None,
         };
         assert!(protected_from(&game, holder, with));
     }

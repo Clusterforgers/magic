@@ -28,7 +28,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     else {
         return Err(wrong_effect("CopyAbility"));
     };
-    let copies = u32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(u32::MAX);
+    let copies = u32::try_from(cx.times(count)?).unwrap_or(u32::MAX);
     let mut abilities: Vec<&GameObject> = Vec::new();
     for named in cx.scope.r603_stack_refs(what)? {
         if let Some(object) = crate::copies::ability_named(cx.state(), named)

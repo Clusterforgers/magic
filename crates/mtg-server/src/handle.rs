@@ -14,6 +14,7 @@ use thiserror::Error;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::Instant;
 
+use crate::bots::BotSeat;
 use crate::choice_times::ChoiceCounts;
 use crate::game_id::GameId;
 use crate::seat_deck::{ChosenDeck, SeatDecks};
@@ -174,6 +175,8 @@ pub(crate) enum Command {
         name: Option<String>,
         /// The deck the person brings, instead of the one the game was made with.
         deck: Option<ChosenDeck>,
+        /// The bot that plays the seat instead of a person.
+        bot: Option<BotSeat>,
         /// Whether the lobby took the change (not once the game runs).
         reply: oneshot::Sender<bool>,
     },
@@ -370,7 +373,7 @@ impl GameHandle {
     /// Puts `name` at `seat` of the lobby and tells the table. False, and nothing changed, once
     /// the game runs.
     pub(crate) async fn occupy(&self, seat: PlayerId, name: String) -> Result<bool, GameClosed> {
-        self.seat(seat, Some(name), None).await
+        self.seat(seat, Some(name), None, None).await
     }
 
     /// Like [`GameHandle::occupy`], with the person bringing `deck` instead of the one the seat was
@@ -381,13 +384,23 @@ impl GameHandle {
         name: String,
         deck: Option<ChosenDeck>,
     ) -> Result<bool, GameClosed> {
-        self.seat(seat, Some(name), deck).await
+        self.seat(seat, Some(name), deck, None).await
+    }
+
+    /// Like [`GameHandle::occupy_with`], with `bot` playing the seat.
+    pub(crate) async fn occupy_by_bot(
+        &self,
+        bot: BotSeat,
+        name: String,
+        deck: Option<ChosenDeck>,
+    ) -> Result<bool, GameClosed> {
+        self.seat(bot.seat, Some(name), deck, Some(bot)).await
     }
 
     /// Empties `seat` of the lobby: its connection is closed, its `Ready` taken back and the table
     /// told. False, and nothing changed, once the game runs.
     pub(crate) async fn vacate(&self, seat: PlayerId) -> Result<bool, GameClosed> {
-        let emptied = self.seat(seat, None, None).await?;
+        let emptied = self.seat(seat, None, None, None).await?;
         if emptied {
             // Whoever takes the seat next starts with their own setting.
             self.seats.hide_hand(seat, false);
@@ -400,6 +413,7 @@ impl GameHandle {
         seat: PlayerId,
         name: Option<String>,
         deck: Option<ChosenDeck>,
+        bot: Option<BotSeat>,
     ) -> Result<bool, GameClosed> {
         let (reply, answer) = oneshot::channel();
         self.commands
@@ -407,6 +421,7 @@ impl GameHandle {
                 seat,
                 name,
                 deck,
+                bot,
                 reply,
             })
             .await

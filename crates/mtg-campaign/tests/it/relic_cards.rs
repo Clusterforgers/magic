@@ -432,7 +432,7 @@ const PRECONS: [&str; 4] = [
     "precon_wretched_ranks",
 ];
 
-/// A deck card by name: a basic land from the testkit, anything else from the corpus.
+/// A deck card by name: a basic land from the testkit, anything else from the corpus or its draft.
 fn card(name: &str) -> Arc<CardDefinition> {
     let basic = [
         ("Plains", Color::White),
@@ -443,7 +443,7 @@ fn card(name: &str) -> Arc<CardDefinition> {
     ];
     match basic.iter().find(|(basic, _)| *basic == name) {
         Some((_, color)) => mtg_testkit::cards::land(*color),
-        None => corpus::card(name).unwrap_or_else(|_| mtg_testkit::cards::wastes()),
+        None => corpus::played_card(name).unwrap(),
     }
 }
 

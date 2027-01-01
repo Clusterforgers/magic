@@ -18,7 +18,7 @@ const R287_WHOLES: [(&str, &str); 45] = [
     ),
     // angel_of_destiny
     (
-        r#"{"Triggered":{"when":{"DealsDamage":{"source":[{"Type":"Creature"},{"ControlledBy":"You"}],"to":"EachPlayer","combat":true}},"effects":[{"GainLife":{"amount":"Triggering"}},{"GainLife":{"who":"Triggering","amount":"Triggering"}}]}}"#,
+        r#"{"Triggered":{"when":{"DealsDamage":{"source":[{"Type":"Creature"},{"ControlledBy":"You"}],"to":"EachPlayer","combat":true}},"effects":[{"GainLife":{"who":{"Union":["You","Triggering"]},"amount":"Triggering"}}]}}"#,
         r"Whenever a creature you control deals combat damage to a player, you and that player each gain that much life.",
     ),
     // battering_ram

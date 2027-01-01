@@ -65,7 +65,7 @@ yes?: string,
 no?: string, 
 /**
  * What each option gives, in the order of the options, for a choice of words that say nothing by themselves ("Khans or
- * Dragons"); left out for any other question.
+ * Dragons") and for a vote ("each vote, investigate"), empty where the card says nothing of one; left out for any other question.
  */
 gives?: Array<string>, 
 /**

@@ -11,7 +11,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Draw { who, count, .. } = effect else {
         return Err(wrong_effect("Draw"));
     };
-    let cards = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(usize::MAX);
+    let cards = usize::try_from(cx.scope.amount(count)?.max(0))
+        .unwrap_or(usize::MAX)
+        // No library is as deep, so drawing any more empties it all the same.
+        .min(crate::bound::MAX_AT_ONCE);
     let mut events = Vec::new();
     for player in cx.scope.players(who)? {
         if cx.state().is_alive(player) {

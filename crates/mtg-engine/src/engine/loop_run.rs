@@ -8,8 +8,8 @@ use crate::decision::{Answer, Decision, DecisionKind, PriorityAction};
 use crate::error::{EngineError, IllegalAnswer};
 use crate::events::Event;
 use crate::loops::{
-    How, LOOP_CAP, LOOP_PROOF, LOOP_WORK, LoopAnswer, LoopCycle, LoopLife, LoopOffer, LoopOptions,
-    LoopStep, LoopSummary, LoopTokens, Taken,
+    Found, How, LOOP_CAP, LOOP_LEAVES, LOOP_PROOF, LOOP_WORK, LoopAnswer, LoopCycle, LoopLife,
+    LoopOffer, LoopOptions, LoopStep, LoopSummary, LoopTokens, Taken,
 };
 use crate::state::{GameResult, Stage};
 
@@ -81,12 +81,7 @@ impl Engine {
         }
         if found.mandatory() {
             // No one can do anything else: a loop that never ends is a draw (CR 104.4b), one that ends runs to its end.
-            // Counters and damage that pile up on a permanent may end it, so it first runs on for a while.
-            let times = match (bounded, found.wear.up) {
-                (true, _) => LOOP_CAP,
-                (false, true) => LOOP_PROOF,
-                (false, false) => 0,
-            };
+            let times = rounds_alone(&found);
             if times > 0 {
                 let (ran, more) = self.repeat_loop(&found.cycle(), &found.cards, None, times)?;
                 events.extend(more);
@@ -107,12 +102,15 @@ impl Engine {
             &found.responders
         };
         let player = self.first_in_turn_order(candidates);
+        let asked = self.watch.offered(found.key);
+        let endless = !bounded && (!driven || (found.unrefused && asked >= LOOP_LEAVES));
         let options = LoopOptions {
             cards: found.cards.clone(),
             per_iteration: LoopStep {
                 tokens: tokens_of(
                     self.events
-                        .get(found.log.0..found.log.1)
+                        .since(found.log.0)
+                        .get(..found.log.1.saturating_sub(found.log.0))
                         .unwrap_or_default(),
                 ),
                 life: found.life.clone(),
@@ -120,8 +118,8 @@ impl Engine {
             mandatory: !driven,
             bounded,
             max: LOOP_CAP.saturating_sub(self.watch.run),
-            asked: self.watch.offered(found.key),
-            can_draw: !driven && !bounded,
+            asked,
+            can_draw: endless,
         };
         // The offer is logged, so an engine rebuilt from the log asks it again.
         let offer = LoopOffer {
@@ -183,7 +181,7 @@ impl Engine {
                     player: offer.player,
                 }])?;
                 self.advance()?;
-                Ok(self.events[mark..].to_vec())
+                Ok(self.events.since(mark).to_vec())
             }
         }
     }
@@ -201,7 +199,7 @@ impl Engine {
             },
         ])?;
         self.advance()?;
-        Ok(self.events[mark..].to_vec())
+        Ok(self.events.since(mark).to_vec())
     }
 
     /// Repeats `cycle`, a cycle of the loop of `cards`, up to `times` times from the priority point it starts at, giving
@@ -247,7 +245,11 @@ impl Engine {
                             crate::loops::shape_at(&self.state, given.player) == at
                         })
                 });
-                let answer = crate::loops::absolute(&self.state, &given.answer, base);
+                let attack = self.decision.as_ref().and_then(|decision| {
+                    crate::loops::attack::again(&self.state, decision, &given.answer)
+                });
+                let answer =
+                    attack.or_else(|| crate::loops::absolute(&self.state, &given.answer, base));
                 let Some(answer) = answer.filter(|_| fits) else {
                     break 'run;
                 };
@@ -285,7 +287,7 @@ impl Engine {
             cards: cards.to_vec(),
             iterations: done,
             total: LoopStep {
-                tokens: tokens_of(&self.events[mark..]),
+                tokens: tokens_of(self.events.since(mark)),
                 life,
             },
             events: u32::try_from(made).unwrap_or(u32::MAX),
@@ -293,7 +295,7 @@ impl Engine {
         let event = Event::LoopRepeated(Box::new(summary));
         crate::fold::apply_event(&mut self.state, &event)?;
         self.events.push(event);
-        Ok((done, self.events[mark..].to_vec()))
+        Ok((done, self.events.since(mark).to_vec()))
     }
 
     /// Works out every option of the priority decision the engine waits on, which a shortcut made with a pass alone.
@@ -317,6 +319,18 @@ impl Engine {
             .iter()
             .map(|player| (player.id, i64::from(player.life)))
             .collect()
+    }
+}
+
+/// How many rounds a loop no one can stop runs before it is judged again. Counters and damage that pile up on a permanent
+/// may end it, so it first runs on for a while; once the life or the poison has done all it can, a player it did not end
+/// the game for stays.
+fn rounds_alone(found: &Found) -> u32 {
+    match (found.bounded(), found.wear.up) {
+        (true, _) if !found.spends() => found.ends_in.unwrap_or(LOOP_CAP).min(LOOP_CAP),
+        (true, _) => LOOP_CAP,
+        (false, true) => LOOP_PROOF,
+        (false, false) => 0,
     }
 }
 

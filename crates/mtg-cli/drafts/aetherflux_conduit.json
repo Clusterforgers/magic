@@ -27,37 +27,9 @@
             "effects": [
               { "Draw": { "count": 7 } },
               {
-                "RepeatWhile": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Hand" },
-                          { "OwnedBy": "You" },
-                          { "Not": { "Type": "Land" } }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "effects": [
-                    {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "In": "Hand" },
-                            { "OwnedBy": "You" },
-                            { "Not": { "Type": "Land" } }
-                          ]
-                        },
-                        "as": "spell"
-                      }
-                    },
-                    { "CastFromZone": { "what": { "Bound": "spell" }, "free": true } }
-                  ],
-                  "most": 100,
-                  "ask": "You"
+                "P160CastWithin": {
+                  "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
+                  "free": true
                 }
               }
             ]

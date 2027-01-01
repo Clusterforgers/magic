@@ -326,6 +326,17 @@ pub enum R111CauseEvent {
         /// What it attacks.
         at: crate::combat::AttackTarget,
     },
+    /// An event that moved nothing (damage, a block, a tapping, a targeting): what has changed zones since is a new
+    /// object, which the ability does not find (CR 400.7).
+    ClpStayed,
+}
+
+impl R111CauseEvent {
+    /// Whether the event took its object off the battlefield, or may have: one that entered, attacked or only had
+    /// something happen to it stayed.
+    pub(crate) fn clp_may_have_left(self) -> bool {
+        matches!(self, Self::Moved { to, .. } if to != crate::zones::Zone::Battlefield)
+    }
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]

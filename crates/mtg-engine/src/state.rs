@@ -79,6 +79,8 @@ pub(crate) struct Possible {
     /// Some card has a static ability that reads a mana pool ("for each unspent green mana you have"), so the layers
     /// are worked out again as mana is added, spent or emptied.
     pub(crate) pools: bool,
+    /// A copy effect was made that ends with what another object does (it comes off, untaps or leaves).
+    pub(crate) ends_copies: bool,
     /// Some card has a static ability that gives a supertype ("enchanted permanent is legendary").
     pub(crate) supertypes: bool,
     /// Some card has a static ability that sets who controls a permanent ("you control enchanted creature"), so a

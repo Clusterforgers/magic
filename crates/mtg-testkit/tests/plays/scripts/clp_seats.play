@@ -1,0 +1,2038 @@
+=== Phyrexian Atlas: of three opponents the corrupted one loses life, the one that left and its own controller do not
+players 4
+poison 0 5
+poison 1 3
+poison 2 2
+poison 3 4
+bf 0 Phyrexian Atlas
+do
+mana Phyrexian Atlas for G
+stack 1
+concede 3
+settle
+life 0 20
+life 1 19
+life 2 20
+
+=== Bloodsoaked Insight: two opponents' lost life cheapens it, a third one's cards are played until the end of the next turn with any mana
+players 4
+bf 0 Mountain*5
+bf 2 Forest
+hand 0 Shock*2; Bloodsoaked Insight // Sanguine Morass
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Counterspell; Grizzly Bears; Giant Growth; Forest*9
+do
+cast Shock > p1
+settle
+cast Shock > p2
+settle
+cast Bloodsoaked Insight > p3
+settle
+taps 0 5
+size exile 3
+until 5.Main1
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+can Giant Growth
+until 6.Upkeep
+pass
+pass
+pass
+ask priority 0
+cannot Giant Growth
+concede 3
+count 0 Grizzly Bears 0
+size exile 0
+
+=== Faerie Bladecrafter: two players hit are two counters, and its death takes its last power from each opponent but gives it once
+players 4
+bf 0 Faerie Bladecrafter; Faerie Miscreant; Faerie Seer; Swamp*3
+hand 0 Murder
+do
+until Att
+attack Faerie Bladecrafter>1; Faerie Miscreant>1; Faerie Seer>2
+until Main2
+pt Faerie Bladecrafter 4/4
+life 1 17
+life 2 19
+cast Murder > Faerie Bladecrafter
+settle
+life 0 24
+life 1 13
+life 2 15
+life 3 16
+
+=== Slithermuse: the opponent is chosen, not targeted, hexproof or not
+players 4
+bf 0 Island*4
+bf 2 Leyline of Sanctity
+hand 0 Slithermuse; Forest
+hand 1 Shock*2
+hand 2 Shock*5
+lib 0 Forest*9
+do
+cast Slithermuse
+opt Evoke
+settle
+opt Player(PlayerId(2))
+settle
+size hand 0 5
+
+=== Slithermuse: stolen, its thief chooses among the thief's opponents and draws
+players 4
+bf 0 Slithermuse; Swamp*3
+bf 1 Control Magic !a0.0
+hand 0 Murder; Forest*3
+hand 1 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Murder > Slithermuse
+settle
+ask choose-option 1
+opt Player(PlayerId(0))
+settle
+size hand 1 3
+size hand 0 3
+
+=== Klothys, God of Destiny: a card of who leaves is no target any more and nothing happens
+players 4
+at 1 0 Upkeep
+bf 0 Klothys, God of Destiny
+gy 1 Grizzly Bears
+gy 2 Hill Giant
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 1.Main1
+target Grizzly Bears
+concede 1
+settle
+life 0 20
+life 2 20
+life 3 20
+zone gy 2 Hill Giant
+
+=== Klothys, God of Destiny: an opponent's creature card drains each opponent and gives two life once
+players 4
+at 1 0 Upkeep
+bf 0 Klothys, God of Destiny
+gy 1 Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 1.Main1
+target Grizzly Bears
+settle
+life 0 22
+life 1 18
+life 2 18
+life 3 18
+
+=== Battle at the Helvault: one permanent for each player that has one, and its controller's leaving gives them back to their owners
+players 4
+bf 0 Plains*6
+bf 1 Grizzly Bears; Sol Ring; Forest
+bf 2 Control Magic !a3.0
+bf 3 Hill Giant; Forest
+hand 0 Battle at the Helvault
+do
+cast Battle at the Helvault
+resolve
+target Grizzly Bears; Hill Giant
+settle
+count 1 Sol Ring 1
+size exile 2
+zone gy 2 Control Magic
+concede 0
+size exile 0
+count 1 Grizzly Bears 1
+count 3 Hill Giant 1
+count 2 Hill Giant 0
+
+=== The Sound of Drums: with Acquired Mutation of another player the creature is goaded by both and must go for the third
+players 4
+at 2 1 Main1
+bf 0 The Sound of Drums !a1.0
+bf 1 Grizzly Bears
+bf 2 Acquired Mutation !a1.0
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until Att
+refuse attack -
+refuse attack Grizzly Bears>0
+refuse attack Grizzly Bears>2
+attack Grizzly Bears>3
+settle
+until Main2
+life 3 12
+counters 3 rad 2
+counters 0 rad 0
+counters 2 rad 0
+
+=== Cavern Whisperer: opponents choose their discards in turn order and discard together, an empty hand gives none
+players 4
+bf 0 Grizzly Bears; Swamp*4
+hand 0 Cavern Whisperer; Forest
+hand 1 Shock; Giant Growth
+hand 3 Divination; Opt
+do
+cast Cavern Whisperer
+target Grizzly Bears
+settle
+settle
+y
+settle
+ask choose-cards 1
+cards Shock
+size hand 1 2
+ask choose-cards 3
+cards Opt
+settle
+zone gy 1 Shock
+zone gy 3 Opt
+size hand 0 1
+
+=== Secret of Bloodbending: the next combat of the chosen opponent is played by the caster, not the one of the player before
+players 4
+bf 0 Island*4
+bf 1 Hill Giant
+bf 2 Grizzly Bears
+hand 0 Secret of Bloodbending
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Secret of Bloodbending
+target p2
+settle
+zone exile Secret of Bloodbending
+until 2.Att
+ask declare-attackers 1
+attack -
+until 3.Main1
+ask priority 2
+until 3.Att
+ask declare-attackers 0
+attack Grizzly Bears>1
+until 3.Main2
+ask priority 2
+life 1 18
+
+=== Secret of Bloodbending: the caster gone, the player decides its own combat
+players 4
+bf 0 Island*4
+bf 2 Grizzly Bears
+hand 0 Secret of Bloodbending
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Secret of Bloodbending
+target p2
+settle
+concede 0
+until 3.Att
+ask declare-attackers 2
+attack Grizzly Bears>1
+until 3.Main2
+life 1 18
+
+=== Stella Lee, Wild Card: exiled in an opponent's turn the card is played through the whole of the next own turn
+players 4
+at 2 1 Main1
+bf 0 Stella Lee, Wild Card; Mountain*2; Forest
+hand 0 Shock*2
+lib 0 Giant Growth; Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+pass
+pass
+pass
+cast Shock > p2
+cast Shock > p3
+settle
+zone exile Giant Growth
+until 5.End
+can Giant Growth
+until 6.Upkeep
+pass
+pass
+pass
+ask priority 0
+cannot Giant Growth
+
+=== Aether Revolt: after an own permanent left each opponent is dealt two more, its controller is not
+players 4
+bf 0 Aether Revolt; Mogg Fanatic; Mountain*4
+hand 0 Flame Rift
+do
+act Mogg Fanatic > p1
+settle
+life 1 17
+cast Flame Rift
+settle
+life 0 16
+life 1 11
+life 2 14
+life 3 14
+
+=== Aether Revolt: an opponent's permanent that left is nothing to it
+players 4
+bf 0 Aether Revolt; Mountain*4
+bf 1 Mogg Fanatic
+hand 0 Flame Rift
+do
+pass
+act Mogg Fanatic > p2
+settle
+cast Flame Rift
+settle
+life 0 16
+life 1 16
+life 2 15
+life 3 16
+
+=== Awaken the Blood Avatar: opponents choose in turn order and sacrifice together, one without a creature gives none, the Avatar burns each
+players 4
+bf 0 Swamp*7; Mountain
+bf 1 Grizzly Bears; Hill Giant
+bf 3 Memnite; Ornithopter
+hand 0 Extus, Oriq Overlord // Awaken the Blood Avatar
+do
+cast Awaken the Blood Avatar
+settle
+ask choose-cards 1
+cards Grizzly Bears
+count 1 Grizzly Bears 1
+ask choose-cards 3
+cards Memnite
+settle
+count 1 Grizzly Bears 0
+count 1 Hill Giant 1
+count 3 Memnite 0
+count 3 Ornithopter 1
+until Att
+attack Avatar>2
+settle
+life 0 20
+life 1 17
+life 2 17
+life 3 17
+
+=== Rotwidow Pack: the new Spider counts, another player's does not, who left loses nothing
+players 4
+bf 0 Rotwidow Pack; Swamp*3; Forest*3
+bf 1 Giant Spider
+gy 0 Grizzly Bears
+do
+act Rotwidow Pack
+concede 3
+settle
+count 0 Spider 1
+life 0 20
+life 1 18
+life 2 18
+
+=== Oloro, Ageless Ascetic: in the command zone it gives life at its owner's upkeep, and asks for no mana
+players 4
+commander
+at 4 3 End
+bf 0 Swamp
+cmd 0 Oloro, Ageless Ascetic
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 5.Upkeep
+settle
+ask priority 0
+life 0 42
+life 1 40
+
+=== Oloro, Ageless Ascetic: stolen it serves the thief, its owner is one of the opponents
+players 4
+bf 0 Oloro, Ageless Ascetic
+bf 1 Swamp; Control Magic !a0.0
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 2.Upkeep
+settle
+ask yes-no 1
+y
+settle
+life 0 19
+life 1 22
+life 2 19
+life 3 19
+size hand 1 1
+size hand 0 0
+
+=== Observed Stasis: a stolen attacker leaves combat and the tapped creatures of its controller are counted, not its owner's
+players 4
+at 2 1 End
+bf 0 Island*4
+bf 2 Control Magic !a3.0; Grizzly Bears; Memnite; Ornithopter
+bf 3 Hill Giant; Runeclaw Bear !t
+hand 0 Observed Stasis
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 3.Att
+attack Hill Giant>0; Grizzly Bears>1; Memnite>0
+pass
+pass
+cast Observed Stasis > Hill Giant
+settle
+size hand 0 3
+attacking Hill Giant>no
+until Main2
+life 0 19
+life 1 18
+
+=== Drogskol Reinforcements: melee counts every opponent attacked by any creature, and only own Spirits are kept from noncombat damage
+players 4
+bf 0 Drogskol Reinforcements; Mausoleum Wanderer; Grizzly Bears; Mountain*2
+bf 1 Mausoleum Wanderer
+hand 0 Pyroclasm
+do
+until Att
+attack Drogskol Reinforcements>1; Mausoleum Wanderer>2; Grizzly Bears>3
+settle
+pt Drogskol Reinforcements 5/5
+pt Mausoleum Wanderer@0 4/4
+pt Grizzly Bears 2/2
+until Main2
+cast Pyroclasm
+settle
+count 0 Mausoleum Wanderer 1
+count 0 Grizzly Bears 0
+count 1 Mausoleum Wanderer 0
+damaged Drogskol Reinforcements 0
+
+=== Birth of the Imperium: an Astartes for each opponent, then only who has fewer creatures gives cards and who left gives none
+players 4
+bf 0 Plains*2; Island; Plains; Swamp
+bf 1 Grizzly Bears; Hill Giant; Memnite; Ornithopter
+hand 0 Birth of the Imperium
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Birth of the Imperium
+settle
+count 0 Astartes Warrior 3
+until 5.Main1
+settle
+ask choose-cards 1
+cards Memnite
+settle
+count 1 Ornithopter 1
+until 6.Main1
+concede 3
+until 8.Draw
+size hand 0 2
+until 8.Main1
+settle
+size hand 0 4
+
+=== Epic Fight: with the other fighter's controller gone the first mode still doubles
+players 4
+bf 0 Grizzly Bears; Forest*3
+bf 1 Memnite
+bf 2 Hill Giant
+hand 0 Epic Fight
+do
+cast Epic Fight
+mode 0,1
+target Grizzly Bears | Grizzly Bears | Hill Giant
+concede 2
+settle
+pt Grizzly Bears 4/4
+damaged Grizzly Bears 0
+
+=== Mocking Doppelganger: each player's creature of the copied name is goaded by it and none may go for its controller
+players 4
+bf 0 Island*4
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Grizzly Bears
+hand 0 Mocking Doppelganger
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Mocking Doppelganger
+settle
+cards Grizzly Bears~1
+settle
+count 0 Grizzly Bears 1
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2; Hill Giant>0
+until 3.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>3
+until 3.Main2
+life 0 17
+life 2 18
+life 3 18
+
+=== Press the Enemy: an own creature an opponent holds goes back to its owner's hand, and its value bounds the free spell
+players 4
+bf 0 Hill Giant; Island*4
+bf 2 Control Magic !a0.0
+hand 0 Press the Enemy; Shock
+do
+cast Press the Enemy > Hill Giant
+settle
+y
+target p3
+settle
+zone hand 0 Hill Giant
+life 3 18
+zone gy 2 Control Magic
+
+=== Dogged Detective: first cards of two opponents are not a second card, the second of one is
+players 4
+bf 2 Island*2
+gy 0 Dogged Detective
+hand 2 Reach Through Mists*2
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 2.Main1
+pass
+cast Reach Through Mists
+settle
+zone gy 0 Dogged Detective
+pass
+cast Reach Through Mists
+settle
+ask yes-no 0
+y
+settle
+zone hand 0 Dogged Detective
+
+=== Aspiring Champion: a Demon found burns each opponent by its power, not only the one hit
+players 4
+bf 0 Aspiring Champion
+lib 0 Forest; Archfiend of Ifnir; Hill Giant; Forest
+do
+until Att
+attack Aspiring Champion>1
+until Main2
+settle
+count 0 Archfiend of Ifnir 1
+count 0 Aspiring Champion 0
+life 0 20
+life 1 12
+life 2 15
+life 3 15
+size lib 0 3
+
+=== Storm Fleet Negotiator: one without a library reveals nothing and loses by the draw, the others' nonland cards are Maps
+players 4
+bf 0 Storm Fleet Negotiator
+lib 0 Shock
+lib 1 Grizzly Bears
+lib 2 -
+lib 3 Forest
+do
+until Att
+attack Storm Fleet Negotiator>1
+settle
+count 0 Map 2
+zone hand 0 Shock
+zone hand 1 Grizzly Bears
+zone hand 3 Forest
+left 2
+alive 1
+
+=== Ghost-Spider, Gwen Stacy: dead in response she counts all who still attack and hurts the one she attacked
+players 4
+bf 0 Ghost-Spider, Gwen Stacy; Grizzly Bears; Memnite
+bf 3 Swamp*3
+hand 3 Murder
+do
+until Att
+attack Ghost-Spider, Gwen Stacy>2; Grizzly Bears>1; Memnite>3
+pass
+pass
+pass
+cast Murder > Ghost-Spider, Gwen Stacy
+settle
+life 1 20
+life 2 18
+life 3 20
+
+=== Summon: Shiva: chapter three counts what is still tapped of every opponent
+players 4
+bf 0 Island*5; Memnite !t
+bf 1 Hill Giant
+bf 2 Grizzly Bears
+hand 0 Summon: Shiva
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Summon: Shiva
+settle
+target Grizzly Bears
+settle
+until 3.Main1
+tapped Grizzly Bears
+on Grizzly Bears stun 0
+until 5.Main1
+target Hill Giant
+settle
+until 9.Main1
+size hand 0 2
+untapped Grizzly Bears
+tapped Hill Giant
+settle
+size hand 0 3
+zone gy 0 Summon: Shiva
+
+=== Verity Circle: an attacker draws nothing, another opponent's mana creature does
+players 4
+bf 0 Verity Circle; Llanowar Elves
+bf 1 Grizzly Bears
+bf 2 Llanowar Elves
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+mana Llanowar Elves
+stack 0
+until 2.Att
+attack Grizzly Bears>2
+stack 0
+pass
+mana Llanowar Elves
+pass
+settle
+ask yes-no 0
+y
+settle
+size hand 0 1
+
+=== Reality Smasher: stolen it asks its owner too for a card, and one without cards is countered
+players 4
+bf 0 Reality Smasher; Mountain
+bf 1 Control Magic !a0.0
+bf 2 Mountain
+hand 0 Shock; Forest
+hand 2 Shock
+do
+cast Shock > Reality Smasher
+settle
+y
+settle
+damaged Reality Smasher 2
+size hand 0 0
+pass
+pass
+cast Shock > Reality Smasher
+settle
+refuse y
+n
+settle
+damaged Reality Smasher 2
+zone gy 2 Shock
+
+=== Emberwilde Captain: one trigger for a player's attack on the monarch, and when the monarch leaves the active player takes the crown
+players 4
+bf 0 Mountain*4
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Memnite; Ornithopter
+hand 0 Emberwilde Captain
+hand 1 Forest*2
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Emberwilde Captain
+settle
+until 2.Att
+attack Grizzly Bears>0; Hill Giant>0
+settle
+life 1 17
+until 2.Main2
+life 0 15
+until 3.Att
+size hand 1 4
+attack Memnite>0
+stack 0
+life 2 20
+concede 1
+until 4.Upkeep
+size hand 2 2
+
+=== Emberwilde Captain: who attacks another than the monarch is left alone
+players 4
+bf 0 Mountain*4
+bf 1 Grizzly Bears
+hand 0 Emberwilde Captain
+hand 1 Forest*2
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Emberwilde Captain
+settle
+until 2.Att
+attack Grizzly Bears>2
+stack 0
+until 2.Main2
+life 1 20
+life 2 18
+
+=== Life of the Party: every opponent's copy is goaded by its maker and stays so turn after turn
+players 4
+bf 0 Mountain*4
+bf 1 Grizzly Bears
+hand 0 Life of the Party
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Life of the Party
+settle
+count 0 Life of the Party 1
+count 1 Life of the Party 1
+count 2 Life of the Party 1
+count 3 Life of the Party 1
+until 2.Att
+refuse attack -
+refuse attack Life of the Party>0
+attack Life of the Party>3
+settle
+pt Life of the Party@1 2/1
+until 2.Main2
+life 3 18
+until 6.Att
+refuse attack -
+refuse attack Life of the Party>0
+attack Life of the Party>2
+
+=== Stonybrook Banneret: only the defending player with an Island cannot block it
+players 4
+bf 0 Stonybrook Banneret*2
+bf 1 Island; Grizzly Bears
+bf 2 Forest; Hill Giant
+do
+until Att
+attack Stonybrook Banneret~1>1; Stonybrook Banneret>2
+until Blk
+ask declare-blockers 2
+block Hill Giant>Stonybrook Banneret
+until Main2
+count 0 Stonybrook Banneret 1
+life 1 19
+life 2 20
+
+=== Mob Verdict: each votes for another, an opponent is hurt by its votes and the caster's votes are cards
+players 4
+bf 0 Mountain*4
+bf 1 Hill Giant; Gigantosaurus
+bf 2 Memnite
+hand 0 Mob Verdict
+lib 0 Forest*9
+do
+cast Mob Verdict
+settle
+ask choose-option 0
+opt SecretPlayer(PlayerId(1))
+ask choose-option 1
+opt SecretPlayer(PlayerId(0))
+ask choose-option 2
+opt SecretPlayer(PlayerId(1))
+ask choose-option 3
+opt SecretPlayer(PlayerId(0))
+settle
+life 0 20
+life 1 16
+life 2 20
+life 3 20
+count 1 Hill Giant 0
+damaged Gigantosaurus 4
+count 2 Memnite 1
+size hand 0 2
+
+=== Heroes' Hangout: the chosen card stays playable past three opponents' turns to the end of the next own one
+players 4
+bf 0 Mountain; Forest; Memnite
+hand 0 Heroes' Hangout
+lib 0 Giant Growth; Shock; Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Heroes' Hangout
+mode 0
+settle
+cards Giant Growth
+settle
+until 5.End
+can Giant Growth
+cannot Shock
+until 6.Upkeep
+pass
+pass
+pass
+ask priority 0
+cannot Giant Growth
+
+=== Blitzball: a legendary creature that hit its controller and a nonlegendary one that hit an opponent are no goal
+players 4
+bf 0 Blitzball
+bf 1 Isamaru, Hound of Konda; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 2.Att
+attack Isamaru, Hound of Konda>0; Grizzly Bears>2
+until 2.Main2
+pass
+pass
+pass
+ask priority 0
+cannot act Blitzball
+
+=== Gollum, Obsessed Stalker: whoever any Gollum hit this game pays for the life gained, others do not
+players 4
+bf 0 Gollum, Obsessed Stalker; Plains*2
+bf 2 Gollum, Obsessed Stalker
+hand 0 Revitalize
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 1.Att
+attack Gollum, Obsessed Stalker>1
+until 3.Att
+attack Gollum, Obsessed Stalker>3
+until 5.Main1
+cast Revitalize
+settle
+until 6.Upkeep
+life 0 23
+life 1 16
+life 2 20
+life 3 16
+
+=== Soul Enervation: an opponent empties two graveyards, only its controller's counts and once
+players 4
+bf 0 Soul Enervation
+bf 1 Bojuka Bog !t
+bf 2 Tormod's Crypt
+bf 3 Tormod's Crypt
+gy 0 Grizzly Bears; Hill Giant
+gy 1 Grizzly Bears
+do
+pass
+pass
+act Tormod's Crypt > p1
+settle
+life 0 20
+pass
+pass
+pass
+act Tormod's Crypt > p0
+settle
+life 0 21
+life 1 19
+life 2 19
+life 3 19
+
+=== Death Kiss: it doubles who attacks another opponent, not who attacks its controller, and goads over each opponent
+players 4
+bf 0 Death Kiss; Mountain*5
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Runeclaw Bear
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+act Death Kiss
+num 2
+settle
+target Grizzly Bears; Runeclaw Bear
+settle
+pt Death Kiss 7/7
+until 2.Att
+refuse attack Hill Giant>0
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2; Hill Giant>0
+settle
+pt Grizzly Bears 4/2
+pt Hill Giant 3/3
+until 3.Att
+refuse attack -
+refuse attack Runeclaw Bear>0
+attack Runeclaw Bear>1
+settle
+pt Runeclaw Bear 4/2
+
+=== Vraska the Unseen: until her controller's next turn each opponent's hitter in turn is destroyed
+players 4
+bf 0 Vraska the Unseen !l5
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+act Vraska the Unseen#0
+settle
+until 2.Att
+attack Grizzly Bears>Vraska the Unseen
+until 2.Main2
+count 1 Grizzly Bears 0
+on Vraska the Unseen loyalty 4
+until 3.Att
+attack Hill Giant>Vraska the Unseen
+until 3.Main2
+count 2 Hill Giant 0
+on Vraska the Unseen loyalty 1
+
+=== Earth Rumble: the earthbent land fights one opponent's creature, dies and returns tapped
+players 4
+bf 0 Forest*4; Mountain
+bf 1 Memnite
+bf 2 Hill Giant
+hand 0 Earth Rumble
+do
+cast Earth Rumble > Mountain
+settle
+target Mountain | Hill Giant
+settle
+damaged Hill Giant 2
+tapped Mountain
+isnt Mountain Creature
+count 1 Memnite 1
+
+=== Eye of Nidhogg: the goaded Dragon may not go for the Aura's controller and its death gives the Aura to the owner's hand
+players 4
+bf 0 Eye of Nidhogg !a1.0
+bf 1 Grizzly Bears
+bf 2 Swamp*3
+hand 2 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+pt Grizzly Bears 4/2
+is Grizzly Bears Dragon
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>3
+pass
+cast Murder > Grizzly Bears
+settle
+zone hand 0 Eye of Nidhogg
+zone gy 1 Grizzly Bears
+
+=== Chaos Defiler: its controller chooses a permanent of each opponent who has one, hexproof or not, and one is destroyed
+players 4
+bf 0 Swamp*4; Mountain
+bf 1 Grizzly Bears; Memnite
+bf 2 Forest
+bf 3 Slippery Bogle; Ornithopter
+hand 0 Chaos Defiler
+do
+cast Chaos Defiler
+settle
+ask choose-cards 0
+cards Grizzly Bears
+ask choose-cards 0
+cards Slippery Bogle
+settle
+count 1 Grizzly Bears 1
+count 3 Slippery Bogle 0
+count 1 Memnite 1
+count 2 Forest 1
+count 3 Ornithopter 1
+
+=== Winter, Misanthropic Guide: each opponent's hand shrinks by the card types of its controller's graveyard until Winter's controller is gone
+players 4
+bf 0 Winter, Misanthropic Guide
+gy 0 Forest; Shock; Divination; Memnite
+hand 0 Forest*7
+hand 1 Forest*6
+hand 2 Forest*6
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 2.Upkeep
+size hand 0 7
+until 3.Upkeep
+size hand 1 2
+concede 0
+until 4.Upkeep
+size hand 2 7
+
+=== Arterial Alchemy: a Blood for each opponent still there, another player's Blood is no Equipment
+players 4
+bf 0 Mountain*5; Grizzly Bears
+bf 1 Mountain*2
+hand 0 Arterial Alchemy
+hand 1 Sanguine Statuette
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Arterial Alchemy
+resolve
+concede 3
+settle
+count 0 Blood 2
+is Blood~1 Equipment
+act Blood > Grizzly Bears
+settle
+pt Grizzly Bears 4/2
+until 2.Main1
+cast Sanguine Statuette
+settle
+isnt Blood@1 Equipment
+is Blood@0~1 Equipment
+
+=== Spawnsire of Ulamog: it attacks a planeswalker and that one's controller sacrifices
+players 4
+bf 0 Spawnsire of Ulamog
+bf 1 Forest; Teferi, Hero of Dominaria !l4
+bf 2 Forest
+do
+until Att
+attack Spawnsire of Ulamog>Teferi, Hero of Dominaria
+settle
+ask choose-cards 1
+cards Forest
+settle
+count 1 Forest 0
+count 2 Forest 1
+until Main2
+count 1 Teferi, Hero of Dominaria 0
+
+=== Strixhaven Stadium: two players hit, the one whose hit makes the tenth point is out, the other is not
+players 4
+bf 0 Strixhaven Stadium !kpoint=8; Grizzly Bears; Memnite
+do
+until Att
+attack Grizzly Bears>1; Memnite>2
+until Dmg
+ask order-triggers 0
+order 0,1
+settle
+on Strixhaven Stadium point 0
+alive 3
+left 1
+alive 2
+
+=== Mirrorshell Crab: stolen, its ward is paid by its owner and by any opponent for the own spell
+players 4
+bf 0 Mirrorshell Crab; Mountain*4
+bf 1 Control Magic !a0.0
+bf 2 Mountain
+hand 0 Shock
+hand 2 Shock
+do
+cast Shock > Mirrorshell Crab
+settle
+ask yes-no 0
+y
+settle
+damaged Mirrorshell Crab 2
+taps 0 4
+pass
+pass
+cast Shock > Mirrorshell Crab
+settle
+refuse y
+n
+settle
+damaged Mirrorshell Crab 2
+zone gy 2 Shock
+
+=== Mirrorshell Crab: channelled, the spell's controller is asked, not its target
+players 4
+at 3 2 Main1
+bf 0 Island*3
+bf 2 Mountain*4
+bf 3 Mountain*4
+hand 0 Mirrorshell Crab
+hand 2 Shock
+do
+cast Shock > p3
+pass
+pass
+act hand:Mirrorshell Crab > stack:Shock
+settle
+ask yes-no 2
+n
+settle
+life 3 20
+zone gy 2 Shock
+
+=== The Long Reach of Night: one discards, one without cards sacrifices, one without creatures may keep the card
+players 4
+bf 0 Swamp*4
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 The Long Reach of Night // Animus of Night's Reach
+hand 1 Shock; Forest
+hand 3 Shock
+do
+cast The Long Reach of Night
+settle
+ask yes-no 1
+y
+cards Shock
+size hand 1 2
+ask yes-no 2
+refuse y
+n
+ask yes-no 3
+n
+settle
+ask priority 0
+zone gy 1 Shock
+count 1 Grizzly Bears 1
+zone gy 2 Hill Giant
+zone hand 3 Shock
+
+=== The Long Reach of Night: the Animus counts the graveyard of the player it attacks
+players 4
+at 5 0 Upkeep
+bf 0 The Long Reach of Night // Animus of Night's Reach !klore=2
+gy 1 Grizzly Bears*3
+gy 2 Hill Giant*2; Forest
+gy 3 Hill Giant*4
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 5.Main1
+settle
+until 9.Att
+attack Animus of Night's Reach>2
+settle
+pt Animus of Night's Reach 2/4
+
+=== Momentum Breaker: who can't sacrifice discards, by lack of a creature or by Sigarda, and who has nothing gives nothing
+players 4
+bf 0 Swamp*4
+bf 1 Grizzly Bears; Memnite
+bf 3 Sigarda, Host of Herons
+hand 0 Momentum Breaker
+hand 1 Forest
+hand 3 Shock; Opt
+do
+cast Momentum Breaker
+settle
+ask choose-cards 1
+cards Memnite
+settle
+ask choose-cards 3
+cards Opt
+settle
+count 1 Memnite 0
+count 1 Grizzly Bears 1
+size hand 1 1
+size hand 2 0
+zone gy 3 Opt
+count 3 Sigarda, Host of Herons 1
+act Momentum Breaker
+settle
+life 0 21
+
+=== Teferi, Hero of Dominaria: a stolen creature goes third into its owner's library
+players 4
+bf 0 Teferi, Hero of Dominaria !l4
+bf 1 Control Magic !a2.0
+bf 2 Hill Giant; Island*3
+hand 2 Divination
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+act Teferi, Hero of Dominaria#1 > Hill Giant
+settle
+size lib 2 13
+size lib 1 12
+until 3.Main1
+zone hand 2 Divination; Forest
+cast Divination
+settle
+zone hand 2 Hill Giant; Forest*2
+
+=== Teferi, Hero of Dominaria: the emblem reaches every opponent's permanent but no hexproof one nor its owner's own
+players 4
+bf 0 Teferi, Hero of Dominaria !l8; Island
+bf 1 Slippery Bogle
+bf 2 Forest
+hand 0 Reach Through Mists
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+act Teferi, Hero of Dominaria#2
+settle
+cast Reach Through Mists
+settle
+ask choose-targets 0
+refuse target Island
+refuse target Slippery Bogle
+target Forest
+settle
+zone exile Forest
+
+=== North Pole Patrol: in the turn of one opponent another one's creature is tapped, never an own one
+players 4
+bf 0 North Pole Patrol; Island*3; Memnite
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 2.Upkeep
+pass
+pass
+pass
+act North Pole Patrol#1
+refuse target Memnite
+target Hill Giant
+settle
+tapped Hill Giant
+untapped Grizzly Bears
+
+=== Opportunistic Dragon: stolen it still holds the Human for its first controller, and that one's leaving gives it back
+players 4
+bf 0 Mountain*4
+bf 1 Champion of the Parish; Island*4
+hand 0 Opportunistic Dragon
+hand 1 Control Magic
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Opportunistic Dragon
+settle
+target Champion of the Parish
+settle
+count 0 Champion of the Parish 1
+until 2.Main1
+cast Control Magic > Opportunistic Dragon
+settle
+count 1 Opportunistic Dragon 1
+count 0 Champion of the Parish 1
+concede 0
+count 1 Champion of the Parish 1
+count 1 Opportunistic Dragon 0
+zone gy 1 Control Magic
+
+=== Scouting Hawk: one opponent with more lands is enough
+players 4
+bf 0 Plains*2; Mountain
+bf 1 Forest
+bf 3 Forest*4
+hand 0 Scouting Hawk
+lib 0 Forest; Plains; Forest
+do
+cast Scouting Hawk
+settle
+cards Plains
+settle
+count 0 Plains 3
+
+=== Scouting Hawk: the one opponent with more lands left before it resolves
+players 4
+bf 0 Plains*3
+bf 1 Forest
+bf 3 Forest*4
+hand 0 Scouting Hawk
+lib 0 Forest; Plains; Forest
+do
+cast Scouting Hawk
+resolve
+stack 1
+concede 3
+settle
+ask priority 0
+size lib 0 3
+count 0 Plains 3
+
+=== Advanced Reconstruction: a card out of its controller's graveyard burns each opponent, out of another's nobody
+players 4
+bf 0 Advanced Reconstruction; Mountain*2
+bf 2 Tormod's Crypt
+gy 1 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+act Advanced Reconstruction
+settle
+pass
+pass
+act Tormod's Crypt > p1
+settle
+life 1 20
+until 5.Main1
+settle
+life 0 20
+life 1 18
+life 2 18
+life 3 18
+zone exile Forest; Shock
+land exile:Forest
+
+=== Wick, the Whorled Mind: a Snail of another player is none of his, and the sacrificed one's power is taken from each
+players 4
+bf 0 Wick, the Whorled Mind; Swamp*3; Island; Mountain
+bf 1 Woodland Changeling
+hand 0 Typhoid Rats*2
+lib 0 Forest*9
+do
+cast Typhoid Rats
+settle
+count 0 Snail 1
+on Woodland Changeling PlusOnePlusOne 0
+cast Typhoid Rats
+settle
+pt Snail 2/2
+act Wick, the Whorled Mind
+settle
+life 0 20
+life 1 18
+life 2 18
+life 3 18
+size hand 0 2
+
+=== Cavalier of Flame: dead under a thief it counts the thief's lands and burns the thief's opponents and their planeswalkers
+players 4
+bf 0 Cavalier of Flame; Vraska the Unseen !l5; Swamp*3
+bf 1 Control Magic !a0.0; Teferi, Hero of Dominaria !l4
+gy 0 Forest*4
+gy 1 Forest*2; Shock
+hand 0 Murder
+do
+cast Murder > Cavalier of Flame
+settle
+life 0 18
+life 1 20
+life 2 18
+life 3 18
+on Vraska the Unseen loyalty 3
+on Teferi, Hero of Dominaria loyalty 4
+count 0 Forest 0
+
+=== Ringwraiths: a legendary creature's controller loses the life, not its owner, though it dies
+players 4
+bf 0 Swamp*6
+bf 1 Control Magic !a2.0
+bf 2 Isamaru, Hound of Konda
+hand 0 Ringwraiths
+do
+cast Ringwraiths
+settle
+target Isamaru, Hound of Konda
+settle
+life 0 20
+life 1 17
+life 2 20
+zone gy 2 Isamaru, Hound of Konda
+
+=== Amphin Mutineer: a token against each opponent, and the controller of what is exiled gets the Warrior
+players 4
+bf 0 Island*6
+bf 1 Grizzly Bears
+bf 2 Control Magic !a3.0
+bf 3 Hill Giant
+gy 0 Amphin Mutineer
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+act gy:Amphin Mutineer
+settle
+target Grizzly Bears
+target Hill Giant
+target -
+settle
+count 0 Amphin Mutineer 3
+count 1 Salamander Warrior 1
+count 2 Salamander Warrior 1
+count 3 Salamander Warrior 0
+until Att
+refuse attack Amphin Mutineer~1>1; Amphin Mutineer~2>1; Amphin Mutineer~3>1
+refuse attack -
+until Main2
+life 1 17
+life 2 17
+life 3 17
+until 2.Upkeep
+count 0 Amphin Mutineer 0
+
+=== Mornsong Aria: each in its own draw step pays and searches, and one who leaves in it is passed over
+players 4
+at 1 0 Main1
+bf 0 Mornsong Aria
+lib 0 Forest*9
+lib 1 Forest*5; Shock
+lib 2 Forest*9
+lib 3 Forest*5; Opt
+do
+until 2.Draw
+settle
+ask choose-cards 1
+cards Shock
+settle
+life 1 17
+life 0 20
+zone hand 1 Shock
+until 3.Draw
+concede 2
+until 4.Draw
+settle
+ask choose-cards 3
+cards Opt
+settle
+zone hand 3 Opt
+life 3 17
+life 0 20
+
+=== Territorial Hellkite: with one opponent left whom it attacked last time it is tapped
+players 3
+bf 0 Territorial Hellkite
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+until 1.Begin
+settle
+until 1.Main2
+life 1 20
+life 2 14
+until 4.Begin
+settle
+until 4.Att
+refuse attack -
+refuse attack Territorial Hellkite>2
+attack Territorial Hellkite>1
+until 4.Main2
+life 1 14
+concede 2
+until 6.Begin
+turn 6 0
+untapped Territorial Hellkite
+settle
+tapped Territorial Hellkite
+until 6.Main2
+life 1 14
+
+=== Blitzball: an opponent's legendary creature hit another opponent who lives
+players 4
+bf 0 Blitzball
+bf 1 Isamaru, Hound of Konda; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 2.Att
+attack Isamaru, Hound of Konda>2
+until 2.Main2
+pass
+pass
+pass
+ask priority 0
+act Blitzball
+settle
+size hand 0 2
+
+=== Secret of Bloodbending: paid in full the whole next turn of the opponent is the caster's
+players 4
+bf 0 Island*14
+bf 2 Grizzly Bears; Mountain
+hand 0 Secret of Bloodbending
+hand 2 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Secret of Bloodbending
+costs 0
+target p2
+settle
+until 2.Main1
+ask priority 1
+until 3.Upkeep
+ask priority 0
+until 3.Main1
+ask priority 0
+cast Shock > Grizzly Bears
+settle
+count 2 Grizzly Bears 0
+until 4.Upkeep
+ask priority 3
+
+=== Bloodsoaked Insight: the life lost by an opponent who is gone for it still cheapens the spell
+players 4
+life 1 2
+bf 0 Mountain*6
+hand 0 Shock; Bloodsoaked Insight // Sanguine Morass
+lib 3 Forest*9
+do
+cast Shock > p1
+settle
+left 1
+cast Bloodsoaked Insight > p3
+settle
+size exile 3
+
+=== Biting-Palm Ninja: when its counter goes, that player's hand is looked at
+players 4
+bf 0 Biting-Palm Ninja !kmenace=1
+hand 1 Shock; Forest
+hand 2 Opt
+do
+until Att
+attack Biting-Palm Ninja>1
+until Dmg
+settle
+y
+settle
+zone exile Shock
+
+=== Halana, Kessig Ranger: the creature that entered deals the damage
+players 4
+bf 0 Halana, Kessig Ranger; Forest*9
+bf 2 Hill Giant
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+y
+settle
+target Hill Giant
+settle
+damaged Hill Giant 2
+
+=== Life of the Party: its maker gone, the copies still have to attack and may go for anyone left
+players 4
+bf 0 Mountain*4
+hand 0 Life of the Party
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Life of the Party
+settle
+concede 0
+until 2.Att
+refuse attack -
+attack Life of the Party>2
+until 3.Att
+refuse attack -
+attack Life of the Party>1
+
+=== Death Kiss: the goad of one who left ends as that player's turn would have begun
+players 4
+bf 0 Death Kiss; Mountain*5
+bf 1 Grizzly Bears
+bf 2 Runeclaw Bear
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+act Death Kiss
+num 2
+settle
+target Grizzly Bears; Runeclaw Bear
+settle
+until 2.Att
+refuse attack -
+attack Grizzly Bears>2
+until 2.Main2
+concede 0
+until 3.Att
+refuse attack -
+attack Runeclaw Bear>3
+until 5.Att
+turn 5 1
+attack -
+
+=== Emberwilde Captain: the monarch leaves in the own turn and the next player in turn order is crowned
+players 4
+bf 0 Mountain*4
+hand 0 Emberwilde Captain
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Emberwilde Captain
+settle
+concede 0
+until 3.Upkeep
+size hand 1 2
+size hand 2 0
+size hand 3 0
+
+=== Battle at the Helvault: an exiled card of one who left is gone, the others' come back with the sacrifice after Avacyn
+players 4
+bf 0 Plains*6
+bf 1 Grizzly Bears
+bf 2 Hill Giant; Memnite
+hand 0 Battle at the Helvault
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Battle at the Helvault
+resolve
+target Grizzly Bears; Hill Giant
+settle
+size exile 2
+concede 1
+size exile 1
+until 4.Main1
+turn 4 0
+target Memnite
+settle
+size exile 2
+until 7.Main1
+settle
+count 0 Avacyn 1
+size exile 0
+count 2 Hill Giant 1
+count 2 Memnite 1
+
+=== Chaos Defiler: dead under a thief it asks the thief, for the thief's opponents
+players 3
+bf 0 Chaos Defiler; Swamp*3; Sol Ring
+bf 1 Control Magic !a0.0; Memnite
+hand 0 Murder
+do
+cast Murder > Chaos Defiler
+settle
+ask priority 0
+count 0 Sol Ring 0
+count 1 Memnite 1
+
+=== Vraska the Unseen: her watch is over as her controller's next turn begins
+players 4
+bf 0 Vraska the Unseen !l5
+bf 1 Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+act Vraska the Unseen#0
+settle
+until 6.Att
+attack Grizzly Bears>Vraska the Unseen
+until 6.Main2
+count 1 Grizzly Bears 1
+on Vraska the Unseen loyalty 4
+
+=== Amphin Mutineer: an opponent who left before the encore resolves gets no token
+players 4
+bf 0 Island*6
+bf 1 Grizzly Bears
+gy 0 Amphin Mutineer
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+act gy:Amphin Mutineer
+concede 2
+settle
+target -
+target -
+settle
+count 0 Amphin Mutineer 2
+until Main2
+life 1 17
+life 3 17
+
+=== Spawnsire of Ulamog: the attacked player gone, no one else sacrifices
+players 4
+bf 0 Spawnsire of Ulamog
+bf 1 Forest
+bf 2 Forest
+do
+until Att
+attack Spawnsire of Ulamog>2
+concede 2
+settle
+ask priority 0
+count 1 Forest 1
+
+=== Ghost-Spider, Gwen Stacy: attacking a planeswalker she hurts its controller
+players 4
+bf 0 Ghost-Spider, Gwen Stacy; Memnite
+bf 2 Teferi, Hero of Dominaria !l4
+do
+until Att
+attack Ghost-Spider, Gwen Stacy>Teferi, Hero of Dominaria; Memnite>1
+settle
+life 1 20
+life 2 18
+life 3 20
+on Teferi, Hero of Dominaria loyalty 4
+
+=== The Long Reach of Night: the Animus at a planeswalker counts the graveyard of its controller
+players 4
+at 5 0 Upkeep
+bf 0 The Long Reach of Night // Animus of Night's Reach !klore=2
+bf 2 Teferi, Hero of Dominaria !l7
+gy 1 Grizzly Bears*3
+gy 2 Hill Giant*2; Forest
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 5.Main1
+settle
+until 9.Att
+attack Animus of Night's Reach>Teferi, Hero of Dominaria
+settle
+pt Animus of Night's Reach 2/4
+
+=== Stonybrook Banneret: at a planeswalker its controller is the defending player
+players 4
+bf 0 Stonybrook Banneret
+bf 1 Island; Grizzly Bears; Teferi, Hero of Dominaria !l4
+bf 2 Forest
+do
+until Att
+attack Stonybrook Banneret>Teferi, Hero of Dominaria
+until Main2
+on Teferi, Hero of Dominaria loyalty 3
+
+=== Secret of Bloodbending: paid in full, the caster leaves in the middle of the turn and the player has it back
+players 4
+bf 0 Island*14
+bf 2 Grizzly Bears
+hand 0 Secret of Bloodbending
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+cast Secret of Bloodbending
+costs 0
+target p2
+settle
+until 3.Main1
+ask priority 0
+concede 0
+ask priority 2
+until 3.Att
+ask declare-attackers 2
+
+=== Mocking Doppelganger: stolen it goads for the thief
+players 4
+at 3 2 Main1
+bf 0 Grizzly Bears; Island*4
+bf 1 Hill Giant
+bf 2 Grizzly Bears; Island*4
+hand 0 Mocking Doppelganger
+hand 2 Control Magic
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+pass
+pass
+cast Mocking Doppelganger
+settle
+cards Grizzly Bears@2
+settle
+until 3.Main2
+cast Control Magic > Grizzly Bears@0~2
+settle
+count 2 Grizzly Bears 2
+until 5.Att
+refuse attack -
+refuse attack Grizzly Bears>2
+attack Grizzly Bears>3
+
+=== Mob Verdict: one who left does not vote and can't be voted for
+players 4
+bf 0 Mountain*4
+hand 0 Mob Verdict
+lib 0 Forest*9
+do
+cast Mob Verdict
+concede 3
+settle
+refuse opt SecretPlayer(PlayerId(3))
+opt SecretPlayer(PlayerId(2))
+ask choose-option 1
+opt SecretPlayer(PlayerId(2))
+ask choose-option 2
+opt SecretPlayer(PlayerId(1))
+settle
+life 1 18
+life 2 16
+size hand 0 0
+
+=== Gollum, Obsessed Stalker: the one it hit has left and nobody pays in that place
+players 4
+bf 0 Gollum, Obsessed Stalker; Plains*2
+hand 0 Revitalize
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 1.Att
+attack Gollum, Obsessed Stalker>1
+until 2.Main1
+concede 1
+until 5.Main1
+turn 5 0
+cast Revitalize
+settle
+until 6.Upkeep
+life 0 23
+life 2 20
+life 3 20
+
+=== Strixhaven Stadium: two creatures that hit the same player are two points, and a hit on its controller takes one
+players 4
+bf 0 Strixhaven Stadium !kpoint=8; Grizzly Bears; Memnite
+bf 1 Hill Giant
+bf 2 Runeclaw Bear
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until Att
+attack Grizzly Bears>3
+until Main2
+on Strixhaven Stadium point 9
+until 2.Att
+attack Hill Giant>0
+until 2.Main2
+on Strixhaven Stadium point 8
+until 3.Att
+attack Runeclaw Bear>1
+until 3.Main2
+on Strixhaven Stadium point 8
+
+=== Momentum Breaker: the one asked second left before it resolves
+players 4
+bf 0 Swamp*4
+bf 1 Grizzly Bears
+bf 2 Hill Giant; Memnite
+bf 3 Ornithopter; Sol Ring
+hand 0 Momentum Breaker
+do
+cast Momentum Breaker
+resolve
+concede 2
+settle
+count 1 Grizzly Bears 0
+count 3 Ornithopter 0
+count 3 Sol Ring 1
+
+=== Press the Enemy: an opponent's spell goes back to its owner and the free spell is bound by its value
+players 4
+bf 0 Island*4
+bf 1 Mountain
+hand 0 Press the Enemy; Shock; Divination
+hand 1 Shock
+do
+pass
+cast Shock > p2
+pass
+pass
+pass
+cast Press the Enemy > stack:Shock
+settle
+y
+refuse cards Divination
+settle
+target p1
+settle
+life 1 18
+life 2 20
+zone hand 1 Shock
+zone hand 0 Divination
+
+=== Kitt Kanto, Mayhem Diva: in an opponent's combat a creature of that player is goaded and may not go for Kitt's controller
+players 4
+bf 0 Kitt Kanto, Mayhem Diva; Memnite*2
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 1.Begin
+settle
+n
+settle
+until 2.Begin
+settle
+ask yes-no 0
+y
+cards Memnite; Memnite
+settle
+ask choose-targets 0
+refuse target Hill Giant
+target Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>3
+until 2.Main2
+life 3 16
+
+=== Blitzball: an opponent's legendary creature hit another opponent, who is out of the game for it
+players 4
+life 2 2
+bf 0 Blitzball
+bf 1 Isamaru, Hound of Konda; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 2.Att
+attack Isamaru, Hound of Konda>2
+until 2.Main2
+left 2
+pass
+pass
+ask priority 0
+act Blitzball
+settle
+size hand 0 2
+
+=== Kitt Kanto, Mayhem Diva: in the own combat an own creature is goaded
+players 4
+bf 0 Kitt Kanto, Mayhem Diva; Memnite*2; Hill Giant
+bf 1 Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until Begin
+settle
+y
+cards Memnite; Memnite
+settle
+ask choose-targets 0
+target Hill Giant
+settle
+pt Hill Giant 5/5
+
+=== The Rise of Sozin: the Fire Lord's mana raises creature cards of that player's graveyard
+players 4
+bf 0 The Rise of Sozin // Fire Lord Sozin !klore=2; Swamp*5
+gy 1 Grizzly Bears
+gy 2 Hill Giant
+at 5 0 Upkeep
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until 5.Main1
+settle
+until 9.Att
+attack Fire Lord Sozin>1
+until 9.Dmg
+settle
+y
+num 2
+settle
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Lost Monarch of Ifnir: the player a Zombie hit is out of the game for it
+players 4
+life 2 2
+bf 0 Lost Monarch of Ifnir; Gravecrawler
+gy 0 Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+lib 3 Forest*12
+do
+until Att
+attack Gravecrawler>2
+until Main2
+left 2
+settle
+size lib 0 9

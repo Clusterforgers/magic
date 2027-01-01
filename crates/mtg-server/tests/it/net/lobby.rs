@@ -120,6 +120,21 @@ pub async fn join_code(addr: SocketAddr, code: &str, name: Option<&str>) -> Repl
     call(addr, "POST", "/api/join", Some(&body.to_string()), &[]).await
 }
 
+/// `POST /api/join/look` with a code.
+pub async fn look(addr: SocketAddr, code: &str) -> Reply {
+    let body = json!({ "code": code }).to_string();
+    call(addr, "POST", "/api/join/look", Some(&body), &[]).await
+}
+
+/// `PUT /api/games/{game}/seats/{seat}/bot` with a built-in deck, presenting `token`.
+pub async fn fill_with_bot(addr: SocketAddr, game: &str, seat: &str, token: &str) -> Reply {
+    let path = format!("/api/games/{game}/seats/{seat}/bot");
+    let body = json!({ "deck": "mono-red" }).to_string();
+    let authorization = bearer(token);
+    let headers = [("Authorization", authorization.as_str())];
+    call(addr, "PUT", &path, Some(&body), &headers).await
+}
+
 /// The `Authorization` header value that presents a seat token.
 pub fn bearer(token: &str) -> String {
     format!("Bearer {token}")

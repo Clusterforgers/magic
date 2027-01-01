@@ -185,6 +185,14 @@ impl<'a> Questions<'a> {
         }
     }
 
+    /// Whether the next answer held is a choice of option.
+    pub(crate) fn holds_option(&self) -> bool {
+        matches!(
+            self.answers.as_slice().first(),
+            Some((_, Choice::Option(_)))
+        )
+    }
+
     /// The index of the option `player` chooses; one option is taken without asking.
     pub(crate) fn w9b_option(
         &mut self,

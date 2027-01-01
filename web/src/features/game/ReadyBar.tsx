@@ -12,10 +12,18 @@ interface ReadyBarProps extends ReadyFacts {
   children?: ReactNode
 }
 
-/** Brings the deck chooser to the top of the window and moves the focus to its heading, which opens no keyboard. */
+/** Below this height the heading and the filters fill what the bar leaves, and no deck would be in sight. */
+const LOW_PX = 500
+
+/**
+ * Brings the deck chooser to the top of the window, in a low one its list, and moves the focus to its heading, which
+ * opens no keyboard.
+ */
 function showDecks(): void {
   const title = document.getElementById('deck-title')
-  title?.scrollIntoView({ block: 'start' })
+  const list =
+    window.innerHeight < LOW_PX ? document.querySelector('[data-slot="deck-chooser"] [role="listbox"]') : null
+  ;(list ?? title)?.scrollIntoView({ block: 'start' })
   title?.focus({ preventScroll: true })
 }
 

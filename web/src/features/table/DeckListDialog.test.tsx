@@ -101,6 +101,37 @@ describe('the deck list of a seat', () => {
     expect([...tokens].map((token) => token.textContent)).toEqual(['Goblin 1/1', 'Treasure'])
   })
 
+  it.each(LAYOUTS.flatMap(([name, viewport]) => [false, true].map((out) => [name, out, viewport] as const)))(
+    'warns of an empty library only while its player is in the game (%s, out: %s)',
+    (_, out, viewport) => {
+      const { container } = renderTable({
+        seats: 2,
+        options: { viewport },
+        state: (state) => ({
+          ...state,
+          deckLists: [OWN, PUBLIC],
+          view:
+            state.view === null
+              ? null
+              : {
+                  ...state.view,
+                  players: state.view.players.map((player) =>
+                    player.seat === 1
+                      ? { ...player, library: { ...player.library, count: 0 }, lost: out ? 'Conceded' : null }
+                      : player,
+                  ),
+                },
+        }),
+      })
+      const chips = libraryChips(container)
+      expect(chips.length).toBeGreaterThan(0)
+      for (const chip of chips) {
+        expect(/loses/.test(chip.getAttribute('aria-label') ?? '')).toBe(!out)
+        expect(chip.classList.contains('text-destructive')).toBe(!out)
+      }
+    },
+  )
+
   it.each(LAYOUTS)('shows a hidden deck’s command zone and its tokens alone (%s)', async (_, viewport) => {
     const { container, user } = table([OWN, HIDDEN], viewport)
     const chip = must(libraryChips(container).find((element) => element.tagName === 'BUTTON'))

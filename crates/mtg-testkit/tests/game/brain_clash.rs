@@ -178,8 +178,8 @@ fn numbers_decide_whether_a_swarm_goes(
 }
 
 /// The combat positions Normal passes with the rules `knobs` leaves on.
-fn passed(knobs: Knobs) -> Vec<&'static str> {
-    with_knobs(knobs, || {
+fn passed(knobs: &Knobs) -> Vec<&'static str> {
+    with_knobs(*knobs, || {
         cases()
             .into_iter()
             .filter(|case| case.theme == Theme::Combat)
@@ -204,18 +204,26 @@ fn passed(knobs: Knobs) -> Vec<&'static str> {
 #[case::evasion(85.0, &["send_the_unblockable", "protection_walks_past", "menace_past_the_lone_giant",
     "first_strike_attacks_the_small"])]
 fn a_rule_mends_its_positions_and_breaks_none(#[case] rule: f64, #[case] mended: &[&str]) {
-    let mut knobs = Knobs::TUNED;
+    // The model of who wins finds some of these aims without the rule.
+    let mut knobs = Knobs {
+        winner_aim: 0.0,
+        ..Knobs::TUNED
+    };
     knobs.sense = 79.0;
-    let before = passed(knobs);
+    let before = passed(&knobs);
     knobs.sense = Knobs::TUNED.sense;
     knobs.only = rule;
-    let after = passed(knobs);
+    let after = passed(&knobs);
     for name in mended {
         assert!(!before.contains(name), "{name} passes without the rule");
         assert!(after.contains(name), "{name} fails with it");
     }
     for name in &before {
         assert!(after.contains(name), "{name} is lost");
+    }
+    let shipped = passed(&Knobs::TUNED);
+    for name in mended {
+        assert!(shipped.contains(name), "{name} fails as Normal plays");
     }
 }
 
@@ -254,7 +262,7 @@ fn damage_past_every_count_is_still_blocked(
 }
 
 /// Whether Normal blocks every one of `n` attackers, each of whom kills.
-fn meets_all(n: usize, knobs: Knobs) -> bool {
+fn meets_all(n: usize, knobs: &Knobs) -> bool {
     let side = |name: &str, power: i32| -> Vec<PresetPermanent> {
         (0..n)
             .map(|_| ready(keyworded(name, power, 3, &[])))
@@ -276,7 +284,7 @@ fn meets_all(n: usize, knobs: Knobs) -> bool {
         let decision = driver.decision().unwrap().clone();
         if matches!(decision.kind, DecisionKind::DeclareBlockers(_)) {
             let mut bot = brain(Level::Normal, 1, pid(0), false);
-            let answer = with_knobs(knobs, || bot.choose(&decision, Some(driver.engine())));
+            let answer = with_knobs(*knobs, || bot.choose(&decision, Some(driver.engine())));
             let Answer::DeclareBlockers(blocks) = answer else {
                 panic!("{answer:?}");
             };
@@ -290,7 +298,7 @@ fn meets_all(n: usize, knobs: Knobs) -> bool {
 
 #[rstest]
 fn a_wide_attack_is_met_when_every_block_is_needed(#[values(2, 5, 7)] n: usize) {
-    assert!(meets_all(n, Knobs::TUNED));
+    assert!(meets_all(n, &Knobs::TUNED));
 }
 
 #[test]
@@ -298,5 +306,5 @@ fn the_budget_alone_does_not_meet_a_wide_attack() {
     let mut knobs = Knobs::TUNED;
     // Without rule 86, and without the arithmetic that needs no budget.
     knobs.sense = 72.0;
-    assert!(!meets_all(7, knobs));
+    assert!(!meets_all(7, &knobs));
 }

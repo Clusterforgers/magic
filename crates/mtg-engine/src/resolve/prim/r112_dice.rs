@@ -80,7 +80,8 @@ pub(super) fn run_reroll(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveErr
     let rerolled = rolls(cx.state(), player, *sides, count);
     let mut results = stored;
     let mut events = Vec::with_capacity(chosen.len() + 1);
-    for (at, result) in chosen.iter().zip(&rerolled) {
+    events.extend(rerolled.ignored_events(player));
+    for (at, result) in chosen.iter().zip(&rerolled.kept) {
         if let Some(old) = results.get_mut(*at) {
             *old = *result;
         }

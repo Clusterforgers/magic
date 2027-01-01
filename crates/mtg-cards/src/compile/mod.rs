@@ -786,7 +786,7 @@ fn r116_first_and_last(face: &PrintedFace) -> Option<String> {
 fn shorter_name(face: &PrintedFace) -> Option<String> {
     let name = face.name.as_str();
     let roman = |word: &str| !word.is_empty() && word.chars().all(|c| "IVXL".contains(c));
-    let short = [" of ", " and the "]
+    let short = [" of ", " and the ", " the "]
         .iter()
         .find_map(|cut| name.split_once(cut).map(|(short, _)| short))
         .or_else(|| {

@@ -141,7 +141,30 @@ fn fold_step_done(
     {
         return Ok(());
     }
-    step_done(resolving, position, bound, snapshots).map_err(invalid)
+    step_done(resolving, position, bound, snapshots).map_err(invalid)?;
+    for (name, _) in bound {
+        if let Some(asked) = name.strip_prefix(crate::resolve::EXCESS) {
+            let (kept, dealt) = excess_dealt(resolving, asked)
+                .ok_or_else(|| invalid(format!("`{name}` names no excess damage")))?;
+            resolving.lets.retain(|(old, _)| *old != kept);
+            resolving.lets.push((kept, dealt));
+        }
+    }
+    Ok(())
+}
+
+/// The name `asked` keeps and the excess damage dealt to its objects since the step began
+/// (`<entries before the step>:<objects, by commas>:<name>`).
+fn excess_dealt(resolving: &Resolving, asked: &str) -> Option<(String, i64)> {
+    let (before, rest) = asked.split_once(':')?;
+    let (to, name) = rest.split_once(':')?;
+    let to: Vec<&str> = to.split(',').collect();
+    let dealt = resolving.clexc_excess.iter().skip(before.parse().ok()?);
+    let dealt = dealt.filter(|(id, _)| to.contains(&id.0.to_string().as_str()));
+    Some((
+        name.to_owned(),
+        dealt.map(|(_, over)| i64::from(*over)).sum(),
+    ))
 }
 
 /// Folds a finished step into `resolving`: the next position, the names it bound and the objects it moved away; the
@@ -157,6 +180,10 @@ pub(crate) fn step_done(
         // A repeat frees the names its body bound before its next pass, so they may be bound again.
         if let Some(cleared) = name.strip_prefix(crate::resolve::CLEAR) {
             resolving.bindings.remove(cleared);
+            continue;
+        }
+        // What a resolution makes of the damage once it is dealt; a run inside another event keeps what was foreseen.
+        if name.starts_with(crate::resolve::EXCESS) {
             continue;
         }
         if let Some(kept) = name.strip_prefix(crate::resolve::LET) {

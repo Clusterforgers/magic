@@ -3,11 +3,13 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use mtg_cards::value::CounterKind;
 use mtg_core::ids::{ObjectId, PlayerId};
 use serde_json::Value;
 
 use super::shape::{self, Counts, Measure, Wear, Worn};
 use crate::decision::{Answer, Decision, DecisionKind, PriorityAction};
+use crate::engine::Log;
 use crate::events::Event;
 use crate::state::GameState;
 use crate::turn::Step;
@@ -60,6 +62,8 @@ pub(crate) struct Taken {
     pub answer: Answer,
     /// How it was given.
     pub how: How,
+    /// The attack it declares as a rule for the creatures of each name (`attack.rs`).
+    pub every: Option<Value>,
     /// It chose between equals (`equal.rs`), so another answer in its place is the same round of a loop.
     pub equal: bool,
 }
@@ -81,7 +85,10 @@ struct Board {
     counts: Counts,
     worn: Vec<Worn>,
     lives: Vec<(PlayerId, i64)>,
-    stack: Vec<String>,
+    poison: Vec<i64>,
+    /// How many spells and abilities are on the stack, and their names (`shape::stack_names`).
+    height: usize,
+    stack: Vec<(String, usize)>,
 }
 
 impl Board {
@@ -94,6 +101,12 @@ impl Board {
                 .iter()
                 .map(|player| (player.id, i64::from(player.life)))
                 .collect(),
+            poison: state
+                .players()
+                .iter()
+                .map(|player| i64::from(player.counters_of(&CounterKind::Poison)))
+                .collect(),
+            height: state.stack().len(),
             stack: shape::stack_names(state),
         }
     }
@@ -122,6 +135,11 @@ pub(crate) struct Found {
     pub key: u64,
     /// The life changes of one cycle.
     pub life: Vec<super::LoopLife>,
+    /// The cycles until the loss of life or the poison of each player has done all it can; none where it ends nothing,
+    /// for a player who stays in the game without life or with the poison that loses it.
+    pub ends_in: Option<u32>,
+    /// Every choice of the cycle names targets or orders triggers, so nobody can refuse the next one.
+    pub unrefused: bool,
     /// The log positions the last cycle spans.
     pub log: (usize, usize),
 }
@@ -129,15 +147,7 @@ pub(crate) struct Found {
 impl Found {
     /// Something runs out or fills up each cycle, so the loop ends by itself: life or poison, or what it spends.
     pub(crate) fn bounded(&self) -> bool {
-        self.spends()
-            || self
-                .delta
-                .iter()
-                .any(|((measure, _), change)| match measure {
-                    Measure::Life => *change < 0,
-                    Measure::Poison => *change > 0,
-                    _ => false,
-                })
+        self.spends() || self.ends_in.is_some()
     }
 
     /// The loop spends something other than life: mana, cards, permanents or the counters of a permanent that stays.
@@ -247,12 +257,7 @@ impl Watch {
 
     /// Notes the priority point `state` stands at, `holder` holding priority, after the events `log`, and returns the loop
     /// it closes, if any.
-    pub(crate) fn mark(
-        &mut self,
-        state: &GameState,
-        holder: PlayerId,
-        log: &[Event],
-    ) -> Option<Found> {
+    pub(crate) fn mark(&mut self, state: &GameState, holder: PlayerId, log: &Log) -> Option<Found> {
         let turn = state.turn();
         let scope = (turn.number(), turn.step());
         if self.turn != scope.0 {
@@ -271,10 +276,8 @@ impl Watch {
         }
         self.in_step += 1;
         // A pass of priority changes nothing a point holds, so the points of one round share it.
-        let same = self.marks.last().filter(|mark| {
-            log.get(mark.log..)
-                .is_some_and(|since| since.iter().all(crate::checked::keeps))
-        });
+        let same =
+            (self.marks.last()).filter(|mark| log.since_all(mark.log, crate::checked::keeps));
         let board = same.map_or_else(
             || Arc::new(Board::of(state)),
             |mark| Arc::clone(&mark.board),
@@ -324,7 +327,7 @@ impl Watch {
         }
         // Triggers that resolve one after another repeat nothing: the stack only empties. Most points of a turn that share
         // a shape are of this kind, and a shorter stack tells them without a count.
-        if marks[last].board.stack.len() < marks[last - period].board.stack.len() {
+        if marks[last].board.height < marks[last - period].board.height {
             return None;
         }
         let [oldest, older, delta] = [0, 1, 2].map(|k| {
@@ -350,17 +353,7 @@ impl Watch {
         let to = &marks[last];
         let worn = [0, 1, 2, 3].map(|k| marks[first + k * period].board.worn.as_slice());
         let taken = self.answers(from, to)?;
-        let mut drivers = Vec::new();
-        let mut responders = Vec::new();
-        for answer in taken {
-            match answer.how {
-                How::Chose if !drivers.contains(&answer.player) => drivers.push(answer.player),
-                How::Passed { could_act: true } if !responders.contains(&answer.player) => {
-                    responders.push(answer.player);
-                }
-                _ => {}
-            }
-        }
+        let (drivers, responders) = free_players(taken);
         let cards = cards_of(state, &marks[last - period + 1..=last], taken);
         let mut shapes: Vec<u64> = marks[last - period + 1..=last]
             .iter()
@@ -386,6 +379,11 @@ impl Watch {
             cards,
             key,
             life: life_changes(from, to),
+            ends_in: ends_in(state, from, to),
+            unrefused: taken.iter().all(|answer| {
+                answer.how != How::Chose
+                    || matches!(answer.kind, "choose-targets" | "order-triggers")
+            }),
             log: (from.log, to.log),
         })
     }
@@ -397,6 +395,7 @@ impl Watch {
         let window = marks[0].next_object;
         let mut answers: Option<Vec<Value>> = None;
         let mut seen: Option<Vec<Value>> = None;
+        let mut rules: Option<Vec<Option<&Value>>> = None;
         for k in 0..CYCLES {
             let (from, to) = (&marks[last - (k + 1) * period], &marks[last - k * period]);
             let taken = self.answers(from, to)?;
@@ -413,10 +412,20 @@ impl Watch {
                     }
                 })
                 .collect();
-            match &seen {
-                Some(seen) if *seen != told => return None,
-                Some(_) => {}
-                None => (seen, answers) = (Some(told), Some(cycle)),
+            let (Some(seen), Some(rules), Some(answers)) = (&seen, &rules, &mut answers) else {
+                rules = Some(taken.iter().map(|taken| taken.every.as_ref()).collect());
+                (seen, answers) = (Some(told), Some(cycle));
+                continue;
+            };
+            if seen.len() != told.len() {
+                return None;
+            }
+            for (at, now) in told.iter().enumerate() {
+                if seen[at] != *now {
+                    // An attack with one creature more is the same where it is one with every creature of its name.
+                    let rule = rules[at].filter(|rule| taken[at].every.as_ref() == Some(*rule))?;
+                    answers[at] = rule.clone();
+                }
             }
         }
         answers
@@ -441,11 +450,44 @@ fn life_changes(from: &Mark, to: &Mark) -> Vec<super::LoopLife> {
         .collect()
 }
 
+/// Who chose something in `taken`, and who passed while they could have acted, each in the order they did.
+fn free_players(taken: &[Arc<Taken>]) -> (Vec<PlayerId>, Vec<PlayerId>) {
+    let mut drivers = Vec::new();
+    let mut responders = Vec::new();
+    for answer in taken {
+        match answer.how {
+            How::Chose if !drivers.contains(&answer.player) => drivers.push(answer.player),
+            How::Passed { could_act: true } if !responders.contains(&answer.player) => {
+                responders.push(answer.player);
+            }
+            _ => {}
+        }
+    }
+    (drivers, responders)
+}
+
+/// The cycles until every player who loses life or gets poison between the two points is out of what keeps them in the
+/// game. One who is out of it and still there stays whatever is taken more (CR 104.3, 704.5a).
+fn ends_in(state: &GameState, from: &Mark, to: &Mark) -> Option<u32> {
+    let limit = i64::from(state.ruleset().poison_threshold());
+    let lives = from.board.lives.iter().zip(&to.board.lives);
+    let life = lives.filter_map(|(before, after)| cycles_to(after.1, before.1 - after.1));
+    let poison = from.board.poison.iter().zip(&to.board.poison);
+    let poison = poison.filter_map(|(before, after)| cycles_to(limit - after, after - before));
+    let most = life.chain(poison).max()?;
+    Some(u32::try_from(most).unwrap_or(u32::MAX))
+}
+
+/// How often `each` is taken from `left` before nothing is left; none where nothing is taken or nothing is left.
+fn cycles_to(left: i64, each: i64) -> Option<i64> {
+    (left > 0 && each > 0).then(|| (left + each - 1) / each)
+}
+
 /// The names of the objects on the stack at the cycle's points and of the sources of the abilities activated in it.
 fn cards_of(state: &GameState, marks: &[Arc<Mark>], taken: &[Arc<Taken>]) -> Vec<String> {
     let mut names: Vec<String> = marks
         .iter()
-        .flat_map(|mark| mark.board.stack.iter().cloned())
+        .flat_map(|mark| mark.board.stack.iter().map(|(name, _)| name.clone()))
         .collect();
     for answer in taken {
         if let Answer::Priority(PriorityAction::Activate(ability)) = &answer.answer

@@ -128,10 +128,11 @@ pub const ACTIONS: &[Entry] = &[
     },
     Entry {
         name: "endure",
-        template: r#"[{"If":{"condition":{"Compare":{"left":{"Count":[{"Is":$ON},{"In":"Battlefield"}]},"op":"Ge","right":1}},
-            "then":[{"Either":{"first":[{"PutCounters":{"on":$ON,"counter":"+1/+1","count":$N}}],
-              "second":[{"CreateToken":{"token":{"Sized":{"size":$N,"token":{"name":"Spirit","colors":["White"],"types":["Creature"],"subtypes":["Spirit"]}}}}}]}}],
-            "otherwise":[{"CreateToken":{"token":{"Sized":{"size":$N,"token":{"name":"Spirit","colors":["White"],"types":["Creature"],"subtypes":["Spirit"]}}}}}]}}]"#,
+        // Its controller chooses, and counters that can't be put on it are no choice.
+        template: r#"[{"If":{"condition":{"Compare":{"left":{"Count":[{"Is":$ON},{"In":"Battlefield"},{"CanGetCounter":"+1/+1"}]},"op":"Ge","right":1}},
+            "then":[{"OneOf":{"who":{"ControllerOf":$ON},"options":[[{"PutCounters":{"on":$ON,"counter":"+1/+1","count":$N}}],
+              [{"CreateToken":{"who":{"ControllerOf":$ON},"token":{"Sized":{"size":$N,"token":{"name":"Spirit","colors":["White"],"types":["Creature"],"subtypes":["Spirit"]}}}}}]]}}],
+            "otherwise":[{"CreateToken":{"who":{"ControllerOf":$ON},"token":{"Sized":{"size":$N,"token":{"name":"Spirit","colors":["White"],"types":["Creature"],"subtypes":["Spirit"]}}}}}]}}]"#,
     },
     Entry {
         name: "earthbend",

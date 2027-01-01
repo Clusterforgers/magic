@@ -115,7 +115,7 @@ fn r379_a_shoal_is_cast_by_exiling_a_card_of_mana_value_x(
     };
     let mut driver = Driver::from_scenario(table())?;
     let target = driver.target_named("Grizzly Bears")?;
-    let asked = r379_cast(&mut driver, "Blazing Shoal", "Cast for", x, target)?;
+    let asked = r379_cast(&mut driver, "Blazing Shoal", "Exile a red card", x, target)?;
     assert_eq!(
         asked.offered,
         Some((1, Some(3), vec![2])),

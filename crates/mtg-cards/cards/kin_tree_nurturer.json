@@ -16,31 +16,41 @@
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": { "Count": [{ "Is": "This" }, { "In": "Battlefield" }] },
+                      "left": {
+                        "Count": [
+                          { "Is": "This" },
+                          { "In": "Battlefield" },
+                          { "CanGetCounter": "+1/+1" }
+                        ]
+                      },
                       "op": "Ge",
                       "right": 1
                     }
                   },
                   "then": [
                     {
-                      "Either": {
-                        "first": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }],
-                        "second": [
-                          {
-                            "CreateToken": {
-                              "token": {
-                                "Sized": {
-                                  "size": 1,
-                                  "token": {
-                                    "name": "Spirit",
-                                    "colors": ["White"],
-                                    "types": ["Creature"],
-                                    "subtypes": ["Spirit"]
+                      "OneOf": {
+                        "who": { "ControllerOf": "This" },
+                        "options": [
+                          [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }],
+                          [
+                            {
+                              "CreateToken": {
+                                "who": { "ControllerOf": "This" },
+                                "token": {
+                                  "Sized": {
+                                    "size": 1,
+                                    "token": {
+                                      "name": "Spirit",
+                                      "colors": ["White"],
+                                      "types": ["Creature"],
+                                      "subtypes": ["Spirit"]
+                                    }
                                   }
                                 }
                               }
                             }
-                          }
+                          ]
                         ]
                       }
                     }
@@ -48,6 +58,7 @@
                   "otherwise": [
                     {
                       "CreateToken": {
+                        "who": { "ControllerOf": "This" },
                         "token": {
                           "Sized": {
                             "size": 1,

@@ -185,13 +185,32 @@ fn outcome(engine: &Engine, decision: &Decision, answer: &Answer) -> Option<Stri
     Some(sight(engine.state(), decision.player))
 }
 
-/// How many different answers of `decision` were tried and how many different tables they lead to.
+/// Whether the answer pays with mana that hurts its player (the colors of a painland): never another way to pay where
+/// one payment needs none of it (`mana_sole.rs`).
+fn hurts(decision: &Decision, answer: &Answer) -> bool {
+    let (
+        DecisionKind::PayMana(options),
+        Answer::PayMana(PayChoice::Manual(payment) | PayChoice::Complete(payment)),
+    ) = (&decision.kind, answer)
+    else {
+        return false;
+    };
+    let mut hurting = options.sources.iter().filter(|option| option.only_hurts);
+    hurting.any(|option| payment.taps.contains(&option.source))
+}
+
+/// How many different answers of `decision` were tried and how many different tables they lead to, but for payments
+/// that hurt for nothing.
 fn differs(engine: &Engine, decision: &Decision, given: &Answer) -> (usize, usize) {
     let mut answers = vec![given.clone()];
     for draw in 0..16 {
         let answer = RandomBot::new(draw, 5).choose(decision);
         let back = format!("{answer:?}");
-        if !back.contains("Cancel") && !back.contains("Undo") && !answers.contains(&answer) {
+        if !back.contains("Cancel")
+            && !back.contains("Undo")
+            && !hurts(decision, &answer)
+            && !answers.contains(&answer)
+        {
             answers.push(answer);
         }
     }

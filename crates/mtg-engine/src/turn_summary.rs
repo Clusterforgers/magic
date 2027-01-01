@@ -79,11 +79,11 @@ impl GameState {
             .map_or(&[], |summary| summary.logged.as_slice())
     }
 
-    /// Whether the object attacked during its controller's latest finished turn (`Pred::AttackedLastTurn`).
-    pub(crate) fn attacked_last_turn(&self, object: ObjectRef) -> bool {
-        self.object(object.id)
-            .map(crate::object::GameObject::controller)
-            .and_then(|controller| self.seat_turns.get(&controller))
+    /// Whether the object attacked during the latest finished turn of `controller`, who controls it
+    /// (`Pred::AttackedLastTurn`).
+    pub(crate) fn attacked_last_turn(&self, object: ObjectRef, controller: PlayerId) -> bool {
+        self.seat_turns
+            .get(&controller)
             .is_some_and(|summary| summary.attackers.contains(&object))
     }
 

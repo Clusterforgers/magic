@@ -26,41 +26,25 @@
                         "effects": [
                           {
                             "RepeatEach": {
-                              "over": { "Target": 0 },
+                              "over": "EachPlayer",
                               "as": "each",
                               "effects": [
                                 {
-                                  "If": {
-                                    "condition": {
-                                      "CountOf": {
-                                        "subject": {
-                                          "Arrived": {
-                                            "of": { "Bound": "each" },
-                                            "zone": "Graveyard"
-                                          }
-                                        },
-                                        "selector": [],
-                                        "op": "Ge",
-                                        "right": 1
+                                  "CreateToken": {
+                                    "who": { "Bound": "each" },
+                                    "token": {
+                                      "Custom": {
+                                        "name": "Elephant",
+                                        "colors": ["Green"],
+                                        "types": ["Creature"],
+                                        "subtypes": ["Elephant"],
+                                        "power": 3,
+                                        "toughness": 3
                                       }
                                     },
-                                    "then": [
-                                      {
-                                        "CreateToken": {
-                                          "who": { "ControllerOf": { "Bound": "each" } },
-                                          "token": {
-                                            "Custom": {
-                                              "name": "Elephant",
-                                              "colors": ["Green"],
-                                              "types": ["Creature"],
-                                              "subtypes": ["Elephant"],
-                                              "power": 3,
-                                              "toughness": 3
-                                            }
-                                          }
-                                        }
-                                      }
-                                    ]
+                                    "count": {
+                                      "CleDied": [{ "ControlledBy": { "Bound": "each" } }]
+                                    }
                                   }
                                 }
                               ]

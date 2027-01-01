@@ -1,0 +1,1010 @@
+=== Nine-Lives Familiar: the last counter brings it back bare, and the next death is for good
+players 2
+bf 0 Nine-Lives Familiar !krevival=1; Swamp*6
+hand 0 Murder*2
+do
+cast Murder > Nine-Lives Familiar
+settle
+zone gy 0 Murder; Nine-Lives Familiar
+until 1.End
+settle
+on Nine-Lives Familiar revival 0
+cast Murder > Nine-Lives Familiar
+settle
+until 2.Main1
+count 0 Nine-Lives Familiar 0
+zone gy 0 Murder*2; Nine-Lives Familiar
+=== Nine-Lives Familiar: put onto the battlefield without a cast it has no counters and stays dead
+players 2
+bf 0 Swamp*4
+gy 0 Nine-Lives Familiar
+hand 0 Reanimate; Murder
+do
+cast Reanimate > Nine-Lives Familiar
+settle
+on Nine-Lives Familiar revival 0
+cast Murder > Nine-Lives Familiar
+stack 1
+settle
+stack 0
+until 2.Main1
+count 0 Nine-Lives Familiar 0
+=== Nine-Lives Familiar: exiled from the graveyard before the end step it does not return
+players 2
+bf 0 Nine-Lives Familiar !krevival=8; Swamp*4; Relic of Progenitus
+hand 0 Murder
+lib 0 Forest*5
+do
+cast Murder > Nine-Lives Familiar
+settle
+act Relic of Progenitus#1
+settle
+until 2.Main1
+count 0 Nine-Lives Familiar 0
+zone exile Murder; Nine-Lives Familiar; Relic of Progenitus
+=== Nine-Lives Familiar: killed during an end step it waits for the end step of the next turn
+players 2
+bf 0 Nine-Lives Familiar !krevival=5; Swamp*3
+hand 0 Murder
+do
+until 1.End
+cast Murder > Nine-Lives Familiar
+settle
+until 2.Main2
+count 0 Nine-Lives Familiar 0
+until 2.End
+settle
+on Nine-Lives Familiar revival 4
+=== Nine-Lives Familiar: a cast Clone of it was cast itself and has eight counters
+players 2
+bf 0 Island*4
+bf 1 Nine-Lives Familiar !krevival=2
+hand 0 Clone
+do
+cast Clone
+settle
+cards Nine-Lives Familiar
+settle
+on Nine-Lives Familiar@0 revival 8
+on Nine-Lives Familiar@1 revival 2
+=== Nine-Lives Familiar: counters removed before the death leave fewer to return with, several die apart
+players 2
+bf 0 Nine-Lives Familiar !krevival=3; Nine-Lives Familiar !krevival=7; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+until 1.End
+settle
+count 0 Nine-Lives Familiar 2
+on Nine-Lives Familiar~1 revival 2
+on Nine-Lives Familiar~2 revival 6
+=== Nowhere to Run: three less until end of turn only
+players 2
+bf 0 Swamp*2
+bf 1 Serra Angel
+hand 0 Nowhere to Run
+do
+cast Nowhere to Run
+settle
+target Serra Angel
+settle
+pt Serra Angel 1/1
+until 2.Main1
+pt Serra Angel 4/4
+=== Nowhere to Run: its controller's own hexproof creature stays hexproof, a third player may target the opponent's
+players 3
+bf 0 Nowhere to Run; Slippery Bogle
+bf 1 Slippery Bogle
+bf 2 Mountain*2
+hand 2 Lightning Bolt*2
+at 3 2 Main1
+do
+refuse cast Lightning Bolt > Slippery Bogle@0
+target Slippery Bogle@1
+settle
+count 1 Slippery Bogle 0
+count 0 Slippery Bogle 1
+=== Nowhere to Run: shroud is not hexproof
+players 2
+bf 0 Nowhere to Run; Mountain
+bf 1 Grizzly Bears; Neurok Stealthsuit !a1.0
+hand 0 Lightning Bolt
+do
+refuse cast Lightning Bolt > Grizzly Bears
+=== Nowhere to Run: hexproof given to a creature that lost its abilities is still seen past
+players 2
+bf 0 Nowhere to Run; Mountain
+bf 1 Serra Angel; Forest*4
+hand 0 Lightning Bolt
+hand 1 Kenrith's Transformation; Sheltering Word
+lib 1 Forest*5
+at 2 1 Main1
+do
+cast Kenrith's Transformation > Serra Angel
+settle
+cast Sheltering Word > Serra Angel
+settle
+pass
+cast Lightning Bolt > Serra Angel
+settle
+zone gy 1 Serra Angel; Kenrith's Transformation; Sheltering Word
+=== Nowhere to Run: its controller's own ward still triggers
+players 2
+bf 0 Nowhere to Run; Sovereign Okinec Ahau
+bf 1 Mountain
+hand 1 Lightning Bolt
+at 2 1 Main1
+do
+cast Lightning Bolt > Sovereign Okinec Ahau
+stack 2
+settle
+count 0 Sovereign Okinec Ahau 1
+damaged Sovereign Okinec Ahau 0
+=== Patriarch's Bidding: four players choose in turn order from the caster and pool their types
+players 4
+bf 2 Swamp*5
+gy 0 Llanowar Elves; Grizzly Bears
+gy 1 Goblin Guide; Serra Angel
+gy 3 Elvish Visionary; Goblin Guide; Forest
+hand 2 Patriarch's Bidding
+lib 3 Island*3
+at 3 2 Main1
+do
+cast Patriarch's Bidding
+settle
+ask choose-option 2
+opt Elf
+ask choose-option 3
+opt Goblin
+ask choose-option 0
+opt Elf
+ask choose-option 1
+opt Bear
+settle
+count 0 Llanowar Elves 1
+count 0 Grizzly Bears 1
+count 1 Goblin Guide 1
+count 3 Elvish Visionary 1
+count 3 Goblin Guide 1
+size hand 3 1
+zone gy 1 Serra Angel
+zone gy 3 Forest
+=== Patriarch's Bidding: a changeling card is of every type, and all enter at the same time
+players 2
+bf 0 Swamp*5
+gy 0 Changeling Outcast; Soul Warden; Grizzly Bears
+hand 0 Patriarch's Bidding
+do
+cast Patriarch's Bidding
+settle
+opt Bear
+opt Human
+settle
+count 0 Changeling Outcast 1
+count 0 Soul Warden 1
+life 0 22
+=== Peer into the Abyss: an empty library draws nothing and the last life is half rounded up
+players 2
+bf 0 Swamp*7
+life 1 5
+lib 1 -
+hand 0 Peer into the Abyss
+do
+cast Peer into the Abyss > p1
+settle
+alive 1
+life 1 2
+size hand 1 0
+=== Peer into the Abyss: a player at one life loses it
+players 3
+bf 0 Swamp*7
+life 1 1
+lib 1 Forest*4
+hand 0 Peer into the Abyss
+do
+cast Peer into the Abyss > p1
+settle
+left 1
+life 0 20
+life 2 20
+=== Peer into the Abyss: draw triggers wait until half the life is gone
+players 2
+bf 0 Swamp*7; Underworld Dreams
+lib 1 Forest*6
+hand 0 Peer into the Abyss
+do
+cast Peer into the Abyss > p1
+settle
+size hand 1 3
+life 1 7
+=== Ram Through: without trample nothing is left over for the player
+players 2
+bf 0 Craw Wurm; Forest*2
+bf 1 Grizzly Bears
+hand 0 Ram Through
+do
+cast Ram Through > Craw Wurm | Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+damaged Craw Wurm 0
+life 1 20
+=== Ram Through: with three players the excess is the target controller's, indestructible or not
+players 3
+bf 0 Colossal Dreadmaw; Forest*2
+bf 2 Darksteel Myr
+hand 0 Ram Through
+do
+cast Ram Through > Colossal Dreadmaw | Darksteel Myr
+settle
+count 2 Darksteel Myr 1
+life 2 15
+life 1 20
+=== Ram Through: the trampler gone, nothing is dealt
+players 2
+bf 0 Colossal Dreadmaw; Forest*2
+bf 1 Grizzly Bears; Swamp*3
+hand 0 Ram Through
+hand 1 Murder
+do
+cast Ram Through > Colossal Dreadmaw | Grizzly Bears
+pass
+cast Murder > Colossal Dreadmaw
+settle
+count 1 Grizzly Bears 1
+damaged Grizzly Bears 0
+life 1 20
+=== Ram Through: trample gained in response counts on resolution
+players 2
+bf 0 Craw Wurm; Forest*3
+bf 1 Grizzly Bears
+hand 0 Ram Through; Rancor
+do
+cast Rancor > Craw Wurm
+settle
+cast Ram Through > Craw Wurm | Grizzly Bears
+settle
+life 1 14
+=== Replicating Ring: the seventh counter makes nothing and an opponent's upkeep adds none
+players 2
+bf 0 Replicating Ring !knight=6
+at 2 1 End
+do
+until 3.Draw
+on Replicating Ring night 7
+count 0 Replicated Ring 0
+until 4.Main1
+on Replicating Ring night 7
+=== Replicating Ring: a Ring gone with its trigger on the stack makes no tokens
+players 2
+bf 0 Replicating Ring !knight=7
+bf 1 Plains*4
+hand 1 Return to Dust
+at 2 1 End
+do
+until 3.Upkeep
+stack 1
+pass
+cast Return to Dust
+target Replicating Ring
+settle
+count 0 Replicated Ring 0
+=== Replicating Ring: the tokens are artifacts without a mana value that make any color and do not replicate
+players 2
+bf 0 Replicating Ring !knight=7
+at 2 1 End
+do
+until 3.Main1
+is Replicated Ring Artifact
+mv Replicated Ring 0
+mana Replicated Ring~1 for U
+mana Replicated Ring~1 for G
+pool 0 UG
+until 5.Main1
+count 0 Replicated Ring 8
+on Replicating Ring night 1
+=== Return to Dust: in the main phase both go, and the same permanent is no second target
+players 2
+bf 0 Plains*4; Sol Ring
+bf 1 Glorious Anthem
+hand 0 Return to Dust
+do
+cast Return to Dust
+target Glorious Anthem
+refuse target Glorious Anthem
+target Sol Ring
+settle
+zone exile Glorious Anthem; Sol Ring
+=== Return to Dust: in its caster's own combat only the first goes
+players 2
+bf 0 Plains*4
+bf 1 Glorious Anthem; Sol Ring
+hand 0 Return to Dust
+do
+until 1.Begin
+cast Return to Dust > Glorious Anthem | Sol Ring
+settle
+zone exile Glorious Anthem
+count 1 Sol Ring 1
+=== Return to Dust: the first target gone, the second is still exiled
+players 2
+bf 0 Plains*4
+bf 1 Glorious Anthem; Relic of Progenitus; Forest
+hand 0 Return to Dust
+lib 1 Forest*4
+do
+cast Return to Dust > Relic of Progenitus | Glorious Anthem
+pass
+act Relic of Progenitus#1
+settle
+count 1 Glorious Anthem 0
+=== Ruthless Technomancer: as many Treasures as the power last was
+players 2
+bf 0 Swamp*4; Grizzly Bears !p2
+hand 0 Ruthless Technomancer
+do
+cast Ruthless Technomancer
+settle
+y
+settle
+count 0 Treasure 4
+count 0 Grizzly Bears 0
+count 0 Ruthless Technomancer 1
+=== Ruthless Technomancer: declined, and alone it has nothing to give
+players 2
+bf 0 Swamp*8; Grizzly Bears
+hand 0 Ruthless Technomancer*2
+do
+cast Ruthless Technomancer
+settle
+n
+settle
+count 0 Treasure 0
+count 0 Grizzly Bears 1
+=== Ruthless Technomancer: a creature without power gives no Treasure
+players 2
+bf 0 Swamp*4; Ornithopter
+hand 0 Ruthless Technomancer
+do
+cast Ruthless Technomancer
+settle
+y
+settle
+count 0 Treasure 0
+zone gy 0 Ornithopter
+=== Ruthless Technomancer: two artifacts reach power two and no more
+players 2
+bf 0 Ruthless Technomancer; Swamp*3; Memnite; Ornithopter; Sol Ring
+gy 0 Grizzly Bears; Elvish Mystic; Craw Wurm
+gy 1 Elvish Visionary
+do
+act Ruthless Technomancer
+num 2
+cards Memnite; Ornithopter
+ask choose-targets 0
+refuse target gy:Craw Wurm
+refuse target gy:Elvish Visionary
+refuse target gy:Memnite
+refuse target Memnite
+target gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 0 Sol Ring 1
+zone gy 0 Craw Wurm; Elvish Mystic; Memnite; Ornithopter
+=== Ruthless Technomancer: X cannot be zero
+players 2
+bf 0 Ruthless Technomancer; Swamp*3
+gy 0 Ornithopter
+do
+cannot act Ruthless Technomancer
+=== Ruthless Technomancer: the target gone, the artifacts stay given
+players 2
+bf 0 Ruthless Technomancer; Swamp*3; Memnite
+bf 1 Relic of Progenitus; Forest
+lib 1 Forest*3
+gy 0 Ornithopter
+do
+act Ruthless Technomancer
+target gy:Ornithopter
+pass
+act Relic of Progenitus#1
+settle
+count 0 Ornithopter 0
+count 0 Memnite 0
+=== Sakashima of a Thousand Faces: only its controller's creatures are offered, declined it is itself
+players 2
+bf 0 Island*4; Grizzly Bears
+bf 1 Serra Angel
+hand 0 Sakashima of a Thousand Faces
+do
+cast Sakashima of a Thousand Faces
+settle
+refuse cards Serra Angel
+cards -
+settle
+pt Sakashima of a Thousand Faces 3/1
+=== Sakashima of a Thousand Faces: the copied enter ability triggers
+players 2
+bf 0 Island*4; Elvish Visionary
+hand 0 Sakashima of a Thousand Faces
+lib 0 Forest*3
+do
+cast Sakashima of a Thousand Faces
+settle
+cards Elvish Visionary
+settle
+count 0 Elvish Visionary 2
+size hand 0 1
+=== Sakashima of a Thousand Faces: two of them stay, the opponent's legends do not
+players 2
+bf 0 Sakashima of a Thousand Faces*2
+bf 1 Isamaru, Hound of Konda; Plains
+hand 1 Isamaru, Hound of Konda
+at 2 1 Main1
+do
+cast Isamaru, Hound of Konda
+settle
+ask choose-cards 1
+cards Isamaru, Hound of Konda
+settle
+count 1 Isamaru, Hound of Konda 1
+count 0 Sakashima of a Thousand Faces 2
+=== Sakashima of a Thousand Faces: a copied legend keeps its copy and its original, and one goes when the copy changes sides
+players 2
+bf 0 Island*4; Isamaru, Hound of Konda
+bf 1 Mountain*3
+hand 0 Sakashima of a Thousand Faces
+hand 1 Act of Treason
+do
+cast Sakashima of a Thousand Faces
+settle
+cards Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 2
+until 2.Main1
+cast Act of Treason > Isamaru, Hound of Konda~2
+settle
+count 0 Isamaru, Hound of Konda 1
+count 1 Isamaru, Hound of Konda 1
+until 3.Main1
+count 0 Isamaru, Hound of Konda 2
+=== Scroll Rack: nothing chosen, nothing moves, and it is no draw
+players 2
+bf 0 Scroll Rack; Forest
+hand 0 Memnite
+lib 0 Hill Giant; Shock
+do
+act Scroll Rack
+settle
+cards -
+settle
+tapped Scroll Rack
+zone hand 0 Memnite
+size lib 0 2
+=== Scroll Rack: cards put into the hand are not drawn and the library keeps its size
+players 2
+bf 0 Scroll Rack; Forest
+bf 1 Underworld Dreams
+hand 0 Memnite; Ornithopter; Sol Ring; Shock
+lib 0 Hill Giant; Opt; Murder; Forest
+do
+act Scroll Rack
+settle
+cards Memnite; Sol Ring
+settle
+ask order-cards 0
+cards Sol Ring; Memnite
+settle
+zone hand 0 Ornithopter; Shock; Hill Giant; Opt
+size lib 0 4
+life 0 20
+until 3.Draw
+zone hand 0 Ornithopter; Shock; Hill Giant; Opt; Sol Ring
+=== Scroll Rack: an empty library takes the cards and ends nothing
+players 2
+bf 0 Scroll Rack; Forest
+hand 0 Memnite; Shock
+lib 0 -
+do
+act Scroll Rack
+settle
+cards Memnite
+settle
+alive 0
+zone hand 0 Shock
+zone lib 0 Memnite
+=== Selvala, Explorer Returned: only lands, no mana and no life, still a card each
+players 3
+bf 0 Selvala, Explorer Returned
+lib 0 Forest*2
+lib 1 Forest*2
+lib 2 Forest*2
+do
+act Selvala, Explorer Returned
+settle
+pool 0 -
+life 0 20
+size hand 0 1
+size hand 1 1
+size hand 2 1
+=== Selvala, Explorer Returned: killed in response it still works, and it pays for no spell
+players 2
+bf 0 Selvala, Explorer Returned
+bf 1 Mountain*2
+lib 0 Memnite*2
+lib 1 Memnite*2
+hand 0 Llanowar Elves
+hand 1 Lightning Bolt*2
+do
+cannot cast Llanowar Elves
+act Selvala, Explorer Returned
+pass
+cast Lightning Bolt > Selvala, Explorer Returned
+cast Lightning Bolt > Selvala, Explorer Returned
+settle
+count 0 Selvala, Explorer Returned 0
+pool 0 GG
+life 0 22
+size hand 1 1
+=== Selvala, Explorer Returned: an empty library shows nothing and loses the draw
+players 3
+bf 0 Selvala, Explorer Returned
+lib 0 Memnite*2
+lib 1 -
+lib 2 Memnite*2
+do
+act Selvala, Explorer Returned
+settle
+left 1
+pool 0 GG
+life 0 22
+=== Semester's End: cast in the end step it waits a whole turn
+players 2
+bf 0 Plains*4; Grizzly Bears
+hand 0 Semester's End
+do
+until 1.End
+cast Semester's End > Grizzly Bears
+settle
+until 2.Main2
+size exile 1
+until 2.End
+settle
+pt Grizzly Bears 3/3
+=== Semester's End: a stolen creature returns to its owner with the counter
+players 2
+bf 0 Plains*4; Mountain*3
+bf 1 Grizzly Bears
+hand 0 Semester's End; Act of Treason
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Semester's End > Grizzly Bears
+settle
+until 1.End
+settle
+count 1 Grizzly Bears 1
+pt Grizzly Bears 3/3
+=== Semester's End: Grist is a creature card in exile but returns as a planeswalker alone
+players 2
+bf 0 Plains*4; Grist, the Hunger Tide !l2
+hand 0 Semester's End
+do
+cast Semester's End > Grist, the Hunger Tide
+settle
+until 1.End
+settle
+on Grist, the Hunger Tide loyalty 4
+on Grist, the Hunger Tide +1/+1 0
+=== Semester's End: a god whose devotion is gone returns as no creature and gets no counter
+players 2
+bf 0 Plains*4; Mountain*3; Purphoros, God of the Forge; Boros Reckoner; Boros Reckoner
+hand 0 Semester's End; Murder
+bf 0 Swamp*3
+do
+is Purphoros, God of the Forge Creature
+cast Semester's End > Purphoros, God of the Forge
+settle
+cast Murder > Boros Reckoner
+settle
+until 1.End
+settle
+isnt Purphoros, God of the Forge Creature
+on Purphoros, God of the Forge +1/+1 0
+=== Semester's End: no target is allowed, and one target gone leaves the other
+players 2
+bf 0 Plains*8; Grizzly Bears; Serra Angel
+bf 1 Mountain
+hand 0 Semester's End*2
+hand 1 Lightning Bolt
+do
+cast Semester's End
+target -
+settle
+size exile 0
+cast Semester's End > Grizzly Bears; Serra Angel
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+zone exile Serra Angel
+until 1.End
+settle
+pt Serra Angel 5/5
+count 0 Grizzly Bears 0
+=== Shadrix Silverquill: counters on each of the controller's creatures, the opponent draws
+players 2
+bf 0 Shadrix Silverquill; Grizzly Bears
+bf 1 Serra Angel
+lib 1 Forest*3
+do
+until Begin
+mode 2
+target p1
+target p0
+settle
+pt Shadrix Silverquill 3/6
+pt Grizzly Bears 3/3
+pt Serra Angel 4/4
+size hand 1 1
+life 1 19
+=== Shadrix Silverquill: both targets may be opponents, and an opponent's combat does not trigger it
+players 3
+bf 0 Shadrix Silverquill
+bf 1 Grizzly Bears
+lib 1 Forest*4
+lib 2 Forest*4
+do
+until Begin
+mode 1
+target p2
+target p1
+settle
+count 2 Inkling 1
+count 0 Inkling 0
+pt Grizzly Bears 3/3
+pt Shadrix Silverquill 2/5
+until 2.Begin
+stack 0
+ask priority
+=== Shadrix Silverquill: a target that became illegal leaves the other mode
+players 2
+bf 0 Shadrix Silverquill
+bf 1 Plains
+hand 1 Blossoming Calm
+do
+until Begin
+mode 0
+target p0
+target p1
+pass
+cast Blossoming Calm
+settle
+count 0 Inkling 1
+size hand 1 0
+life 1 22
+=== Shatterskull Smashing: with X at zero it is cast without targets
+players 2
+bf 0 Mountain*3
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+bf 1 Grizzly Bears
+do
+cast Shatterskull Smashing
+num 0
+settle
+zone gy 0 Shatterskull Smashing
+damaged Grizzly Bears 0
+=== Skrelv, Defector Mite: two colors on the same creature hold together
+players 2
+bf 0 Skrelv, Defector Mite*2; Grizzly Bears; Plains*2; Sakashima of a Thousand Faces
+bf 1 Mountain; Forest; Swamp*3; Hill Giant; Llanowar Elves; Black Knight
+hand 1 Lightning Bolt; Giant Growth; Murder
+lib 1 Forest*3
+do
+act Skrelv, Defector Mite > Grizzly Bears
+settle
+opt Red
+settle
+act Skrelv, Defector Mite > Grizzly Bears
+settle
+opt Green
+settle
+pass
+refuse cast Lightning Bolt > Grizzly Bears
+target p0
+settle
+until Att
+attack Grizzly Bears>1
+pass
+refuse cast Giant Growth > Grizzly Bears
+target Hill Giant
+settle
+until Blk
+refuse block Hill Giant>Grizzly Bears
+refuse block Llanowar Elves>Grizzly Bears
+block -
+until Main2
+life 1 18
+counters 1 poison 2
+=== Skrelv, Defector Mite: dead in response its ability still resolves, and its own side may still target
+players 2
+life 0 20
+bf 0 Skrelv, Defector Mite; Grizzly Bears; Mountain
+bf 1 Mountain
+hand 0 Shock
+hand 1 Lightning Bolt
+do
+act Skrelv, Defector Mite
+refuse target Skrelv, Defector Mite
+target Grizzly Bears
+life 0 18
+pass
+cast Lightning Bolt > Skrelv, Defector Mite
+settle
+opt Red
+settle
+count 0 Skrelv, Defector Mite 0
+cast Shock > Grizzly Bears
+settle
+zone gy 0 Skrelv, Defector Mite; Shock; Grizzly Bears
+=== Skrelv, Defector Mite: a spell of the color already on the stack loses its target, and the turn ends it all
+players 2
+bf 0 Skrelv, Defector Mite; Grizzly Bears; Plains
+bf 1 Mountain*2; Hill Giant
+hand 1 Lightning Bolt; Shock
+lib 0 Forest*5
+lib 1 Forest*5
+at 2 1 Main1
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+act Skrelv, Defector Mite > Grizzly Bears
+settle
+opt Red
+settle
+count 0 Grizzly Bears 1
+damaged Grizzly Bears 0
+until 3.Att
+attack Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears
+until Main2
+counters 1 poison 0
+zone gy 0 Grizzly Bears
+=== Sovereign Okinec Ahau: counters and pumps count, Ahau's own too, unmodified and weakened ones get none
+players 2
+bf 0 Sovereign Okinec Ahau; Grizzly Bears !p2; Serra Angel; Craw Wurm !m2; Forest
+bf 1 Hill Giant !p1
+hand 0 Giant Growth
+lib 0 Forest*4
+lib 1 Forest*4
+do
+cast Giant Growth > Sovereign Okinec Ahau
+settle
+until Att
+attack Sovereign Okinec Ahau>1
+settle
+pt Sovereign Okinec Ahau 9/10
+pt Grizzly Bears 6/6
+pt Serra Angel 4/4
+pt Craw Wurm 4/2
+pt Hill Giant 4/4
+until 2.Main1
+pt Sovereign Okinec Ahau 6/7
+=== Sovereign Okinec Ahau: killed with the trigger on the stack the counters still come
+players 2
+bf 0 Sovereign Okinec Ahau; Grizzly Bears !p1
+bf 1 Swamp*5
+hand 1 Murder
+do
+until Att
+attack Sovereign Okinec Ahau>1
+stack 1
+pass
+cast Murder > Sovereign Okinec Ahau
+stack 3
+settle
+y
+settle
+count 0 Sovereign Okinec Ahau 0
+pt Grizzly Bears 4/4
+=== Sovereign Okinec Ahau: base power set by an effect is what counts
+players 2
+bf 0 Sovereign Okinec Ahau; Serra Angel !p1; Kenrith's Transformation !a0.1; Coat of Arms
+do
+pt Serra Angel 4/4
+until Att
+attack Sovereign Okinec Ahau>1
+settle
+pt Serra Angel 5/5
+=== Springheart Nantuko: gone with its trigger on the stack it is still known as attached
+players 2
+bf 0 Forest*6; Grizzly Bears
+bf 1 Plains*4
+hand 0 Springheart Nantuko; Forest
+hand 1 Return to Dust
+do
+cast Springheart Nantuko
+opt 1
+target Grizzly Bears
+settle
+land Forest
+pass
+cast Return to Dust
+target Springheart Nantuko
+settle
+y
+settle
+count 0 Grizzly Bears 2
+count 0 Insect 0
+=== Springheart Nantuko: the host dead with the trigger on the stack, only an Insect
+players 2
+bf 0 Forest*6; Grizzly Bears
+bf 1 Mountain
+hand 0 Springheart Nantuko; Forest
+hand 1 Lightning Bolt
+do
+cast Springheart Nantuko
+opt 1
+target Grizzly Bears
+settle
+land Forest
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Insect 1
+count 0 Grizzly Bears 0
+count 0 Springheart Nantuko 1
+taps 0 2
+=== Springheart Nantuko: the bestow target gone it enters as a creature
+players 2
+bf 0 Forest*2; Grizzly Bears
+bf 1 Mountain
+hand 0 Springheart Nantuko
+hand 1 Lightning Bolt
+do
+cast Springheart Nantuko
+opt 1
+target Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+is Springheart Nantuko Creature
+pt Springheart Nantuko 1/1
+=== Springheart Nantuko: an opponent's land makes nothing
+players 2
+bf 0 Springheart Nantuko
+hand 1 Forest
+at 2 1 Main1
+do
+land Forest
+stack 0
+count 0 Insect 0
+=== Struggle for Project Purity: a card for each card the opponents drew
+players 4
+bf 0 Island*4
+hand 0 Struggle for Project Purity
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+bf 3 Memnite
+do
+cast Struggle for Project Purity
+settle
+opt Brotherhood
+settle
+until 4.Att
+attack Memnite>0
+stack 0
+until 5.Upkeep
+size hand 1 1
+settle
+size hand 0 3
+size hand 1 2
+size hand 2 2
+size hand 3 2
+counters 3 rad 0
+=== Struggle for Project Purity: only the creatures that attack this player count
+players 3
+bf 0 Island*4; Jace Beleren !l5
+bf 1 Memnite*4
+hand 0 Struggle for Project Purity
+do
+cast Struggle for Project Purity
+settle
+opt Enclave
+settle
+until 2.Att
+attack Memnite~1>0; Memnite~1>2; Memnite~1>2; Memnite~1>Jace Beleren
+stack 1
+settle
+counters 1 rad 2
+=== Swarmyard Massacre: the Squirrels count themselves, an opponent's Rat is spared and not counted
+players 2
+bf 0 Swamp*5; Craw Wurm
+bf 1 Serra Angel; Grizzly Bears; Typhoid Rats
+hand 0 Swarmyard Massacre
+do
+cast Swarmyard Massacre
+settle
+pt Serra Angel 2/2
+pt Craw Wurm 4/2
+pt Typhoid Rats 1/1
+pt Squirrel 1/1
+zone gy 1 Grizzly Bears
+until 2.Main1
+pt Serra Angel 4/4
+=== Swarmyard Massacre: the amount is fixed and a later creature is not touched
+players 2
+bf 0 Swamp*5; Mountain; Forest*2
+bf 1 Serra Angel
+hand 0 Swarmyard Massacre; Shock; Grizzly Bears
+do
+cast Swarmyard Massacre
+settle
+cast Shock > Squirrel~1
+settle
+count 0 Squirrel 1
+pt Serra Angel 2/2
+cast Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+=== Swarmyard Massacre: doubled Squirrels double the loss
+players 2
+bf 0 Swamp*5; Doubling Season
+bf 1 Serra Angel; Colossal Dreadmaw
+hand 0 Swarmyard Massacre
+do
+cast Swarmyard Massacre
+settle
+count 0 Squirrel 4
+pt Colossal Dreadmaw 2/2
+count 1 Serra Angel 0
+=== Tainted Pact: the first card taken, nothing is exiled
+players 2
+bf 0 Swamp*2
+hand 0 Tainted Pact
+lib 0 Forest; Island; Forest
+do
+cast Tainted Pact
+settle
+y
+settle
+zone hand 0 Forest
+size exile 0
+size lib 0 2
+=== Tainted Pact: a whole library refused is no loss yet, and the last card is asked about too
+players 2
+bf 0 Swamp*2
+hand 0 Tainted Pact
+lib 0 Forest; Island; Shock
+do
+cast Tainted Pact
+settle
+n
+n
+ask yes-no 0
+n
+settle
+alive 0
+size exile 3
+size lib 0 0
+size hand 0 0
+=== Tainted Pact: a card exiled by another Pact does not end this one
+players 2
+bf 0 Swamp*4
+hand 0 Tainted Pact*2
+lib 0 Shock; Island; Shock; Opt; Forest
+do
+cast Tainted Pact
+settle
+n
+y
+settle
+cast Tainted Pact
+settle
+y
+settle
+zone hand 0 Island; Shock
+size exile 1
+size lib 0 2

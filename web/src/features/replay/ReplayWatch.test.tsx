@@ -295,3 +295,26 @@ describe('the notes', () => {
     expect(shown[0]?.querySelector('p')?.textContent).toContain(film.head.cut_short)
   })
 })
+
+describe('the two ends of the film', () => {
+  it.each([
+    ['a desk', TEST_VIEWPORT, 'replay-transport'],
+    ['a phone', PHONE, 'replay-controls'],
+    ['a phone on its side', { width: 844, height: 390 }, 'replay-controls'],
+  ])('are one press away on %s', async (_, viewport, place) => {
+    await open({ film: long, viewport })
+    const { total } = long.head
+    const ends = () => [
+      screen.getAllByRole('button', { name: 'First step' }),
+      screen.getAllByRole('button', { name: 'Last step' }),
+    ]
+    expect(ends().map((found) => found.length)).toEqual([1, 1])
+    for (const [one] of ends()) expect(one?.closest(`[data-slot="${place}"]`)).not.toBeNull()
+    fireEvent.click(button('Last step'))
+    await waitFor(() => expect(slider()).toHaveValue(String(total - 1)))
+    expect(button('Last step')).toBeDisabled()
+    fireEvent.click(button('First step'))
+    await waitFor(() => expect(slider()).toHaveValue('0'))
+    expect(button('First step')).toBeDisabled()
+  })
+})

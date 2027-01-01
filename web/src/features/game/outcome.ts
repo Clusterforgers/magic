@@ -1,4 +1,5 @@
 /** Words for how a game ended: the headline for this seat, and what happened to each player. */
+import { joinNames } from '@/features/games/format'
 import { shortCard } from '@/lib/shortCard'
 import { memberNames, teamLabel, teamMembers, teamName, teamOf, winningSeats } from '@/lib/teams'
 import type { Fall, GameResult, LossReason, PlayerId, PlayerView, Teams } from '@/protocol/generated'
@@ -138,7 +139,8 @@ const lossOf = (player: PlayerView, name: Names): string =>
 /**
  * The losses as sentences without a full stop. A team that shares its life falls once, however many players it has: it
  * is named as a whole, with the fall of the member whose loss says how. One player's concession takes both out
- * (CR 810.8a) and the view does not say whose it was.
+ * (CR 810.8a) and the view does not say whose it was. The viewer comes first, and players who lost the same way share one
+ * line ("You, Cy and Di conceded").
  */
 function lossLines(
   lost: readonly PlayerView[],
@@ -148,7 +150,9 @@ function lossLines(
 ): string[] {
   const told = voiced(name, me)
   const fallen = new Set<number>()
-  return lost.flatMap((player) => {
+  const ordered = [...lost].sort((a, b) => Number(b.seat === me) - Number(a.seat === me))
+  const alone = new Map<string, string[]>()
+  const lines = ordered.flatMap((player): (() => string)[] => {
     const team = teamOf(teams, player.seat)
     const members = lost.filter(({ seat }) => teamOf(teams, seat) === team)
     const whole =
@@ -156,13 +160,25 @@ function lossLines(
       teams?.mode === 'two_headed_giant' &&
       members.length > 1 &&
       members.length === teamMembers(teams, team).length
-    if (!whole) return [speak(`${told(player.seat)} ${lossOf(player, told)}`)]
+    if (!whole) {
+      const how = lossOf(player, told)
+      const same = alone.get(how)
+      // "their" means one of them, so such a loss keeps its own line.
+      if (same !== undefined && !/\btheir\b/.test(how)) {
+        same.push(told(player.seat))
+        return []
+      }
+      const who = [told(player.seat)]
+      alone.set(how, who)
+      return [() => speak(`${joinNames(who)} ${how}`)]
+    }
     if (fallen.has(team)) return []
     fallen.add(team)
     const teller = members.find(({ fall }) => fall !== undefined) ?? player
     const who = teamOf(teams, me ?? -1) === team ? 'Your team' : teamName(teams, team, name)
-    return [`${who} ${speak(lossOf(teller, told))}`]
+    return [() => `${who} ${speak(lossOf(teller, told))}`]
   })
+  return lines.map((line) => line())
 }
 
 /**

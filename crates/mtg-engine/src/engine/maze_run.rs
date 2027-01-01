@@ -8,7 +8,7 @@ use mtg_core::ids::PlayerId;
 use super::Engine;
 use crate::choose::{TargetChoice, TargetOptions, sole_answer};
 use crate::decision::{Answer, DecisionKind, PriorityAction};
-use crate::loops::position;
+use crate::loops::{glance, position};
 use crate::state::Stage;
 
 /// Answers a walk gives before it takes the ways on for endless and the game goes on.
@@ -21,7 +21,11 @@ impl Engine {
         if !self.watch.maze.runs() || self.state.stack().is_empty() {
             return None;
         }
-        if !self.watch.maze.meet(position(&self.state, holder)) {
+        // The whole position is read only of a point that looks like one before it: over a large table it costs more than
+        // the answer, and most runs that are no loop change a life total or a zone with each answer.
+        if !self.watch.maze.glimpse(glance(&self.state, holder))
+            || !self.watch.maze.meet(position(&self.state, holder))
+        {
             return None;
         }
         let cards = self.walk_maze(WALK);
@@ -60,7 +64,7 @@ impl Engine {
                     if !met.insert(position(&engine.state, decision.player)) {
                         continue;
                     }
-                    for name in crate::loops::stack_names(&engine.state) {
+                    for (name, _) in crate::loops::stack_names(&engine.state) {
                         if !cards.contains(&name) {
                             cards.push(name);
                         }

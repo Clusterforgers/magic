@@ -105,6 +105,8 @@ thread_local! {
     static COMPUTED: Cell<u64> = const { Cell::new(0) };
     /// How many times a few permanents were worked out beside those kept.
     static PATCHED: Cell<u64> = const { Cell::new(0) };
+    /// The permanents copied for patches of layers another state shares.
+    static COPIED: Cell<usize> = const { Cell::new(0) };
 }
 
 /// Ends the pass of this thread, whether it returned or unwound.
@@ -669,6 +671,8 @@ pub(crate) struct Layers {
     contested: bool,
     /// The abilities of the battlefield readings pick from these layers.
     pub(crate) picks: picked::Picks,
+    /// The objects whose static abilities reach others, in id order, once a patch of a few permanents asked for them.
+    reaching: OnceLock<Box<[ObjectId]>>,
 }
 
 /// What the layers gave a player: their keywords, and the record of the effects that changed them.
@@ -681,6 +685,14 @@ pub(crate) struct PlayerHeld {
 }
 
 impl Layers {
+    /// The objects whose static abilities reach others, in id order.
+    fn reaching(&self) -> &[ObjectId] {
+        self.reaching.get_or_init(|| {
+            let reach = self.held.iter().filter(|(_, held)| held.reaches_others());
+            reach.map(|(id, _)| id).collect()
+        })
+    }
+
     /// The layers of a state with nothing to derive.
     const fn bare() -> Layers {
         Layers {
@@ -688,6 +700,7 @@ impl Layers {
             players: BTreeMap::new(),
             contested: false,
             picks: picked::Picks::new(),
+            reaching: OnceLock::new(),
         }
     }
 
@@ -729,8 +742,8 @@ pub(crate) struct LayersCache(Arc<Kept>);
 struct Kept {
     derived: Slot,
     /// The layers as they were before the events that changed the permanents listed and nothing the layers make of any
-    /// other one (`still::Left::Except`); read while `derived` is not worked out.
-    before: Option<(Slot, Vec<ObjectId>)>,
+    /// other one (`still::Left::Except`); read while `derived` is not worked out, and taken by the reading that works it out.
+    before: Mutex<Option<Before>>,
     /// What the effects the pass applies read besides the permanents (`still::reads_of`).
     reads: OnceLock<Reads>,
     /// What the static abilities of the permanents read before some events, with the permanents those events changed, none
@@ -794,22 +807,67 @@ impl Lists {
 
 /// `stale` with `changed`, each once.
 fn with_changed(mut stale: Vec<ObjectId>, changed: &[ObjectId]) -> Vec<ObjectId> {
+    if stale.len() + changed.len() <= SHORT {
+        for id in changed {
+            if !stale.contains(id) {
+                stale.push(*id);
+            }
+        }
+        return stale;
+    }
+    let known = Ids::of(&stale);
+    let mut fresh: Vec<ObjectId> = Vec::with_capacity(changed.len());
     for id in changed {
-        if !stale.contains(id) {
-            stale.push(*id);
+        // A batch names each object it changes once or twice, side by side.
+        if fresh.last() != Some(id) && !known.has(*id) {
+            fresh.push(*id);
         }
     }
+    drop(known);
+    if fresh.len() > 1 {
+        let mut met = std::collections::BTreeSet::new();
+        fresh.retain(|id| met.insert(*id));
+    }
+    stale.extend(fresh);
     stale
+}
+
+/// How long a list of ids may be to be searched from end to end.
+const SHORT: usize = 32;
+
+/// A list of ids asked many times whether it holds one: a long one is sorted first.
+struct Ids<'a>(std::borrow::Cow<'a, [ObjectId]>);
+
+impl<'a> Ids<'a> {
+    fn of(ids: &'a [ObjectId]) -> Ids<'a> {
+        if ids.len() <= SHORT || ids.is_sorted() {
+            return Ids(ids.into());
+        }
+        let mut sorted = ids.to_vec();
+        sorted.sort_unstable();
+        Ids(sorted.into())
+    }
+
+    fn has(&self, id: ObjectId) -> bool {
+        if self.0.len() <= SHORT {
+            self.0.contains(&id)
+        } else {
+            self.0.binary_search(&id).is_ok()
+        }
+    }
 }
 
 /// The layers of one state, filled when first read.
 type Slot = Arc<OnceLock<Layers>>;
 
+/// The layers of an earlier state with the objects that changed since.
+type Before = (Slot, Vec<ObjectId>);
+
 impl Kept {
     /// Whether nothing is kept and nothing kept later could be another state's too.
     fn is_fresh(&mut self) -> bool {
         Arc::get_mut(&mut self.derived).is_some_and(|derived| derived.get().is_none())
-            && self.before.is_none()
+            && self.before.get_mut().is_ok_and(|before| before.is_none())
             && self.reads.get().is_none()
             && self.read_before.is_none()
             && self.lists_before.is_none()
@@ -823,6 +881,32 @@ impl Kept {
                     && lists.replacing.iter().all(|kept| kept.get().is_none())
             })
             && self.faced.get_mut().is_ok_and(|faced| faced.is_empty())
+    }
+
+    /// The layers `derived` follows from, shared with this state.
+    fn before(&self) -> Option<Before> {
+        self.before.lock().ok()?.clone()
+    }
+
+    /// The layers `derived` follows from for the reading that works it out: its own where no other state shares them.
+    fn take_before(&self) -> Option<(Layers, Vec<ObjectId>)> {
+        let (slot, changed) = self.before.lock().ok()?.take()?;
+        let layers = match Arc::try_unwrap(slot) {
+            Ok(slot) => slot.into_inner()?,
+            Err(shared) => {
+                let before = shared.get()?;
+                #[cfg(test)]
+                COPIED.with(|count| count.set(count.get() + before.held.len()));
+                Layers {
+                    held: before.held.clone(),
+                    players: before.players.clone(),
+                    contested: before.contested,
+                    picks: picked::Picks::new(),
+                    reaching: before.reaching.clone(),
+                }
+            }
+        };
+        Some((layers, changed))
     }
 
     /// What is known of what the permanents read once `changed`, which read nothing for others, have changed.
@@ -908,7 +992,7 @@ impl LayersCache {
         };
         self.0 = Arc::new(Kept {
             derived: Arc::clone(&self.0.derived),
-            before: self.0.before.clone(),
+            before: Mutex::new(self.0.before()),
             lists,
             lists_before,
             patched: self.0.patched.clone(),
@@ -933,7 +1017,7 @@ impl LayersCache {
 
     /// Whether the layers of the state are kept, or those they follow from.
     pub(crate) fn is_kept(&self) -> bool {
-        self.0.derived.get().is_some() || self.0.before.is_some()
+        self.0.derived.get().is_some() || self.0.before.lock().is_ok_and(|before| before.is_some())
     }
 
     /// Keeps the layers for every permanent but those `changed`, which the next reading works out (`patched`), and what is
@@ -946,17 +1030,15 @@ impl LayersCache {
     ) {
         let lists_before = lists.then(|| self.0.lists_but_for(changed));
         let (slot, stale) = match Arc::get_mut(&mut self.0) {
-            Some(kept) if kept.derived.get().is_none() => kept.before.take(),
+            Some(kept) if kept.derived.get().is_none() => {
+                kept.before.get_mut().ok().and_then(Option::take)
+            }
             Some(_) => None,
-            None => self
-                .0
-                .before
-                .clone()
-                .filter(|_| self.0.derived.get().is_none()),
+            None => (self.0.before()).filter(|_| self.0.derived.get().is_none()),
         }
         .unwrap_or_else(|| (Arc::clone(&self.0.derived), Vec::new()));
         let next = Kept {
-            before: Some((slot, with_changed(stale, changed))),
+            before: Mutex::new(Some((slot, with_changed(stale, changed)))),
             read_before,
             lists_before,
             ..Kept::default()
@@ -1034,10 +1116,8 @@ impl GameState {
         }
         self.layers.0.derived.get_or_init(|| {
             let _computing = Computing::enter();
-            if let Some((before, changed)) = &self.layers.0.before
-                && let Some(patched) = before
-                    .get()
-                    .and_then(|before| still::patched(self, before, changed))
+            if let Some((before, changed)) = self.layers.0.take_before()
+                && let Some(patched) = still::patched(self, before, &changed)
             {
                 debug_assert!(
                     difference(self, &patched, &compute(self)).is_none(),
@@ -1556,24 +1636,40 @@ fn outside_zones(state: &GameState, elsewhere: &[StaticElsewhere]) -> Vec<ZoneKi
         .zone(Zone::Battlefield)
         .iter()
         .filter_map(|id| state.object(*id))
-        .filter(|object| {
-            object.kind() != ObjectKind::Ability && definition_has_static(object.card())
-        })
-        .flat_map(|object| printed(object).map(|(_, rules)| &**rules));
+        .flat_map(zones_it_reaches);
     let mut zones = Vec::new();
-    for rules in here.chain(elsewhere.iter().map(|(_, _, held)| &*held.body)) {
-        if let Ability::Static {
-            affected: Ref::Each(selector),
-            ..
-        } = rules
-        {
-            for zone in ep22_zones_named(selector) {
-                if zone != ZoneKind::Battlefield && !zones.contains(&zone) {
-                    zones.push(zone);
-                }
-            }
+    for zone in here.chain(
+        elsewhere
+            .iter()
+            .flat_map(|(_, _, held)| zones_reached(&held.body)),
+    ) {
+        if !zones.contains(&zone) {
+            zones.push(zone);
         }
     }
+    zones
+}
+
+/// The zones other than the battlefield that the static abilities of the permanent `object` name.
+fn zones_it_reaches(object: &GameObject) -> Vec<ZoneKind> {
+    if object.kind() == ObjectKind::Ability || !definition_has_static(object.card()) {
+        return Vec::new();
+    }
+    let rules = printed(object).map(|(_, rules)| rules);
+    rules.flat_map(|rules| zones_reached(rules)).collect()
+}
+
+/// The zones other than the battlefield that the static ability `rules` names in the selector of what it affects.
+fn zones_reached(rules: &Ability) -> Vec<ZoneKind> {
+    let Ability::Static {
+        affected: Ref::Each(selector),
+        ..
+    } = rules
+    else {
+        return Vec::new();
+    };
+    let mut zones = ep22_zones_named(selector);
+    zones.retain(|zone| *zone != ZoneKind::Battlefield);
     zones
 }
 
@@ -1582,16 +1678,15 @@ pub(crate) fn changes_spells(state: &GameState) -> bool {
     outside_zones(state, &statics_elsewhere(state)).contains(&ZoneKind::Stack)
 }
 
-/// Whether the pass may hold cards outside the battlefield: those of the zones a permanent names and those an effect names
-/// ([`hold_named`]).
-fn holds_elsewhere(state: &GameState) -> bool {
+/// Whether an effect names a card outside the battlefield, which the pass then holds ([`hold_named`]).
+fn names_elsewhere(state: &GameState) -> bool {
     let named = |effect: &ContinuousEffect| {
         matches!(&effect.selector, Selector::Objects(named) if named.iter().any(|reference| {
             let object = state.object(reference.id);
             object.is_some_and(|object| object.zone() != Zone::Battlefield)
         }))
     };
-    state.effects.iter().any(named) || !outside_zones(state, &[]).is_empty()
+    state.effects.iter().any(named)
 }
 
 /// A static ability of a card outside the battlefield that works in the zone its card is in.
@@ -1814,6 +1909,7 @@ fn run_layers(
         players: pass.players,
         contested: pass.contested.get(),
         picks: picked::Picks::new(),
+        reaching: OnceLock::new(),
     }
 }
 

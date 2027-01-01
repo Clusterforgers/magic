@@ -186,13 +186,45 @@ pub(super) fn w2d_option(
     if let Some(said) = super::chooser_words::for_chooser(cx, player, effects) {
         return ChoiceOption::Label(said);
     }
-    match w2d_label(effects, fallback) {
+    let mut label = w2d_label(effects, fallback);
+    if matches!(&label, ChoiceOption::Label(text) if text == fallback)
+        && let Some(own) = clp_done_by_chooser(cx, player, effects)
+    {
+        label = w2d_label(&own, fallback);
+    }
+    match label {
         ChoiceOption::Label(text) => {
             let said = super::chooser_words::quoted(cx, player, &text);
             ChoiceOption::Label(said.replace('~', &super::chooser_words::source_name(cx)))
         }
         other => other,
     }
+}
+
+/// The effects with every step the chooser does said of "you", for those no words say otherwise ("its controller creates
+/// a token", chosen by that controller); none when no step names them.
+fn clp_done_by_chooser(cx: &Cx<'_>, player: PlayerId, effects: &[Effect]) -> Option<Vec<Effect>> {
+    let mut value = serde_json::to_value(effects).ok()?;
+    let mut named = false;
+    for step in value.as_array_mut()? {
+        let Some(fields) = step
+            .as_object_mut()
+            .and_then(|step| step.values_mut().next())
+            .and_then(serde_json::Value::as_object_mut)
+        else {
+            continue;
+        };
+        let by_chooser = fields
+            .get("who")
+            .and_then(|who| serde_json::from_value::<Ref>(who.clone()).ok())
+            .and_then(|who| cx.scope.players(&who).ok())
+            .is_some_and(|players| players == [player]);
+        if by_chooser {
+            fields.remove("who");
+            named = true;
+        }
+    }
+    named.then(|| serde_json::from_value(value).ok()).flatten()
 }
 
 /// The effects with the names they bind objects under left out, or none when they no longer read as effects.
@@ -407,6 +439,21 @@ mod tests {
         ));
     }
 
+    /// The option `list` with the steps that `chooser` does said of "you".
+    fn said_to_the_chooser(
+        mut list: serde_json::Value,
+        chooser: &serde_json::Value,
+    ) -> serde_json::Value {
+        let steps = list.as_array_mut().into_iter().flatten();
+        for fields in steps
+            .filter_map(|step| step.as_object_mut()?.values_mut().next()?.as_object_mut())
+            .filter(|fields| fields.get("who") == Some(chooser))
+        {
+            fields.remove("who");
+        }
+        list
+    }
+
     /// The options of the choices in `value` that have no words, each with the card.
     fn wordless(value: &serde_json::Value, name: &str, found: &mut Vec<String>) {
         match value {
@@ -418,8 +465,14 @@ mod tests {
                         _ => Vec::new(),
                     };
                     for list in lists {
-                        if let Ok(effects) = serde_json::from_value::<Vec<Effect>>(list.clone())
-                            && w2d_label(&effects, "") == ChoiceOption::Label(String::new())
+                        let silent = |list: serde_json::Value| {
+                            serde_json::from_value::<Vec<Effect>>(list).is_ok_and(|effects| {
+                                w2d_label(&effects, "") == ChoiceOption::Label(String::new())
+                            })
+                        };
+                        // A step the chooser does is offered as their own (`clp_done_by_chooser`).
+                        if silent(list.clone())
+                            && silent(said_to_the_chooser(list.clone(), &body["who"]))
                         {
                             found.push(format!("{name}: {list}"));
                         }

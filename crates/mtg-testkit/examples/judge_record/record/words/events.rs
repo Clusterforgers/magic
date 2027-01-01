@@ -873,6 +873,12 @@ impl Scribe {
             ),
             Event::R706DieIgnored {
                 roller,
+                effect: None,
+                result,
+                ..
+            } => format!("{} ignores the lowest roll, {result}", seat(*roller)),
+            Event::R706DieIgnored {
+                roller,
                 chooser,
                 result,
                 ..

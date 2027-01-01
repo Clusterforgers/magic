@@ -139,10 +139,10 @@ fn wins(search: &mut Search, engine: &Engine, plays: &[PriorityAction], key: u64
     let mut world = Box::new(engine.clone());
     world.redeal(search.seat(), key);
     for play in plays {
-        if !plays_now(&world, search.seat(), play) {
+        if !plays_now(&world, search.seat(), &play.clone().into()) {
             return false;
         }
-        match step(search, &world, play) {
+        match step(search, &world, play, false) {
             Some(Stepped::Over(won)) => return won,
             Some(Stepped::On(after)) => world = after,
             None => return false,

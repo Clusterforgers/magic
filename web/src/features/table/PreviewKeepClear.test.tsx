@@ -102,6 +102,25 @@ describe('the measured boxes', () => {
     ])
   })
 
+  it('measures each card a question offers, as far as its row shows it', () => {
+    const row = mark(200, 100, 500, 200)
+    row.setAttribute('data-keep-clear', 'choices')
+    for (const [left, right] of [
+      [210, 290],
+      [460, 540],
+      [560, 640],
+    ] as const) {
+      const card = document.createElement('button')
+      card.setAttribute('data-candidate', String(left))
+      card.getBoundingClientRect = () => new DOMRect(left, 110, right - left, 80)
+      row.append(card)
+    }
+    expect(keepClearBoxes().map((box) => [box.left, box.width, box.kind])).toEqual([
+      [210, 80, 'choice'],
+      [460, 40, 'choice'],
+    ])
+  })
+
   it('takes the pass controls primary button as the primary answer', () => {
     const controls = mark(1000, 800, 1200, 860)
     controls.setAttribute('data-keep-clear', 'answers')

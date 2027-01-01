@@ -33,6 +33,14 @@ fn one(noun: &str) -> String {
     }
 }
 
+/// `text` with its first letter small, for a phrase that goes on another.
+pub(crate) fn lower_first(text: &str) -> String {
+    let mut letters = text.chars();
+    letters
+        .next()
+        .map_or_default(|first| first.to_lowercase().chain(letters).collect())
+}
+
 /// `n` of `noun` with its plural: "1 card", "3 cards".
 pub(crate) fn number_of(n: usize, noun: &str) -> String {
     if n == 1 {
@@ -2364,7 +2372,7 @@ pub(crate) fn cast(name: &str, free: bool, alternative: Option<(CastWay, &str)>)
 }
 
 /// The question of the next of the cards an effect casts one at a time (CR 608.2g): "Choose a spell to cast without
-/// paying its mana cost, or none", as `P160CastWithin` asks, or a card to play when lands are played too; a cast "if
+/// paying its mana cost, or none.", as `P160CastWithin` asks, or a card to play when lands are played too; a cast "if
 /// able" offers no none.
 pub(crate) fn r6082g_next_cast(free: bool, play: bool, must: bool) -> String {
     let paying = if free {
@@ -2372,7 +2380,7 @@ pub(crate) fn r6082g_next_cast(free: bool, play: bool, must: bool) -> String {
     } else {
         ""
     };
-    let none = if must { "" } else { ", or none" };
+    let none = if must { "." } else { ", or none." };
     let what = if play {
         "a card to play"
     } else {

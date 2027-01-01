@@ -180,6 +180,23 @@
     position: relative;
     z-index: 1;
   }
+  /* The steps already answered stand whole over a question of two lines: the line above and the words give way. */
+  &[data-home='bar']:has(> [data-slot='prompt-steps']) {
+    row-gap: 0.125rem;
+    & > [data-slot='prompt-sentence'] {
+      margin-top: 0.3125rem;
+    }
+    & > [data-slot='prompt-sentence'] [data-slot='prompt-text'] {
+      font-size: 0.875rem;
+      line-height: 1.125rem;
+    }
+    & > [data-slot='bar-stack'],
+    & > [data-slot='home-stops'] > button {
+      --hit-shift: 6px;
+      height: 2rem;
+      min-height: 0;
+    }
+  }
   /*
    * The quick buttons over targets on the table stand whole between a question of up to two lines and the answers: every
    * control of the line above is drawn 32 px high then and pressed down to the question, the quick ones 27 px, pressed up
@@ -239,6 +256,15 @@
     flex: 1 1 0;
     min-width: 6rem;
     font-size: 0.75rem;
+    line-height: 0.9375rem;
+  }
+  /* Beside how many cards are chosen and what they make together, too, whatever the number of answers. */
+  &[data-home='bar'] > [data-slot='prompt-actions']:has(> [data-slot='cards-count']) > button {
+    flex: 1 0 auto;
+  }
+  &[data-home='bar'] > [data-slot='prompt-actions'] > [data-slot='cards-count'] {
+    flex: 1 1 0;
+    min-width: 5rem;
     line-height: 0.9375rem;
   }
   /*

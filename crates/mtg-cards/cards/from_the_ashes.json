@@ -23,11 +23,11 @@
                   "effects": [
                     {
                       "May": {
-                        "who": { "ControllerOf": { "Bound": "land" } },
+                        "who": { "ControllerOf": { "Departed": { "Bound": "land" } } },
                         "effects": [
                           {
                             "Search": {
-                              "who": { "ControllerOf": { "Bound": "land" } },
+                              "who": { "ControllerOf": { "Departed": { "Bound": "land" } } },
                               "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
                               "as": "basic"
                             }

@@ -28,7 +28,16 @@
         { "Keyword": "Flying" },
         {
           "Keyword": {
-            "Protection": [{ "AnyOf": ["Spell", { "DidThisTurn": { "event": "SpellCast" } }] }]
+            "Protection": [
+              {
+                "AnyOf": [
+                  "Spell",
+                  {
+                    "Not": { "AnyOf": [{ "Not": { "WasCast": {} } }, { "Not": "EnteredThisTurn" }] }
+                  }
+                ]
+              }
+            ]
           }
         },
         {

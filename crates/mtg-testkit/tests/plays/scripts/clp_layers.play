@@ -1,0 +1,1184 @@
+=== Stirring Wildwood: Blood Moon after it was animated makes it a Mountain that stays a green and white 3/4 Elemental with reach, and a Vesuva beside it is no creature
+players 2
+bf 0 Stirring Wildwood; Forest*3; Plains; Mountain*3
+hand 0 Blood Moon; Vesuva
+do
+act Stirring Wildwood
+settle
+land Vesuva
+cards Stirring Wildwood
+settle
+isnt Stirring Wildwood~2 Creature
+cast Blood Moon
+settle
+is Stirring Wildwood~1 Mountain
+pt Stirring Wildwood~1 3/4
+is Stirring Wildwood~1 Elemental
+is Stirring Wildwood~1 Green
+is Stirring Wildwood~1 White
+is Stirring Wildwood~1 Reach
+is Stirring Wildwood~2 Mountain
+
+=== Armored Scrapgorger: what becomes a copy counts its own oil counters, a base size is set below the bonus
+players 2
+bf 0 Armored Scrapgorger !koil=3; Hill Giant !koil=3; Grizzly Bears; Island*9
+hand 0 Mirrorweave; Biomass Mutation
+do
+cast Mirrorweave > Armored Scrapgorger
+settle
+pt Armored Scrapgorger~1 3/3
+pt Armored Scrapgorger~2 3/3
+pt Armored Scrapgorger~3 0/3
+cast Biomass Mutation
+num 1
+settle
+pt Armored Scrapgorger~1 4/1
+pt Armored Scrapgorger~2 4/1
+pt Armored Scrapgorger~3 1/1
+
+=== Rapid Augmenter: base power 1 under Glorious Anthem gives haste, base power 2 that is 1 by a counter of Anthem's contrary does not
+players 2
+bf 0 Rapid Augmenter; Glorious Anthem; Grizzly Bears; Island*3; Forest*2
+hand 0 Memnite; Runeclaw Bear; Cackling Counterpart
+do
+cast Memnite
+settle
+pt Memnite 2/2
+is Memnite Haste
+on Rapid Augmenter +1/+1 0
+cast Runeclaw Bear
+settle
+isnt Runeclaw Bear Haste
+cast Cackling Counterpart > Memnite
+settle
+is Memnite~2 Haste
+on Rapid Augmenter +1/+1 1
+pt Rapid Augmenter 3/5
+
+=== Belligerent Yearling: a Giant that is a Dinosaur by Maskwood Nexus gives its power with the Anthem's bonus, above the size of Turn to Frog
+players 2
+bf 0 Belligerent Yearling; Maskwood Nexus; Glorious Anthem; Mountain*4
+bf 1 Island*2
+hand 0 Hill Giant
+hand 1 Turn to Frog
+do
+cast Hill Giant
+resolve
+stack 1
+pass
+cast Turn to Frog > Belligerent Yearling
+resolve
+pt Belligerent Yearling 2/2
+settle
+y
+settle
+pt Belligerent Yearling 5/2
+isnt Belligerent Yearling Trample
+isnt Belligerent Yearling Dinosaur
+
+=== Jedit Ojanen of Efrava: with Yavimaya every land is a Forest and nobody blocks him
+players 2
+bf 0 Jedit Ojanen of Efrava
+bf 1 Hill Giant; Island; Yavimaya, Cradle of Growth
+do
+until Att
+attack Jedit Ojanen of Efrava>1
+settle
+count 0 Cat Warrior 1
+until Main2
+life 1 15
+
+=== Jedit Ojanen of Efrava: Blood Moon takes the ability of Yavimaya and the type of Breeding Pool, so he is blocked
+players 2
+bf 0 Jedit Ojanen of Efrava
+bf 1 Hill Giant; Breeding Pool; Yavimaya, Cradle of Growth; Blood Moon
+do
+until Att
+attack Jedit Ojanen of Efrava>1
+until Blk
+block Hill Giant>Jedit Ojanen of Efrava
+until Main2
+life 1 20
+zone gy 1 Hill Giant
+
+=== Curie, Emergent Intelligence: a token copy of what she became draws for the base power too, the Anthem does not count
+players 2
+bf 0 Curie, Emergent Intelligence; Darksteel Juggernaut; Juggernaut; Glorious Anthem; Island*5
+hand 0 Cackling Counterpart
+lib 0 Forest*30
+lib 1 Forest*30
+do
+act Curie, Emergent Intelligence
+cards Juggernaut
+settle
+pt Juggernaut 6/4
+isnt Juggernaut Legendary
+cast Cackling Counterpart > Juggernaut
+settle
+count 0 Juggernaut 2
+size hand 0 0
+until Att
+attack Juggernaut~1>1; Darksteel Juggernaut>1
+until Main2
+size hand 0 5
+
+=== Curie, Emergent Intelligence: a Sol Ring that was a creature by Ensoul Artifact is copied as a Sol Ring
+players 2
+bf 0 Curie, Emergent Intelligence !p1; Sol Ring; Ensoul Artifact !a0.1; Island*2
+do
+act Curie, Emergent Intelligence
+settle
+count 0 Sol Ring 1
+isnt Sol Ring Creature
+is Sol Ring Artifact
+on Sol Ring +1/+1 1
+zone gy 0 Ensoul Artifact
+
+=== Teething Wurmlet: under Mycosynth Lattice a creature and a land are artifacts that enter, Humility takes the rest
+players 2
+bf 0 Teething Wurmlet; Mycosynth Lattice; Forest*2; Plains*4
+hand 0 Grizzly Bears; Forest; Humility
+do
+is Teething Wurmlet Deathtouch
+cast Grizzly Bears
+settle
+life 0 21
+pt Teething Wurmlet 2/2
+land Forest
+settle
+life 0 22
+pt Teething Wurmlet 2/2
+cast Humility
+settle
+life 0 22
+isnt Teething Wurmlet Deathtouch
+pt Teething Wurmlet 2/2
+
+=== Tawnos, the Toymaker: Maskwood Nexus makes a Bear spell a Beast, and the artifact type of the copy is copied on
+players 2
+bf 0 Tawnos, the Toymaker; Maskwood Nexus; Forest*2; Island*3
+hand 0 Grizzly Bears; Cackling Counterpart
+do
+cast Grizzly Bears
+resolve
+y
+settle
+count 0 Grizzly Bears 2
+is Grizzly Bears~1 Artifact
+isnt Grizzly Bears~2 Artifact
+cast Cackling Counterpart > Grizzly Bears~1
+settle
+count 0 Grizzly Bears 3
+is Grizzly Bears~3 Artifact
+
+=== Black Cat, Cunning Thief: a stolen Breeding Pool under Blood Moon asks for no life, the other card is cast after she lost her abilities
+players 2
+bf 0 Swamp*10; Blood Moon
+bf 1 Island*2
+hand 0 Black Cat, Cunning Thief
+hand 1 Turn to Frog
+lib 1 Breeding Pool; Hill Giant; Forest*12
+do
+cast Black Cat, Cunning Thief
+settle
+target p1
+settle
+cards Breeding Pool; Hill Giant
+settle
+pass
+cast Turn to Frog > Black Cat, Cunning Thief
+settle
+land Breeding Pool
+ask priority 0
+untapped Breeding Pool
+is Breeding Pool Mountain
+isnt Breeding Pool Island
+life 0 20
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+
+=== Naga Fleshcrafter: the others become the printed Giant, not the Insect of Darksteel Mutation, and keep their own counters
+players 2
+bf 0 Hill Giant; Grizzly Bears; Memnite !p2; Island*3
+bf 1 Darksteel Mutation !a0.0; Runeclaw Bear
+gy 0 Naga Fleshcrafter
+do
+act Naga Fleshcrafter > Hill Giant
+settle
+count 0 Hill Giant 3
+pt Hill Giant~1 1/2
+is Hill Giant~1 Insect
+pt Hill Giant~2 3/3
+is Hill Giant~2 Giant
+is Hill Giant~2 Red
+pt Hill Giant~3 5/5
+isnt Hill Giant~3 Artifact
+pt Runeclaw Bear 2/2
+until 2.Main1
+pt Grizzly Bears 2/2
+pt Memnite 3/3
+
+=== Squirming Emergence: a land exiled in response leaves too few permanent cards, the target itself counted
+players 2
+bf 0 Swamp*2; Forest
+bf 1 Deathrite Shaman
+gy 0 Hill Giant; Memnite; Forest; Grizzly Bears; Shock
+hand 0 Squirming Emergence
+do
+cast Squirming Emergence > Hill Giant
+pass
+act Deathrite Shaman > Forest
+settle
+opt Green
+settle
+count 0 Hill Giant 0
+size gy 0 5
+
+=== Squirming Emergence: the target counts itself
+players 2
+bf 0 Swamp*2; Forest
+gy 0 Hill Giant; Memnite; Forest; Grizzly Bears; Shock
+hand 0 Squirming Emergence
+do
+cast Squirming Emergence > Hill Giant
+settle
+count 0 Hill Giant 1
+
+=== Munitions Expert: under Maskwood Nexus every creature is a Goblin, the Expert itself not once it is a Frog
+players 2
+bf 0 Maskwood Nexus; Grizzly Bears; Memnite; Swamp; Mountain
+bf 1 Hill Giant; Island*2
+hand 0 Munitions Expert
+hand 1 Turn to Frog
+do
+cast Munitions Expert
+resolve
+target Hill Giant
+pass
+cast Turn to Frog > Munitions Expert
+settle
+y
+settle
+damaged Hill Giant 2
+
+=== Agent Frank Horrigan: after the attack a Frog keeps its counters, is not indestructible and dies
+players 2
+bf 0 Agent Frank Horrigan !p1
+bf 1 Island*2; Swamp*3
+hand 1 Turn to Frog; Murder
+lib 0 Forest*9
+do
+until Att
+attack Agent Frank Horrigan>1
+settle
+cards Agent Frank Horrigan
+settle
+cards Agent Frank Horrigan
+settle
+pt Agent Frank Horrigan 11/9
+is Agent Frank Horrigan Indestructible
+pass
+cast Turn to Frog > Agent Frank Horrigan
+settle
+pt Agent Frank Horrigan 4/4
+isnt Agent Frank Horrigan Indestructible
+pass
+cast Murder > Agent Frank Horrigan
+settle
+zone gy 0 Agent Frank Horrigan
+
+=== Vicious Shadows: a creature by Opalescence, it sees itself die
+players 2
+bf 0 Opalescence; Vicious Shadows; Swamp*3
+hand 0 Murder
+hand 1 Forest*3
+do
+pt Vicious Shadows 7/7
+cast Murder > Vicious Shadows
+resolve
+target p1
+settle
+y
+settle
+life 1 17
+zone gy 0 Vicious Shadows; Murder
+
+=== Lightning, Security Sergeant: a Frog is still controlled, a phased-out one is not and the card is lost for good
+players 2
+bf 0 Lightning, Security Sergeant; Plains*4
+bf 1 Island*2
+hand 0 Clever Concealment
+hand 1 Turn to Frog
+lib 0 Mountain; Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Lightning, Security Sergeant>1
+until Main2
+can land Mountain
+pass
+cast Turn to Frog > Lightning, Security Sergeant
+settle
+can land Mountain
+cast Clever Concealment > Lightning, Security Sergeant
+settle
+cannot land Mountain
+until 3.Main1
+count 0 Lightning, Security Sergeant 1
+cannot land Mountain
+
+=== Salvation Colossus: a Frog after the attack keeps the bonus and loses indestructible
+players 2
+bf 0 Salvation Colossus; Grizzly Bears; Memnite
+bf 1 Island*2
+hand 1 Turn to Frog
+do
+until Att
+attack Salvation Colossus>1; Grizzly Bears>1
+settle
+pt Salvation Colossus 9/9
+pt Grizzly Bears 4/4
+pt Memnite 3/3
+pass
+cast Turn to Frog > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+isnt Grizzly Bears Indestructible
+is Memnite Indestructible
+
+=== Lord of the Nazgul: with Maskwood Nexus nine creatures are nine Wraiths, counters count above and a later one stays small
+players 2
+bf 0 Lord of the Nazgûl; Memnite !p1; Ornithopter*6; Maskwood Nexus; Mountain; Forest*2; Island*2
+hand 0 Shock; Grizzly Bears; Turn to Frog
+do
+cast Shock > p1
+settle
+pt Lord of the Nazgûl 9/9
+pt Memnite 10/10
+pt Ornithopter~1 9/9
+pt Wraith 9/9
+cast Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+cast Turn to Frog > Ornithopter~1
+settle
+pt Grizzly Bears 9/9
+pt Ornithopter~1 1/1
+
+=== Ribtruss Roaster: a Giant that is a copy of it makes Pests for its own counters
+players 2
+bf 0 Ribtruss Roaster !p1; Hill Giant !p2; Forest*2; Island
+hand 0 Cytoshape
+do
+cast Cytoshape > Hill Giant
+settle
+cards Ribtruss Roaster
+settle
+until End
+settle
+count 0 Pest 3
+is Pest~1 Black
+is Pest~1 Green
+
+=== Red Mage's Rapier: a Frog is no Wizard until the Equipment is attached anew
+players 2
+bf 0 Hill Giant; Red Mage's Rapier !a0.0; Memnite; Island*2; Mountain*7
+hand 0 Turn to Frog; Shock
+do
+is Hill Giant Wizard
+is Hill Giant Giant
+cast Turn to Frog > Hill Giant
+settle
+pt Hill Giant 3/1
+isnt Hill Giant Wizard
+is Hill Giant Frog
+act Red Mage's Rapier > Memnite
+settle
+is Memnite Wizard
+act Red Mage's Rapier > Hill Giant
+settle
+is Hill Giant Wizard
+is Hill Giant Frog
+isnt Memnite Wizard
+cast Shock > p1
+settle
+pt Hill Giant 5/1
+
+=== Jor Kadeen, the Prevailer: with Mycosynth Lattice lands are the three artifacts, phased out it leaves one
+players 2
+bf 0 Jor Kadeen, the Prevailer; Mycosynth Lattice; Grizzly Bears; Plains*4
+hand 0 Clever Concealment
+do
+pt Jor Kadeen, the Prevailer 8/4
+pt Grizzly Bears 5/2
+cast Clever Concealment > Mycosynth Lattice
+settle
+pt Jor Kadeen, the Prevailer 5/4
+pt Grizzly Bears 2/2
+isnt Grizzly Bears Artifact
+
+=== Blightwing Bandit: Dress Down is the first spell itself, and the card stays playable without abilities
+players 2
+at 2 1 Main1
+bf 0 Blightwing Bandit; Island*2; Swamp
+lib 0 Forest*9
+lib 1 Shock; Forest*9
+hand 0 Dress Down
+do
+pass
+cast Dress Down
+settle
+isnt Blightwing Bandit Flying
+size exile 1
+pass
+can cast Shock
+cast Shock > p1
+settle
+life 1 18
+
+=== Myojin of Night's Reach: a Mirage Mirror with a divinity counter of its own is indestructible and spends it
+players 2
+bf 0 Mirage Mirror !kdivinity=1; Island*2
+bf 1 Myojin of Night's Reach
+hand 1 Forest*2
+do
+isnt Myojin of Night's Reach Indestructible
+act Mirage Mirror > Myojin of Night's Reach
+settle
+is Myojin of Night's Reach@0 Indestructible
+isnt Myojin of Night's Reach@1 Indestructible
+act Myojin of Night's Reach@0
+isnt Myojin of Night's Reach@0 Indestructible
+settle
+size hand 1 0
+
+=== Summon: Esper Ramuh: Dress Down in answer to the last chapter keeps the Saga until its end
+players 2
+at 1 0 Upkeep
+bf 0 Summon: Esper Ramuh !klore=2; Island*2
+lib 0 Forest*9
+hand 0 Dress Down
+do
+until 1.Main1
+stack 1
+cast Dress Down
+resolve
+settle
+count 0 Summon: Esper Ramuh 1
+pt Summon: Esper Ramuh 4/3
+until End
+settle
+count 0 Dress Down 0
+count 0 Summon: Esper Ramuh 0
+
+=== Summon: Esper Ramuh: with Maskwood Nexus every creature is a Wizard, one turned into a Frog in response is none
+players 2
+at 1 0 Upkeep
+bf 0 Summon: Esper Ramuh !klore=1; Maskwood Nexus; Grizzly Bears; Hill Giant; Island*2
+lib 0 Forest*9
+hand 0 Turn to Frog
+do
+until 1.Main1
+cast Turn to Frog > Hill Giant
+settle
+pt Summon: Esper Ramuh 4/3
+pt Grizzly Bears 3/2
+pt Hill Giant 1/1
+
+=== Mjolnir, Storm Hammer: Kormus Bell makes tapped Swamps creatures, by Urborg a tapped Forest too
+players 2
+bf 0 Isamaru, Hound of Konda; Mjölnir, Storm Hammer !a0.0; Swamp !t
+bf 1 Kormus Bell; Swamp !t; Forest !t; Urborg, Tomb of Yawgmoth; Hill Giant
+do
+until Att
+attack Isamaru, Hound of Konda>1
+target Hill Giant
+settle
+tapped Hill Giant
+on Hill Giant stun 1
+life 1 17
+
+=== Sage's Nouliths: under a later Humility it makes a Cleric without the ability, attached anew it gives it back
+players 2
+bf 0 Hill Giant; Sage's Nouliths !a0.0; Grizzly Bears; Plains*10
+hand 0 Humility
+do
+cast Humility
+settle
+pt Hill Giant 2/1
+is Hill Giant Cleric
+act Sage's Nouliths > Grizzly Bears
+settle
+pt Hill Giant 1/1
+isnt Hill Giant Cleric
+until Att
+attack Hill Giant>1; Grizzly Bears>1
+target Hill Giant
+settle
+untapped Hill Giant
+tapped Grizzly Bears
+
+=== Sage's Nouliths: the attacker under a later Humility has no trigger
+players 2
+bf 0 Hill Giant; Sage's Nouliths !a0.0; Plains*4
+hand 0 Humility
+do
+cast Humility
+settle
+until Att
+attack Hill Giant>1
+stack 0
+tapped Hill Giant
+until Main2
+life 1 18
+
+=== Xolatoyac, the Smiling Flood: a flooded land is an Island beside an older Blood Moon and only a Mountain after a newer one
+players 2
+bf 0 Blood Moon; Breeding Pool; Mountain*3; Island*3; Forest*3
+hand 0 Xolatoyac, the Smiling Flood; Magus of the Moon
+do
+cast Xolatoyac, the Smiling Flood
+settle
+target Breeding Pool
+settle
+is Breeding Pool Island
+is Breeding Pool Mountain
+isnt Breeding Pool Forest
+cast Magus of the Moon
+settle
+isnt Breeding Pool Island
+is Breeding Pool Mountain
+on Breeding Pool flood 1
+
+=== Iron Man Armor: with an older Humility it flies and counts the artifacts, a second activation changes nothing and a Frog counts none
+players 2
+bf 0 Humility; Hill Giant; Iron Man Armor !a0.1; Sol Ring; Memnite; Island*6
+hand 0 Turn to Frog
+do
+pt Hill Giant 3/2
+is Hill Giant Flying
+act Iron Man Armor#2
+act Iron Man Armor#2
+resolve
+pt Iron Man Armor 3/3
+settle
+pt Iron Man Armor 3/3
+is Iron Man Armor Flying
+is Iron Man Armor Hero
+is Iron Man Armor Equipment
+attached Iron Man Armor to nothing
+pt Hill Giant 1/1
+isnt Hill Giant Flying
+cast Turn to Frog > Iron Man Armor
+settle
+pt Iron Man Armor 1/1
+isnt Iron Man Armor Flying
+is Iron Man Armor Artifact
+
+=== Ajani, Strength of the Pride: Gideon Blackblade is a creature and a planeswalker, Sarkhan as a Dragon only a creature
+players 2
+bf 0 Ajani, Strength of the Pride; Gideon Blackblade; Sarkhan, the Dragonspeaker
+do
+act Sarkhan, the Dragonspeaker##0
+settle
+is Sarkhan, the Dragonspeaker Dragon
+isnt Sarkhan, the Dragonspeaker Planeswalker
+act Ajani, Strength of the Pride##0
+settle
+life 0 24
+
+=== Koth, Fire of Resistance: Magus of the Moon without abilities still makes the nonbasic lands Mountains
+players 2
+bf 0 Koth, Fire of Resistance; Mountain; Breeding Pool; Yavimaya, Cradle of Growth; Forest
+bf 1 Magus of the Moon; Humility; Hill Giant !p3
+do
+act Koth, Fire of Resistance##1 > Hill Giant
+settle
+damaged Hill Giant 3
+count 1 Hill Giant 1
+
+=== Nature's Chosen: a green creature is white by Celestial Dawn and then pays by being tapped
+players 2
+bf 0 Grizzly Bears; Nature's Chosen !a0.0; Mind Stone !t; Plains*3
+hand 0 Celestial Dawn
+do
+refuse act Nature's Chosen#2
+cast Celestial Dawn
+settle
+is Grizzly Bears White
+isnt Grizzly Bears Green
+act Nature's Chosen#2 > Mind Stone
+tapped Grizzly Bears
+settle
+untapped Mind Stone
+
+=== Nature's Chosen: a white creature that became a blue Frog does not pay
+players 2
+bf 0 Isamaru, Hound of Konda; Nature's Chosen !a0.0; Mind Stone !t
+bf 1 Island*2
+hand 1 Turn to Frog
+do
+act Nature's Chosen#2 > Mind Stone
+settle
+untapped Mind Stone
+act Nature's Chosen#1
+settle
+untapped Isamaru, Hound of Konda
+pass
+cast Turn to Frog > Isamaru, Hound of Konda
+settle
+refuse act Nature's Chosen#2
+
+=== Daxos the Returned: a copy of his Spirit counts the experience of who controls the copy
+players 2
+bf 0 Daxos the Returned; Enchanted Evening; Grizzly Bears; Plains*5; Swamp*3; Mountain*3; Island*4; Forest*4
+bf 1 Hill Giant
+hand 0 Blood Moon; Arcane Adaptation; Cytoshape; Cytoshape
+do
+cast Blood Moon
+settle
+cast Arcane Adaptation
+settle
+opt "Elf"
+settle
+counters 0 experience 2
+act Daxos the Returned
+settle
+pt Spirit 2/2
+cast Cytoshape > Grizzly Bears
+settle
+cards Spirit
+settle
+count 0 Spirit 2
+pt Spirit~1 2/2
+pt Spirit~2 2/2
+counters 0 experience 2
+cast Cytoshape > Hill Giant
+settle
+cards Spirit~1
+settle
+zone gy 1 Hill Giant
+
+=== Invasion of Theros: with Enchanted Evening Ephara counts lands as enchantments and draws for a land
+players 2
+bf 0 Invasion of Theros // Ephara, Ever-Sheltering !kdefense=1; Enchanted Evening; Mountain*2
+lib 0 Plains*9
+hand 0 Shock; Forest
+do
+cast Shock > Invasion of Theros
+settle
+y
+settle
+is Ephara, Ever-Sheltering Lifelink
+is Ephara, Ever-Sheltering Indestructible
+size hand 0 1
+land Forest
+settle
+size hand 0 1
+
+=== Gourmand's Talent: under a later Mycosynth Lattice creatures and lands are Foods, on an opponent's turn none is
+players 2
+bf 0 Gourmand's Talent; Hill Giant; Forest*9
+hand 0 Mycosynth Lattice
+lib 0 Forest*9
+lib 1 Forest*9
+do
+isnt Hill Giant Food
+cast Mycosynth Lattice
+settle
+is Hill Giant Food
+is Gourmand's Talent Food
+until 2.Main1
+isnt Hill Giant Food
+is Hill Giant Artifact
+until 3.Main1
+act Hill Giant
+settle
+life 0 23
+zone gy 0 Hill Giant
+
+=== Gourmand's Talent: a later Humility leaves a Memnite a Food without the ability
+players 2
+bf 0 Gourmand's Talent; Memnite; Sol Ring; Plains*6
+hand 0 Humility
+do
+can act Memnite
+cast Humility
+settle
+is Memnite Food
+cannot act Memnite
+can act Sol Ring
+
+=== Balan, Wandering Knight: an Equipment that is a creature is neither counted nor attached
+players 2
+bf 0 Balan, Wandering Knight; Iron Man Armor !a0.0; Dream-Thief's Bandana !a0.0; Red Mage's Rapier; Plains*6
+do
+is Balan, Wandering Knight DoubleStrike
+pt Balan, Wandering Knight 5/4
+act Iron Man Armor#2
+settle
+attached Iron Man Armor to nothing
+isnt Balan, Wandering Knight DoubleStrike
+act Balan, Wandering Knight
+settle
+is Balan, Wandering Knight DoubleStrike
+attached Red Mage's Rapier to Balan, Wandering Knight
+attached Iron Man Armor to nothing
+pt Balan, Wandering Knight 3/3
+is Balan, Wandering Knight Wizard
+
+=== Gonti, Canny Acquisitor: as a Frog the stolen card costs its full price and is still playable
+players 2
+bf 0 Gonti, Canny Acquisitor; Swamp*3
+bf 1 Island*2
+hand 1 Turn to Frog
+lib 0 Plains*9
+lib 1 Hill Giant; Forest*9
+do
+until Att
+attack Gonti, Canny Acquisitor>1
+until Main2
+size exile 1
+can cast Hill Giant
+pass
+cast Turn to Frog > Gonti, Canny Acquisitor
+settle
+cannot cast Hill Giant
+until 3.Main1
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+
+=== Aquitect's Will: a Bear is a Merfolk by Maskwood Nexus, the flooded land a Mountain and an Island
+players 2
+bf 0 Maskwood Nexus; Grizzly Bears; Breeding Pool; Blood Moon; Island
+hand 0 Aquitect's Will
+lib 0 Plains*3
+do
+cast Aquitect's Will > Breeding Pool
+settle
+size hand 0 1
+is Breeding Pool Island
+is Breeding Pool Mountain
+isnt Breeding Pool Forest
+
+=== Myojin of Life's Web: a Clone put in beside a Giant copies what was there before, not the Giant
+players 2
+bf 0 Myojin of Life's Web !kdivinity=1; Grizzly Bears
+hand 0 Clone; Hill Giant
+do
+act Myojin of Life's Web
+settle
+cards Clone; Hill Giant
+refuse cards Hill Giant
+cards Grizzly Bears
+settle
+count 0 Hill Giant 1
+count 0 Grizzly Bears 2
+isnt Myojin of Life's Web Indestructible
+
+=== Tanazir Quandrix: what it is as the trigger resolves, with its counter, is the base size below the others' counters
+players 2
+bf 0 Tanazir Quandrix !p1; Grizzly Bears !p1; Hill Giant
+bf 1 Island*2
+hand 1 Turn to Frog
+do
+until Att
+attack Tanazir Quandrix>1
+stack 1
+pass
+cast Turn to Frog > Tanazir Quandrix
+settle
+y
+settle
+pt Tanazir Quandrix 2/2
+pt Grizzly Bears 3/3
+pt Hill Giant 2/2
+
+=== Tishana, Voice of Thunder: without her defining ability she is 0/0, alive by an Anthem alone
+players 2
+bf 0 Tishana, Voice of Thunder; Glorious Anthem; Island*2
+hand 0 Dress Down; Forest*2
+lib 0 Forest*9
+do
+pt Tishana, Voice of Thunder 4/4
+cast Dress Down
+settle
+pt Tishana, Voice of Thunder 1/1
+size hand 0 3
+until End
+settle
+pt Tishana, Voice of Thunder 4/4
+
+=== Golden Argosy: crewed under Humility it is a 1/1 that exiles nobody
+players 2
+bf 0 Golden Argosy; Grizzly Bears; Humility
+do
+act Golden Argosy
+settle
+pt Golden Argosy 1/1
+until Att
+attack Golden Argosy>1
+stack 0
+until Main2
+count 0 Grizzly Bears 1
+life 1 19
+
+=== Rogue Class: a Mirage Mirror that copies one of level 2 is level 1
+players 2
+at 2 1 Main1
+bf 0 Mirage Mirror; Memnite; Island*2
+bf 1 Rogue Class; Grizzly Bears; Swamp*3; Island*3
+do
+act Rogue Class
+settle
+is Grizzly Bears Menace
+pass
+act Mirage Mirror > Rogue Class
+settle
+count 0 Rogue Class 1
+isnt Memnite Menace
+is Grizzly Bears Menace
+
+=== Nanogene Conversion: an animated land is a nonlegendary Hound at the size of its animation and then a land again
+players 2
+bf 0 Isamaru, Hound of Konda; Stirring Wildwood; Forest*3; Plains; Mountain; Island*4
+bf 1 Hill Giant; Darksteel Mutation !a1.0
+lib 1 Forest*9
+hand 0 Nanogene Conversion
+do
+act Stirring Wildwood
+settle
+cast Nanogene Conversion > Isamaru, Hound of Konda
+settle
+is Isamaru, Hound of Konda@0~1 Legendary
+count 0 Isamaru, Hound of Konda 2
+isnt Isamaru, Hound of Konda@0~2 Legendary
+pt Isamaru, Hound of Konda@0~2 3/4
+isnt Isamaru, Hound of Konda@0~2 Land
+is Isamaru, Hound of Konda@0~2 Reach
+is Isamaru, Hound of Konda@0~2 Green
+pt Isamaru, Hound of Konda@1 0/1
+is Isamaru, Hound of Konda@1 Insect
+isnt Isamaru, Hound of Konda@1 Legendary
+until 2.Main1
+is Stirring Wildwood Land
+isnt Stirring Wildwood Creature
+
+=== Dream-Thief's Bandana: under Humility the Equipment's own trigger works
+players 2
+bf 0 Grizzly Bears; Dream-Thief's Bandana !a0.0; Humility; Forest*4
+lib 1 Hill Giant; Forest*9
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 19
+size exile 1
+cast Hill Giant
+settle
+pt Hill Giant 1/1
+
+=== Magebane Lizard: it counts what was cast before it came, and as a Frog in response still deals the damage
+players 2
+bf 0 Mountain*6; Island*2
+hand 0 Shock; Shock; Magebane Lizard; Turn to Frog
+do
+cast Shock > p1
+settle
+cast Shock > p1
+settle
+cast Magebane Lizard
+settle
+life 0 20
+cast Turn to Frog > Magebane Lizard
+settle
+life 0 17
+
+=== Kolodin, Triumph Caster: with Maskwood Nexus a Giant is a Mount with haste, a Vehicle attacks uncrewed
+players 2
+bf 0 Kolodin, Triumph Caster; Maskwood Nexus; Mountain*8
+hand 0 Hill Giant; Golden Argosy
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Hill Giant
+settle
+is Hill Giant Haste
+cast Golden Argosy
+settle
+is Golden Argosy Creature
+is Golden Argosy Haste
+pt Golden Argosy 3/6
+until Att
+attack Hill Giant>1; Golden Argosy>1
+settle
+until Main2
+life 1 14
+count 0 Kolodin, Triumph Caster 1
+until 2.Main1
+isnt Golden Argosy Creature
+
+=== Don Andres, the Renegade: without abilities his effect has begun with the type and gives all the rest
+players 2
+bf 0 Don Andres, the Renegade; Control Magic !a1.0; Memnite
+bf 1 Hill Giant; Island*2
+hand 1 Turn to Frog
+do
+pt Hill Giant 5/5
+is Hill Giant Pirate
+is Hill Giant Menace
+pass
+cast Turn to Frog > Don Andres, the Renegade
+settle
+pt Don Andres, the Renegade 1/1
+isnt Don Andres, the Renegade Pirate
+is Hill Giant Pirate
+pt Hill Giant 5/5
+is Hill Giant Menace
+is Hill Giant Deathtouch
+pt Memnite 1/1
+
+=== Don Andres, the Renegade: a later Humility takes menace and leaves the bonus and the type
+players 2
+bf 0 Don Andres, the Renegade; Control Magic !a1.0; Plains*4
+bf 1 Hill Giant
+hand 0 Humility
+do
+cast Humility
+settle
+pt Don Andres, the Renegade 1/1
+is Hill Giant Pirate
+is Hill Giant Giant
+pt Hill Giant 3/3
+isnt Hill Giant Menace
+isnt Hill Giant Deathtouch
+
+=== Cacophony Unleashed: with Enchanted Evening a land wakes it above an older Humility, a Frog takes it all but the legend
+players 2
+bf 0 Cacophony Unleashed; Enchanted Evening; Island*2
+bf 1 Humility
+hand 0 Forest; Turn to Frog
+do
+land Forest
+settle
+pt Cacophony Unleashed 6/6
+is Cacophony Unleashed God
+is Cacophony Unleashed Menace
+is Cacophony Unleashed Legendary
+is Cacophony Unleashed Enchantment
+cast Turn to Frog > Cacophony Unleashed
+settle
+pt Cacophony Unleashed 1/1
+isnt Cacophony Unleashed God
+isnt Cacophony Unleashed Menace
+is Cacophony Unleashed Legendary
+
+=== Shadow Puppeteers: a Blinkmoth Nexus keeps its types and is a Dragon with the base size below the Anthem
+players 2
+bf 0 Shadow Puppeteers; Blinkmoth Nexus; Glorious Anthem; Island
+do
+act Blinkmoth Nexus#0
+settle
+pt Blinkmoth Nexus 2/2
+until Att
+attack Blinkmoth Nexus>1
+settle
+y
+settle
+pt Blinkmoth Nexus 5/5
+is Blinkmoth Nexus Dragon
+is Blinkmoth Nexus Blinkmoth
+is Blinkmoth Nexus Artifact
+is Blinkmoth Nexus Land
+is Blinkmoth Nexus Red
+pt Shadow Puppeteers 5/5
+
+=== Blinkmoth Nexus: a Giant is a Blinkmoth by Maskwood Nexus, one that became a Frog in response is no legal target
+players 2
+bf 0 Blinkmoth Nexus; Maskwood Nexus; Hill Giant; Island
+bf 1 Island*2
+hand 1 Turn to Frog
+do
+act Blinkmoth Nexus#1 > Hill Giant
+pass
+cast Turn to Frog > Hill Giant
+settle
+pt Hill Giant 1/1
+
+=== Blinkmoth Nexus: Blood Moon leaves the animation and takes the other abilities
+players 2
+bf 0 Blinkmoth Nexus; Mountain*5
+hand 0 Blood Moon
+do
+act Blinkmoth Nexus#0
+settle
+cast Blood Moon
+settle
+pt Blinkmoth Nexus 1/1
+is Blinkmoth Nexus Mountain
+is Blinkmoth Nexus Flying
+is Blinkmoth Nexus Blinkmoth
+cannot act Blinkmoth Nexus
+
+=== Jason Bright, Glowing Prophet: a size defined by a card's own ability or set by Biomass Mutation is the base, a counter's is not
+players 2
+bf 0 Jason Bright, Glowing Prophet; Maskwood Nexus; Tishana, Voice of Thunder; Hill Giant; Grizzly Bears !p1; Island*12
+hand 0 Biomass Mutation; Forest*2
+lib 0 Forest*9
+do
+pt Tishana, Voice of Thunder 3/3
+act Jason Bright, Glowing Prophet
+cards Tishana, Voice of Thunder
+target Jason Bright, Glowing Prophet
+settle
+size hand 0 3
+cast Biomass Mutation
+num 4
+settle
+act Jason Bright, Glowing Prophet
+cards Hill Giant
+target Jason Bright, Glowing Prophet
+settle
+size hand 0 2
+act Jason Bright, Glowing Prophet
+cards Grizzly Bears
+target Jason Bright, Glowing Prophet
+settle
+size hand 0 3
+
+=== Restless Vinestalk: animated under Humility it has trample and no attack trigger
+players 2
+bf 0 Restless Vinestalk; Forest*3; Island*2; Humility; Grizzly Bears
+do
+act Restless Vinestalk
+settle
+pt Restless Vinestalk 5/5
+is Restless Vinestalk Trample
+until Att
+attack Restless Vinestalk>1
+stack 0
+until Main2
+life 1 15
+
+=== Restless Vinestalk: the base size is set over the one Tishana defines, counters above
+players 2
+bf 0 Restless Vinestalk; Forest*3; Island*2; Tishana, Voice of Thunder !p1
+hand 0 Forest*5
+do
+act Restless Vinestalk
+settle
+pt Tishana, Voice of Thunder 6/6
+until Att
+attack Restless Vinestalk>1
+target Tishana, Voice of Thunder
+settle
+pt Tishana, Voice of Thunder 4/4
+
+=== Vernal Sovereign: the token counts Swamps that are creatures and itself, a copy of it too
+players 2
+bf 0 Vernal Sovereign; Kormus Bell; Swamp*2; Island*3; Plains*4
+hand 0 Cackling Counterpart; Humility
+do
+until Att
+attack Vernal Sovereign>1
+settle
+pt Elemental 4/4
+until Main2
+cast Cackling Counterpart > Elemental
+settle
+pt Elemental~1 5/5
+pt Elemental~2 5/5
+cast Humility
+settle
+pt Elemental~1 1/1
+pt Elemental~2 1/1
+
+=== Vivien, Champion of the Wilds: reach lost to a Frog for a turn is there again on the opponent's turn
+players 2
+bf 0 Vivien, Champion of the Wilds; Grizzly Bears; Island*2
+hand 0 Turn to Frog
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Vivien, Champion of the Wilds##0 > Grizzly Bears
+settle
+is Grizzly Bears Reach
+cast Turn to Frog > Grizzly Bears
+settle
+isnt Grizzly Bears Reach
+until 2.Main1
+is Grizzly Bears Reach
+is Grizzly Bears Vigilance
+pt Grizzly Bears 2/2
+until 3.Main1
+isnt Grizzly Bears Reach
+
+=== Intet, the Dreamer: as a Frog the card is still free
+players 2
+bf 0 Intet, the Dreamer; Island*3
+bf 1 Island*2
+hand 1 Turn to Frog
+lib 0 Hill Giant; Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Intet, the Dreamer>1
+until Dmg
+settle
+y
+settle
+until Main2
+size exile 1
+pass
+cast Turn to Frog > Intet, the Dreamer
+settle
+can cast Hill Giant
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+
+=== Gornog, the Red Reaper: Maskwood Nexus makes every creature of the opponent a Coward, one made a Coward is nothing else and a Frog is none
+players 2
+bf 0 Gornog, the Red Reaper; Island*2
+bf 1 Maskwood Nexus; Grizzly Bears; Hill Giant
+hand 0 Turn to Frog
+do
+until Att
+attack Gornog, the Red Reaper>1
+target Grizzly Bears
+settle
+pt Gornog, the Red Reaper 4/3
+is Grizzly Bears Coward
+isnt Grizzly Bears Bear
+is Hill Giant Goblin
+cast Turn to Frog > Hill Giant
+settle
+pt Gornog, the Red Reaper 3/3
+until Blk
+refuse block Grizzly Bears>Gornog, the Red Reaper
+block Hill Giant>Gornog, the Red Reaper
+
+=== Intet, the Dreamer: phased out it is not seen any more and the card is lost for good (CR 702.26f)
+players 2
+bf 0 Intet, the Dreamer; Island*3; Plains*4
+hand 0 Clever Concealment
+lib 0 Hill Giant; Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Intet, the Dreamer>1
+until Dmg
+settle
+y
+settle
+until Main2
+size exile 1
+can cast Hill Giant
+cast Clever Concealment > Intet, the Dreamer
+settle
+cannot cast Hill Giant
+until 3.Main1
+count 0 Intet, the Dreamer 1
+cannot cast Hill Giant

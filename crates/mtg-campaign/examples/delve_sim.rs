@@ -31,11 +31,11 @@ use mtg_testkit::corpus;
 use mtg_testkit::fixture_decks::{FixtureDeck, fixture_deck};
 use mtg_testkit::harness::{PlayOptions, play_brains};
 
-/// The deck cards the corpus lacks (drafts of the read tier), played as Wastes.
+/// The deck cards neither the corpus nor a draft plays, played as Wastes.
 static MISSING: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
-/// A deck card by name: a basic land from the testkit, anything else from the corpus; a card the corpus lacks stands
-/// in as Wastes and is listed in [`MISSING`].
+/// A deck card by name: a basic land from the testkit, anything else from the corpus or its draft; a card neither
+/// holds stands in as Wastes and is listed in [`MISSING`].
 fn card(name: &str) -> Arc<CardDefinition> {
     use mtg_core::color::Color;
     let basic = [
@@ -47,7 +47,7 @@ fn card(name: &str) -> Arc<CardDefinition> {
     ];
     match basic.iter().find(|(basic, _)| *basic == name) {
         Some((_, color)) => mtg_testkit::cards::land(*color),
-        None => corpus::card(name).unwrap_or_else(|_| {
+        None => corpus::played_card(name).unwrap_or_else(|_| {
             MISSING.lock().unwrap().insert(name.to_owned());
             mtg_testkit::cards::wastes()
         }),

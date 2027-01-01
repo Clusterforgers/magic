@@ -9,8 +9,10 @@ use crate::choose::{ChoiceOption, Questions, Stop, Target};
 use crate::events::Event;
 use crate::library::{CardsFound, Revealed};
 use crate::resolve::{Cx, Next, ResolveError, Run};
-use crate::rules::{cant_search, own_spells_cant_search};
+use crate::rules::{cant_search, own_spells_cant_search, search_top};
+use crate::state::GameState;
 use crate::wording;
+use crate::zones::Zone;
 
 /// Every non-empty choice of the zones, the whole list first and then the smaller ones, each in the order the card
 /// names its zones.
@@ -56,8 +58,35 @@ fn labelled(subset: &[ZoneKind]) -> String {
         .map_or_default(|first| first.to_uppercase().chain(chars).collect())
 }
 
-/// Each player the effect names who is still in the game, in turn order, chooses which of the zones to search (a
-/// library that can't be searched is not among them), searches those zones for the cards that match the filter and
+/// Whether a search of their own library could cost `player` something: they know where a card of it lies, which the
+/// shuffle after the search hides, something triggers on the search or on the shuffle, or another player's rule takes
+/// part in it (Opposition Agent, Aven Mindcensor).
+fn library_costs(state: &GameState, player: PlayerId) -> bool {
+    let library = Zone::Library(player);
+    if (state.zone(library).iter()).any(|id| state.is_shown_to(player, *id))
+        || state.search_controller(player).is_some()
+        || !state.exile_found_by(player).is_empty()
+        || search_top(state, player).is_some()
+    {
+        return true;
+    }
+    let searched = [
+        Event::CardsFound(CardsFound {
+            player,
+            zone: library,
+            cards: Vec::new(),
+        }),
+        Event::LibraryShuffled {
+            player,
+            order: state.zone(library).to_vec(),
+        },
+    ];
+    !crate::triggers::detect(state, &searched, state).is_empty()
+}
+
+/// Each player the effect names who is still in the game, in turn order, searches the zones it names (a library that
+/// can't be searched is not among them), or chooses which of them where a search of their library could cost them
+/// something ([`library_costs`]), searches those zones for the cards that match the filter and
 /// chooses between `count.min` and `count.max` of them among all of those zones; a library or a hand does not have to
 /// give up what it holds (CR 701.23b), so the fewest is then 0. Each zone searched is one `CardsFound` for the
 /// searcher, also when it held nothing that matches, and the cards found are bound to the name. A player who has just
@@ -128,7 +157,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let searched = if owner.is_some() {
             named
         } else {
-            match zones_searched(&mut asked, player, &named) {
+            match zones_searched(&mut asked, state, player, &named) {
                 Ok(searched) => searched,
                 Err(stop) => return Stop::settle(Err(stop)),
             }
@@ -211,13 +240,16 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     })
 }
 
-/// The zones `player` searches among those they may: the one there is, or the choice they are asked for.
+/// The zones `player` searches among those they may: all of them, or the choice they are asked for where the library
+/// could cost them something. A game stored with that choice made keeps it.
 fn zones_searched(
     asked: &mut Questions<'_>,
+    state: &GameState,
     player: PlayerId,
     named: &[ZoneKind],
 ) -> Result<Vec<ZoneKind>, Stop> {
-    if named.len() < 2 {
+    let may_cost = named.contains(&ZoneKind::Library) && library_costs(state, player);
+    if named.len() < 2 || !(may_cost || asked.holds_option()) {
         return Ok(named.to_vec());
     }
     let subsets = choices(named);

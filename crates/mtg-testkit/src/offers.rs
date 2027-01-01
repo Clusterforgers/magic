@@ -213,7 +213,7 @@ fn taken(
     seed: u64,
     attempt: u64,
 ) -> Result<(), String> {
-    let mark = copy.events().len() - begun.len();
+    let mark = copy.logged() - begun.len();
     let done = |events: &[Event], last: &str| {
         did_something(events)
             .then_some(())
@@ -223,8 +223,8 @@ fn taken(
     let stream = u64::try_from(player.index()).unwrap_or(0) + 1;
     let mut bot = RandomBot::new(seed ^ attempt.rotate_left(17), stream);
     for _ in 0..MAX_STEPS {
-        if copy.events().len() > mark {
-            return done(&copy.events()[mark..], &last);
+        if copy.logged() > mark {
+            return done(copy.events_since(mark), &last);
         }
         let Some(decision) = copy.decision().cloned() else {
             return Ok(());
@@ -253,5 +253,5 @@ fn taken(
         copy.apply(answer)
             .map_err(|refusal| format!("{refusal}: {last}"))?;
     }
-    done(&copy.events()[mark..], &last)
+    done(copy.events_since(mark), &last)
 }

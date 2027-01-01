@@ -1,5 +1,6 @@
 //! Seats that are away (`docs/server.md`, A seat that is away): while a seat's client is gone, priority on a clock is
 //! waited out the same whether the seat could act or not, and once a clock has run out on it the table waits for neither.
+//! In a turn of its own without a clock the game stands until its player is back, able to act or not.
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::Decision;
@@ -8,7 +9,7 @@ use tokio::time::Instant;
 use super::{Issued, Pending, Running};
 use crate::pace;
 use crate::stops::Stops;
-use crate::windows::Verdict;
+use crate::windows::{Verdict, Window};
 use crate::yields::Yields;
 
 /// Whether a seat's client is at the table.
@@ -29,22 +30,38 @@ impl Running {
         self.here.get(seat.index()).copied().unwrap_or_default()
     }
 
-    /// Whether `decision` is one the absence of its seat changes: priority on a clock, at a table with a dwell. The
-    /// player whose turn it is has no clock and is waited for.
+    /// Whether `decision` is one the absence of its seat can change: priority at a table with a dwell.
     fn on_absence(&self, decision: &Decision) -> bool {
-        !self.pace.dwell.is_off()
-            && pace::is_priority(decision)
-            && self.clock_of(decision).is_some()
+        !self.pace.dwell.is_off() && pace::is_priority(decision)
     }
 
-    /// Whether the seat of `decision` is waited for on its clock, able to act or not.
+    /// Whether the seat of `decision` is waited for, able to act or not: on its clock until one ran out on it, and in a
+    /// turn of its own without a clock until its player is back.
     pub(super) fn is_waited_for(&self, decision: &Decision) -> bool {
-        self.here(decision.player) == Here::Left && self.on_absence(decision)
+        let here = self.here(decision.player);
+        here != Here::Yes
+            && self.on_absence(decision)
+            && match self.clock_of(decision) {
+                Some(_) => here == Here::Left,
+                None => self.engine.state().is_active(decision.player),
+            }
     }
 
     /// Whether the seat of `decision` let a clock run out while it was away, so it waits a dwell, able to act or not.
     pub(super) fn is_missed(&self, decision: &Decision) -> bool {
-        self.here(decision.player) == Here::Missed && self.on_absence(decision)
+        self.here(decision.player) == Here::Missed
+            && self.on_absence(decision)
+            && self.clock_of(decision).is_some()
+    }
+
+    /// Whether a pass at once at `decision` would tell that its seat, which is away, cannot act: in its own main phase
+    /// with an empty stack, where one that can is waited for. A seat that yields chose to hurry.
+    pub(super) fn tells_by_passing(&self, decision: &Decision, yields: &Yields) -> bool {
+        let seat = decision.player;
+        self.here(seat) != Here::Yes
+            && self.on_absence(decision)
+            && yields.get(seat).is_none()
+            && Window::at(self.engine.state(), seat).is_open_main()
     }
 
     /// Whether the clock of `pending` is a response clock: it was sent, or its seat is away and waited for.
@@ -68,13 +85,13 @@ impl Running {
 
     fn goes(&mut self, seat: PlayerId) {
         let now = Instant::now();
-        let clock = self
+        let due = self
             .pending
             .as_ref()
             .filter(|p| p.hidden && p.decision.player == seat && self.is_waited_for(&p.decision))
-            .and_then(|p| Some(p.asked + self.clock_of(&p.decision)?));
-        if let (Some(due), Some(pending)) = (clock, &mut self.pending) {
-            pending.due = Some(due);
+            .map(|p| p.asked.checked_add(self.clock_of(&p.decision)?));
+        if let (Some(due), Some(pending)) = (due, &mut self.pending) {
+            pending.due = due;
         }
         for ahead in &mut self.ahead {
             if ahead.hidden
@@ -146,7 +163,7 @@ impl Running {
         }
     }
 
-    /// The seat the game waits for on its clock without asking it, and the time it has: news once a wait.
+    /// The seat the game waits for without asking it, and the time it has on a clock: news once a wait.
     pub(crate) fn waits_unasked(&mut self) -> Option<(PlayerId, Option<u64>)> {
         let pending = self
             .pending
@@ -195,15 +212,12 @@ impl Running {
         })
     }
 
-    /// The time a wait that starts now lasts for `decision`: the clock of a seat that is away, else `dwell`.
-    pub(super) fn wait_for(
-        &self,
-        decision: &Decision,
-        dwell: std::time::Duration,
-    ) -> std::time::Duration {
-        let clock = self
-            .clock_of(decision)
-            .filter(|_| self.is_waited_for(decision));
-        clock.unwrap_or(dwell)
+    /// When a wait for `decision` that starts now ends: with the clock of a seat that is waited for, never where it has
+    /// none, else at `dwelt`.
+    pub(super) fn wait_ends(&self, decision: &Decision, dwelt: Option<Instant>) -> Option<Instant> {
+        if !self.is_waited_for(decision) {
+            return dwelt;
+        }
+        Instant::now().checked_add(self.clock_of(decision)?)
     }
 }

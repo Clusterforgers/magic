@@ -22,6 +22,7 @@ import { kindsOf, standTogether, withoutKind } from '../cardKinds'
 import { askerWords } from '../choiceText'
 import { equalCards, equalNames } from '../equalCards'
 import { awayOf, inLibrary } from '../lookText'
+import { xLeftAt, xLeftWords } from '../numberChoice'
 import { markCards, useCardMarks, useCardNotes } from '../marks'
 import type { CardNotes } from '../marks'
 import { clashWarning, TARGETED_BADGE } from '../costTarget'
@@ -39,7 +40,7 @@ import { QUICK_ROW_REM } from '../cardPrompts'
 import { quickButtons } from '../quickSelect'
 import { usePlay } from '@/features/game/gameContext'
 import { useAllInSight, useDrawnCards } from '../drawnCards'
-import { answersOnPress, answersWhenFull, windowCards } from '../home'
+import { answersOnPress, answersWhenFull, lastPickAnswers, windowCards } from '../home'
 import { useDecisionHome } from '../useDecisionHome'
 import { useDefaultFocus } from '../usePromptKeys'
 import { ScryCards } from './ScryCards'
@@ -58,10 +59,11 @@ const NONE: readonly ObjectId[] = []
  * out of with Undo or Escape, which pays nothing; there the last card of an exact or full number answers
  * (`answersWhenFull`). With room for several the quick selection buttons (`QuickSelect`) add
  * every card, the viewer's own or their teammates', or take all back. A search whose cards go to two places says
- * which card goes where, in the order of the presses; Swap turns them round.
+ * which card goes where, in the order of the presses; Swap turns them round. Cards that pay a cost any number of times
+ * (`counts`) are asked in place of the number, and the count says what they leave for the X still to come.
  */
 const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
-  const { answer, asking, selection } = usePrompt()
+  const { answer, asking, counts, selection } = usePrompt()
   const own = useOwnCardIds()
   const from = useMemo(() => distinctCards(options.from), [options.from])
   const total = from.length
@@ -220,12 +222,17 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     if (clash === null) answer(partedAnswer(parting, ids))
     else setWarning(clash)
   }
+  const totalWords = cardsTotalWords(from, cardsTotal, chosen)
   const asker = askerWords(source?.name)
-  const words = asking?.question ?? options.text ?? ''
+  // Cards that say how often a cost is paid are asked in the place of the number, whose question `asking` holds.
+  const words = (counts === undefined ? asking?.question : undefined) ?? options.text ?? ''
+  const left = counts === undefined ? undefined : xLeftWords(xLeftAt(counts, chosen.length))
+  // Until the chosen cards make the total the question stays: the count beside the answers tells how far they are.
+  const short = totalWords !== '' && !legal && chosen.length > 0 && chosen.length >= bounds.lo
   const text =
     warning !== null ? (
       <CostTargetText warning={warning} />
-    ) : chosen.length === 0 ? (
+    ) : chosen.length === 0 || short ? (
       <>
         {cardsAsk(
           asker,
@@ -233,7 +240,9 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         )}
         <span className="sr-only">
           {' '}
-          {cardsSpoken(words === '' ? null : cardsRule(bounds, total), cardKeysWords(total))}
+          {short
+            ? totalWords
+            : cardsSpoken(words === '' ? null : cardsRule(bounds, total), cardKeysWords(total))}
         </span>
       </>
     ) : parting !== null ? (
@@ -246,9 +255,10 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     ) : (
       cardsProgress(asker, chosen.length, bounds)
     )
-  const totalWords = cardsTotalWords(from, cardsTotal, chosen)
   const progress =
-    (total > 0 && hi > 0 ? ` · ${chosen.length} chosen` : '') + (totalWords === '' ? '' : ` · ${totalWords}`)
+    (total > 0 && hi > 0 ? ` · ${chosen.length} chosen` : '') +
+    (totalWords === '' ? '' : ` · ${totalWords}`) +
+    (left === undefined ? '' : ` · ${left}`)
 
   return (
     <PromptLayout
@@ -296,9 +306,10 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
                 {noneLabel(words)}
               </Button>
             ) : null
-          ) : (
-            // Nothing chosen says what that does, and quietly: a press meant for the main button that stood here a moment ago
-            // must not throw the search away. The width holds either word, so nothing moves with the first pick.
+          ) : !legal && lastPickAnswers({ ...options, min: bounds.lo, max: hi }) ? null : (
+            // The last card answers a cost, so Confirm comes only for what a button chose. Nothing chosen says what that
+            // does, and quietly: a press meant for the main button that stood here a moment ago must not throw the search
+            // away. The width holds either word, so nothing moves with the first pick.
             <Button
               variant={chosen.length === 0 && bounds.lo === 0 && total > 0 ? 'outline' : 'default'}
               className={cn('h-9 px-4', bounds.lo === 0 && 'min-w-32')}
@@ -338,8 +349,8 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
           aria-hidden="true"
           className="text-xs font-medium text-muted-foreground tabular-nums"
         >
-          {cardsRule(bounds, total)}
-          {progress}
+          {/* Where the total is what must be reached, a number of cards would only mislead. */}
+          {cardsTotal?.least === true ? totalWords : `${cardsRule(bounds, total)}${progress}`}
         </p>
       )}
     </PromptLayout>

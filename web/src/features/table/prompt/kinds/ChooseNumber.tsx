@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -35,28 +35,48 @@ import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
  * arrow keys step it, Enter confirms), the minus and plus buttons and the slider step over numbers `except` names,
  * and focus starts in the field on the smallest allowed number, the answer the response clock gives. For an X of a
  * mana cost the total cost for the chosen X is shown. Confirm is off, with the reason, for a number not allowed;
- * Undo or Escape, even from the field, backs out of the cast when the options allow it. A few numbers of an
- * announcement are buttons instead that answer on a press (`NumberButtons`).
+ * Undo or Escape, even from the field, backs out of the cast when the options allow it. The first numbers of
+ * an announcement are buttons instead that answer on a press (`NumberButtons`).
  */
 export const ChooseNumberPrompt: PromptComponent<'ChooseNumber'> = ({ options }) => {
-  const few = fewNumbers(options)
-  return few === null ? <NumberField options={options} /> : <NumberButtons options={options} numbers={few} />
+  // What the field begins with once the player left the buttons for it: a digit typed, or the first number they lack.
+  const [typed, setTyped] = useState<string | null>(null)
+  const first = firstNumbers(options)
+  if (first === null || typed !== null) return <NumberField options={options} start={typed ?? undefined} />
+  return <NumberButtons options={options} {...first} onMore={setTyped} />
 }
 
-/** The numbers of an announcement when they are few enough for a button each; null for any other choice of a number. */
-function fewNumbers(options: NumberOptions): readonly number[] | null {
-  if (options.can_cancel !== true || options.max === null) return null
-  const span = options.max - options.min + 1
-  if (span > NUMBER_BUTTONS) return null
-  return Array.from({ length: span }, (_, at) => options.min + at).filter((n) => isAllowed(options, n))
+/**
+ * The numbers of an announcement that get a button each, and the first one beyond them when there are more; null for any
+ * other choice of a number.
+ */
+function firstNumbers(options: NumberOptions): { numbers: readonly number[]; beyond?: number } | null {
+  if (options.can_cancel !== true) return null
+  const { min, max } = options
+  const all = max !== null && max - min + 1 <= NUMBER_BUTTONS
+  // One place of the row is the way to the numbers beyond it.
+  const span = all ? max - min + 1 : NUMBER_BUTTONS - 1
+  const numbers = Array.from({ length: span }, (_, at) => min + at).filter((n) => isAllowed(options, n))
+  return all ? { numbers } : { numbers, beyond: min + span }
 }
 
 /**
  * The numbers of an announcement as a row of buttons: a press answers, since the chip of the step takes it back. Each
  * says the total cost for it, and what a number of extra costs leaves for the X still to come; the digit keys press the
- * first ten. The one number left (an X held at 0) is a button that goes on with it.
+ * first ten. The one number left (an X held at 0) is a button that goes on with it. Where there are numbers `beyond`
+ * the row, its last button opens the field for them, and so does a digit, which may be the first of several.
  */
-function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: readonly number[] }) {
+function NumberButtons({
+  options,
+  numbers,
+  beyond,
+  onMore,
+}: {
+  options: NumberOptions
+  numbers: readonly number[]
+  beyond?: number
+  onMore: (typed: string) => void
+}) {
   const { answer, asking } = usePrompt()
   const { home } = useDecisionHome()
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
@@ -64,7 +84,11 @@ function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: 
   useDefaultFocus(first)
   const text = asking?.question ?? options.text ?? ''
   const choose = (value: number) => () => void answer({ ChooseNumber: { Number: value } })
-  usePromptKeys(Object.fromEntries(numbers.filter((n) => n < 10).map((n) => [String(n), choose(n)] as const)))
+  const byDigit =
+    beyond === undefined
+      ? numbers.filter((n) => n < 10).map((n) => [String(n), choose(n)] as const)
+      : Array.from({ length: 10 }, (_, n) => [String(n), () => onMore(String(n))] as const)
+  usePromptKeys(Object.fromEntries(byDigit))
   const costOf = (n: number): string | undefined =>
     options.cost === undefined ? undefined : costText(totalFor(options.cost, options.per_x ?? 0, n))
   return (
@@ -100,7 +124,7 @@ function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: 
                         : `${n}, total cost ${cost}`
                 }
                 title={cost === undefined ? undefined : `Total cost ${cost}`}
-                aria-keyshortcuts={n < 10 ? String(n) : undefined}
+                aria-keyshortcuts={n < 10 && beyond === undefined ? String(n) : undefined}
                 onClick={choose(n)}
               >
                 {numbers.length === 1 ? words : n}
@@ -112,6 +136,17 @@ function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: 
               </Button>
             )
           })}
+          {beyond === undefined ? null : (
+            <Button
+              variant="outline"
+              className="h-10 min-w-10 px-2 tabular-nums pointer-coarse:h-11 pointer-coarse:min-w-11"
+              aria-label={`${beyond} or more`}
+              title={`${beyond} or more`}
+              onClick={() => onMore(String(beyond))}
+            >
+              {beyond}+
+            </Button>
+          )}
         </div>
       }
     >
@@ -123,6 +158,8 @@ function NumberButtons({ options, numbers }: { options: NumberOptions; numbers: 
 /** Props of `NumberField`. */
 export interface NumberFieldProps {
   options: NumberOptions
+  /** What stands in the field at first; the smallest allowed number without it. */
+  start?: string
   /** The question, when it is not the one the decision asks. */
   question?: string
   /** What Confirm says for a number; `numberWords` without it. */
@@ -134,13 +171,17 @@ export interface NumberFieldProps {
 }
 
 /** A number typed or stepped to, sent with Confirm: a wide range, or a number that cannot be taken back. */
-export function NumberField({ options, question, words, onNumber, decline }: NumberFieldProps) {
+export function NumberField({ options, start, question, words, onNumber, decline }: NumberFieldProps) {
   const { answer, asking } = usePrompt()
   const { home } = useDecisionHome()
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
-  const [typed, setTyped] = useState(() => String(firstAllowed(options)))
+  const [typed, setTyped] = useState(() => (start === undefined ? String(firstAllowed(options)) : ''))
   const field = useRef<HTMLInputElement>(null)
   useDefaultFocus(field)
+  // Set after the focus, so that the cursor stands behind it and the next digit follows.
+  useEffect(() => {
+    if (start !== undefined) setTyped(start)
+  }, [start])
   const fieldId = useId()
   const problemId = useId()
   const formId = useId()

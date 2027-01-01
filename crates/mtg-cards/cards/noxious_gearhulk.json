@@ -16,7 +16,13 @@
               { "May": { "effects": [{ "Destroy": { "what": { "Target": 0 } } }] } },
               {
                 "If": {
-                  "condition": "Performed",
+                  "condition": {
+                    "Compare": {
+                      "left": { "Destroyed": [{ "Type": "Creature" }] },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
                   "then": [
                     {
                       "GainLife": {

@@ -26,8 +26,8 @@ export function ShowHandSetting({ api = watchingApi }: { api?: WatchingApi }) {
       </h2>
       <label className="flex items-center justify-between gap-4 text-sm">
         <span>
-          Spectators see my hand. Off, they see card backs in every new game. You can change it in each game
-          too.
+          Spectators see my hand. They see {shown === false ? 'card backs' : 'your cards'} in every new game.
+          You can change it in each game too.
         </span>
         <Switch
           data-slot="show-hand-setting"

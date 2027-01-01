@@ -7,10 +7,13 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use mtg_cards::assemble::Assembled;
-use mtg_cards::support::SupportRecord;
+use mtg_cards::card::Card;
+use mtg_cards::draft::{DraftRules, ReadState};
+use mtg_cards::proposal::partial::PartialProof;
+use mtg_cards::support::{SupportRecord, read_hash};
 use mtg_cards::{Caps, CardDefinition, PrintedCard, PrintedFace, builtin};
 use mtg_core::color::ColorSet;
 use mtg_core::mana::ManaType;
@@ -206,9 +209,85 @@ pub fn card(name: &str) -> Result<Arc<CardDefinition>, CorpusError> {
     corpus()?.card(name)
 }
 
+/// The directory of the drafts, the whole rules of cards outside the corpus that no player has read yet.
+fn drafts_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../mtg-cli/drafts")
+}
+
+/// The card with this full name as a game plays it: the corpus card when all its rules are there, else its draft, held to
+/// the checks a server holds a draft to, and a corpus card in part when there is no draft. Each draft is made once per
+/// process.
+pub fn played_card(name: &str) -> Result<Arc<CardDefinition>, CorpusError> {
+    static MADE: OnceLock<Mutex<BTreeMap<String, Arc<CardDefinition>>>> = OnceLock::new();
+    let printed = card(name);
+    if let Ok(card) = &printed
+        && card.manual.is_empty()
+    {
+        return Ok(Arc::clone(card));
+    }
+    let made = MADE.get_or_init(Mutex::default);
+    let known = made.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(card) = known.get(name) {
+        return Ok(Arc::clone(card));
+    }
+    drop(known);
+    let card = match (drafted(name), printed) {
+        (Ok(card), _) => Arc::new(card),
+        (Err(CorpusError::UnknownCard(_)), Ok(card)) => return Ok(card),
+        (Err(problem), _) => return Err(problem),
+    };
+    made.lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(name.to_owned(), Arc::clone(&card));
+    Ok(card)
+}
+
+/// What the notes beside the draft in `file` say: whether a clause reads in other words than the card, and the proof of a
+/// partial draft, which only a trusted Forge translation carries.
+fn notes(file: &str) -> Result<(bool, Option<PartialProof>), serde_json::Error> {
+    let meta = std::fs::read_to_string(drafts_dir().join("meta").join(file)).unwrap_or_default();
+    let mut meta: serde_json::Value = serde_json::from_str(&meta).unwrap_or_default();
+    let trusted = meta["source"] == "forge" && meta["oracle_matches"] == true;
+    let proof = Some(meta["proof"].take()).filter(|proof| trusted && !proof.is_null());
+    let proof = proof.map(serde_json::from_value).transpose()?;
+    Ok((meta["differs"] == true, proof))
+}
+
+/// The card its draft and the record beside it make.
+fn drafted(name: &str) -> Result<CardDefinition, CorpusError> {
+    let data = |problem: String| CorpusError::Data(format!("the draft of {name}: {problem}"));
+    let file = format!("{}.json", mtg_cards::load::slug(name));
+    let rules = std::fs::read_to_string(drafts_dir().join(&file))
+        .map_err(|_| CorpusError::UnknownCard(name.to_owned()))?;
+    let record = std::fs::read_to_string(drafts_dir().join("fixtures").join(&file))
+        .map_err(|error| data(error.to_string()))?;
+    let record = cards(format!("[{record}]").as_bytes())
+        .next()
+        .ok_or_else(|| data("no record".to_owned()))?
+        .map_err(|error| data(error.to_string()))?;
+    let printed = printed_card(&record);
+    let rules: Card = serde_json::from_str(&rules).map_err(|error| data(error.to_string()))?;
+    let (differs, proof) = notes(&file).map_err(|error| data(error.to_string()))?;
+    let row = DraftRules {
+        oracle_id: printed.oracle_id.clone(),
+        read_hash: read_hash(&printed, &rules),
+        rules: serde_json::to_value(&rules).map_err(|error| data(error.to_string()))?,
+        read: ReadState::Pending,
+        forge: proof.is_some(),
+        proof,
+        differs,
+    };
+    let library = builtin::library().map_err(|errors| CorpusError::Data(errors.to_string()))?;
+    let (library, left_out) = library.with_drafts(&[row]);
+    match left_out.first() {
+        Some(problem) => Err(data(problem.message.clone())),
+        None => Ok(library.assemble(&printed, &mtg_engine::caps()).definition),
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    //! Goal: the fixture directory loads as one array in file-name order (read once and shared), the corpus holds every card of the rules directory and of the fixture once, finds them by full name or face name in any case, and refuses a name it does not have.
+    //! Goal: a card the corpus lacks plays its draft, whole or with the clauses its proof leaves by hand, and a name neither holds is refused; the fixture directory loads as one array in file-name order (read once and shared), the corpus holds every card of the rules directory and of the fixture once, finds them by full name or face name in any case, and refuses a name it does not have.
     use super::*;
     use mtg_core::color::Color;
     use rstest::rstest;
@@ -232,6 +311,56 @@ mod tests {
             files.windows(2).all(|pair| pair[0] < pair[1]),
             "the array follows the file names: {files:?}"
         );
+    }
+
+    /// Every hundredth draft stands in for the whole ones, beside every partial one; `drafts::` of `mtg-cli` holds each to
+    /// the checker.
+    #[test]
+    fn a_card_the_corpus_lacks_plays_its_draft() {
+        let mut files: Vec<PathBuf> = std::fs::read_dir(drafts_dir().join("fixtures"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .collect();
+        files.sort();
+        let partial = |file: &PathBuf| {
+            let rules = drafts_dir().join(file.file_name().unwrap());
+            let rules: serde_json::Value =
+                serde_json::from_str(&std::fs::read_to_string(rules).unwrap()).unwrap();
+            rules["impl_status"] == "Partial"
+        };
+        let mut in_part = 0;
+        for (at, file) in files.iter().enumerate() {
+            let by_hand = partial(file);
+            in_part += usize::from(by_hand);
+            if at % 100 != 0 && !by_hand {
+                continue;
+            }
+            let record: serde_json::Value =
+                serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
+            let name = record["name"].as_str().unwrap();
+            let whole = card(name).is_ok_and(|card| card.manual.is_empty());
+            assert!(
+                !whole,
+                "{name} has a draft beside all its rules in the corpus"
+            );
+            let played = played_card(name).unwrap();
+            assert!(!played.rules.is_empty() || by_hand, "{name}");
+            assert_eq!(played.manual.is_empty(), !by_hand, "{name}");
+            assert!(played.read || by_hand, "{name}");
+            assert!(Arc::ptr_eq(&played, &played_card(name).unwrap()), "{name}");
+        }
+        assert!(
+            in_part > 0,
+            "no partial draft is left: the proof goes unread"
+        );
+        assert_eq!(
+            played_card("No Such Card"),
+            Err(CorpusError::UnknownCard("No Such Card".to_owned()))
+        );
+        assert!(Arc::ptr_eq(
+            &played_card("Grizzly Bears").unwrap(),
+            &card("Grizzly Bears").unwrap()
+        ));
     }
 
     #[test]

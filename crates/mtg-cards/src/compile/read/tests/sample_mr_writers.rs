@@ -8,6 +8,11 @@ fn written(json: &str, clause: &str) -> bool {
         .any(|wording| same_text(wording, clause))
 }
 
+/// Whether the checker takes the clause for the rules: as a wording of its own or walked through word by word.
+fn accepted(json: &str, clause: &str) -> bool {
+    written(json, clause) || crate::compile::read::clx_toward::clx_says(&ability(json), clause)
+}
+
 /// "Draw two cards, then sacrifice a permanent."
 const PERILOUS_RESEARCH: &str =
     r#"{"Spell":{"effects":[{"Draw":{"count":2}},{"Sacrifice":{"filter":[]}}]}}"#;
@@ -50,7 +55,7 @@ fn another_sacrifice_does_not_read_as_the_controllers(#[case] json: &str, #[case
 const NADIR_KRAKEN: &str = r#"{"Triggered":{"when":{"Drew":{"who":"You"}},"effects":[{"Pay":{"cost":"{1}","paid":[{"PutCounters":{"on":"This","counter":"+1/+1"}},{"CreateToken":{"token":{"Custom":{"name":"Tentacle","colors":["Blue"],"types":["Creature"],"subtypes":["Tentacle"],"power":1,"toughness":1}}}}]}}]}}"#;
 
 /// "When this creature enters, you may destroy another target creature. If a creature is destroyed this way, you gain life equal to its toughness."
-const NOXIOUS_GEARHULK: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":[{"Type":"Creature"},"Other"]}}],"effects":[{"May":{"effects":[{"Destroy":{"what":{"Target":0}}}]}},{"If":{"condition":"Performed","then":[{"GainLife":{"amount":{"Stat":{"of":{"Target":0},"stat":"Toughness"}}}}]}}]}}"#;
+const NOXIOUS_GEARHULK: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":[{"Type":"Creature"},"Other"]}}],"effects":[{"May":{"effects":[{"Destroy":{"what":{"Target":0}}}]}},{"If":{"condition":{"Compare":{"left":{"Destroyed":[{"Type":"Creature"}]},"op":"Gt","right":0}},"then":[{"GainLife":{"amount":{"Stat":{"of":{"Target":0},"stat":"Toughness"}}}}]}}]}}"#;
 
 #[rstest]
 #[case::the_steps_of_a_payment_joined_by_and(
@@ -65,7 +70,7 @@ fn the_steps_after_a_payment_or_a_destruction_are_worded_as_the_cards_do(
     #[case] json: &str,
     #[case] clause: &str,
 ) {
-    assert!(written(json, clause), "{clause}");
+    assert!(accepted(json, clause), "{clause}");
 }
 
 #[rstest]
@@ -93,7 +98,7 @@ fn another_cost_token_object_or_characteristic_does_not_read(
     #[case] json: &str,
     #[case] clause: &str,
 ) {
-    assert!(!written(json, clause), "{clause}");
+    assert!(!accepted(json, clause), "{clause}");
 }
 
 /// "At the beginning of your upkeep, put a +1/+1 counter on each creature you control if you control a creature with power 5 or greater. Then you gain 10 life if ... 10 or greater. Then you win the game if ... 20 or greater."

@@ -365,6 +365,11 @@ mod tests {
     #[rstest]
     fn a_film_is_what_every_viewer_saw(#[values(2, 3, 4)] seats: usize, #[values(1, 2)] seed: u64) {
         let (setup, events) = game(seats, seed);
+        // As the log keeps them: a card copied in the game comes back without its printed lines.
+        let events: Vec<Event> = log(&events)
+            .into_iter()
+            .map(|event| serde_json::from_value(event).unwrap())
+            .collect();
         let film = film(&setup, log(&events));
         assert_eq!(film.source, ReplaySource::Recorded);
         assert_eq!((&film.detail, &film.head.cut_short), (&None, &None));

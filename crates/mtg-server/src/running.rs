@@ -43,6 +43,9 @@ pub(crate) struct Rejection {
     pub(crate) refusal: Option<Box<Refusal>>,
 }
 
+/// What the seat is told whose answer sets off more events than one may ([`mtg_engine::bound::MAX_EVENTS_AT_ONCE`]).
+const TOO_MUCH: &str = "That move sets off more than the table can hold at once, so it was taken back. Try something else.";
+
 impl Rejection {
     pub(crate) fn new(code: ErrorCode, message: impl Into<String>) -> Rejection {
         Rejection {
@@ -458,6 +461,7 @@ impl Running {
         let verdict = match windows::verdict(decision, stops, yields, self.engine.state()) {
             Verdict::Dwell if self.pace.dwell.is_off() => Verdict::Pass,
             Verdict::Ask if self.is_missed(decision) => Verdict::Dwell,
+            Verdict::Pass if self.tells_by_passing(decision, yields) => Verdict::Dwell,
             other => other,
         };
         (verdict, None)
@@ -600,10 +604,7 @@ impl Running {
         if let Some(ahead) = ahead.filter(|p| p.hidden == dwell) {
             if dwell {
                 // The clock of a seat that is away starts as it holds priority, like that of a question.
-                let clock = self.clock_of(&decision);
-                let clock = clock.filter(|_| self.is_waited_for(&decision));
-                let now = Instant::now();
-                let due = clock.map_or(ahead.due, |span| now.checked_add(span));
+                let due = self.wait_ends(&decision, ahead.due);
                 self.pending = Some(Pending {
                     due,
                     given: None,
@@ -623,13 +624,13 @@ impl Running {
             Duration::ZERO
         };
         if dwell {
-            let wait = self.wait_for(&decision, wait);
             let now = Instant::now();
+            let due = self.wait_ends(&decision, Some(now.checked_add(wait).unwrap_or(now)));
             self.pending = Some(Pending {
                 id,
                 decision,
                 asked: now,
-                due: Some(now.checked_add(wait).unwrap_or(now)),
+                due,
                 shown_at: None,
                 hidden: true,
                 given: None,
@@ -893,6 +894,10 @@ impl Running {
                 EngineError::Illegal(illegal) => Rejection::illegal(illegal),
                 EngineError::NoDecision => {
                     Rejection::new(ErrorCode::StaleDecision, "no decision is pending")
+                }
+                EngineError::TooLong(events) => {
+                    tracing::warn!(seat = seat.index(), events, "an answer set off too much");
+                    Rejection::new(ErrorCode::Unfinished, TOO_MUCH)
                 }
                 other => {
                     tracing::warn!(seat = seat.index(), error = %other, "the engine failed on an answer");

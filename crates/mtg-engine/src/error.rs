@@ -33,6 +33,12 @@ pub enum EngineError {
     /// A spell or ability could not be run: it uses something the engine does not play, or its data is wrong.
     #[error("cannot resolve: {0}")]
     Resolution(String),
+    /// An effect would make or do more than a game holds ([`crate::bound`]).
+    #[error("{0}")]
+    TooMany(crate::bound::TooMany),
+    /// The answer set off more events than one may ([`crate::bound::MAX_EVENTS_AT_ONCE`]); nothing changed.
+    #[error("one answer set off {0} events and was not done")]
+    TooLong(usize),
     /// The last action cannot be taken back; nothing changed.
     #[error("cannot take back: {0}")]
     TakeBack(#[from] crate::take_back::TakeBackRefusal),

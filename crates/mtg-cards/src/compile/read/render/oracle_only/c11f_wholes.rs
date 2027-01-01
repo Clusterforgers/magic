@@ -84,7 +84,7 @@ const C11F_WHOLES: [(&str, &str); 98] = [
         "When this creature enters, reveal the top X cards of your library. You may put any number of Aura cards with mana value X or less from among them onto the battlefield. Then put all cards revealed this way that weren't put onto the battlefield on the bottom of your library in a random order.",
     ),
     (
-        r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"targets":[{"what":{"Object":[{"Type":"Artifact"}]},"bounds":{"min":0,"max":1}}],"effects":[{"Destroy":{"what":{"Target":0}}},{"If":{"condition":"Performed","then":[{"Draw":{"who":{"ControllerOf":{"Target":0}}}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"targets":[{"what":{"Object":[{"Type":"Artifact"}]},"bounds":{"min":0,"max":1}}],"effects":[{"Destroy":{"what":{"Target":0}}},{"If":{"condition":{"Compare":{"left":{"Destroyed":[{"Type":"Artifact"}]},"op":"Gt","right":0}},"then":[{"Draw":{"who":{"ControllerOf":{"Target":0}}}}]}}]}}"#,
         "Whenever this creature attacks, destroy up to one target artifact. If an artifact is destroyed this way, its controller draws a card.",
     ),
     (

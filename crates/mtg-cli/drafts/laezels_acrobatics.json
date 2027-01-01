@@ -59,7 +59,9 @@
                             "effects": [
                               {
                                 "Move": {
-                                  "what": { "Bound": "exiled_again" },
+                                  "what": {
+                                    "Union": [{ "Bound": "exiled" }, { "Bound": "exiled_again" }]
+                                  },
                                   "to": { "Battlefield": {} }
                                 }
                               }

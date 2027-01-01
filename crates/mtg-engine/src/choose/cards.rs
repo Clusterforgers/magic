@@ -108,6 +108,18 @@ impl CardsTotal {
             .fold(0, |all, kinds| all | kinds);
         i64::from(among.count_ones())
     }
+
+    /// Why a set that makes `sum` falls short of the least total, by what it counts.
+    fn too_little(&self, sum: i64) -> IllegalAnswer {
+        let needed = u32::try_from(self.most).unwrap_or(0);
+        let got = u32::try_from(sum.max(0)).unwrap_or(u32::MAX);
+        match self.stat.as_str() {
+            "power" => IllegalAnswer::TooLittlePower { needed, got },
+            "mana value" => IllegalAnswer::TooLittleValue { needed, got },
+            "card types" => IllegalAnswer::TooFewCardTypes { needed, got },
+            _ => IllegalAnswer::WrongPick("cards of at least the total asked"),
+        }
+    }
 }
 
 impl CardsOptions {
@@ -386,9 +398,7 @@ pub(crate) fn check(options: &CardsOptions, cards: &[ObjectId]) -> Result<(), Il
     {
         let sum = total.made(options.places(cards));
         if total.least && sum < i64::from(total.most) {
-            return Err(IllegalAnswer::WrongPick(
-                "cards of at least the total asked",
-            ));
+            return Err(total.too_little(sum));
         }
         if !total.least && sum > i64::from(total.most) {
             return Err(IllegalAnswer::NotOffered("cards over the total"));

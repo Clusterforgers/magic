@@ -71,7 +71,7 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
   // A word of the card's own ("Khans") says what it gives.
   const gives = (index: number, word: string): string => {
     const does = asking?.gives?.[index]
-    return does === undefined ? word : `${word}: ${does}`
+    return does === undefined || does === '' ? word : `${word}: ${does}`
   }
   // An option keeps its index in the whole list, so the answer is the same wherever it stands and whatever is hidden.
   const all = options.options.map((option, index) => ({

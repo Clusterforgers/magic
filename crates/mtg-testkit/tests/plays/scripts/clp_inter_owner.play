@@ -1,0 +1,2784 @@
+=== Kaya's Ghostform: a borrowed creature that dies returns under the Aura's controller and stays there
+players 3
+bf 0 Swamp*2; Mountain*3; Carrion Feeder
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Kaya's Ghostform
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Kaya's Ghostform > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+zone gy 0 Act of Treason; Kaya's Ghostform
+until 2.Main1
+count 0 Grizzly Bears 1
+count 1 Grizzly Bears 0
+
+=== Kaya's Ghostform: it falls off a creature its controller loses
+players 3
+bf 0 Swamp; Grizzly Bears; Kaya's Ghostform !a0.1
+bf 1 Island*4
+hand 1 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+pass
+cast Ray of Command > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+zone gy 0 Kaya's Ghostform
+
+=== Gift of Immortality: the creature returns to its owner and the Aura under its own controller
+players 3
+bf 0 Swamp*3; Gift of Immortality !a1.0
+bf 1 Grizzly Bears
+bf 2 Mind Control !a1.0
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+count 2 Grizzly Bears 1
+cast Murder > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+count 2 Grizzly Bears 0
+zone gy 0 Murder; Gift of Immortality
+zone gy 2 Mind Control
+until 1.End
+settle
+count 0 Gift of Immortality 1
+attached Gift of Immortality to Grizzly Bears
+
+=== Angelic Destiny: one that was stolen goes to the hand of its owner
+players 3
+bf 0 Swamp*3; Confiscate !a1.1
+bf 1 Grizzly Bears; Angelic Destiny !a1.0
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+count 0 Angelic Destiny 1
+cast Murder > Grizzly Bears
+settle
+zone hand 1 Angelic Destiny
+size hand 0 0
+
+=== Rancor: one that was stolen goes to the hand of its owner
+players 3
+bf 0 Swamp*3; Confiscate !a1.1
+bf 1 Grizzly Bears; Rancor !a1.0
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Grizzly Bears
+settle
+zone hand 1 Rancor
+size hand 0 0
+
+=== Enduring Vitality: a stolen one returns to its owner as no creature
+players 3
+bf 0 Carrion Feeder; Mind Control !a1.0
+bf 1 Enduring Vitality
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Enduring Vitality
+settle
+count 1 Enduring Vitality 1
+isnt Enduring Vitality Creature
+
+=== Mikaeus, the Unhallowed: a stolen creature comes back to its owner and is no longer pumped
+players 3
+bf 0 Carrion Feeder; Mikaeus, the Unhallowed; Mind Control !a1.0
+bf 1 Runeclaw Bear
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Runeclaw Bear
+settle
+count 1 Runeclaw Bear 1
+pt Runeclaw Bear 3/3
+
+=== Glen Elendra Archmage: its thief counters with it and it persists for its owner
+players 3
+bf 0 Island; Mind Control !a1.0
+bf 1 Glen Elendra Archmage
+bf 2 Swamp*3
+hand 2 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+pass
+pass
+cast Murder > Glen Elendra Archmage
+pass
+act Glen Elendra Archmage > stack:Murder
+settle
+zone gy 2 Murder
+count 1 Glen Elendra Archmage 1
+on Glen Elendra Archmage -1/-1 1
+
+=== Fake Your Own Death: the owner gets the creature and its last controller the Treasure
+players 3
+bf 0 Swamp*5
+bf 1 Grizzly Bears
+bf 2 Mind Control !a1.0
+hand 0 Fake Your Own Death; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Fake Your Own Death > Grizzly Bears
+settle
+cast Murder > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+tapped Grizzly Bears
+count 2 Treasure 1
+count 0 Treasure 0
+count 1 Treasure 0
+
+=== Liesa, Forgotten Archangel: a stolen creature goes to its owner's hand at the end step
+players 3
+bf 0 Liesa, Forgotten Archangel; Carrion Feeder; Mind Control !a1.0
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+until 1.End
+settle
+zone hand 1 Grizzly Bears
+
+=== The Scarab God: a stolen one goes back to its owner's hand
+players 3
+bf 0 Carrion Feeder; Mind Control !a1.0
+bf 1 The Scarab God
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards The Scarab God
+settle
+until 1.End
+settle
+zone hand 1 The Scarab God
+
+=== Necroskitter: it takes back a creature its controller owns and an opponent controlled
+players 3
+bf 0 Swamp*3; Necroskitter; Hill Giant !m1
+bf 1 Mind Control !a0.4
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+count 1 Hill Giant 1
+cast Murder > Hill Giant
+settle
+ask yes-no 0
+y
+settle
+count 0 Hill Giant 1
+
+=== Necroskitter: a creature of an opponent under its own controller is none an opponent controls
+players 3
+bf 0 Swamp*3; Necroskitter; Mind Control !a1.0
+bf 1 Hill Giant !m1
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Hill Giant
+settle
+ask priority 0
+zone gy 1 Hill Giant
+
+=== Athreos, God of Passage: a creature its controller owns returns though an opponent controlled it
+players 3
+bf 0 Swamp*3; Athreos, God of Passage; Hill Giant
+bf 1 Mind Control !a0.4
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Hill Giant
+settle
+target p2
+settle
+ask yes-no 2
+n
+settle
+zone hand 0 Hill Giant
+
+=== Athreos, God of Passage: a stolen creature that dies is not one its controller owns
+players 3
+bf 0 Swamp*3; Athreos, God of Passage; Mind Control !a1.0
+bf 1 Hill Giant
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Hill Giant
+settle
+ask priority 0
+zone gy 1 Hill Giant
+
+=== Mimic Vat: the card imprinted before goes to its own owner's graveyard
+players 3
+bf 0 Mimic Vat; Carrion Feeder; Mind Control !a1.0; Mind Control !a2.0
+bf 1 Hill Giant
+bf 2 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Hill Giant
+settle
+y
+settle
+zone exile Hill Giant
+act Carrion Feeder
+cards Grizzly Bears
+settle
+y
+settle
+zone exile Grizzly Bears
+zone gy 1 Hill Giant
+
+=== Protean Hulk: its thief searches their own library
+players 3
+bf 0 Carrion Feeder; Mind Control !a1.0
+bf 1 Protean Hulk
+lib 0 Forest; Grizzly Bears; Forest
+lib 1 Hill Giant; Forest
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Protean Hulk
+settle
+ask choose-cards 0
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Greenwarden of Murasa: its thief exiles it from the owner's graveyard and takes a card back from their own
+players 3
+bf 0 Carrion Feeder; Mind Control !a1.0
+bf 1 Greenwarden of Murasa
+gy 0 Lightning Bolt
+gy 1 Counterspell
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Greenwarden of Murasa
+settle
+target Lightning Bolt
+settle
+ask yes-no 0
+y
+settle
+zone exile Greenwarden of Murasa
+zone hand 0 Lightning Bolt
+zone gy 1 Counterspell
+
+=== Undead Butler: its thief exiles it from the owner's graveyard and takes a creature back from their own
+players 3
+bf 0 Carrion Feeder; Mind Control !a1.0
+bf 1 Undead Butler
+gy 0 Grizzly Bears
+gy 1 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Undead Butler
+settle
+ask yes-no 0
+y
+settle
+target Grizzly Bears
+settle
+zone exile Undead Butler
+zone hand 0 Grizzly Bears
+zone gy 1 Hill Giant
+
+=== Hostage Taker: who took the card may cast it though another holds the Taker
+players 3
+bf 0 Island*3; Swamp*3
+bf 1 Grizzly Bears
+bf 2 Island*4
+hand 0 Hostage Taker
+hand 2 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Hostage Taker
+settle
+target Grizzly Bears
+settle
+zone exile Grizzly Bears
+pass
+pass
+cast Ray of Command > Hostage Taker
+settle
+count 2 Hostage Taker 1
+can cast exile:Grizzly Bears
+cast exile:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Kozilek, Butcher of Truth: the owner of a stolen one shuffles their graveyard, its thief does not
+players 3
+bf 0 Carrion Feeder; Mind Control !a1.0
+bf 1 Kozilek, Butcher of Truth
+gy 0 Hill Giant
+gy 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Kozilek, Butcher of Truth
+settle
+size gy 1 0
+size lib 1 11
+zone gy 0 Hill Giant; Mind Control
+
+=== Blightsteel Colossus: a stolen one is shuffled into its owner's library
+players 3
+bf 0 Carrion Feeder; Mind Control !a1.0
+bf 1 Blightsteel Colossus
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Blightsteel Colossus
+settle
+size gy 1 0
+size lib 1 10
+size lib 0 9
+
+=== Lembas: its thief gains the life and its owner shuffles it into their library
+players 3
+bf 0 Island*2; Confiscate !a1.0
+bf 1 Lembas
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Lembas
+settle
+life 0 23
+life 1 20
+size gy 1 0
+size lib 1 10
+
+=== God-Eternal Oketra: its thief decides and it goes into the owner's library
+players 3
+bf 0 Carrion Feeder; Mind Control !a1.0
+bf 1 God-Eternal Oketra
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards God-Eternal Oketra
+settle
+ask yes-no 0
+y
+settle
+size lib 1 10
+size lib 0 9
+size gy 1 0
+
+=== Aerial Extortionist: the owner of the exiled card may cast it, not the player who controlled it
+players 3
+bf 0 Plains*5
+bf 1 Mind Control !a2.0; Forest*2
+bf 2 Grizzly Bears; Forest*2
+hand 0 Aerial Extortionist
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Aerial Extortionist
+settle
+target Grizzly Bears
+settle
+zone exile Grizzly Bears
+until 2.Main1
+cannot cast exile:Grizzly Bears
+until 3.Main1
+can cast exile:Grizzly Bears
+size hand 0 0
+cast exile:Grizzly Bears
+settle
+size hand 0 1
+count 2 Grizzly Bears 1
+
+=== Flickerwisp: a stolen creature comes back under its owner
+players 3
+bf 0 Plains*3; Mind Control !a1.0
+bf 1 Grizzly Bears
+hand 0 Flickerwisp
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Flickerwisp
+settle
+target Grizzly Bears
+settle
+until 1.End
+settle
+count 1 Grizzly Bears 1
+count 0 Grizzly Bears 0
+
+=== Felidar Guardian: a stolen creature comes back at once under its owner
+players 3
+bf 0 Plains*4; Mind Control !a1.0
+bf 1 Grizzly Bears
+hand 0 Felidar Guardian
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Felidar Guardian
+settle
+target Grizzly Bears
+settle
+y
+settle
+count 1 Grizzly Bears 1
+
+=== Phelia, Exuberant Shepherd: a creature of its controller that an opponent held comes back to them and adds a counter
+players 3
+bf 0 Phelia, Exuberant Shepherd; Grizzly Bears
+bf 1 Mind Control !a0.1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 1.Att
+attack Phelia, Exuberant Shepherd>2
+settle
+target Grizzly Bears
+settle
+until 1.End
+settle
+count 0 Grizzly Bears 1
+on Phelia, Exuberant Shepherd +1/+1 1
+
+=== Phelia, Exuberant Shepherd: a stolen creature goes back to its owner and adds no counter
+players 3
+bf 0 Phelia, Exuberant Shepherd; Mind Control !a1.0
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 1.Att
+attack Phelia, Exuberant Shepherd>2
+settle
+target Grizzly Bears
+settle
+until 1.End
+settle
+count 1 Grizzly Bears 1
+on Phelia, Exuberant Shepherd +1/+1 0
+
+=== Selvala, Heart of the Wilds: who controls the creature that enters may draw, not its owner
+players 3
+bf 0 Selvala, Heart of the Wilds
+bf 1 Swamp*2
+gy 2 Protean Hulk
+hand 1 Animate Dead
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Animate Dead > Protean Hulk
+settle
+ask yes-no 1
+y
+settle
+size hand 1 1
+size hand 0 0
+size hand 2 0
+
+=== Vorinclex, Voice of Hunger: a land that changes hands stays tapped in its new controller's untap step
+players 2
+bf 0 Vorinclex, Voice of Hunger; Island*4
+bf 1 Mountain
+hand 0 Annex
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pass
+mana Mountain
+settle
+until 1.Main2
+cast Annex > Mountain
+settle
+count 0 Mountain 1
+until 3.Main1
+tapped Mountain
+until 5.Main1
+untapped Mountain
+
+=== Parasitic Impetus: whoever attacks with the enchanted creature loses the life, the Aura's controller gains it
+players 3
+bf 0 Parasitic Impetus !a1.0
+bf 1 Grizzly Bears
+bf 2 Mountain*3
+hand 2 Act of Treason
+at 1 2 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+until Att
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>1
+settle
+life 2 18
+life 0 22
+until 1.Main2
+life 1 16
+
+=== Cityscape Leveler: who controlled the destroyed creature gets the Powerstone, not its owner
+players 3
+bf 0 Cityscape Leveler
+bf 1 Grizzly Bears
+bf 2 Mind Control !a1.0
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 1.Att
+attack Cityscape Leveler>1
+settle
+target Grizzly Bears
+settle
+count 2 Powerstone 1
+count 1 Powerstone 0
+count 0 Powerstone 0
+
+=== Swords to Plowshares: who controlled the creature gains the life
+players 3
+bf 0 Plains
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+hand 0 Swords to Plowshares
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Swords to Plowshares > Hill Giant
+settle
+life 2 23
+life 1 20
+life 0 20
+
+=== Chaos Warp: the owner shuffles and puts the card onto the battlefield
+players 3
+bf 0 Mountain*3; Mind Control !a1.0
+bf 1 Hill Giant
+lib 0 Island*3
+lib 1 Forest*3
+lib 2 Plains*3
+hand 0 Chaos Warp
+do
+cast Chaos Warp > Mind Control
+settle
+count 0 Island 1
+count 1 Hill Giant 1
+
+=== Chaos Warp: for a stolen creature it is the owner's library
+players 3
+bf 0 Mountain*3; Mind Control !a1.0
+bf 1 Runeclaw Bear
+lib 0 Island*3
+lib 1 Runeclaw Bear*3
+hand 0 Chaos Warp
+lib 2 Forest*9
+do
+cast Chaos Warp > Runeclaw Bear
+settle
+count 1 Runeclaw Bear 1
+count 0 Runeclaw Bear 0
+size lib 1 3
+size lib 0 3
+
+=== Oblation: the owner shuffles and draws, not who controlled it
+players 3
+bf 0 Plains*3
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+hand 0 Oblation
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Oblation > Hill Giant
+settle
+size hand 1 2
+size hand 2 0
+size lib 1 8
+
+=== Assassin's Trophy: who controlled the permanent may search, though the caster owns it
+players 3
+bf 0 Swamp; Forest; Hill Giant
+bf 2 Mind Control !a0.2
+hand 0 Assassin's Trophy
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Assassin's Trophy > Hill Giant
+settle
+ask yes-no 2
+y
+settle
+cards Forest
+settle
+count 2 Forest 1
+count 0 Forest 1
+zone gy 0 Assassin's Trophy; Hill Giant
+
+=== Ghost Quarter: who controlled the land may search, not its owner
+players 3
+bf 0 Ghost Quarter
+bf 1 Island
+bf 2 Annex !a1.0
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Ghost Quarter > Island
+settle
+ask yes-no 2
+y
+settle
+cards Forest
+settle
+count 2 Forest 1
+zone gy 1 Island
+
+=== Humble Defector: taken in response, its ability still draws for who activated it and hands it over for good
+players 3
+bf 0 Humble Defector
+bf 2 Island*4
+hand 2 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Humble Defector > p1
+pass
+pass
+cast Ray of Command > Humble Defector
+settle
+size hand 0 2
+count 1 Humble Defector 1
+until 2.Main1
+count 1 Humble Defector 1
+act Humble Defector > p2
+settle
+size hand 1 3
+count 2 Humble Defector 1
+
+=== Wishclaw Talisman: a stolen one searches for its thief, who chooses the next holder
+players 3
+bf 0 Island; Confiscate !a1.0
+bf 1 Wishclaw Talisman !kwish=3
+lib 0 Hill Giant; Forest*3
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Wishclaw Talisman
+settle
+cards Hill Giant
+settle
+ask choose-option 0
+opt 1
+settle
+zone hand 0 Hill Giant
+count 2 Wishclaw Talisman 1
+
+=== Coveted Jewel: unblocked attackers on who holds it take it, not those on its owner
+players 3
+bf 0 Coveted Jewel
+bf 1 Grizzly Bears; Runeclaw Bear
+bf 2 Confiscate !a0.0
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+count 2 Coveted Jewel 1
+until Att
+attack Grizzly Bears>0; Runeclaw Bear>2
+until Main2
+settle
+size hand 1 3
+count 1 Coveted Jewel 1
+
+=== Coveted Jewel: unblocked attackers on its owner alone do nothing while another holds it
+players 3
+bf 0 Coveted Jewel
+bf 1 Grizzly Bears
+bf 2 Confiscate !a0.0
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until Att
+attack Grizzly Bears>0
+until Main2
+settle
+size hand 1 0
+count 2 Coveted Jewel 1
+
+=== Alexios, Deimos of Kosmos: under another player it must attack, but not its owner, and can't be sacrificed
+players 3
+bf 0 Alexios, Deimos of Kosmos
+bf 1 Carrion Feeder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 2.Main1
+settle
+count 1 Alexios, Deimos of Kosmos 1
+act Carrion Feeder
+refuse cards Alexios, Deimos of Kosmos
+
+=== Alexios, Deimos of Kosmos: under another player it can't attack its owner
+players 3
+bf 0 Alexios, Deimos of Kosmos
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 2.Att
+refuse attack Alexios, Deimos of Kosmos>0
+refuse attack -
+attack Alexios, Deimos of Kosmos>2
+until 2.Main2
+life 2 15
+until 3.Main1
+count 2 Alexios, Deimos of Kosmos 1
+
+=== Xantcha, Sleeper Agent: a third player draws and its controller, not its owner, loses the life
+players 3
+bf 0 Swamp*2; Mountain
+bf 2 Island*3
+hand 0 Xantcha, Sleeper Agent
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Xantcha, Sleeper Agent
+settle
+opt 0
+settle
+count 1 Xantcha, Sleeper Agent 1
+pass
+pass
+act Xantcha, Sleeper Agent
+settle
+life 1 18
+life 0 20
+size hand 2 1
+until 2.Att
+refuse attack Xantcha, Sleeper Agent>0
+
+=== Treasure Nabber: a borrowed artifact stays with who nabbed it though another takes the Nabber
+players 3
+bf 0 Treasure Nabber
+bf 1 Sol Ring; Island*3
+bf 2 Island*4
+hand 2 Ray of Command
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+mana Sol Ring
+settle
+count 0 Sol Ring 1
+pass
+cast Ray of Command > Treasure Nabber
+settle
+count 2 Treasure Nabber 1
+count 0 Sol Ring 1
+until 3.Main1
+count 0 Sol Ring 1
+until 4.Main1
+count 1 Sol Ring 1
+
+=== Puppeteer Clique: a stolen one persists for its owner, whose next end step ends the loan
+players 3
+bf 0 Carrion Feeder; Mind Control !a1.0
+bf 1 Puppeteer Clique
+gy 0 Hill Giant
+gy 2 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Puppeteer Clique
+settle
+ask choose-targets 1
+target Hill Giant
+settle
+count 1 Hill Giant 1
+count 1 Puppeteer Clique 1
+until 2.Main1
+count 1 Hill Giant 1
+until 3.Main1
+count 1 Hill Giant 0
+zone exile Hill Giant
+
+=== Come Back Wrong: a creature another holds at the end step is not sacrificed
+players 3
+bf 0 Swamp*3
+bf 1 Grizzly Bears
+bf 2 Island*4
+hand 0 Come Back Wrong
+hand 2 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Come Back Wrong > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+pass
+pass
+cast Ray of Command > Grizzly Bears
+settle
+until 2.Main1
+count 0 Grizzly Bears 1
+until 5.Main1
+count 0 Grizzly Bears 1
+
+=== Sneak Attack: a creature another holds at the end step is not sacrificed
+players 3
+bf 0 Mountain; Sneak Attack
+bf 2 Island*4
+hand 0 Grizzly Bears
+hand 2 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Sneak Attack
+settle
+y
+settle
+count 0 Grizzly Bears 1
+pass
+pass
+cast Ray of Command > Grizzly Bears
+settle
+until 2.Main1
+count 0 Grizzly Bears 1
+until 4.Main1
+count 0 Grizzly Bears 1
+
+=== Teferi, Temporal Pilgrim: what the opponent controls goes to the libraries of its owners
+players 3
+bf 0 Teferi, Temporal Pilgrim !l12
+bf 1 Mind Control !a2.0; Runeclaw Bear; Forest
+bf 2 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Teferi, Temporal Pilgrim#3 > p1
+settle
+ask choose-cards 1
+cards Runeclaw Bear
+settle
+zone hand 1 Runeclaw Bear
+size lib 1 10
+size lib 2 10
+count 1 Forest 1
+
+=== Sensei's Divining Top: a stolen one draws for its thief and goes on its owner's library
+players 3
+bf 0 Confiscate !a1.0
+bf 1 Sensei's Divining Top
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Sensei's Divining Top#1
+settle
+size hand 0 1
+size lib 0 8
+size lib 1 10
+
+=== Skullclamp: on a creature its owner has back, its controller draws
+players 3
+bf 0 Mountain*4; Skullclamp
+bf 1 Hill Giant; Swamp*3
+hand 0 Act of Treason
+hand 1 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Act of Treason > Hill Giant
+settle
+act Skullclamp > Hill Giant
+settle
+until 2.Main1
+count 1 Hill Giant 1
+attached Skullclamp to Hill Giant
+cast Murder > Hill Giant
+settle
+size hand 0 2
+size hand 1 1
+
+=== Mask of Griselbrand: on an opponent's creature its own controller pays and draws
+players 3
+bf 0 Swamp*3; Mask of Griselbrand !a1.0
+bf 1 Hill Giant
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Hill Giant
+settle
+ask yes-no 0
+y
+settle
+life 0 17
+life 1 20
+size hand 0 3
+
+=== Sword of Feast and Famine: on an opponent's creature it untaps the lands of the Sword's controller
+players 3
+bf 0 Forest !t; Sword of Feast and Famine !a1.0
+bf 1 Hill Giant; Forest !t
+hand 2 Grizzly Bears
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until Att
+attack Hill Giant>2
+until Main2
+settle
+taps 0 0
+taps 1 1
+size hand 2 0
+
+=== Helm of the Host: on an opponent's creature the token is for the Helm's controller on their turn
+players 3
+bf 0 Helm of the Host !a1.0
+bf 1 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 1.Att
+settle
+count 0 Hill Giant 1
+count 1 Hill Giant 1
+until 2.Main2
+count 1 Hill Giant 1
+
+=== Blade of Selves: on an opponent's creature the myriad is of the creature's controller
+players 3
+bf 0 Blade of Selves !a1.0
+bf 1 Hill Giant
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until Att
+attack Hill Giant>2
+settle
+ask choose-option 1
+opt 0
+settle
+count 1 Hill Giant 2
+attacking Hill Giant~2>0
+
+=== Banisher Priest: a creature comes back under its owner, not who held it
+players 3
+bf 0 Plains*3; Carrion Feeder
+bf 1 Mind Control !a2.0
+bf 2 Hill Giant
+hand 0 Banisher Priest
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Banisher Priest
+settle
+target Hill Giant
+settle
+zone exile Hill Giant
+act Carrion Feeder
+cards Banisher Priest
+settle
+count 2 Hill Giant 1
+count 1 Hill Giant 0
+
+=== Skyclave Apparition: the owner of the exiled card gets the token
+players 3
+bf 0 Plains*3; Carrion Feeder
+bf 1 Mind Control !a2.0
+bf 2 Hill Giant
+hand 0 Skyclave Apparition
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Skyclave Apparition
+settle
+target Hill Giant
+settle
+act Carrion Feeder
+cards Skyclave Apparition
+settle
+count 2 Illusion 1
+count 1 Illusion 0
+count 0 Illusion 0
+
+=== Skyclave Apparition: a stolen one that leaves still gives the token to the owner of the card
+players 3
+bf 0 Plains*3
+bf 1 Island*4; Carrion Feeder
+bf 2 Hill Giant
+hand 0 Skyclave Apparition
+hand 1 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Skyclave Apparition
+settle
+target Hill Giant
+settle
+pass
+cast Ray of Command > Skyclave Apparition
+settle
+pass
+act Carrion Feeder
+cards Skyclave Apparition
+settle
+count 2 Illusion 1
+count 1 Illusion 0
+
+=== Simic Growth Chamber: an annexed land goes to its owner's hand
+players 3
+bf 0 Annex !a1.0
+bf 1 Mountain
+hand 0 Simic Growth Chamber
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+land Simic Growth Chamber
+settle
+cards Mountain
+settle
+zone hand 1 Mountain
+size hand 0 0
+
+=== Animate Dead: who holds the creature sacrifices it when the Aura leaves
+players 3
+bf 0 Swamp*2
+bf 1 Swamp; Forest
+bf 2 Island*5
+gy 1 Hill Giant
+hand 0 Animate Dead
+hand 1 Assassin's Trophy
+hand 2 Mind Control
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Animate Dead > Hill Giant
+settle
+until 3.Main1
+cast Mind Control > Hill Giant
+settle
+count 2 Hill Giant 1
+pass
+pass
+cast Assassin's Trophy > Animate Dead
+settle
+n
+settle
+count 2 Hill Giant 0
+zone gy 1 Hill Giant; Assassin's Trophy
+
+=== The Reaver Cleaver: the Treasures are for who controls the creature, not the Equipment
+players 3
+bf 0 The Reaver Cleaver !a1.0
+bf 1 Grizzly Bears
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until Att
+attack Grizzly Bears>2
+until Main2
+settle
+count 1 Treasure 3
+count 0 Treasure 0
+
+=== Illusionist's Bracers: on an opponent's creature the copy is for the controller of the Bracers
+players 3
+bf 0 Illusionist's Bracers !a1.0
+bf 1 Humble Defector
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Humble Defector > p2
+settle
+ask choose-targets 0
+target p1
+settle
+size hand 0 2
+size hand 1 2
+count 2 Humble Defector 1
+
+=== Fraying Sanity: a creature counts for the player whose graveyard it went to
+players 3
+bf 0 Carrion Feeder; Mind Control !a1.0; Island*3
+bf 1 Grizzly Bears
+hand 0 Fraying Sanity
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Fraying Sanity > p1
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+until 1.End
+settle
+size gy 1 2
+size lib 1 8
+
+=== Tandem Lookout: a pair that was broken by a theft stays broken
+players 2
+bf 0 Island*3; Grizzly Bears
+bf 1 Island*4
+hand 0 Tandem Lookout
+hand 1 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Tandem Lookout
+settle
+y
+settle
+pass
+cast Ray of Command > Grizzly Bears
+settle
+until 3.Att
+size hand 0 1
+attack Grizzly Bears>1
+until 3.Main2
+settle
+life 1 18
+size hand 0 1
+
+=== Mogg War Marshal: its thief is asked for the echo though its owner paid it
+players 2
+bf 0 Mountain*2; Island*5
+bf 1 Mogg War Marshal
+hand 0 Mind Control
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Mind Control > Mogg War Marshal
+settle
+until 3.Upkeep
+settle
+ask yes-no 0
+n
+settle
+zone gy 1 Mogg War Marshal
+count 0 Goblin 1
+
+=== Ephara, God of the Polis: a creature that entered and was given away counts
+players 2
+bf 0 Ephara, God of the Polis; Island*2
+bf 1 Grizzly Bears
+hand 0 Gilded Drake
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Gilded Drake
+settle
+target Grizzly Bears
+settle
+count 1 Gilded Drake 1
+until 2.Main1
+size hand 0 1
+
+=== Ephara, God of the Polis: a creature that only changed hands did not enter
+players 2
+bf 0 Ephara, God of the Polis; Mountain*3
+bf 1 Grizzly Bears
+hand 0 Act of Treason
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+until 2.Main1
+size hand 0 0
+
+=== Raphael, Fiendish Savior: a creature its controller owns that died under an opponent counts
+players 3
+bf 0 Swamp*3; Raphael, Fiendish Savior; Grizzly Bears
+bf 1 Mind Control !a0.4
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Grizzly Bears
+settle
+until 1.End
+settle
+count 0 Devil 1
+
+=== Raphael, Fiendish Savior: a stolen creature that died does not count
+players 3
+bf 0 Carrion Feeder; Raphael, Fiendish Savior; Mind Control !a1.0
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+until 1.End
+settle
+count 0 Devil 0
+
+=== Enterprising Scallywag: a stolen creature that died is no descent of its thief
+players 3
+bf 0 Carrion Feeder; Enterprising Scallywag; Mountain*3
+bf 1 Grizzly Bears
+hand 0 Act of Treason
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+until 1.End
+settle
+count 0 Treasure 0
+
+=== Nether Traitor: a creature its owner lost to an opponent comes to their graveyard and brings it back
+players 3
+bf 0 Swamp*4; Grizzly Bears
+bf 1 Mind Control !a0.4
+gy 0 Nether Traitor
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Grizzly Bears
+settle
+ask yes-no 0
+y
+settle
+count 0 Nether Traitor 1
+
+=== Nether Traitor: a stolen creature goes to another graveyard and does nothing
+players 3
+bf 0 Swamp*4; Carrion Feeder; Mind Control !a1.0
+bf 1 Grizzly Bears
+gy 0 Nether Traitor
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+ask priority 0
+zone gy 0 Nether Traitor; Mind Control
+
+=== Nim Deathmantle: it brings back a creature of its controller that died under an opponent
+players 3
+bf 0 Swamp*7; Nim Deathmantle; Grizzly Bears
+bf 1 Mind Control !a0.8
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Grizzly Bears
+settle
+y
+settle
+count 0 Grizzly Bears 1
+attached Nim Deathmantle to Grizzly Bears
+
+=== Bounty Board: the opponents of who controlled the creature draw, its owner among them
+players 3
+bf 0 Swamp*3; Bounty Board
+bf 1 Grizzly Bears !kbounty=1
+bf 2 Mind Control !a1.0
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Grizzly Bears
+settle
+life 0 22
+life 1 22
+life 2 20
+size hand 1 1
+size hand 2 0
+size hand 0 1
+
+=== Saw in Half: who controlled the creature gets the halves
+players 3
+bf 0 Swamp*3
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+hand 0 Saw in Half
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Saw in Half > Hill Giant
+settle
+count 2 Hill Giant 2
+count 1 Hill Giant 0
+pt Hill Giant@2~1 2/2
+
+=== Drown in the Loch: the graveyard of who controls the creature is counted
+players 3
+bf 0 Swamp; Island
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+gy 2 Forest*4
+hand 0 Drown in the Loch
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Drown in the Loch
+mode 1
+target Hill Giant
+settle
+zone gy 1 Hill Giant
+
+=== Condemn: it goes under its owner's library and its controller gains the life
+players 3
+bf 0 Plains
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+hand 0 Condemn
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 3.Att
+attack Hill Giant>0
+pass
+cast Condemn > Hill Giant
+settle
+size lib 1 9
+life 2 23
+life 1 20
+
+=== Phyrexian Obliterator: who controls the source sacrifices, not its owner
+players 3
+bf 0 Phyrexian Obliterator
+bf 1 Hill Giant; Forest*3
+bf 2 Mind Control !a1.0; Forest*3
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 2.Main1
+until 3.Att
+attack Hill Giant>0
+until Blk
+block Phyrexian Obliterator>Hill Giant
+until 3.Main2
+zone gy 2 Mind Control; Forest*3
+zone gy 1 Hill Giant
+
+=== Repercussion: who controls the damaged creature is dealt the damage
+players 3
+bf 0 Mountain; Repercussion
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+hand 0 Lightning Bolt
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Lightning Bolt > Hill Giant
+settle
+life 2 17
+life 1 20
+
+=== Archfiend of the Dross: an opponent loses life for the creature of another they controlled
+players 3
+bf 0 Swamp*3; Archfiend of the Dross !koil=4; Grizzly Bears
+bf 1 Mind Control !a0.4
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Grizzly Bears
+settle
+life 1 18
+life 0 20
+
+=== Arcum Dagsson: who controls the artifact creature sacrifices and searches, not its owner
+players 3
+bf 0 Arcum Dagsson
+bf 1 Solemn Simulacrum
+bf 2 Mind Control !a1.0
+lib 2 Sol Ring; Forest*4
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Arcum Dagsson > Solemn Simulacrum
+settle
+ask yes-no 2
+n
+settle
+zone gy 1 Solemn Simulacrum
+
+=== Pattern of Rebirth: who controlled the creature searches, not its owner nor the Aura's controller
+players 3
+bf 0 Swamp*3; Pattern of Rebirth !a1.0
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+lib 2 Grizzly Bears; Forest*3
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Murder > Hill Giant
+settle
+ask yes-no 2
+y
+settle
+cards Grizzly Bears
+settle
+count 2 Grizzly Bears 1
+
+=== Rampage of the Clans: each permanent counts for who controlled it
+players 3
+bf 0 Forest*4; Confiscate !a1.0
+bf 1 Sol Ring
+hand 0 Rampage of the Clans
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Rampage of the Clans
+settle
+count 0 Centaur 2
+count 1 Centaur 0
+zone gy 1 Sol Ring
+
+=== Celestial Mantle: the life of the creature's controller doubles, not the Aura's controller's
+players 3
+bf 0 Celestial Mantle !a1.0
+bf 1 Grizzly Bears
+at 1 1 Main1
+life 0 9
+life 1 7
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until Att
+attack Grizzly Bears>2
+until Main2
+settle
+life 1 14
+life 0 9
+life 2 15
+
+=== It That Betrays: a card of a third player that an opponent sacrifices comes to its controller
+players 3
+bf 0 It That Betrays
+bf 1 Carrion Feeder; Mind Control !a2.0
+bf 2 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+pass
+act Carrion Feeder
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Charming Prince: a creature its controller owns comes back though an opponent held it
+players 3
+bf 0 Plains*2; Hill Giant
+bf 1 Mind Control !a0.2; Grizzly Bears
+hand 0 Charming Prince
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Charming Prince
+settle
+mode 2
+target Hill Giant
+settle
+zone exile Hill Giant
+until 1.End
+settle
+count 0 Hill Giant 1
+
+=== Charming Prince: a stolen creature is none its controller owns
+players 3
+bf 0 Plains*2; Mind Control !a1.0
+bf 1 Grizzly Bears
+hand 0 Charming Prince
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Charming Prince
+settle
+refuse mode 2
+
+=== Sword of Hearth and Home: it takes back a creature its controller owns
+players 3
+bf 0 Sword of Hearth and Home !a0.1; Runeclaw Bear; Hill Giant
+bf 1 Mind Control !a0.2; Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 1.Att
+attack Runeclaw Bear>1
+until 1.Dmg
+settle
+target Hill Giant
+settle
+cards Forest
+settle
+count 0 Hill Giant 1
+count 0 Forest 1
+
+=== Staff of Compleation: it destroys a permanent its controller owns under an opponent, and no stolen one
+players 3
+bf 0 Staff of Compleation; Hill Giant; Mind Control !a2.0
+bf 1 Mind Control !a0.1
+bf 2 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+refuse act Staff of Compleation > Grizzly Bears
+
+=== Staff of Compleation: a creature its controller owns under an opponent is a target
+players 3
+bf 0 Staff of Compleation; Hill Giant
+bf 1 Mind Control !a0.1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Staff of Compleation > Hill Giant
+settle
+zone gy 0 Hill Giant
+life 0 19
+
+=== Laughing Jasper Flint: a stolen creature is a Mercenary, one its controller owns is not
+players 3
+bf 0 Laughing Jasper Flint; Hill Giant; Mind Control !a1.0
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+is Grizzly Bears Mercenary
+isnt Hill Giant Mercenary
+isnt Laughing Jasper Flint Mercenary
+
+=== Revenge of Ravens: who attacks with a stolen creature loses the life, not its owner
+players 3
+bf 0 Revenge of Ravens
+bf 1 Grizzly Bears
+bf 2 Mountain*3
+hand 2 Act of Treason
+at 1 2 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>0
+settle
+life 2 19
+life 1 20
+life 0 21
+
+=== Agent of the Iron Throne: with the commander stolen, its thief has the ability
+players 3
+commander
+cmd 0 Brimaz, Blight of Oreskos
+bf 0 Plains*3; Swamp; Agent of the Iron Throne; Elvish Mystic
+bf 1 Island*5; Grizzly Bears
+bf 2 Swamp*3
+hand 1 Mind Control
+hand 2 Murder*2
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Brimaz, Blight of Oreskos
+settle
+until 2.Main1
+cast Mind Control > Brimaz, Blight of Oreskos
+settle
+until 3.Main1
+cast Murder > Grizzly Bears
+settle
+life 0 39
+life 1 40
+life 2 39
+
+=== Agent of the Iron Throne: with the commander stolen, a creature of its owner that dies costs nobody life
+players 3
+commander
+cmd 0 Brimaz, Blight of Oreskos
+bf 0 Plains*3; Swamp; Agent of the Iron Throne; Elvish Mystic
+bf 1 Island*5; Grizzly Bears
+bf 2 Swamp*3
+hand 1 Mind Control
+hand 2 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Brimaz, Blight of Oreskos
+settle
+until 2.Main1
+cast Mind Control > Brimaz, Blight of Oreskos
+settle
+until 3.Main1
+cast Murder > Elvish Mystic
+settle
+life 0 40
+life 1 40
+life 2 40
+
+=== Folk Hero: with the commander stolen, its thief draws for a spell of its type
+players 3
+commander
+cmd 0 Brimaz, Blight of Oreskos
+bf 0 Plains*3; Swamp; Folk Hero
+bf 1 Island*5; Swamp*4
+hand 1 Mind Control; Phyrexian Obliterator
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Brimaz, Blight of Oreskos
+settle
+until 2.Main1
+cast Mind Control > Brimaz, Blight of Oreskos
+settle
+size hand 1 2
+cast Phyrexian Obliterator
+settle
+size hand 1 2
+
+=== Stinging Study: a commander its caster owns under an opponent counts
+players 3
+commander
+cmd 0 Brimaz, Blight of Oreskos
+bf 0 Plains*3; Swamp*6
+bf 1 Island*4
+hand 0 Stinging Study
+hand 1 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+byhand Plains for W; Plains for W; Plains for W; Swamp for B
+cast Brimaz, Blight of Oreskos
+settle
+pass
+cast Ray of Command > Brimaz, Blight of Oreskos
+settle
+count 1 Brimaz, Blight of Oreskos 1
+cast Stinging Study
+settle
+life 0 36
+size hand 0 4
+
+=== Hellkite Courser: the commander goes back to the command zone though another holds it
+players 3
+commander
+cmd 0 Brimaz, Blight of Oreskos
+bf 0 Mountain*6
+bf 1 Island*4
+hand 0 Hellkite Courser
+hand 1 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Hellkite Courser
+settle
+y
+settle
+count 0 Brimaz, Blight of Oreskos 1
+pass
+cast Ray of Command > Brimaz, Blight of Oreskos
+settle
+count 1 Brimaz, Blight of Oreskos 1
+until 1.End
+settle
+zone cmd 0 Brimaz, Blight of Oreskos
+
+=== Tamiyo, Field Researcher: who activated her draws, whoever holds the creature
+players 3
+bf 0 Tamiyo, Field Researcher !l4
+bf 1 Grizzly Bears
+bf 2 Mountain*3
+hand 2 Act of Treason
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Tamiyo, Field Researcher#0 > Grizzly Bears
+settle
+until 3.Main1
+cast Act of Treason > Grizzly Bears
+settle
+until 3.Att
+attack Grizzly Bears>1
+until 3.Main2
+settle
+size hand 0 1
+size hand 2 1
+
+=== Ty Lee, Chi Blocker: taken by another, she holds the creature no longer
+players 3
+bf 0 Island*3
+bf 1 Grizzly Bears
+bf 2 Island*4
+hand 0 Ty Lee, Chi Blocker
+hand 2 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Ty Lee, Chi Blocker
+settle
+target Grizzly Bears
+settle
+tapped Grizzly Bears
+pass
+pass
+cast Ray of Command > Ty Lee, Chi Blocker
+settle
+until 2.Main1
+count 0 Ty Lee, Chi Blocker 1
+untapped Grizzly Bears
+
+=== Chain of Vapor: who controlled the permanent may copy it, not its owner
+players 3
+bf 0 Island
+bf 1 Hill Giant; Forest
+bf 2 Mind Control !a1.0; Forest
+hand 0 Chain of Vapor
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Chain of Vapor > Hill Giant
+settle
+zone hand 1 Hill Giant
+ask yes-no 2
+
+=== Yawgmoth's Will: a creature of its caster that dies under an opponent is exiled, a stolen one is not
+players 3
+bf 0 Swamp*6; Carrion Feeder; Hill Giant; Mind Control !a1.1
+bf 1 Mind Control !a0.7; Grizzly Bears
+hand 0 Yawgmoth's Will; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Yawgmoth's Will
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+cast Murder > Hill Giant
+settle
+zone exile Yawgmoth's Will; Mind Control; Murder; Hill Giant
+
+=== Leyline of the Void: a stolen creature of an opponent is exiled, an own one under an opponent is not
+players 3
+bf 0 Swamp*3; Leyline of the Void; Carrion Feeder; Hill Giant; Mind Control !a1.1
+bf 1 Mind Control !a0.5; Grizzly Bears
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Murder > Hill Giant
+settle
+zone exile Grizzly Bears; Mind Control
+zone gy 0 Hill Giant; Murder; Mind Control
+
+=== Bloodchief Ascension: the owner of the stolen creature loses the life
+players 3
+bf 0 Bloodchief Ascension !kquest=3; Carrion Feeder; Mind Control !a1.0
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+y
+settle
+life 1 18
+life 0 22
+life 2 20
+
+=== The Gitrog Monster: an own land destroyed under an opponent draws
+players 3
+bf 0 The Gitrog Monster; Ghost Quarter; Forest
+bf 1 Annex !a0.2
+lib 0 Hill Giant*5
+lib 1 Forest*9
+lib 2 Forest*9
+do
+count 1 Forest 1
+act Ghost Quarter > Forest
+settle
+n
+settle
+size hand 0 2
+
+=== Dragonhawk, Fate's Tempest: taken by another, its delayed damage still goes to the opponents of who controlled the trigger
+players 3
+bf 0 Mountain*5
+bf 1 Island*4
+hand 0 Dragonhawk, Fate's Tempest
+hand 1 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Dragonhawk, Fate's Tempest
+settle
+pass
+cast Ray of Command > Dragonhawk, Fate's Tempest
+settle
+count 1 Dragonhawk, Fate's Tempest 1
+until 1.End
+settle
+life 0 20
+life 1 18
+life 2 18
+
+=== Syr Konrad, the Grim: taken with the trigger on the stack, the damage is for the old opponents and the lifelink for the new controller
+players 3
+bf 0 Syr Konrad, the Grim; Shadowspear !a0.0; Carrion Feeder; Grizzly Bears
+bf 2 Island*4
+hand 2 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+pass
+pass
+cast Ray of Command > Syr Konrad, the Grim
+settle
+life 0 20
+life 1 19
+life 2 21
+
+=== Scriv, the Obligator: a Contract that attacks its maker costs the creature's new controller the life
+players 3
+bf 0 Plains*2; Swamp*2
+bf 1 Grizzly Bears
+bf 2 Mountain*3
+hand 0 Scriv, the Obligator
+hand 2 Act of Treason
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Scriv, the Obligator
+settle
+target Grizzly Bears
+settle
+count 0 Contract 1
+until 3.Main1
+cast Act of Treason > Grizzly Bears
+settle
+until 3.Att
+attack Grizzly Bears>0
+settle
+life 2 18
+life 1 20
+pt Grizzly Bears 2/2
+
+=== Scriv, the Obligator: under a new controller a Contract counts the opponents of its maker
+players 3
+bf 0 Plains*2; Swamp*2
+bf 1 Grizzly Bears
+bf 2 Mountain*3
+hand 0 Scriv, the Obligator
+hand 2 Act of Treason
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Scriv, the Obligator
+settle
+target Grizzly Bears
+settle
+until 3.Main1
+cast Act of Treason > Grizzly Bears
+settle
+until 3.Att
+attack Grizzly Bears>1
+settle
+life 2 20
+pt Grizzly Bears 4/2
+
+=== Sudden Substitution: the spell draws for its new controller and the creature goes to its caster
+players 2
+bf 0 Island*4; Grizzly Bears
+bf 1 Swamp*2
+hand 0 Sudden Substitution
+hand 1 Sign in Blood
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Sign in Blood > p1
+pass
+cast Sudden Substitution > stack:Sign in Blood | Grizzly Bears
+settle
+
+=== Mari, the Killing Quill: the hit counter is on a card of its owner, not of who controlled it
+players 3
+bf 0 Mari, the Killing Quill; Swamp*3
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Hill Giant
+settle
+zone exile Hill Giant
+until 1.Att
+attack Mari, the Killing Quill>1
+until 1.Dmg
+settle
+ask yes-no 0
+y
+settle
+count 0 Treasure 2
+
+=== Mari, the Killing Quill: hitting who had controlled it removes no counter
+players 3
+bf 0 Mari, the Killing Quill; Swamp*3
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Hill Giant
+settle
+until 1.Att
+attack Mari, the Killing Quill>2
+until 1.Main2
+count 0 Treasure 0
+size hand 0 0
+
+=== Grafted Exoskeleton: its controller can't sacrifice a creature another controls
+players 2
+bf 0 Grafted Exoskeleton !a1.0; Hill Giant; Mountain*2
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Grafted Exoskeleton > Hill Giant
+settle
+attached Grafted Exoskeleton to Hill Giant
+count 1 Grizzly Bears 1
+
+=== Witch-king of Angmar: who attacked with a stolen creature sacrifices it
+players 3
+bf 0 Witch-king of Angmar
+bf 1 Mountain*3
+bf 2 Grizzly Bears
+hand 1 Act of Treason
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>0
+until Main2
+settle
+zone gy 2 Grizzly Bears
+
+=== Proteus Staff: the owner's library gets the creature, who controlled it reveals
+players 3
+bf 0 Proteus Staff; Island*3
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+lib 1 Forest*3
+lib 2 Forest; Grizzly Bears; Forest
+lib 0 Forest*9
+do
+act Proteus Staff > Hill Giant
+settle
+size lib 1 4
+count 2 Grizzly Bears 1
+
+=== Requiem Monolith: who controls the creature is asked and draws
+players 3
+bf 0 Requiem Monolith
+bf 1 Hill Giant
+bf 2 Mind Control !a1.0
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Requiem Monolith > Hill Giant
+settle
+ask yes-no 2
+y
+settle
+life 2 19
+size hand 2 1
+size hand 0 0
+
+=== Trostani Discordant: each player gets back the creatures they own though an older Aura says otherwise
+players 3
+bf 0 Trostani Discordant; Hill Giant; Mind Control !a2.0
+bf 1 Mind Control !a0.1
+bf 2 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+count 1 Hill Giant 1
+until 1.End
+settle
+count 0 Hill Giant 1
+count 2 Grizzly Bears 1
+
+=== Commandeer: the spell draws for its new controller and goes to its owner's graveyard
+players 2
+bf 0 Island*7
+bf 1 Island
+hand 0 Commandeer
+hand 1 Ponder
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Ponder
+pass
+cast Commandeer > stack:Ponder
+settle
+ask order-cards 0
+
+=== Commandeer: an artifact spell enters under its new controller and still belongs to its owner
+players 2
+bf 0 Island*7; Island*4; Mountain
+bf 1 Island
+hand 0 Commandeer
+hand 1 Sol Ring
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Sol Ring
+pass
+cast Commandeer > stack:Sol Ring
+settle
+count 0 Sol Ring 1
+
+=== Conjurer's Closet: a borrowed creature comes back for good
+players 3
+bf 0 Mountain*3; Conjurer's Closet
+bf 1 Grizzly Bears
+hand 0 Act of Treason
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+until 1.End
+target Grizzly Bears
+settle
+y
+settle
+count 0 Grizzly Bears 1
+until 2.Main1
+count 0 Grizzly Bears 1
+
+=== Thassa, Deep-Dwelling: a stolen creature comes back under her controller and frees the Aura
+players 3
+bf 0 Thassa, Deep-Dwelling; Mind Control !a1.0
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 1.End
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+zone gy 0 Mind Control
+
+=== Ghostly Flicker: an annexed land and a stolen creature come back for good
+players 3
+bf 0 Island*3; Annex !a1.0; Mind Control !a1.1
+bf 1 Mountain; Grizzly Bears
+hand 0 Ghostly Flicker
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Ghostly Flicker > Mountain; Grizzly Bears
+settle
+count 0 Mountain 1
+count 0 Grizzly Bears 1
+zone gy 0 Ghostly Flicker; Annex; Mind Control
+
+=== Restoration Angel: a stolen creature comes back for good
+players 3
+bf 0 Plains*4; Mind Control !a1.0
+bf 1 Grizzly Bears
+hand 0 Restoration Angel
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Restoration Angel
+settle
+target Grizzly Bears
+settle
+y
+settle
+count 0 Grizzly Bears 1
+zone gy 0 Mind Control
+
+=== Grave Pact: a stolen creature counts and its owner sacrifices too
+players 3
+bf 0 Grave Pact; Carrion Feeder; Mind Control !a1.0
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+count 1 Hill Giant 0
+count 2 Hill Giant 0
+count 0 Carrion Feeder 1
+
+=== Grave Pact: a creature its controller owns that dies under an opponent does nothing
+players 3
+bf 0 Swamp*3; Grave Pact; Hill Giant
+bf 1 Mind Control !a0.4; Grizzly Bears
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Hill Giant
+settle
+count 1 Grizzly Bears 1
+
+=== Sower of Temptation: taken by a third player, she still holds the creature for who cast her
+players 3
+bf 0 Island*4; Swamp*3
+bf 1 Grizzly Bears
+bf 2 Island*4
+hand 0 Sower of Temptation; Murder
+hand 2 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+byhand Island; Island; Island; Island
+cast Sower of Temptation
+settle
+target Grizzly Bears
+settle
+pass
+pass
+cast Ray of Command > Sower of Temptation
+settle
+count 0 Grizzly Bears 1
+count 2 Sower of Temptation 1
+cast Murder > Sower of Temptation
+settle
+count 1 Grizzly Bears 1
+
+=== Roil Elemental: taken by another, it gives the creature back for good
+players 3
+bf 0 Roil Elemental
+bf 1 Grizzly Bears
+bf 2 Island*4
+hand 0 Forest
+hand 2 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+land Forest
+settle
+target Grizzly Bears
+settle
+y
+settle
+count 0 Grizzly Bears 1
+pass
+pass
+cast Ray of Command > Roil Elemental
+settle
+count 1 Grizzly Bears 1
+until 2.Main1
+count 0 Roil Elemental 1
+count 1 Grizzly Bears 1
+
+=== Agent of Treachery: a stolen one counts what its thief controls and does not own, itself among it
+players 3
+bf 0 Mind Control !a1.0; Mind Control !a1.1; Annex !a1.2
+bf 1 Agent of Treachery; Grizzly Bears; Mountain
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 1.End
+settle
+size hand 0 3
+size hand 1 0
+
+=== Edric, Spymaster of Trest: a creature that hits another opponent draws for its controller, one that hits Edric's does not
+players 3
+bf 0 Edric, Spymaster of Trest
+bf 1 Grizzly Bears; Runeclaw Bear
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until Att
+attack Grizzly Bears>0; Runeclaw Bear>2
+until Dmg
+settle
+ask yes-no 1
+y
+settle
+size hand 1 1
+size hand 0 0
+ask priority
+
+=== Mana Vault: its thief is asked to pay and takes the damage
+players 2
+bf 0 Confiscate !a1.0
+bf 1 Mana Vault !t
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 3.Upkeep
+settle
+ask yes-no 0
+n
+settle
+until 3.Draw
+settle
+life 0 19
+life 1 20
+
+=== Vedalken Shackles: a stolen one counts the Islands of its thief
+players 2
+bf 0 Island*3; Confiscate !a1.0
+bf 1 Vedalken Shackles; Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Vedalken Shackles > Hill Giant
+settle
+count 0 Hill Giant 1
+
+=== Athreos, Shroud-Veiled: a creature with a coin that two others owned and held comes to his controller
+players 3
+bf 0 Swamp*3; Athreos, Shroud-Veiled
+bf 1 Grizzly Bears !kcoin=1
+bf 2 Mind Control !a1.0
+hand 0 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Jinxed Idol: its new controller is dealt the damage and may pass it on to its owner
+players 2
+bf 0 Jinxed Idol; Grizzly Bears
+bf 1 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Jinxed Idol > p1
+settle
+count 1 Jinxed Idol 1
+until 2.Main1
+life 1 18
+act Jinxed Idol > p0
+settle
+count 0 Jinxed Idol 1
+
+=== Thief of Sanity: who hit the player may cast the card though another holds the Thief
+players 3
+bf 0 Thief of Sanity; Forest*2
+bf 1 Island*4
+lib 1 Grizzly Bears; Forest; Forest; Forest*3
+bf 2 Island*4
+hand 2 Ray of Command
+lib 0 Forest*9
+lib 2 Forest*9
+do
+until 1.Att
+attack Thief of Sanity>1
+until 1.Dmg
+settle
+cards Grizzly Bears
+settle
+pass
+pass
+cast Ray of Command > Thief of Sanity
+settle
+until 1.Main2
+can cast exile:Grizzly Bears
+cast exile:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Dance of the Dead: who holds the creature is asked at their own upkeep
+players 3
+bf 0 Swamp*2
+bf 2 Mountain*3; Swamp*2; Island*5
+gy 1 Hill Giant
+hand 0 Dance of the Dead
+hand 2 Mind Control
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Dance of the Dead > Hill Giant
+settle
+until 3.Main1
+byhand Island; Island; Island; Island; Island
+cast Mind Control > Hill Giant
+settle
+until 4.Main1
+tapped Hill Giant
+until 5.Main1
+tapped Hill Giant
+until 6.Upkeep
+settle
+ask yes-no 2
+y
+settle
+untapped Hill Giant
+
+=== Paralyze: who holds the creature is asked at their own upkeep, not its owner
+players 3
+bf 0 Paralyze !a1.0
+bf 1 Hill Giant !t; Swamp*4
+bf 2 Mind Control !a1.0; Swamp*4
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 2.Upkeep
+settle
+ask yes-no 2
+y
+settle
+untapped Hill Giant
+
+=== Evendo Brushrazer: an own permanent its controller sacrificed counts
+players 3
+bf 0 Evendo Brushrazer; Carrion Feeder; Grizzly Bears
+lib 0 Mountain; Forest*8
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+can land exile:Mountain
+
+=== Dargo, the Shipwrecker: an own creature sacrificed before makes it cheaper
+players 3
+bf 0 Mountain*3; Carrion Feeder; Grizzly Bears
+hand 0 Dargo, the Shipwrecker
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+can cast Dargo, the Shipwrecker
+
+=== Giant Turtle: borrowed after a turn without an attack it attacks
+players 2
+bf 0 Mountain*3
+bf 1 Giant Turtle
+hand 0 Act of Treason
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 2.Main1
+cast Act of Treason > Giant Turtle
+settle
+until 2.Att
+attack Giant Turtle>1
+
+=== Boxing Ring: a stolen creature that fought counts for who controls it
+players 3
+bf 0 Forest*2; Boxing Ring; Mind Control !a1.0
+bf 1 Giant Spider; Elvish Mystic
+hand 0 Prey Upon
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Prey Upon > Giant Spider | Elvish Mystic
+settle
+can act Boxing Ring
+
+=== Spider-UK: a borrowed creature did not enter under who borrows it
+players 2
+bf 0 Spider-UK; Mountain*3; Forest
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Elvish Mystic
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Elvish Mystic
+settle
+until 1.End
+settle
+life 0 20
+
+=== Goddric, Cloaked Reveler: two own creatures that entered make it a Dragon
+players 2
+bf 0 Goddric, Cloaked Reveler; Forest*2
+lib 0 Forest*9
+lib 1 Forest*9
+hand 0 Elvish Mystic*2
+do
+cast Elvish Mystic
+settle
+cast Elvish Mystic
+settle
+pt Goddric, Cloaked Reveler 4/4
+
+=== Gyome, Master Chef: the creature given away is the one that entered, the one got in return is not
+players 2
+bf 0 Gyome, Master Chef; Island*2
+bf 1 Grizzly Bears
+hand 0 Gilded Drake
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Gilded Drake
+settle
+target Grizzly Bears
+settle
+until 1.End
+settle
+count 0 Food 1
+
+=== Season of Loss: a stolen creature that died under its controller is counted, whoever owns it
+players 3
+bf 0 Swamp*5; Carrion Feeder; Mind Control !a1.0
+bf 1 Hill Giant
+hand 0 Season of Loss
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Hill Giant
+settle
+cast Season of Loss
+mode 1
+settle
+size hand 0 1
+
+=== Season of Loss: a creature its controller owns that died under an opponent is not counted
+players 3
+bf 0 Swamp*8; Grizzly Bears
+bf 1 Mind Control !a0.8
+hand 0 Season of Loss; Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Grizzly Bears
+settle
+cast Season of Loss
+mode 1
+settle
+size hand 0 0
+
+=== Fatal Push: a stolen creature that left is revolt for its thief
+players 3
+bf 0 Swamp; Mountain*3; Carrion Feeder
+bf 1 Grizzly Bears; Giant Spider
+hand 0 Act of Treason; Fatal Push
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Fatal Push > Giant Spider
+settle
+zone gy 1 Grizzly Bears; Giant Spider
+
+=== Fatal Push: a creature of its caster that left under an opponent is no revolt
+players 3
+bf 0 Swamp*4; Grizzly Bears
+bf 1 Mind Control !a0.4; Giant Spider
+hand 0 Murder; Fatal Push
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Murder > Grizzly Bears
+settle
+cast Fatal Push > Giant Spider
+settle
+count 1 Giant Spider 1
+
+=== Kutzil's Flanker: a stolen creature that left under its controller is counted
+players 3
+bf 0 Plains*3; Carrion Feeder; Mind Control !a1.0
+bf 1 Grizzly Bears
+hand 0 Kutzil's Flanker
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Kutzil's Flanker
+settle
+mode 0
+settle
+on Kutzil's Flanker +1/+1 1
+
+=== Brimaz, Blight of Oreskos: a stolen Phyrexian that died under its controller counts
+players 3
+bf 0 Brimaz, Blight of Oreskos; Carrion Feeder; Mind Control !a1.0
+bf 1 Phyrexian Obliterator
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Phyrexian Obliterator
+settle
+on Carrion Feeder +1/+1 1
+until 1.End
+settle
+ask choose-cards 0
+
+=== Evendo Brushrazer: a stolen permanent its controller sacrificed counts
+players 3
+bf 0 Evendo Brushrazer; Carrion Feeder; Mind Control !a1.0
+bf 1 Grizzly Bears
+lib 0 Mountain; Forest*8
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+zone exile Mountain
+can land exile:Mountain
+
+=== Dargo, the Shipwrecker: a stolen creature sacrificed before makes it cheaper
+players 3
+bf 0 Mountain*3; Carrion Feeder; Mind Control !a1.0
+bf 1 Grizzly Bears
+hand 0 Dargo, the Shipwrecker
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+can cast Dargo, the Shipwrecker
+
+=== Spider-UK: a creature given away after it entered is counted, one that only changed hands is not
+players 2
+bf 0 Spider-UK; Island*2; Forest
+bf 1 Grizzly Bears
+hand 0 Gilded Drake; Elvish Mystic
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Gilded Drake
+settle
+target Grizzly Bears
+settle
+cast Elvish Mystic
+settle
+until 1.End
+settle
+life 0 22
+size hand 0 1
+
+=== Giant Turtle: that it attacked in its owner's last turn does not hold it back for who borrows it
+players 2
+bf 0 Mountain*3
+bf 1 Giant Turtle
+hand 0 Act of Treason
+at 1 1 Main1
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Giant Turtle>0
+until 2.Main1
+cast Act of Treason > Giant Turtle
+settle
+until 2.Att
+attack Giant Turtle>1
+
+=== Goddric, Cloaked Reveler: a permanent given away after it entered still counts to celebrate
+players 2
+bf 0 Goddric, Cloaked Reveler; Island*2; Forest
+bf 1 Grizzly Bears
+hand 0 Gilded Drake; Elvish Mystic
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Gilded Drake
+settle
+target Grizzly Bears
+settle
+pt Goddric, Cloaked Reveler 3/3
+cast Elvish Mystic
+settle
+pt Goddric, Cloaked Reveler 4/4

@@ -296,6 +296,7 @@ fn clread24_a_pair_is_read_as_it_was_once_one_of_them_has_left_the_battlefield(
         assignment: None,
         target_left: false,
     });
+    game.combat.r6400_blocked_by.push((bear, guest));
     // As a source that was sacrificed names itself: the permanent it was.
     let was = Ref::R111Object(gone);
     if dies {

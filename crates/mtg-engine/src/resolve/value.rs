@@ -88,12 +88,16 @@ pub enum ResolveError {
     /// A player's answer to a question of the resolution does not do what it must; the answer is refused.
     #[error("{0}")]
     Illegal(crate::error::IllegalAnswer),
+    /// The effect would make or do more than a game holds; it is left to the table.
+    #[error("{0}")]
+    TooMany(#[from] crate::bound::TooMany),
 }
 
 impl From<ResolveError> for crate::error::EngineError {
     fn from(error: ResolveError) -> Self {
         match error {
             ResolveError::Illegal(illegal) => crate::error::EngineError::Illegal(illegal),
+            ResolveError::TooMany(many) => many.into(),
             other => crate::error::EngineError::Resolution(other.to_string()),
         }
     }
@@ -778,6 +782,18 @@ impl<'a> Scope<'a> {
         Ok(total)
     }
 
+    /// What `to` names for a count of the damage dealt to it this turn; of players also those the damage took out of the
+    /// game ([`Scope::ce6_counted`]).
+    fn clp_dealt_to(&self, to: &Ref) -> Result<Vec<Target>, ResolveError> {
+        match to {
+            Ref::Opponents | Ref::EachPlayer => {
+                let players = self.ce6_counted(to)?;
+                Ok(players.into_iter().map(Target::Player).collect())
+            }
+            _ => self.refs(to),
+        }
+    }
+
     /// The players a count of what happened this turn is over: those `who` names, and with "opponents" or "each
     /// player" the ones who left the game since, whose losses happened all the same (the Theater of Horrors ruling).
     fn ce6_counted(&self, who: &Ref) -> Result<Vec<PlayerId>, ResolveError> {
@@ -1232,6 +1248,8 @@ impl<'a> Scope<'a> {
             return Ok(self.recorded(event, players, filter));
         }
         let mut scope = self.clone();
+        // What happened this turn is read as it was then: a permanent that changed hands since "entered under your control".
+        scope.as_was = true;
         scope
             .snapshots
             .extend(self.state.tallies.logged.iter().map(|(_, _, shot)| &**shot));
@@ -1594,6 +1612,22 @@ impl<'a> Scope<'a> {
                 .object(object.id)
                 .is_some_and(|now| now.reference() == object)
         })
+    }
+
+    /// The target of the spell or ability that set up this delayed trigger which `named` stands for, when it has left since
+    /// and is known as it was: it is no target of the trigger, so it still does what the trigger says (CR 603.7c, 608.2h).
+    pub(crate) fn clp_carried_target(&self, named: &Ref) -> Option<ObjectRef> {
+        let Ref::Target(index) = named else {
+            return None;
+        };
+        let index = self.target_base + usize::from(*index);
+        if self.specs.get(index).is_some() {
+            return None;
+        }
+        let kept = self.bindings.get(&format!("{W7D_LEGAL}{index}"));
+        let chosen = kept.or_else(|| self.choices.targets.get(index));
+        let chosen = chosen?.first()?.object()?;
+        self.snapshot_of(chosen).map(|_| chosen)
     }
 
     /// The bound names that record, for each specification, its targets that are legal now; none unless `starting`,
@@ -2599,6 +2633,11 @@ impl<'a> Scope<'a> {
             Ref::This if self.cls2_found_again(self.source).is_some() => Some(self.source),
             _ => return Vec::new(),
         };
+        // Only the event that took an object away is followed: a creature that was dealt damage or became blocked and then
+        // died is a new object.
+        if source.is_none() && cause.event.is_some_and(|event| !event.clp_may_have_left()) {
+            return Vec::new();
+        }
         cause
             .snapshots
             .iter()
@@ -3003,7 +3042,12 @@ impl<'a> Scope<'a> {
             // A game without a draft noted nothing (the rulings of the Conspiracy cards).
             Pred::Drafted(_) => false,
             Pred::This => reference.id == self.source.id,
-            Pred::Other => reference.id != self.source.id,
+            // What left the battlefield and came back is a new object, other than the one that left (CR 400.7).
+            Pred::Other => {
+                reference.id != self.source.id
+                    || (seen.zone == Zone::Battlefield
+                        && reference.counter > self.source.counter + 1)
+            }
             // True of each alone: the cost that takes several keeps them apart (`parts::Pick`).
             Pred::Apart(_) => true,
             // An object asked about as it last existed is the one named although that has left since (CR 608.2h).
@@ -3048,6 +3092,7 @@ impl<'a> Scope<'a> {
                 seen.zone == Zone::Battlefield
                     && crate::prohibit::may_sacrifice(state, seen.controller, reference.id)
             }
+            Pred::CanGetCounter(kind) => crate::counters::can_get(state, reference, kind),
             Pred::SharesLandType(named) => self.rf1a_shares_land_type(named, seen)?,
             Pred::SharesCreatureTypeWithEach(named) => {
                 self.r376_shares_creature_type(named, seen)?
@@ -3213,7 +3258,7 @@ impl<'a> Scope<'a> {
                 .iter()
                 .any(|player| state.object_tallied(reference, Some(*player), Tally::Damaged) > 0),
             Pred::AttackedThisTurn => state.object_tallied(reference, None, Tally::Attacked) > 0,
-            Pred::AttackedLastTurn => state.attacked_last_turn(reference),
+            Pred::AttackedLastTurn => state.attacked_last_turn(reference, seen.controller),
             Pred::DealtDamageYet | Pred::DealtCombatDamageYet => state
                 .object(reference.id)
                 .filter(|object| object.reference() == reference)
@@ -4002,20 +4047,20 @@ impl<'a> Scope<'a> {
                 total
             }
             Amount::DamageToFromPlayers { to, players } => {
-                let named = self.refs(to)?;
+                let named = self.clp_dealt_to(to)?;
                 self.r6008_damage_to_from(&named, &self.players(players)?)
             }
             Amount::DamageToFromSources { to, by } => {
-                let named = self.refs(to)?;
+                let named = self.clp_dealt_to(to)?;
                 self.r378d_damage_to_from_sources(&named, by)
             }
             Amount::DamageDealers { to, by, combat } => {
-                let named = self.refs(to)?;
+                let named = self.clp_dealt_to(to)?;
                 self.damage_dealers(&named, by, *combat)
             }
             Amount::DamageDealtByTo { by, to } => {
                 let dealers = self.objects(by)?;
-                let named = self.refs(to)?;
+                let named = self.clp_dealt_to(to)?;
                 self.l294_damage_by_to(&dealers, &named)
             }
             Amount::Triggering => self
@@ -5120,31 +5165,51 @@ impl<'a> Scope<'a> {
     /// Whether `inner` held as the spell the source is, or the permanent it became, was cast, while it is still the object
     /// named.
     fn held_as_cast(&self, inner: &Condition) -> bool {
-        self.state
-            .object(self.source.id)
-            .filter(|source| source.counter() == self.source.counter)
-            .map_or_else(
-                || self.came_by().is_some_and(|kept| kept.held.contains(inner)),
-                |source| source.held_as_cast(inner),
-            )
+        match self.clp_as_cast() {
+            Ok(source) => source.held_as_cast(inner),
+            Err(kept) => kept.is_some_and(|kept| kept.held.contains(inner)),
+        }
     }
 
     /// What `inner` counted as the spell the source is, or the permanent it became, was cast; `None` for a copy that was
     /// not cast or a source that moved on.
     fn counted_as_cast(&self, inner: &Amount) -> Option<i64> {
-        self.state
+        match self.clp_as_cast() {
+            Ok(source) => source.counted_as_cast(inner),
+            Err(kept) => {
+                let mut counted = kept?.counted.iter();
+                counted
+                    .find(|(amount, _)| amount == inner)
+                    .map(|(_, number)| *number)
+            }
+        }
+    }
+
+    /// The source while it still tells how it was cast, else what was kept of that as it left: a spell that moved itself
+    /// ("Exile ~. Addendum — If you cast this spell during your main phase") is a card that was never cast (CR 400.7,
+    /// 608.2h).
+    fn clp_as_cast(&self) -> Result<&'a GameObject, Option<&'a crate::snapshot::CameBy>> {
+        let here = self
+            .state
             .object(self.source.id)
-            .filter(|source| source.counter() == self.source.counter)
-            .map_or_else(
-                || {
-                    let counted = self.came_by()?.counted.iter();
-                    counted
-                        .filter(|(amount, _)| amount == inner)
-                        .map(|(_, number)| *number)
-                        .next()
-                },
-                |source| source.counted_as_cast(inner),
-            )
+            .filter(|source| source.counter() == self.source.counter);
+        let moved_itself = here.is_some_and(|source| {
+            !matches!(source.zone(), Zone::Stack | Zone::Battlefield)
+                && self
+                    .state
+                    .resolving()
+                    .is_some_and(|resolving| resolving.object == source.id())
+        });
+        match here {
+            Some(_) if moved_itself => Err(self
+                .snapshots
+                .iter()
+                .rev()
+                .filter(|left| left.id == self.source.id)
+                .find_map(|left| left.came_by.as_deref())),
+            Some(source) => Ok(source),
+            None => Err(self.came_by()),
+        }
     }
 
     /// Whether an ability of the source's own card is resolving: the source is cast by it ("you may cast it. It costs {4}

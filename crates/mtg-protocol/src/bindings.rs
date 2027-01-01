@@ -16,14 +16,14 @@ use crate::rest::{
     BulkReads, CardDetail, CardSearchPage, CheckRequest, ChooseDeck, ClientErrorReport,
     CreatedAccount, Credentials, DeckBlockedBody, DeckBody, DeckChoiceErrorCode, DeckErrorCode,
     DeckGroupChange, DeckGroupOrder, DeckGroups, DeckList, DeckView, FavouriteGifs,
-    FavouritePrecons, FeedbackBody, FeedbackErrorCode, FixMarkBody, FixMarkList, GameInfo,
-    HostInvites, ImportRequest, ImportResult, JoinCodeRequest, JoinRequest, Joined,
-    LinePrintingBody, LobbyErrorCode, LobbyList, MyFeedbackList, MyGames, NewDeckGroup, NextGame,
-    NextGameBody, NotNowBody, PassBody, PasswordChange, PasswordReset, PlanDoneBody,
-    PlanFeedbackBody, PlannedFeedbackList, PlayOnOffer, PlayOnRequest, PreconErrorCode, PreconList,
-    PreconView, PreferredPrintingBody, PreferredPrintings, PrintingList, ReadBody, ReadCard,
-    ReadQueue, ReadShare, Replay, ReplayHead, SeatTeamBody, StartedBody, TeamsBody, UserPrefs,
-    UserView, VisibilityBody, WatchingSetting,
+    FavouritePrecons, FeedbackBody, FeedbackErrorCode, FillWithBot, FixMarkBody, FixMarkList,
+    GameInfo, HostInvites, ImportRequest, ImportResult, JoinCodeRequest, JoinRequest, Joined,
+    LinePrintingBody, LobbyErrorCode, LobbyList, LookCodeRequest, MyFeedbackList, MyGames,
+    NewDeckGroup, NextGame, NextGameBody, NotNowBody, PassBody, PasswordChange, PasswordReset,
+    PlanDoneBody, PlanFeedbackBody, PlannedFeedbackList, PlayOnOffer, PlayOnRequest,
+    PreconErrorCode, PreconList, PreconView, PreferredPrintingBody, PreferredPrintings,
+    PrintingList, ReadBody, ReadCard, ReadQueue, ReadShare, Replay, ReplayHead, SeatTeamBody,
+    StartedBody, TeamsBody, UserPrefs, UserView, VisibilityBody, WatchingSetting,
 };
 use crate::rest::{AdminGame, AdminGameList, AdminGameSeat, EndGameBody};
 use crate::rest::{
@@ -120,9 +120,7 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     MissingCards::export_all(&config)?;
     LobbyList::export_all(&config)?;
     GameInfo::export_all(&config)?;
-    JoinRequest::export_all(&config)?;
-    JoinCodeRequest::export_all(&config)?;
-    Joined::export_all(&config)?;
+    export_joining(&config)?;
     NextGame::export_all(&config)?;
     NextGameBody::export_all(&config)?;
     PlayOnOffer::export_all(&config)?;
@@ -153,6 +151,16 @@ pub fn export_to(dir: &Path) -> Result<(), BindingsError> {
     EndGameBody::export_all(&config)?;
     export_stats(&config)?;
     fs::write(dir.join("index.ts"), index(dir)?)?;
+    Ok(())
+}
+
+/// Writes what a seat is asked for and given with: by game, by code and for a bot.
+fn export_joining(config: &Config) -> Result<(), BindingsError> {
+    JoinRequest::export_all(config)?;
+    FillWithBot::export_all(config)?;
+    JoinCodeRequest::export_all(config)?;
+    LookCodeRequest::export_all(config)?;
+    Joined::export_all(config)?;
     Ok(())
 }
 

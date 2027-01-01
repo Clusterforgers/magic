@@ -1,0 +1,123 @@
+=== Fade Away: the permanents given up for several creatures are chosen first, are different ones and go together
+players 2
+bf 0 Island; Swamp*2; Blood Artist; Elvish Mystic
+bf 1 Memnite; Ornithopter
+hand 0 Fade Away
+do
+cast Fade Away
+settle
+n
+cards Blood Artist
+n
+count 0 Blood Artist 1
+refuse cards Blood Artist
+cards Elvish Mystic
+n
+cards Memnite
+n
+settle
+count 0 Blood Artist 0
+count 0 Elvish Mystic 0
+count 1 Memnite 0
+count 1 Ornithopter 0
+target p1
+target p1
+target p1
+target p1
+settle
+life 1 16
+life 0 24
+
+=== Fade Away: a permanent given up for one creature that pays for another is gone, and another is chosen
+players 2
+bf 0 Island; Swamp*2; Blood Pet; Grizzly Bears
+hand 0 Fade Away
+do
+cast Fade Away
+settle
+n
+cards Blood Pet
+y
+ask choose-cards 0
+refuse cards Blood Pet
+cards Grizzly Bears
+settle
+size gy 0 3
+count 0 Blood Pet 0
+count 0 Grizzly Bears 0
+count 0 Swamp 2
+
+=== Warden of the Grove: who controls the creature as it endures chooses and gets the Spirit
+players 2
+bf 0 Warden of the Grove !p2; Forest*2
+bf 1 Mountain*3; Island*3
+hand 0 Grizzly Bears
+hand 1 Ray of Command
+do
+cast Grizzly Bears
+resolve
+pass
+cast Ray of Command > Grizzly Bears
+resolve
+settle
+ask choose-option 1
+
+=== Warden of the Grove: counters that can't be put on the creature are no choice
+players 2
+bf 0 Solemnity; Warden of the Grove !p2; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+count 0 Spirit 1
+pt Spirit 2/2
+pt Grizzly Bears 2/2
+
+=== Angel of Destiny: combat damage to its own controller is one gain of twice as much
+players 2
+at 5 0 Main1
+bf 0 Angel of Destiny; Ajani's Pridemate; Grizzly Bears
+bf 1 Plains*8
+hand 1 Shining Shoal
+do
+until Att
+attack Grizzly Bears>1
+pass
+cast Shining Shoal
+num 2
+target p0
+resolve
+cards Grizzly Bears
+settle
+until 5.Main2
+settle
+life 0 22
+life 1 20
+pt Ajani's Pridemate 3/3
+
+=== Jin-Gitaxias, the Great Synthesis: Overture is among the spells of the hand
+players 2
+at 5 0 Main1
+bf 0 Jin-Gitaxias // The Great Synthesis; Island*9
+hand 0 Jidoor, Aristocratic Capital // Overture; Forest*6
+lib 0 Forest*40
+lib 1 Forest*40
+do
+act Jin-Gitaxias
+settle
+until 7.Main1
+settle
+until 9.Main1
+settle
+ask choose-cards 0
+cards Jidoor, Aristocratic Capital
+
+=== Kin-Tree Nurturer: the question of endure says what each choice does
+players 2
+bf 0 Swamp*3
+hand 0 Kin-Tree Nurturer
+do
+cast Kin-Tree Nurturer
+settle
+ask choose-option 0
+asks 1/1 white Spirit

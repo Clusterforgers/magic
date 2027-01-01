@@ -50,7 +50,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     else {
         return Ok(Run::events(Vec::new()));
     };
-    let copies = u32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(u32::MAX);
+    let copies = u32::try_from(cx.times(count)?).unwrap_or(u32::MAX);
     // A copy of a spell one or more times may be replaced by more copies, each with new targets (Twinning Staff).
     let added = if copies > 0 || each_target.is_some() {
         crate::replace::r5516_copies::r5516_added_copies(state, player)?

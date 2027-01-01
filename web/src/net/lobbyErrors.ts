@@ -175,7 +175,7 @@ const MESSAGES: Record<LobbyFailureCode, (error: LobbyError) => string> = {
 }
 
 /** What a lobby control was doing when it failed; a few codes read better with that said. */
-export type LobbyAbout = 'visibility' | 'close' | 'remove' | 'leave' | 'deck' | 'teams' | 'again'
+export type LobbyAbout = 'visibility' | 'close' | 'remove' | 'leave' | 'deck' | 'teams' | 'again' | 'bot'
 
 const GONE = 'This game is no longer open. The host may have closed it, or it may have started.'
 
@@ -198,6 +198,12 @@ const ABOUT: Record<LobbyAbout, Partial<Record<LobbyFailureCode, string>>> = {
     forbidden: 'Only the host can close the game.',
     not_found: 'This game is already closed or gone.',
     started: 'The game has already started, so it can no longer be closed from the lobby.',
+  },
+  bot: {
+    forbidden: 'Only the host can add a bot.',
+    not_found: GONE,
+    started: 'The game has already started, so no bot can join.',
+    full: 'Somebody took that seat first.',
   },
   remove: {
     forbidden: 'Only the host can remove a player.',

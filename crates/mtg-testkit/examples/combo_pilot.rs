@@ -3,7 +3,7 @@
 //! game) with a deck of combos and bots with a deck of answers against it. Each deal is played twice: all bots of the
 //! first level, then all of the other one, or with `MIXED=1` (three seats) one of each, which then swap. It prints how
 //! often the pilot wins in either, the paired difference with its 95% interval, the pilot's wins with a combo, and the
-//! time of an answer. The levels are names of `config` (`hard*1:combos=2`); `MINUTES=<n>` starts no deal after so long.
+//! time of an answer. `CROWD=1` prints what stands at the table every hundredth answer, `ROOM=1` tells what stood against the pilot in the games it won (`room`). The levels are names of `config` (`hard*1:combos=2`); `MINUTES=<n>` starts no deal after so long.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -19,17 +19,17 @@ use mtg_core::halt::{self, Halt};
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::{Decision, Engine, GameResult};
-use mtg_testkit::bot::RandomBot;
 use mtg_testkit::brain::combo::pilot::Pilot;
 use mtg_testkit::brain::knobs::Knobs;
 use mtg_testkit::brain::windows::{Seated, Windows};
-use mtg_testkit::brain::{SeatBrain, Settings};
+use mtg_testkit::brain::{SeatBrain, Settings, given_up};
 use mtg_testkit::harness::{PlayOptions, play_brains};
 use mtg_testkit::pilot_decks::pilot_setup;
 
 #[allow(dead_code)]
 #[path = "config/mod.rs"]
 mod config;
+mod room;
 
 /// An answer that takes longer is told.
 const SLOW: Duration = Duration::from_secs(5);
@@ -38,6 +38,36 @@ const GIVEN_UP: Duration = Duration::from_secs(8);
 
 /// The time and number of the answers of one side.
 type Spent = Arc<Mutex<(Duration, u64)>>;
+
+/// Prints what stands at the table every hundredth answer, for `CROWD=1`: what holds a slow game up.
+fn tell_crowd(table: &Engine) {
+    static GIVEN: AtomicU64 = AtomicU64::new(0);
+    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+    let given = GIVEN.fetch_add(1, Ordering::Relaxed);
+    if !given.is_multiple_of(100) {
+        return;
+    }
+    let since = LAST.lock().unwrap().replace(Instant::now());
+    let state = table.state();
+    let mut names: std::collections::BTreeMap<String, usize> = Default::default();
+    for id in state.zone(mtg_engine::zones::Zone::Battlefield) {
+        *names
+            .entry(state.object(*id).unwrap().card().name.clone())
+            .or_default() += 1;
+    }
+    let field: usize = names.values().sum();
+    let mut names: Vec<(usize, String)> = names.into_iter().map(|(name, n)| (n, name)).collect();
+    names.sort_unstable_by(|a, b| b.cmp(a));
+    names.truncate(6);
+    println!(
+        "  {given} answers, t{} {:?}, last hundred {:.2} s, {} events, {field} permanents, stack {}, {names:?}",
+        state.turn().number(),
+        state.turn().step(),
+        since.map_or(0.0, |since| since.elapsed().as_secs_f64()),
+        table.events().len(),
+        state.stack().len(),
+    );
+}
 
 /// A brain that times its answers.
 struct Timed {
@@ -54,15 +84,13 @@ impl SeatBrain for Timed {
         {
             println!("  t{} asks {}", state.turn().number(), decision.kind.name());
         }
+        if let Some(table) = table.filter(|_| std::env::var("CROWD").is_ok()) {
+            tell_crowd(table);
+        }
         // As at a live table an answer that is not there in time is given up.
         let halt = Halt::at(begun + GIVEN_UP);
         let answer = halt::caught(|| halt::until(halt, || self.inner.choose(decision, table)));
-        let answer = answer.unwrap_or_else(|| match &decision.kind {
-            DecisionKind::Priority(_) => Answer::Priority(PriorityAction::Pass),
-            DecisionKind::DeclareAttackers(_) => Answer::DeclareAttackers(Vec::new()),
-            DecisionKind::DeclareBlockers(_) => Answer::DeclareBlockers(Vec::new()),
-            _ => RandomBot::new(7, 1).choose(decision),
-        });
+        let answer = answer.unwrap_or_else(|| given_up(decision));
         if let Some(state) = table.map(Engine::state).filter(|_| begun.elapsed() > SLOW) {
             let field = state.zone(mtg_engine::zones::Zone::Battlefield);
             let mut names: Vec<String> = field
@@ -82,6 +110,10 @@ impl SeatBrain for Timed {
         spent.0 += begun.elapsed();
         spent.1 += 1;
         answer
+    }
+
+    fn holds_priority(&self) -> bool {
+        self.inner.holds_priority()
     }
 }
 
@@ -143,6 +175,10 @@ impl SeatBrain for Shown {
         }
         answer
     }
+
+    fn holds_priority(&self) -> bool {
+        self.inner.holds_priority()
+    }
 }
 
 /// The mean of `values` and half its 95% interval.
@@ -166,6 +202,7 @@ fn main() {
     let spent: [Spent; 2] = Default::default();
     // Of each deal: who won, the pilot (0) or a side (1, 2), in its two games, 3 for nobody, and the turns.
     let told: Mutex<Vec<[(usize, u32); 2]>> = Mutex::new(Vec::new());
+    let rooms: [Mutex<Vec<Vec<room::Turn>>>; 2] = Default::default();
     let begun = Instant::now();
     std::thread::scope(|scope| {
         for _ in 0..threads {
@@ -227,11 +264,23 @@ fn main() {
                                 })
                             })
                             .collect();
+                        let noted = room::Room::default();
+                        if std::env::var("ROOM").is_ok() {
+                            let watch = |inner| {
+                                Box::new(room::Watching {
+                                    inner,
+                                    pilot: PlayerId::from_index(pilot),
+                                    room: Arc::clone(&noted),
+                                }) as Box<dyn SeatBrain>
+                            };
+                            brains = brains.into_iter().map(watch).collect();
+                        }
                         let setup = pilot_setup(seats, seed, pilot).unwrap();
                         let options = PlayOptions {
                             max_answers: 30_000,
                             check_invariants: false,
-                            time_limit: Some(Duration::from_secs(600)),
+                            time_limit: Some(Duration::from_secs(200)),
+                            runaway_fails: true,
                             ..PlayOptions::default()
                         };
                         match play_brains(setup, seed, options, &mut brains) {
@@ -241,6 +290,13 @@ fn main() {
                                     GameResult::Winner(seat) => 1 + side(seat.index()),
                                     _ => 3,
                                 };
+                                if who == 0 {
+                                    let turns = std::mem::take(&mut *noted.lock().unwrap());
+                                    if std::env::var("ROOM").is_ok_and(|room| room == "2") {
+                                        println!("seed {seed} game {game}: {:?}", turns.last());
+                                    }
+                                    rooms[game].lock().unwrap().push(turns);
+                                }
                                 (who, outcome.turns)
                             }
                             Err(failure) => {
@@ -298,6 +354,12 @@ fn main() {
             .collect();
         let (gain, half) = mean(&gains);
         println!("the first side wins {gain:+.1} ± {half:.1} points more of the games");
+    }
+    if std::env::var("ROOM").is_ok() {
+        for (name, games) in args.iter().zip(&rooms) {
+            println!("== against {name}");
+            room::tell(&games.lock().unwrap());
+        }
     }
     let turns: Vec<f64> = told
         .iter()

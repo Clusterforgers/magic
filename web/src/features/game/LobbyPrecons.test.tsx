@@ -228,9 +228,9 @@ describe('the house rules in the lobby', () => {
   })
 
   it.each([
-    ['open without a word about them', undefined, 'Everyone at the table can look through every deck.'],
-    ['open', { open_decks: true }, 'Everyone at the table can look through every deck.'],
-    ['hidden', { open_decks: false }, 'Deck lists are hidden.'],
+    ['open without a word about them', undefined, 'Everyone can see every deck list.'],
+    ['open', { open_decks: true }, 'Everyone can see every deck list.'],
+    ['hidden', { open_decks: false }, 'Deck lists are hidden, except an unchanged precon’s.'],
   ] as [string, HouseRules | undefined, string][])(
     'says once, before a deck is chosen, that the deck lists are %s',
     async (_, rules, words) => {

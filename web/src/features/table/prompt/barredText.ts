@@ -46,6 +46,7 @@ export function barredWords(why: Why, short: ManaCost | undefined): string {
   if ('XTarget' in why) return `No target: needs ${why.XTarget.needs}`
   if ('LeastX' in why) return `X must be at least ${why.LeastX.least}`
   if ('ChosenColor' in why) return 'Not enough mana of the chosen color'
+  if ('Unmet' in why) return `Only if ${why.Unmet.needs}`
   if ('Counters' in why) return `Needs ${why.Counters.needs} ${why.Counters.counter} counters`
   if ('SplitSecond' in why) return `${why.SplitSecond.name} stops it for now`
   const { name } = why.ForbiddenBy

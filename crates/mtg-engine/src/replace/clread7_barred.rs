@@ -2,7 +2,7 @@
 //! `ReplaceBy::MoveTo`): the card is moved to that zone and never enters. A token goes there and ceases to exist
 //! (CR 111.7), so it is not made.
 
-use mtg_cards::refs::{Selector, ZoneKind};
+use mtg_cards::refs::{Pred, Selector, ZoneKind};
 use mtg_cards::trigger::ReplaceWhen;
 use mtg_core::ids::ObjectId;
 
@@ -21,6 +21,20 @@ pub(super) fn barred(when: &ReplaceWhen) -> Option<(&Selector, Option<ZoneKind>)
             to: Some(ZoneKind::Battlefield),
         } => Some((what, *from)),
         _ => None,
+    }
+}
+
+/// The tests of `what` that `keep` keeps.
+fn picked(what: &Selector, keep: impl Fn(&Pred) -> bool) -> Selector {
+    Selector(what.0.iter().filter(|pred| keep(pred)).cloned().collect())
+}
+
+/// Whether a test asks how the object came to enter, or whether it is a token.
+fn is_cast(pred: &Pred) -> bool {
+    match pred {
+        Pred::Not(inner) => is_cast(inner),
+        Pred::WasCast { .. } | Pred::Token => true,
+        _ => false,
     }
 }
 
@@ -45,7 +59,23 @@ impl Pass<'_> {
                     .object(object)
                     .is_some_and(|card| zone_kind(card.zone()) == kind)
         };
-        Ok(from.is_none_or(leaves) && scope.selects(what, reference)?)
+        if !from.is_none_or(leaves) {
+            return Ok(false);
+        }
+        let cast = scope.selects(&picked(what, is_cast), reference)?;
+        // What it is, is judged as the permanent it becomes (CR 614.12): a manifested land is a creature, a God without
+        // devotion is none. How it got there is known only of the card as it lies.
+        let judged = self.mp6_as_entered(object);
+        let Some((after, entered)) = (judged.as_ref())
+            .and_then(|after| after.object(object).map(|card| (after, card.reference())))
+        else {
+            return Ok(cast && scope.selects(what, reference)?);
+        };
+        let scope = &Scope {
+            state: after,
+            ..scope.clone()
+        };
+        Ok(cast && scope.selects(&picked(what, |pred| !is_cast(pred)), entered)?)
     }
 
     /// Moves `object` to `destination` instead of onto the battlefield, together with the event of its entering.

@@ -29,6 +29,7 @@ mod detect_except;
 mod detect_nth;
 #[cfg(test)]
 mod detect_turn_nth;
+mod heard;
 #[cfg(test)]
 mod l291_detect;
 mod life_floor;
@@ -72,7 +73,7 @@ pub use detect::{ByHandDue, detect, due};
 pub(crate) use detect::{Watchers, waits_by_hand};
 pub(crate) use detect::{needs_before, r603_targeting, step_matches};
 pub use mp5_miracle_reveal::unrevealed_miracle;
-pub use queue::{PendingTrigger, RunMember, TriggerRun, effect_words, public_cause};
+pub use queue::{PendingTrigger, RunMember, TriggerRun, effect_words, given_words, public_cause};
 pub(crate) use r116_dilemma::r116_note_dilemma;
 pub(crate) use reads_x::read as x_read;
 pub use same::SameQuestion;

@@ -16,6 +16,7 @@ mod batch_ids;
 pub mod battle;
 pub mod block_tax;
 pub mod boss_sheet;
+pub mod bound;
 mod by_id;
 mod c10_xp_copy_ends;
 mod c11a_less;

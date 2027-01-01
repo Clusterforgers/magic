@@ -48,6 +48,7 @@ describe('what the host sees', () => {
       LISTED,
       INVITE,
       'Remove Bo from the game',
+      'Add a bot to seat 3',
       'Copy link',
       'Copy code',
       'Change',

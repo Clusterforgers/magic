@@ -8,7 +8,10 @@ import {
   EDGE_PX,
   GAP_PX,
   INSET_NARROW_PX,
+  PANEL_EXTRA_PX,
+  PANEL_MIN_PX,
   PANEL_PADDING_PX,
+  PICTURE_FLOOR,
   previewFit,
   roomyFit,
   TOP_NARROW_PX,
@@ -25,10 +28,11 @@ export interface Box {
 }
 
 /**
- * What a kept box is: an answer button (`primary` for the main answer), the prompt's sentence, a seat's pod or tile
- * (`pod`: its life and figures, covered only after the card shown), or (none) a dock.
+ * What a kept box is: an answer button (`primary` for the main answer), a card a question offers (`choice`), the
+ * prompt's sentence, a seat's pod or tile (`pod`: its life and figures, covered only after the card shown), or (none) a
+ * dock.
  */
-export type ClearKind = 'primary' | 'answer' | 'text' | 'pod'
+export type ClearKind = 'primary' | 'answer' | 'choice' | 'text' | 'pod'
 
 /** A box the preview keeps clear of; a `soft` one (the strip's spare room) it covers before any other. */
 export interface ClearBox extends Anchor {
@@ -65,7 +69,7 @@ export const pictureHeight = (fit: PreviewFit): number =>
   Math.min(fit.maxHeight, Math.ceil(fit.picture * ASPECT + PANEL_PADDING_PX))
 
 /** The rank of a kept box, most important first; a panel that covers fewer of the earlier ranks wins. */
-const RANKS = ['primary', 'answer', 'dock', 'text', 'soft'] as const
+const RANKS = ['primary', 'answer', 'choice', 'dock', 'text', 'soft'] as const
 type Rank = (typeof RANKS)[number] | 'pod'
 
 const rankOf = (box: ClearBox): Rank => box.kind ?? (box.soft === true ? 'soft' : 'dock')
@@ -77,8 +81,8 @@ interface Kept {
 }
 
 /**
- * The cost of a panel at `panel`, compared entry by entry: how many of the primary answer, the other answers, the docks,
- * the sentence and the strip it covers, then whether it covers the card it shows, how many pods, and whether any board card.
+ * The cost of a panel at `panel`, compared entry by entry: how many of the primary answer, the other answers, the cards
+ * on offer, the docks, the sentence and the strip it covers, then whether it covers the card it shows, how many pods, and whether any board card.
  */
 function costOf(panel: Box, card: Box | null, kept: readonly Kept[], cards: readonly Box[]): number[] {
   const counts = RANKS.map(
@@ -156,6 +160,24 @@ function sideCandidates(base: PreviewFit, viewport: Viewport, edges: readonly Bo
 }
 
 /**
+ * `base` as narrow as the room beside the cards on offer asks, on each side that holds the least picture; none where the
+ * cards leave no such room.
+ */
+function besideChoices(base: PreviewFit, viewport: Viewport, choices: readonly Box[]): PreviewFit[] {
+  // Its words go back under the picture: a column beside it takes the room the cards need.
+  const { info: _, ...plain } = base
+  const room = {
+    left: Math.min(...choices.map((box) => box.left)) - GAP_PX - EDGE_PX,
+    right: viewport.width - EDGE_PX - GAP_PX - Math.max(...choices.map((box) => box.right)),
+  }
+  return (['left', 'right'] as const).flatMap((dock) => {
+    const width = Math.floor(Math.min(Math.max(PANEL_MIN_PX, base.picture + PANEL_EXTRA_PX), room[dock]))
+    const picture = Math.min(base.picture, width - PANEL_EXTRA_PX)
+    return picture < PICTURE_FLOOR.narrow ? [] : [{ ...plain, dock, width, picture }]
+  })
+}
+
+/**
  * The candidate fits of a top or bottom panel (a narrow window's) at the full size of `base`, inside the window's band:
  * a panel above the card grows up from its bottom edge, one below it down from its top edge.
  */
@@ -185,8 +207,8 @@ function bandCandidates(
 
 /**
  * Where the preview of the card in `anchor` stands, at the size `previewFit` gives it: the size never shrinks to stay
- * clear. Of the places on either side (a phone's: above or below the card) it takes the one that covers, in order, not
- * the primary answer, the fewest other answers, docks (`clear` without a kind), the sentence and the strip (`soft`), not
+ * clear, but for a side panel that would lie over a card a question offers. Of the places on either side (a phone's: above or below the card) it takes the one that covers, in order, not
+ * the primary answer, the fewest other answers, cards on offer, docks (`clear` without a kind), the sentence and the strip (`soft`), not
  * the card itself, the fewest pods and no board card of `cards` (a wide window's only); among equals the tallest, the natural place first.
  * `room` is what a pinned preview asks (`roomyFit`); a sheet keeps off the answers and docks only.
  * A box without size is ignored.
@@ -212,16 +234,20 @@ export function fitClear(
   let bestCost = cost(base)
   if (bestCost.every((each) => each === 0)) return base
   const edges = [...kept.map((each) => each.box), ...board, ...(card === null ? [] : [card])]
-  const candidates = side
-    ? sideCandidates(base, viewport, edges)
-    : bandCandidates(base, anchor, viewport, edges)
-  for (const fit of candidates) {
-    const next = cost(fit)
-    const tie = !cheaper(next, bestCost) && !cheaper(bestCost, next)
-    if (cheaper(next, bestCost) || (tie && fit.maxHeight > best.maxHeight)) {
-      best = fit
-      bestCost = next
+  const weigh = (candidates: readonly PreviewFit[]): void => {
+    for (const fit of candidates) {
+      const next = cost(fit)
+      const tie = !cheaper(next, bestCost) && !cheaper(bestCost, next)
+      if (cheaper(next, bestCost) || (tie && fit.maxHeight > best.maxHeight)) {
+        best = fit
+        bestCost = next
+      }
     }
+  }
+  weigh(side ? sideCandidates(base, viewport, edges) : bandCandidates(base, anchor, viewport, edges))
+  const choices = kept.filter((each) => each.rank === 'choice').map((each) => each.box)
+  if (side && choices.some((box) => meets(panelBox(best, viewport), box))) {
+    weigh(besideChoices(base, viewport, choices).flatMap((fit) => sideCandidates(fit, viewport, edges)))
   }
   return best
 }

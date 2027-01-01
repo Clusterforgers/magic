@@ -1,0 +1,1433 @@
+=== Terastodon: the Elephant goes to the controller of each permanent, one's own and a token's too
+players 3
+bf 0 Forest*9; Control Magic !a1.0
+bf 1 Grizzly Bears; Island; Sol Ring; Memnite
+bf 2 Mountain
+hand 0 Terastodon
+do
+cast Terastodon
+settle
+refuse target Memnite
+target Forest~1; Island; Sol Ring
+settle
+y
+settle
+count 0 Elephant 1
+count 1 Elephant 2
+count 2 Elephant 0
+pt Elephant~1 3/3
+is Elephant~1 Green
+zone gy 1 Island; Sol Ring
+
+=== Terastodon: a permanent of another's card gives the Elephant to the one who controlled it
+players 2
+bf 0 Forest*8; Confiscate !a1.0
+bf 1 Sol Ring; Plains
+hand 0 Terastodon
+do
+count 0 Sol Ring 1
+cast Terastodon
+settle
+target Sol Ring
+settle
+y
+settle
+count 0 Elephant 1
+count 1 Elephant 0
+zone gy 1 Sol Ring
+
+=== Terastodon: destroying may be declined, and no target need be taken
+players 2
+bf 0 Forest*8
+bf 1 Island
+hand 0 Terastodon
+do
+cast Terastodon
+settle
+target Island
+settle
+ask yes-no 0
+n
+settle
+count 1 Island 1
+count 1 Elephant 0
+
+=== The Black Gate: three life or tapped
+players 2
+hand 0 The Black Gate
+do
+land The Black Gate
+y
+life 0 17
+untapped The Black Gate
+
+=== The Black Gate: not paid for it comes tapped
+players 2
+hand 0 The Black Gate
+do
+land The Black Gate
+n
+life 0 20
+tapped The Black Gate
+
+=== The Black Gate: its controller chooses between those tied as it resolves, and only that player cannot block
+players 3
+bf 0 The Black Gate; Swamp*2; Grizzly Bears
+bf 1 Hill Giant
+bf 2 Craw Wurm
+life 0 10
+do
+act The Black Gate > Grizzly Bears
+settle
+ask choose-option 0
+opt 1
+until Att
+attack Grizzly Bears>1
+pass
+pass
+pass
+block Hill Giant>Grizzly Bears
+
+=== The Last Agni Kai: a target that is gone means no fight, yet red mana still stays
+players 2
+bf 0 Mountain*3; Grizzly Bears
+bf 1 Memnite; Mountain
+hand 0 The Last Agni Kai
+hand 1 Shock
+do
+mana Mountain
+mana Mountain
+mana Mountain
+cast The Last Agni Kai > Grizzly Bears | Memnite
+pass
+cast Shock > Memnite
+settle
+damaged Grizzly Bears 0
+pool 0 R
+until 1.Main2
+pool 0 R
+until 2.Upkeep
+pool 0 -
+
+=== The Last Agni Kai: no excess, no mana
+players 2
+bf 0 Mountain*2; Grizzly Bears
+bf 1 Hill Giant
+hand 0 The Last Agni Kai
+do
+cast The Last Agni Kai > Grizzly Bears | Hill Giant
+settle
+pool 0 -
+damaged Hill Giant 2
+count 0 Grizzly Bears 0
+
+=== Tibalt's Trickery: a card of the same name is passed over and the one who lost the spell may decline
+players 3
+bf 0 Mountain*2
+bf 1 Forest*2
+hand 0 Tibalt's Trickery
+hand 1 Grizzly Bears
+lib 1 Forest*3; Grizzly Bears*2; Memnite; Forest*3
+at 2 1 Main1
+do
+cast Grizzly Bears
+pass
+pass
+cast Tibalt's Trickery > stack:Grizzly Bears
+settle
+ask yes-no 1
+n
+settle
+count 1 Grizzly Bears 0
+count 1 Memnite 0
+size exile 0
+
+=== Tibalt's Trickery: a copy of a spell has a name too, and its controller digs
+players 2
+bf 0 Mountain*4
+hand 0 Tibalt's Trickery; Shock
+bf 1 Island*2
+hand 1 Twincast
+lib 1 Forest*3; Shock*2; Memnite; Forest*3
+do
+cast Shock > p1
+pass
+cast Twincast > stack:Shock
+resolve
+n
+cast Tibalt's Trickery > stack:Shock~2
+resolve
+y
+settle
+count 1 Memnite 1
+life 1 18
+size exile 0
+
+=== Tibalt's Trickery: one may counter one's own spell and dig oneself
+players 2
+bf 0 Mountain*3
+hand 0 Tibalt's Trickery; Shock
+lib 0 Forest*3; Darksteel Colossus; Forest*3
+do
+cast Shock > p1
+cast Tibalt's Trickery > stack:Shock
+settle
+ask yes-no 0
+y
+settle
+count 0 Darksteel Colossus 1
+life 1 20
+size exile 0
+
+=== Void Winnower: a free spell of an even mana value may not be cast either
+players 2
+bf 0 Mountain*2; Void Winnower
+bf 1 Forest*3
+hand 0 Tibalt's Trickery
+hand 1 Centaur Courser
+lib 1 Forest*3; Grizzly Bears; Forest*3
+at 2 1 Main1
+do
+cast Centaur Courser
+pass
+cast Tibalt's Trickery > stack:Centaur Courser
+settle
+count 1 Grizzly Bears 0
+size exile 0
+count 1 Centaur Courser 0
+zone gy 1 Centaur Courser; Forest*3
+size lib 1 4
+
+=== Tinybones, Bauble Burglar: each opponent chooses a card, and all are stashed
+players 3
+bf 0 Swamp*4; Tinybones, Bauble Burglar; Mountain*3
+hand 0 Shock
+hand 1 Opt; Forest
+hand 2 Hill Giant; Memnite
+lib 1 Plains*9
+lib 2 Plains*9
+do
+act Tinybones, Bauble Burglar
+settle
+ask choose-cards 1
+cards Forest
+ask choose-cards 2
+cards Memnite
+settle
+zone exile Forest; Memnite
+on exile:Forest stash 1
+size hand 0 1
+land exile:Forest
+count 0 Forest 1
+cast exile:Memnite
+settle
+count 0 Memnite 1
+
+=== Tinybones, Bauble Burglar: nothing is playable outside one's own turn
+players 2
+bf 0 Swamp*4; Tinybones, Bauble Burglar; Mountain*3
+hand 1 Opt
+lib 0 Plains*9
+lib 1 Plains*9
+do
+act Tinybones, Bauble Burglar
+settle
+zone exile Opt
+can cast exile:Opt
+until 2.Upkeep
+pass
+cannot cast exile:Opt
+
+=== Tinybones, Bauble Burglar: a card that went elsewhere than the graveyard gets no stash counter
+players 2
+bf 0 Swamp*4; Tinybones, Bauble Burglar; Mountain*3; Rest in Peace
+hand 1 Opt
+do
+act Tinybones, Bauble Burglar
+settle
+zone exile Opt
+on exile:Opt stash 0
+cannot cast exile:Opt
+
+=== Tinybones, Bauble Burglar: a card taken from the graveyard in response stays where it went
+players 2
+bf 0 Swamp*4; Tinybones, Bauble Burglar; Mountain*3
+bf 1 Tormod's Crypt
+hand 1 Opt
+do
+act Tinybones, Bauble Burglar
+resolve
+stack 1
+pass
+act Tormod's Crypt > p1
+settle
+on exile:Opt stash 0
+cannot cast exile:Opt
+
+=== Tinybones, Bauble Burglar: one's own discard is none of its business
+players 2
+bf 0 Swamp*4; Tinybones, Bauble Burglar; Mountain
+bf 1 Swamp*3
+hand 0 Shock*2
+hand 1 Mind Rot
+lib 0 Plains*3
+lib 1 Plains*3
+at 2 1 Main1
+do
+cast Mind Rot > p0
+settle
+size exile 0
+size gy 0 2
+
+=== Tishana's Tidebinder: a trigger is countered and the creature has nothing until the Tidebinder goes
+players 2
+bf 0 Island*3
+bf 1 Forest*2; Elvish Mystic; Swamp*3
+hand 0 Tishana's Tidebinder
+hand 1 Elvish Visionary; Murder
+lib 1 Plains*9
+at 2 1 Main1
+do
+cast Elvish Visionary
+resolve
+pass
+cast Tishana's Tidebinder
+resolve
+target stack:ability of Elvish Visionary
+settle
+size hand 1 1
+count 0 Tishana's Tidebinder 1
+
+=== Tishana's Tidebinder: only the one source loses its abilities, for as long as it stays
+players 2
+bf 0 Island*3
+bf 1 Prodigal Sorcerer*2; Swamp*3
+hand 0 Tishana's Tidebinder
+hand 1 Murder
+lib 0 Plains*9
+lib 1 Plains*9
+at 2 1 Main1
+do
+act Prodigal Sorcerer~1 > p0
+pass
+cast Tishana's Tidebinder
+resolve
+target stack:ability of Prodigal Sorcerer
+settle
+life 0 20
+act Prodigal Sorcerer > p0
+settle
+life 0 19
+until 4.Main1
+act Prodigal Sorcerer > p0
+settle
+life 0 18
+cannot act Prodigal Sorcerer
+cast Murder > Tishana's Tidebinder
+settle
+act Prodigal Sorcerer > p0
+settle
+life 0 17
+
+=== Tishana's Tidebinder: a planeswalker's ability, and then it has none to activate
+players 2
+bf 0 Island*3
+bf 1 Jace Beleren !l3
+hand 0 Tishana's Tidebinder
+lib 0 Plains*9
+lib 1 Plains*9
+at 2 1 Main1
+do
+act Jace Beleren#0
+pass
+cast Tishana's Tidebinder
+resolve
+target stack:ability of Jace Beleren
+settle
+size hand 0 0
+size hand 1 0
+on Jace Beleren loyalty 5
+until 4.Main1
+cannot act Jace Beleren
+
+=== Tishana's Tidebinder: without a target it is a creature with flash
+players 2
+bf 0 Island*3
+hand 0 Tishana's Tidebinder
+at 2 1 Main1
+do
+pass
+cast Tishana's Tidebinder
+settle
+pt Tishana's Tidebinder 3/2
+
+=== Toph, Hardheaded Teacher: a card discarded brings the target back to the hand
+players 2
+bf 0 Mountain*2; Forest*2
+hand 0 Toph, Hardheaded Teacher; Memnite
+gy 0 Shock; Grizzly Bears
+do
+cast Toph, Hardheaded Teacher
+settle
+refuse target gy:Grizzly Bears
+target gy:Shock
+settle
+y
+settle
+zone hand 0 Shock
+zone gy 0 Memnite; Grizzly Bears
+isnt Mountain~1 Creature
+isnt Forest~1 Creature
+
+=== Toph, Hardheaded Teacher: no discard, no card; with an empty hand none either
+players 2
+bf 0 Mountain*2; Forest*2
+hand 0 Toph, Hardheaded Teacher; Memnite
+gy 0 Shock
+do
+cast Toph, Hardheaded Teacher
+settle
+target gy:Shock
+settle
+n
+settle
+zone hand 0 Memnite
+zone gy 0 Shock
+
+=== Toph, Hardheaded Teacher: with an empty hand nothing comes back
+players 2
+bf 0 Mountain*2; Forest*2
+hand 0 Toph, Hardheaded Teacher
+gy 0 Shock
+do
+cast Toph, Hardheaded Teacher
+settle
+target gy:Shock
+settle
+zone hand 0 -
+zone gy 0 Shock
+
+=== Toph, Hardheaded Teacher: one counter for a spell, two for a Lesson, and the land still makes mana
+players 2
+bf 0 Toph, Hardheaded Teacher; Mountain*2; Forest*2
+bf 1 Hill Giant; Mountain
+hand 0 Shock; Firebending Lesson
+hand 1 Shock
+do
+cast Shock > p1
+target Forest~1
+stack 2
+resolve
+life 1 20
+pt Forest~1 1/1
+is Forest~1 Haste
+is Forest~1 Land
+settle
+life 1 18
+cast Firebending Lesson > Hill Giant
+target Forest~2
+resolve
+pt Forest~2 2/2
+settle
+mana Forest~2
+pool 0 G
+
+=== Toph, Hardheaded Teacher: the land that dies comes back tapped under its controller, a land and no more
+players 2
+bf 0 Toph, Hardheaded Teacher; Mountain*2; Forest
+bf 1 Mountain
+hand 0 Shock*2
+do
+cast Shock > p1
+target Forest
+settle
+cast Shock > Forest
+target Forest
+settle
+count 0 Forest 1
+tapped Forest
+isnt Forest Creature
+on Forest +1/+1 0
+
+=== Toph, Hardheaded Teacher: gone to a foe's removal the earthbent land returns tapped
+players 2
+bf 0 Toph, Hardheaded Teacher; Mountain; Forest
+bf 1 Mountain
+hand 0 Shock
+hand 1 Shock
+do
+cast Shock > p1
+target Forest
+settle
+pass
+cast Shock > Forest
+settle
+count 0 Forest 1
+tapped Forest
+isnt Forest Creature
+on Forest +1/+1 0
+
+=== Toph, Hardheaded Teacher: exiled it returns, taken to the hand it does not
+players 2
+bf 0 Toph, Hardheaded Teacher; Mountain*2; Forest; Plains
+bf 1 Plains; Island
+hand 0 Shock*2
+hand 1 Swords to Plowshares; Unsummon
+do
+cast Shock > p1
+target Forest
+settle
+cast Shock > p1
+target Plains@0
+settle
+pass
+cast Swords to Plowshares > Forest
+settle
+count 0 Forest 1
+tapped Forest
+life 0 21
+pass
+cast Unsummon > Plains@0
+settle
+count 0 Plains 0
+zone hand 0 Plains
+
+=== Toph, Hardheaded Teacher: the trigger resolves though Toph is gone, and a foe's spell does nothing
+players 2
+bf 0 Toph, Hardheaded Teacher; Mountain
+bf 1 Swamp*3
+hand 0 Shock
+hand 1 Murder
+do
+cast Shock > p1
+target Mountain
+pass
+cast Murder > Toph, Hardheaded Teacher
+stack 3
+settle
+pt Mountain@0 1/1
+
+=== Torment of Hailfire: a creature, a card, then life; a land is no way out
+players 2
+bf 0 Swamp*5
+bf 1 Memnite; Forest
+hand 0 Torment of Hailfire
+hand 1 Opt
+do
+cast Torment of Hailfire
+num 3
+settle
+opt 0
+y
+settle
+opt 1
+y
+settle
+opt 0
+n
+settle
+life 1 17
+zone gy 1 Memnite; Opt
+count 1 Forest 1
+
+=== Tragic Arrogance: the caster chooses for the opponents, whatever they would keep
+players 3
+bf 0 Plains*5; Grizzly Bears
+bf 1 Darksteel Colossus; Memnite; Grizzly Bears; Rest in Peace; Glorious Anthem
+bf 2 Jace Beleren !l3; Elvish Mystic; Hill Giant; Island
+hand 0 Tragic Arrogance
+do
+cast Tragic Arrogance
+settle
+ask choose-cards 0
+cards Memnite
+ask choose-cards 0
+cards Grizzly Bears
+ask choose-cards 0
+cards Glorious Anthem
+ask choose-cards 0
+cards Elvish Mystic
+settle
+count 0 Grizzly Bears 1
+count 1 Darksteel Colossus 0
+count 1 Memnite 1
+count 1 Grizzly Bears 1
+count 1 Glorious Anthem 1
+count 1 Rest in Peace 0
+count 2 Jace Beleren 1
+count 2 Elvish Mystic 1
+count 2 Hill Giant 0
+count 2 Island 1
+count 0 Plains 5
+
+=== Turntimber Symbiosis: a library of three cards, and a creature of mana value three
+players 2
+bf 0 Forest*7
+hand 0 Turntimber Symbiosis // Turntimber, Serpentine Wood
+lib 0 Forest; Centaur Courser; Shock
+do
+cast Turntimber Symbiosis
+settle
+cards Centaur Courser
+settle
+pt Centaur Courser 6/6
+size lib 0 2
+alive 0
+
+=== Turntimber, Serpentine Wood: three life and it is untapped
+players 2
+hand 0 Turntimber Symbiosis // Turntimber, Serpentine Wood
+do
+land Turntimber, Serpentine Wood
+y
+life 0 17
+mana Turntimber, Serpentine Wood
+pool 0 G
+
+=== Ultima, Origin of Oblivion: a blighted Forest is a land without a type that makes colorless, until the counter goes
+players 2
+bf 0 Ultima, Origin of Oblivion; Swamp*2; Mountain
+bf 1 Forest; Wastes; Vampire Hexmage
+hand 0 Murder
+do
+until Att
+attack Ultima, Origin of Oblivion>1
+target Forest
+settle
+on Forest blight 1
+isnt Forest Forest
+is Forest Basic
+is Forest Land
+until 2.Main1
+mana Forest
+pool 1 C
+mana Wastes
+pool 1 CC
+act Vampire Hexmage > Forest
+settle
+on Forest blight 0
+is Forest Forest
+until 4.Main1
+mana Forest
+pool 1 G
+
+=== Ultima, Origin of Oblivion: the blight outlasts Ultima
+players 2
+bf 0 Ultima, Origin of Oblivion
+bf 1 Forest; Swamp*3
+hand 1 Murder
+do
+until Att
+attack Ultima, Origin of Oblivion>1
+target Forest
+settle
+pass
+cast Murder > Ultima, Origin of Oblivion
+settle
+count 0 Ultima, Origin of Oblivion 0
+until 2.Main1
+isnt Forest Forest
+mana Forest
+pool 1 C
+
+=== Ultima, Origin of Oblivion: one more for a land that makes two, none for an artifact
+players 2
+bf 0 Ultima, Origin of Oblivion; Ancient Tomb; Sol Ring; Forest
+do
+mana Ancient Tomb
+pool 0 CCC
+mana Sol Ring
+pool 0 CCCCC
+
+=== Ultima, Origin of Oblivion: one's own blighted land makes two
+players 2
+bf 0 Ultima, Origin of Oblivion; Forest
+do
+until Att
+attack Ultima, Origin of Oblivion>1
+target Forest
+settle
+mana Forest
+pool 0 CC
+
+=== Ultima, Origin of Oblivion: a land that can get no counter keeps its type and its mana
+players 2
+bf 0 Ultima, Origin of Oblivion; Solemnity
+bf 1 Forest
+do
+until Att
+attack Ultima, Origin of Oblivion>1
+target Forest
+settle
+on Forest blight 0
+is Forest Forest
+
+=== Urabrask // The Great Work: the third spell opens the way, its saga burns one opponent and their creatures
+players 3
+bf 0 Urabrask // The Great Work; Mountain*7; Hill Giant
+bf 1 Hill Giant; Craw Wurm
+bf 2 Hill Giant
+hand 0 Shock*3; Memnite
+do
+cast Shock > p1
+target p2
+settle
+life 2 19
+cannot act Urabrask
+cast Shock > p1
+target p1
+settle
+cast Memnite
+settle
+cannot act Urabrask
+cast Shock > p1
+target p1
+cannot act Urabrask
+settle
+life 1 12
+can act Urabrask
+act Urabrask
+settle
+target p1
+settle
+life 1 9
+life 2 19
+count 0 Hill Giant 1
+count 1 Hill Giant 0
+count 1 Craw Wurm 1
+count 2 Hill Giant 1
+damaged Craw Wurm 3
+
+=== Urabrask // The Great Work: Treasures, then spells from any graveyard are exiled, and Urabrask is back
+players 2
+bf 0 Urabrask // The Great Work; Mountain*9
+bf 1 Mountain
+gy 1 Lightning Bolt; Grizzly Bears
+hand 0 Shock*3
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Shock > p1
+target p1
+settle
+cast Shock > p1
+target p1
+settle
+cast Shock > p1
+target p1
+settle
+act Urabrask
+settle
+target p1
+settle
+life 1 8
+until 3.Main1
+settle
+count 0 Treasure 3
+until 5.Main1
+settle
+count 0 Urabrask 1
+is Urabrask Creature
+cannot cast gy:Grizzly Bears
+cast gy:Lightning Bolt > p1
+target p1
+settle
+life 1 4
+zone exile Lightning Bolt
+cast gy:Shock > p1
+target p1
+settle
+life 1 1
+zone exile Lightning Bolt; Shock
+until 6.Upkeep
+cannot cast gy:Shock
+
+=== Urabrask // The Great Work: a stolen one comes back under its owner's control
+players 2
+bf 0 Mountain*9
+bf 1 Urabrask // The Great Work; Forest
+hand 0 Act of Treason; Shock*2
+do
+cast Shock > p1
+settle
+cast Shock > p1
+settle
+cast Act of Treason > Urabrask
+settle
+count 0 Urabrask 1
+act Urabrask
+settle
+count 1 The Great Work 1
+ask choose-targets 1
+
+=== Valgavoth, Terror Eater: a foe's creature is exiled and may be cast for life, one's own goes the usual way
+players 3
+bf 0 Valgavoth, Terror Eater; Swamp*6; Grizzly Bears
+bf 1 Hill Giant
+bf 2 Elvish Mystic
+hand 0 Murder*2
+do
+cast Murder > Hill Giant
+settle
+zone exile Hill Giant
+cast Murder > Elvish Mystic
+settle
+zone gy 0 Murder*2
+cast exile:Hill Giant
+settle
+life 0 16
+count 0 Hill Giant 1
+cast exile:Elvish Mystic
+settle
+life 0 15
+size exile 0
+
+=== Valgavoth, Terror Eater: what one controlled oneself goes to its owner's graveyard
+players 2
+bf 0 Valgavoth, Terror Eater; Swamp*3
+bf 1 Mountain
+hand 0 Murder
+hand 1 Shock; Hill Giant
+lib 0 Plains*9
+lib 1 Plains*9
+at 2 1 Main1
+do
+cast Shock > p0
+settle
+zone exile Shock
+until 3.Main1
+cast exile:Shock > p1
+settle
+life 0 17
+life 1 18
+zone gy 1 Shock
+size exile 0
+
+=== Valgavoth, Terror Eater: milled and discarded cards too, a land is played, but not in the turn of another
+players 2
+bf 0 Valgavoth, Terror Eater; Island; Swamp*3
+hand 0 Tome Scour; Mind Rot
+hand 1 Opt; Memnite
+lib 0 Plains*9
+lib 1 Forest*5; Plains*9
+do
+cast Tome Scour > p1
+settle
+size gy 1 0
+size exile 5
+cast Mind Rot > p1
+settle
+size exile 7
+land exile:Forest
+count 0 Forest 1
+cannot land exile:Forest
+can cast exile:Opt
+until 2.Main1
+pass
+cannot cast exile:Opt
+
+=== Valgavoth, Terror Eater: nobody pays more life than they have
+players 2
+bf 0 Valgavoth, Terror Eater; Swamp*3
+bf 1 Hill Giant
+life 0 3
+hand 0 Murder
+do
+cast Murder > Hill Giant
+settle
+cannot cast exile:Hill Giant
+
+=== Valgavoth, Terror Eater: dying together the foe's creature is exiled, a token is no card, and the cards are lost to it
+players 2
+bf 0 Valgavoth, Terror Eater; Swamp*8
+bf 1 Hill Giant
+hand 0 Damnation; Reanimate
+do
+cast Damnation
+settle
+zone exile Hill Giant
+zone gy 0 Valgavoth, Terror Eater; Damnation
+cast Reanimate > gy:Valgavoth, Terror Eater
+settle
+count 0 Valgavoth, Terror Eater 1
+cannot cast exile:Hill Giant
+
+=== Valgavoth, Terror Eater: ward asks three nonland permanents
+players 2
+bf 0 Valgavoth, Terror Eater
+bf 1 Swamp*3; Memnite*2; Sol Ring
+hand 1 Murder
+at 2 1 Main1
+do
+cast Murder > Valgavoth, Terror Eater
+settle
+ask yes-no 1
+y
+settle
+count 0 Valgavoth, Terror Eater 0
+count 1 Memnite 0
+count 1 Sol Ring 0
+count 1 Swamp 3
+
+=== Valgavoth, Terror Eater: two are not enough for the ward
+players 2
+bf 0 Valgavoth, Terror Eater
+bf 1 Swamp*3; Memnite*2
+hand 1 Murder
+at 2 1 Main1
+do
+cast Murder > Valgavoth, Terror Eater
+settle
+refuse y
+n
+settle
+count 0 Valgavoth, Terror Eater 1
+count 1 Memnite 2
+zone exile Murder
+
+=== Veil of Summer: a red spell or one's own blue one draws nothing
+players 2
+bf 0 Forest; Island
+bf 1 Mountain
+hand 0 Veil of Summer; Opt
+hand 1 Shock
+lib 0 Plains*9
+do
+pass
+cast Shock > p0
+settle
+cast Opt
+settle
+scry -
+size hand 0 2
+cast Veil of Summer
+settle
+size hand 0 1
+
+=== Veil of Summer: a black discard spell in flight finds no target, a red spell still does
+players 2
+bf 0 Forest
+bf 1 Swamp; Mountain*2
+hand 0 Veil of Summer; Opt
+hand 1 Duress; Shock*2
+lib 0 Plains*9
+at 2 1 Main1
+do
+cast Duress > p0
+pass
+cast Veil of Summer
+settle
+zone hand 0 Opt; Plains
+cast Shock > p0
+settle
+life 0 18
+
+=== Veil of Summer: what arrives later is not protected, its player is, and the next turn nobody is
+players 2
+bf 0 Forest*3; Memnite
+bf 1 Island*2; Swamp*2
+hand 0 Veil of Summer; Grizzly Bears
+hand 1 Unsummon; Disfigure; Duress
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Veil of Summer
+settle
+size hand 0 1
+cast Grizzly Bears
+settle
+pass
+cast Disfigure
+refuse target Memnite
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+until 2.Main1
+cast Duress > p0
+settle
+cast Unsummon > Memnite
+settle
+count 0 Memnite 0
+
+=== Void Winnower: each opponent is bound, its controller is not
+players 3
+bf 0 Void Winnower; Forest*2
+bf 1 Forest*2; Grizzly Bears; Elvish Mystic
+bf 2 Grizzly Bears; Elvish Mystic
+hand 0 Grizzly Bears
+hand 1 Grizzly Bears; Elvish Mystic
+at 2 1 Main1
+do
+cannot cast Grizzly Bears
+can cast Elvish Mystic
+until Att
+attack Grizzly Bears@1>2
+until Blk
+refuse block Grizzly Bears>Grizzly Bears@1
+block Elvish Mystic>Grizzly Bears@1
+until 4.Main1
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Wand of Wonder: a low roll lets one of the two be cast, the other stays exiled
+players 3
+seed 1
+bf 0 Wand of Wonder; Plains*4
+lib 1 Forest*3; Shock; Forest*3
+lib 2 Forest*2; Lightning Bolt; Forest*3
+do
+act Wand of Wonder
+settle
+ask choose-cards 0
+event result: 1,
+size exile 2
+refuse cards Shock; Lightning Bolt
+cards Lightning Bolt
+target p1
+settle
+life 1 17
+zone exile Shock
+zone gy 2 Lightning Bolt
+size lib 1 6
+size lib 2 5
+cannot cast exile:Shock
+
+=== Wand of Wonder: a middling roll lets both be cast
+players 3
+seed 2
+bf 0 Wand of Wonder; Plains*4
+lib 1 Forest*3; Shock; Forest*3
+lib 2 Forest*2; Lightning Bolt; Forest*3
+do
+act Wand of Wonder
+settle
+ask choose-cards 0
+event result: 13,
+cards Shock
+target p2
+ask choose-cards 0
+cards Lightning Bolt
+target p2
+settle
+life 2 15
+size exile 0
+
+=== Wand of Wonder: the caster may cast none, and the cards stay in exile
+players 3
+seed 5
+bf 0 Wand of Wonder; Plains*4
+lib 1 Forest*3; Shock; Forest*3
+lib 2 Forest*2; Lightning Bolt; Forest*3
+do
+act Wand of Wonder
+settle
+ask choose-cards 0
+event result: 20,
+cards -
+settle
+zone exile Shock; Lightning Bolt
+cannot cast exile:Shock
+
+=== Wand of Wonder: an opponent without a spell shuffles everything back
+players 2
+bf 0 Wand of Wonder; Plains*4
+lib 1 Forest*3; Grizzly Bears
+do
+act Wand of Wonder
+settle
+size lib 1 4
+size exile 0
+
+=== Wedding Ring: one token for the one opponent, and no chain of draws
+players 3
+bf 0 Plains*4
+hand 0 Wedding Ring
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Wedding Ring
+settle
+target p1
+settle
+count 1 Wedding Ring 1
+count 2 Wedding Ring 0
+count 0 Wedding Ring 1
+until 2.Main1
+size hand 1 1
+size hand 0 1
+until 3.Main1
+size hand 2 1
+size hand 0 1
+until 4.Main1
+size hand 0 2
+size hand 1 2
+size hand 2 1
+
+=== Wedding Ring: destroyed in response it is still copied
+players 2
+bf 0 Plains*4
+bf 1 Forest*2
+hand 0 Wedding Ring
+hand 1 Naturalize
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Wedding Ring
+resolve
+target p1
+pass
+cast Naturalize > Wedding Ring
+settle
+count 0 Wedding Ring 0
+count 1 Wedding Ring 1
+until 2.Main1
+size hand 0 0
+
+=== Well of Lost Dreams: no more than gained, and each Well asks for itself
+players 2
+bf 0 Plains*9; Well of Lost Dreams*2
+hand 0 Healing Salve
+lib 0 Forest*9
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+ask choose-number 0
+refuse num 4
+num 2
+y
+settle
+size hand 0 2
+ask choose-number 0
+num 3
+y
+settle
+size hand 0 5
+taps 0 6
+
+=== Well of Lost Dreams: nothing paid, nothing drawn, and a foe's life is no matter
+players 2
+bf 0 Plains*3; Well of Lost Dreams
+hand 0 Healing Salve*2
+lib 0 Forest*9
+do
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 23
+size hand 0 1
+cast Healing Salve
+mode 0
+target p0
+settle
+num 0
+settle
+size hand 0 0
+taps 0 2
+
+=== Will of the Abzan: every targeted opponent loses a strongest creature of their choice, and life even without one
+players 4
+bf 0 Swamp*4
+bf 1 Hill Giant; Craw Wurm; Grizzly Bears
+bf 2 Hill Giant; Centaur Courser; Memnite
+hand 0 Will of the Abzan
+gy 0 Grizzly Bears
+do
+cast Will of the Abzan
+mode 0
+target p1; p2; p3
+settle
+ask choose-cards 2
+refuse cards Memnite
+cards Centaur Courser
+settle
+zone gy 1 Craw Wurm
+zone gy 2 Centaur Courser
+life 0 20
+life 1 17
+life 2 17
+life 3 17
+
+=== Will of the Abzan: an opponent not targeted keeps all, and one mode is all without a commander
+players 3
+bf 0 Swamp*4; Grizzly Bears
+bf 1 Hill Giant
+bf 2 Hill Giant
+hand 0 Will of the Abzan
+gy 0 Memnite
+do
+cast Will of the Abzan
+refuse mode 0,1
+mode 0
+target p1
+settle
+count 1 Hill Giant 0
+count 2 Hill Giant 1
+life 2 20
+count 0 Grizzly Bears 1
+
+=== Will of the Abzan: the strongest is found as it resolves
+players 2
+bf 0 Swamp*4
+bf 1 Hill Giant; Grizzly Bears; Forest
+hand 0 Will of the Abzan
+hand 1 Giant Growth
+do
+cast Will of the Abzan
+mode 0
+target p1
+pass
+cast Giant Growth > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+count 1 Hill Giant 1
+
+=== Winds of Abandon: one creature, its controller fetches a tapped basic, one's own is no target
+players 3
+bf 0 Plains*2; Memnite
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+lib 1 Forest; Mutavault; Island
+hand 0 Winds of Abandon
+do
+cast Winds of Abandon
+refuse target Memnite
+target Grizzly Bears
+settle
+ask choose-cards 1
+refuse cards Mutavault
+cards Island
+settle
+count 1 Island 1
+tapped Island
+count 2 Hill Giant 1
+size lib 1 2
+
+=== Winds of Abandon: a stolen creature gives the land to the one who controlled it
+players 2
+bf 1 Control Magic !a0.0; Plains
+bf 0 Grizzly Bears; Plains*2
+lib 0 Forest*3
+lib 1 Island*3
+hand 0 Winds of Abandon
+do
+cast Winds of Abandon > Grizzly Bears
+settle
+cards Island
+settle
+count 1 Island 1
+count 0 Forest 0
+zone exile Grizzly Bears
+
+=== Winds of Abandon: a target gone, or a token
+players 2
+bf 0 Plains*6
+bf 1 Plains*2
+lib 1 Island*3
+hand 0 Winds of Abandon
+hand 1 Raise the Alarm
+do
+pass
+cast Raise the Alarm
+settle
+cast Winds of Abandon
+opt Overload
+settle
+cards Island
+settle
+cards Island
+settle
+count 1 Soldier 0
+count 1 Island 2
+
+=== Will of the Abzan: with a commander both modes may be chosen, one after the other
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Forest*2; Swamp*4
+bf 1 Hill Giant
+gy 0 Memnite
+hand 0 Will of the Abzan
+do
+cast Grizzly Bears
+settle
+cast Will of the Abzan
+mode 0,1
+target p1
+target gy:Memnite
+settle
+count 0 Memnite 1
+count 1 Hill Giant 0
+
+=== Winds of Abandon: a commander that goes to the command zone was still exiled this way
+players 2
+commander
+cmd 1 Grizzly Bears
+bf 0 Plains*2
+bf 1 Forest*2
+lib 0 Plains*9
+lib 1 Island*9
+hand 0 Winds of Abandon
+at 2 1 Main1
+do
+cast Grizzly Bears
+settle
+until 3.Main1
+cast Winds of Abandon > Grizzly Bears
+settle
+ask choose-cards 1
+cards Island
+settle
+y
+settle
+zone cmd 1 Grizzly Bears
+count 1 Island 1
+tapped Island
+
+=== Terastodon: a Treasure put into a graveyard counts, token or not
+players 2
+bf 0 Forest*8
+bf 1 Island; Mountain
+hand 0 Terastodon
+hand 1 Strike It Rich
+at 2 1 Main1
+do
+cast Strike It Rich
+settle
+count 1 Treasure 1
+until 3.Main1
+cast Terastodon
+settle
+target Treasure
+settle
+y
+settle
+count 1 Treasure 0
+count 1 Elephant 1
+
+=== Terastodon: what exiles the cards goes with them, and nobody gets an Elephant
+players 2
+bf 0 Forest*8
+bf 1 Island; Rest in Peace
+hand 0 Terastodon
+do
+cast Terastodon
+settle
+target Island; Rest in Peace
+settle
+y
+settle
+zone exile Island; Rest in Peace
+count 1 Elephant 0
+
+=== Valgavoth, Terror Eater: a stolen creature was one's own and dies to its owner's graveyard
+players 2
+bf 0 Valgavoth, Terror Eater; Mountain*3; Swamp*3
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Act of Treason; Murder
+do
+cast Act of Treason > Hill Giant
+settle
+cast Murder > Hill Giant
+settle
+zone gy 1 Hill Giant
+size exile 0
+
+=== Valgavoth, Terror Eater: a countered spell is exiled, and the back of a card costs the life of its own mana value
+players 2
+bf 0 Valgavoth, Terror Eater; Island*2
+bf 1 Swamp*2
+hand 0 Counterspell
+hand 1 Valki, God of Lies // Tibalt, Cosmic Impostor
+lib 0 Plains*9
+lib 1 Plains*9
+at 2 1 Main1
+do
+cast Valki, God of Lies
+pass
+cast Counterspell > stack:Valki, God of Lies
+settle
+size exile 1
+until 3.Main1
+cast Tibalt, Cosmic Impostor
+settle
+life 0 13
+count 0 Tibalt, Cosmic Impostor 1
+
+=== Toph, Hardheaded Teacher: a Lesson countered under its trigger is a Lesson still
+players 2
+bf 0 Toph, Hardheaded Teacher; Mountain
+bf 1 Hill Giant; Island*2
+hand 0 Firebending Lesson
+hand 1 Counterspell
+do
+cast Firebending Lesson > Hill Giant
+target Mountain
+pass
+cast Counterspell > stack:Firebending Lesson
+resolve
+zone gy 0 Firebending Lesson
+settle
+pt Mountain 2/2
+damaged Hill Giant 0
+
+=== Toph, Hardheaded Teacher: twice on one land, which comes back once
+players 2
+bf 0 Toph, Hardheaded Teacher; Mountain*2; Forest
+bf 1 Swamp*3
+hand 0 Shock*2
+hand 1 Murder
+do
+cast Shock > p1
+target Forest
+settle
+cast Shock > p1
+target Forest
+settle
+pt Forest 2/2
+pass
+cast Murder > Forest
+settle
+count 0 Forest 1
+tapped Forest
+isnt Forest Creature
+
+=== Tishana's Tidebinder: an ability whose source is gone
+players 2
+bf 0 Island*3
+bf 1 Evolving Wilds; Sol Ring
+hand 0 Tishana's Tidebinder
+lib 1 Forest*5
+at 2 1 Main1
+do
+act Evolving Wilds
+pass
+cast Tishana's Tidebinder
+resolve
+target stack:ability of Evolving Wilds
+settle
+count 1 Forest 0
+zone gy 1 Evolving Wilds
+size lib 1 5
+mana Sol Ring
+pool 1 CC
+
+=== Ultima, Origin of Oblivion: a blighted land that could become a creature has lost that ability too
+players 2
+bf 0 Ultima, Origin of Oblivion
+bf 1 Mutavault
+lib 0 Plains*9
+lib 1 Plains*9
+do
+until Att
+attack Ultima, Origin of Oblivion>1
+target Mutavault
+settle
+until 2.Main1
+cannot act Mutavault
+mana Mutavault
+pool 1 C

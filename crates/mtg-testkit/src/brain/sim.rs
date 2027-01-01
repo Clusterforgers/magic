@@ -1,5 +1,5 @@
 //! The search a brain runs on clones of the engine: give an answer, play on to a horizon with quick answers for every
-//! seat, and score the position the seat reaches with [`evaluate`].
+//! seat, and score the position the seat reaches with [`judged`].
 //!
 //! The seat's own questions on the way are answered by its quick heuristics (and, to the depth its settings allow, its
 //! targets are searched too). Every other seat passes priority, attacks and blocks by what the battlefield shows, and
@@ -19,7 +19,7 @@ use mtg_engine::{Decision, Engine};
 use super::aim;
 use super::combat::{assign_damage, quick_attack, quick_blocks, safe_attack};
 use super::deep::Deep;
-use super::eval::{Weights, evaluate_with};
+use super::eval::{Place, Weights, judged};
 use super::knobs::{Rule, follows};
 use super::later;
 use super::openings;
@@ -195,6 +195,8 @@ pub const PACED_WORK: f64 = 1300.0;
 pub enum Horizon {
     /// Until the whole stack has resolved, a counter war included (or, on an empty stack, until priority comes back).
     Settle,
+    /// Until the seat whose turn it is has priority again with something on the stack, or the stack has resolved.
+    Reply,
     /// Until combat is over this turn.
     EndOfCombat,
     /// Until this turn is over, so effects that last until end of turn have ended.
@@ -585,7 +587,7 @@ impl Search {
     pub fn stands(&self, engine: &Engine) -> Outcome {
         let seen = Seen::new(engine.state(), self.seat);
         Outcome {
-            score: evaluate_with(&seen, self.settings.weights),
+            score: judged(&seen, self.settings.weights, Place::Simulation),
             lasting: durable(engine, self.seat),
             sources: seen
                 .bodies()
@@ -747,7 +749,7 @@ impl Search {
                 true
             }
         });
-        let bare = evaluate_with(&seen, self.settings.weights) + JUDGED_MARGIN;
+        let bare = judged(&seen, self.settings.weights, Place::Simulation) + JUDGED_MARGIN;
         let saved = self.plays_left.clone();
         let turn = self.plays_turn;
         self.judging = true;
@@ -792,7 +794,11 @@ impl Search {
             if cut {
                 break;
             }
-            let score = evaluate_with(&Seen::new(copy.state(), seat), self.settings.weights);
+            let score = judged(
+                &Seen::new(copy.state(), seat),
+                self.settings.weights,
+                Place::Simulation,
+            );
             let bar = bare + aim::misaim_cost(&seen, &play);
             if score > bar && best.as_ref().is_none_or(|(held, _)| score > *held) {
                 best = Some((score, play));
@@ -924,7 +930,9 @@ pub(crate) fn reached(
     }
     let at_priority = matches!(decision.kind, DecisionKind::Priority(_)) && !engine.announcing();
     // The first question after the answer counts too: a pass on an empty stack leaves the table as it stands.
-    let begun = steps > 0 || (horizon == Horizon::Settle && follows(Rule::PassStands));
+    let begun = steps > 0
+        || (horizon == Horizon::Settle && follows(Rule::PassStands))
+        || horizon == Horizon::Reply;
     if !begun || !at_priority {
         return false;
     }
@@ -934,6 +942,7 @@ pub(crate) fn reached(
     let last = |turns: u32| start.turn + turns + later::beyond(state, (start.turn, active, seats));
     match horizon {
         Horizon::Settle => turn != start.turn || stack == 0,
+        Horizon::Reply => turn != start.turn || stack == 0 || decision.player == active,
         Horizon::EndOfCombat => {
             turn != start.turn || (stack == 0 && after_combat(state.turn().step()))
         }

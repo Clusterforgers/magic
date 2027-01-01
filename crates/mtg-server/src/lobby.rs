@@ -14,6 +14,7 @@ use mtg_protocol::rest::LobbyCommander;
 use mtg_protocol::{ErrorCode, LobbySeat, RevealedDeck, SeatDeck, ServerMessage};
 
 use crate::actor::{Fatal, GameActor, Phase};
+use crate::bots::BotSeat;
 use crate::handle::{DeckRefusal, TeamsRefusal};
 use crate::running::{Halt, Rejection, Running};
 use crate::seat_deck::{ChosenDeck, SeatDecks};
@@ -98,13 +99,14 @@ impl<S: EventStore> GameActor<S> {
     ///
     /// Emptying a seat closes its connection and takes its `Ready` back, so nothing of the person
     /// who left stays at the table, and its deck goes back to the one the game was made with. A
-    /// person who comes with a `deck` plays it. Returns false, with nothing changed, once the game
+    /// person who comes with a `deck` plays it, and a `bot` stays noted in the recipe. Returns false, with nothing changed, once the game
     /// runs or for a seat the table does not have.
     pub(crate) async fn seat_at(
         &mut self,
         seat: PlayerId,
         name: Option<String>,
         deck: Option<ChosenDeck>,
+        bot: Option<BotSeat>,
     ) -> bool {
         let Phase::Lobby { ready, names } = &mut self.phase else {
             return false;
@@ -114,7 +116,13 @@ impl<S: EventStore> GameActor<S> {
             return false;
         };
         // Emptying a seat returns its deck, and a person who comes with one changes it.
-        let new_deck = name.is_none() || deck.is_some();
+        let changed = name.is_none() || deck.is_some() || bot.is_some();
+        if let Some(decks) = &mut self.decks {
+            Arc::make_mut(decks).set_bot(seat, bot);
+        }
+        if bot.is_none() {
+            self.go_backs.unmark_bot(seat);
+        }
         if let Some(name) = name {
             Arc::make_mut(&mut self.room).seat(seat, &name);
             *listed = name;
@@ -140,7 +148,7 @@ impl<S: EventStore> GameActor<S> {
                 self.play(seat, deck);
             }
         }
-        if new_deck {
+        if changed {
             self.store_decks().await;
         }
         self.push_roster();

@@ -14,19 +14,11 @@
             "effects": [
               { "LookAtHand": { "of": "Triggering" } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "Not": { "Type": "Land" } },
-                      { "OwnedBy": "Triggering" },
-                      { "In": "Hand" }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked"
+                "CastFromZone": {
+                  "what": { "Each": [{ "OwnedBy": "Triggering" }, { "In": "Hand" }] },
+                  "free": true
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "picked" }, "free": true } }
+              }
             ]
           }
         }

@@ -553,6 +553,90 @@ fn x_question(asked: &Asked<'_>) -> Option<String> {
     )))
 }
 
+/// `text` with only the modes `chosen` of its list, by their place in it; `None` for a text that lists none and while none
+/// is chosen.
+pub(crate) fn of_modes(text: &str, chosen: &[usize]) -> Option<String> {
+    let listed = |line: &&str| line.trim_start().starts_with('\u{2022}');
+    if chosen.is_empty() || !text.lines().any(|line| listed(&line)) {
+        return None;
+    }
+    let mut place = 0;
+    let kept: Vec<&str> = text
+        .lines()
+        .filter(|line| {
+            if !listed(line) {
+                return true;
+            }
+            place += 1;
+            chosen.contains(&(place - 1))
+        })
+        .collect();
+    Some(kept.join("\n"))
+}
+
+/// What a line that states an additional cost of the spell `name` has its caster do: "pay X life".
+fn additional_cost<'a>(line: &'a str, name: &str) -> Option<&'a str> {
+    // An ability word may stand before it: "Frenzied Metabolism — As an additional cost to cast this spell, …".
+    let line = line
+        .split_once(" \u{2014} ")
+        .map_or(line, |(_, after)| after);
+    line.strip_prefix("As an additional cost to cast ")?
+        .trim_start_matches("this spell")
+        .trim_start_matches(name)
+        .strip_prefix(", ")
+        .map(|cost| cost.trim_end_matches(['.', ' ']))
+}
+
+/// Whether `text` reads X as a number of its own, outside mana symbols and the loyalty a planeswalker loses.
+fn counts_x(text: &str) -> bool {
+    text.match_indices('X').any(|(at, _)| {
+        let before = text[..at].chars().next_back();
+        let after = text[at + 1..].chars().next();
+        !before.is_some_and(|c| c.is_alphanumeric() || "{\u{2212}-+/'".contains(c))
+            && !after.is_some_and(|c| c.is_alphanumeric() || "}/'".contains(c))
+    })
+}
+
+/// What X costs beside mana as the additional cost one of the `lines` of the spell `name` states: "pay X life", and
+/// "sacrifice X creatures" of a printed "you may sacrifice any number of creatures", whose number is the X asked for.
+pub(crate) fn x_paid_for_spell(lines: &[String], name: &str) -> Option<String> {
+    let paid = |cost: &str| {
+        let Some(may) = cost.strip_prefix("you may ") else {
+            return counts_x(cost).then(|| cost.to_owned());
+        };
+        // "This spell costs {1} less to cast for each permanent sacrificed this way." is what X is paid for.
+        let (pays, buys) = may.split_once(". ").unwrap_or((may, ""));
+        let pays = pays
+            .contains("any number of ")
+            .then(|| pays.replacen("any number of ", "X ", 1))?;
+        Some(match buys {
+            "" => pays,
+            _ => format!("{pays}; {}", after_colon(buys, name)),
+        })
+    };
+    lines
+        .iter()
+        .filter_map(|line| additional_cost(line, name))
+        .find_map(paid)
+}
+
+/// What X costs beside mana in the cost of the activated ability `text`: "sacrifice X Squirrels".
+pub(crate) fn x_paid_for_ability(text: &str) -> Option<String> {
+    let (cost, _) = text.split_once(": ")?;
+    cost.split(", ")
+        .find(|part| counts_x(part) && !quoted(text, cost.len()))
+        .map(lower_first)
+}
+
+/// The question for X with what X costs before what it does: "Choose X: pay X life; all creatures get -X/-X until end of
+/// turn.".
+pub(crate) fn x_with_cost(question: &str, cost: &str) -> String {
+    match question.strip_prefix("Choose X: ") {
+        Some(does) => format!("Choose X: {cost}; {does}"),
+        None => format!("Choose X: {cost}."),
+    }
+}
+
 /// `said` as it stands behind a colon: its first letter small unless it opens with the name of the card.
 fn after_colon(said: &str, name: &str) -> String {
     let opens = said.split(' ').next().unwrap_or_default();
@@ -561,6 +645,52 @@ fn after_colon(said: &str, name: &str) -> String {
     } else {
         lower_first(said)
     }
+}
+
+/// What a vote for `word` does by the card's `text`: "sacrifice a creature" of "For each death vote, …", and with its
+/// condition of "If carnage gets more votes, …".
+pub(crate) fn vote_gives(text: &str, word: &str) -> Option<String> {
+    let rest_after = |lead: &str| {
+        text.match_indices(lead)
+            .map(|(at, _)| at)
+            .find(|at| !quoted(text, *at))
+            .map(|at| {
+                let from = at + lead.len();
+                text[from..sentence(text, at, from).1].trim()
+            })
+    };
+    let each = [
+        format!("For each {word} vote, "),
+        format!("for each {word} vote, "),
+    ];
+    if let Some(does) = each.iter().find_map(|lead| rest_after(lead)) {
+        return Some(finish(&format!("each vote, {}", lower_first(does))));
+    }
+    // "Each opponent sacrifices a creature for each death vote and discards a card for each taxes vote."
+    if let Some(at) = text.find(&format!(" for each {word} vote")) {
+        let from = sentence(text, at, at).0;
+        let said = &text[from..at];
+        let does = said
+            .rfind(" vote and ")
+            .map_or(said, |joined| &said[joined + 10..]);
+        let who = ["Each opponent ", "Each player ", "You "]
+            .into_iter()
+            .find(|who| said.starts_with(who))
+            .filter(|_| does.len() < said.len())
+            .unwrap_or_default();
+        return Some(finish(&format!(
+            "each vote, {}",
+            lower_first(&format!("{who}{does}"))
+        )));
+    }
+    let more = rest_after(&format!("If {word} gets more votes"))?;
+    let (tied, does) = more.split_once(", ")?;
+    let when = if tied.is_empty() {
+        "with more votes"
+    } else {
+        "with more votes or a tie"
+    };
+    Some(finish(&format!("{when}, {}", lower_first(does))))
 }
 
 /// The words a card goes back to a choice by, for the question that asks for it: "chosen type", "that color".
@@ -644,7 +774,8 @@ pub(crate) fn kept_for(question: &str, lines: &[String], name: &str) -> Option<S
 /// The question for the X of a card whose spell has no text, from the line of the card that reads it: "Choose X: Walking
 /// Ballista enters with X +1/+1 counters on it.".
 pub(crate) fn x_kept_for(lines: &[String], name: &str) -> Option<String> {
-    lines.iter().find_map(|line| {
+    let does = |line: &&String| additional_cost(line, name).is_none();
+    lines.iter().filter(does).find_map(|line| {
         x_question(&Asked {
             text: Some(line),
             clause: None,
@@ -1492,7 +1623,23 @@ fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<Cow<'static, str>> 
         {
             Some("to prevent")
         }
-        Effect::PutCounters { on, .. } if reads(on) => Some("to put counters on"),
+        Effect::PutCounters { on, counter, count } if reads(on) => {
+            let kind = counter.name();
+            return Some(match count {
+                Amount::Fixed(1) if kind.starts_with(['a', 'e', 'i', 'o', 'u']) => {
+                    format!("to put an {kind} counter on").into()
+                }
+                Amount::Fixed(1) => format!("to put a {kind} counter on").into(),
+                Amount::Fixed(count) => format!("to put {count} {kind} counters on").into(),
+                _ => format!("to put {kind} counters on").into(),
+            });
+        }
+        Effect::Manifest {
+            cards: Some(cards), ..
+        } if reads(cards) => Some("to manifest"),
+        Effect::Cloak {
+            cards: Some(cards), ..
+        } if reads(cards) => Some("to cloak"),
         Effect::CastFromZone { what, .. } if reads(what) => Some("to cast"),
         Effect::Rule {
             rule: GameRule::MayCast(may),
@@ -2092,6 +2239,65 @@ mod tests {
             question(&number("Choose a value for X."), &asked).as_deref(),
             Some(expected)
         );
+    }
+
+    #[rstest]
+    #[case::each_vote("evidence", Some("each vote, investigate."))]
+    #[case::each_vote_behind_another("bribery", Some("each vote, create a Treasure token."))]
+    #[case::no_such_word("ignorance", None)]
+    fn a_vote_says_what_each_vote_does(#[case] word: &str, #[case] expected: Option<&str>) {
+        let text = "Each player votes for evidence or bribery. For each evidence vote, investigate. For each bribery \
+                    vote, create a Treasure token.";
+        assert_eq!(vote_gives(text, word).as_deref(), expected);
+    }
+
+    #[rstest]
+    #[case::a_number_of_x("As an additional cost to cast Fury, pay X life.", Some("pay X life"))]
+    #[case::any_number_as_printed(
+        "As an additional cost to cast this spell, you may sacrifice any number of nonland permanents. This spell costs \
+         {1} less to cast for each permanent sacrificed this way.",
+        Some(
+            "sacrifice X nonland permanents; this spell costs {1} less to cast for each permanent sacrificed this way"
+        )
+    )]
+    #[case::behind_an_ability_word(
+        "Frenzied Metabolism \u{2014} As an additional cost to cast this spell, you may remove any number of +1/+1 \
+         counters from among creatures you control. This spell costs {2} less to cast for each counter removed this way.",
+        Some(
+            "remove X +1/+1 counters from among creatures you control; this spell costs {2} less to cast for each \
+              counter removed this way"
+        )
+    )]
+    #[case::a_may_without_a_number(
+        "As an additional cost to cast this spell, you may sacrifice a creature. When you do, draw X cards.",
+        None
+    )]
+    #[case::a_cost_without_x("As an additional cost to cast Fury, discard a card.", None)]
+    #[case::no_cost("Draw X cards.", None)]
+    fn the_x_of_an_additional_cost_is_named(#[case] line: &str, #[case] expected: Option<&str>) {
+        let lines = ["Flying".to_owned(), line.to_owned()];
+        assert_eq!(x_paid_for_spell(&lines, "Fury").as_deref(), expected);
+    }
+
+    #[rstest]
+    #[case::the_first(
+        "death",
+        "each vote, each opponent sacrifices a creature of their choice."
+    )]
+    #[case::the_second("taxes", "each vote, each opponent discards a card.")]
+    fn a_vote_behind_what_it_does_says_it_too(#[case] word: &str, #[case] expected: &str) {
+        let text = "Each opponent sacrifices a creature of their choice for each death vote and discards a card for \
+                    each taxes vote.";
+        assert_eq!(vote_gives(text, word).as_deref(), Some(expected));
+    }
+
+    #[rstest]
+    #[case::most("carnage", "with more votes, sacrifice this artifact.")]
+    #[case::most_or_tied("homage", "with more votes or a tie, draw a card.")]
+    fn a_vote_says_what_the_most_votes_do(#[case] word: &str, #[case] expected: &str) {
+        let text = "Each player votes for carnage or homage. If carnage gets more votes, sacrifice this artifact. If \
+                    homage gets more votes or the vote is tied, draw a card.";
+        assert_eq!(vote_gives(text, word).as_deref(), Some(expected));
     }
 
     #[rstest]

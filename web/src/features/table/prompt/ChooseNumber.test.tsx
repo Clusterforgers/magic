@@ -1,4 +1,4 @@
-/** Goal: for ranges with and without a limit, left-out numbers and a cancel, the ChooseNumber prompt names its field by the card's words, reads the range once (not again when the words give it), starts in the field on the smallest allowed number, steps by buttons, arrows and slider over left-out numbers, takes a typed number, keeps Confirm off with the reason for a number not allowed, answers once with the number (Enter or Confirm) or Cancel, shows the total cost for an X, says with each number of extra costs what it leaves for an X still to come, and goes on from an X held at 0 with one press or back. */
+/** Goal: for ranges with and without a limit, left-out numbers and a cancel, the ChooseNumber prompt names its field by the card's words, reads the range once (not again when the words give it), starts in the field on the smallest allowed number, steps by buttons, arrows and slider over left-out numbers, takes a typed number, keeps Confirm off with the reason for a number not allowed, answers once with the number (Enter or Confirm) or Cancel, shows the total cost for an X, says with each number of extra costs what it leaves for an X still to come, and goes on from an X held at 0 with one press or back; the first numbers of a wide range are answered by one press, those beyond by the field, which a digit opens too. */
 import { act, fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { NumberOptions } from '@/protocol/generated'
@@ -180,9 +180,8 @@ describe('an X still to come', () => {
 
   it('a field says it for the number typed', async () => {
     const { user, field } = mount({ ...kicks, max: 20, x_left: Array.from({ length: 21 }, (_, n) => 20 - n) })
-    expect(screen.getByText('X up to 20')).toBeInTheDocument()
-    await user.clear(field())
-    await user.type(field(), '20')
+    await user.keyboard('20')
+    expect(field()).toHaveValue(20)
     expect(screen.getByText('X is 0')).toBeInTheDocument()
   })
 
@@ -191,5 +190,58 @@ describe('an X still to come', () => {
     expect(screen.getByText(/no mana is left for it/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Go on with X = 0' }))
     expect(answer).toHaveBeenCalledExactlyOnceWith({ ChooseNumber: { Number: 0 } })
+  })
+})
+
+describe('a wide range of an announcement', () => {
+  const wide = { max: 20, can_cancel: true }
+  const row = (): string[] =>
+    [...document.querySelectorAll('[data-slot="number-buttons"] button')].map((button) => button.textContent)
+  const upTo = (last: number): string[] => Array.from({ length: last + 1 }, (_, n) => String(n))
+
+  it.each<[string, Partial<NumberOptions>, string[]]>([
+    ['twelve numbers all stand', { max: 11 }, upTo(11)],
+    ['thirteen', { max: 12 }, [...upTo(10), '11+']],
+    ['a life total', { max: 40 }, [...upTo(10), '11+']],
+    ['no limit', { max: null }, [...upTo(10), '11+']],
+    ['from 1, one left out', { min: 1, max: 30, except: [2] }, ['1', ...upTo(11).slice(3), '12+']],
+  ])('%s', (_what, given, expected) => {
+    mount({ ...wide, ...given })
+    expect(row()).toEqual(expected)
+  })
+
+  it('a press on a number answers', async () => {
+    const { user, answer } = mount(wide)
+    await user.click(screen.getByRole('button', { name: '3' }))
+    expect(answer.mock.calls).toEqual([[{ ChooseNumber: { Number: 3 } }]])
+  })
+
+  it('the last button opens the field at the first number beyond the row', async () => {
+    const { user, answer, field, confirm } = mount(wide)
+    await user.click(screen.getByRole('button', { name: '11 or more' }))
+    expect(field()).toHaveValue(11)
+    expect(field()).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    await user.click(confirm())
+    expect(answer.mock.calls).toEqual([[{ ChooseNumber: { Number: 12 } }]])
+  })
+
+  it.each([
+    ['3', 3],
+    ['17', 17],
+  ])(
+    '%s typed is confirmed with Enter, for a first digit may not be the whole number',
+    async (typed, number) => {
+      const { user, answer } = mount(wide)
+      await user.keyboard(typed)
+      expect(answer).not.toHaveBeenCalled()
+      await user.keyboard('{Enter}')
+      expect(answer.mock.calls).toEqual([[{ ChooseNumber: { Number: number } }]])
+    },
+  )
+
+  it('a number that cannot be taken back keeps the field', () => {
+    const { field } = mount({ max: 20 })
+    expect(field()).toBeInTheDocument()
   })
 })

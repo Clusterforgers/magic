@@ -29,7 +29,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Err(wrong_effect("Connive"));
     };
     let conniving = actors(cx, what)?;
-    let count = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(0);
+    let count = cx.times(count)?;
     if let Some(run) = super::r406_actions::r406_replaced(cx, effect, &conniving)? {
         return Ok(run);
     }

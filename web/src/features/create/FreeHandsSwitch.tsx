@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { FREE_NEW_HANDS_WORDS } from '@/lib/houseRules'
 
 interface FreeHandsSwitchProps {
   on: boolean
@@ -12,24 +13,17 @@ interface FreeHandsSwitchProps {
 export function FreeHandsSwitch({ on, disabled = false, onChange }: FreeHandsSwitchProps) {
   const id = useId()
   return (
-    <div data-slot="free-hands" className="flex items-start gap-3">
+    <div data-slot="free-hands" className="flex items-center gap-3">
       <Switch
         id={id}
-        className="mt-1"
         checked={on}
         disabled={disabled}
         aria-labelledby={`${id}-label`}
-        aria-describedby={`${id}-help`}
         onCheckedChange={onChange}
       />
-      <div className="grid">
-        <Label id={`${id}-label`} htmlFor={id}>
-          Free new opening hands
-        </Label>
-        <p id={`${id}-help`} className="text-xs text-muted-foreground">
-          Not happy with your first cards? Draw new ones as often as you like.
-        </p>
-      </div>
+      <Label id={`${id}-label`} htmlFor={id}>
+        {`${FREE_NEW_HANDS_WORDS}, any number`}
+      </Label>
     </div>
   )
 }

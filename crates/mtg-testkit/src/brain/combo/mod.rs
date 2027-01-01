@@ -3,11 +3,13 @@
 //! counts by the chance that the player has it soon: by the copies and tutors of the list that are not seen, or where the
 //! list is not known by public counts alone (cards drawn, tutors played, the colours of the commander).
 
+pub mod assault;
 pub mod decks;
 pub mod going;
 pub mod pilot;
 pub mod plan;
 pub mod rounds;
+pub mod stops;
 pub mod table;
 
 use std::cell::RefCell;
@@ -15,6 +17,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use mtg_cards::CardDefinition;
+use mtg_core::card::Supertype;
 use mtg_core::color::ColorSet;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::zones::Zone;
@@ -157,7 +160,9 @@ impl Held {
         let state = seen.state();
         let mut held = Held::default();
         let note = |held: &mut Held, id: ObjectId, place: u8| {
-            let Some(found) = seen.card(id).and_then(piece) else {
+            // Basic lands are in no combo, and many.
+            let special = |card: &&CardDefinition| !card.supertypes.contains(&Supertype::Basic);
+            let Some(found) = seen.card(id).filter(special).and_then(piece) else {
                 return;
             };
             let leads = if seen.is_commander(id) { COMMANDER } else { 0 };

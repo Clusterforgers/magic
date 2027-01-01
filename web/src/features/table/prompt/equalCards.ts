@@ -111,3 +111,35 @@ export function pressedOf(
   if (single && taken.length > 0) return taken[0]
   return ids.find((id) => !chosen.includes(id) && open(id)) ?? taken.at(-1)
 }
+
+/** The zones a choice may span, the one whose cards need no word first. */
+const ZONE_WORDS = [
+  ['Battlefield', 'battlefield'],
+  ['Library', 'library'],
+  ['Hand', 'hand'],
+  ['Graveyard', 'graveyard'],
+  ['Exile', 'exile'],
+  ['Command', 'command zone'],
+] as const
+
+const zoneKey = (object: ObjectView | undefined): string | undefined =>
+  object === undefined
+    ? undefined
+    : typeof object.zone === 'string'
+      ? object.zone
+      : Object.keys(object.zone)[0]
+
+/**
+ * Where each card of a choice lies that spans several zones ("graveyard" beside the cards of a library), but for the
+ * cards of the first of them; empty for a choice within one zone, whose question names it.
+ */
+export function zoneWords(ids: readonly ObjectId[], objects: Views): Map<ObjectId, string> {
+  const there = ZONE_WORDS.filter(([zone]) => ids.some((id) => zoneKey(objects.get(id)) === zone))
+  const words = new Map<string, string>(there.slice(1))
+  return new Map(
+    ids.flatMap((id) => {
+      const word = words.get(zoneKey(objects.get(id)) ?? '')
+      return word === undefined ? [] : [[id, word] as const]
+    }),
+  )
+}

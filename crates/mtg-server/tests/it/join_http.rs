@@ -1,4 +1,4 @@
-//! Goal: joining over real HTTP: a guest takes the first open seat of a public lobby by the game's id, or of any game by its join code however it is typed, under a name of 1 to 32 characters, and is given the game's id and that seat's token, which opens the seat's socket; an unknown id, a malformed id, an invite game reached by its id (started or not) and a wrong code are one byte-identical 404, and only a right code names the game; a full or a started game says so; wrong codes are counted per address, five a minute, and then even the right code is turned away with Retry-After until the minute is over; bodies that are not a valid request are refused before any seat or code is looked at.
+//! Goal: joining over real HTTP: a look with a join code says who hosts, how full the game is and whether it runs, of either visibility, takes no seat and counts as a try of a code; a guest takes the first open seat of a public lobby by the game's id, or of any game by its join code however it is typed, under a name of 1 to 32 characters, and is given the game's id and that seat's token, which opens the seat's socket; an unknown id, a malformed id, an invite game reached by its id (started or not) and a wrong code are one byte-identical 404, and only a right code names the game; a full or a started game says so; wrong codes are counted per address, five a minute, and then even the right code is turned away with Retry-After until the minute is over; bodies that are not a valid request are refused before any seat or code is looked at.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::net;
@@ -6,7 +6,7 @@ use crate::net;
 use std::collections::BTreeSet;
 use std::time::Duration;
 
-use net::lobby::{self, call, join, join_code};
+use net::lobby::{self, call, join, join_code, look};
 use net::{Reply, TestServer, bot_config};
 use rstest::rstest;
 use serde_json::{Value, json};
@@ -287,6 +287,62 @@ async fn a_full_game_and_a_started_game_say_so() {
         assert_eq!(reply.json()["game"].as_str(), named);
     }
     assert_eq!(started.json().get("game"), None);
+}
+
+/// Who opens a link is told of the game before they give a name; nobody sits down by it.
+#[rstest]
+#[case::open("invite", 4, 1, false)]
+#[case::listed("public", 4, 2, false)]
+#[case::full("invite", 2, 2, false)]
+#[case::running("invite", 2, 2, true)]
+#[case::running_and_listed("public", 3, 3, true)]
+#[tokio::test]
+async fn a_look_by_code_tells_the_game_and_takes_no_seat(
+    #[case] visibility: &str,
+    #[case] seats: usize,
+    #[case] filled: usize,
+    #[case] runs: bool,
+) {
+    let server = server().await;
+    let game = lobby::make(server.addr, "Ann", seats, filled, visibility).await;
+    if runs {
+        lobby::start(&server.registry, &game.id, seats).await;
+    }
+    let before = names(&server, &game.id).await;
+    for typed in [game.code.clone(), game.code.to_lowercase()] {
+        let reply = look(server.addr, &typed).await;
+        assert_eq!(reply.status, 200, "{}", reply.text());
+        let told = reply.json();
+        assert_eq!(told["game"], game.id);
+        assert_eq!(told["host"], "Ann");
+        assert_eq!(told["filled"], filled);
+        assert_eq!(told["total"], seats);
+        assert_eq!(told.get("running").is_some(), runs);
+        assert!(!reply.text().contains("token"), "{}", reply.text());
+    }
+    assert_eq!(names(&server, &game.id).await, before);
+}
+
+#[tokio::test]
+async fn a_look_by_a_wrong_code_is_a_miss_like_any_other() {
+    let mut config = bot_config();
+    config.auth.limits.code_misses_per_ip = 2;
+    let server = TestServer::start(config).await;
+    let game = lobby::make(server.addr, "Ann", 2, 1, "invite").await;
+    let wrong = look(server.addr, "ABCD2345").await;
+    let refused = join_code(server.addr, "ABCD2345", Some("Bo")).await;
+    assert_eq!((wrong.status, refused.status), (404, 404));
+    assert_eq!(wrong.text(), refused.text(), "one answer for a wrong code");
+    for blocked in [
+        look(server.addr, &game.code).await,
+        join_code(server.addr, &game.code, Some("Bo")).await,
+    ] {
+        assert_eq!(
+            (blocked.status, blocked.error_code().as_str()),
+            (429, "too_many_attempts")
+        );
+        assert!(!blocked.text().contains(&game.id));
+    }
 }
 
 #[tokio::test]

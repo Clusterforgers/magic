@@ -24,7 +24,7 @@ describe('server errors', () => {
     ['Internal', /internal error/, 0, 'open'],
     ['Unfinished', /^detail$/, 0, 'open'],
     ['UnknownGame', /does not exist/, 0, 'stopped'],
-    ['UnsupportedVersion', /protocol versions/, 0, 'stopped'],
+    ['UnsupportedVersion', /from before an update/, 0, 'stopped'],
   ]
 
   it.each(reactions)(

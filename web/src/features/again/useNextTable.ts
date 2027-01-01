@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 import { useAuthStore } from '@/features/auth/context'
+import { moveSeat } from '@/lib/keptSeats'
 import { fragmentOf, seatLinkPath } from '@/lib/seatLink'
 import { readyOnArrival } from '@/lib/startOnArrival'
 import type { Api } from '@/net/api'
@@ -83,6 +84,7 @@ export function useNextTable(api: AgainApi, finished: Finished | null): NextTabl
         .then(async (table) => {
           if (ready) readyOnArrival(table.game)
           forgetLastTable()
+          if (token !== undefined) moveSeat(game, { game: table.game, seat: table.seat, token })
           if (auth.getState().status === 'signed-in') void auth.getState().loadGames()
           await navigate({
             to: '/game/$gameId',

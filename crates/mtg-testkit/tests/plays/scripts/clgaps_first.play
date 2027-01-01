@@ -1,0 +1,886 @@
+=== Amareth, the Lustrous: an artifact creature shares a type with a creature and is taken
+players 2
+bf 0 Amareth, the Lustrous; Forest*2
+hand 0 Grizzly Bears
+lib 0 Memnite; Shock
+do
+cast Grizzly Bears
+settle
+ask choose-cards 0
+cards Memnite
+settle
+zone hand 0 Memnite
+zone lib 0 Shock
+event Revealed
+=== Amareth, the Lustrous: a card that shares a type may stay, unrevealed
+players 2
+bf 0 Amareth, the Lustrous; Forest*2
+hand 0 Grizzly Bears
+lib 0 Memnite; Shock
+do
+cast Grizzly Bears
+settle
+cards -
+settle
+size hand 0 0
+noevent Revealed
+top 1 0 -
+until 3.Main1
+zone hand 0 Memnite
+=== Amareth, the Lustrous: a supertype in common is no card type
+players 2
+bf 0 Amareth, the Lustrous
+hand 0 Karakas
+lib 0 Thalia, Guardian of Thraben; Shock
+do
+land Karakas
+stack 1
+settle
+ask priority 0
+size hand 0 0
+size lib 0 2
+noevent Revealed
+=== Amareth, the Lustrous: the permanent is gone, its last types count
+players 2
+bf 0 Amareth, the Lustrous; Forest*2
+bf 1 Mountain
+hand 0 Grizzly Bears
+hand 1 Shock
+lib 0 Memnite; Shock
+do
+cast Grizzly Bears
+resolve
+stack 1
+pass
+cast Shock > Grizzly Bears
+resolve
+zone gy 0 Grizzly Bears
+settle
+cards Memnite
+settle
+zone hand 0 Memnite
+=== Amareth, the Lustrous: its own arrival and an opponent's permanent look at nothing
+players 2
+bf 0 Forest*4; Plains; Island
+bf 1 Amareth, the Lustrous
+hand 0 Amareth, the Lustrous
+lib 0 Memnite
+do
+cast Amareth, the Lustrous
+resolve
+count 0 Amareth, the Lustrous 1
+stack 0
+=== Borborygmos and Fblthp: it enters, two lands discarded are four damage, the target comes after the discard
+players 2
+bf 0 Forest*3; Island; Mountain
+bf 1 Air Elemental; Grizzly Bears
+hand 0 Borborygmos and Fblthp; Swamp; Plains; Shock
+lib 0 Forest; Shock
+do
+cast Borborygmos and Fblthp
+resolve
+stack 1
+ask priority 0
+settle
+size hand 0 4
+refuse cards Shock
+cards Forest; Swamp
+target Air Elemental
+stack 1
+settle
+zone gy 1 Air Elemental
+zone gy 0 Forest; Swamp
+zone hand 0 Plains; Shock
+count 1 Grizzly Bears 1
+=== Borborygmos and Fblthp: it attacks, no land discarded is no damage
+players 2
+at 3 0 Att
+bf 0 Borborygmos and Fblthp
+bf 1 Air Elemental
+hand 0 Swamp
+lib 0 Forest; Shock
+do
+attack Borborygmos and Fblthp>1
+stack 1
+settle
+size hand 0 2
+cards -
+settle
+stack 0
+ask priority 0
+size hand 0 2
+size gy 0 0
+damaged Air Elemental 0
+=== Borborygmos and Fblthp: third from the top
+players 2
+bf 0 Borborygmos and Fblthp; Island*3
+hand 0 Ancestral Recall
+lib 0 Forest; Swamp; Plains; Mountain
+do
+act Borborygmos and Fblthp
+settle
+count 0 Borborygmos and Fblthp 0
+size lib 0 5
+cast Ancestral Recall > p0
+settle
+zone hand 0 Forest; Swamp; Borborygmos and Fblthp
+zone lib 0 Plains; Mountain
+=== Borborygmos and Fblthp: with one card in the library it goes to the bottom
+players 2
+bf 0 Borborygmos and Fblthp; Island*4
+hand 0 Think Twice
+lib 0 Forest
+do
+act Borborygmos and Fblthp
+settle
+cast Think Twice
+settle
+zone hand 0 Forest
+zone lib 0 Borborygmos and Fblthp
+=== Borborygmos and Fblthp: gone to the library in response, it still deals the damage
+players 2
+bf 0 Forest*3; Island*3; Mountain
+bf 1 Air Elemental
+hand 0 Borborygmos and Fblthp; Swamp; Plains
+lib 0 Forest; Shock; Mountain; Island
+do
+byhand Forest; Forest; Forest; Island; Mountain
+cast Borborygmos and Fblthp
+resolve
+act Borborygmos and Fblthp
+resolve
+count 0 Borborygmos and Fblthp 0
+settle
+cards Swamp; Plains
+target Air Elemental
+settle
+zone gy 1 Air Elemental
+zone hand 0 Forest
+=== Borborygmos and Fblthp: who took it activates it, its owner's library gets it
+players 2
+bf 0 Mountain*3; Island*2
+bf 1 Borborygmos and Fblthp
+hand 0 Act of Treason
+lib 0 Forest*3
+lib 1 Forest; Swamp; Plains
+do
+byhand Mountain; Mountain; Mountain
+cast Act of Treason > Borborygmos and Fblthp
+settle
+act Borborygmos and Fblthp
+settle
+size lib 0 3
+size lib 1 4
+=== Bottle-Cap Blast: four artifacts help, the three damage too much are three tapped Treasures
+players 2
+bf 0 Mountain; Memnite*4
+bf 1 Grizzly Bears
+hand 0 Bottle-Cap Blast
+do
+cast Bottle-Cap Blast > Grizzly Bears
+mv stack:Bottle-Cap Blast 5
+tapped Memnite~1
+tapped Memnite~4
+taps 0 1
+settle
+zone gy 1 Grizzly Bears
+count 0 Treasure 3
+tapped Treasure~1
+tapped Treasure~2
+tapped Treasure~3
+=== Bottle-Cap Blast: artifacts do not pay the red mana
+players 2
+bf 0 Forest; Memnite*5
+hand 0 Bottle-Cap Blast
+do
+cannot cast Bottle-Cap Blast
+=== Bottle-Cap Blast: a planeswalker's excess is counted from its loyalty
+players 2
+bf 0 Mountain*5
+bf 1 Jace Beleren !l3
+hand 0 Bottle-Cap Blast
+do
+cast Bottle-Cap Blast > Jace Beleren
+settle
+zone gy 1 Jace Beleren
+count 0 Treasure 2
+=== Bottle-Cap Blast: damage already marked counts
+players 2
+bf 0 Mountain*5
+bf 1 Hill Giant !d2
+hand 0 Bottle-Cap Blast
+do
+cast Bottle-Cap Blast > Hill Giant
+settle
+count 0 Treasure 4
+=== Bottle-Cap Blast: an indestructible creature takes too much all the same
+players 2
+bf 0 Mountain*5
+bf 1 Darksteel Myr
+hand 0 Bottle-Cap Blast
+do
+cast Bottle-Cap Blast > Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+count 0 Treasure 4
+=== Bottle-Cap Blast: exactly lethal damage and damage to a player leave no Treasure
+players 2
+bf 0 Mountain*10
+bf 1 Grizzly Bears !p3
+hand 0 Bottle-Cap Blast*2
+do
+cast Bottle-Cap Blast > Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+count 0 Treasure 0
+cast Bottle-Cap Blast > p1
+settle
+life 1 15
+count 0 Treasure 0
+=== Brain Pry: one card of the name goes, no card is drawn
+players 2
+bf 0 Swamp*2
+hand 0 Brain Pry
+hand 1 Murder; Shock; Forest
+lib 0 Forest*3
+do
+cast Brain Pry > p1
+settle
+name Shock
+settle
+event Revealed
+zone gy 1 Shock
+zone hand 1 Murder; Forest
+size hand 0 0
+=== Brain Pry: of two cards of the name one goes
+players 2
+bf 0 Swamp*2
+hand 0 Brain Pry
+hand 1 Shock*2; Forest
+lib 0 Forest*3
+do
+cast Brain Pry > p1
+settle
+name Shock
+settle
+ask choose-cards 1
+cards Shock
+settle
+zone gy 1 Shock
+zone hand 1 Shock; Forest
+size hand 0 0
+=== Brain Pry: no card of the name, its caster draws
+players 2
+bf 0 Swamp*2
+hand 0 Brain Pry
+hand 1 Murder; Forest
+lib 0 Forest*3
+do
+cast Brain Pry > p1
+settle
+name Shock
+settle
+size hand 1 2
+size gy 1 0
+size hand 0 1
+=== Brain Pry: aimed at oneself with an empty hand it draws a card
+players 2
+bf 0 Swamp*2
+hand 0 Brain Pry
+lib 0 Forest*3
+do
+cast Brain Pry > p0
+settle
+name Shock
+settle
+zone hand 0 Forest
+zone gy 0 Brain Pry
+=== Brain Pry: a half's name is a name of the split card
+players 2
+bf 0 Swamp*2
+hand 0 Brain Pry
+hand 1 Fire // Ice; Forest
+lib 0 Forest*3
+do
+cast Brain Pry > p1
+settle
+name Ice
+settle
+zone gy 1 Fire // Ice
+size hand 0 0
+=== Chaos Harlequin: +2/+0 for a nonland card, -4/-0 for a land, both until the turn ends
+players 2
+bf 0 Chaos Harlequin; Mountain*2
+lib 0 Shock; Forest; Forest*4
+do
+act Chaos Harlequin
+settle
+pt Chaos Harlequin 4/4
+zone exile Shock
+act Chaos Harlequin
+settle
+pt Chaos Harlequin 0/4
+zone exile Shock; Forest
+size lib 0 4
+until 2.Upkeep
+pt Chaos Harlequin 2/4
+=== Chaos Harlequin: a land first makes its power negative
+players 2
+bf 0 Chaos Harlequin; Mountain*2
+lib 0 Forest; Grizzly Bears; Shock
+do
+act Chaos Harlequin
+settle
+pt Chaos Harlequin -2/4
+act Chaos Harlequin
+settle
+pt Chaos Harlequin 0/4
+=== ED-E, Lonesome Eyebot: one attacker is more than no counter, then not more than one
+players 2
+at 3 0 Att
+bf 0 ED-E, Lonesome Eyebot
+do
+attack ED-E, Lonesome Eyebot>1
+stack 1
+settle
+on ED-E, Lonesome Eyebot quest 1
+until 7.Att
+attack ED-E, Lonesome Eyebot>1
+stack 0
+on ED-E, Lonesome Eyebot quest 1
+=== ED-E, Lonesome Eyebot: it stays home, the attackers are counted again on resolution
+players 2
+at 3 0 Att
+bf 0 ED-E, Lonesome Eyebot !kquest=1; Grizzly Bears; Hill Giant
+bf 1 Mountain
+hand 1 Shock
+do
+attack Grizzly Bears>1; Hill Giant>1
+stack 1
+pass
+cast Shock > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears
+on ED-E, Lonesome Eyebot quest 1
+=== ED-E, Lonesome Eyebot: two attackers are more than one counter, others attack for it
+players 2
+at 3 0 Att
+bf 0 ED-E, Lonesome Eyebot !kquest=1; Grizzly Bears; Hill Giant
+do
+attack Grizzly Bears>1; Hill Giant>1
+settle
+on ED-E, Lonesome Eyebot quest 2
+untapped ED-E, Lonesome Eyebot
+=== ED-E, Lonesome Eyebot: sacrificed with two counters it draws three cards
+players 2
+bf 0 ED-E, Lonesome Eyebot !kquest=2; Forest*2
+lib 0 Forest*5
+do
+act ED-E, Lonesome Eyebot
+zone gy 0 ED-E, Lonesome Eyebot
+settle
+size hand 0 3
+=== ED-E, Lonesome Eyebot: sacrificed without a counter it draws one card
+players 2
+bf 0 ED-E, Lonesome Eyebot !s; Forest*2
+lib 0 Forest*5
+do
+act ED-E, Lonesome Eyebot
+settle
+size hand 0 1
+=== Guidelight Pathmaker: an artifact of mana value 2 enters the battlefield
+players 2
+bf 0 Plains*3; Island*3
+hand 0 Guidelight Pathmaker
+lib 0 Gilded Lotus; Forest; Mind Stone; Grizzly Bears
+do
+cast Guidelight Pathmaker
+settle
+y
+settle
+refuse cards Grizzly Bears
+cards Mind Stone
+settle
+count 0 Mind Stone 1
+untapped Mind Stone
+size hand 0 0
+size lib 0 3
+event Revealed
+event LibraryShuffled
+=== Guidelight Pathmaker: an artifact of a greater mana value goes to the hand
+players 2
+bf 0 Plains*3; Island*3
+hand 0 Guidelight Pathmaker
+lib 0 Gilded Lotus; Forest; Mind Stone; Grizzly Bears
+do
+cast Guidelight Pathmaker
+settle
+y
+settle
+cards Gilded Lotus
+settle
+zone hand 0 Gilded Lotus
+count 0 Gilded Lotus 0
+event LibraryShuffled
+=== Guidelight Pathmaker: without a search nothing is shuffled
+players 2
+bf 0 Plains*3; Island*3
+hand 0 Guidelight Pathmaker
+lib 0 Gilded Lotus; Forest
+do
+cast Guidelight Pathmaker
+settle
+n
+settle
+ask priority 0
+size hand 0 0
+size lib 0 2
+noevent LibraryShuffled
+=== Guidelight Pathmaker: a search that finds nothing shuffles
+players 2
+bf 0 Plains*3; Island*3
+hand 0 Guidelight Pathmaker
+lib 0 Gilded Lotus; Forest
+do
+cast Guidelight Pathmaker
+settle
+y
+settle
+cards -
+settle
+size hand 0 0
+size lib 0 2
+event LibraryShuffled
+=== Guidelight Pathmaker: a crew of power 2 lets it attack, untapped
+players 2
+bf 0 Guidelight Pathmaker; Grizzly Bears
+do
+isnt Guidelight Pathmaker Creature
+act Guidelight Pathmaker
+settle
+tapped Grizzly Bears
+pt Guidelight Pathmaker 6/5
+until 1.Att
+attack Guidelight Pathmaker>1
+untapped Guidelight Pathmaker
+until 1.Main2
+life 1 14
+=== Harsh Mercy: what no chosen type spares is destroyed, regeneration does not help
+players 2
+bf 0 Plains*3; Grizzly Bears; Hill Giant; Mothdust Changeling
+bf 1 Swamp; Drudge Skeletons; Llanowar Elves; Darksteel Myr
+hand 0 Harsh Mercy
+do
+cast Harsh Mercy
+pass
+act Drudge Skeletons
+settle
+ask choose-option 0
+opt Bear
+ask choose-option 1
+opt Elf
+settle
+zone gy 0 Harsh Mercy; Hill Giant
+zone gy 1 Drudge Skeletons
+count 0 Grizzly Bears 1
+count 0 Mothdust Changeling 1
+count 1 Llanowar Elves 1
+count 1 Darksteel Myr 1
+=== Harsh Mercy: three players choose, one type of two is enough, a type may come twice
+players 3
+bf 0 Plains*3; Elvish Visionary; Hill Giant
+bf 1 Grizzly Bears
+bf 2 Hill Giant; Llanowar Elves
+hand 0 Harsh Mercy
+do
+cast Harsh Mercy
+settle
+ask choose-option 0
+opt Shaman
+ask choose-option 1
+opt Giant
+ask choose-option 2
+opt Giant
+settle
+count 0 Elvish Visionary 1
+count 0 Hill Giant 1
+count 1 Grizzly Bears 0
+count 2 Hill Giant 1
+count 2 Llanowar Elves 0
+=== Intruder's Inquisition: excess damage costs the card of the greatest mana value
+players 2
+bf 0 Swamp; Mountain; Air Elemental
+bf 1 Grizzly Bears
+hand 0 Intruder's Inquisition
+hand 1 Shock; Murder; Forest
+do
+cast Intruder's Inquisition > Air Elemental | Grizzly Bears
+settle
+zone gy 1 Grizzly Bears; Murder
+zone hand 1 Shock; Forest
+damaged Air Elemental 0
+=== Intruder's Inquisition: exactly lethal damage costs no card
+players 2
+bf 0 Swamp; Mountain; Grizzly Bears
+bf 1 Grizzly Bears
+hand 0 Intruder's Inquisition
+hand 1 Shock; Murder; Forest
+do
+cast Intruder's Inquisition > Grizzly Bears@0 | Grizzly Bears@1
+settle
+zone gy 1 Grizzly Bears
+size hand 1 3
+=== Intruder's Inquisition: of deathtouch damage all but one is excess
+players 2
+bf 0 Swamp; Mountain; Typhoid Rats !p1
+bf 1 Air Elemental
+hand 0 Intruder's Inquisition
+hand 1 Shock; Murder
+do
+cast Intruder's Inquisition > Typhoid Rats | Air Elemental
+settle
+zone gy 1 Air Elemental; Murder
+=== Intruder's Inquisition: one damage with deathtouch is no excess
+players 2
+bf 0 Swamp; Mountain; Typhoid Rats
+bf 1 Air Elemental
+hand 0 Intruder's Inquisition
+hand 1 Shock; Murder
+do
+cast Intruder's Inquisition > Typhoid Rats | Air Elemental
+settle
+zone gy 1 Air Elemental
+size hand 1 2
+=== Intruder's Inquisition: between two cards of the greatest mana value the discarder chooses
+players 2
+bf 0 Swamp; Mountain; Air Elemental
+bf 1 Grizzly Bears
+hand 0 Intruder's Inquisition
+hand 1 Shock; Murder; Act of Treason
+do
+cast Intruder's Inquisition > Air Elemental | Grizzly Bears
+settle
+ask choose-cards 1
+refuse cards Shock
+cards Act of Treason
+settle
+zone gy 1 Grizzly Bears; Act of Treason
+zone hand 1 Shock; Murder
+=== Intruder's Inquisition: its creature is gone, nothing is dealt and nothing discarded
+players 2
+bf 0 Swamp; Mountain; Air Elemental
+bf 1 Grizzly Bears; Swamp*3
+hand 0 Intruder's Inquisition
+hand 1 Shock; Murder
+do
+cast Intruder's Inquisition > Air Elemental | Grizzly Bears
+pass
+cast Murder > Air Elemental
+settle
+count 1 Grizzly Bears 1
+damaged Grizzly Bears 0
+zone hand 1 Shock
+=== Mission Briefing: a card just surveilled is chosen, cast and exiled, the other stays put
+players 2
+bf 0 Island*2; Mountain*2
+hand 0 Mission Briefing
+gy 0 Lightning Bolt; Grizzly Bears
+lib 0 Shock; Forest; Forest
+do
+cast Mission Briefing
+settle
+cards Shock; Forest
+refuse cards Grizzly Bears
+cards Shock
+settle
+cannot cast gy:Lightning Bolt
+cast gy:Shock > p1
+settle
+life 1 18
+zone exile Shock
+zone gy 0 Forest; Grizzly Bears; Lightning Bolt; Mission Briefing
+size lib 0 1
+=== Mission Briefing: a sorcery waits for the main phase
+players 2
+at 3 0 Upkeep
+bf 0 Island*5
+hand 0 Mission Briefing
+gy 0 Divination; Lightning Bolt
+lib 0 Forest*6
+do
+cast Mission Briefing
+settle
+cards -
+cards Forest; Forest
+cards Divination
+cannot cast gy:Lightning Bolt
+cannot cast gy:Divination
+until 3.Main1
+cast gy:Divination
+settle
+zone exile Divination
+size hand 0 3
+=== Mission Briefing: a countered spell is exiled as well
+players 2
+bf 0 Island*2; Mountain
+bf 1 Island*2
+hand 0 Mission Briefing
+hand 1 Counterspell
+gy 0 Shock
+lib 0 Forest*6
+do
+cast Mission Briefing
+settle
+cards -
+cards Forest; Forest
+settle
+cast gy:Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 20
+zone exile Shock
+=== Mission Briefing: uncast, the card stays and the leave ends with the turn
+players 2
+bf 0 Island*2; Mountain
+hand 0 Mission Briefing
+gy 0 Shock
+lib 0 Forest*6
+do
+cast Mission Briefing
+settle
+cards -
+cards Forest; Forest
+settle
+can cast gy:Shock
+until 2.Upkeep
+pass
+until 3.Main1
+cannot cast gy:Shock
+zone gy 0 Shock; Mission Briefing
+=== Mission Briefing: it is on the stack still and is no card to choose
+players 2
+bf 0 Island*4
+hand 0 Mission Briefing
+lib 0 Forest*6
+do
+cast Mission Briefing
+settle
+cards Forest
+settle
+ask priority 0
+stack 0
+zone gy 0 Forest; Mission Briefing
+cannot cast gy:Mission Briefing
+=== Mission Briefing: a sorcery with a land on its back is cast, not played as the land
+players 2
+bf 0 Island*2; Mountain*3
+hand 0 Mission Briefing
+gy 0 Valakut Awakening // Valakut Stoneforge
+lib 0 Forest*6
+do
+cast Mission Briefing
+settle
+cards -
+cards Forest; Forest
+settle
+refuse land Valakut Stoneforge
+can cast gy:Valakut Awakening
+cast gy:Valakut Awakening
+settle
+zone exile Valakut Awakening
+=== Primal Surge: permanent cards arrive until a Shock, the triggers wait for the end
+players 2
+bf 0 Forest*10
+hand 0 Primal Surge
+lib 0 Elvish Visionary; Forest; Grizzly Bears; Shock; Hill Giant; Memnite
+do
+cast Primal Surge
+settle
+y
+stack 1
+y
+y
+ask priority 0
+stack 1
+count 0 Elvish Visionary 1
+count 0 Grizzly Bears 1
+count 0 Forest 11
+zone exile Shock
+size lib 0 2
+settle
+zone hand 0 Hill Giant
+zone gy 0 Primal Surge
+zone lib 0 Memnite
+=== Primal Surge: a permanent card left in exile ends it
+players 2
+bf 0 Forest*10
+hand 0 Primal Surge
+lib 0 Memnite; Grizzly Bears; Hill Giant
+do
+cast Primal Surge
+settle
+y
+n
+ask priority 0
+count 0 Memnite 1
+zone exile Grizzly Bears
+zone lib 0 Hill Giant
+=== Primal Surge: an Aura with nothing to enchant stays in exile and ends it
+players 2
+bf 0 Forest*10
+hand 0 Primal Surge
+lib 0 Forest; Pacifism; Hill Giant
+do
+cast Primal Surge
+settle
+y
+ask priority 0
+zone exile Pacifism
+zone lib 0 Hill Giant
+size gy 0 1
+=== Primal Surge: an Aura goes on what arrived before it
+players 2
+bf 0 Forest*10
+hand 0 Primal Surge
+lib 0 Grizzly Bears; Pacifism; Memnite; Shock; Hill Giant
+do
+cast Primal Surge
+settle
+y
+y
+y
+ask priority 0
+attached Pacifism to Grizzly Bears
+count 0 Memnite 1
+zone exile Shock
+size lib 0 1
+=== Primal Surge: the whole library arrives and nobody loses
+players 2
+bf 0 Forest*10
+hand 0 Primal Surge
+lib 0 Forest; Memnite; Jace Beleren
+do
+cast Primal Surge
+settle
+y
+y
+y
+settle
+ask priority 0
+over -
+size lib 0 0
+on Jace Beleren loyalty 3
+count 0 Forest 11
+=== Primal Surge: a sorcery with a land on its back is no permanent card
+players 2
+bf 0 Forest*10
+hand 0 Primal Surge
+lib 0 Forest; Valakut Awakening // Valakut Stoneforge; Hill Giant
+do
+cast Primal Surge
+settle
+y
+settle
+ask priority 0
+zone exile Valakut Awakening
+zone lib 0 Hill Giant
+=== Brain Pry: a land card's name is refused (CR 201.4a) and the question stays open
+players 2
+bf 0 Swamp*2
+hand 0 Brain Pry
+hand 1 Murder; Shock; Forest
+lib 0 Forest*3
+do
+cast Brain Pry > p1
+settle
+refuse name Forest
+name Shock
+settle
+zone gy 1 Shock
+zone hand 1 Murder; Forest
+size hand 0 0
+=== Infernal Harvest: X Swamps go back to the hand and X damage is divided among creatures
+players 2
+at 5 0 Main1
+bf 0 Swamp*4
+bf 1 Memnite; Grizzly Bears
+hand 0 Infernal Harvest
+do
+cast Infernal Harvest
+num 4
+target Memnite; Grizzly Bears
+divide Memnite=2; Grizzly Bears=2
+settle
+zone gy 1 Memnite; Grizzly Bears
+size hand 0 4
+count 0 Swamp 0
+=== Infernal Harvest: with X zero no Swamp goes back and nothing is chosen
+players 2
+at 5 0 Main1
+bf 0 Swamp*4
+bf 1 Memnite
+hand 0 Infernal Harvest
+do
+cast Infernal Harvest
+num 0
+settle
+size hand 0 0
+count 1 Memnite 1
+=== Day of Black Sun: a small creature loses what it does on dying and is destroyed; a larger one stays
+players 2
+at 5 0 Main1
+bf 0 Swamp*3
+bf 1 Memnite; Doomed Traveler; Grizzly Bears
+hand 0 Day of Black Sun
+do
+cast Day of Black Sun
+num 1
+settle
+zone gy 1 Memnite; Doomed Traveler
+count 1 Spirit 0
+count 1 Grizzly Bears 1
+=== Brain Pry: a card that can't be discarded still means they can't, so the caster draws
+players 2
+bf 0 Swamp*2
+bf 1 Tamiyo, Collector of Tales
+hand 0 Brain Pry
+hand 1 Shock
+lib 0 Forest*3
+do
+cast Brain Pry > p1
+settle
+name Shock
+settle
+size hand 1 1
+size hand 0 1
+=== Thranduil's Decree: an instant that something else exiles is not cast
+players 2
+bf 0 Island*6; Rest in Peace
+bf 1 Mountain
+hand 0 Thranduil's Decree
+hand 1 Shock
+do
+pass
+cast Shock > p0
+pass
+cast Thranduil's Decree > stack:Shock
+settle
+zone exile Shock; Thranduil's Decree
+cannot exile:Shock
+=== Thranduil's Decree: a creature spell is cast from exile without paying
+players 2
+at 2 1 Main1
+bf 0 Island*6
+bf 1 Forest*2
+hand 0 Thranduil's Decree
+hand 1 Grizzly Bears
+do
+cast Grizzly Bears
+pass
+cast Thranduil's Decree > stack:Grizzly Bears
+settle
+until 3.Main1
+cast exile:Grizzly Bears
+settle
+count 0 Grizzly Bears 1

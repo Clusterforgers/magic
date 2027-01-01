@@ -1464,15 +1464,16 @@ pub enum Event {
         /// The results rerolled, before the reroll.
         from: Vec<u32>,
     },
-    /// A player chose which roll of another player's roll to ignore (`Rule::R706IgnoreChosen`, CR 706.6): the ignored
-    /// roll never happened and triggers nothing, it spends the substream it came from, and the rule change ends.
+    /// A roll is ignored: it never happened and triggers nothing (CR 706.6). A player chose it of another player's roll
+    /// (`Rule::R706IgnoreChosen`), which spends the substream it came from and ends the rule change, or it is the lowest
+    /// where one more die is rolled (`Rule::ExtraDie`), whose dice share the substreams of those that count.
     R706DieIgnored {
         /// Who rolled.
         roller: PlayerId,
-        /// Who chose.
+        /// Who chose; the roller where the lowest is ignored.
         chooser: PlayerId,
-        /// The rule change that added the die.
-        effect: EffectId,
+        /// The rule change that added the die; none where a rule ignores the lowest.
+        effect: Option<EffectId>,
         /// The result ignored.
         result: u32,
     },

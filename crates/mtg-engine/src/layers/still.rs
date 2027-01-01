@@ -18,6 +18,7 @@
 //! What is not listed here reads everything: a new kind of effect, amount or selector works the layers out anew until
 //! its reads are named. A debug build works every kept result out again and compares.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
@@ -27,7 +28,7 @@ use mtg_cards::refs::{Pred, Ref, Selector as Wanted, ZoneKind};
 use mtg_cards::value::{Amount, Condition, CounterKind};
 use mtg_core::ids::ObjectId;
 
-use super::{Held, Layers};
+use super::{Held, Ids, Layers};
 use crate::ability_reader::{added_by, printed, rules_of_every_face};
 use crate::by_id::ById;
 use crate::card_facts::{beyond_the_battlefield, may_apply_elsewhere, may_define};
@@ -47,6 +48,8 @@ pub(super) struct Standing {
     shared: Reads,
     /// Each other permanent that reads something, with what it reads, in id order.
     own: Vec<(ObjectId, Reads)>,
+    /// The permanents whose static abilities change cards outside the battlefield, in id order.
+    beyond: Vec<ObjectId>,
 }
 
 impl Standing {
@@ -54,9 +57,13 @@ impl Standing {
     pub(super) fn after(&self, state: &GameState, changed: &[ObjectId]) -> Standing {
         let mut now = of_these(state, changed);
         now.shared = now.shared.or(self.shared);
-        let others = self.own.iter().filter(|(id, _)| !changed.contains(id));
+        let changed = Ids::of(changed);
+        let others = self.own.iter().filter(|(id, _)| !changed.has(*id));
         now.own.extend(others.copied());
         now.own.sort_unstable_by_key(|(id, _)| *id);
+        let others = self.beyond.iter().filter(|id| !changed.has(**id));
+        now.beyond.extend(others);
+        now.beyond.sort_unstable();
         now
     }
 }
@@ -296,7 +303,7 @@ fn names_alone(effect: &ContinuousEffect) -> Option<Vec<ObjectId>> {
 /// The layers of `state` from those `before` some events that changed the permanents `changed` alone: the pass over those
 /// and the permanents whose static abilities reach others. `None` when one of those changed reaches others itself, an
 /// effect that came since reads one permanent for another or the order of two effects may hang on a permanent left out.
-pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) -> Option<Layers> {
+pub(super) fn patched(state: &GameState, before: Layers, changed: &[ObjectId]) -> Option<Layers> {
     let reached = |held: Option<&Held>| held.is_some_and(Held::reaches_others);
     if before.held.is_empty()
         || before.contested
@@ -306,11 +313,12 @@ pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) 
         return None;
     }
     // By the list of the zone, as a whole pass reads it: an object half-way through a move may say otherwise.
-    let here = state.zone(Zone::Battlefield);
+    let here = there(state, changed.len());
+    let known = Ids::of(changed);
     let present = |id: ObjectId| {
         state
             .object(id)
-            .filter(|object| here.contains(&id) && object.kind() != ObjectKind::Ability)
+            .filter(|object| here(id) && object.kind() != ObjectKind::Ability)
     };
     // A card elsewhere that an effect may reach is held by a whole pass alone.
     if state.layers_read().all.meets(Reads::ELSEWHERE)
@@ -327,20 +335,19 @@ pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) 
     if super::nothing_applies(state, &registered, &[]) {
         return Some(Layers::bare());
     }
-    let sources = before
-        .held
-        .iter()
-        .filter(|(id, held)| !changed.contains(id) && (held.reaches_others() || hones(state, *id)))
-        .map(|(id, _)| id);
+    let honing = state.possible.counters.then(|| before.held.ids().iter());
+    let honing = honing.into_iter().flatten().filter(|id| hones(state, **id));
+    let sources = (before.reaching().iter().chain(honing)).filter(|id| !known.has(**id));
     let mut held = ById::new();
-    for object in sources.chain(changed.iter().copied()).filter_map(present) {
+    for object in sources.chain(changed).copied().filter_map(present) {
         held.insert(object.id(), Arc::new(Held::new(object)));
     }
     let made = super::run_layers(state, held, &registered, &[]);
     if made.contested || changed.iter().any(|id| reached(made.get(*id))) {
         return None;
     }
-    let mut held = before.held.clone();
+    before.reaching();
+    let mut held = before.held;
     for id in changed {
         match made.held.get(*id) {
             Some(now) => held.insert(*id, Arc::clone(now)),
@@ -349,9 +356,10 @@ pub(super) fn patched(state: &GameState, before: &Layers, changed: &[ObjectId]) 
     }
     Some(Layers {
         held: held.settled(),
-        players: before.players.clone(),
+        players: before.players,
         contested: false,
         picks: super::picked::Picks::new(),
+        reaching: before.reaching,
     })
 }
 
@@ -396,8 +404,12 @@ fn standing<'a>(permanents: impl Iterator<Item = &'a GameObject>) -> Standing {
     let mut found = Standing {
         shared: Reads::NONE,
         own: Vec::new(),
+        beyond: Vec::new(),
     };
     for object in permanents {
+        if !super::zones_it_reaches(object).is_empty() {
+            found.beyond.push(object.id());
+        }
         match of_permanent(object) {
             (Reads::NONE, _) => {}
             (read, true) => found.own.push((object.id(), read)),
@@ -405,18 +417,26 @@ fn standing<'a>(permanents: impl Iterator<Item = &'a GameObject>) -> Standing {
         }
     }
     found.own.sort_unstable_by_key(|(id, _)| *id);
+    found.beyond.sort_unstable();
     found
+}
+
+/// Whether the list of the battlefield names an object, to be asked `times` times: a few look it through, many have it
+/// sorted first.
+fn there(state: &GameState, times: usize) -> impl Fn(ObjectId) -> bool {
+    let zone = state.zone(Zone::Battlefield);
+    let sorted = (times > super::SHORT).then(|| Ids::of(zone));
+    move |id| match &sorted {
+        Some(sorted) => sorted.has(id),
+        None => zone.contains(&id),
+    }
 }
 
 /// What the static abilities of the permanents among `ids` read.
 fn of_these(state: &GameState, ids: &[ObjectId]) -> Standing {
-    let here = state.zone(Zone::Battlefield);
-    let mut seen: Vec<ObjectId> = Vec::new();
-    let once = ids.iter().filter(|id| {
-        let new = here.contains(id) && !seen.contains(id);
-        seen.extend(new.then_some(**id));
-        new
-    });
+    let here = there(state, ids.len());
+    let mut seen: BTreeSet<ObjectId> = BTreeSet::new();
+    let once = ids.iter().filter(|id| here(**id) && seen.insert(**id));
     standing(once.filter_map(|id| state.object(*id)))
 }
 
@@ -437,7 +457,7 @@ pub(super) fn reads_of(state: &GameState, permanents: &Standing) -> (Reads, Read
         return (read, Reads::NONE);
     }
     // The pass measures the cards elsewhere it holds, whatever reaches them there.
-    let held = super::holds_elsewhere(state);
+    let held = !permanents.beyond.is_empty() || super::names_elsewhere(state);
     if !(beyond(&read) || looked_at || held) {
         return (read, Reads::NONE);
     }

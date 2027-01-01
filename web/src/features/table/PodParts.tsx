@@ -108,11 +108,11 @@ export const TURN_FRAME = {
   them: 'rounded-xl outline-solid outline-3 outline-turn-them',
 } as const
 
-/** The room a sign beside a seat's name has: a word where the name keeps its letters, else the small sign. */
+/** The room a sign beside a seat's name has: a word where the name keeps its letters, else the small sign. Every room but `small` holds the word from a width of its own on. */
 export type SignRoom = 'word' | 'narrow' | 'shared' | 'small'
 
 /**
- * The room beside `name`: a long one, and one with a chip such as its team's beside it (`chip`), gives way to a word
+ * The room beside `name`: a short one leaves room for a word in all but the tile of a phone; a long one, and one with a chip such as its team's beside it (`chip`), gives way to a word
  * only in a wide row, beside a chip and the figures of a pod of two lines (`figures`) in a wider one still, and beside
  * "Away" no word stands.
  */
@@ -127,6 +127,7 @@ export function SignWord({ word, small, room }: { word: string; small: ReactNode
         <span
           className={cn(
             'rounded bg-foreground px-1 text-xs leading-4 font-semibold text-background',
+            room === 'word' && '@max-[7.75rem]:hidden',
             room === 'narrow' && '@max-[13rem]:hidden',
             // Beside a chip and the figures of the seat on one row (a pod of two lines) only a wider pod has the room.
             room === 'shared' && '@max-[20rem]:hidden',
@@ -135,17 +136,16 @@ export function SignWord({ word, small, room }: { word: string; small: ReactNode
           {word}
         </span>
       )}
-      {room === 'word' ? null : (
-        <span
-          className={cn(
-            'inline-flex',
-            room === 'narrow' && '@min-[13rem]:hidden',
-            room === 'shared' && '@min-[20rem]:hidden',
-          )}
-        >
-          {small}
-        </span>
-      )}
+      <span
+        className={cn(
+          'inline-flex',
+          room === 'word' && '@min-[7.75rem]:hidden',
+          room === 'narrow' && '@min-[13rem]:hidden',
+          room === 'shared' && '@min-[20rem]:hidden',
+        )}
+      >
+        {small}
+      </span>
     </>
   )
 }
@@ -203,8 +203,8 @@ export const LEVEL_TONE: Record<DamageLevel, string> = {
 }
 
 /** The tone of a library's figure: quiet, or the warning look of a chip that can end the game once it is nearly empty. */
-export function libraryTone(count: number): string {
-  const level = libraryLevel(count)
+export function libraryTone(count: number, out = false): string {
+  const level = libraryLevel(count, out)
   return level === 'plain' ? 'text-muted-foreground' : cn('rounded px-0.5 font-semibold', LEVEL_TONE[level])
 }
 

@@ -869,6 +869,13 @@ impl SeatDecks {
         &self.bots
     }
 
+    /// Gives `seat` to `bot`, or to nobody's bot for `None`.
+    pub(crate) fn set_bot(&mut self, seat: PlayerId, bot: Option<crate::bots::BotSeat>) {
+        self.bots.retain(|held| held.seat != seat);
+        self.bots.extend(bot);
+        self.bots.sort_by_key(|held| held.seat);
+    }
+
     /// The deck each seat played, for another game with it: one drawn at random goes by the name the start told.
     pub(crate) fn played(&self) -> Vec<Option<ChosenDeck>> {
         self.current

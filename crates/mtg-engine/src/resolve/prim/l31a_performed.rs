@@ -37,7 +37,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Some(value) => u32::try_from(cx.scope.amount(value)?.max(0)).unwrap_or(u32::MAX),
         None => 0,
     };
-    let times = usize::try_from(cx.scope.amount(times)?.max(0)).unwrap_or(0);
+    let times = cx.times(times)?;
     let given = match to {
         Some(to) => cx.scope.players(to)?,
         None => Vec::new(),

@@ -58,17 +58,18 @@ Round 3
 Round 4
 
 - One dev table (`bench_table`, `dev_table`): um5; about 4 h
-- What a bot sees on the board (`brain/eval.rs`, two sessions): ai60, bc1c; about 11 h
+- What a bot sees on the board (`brain/eval.rs`, two sessions): ai60; about 8 h
 - Answers that wait (`mana_kinds.rs`, the precon index, `pass_reads.rs`): cf1a, rt1n, pc2b, ts1q; about 6 h
 
 Round 5
 
+- The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h; about 8 h
 - Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
 - Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
-- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1e, bc1f, bc1g; about 17 h
+- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1k, bc1l, ai66e, bc1g; about 18 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai63e, ai59b, ai64b; about 8 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
-- Combat among tokens (`forecast.rs`): pf4i; about 4 h
+- Combat among tokens (`forecast.rs`): pf4i, bc1n; about 6 h
 - Writers in stages (`mtg-cards/src/compile/read`, one agent alone in that crate, four sessions): pf3; about 16 h
 
 ## Checks and builds
@@ -95,12 +96,9 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
+- [ ] (uk3) A card copied in a game keeps its printed lines and its picture's identity when the game is read back from its log (`CardDefinition::printed` and its neighbours are not serialized; a copy of The Guardian of Forever then says "Use its ability.")
 - [ ] (us89a) An ability that puts a counter for mana on its own land (Crucible of the Spirit Dragon) waits at another player's object as a scry does, and is offered before its player's own turn (`draw_answers.rs`)
-- [ ] (us86a) On its own turn a seat that is away and cannot act shows the others the same as one that can and is waited for (`away.rs`)
-- [ ] (us85a) "Pay the rest" lays out only payments the engine takes where a land gives extra mana (`payment.ts`; a boss's Overflowing Mana, 2RR: Path of Ancestry and Jungle Shrine for two each, then a Signet, refused as 5 for 4; `spare` and the engine's `mana_cost::spent` follow one rule, so the case needs a game that shows it)
-- [ ] (us85b) On a phone on its side the large card preview leaves the other choices of the question free, and a press beside it closes it (the explore question at 844x390)
-- [ ] (ui90a) While blocks are chosen a turned attacker shows its toughness beside the damage it deals: the badge of the amount dealt covers its power and toughness, and `e2e/combat-forecast.spec.ts` fails on it (`ForecastMarks.tsx`, 14 of 20 cases)
-- [ ] (ui90b) The flows `equip`, `creature-type`, `remove-counters` and `may-of-an-ability` of the measure finish: each waits for a "Confirm payment" or "Confirm" the table no longer asks (`web/bench/flows`)
+- [ ] (ui91c) A player who separates permanents into three or more piles goes back to an earlier pile, since nothing hidden is shown between them (`r112_piles.rs` asks each pile on its own and the choice is made while resolving)
 - [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
 - [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `plan.oneRow`; a 44 px button beside the hand leaves the boss's name no room)
 - [ ] (uw2d) The trigger of Ob Nixilis, the Adversary says what it does: a copy with a loyalty of its own has words
@@ -109,17 +107,18 @@ Round 5
 ## Bots
 
 - [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts do, 77% against 71% (`examples/foresight.rs` from a3740f0c7, `brain/eval.rs`)
-- [ ] (bc1c) The fitted model of who wins reads how near each side is to a combo, and whether a card or mana lacks (`combo::near`)
+- [ ] (bc1h) The model of who wins judges the end of a simulation at no loss in duels: it also learns from pairs of positions, one table before and after a play, each played out, so that it tells what a play changes and not only what goes with winning (`Knobs::winner` 2, off now: 46.2 ± 2.8% won; `examples/who_wins`)
 - [ ] (ai64a) The evaluation counts cards playable from a graveyard, 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
 - [ ] (ai62d) The evaluation reads commander damage dealt and taken (`Rule::Danger` of a3740f0c7, unmeasured) and evasion beyond flying and menace in `eval::pressure`
 - [ ] (ai62a) An attack counts on the trick in hand, and on what a trigger kills rather than a flat worth (`brain/clash.rs`; `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill`)
 - [ ] (ai62b) A creature that dies in this combat anyway is sacrificed for a small gain (`sacrifice_what_dies_anyway`)
 - [ ] (bc1d) The seat's own combos win duels on decks that hold them, and `Knobs::combos` is on for that half (rule 122, off now: 123 alone changes next to no game; first to weigh: going off without the seat's own nearness in the evaluation, the pull on tutors and the cards held back; `docs/bots.md`, Known combos)
-- [ ] (bc1e) A bot answers its own spell or ability where its combo needs it: a live table does not ask a seat with its own object on top of the stack (Basalt Monolith with Rings of Brighthearth, Dualcaster Mage with Ghostly Flicker, Reiterate; `brain/windows.rs`, `combo_drill`)
 - [ ] (ai63e) Burn spells in hand count together for a kill, and the mana of a counterspell is spent while no opponent can cast what it would stop (`examples/gap_positions.rs`)
-- [ ] (bc1f) A bot goes round the combos that win in combat or draw its library: exert and extra combats (Combat Celebrant, Aggravated Assault), Sensei's Divining Top engines, Food Chain, Displacer Kitten, Abdel Adrian (`combo_drill`: 26% of the 240 most played end in a win, 19% without the rules; `brain/combo/rounds.rs`)
+- [ ] (bc1k) A bot goes round a combo whose pieces leave the table and come back, as new objects, and one that pays for buyback above its own spell (Dualcaster Mage with Ghostly Flicker, Reiterate; `brain/combo/rounds.rs`, `combo_drill`)
 - [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
-- [ ] (bc1g) A bot stops a pilot's combo measurably often: it keeps the mana for its answer while an opponent's combo lacks one card, and the rules 117 to 121 are on for a level that gains by them (off now: +1.0 ± 1.9 points for Normal; `combo_pilot`, `brain/threat.rs`)
+- [ ] (bc1l) A bot wins with a combo that draws its library: it goes round until what wins lies in hand (Sensei's Divining Top engines, Food Chain, Displacer Kitten, Abdel Adrian), and `combo_drill` lays a library that holds a win (78 of the 240 most played end in a win; `brain/combo/rounds.rs`)
+- [ ] (ai66e) Normal draws two cards with The Aetherspark where five loyalty are worth it, or the kept file says that it holds them (`tests/game/unplayed.rs`: it takes the +1 alone at each table; `RATCHET=1`)
+- [ ] (bc1g) A bot stops a pilot's combo measurably often: an answer that fits lies in hand in a quarter of the pilot's wins, half of them with its mana spent, which rule 126 cures without a gain in games won (off now: +0.9 ± 2.2 points for Normal; `combo_pilot` with `ROOM=1`, `brain/combo/stops.rs`)
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
 - [ ] (ai64d) Which creature, Treasure, colour or life pays is compared where it matters (`PayChoice::Auto` in `choices::quick_choice`), with ai63c
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
@@ -137,6 +136,7 @@ Round 5
 - [ ] (rt1n) What lands could produce is worked out once per state, so a four-seat game with 16 Exotic Orchards answers in about 0.1 ms and not 40 (`mana_kinds.rs`)
 - [ ] (pc2b) `GET /api/precons` answers from the held index at once while a new one is built, and precon deck checks and seat decks use the kept judgements
 - [ ] (pf4i) The forecast of blocks counts a combat without triggers or replacement effects by its sums alone (a third of a playout on token boards, `docs/performance.md`, Playouts)
+- [ ] (bc1n) One trigger of each of 3,000 tokens is over in a second: each of the 9,000 answers still goes once over the board for what the player with priority may do (5.1 s; `crowd_cost triggers 3000`; `mtg-engine`)
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold): no late writer misses a fold, and an ability's words hang on the ability alone
 - [ ] (pf4a) An event runs no whole pass over the layers while an effect counts or picks by other permanents: each effect keeps its set and amount until an event writes what it reads (6 to 8% of a playout on big boards, `docs/performance.md`, Playouts)
 - [ ] (pf4e) The set of a static ability that names cards in several zones is kept for the pass like one of permanents (`layers/counts.rs`; four fifths of a pass on the copies board)
@@ -174,7 +174,6 @@ Round 5
 - [ ] (ai66a) Hard and Very Hard with the rules for whom to attack (113 to 116) win over 50% and outlast at 50% or more on the full live clock over 200 and 100 fresh pod deals
 - [ ] (ai66b) Normal aims by the chance to win without outlasting fewer opponents (`threat::aim_worth`)
 - [ ] (ai66c) Hard and Very Hard counter the leader's bomb and fly over the leader's giants at every budget (`counter_the_leaders_bomb`, `fly_over_the_leaders_giants`, `remove_the_leaders_threat`)
-- [ ] (ai66d) Normal casts Blustersquall and uses the +1 of Teyo, Geometric Tactician in a pod again with `Rule::Rivals`, which counts a card given to one opponent for more than its own and the loyalty (`tests/game/unplayed.rs`, parts 9 and 69)
 - [ ] (ch3) The site has a KLIPY key for production, whose limit fits an evening of several tables (`docs/chat.md`, GIFs)
 - [ ] (ch4) A guest who signs in takes their favourite GIFs into the account
 - [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part
