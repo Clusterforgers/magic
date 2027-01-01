@@ -10,7 +10,8 @@ import { usePreviewHandlers } from '../../usePreviewHandlers'
 import { useOracleText } from '../oracleWords'
 import { ownDecision } from '../ownDecision'
 import { ArtDisc, ASK_CARD } from './AskerChip'
-import { shownWords, askKicker, clauseParts, kindKey, runRowWords } from './asking'
+import { shownWords, askKicker, kindKey, markedPieces, runRowWords } from './asking'
+import type { Asker } from './asking'
 import { lightHandlers } from './boardBadges'
 import { outcomeOf } from './runMemory'
 import { HomeSlotsContext } from '../useDecisionHome'
@@ -27,28 +28,32 @@ export function Kicker({ lead, rest }: { lead: string; rest?: string }) {
   )
 }
 
-/** Rules text with the asked clause marked. */
+/** Rules text with the asked clause marked, and those asked with it in one question (`also`). */
 export function MarkedRules({
   text,
   clause,
+  also = [],
 }: {
   text: string
   clause: readonly [number, number] | undefined
+  also?: Asker['also']
 }) {
-  const { before, marked, after } = clauseParts(text, clause)
+  const pieces = markedPieces(text, clause === undefined ? [] : [clause, ...also])
   return (
     <p
       data-slot="detail-rules"
       // A modal text keeps its bullet lines.
       className="text-[0.8125rem] leading-[1.1875rem] whitespace-pre-line text-muted-foreground"
     >
-      {before === '' ? null : <RulesText text={before} />}
-      {marked === '' ? null : (
-        <mark data-slot="asked-clause" className="detail-clause">
-          <RulesText text={marked} />
-        </mark>
+      {pieces.map((piece, at) =>
+        piece.marked ? (
+          <mark key={at} data-slot="asked-clause" className="detail-clause">
+            <RulesText text={piece.text} />
+          </mark>
+        ) : (
+          <RulesText key={at} text={piece.text} />
+        ),
       )}
-      {after === '' ? null : <RulesText text={after} />}
     </p>
   )
 }
@@ -109,7 +114,7 @@ function AskEntry({ asker, tag }: { asker: ShownAsker; tag: string }) {
         <b className="text-sm leading-[1.125rem] font-semibold">
           {asker.shown === '' ? 'A card' : asker.shown}
         </b>
-        {words === null ? null : <MarkedRules text={words.text} clause={words.clause} />}
+        {words === null ? null : <MarkedRules text={words.text} clause={words.clause} also={asker.also} />}
       </div>
     </div>
   )

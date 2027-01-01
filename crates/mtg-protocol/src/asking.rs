@@ -161,6 +161,10 @@ pub struct LaterView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub question: Option<String>,
+    /// Their clause of the asking rules text, as `AskingView::clause` has it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub clause: Option<(u32, u32)>,
 }
 
 /// One of two piles a yes or no chooses between.
@@ -298,11 +302,12 @@ impl AskingView {
             .map(|one| {
                 let kind = DecisionKind::ChooseTargets(one.options.clone());
                 let asked = Decision { player, kind };
+                let view = Self::with(engine.state(), viewer, &asked, announcing.as_ref());
                 LaterView {
                     options: one.options.clone(),
                     apart: one.apart.clone(),
-                    question: Self::with(engine.state(), viewer, &asked, announcing.as_ref())
-                        .and_then(|view| view.question),
+                    clause: view.as_ref().and_then(|view| view.clause),
+                    question: view.and_then(|view| view.question),
                 }
             })
             .collect();

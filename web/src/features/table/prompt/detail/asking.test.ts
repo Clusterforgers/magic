@@ -4,6 +4,7 @@ import type { PendingDecision } from '@/play/store'
 import type { AskingView, DecisionKind, RunView } from '@/protocol/generated'
 import { KINDS } from '@/test-utils/decisions'
 import {
+  markedPieces,
   shownWords,
   askedWords,
   askerOf,
@@ -285,5 +286,36 @@ describe('the words around the asker', () => {
     ],
   ])('the sheet names %s', (_what, asker, paying, title) => {
     expect(sheetTitle(asker, 'Order triggers', paying)).toBe(title)
+  })
+})
+
+describe('the clauses asked in one question', () => {
+  const text = 'Destroy target artifact. Destroy target land.'
+  const shown = (...clauses: [number, number][]): string =>
+    markedPieces(text, clauses)
+      .map((piece) => (piece.marked ? `[${piece.text}]` : piece.text))
+      .join('')
+
+  it.each<[string, [number, number][], string]>([
+    ['none', [], text],
+    [
+      'all, in the order of the text',
+      [
+        [33, 44],
+        [8, 23],
+      ],
+      'Destroy [target artifact]. Destroy [target land].',
+    ],
+    [
+      'one once',
+      [
+        [8, 23],
+        [8, 23],
+      ],
+      'Destroy [target artifact]. Destroy target land.',
+    ],
+    ['none past the end', [[33, 90]], text],
+  ])('are marked: %s', (_words, clauses, marked) => {
+    expect(shown(...clauses)).toBe(marked)
   })
 })

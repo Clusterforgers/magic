@@ -45,7 +45,7 @@ export function AskedQuote({
         </PopoverTrigger>
         <PopoverContent side="top" align="start" className="gap-1.5 p-3" data-slot="asked-quote-whole">
           <PopoverTitle>{shown}</PopoverTitle>
-          <MarkedRules text={text} clause={asker?.clause} />
+          <MarkedRules text={text} clause={asker?.clause} also={asker?.also} />
         </PopoverContent>
       </Popover>
     )

@@ -4,6 +4,7 @@
 //! a page that does not know them still reads the first.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -155,6 +156,15 @@ fn targets_asked_for_together_each_have_their_question(
         .map(|one| one.question.as_deref().unwrap_or_default())
         .collect();
     assert_eq!(asked, questions);
+    let clauses: BTreeSet<_> = (view.later.iter())
+        .map(|one| one.clause)
+        .chain([view.clause])
+        .collect();
+    assert!(
+        !clauses.contains(&None),
+        "each kind has its words: {clauses:?}"
+    );
+    assert_eq!(clauses.len(), questions.len() + 1, "and words of its own");
     let sent = serde_json::to_value(&view).unwrap();
     assert_eq!(sent.get("later").is_some(), !questions.is_empty());
     assert_eq!(sent.get("as_one"), None, "an older page reads none of it");

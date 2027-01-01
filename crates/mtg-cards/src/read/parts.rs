@@ -43,6 +43,15 @@ pub(super) fn mana(ctx: &Ctx, produce: &Produce) -> String {
                 .collect::<Vec<_>>()
                 .join(" or ")
         ),
+        Produce::ProducedBy {
+            among,
+            count,
+            colorless,
+        } => format!(
+            "{count} mana of any {} that {} could produce",
+            if *colorless { "type" } else { "color" },
+            phrase::a_selector(ctx, among)
+        ),
         other => generic::node(ctx, other),
     }
 }
@@ -362,6 +371,13 @@ fn prohibited_else(ctx: &Ctx, action: &Prohibited) -> Option<String> {
 
 /// "players can't cast instant spells": a prohibition, in the words of its fields where it has none of its own.
 fn cant(ctx: &Ctx, rule: &GameRule, who: &Ref, action: &Prohibited) -> String {
+    if let Prohibited::SkipStep(step) = action {
+        return format!(
+            "{} the {} step",
+            phrase::verb(ctx, who, "skip", ""),
+            generic::node(ctx, step)
+        );
+    }
     let does = prohibited(ctx, action).or_else(|| {
         let json = serde_json::to_value(action).ok()?;
         json.as_str().map(generic::words)

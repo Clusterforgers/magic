@@ -16,4 +16,8 @@ apart?: Array<number>,
 /**
  * What they are for, in the card's words ("Destroy target enchantment"); left out where the card has none.
  */
-question?: string, };
+question?: string, 
+/**
+ * Their clause of the asking rules text, as `AskingView::clause` has it.
+ */
+clause?: [number, number], };
