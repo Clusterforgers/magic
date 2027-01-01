@@ -92,6 +92,10 @@ mod clread27_returned;
 mod clread5_enters_as;
 mod cls3_after_choice;
 mod cls3_choice_or_mode;
+mod clw1_rounded;
+mod clw1_small;
+mod clw1_types;
+mod clw1_votes;
 mod clw_choose;
 mod clw_clauses;
 mod clw_compose;
@@ -734,6 +738,7 @@ pub use chance::{add_row as add_die_row, die_row, ends_in_roll, row_texts as die
 pub use chapters::block as chapter_block;
 pub use class::block as class_block;
 pub(crate) use clread14_stands_for::clread14_alone;
+pub(crate) use clw1_types::of_each_type as clw1_of_each_type;
 pub use clx_toward::{Reach as ClxReach, clx_says, clx_walk};
 pub use costs::{text as render_cost, text_from as render_cost_from};
 pub use cza_pairs::{cza_calls_itself_that, cza_pair_says};

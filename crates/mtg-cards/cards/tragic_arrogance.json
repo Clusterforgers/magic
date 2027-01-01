@@ -56,55 +56,15 @@
                     {
                       "Bind": {
                         "what": {
-                          "Each": [
-                            {
-                              "AnyOf": [
-                                { "Is": { "Bound": "card3" } },
-                                { "Is": { "Bound": "card4" } },
-                                { "Is": { "Bound": "card5" } },
-                                { "Is": { "Bound": "card6" } }
-                              ]
-                            },
-                            {
-                              "AnyOf": [
-                                { "In": "Battlefield" },
-                                { "In": "Hand" },
-                                { "In": "Library" },
-                                { "In": "Graveyard" },
-                                { "In": "Exile" },
-                                { "In": "Stack" }
-                              ]
-                            }
+                          "Union": [
+                            { "Bound": "card3" },
+                            { "Bound": "card4" },
+                            { "Bound": "card5" },
+                            { "Bound": "card6" }
                           ]
                         },
                         "as": "picks7",
                         "adds": true
-                      }
-                    },
-                    {
-                      "Reveal": {
-                        "what": {
-                          "Each": [
-                            {
-                              "AnyOf": [
-                                { "Is": { "Bound": "card3" } },
-                                { "Is": { "Bound": "card4" } },
-                                { "Is": { "Bound": "card5" } },
-                                { "Is": { "Bound": "card6" } }
-                              ]
-                            },
-                            {
-                              "AnyOf": [
-                                { "In": "Battlefield" },
-                                { "In": "Hand" },
-                                { "In": "Library" },
-                                { "In": "Graveyard" },
-                                { "In": "Exile" },
-                                { "In": "Stack" }
-                              ]
-                            }
-                          ]
-                        }
                       }
                     }
                   ]

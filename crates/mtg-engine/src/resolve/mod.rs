@@ -158,6 +158,9 @@ pub struct Shown {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Resolving {
     pub(crate) object: ObjectId,
+    /// Who controlled the spell as it began to resolve, who still controls its effects once it has moved itself to a
+    /// zone where it is its owner's card.
+    pub(crate) clw_controller: Option<PlayerId>,
     pub(crate) position: Vec<usize>,
     pub(crate) bindings: Bindings,
     pub(crate) snapshots: Vec<Snapshot>,
@@ -212,6 +215,7 @@ impl Resolving {
     pub(crate) fn begin(object: ObjectId) -> Self {
         Resolving {
             object,
+            clw_controller: None,
             position: START.to_vec(),
             bindings: Bindings::new(),
             snapshots: Vec::new(),
@@ -248,6 +252,13 @@ impl Resolving {
     /// The spell or ability.
     pub const fn object(&self) -> ObjectId {
         self.object
+    }
+
+    /// The player who controls what `object`, the spell or ability, does.
+    pub(crate) fn controlled_by(&self, object: &GameObject) -> PlayerId {
+        self.clw_controller
+            .filter(|_| object.zone() != Zone::Stack)
+            .unwrap_or_else(|| object.controller())
     }
 
     /// The path of the effect that runs next: indices into the effect tree.
@@ -566,7 +577,7 @@ fn scope_of<'a>(
         .map_or(0, |ordinal| targets_before(rules, chosen, ordinal));
     Scope {
         state,
-        controller: object.controller(),
+        controller: resolving.controlled_by(object),
         source: ability.map_or_else(|| object.reference(), AbilityObject::source),
         choices: object.choices(),
         specs: announced_specs(rules, chosen),

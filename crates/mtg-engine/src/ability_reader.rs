@@ -1246,6 +1246,15 @@ pub(crate) fn cle_reads_after_leaving(object: &GameObject) -> bool {
     })
 }
 
+/// Whether `copy` has every ability written on `card`, as a copy with exceptions has those of what it copied.
+pub(crate) fn clw_has_all_of(copy: &CardDefinition, card: &CardDefinition) -> bool {
+    let mana = card
+        .abilities
+        .iter()
+        .all(|has| copy.abilities.contains(has));
+    mana && card.rules.iter().all(|rule| copy.rules.contains(rule))
+}
+
 #[cfg(test)]
 mod tests {
     //! Goal: an object has the abilities printed on its card, in the order of its rules, each under the address that names it, wherever it is (battlefield, hand, stack, graveyard) and whether it is a card or a token; an address resolves to the very ability it was read with and to nothing when the object is not in the game, is an ability on the stack or has no such ability; and no module other than this one reads the rules of a card, or other than `characteristics` its plain mana abilities, directly.

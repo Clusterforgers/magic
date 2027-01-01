@@ -57,6 +57,9 @@ fn price_of<'a>(ctx: &'a Ctx<'_>, choices: &Choices) -> Option<Cow<'a, Price>> {
 }
 
 pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
+    if let Some(next) = super::clw_through::run(ctx, work) {
+        return Some(next);
+    }
     if let Some(next) = super::r110_cast_choice::r110_run(ctx, work) {
         return Some(next);
     }

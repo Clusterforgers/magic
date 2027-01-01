@@ -3763,15 +3763,43 @@ fn mp5_done_elsewhere(rules: &Ability) -> bool {
     mana_trigger(rules).is_some() || crate::cle_resolution_riders::cle_done_by_the_spell(rules)
 }
 
-/// What `happened` causes for a trigger of `scope`'s source in `zone`: the card's own arrival in a graveyard is judged
-/// there and nowhere else (CR 603.6c).
-fn rul5_causes(
+/// Whether the token `object` is put into a graveyard: it is there until the next state-based actions (CR 111.7), so an
+/// ability of its own arrival triggers for its owner, though the game keeps no token in a graveyard to look at.
+fn clw_token_arrives(
     (when, from): (&TriggerPattern, ZoneKind),
+    zone: ZoneKind,
+    object: &GameObject,
+    happened: &Happened,
+) -> bool {
+    object.is_token()
+        && zone.is_battlefield()
+        && rul5_own_arrival(when, from)
+        && matches!(happened, Happened::Moved { object: moved, to: Zone::Graveyard(_), .. }
+            if *moved == object.id())
+}
+
+/// The events of a trigger of `rules` that function in `zone` (CR 113.6j): "When you cast this spell and whenever it
+/// attacks" on the stack for its cast, on the battlefield for its attacks.
+fn clw_works_in<'a>(
+    rules: &Ability,
+    (when, from, token): (&'a TriggerPattern, ZoneKind, bool),
+    zone: ZoneKind,
+) -> Option<std::borrow::Cow<'a, TriggerPattern>> {
+    if token || crate::l292_haunt::works_here_too(rules, zone) {
+        return Some(std::borrow::Cow::Borrowed(when));
+    }
+    crate::r1136j_zones::r1136j_working(when, from, zone)
+}
+
+/// What `happened` causes for a trigger of `scope`'s source in `zone`: the card's own arrival in a graveyard is judged
+/// there and nowhere else (CR 603.6c), but a token's (`clw_token_arrives`).
+fn rul5_causes(
+    (when, from, token): (&TriggerPattern, ZoneKind, bool),
     happened: &Happened,
     scope: &Scope<'_>,
     zone: ZoneKind,
 ) -> Vec<Cause> {
-    if !rul5_own_arrival(when, from) {
+    if token || !rul5_own_arrival(when, from) {
         return causes(when, happened, scope);
     }
     match happened {
@@ -3815,15 +3843,10 @@ fn object_triggers(
         if mp5_done_elsewhere(&rules) {
             continue;
         }
-        // Only the events that function in this zone trigger here (CR 113.6j): "When you cast this spell and whenever
-        // it attacks" on the stack for its cast, on the battlefield for its attacks.
-        let when = if crate::l292_haunt::works_here_too(&rules, zone) {
-            std::borrow::Cow::Borrowed(when)
-        } else {
-            let Some(working) = crate::r1136j_zones::r1136j_working(when, *from, zone) else {
-                continue;
-            };
-            working
+        let there = clw_token_arrives((when, *from), zone, object, happened);
+        let controller = if there { object.owner() } else { controller };
+        let Some(when) = clw_works_in(&rules, (when, *from, there), zone) else {
+            continue;
         };
         let Some(when) = arrivals::kept(when, zone, source.id, &used.arrived) else {
             continue;
@@ -3831,7 +3854,7 @@ fn object_triggers(
         let when = &*when;
         let mut scope = Scope::announcing(state, controller, source).with_caused(used.caused);
         scope.granter_player = crate::abilities::effect_controller(state, address.source);
-        let causes = rul5_causes((when, *from), happened, &scope, zone);
+        let causes = rul5_causes((when, *from, there), happened, &scope, zone);
         let causes = super::team_steps::for_each_player(causes, (when, &rules), &scope);
         let condition = intervening_if.as_ref();
         for cause in super::mp5_last_counter::one_for_the_last(causes, when, condition) {

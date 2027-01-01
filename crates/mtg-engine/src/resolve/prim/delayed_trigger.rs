@@ -209,7 +209,7 @@ fn created(cx: &Cx<'_>, effect: &Effect) -> Result<DelayedCreated, ResolveError>
     } else {
         bindings.retain(|(name, _)| !name.starts_with(crate::resolve::W7D_LEGAL));
     }
-    let when = name_targets(cx, when, &mut bindings)?;
+    let when = name_targets(cx, &super::clw_named_object::of(when), &mut bindings)?;
     // Its "if" names the targets of this resolution as they are now, as its event does.
     let intervening_if = intervening_if
         .as_ref()

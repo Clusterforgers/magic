@@ -102,7 +102,7 @@ fn used_permission(
     pre: &GameState,
     player: PlayerId,
     object: ObjectId,
-    kind: PlayedAs,
+    kind: (PlayedAs, Option<u8>),
 ) -> Option<Happened> {
     let from = pre.object(object)?.zone();
     let (source, _) = crate::rules::c11b_once_source(pre, player, object, from, kind)?;
@@ -274,7 +274,7 @@ pub(super) fn did_happened(
                 pre,
                 *player,
                 *object,
-                PlayedAs::Land(*face),
+                (PlayedAs::Land(*face), None),
             ));
         }
         Event::SpellCast {
@@ -285,7 +285,7 @@ pub(super) fn did_happened(
             pre,
             *player,
             *object,
-            PlayedAs::cast(choices),
+            (PlayedAs::cast(choices), choices.through()),
         )),
         // What enters with its back face up (night, "return it transformed") does not transform (CR 701.27a).
         Event::Transformed { object, .. } if stayed(pre, post, *object) => {

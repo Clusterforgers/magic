@@ -1,0 +1,281 @@
+# Cards that share the cause of a fault another card showed.
+
+=== Hanabi Blast: taken over it goes to its owner's hand, and who controls it discards
+players 2
+bf 0 Mountain*3
+bf 1 Island*6
+hand 0 Hanabi Blast
+hand 1 Aethersnatch; Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Hanabi Blast > p1
+pass
+cast Aethersnatch > Hanabi Blast
+settle
+n
+settle
+zone hand 0 Hanabi Blast
+zone hand 1 -
+life 1 18
+
+=== Time Spiral: taken over its new controller untaps the lands
+players 2
+bf 0 Island*6
+bf 1 Island*2; Plains; Swamp; Mountain; Forest
+hand 0 Time Spiral
+hand 1 Aethersnatch
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Time Spiral
+pass
+cast Aethersnatch > Time Spiral
+settle
+ask choose-cards 1
+cards Plains; Swamp; Mountain; Forest
+settle
+taps 0 6
+taps 1 2
+zone exile Time Spiral
+
+=== Kozilek, Butcher of Truth: a token copy that the legend rule takes shuffles the graveyard as well
+players 2
+bf 0 Kozilek, Butcher of Truth; Island*3
+gy 0 Shock; Hill Giant
+hand 0 Cackling Counterpart
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Cackling Counterpart > Kozilek, Butcher of Truth
+settle
+cards Kozilek, Butcher of Truth~1
+settle
+size gy 0 0
+size lib 0 15
+
+=== Vigor: a token copy that dies shuffles nothing, for the token is gone
+players 2
+bf 0 Vigor; Island*3; Swamp*3
+gy 0 Shock
+hand 0 Cackling Counterpart; Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Cackling Counterpart > Vigor
+settle
+cast Murder > Vigor~2
+settle
+count 0 Vigor 1
+size gy 0 3
+size lib 0 12
+
+=== Rinoa, Angel Wing: of two attackers that died the one still in the graveyard is offered
+players 2
+bf 0 Rinoa, Angel Wing; Grizzly Bears; Viscera Seer
+bf 1 Scavenging Ooze !p3; Forest*2; Mountain*4
+hand 1 Sulfurous Blast
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until Att
+attack Grizzly Bears>1; Viscera Seer>1
+resolve
+pass
+cast Sulfurous Blast
+resolve
+pass
+act Scavenging Ooze > gy:Grizzly Bears
+settle
+y
+settle
+count 0 Grizzly Bears 0
+count 0 Viscera Seer 1
+on Viscera Seer flying 1
+
+=== Peema Outrider: under Solemnity it makes its Servo
+players 2
+bf 0 Solemnity; Forest*4
+hand 0 Peema Outrider
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Peema Outrider
+settle
+count 0 Servo 1
+
+=== Angel of Invention: under Solemnity it makes two Servos
+players 2
+bf 0 Solemnity; Plains*5
+hand 0 Angel of Invention
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Angel of Invention
+settle
+count 0 Servo 2
+pt Servo 2/2
+
+=== Cayth, Famed Mechanist: the fabricate it gives makes a Servo under Solemnity
+players 2
+bf 0 Solemnity; Cayth, Famed Mechanist; Forest*2
+hand 0 Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Grizzly Bears
+settle
+count 0 Servo 1
+
+=== Bioshift: under Solemnity every counter stays
+players 2
+bf 0 Solemnity; Forest; Grizzly Bears !p3; Hill Giant
+hand 0 Bioshift
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Bioshift > Grizzly Bears | Hill Giant
+settle
+on Grizzly Bears +1/+1 3
+on Hill Giant +1/+1 0
+
+=== Fate Transfer: under Solemnity every counter stays
+players 2
+bf 0 Solemnity; Island*2; Grizzly Bears !p3; Hill Giant
+hand 0 Fate Transfer
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Fate Transfer > Grizzly Bears | Hill Giant
+settle
+on Grizzly Bears +1/+1 3
+on Hill Giant +1/+1 0
+
+=== Afiya Grove: under Solemnity it keeps its counters and stays
+players 2
+bf 0 Solemnity; Afiya Grove !p3; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 3.Upkeep
+target Grizzly Bears
+settle
+on Afiya Grove +1/+1 3
+on Grizzly Bears +1/+1 0
+
+=== Combine Guildmage: under Solemnity the counter stays
+players 2
+bf 0 Solemnity; Combine Guildmage !p2; Island*2; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Combine Guildmage#1 > Combine Guildmage | Grizzly Bears
+settle
+on Combine Guildmage +1/+1 2
+on Grizzly Bears +1/+1 0
+
+=== Spike Cannibal: under Solemnity it takes no counter from anyone and dies
+players 2
+bf 0 Solemnity; Swamp*3; Grizzly Bears !p3
+hand 0 Spike Cannibal
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Spike Cannibal
+settle
+on Grizzly Bears +1/+1 3
+zone gy 0 Spike Cannibal
+
+=== Gatewatch Beacon: a planeswalker gets its loyalty counter under Solemnity
+players 2
+bf 0 Solemnity; Gatewatch Beacon !l3; Mountain*4
+hand 0 Chandra, Torch of Defiance
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Chandra, Torch of Defiance
+settle
+y
+settle
+on Chandra, Torch of Defiance loyalty 5
+on Gatewatch Beacon loyalty 2
+
+=== Kefnet's Monument: a blue creature cast face down is colorless and costs three
+players 2
+bf 0 Kefnet's Monument; Plains*3; Island*3; Swamp*3; Mountain*3; Forest*3
+hand 0 Brine Elemental
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Brine Elemental
+opt 1
+settle
+taps 0 3
+
+=== Rhonas's Monument: a green creature cast face down is colorless and costs three
+players 2
+bf 0 Rhonas's Monument; Plains*3; Island*3; Swamp*3; Mountain*3; Forest*3
+hand 0 Broodhatch Nantuko
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Broodhatch Nantuko
+opt 1
+settle
+taps 0 3
+
+=== High Seas: a red creature cast face down is colorless and costs no more
+players 2
+bf 0 High Seas; Plains*3; Island*3; Swamp*3; Mountain*3; Forest*3
+hand 0 Skirk Marauder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Skirk Marauder
+opt 1
+settle
+taps 0 3
+
+=== Serah Farron: a legendary creature cast face down has no supertype and costs three
+players 2
+bf 0 Serah Farron // Crystallized Serah; Plains*3; Island*3; Swamp*3; Mountain*3; Forest*3
+hand 0 Aveline de Grandpré
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Aveline de Grandpré
+opt 1
+settle
+taps 0 3
+
+=== Herald's Horn: a creature of the chosen type cast face down has no type and costs three
+players 2
+bf 0 Plains*3; Island*3; Swamp*3; Mountain*3; Forest*3; Wastes*3
+hand 0 Herald's Horn; Quicksilver Dragon
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Herald's Horn
+settle
+opt Dragon
+settle
+cast Quicksilver Dragon
+opt 1
+settle
+taps 0 6
+
+=== Urza's Incubator: a creature of the chosen type cast face down has no type and costs three
+players 2
+bf 0 Plains*3; Island*3; Swamp*3; Mountain*3; Forest*3; Wastes*3
+hand 0 Urza's Incubator; Imperial Hellkite
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Urza's Incubator
+settle
+opt Dragon
+settle
+cast Imperial Hellkite
+opt 1
+settle
+taps 0 6

@@ -241,6 +241,7 @@ bf 0 Muldrotha, the Gravetide
 gy 0 Memnite; Ornithopter; Bone Saw; Phyrexian Walker
 do
 cast gy:Memnite
+opt 0
 settle
 cast gy:Ornithopter
 settle

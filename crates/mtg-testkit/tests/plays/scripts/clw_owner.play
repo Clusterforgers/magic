@@ -1,0 +1,1836 @@
+# Cards somebody else owns or controls: proven cards, each played with something in the way.
+
+=== Path to Exile: the one who controls a stolen creature searches, not its owner
+players 2
+bf 0 Plains; Grizzly Bears
+bf 1 Mind Control !a0.1
+hand 0 Path to Exile
+lib 0 Plains*5
+lib 1 Forest; Swamp*5
+do
+count 1 Grizzly Bears 1
+cast Path to Exile > Grizzly Bears
+settle
+ask yes-no 1
+y
+cards Swamp
+settle
+count 1 Swamp 1
+tapped Swamp
+count 0 Plains 1
+zone exile Grizzly Bears
+zone gy 1 Mind Control
+
+=== An Offer You Can't Refuse: the one who took the spell over has the Treasures, its owner the card
+players 2
+bf 0 Island*4
+bf 1 Island*6
+hand 0 Divination; An Offer You Can't Refuse
+hand 1 Aethersnatch
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Divination
+pass
+cast Aethersnatch > Divination
+resolve
+cast An Offer You Can't Refuse > Divination
+settle
+count 1 Treasure 2
+count 0 Treasure 0
+zone gy 0 An Offer You Can't Refuse; Divination
+size hand 1 0
+
+=== An Offer You Can't Refuse: a spell that cannot be countered gives its controller the Treasures, doubled by Doubling Season
+players 2
+bf 0 Plains*3; Island; Doubling Season
+bf 1 Island; Grizzly Bears
+hand 0 Supreme Verdict
+hand 1 An Offer You Can't Refuse
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Supreme Verdict
+pass
+cast An Offer You Can't Refuse > Supreme Verdict
+settle
+count 0 Treasure 4
+count 1 Grizzly Bears 0
+
+=== Swan Song: a spell that cannot be countered stays and its controller has the Bird
+players 2
+bf 0 Plains*3; Island*2; Anointed Procession
+bf 1 Island; Grizzly Bears
+hand 0 Supreme Verdict
+hand 1 Swan Song
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Supreme Verdict
+pass
+cast Swan Song > Supreme Verdict
+settle
+count 1 Grizzly Bears 0
+count 0 Bird 0
+count 1 Bird 0
+
+=== Swan Song: a copy is the spell of the one who copied it
+players 2
+bf 0 Mountain; Island
+bf 1 Mountain*2
+hand 0 Shock; Swan Song
+hand 1 Reverberate
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > p1
+pass
+cast Reverberate > Shock
+resolve
+n
+cast Swan Song > stack:Shock~2
+settle
+count 1 Bird 1
+life 1 18
+
+=== Otawara, Soaring City: a borrowed legend makes it cheaper and goes to its owner's hand
+players 2
+bf 0 Island*3; Mind Control !a1.0
+bf 1 Kodama of the East Tree
+hand 0 Otawara, Soaring City
+lib 0 Forest*12
+lib 1 Forest*12
+do
+count 0 Kodama of the East Tree 1
+act hand:Otawara, Soaring City > Kodama of the East Tree
+settle
+zone hand 1 Kodama of the East Tree
+size hand 0 0
+taps 0 3
+zone gy 0 Otawara, Soaring City; Mind Control
+
+=== Sink into Stupor: a spell taken over by an opponent comes back to its owner
+players 2
+bf 0 Island*6
+bf 1 Island*6
+hand 0 Divination; Sink into Stupor // Soporific Springs
+hand 1 Aethersnatch
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Divination
+pass
+cast Aethersnatch > Divination
+resolve
+cast Sink into Stupor > Divination
+settle
+zone hand 0 Divination
+size hand 1 0
+stack 0
+
+=== Malakir Rebirth: a borrowed creature that is sacrificed returns tapped to its owner
+players 2
+bf 0 Mountain*3; Swamp; Viscera Seer
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Malakir Rebirth // Malakir Mire
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Malakir Rebirth > Grizzly Bears
+settle
+life 0 18
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+count 0 Grizzly Bears 0
+count 1 Grizzly Bears 1
+tapped Grizzly Bears
+
+=== Malakir Rebirth: with its target gone no life is lost
+players 2
+bf 0 Swamp; Viscera Seer; Grizzly Bears
+hand 0 Malakir Rebirth // Malakir Mire
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Malakir Rebirth > Grizzly Bears
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+life 0 20
+count 0 Grizzly Bears 0
+
+=== Aetherize: a borrowed attacker goes to its owner's hand and a token is gone
+players 2
+at 2 1 Main1
+bf 0 Grizzly Bears; Island*4
+bf 1 Mountain*5; Hill Giant; Elvish Mystic
+hand 0 Aetherize
+hand 1 Act of Treason; Dragon Fodder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Act of Treason > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>0; Hill Giant>0
+pass
+cast Aetherize
+settle
+zone hand 0 Grizzly Bears
+zone hand 1 Hill Giant; Dragon Fodder
+count 1 Elvish Mystic 1
+until 3.Main1
+life 0 20
+
+=== Rakdos Charm: a stolen creature hurts the one who has it, infect gives poison and a lifelinker heals in the same moment
+players 2
+life 1 2
+bf 0 Swamp; Mountain; Grizzly Bears
+bf 1 Mind Control !a0.2; Glistener Elf; Ajani's Pridemate; Child of Night
+hand 0 Rakdos Charm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+count 1 Grizzly Bears 1
+cast Rakdos Charm
+mode 2
+settle
+life 0 20
+counters 1 poison 1
+life 1 0
+over 0
+
+=== Dimir Aqueduct: a stolen land goes back to the hand of its owner
+players 2
+bf 0 Annex !a1.0
+bf 1 Darksteel Citadel
+hand 0 Dimir Aqueduct
+lib 0 Forest*12
+lib 1 Forest*12
+do
+land Dimir Aqueduct
+settle
+cards Darksteel Citadel
+settle
+zone hand 1 Darksteel Citadel
+size hand 0 0
+count 0 Dimir Aqueduct 1
+zone gy 0 Annex
+
+=== Ephemerate: a borrowed creature returns to its owner, and the rebound takes one of the caster's own
+players 2
+bf 0 Mountain*3; Plains; Hill Giant !p1
+bf 1 Grizzly Bears !p1
+hand 0 Act of Treason; Ephemerate
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Ephemerate > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+on Grizzly Bears +1/+1 0
+zone exile Ephemerate
+until 3.Upkeep
+settle
+y
+target Hill Giant
+settle
+on Hill Giant +1/+1 0
+zone gy 0 Act of Treason; Ephemerate
+
+=== Ephemerate: with its target sacrificed it goes to the graveyard and does not rebound
+players 2
+bf 0 Plains; Viscera Seer; Grizzly Bears
+hand 0 Ephemerate
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Ephemerate > Grizzly Bears
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+zone gy 0 Grizzly Bears; Ephemerate
+until 3.Main1
+zone exile -
+
+=== Rise of the Dark Realms: what comes from another graveyard leaves with its owner, and a Clone sees nobody of those beside it
+players 3
+bf 0 Swamp*9
+gy 0 Clone; Shock
+gy 1 Hill Giant; Forest
+gy 2 Grizzly Bears; Darksteel Colossus
+hand 0 Rise of the Dark Realms
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Rise of the Dark Realms
+settle
+count 0 Hill Giant 1
+count 0 Grizzly Bears 1
+count 0 Darksteel Colossus 1
+count 0 Clone 0
+zone gy 0 Rise of the Dark Realms; Clone; Shock
+zone gy 1 Forest
+concede 2
+count 0 Grizzly Bears 0
+count 0 Hill Giant 1
+
+=== Boros Garrison: destroyed in response, it still takes another land to the hand
+players 2
+bf 0 Plains
+bf 1 Forest*3
+hand 0 Boros Garrison
+hand 1 Beast Within
+lib 0 Forest*12
+lib 1 Forest*12
+do
+land Boros Garrison
+pass
+cast Beast Within > Boros Garrison
+settle
+zone hand 0 Plains
+count 0 Beast 1
+zone gy 0 Boros Garrison
+
+=== Displacer Kitten: Mind Control exiled and returned takes another creature
+players 2
+bf 0 Displacer Kitten; Mind Control !a1.0; Forest
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Fog
+lib 0 Forest*12
+lib 1 Forest*12
+do
+count 0 Grizzly Bears 1
+cast Fog
+target Mind Control
+settle
+cards Hill Giant
+settle
+count 1 Grizzly Bears 1
+count 0 Hill Giant 1
+
+=== Displacer Kitten: a stolen permanent returns to its owner
+players 2
+bf 0 Displacer Kitten; Mind Control !a1.0; Forest
+bf 1 Grizzly Bears
+hand 0 Fog
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Fog
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+count 0 Grizzly Bears 0
+zone gy 0 Fog; Mind Control
+
+=== Selesnya Sanctuary: under Blood Moon it is a Mountain that enters untapped and takes nothing back
+players 2
+bf 0 Forest; Blood Moon
+hand 0 Selesnya Sanctuary
+lib 0 Forest*12
+lib 1 Forest*12
+do
+land Selesnya Sanctuary
+settle
+untapped Selesnya Sanctuary
+size hand 0 0
+count 0 Forest 1
+is Selesnya Sanctuary Mountain
+
+=== Into the Flood Maw: the Fish goes to the one promised, the permanent to its owner
+players 3
+bf 0 Island
+bf 1 Confiscate !a2.0
+bf 2 Howling Mine
+hand 0 Into the Flood Maw
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+count 1 Howling Mine 1
+cast Into the Flood Maw
+costs 65538
+target Howling Mine
+settle
+count 2 Fish 1
+count 1 Fish 0
+zone hand 2 Howling Mine
+size hand 1 0
+zone gy 1 Confiscate
+
+=== Narset's Reversal: with Twinning Staff there are two copies, and a spell cast with flashback is exiled instead of returned
+players 2
+at 2 1 Main1
+bf 0 Twinning Staff; Island*2
+bf 1 Mountain*5
+gy 1 Firebolt
+hand 0 Narset's Reversal
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Firebolt > p0
+pass
+cast Narset's Reversal > Firebolt
+resolve
+y
+target p1
+settle
+y
+target p1
+settle
+life 1 16
+life 0 20
+zone hand 1 -
+zone exile Firebolt
+zone gy 0 Narset's Reversal
+
+=== Narset's Reversal: a spell an opponent took over is copied and goes back to its owner
+players 2
+bf 0 Island*6
+bf 1 Island*6
+hand 0 Divination; Narset's Reversal
+hand 1 Aethersnatch
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Divination
+pass
+cast Aethersnatch > Divination
+resolve
+cast Narset's Reversal > Divination
+settle
+size hand 0 3
+size hand 1 0
+stack 0
+
+=== Raise the Palisade: a changeling is of every type, a stolen creature goes to its owner, and a Mutavault that is no creature stays
+players 2
+bf 0 Island*5; Mutavault; Mind Control !a1.0; Woodland Changeling
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Raise the Palisade
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Palisade
+settle
+opt Label("Bear")
+settle
+count 1 Grizzly Bears 1
+count 0 Woodland Changeling 1
+count 0 Mutavault 1
+zone hand 1 Hill Giant
+zone gy 0 Mind Control; Raise the Palisade
+
+=== Approach of the Second Sun: taken over by an opponent it gives them the life and goes into the owner's library
+players 2
+bf 0 Plains*7
+bf 1 Island*6
+hand 0 Approach of the Second Sun
+hand 1 Aethersnatch
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Approach of the Second Sun
+pass
+cast Aethersnatch > Approach of the Second Sun
+settle
+life 0 20
+life 1 27
+size lib 0 13
+size lib 1 12
+
+=== Approach of the Second Sun: the first one countered counts, a copy does not
+players 2
+at 2 1 End
+bf 0 Plains*14
+bf 1 Island*2; Mountain*2
+hand 0 Approach of the Second Sun*2
+hand 1 Counterspell; Reverberate
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 3.Main1
+cast Approach of the Second Sun
+pass
+cast Reverberate > Approach of the Second Sun
+settle
+life 1 27
+life 0 27
+over -
+size lib 0 12
+cast Approach of the Second Sun
+settle
+over 0
+
+=== Strix Serenade: a creature spell that cannot be countered comes in, and its controller has the Bird, twice with Parallel Lives
+players 2
+at 2 1 Main1
+bf 0 Island
+bf 1 Forest; Plains*2; Parallel Lives
+hand 0 Strix Serenade
+hand 1 Loxodon Smiter
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Loxodon Smiter
+pass
+cast Strix Serenade > Loxodon Smiter
+settle
+count 1 Loxodon Smiter 1
+count 1 Bird 2
+count 0 Bird 0
+
+=== Strix Serenade: the controller of a creature spell that changed hands has the Bird
+players 2
+bf 0 Forest*2; Island
+bf 1 Island*6
+hand 0 Grizzly Bears; Strix Serenade
+hand 1 Aethersnatch
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Grizzly Bears
+pass
+cast Aethersnatch > Grizzly Bears
+resolve
+cast Strix Serenade > Grizzly Bears
+settle
+count 1 Bird 1
+count 0 Bird 0
+zone gy 0 Grizzly Bears; Strix Serenade
+
+=== Nezahal, Primal Tide: a borrowed one that is exiled returns to its owner at the next end step
+players 2
+bf 0 Mountain*3
+bf 1 Nezahal, Primal Tide
+hand 0 Act of Treason; Shock*3
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Act of Treason > Nezahal, Primal Tide
+settle
+size hand 1 1
+act Nezahal, Primal Tide
+settle
+zone exile Nezahal, Primal Tide
+until End
+settle
+count 1 Nezahal, Primal Tide 1
+count 0 Nezahal, Primal Tide 0
+tapped Nezahal, Primal Tide
+
+=== Nezahal, Primal Tide: a copy of a spell is not cast, and Rest in Peace pays as well
+players 2
+bf 0 Mountain*3
+bf 1 Nezahal, Primal Tide; Rest in Peace
+hand 0 Shock; Reverberate
+hand 1 Forest*2
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > p1
+cast Reverberate > Shock
+settle
+n
+settle
+size hand 1 4
+pass
+act Nezahal, Primal Tide
+cards Forest*3
+settle
+size hand 1 1
+size exile 6
+
+=== Spymaster's Vault: a token and a borrowed creature died, which is two cards drawn and two counters
+players 2
+bf 0 Spymaster's Vault; Swamp; Mountain*5; Swamp; Viscera Seer
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Dragon Fodder; Hill Giant; Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Dragon Fodder
+settle
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+act Viscera Seer
+cards Goblin
+settle
+scry -
+settle
+act Spymaster's Vault > Goblin
+settle
+cards Hill Giant; Shock
+settle
+pt Goblin 3/3
+size hand 0 2
+
+=== Spymaster's Vault: a target sacrificed in response connives nothing
+players 2
+bf 0 Spymaster's Vault; Swamp; Viscera Seer; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Spymaster's Vault > Grizzly Bears
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+size hand 0 0
+size lib 0 12
+stack 0
+
+=== Ulamog, the Infinite Gyre: a borrowed one goes to its owner's graveyard, and the owner shuffles
+players 2
+bf 0 Mountain*3; Viscera Seer
+bf 1 Ulamog, the Infinite Gyre
+gy 0 Shock
+gy 1 Hill Giant; Forest
+hand 0 Act of Treason
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Act of Treason > Ulamog, the Infinite Gyre
+settle
+act Viscera Seer
+cards Ulamog, the Infinite Gyre
+settle
+scry -
+settle
+zone gy 1 -
+size lib 1 15
+zone gy 0 Act of Treason; Shock
+size lib 0 12
+
+=== Ulamog, the Infinite Gyre: a token copy that the legend rule takes shuffles the graveyard as well
+players 2
+bf 0 Ulamog, the Infinite Gyre; Viscera Seer; Island*3
+gy 0 Shock; Hill Giant
+hand 0 Cackling Counterpart
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Cackling Counterpart > Ulamog, the Infinite Gyre
+settle
+cards Ulamog, the Infinite Gyre~1
+settle
+size gy 0 0
+size lib 0 15
+count 0 Ulamog, the Infinite Gyre 1
+
+=== Feign Death: the creature returns to its owner, whose Hardened Scales adds to the counter
+players 2
+bf 0 Mountain*3; Swamp; Viscera Seer; Branching Evolution
+bf 1 Grizzly Bears; Hardened Scales
+hand 0 Act of Treason; Feign Death
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Feign Death > Grizzly Bears
+settle
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+count 1 Grizzly Bears 1
+on Grizzly Bears +1/+1 2
+tapped Grizzly Bears
+
+=== Feign Death: under Solemnity it returns without the counter, a token not at all
+players 2
+bf 0 Swamp*2; Mountain*2; Swamp; Viscera Seer; Solemnity; Grizzly Bears
+hand 0 Feign Death*2; Dragon Fodder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Dragon Fodder
+settle
+cast Feign Death > Goblin
+settle
+cast Feign Death > Grizzly Bears
+settle
+act Viscera Seer
+cards Goblin
+settle
+scry -
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+count 0 Goblin 1
+pt Grizzly Bears 2/2
+tapped Grizzly Bears
+
+=== Wave Goodbye: a stolen creature goes to its owner, one with a +1/+1 counter stays and so does its Aura
+players 2
+bf 0 Island*4; Mind Control !a1.0; Confiscate !a1.1; Mutavault
+bf 1 Grizzly Bears; Hill Giant !p1; Ornithopter !m1
+hand 0 Wave Goodbye
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Mutavault
+settle
+cast Wave Goodbye
+settle
+zone hand 1 Grizzly Bears; Ornithopter
+count 0 Hill Giant 1
+zone hand 0 Mutavault
+zone gy 0 Mind Control; Wave Goodbye
+
+=== Stubborn Denial: the one who took a spell over is asked to pay, not its owner
+players 2
+bf 0 Island*5
+bf 1 Island*7
+hand 0 Divination; Stubborn Denial
+hand 1 Aethersnatch
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Divination
+pass
+cast Aethersnatch > Divination
+resolve
+cast Stubborn Denial > Divination
+settle
+ask yes-no 1
+y
+settle
+size hand 1 2
+size hand 0 0
+
+=== Stubborn Denial: a borrowed creature makes it ferocious, one lost before it resolves does not
+players 2
+at 2 1 Main1
+bf 0 Island*2; Viscera Seer; Hill Giant !p1
+bf 1 Forest*2; Mountain*2; Plains
+hand 0 Stubborn Denial*2
+hand 1 Fog*2; Swords to Plowshares
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Fog
+pass
+cast Stubborn Denial > Fog
+pass
+cast Swords to Plowshares > Hill Giant
+settle
+ask yes-no 1
+n
+settle
+count 0 Hill Giant 0
+zone gy 1 Fog; Swords to Plowshares
+
+=== Tergrid, God of Fright: a stolen permanent that is sacrificed goes to another graveyard and is taken from there
+players 2
+bf 0 Tergrid, God of Fright // Tergrid's Lantern; Grizzly Bears; Swamp*2
+bf 1 Mind Control !a0.1
+hand 0 Diabolic Edict
+lib 0 Forest*12
+lib 1 Forest*12
+do
+count 1 Grizzly Bears 1
+cast Diabolic Edict > p1
+settle
+y
+settle
+count 0 Grizzly Bears 1
+zone gy 0 Diabolic Edict
+zone gy 1 Mind Control
+
+=== Tergrid, God of Fright: a card discarded into exile is not in a graveyard, neither is a token one
+players 2
+bf 0 Tergrid, God of Fright // Tergrid's Lantern; Rest in Peace; Swamp*5
+bf 1 Mountain*2
+hand 0 Mind Rot
+hand 1 Hill Giant; Mountain
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Mind Rot > p1
+settle
+count 0 Hill Giant 0
+count 0 Mountain 0
+zone exile Hill Giant; Mountain; Mind Rot
+ask priority 0
+
+=== Run Away Together: a stolen creature and another of the same owner go to one hand
+players 2
+bf 0 Island*2; Mind Control !a1.0
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Run Away Together
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Run Away Together > Grizzly Bears; Hill Giant
+settle
+zone hand 1 Grizzly Bears; Hill Giant
+size hand 0 0
+
+=== Run Away Together: with both creatures under one player by then nothing is returned
+players 2
+bf 0 Island*2; Hill Giant
+bf 1 Grizzly Bears; Island*4
+hand 0 Run Away Together
+hand 1 Ray of Command
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Run Away Together > Hill Giant; Grizzly Bears
+pass
+cast Ray of Command > Hill Giant
+settle
+count 1 Hill Giant 1
+count 1 Grizzly Bears 1
+size hand 0 0
+size hand 1 0
+zone gy 0 Run Away Together
+
+=== Blue Sun's Zenith: taken over by an opponent it draws for them and goes into the library of its owner
+players 2
+bf 0 Island*5
+bf 1 Island*6
+hand 0 Blue Sun's Zenith
+hand 1 Aethersnatch
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Blue Sun's Zenith
+num 2
+target p0
+pass
+cast Aethersnatch > Blue Sun's Zenith
+resolve
+y
+target p1
+settle
+size hand 0 0
+size hand 1 2
+size lib 0 13
+size lib 1 10
+
+=== Blue Sun's Zenith: cards that Notion Thief takes, and a copy that goes nowhere
+players 2
+bf 0 Island*7
+bf 1 Notion Thief; Mountain*2
+hand 0 Blue Sun's Zenith
+hand 1 Reverberate
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Blue Sun's Zenith
+num 2
+target p0
+pass
+cast Reverberate > Blue Sun's Zenith
+settle
+n
+settle
+size hand 0 0
+size hand 1 4
+size lib 0 13
+size lib 1 8
+
+=== Beast Within: a stolen creature leaves its Beast to the one who controlled it
+players 2
+bf 0 Forest*3; Control Magic !a1.0
+bf 1 Hill Giant
+hand 0 Beast Within
+do
+cast Beast Within > Hill Giant
+settle
+count 0 Beast 1
+count 1 Beast 0
+zone gy 1 Hill Giant
+
+=== Beast Within: a creature that regenerates is not destroyed and its controller has a Beast too
+players 2
+bf 0 Forest*3
+bf 1 Drudge Skeletons; Swamp; Doubling Season
+hand 0 Beast Within
+do
+cast Beast Within > Drudge Skeletons
+pass
+act Drudge Skeletons
+settle
+count 1 Drudge Skeletons 1
+count 1 Beast 2
+
+=== Reanimate: Platinum Emperion from an opponent's graveyard keeps the life from being lost
+players 2
+bf 0 Swamp
+gy 1 Platinum Emperion
+hand 0 Reanimate
+do
+cast Reanimate > gy:Platinum Emperion
+settle
+count 0 Platinum Emperion 1
+life 0 20
+
+=== Reanimate: Containment Priest exiles the creature and the life is lost all the same
+players 2
+bf 0 Swamp
+bf 1 Containment Priest
+gy 1 Craw Wurm
+hand 0 Reanimate
+do
+cast Reanimate > gy:Craw Wurm
+settle
+count 0 Craw Wurm 0
+zone exile Craw Wurm
+life 0 14
+
+=== Generous Gift: the Aura that steals is destroyed, its controller has the Elephant and the creature goes home
+players 2
+bf 0 Plains*3; Grizzly Bears
+bf 1 Control Magic !a0.3
+hand 0 Generous Gift
+do
+count 1 Grizzly Bears 1
+cast Generous Gift > Control Magic
+settle
+count 1 Elephant 1
+count 0 Elephant 0
+count 0 Grizzly Bears 1
+
+=== Generous Gift: the creature changes hands in response and the new controller has the Elephant
+players 2
+bf 0 Plains*3; Mountain
+bf 1 Island*4
+bf 0 Grizzly Bears
+hand 0 Generous Gift
+hand 1 Ray of Command
+do
+cast Generous Gift > Grizzly Bears
+pass
+cast Ray of Command > Grizzly Bears
+settle
+zone gy 0 Generous Gift; Grizzly Bears
+count 1 Elephant 1
+count 0 Elephant 0
+
+=== Pongify: a stolen creature cannot regenerate and the Ape goes to the thief
+players 2
+bf 0 Island; Control Magic !a1.0; Swamp
+bf 1 Drudge Skeletons
+hand 0 Pongify
+do
+act Drudge Skeletons
+settle
+cast Pongify > Drudge Skeletons
+settle
+zone gy 1 Drudge Skeletons
+count 0 Ape 1
+count 1 Ape 0
+
+=== Pongify: with the target sacrificed in response no Ape comes
+players 2
+bf 0 Island
+bf 1 Carrion Feeder; Grizzly Bears
+hand 0 Pongify
+do
+cast Pongify > Grizzly Bears
+pass
+act Carrion Feeder
+cards Grizzly Bears
+settle
+count 1 Ape 0
+count 0 Ape 0
+
+=== Rapid Hybridization: a stolen indestructible creature stays and the token doubler of its owner does not count
+players 2
+bf 0 Island; Control Magic !a1.0
+bf 1 Darksteel Myr; Doubling Season
+hand 0 Rapid Hybridization
+do
+cast Rapid Hybridization > Darksteel Myr
+settle
+count 0 Darksteel Myr 1
+count 0 Frog Lizard 1
+count 1 Frog Lizard 0
+
+=== Snap: a stolen creature goes to its owner and the lands of the opponent may be untapped
+players 2
+bf 0 Island*2; Control Magic !a1.0
+bf 1 Grizzly Bears; Forest*2 !t
+hand 0 Snap
+do
+cast Snap > Grizzly Bears
+settle
+cards Forest; Forest
+settle
+size hand 1 1
+size hand 0 0
+untapped Forest~1
+untapped Forest~2
+zone gy 0 Snap; Control Magic
+
+=== Reality Shift: a stolen creature is exiled and the thief manifests from his own library
+players 2
+bf 0 Island*2; Control Magic !a1.0; Forest*2
+bf 1 Hill Giant
+hand 0 Reality Shift
+lib 0 Grizzly Bears; Forest*3
+lib 1 Swamp*3
+do
+cast Reality Shift > Hill Giant
+settle
+zone exile Hill Giant
+size lib 0 3
+size lib 1 3
+pt down:Grizzly Bears 2/2
+faceup Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Reality Shift: with an empty library nothing is manifested and nobody loses
+players 2
+bf 0 Island*2
+bf 1 Hill Giant
+hand 0 Reality Shift
+lib 0 Forest*3
+lib 1 -
+do
+cast Reality Shift > Hill Giant
+settle
+zone exile Hill Giant
+size lib 1 0
+over -
+
+=== Golgari Rot Farm: a stolen land goes back to the hand of its owner
+players 2
+bf 0 Annex !a1.0
+bf 1 Forest
+hand 0 Golgari Rot Farm
+do
+land Golgari Rot Farm
+settle
+cards Forest
+settle
+size hand 1 1
+size hand 0 0
+count 0 Golgari Rot Farm 1
+tapped Golgari Rot Farm
+
+=== Orzhov Basilica: Yarok doubles the trigger and two lands come back
+players 2
+bf 0 Yarok, the Desecrated; Plains; Swamp; Forest
+hand 0 Orzhov Basilica
+do
+land Orzhov Basilica
+settle
+cards Plains
+settle
+cards Swamp
+settle
+zone hand 0 Plains; Swamp
+count 0 Orzhov Basilica 1
+
+=== Izzet Boilerworks: under Blood Moon it is a Mountain that enters untapped and returns nothing
+players 2
+bf 0 Island
+bf 1 Blood Moon
+hand 0 Izzet Boilerworks
+do
+land Izzet Boilerworks
+settle
+ask priority 0
+count 0 Izzet Boilerworks 1
+count 0 Island 1
+untapped Izzet Boilerworks
+
+=== Guildless Commons: destroyed with its ability on the stack another land still goes back
+players 2
+bf 0 Island; Mountain*2
+bf 1 Forest*3
+hand 0 Guildless Commons
+hand 1 Beast Within
+do
+land Guildless Commons
+pass
+cast Beast Within > Guildless Commons
+settle
+cards Island
+settle
+zone hand 0 Island
+count 0 Mountain 2
+count 0 Beast 1
+
+=== Maskwood Nexus: a stolen creature is every type under its new controller, and your cards elsewhere are too
+players 2
+bf 0 Maskwood Nexus; Control Magic !a1.0
+bf 1 Hill Giant; Grizzly Bears
+gy 0 Craw Wurm
+gy 1 Ornithopter
+hand 0 Grizzly Bears
+do
+is Hill Giant Elf
+isnt Grizzly Bears Elf
+is gy:Craw Wurm Goblin
+is hand:Grizzly Bears Goblin
+isnt gy:Ornithopter Goblin
+
+=== Maskwood Nexus: your creature that an opponent takes loses the types
+players 2
+bf 0 Maskwood Nexus; Grizzly Bears
+bf 1 Island*4
+hand 1 Ray of Command
+do
+is Grizzly Bears Elf
+pass
+cast Ray of Command > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+isnt Grizzly Bears Elf
+is Grizzly Bears Bear
+
+=== Green Sun's Zenith: taken by Commandeer the thief searches his library and the card goes to its owner's
+players 2
+bf 0 Forest*3
+bf 1 Island*7
+hand 0 Green Sun's Zenith
+hand 1 Commandeer
+lib 0 Grizzly Bears; Forest*3
+lib 1 Llanowar Elves; Forest*3; Craw Wurm
+do
+cast Green Sun's Zenith
+num 2
+pass
+cast Commandeer > stack:Green Sun's Zenith
+settle
+cards Llanowar Elves
+settle
+count 1 Llanowar Elves 1
+size lib 1 4
+size lib 0 5
+size gy 0 0
+
+=== Green Sun's Zenith: with Grafdigger's Cage no creature enters and the card is shuffled in all the same
+players 2
+bf 0 Forest*3
+bf 1 Grafdigger's Cage
+hand 0 Green Sun's Zenith
+lib 0 Grizzly Bears; Forest*3
+do
+cast Green Sun's Zenith
+num 2
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+size lib 0 5
+size gy 0 0
+
+=== Reprieve: a flashback spell is exiled instead of returned and the card is drawn
+players 2
+bf 0 Plains*2
+bf 1 Island*3
+gy 1 Think Twice
+hand 0 Reprieve
+lib 0 Forest*3
+lib 1 Forest*3
+do
+pass
+cast Think Twice
+pass
+cast Reprieve > stack:Think Twice
+settle
+zone exile Think Twice
+size hand 1 0
+size hand 0 1
+
+=== Reprieve: a spell taken by Commandeer goes back to its owner
+players 2
+bf 0 Island*3; Plains*2
+bf 1 Island*7
+hand 0 Divination; Reprieve
+hand 1 Commandeer
+lib 0 Forest*3
+lib 1 Forest*3
+do
+cast Divination
+pass
+cast Commandeer > stack:Divination
+resolve
+cast Reprieve > stack:Divination
+settle
+size hand 1 0
+size hand 0 2
+zone hand 0 Divination; Forest
+
+=== Noxious Revival: a card of the opponent goes on top of his library, and Platinum Emperion bars paying with life
+players 2
+bf 0 Forest
+bf 1 Mountain
+gy 1 Grizzly Bears; Shock
+hand 0 Noxious Revival*2
+lib 0 Forest*3
+lib 1 Forest*3
+do
+cast Noxious Revival > gy:Shock
+settle
+size lib 1 4
+size lib 0 3
+until 2.Main1
+size hand 1 1
+zone hand 1 Shock
+
+=== Noxious Revival: with Platinum Emperion and no Forest it cannot be cast
+players 2
+bf 0 Platinum Emperion; Mountain
+gy 1 Shock
+hand 0 Noxious Revival
+do
+cannot cast Noxious Revival
+
+=== Sundering Eruption // Volcanic Fissure: a stolen indestructible land stays and the thief may search
+players 2
+bf 0 Mountain*3; Annex !a1.0
+bf 1 Darksteel Citadel; Grizzly Bears
+hand 0 Sundering Eruption // Volcanic Fissure
+lib 0 Plains*3
+lib 1 Swamp*3
+do
+cast Sundering Eruption > Darksteel Citadel
+settle
+ask yes-no 0
+y
+cards Plains
+settle
+count 0 Darksteel Citadel 1
+count 0 Plains 1
+tapped Plains
+size lib 1 3
+
+=== Sundering Eruption // Volcanic Fissure: the target is sacrificed in response and creatures may block
+players 2
+bf 0 Mountain*3; Hill Giant
+bf 1 Evolving Wilds; Grizzly Bears
+hand 0 Sundering Eruption // Volcanic Fissure
+lib 0 Plains*3
+lib 1 Swamp*3
+do
+cast Sundering Eruption > Evolving Wilds
+pass
+act Evolving Wilds
+settle
+cards Swamp
+settle
+size lib 1 2
+count 1 Swamp 1
+until Att
+attack Hill Giant>1
+until Blk
+block Grizzly Bears>Hill Giant
+
+=== Hellkite Tyrant: an artifact of yours that the opponent stole comes back, and all stay when the Tyrant dies
+players 2
+bf 0 Hellkite Tyrant; Sol Ring; Swamp*3
+bf 1 Steal Artifact !a0.1; Darksteel Myr; Darksteel Citadel
+hand 0 Murder
+lib 0 Plains*3
+lib 1 Swamp*3
+do
+count 1 Sol Ring 1
+until Att
+attack Hellkite Tyrant>1
+until Main2
+count 0 Sol Ring 1
+count 0 Darksteel Myr 1
+count 0 Darksteel Citadel 1
+count 1 Steal Artifact 1
+cast Murder > Hellkite Tyrant
+settle
+count 0 Darksteel Myr 1
+count 0 Sol Ring 1
+
+=== Hellkite Tyrant: borrowed it takes for the borrower, who keeps the artifacts when it goes home
+players 2
+bf 0 Mountain*3; Ornithopter*19
+bf 1 Hellkite Tyrant; Sol Ring; Darksteel Myr
+hand 0 Act of Treason
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Act of Treason > Hellkite Tyrant
+settle
+until Att
+attack Hellkite Tyrant>1
+until Main2
+count 0 Darksteel Myr 1
+count 0 Sol Ring 1
+until 2.Main1
+count 1 Hellkite Tyrant 1
+count 0 Darksteel Myr 1
+over -
+
+=== Essence Flux: a stolen Spirit goes back to its owner, who counts one counter more for it
+players 2
+bf 0 Island; Control Magic !a1.0
+bf 1 Kami of Whispered Hopes
+hand 0 Essence Flux
+do
+cast Essence Flux > Kami of Whispered Hopes
+settle
+count 1 Kami of Whispered Hopes 1
+count 0 Kami of Whispered Hopes 0
+on Kami of Whispered Hopes +1/+1 2
+
+=== Essence Flux: a stolen creature is no Spirit by Maskwood Nexus once it is back with its owner
+players 2
+bf 0 Island*2; Control Magic !a1.0; Maskwood Nexus; Hill Giant
+bf 1 Grizzly Bears
+hand 0 Essence Flux*2
+do
+cast Essence Flux > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+on Grizzly Bears +1/+1 0
+cast Essence Flux > Hill Giant
+settle
+on Hill Giant +1/+1 1
+
+=== Teleportation Circle: a stolen creature goes back to its owner
+players 2
+bf 0 Teleportation Circle; Control Magic !a1.0
+bf 1 Wall of Omens
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+until End
+target Wall of Omens
+settle
+count 1 Wall of Omens 1
+count 0 Wall of Omens 0
+size hand 1 1
+size hand 0 0
+zone gy 0 Control Magic
+
+=== Teleportation Circle: a token does not come back
+players 2
+bf 0 Teleportation Circle; Plains*2
+hand 0 Raise the Alarm
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Raise the Alarm
+settle
+until End
+target Soldier
+settle
+count 0 Soldier 1
+size exile 0
+
+=== Not Dead After All: a borrowed creature returns to its owner and the Role is yours
+players 2
+bf 0 Mountain*3; Swamp*7
+bf 1 Hill Giant
+hand 0 Act of Treason; Not Dead After All; Murder
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Act of Treason > Hill Giant
+settle
+cast Not Dead After All > Hill Giant
+settle
+cast Murder > Hill Giant
+settle
+count 1 Hill Giant 1
+tapped Hill Giant
+pt Hill Giant 4/4
+count 0 Wicked Role 1
+count 1 Wicked Role 0
+
+=== Not Dead After All: the Role of a creature that returned goes with it and costs the opponent a life once
+players 2
+bf 0 Swamp*7; Grizzly Bears
+hand 0 Not Dead After All; Murder*2
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Not Dead After All > Grizzly Bears
+settle
+cast Murder > Grizzly Bears
+settle
+count 0 Wicked Role 1
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+count 0 Wicked Role 0
+life 1 19
+
+=== Teferi, Time Raveler: a stolen creature goes back to its owner's hand and the opponent casts nothing in between
+players 2
+bf 0 Teferi, Time Raveler !l4; Control Magic !a1.0
+bf 1 Grizzly Bears; Mountain
+hand 1 Shock
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+act Teferi, Time Raveler#2 > Grizzly Bears
+pass
+cannot cast Shock
+settle
+zone hand 1 Shock; Grizzly Bears
+size hand 0 1
+
+=== Teferi, Time Raveler: its target is sacrificed in response and no card is drawn
+players 2
+bf 0 Teferi, Time Raveler !l4
+bf 1 Grizzly Bears; Carrion Feeder
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+act Teferi, Time Raveler#2 > Grizzly Bears
+pass
+act Carrion Feeder
+cards Grizzly Bears
+settle
+size hand 0 0
+on Teferi, Time Raveler loyalty 1
+
+=== Time Wipe: the stolen creature goes to its owner's hand and the others die
+players 2
+bf 0 Plains*3; Island*2; Control Magic !a1.0; Darksteel Myr
+bf 1 Hill Giant; Craw Wurm
+hand 0 Time Wipe
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Time Wipe
+settle
+cards Hill Giant
+settle
+zone hand 1 Hill Giant
+zone gy 1 Craw Wurm
+count 0 Darksteel Myr 1
+size hand 0 0
+
+=== Time Wipe: Dour Port-Mage sees the creature return, and a creature that regenerates stays
+players 2
+bf 0 Plains*3; Island*2; Dour Port-Mage; Grizzly Bears
+bf 1 Drudge Skeletons; Swamp
+hand 0 Time Wipe
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Time Wipe
+pass
+act Drudge Skeletons
+settle
+cards Grizzly Bears
+settle
+size hand 0 2
+count 1 Drudge Skeletons 1
+count 0 Dour Port-Mage 0
+
+=== Elixir of Immortality: a stolen one goes to its owner's library and your graveyard to yours
+players 2
+bf 0 Steal Artifact !a1.0; Island*2
+bf 1 Elixir of Immortality
+gy 0 Shock*2
+gy 1 Hill Giant
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+act Elixir of Immortality
+settle
+life 0 25
+size lib 0 5
+size lib 1 10
+zone gy 1 Hill Giant
+zone gy 0 Steal Artifact
+
+=== Elixir of Immortality: a stolen one destroyed in response stays in its owner's graveyard
+players 2
+bf 0 Steal Artifact !a1.0; Island*2
+bf 1 Elixir of Immortality; Forest
+gy 0 Shock*2
+hand 1 Nature's Claim
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+act Elixir of Immortality
+pass
+cast Nature's Claim > Elixir of Immortality
+settle
+life 0 29
+size lib 0 6
+size lib 1 9
+zone gy 1 Elixir of Immortality; Nature's Claim
+
+=== Mystic Confluence: a stolen creature goes to its owner, and a second target that is gone does not stop the card
+players 2
+bf 0 Island*5; Control Magic !a1.0
+bf 1 Hill Giant; Grizzly Bears; Carrion Feeder
+hand 0 Mystic Confluence
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Mystic Confluence
+mode 1,1,2
+target Hill Giant | Grizzly Bears
+pass
+act Carrion Feeder
+cards Grizzly Bears
+settle
+zone hand 1 Hill Giant
+zone gy 1 Grizzly Bears
+size hand 0 1
+
+=== Mystic Confluence: with both targets gone no card is drawn
+players 2
+bf 0 Island*5
+bf 1 Grizzly Bears; Carrion Feeder
+hand 0 Mystic Confluence
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Mystic Confluence
+mode 1,2,2
+target Grizzly Bears
+pass
+act Carrion Feeder
+cards Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+size hand 0 0
+
+=== Dour Port-Mage: a creature that Rest in Peace exiles leaves without dying
+players 2
+bf 0 Dour Port-Mage; Rest in Peace; Grizzly Bears; Mountain
+hand 0 Shock
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Shock > Grizzly Bears
+settle
+size hand 0 1
+
+=== Dour Port-Mage: a stolen creature it returns goes to its owner and it draws
+players 2
+bf 0 Dour Port-Mage; Control Magic !a1.0; Island*2
+bf 1 Grizzly Bears
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+act Dour Port-Mage > Grizzly Bears
+settle
+size hand 1 1
+size hand 0 1
+
+=== Desynchronization: a stolen creature goes to its owner with the Aura, a token is gone and Dour Port-Mage sees them all leave with it
+players 2
+bf 0 Island*4; Control Magic !a1.0; Dour Port-Mage; Sol Ring; Plains*2
+bf 1 Hill Giant; Darksteel Myr; Grizzly Bears
+hand 0 Desynchronization; Raise the Alarm
+lib 0 Forest*3
+lib 1 Swamp*9
+do
+cast Raise the Alarm
+settle
+cast Desynchronization
+settle
+zone hand 1 Hill Giant; Grizzly Bears
+zone hand 0 Control Magic; Dour Port-Mage; Forest
+count 0 Soldier 0
+count 0 Sol Ring 1
+count 1 Darksteel Myr 1
+
+=== Supernatural Stamina: a borrowed creature comes back tapped under its owner
+players 2
+bf 0 Mountain*3; Swamp*7
+bf 1 Hill Giant
+hand 0 Act of Treason; Supernatural Stamina; Murder
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Act of Treason > Hill Giant
+settle
+cast Supernatural Stamina > Hill Giant
+settle
+pt Hill Giant 5/3
+cast Murder > Hill Giant
+settle
+count 1 Hill Giant 1
+count 0 Hill Giant 0
+tapped Hill Giant
+pt Hill Giant 3/3
+
+=== Supernatural Stamina: exiled by Rest in Peace it stays away
+players 2
+bf 0 Swamp*4; Rest in Peace; Grizzly Bears
+hand 0 Supernatural Stamina; Murder
+lib 0 Plains*3
+lib 1 Swamp*9
+do
+cast Supernatural Stamina > Grizzly Bears
+settle
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+size exile 3
+
+=== Reanimate: a Clone costs its own mana value though it enters as something bigger
+players 2
+bf 0 Swamp
+bf 1 Craw Wurm
+gy 1 Clone
+hand 0 Reanimate
+do
+cast Reanimate > gy:Clone
+settle
+cards Craw Wurm
+settle
+count 0 Craw Wurm 1
+life 0 16
+
+=== Maskwood Nexus: a creature spell you take from an opponent is every type
+players 2
+at 2 1 Main1
+bf 0 Maskwood Nexus; Island*6
+bf 1 Forest*2
+hand 0 Aethersnatch
+hand 1 Grizzly Bears
+do
+cast Grizzly Bears
+isnt stack:Grizzly Bears Elf
+pass
+cast Aethersnatch > stack:Grizzly Bears
+resolve
+is stack:Grizzly Bears Elf
+settle
+count 0 Grizzly Bears 1
+
+=== Teferi, Time Raveler: an opponent casts nothing while an ability resolves, a sorcery in his own main phase he does
+players 2
+at 2 1 Main1
+bf 0 Teferi, Time Raveler !l4
+bf 1 Island*6; Conduit of Worlds
+gy 1 Ornithopter
+hand 1 Divination; Opt
+lib 1 Forest*9
+do
+can cast Opt
+act Conduit of Worlds > gy:Ornithopter
+settle
+zone gy 1 Ornithopter
+can cast Divination
+cast Divination
+settle
+until 2.End
+cannot cast Opt
+
+=== Mystic Confluence: chosen twice for one spell it asks for three mana twice
+players 2
+at 2 1 Main1
+bf 0 Island*5
+bf 1 Island*8
+hand 0 Mystic Confluence
+hand 1 Divination
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Divination
+pass
+cast Mystic Confluence
+mode 0,0,2
+target stack:Divination | stack:Divination
+pass
+pass
+y
+settle
+n
+settle
+zone gy 1 Divination
+size hand 0 1
+size hand 1 0
+taps 1 6
+
+=== Supernatural Stamina: given twice the creature comes back once
+players 2
+bf 0 Swamp*5; Grizzly Bears
+hand 0 Supernatural Stamina*2; Murder
+do
+cast Supernatural Stamina > Grizzly Bears
+settle
+cast Supernatural Stamina > Grizzly Bears
+settle
+pt Grizzly Bears 6/2
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+pt Grizzly Bears 2/2
+tapped Grizzly Bears
+
+=== Not Dead After All: with Anointed Procession two Roles come and the one put away costs a life
+players 2
+bf 0 Anointed Procession; Swamp*4; Grizzly Bears
+hand 0 Not Dead After All; Murder
+do
+cast Not Dead After All > Grizzly Bears
+settle
+cast Murder > Grizzly Bears
+settle
+count 0 Wicked Role 1
+pt Grizzly Bears 3/3
+life 1 19
+
+=== Teleportation Circle: the opponent takes the creature in response and it stays his
+players 2
+bf 0 Teleportation Circle; Wall of Omens
+bf 1 Island*4
+hand 1 Ray of Command
+lib 0 Forest*9
+do
+until End
+target Wall of Omens
+pass
+cast Ray of Command > Wall of Omens
+settle
+count 1 Wall of Omens 1
+size hand 0 0
+
+=== Deadly Brew: a stolen creature you sacrificed counts though its card is in its owner's graveyard
+players 2
+bf 0 Swamp*4; Forest; Control Magic !a1.0
+bf 1 Hill Giant; Grizzly Bears
+gy 0 Craw Wurm
+hand 0 Deadly Brew
+do
+cast Deadly Brew
+settle
+cards Craw Wurm
+settle
+zone hand 0 Craw Wurm
+
+=== Desolation: a stolen Plains that is sacrificed deals the damage
+players 2
+bf 0 Desolation; Forest; Annex !a1.0
+bf 1 Plains
+lib 0 Forest*9
+lib 1 Forest*9
+do
+count 0 Plains 1
+mana Forest
+until End
+settle
+cards Plains
+settle
+zone gy 1 Plains
+life 0 18
+
+=== Snap: with its target gone no land is untapped
+players 2
+bf 0 Island*2; Forest*2 !t
+bf 1 Grizzly Bears; Carrion Feeder
+hand 0 Snap
+do
+cast Snap > Grizzly Bears
+pass
+act Carrion Feeder
+cards Grizzly Bears
+settle
+ask priority 0
+taps 0 4
+
+=== Reprieve: a spell that cannot be countered goes back to the hand
+players 2
+at 2 1 Main1
+bf 0 Plains*2
+bf 1 Plains*2; Island*2; Hill Giant
+hand 0 Reprieve
+hand 1 Supreme Verdict
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Supreme Verdict
+pass
+cast Reprieve > stack:Supreme Verdict
+settle
+zone hand 1 Supreme Verdict
+count 1 Hill Giant 1
+size hand 0 1
+
+=== Sundering Eruption // Volcanic Fissure: a creature that enters later can't block, one that gained flying can
+players 2
+bf 0 Mountain*3; Hill Giant
+bf 1 Forest*3; Plains*2
+hand 0 Sundering Eruption // Volcanic Fissure
+hand 1 Raise the Alarm
+lib 0 Plains*3
+lib 1 Swamp*3
+do
+cast Sundering Eruption > Forest
+settle
+n
+settle
+pass
+cast Raise the Alarm
+settle
+until Att
+attack Hill Giant>1
+until Main2
+life 1 17
+count 1 Soldier 2
+
+=== Generous Gift: an indestructible land stays and its controller has the Elephant twice under Elspeth
+players 2
+bf 0 Plains*3
+bf 1 Darksteel Citadel; Elspeth, Storm Slayer !l5
+hand 0 Generous Gift
+do
+cast Generous Gift > Darksteel Citadel
+settle
+count 1 Darksteel Citadel 1
+count 1 Elephant 2
+
+=== Rapid Hybridization: a creature that Rest in Peace exiles leaves the token, a regeneration shield is no help
+players 2
+bf 0 Island; Rest in Peace
+bf 1 Drudge Skeletons; Swamp
+hand 0 Rapid Hybridization
+do
+cast Rapid Hybridization > Drudge Skeletons
+pass
+act Drudge Skeletons
+settle
+zone exile Drudge Skeletons; Rapid Hybridization
+count 1 Frog Lizard 1
+
+=== Desynchronization: only what is historic stays, and the stolen creature and its Aura go each to its owner
+players 2
+bf 0 Island*4; Maskwood Nexus; Solemnity
+bf 1 Control Magic !a0.6; Platinum Angel
+bf 0 Grizzly Bears
+hand 0 Desynchronization
+do
+count 1 Grizzly Bears 1
+cast Desynchronization
+settle
+zone hand 0 Solemnity; Grizzly Bears
+zone hand 1 Control Magic
+count 0 Maskwood Nexus 1
+count 1 Platinum Angel 1

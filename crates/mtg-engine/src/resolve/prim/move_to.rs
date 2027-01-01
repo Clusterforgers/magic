@@ -80,6 +80,11 @@ fn movers<'a>(
     Ok(found)
 }
 
+/// The objects a move of what `from` names would find.
+pub(super) fn clw_movable(cx: &Cx<'_>, from: &Ref) -> Result<Vec<ObjectId>, ResolveError> {
+    Ok(movers(cx, from, true)?.iter().map(|one| one.id()).collect())
+}
+
 /// Whether an earlier step of this resolution exiled the permanent the reference names and it still lies there: "exile
 /// target creature, then return that card to the battlefield" finds the card it became (CR 400.7j).
 fn exiled_before(cx: &Cx<'_>, what: &Ref, named: ObjectRef) -> bool {

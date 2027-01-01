@@ -705,7 +705,9 @@ impl Script<'_> {
             if who == "You" {
                 return lits(&["you own"]);
             }
-            return self.does(who, "own", place);
+            let mut found = self.does(who, "own", place);
+            found.extend(self.owned_by(item, place));
+            return found;
         }
         if let Some(zone) = item.get("ArrivedFrom").and_then(Value::as_str) {
             return self.put_there(zone, many, place);

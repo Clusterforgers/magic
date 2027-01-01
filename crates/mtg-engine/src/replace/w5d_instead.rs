@@ -380,6 +380,32 @@ impl Pass<'_> {
         }
     }
 
+    /// The permanent of the event at `at` goes where it goes, and what the effects do follows it, without the stack.
+    fn clw_and(
+        &mut self,
+        at: usize,
+        candidate: &Candidate,
+        effects: &[Effect],
+        unit: &Unit,
+        applied: Vec<Origin>,
+    ) -> Option<Decision> {
+        let events = match self.w5d_run(at, candidate, effects, unit) {
+            Ran::Events(events) => events,
+            Ran::Ask(decision) => return Some(decision),
+            Ran::Kept => Vec::new(),
+        };
+        let more: Vec<Slot> = (slots_of(events).into_iter())
+            .map(|mut slot| {
+                slot.applied.clone_from(&applied);
+                slot
+            })
+            .collect();
+        self.slots[at].applied = applied;
+        let rest = self.slots.split_off(at + 1);
+        self.slots.extend(more.into_iter().chain(rest));
+        None
+    }
+
     /// The tokens of the event at `at` are created and the tokens the effects make join them: one event, so the
     /// replacements still to apply see them all (CR 614.5: this one does not apply again). Effects that cannot run
     /// leave the event as it is.
@@ -392,8 +418,7 @@ impl Pass<'_> {
         applied: Vec<Origin>,
     ) -> Option<Decision> {
         let Item::Tokens(run) = self.slots[at].item.clone() else {
-            self.slots[at].applied = applied;
-            return None;
+            return self.clw_and(at, candidate, effects, unit, applied);
         };
         let events = match self.w5d_run(at, candidate, effects, unit) {
             Ran::Events(events) => events,

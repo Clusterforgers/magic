@@ -166,8 +166,10 @@ impl Engine {
         Engine::resume(setup, Vec::new())
     }
 
-    /// Rebuilds a game from its setup and event log, then runs to the next decision.
-    pub fn resume(setup: GameSetup, events: Vec<Event>) -> Result<Engine, EngineError> {
+    /// Rebuilds a game from its setup and event log, then runs to the next decision; what a stored log leaves out of a
+    /// copied card is taken from the setup ([`crate::recall`]).
+    pub fn resume(setup: GameSetup, mut events: Vec<Event>) -> Result<Engine, EngineError> {
+        crate::recall(&setup, &mut events);
         Engine::resume_shared(Arc::new(setup), events)
     }
 

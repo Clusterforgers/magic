@@ -256,10 +256,8 @@ impl Script<'_> {
             .iter()
             .position(|kind| kind.get("OwnedBy").is_some())
             .map(|at| kinds.remove(at)["OwnedBy"].clone());
-        if kinds
-            .iter()
-            .any(|kind| kind == "This" || kind.get("Is").is_some())
-        {
+        let named = |kind: &Value| kind == "This" || kind.get("Is").is_some();
+        if kinds.iter().any(named) {
             return Vec::new();
         }
         let from = permission.get("from").and_then(Value::as_str);
@@ -304,6 +302,14 @@ impl Script<'_> {
             };
             ends.into_iter().map(|(on, _)| on).collect()
         };
+        // "Play a land from your graveyard": one that is for lands alone.
+        if play && once && kinds == [json!({ "Type": "Land" })] {
+            let on = self.lit(place, "play");
+            let lands = on.iter().flat_map(|on| one_or_all(&kinds, on));
+            found.extend(
+                lands.flat_map(|on| from.iter().filter_map(move |words| self.lit(&on, words))),
+            );
+        }
         let mut starts = Vec::new();
         if play {
             // Lands and spells of the same quality, which says nothing of what a land cannot be.

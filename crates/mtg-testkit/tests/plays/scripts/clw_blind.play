@@ -1,0 +1,2441 @@
+# Forty proven cards drawn at random among the 10,000 most played, each by every ability and with something in the way.
+
+=== Opportunistic Dragon: the stolen artifact loses its mana ability and goes back as the Dragon dies
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Sol Ring; Grizzly Bears
+hand 0 Opportunistic Dragon; Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Opportunistic Dragon
+settle
+refuse target Grizzly Bears
+target Sol Ring
+settle
+count 0 Sol Ring 1
+refuse mana Sol Ring
+cast Murder > Opportunistic Dragon
+settle
+count 1 Sol Ring 1
+
+=== Opportunistic Dragon: an opponent who takes the Dragon over does not end its effect
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Zulaport Cutthroat; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Opportunistic Dragon
+hand 1 Ray of Command; Wrath of God
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Opportunistic Dragon
+settle
+target Zulaport Cutthroat
+settle
+count 0 Zulaport Cutthroat 1
+pass
+cast Ray of Command > Opportunistic Dragon
+settle
+count 1 Opportunistic Dragon 1
+count 0 Zulaport Cutthroat 1
+until 2.Main1
+count 0 Opportunistic Dragon 1
+count 0 Zulaport Cutthroat 1
+cast Wrath of God
+settle
+zone gy 1 Zulaport Cutthroat; Ray of Command; Wrath of God
+life 0 20
+life 1 20
+
+=== Opportunistic Dragon: killed in response it takes nothing
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Sol Ring; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Opportunistic Dragon
+hand 1 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Opportunistic Dragon
+resolve
+target Sol Ring
+pass
+cast Murder > Opportunistic Dragon
+settle
+count 1 Sol Ring 1
+
+=== Opportunistic Dragon: the stolen creature can neither attack nor block
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Ornithopter; Grizzly Bears
+hand 0 Opportunistic Dragon
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Opportunistic Dragon
+settle
+target Ornithopter
+settle
+isnt Ornithopter Flying
+until 2.Att
+attack Grizzly Bears>0
+until Blk
+refuse block Ornithopter>Grizzly Bears
+block Opportunistic Dragon>Grizzly Bears
+until 3.Att
+refuse attack Ornithopter>1
+attack Opportunistic Dragon>1
+
+=== Chocobo Knights: counters of any kind give double strike though the Knights stay home
+players 2
+life 1 30
+bf 0 Chocobo Knights; Grizzly Bears !p1; Hill Giant !m1; Serra Angel; Raging Goblin !c1
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Grizzly Bears>1; Hill Giant>1; Serra Angel>1; Raging Goblin>1
+settle
+until 1.Main2
+life 1 14
+
+=== Chocobo Knights: a counter that comes after the ability gives nothing, one that goes takes nothing away
+players 2
+life 1 30
+bf 0 Chocobo Knights; Vigor; Hill Giant; Walking Ballista !p3; Mountain
+hand 0 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Hill Giant>1; Walking Ballista>1
+settle
+cast Shock > Hill Giant
+settle
+on Hill Giant +1/+1 2
+act Walking Ballista > p1
+settle
+life 1 29
+until 1.Main2
+life 1 20
+
+=== Saffi Eriksdotter: the creature comes back once
+players 2
+bf 0 Saffi Eriksdotter; Grizzly Bears; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Murder; Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Saffi Eriksdotter > Grizzly Bears
+settle
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+zone gy 0 Saffi Eriksdotter; Grizzly Bears; Murder; Lightning Bolt
+
+=== Saffi Eriksdotter: a creature of hers that an opponent controls goes to her graveyard and returns to her
+players 2
+bf 0 Saffi Eriksdotter; Grizzly Bears; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Control Magic !a0.1
+hand 0 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+count 1 Grizzly Bears 1
+act Saffi Eriksdotter > Grizzly Bears
+settle
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Saffi Eriksdotter: a stolen creature goes to its owner's graveyard and stays there
+players 2
+bf 0 Saffi Eriksdotter; Control Magic !a1.0; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Hill Giant
+hand 0 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Saffi Eriksdotter > Hill Giant
+settle
+cast Murder > Hill Giant
+settle
+zone gy 1 Hill Giant
+count 0 Hill Giant 0
+
+=== Saffi Eriksdotter: aimed at herself she stays dead
+players 2
+bf 0 Saffi Eriksdotter; Blood Artist
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Saffi Eriksdotter > Saffi Eriksdotter
+settle
+target p1
+settle
+zone gy 0 Saffi Eriksdotter
+life 1 19
+
+=== Dimir Signet: blue and black for one mana of any kind, without the stack
+players 2
+bf 0 Dimir Signet !s; Mountain
+lib 0 Forest*12
+lib 1 Forest*12
+do
+mana Dimir Signet
+stack 0
+pool 0 UB
+tapped Dimir Signet
+tapped Mountain
+
+=== Dimir Signet: with nothing to pay it gives no mana, one Signet pays for another
+players 2
+bf 0 Dimir Signet*2; Mountain
+hand 0 Baleful Strix; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cannot cast Grizzly Bears
+cast Baleful Strix
+settle
+count 0 Baleful Strix 1
+refuse mana Dimir Signet~2
+
+=== Elder Brain: the hand is played by who controls the Brain, with any mana, on later turns too
+players 2
+bf 0 Elder Brain; Swamp*7
+hand 1 Lightning Bolt; Forest; Hill Giant
+lib 0 Swamp*9
+lib 1 Island*9
+do
+until 1.Att
+attack Elder Brain>1
+settle
+zone exile Lightning Bolt; Forest; Hill Giant
+size hand 1 3
+until 1.Main2
+life 1 14
+cast Lightning Bolt > p1
+settle
+life 1 11
+land Forest
+settle
+zone exile Hill Giant
+zone gy 1 Lightning Bolt
+until 3.Main1
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+
+=== Elder Brain: it attacks a planeswalker and takes no hand
+players 2
+bf 0 Elder Brain
+bf 1 Jace Beleren !l3
+hand 1 Lightning Bolt; Forest
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Elder Brain>Jace Beleren
+settle
+size exile 0
+size hand 1 2
+
+=== Elder Brain: Notion Thief takes the draws and the cards stay playable though the Brain is gone
+players 2
+bf 0 Elder Brain; Notion Thief; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Murder
+hand 1 Lightning Bolt; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Elder Brain>1
+settle
+size hand 1 0
+size hand 0 3
+cast Murder > Elder Brain
+settle
+cast Lightning Bolt > p1
+settle
+cannot cast Grizzly Bears
+until 1.Main2
+life 1 17
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Font of Agonies: a shockland, a phyrexian mana and a fetch land give a counter for each life, damage none
+players 2
+bf 0 Font of Agonies; Flooded Strand; Swamp*2
+bf 1 Hill Giant; Mountain*2
+hand 0 Watery Grave; Gut Shot
+hand 1 Lava Spike
+lib 0 Plains*9
+lib 1 Forest*9
+do
+land Watery Grave
+y
+settle
+on Font of Agonies blood 2
+cast Gut Shot > p1
+settle
+on Font of Agonies blood 4
+act Flooded Strand
+settle
+cards Plains
+settle
+on Font of Agonies blood 5
+act Font of Agonies > Hill Giant
+settle
+zone gy 1 Hill Giant
+on Font of Agonies blood 1
+life 0 15
+
+=== Font of Agonies: what an opponent pays or what is lost counts nothing, Doubling Season doubles the counters
+players 2
+bf 0 Font of Agonies; Doubling Season
+bf 1 Forest; Mountain
+hand 0 Blood Crypt
+hand 1 Gut Shot; Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pass
+byhand Mountain
+cast Lightning Bolt > p0
+settle
+pass
+cast Gut Shot > p0
+settle
+life 1 18
+life 0 16
+on Font of Agonies blood 0
+land Blood Crypt
+y
+settle
+on Font of Agonies blood 4
+
+=== Conclave Tribunal: sick creatures pay and the exiled card returns to its owner
+players 2
+bf 0 Serra Angel !s; Hill Giant; Plains*2; Grizzly Bears
+bf 1 Control Magic !a0.4; Forest*2
+hand 0 Conclave Tribunal
+hand 1 Naturalize
+lib 0 Forest*12
+lib 1 Forest*12
+do
+count 1 Grizzly Bears 1
+cast Conclave Tribunal
+settle
+tapped Serra Angel
+tapped Hill Giant
+refuse target Forest@1
+target Grizzly Bears
+settle
+zone exile Grizzly Bears
+zone gy 1 Control Magic
+pass
+cast Naturalize > Conclave Tribunal
+settle
+count 0 Grizzly Bears 1
+count 1 Grizzly Bears 0
+
+=== Conclave Tribunal: destroyed in response it exiles nothing
+players 2
+bf 0 Plains*4
+bf 1 Hill Giant; Forest*2
+hand 0 Conclave Tribunal
+hand 1 Naturalize
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Conclave Tribunal
+resolve
+target Hill Giant
+pass
+cast Naturalize > Conclave Tribunal
+settle
+count 1 Hill Giant 1
+size exile 0
+
+=== Conclave Tribunal: an exiled token does not come back
+players 2
+bf 0 Plains*4; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Plains*2
+hand 0 Conclave Tribunal; Naturalize
+hand 1 Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pass
+cast Raise the Alarm
+settle
+cast Conclave Tribunal
+settle
+target Soldier
+settle
+cast Naturalize > Conclave Tribunal
+settle
+count 1 Soldier 1
+
+=== Neoform: a creature of exactly one more comes with one more counter
+players 2
+bf 0 Forest; Island; Hill Giant
+lib 0 Serra Angel; Grizzly Bears; Grave Titan; Hill Giant; Forest
+lib 1 Forest*9
+hand 0 Neoform
+do
+cast Neoform
+settle
+refuse cards Grave Titan
+cards Serra Angel
+settle
+pt Serra Angel 5/5
+zone gy 0 Neoform; Hill Giant
+
+=== Neoform: a token counts zero and Solemnity keeps the counter away but not the creature
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Solemnity
+lib 0 Llanowar Elves; Ornithopter; Grizzly Bears; Endless One
+lib 1 Forest*9
+hand 0 Neoform; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Neoform
+cards Soldier
+settle
+refuse cards Endless One
+refuse cards Ornithopter
+cards Llanowar Elves
+settle
+pt Llanowar Elves 1/1
+count 0 Soldier 1
+
+=== Neoform: a Clone counts as what it copies, a Ballista found comes with the one counter, two with Doubling Season
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Doubling Season
+bf 1 Memnite
+lib 0 Llanowar Elves; Serra Angel; Hill Giant
+lib 1 Forest*9
+hand 0 Neoform; Clone
+do
+cast Clone
+settle
+cards Memnite
+settle
+cast Neoform
+settle
+refuse cards Serra Angel
+cards Llanowar Elves
+settle
+pt Llanowar Elves 3/3
+
+=== Umbra Mystic: an opponent's Pacifism saves the creature from a wipe that takes the Mystic too
+players 2
+bf 0 Umbra Mystic; Hill Giant; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Grizzly Bears
+bf 1 Pacifism !a0.1; Serra Angel; Rancor !a1.1
+hand 0 Wrath of God
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Wrath of God
+settle
+count 0 Hill Giant 1
+untapped Hill Giant
+count 0 Umbra Mystic 0
+count 0 Grizzly Bears 0
+count 1 Serra Angel 0
+zone gy 1 Pacifism; Serra Angel
+
+=== Umbra Mystic: damage is taken off, one Aura of two goes, and a sacrifice is no destruction
+players 2
+bf 0 Umbra Mystic; Hill Giant; Pacifism !a0.1; Rancor !a0.1; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Carrion Feeder
+hand 0 Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Lightning Bolt > Hill Giant
+resolve
+ask choose-replacement 0
+replace 0
+settle
+damaged Hill Giant 0
+count 0 Rancor 1
+zone gy 0 Pacifism; Lightning Bolt
+act Carrion Feeder
+cards Hill Giant
+settle
+count 0 Hill Giant 0
+
+=== Umbra Mystic: a stolen land is saved by the Aura that stole it
+players 2
+bf 0 Umbra Mystic; Annex !a1.0
+bf 1 Blood Crypt; Strip Mine
+lib 0 Forest*12
+lib 1 Forest*12
+do
+count 0 Blood Crypt 1
+pass
+act Strip Mine > Blood Crypt
+settle
+count 1 Blood Crypt 1
+zone gy 0 Annex
+
+=== Wizened Mentor: neither mana nor cycling counts, the first ability of a permanent does, once a turn
+players 2
+bf 0 Wizened Mentor; Viscera Seer
+bf 1 Llanowar Elves; Plains; Flooded Strand; Viscera Seer; Grizzly Bears*2
+hand 1 Secluded Steppe
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Viscera Seer@0
+cards Viscera Seer
+settle
+scry
+settle
+count 0 Zombie 0
+pass
+mana Llanowar Elves
+count 0 Zombie 0
+act Secluded Steppe
+settle
+count 0 Zombie 0
+pass
+act Flooded Strand
+settle
+count 0 Zombie 1
+pass
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+settle
+count 0 Zombie 1
+until 2.Main1
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+settle
+count 0 Zombie 2
+
+=== Wizened Mentor: a loyalty ability and a stolen permanent's ability count
+players 2
+bf 0 Wizened Mentor; Carrion Feeder
+bf 1 Control Magic !a0.1; Jace Beleren !l3; Memnite
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pass
+act Carrion Feeder
+cards Memnite
+settle
+count 0 Zombie 1
+until 2.Main1
+act Jace Beleren##1 > p1
+settle
+count 0 Zombie 2
+
+=== Arwen Undómiel: each scry gives one counter after the cards are set
+players 2
+bf 0 Arwen Undómiel; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Hill Giant
+hand 0 Opt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Arwen Undómiel
+settle
+ask scry 0
+scry Forest
+settle
+target Hill Giant
+settle
+on Hill Giant +1/+1 1
+cast Opt
+settle
+scry
+settle
+target Arwen Undómiel
+settle
+pt Arwen Undómiel 3/3
+
+=== Arwen Undómiel: a scry with an empty library still triggers, an opponent's does not
+players 2
+bf 0 Arwen Undómiel; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Island
+hand 1 Opt
+lib 0 -
+lib 1 Forest*5
+do
+pass
+cast Opt
+settle
+scry
+settle
+ask priority 0
+act Arwen Undómiel
+settle
+ask choose-targets 0
+target Arwen Undómiel
+settle
+pt Arwen Undómiel 3/3
+
+=== Badgermole: the land fights with haste and trample and comes back tapped as it dies
+players 2
+life 1 20
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Grizzly Bears !p1; Hill Giant !m1
+hand 0 Badgermole; Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Badgermole
+settle
+target Forest
+settle
+pt Forest 2/2
+is Forest Trample
+is Forest Haste
+is Forest Land
+isnt Forest Green
+is Grizzly Bears Trample
+isnt Hill Giant Trample
+isnt Badgermole Trample
+cast Lightning Bolt > Forest
+settle
+count 0 Forest 6
+zone gy 0 Lightning Bolt
+isnt Forest~6 Creature
+tapped Forest~6
+
+=== Badgermole: a stolen land that is exiled returns under who earthbent it
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Annex !a1.0
+bf 1 Mutavault
+hand 0 Badgermole; Swords to Plowshares
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Badgermole
+settle
+target Mutavault
+settle
+pt Mutavault 2/2
+cast Swords to Plowshares > Mutavault
+settle
+count 0 Mutavault 1
+tapped Mutavault
+isnt Mutavault Creature
+
+=== Badgermole: a land returned to hand stays there, and under Solemnity the land dies and returns
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Mutavault; Blood Crypt
+hand 0 Badgermole*2; Unsummon; Solemnity
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Badgermole
+settle
+target Mutavault
+settle
+cast Unsummon > Mutavault
+settle
+count 0 Mutavault 0
+cast Solemnity
+settle
+cast Badgermole
+settle
+target Blood Crypt
+settle
+n
+settle
+count 0 Blood Crypt 1
+tapped Blood Crypt
+isnt Blood Crypt Creature
+
+=== Bartz and Boko: three Birds make it cheaper and each deals its own damage
+players 2
+bf 0 Forest*2; Storm Crow; Baleful Strix; Changeling Outcast; Basilisk Collar !a0.2; Grizzly Bears
+bf 1 Serra Angel !p8
+hand 0 Bartz and Boko
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Bartz and Boko
+taps 0 2
+settle
+target Serra Angel
+settle
+zone gy 1 Serra Angel
+life 0 21
+
+=== Bartz and Boko: a Bird killed in response deals nothing, Vigor turns what comes into counters
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Storm Crow; Changeling Outcast; Glorious Anthem
+bf 1 Vigor; Hill Giant; Mountain
+hand 0 Bartz and Boko
+hand 1 Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Bartz and Boko
+resolve
+target Hill Giant
+pass
+cast Lightning Bolt > Storm Crow
+settle
+on Hill Giant +1/+1 2
+
+=== Morlun, Devourer of Spiders: X counters, X damage and X life
+players 2
+bf 0 Swamp*5
+hand 0 Morlun, Devourer of Spiders
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Morlun, Devourer of Spiders
+num 3
+settle
+target p1
+settle
+pt Morlun, Devourer of Spiders 5/4
+life 1 17
+life 0 23
+
+=== Morlun, Devourer of Spiders: Doubling Season doubles the counters only and a blinked Morlun has no X
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Doubling Season
+hand 0 Morlun, Devourer of Spiders; Cloudshift
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Morlun, Devourer of Spiders
+num 3
+settle
+target p1
+settle
+on Morlun, Devourer of Spiders +1/+1 6
+life 1 17
+cast Cloudshift > Morlun, Devourer of Spiders
+settle
+target p1
+settle
+pt Morlun, Devourer of Spiders 2/1
+life 1 17
+life 0 23
+
+=== Morlun, Devourer of Spiders: the copy of the spell has the same X
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Morlun, Devourer of Spiders; Double Major
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Morlun, Devourer of Spiders
+num 3
+cast Double Major > stack:Morlun, Devourer of Spiders
+settle
+target p1
+settle
+target p1
+settle
+count 0 Morlun, Devourer of Spiders 2
+pt Morlun, Devourer of Spiders~1 5/4
+pt Morlun, Devourer of Spiders~2 5/4
+life 1 14
+life 0 26
+
+=== Josu Vess, Lich Knight: kicked it brings eight, unkicked none, and a blink forgets the kicker
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Josu Vess, Lich Knight; Cloudshift
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Josu Vess, Lich Knight
+costs 0
+settle
+count 0 Zombie Knight 8
+pt Zombie Knight 2/2
+is Zombie Knight Menace
+is Zombie Knight Black
+cast Cloudshift > Josu Vess, Lich Knight
+settle
+count 0 Zombie Knight 8
+
+=== Josu Vess, Lich Knight: a copy of the kicked spell is kicked too
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Josu Vess, Lich Knight; Double Major
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Josu Vess, Lich Knight
+costs 0
+cast Double Major > stack:Josu Vess, Lich Knight
+settle
+count 0 Josu Vess, Lich Knight 2
+count 0 Zombie Knight 16
+
+=== Josu Vess, Lich Knight: unkicked it comes alone
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Josu Vess, Lich Knight
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Josu Vess, Lich Knight
+costs -
+settle
+count 0 Josu Vess, Lich Knight 1
+count 0 Zombie Knight 0
+
+=== Feral Ghoul: it grows by each death and leaves its power in rad counters
+players 2
+bf 0 Feral Ghoul; Grizzly Bears; Control Magic !a1.0; Carrion Feeder; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Hill Giant; Serra Angel
+hand 0 Murder*2
+lib 0 Forest*9
+lib 1 Forest; Forest; Shock; Shock; Forest; Forest*9
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+act Carrion Feeder
+cards Hill Giant
+settle
+on Feral Ghoul +1/+1 2
+cast Murder > Serra Angel
+settle
+on Feral Ghoul +1/+1 2
+cast Murder > Feral Ghoul
+settle
+counters 1 rad 4
+counters 0 rad 0
+until 2.Main1
+settle
+life 1 18
+counters 1 rad 2
+
+=== Feral Ghoul: in a wipe it counts as it was, and its thief's opponents get the counters
+players 3
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Grizzly Bears
+bf 1 Feral Ghoul !p1; Hill Giant
+bf 2 Control Magic !a1.0; Glorious Anthem
+hand 0 Wrath of God
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*9
+do
+cast Wrath of God
+settle
+counters 0 rad 4
+counters 1 rad 4
+counters 2 rad 0
+
+=== Feral Ghoul: under Solemnity nobody gets a counter
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Grizzly Bears; Feral Ghoul; Solemnity; Carrion Feeder
+hand 0 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Murder > Feral Ghoul
+settle
+counters 1 rad 0
+
+=== Surly Badgersaur: a land that is a creature gives both, an instant a fight
+players 2
+bf 0 Surly Badgersaur; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Hill Giant
+hand 0 Faithless Looting; Dryad Arbor; Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Faithless Looting
+settle
+cards Dryad Arbor; Lightning Bolt
+order 2,0,1
+target Hill Giant
+settle
+on Surly Badgersaur +1/+1 1
+count 0 Treasure 1
+zone gy 1 Hill Giant
+damaged Surly Badgersaur 3
+
+=== Surly Badgersaur: an artifact creature is a creature only and what an opponent discards counts nothing
+players 2
+bf 0 Surly Badgersaur; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Hill Giant; Mountain*2
+hand 0 Faithless Looting; Ornithopter; Sol Ring
+hand 1 Lightning Bolt; Forest
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Faithless Looting
+settle
+cards Ornithopter; Sol Ring
+order
+target -
+settle
+on Surly Badgersaur +1/+1 1
+count 0 Treasure 0
+damaged Surly Badgersaur 0
+count 1 Hill Giant 1
+
+=== Surly Badgersaur: discarding to cycle and a fight with the Badgersaur gone
+players 2
+bf 0 Surly Badgersaur; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Grizzly Bears; Swamp*3
+hand 0 Secluded Steppe; Faithless Looting; Shock; Forest
+hand 1 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Secluded Steppe
+settle
+count 0 Treasure 1
+cast Faithless Looting
+settle
+cards Shock; Forest
+order 1,0
+target Grizzly Bears
+pass
+cast Murder > Surly Badgersaur
+settle
+damaged Grizzly Bears 0
+count 1 Grizzly Bears 1
+count 0 Treasure 2
+
+=== Wolverine Riders: an Elf each upkeep, a Changeling is one and a second Riders too
+players 2
+bf 0 Wolverine Riders; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Glorious Anthem
+hand 0 Woodland Changeling; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Woodland Changeling
+settle
+life 0 23
+cast Grizzly Bears
+settle
+life 0 23
+until 2.Main1
+settle
+count 0 Elf Warrior 1
+life 0 25
+until 3.Main1
+count 0 Elf Warrior 2
+life 0 27
+
+=== Wolverine Riders: the toughness is read as the ability resolves, or as the Elf last was
+players 2
+bf 0 Wolverine Riders; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Llanowar Elves; Woodland Changeling; Giant Growth
+hand 1 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Llanowar Elves
+resolve
+cast Giant Growth > Llanowar Elves
+settle
+life 0 24
+cast Woodland Changeling
+resolve
+pass
+cast Murder > Woodland Changeling
+settle
+count 0 Woodland Changeling 0
+life 0 26
+
+=== Alandra, Sky Dreamer: the second draw gives a Drake and the fifth the hand as power
+players 2
+bf 0 Alandra, Sky Dreamer; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Storm Crow
+bf 1 Island
+hand 0 Divination; Ancestral Recall; Ornithopter
+hand 1 Ancestral Recall
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pass
+cast Ancestral Recall > p1
+settle
+count 0 Drake 0
+cast Divination
+settle
+count 0 Drake 1
+pt Drake 2/2
+is Drake Flying
+cast Ancestral Recall > p0
+settle
+count 0 Drake 1
+pt Drake 8/8
+pt Alandra, Sky Dreamer 8/10
+pt Storm Crow 1/2
+cast Ornithopter
+settle
+pt Drake 8/8
+
+=== Alandra, Sky Dreamer: draws before she came count, and Notion Thief takes them away
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Notion Thief; Mountain
+hand 0 Alandra, Sky Dreamer; Ancestral Recall; Opt; Divination; Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Opt
+settle
+scry
+settle
+cast Alandra, Sky Dreamer
+settle
+cast Divination
+settle
+count 0 Drake 0
+cast Lightning Bolt > Notion Thief
+settle
+cast Ancestral Recall > p0
+settle
+count 0 Drake 1
+pt Alandra, Sky Dreamer 2/4
+
+=== Relentless Dead: it comes back to hand and brings a Zombie of the mana paid
+players 2
+bf 0 Relentless Dead; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+gy 0 Gravecrawler; Grizzly Bears
+hand 0 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Murder > Relentless Dead
+resolve
+order
+target Gravecrawler
+settle
+asks {1}
+y
+settle
+asks {B}
+y
+settle
+zone hand 0 Relentless Dead
+count 0 Gravecrawler 1
+
+=== Relentless Dead: unpaid it stays where it is and brings nothing
+players 2
+bf 0 Relentless Dead; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+gy 0 Gravecrawler
+hand 0 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Murder > Relentless Dead
+resolve
+order
+target Gravecrawler
+settle
+n
+settle
+n
+settle
+zone hand 0 -
+count 0 Gravecrawler 0
+
+=== Relentless Dead: its thief pays, the owner's hand gets it and the thief's graveyard gives the Zombie
+players 2
+bf 0 Control Magic !a1.0; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Relentless Dead
+gy 0 Gravecrawler
+gy 1 Diregraf Ghoul
+hand 0 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Murder > Relentless Dead
+resolve
+order
+refuse target Diregraf Ghoul
+target Gravecrawler
+settle
+y
+settle
+y
+settle
+zone hand 1 Relentless Dead
+count 0 Gravecrawler 1
+
+=== Relentless Dead: with Rest in Peace it does not die
+players 2
+bf 0 Relentless Dead; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Rest in Peace
+hand 0 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Murder > Relentless Dead
+settle
+ask priority 0
+zone exile Relentless Dead; Murder
+
+=== Phoenix Down: a creature of four comes back tapped, a dearer one may not be chosen
+players 2
+bf 0 Phoenix Down; Plains*2
+gy 0 Hill Giant; Serra Angel; Endless One
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Phoenix Down
+mode 0
+refuse target Serra Angel
+target Hill Giant
+settle
+count 0 Hill Giant 1
+tapped Hill Giant
+zone exile Phoenix Down
+
+=== Phoenix Down: a Changeling is a Skeleton, and the card goes though the target is gone
+players 2
+bf 0 Phoenix Down*2; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Woodland Changeling; Grizzly Bears; Carrion Feeder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Phoenix Down
+mode 1
+refuse target Grizzly Bears
+target Woodland Changeling
+settle
+zone exile Phoenix Down; Woodland Changeling
+act Phoenix Down
+mode 1
+target Carrion Feeder
+pass
+act Carrion Feeder
+cards Carrion Feeder
+settle
+zone exile Phoenix Down*2; Woodland Changeling
+zone gy 1 Carrion Feeder
+
+=== Secluded Steppe: it enters tapped, makes white later and is cycled at any time
+players 2
+bf 0 Plains
+hand 0 Secluded Steppe*2
+lib 0 Forest*12
+lib 1 Forest*12
+do
+land Secluded Steppe
+settle
+tapped Secluded Steppe
+until 2.Main1
+pass
+act Secluded Steppe
+settle
+zone gy 0 Secluded Steppe
+size hand 0 1
+until 3.Main1
+mana Secluded Steppe
+pool 0 W
+
+=== Secluded Steppe: Notion Thief takes the card of cycling and the land is discarded all the same
+players 2
+bf 0 Plains; Surly Badgersaur
+bf 1 Notion Thief
+hand 0 Secluded Steppe
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Secluded Steppe
+settle
+zone gy 0 Secluded Steppe
+count 0 Treasure 1
+size hand 0 0
+size hand 1 1
+
+=== Galadriel of Lothlórien: another Ring-bearer, chosen again too, gives scry three and a land
+players 2
+bf 0 Galadriel of Lothlórien; Grizzly Bears; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Birthday Escape*2
+lib 0 Shock; Opt; Plains; Divination; Shock; Opt; Grizzly Bears; Forest*9
+lib 1 Forest*9
+do
+cast Birthday Escape
+settle
+cards Grizzly Bears
+settle
+ask scry 0
+scry Opt
+settle
+show
+y
+settle
+count 0 Plains 7
+tapped Plains~7
+cast Birthday Escape
+settle
+cards Grizzly Bears
+settle
+ask scry 0
+scry
+settle
+y
+settle
+top 0 0 -
+
+=== Galadriel of Lothlórien: she bears the Ring herself and nothing is looked at
+players 2
+bf 0 Galadriel of Lothlórien; Grizzly Bears; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Birthday Escape
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Birthday Escape
+settle
+cards Galadriel of Lothlórien
+settle
+ask priority 0
+
+=== Galadriel of Lothlórien: with an empty library there is nothing to reveal
+players 2
+bf 0 Galadriel of Lothlórien; Grizzly Bears; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Birthday Escape
+lib 0 Shock
+lib 1 Forest*9
+do
+cast Birthday Escape
+settle
+cards Grizzly Bears
+settle
+count 0 Plains 6
+size lib 0 0
+
+=== Smile at Death: two small creatures return with a counter each, an X creature survives by it
+players 2
+at 1 1 End
+bf 0 Smile at Death
+gy 0 Grizzly Bears; Endless One; Hill Giant
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 2.Upkeep
+refuse target Hill Giant
+target Grizzly Bears; Endless One
+settle
+pt Grizzly Bears 3/3
+pt Endless One 1/1
+
+=== Smile at Death: one target gone, the other returns with Doubling Season twice the counters
+players 2
+at 1 1 End
+bf 0 Smile at Death; Doubling Season
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Deathrite Shaman
+gy 0 Grizzly Bears; Ornithopter
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 2.Upkeep
+target Grizzly Bears; Ornithopter
+pass
+act Deathrite Shaman > gy:Ornithopter
+settle
+pt Grizzly Bears 4/4
+count 0 Ornithopter 0
+
+=== Smile at Death: with Solemnity they return without a counter and an X creature dies
+players 2
+at 1 1 End
+bf 0 Smile at Death; Solemnity
+gy 0 Grizzly Bears; Endless One
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 2.Upkeep
+target Grizzly Bears; Endless One
+settle
+pt Grizzly Bears 2/2
+zone gy 0 Endless One
+
+=== Myrkul's Edict: nine or less, one opponent sacrifices, and one with hexproof may be chosen
+players 3
+seed 6
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Ornithopter
+bf 1 Witchbane Orb; Grizzly Bears; Hill Giant; Leyline of Sanctity
+bf 2 Serra Angel; Grizzly Bears
+hand 0 Myrkul's Edict
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*9
+do
+cast Myrkul's Edict
+settle
+opt 0
+settle
+ask choose-cards 1
+cards Grizzly Bears
+settle
+count 1 Hill Giant 1
+count 2 Serra Angel 1
+count 2 Grizzly Bears 1
+count 0 Ornithopter 1
+
+=== Myrkul's Edict: ten to nineteen, each opponent sacrifices one of their own choice
+players 3
+seed 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Ornithopter
+bf 1 Darksteel Myr; Hill Giant
+bf 2 Control Magic !a0.30; Grizzly Bears
+hand 0 Myrkul's Edict
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*9
+do
+count 2 Ornithopter 1
+cast Myrkul's Edict
+settle
+cards Darksteel Myr
+settle
+cards Ornithopter
+settle
+zone gy 1 Darksteel Myr
+zone gy 0 Ornithopter; Myrkul's Edict
+count 2 Grizzly Bears 1
+
+=== Myrkul's Edict: twenty, the greatest power each opponent controls goes, a tie is theirs to choose
+players 3
+seed 5
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Serra Angel
+bf 1 Darksteel Myr; Hill Giant; Grizzly Bears !p1
+bf 2 Ornithopter; Grizzly Bears
+hand 0 Myrkul's Edict
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*9
+do
+cast Myrkul's Edict
+settle
+refuse cards Darksteel Myr
+cards Grizzly Bears
+settle
+count 1 Hill Giant 1
+count 1 Grizzly Bears 0
+count 2 Grizzly Bears 0
+count 2 Ornithopter 1
+count 0 Serra Angel 1
+
+=== Renari, Merchant of Marvels: Dragons, Changelings and artifacts come on another's turn, others do not
+players 2
+at 1 1 Main1
+bf 0 Renari, Merchant of Marvels; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Shivan Dragon; Ornithopter; Woodland Changeling; Grizzly Bears; Sol Ring; Divination
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pass
+cannot cast Grizzly Bears
+cannot cast Divination
+cast Shivan Dragon
+settle
+pass
+cast Woodland Changeling
+settle
+pass
+cast Sol Ring
+settle
+count 0 Shivan Dragon 1
+count 0 Woodland Changeling 1
+count 0 Sol Ring 1
+
+=== Renari, Merchant of Marvels: who steals it gains the flash and its owner loses it
+players 2
+at 1 1 Main1
+bf 0 Renari, Merchant of Marvels; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Control Magic !a0.0
+hand 0 Ornithopter; Opt
+hand 1 Memnite
+lib 0 Forest*12
+lib 1 Forest*12
+do
+count 1 Renari, Merchant of Marvels 1
+pass
+cannot cast Ornithopter
+can cast Opt
+until 2.Main1
+pass
+cast Memnite
+settle
+count 1 Memnite 1
+
+=== Oswald Fiddlebender: the artifact found costs one more and comes untapped
+players 2
+bf 0 Oswald Fiddlebender; Plains; Sol Ring !t
+lib 0 Bonesplitter; Arcane Signet; Darksteel Ingot; Grizzly Bears; Forest
+lib 1 Forest*9
+do
+act Oswald Fiddlebender
+settle
+refuse cards Darksteel Ingot
+refuse cards Grizzly Bears
+refuse cards Bonesplitter
+cards Arcane Signet
+settle
+untapped Arcane Signet
+zone gy 0 Sol Ring
+tapped Oswald Fiddlebender
+
+=== Oswald Fiddlebender: a token is worth zero and another's turn is no time
+players 2
+bf 0 Oswald Fiddlebender; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Strike It Rich
+lib 0 Forest; Bonesplitter; Arcane Signet; Darksteel Ingot; Memnite; Forest*5
+lib 1 Forest*9
+do
+cast Strike It Rich
+settle
+can act Oswald Fiddlebender
+until 2.Main1
+pass
+cannot act Oswald Fiddlebender
+until 3.Main1
+act Oswald Fiddlebender
+settle
+refuse cards Memnite
+refuse cards Arcane Signet
+cards Bonesplitter
+settle
+count 0 Bonesplitter 1
+count 0 Treasure 0
+
+=== Oswald Fiddlebender: a Ballista with counters is worth zero
+players 2
+bf 0 Oswald Fiddlebender; Walking Ballista !p3; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+lib 0 Bonesplitter; Arcane Signet; Darksteel Ingot; Memnite; Forest*5
+lib 1 Forest*9
+do
+act Oswald Fiddlebender
+settle
+refuse cards Memnite
+refuse cards Arcane Signet
+cards Bonesplitter
+settle
+count 0 Bonesplitter 1
+
+=== Mantle of the Ancients: what can be attached returns, an Aura for lands stays
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Grizzly Bears
+bf 1 Pacifism !a0.30; Hill Giant
+gy 0 Rancor; Bonesplitter; Annex; Sol Ring; Lightning Greaves
+hand 0 Mantle of the Ancients
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Mantle of the Ancients > Grizzly Bears
+settle
+refuse target Sol Ring
+target Rancor; Bonesplitter; Annex; Lightning Greaves
+settle
+attached Rancor to Grizzly Bears
+attached Bonesplitter to Grizzly Bears
+attached Lightning Greaves to Grizzly Bears
+zone gy 0 Annex; Sol Ring
+pt Grizzly Bears 11/7
+
+=== Mantle of the Ancients: the Mantle destroyed in response, the cards go to the creature it was on
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Grizzly Bears
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+gy 0 Rancor; Bonesplitter
+hand 0 Mantle of the Ancients
+hand 1 Naturalize
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Mantle of the Ancients > Grizzly Bears
+resolve
+target Rancor; Bonesplitter
+pass
+cast Naturalize > Mantle of the Ancients
+settle
+attached Rancor to Grizzly Bears
+attached Bonesplitter to Grizzly Bears
+pt Grizzly Bears 6/2
+
+=== Mantle of the Ancients: the creature stolen in response still gets the cards, but no Aura for a creature you control
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Grizzly Bears
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+gy 0 Rancor; Bonesplitter; Kaya's Ghostform
+hand 0 Mantle of the Ancients
+hand 1 Ray of Command
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Mantle of the Ancients > Grizzly Bears
+resolve
+target Rancor; Bonesplitter; Kaya's Ghostform
+pass
+cast Ray of Command > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+count 0 Rancor 1
+count 0 Bonesplitter 1
+attached Rancor to Grizzly Bears
+zone gy 0 Mantle of the Ancients; Kaya's Ghostform
+
+=== Frantic Search: two cards for two and up to three lands of anybody
+players 2
+bf 0 Island*3; Plains !t
+bf 1 Forest !t
+hand 0 Frantic Search; Shock; Opt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Frantic Search
+settle
+cards Shock; Opt
+settle
+cards Island; Island; Forest@1
+settle
+taps 0 2
+taps 1 0
+size hand 0 2
+
+=== Frantic Search: Notion Thief takes the draws, the discard comes all the same
+players 2
+bf 0 Island*3
+bf 1 Notion Thief
+hand 0 Frantic Search; Shock; Opt; Plains
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Frantic Search
+settle
+cards Shock; Opt
+settle
+cards Island; Island; Island
+settle
+taps 0 0
+zone hand 0 Plains
+size hand 1 2
+
+=== Psychic Strike: the spell is countered and its controller mills two
+players 2
+bf 0 Island*2; Swamp*2
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Psychic Strike
+hand 1 Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pass
+cast Lightning Bolt > p0
+pass
+cast Psychic Strike > stack:Lightning Bolt
+settle
+life 0 20
+zone gy 1 Lightning Bolt; Forest; Forest
+size lib 0 12
+
+=== Psychic Strike: a spell that can't be countered stays, its controller mills
+players 2
+at 1 1 Main1
+bf 0 Island*2; Swamp*2
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Psychic Strike
+hand 1 Carnage Tyrant
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Carnage Tyrant
+pass
+cast Psychic Strike > stack:Carnage Tyrant
+settle
+count 1 Carnage Tyrant 1
+size gy 1 2
+
+=== Psychic Strike: with the spell gone nobody mills
+players 2
+at 1 1 Main1
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Psychic Strike; Counterspell
+hand 1 Hill Giant
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Hill Giant
+pass
+cast Psychic Strike > stack:Hill Giant
+cast Counterspell > stack:Hill Giant
+settle
+zone gy 1 Hill Giant
+zone gy 0 Psychic Strike; Counterspell
+
+=== Vivien on the Hunt: a creature for one of one more, or nothing
+players 2
+bf 0 Vivien on the Hunt !l4; Hill Giant; Darksteel Myr
+lib 0 Forest; Serra Angel; Grave Titan; Grizzly Bears; Solemn Simulacrum; Forest*5
+lib 1 Forest*9
+do
+act Vivien on the Hunt#0
+settle
+y
+settle
+cards Hill Giant
+settle
+refuse cards Grave Titan
+refuse cards Solemn Simulacrum
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+on Vivien on the Hunt loyalty 6
+until 3.Main1
+act Vivien on the Hunt#0
+settle
+n
+settle
+count 0 Serra Angel 1
+on Vivien on the Hunt loyalty 8
+
+=== Vivien on the Hunt: a token is worth zero
+players 2
+bf 0 Vivien on the Hunt !l4; Plains*2; Hill Giant
+hand 0 Raise the Alarm
+lib 0 Llanowar Elves; Ornithopter; Forest*5
+lib 1 Forest*9
+do
+cast Raise the Alarm
+settle
+act Vivien on the Hunt#0
+settle
+y
+settle
+cards Soldier
+settle
+refuse cards Ornithopter
+cards Llanowar Elves
+settle
+count 0 Llanowar Elves 1
+
+=== Vivien on the Hunt: creature cards milled into exile come to the hand all the same
+players 2
+bf 0 Vivien on the Hunt !l4; Rest in Peace
+lib 0 Llanowar Elves; Ornithopter; Forest; Shock; Hill Giant; Serra Angel; Forest*9
+lib 1 Forest*9
+do
+act Vivien on the Hunt#1
+settle
+refuse cards Forest
+refuse cards Serra Angel
+cards Llanowar Elves; Hill Giant
+settle
+zone hand 0 Llanowar Elves; Hill Giant
+zone exile Ornithopter; Forest; Shock
+on Vivien on the Hunt loyalty 5
+until 3.Main1
+act Vivien on the Hunt#2
+settle
+pt Rhino Warrior 4/4
+is Rhino Warrior Green
+on Vivien on the Hunt loyalty 4
+
+=== Ugin's Binding: one permanent back, then from the graveyard all that others control
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Ornithopter; Control Magic !a1.0
+bf 1 Hill Giant; Serra Angel; Sol Ring; Forest; Control Magic !a0.30
+hand 0 Ugin's Binding; Ulamog's Crusher
+lib 0 Forest*12
+lib 1 Forest*12
+do
+count 1 Ornithopter 1
+cast Ugin's Binding
+refuse target Forest@1
+refuse target Hill Giant
+target Sol Ring
+settle
+zone hand 1 Sol Ring
+isnt gy:Ugin's Binding Blue
+cast Ulamog's Crusher
+settle
+ask yes-no 0
+y
+settle
+zone exile Ugin's Binding
+zone hand 0 Ornithopter
+zone hand 1 Sol Ring; Serra Angel; Control Magic
+count 0 Hill Giant 1
+count 1 Forest 1
+count 0 Ulamog's Crusher 1
+
+=== Ugin's Binding: X counts on the stack, a lesser spell does nothing
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Hill Giant; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+gy 0 Ugin's Binding
+hand 0 Walking Ballista*2
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Walking Ballista
+num 3
+settle
+ask priority 0
+count 1 Hill Giant 1
+cast Walking Ballista
+num 4
+pass
+pass
+ask yes-no 0
+y
+settle
+count 1 Hill Giant 0
+count 0 Walking Ballista 2
+
+=== Ugin's Binding: the spell countered in response, the permanents go back all the same
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Hill Giant; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Sol Ring
+gy 0 Ugin's Binding
+hand 0 Ulamog's Crusher
+hand 1 Counterspell
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Ulamog's Crusher
+pass
+cast Counterspell > stack:Ulamog's Crusher
+resolve
+zone gy 0 Ugin's Binding; Ulamog's Crusher
+settle
+y
+settle
+zone hand 1 Hill Giant; Sol Ring
+
+=== Ugin's Binding: a colored spell of seven does nothing
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Hill Giant
+gy 0 Ugin's Binding
+hand 0 Protean Hulk
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Protean Hulk
+settle
+ask priority 0
+count 1 Hill Giant 1
+zone gy 0 Ugin's Binding
+
+=== Komainu Battle Armor: as a creature and as Equipment it goads, and attached it is no creature
+players 3
+bf 0 Komainu Battle Armor; Forest*4; Hill Giant
+bf 1 Grizzly Bears; Serra Angel
+bf 2 Ornithopter
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*9
+do
+until 1.Att
+attack Komainu Battle Armor>1
+settle
+until 1.Main2
+settle
+life 1 18
+act Komainu Battle Armor > Hill Giant
+settle
+isnt Komainu Battle Armor Creature
+pt Hill Giant 5/5
+is Hill Giant Menace
+until 2.Att
+ask declare-attackers 1
+refuse attack -
+refuse attack Grizzly Bears>0; Serra Angel>2
+attack Grizzly Bears>2; Serra Angel>2
+until 4.Att
+attack Hill Giant>2
+settle
+until 4.Main2
+settle
+life 2 9
+until 5.Att
+attack -
+
+=== Komainu Battle Armor: goaded is who the damaged player controls as it resolves, and unattached it is a creature again
+players 2
+bf 0 Komainu Battle Armor !a0.1; Hill Giant; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Grizzly Bears; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 1 Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pt Hill Giant 5/5
+until 1.Att
+attack Hill Giant>1
+until 1.Dmg
+life 1 15
+pass
+cast Raise the Alarm
+settle
+until 1.Main2
+act Komainu Battle Armor##1
+settle
+is Komainu Battle Armor Creature
+pt Hill Giant 3/3
+until 2.Att
+refuse attack Grizzly Bears>0
+refuse attack Soldier>0; Soldier>0
+attack Grizzly Bears>0; Soldier>0; Soldier>0
+
+=== Arixmethes, Slumbering Isle: a tapped land with five counters that Wrath of God leaves, mana of both colors
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Arixmethes, Slumbering Isle; Wrath of God; Ornithopter
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Arixmethes, Slumbering Isle
+settle
+tapped Arixmethes, Slumbering Isle
+on Arixmethes, Slumbering Isle slumber 5
+is Arixmethes, Slumbering Isle Land
+isnt Arixmethes, Slumbering Isle Creature
+is Arixmethes, Slumbering Isle Green
+is Arixmethes, Slumbering Isle Legendary
+mv Arixmethes, Slumbering Isle 4
+cast Ornithopter
+settle
+ask yes-no 0
+n
+settle
+cast Wrath of God
+settle
+y
+settle
+count 0 Arixmethes, Slumbering Isle 1
+on Arixmethes, Slumbering Isle slumber 4
+until 3.Main1
+mana Arixmethes, Slumbering Isle
+pool 0 UG
+
+=== Arixmethes, Slumbering Isle: the last counter goes before the spell resolves and it is a creature that attacks
+players 2
+life 1 30
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Arixmethes, Slumbering Isle !kslumber=1
+bf 1 Mountain
+hand 0 Divination
+hand 1 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pass
+cast Shock > p0
+settle
+ask priority 0
+byhand Island; Island; Island
+cast Divination
+resolve
+y
+stack 1
+pt Arixmethes, Slumbering Isle 12/12
+isnt Arixmethes, Slumbering Isle Land
+settle
+until 1.Att
+attack Arixmethes, Slumbering Isle>1
+until 1.Main2
+life 1 18
+
+=== Arixmethes, Slumbering Isle: under Solemnity it enters as a tapped creature, with Doubling Season ten counters
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Solemnity
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Doubling Season
+hand 0 Arixmethes, Slumbering Isle
+hand 1 Arixmethes, Slumbering Isle; Naturalize
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Arixmethes, Slumbering Isle
+settle
+tapped Arixmethes, Slumbering Isle
+pt Arixmethes, Slumbering Isle 12/12
+isnt Arixmethes, Slumbering Isle Land
+until 2.Main1
+cast Naturalize > Solemnity
+settle
+cast Arixmethes, Slumbering Isle
+settle
+on Arixmethes, Slumbering Isle@1 slumber 10
+
+=== Weapons Vendor: a card, then one mana arms a creature
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Bonesplitter; Grizzly Bears
+bf 1 Leonin Shikari; Bonesplitter
+hand 0 Weapons Vendor
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Weapons Vendor
+settle
+size hand 0 1
+until 1.Begin
+settle
+ask yes-no 0
+y
+refuse target Bonesplitter@1 | Grizzly Bears
+target Bonesplitter | Grizzly Bears
+settle
+attached Bonesplitter to Grizzly Bears
+pt Grizzly Bears 4/2
+taps 0 5
+
+=== Weapons Vendor: without an Equipment it does not trigger, with the Equipment gone it asks for nothing
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Weapons Vendor; Bonesplitter
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 1 Naturalize
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Begin
+stack 1
+pass
+cast Naturalize > Bonesplitter
+settle
+ask priority 0
+taps 0 0
+until 3.Begin
+stack 0
+
+=== White Orchid Phantom: an indestructible land stays and is replaced all the same
+players 2
+bf 0 Plains*2
+bf 1 Darksteel Citadel; Forest
+lib 0 Forest*9
+lib 1 Swamp; Blood Crypt; Forest*5
+hand 0 White Orchid Phantom
+do
+cast White Orchid Phantom
+settle
+refuse target Forest
+target Darksteel Citadel
+settle
+ask yes-no 1
+y
+settle
+refuse cards Blood Crypt
+cards Swamp
+settle
+count 1 Darksteel Citadel 1
+count 1 Swamp 1
+tapped Swamp
+
+=== White Orchid Phantom: who controls the stolen land searches
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Blood Crypt
+bf 1 Annex !a0.30
+lib 0 Forest*9
+lib 1 Swamp; Blood Crypt; Forest*5
+hand 0 White Orchid Phantom
+do
+count 1 Blood Crypt 1
+cast White Orchid Phantom
+settle
+target Blood Crypt
+settle
+ask yes-no 1
+y
+settle
+cards Swamp
+settle
+zone gy 0 Blood Crypt
+count 1 Swamp 1
+
+=== White Orchid Phantom: the target sacrificed in response, nobody searches
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Strip Mine; Blood Crypt
+lib 0 Forest*9
+lib 1 Swamp; Forest*5
+hand 0 White Orchid Phantom
+do
+cast White Orchid Phantom
+resolve
+target Strip Mine
+pass
+act Strip Mine > Blood Crypt
+settle
+ask priority 0
+size lib 1 6
+
+=== Ms. Bumbleflower: the second time draws two, the third nothing
+players 2
+bf 0 Ms. Bumbleflower; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Hill Giant
+hand 0 Ornithopter*3
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Ornithopter
+settle
+target p1 | Hill Giant
+settle
+size hand 1 1
+size hand 0 2
+pt Hill Giant 4/4
+is Hill Giant Flying
+cast Ornithopter
+settle
+target p1 | Ms. Bumbleflower
+settle
+size hand 1 2
+size hand 0 3
+cast Ornithopter
+settle
+target p1 | Ms. Bumbleflower
+settle
+size hand 1 3
+size hand 0 2
+pt Ms. Bumbleflower 3/7
+
+=== Ms. Bumbleflower: a creature gone still lets the opponent draw, Notion Thief takes it, and a new Bumbleflower counts anew
+players 2
+bf 0 Ms. Bumbleflower; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Notion Thief
+bf 1 Hill Giant; Carrion Feeder
+hand 0 Ornithopter*3; Cloudshift
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Ornithopter
+target p1 | Hill Giant
+pass
+act Carrion Feeder
+cards Hill Giant
+settle
+size hand 1 0
+size hand 0 4
+cast Cloudshift > Ms. Bumbleflower
+settle
+target p1 | Notion Thief
+settle
+size hand 0 6
+cast Ornithopter
+settle
+target p1 | Notion Thief
+settle
+size hand 0 6
+cast Ornithopter
+settle
+target p1 | Notion Thief
+settle
+size hand 0 8
+
+=== Aura Mutation: the enchantment's mana value in Saprolings, though it is indestructible
+players 2
+bf 0 Forest; Plains
+bf 1 Athreos, God of Passage
+hand 0 Aura Mutation
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Aura Mutation > Athreos, God of Passage
+settle
+count 1 Athreos, God of Passage 1
+count 0 Saproling 3
+pt Saproling 1/1
+
+=== Aura Mutation: one Doubling Season doubles the tokens, destroyed itself it does not
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Doubling Season; Rest in Peace
+bf 1 Seal of Cleansing
+hand 0 Aura Mutation*2
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Aura Mutation > Seal of Cleansing
+settle
+count 0 Saproling 4
+cast Aura Mutation > Doubling Season
+settle
+count 0 Saproling 9
+
+=== Aura Mutation: an enchantment sacrificed in response leaves no Saprolings
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Seal of Cleansing; Sol Ring
+hand 0 Aura Mutation
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Aura Mutation > Seal of Cleansing
+pass
+act Seal of Cleansing > Sol Ring
+settle
+count 0 Saproling 0
+
+=== Oath of Nissa: a creature of three, the rest below, and any mana for a planeswalker only
+players 2
+bf 0 Forest*5
+hand 0 Oath of Nissa; Jace Beleren; Divination
+lib 0 Shock; Grizzly Bears; Opt; Hill Giant; Swamp
+lib 1 Forest*9
+do
+cannot cast Jace Beleren
+cast Oath of Nissa
+settle
+refuse cards Shock
+refuse cards Hill Giant
+cards Grizzly Bears
+cards Opt; Shock
+settle
+cannot cast Divination
+cast Jace Beleren
+settle
+count 0 Jace Beleren 1
+size lib 0 4
+
+=== Oath of Nissa: a second one looks too though one is given up
+players 2
+bf 0 Forest*5; Oath of Nissa
+hand 0 Oath of Nissa
+lib 0 Forest; Jace Beleren
+lib 1 Forest*9
+do
+cast Oath of Nissa
+settle
+cards Oath of Nissa
+settle
+cards Jace Beleren
+settle
+count 0 Oath of Nissa 1
+zone hand 0 Jace Beleren
+zone lib 0 Forest
+
+=== Grim Backwoods: a stolen creature for a card, the land pays nothing of it itself
+players 2
+bf 0 Grim Backwoods; Swamp; Forest; Plains*2; Control Magic !a1.0
+bf 1 Hill Giant; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Grim Backwoods
+settle
+zone gy 1 Hill Giant
+size hand 0 1
+tapped Grim Backwoods
+
+=== Grim Backwoods: with three other lands it is too dear, it gives colorless mana
+players 2
+bf 0 Grim Backwoods; Swamp; Forest; Plains; Ornithopter
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cannot act Grim Backwoods
+mana Grim Backwoods
+pool 0 C
+
+=== Grim Backwoods: Notion Thief takes the card, the animated land sacrifices itself
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Grim Backwoods
+bf 1 Notion Thief
+hand 0 Badgermole
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Badgermole
+settle
+target Grim Backwoods
+settle
+act Grim Backwoods
+cards Grim Backwoods
+settle
+size hand 1 1
+size hand 0 0
+count 0 Grim Backwoods 1
+tapped Grim Backwoods
+
+=== Opportunistic Dragon: without abilities it holds what it took all the same
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Ornithopter
+hand 0 Opportunistic Dragon; Humility
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Opportunistic Dragon
+settle
+target Ornithopter
+settle
+cast Humility
+settle
+pt Opportunistic Dragon 1/1
+count 0 Ornithopter 1
+
+=== Saffi Eriksdotter: the creature that is only a land by then returns too
+players 2
+bf 0 Saffi Eriksdotter; Grizzly Bears; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Strip Mine
+hand 0 Imprisoned in the Moon
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Saffi Eriksdotter > Grizzly Bears
+settle
+cast Imprisoned in the Moon > Grizzly Bears
+settle
+isnt Grizzly Bears Creature
+act Strip Mine > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+is Grizzly Bears Creature
+
+=== Elder Brain: a card cast and exiled again is no longer theirs to play
+players 2
+bf 0 Elder Brain; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Swords to Plowshares
+hand 1 Ornithopter; Memnite
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Elder Brain>1
+settle
+until 1.Main2
+can cast Memnite
+cast Ornithopter
+settle
+cast Swords to Plowshares > Ornithopter
+settle
+cannot cast Ornithopter
+can cast Memnite
+
+=== Wizened Mentor: a Clue that is sacrificed for its ability was a permanent
+players 2
+bf 0 Wizened Mentor
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 1 Thraben Inspector
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 2.Main1
+cast Thraben Inspector
+settle
+count 0 Zombie 0
+act Clue
+settle
+count 0 Zombie 1
+
+=== Bartz and Boko: the Birds deal their damage together and the Reckoner answers once
+players 2
+life 0 20
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Storm Crow; Changeling Outcast; Glorious Anthem
+bf 1 Boros Reckoner !p5
+hand 0 Bartz and Boko
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Bartz and Boko
+resolve
+target Boros Reckoner
+resolve
+target p0
+stack 1
+settle
+life 0 16
+
+=== Morlun, Devourer of Spiders: dead in response he still deals the damage and gives the life
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Morlun, Devourer of Spiders
+hand 1 Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Morlun, Devourer of Spiders
+num 3
+resolve
+target p1
+pass
+cast Murder > Morlun, Devourer of Spiders
+settle
+life 1 17
+life 0 23
+
+=== Surly Badgersaur: a card discarded into exile was discarded as what it is
+players 2
+bf 0 Surly Badgersaur; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Rest in Peace
+hand 0 Faithless Looting; Ornithopter; Mutavault
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Faithless Looting
+settle
+cards Ornithopter; Mutavault
+settle
+on Surly Badgersaur +1/+1 1
+count 0 Treasure 1
+
+=== Alandra, Sky Dreamer: stolen in response, she and the Drakes of who drew still grow
+players 2
+bf 0 Alandra, Sky Dreamer; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Ancestral Recall; Divination
+hand 1 Ray of Command
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Ancestral Recall > p0
+settle
+count 0 Drake 1
+cast Divination
+resolve
+pass
+cast Ray of Command > Alandra, Sky Dreamer
+settle
+pt Drake 7/7
+count 1 Alandra, Sky Dreamer 1
+pt Alandra, Sky Dreamer 7/9
+
+=== Myrkul's Edict: twenty, and an opponent without creatures gives nothing up
+players 3
+seed 5
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Serra Angel
+bf 1 Sol Ring
+bf 2 Ornithopter; Grizzly Bears; Hill Giant
+hand 0 Myrkul's Edict
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*9
+do
+cast Myrkul's Edict
+settle
+zone gy 2 Hill Giant
+count 0 Serra Angel 1
+
+=== Renari, Merchant of Marvels: an artifact in exile that may be cast comes on another's turn, one in the graveyard never
+players 2
+bf 0 Renari, Merchant of Marvels; Elder Brain; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 1 Ornithopter; Grizzly Bears
+gy 0 Memnite
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Elder Brain>1
+settle
+until 2.Main1
+pass
+cannot cast Grizzly Bears
+cannot cast Memnite
+cast Ornithopter
+settle
+count 0 Ornithopter 1
+
+=== Psychic Strike: who cast the spell mills, not who owns the card
+players 2
+bf 0 Elder Brain; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 1 Ornithopter; Psychic Strike
+lib 0 Forest*12
+lib 1 Psychic Strike*2; Forest*9
+do
+until 1.Att
+attack Elder Brain>1
+settle
+until 1.Main2
+cast Ornithopter
+pass
+cast Psychic Strike > stack:Ornithopter
+settle
+zone gy 1 Ornithopter; Psychic Strike
+size gy 0 2
+
+=== Vivien on the Hunt: a Clone sacrificed counts as the creature it was
+players 2
+bf 0 Vivien on the Hunt !l4; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Grizzly Bears
+hand 0 Clone
+lib 0 Serra Angel; Wood Elves; Endless One; Forest*5
+lib 1 Forest*9
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+act Vivien on the Hunt#0
+settle
+y
+settle
+refuse cards Serra Angel
+refuse cards Endless One
+cards Wood Elves
+settle
+cards -
+settle
+count 0 Wood Elves 1
+
+=== Arixmethes, Slumbering Isle: Blood Moon makes a Mountain of it, no creature
+players 2
+bf 0 Arixmethes, Slumbering Isle !kslumber=3; Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+hand 0 Blood Moon; Divination
+lib 0 Forest*12
+lib 1 Forest*12
+do
+isnt Arixmethes, Slumbering Isle Kraken
+cast Blood Moon
+settle
+y
+settle
+is Arixmethes, Slumbering Isle Mountain
+isnt Arixmethes, Slumbering Isle Creature
+on Arixmethes, Slumbering Isle slumber 2
+cast Divination
+settle
+ask priority 0
+on Arixmethes, Slumbering Isle slumber 2
+
+=== Arixmethes, Slumbering Isle: a Metamorph that copies it is a land and no artifact until the counters are gone
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6
+bf 1 Arixmethes, Slumbering Isle
+hand 0 Phyrexian Metamorph; Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Phyrexian Metamorph
+settle
+cards Arixmethes, Slumbering Isle
+settle
+on Arixmethes, Slumbering Isle@0 slumber 5
+tapped Arixmethes, Slumbering Isle@0
+is Arixmethes, Slumbering Isle@0 Land
+isnt Arixmethes, Slumbering Isle@0 Artifact
+isnt Arixmethes, Slumbering Isle@0 Creature
+
+=== Badgermole: earthbent twice the land comes back once, and played anew it stays dead
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Strip Mine; Mutavault
+hand 0 Badgermole*2; Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Badgermole
+settle
+target Mutavault
+settle
+cast Badgermole
+settle
+target Mutavault
+settle
+pt Mutavault 4/4
+act Strip Mine > Mutavault
+settle
+count 0 Mutavault 1
+isnt Mutavault Creature

@@ -8785,6 +8785,9 @@ impl Walker<'_> {
 
     /// "Those tokens plus ...": tokens made with the ones of a token creation, by `CreateToken` steps alone.
     fn ep21_plus(&mut self, when: &ReplaceWhen, effects: &[Effect]) {
+        if let ReplaceWhen::ZoneChange { .. } = when {
+            return self.clw_as_it_leaves(when, effects);
+        }
         if !matches!(when, ReplaceWhen::TokenCreation { .. }) {
             self.problem("only a token creation takes more tokens");
         }
@@ -8793,6 +8796,20 @@ impl Walker<'_> {
             .all(|effect| matches!(effect, Effect::CreateToken { who: Ref::You, .. }))
         {
             self.problem("`Plus` makes tokens for the same player and nothing else");
+        }
+        self.w5d_instead(when, effects);
+    }
+
+    /// "If this leaves the battlefield, this effect continues until end of turn": the move happens, and its controller has
+    /// the ability for the turn.
+    fn clw_as_it_leaves(&mut self, when: &ReplaceWhen, effects: &[Effect]) {
+        let own = matches!(when, ReplaceWhen::ZoneChange { what, from: Some(ZoneKind::Battlefield), .. }
+            if what.0 == [Pred::This]);
+        if !own {
+            self.problem("only the source itself leaving the battlefield takes more with it");
+        }
+        if !matches!(effects, [Effect::R6051PlayerGains { who: Ref::You, .. }]) {
+            self.problem("`Plus` beside a move gives its player abilities and nothing else");
         }
         self.w5d_instead(when, effects);
     }
@@ -11133,6 +11150,9 @@ mod tests {
                 .collect();
             if head == "Effect.Rule" {
                 expected.insert("Ability.Spell".to_owned());
+            }
+            if let Some((rule, _)) = name.split_once('.') {
+                expected.insert(format!("Rule.{rule}"));
             }
             if pattern {
                 expected.insert("Trigger.ZoneChange".to_owned());

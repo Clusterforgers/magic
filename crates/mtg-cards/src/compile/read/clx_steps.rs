@@ -433,6 +433,7 @@ impl Script<'_> {
                 found.extend(self.with_the_held(body, place));
                 found.extend(self.casts_a_copy(body, place));
                 found.extend(self.each_target(body, place));
+                found.extend(self.each_vote(body, place));
                 if let Some((body, on)) = self.starting_with_you(body, place) {
                     found.extend(self.each_step(&body, &on));
                 }
@@ -456,6 +457,7 @@ impl Script<'_> {
                 found.extend(self.sacrifice_mine(body, place));
                 found.extend(self.sacrifices_for_each(body, place));
                 found.extend(self.sacrifices_theirs(body, place));
+                found.extend(self.sacrifices_all_other(body, place));
                 found
             }
             "Move" => {
@@ -673,6 +675,17 @@ impl Script<'_> {
         found.extend(self.top_of_the_shuffled(effects, place));
         found.extend(self.keyword_by_x(effects, place));
         found.extend(self.exiled_with(effects, place));
+        found.extend(self.one_of_each(effects, place));
+        found.extend(self.casts_one_of_each(effects, place));
+        found.extend(self.rounds_each_time(effects, place));
+        found.extend(self.named_group(effects, place));
+        let first = &effects[0];
+        let alone = [
+            self.loses_half(first, place),
+            self.exiles_again(first, place),
+            self.another_hides(first, place),
+        ];
+        found.extend(alone.into_iter().flatten().map(|on| (1, on)));
         found.extend(self.that_much(&raw[0], place).into_iter().map(|on| (1, on)));
         for (count, on) in &mut found {
             *on = Self::noted(&raw[..*count], place, on.clone());
@@ -2351,10 +2364,14 @@ impl Script<'_> {
         filter.retain(|item| item.get("ControlledBy") != Some(&who));
         for on in self.doing(&who, "sacrifice", place) {
             let ends: Vec<Place> = if count == json!(1) {
-                self.one_of(&filter, false, &on)
-                    .into_iter()
-                    .map(|(on, _)| on)
-                    .collect()
+                let mut ends = self.one_of(&filter, false, &on);
+                // "Another creature you control": said of your own all the same.
+                if who == you() {
+                    let mut mine = filter.clone();
+                    mine.push(json!({ "ControlledBy": who }));
+                    ends.extend(self.one_of(&mine, false, &on));
+                }
+                ends.into_iter().map(|(on, _)| on).collect()
             } else {
                 let on = self.number(&count, &on);
                 on.iter()

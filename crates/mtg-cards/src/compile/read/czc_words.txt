@@ -4488,3 +4488,11 @@ howmanyof {"Multiply":2}
   twice that many
 thesame {"Multiply":2}
   it
+step [{"ChooseValue":{"who":"$p","kind":{"Number":[0,"$n:num"]},"as":"$k"}},{"Draw":{"who":"$p","count":{"ChosenAs":"$k"}}}]
+  <p may> draw up to <n n> cards
+event {"DealsDamage":{"source":["$rest.."],"to":"Opponents","combat":true}}
+  <rest one> deals combat damage to one of your opponents
+clause {"Not":{"OwnedBy":"TriggeringPlayer"}}
+  they don't own
+step {"Rule":{"rule":{"MayCast":{"who":"$p","from":"Exile","only":"$x","play":true,"spend_as":"AnyType"}},"duration":"Forever"}}
+  <p may> play <x obj> for as long as it remains exiled . mana of any type can be spent to cast a spell this way

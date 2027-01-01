@@ -64,6 +64,7 @@ impl Pass<'_> {
             prevented: Vec::new(),
             ce7_added: Vec::new(),
             r5504_first: Vec::new(),
+            clw_at: 0,
             twins: Vec::new(),
             about: Vec::new(),
         };

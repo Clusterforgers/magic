@@ -181,6 +181,7 @@ count 0 Swamp 1
 size lib 0 0
 alive 0
 cast Hangarback Walker
+opt 0
 settle
 count 0 Hangarback Walker 0
 zone gy 0 Aminatou's Augury; Hangarback Walker

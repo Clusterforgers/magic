@@ -1568,7 +1568,8 @@ impl<'a> Pairer<'a> {
             }
             let text = unflavored(&self.slots[slot]).to_owned();
             let mut known: HashMap<(usize, String), bool> = HashMap::new();
-            let ways = super::czb_apart::apart(&text).into_iter();
+            let of_each = crate::compile::clw1_of_each_type(&text);
+            let ways = super::czb_apart::apart(&text).into_iter().chain(of_each);
             let found = ways
                 .filter(|way| way.len() <= free.len())
                 .find_map(|way| self.czb_each_reads(&way, &free, &mut known))

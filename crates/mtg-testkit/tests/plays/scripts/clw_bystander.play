@@ -1,0 +1,1266 @@
+# A bystander changes what the card counts on: proven cards, each played with something in the way.
+
+=== Toxic Deluge: two Blood Artists of two players die together with an indestructible one and each sees all three
+players 2
+bf 0 Blood Artist; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Blood Artist; Darksteel Myr; Colossal Dreadmaw
+hand 0 Toxic Deluge; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Toxic Deluge
+num 2
+resolve
+target p1
+target p1
+target p1
+target p0
+target p0
+target p0
+settle
+life 0 18
+life 1 20
+pt Colossal Dreadmaw 4/4
+cast Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+
+=== Urza's Saga: two Constructs count each other and the artifact found, whose mana cost must be zero or one
+players 2
+bf 0 Wastes*6
+hand 0 Urza's Saga
+lib 0 Forest*5; Hangarback Walker; Ornithopter; Dryad Arbor; Forest*4
+lib 1 Forest*12
+do
+land Urza's Saga
+settle
+until 3.Main1
+settle
+act Urza's Saga
+settle
+pt Construct 1/1
+until 5.Main1
+act Urza's Saga
+settle
+barred -
+cards Ornithopter
+settle
+pt Construct~1 3/3
+pt Construct~2 3/3
+zone gy 0 Urza's Saga
+
+=== Urza's Saga: under a Blood Moon it is a Mountain without chapters and stays
+players 2
+bf 0 Blood Moon; Wastes*4
+hand 0 Urza's Saga
+lib 0 Forest*12
+lib 1 Forest*12
+do
+land Urza's Saga
+settle
+mana Urza's Saga
+pool 0 R
+until 3.Main1
+settle
+until 5.Main1
+settle
+until 7.Main1
+settle
+count 0 Urza's Saga 1
+
+=== Farewell: the creature a Banishing Light gives back comes after the creatures were exiled and stays
+players 2
+bf 0 Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Serra Angel; Giant Spider; Sol Ring
+hand 0 Banishing Light; Farewell
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Banishing Light
+settle
+target Serra Angel
+settle
+count 1 Serra Angel 0
+cast Farewell
+mode 1,2,3
+settle
+count 1 Serra Angel 1
+count 1 Sol Ring 1
+size gy 0 1
+zone exile Grizzly Bears; Giant Spider; Banishing Light
+
+=== The Great Henge: it costs the greatest power less, a token does not count and a creature killed in response still draws
+players 2
+bf 0 Colossal Dreadmaw; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 The Great Henge; Raise the Alarm; Grizzly Bears; Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast The Great Henge
+settle
+taps 0 3
+cast Raise the Alarm
+settle
+size hand 0 2
+cast Grizzly Bears
+resolve
+cast Shock > Grizzly Bears
+resolve
+count 0 Grizzly Bears 0
+settle
+size hand 0 1
+
+=== Welcoming Vampire: two of them each draw once for a batch of three, no more this turn and again in the next
+players 2
+bf 0 Welcoming Vampire*2; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Bestial Menace; Raise the Alarm*2
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Bestial Menace
+settle
+size hand 0 4
+cast Raise the Alarm
+settle
+size hand 0 3
+until 2.Main1
+pass
+cast Raise the Alarm
+settle
+size hand 0 4
+
+=== Supreme Verdict: a regenerating creature stays tapped, a counterspell does nothing and two creatures with their lord die
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Drudge Skeletons
+bf 1 Island*2; Elvish Archdruid; Llanowar Elves; Darksteel Myr
+hand 0 Supreme Verdict
+hand 1 Counterspell
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Drudge Skeletons
+settle
+cast Supreme Verdict
+pass
+cast Counterspell > stack:Supreme Verdict
+settle
+count 0 Drudge Skeletons 1
+tapped Drudge Skeletons
+count 1 Elvish Archdruid 0
+count 1 Llanowar Elves 0
+count 1 Darksteel Myr 1
+zone gy 0 Supreme Verdict
+
+=== Unwinding Clock: a Monolith that does not untap in its player's own step untaps in another's, an opponent's artifact does not
+players 3
+bf 0 Unwinding Clock; Basalt Monolith !t; Ornithopter !t; Grizzly Bears !t; Darksteel Citadel !t
+bf 1 Grizzly Bears !t
+bf 2 Sol Ring !t
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+until 2.Upkeep
+untapped Basalt Monolith
+untapped Ornithopter
+untapped Darksteel Citadel
+tapped Grizzly Bears@0
+untapped Grizzly Bears@1
+tapped Sol Ring
+
+=== Hexing Squelcher: two of them give a bear ward twice, and a spell that pays once is countered
+players 2
+bf 0 Hexing Squelcher*2; Grizzly Bears
+bf 1 Mountain*2
+hand 1 Shock*2
+at 2 1 Main1
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > Grizzly Bears
+settle
+y
+settle
+n
+settle
+count 0 Grizzly Bears 1
+life 1 18
+cast Shock > Grizzly Bears
+settle
+y
+settle
+y
+settle
+count 0 Grizzly Bears 0
+life 1 14
+
+=== Goreclaw, Terror of Qal Sisma: a creature its first trigger raised to four power is raised by the second
+players 2
+bf 0 Goreclaw, Terror of Qal Sisma; Isshin, Two Heavens as One; Giant Spider; Serra Angel
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Goreclaw, Terror of Qal Sisma>1
+settle
+pt Goreclaw, Terror of Qal Sisma 6/5
+pt Serra Angel 6/6
+pt Isshin, Two Heavens as One 3/4
+is Serra Angel Trample
+isnt Isshin, Two Heavens as One Trample
+
+=== Goreclaw, Terror of Qal Sisma: a creature with power thirteen cast face down has power two and costs three
+players 2
+bf 0 Goreclaw, Terror of Qal Sisma; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Krosan Cloudscraper
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Krosan Cloudscraper
+opt 1
+settle
+taps 0 3
+
+=== Plaguecrafter: one gives up a planeswalker, one has neither and discards, and it is given up itself
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Tezzeret, Cruel Captain
+hand 0 Plaguecrafter; Shock
+hand 1 Shock
+hand 2 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Plaguecrafter
+settle
+zone gy 0 Plaguecrafter
+zone gy 1 Tezzeret, Cruel Captain
+zone gy 2 Shock
+size hand 1 1
+size hand 0 1
+
+=== Shared Animosity: each creature is counted once however many types it shares, with a changeling among the attackers
+players 2
+bf 0 Shared Animosity; Woodland Changeling; Skirk Commando; Grizzly Bears; Runeclaw Bear; Serra Angel
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Woodland Changeling>1; Skirk Commando>1; Grizzly Bears>1; Runeclaw Bear>1
+settle
+pt Woodland Changeling 5/2
+pt Skirk Commando 3/1
+pt Grizzly Bears 4/2
+pt Runeclaw Bear 4/2
+
+=== Aggravated Assault: activated twice in one main phase it gives two more combats
+players 2
+bf 0 Aggravated Assault; Serra Angel; Mountain*10
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Aggravated Assault
+settle
+act Aggravated Assault
+settle
+until 1.Att
+attack Serra Angel>1
+until 1.EndC
+life 1 16
+until 1.Att
+attack Serra Angel>1
+until 1.EndC
+life 1 12
+until 1.Att
+attack Serra Angel>1
+until 1.EndC
+life 1 8
+until 1.End
+turn 1 0
+
+=== Wrath of God: a shield of regeneration does not help, an Aura with umbra armor does and both are not lost
+players 2
+bf 0 Drudge Skeletons; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears; Hyena Umbra !a1.0; Darksteel Myr
+hand 0 Wrath of God
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Drudge Skeletons
+settle
+cast Wrath of God
+settle
+count 0 Drudge Skeletons 0
+count 1 Grizzly Bears 1
+count 1 Darksteel Myr 1
+zone gy 1 Hyena Umbra
+
+=== Fleshbag Marauder: the Blood Artist given up sees the two others given up with it
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Blood Artist
+bf 2 Grizzly Bears
+hand 0 Fleshbag Marauder
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Fleshbag Marauder
+settle
+target p0
+target p0
+target p0
+settle
+life 0 17
+life 1 23
+size gy 0 1
+size gy 2 1
+
+=== Padeem, Consul of Innovation: a tie draws, and the X of an opponent's artifact is nothing
+players 2
+bf 0 Padeem, Consul of Innovation; Hedron Archive
+bf 1 Aetherflux Reservoir; Hangarback Walker !p9
+at 2 1 End
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 3.Upkeep
+settle
+size hand 0 1
+
+=== Disrupt Decorum: a goaded creature must attack the third player, one that came later with haste need not
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears; Mountain
+hand 0 Disrupt Decorum
+hand 1 Raging Goblin
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Disrupt Decorum
+settle
+until 2.Main1
+cast Raging Goblin
+settle
+until 2.Att
+refuse attack -
+refuse attack Grizzly Bears>0
+attack Grizzly Bears>2; Raging Goblin>0
+until 2.Main2
+life 0 19
+life 2 18
+
+=== Dusk // Dawn: an anthem decides who dies, and in the graveyard Adeline's power is counted anew
+players 2
+bf 0 Adeline, Resplendent Cathar; Ornithopter; Grizzly Bears; Serra Angel; Glorious Anthem; Plains*9
+bf 1 Hellrider; Ornithopter
+hand 0 Dusk // Dawn
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pt Adeline, Resplendent Cathar 5/5
+cast Dusk // Dawn
+settle
+count 0 Ornithopter 1
+count 1 Hellrider 0
+count 1 Ornithopter 1
+zone gy 0 Adeline, Resplendent Cathar; Grizzly Bears; Serra Angel; Dusk // Dawn
+cast Dawn
+settle
+zone hand 0 Adeline, Resplendent Cathar; Grizzly Bears
+zone gy 0 Serra Angel
+zone exile Dusk // Dawn
+
+=== Last March of the Ents: creatures it just drew enter with the others, and one of them sees them all
+players 2
+bf 0 Giant Spider; Serra Angel; Sol Ring; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Colossal Dreadmaw; Forest
+hand 0 Last March of the Ents; Grizzly Bears; Shock
+lib 0 Soul Warden; Runeclaw Bear; Forest*9
+lib 1 Forest*12
+do
+cast Last March of the Ents
+settle
+cards Soul Warden; Runeclaw Bear; Grizzly Bears
+settle
+life 0 22
+size hand 0 3
+count 0 Runeclaw Bear 1
+
+=== Great Train Heist: two of them each give a Treasure for every creature and damage step, all tapped
+players 3
+bf 0 Fencing Ace; Grizzly Bears; Elite Vanguard; Mountain*4
+hand 0 Great Train Heist*2
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Great Train Heist
+mode 2
+target p1
+settle
+cast Great Train Heist
+mode 2
+target p1
+settle
+until 1.Att
+attack Fencing Ace>1; Grizzly Bears>1; Elite Vanguard>2
+until 1.First
+settle
+count 0 Treasure 2
+until 1.Dmg
+settle
+count 0 Treasure 6
+tapped Treasure~6
+
+=== Soul Shatter: a tie is the opponent's to break, and a big creature that cost X counts as nothing
+players 3
+bf 0 Serra Angel; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Giant Spider; Hellrider; Grizzly Bears
+bf 2 Tezzeret, Cruel Captain; Walking Ballista !p9; Grizzly Bears
+hand 0 Soul Shatter
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Soul Shatter
+settle
+ask choose-cards 1
+cards Hellrider
+settle
+count 0 Serra Angel 1
+count 1 Giant Spider 1
+count 1 Hellrider 0
+count 2 Walking Ballista 1
+count 2 Tezzeret, Cruel Captain 0
+
+=== Summon: Bahamut: its last chapter counts the other permanents as it resolves, one that was killed and an X for nothing
+players 3
+bf 0 Summon: Bahamut !klore=3; Hangarback Walker !p2; Sol Ring; Grizzly Bears; Colossal Dreadmaw; Mountain
+hand 0 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+on Summon: Bahamut lore 4
+cast Shock > Grizzly Bears
+settle
+life 1 13
+life 2 13
+life 0 20
+zone gy 0 Summon: Bahamut; Shock; Grizzly Bears
+
+=== Cleansing Nova: an Aura with umbra armor and the artifact creature it enchants are destroyed at once
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Ornithopter; Hyena Umbra !a1.0; Grizzly Bears; Glorious Anthem; Darksteel Citadel
+hand 0 Cleansing Nova
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Cleansing Nova
+mode 1
+settle
+count 1 Ornithopter 1
+count 1 Grizzly Bears 1
+count 1 Darksteel Citadel 1
+zone gy 1 Hyena Umbra; Glorious Anthem
+
+=== Flare of Malice: a Blood Artist given up for it counts itself and sees the opponents' creatures no more
+players 3
+bf 0 Blood Artist
+bf 1 Giant Spider; Hellrider
+bf 2 Grizzly Bears; Tezzeret, Cruel Captain
+hand 0 Flare of Malice
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Flare of Malice
+settle
+target p1
+settle
+cards Giant Spider
+settle
+life 0 21
+life 1 19
+count 1 Hellrider 1
+count 2 Grizzly Bears 1
+count 2 Tezzeret, Cruel Captain 0
+
+=== Sephara, Sky's Blade: paid with four fresh fliers, she dies in a wipe that leaves them, and one damaged beyond its toughness follows her
+players 2
+bf 0 Serra Angel !s !d3; Serra Angel !s; Wind Drake*2 !s; Plains*4; Island; Mountain
+hand 0 Sephara, Sky's Blade; Supreme Verdict; Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Sephara, Sky's Blade
+settle
+taps 0 1
+tapped Wind Drake~2
+cast Shock > Serra Angel~1
+settle
+damaged Serra Angel~1 5
+cast Supreme Verdict
+settle
+count 0 Sephara, Sky's Blade 0
+count 0 Serra Angel 1
+count 0 Wind Drake 2
+
+=== Duskshell Crawler: only its player's creature with a counter tramples, and no longer once the Crawler is gone
+players 2
+bf 0 Elite Vanguard; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears !p1; Ornithopter
+hand 0 Duskshell Crawler; Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Duskshell Crawler
+settle
+target Elite Vanguard
+settle
+is Elite Vanguard Trample
+isnt Grizzly Bears Trample
+until 1.Att
+attack Elite Vanguard>1
+until 1.Blk
+block Ornithopter>Elite Vanguard
+cast Lightning Bolt > Duskshell Crawler
+settle
+isnt Elite Vanguard Trample
+until 1.Main2
+life 1 20
+
+=== Rankle, Master of Pranks: one without cards discards nothing but draws, and the Blood Artist given up with Rankle sees all
+players 3
+bf 0 Rankle, Master of Pranks
+bf 1 Blood Artist
+bf 2 Grizzly Bears
+hand 0 Shock
+hand 1 Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+until 1.Att
+attack Rankle, Master of Pranks>1
+until 1.Dmg
+settle
+mode 0,1,2
+settle
+target p0
+target p0
+target p0
+settle
+life 0 16
+life 1 19
+life 2 19
+size hand 0 1
+size hand 1 1
+size hand 2 1
+zone gy 0 Shock; Rankle, Master of Pranks
+zone gy 1 Blood Artist; Lightning Bolt
+
+=== Legolas's Quick Reflexes: cast twice, the attack makes the creature deal its damage twice
+players 2
+bf 0 Grizzly Bears; Glorious Anthem; Forest*2
+bf 1 Colossal Dreadmaw; Giant Spider; Mountain
+hand 0 Legolas's Quick Reflexes*2
+hand 1 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Legolas's Quick Reflexes > Grizzly Bears
+pass
+cannot cast Shock
+settle
+cast Legolas's Quick Reflexes > Grizzly Bears
+settle
+until 1.Att
+attack Grizzly Bears>1
+target Colossal Dreadmaw
+target Colossal Dreadmaw
+settle
+count 1 Colossal Dreadmaw 0
+is Grizzly Bears Hexproof
+
+=== Fell the Mighty: the target grows in response, so equal power lives and only the greater dies
+players 2
+bf 0 Grizzly Bears; Glorious Anthem; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Colossal Dreadmaw; Krosan Cloudscraper; Serra Angel; Forest
+hand 0 Fell the Mighty
+hand 1 Giant Growth
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Fell the Mighty > Grizzly Bears
+pass
+cast Giant Growth > Grizzly Bears
+settle
+count 1 Colossal Dreadmaw 1
+count 1 Serra Angel 1
+count 1 Krosan Cloudscraper 0
+count 0 Grizzly Bears 1
+
+=== Fell the Mighty: with its target gone nothing is destroyed
+players 2
+bf 0 Ornithopter; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Colossal Dreadmaw; Mountain
+hand 0 Fell the Mighty
+hand 1 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Fell the Mighty > Ornithopter
+pass
+cast Shock > Ornithopter
+settle
+count 1 Colossal Dreadmaw 1
+zone gy 0 Ornithopter; Fell the Mighty
+
+=== Propaganda: two of them ask four for each attacker, one on a planeswalker asks nothing
+players 2
+bf 0 Grizzly Bears*3; Forest*9
+bf 1 Propaganda*2; Jace Beleren !l5
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Grizzly Bears>1; Grizzly Bears>1; Grizzly Bears>Jace Beleren
+pay
+settle
+taps 0 8
+until Main2
+life 1 16
+on Jace Beleren loyalty 3
+
+=== Austere Command: a creature freed by the enchantments mode dies to the next, and the Cutthroat is gone before the Dragon
+players 2
+bf 0 Banishing Light; Zulaport Cutthroat; Shivan Dragon; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes
+bf 1 Grizzly Bears
+hand 0 Austere Command
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Austere Command
+mode 2,3
+settle
+life 0 21
+life 1 19
+count 0 Shivan Dragon 0
+count 1 Grizzly Bears 0
+
+=== Austere Command: a creature that returns from under a Banishing Light is small enough for the next mode
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Plains*3
+bf 1 Grizzly Bears
+hand 0 Austere Command; Banishing Light
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Banishing Light
+settle
+target Grizzly Bears
+settle
+zone exile Grizzly Bears
+cast Austere Command
+mode 1,2
+settle
+size exile 0
+count 1 Grizzly Bears 0
+zone gy 1 Grizzly Bears
+
+=== Return of the Wildspeaker: the strongest is a changeling and so a Human
+players 2
+bf 0 Universal Automaton !p8; Hill Giant; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Shivan Dragon
+hand 0 Return of the Wildspeaker*2
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Return of the Wildspeaker
+mode 0
+settle
+size hand 0 4
+cast Return of the Wildspeaker
+mode 1
+settle
+pt Universal Automaton 9/9
+pt Hill Giant 6/6
+pt Grizzly Bears 5/5
+pt Shivan Dragon 5/5
+
+=== Seedborn Muse: what stays tapped in the own untap step untaps in another's, a stun counter goes
+players 3
+bf 0 Seedborn Muse; Hill Giant !t; Grizzly Bears !t !kstun=2; Forest !t
+bf 1 Claustrophobia !a0.1; Forest !t
+lib 0 Wastes*9
+lib 1 Wastes*9
+lib 2 Wastes*9
+do
+until 2.Upkeep
+untapped Hill Giant
+untapped Forest@0
+untapped Forest@1
+tapped Grizzly Bears
+on Grizzly Bears stun 1
+until 3.Upkeep
+tapped Grizzly Bears
+on Grizzly Bears stun 0
+until 4.Upkeep
+untapped Grizzly Bears
+
+=== Unnatural Growth: two of them, and a power below zero doubles downwards
+players 2
+bf 0 Unnatural Growth*2; Grizzly Bears; Runeclaw Bear
+bf 1 Sensory Deprivation !a0.3; Hill Giant
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+pt Runeclaw Bear -1/2
+until Begin
+settle
+pt Grizzly Bears 8/8
+pt Runeclaw Bear -4/8
+pt Hill Giant 3/3
+until 2.Main1
+pt Grizzly Bears 2/2
+until 2.Begin
+settle
+pt Grizzly Bears 8/8
+
+=== Blasphemous Edict: thirteen creatures of both players, Sigarda's side keeps its own and an indestructible goes
+players 2
+bf 0 Grizzly Bears*6; Darksteel Myr; Swamp
+bf 1 Sigarda, Host of Herons; Hill Giant*5
+hand 0 Blasphemous Edict
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Blasphemous Edict
+taps 0 1
+settle
+count 0 Grizzly Bears 0
+count 0 Darksteel Myr 0
+count 1 Hill Giant 5
+count 1 Sigarda, Host of Herons 1
+
+=== Felidar Retreat: under Solemnity no counter, vigilance all the same
+players 2
+bf 0 Felidar Retreat; Solemnity; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Forest
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+land Forest
+settle
+mode 1
+settle
+on Grizzly Bears +1/+1 0
+is Grizzly Bears Vigilance
+isnt Hill Giant Vigilance
+
+=== Archdruid's Charm: the Nighthawk itself deals the damage, with lifelink and deathtouch
+players 2
+bf 0 Vampire Nighthawk; Forest*3
+bf 1 Shivan Dragon
+hand 0 Archdruid's Charm
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Archdruid's Charm
+mode 1
+target Vampire Nighthawk
+target Shivan Dragon
+settle
+count 1 Shivan Dragon 0
+life 0 23
+on Vampire Nighthawk +1/+1 1
+
+=== Archdruid's Charm: the other creature is gone, the counter comes all the same
+players 2
+bf 0 Grizzly Bears; Forest*3
+bf 1 Hill Giant; Island
+hand 0 Archdruid's Charm
+hand 1 Unsummon
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Archdruid's Charm
+mode 1
+target Grizzly Bears
+target Hill Giant
+pass
+cast Unsummon > Hill Giant
+settle
+on Grizzly Bears +1/+1 1
+
+=== All That Glitters: an opponent's Aura counts the opponent's things, each once under a Lattice
+players 2
+bf 0 Grizzly Bears; Mycosynth Lattice; Sol Ring; Forest*4
+bf 1 All That Glitters !a0.0; Sol Ring; Forest*2
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+pt Grizzly Bears 6/6
+
+=== Distant Melody: an enchantment of the kind, a changeling and its token copy, no face-down one
+players 2
+bf 0 Bitterblossom; Universal Automaton; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Bitterblossom; Universal Automaton
+hand 0 Soul Summons; Distant Melody
+lib 0 Universal Automaton; Wastes*9
+lib 1 Wastes
+do
+cast Soul Summons
+settle
+cast Distant Melody
+settle
+opt Faerie
+settle
+size hand 0 2
+
+=== Kindred Dominance: a changeling lives, the same card face down dies, an indestructible one stays
+players 2
+bf 0 Universal Automaton; Goblin King; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Darksteel Myr; Hill Giant; Universal Automaton
+hand 0 Kindred Dominance; Soul Summons
+lib 0 Universal Automaton; Wastes*9
+lib 1 Wastes
+do
+cast Soul Summons
+settle
+cast Kindred Dominance
+settle
+opt Goblin
+settle
+count 0 Universal Automaton 1
+count 0 Goblin King 1
+count 0 Grizzly Bears 0
+count 1 Darksteel Myr 1
+count 1 Hill Giant 0
+count 1 Universal Automaton 1
+zone gy 0 Grizzly Bears; Kindred Dominance; Soul Summons; Universal Automaton
+
+=== Chain Reaction: two more creatures in response, five damage for a Dragon
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Grizzly Bears
+bf 1 Shivan Dragon; Darksteel Myr; Plains*2
+hand 0 Chain Reaction
+hand 1 Raise the Alarm
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Chain Reaction
+pass
+cast Raise the Alarm
+settle
+count 1 Shivan Dragon 0
+count 1 Soldier 0
+count 1 Darksteel Myr 1
+damaged Darksteel Myr 5
+
+=== Vanquish the Horde: seven creatures and a tax leave the two white, a Skeleton regenerates
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Thorn of Amethyst; Grizzly Bears*3
+bf 1 Hill Giant*3; Drudge Skeletons; Swamp
+hand 0 Vanquish the Horde
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Vanquish the Horde
+taps 0 2
+pass
+act Drudge Skeletons
+settle
+count 1 Drudge Skeletons 1
+count 1 Hill Giant 0
+count 0 Grizzly Bears 0
+
+=== Urza, Lord High Artificer: two Constructs count each other, and a new one pays at once
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Doubling Season; Sol Ring
+bf 1 Sol Ring*3
+hand 0 Urza, Lord High Artificer
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Urza, Lord High Artificer
+settle
+count 0 Construct 2
+pt Construct~1 3/3
+pt Construct~2 3/3
+act Urza, Lord High Artificer#1
+cards Construct
+pool 0 U
+tapped Construct~1
+act Urza, Lord High Artificer#1
+cards Construct
+pool 0 UU
+count 1 Sol Ring 3
+
+=== Urza, Lord High Artificer: the card played for free has an X of nothing
+players 2
+bf 0 Urza, Lord High Artificer; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+lib 0 Blaze*6
+lib 1 Wastes*3
+do
+act Urza, Lord High Artificer
+settle
+size exile 1
+cast Blaze > p1
+mv stack:Blaze 1
+settle
+life 1 20
+size exile 0
+zone gy 0 Blaze
+
+=== Rishkar, Peema Renegade: an opponent's creature gets a counter and no mana, a stunned one of the own taps
+players 2
+bf 0 Hill Giant !kstun=1; Forest*3
+bf 1 Grizzly Bears
+hand 0 Rishkar, Peema Renegade
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Rishkar, Peema Renegade
+settle
+target Rishkar, Peema Renegade; Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+pt Rishkar, Peema Renegade 3/3
+mana Hill Giant for G
+pool 0 G
+tapped Hill Giant
+pass
+refuse mana Grizzly Bears
+
+=== Metallic Mimic: two of them for Goblins, the second is a Goblin for the first
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Metallic Mimic*2; Dragon Fodder; Universal Automaton
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Metallic Mimic
+settle
+opt Goblin
+settle
+cast Metallic Mimic
+settle
+opt Goblin
+settle
+pt Metallic Mimic~1 2/1
+pt Metallic Mimic~2 3/2
+cast Dragon Fodder
+settle
+on Goblin~1 +1/+1 2
+on Goblin~2 +1/+1 2
+cast Universal Automaton
+settle
+pt Universal Automaton 3/3
+
+=== Metallic Mimic: a Goblin that enters face down is none, and turned up gets no counter
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Metallic Mimic; Skirk Commando
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Metallic Mimic
+settle
+opt Goblin
+settle
+cast Skirk Commando
+opt face down
+settle
+pt ?Skirk Commando 2/2
+faceup Skirk Commando
+settle
+on Skirk Commando +1/+1 0
+
+=== Moraug, Fury of Akoum: an attack from before it came counts, a Soldier that entered attacking has not attacked
+players 2
+bf 0 Hero of Bladehold; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes
+hand 0 Moraug, Fury of Akoum; Forest
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Hero of Bladehold>1
+order 0,1
+settle
+until Main2
+life 1 13
+cast Moraug, Fury of Akoum
+settle
+pt Hero of Bladehold 4/4
+pt Soldier~1 2/1
+land Forest
+settle
+until Att
+untapped Hero of Bladehold
+attack Hero of Bladehold>1
+order 0,1
+settle
+pt Hero of Bladehold 5/4
+pt Soldier~1 2/1
+count 0 Soldier 4
+until Main2
+
+=== Nettlecyst: Doubling Season makes two Germs, one of them dies
+players 2
+bf 0 Doubling Season; Honor of the Pure; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Sol Ring
+hand 0 Nettlecyst
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Nettlecyst
+settle
+count 0 Phyrexian Germ 1
+pt Phyrexian Germ 3/3
+attached Nettlecyst to Phyrexian Germ
+
+=== Kalonian Hydra: two of them attack, and every other creature is doubled twice
+players 2
+bf 0 Kalonian Hydra !p4; Kalonian Hydra !p4; Grizzly Bears !p1; Hill Giant !m1
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Kalonian Hydra>1; Kalonian Hydra>1
+settle
+on Kalonian Hydra~1 +1/+1 16
+on Kalonian Hydra~2 +1/+1 16
+on Grizzly Bears +1/+1 4
+on Hill Giant -1/-1 1
+on Hill Giant +1/+1 0
+
+=== Kalonian Hydra: with Hardened Scales the doubling puts five
+players 2
+bf 0 Hardened Scales; Grizzly Bears !p2; Hill Giant; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Kalonian Hydra
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Kalonian Hydra
+settle
+on Kalonian Hydra +1/+1 5
+until 3.Att
+attack Kalonian Hydra>1
+settle
+on Kalonian Hydra +1/+1 11
+on Grizzly Bears +1/+1 5
+on Hill Giant +1/+1 0
+
+=== Zopandrel, Hunger Dominus: beside an Unnatural Growth, and a power below zero
+players 2
+bf 0 Zopandrel, Hunger Dominus; Unnatural Growth; Grizzly Bears
+bf 1 Sensory Deprivation !a0.2
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Begin
+settle
+pt Zopandrel, Hunger Dominus 16/24
+pt Grizzly Bears -4/8
+
+=== Zopandrel, Hunger Dominus: paid with life and two others, and a wipe leaves it
+players 2
+bf 0 Zopandrel, Hunger Dominus; Grizzly Bears; Hill Giant; Swamp*4
+hand 0 Damnation
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+act Zopandrel, Hunger Dominus
+settle
+count 0 Grizzly Bears 0
+life 0 16
+cast Damnation
+settle
+count 0 Zopandrel, Hunger Dominus 1
+on Zopandrel, Hunger Dominus indestructible 1
+
+=== Lethal Scheme: two creatures convoke, one of them is dead by then, both connive
+players 2
+bf 0 Grizzly Bears; Hill Giant; Swamp*2
+bf 1 Shivan Dragon; Mountain
+hand 0 Lethal Scheme; Shock; Forest
+hand 1 Lightning Bolt
+lib 0 Wastes; Opt; Wastes*6
+lib 1 Wastes
+do
+cast Lethal Scheme > Shivan Dragon
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+cards Grizzly Bears
+cards Shock
+settle
+cards Opt
+settle
+on Hill Giant +1/+1 1
+zone hand 0 Forest; Wastes
+zone gy 0 Grizzly Bears; Lethal Scheme; Opt; Shock
+count 1 Shivan Dragon 0
+
+=== Archfiend of Ifnir: a second one cycled is one discard, and the own creatures are spared
+players 2
+bf 0 Archfiend of Ifnir; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Runeclaw Bear; Universal Automaton
+hand 0 Archfiend of Ifnir; Faithless Looting; Forest*2
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+act Archfiend of Ifnir
+settle
+on Runeclaw Bear -1/-1 1
+count 1 Universal Automaton 0
+on Grizzly Bears -1/-1 0
+on Archfiend of Ifnir -1/-1 0
+cast Faithless Looting
+settle
+cards Forest; Forest
+stack 2
+settle
+count 1 Runeclaw Bear 0
+
+=== Martial Coup: the copy makes its Soldiers first, and the original destroys them
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Grizzly Bears
+bf 1 Darksteel Myr; Hill Giant
+hand 0 Martial Coup; Reverberate
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Martial Coup
+num 5
+cast Reverberate > stack:Martial Coup
+settle
+count 0 Soldier 5
+count 0 Grizzly Bears 0
+count 1 Hill Giant 0
+count 1 Darksteel Myr 1
+
+=== Martial Coup: an X of four destroys nothing, though a tax makes more mana
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Thorn of Amethyst*2
+bf 1 Hill Giant
+hand 0 Martial Coup
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Martial Coup
+num 4
+taps 0 8
+settle
+count 0 Soldier 4
+count 1 Hill Giant 1
+
+=== Cavern-Hoard Dragon: the opponent with three artifacts sets the price, the one with two is hit
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Sol Ring*5
+bf 1 Ornithopter; Mox Ruby
+bf 2 Ornithopter; Mox Ruby; Bonesplitter
+hand 0 Cavern-Hoard Dragon
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+byhand Mountain; Mountain; Forest; Forest; Forest; Forest
+cast Cavern-Hoard Dragon
+taps 0 6
+settle
+until Att
+attack Cavern-Hoard Dragon>1
+settle
+until Main2
+count 0 Treasure 2
+life 1 14
+
+=== Butcher of Malakir: it dies with two others, three times one creature
+players 2
+bf 0 Butcher of Malakir; Grizzly Bears; Hill Giant; Swamp*4
+bf 1 Darksteel Myr*4
+hand 0 Damnation
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Damnation
+settle
+cards Darksteel Myr
+settle
+cards Darksteel Myr
+settle
+cards Darksteel Myr
+settle
+count 1 Darksteel Myr 1
+
+=== Butcher of Malakir: one on each side, the chain ends with the last creature
+players 2
+bf 0 Butcher of Malakir; Grizzly Bears; Hill Giant; Mountain
+bf 1 Butcher of Malakir; Darksteel Myr*2
+hand 0 Shock
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Shock > Grizzly Bears
+settle
+cards Darksteel Myr
+settle
+cards Hill Giant
+settle
+cards Butcher of Malakir
+settle
+count 0 Butcher of Malakir 0
+count 1 Butcher of Malakir 0
+count 1 Darksteel Myr 0
+life 0 20
+
+=== Delayed Blast Fireball: foretold it deals five, a copy was not cast from exile and deals two
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Grizzly Bears
+bf 1 Shivan Dragon !d1; Hill Giant
+hand 0 Delayed Blast Fireball; Reverberate
+lib 0 Wastes*9
+lib 1 Wastes*9
+lib 2 Wastes*9
+do
+foretell Delayed Blast Fireball
+until 4.Main1
+cast Delayed Blast Fireball
+cast Reverberate > stack:Delayed Blast Fireball
+resolve
+resolve
+life 1 18
+life 2 18
+damaged Shivan Dragon 2
+damaged Hill Giant 2
+settle
+life 1 13
+life 2 13
+count 1 Shivan Dragon 0
+pt Grizzly Bears 2/2
+
+=== In Garruk's Wake: a stolen creature is the caster's own, the one given away is not, and a walker stays
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Control Magic !a1.0; Grizzly Bears; Jace Beleren !l3
+bf 1 Hill Giant; Control Magic !a0.26; Gideon Jura !l6; Darksteel Myr
+hand 0 In Garruk's Wake
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+count 0 Hill Giant 1
+count 1 Grizzly Bears 1
+cast In Garruk's Wake
+settle
+count 0 Hill Giant 1
+count 1 Grizzly Bears 0
+zone gy 0 Grizzly Bears; In Garruk's Wake
+count 0 Jace Beleren 1
+count 1 Gideon Jura 0
+count 1 Darksteel Myr 1

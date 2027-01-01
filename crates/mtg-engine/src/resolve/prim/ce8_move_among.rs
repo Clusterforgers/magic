@@ -10,6 +10,7 @@ use super::r6702_distribute::{Cle3Shared, cle3_shares};
 use crate::choose::Target;
 use crate::counters::{CountersChanged, held_by};
 use crate::events::Event;
+use crate::prohibit::Doing;
 use crate::resolve::{Cx, ResolveError, Run};
 
 /// Up to `count` counters of the kind leave the first permanent `from` names, each for one of the others `to` names, as
@@ -30,6 +31,10 @@ pub(super) fn run(
         .into_iter()
         .filter_map(Target::object)
         .filter(|holder| *holder != source)
+        .filter(|holder| {
+            let (on, counter) = (Target::Object(*holder), counter.clone());
+            !crate::prohibit::forbidden(cx.state(), Doing::PutCounter { on, counter })
+        })
         .collect();
     let among: Vec<ObjectId> = onto.iter().map(|holder| holder.id).collect();
     let name = cx

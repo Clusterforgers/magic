@@ -125,13 +125,26 @@ fn unreplaced(
     r4708_reveal::r4708_reveals(state, proposed, events, journal)
 }
 
+/// The batch without what a rule in force forbids: what stays where it was for it is off the names of what moved.
+fn clw_allowed(state: &GameState, proposed: Vec<Event>) -> Vec<Event> {
+    if state.rules().cants.is_empty() {
+        return proposed;
+    }
+    let meant = proposed.clone();
+    let mut allowed = crate::prohibit::filter(state, proposed);
+    if allowed.len() < meant.len() {
+        really_done::corrected(state, &meant, &mut allowed);
+    }
+    allowed
+}
+
 /// `process` once the faces the entering permanents have up are known.
 fn replaced(
     state: &GameState,
     proposed: Vec<Event>,
     journal: &[(PlayerId, Choice)],
 ) -> Result<Processed, EngineError> {
-    let proposed = crate::prohibit::filter(state, proposed);
+    let proposed = clw_allowed(state, proposed);
     let proposed = crate::r6008_face_down::r6008_turned_up_first(state, proposed);
     let rul6_asks = crate::exile_return::rul6_asks_host(state, &proposed);
     if !(state.possible.replacements
@@ -209,6 +222,7 @@ fn replaced(
             prevented: Vec::new(),
             ce7_added: Vec::new(),
             r5504_first: Vec::new(),
+            clw_at: 0,
             twins: Vec::new(),
             about: Vec::new(),
         };
@@ -221,6 +235,7 @@ fn replaced(
                 let left: Vec<(PlayerId, Choice)> = step.answers.clone().cloned().collect();
                 let twins = std::mem::take(&mut step.twins);
                 let mut events = step.finish();
+                clw_without_seen(state, journal, &original, &mut events);
                 cost_counters::resettle(&original, &mut events);
                 // What is put in place of an event can be forbidden as the event itself ("counters can't be put on creatures").
                 let events = crate::prohibit::filter(state, events);
@@ -236,6 +251,26 @@ fn replaced(
     Err(EngineError::Resolution(
         "the tokens replacement effects add went on without end".into(),
     ))
+}
+
+/// Draws that were asked about take no card its player has seen meanwhile (`clw_seen_draws`).
+fn clw_without_seen(
+    state: &GameState,
+    journal: &[(PlayerId, Choice)],
+    original: &[Event],
+    events: &mut Vec<Event>,
+) {
+    if !journal.is_empty() && original.iter().any(is_draw_event) {
+        clw_seen_draws::without_seen(state, events);
+    }
+}
+
+/// Whether the event draws a card, or would from an empty library.
+const fn is_draw_event(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::CardDrawn { .. } | Event::DrewFromEmptyLibrary { .. }
+    )
 }
 
 /// The source `dealer` and the player who controls what `target` is, when protection of the target from the dealer
@@ -1068,7 +1103,7 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
             unit,
             Unit::Other | Unit::Attach { .. } | Unit::Transform { .. }
         ),
-        ReplaceBy::Plus(_) => matches!(unit, Unit::Tokens { .. }),
+        ReplaceBy::Plus(_) => matches!(unit, Unit::Tokens { .. } | Unit::Move { .. }),
         ReplaceBy::UnderYourControl => matches!(unit, Unit::Tokens { .. } | Unit::Enter { .. }),
         ReplaceBy::InsteadNext(_) => {
             matches!(
@@ -1339,6 +1374,8 @@ struct Pass<'a> {
     ce7_added: Vec<ObjectId>,
     /// What the players see before the question the step stops at (`r5504_look`).
     r5504_first: Vec<Event>,
+    /// The place of the slot the step is at, which a question is about.
+    clw_at: usize,
     /// Each token an effect made once more, before the one made beside it (`mp1_named_tokens`).
     twins: Vec<(ObjectId, ObjectId)>,
     /// What the question of the order of effects the step stops at is about (`replace_results`).
@@ -3082,6 +3119,7 @@ impl Pass<'_> {
         // of thousands of tokens is thousands of events).
         let mut steps = 0_usize;
         loop {
+            self.clw_at = at;
             if at >= self.slots.len() {
                 if self.prevented.is_empty() {
                     break;
@@ -5785,6 +5823,7 @@ mod w5d_instead;
 
 mod after_prevention;
 mod clj3e_commanders;
+mod clw_seen_draws;
 mod drawn_names;
 mod mp1_named_tokens;
 mod r109_tokens_enter;

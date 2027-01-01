@@ -499,7 +499,7 @@ fn land_played(
     if from != Zone::Hand(player) {
         state.tally(player, Tally::R5522PlayedNotFromHand);
     }
-    note_permission_used(state, player, object, from, PlayedAs::Land(face));
+    note_permission_used(state, player, object, from, (PlayedAs::Land(face), None));
     move_object(state, object, Zone::Battlefield, Placement::Top)?;
     set_controller(state, object, player);
     if let Some(permanent) = state
@@ -579,7 +579,7 @@ fn note_permission_used(
     player: PlayerId,
     object: ObjectId,
     from: Zone,
-    kind: PlayedAs,
+    kind: (PlayedAs, Option<u8>),
 ) {
     if let Some((source, covered)) =
         crate::rules::c11b_once_source(state, player, object, from, kind)
@@ -652,9 +652,9 @@ fn spell_cast(
     let r112_gained = crate::r112_spells_gain::r112_gained_as_cast(state, player, object);
     let (uncounterable, resolves) = crate::rules::spend_next_spells(state, player, object);
     // Read before the tally below closes a permission that works once each turn.
-    let riders =
-        crate::rules::r401_cast_riders(state, player, object, from, PlayedAs::cast(choices));
-    note_permission_used(state, player, object, from, PlayedAs::cast(choices));
+    let kind = (PlayedAs::cast(choices), choices.through());
+    let riders = crate::rules::r401_cast_riders(state, player, object, from, kind);
+    note_permission_used(state, player, object, from, kind);
     // The tax counts casts from the command zone (CR 903.8).
     state.commanders.cast(object, from);
     state.satchels.cast(object, from);

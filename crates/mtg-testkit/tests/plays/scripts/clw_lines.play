@@ -1,0 +1,151 @@
+=== Abundance: the second draw of a spell is asked about with the first card in sight
+players 2
+bf 0 Abundance; Island*3
+lib 0 Shock; Memnite; Forest; Opt*3
+hand 0 Divination
+do
+cast Divination
+settle
+opt 2
+settle
+ask choose-option 0
+event LibraryLooked
+opt 0
+settle
+zone hand 0 Shock; Memnite
+size lib 0 4
+
+=== Abundance: a land found for the first draw is known when the second is asked about
+players 2
+bf 0 Abundance; Island*3
+lib 0 Memnite; Forest; Shock; Opt*3
+hand 0 Divination
+do
+cast Divination
+settle
+opt 1
+settle
+ask choose-option 0
+event LibraryLooked
+event Revealed
+opt 2
+settle
+zone hand 0 Forest; Shock
+
+=== Stinkweed Imp: the draw after a first one is asked about with that card in sight
+players 2
+bf 0 Island*3
+gy 0 Stinkweed Imp
+lib 0 Shock; Memnite*5; Forest*3
+hand 0 Divination
+do
+cast Divination
+settle
+n
+settle
+event LibraryLooked
+y
+settle
+zone hand 0 Shock; Stinkweed Imp
+size gy 0 6
+
+=== Muldrotha, the Gravetide: an artifact creature is cast as the creature and an artifact after it
+players 2
+bf 0 Muldrotha, the Gravetide; Forest*9
+gy 0 Ornithopter; Sol Ring; Memnite
+do
+cast Ornithopter
+opt 0
+settle
+count 0 Ornithopter 1
+cast Sol Ring
+settle
+count 0 Sol Ring 1
+refuse cast Memnite
+
+=== Muldrotha, the Gravetide: an artifact creature cast as the artifact leaves the creature open
+players 2
+bf 0 Muldrotha, the Gravetide; Forest*9
+gy 0 Ornithopter; Sol Ring; Grizzly Bears
+do
+cast Ornithopter
+opt 1
+settle
+refuse cast Sol Ring
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Muldrotha, the Gravetide: the second artifact creature goes through the permission left, unasked
+players 2
+bf 0 Muldrotha, the Gravetide; Forest*9
+gy 0 Ornithopter; Memnite; Phyrexian Walker
+do
+cast Ornithopter
+opt 0
+settle
+cast Memnite
+settle
+count 0 Memnite 1
+refuse cast Phyrexian Walker
+
+=== Arid Archway: a commander that is a Desert and goes to the command zone was not returned
+players 2
+commander
+bf 0 Forest*5; Dune Chanter
+cmd 0 Ashaya, Soul of the Wild
+hand 0 Arid Archway
+lib 0 Shock; Opt
+do
+cast Ashaya, Soul of the Wild
+settle
+land Arid Archway
+settle
+cards Ashaya, Soul of the Wild
+settle
+y
+settle
+ask priority 0
+ask priority 0
+size gy 0 0
+
+=== Arid Archway: another Desert returned surveils
+players 2
+bf 0 Desert
+hand 0 Arid Archway
+lib 0 Shock; Opt
+do
+land Arid Archway
+settle
+cards Desert
+settle
+ask choose-cards 0
+
+=== Titania's Song: once it has left, its effect goes on until end of turn, for a later artifact too
+players 2
+bf 0 Titania's Song; Sol Ring; Forest*9
+hand 0 Krosan Grip; Mind Stone
+do
+pt Sol Ring 1/1
+cast Krosan Grip > Titania's Song
+settle
+zone gy 0 Titania's Song; Krosan Grip
+pt Sol Ring 1/1
+cast Mind Stone
+settle
+pt Mind Stone 2/2
+until 6.Main1
+pt Sol Ring -/-
+
+=== Titania's Song: returned to the hand it goes on, and nothing goes on the stack for it
+players 2
+bf 0 Titania's Song; Mind Stone; Island*9
+hand 0 Into the Roil
+do
+cast Into the Roil
+costs -
+target Titania's Song
+settle
+size hand 0 1
+pt Mind Stone 2/2
+noevent AbilityTriggered

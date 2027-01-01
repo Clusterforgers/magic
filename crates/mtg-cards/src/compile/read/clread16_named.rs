@@ -80,6 +80,20 @@ fn kept(step: &Value) -> Option<(String, Value)> {
     ))
 }
 
+/// Whether `what` is who controls a spell the ability counters: it is asked as the spell was last on the stack.
+fn countered(what: &Value, whole: &Value) -> bool {
+    let Some(of @ Value::Object(_)) = what.get("ControllerOf") else {
+        return false;
+    };
+    match whole {
+        Value::Array(items) => items.iter().any(|item| countered(what, item)),
+        Value::Object(fields) => fields.iter().any(|(key, item)| {
+            (key == "Counter" && item.get("what") == Some(of)) || countered(what, item)
+        }),
+        _ => false,
+    }
+}
+
 /// How often `name` is given and read in the data.
 fn uses(value: &Value, name: &str) -> (usize, usize) {
     let add = |(given, read): (usize, usize), (g, r): (usize, usize)| (given + g, read + r);
@@ -100,12 +114,12 @@ fn uses(value: &Value, name: &str) -> (usize, usize) {
 }
 
 /// Whether `what` means another object inside the part `key` of the data with the fields `body`.
-fn shifts(key: &str, body: &Value, what: &Value, gone: bool) -> bool {
+fn shifts(key: &str, body: &Value, what: &Value, (gone, fixed): (bool, bool)) -> bool {
     match key {
         "GrantAbility" | "Triggered" | "Activated" | "Static" | "abilities" => true,
         "DelayedTrigger" | "Reflexive" => {
             has_word(what, "Triggering")
-                || has_word(what, "ControllerOf")
+                || (has_word(what, "ControllerOf") && !fixed)
                 || (has_word(what, "Attached") && !gone)
                 || (has_word(what, "Target") && body.get("targets").is_some())
         }
@@ -114,8 +128,8 @@ fn shifts(key: &str, body: &Value, what: &Value, gone: bool) -> bool {
 }
 
 /// Puts `what` in place of the name, or `None` where it would mean another object; `gone` is whether the source is
-/// sacrificed as a cost, after which nothing is attached to anything by it.
-fn put(value: &mut Value, name: &Value, what: &Value, gone: bool) -> Option<()> {
+/// sacrificed as a cost, after which nothing is attached to anything by it, and `fixed` whether who controls it is settled.
+fn put(value: &mut Value, name: &Value, what: &Value, gone: (bool, bool)) -> Option<()> {
     if value == name {
         *value = what.clone();
         return Some(());
@@ -152,7 +166,7 @@ fn replace_in(value: &mut Value, whole: &Value, moved: bool, changed: &mut bool)
                 }
                 steps.remove(at);
                 let bound = json!({ "Bound": name });
-                let gone = has_word(whole, "SacrificeSelf");
+                let gone = (has_word(whole, "SacrificeSelf"), countered(&what, whole));
                 steps[at..]
                     .iter_mut()
                     .try_for_each(|step| put(step, &bound, &what, gone))?;

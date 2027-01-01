@@ -411,6 +411,7 @@ The modules are named by the round that added them and by what they say; each op
 | `cza_*.rs` | One verb for two objects, what the game picks at random, names an event gives, "the next time ...", rules with their time ahead |
 | `czb_*.rs` | Linked exile, face-down cards, dice, other costs, bans, targets another player chooses |
 | `czc_done.rs`, `czd_*.rs`, `cze_*.rs`, `czh_*.rs`, `czi_*.rs`, `clread20_aimed.rs` | What a step did "this way", a later case that counts an earlier one, die tables, tokens piece by piece, modes with a price, counts with both numbers, a target another sentence chose |
+| `clw1_*.rs` | One of each type, halves rounded by one sentence, votes with their voter, cards exiled again |
 
 Small wordings are rows of `czc_words.txt`: a piece of rules with holes and below it the words for it. The head of the file explains the kinds of rows; `czc_words.rs` reads them (`takes`, `fixed_words` and `filled` list the guards and the ways to say a hole). The whole wording of a row, holes included, is printed by at least two cards, and each piece names the data it says (`<k say times>` for a factor), so a wrong value is refused; a card whose words no other card prints stays a draft.
 
@@ -422,7 +423,7 @@ Small wordings are rows of `czc_words.txt`: a piece of rules with holes and belo
 
 Some printed clauses are proven in parts (`mtg-cards/src/proposal/`), each held to an ability of its own, with none left:
 
-- `clread18_joined.rs` takes apart a static clause that joins several abilities, `czb_apart.rs` a sentence that stands for several, `czi_eminence.rs` the two triggers of eminence, `cza_pairs.rs` (in `compile/read/`) "blocks or becomes blocked by". A clause whose condition, number or controller comes after the last part, or that says "Otherwise", is not taken apart: it could belong to one part or to all.
+- `clread18_joined.rs` takes apart a static clause that joins several abilities, `czb_apart.rs` a sentence that stands for several, `clw1_types.rs` (in `compile/read/`) "of each permanent type" into a sentence for each, `czi_eminence.rs` the two triggers of eminence, `cza_pairs.rs` (in `compile/read/`) "blocks or becomes blocked by". A clause whose condition, number or controller comes after the last part, or that says "Otherwise", is not taken apart: it could belong to one part or to all.
 - A Saga chapter's name after its numerals is flavor, and a chapter is asked with its numeral (`pairing.rs`). A copy made under another name has that name for "~" in its own abilities (`czd_own_name.rs`).
 - The checker also holds what no wording shows: the side of its size a defining ability leaves alone, "that creature" said of the card itself, a memory no step writes (`czd_memory.rs`).
 

@@ -91,6 +91,7 @@ cards Forest
 settle
 count 0 Forest 1
 cast Memnite
+opt 0
 settle
 cast Ornithopter
 settle

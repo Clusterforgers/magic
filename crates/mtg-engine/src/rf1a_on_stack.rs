@@ -19,7 +19,7 @@ fn ridden(state: &GameState, player: PlayerId, spell: ObjectId, from: Zone) -> V
     {
         return Vec::new();
     }
-    let kind = crate::rules::PlayedAs::Spell(None);
+    let kind = (crate::rules::PlayedAs::Spell(None), None);
     let mut riders = crate::rules::r401_cast_riders(state, player, spell, from, kind);
     riders.retain(also);
     riders

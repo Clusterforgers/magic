@@ -85,7 +85,7 @@ pub(crate) fn played(
         player,
         land,
         card.zone(),
-        crate::rules::PlayedAs::Spell(None),
+        (crate::rules::PlayedAs::Spell(None), None),
     );
     given(state, card.reference(), player, &riders, before)
 }

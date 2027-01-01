@@ -32,6 +32,8 @@ mod cle_maker;
 mod cle_put_back;
 mod cle_room_half;
 mod cls2_rather_named;
+mod clw_named_object;
+mod clw_still_there;
 mod conjure;
 mod connive;
 pub(crate) mod continuous;

@@ -2538,6 +2538,24 @@ impl<'a> Scope<'a> {
         Ok(found)
     }
 
+    /// Who last controlled the card `named` where a step of this resolution moved it from the battlefield or the stack: a
+    /// card elsewhere has no controller (CR 109.4), and "if you sacrificed a creature this way" asks who did (CR 608.2h).
+    fn clw_controlled_it(&self, named: ObjectRef) -> Option<PlayerId> {
+        let now = self.state.object(named.id)?;
+        if matches!(
+            now.zone(),
+            Zone::Battlefield | Zone::Stack | Zone::PhasedOut
+        ) {
+            return None;
+        }
+        let left = self.departed.iter().rev().find(|shot| {
+            shot.id == named.id
+                && shot.counter + 1 == named.counter
+                && matches!(shot.zone, Zone::Battlefield | Zone::Stack)
+        });
+        left.map(|shot| shot.controller)
+    }
+
     /// The other cards of the merged permanent `named`, which left it when it left the battlefield and have stayed where
     /// that put them (CR 729.3); none for any other object.
     pub(crate) fn apart_of(&self, named: ObjectRef) -> Vec<&'a GameObject> {
@@ -3299,7 +3317,10 @@ impl<'a> Scope<'a> {
                 self.r114_targets_only_one(inner, reference, seen)?
             }
             Pred::R114CouldTarget(spell) => self.r114_could_target(spell, reference)?,
-            Pred::ControlledBy(who) => self.players(who)?.contains(&seen.controller),
+            Pred::ControlledBy(who) => {
+                let controller = self.clw_controlled_it(reference).unwrap_or(seen.controller);
+                self.players(who)?.contains(&controller)
+            }
             Pred::OwnedBy(who) => self.players(who)?.contains(&seen.owner),
             Pred::ExiledBy(who) => {
                 let by = (state.object(reference.id))

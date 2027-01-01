@@ -44,6 +44,7 @@ pub use keywords::read as read_keyword;
 pub use keywords::read_all as read_keywords;
 pub(crate) use keywords::split_items;
 pub(crate) use read::clread14_alone;
+pub(crate) use read::clw1_of_each_type;
 pub use read::counts_targets;
 /// The limits a text sets on the spell cast, set on the spell.
 pub use read::mp1_spells::limited as mp1_limited;

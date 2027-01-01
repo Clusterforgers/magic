@@ -11,12 +11,8 @@
           "Spell": {
             "effects": [
               {
-                "Choose": {
-                  "from": { "Each": [{ "ControlledBy": "You" }, "HasAnyCounter"] },
-                  "count": {
-                    "min": { "Count": [{ "ControlledBy": "You" }, "HasAnyCounter"] },
-                    "max": { "Count": [{ "ControlledBy": "You" }, "HasAnyCounter"] }
-                  },
+                "Bind": {
+                  "what": { "Each": [{ "ControlledBy": "You" }, "HasAnyCounter"] },
                   "as": "those"
                 }
               },
