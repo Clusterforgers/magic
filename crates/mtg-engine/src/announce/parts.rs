@@ -46,7 +46,7 @@ pub(super) fn read(
 
 /// The price whose parts are announced: that of the activated ability, or the parts a spell pays besides its mana
 /// (those of the way it is cast and of its optional costs), once those are chosen.
-fn price_of<'a>(ctx: &'a Ctx<'_>, choices: &Choices) -> Option<Cow<'a, Price>> {
+pub(super) fn price_of<'a>(ctx: &'a Ctx<'_>, choices: &Choices) -> Option<Cow<'a, Price>> {
     match ctx.what {
         What::Spell(_) => {
             let parts = ctx.needs.cost_parts(choices);

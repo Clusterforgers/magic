@@ -355,6 +355,34 @@ impl Engine {
         }
     }
 
+    /// The targets of the specifications after the one the pending decision asks for, where they hang on nothing chosen
+    /// before them (`Pending::targets_after`).
+    pub(crate) fn targets_after(&self) -> Option<Vec<crate::choose::LaterTargets>> {
+        let (pending, decision) = self.being_announced()?;
+        match &decision.kind {
+            crate::decision::DecisionKind::ChooseTargets(options) => {
+                Some(pending.targets_after(&self.state, options)).filter(|later| !later.is_empty())
+            }
+            _ => None,
+        }
+    }
+
+    /// The announcement as it stands with its question, to go back to if one of several answers is refused.
+    pub(crate) fn announcement_now(&self) -> Option<(Pending, Decision)> {
+        let (pending, decision) = self.being_announced()?;
+        Some((pending.clone(), decision.clone()))
+    }
+
+    /// Goes back to `before`, an announcement whose later answers logged nothing; `false` when there is none.
+    pub(crate) fn announce_from(&mut self, before: Option<(Pending, Decision)>) -> bool {
+        let Some((pending, decision)) = before else {
+            return false;
+        };
+        self.pending = Some(pending);
+        self.set_decision(Some(decision));
+        true
+    }
+
     /// The cards that pay a cost as often as it is paid, while the pending decision asks how often.
     pub(crate) fn cards_of_times(&self) -> Option<crate::choose::CardsOptions> {
         let (pending, decision) = self.being_announced()?;

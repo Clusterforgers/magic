@@ -1,0 +1,90 @@
+/**
+ * Targets of several kinds that one answer chooses ("Destroy target artifact. Exile target card from a graveyard."):
+ * the question asked and the `later` ones the server sends with it. A press gives its target to the first part that is
+ * open and takes it, so the parts are filled in any order the player likes. Pure.
+ */
+import type { Answer, AskingView, Target, TargetOptions } from '@/protocol/generated'
+import { answersWhenFull } from './home'
+import { sameTarget } from './targetText'
+
+/** One kind of target asked for. */
+export interface TargetPart {
+  options: TargetOptions
+  /** The parts whose targets this one may not name again. */
+  apart: readonly number[]
+  /** What it is for, in the card's words. */
+  question?: string | undefined
+}
+
+/** The targets chosen so far, part by part. */
+export type Chosen = readonly (readonly Target[])[]
+
+/** The parts of the question `options`, or null for one that stands alone. */
+export function targetParts(options: TargetOptions, asking: AskingView | undefined): TargetPart[] | null {
+  const later = asking?.later ?? []
+  if (later.length === 0) return null
+  return [
+    { options, apart: [], question: asking?.question },
+    ...later.map((one) => ({ options: one.options, apart: one.apart ?? [], question: one.question })),
+  ]
+}
+
+const holds = (targets: readonly Target[], target: Target): boolean =>
+  targets.some((other) => sameTarget(other, target))
+
+/** Whether `part` still has room for a target. */
+const isOpen = (part: TargetPart, chosen: readonly Target[]): boolean => chosen.length < part.options.max
+
+/** Whether the part at `at` takes `target` beside what is chosen. */
+function takes(parts: readonly TargetPart[], chosen: Chosen, at: number, target: Target): boolean {
+  const part = parts[at]
+  const own = chosen[at] ?? []
+  if (part === undefined || !isOpen(part, own) || holds(own, target) || !holds(part.options.legal, target))
+    return false
+  // "Another target" holds both ways: a later part may be filled before the one it must differ from.
+  return !parts.some(
+    (other, place) =>
+      (part.apart.includes(place) || other.apart.includes(at)) && holds(chosen[place] ?? [], target),
+  )
+}
+
+/** The part a press on `target` fills; undefined where none is open to it. */
+export function partFor(parts: readonly TargetPart[], chosen: Chosen, target: Target): number | undefined {
+  const at = parts.findIndex((_, place) => takes(parts, chosen, place, target))
+  return at === -1 ? undefined : at
+}
+
+/** `chosen` after a press on `target`: given to the first part that takes it, else taken back where it was given last. */
+export function pressedTarget(parts: readonly TargetPart[], chosen: Chosen, target: Target): Chosen {
+  const into = partFor(parts, chosen, target)
+  if (into !== undefined) return chosen.map((own, at) => (at === into ? [...own, target] : own))
+  const from = chosen.findLastIndex((own) => holds(own, target))
+  return from === -1 ? chosen : withoutTarget(chosen, from, target)
+}
+
+/** `chosen` without `target` in the part `at`. */
+export const withoutTarget = (chosen: Chosen, at: number, target: Target): Chosen =>
+  chosen.map((own, place) => (place === at ? own.filter((other) => !sameTarget(other, target)) : own))
+
+/** Whether every part has as many targets as it needs. */
+export const partsReady = (parts: readonly TargetPart[], chosen: Chosen): boolean =>
+  parts.every((part, at) => (chosen[at]?.length ?? 0) >= part.options.min)
+
+/** Whether the last press leaves nothing to choose, so that it answers as it does for one target. */
+export const partsFull = (parts: readonly TargetPart[], chosen: Chosen): boolean =>
+  parts.every(({ options }, at) => {
+    const count = chosen[at]?.length ?? 0
+    return options.max === 1 ? count === 1 : answersWhenFull(options, count, options.legal.length)
+  })
+
+/** The one answer: the targets of each part in the order the parts are announced. */
+export const partsAnswer = (chosen: Chosen): Answer => ({
+  AsOne: chosen.map((targets) => ({ ChooseTargets: { Targets: [...targets] } })),
+})
+
+/** What is still asked: the words of every part that has room, in their order. */
+export function partsSentence(subject: string, parts: readonly TargetPart[], chosen: Chosen): string {
+  const open = parts.filter((part, at) => isOpen(part, chosen[at] ?? []))
+  const words = open.map(({ question, options }) => question ?? `Choose ${options.wording ?? 'a target'}.`)
+  return `${subject}: ${words.length === 0 ? 'every target is chosen.' : words.join(' ')}`
+}

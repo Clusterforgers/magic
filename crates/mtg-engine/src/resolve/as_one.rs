@@ -8,8 +8,10 @@
 //!
 //! A question whose answer leads straight to one more (`Then`) is asked with it: how much to pay with whether to pay,
 //! where the cards of a search go with the search, the targets with the X that counts them, the cards of a cost with how
-//! often it is paid. The engine still takes the answers in the order of the rules: X is announced before its targets
+//! often it is paid or the X that counts them, the targets of one specification with those of the next. The engine still takes the answers in the order of the rules: X is announced before its targets
 //! (CR 601.2b, 601.2c), and a cost paid three times picks its card three times.
+
+use std::collections::VecDeque;
 
 use mtg_cards::cost::{Cost, CostItem};
 use mtg_cards::effect::{Destination, Effect};
@@ -20,8 +22,8 @@ use serde::{Deserialize, Serialize};
 
 use super::{Progress, Resolving, prim, rules_of, run_step, scope_of, tree};
 use crate::choose::{
-    CardsChoice, CardsOptions, Choice, NumberChoice, NumberOptions, Target, TargetChoice,
-    TargetOptions,
+    CardsChoice, CardsOptions, Choice, LaterTargets, NumberChoice, NumberOptions, Target,
+    TargetChoice, TargetOptions,
 };
 use crate::decision::{Answer, Decision, DecisionKind};
 use crate::error::{EngineError, IllegalAnswer};
@@ -62,6 +64,8 @@ pub enum Then {
     Targets(TargetOptions),
     /// The cards that pay a cost any number of times, once the number is announced: one each time.
     Cards(CardsOptions),
+    /// The targets of the specifications after the one asked for, each chosen whatever the others are.
+    Others(Vec<LaterTargets>),
     /// Which of the cards a search finds go to the first of two places: this many, once more than that are found.
     Split(u32),
 }
@@ -72,7 +76,10 @@ impl Then {
         matches!(
             (self, kind),
             (Then::Number(_), DecisionKind::ChooseNumber(_))
-                | (Then::Targets(_), DecisionKind::ChooseTargets(_))
+                | (
+                    Then::Targets(_) | Then::Others(_),
+                    DecisionKind::ChooseTargets(_)
+                )
                 | (
                     Then::Cards(_) | Then::Split(_),
                     DecisionKind::ChooseCards(_)
@@ -154,6 +161,36 @@ impl Then {
     }
 }
 
+/// Checks the targets `answers` name, the first those asked for now, against what the questions after it offer.
+fn check_others(later: &[LaterTargets], answers: &[Answer]) -> Result<(), IllegalAnswer> {
+    let named = |answer: &Answer| match answer {
+        Answer::ChooseTargets(TargetChoice::Targets(targets)) => Ok(targets.clone()),
+        _ => Err(IllegalAnswer::NotOffered("a second answer")),
+    };
+    let chosen: Vec<Vec<Target>> = answers.iter().map(named).collect::<Result<_, _>>()?;
+    for (LaterTargets { options, apart }, targets) in later.iter().zip(&chosen[1..]) {
+        let count = u32::try_from(targets.len()).unwrap_or(u32::MAX);
+        if count < options.min || count > options.max {
+            return Err(IllegalAnswer::WrongCount {
+                expected: usize::try_from(options.min).unwrap_or(usize::MAX),
+                got: targets.len(),
+            });
+        }
+        let taken = |target: &Target| {
+            (apart.iter())
+                .filter_map(|at| chosen.get(usize::try_from(*at).ok()?))
+                .any(|earlier| earlier.contains(target))
+        };
+        if targets
+            .iter()
+            .any(|target| !options.legal.contains(target) || taken(target))
+        {
+            return Err(IllegalAnswer::NotOffered("target"));
+        }
+    }
+    Ok(())
+}
+
 impl AsOne {
     /// A question that stands with the one it leads to.
     pub(crate) fn then(then: Then) -> AsOne {
@@ -162,20 +199,6 @@ impl AsOne {
             then: Some(Box::new(then)),
             ..AsOne::default()
         }
-    }
-
-    /// `answers` as the engine takes them: the cards that pay a cost several times one after the other.
-    fn each_taken(&self, answers: Vec<Answer>) -> Vec<Answer> {
-        if !matches!(self.then.as_deref(), Some(Then::Cards(_))) {
-            return answers;
-        }
-        let single = |answer| match answer {
-            Answer::ChooseCards(cards) => (cards.0.into_iter())
-                .map(|card| Answer::ChooseCards(CardsChoice(vec![card])))
-                .collect(),
-            other => vec![other],
-        };
-        answers.into_iter().flat_map(single).collect()
     }
 
     /// Checks that `answers` holds one answer `asked` allows for each question and no more yeses than can be paid for.
@@ -188,6 +211,15 @@ impl AsOne {
             // The first answer alone leaves the second question to be asked.
             return match answers {
                 [_] => Ok(()),
+                _ if let Then::Others(later) = &**then => {
+                    if answers.len() != later.len() + 1 {
+                        return Err(IllegalAnswer::WrongCount {
+                            expected: later.len() + 1,
+                            got: answers.len(),
+                        });
+                    }
+                    check_others(later, answers)
+                }
                 [first, second] => then.check(first, second),
                 _ => Err(IllegalAnswer::WrongCount {
                     expected: 2,
@@ -556,7 +588,9 @@ impl crate::engine::Engine {
     pub fn as_one(&self) -> Option<AsOne> {
         as_one(self.state(), self.decision_owned()?).or_else(|| {
             let targets = self.targets_of_x().map(Then::Targets);
-            let then = targets.or_else(|| self.cards_of_times().map(Then::Cards))?;
+            let then = targets
+                .or_else(|| self.cards_of_times().map(Then::Cards))
+                .or_else(|| self.targets_after().map(Then::Others))?;
             Some(AsOne::then(then))
         })
     }
@@ -575,11 +609,14 @@ impl crate::engine::Engine {
             .as_one()
             .ok_or(IllegalAnswer::NotOffered("one answer to several questions"))?;
         run.check(&asked.kind, &answers)?;
-        let answers = run.each_taken(answers);
+        let before = self.announcement_now();
         let mut events = Vec::new();
-        for (at, answer) in answers.into_iter().enumerate() {
+        let mut left: VecDeque<Answer> = answers.into();
+        let mut at = 0;
+        while let Some(answer) = left.pop_front() {
+            let next = self.decision_owned();
             let expected = at == 0
-                || self.decision_owned().is_some_and(|next| {
+                || next.is_some_and(|next| {
                     if let Some(then) = &run.then {
                         return next.player == asked.player && then.is(&next.kind);
                     }
@@ -591,11 +628,46 @@ impl crate::engine::Engine {
             if !expected {
                 break;
             }
+            let answer = match (run.then.as_deref(), next.map(|next| &next.kind), answer) {
+                // A cost paid several times takes its cards one payment after another, one counted by X all at once.
+                (
+                    Some(Then::Cards(_)),
+                    Some(DecisionKind::ChooseCards(options)),
+                    Answer::ChooseCards(mut cards),
+                ) => {
+                    let taken = usize::try_from(options.max).unwrap_or(usize::MAX);
+                    if taken > 0 && cards.0.len() > taken {
+                        let rest = cards.0.split_off(taken);
+                        left.push_front(Answer::ChooseCards(CardsChoice(rest)));
+                    }
+                    Answer::ChooseCards(cards)
+                }
+                // A specification that the earlier targets leave nothing for is not asked.
+                (Some(Then::Others(later)), Some(DecisionKind::ChooseTargets(options)), answer)
+                    if at > 0
+                        && (later.get(at - 1))
+                            .is_none_or(|one| one.options.spec != options.spec) =>
+                {
+                    at += 1;
+                    if matches!(&answer, Answer::ChooseTargets(TargetChoice::Targets(none)) if none.is_empty())
+                    {
+                        continue;
+                    }
+                    self.announce_from(before);
+                    return Err(IllegalAnswer::NotOffered("target").into());
+                }
+                (_, _, answer) => answer,
+            };
             match self.apply(answer) {
                 Ok(more) => events.extend(more),
                 Err(error) if at == 0 => return Err(error),
+                // Nothing of an announcement is logged before it is paid for, so a refused answer takes all of them back.
+                Err(error) if events.is_empty() && self.announce_from(before.clone()) => {
+                    return Err(error);
+                }
                 Err(_) => break,
             }
+            at += 1;
         }
         Ok(events)
     }
