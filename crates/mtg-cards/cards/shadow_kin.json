@@ -31,7 +31,7 @@
                 "If": {
                   "condition": {
                     "CountOf": {
-                      "subject": { "Bound": "picked" },
+                      "subject": { "Bound": "exiled" },
                       "selector": [],
                       "op": "Ge",
                       "right": 1
@@ -41,7 +41,7 @@
                     {
                       "BecomeCopy": {
                         "what": "This",
-                        "of": { "Bound": "picked" },
+                        "of": { "Bound": "exiled" },
                         "except": ["ThisAbility"],
                         "duration": "Forever"
                       }

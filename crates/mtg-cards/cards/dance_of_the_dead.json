@@ -49,7 +49,7 @@
             "effects": [
               {
                 "Pay": {
-                  "who": { "ControllerOf": "Attached" },
+                  "who": "Triggering",
                   "cost": "{1}{B}",
                   "paid": [{ "Untap": { "what": "Attached" } }]
                 }

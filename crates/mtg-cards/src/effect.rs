@@ -2769,6 +2769,10 @@ pub enum Effect {
         /// creature you control that ability could target").
         #[serde(default, skip_serializing_if = "Option::is_none")]
         each_target: Option<Selector>,
+        /// With `each_target`, each other player the ability could target gets a copy too ("for each other permanent or
+        /// player the ability could target").
+        #[serde(default, skip_serializing_if = "is_false")]
+        each_player: bool,
     },
     /// Changes the targets of spells and abilities on the stack (CR 115.7); the controller of the effect chooses the new
     /// ones, each judged as a target of the spell or ability for its own controller.

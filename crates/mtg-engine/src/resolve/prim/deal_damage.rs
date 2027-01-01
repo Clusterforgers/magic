@@ -104,11 +104,12 @@ fn dealt(
             _ => continue,
         };
         if let (Some(excess), DamageTarget::Object(id)) = (excess, target) {
+            // Excess sent on is worked out before any prevention (CR 120.4a); excess only counted is what was dealt.
             let over = damage::beyond_lethal(
                 cx.state(),
                 (source.id, dealer.has_deathtouch()),
                 id,
-                (amount, *unpreventable),
+                (amount, *unpreventable || excess.to.is_some()),
             );
             beyond = beyond.saturating_add(over);
             hit.push(id);
@@ -238,11 +239,14 @@ mod tests {
     }
 
     #[rstest]
-    #[case::protected_deals_no_excess(true, (5, Some("0:n")))]
-    #[case::unprotected_has_excess(false, (5, Some("3:n")))]
-    fn damage_prevented_by_protection_has_no_excess(
+    #[case::protected_deals_no_excess(true, r#""as":"n""#, (5, 0, Some("0:n")))]
+    #[case::unprotected_has_excess(false, r#""as":"n""#, (5, 0, Some("3:n")))]
+    #[case::sent_on_past_protection(true, r#""to":"Opponents""#, (2, 3, None))]
+    #[case::sent_on_without_protection(false, r#""to":"Opponents""#, (2, 3, None))]
+    fn damage_prevented_by_protection_has_no_excess_but_what_is_sent_on(
         #[case] protected: bool,
-        #[case] want: (u32, Option<&str>),
+        #[case] excess: &str,
+        #[case] want: (u32, u32, Option<&str>),
     ) {
         let mut def = (*creature("Source", 1, 2)).clone();
         if protected {
@@ -255,9 +259,12 @@ mod tests {
             vec![vec![std::sync::Arc::new(def)], Vec::new()],
         );
         let game = GameState::from_setup(&table).unwrap();
-        let json = r#"{"DealDamage":{"to":"This","amount":5,"excess":{"as":"n"}}}"#;
-        let (creature, _, kept) = run(&game, json);
-        assert_eq!((creature, kept), (want.0, want.1.map(str::to_owned)));
+        let json = format!(r#"{{"DealDamage":{{"to":"This","amount":5,"excess":{{{excess}}}}}}}"#);
+        let (creature, player, kept) = run(&game, &json);
+        assert_eq!(
+            (creature, player, kept),
+            (want.0, want.1, want.2.map(str::to_owned))
+        );
     }
 
     #[test]

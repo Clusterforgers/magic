@@ -22,13 +22,7 @@
                 "what": {
                   "Object": [
                     { "AnyOf": ["Spell", { "Ability": "Activated" }, { "Ability": "Triggered" }] },
-                    "SingleTarget",
-                    {
-                      "AnyOf": [
-                        { "Targeting": [{ "In": "Battlefield" }] },
-                        { "TargetsPlayer": "EachPlayer" }
-                      ]
-                    }
+                    "TargetsOnlyOnePermanentOrPlayer"
                   ]
                 }
               }
@@ -36,6 +30,13 @@
             "effects": [
               {
                 "CopySpell": {
+                  "what": { "Target": 0 },
+                  "each_target": [{ "In": "Battlefield" }],
+                  "each_player": true
+                }
+              },
+              {
+                "CopyAbility": {
                   "what": { "Target": 0 },
                   "each_target": [{ "In": "Battlefield" }],
                   "each_player": true

@@ -62,15 +62,13 @@
                               }
                             },
                             {
-                              "Choose": {
-                                "from": {
+                              "CastFromZone": {
+                                "what": {
                                   "Each": [{ "Is": { "Bound": "kept2_exiled" } }, { "In": "Exile" }]
                                 },
-                                "count": { "min": 0, "max": 1 },
-                                "as": "picked4"
+                                "free": true
                               }
-                            },
-                            { "CastFromZone": { "what": { "Bound": "picked4" }, "free": true } }
+                            }
                           ]
                         }
                       }

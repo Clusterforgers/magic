@@ -7,6 +7,7 @@ use mtg_core::ids::ObjectId;
 
 use super::retarget::{Original, Retargeted, retarget};
 use super::wrong_effect;
+use crate::choose::Stop;
 use crate::copies::AbilityCopy;
 use crate::events::Event;
 use crate::object::GameObject;
@@ -24,6 +25,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         count,
         new_targets,
         each_target,
+        each_player,
     } = effect
     else {
         return Err(wrong_effect("CopyAbility"));
@@ -57,7 +59,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         if let Some(selector) = each_target {
             let choices = super::copy_spell::each_target_choices(
                 cx,
-                (cx.controller(), false),
+                (cx.controller(), *each_player),
                 crate::r114_sole_target::SpellSeen {
                     origin: object.reference(),
                     ability: ability.rules(),
@@ -67,6 +69,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 },
                 selector,
             )?;
+            let choices =
+                match super::copy_spell::in_order(cx, cx.controller(), &mut answers, choices) {
+                    Ok(choices) => choices,
+                    Err(stop) => return Stop::settle(Err(stop)),
+                };
             planned.extend(choices.into_iter().map(|choices| (*object, choices, false)));
             continue;
         }

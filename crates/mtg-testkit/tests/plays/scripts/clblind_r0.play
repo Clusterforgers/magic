@@ -1,0 +1,1070 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== Noble Heritage A: four players, two take the offer
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*2; Serra Angel; Lightning Bolt
+bf 1 Grizzly Bears; Mountain*3
+bf 2 Grizzly Bears; Mountain*3
+bf 3 Hill Giant; Mountain
+hand 1 Shock*2; Earthquake
+hand 2 Shock
+hand 3 Shock
+lib 0 Plains*9
+lib 1 Plains*9
+lib 2 Plains*9
+lib 3 Plains*9
+do
+cast Isamaru, Hound of Konda
+settle
+y
+cards Serra Angel
+ask yes-no 1
+y
+ask yes-no 2
+n
+ask yes-no 3
+y
+settle
+pt Serra Angel 6/6
+pt Grizzly Bears@1 4/4
+pt Grizzly Bears@2 2/2
+pt Hill Giant 5/5
+until 2.Main1
+cast Earthquake
+num 1
+settle
+life 0 40
+life 1 39
+life 2 39
+until 2.Att
+attack Grizzly Bears@1>0
+settle
+until 2.Main2
+life 0 40
+until 3.Main1
+cast Shock > p0
+settle
+life 0 38
+until 5.Upkeep
+ask priority 0
+stack 1
+resolve
+n
+n
+n
+n
+settle
+ask priority 0
+until 6.Att
+attack Grizzly Bears@1>0
+settle
+until 6.Main2
+life 0 34
+
+=== Noble Heritage A2: the protected player is no target, his creatures are
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*2
+bf 1 Grizzly Bears; Mountain*3
+hand 1 Lightning Bolt
+do
+cast Isamaru, Hound of Konda
+settle
+n
+y
+settle
+pass
+refuse cast Lightning Bolt > p0
+
+=== Noble Heritage B: nobody else has a creature
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*1
+bf 1 Mountain*3
+hand 1 Lightning Bolt
+do
+cast Isamaru, Hound of Konda
+settle
+y
+settle
+pt Isamaru, Hound of Konda 4/4
+pass
+cast Lightning Bolt > p0
+settle
+life 0 37
+
+=== Noble Heritage C: not a commander, no trigger
+players 2
+commander
+bf 0 Noble Heritage; Plains*1
+bf 1 Grizzly Bears
+hand 0 Isamaru, Hound of Konda
+do
+cast Isamaru, Hound of Konda
+stack 1
+resolve
+stack 0
+ask priority 0
+
+=== Noble Heritage D: no counters can be put, no protection
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*1; Solemnity
+bf 1 Grizzly Bears; Mountain*3
+hand 1 Lightning Bolt
+do
+cast Isamaru, Hound of Konda
+settle
+n
+y
+settle
+pass
+cast Lightning Bolt > p0
+settle
+life 0 37
+
+=== Noble Heritage E: a Curse falls off
+players 2
+commander
+at 1 1 Main1
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*1
+bf 1 Grizzly Bears; Mountain*3
+hand 1 Curse of Opulence
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Curse of Opulence > p0
+settle
+count 1 Curse of Opulence 1
+until 2.Main1
+cast Isamaru, Hound of Konda
+settle
+n
+y
+settle
+count 1 Curse of Opulence 0
+zone gy 1 Curse of Opulence
+
+=== Noble Heritage F: the enchantment gone with the trigger on the stack; stolen at the thief's upkeep
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*1
+bf 1 Grizzly Bears; Plains*2; Mountain
+hand 1 Disenchant; Lightning Bolt
+do
+cast Isamaru, Hound of Konda
+resolve
+stack 1
+pass
+cast Disenchant > Noble Heritage
+settle
+n
+y
+settle
+pass
+refuse cast Lightning Bolt > p0
+
+=== Noble Heritage G: my commander under another's control, he is the one who offers
+players 2
+commander
+at 1 0 Main1
+cmd 0 Isamaru, Hound of Konda
+bf 0 Noble Heritage; Plains*1; Mountain*2; Serra Angel
+bf 1 Grizzly Bears; Island*4
+hand 0 Lightning Bolt
+hand 1 Control Magic
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Isamaru, Hound of Konda
+settle
+n
+n
+until 2.Main1
+cast Control Magic > Isamaru, Hound of Konda
+settle
+until 4.Upkeep
+stack 1
+resolve
+ask yes-no 1
+n
+ask yes-no 0
+y
+settle
+pt Serra Angel 6/6
+pass
+refuse cast Lightning Bolt > p1
+
+=== Creeping ctl: how another card of each player discards
+players 2
+at 1 1 Main1
+bf 1 Liliana of the Veil
+hand 1 Memnite; Plains
+hand 0 Sol Ring; Plains
+do
+act Liliana of the Veil
+settle
+cards Memnite
+size gy 1 0
+
+=== Sin Prodder B: a land, damage none; nobody takes it
+players 2
+at 1 0 Untap
+bf 0 Sin Prodder
+lib 0 Wear // Tear; Forest; Plains*5
+lib 1 Plains*5
+do
+until 1.Upkeep
+settle
+y
+settle
+life 1 17
+until 3.Upkeep
+settle
+n
+settle
+is Sin Prodder Menace
+
+=== Sin Prodder C: Rest in Peace, she still took it; killed in answer it still deals
+players 2
+at 1 0 Untap
+bf 0 Sin Prodder; Rest in Peace
+bf 1 Mountain
+hand 1 Shock
+lib 0 Shivan Dragon; Forest; Plains*5
+do
+until 1.Upkeep
+pass
+cast Shock > Sin Prodder
+settle
+ask yes-no 1
+y
+settle
+zone exile Shivan Dragon; Shock; Sin Prodder
+life 1 14
+
+=== Sin Prodder E: four decline
+players 4
+at 1 2 Untap
+bf 2 Sin Prodder
+lib 2 Shivan Dragon; Plains*5
+do
+until 1.Upkeep
+settle
+ask yes-no 3
+n
+ask yes-no 0
+n
+ask yes-no 1
+n
+settle
+zone hand 2 Shivan Dragon
+
+=== Sin Prodder F: a protected player takes it unhurt, one who gains protection from red creature
+players 2
+at 1 0 Untap
+bf 0 Sin Prodder
+bf 1 Platinum Emperion
+lib 0 Blaze; Forest; Plains*5
+do
+until 1.Upkeep
+settle
+y
+settle
+life 1 20
+zone gy 0 Blaze
+
+=== Artificer B: Signet, equip, ninjutsu, cycling, channel
+players 2
+bf 0 Automated Artificer; Izzet Signet; Bonesplitter; Memnite
+hand 0 Shock
+do
+can act Bonesplitter
+act Bonesplitter > Memnite
+settle
+pt Memnite 3/1
+tapped Automated Artificer
+
+=== Artificer D: channel from the hand
+players 2
+bf 0 Automated Artificer; Forest
+bf 1 Sol Ring
+hand 0 Boseiju, Who Endures
+do
+can act hand:Boseiju, Who Endures
+act hand:Boseiju, Who Endures > Sol Ring
+settle
+
+=== Artificer E: not a creature, not a colored artifact pip, X of an artifact, artifact creature
+players 2
+bf 0 Automated Artificer*2
+hand 0 Hangarback Walker; Endless One; Opt
+do
+cannot cast Opt
+cast Hangarback Walker
+num 1
+settle
+pt Hangarback Walker 1/1
+
+=== Artificer F: Endless One takes none of it, floating mana either
+players 2
+bf 0 Automated Artificer*2; Mountain
+hand 0 Endless One; Grizzly Bears; Grinning Demon
+do
+mana Automated Artificer~1
+mana Automated Artificer
+pool 0 CC
+cannot cast Grizzly Bears
+cannot cast Grinning Demon
+cast Endless One
+num 1
+settle
+pool 0 CC
+pt Endless One 1/1
+
+=== Artificer H: summoning sick
+players 2
+bf 0 Automated Artificer !s; Forest
+hand 0 Mind Stone
+do
+cannot cast Mind Stone
+
+=== Judgment A: two commanders
+players 4
+commander
+at 1 0 Main1
+cmd 0 Tymna the Weaver; Isamaru, Hound of Konda
+bf 0 Plains*6; Swamp; Mountain; Serra Angel
+bf 1 Hill Giant; Shivan Dragon; Mountain
+hand 1 Shock
+hand 0 Judgment of Alexander
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Tymna the Weaver
+settle
+cast Isamaru, Hound of Konda
+settle
+until 2.Att
+attack Hill Giant>0; Shivan Dragon>0
+pass
+pass
+pass
+cast Judgment of Alexander
+settle
+until Dmg
+order 0,1
+settle
+until 2.Main2
+life 0 44
+zone gy 1 Hill Giant
+count 1 Shivan Dragon 1
+damaged Shivan Dragon 4
+
+=== Artificer C2: control, a Forest and a signet
+players 2
+bf 0 Forest; Izzet Signet
+hand 0 Shock
+do
+can cast Shock
+
+=== Artificer C3: control, a Forest and a signet, by hand
+players 2
+bf 0 Automated Artificer; Izzet Signet
+hand 0 Shock
+do
+mana Automated Artificer
+mana Izzet Signet
+pool 0 UR
+cast Shock > p1
+settle
+life 1 18
+
+=== Artificer C4: control, another restricted mana and a signet
+players 2
+bf 0 Sol Ring; Izzet Signet
+hand 0 Shock
+do
+can cast Shock
+
+=== Artificer J: cycling
+players 2
+bf 0 Automated Artificer*2
+hand 0 Airship Crash
+lib 0 Plains*4
+do
+act hand:Airship Crash
+settle
+zone gy 0 Airship Crash
+size hand 0 1
+
+=== Artificer L: plotting takes none
+players 2
+bf 0 Automated Artificer*2; Forest
+hand 0 Aloe Alchemist
+do
+refuse plot Aloe Alchemist
+
+=== Judgment B: several sources, a dead one, a spell of theirs, one of mine
+players 4
+commander
+at 1 0 Main1
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*4; Mountain*3; Ornithopter
+bf 1 Mogg Fanatic; Mountain; Prodigal Pyromancer
+hand 1 Shock
+hand 0 Judgment of Alexander; Shock
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Isamaru, Hound of Konda
+settle
+cast Judgment of Alexander
+settle
+pass
+cast Shock > p0
+resolve
+stack 0
+life 0 40
+pass
+act Mogg Fanatic > p0
+settle
+ask priority 0
+life 0 40
+pass
+act Prodigal Pyromancer > p0
+resolve
+stack 1
+settle
+life 0 40
+count 1 Prodigal Pyromancer 0
+cast Shock > p0
+settle
+life 0 38
+
+=== Judgment C: damage that cannot be prevented
+players 2
+commander
+at 1 0 Main1
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*4; Leyline of Punishment
+bf 1 Prodigal Pyromancer
+hand 0 Judgment of Alexander
+do
+cast Isamaru, Hound of Konda
+settle
+cast Judgment of Alexander
+settle
+pass
+act Prodigal Pyromancer > p0
+settle
+life 0 39
+count 1 Prodigal Pyromancer 1
+
+=== Judgment D: an opponent's commander under my control counts, mine under his does not
+players 2
+commander
+at 1 1 Main1
+cmd 1 Isamaru, Hound of Konda
+cmd 0 Tymna the Weaver
+bf 1 Plains; Prodigal Pyromancer
+bf 0 Island*4; Plains*3
+hand 0 Control Magic; Judgment of Alexander
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Isamaru, Hound of Konda
+settle
+until 2.Main1
+cast Control Magic > Isamaru, Hound of Konda
+settle
+cast Judgment of Alexander
+settle
+pass
+act Prodigal Pyromancer > p0
+settle
+count 1 Prodigal Pyromancer 0
+life 0 40
+
+=== Judgment E: no commander; a hit on my Angel is not prevented; next turn over
+players 2
+bf 0 Plains*4; Serra Angel
+bf 1 Prodigal Pyromancer*2
+lib 0 Plains*9
+lib 1 Plains*9
+hand 0 Judgment of Alexander
+do
+cast Judgment of Alexander
+settle
+pass
+act Prodigal Pyromancer > Serra Angel
+settle
+damaged Serra Angel 1
+pass
+act Prodigal Pyromancer > p0
+settle
+life 0 20
+until 2.Main1
+act Prodigal Pyromancer > p0
+settle
+life 0 19
+
+=== Judgment F: double strike, one trigger each time
+players 2
+commander
+at 1 0 Main1
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*4
+bf 1 Fencing Ace !p4
+hand 0 Judgment of Alexander
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Isamaru, Hound of Konda
+settle
+until 2.Att
+attack Fencing Ace>0
+pass
+cast Judgment of Alexander
+settle
+until 2.Main2
+life 0 40
+damaged Fencing Ace 4
+
+=== Dread B: I have nothing in hand
+players 2
+at 1 0 Untap
+bf 0 Creeping Dread
+hand 1 Plains*2
+lib 0 Plains*9
+do
+until 1.Upkeep
+settle
+cards Plains
+settle
+size gy 1 1
+life 1 20
+
+=== Dread C: two shared types cost 3 once; madness and Rest in Peace
+players 2
+at 1 0 Untap
+bf 0 Creeping Dread; Rest in Peace
+hand 0 Memnite
+hand 1 Ornithopter
+lib 0 Plains*9
+do
+until 1.Upkeep
+settle
+life 1 17
+zone exile Memnite; Ornithopter
+
+=== Dread E: front face only
+players 3
+at 1 0 Untap
+bf 0 Creeping Dread
+hand 0 Grizzly Bears
+hand 1 Skin Invasion // Skin Shedder
+hand 2 Dryad Arbor
+lib 0 Plains*9
+do
+until 1.Upkeep
+settle
+life 1 20
+life 2 17
+
+=== Dread F: no one discards before all have chosen
+players 3
+at 1 0 Untap
+bf 0 Creeping Dread
+hand 0 Grizzly Bears; Plains
+hand 1 Plains; Memnite
+hand 2 Dryad Arbor; Plains
+lib 0 Plains*9
+lib 1 Plains*9
+do
+until 1.Upkeep
+settle
+cards Grizzly Bears
+size gy 0 0
+cards Memnite
+size gy 1 0
+cards Dryad Arbor
+settle
+life 1 17
+life 2 17
+
+=== Growth B: weakened below nothing, twice
+players 2
+bf 0 Forest*6; Swamp; Memnite; Weakness !a0.7; Glorious Anthem; Weakness !a0.7; Glorious Anthem
+hand 0 Exponential Growth
+do
+pt Memnite -1/1
+cast Exponential Growth
+num 2
+target Memnite
+settle
+pt Memnite -4/1
+
+=== Growth F: animated land and pump before
+players 2
+bf 0 Forest*7; Mutavault; Llanowar Elves !p1
+hand 0 Exponential Growth; Battlegrowth
+do
+cast Exponential Growth
+num 2
+target Llanowar Elves
+settle
+pt Llanowar Elves 8/2
+cast Battlegrowth > Llanowar Elves
+settle
+pt Llanowar Elves 9/3
+
+=== Jade Orb G: not hexproof for its own controller, stolen and until whose turn
+players 2
+bf 0 Jade Orb of Dragonkind; Mountain
+bf 1 Mountain*3; Forest
+hand 0 Dragon Hatchling
+hand 1 Battlegrowth; Earthquake
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Dragon Hatchling
+settle
+pass
+cannot cast Battlegrowth
+until 3.Main1
+pass
+cast Battlegrowth > Dragon Hatchling
+settle
+pt Dragon Hatchling 2/3
+
+=== Jade Orb H: an omen of a Dragon is not one, mana kept in the pool for other things
+players 2
+bf 0 Jade Orb of Dragonkind; Mountain*1
+hand 0 Stormshriek Feral // Flush Out; Battlegrowth
+bf 0 Dragon Hatchling
+do
+mana Jade Orb of Dragonkind
+cast Battlegrowth > Dragon Hatchling
+settle
+pt Dragon Hatchling 1/2
+isnt Dragon Hatchling Hexproof
+
+=== Jade Orb I: Maskwood Nexus makes every creature spell a Dragon
+players 2
+bf 0 Jade Orb of Dragonkind; Forest; Maskwood Nexus
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+is stack:Grizzly Bears Dragon
+settle
+on Grizzly Bears +1/+1 1
+is Grizzly Bears Hexproof
+
+=== Jade Orb J: another card's mana and a changeling
+players 2
+bf 0 Haven of the Spirit Dragon
+hand 0 Changeling Outcast; Llanowar Elves
+do
+cannot cast Llanowar Elves
+can cast Changeling Outcast
+
+=== Jade Orb K: no counters, still hexproof
+players 2
+bf 0 Jade Orb of Dragonkind; Mountain; Solemnity
+hand 0 Dragon Hatchling
+do
+cast Dragon Hatchling
+settle
+pt Dragon Hatchling 0/1
+is Dragon Hatchling Hexproof
+
+=== Artificer M: ward
+players 2
+bf 0 Automated Artificer*2; Mountain
+bf 1 Gavony Dawnguard
+hand 0 Shock
+do
+cast Shock > Gavony Dawnguard
+settle
+n
+settle
+damaged Gavony Dawnguard 0
+zone gy 0 Shock
+
+=== Artificer N: face down with the lands, no turning up with the Artificers
+players 2
+bf 0 Automated Artificer*2; Mountain*3
+hand 0 Zoetic Cavern
+do
+byhand Mountain; Mountain; Mountain
+cast Zoetic Cavern
+settle
+refuse faceup Zoetic Cavern
+
+=== Judgment G: the commander pumped and gone, two Judgments one prevention
+players 2
+commander
+at 1 0 Main1
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*8; Serra Angel
+bf 1 Shivan Dragon; Mountain
+hand 1 Shock
+hand 0 Judgment of Alexander*2
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Isamaru, Hound of Konda
+settle
+until 2.Att
+attack Shivan Dragon>0
+pass
+cast Judgment of Alexander
+settle
+pass
+cast Judgment of Alexander
+settle
+until Dmg
+settle
+damaged Shivan Dragon 2
+
+=== Judgment H: the commander dies with the trigger on the stack
+players 2
+commander
+at 1 0 Main1
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*4
+bf 1 Prodigal Pyromancer; Mountain
+hand 1 Shock
+hand 0 Judgment of Alexander
+do
+cast Isamaru, Hound of Konda
+settle
+cast Judgment of Alexander
+settle
+pass
+act Prodigal Pyromancer > p0
+resolve
+stack 1
+pass
+cast Shock > Isamaru, Hound of Konda
+resolve
+n
+settle
+count 1 Prodigal Pyromancer 1
+
+=== Dread G: not in an opponent's upkeep; the Dread gone in answer still works
+players 2
+at 1 0 Untap
+bf 0 Creeping Dread
+bf 1 Plains*2
+hand 0 Plains; Forest
+hand 1 Disenchant; Island
+lib 0 Plains*9
+lib 1 Plains*9
+do
+until 1.Upkeep
+stack 1
+pass
+cast Disenchant > Creeping Dread
+settle
+cards Forest
+settle
+life 1 17
+size gy 1 2
+
+=== Dread H: no trigger in another's upkeep
+players 2
+at 1 1 Untap
+bf 0 Creeping Dread
+hand 0 Plains
+lib 1 Plains*9
+do
+until 1.Upkeep
+stack 0
+
+=== Jade Orb L: hexproof is for your opponents' sake, a Dragon countered, Animate
+players 2
+bf 0 Jade Orb of Dragonkind; Mountain; Forest
+hand 0 Dragon Hatchling; Battlegrowth
+do
+byhand Jade Orb of Dragonkind for G; Mountain
+cast Dragon Hatchling
+settle
+cast Battlegrowth > Dragon Hatchling
+settle
+pt Dragon Hatchling 2/3
+
+=== Judgment I: the commander dead in the same combat deals nothing, for the trigger comes after
+players 2
+commander
+at 1 0 Main1
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*4
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Judgment of Alexander
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Isamaru, Hound of Konda
+settle
+until 2.Att
+attack Hill Giant>0; Grizzly Bears>0
+pass
+cast Judgment of Alexander
+settle
+until Blk
+block Isamaru, Hound of Konda>Hill Giant
+until Dmg
+settle
+n
+settle
+life 0 40
+count 0 Isamaru, Hound of Konda 0
+count 1 Grizzly Bears 1
+
+=== Judgment J: a control, a true whenever of a prevention
+players 2
+commander
+at 1 0 Main1
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*4
+bf 1 Prodigal Pyromancer
+hand 0 Judgment of Alexander
+do
+cast Isamaru, Hound of Konda
+settle
+cast Judgment of Alexander
+settle
+pass
+act Prodigal Pyromancer > p0
+resolve
+count 1 Prodigal Pyromancer 1
+stack 1
+settle
+count 1 Prodigal Pyromancer 0
+
+=== Jade Orb M: Cavern of Souls control, a changeling face
+players 2
+bf 0 Jade Orb of Dragonkind; Mountain; Swamp
+hand 0 Changeling Outcast; Dragon Hatchling
+do
+byhand Jade Orb of Dragonkind for G; Mountain
+cast Dragon Hatchling
+settle
+is Dragon Hatchling Hexproof
+can cast Changeling Outcast
+
+=== Jade Orb A: one Dragon, counter and hexproof till my next turn
+players 2
+bf 0 Jade Orb of Dragonkind; Mountain
+hand 0 Dragon Hatchling
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Dragon Hatchling
+settle
+pt Dragon Hatchling 1/2
+is Dragon Hatchling Hexproof
+until 2.Main1
+is Dragon Hatchling Hexproof
+until 3.Upkeep
+isnt Dragon Hatchling Hexproof
+
+=== Jade Orb B: two orbs, two counters
+players 2
+bf 0 Jade Orb of Dragonkind*2; Mountain*4
+hand 0 Shivan Dragon
+do
+cast Shivan Dragon
+settle
+pt Shivan Dragon 7/7
+is Shivan Dragon Hexproof
+
+=== Jade Orb C: a bear gets nothing
+players 2
+bf 0 Jade Orb of Dragonkind; Forest
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+isnt Grizzly Bears Hexproof
+
+=== Jade Orb D: a changeling is a Dragon
+players 2
+bf 0 Jade Orb of Dragonkind; Forest
+hand 0 Woodland Changeling
+do
+cast Woodland Changeling
+settle
+pt Woodland Changeling 3/3
+is Woodland Changeling Hexproof
+
+=== Jade Orb E: Doubling Season, the orb destroyed in answer
+players 2
+bf 0 Jade Orb of Dragonkind; Doubling Season; Mountain
+bf 1 Plains*2
+hand 0 Dragon Hatchling
+hand 1 Disenchant
+do
+cast Dragon Hatchling
+pass
+cast Disenchant > Jade Orb of Dragonkind
+settle
+zone gy 0 Jade Orb of Dragonkind
+pt Dragon Hatchling 2/3
+is Dragon Hatchling Hexproof
+
+=== Shell Game A: four players
+players 4
+bf 0 Swamp*5; Serra Angel
+bf 1 Grizzly Bears; Darksteel Myr
+bf 2 Hill Giant; Memnite
+bf 3 Ornithopter
+hand 0 Sadistic Shell Game
+do
+cast Sadistic Shell Game
+resolve
+ask choose-cards 1
+refuse cards Serra Angel
+refuse cards
+cards Memnite
+ask choose-cards 2
+cards Darksteel Myr
+ask choose-cards 3
+cards Memnite
+ask choose-cards 0
+refuse cards Serra Angel
+cards Hill Giant
+settle
+zone gy 2 Hill Giant; Memnite
+count 1 Darksteel Myr 1
+count 1 Grizzly Bears 1
+count 3 Ornithopter 1
+count 0 Serra Angel 1
+
+=== Shell Game B: cast by seat 2, the order goes round
+players 4
+at 1 2 Main1
+bf 2 Swamp*5; Serra Angel
+bf 1 Grizzly Bears; Darksteel Myr
+bf 0 Hill Giant; Memnite
+bf 3 Ornithopter
+hand 2 Sadistic Shell Game
+do
+cast Sadistic Shell Game
+resolve
+ask choose-cards 3
+cards Hill Giant
+ask choose-cards 0
+cards Ornithopter
+ask choose-cards 1
+cards Grizzly Bears
+ask choose-cards 2
+cards Memnite
+settle
+zone gy 0 Hill Giant; Memnite
+zone gy 1 Grizzly Bears
+zone gy 3 Ornithopter
+
+=== Shell Game C: only my creatures, nothing is chosen
+players 2
+bf 0 Swamp*5; Serra Angel
+hand 0 Sadistic Shell Game
+do
+cast Sadistic Shell Game
+settle
+ask priority 0
+count 0 Serra Angel 1
+zone gy 0 Sadistic Shell Game
+
+=== Growth A: three times on a 2/2
+players 2
+bf 0 Forest*8; Grizzly Bears
+hand 0 Exponential Growth
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Exponential Growth
+num 3
+target Grizzly Bears
+settle
+pt Grizzly Bears 16/2
+until 2.Main1
+pt Grizzly Bears 2/2
+
+=== Growth D: X is 0; then a target gone
+players 2
+bf 0 Forest*8; Grizzly Bears
+bf 1 Mountain
+hand 0 Exponential Growth*2
+hand 1 Shock
+do
+cast Exponential Growth
+num 0
+target Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+cast Exponential Growth
+num 1
+target Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+zone gy 0 Exponential Growth*2; Grizzly Bears
+
+=== Sin Prodder A: p1 declines, p2 takes it, p3 is not asked
+players 4
+at 1 0 Untap
+bf 0 Sin Prodder
+lib 0 Shivan Dragon; Plains*5
+do
+until 1.Upkeep
+settle
+ask yes-no 1
+n
+ask yes-no 2
+y
+settle
+ask priority 0
+zone gy 0 Shivan Dragon
+life 1 20
+life 2 14
+life 3 20
+
+=== Artificer A: an artifact spell yes, a creature spell no
+players 2
+bf 0 Automated Artificer*2
+hand 0 Endless One; Mind Stone; Phyrexian Dragon Engine
+do
+cast Mind Stone
+settle
+count 0 Mind Stone 1
+
+=== Dread A: four players
+players 4
+at 1 0 Untap
+bf 0 Creeping Dread
+hand 0 Memnite; Plains
+hand 1 Sol Ring; Plains
+hand 2 Plains; Ornithopter
+lib 0 Plains*5
+do
+until 1.Upkeep
+settle
+cards Memnite
+cards Sol Ring
+cards Plains
+settle
+life 0 20
+life 1 17
+life 2 20
+life 3 20

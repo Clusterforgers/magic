@@ -243,8 +243,8 @@ fn permanent(name: &str, marks: &[String]) -> Outcome<PresetPermanent> {
     for mark in marks {
         let (kind, rest) = mark.split_at(1);
         match kind {
-            "t" => made.tapped = true,
-            "s" => made.summoning_sick = true,
+            "t" if rest.is_empty() => made.tapped = true,
+            "s" if rest.is_empty() => made.summoning_sick = true,
             "d" => made.damage = number(rest)?,
             "p" => made
                 .counters

@@ -259,6 +259,10 @@ A `Snapshot` (`snapshot(state, id)`) holds `characteristics` with every continuo
 
 `Amount::Stat`, `Amount::Counters`, `ControllerOf`, `Matches`, `HasKeyword` and `HasCounter` read the live object while its counter matches, else the snapshot. An amount over a selector (`Greatest`, `Total`, `Count`, `Distinct`, `CardTypes`) that names no zone also measures the objects its `Is` names elsewhere: one that left the battlefield as it last existed there (a commander gone to the command zone, a token that ceased to exist), any other where it is. A spell leaving the stack is kept for the turn as a `KeptSpell`, so `CopySpell` of a spell returned to hand copies it as it last was (CR 608.2h, 707.10).
 
+In an ability whose trigger is a step of the enchanted permanent's controller (`StepBegins` with `whose` of `ControllerOf(Attached)`), `Attached` is the permanent enchanted as it triggered, as it last existed: "that creature" after the Aura or the creature left. "That player" is `Triggering` there. A card that says "enchanted creature" again in its effect would mean the one enchanted now; no card with that trigger does.
+
+`TargetsOnlyOnePermanentOrPlayer` selects a spell or ability whose targets are all one permanent or one player, in however many places. `CopySpell` and `CopyAbility` with `each_target` (a selector) and `each_player` make a copy for each other object and player the original could target; the player orders the copies for objects. A `MayCast` from `Outside` finds no card: nothing is outside a Commander game (CR 903.11).
+
 ## Triggers, replacement and layers
 
 | Topic | Rule |
@@ -342,6 +346,7 @@ Errors name the file and the path inside it; all are collected.
 - Hand-written files win over generated `card_rules` rows for the same oracle id; `Library::from_sources` loads files, `Library::with_generated` rows. `generated::generate` stores a compiled card only if `Library::check_generated` passes; `mtg-cli compile` writes the rows ([data-sources.md](data-sources.md)).
 - `tests/it/compile_corpus.rs` is the ratchet: every ability the compiler reads equals one of the hand-written file (mode labels aside); `reproduced.txt` lists the cards it holds for.
 - A proven card stays readable: `tests/it/proposal.rs` judges every corpus file as a proposal and refuses a clause no writer says back in a card that is not in `unproven.txt`, and a listed card whose clauses all read back.
+- A wording says all its rules do (`compile/read/clifd_held.rs`): one that has two things done before "if you do" goes only with a condition that asks for both, and rules with `Other` only with a wording that says something is left out.
 - `coverage::analyze(cards, caps) -> Report` judges each distinct card of a list with the game's support function (`mtg-cli coverage`, [data-sources.md](data-sources.md)); `mtg-cli audit [--count N] [--seed N] [FILE]` lists a seeded sample of compiler readings beside the oracle text.
 
 ### Readers and writers

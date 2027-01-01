@@ -8,6 +8,16 @@ use crate::player::LossReason;
 use crate::resolve::prim::OPPONENT_WON;
 use crate::state::GameState;
 
+/// Whether a loss for this reason is none a replacement effect sees: a concession, or a win of somebody else, which ends
+/// the game for them at once.
+pub(super) fn ends_at_once(reason: &LossReason) -> bool {
+    match reason {
+        LossReason::Conceded => true,
+        LossReason::Format(why) => why == OPPONENT_WON,
+        _ => false,
+    }
+}
+
 /// Whether two or more players draw in this batch.
 pub(super) fn several_draw(events: &[Event]) -> bool {
     let mut first: Option<PlayerId> = None;

@@ -1,0 +1,1170 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== Invoke A: one of hand, one of graveyard, second resolves first, all exiled
+players 2
+bf 0 Mountain*5
+bf 1 Grizzly Bears
+hand 0 Invoke Calamity; Divination; Memnite
+gy 0 Murder; Shock
+lib 0 Island*5
+do
+cast Invoke Calamity
+resolve
+refuse cards Memnite
+cards Divination
+cards Murder
+target Grizzly Bears
+stack 2
+resolve
+count 1 Grizzly Bears 0
+size hand 0 1
+stack 1
+settle
+size hand 0 3
+zone exile Invoke Calamity; Divination; Murder
+zone gy 0 Shock
+
+=== Invoke B: four and then only two or less, buyback paid, goes to the hand
+players 2
+bf 0 Mountain*5; Island*8
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Invoke Calamity; Deep Analysis; Capsize; Fire // Ice; Blaze; Time Warp; Shock
+lib 0 Plains*9
+do
+byhand Mountain; Mountain; Mountain; Mountain; Mountain
+cast Invoke Calamity
+resolve
+cards Deep Analysis
+target p0
+refuse cards Capsize
+refuse cards Divination
+refuse cards Time Warp
+cards Fire // Ice
+opt Ice
+target Hill Giant
+settle
+tapped Hill Giant
+zone exile Invoke Calamity; Deep Analysis; Fire // Ice
+
+=== Invoke B2: buyback paid, returned to the hand; X is 0 and it is worth one
+players 2
+bf 0 Mountain*5; Island*3
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Invoke Calamity; Capsize; Blaze
+lib 0 Plains*9
+do
+byhand Mountain; Mountain; Mountain; Mountain; Mountain
+cast Invoke Calamity
+resolve
+cards Capsize
+costs 0
+target Hill Giant
+cards Blaze
+target p1
+settle
+taps 0 8
+life 1 20
+zone hand 1 Hill Giant
+zone exile Invoke Calamity; Blaze; Capsize
+
+=== Invoke C: one countered is exiled, Thalia's tax is paid, flashback is no way
+players 2
+bf 0 Mountain*6
+bf 1 Island*2
+bf 0 Mountain*2
+bf 1 Thalia, Guardian of Thraben
+hand 1 Counterspell
+bf 1 Island
+hand 0 Invoke Calamity; Divination
+gy 0 Think Twice
+lib 0 Island*5
+do
+cast Invoke Calamity
+resolve
+cards Divination
+cards Think Twice
+taps 0 8
+settle
+size hand 0 3
+zone exile Invoke Calamity; Divination; Think Twice
+
+=== Invoke C2: a countered one goes to exile
+players 2
+bf 0 Mountain*5
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Invoke Calamity; Divination
+lib 0 Island*5
+do
+cast Invoke Calamity
+resolve
+cards Divination
+pass
+cast Counterspell > Divination
+settle
+size hand 0 0
+zone exile Invoke Calamity; Divination
+zone gy 0 -
+
+=== Invoke C3: Invoke countered, and none chosen
+players 2
+bf 0 Mountain*10
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Invoke Calamity*2; Divination
+lib 0 Island*5
+do
+cast Invoke Calamity
+pass
+cast Counterspell > Invoke Calamity
+settle
+zone gy 0 Invoke Calamity
+cast Invoke Calamity
+resolve
+cards
+settle
+zone exile Invoke Calamity
+zone hand 0 Divination
+
+=== Invoke C4: nothing to cast; no target for the only one
+players 2
+bf 0 Mountain*5
+hand 0 Invoke Calamity; Murder; Memnite
+do
+cast Invoke Calamity
+settle
+ask priority 0
+zone exile Invoke Calamity
+zone hand 0 Murder; Memnite
+
+=== Invoke D: the back of a modal card, a mandatory cost
+players 2
+bf 0 Mountain*5; Memnite
+hand 0 Invoke Calamity; Fling; Valakut Awakening // Valakut Stoneforge
+lib 0 Island*9
+do
+cast Invoke Calamity
+resolve
+cards Fling
+target p1
+cards Valakut Awakening
+settle
+life 1 19
+zone exile Invoke Calamity; Fling; Valakut Awakening
+zone gy 0 Memnite
+
+=== Sin A: counters taken of some
+players 2
+bf 0 Forest*6; Island; Grizzly Bears !p3; Sol Ring !c2
+bf 1 Hill Giant !p1 !kstun=1; Mountain !c4; Memnite; Pacifism !c1 !a0.7; Runeclaw Bear !p2; The Wandering Emperor !l4
+hand 0 Sin, Unending Cataclysm
+do
+cast Sin, Unending Cataclysm
+resolve
+refuse cards Mountain
+refuse cards The Wandering Emperor
+cards Grizzly Bears; Sol Ring; Hill Giant; Pacifism
+settle
+on Sin, Unending Cataclysm +1/+1 16
+pt Sin, Unending Cataclysm 21/21
+on Runeclaw Bear +1/+1 2
+on Hill Giant stun 0
+pt Hill Giant 3/3
+pt Grizzly Bears 2/2
+on Sol Ring charge 0
+
+=== Sin A2: none chosen; nothing anywhere
+players 2
+bf 0 Forest*14; Island*2; Grizzly Bears !p3; Mirror Gallery
+hand 0 Sin, Unending Cataclysm*2
+do
+cast Sin, Unending Cataclysm
+resolve
+cards
+settle
+pt Sin, Unending Cataclysm 5/5
+on Grizzly Bears +1/+1 3
+cast Sin, Unending Cataclysm
+resolve
+cards Grizzly Bears
+settle
+count 0 Sin, Unending Cataclysm 2
+pt Sin, Unending Cataclysm~2 11/11
+
+=== Sin A3: Solemnity keeps the new ones off, the old are gone
+players 2
+bf 0 Forest*6; Island; Grizzly Bears !p3; Solemnity
+hand 0 Sin, Unending Cataclysm
+do
+cast Sin, Unending Cataclysm
+resolve
+cards Grizzly Bears
+settle
+pt Sin, Unending Cataclysm 5/5
+pt Grizzly Bears 2/2
+
+=== Sin A4: Hardened Scales adds one
+players 2
+bf 0 Forest*6; Island; Grizzly Bears !p3; Hardened Scales
+hand 0 Sin, Unending Cataclysm
+do
+cast Sin, Unending Cataclysm
+resolve
+cards Grizzly Bears
+settle
+pt Sin, Unending Cataclysm 12/12
+
+=== Sin A5: a Clone of it takes counters, those of Sin too; then dies, the Clone card is shuffled away
+players 2
+bf 1 Sin, Unending Cataclysm !p2
+bf 0 Island*4; Swamp*3; Grizzly Bears !p1
+lib 0 Plains*3
+hand 0 Clone; Murder
+do
+cast Clone
+resolve
+cards Sin, Unending Cataclysm
+cards Sin, Unending Cataclysm; Grizzly Bears
+settle
+pt Sin, Unending Cataclysm@1 5/5
+pt Sin, Unending Cataclysm@0 11/11
+cast Murder > Sin, Unending Cataclysm@0
+settle
+target Grizzly Bears
+settle
+pt Grizzly Bears 8/8
+zone gy 0 Murder
+size lib 0 4
+
+=== Sin B: dies with many kinds, shuffled
+players 2
+bf 0 Sin, Unending Cataclysm !p2 !kstun=1 !c3; Grizzly Bears !p1; Swamp*3
+bf 1 Hill Giant
+hand 0 Murder
+lib 0 Island*3
+do
+cast Murder > Sin, Unending Cataclysm
+resolve
+refuse target Hill Giant
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 3
+on Grizzly Bears stun 1
+on Grizzly Bears charge 3
+size lib 0 4
+zone gy 0 Murder
+
+=== Sin C: the target dies in answer, Sin stays
+players 2
+bf 0 Sin, Unending Cataclysm !p2; Grizzly Bears; Swamp*3
+bf 1 Mountain
+hand 1 Shock
+hand 0 Murder
+lib 0 Island*3
+do
+cast Murder > Sin, Unending Cataclysm
+resolve
+target Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+zone gy 0 Murder; Sin, Unending Cataclysm; Grizzly Bears
+size lib 0 3
+
+=== Sin C2: no creature of mine, it stays
+players 2
+bf 0 Sin, Unending Cataclysm !p2; Swamp*3
+bf 1 Hill Giant
+hand 0 Murder
+do
+cast Murder > Sin, Unending Cataclysm
+settle
+zone gy 0 Murder; Sin, Unending Cataclysm
+pt Hill Giant 3/3
+
+=== Sin C3: stolen and killed: the thief's creature, the owner's library
+players 2
+bf 0 Sin, Unending Cataclysm !p2
+bf 1 Mountain*3; Swamp*3; Hill Giant
+hand 1 Act of Treason; Murder
+lib 0 Plains*3
+lib 1 Plains*5
+do
+until 2.Main1
+cast Act of Treason > Sin, Unending Cataclysm
+settle
+cast Murder > Sin, Unending Cataclysm
+resolve
+target Hill Giant
+settle
+pt Hill Giant 5/5
+size lib 0 4
+zone gy 0 -
+
+=== Sin C4: The Ozolith gets them as well
+players 2
+bf 0 Sin, Unending Cataclysm !p2 !c1; Grizzly Bears; Swamp*3; The Ozolith
+hand 0 Murder
+lib 0 Island*3
+do
+cast Murder > Sin, Unending Cataclysm
+resolve
+order
+target Grizzly Bears
+settle
+on The Ozolith +1/+1 2
+on The Ozolith charge 1
+on Grizzly Bears +1/+1 2
+on Grizzly Bears charge 1
+size lib 0 4
+
+=== Sin C5: a token copy
+players 2
+bf 0 Sin, Unending Cataclysm !p2; Grizzly Bears; Swamp*3; Island*3; Mirror Gallery
+hand 0 Murder; Cackling Counterpart
+lib 0 Island*3
+do
+cast Cackling Counterpart > Sin, Unending Cataclysm
+resolve
+cards Sin, Unending Cataclysm
+settle
+pt Sin, Unending Cataclysm~1 5/5
+pt Sin, Unending Cataclysm~2 9/9
+cast Murder > Sin, Unending Cataclysm~2
+resolve
+target Grizzly Bears
+settle
+pt Grizzly Bears 6/6
+count 0 Sin, Unending Cataclysm 1
+size lib 0 3
+
+=== Sin C6: Rest in Peace, it does not die
+players 2
+bf 0 Sin, Unending Cataclysm !p2; Grizzly Bears; Swamp*3; Rest in Peace
+hand 0 Murder
+do
+cast Murder > Sin, Unending Cataclysm
+settle
+ask priority 0
+pt Grizzly Bears 2/2
+zone exile Murder; Sin, Unending Cataclysm
+
+=== Sin C7: Doubling Season doubles what comes, -1/-1 counters come too
+players 2
+bf 0 Sin, Unending Cataclysm !p1 !kshield=1; Grizzly Bears; Swamp*6; Doubling Season
+hand 0 Murder*2
+lib 0 Island*3
+do
+cast Murder > Sin, Unending Cataclysm
+settle
+cast Murder > Sin, Unending Cataclysm
+resolve
+target Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+
+=== Emperor A: flash, in the opponent's combat, exile the attacker, once only
+players 2
+bf 0 Plains*4
+bf 1 Grizzly Bears; Hill Giant
+hand 0 The Wandering Emperor
+lib 0 Plains*9
+do
+until 2.Att
+attack Grizzly Bears>0
+pass
+cast The Wandering Emperor
+settle
+pass
+refuse act The Wandering Emperor#4 > Hill Giant
+undo
+act The Wandering Emperor#4 > Grizzly Bears
+settle
+zone exile Grizzly Bears
+life 0 22
+cannot act The Wandering Emperor
+pass
+cannot act The Wandering Emperor
+until 3.Upkeep
+cannot act The Wandering Emperor
+until 3.Main1
+act The Wandering Emperor#3
+settle
+count 0 Samurai 1
+pt Samurai 2/2
+is Samurai Vigilance
+is Samurai White
+
+=== Emperor B: +1 on an opponent's turn; later opponents' turns not
+players 2
+bf 0 Plains*4; Grizzly Bears
+bf 1 Hill Giant
+hand 0 The Wandering Emperor
+lib 0 Plains*9
+lib 1 Plains*9
+do
+until 2.Att
+attack Hill Giant>0
+pass
+cast The Wandering Emperor
+settle
+pass
+act The Wandering Emperor#2 > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+is Grizzly Bears FirstStrike
+until 3.Main1
+pt Grizzly Bears 3/3
+isnt Grizzly Bears FirstStrike
+act The Wandering Emperor#2
+target -
+settle
+until 4.Main1
+pass
+cannot act The Wandering Emperor
+
+=== Emperor C: the target untapped or gone in answer, no life
+players 2
+bf 0 Plains*4
+bf 1 Grizzly Bears !t; Island*2; Mountain
+hand 1 Boomerang
+hand 0 The Wandering Emperor
+do
+cast The Wandering Emperor
+settle
+act The Wandering Emperor#4 > Grizzly Bears
+pass
+cast Boomerang > Grizzly Bears
+settle
+life 0 20
+zone exile -
+
+=== Emperor C2: on my own turn, at the end step, with something on the stack; the Oath lets twice
+players 2
+bf 0 Plains*5; Oath of Teferi; Swords to Plowshares; Mountain; Memnite
+bf 1 Grizzly Bears !t
+hand 0 The Wandering Emperor; Shock
+do
+until End
+cast The Wandering Emperor
+settle
+cast Shock > p1
+act The Wandering Emperor#3
+settle
+count 0 Samurai 1
+act The Wandering Emperor#4 > Grizzly Bears
+settle
+life 0 22
+cannot act The Wandering Emperor
+
+=== Emperor C3: a Clone-like return: bounced and cast again she may act again
+players 2
+bf 0 Plains*8; Island*2
+hand 0 The Wandering Emperor; Boomerang
+do
+cast The Wandering Emperor
+settle
+act The Wandering Emperor#3
+settle
+cast Boomerang > The Wandering Emperor
+settle
+cast The Wandering Emperor
+settle
+act The Wandering Emperor#3
+settle
+count 0 Samurai 2
+
+=== Schemes A: graveyard, one red mana, not theirs, not a creature
+players 2
+bf 0 Mountain*4
+gy 0 Shock; Memnite
+gy 1 Murder
+hand 0 Sorceress's Schemes
+do
+refuse cast Sorceress's Schemes > Memnite
+undo
+refuse cast Sorceress's Schemes > Murder
+undo
+cast Sorceress's Schemes > Shock
+settle
+pool 0 R
+zone hand 0 Shock
+zone gy 0 Memnite; Sorceress's Schemes
+cast Shock > p1
+settle
+life 1 18
+
+=== Schemes B: flashed back it takes an exiled Think Twice, then is exiled, and another takes it
+players 2
+bf 0 Mountain*9; Island*3
+bf 1 Island*3
+gy 0 Sorceress's Schemes; Think Twice; Opt
+gy 1 Think Twice
+hand 0 Sorceress's Schemes
+lib 0 Plains*9
+do
+pass
+cast Think Twice@1
+settle
+cast Think Twice@0
+settle
+cast Sorceress's Schemes@0 > exile:Think Twice
+settle
+zone hand 0 Think Twice; Plains
+zone gy 0 Sorceress's Schemes*2; Opt
+pool 0 R
+cast Sorceress's Schemes
+
+=== Schemes C: nothing to take; target gone, no mana
+players 2
+bf 0 Mountain*4
+bf 1 Tormod's Crypt
+gy 0 Shock
+hand 0 Sorceress's Schemes
+do
+cast Sorceress's Schemes > Shock
+pass
+act Tormod's Crypt
+target p0
+settle
+pool 0 -
+zone hand 0 -
+zone gy 0 Sorceress's Schemes
+
+=== Schemes C2: only itself in the graveyard
+players 2
+bf 0 Mountain*5
+gy 0 Sorceress's Schemes
+gy 1 Shock
+do
+cannot cast Sorceress's Schemes
+
+=== Coram A: four, a creature of one and a land of another, one each
+players 4
+bf 0 Coram, the Undertaker; Forest*6; Swamp*3
+gy 2 Hill Giant
+gy 0 Runeclaw Bear
+hand 0 Island
+lib 0 Shock; Island*5
+lib 1 Colossal Dreadmaw; Island*5
+lib 2 Plains; Island*5
+lib 3 Memnite; Island*5
+do
+pt Coram, the Undertaker 3/5
+until Att
+attack Coram, the Undertaker>1
+settle
+pt Coram, the Undertaker 6/5
+until Main2
+can cast Colossal Dreadmaw
+can cast Memnite
+cannot cast Hill Giant
+cannot cast Runeclaw Bear
+can land Plains
+cast Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 1
+pt Coram, the Undertaker 3/5
+cannot cast Memnite
+land Plains
+count 0 Plains 1
+cannot land Island
+
+=== Coram B: what came otherwise, a land drop used, an instant; not in another's turn
+players 2
+bf 0 Coram, the Undertaker; Mountain*6; Island*2
+gy 0 Lightning Bolt
+hand 0 Island; Tome Scour; Memnite
+lib 0 Shock; Plains; Ornithopter; Divination; Opt; Forest*9
+lib 1 Forest*9
+do
+cast Tome Scour > p0
+settle
+can cast Shock
+can cast Ornithopter
+can cast Divination
+cannot cast Lightning Bolt
+cannot cast Tome Scour
+can land Plains
+land Island
+cannot land Plains
+cast Shock > p1
+settle
+cannot cast Shock
+cannot cast Ornithopter
+cannot cast Opt
+can cast Memnite
+
+=== Coram B2: milled in another's turn, and last turn's are not open
+players 2
+bf 0 Coram, the Undertaker; Mountain*6; Island*2
+bf 1 Island
+hand 1 Tome Scour
+lib 0 Shock; Plains; Ornithopter; Divination; Opt; Forest*9
+lib 1 Forest*9
+do
+until 2.Main1
+cast Tome Scour > p0
+settle
+pass
+cannot cast Shock
+until 3.Main1
+cannot cast Shock
+cannot cast Ornithopter
+
+=== Coram C: a new Coram gives the two anew; sick of colours
+players 2
+bf 0 Coram, the Undertaker; Mountain*6; Island*5
+bf 1 Mirror Gallery
+hand 0 Clone; Tome Scour
+lib 0 Shock; Plains; Ornithopter; Memnite; Murder; Forest*9
+lib 1 Forest*9
+do
+cast Tome Scour > p0
+settle
+cannot cast Murder
+cast Ornithopter
+settle
+cannot cast Memnite
+cast Clone
+resolve
+cards Coram, the Undertaker
+settle
+cast Memnite
+settle
+cannot cast Shock
+count 0 Memnite 1
+
+=== Coram C2: gone, no more; Cage and Rest in Peace
+players 2
+bf 0 Coram, the Undertaker; Mountain*6; Island*5; Swamp*3
+hand 0 Murder; Tome Scour
+lib 0 Shock; Plains; Ornithopter; Memnite; Opt; Forest*9
+do
+cast Tome Scour > p0
+settle
+can cast Shock
+cast Murder > Coram, the Undertaker
+settle
+cannot cast Shock
+cannot land Plains
+
+=== Coram C3: Rest in Peace exiles the milled, attack; power 0
+players 2
+bf 0 Coram, the Undertaker; Forest*6
+bf 1 Rest in Peace
+lib 0 Memnite; Forest*3
+lib 1 Colossal Dreadmaw; Forest*3
+do
+until Att
+attack Coram, the Undertaker>1
+settle
+until Main2
+cannot cast Memnite
+pt Coram, the Undertaker 0/5
+zone exile Memnite; Colossal Dreadmaw
+
+=== Coram C4: a flashback by its own permission leaves Coram's
+players 2
+bf 0 Coram, the Undertaker; Mountain*6; Island*6
+hand 0 Tome Scour*2
+lib 0 Think Twice; Plains; Ornithopter; Memnite; Opt; Forest*9
+lib 1 Shock; Island*9
+do
+cast Tome Scour > p0
+settle
+cast Tome Scour > p1
+settle
+cast Think Twice
+opt Flashback
+settle
+zone exile Think Twice
+can cast Ornithopter
+cast Shock > p1
+settle
+zone gy 1 Shock; Island*4
+cannot cast Ornithopter
+can land Plains
+
+=== Coram C5: put there by other ways than a mill; drawn and discarded is not from a library
+players 2
+bf 0 Coram, the Undertaker; Mountain*6; Island*6
+hand 0 Faithless Looting; Opt
+lib 0 Shock; Memnite; Forest*9
+do
+cast Faithless Looting
+settle
+cards Shock; Memnite
+settle
+zone gy 0 Shock; Memnite; Faithless Looting
+cannot cast Shock
+cannot cast Memnite
+
+=== Coram C6: two lands? the one land permission is one land even with more drops
+players 2
+bf 0 Coram, the Undertaker; Exploration; Island
+hand 0 Tome Scour; Swamp
+lib 0 Plains; Mountain; Ornithopter; Memnite; Opt; Forest*9
+do
+cast Tome Scour > p0
+settle
+land Plains
+cannot land Mountain
+land Swamp
+
+=== Coram C7: stolen by another, who uses it in their turn
+players 2
+bf 0 Coram, the Undertaker
+bf 1 Mountain*6
+hand 1 Act of Treason
+lib 0 Plains; Forest*4
+lib 1 Forest; Memnite; Forest*9
+gy 0 Colossal Dreadmaw
+do
+until 2.Main1
+cast Act of Treason > Coram, the Undertaker
+settle
+until Att
+attack Coram, the Undertaker>0
+settle
+until Main2
+life 0 14
+can cast Memnite
+can land Plains
+
+=== Auction A: two, every card tapped, in turn; an Aura waits for a creature
+players 2
+bf 0 Mountain*7
+bf 1 Grizzly Bears; Mulldrifter; Pacifism !a1.0; Plains
+hand 0 Thieves' Auction; Raise the Alarm
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Thieves' Auction
+resolve
+ask choose-cards 0
+refuse cards Pacifism
+cards Mulldrifter
+ask choose-cards 1
+size hand 0 1
+cards Pacifism
+attached Pacifism to Mulldrifter
+ask choose-cards 0
+cards Grizzly Bears
+ask choose-cards 1
+cards Mountain
+cards Plains
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+settle
+count 0 Mulldrifter 1
+count 0 Grizzly Bears 1
+count 0 Plains 1
+count 1 Pacifism 1
+count 1 Mountain 4
+count 0 Mountain 3
+tapped Mulldrifter
+tapped Grizzly Bears
+tapped Pacifism
+size hand 0 3
+zone exile -
+zone gy 0 Thieves' Auction
+
+=== Auction B2: a token stays, a Clone enters anew and the Angel with it, order of four
+players 4
+bf 0 Mountain*7; Clone
+bf 1 Grizzly Bears; Leyline of the Void
+bf 2 The Ozolith; Platinum Angel
+bf 3 Sol Ring; Island*8; Plains*2
+hand 0 Thieves' Auction
+hand 3 Clone; Raise the Alarm
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+lib 3 Island*5
+do
+until 4.Main1
+cast Raise the Alarm
+settle
+cast Clone
+resolve
+cards Platinum Angel
+settle
+until 5.Main1
+cast Thieves' Auction
+resolve
+count 3 Soldier 2
+ask choose-cards 0
+cards Platinum Angel
+ask choose-cards 1
+cards Clone
+cards Platinum Angel
+ask choose-cards 2
+cards Sol Ring
+ask choose-cards 3
+cards Grizzly Bears
+ask choose-cards 0
+cards Island
+count 0 Platinum Angel 1
+count 1 Platinum Angel 1
+
+=== Auction C3: a commander is there to be chosen; a stolen thing too
+players 2
+commander
+bf 0 Mountain*7
+cmd 1 Coram, the Undertaker
+bf 1 Coram, the Undertaker; Forest*2
+hand 0 Thieves' Auction
+do
+cast Thieves' Auction
+resolve
+refuse cards Plains
+cards Coram, the Undertaker
+ask choose-cards 1
+cards Mountain
+cards Forest
+cards Mountain
+cards Forest
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+settle
+count 0 Coram, the Undertaker 1
+count 1 Mountain 5
+count 0 Mountain 2
+count 0 Forest 2
+ask priority 0
+
+=== Halls A: a card of a color with it, for free, an opponent too
+players 2
+bf 0 Dream Halls; Island*3
+hand 0 Divination; Opt; Mulldrifter; Shock; Memnite
+hand 1 Counterspell; Opt; Forest
+lib 0 Island*9
+do
+cast Divination
+opt Discard a card
+refuse cards Shock
+refuse cards Memnite
+refuse cards Divination
+cards Opt
+taps 0 0
+zone gy 0 Opt
+pass
+cast Counterspell > Divination
+settle
+zone gy 1 Counterspell; Opt
+zone gy 0 Opt; Divination
+size hand 0 3
+
+=== Halls B: an additional cost, X is 0, colorless
+players 2
+bf 0 Dream Halls; Mountain
+bf 1 Thalia, Guardian of Thraben
+hand 0 Blaze; Shock; Memnite*2; Ghostfire*2
+lib 0 Island*9
+do
+cannot cast Ghostfire
+cast Blaze
+target p1
+taps 0 1
+settle
+life 1 20
+
+=== Halls B2: no mana cost, split card, creature
+players 2
+bf 0 Dream Halls
+bf 1 Hill Giant
+hand 0 Ancestral Vision; Evermind; Opt; Fire // Ice; Shock; Grizzly Bears; Giant Growth; Murder; Coram, the Undertaker
+lib 0 Island*9
+do
+cast Ancestral Vision
+refuse cards Shock
+cards Evermind
+target p0
+settle
+size hand 0 10
+cast Fire // Ice
+opt Ice
+target Hill Giant
+settle
+tapped Hill Giant
+
+=== Halls B3: gold spell, gold discard; Giant Growth for the Bears
+players 2
+bf 0 Dream Halls
+hand 0 Coram, the Undertaker; Murder; Grizzly Bears*2
+lib 0 Forest*3
+do
+cast Grizzly Bears
+cards Coram, the Undertaker
+settle
+count 0 Grizzly Bears 1
+
+=== Halls B4: gold spell for one of its colors; Fling's creature too; buyback paid in mana
+players 2
+bf 0 Dream Halls; Memnite; Island*3
+bf 1 Hill Giant
+hand 0 Coram, the Undertaker; Murder; Fling; Shock; Capsize; Opt
+lib 0 Forest*3
+do
+cast Coram, the Undertaker
+cards Murder
+settle
+count 0 Coram, the Undertaker 1
+cast Fling
+cards Memnite
+target p1
+settle
+life 1 19
+zone gy 0 Memnite; Shock; Fling; Murder
+
+=== Halls B5: buyback
+players 2
+bf 0 Dream Halls; Island*3
+bf 1 Hill Giant
+hand 0 Capsize; Opt
+lib 0 Forest*3
+do
+cast Capsize
+opt Discard a card
+costs 0
+target Hill Giant
+settle
+taps 0 3
+zone hand 0 Capsize
+zone hand 1 Hill Giant
+
+=== Halls B6: tax not payable, sorcery in another's turn, only one card
+players 2
+bf 0 Dream Halls
+bf 1 Thalia, Guardian of Thraben
+hand 0 Divination; Opt; Grizzly Bears
+lib 1 Mountain*5
+lib 0 Forest*5
+do
+cannot cast Divination
+cannot cast Grizzly Bears
+
+=== Halls C: flashback has its own cost; not at sorcery speed; a commander's tax stays
+players 2
+commander
+bf 0 Dream Halls
+bf 1 Hill Giant
+cmd 0 Coram, the Undertaker
+hand 0 Divination; Opt; Murder*3
+gy 0 Think Twice
+lib 0 Forest*5
+do
+cannot cast Think Twice
+cast Coram, the Undertaker
+cards Murder
+settle
+count 0 Coram, the Undertaker 1
+cast Murder > Coram, the Undertaker
+settle
+y
+settle
+count 0 Coram, the Undertaker 0
+cannot cast Coram, the Undertaker
+can cast Opt
+
+=== Scales A: lost and not paid, mine dies
+players 2
+seed 3
+bf 0 Crooked Scales; Memnite; Mountain*10
+bf 1 Grizzly Bears
+do
+act Crooked Scales
+target Grizzly Bears
+target Memnite
+resolve
+opt Heads
+n
+settle
+count 0 Memnite 0
+count 1 Grizzly Bears 1
+taps 0 4
+tapped Crooked Scales
+
+=== Scales B: lost and paid, flipped again
+players 2
+seed 3
+bf 0 Crooked Scales; Memnite; Mountain*10
+bf 1 Grizzly Bears
+do
+act Crooked Scales
+target Grizzly Bears
+target Memnite
+resolve
+opt Heads
+y
+opt Heads
+n
+settle
+count 0 Memnite 0
+taps 0 7
+
+=== Scales C: cannot pay
+players 2
+seed 3
+bf 0 Crooked Scales; Memnite; Mountain*6
+bf 1 Grizzly Bears
+do
+act Crooked Scales
+target Grizzly Bears
+target Memnite
+resolve
+opt Heads
+refuse y
+n
+settle
+count 0 Memnite 0
+count 1 Grizzly Bears 1
+
+=== Scales C2: no creature of mine, cannot be activated
+players 2
+bf 0 Crooked Scales; Mountain*6
+bf 1 Grizzly Bears
+do
+cannot act Crooked Scales
+
+=== Scales C2b: none of theirs
+players 3
+bf 0 Crooked Scales; Mountain*6; Memnite
+do
+cannot act Crooked Scales
+
+=== Scales C3: mine gone in answer, lost, still to be paid, won the next
+players 4
+seed 3
+bf 0 Crooked Scales; Memnite; Mountain*10
+bf 1 Mountain
+bf 2 Grizzly Bears
+hand 1 Shock
+do
+act Crooked Scales
+target Grizzly Bears
+target Memnite
+pass
+cast Shock > Memnite
+settle
+opt Heads
+y
+opt Heads
+n
+settle
+count 2 Grizzly Bears 1
+
+=== Scales C4: theirs gone in answer; lost, mine dies
+players 2
+seed 3
+bf 0 Crooked Scales; Memnite; Mountain*10
+bf 1 Grizzly Bears; Mountain
+hand 1 Shock
+do
+act Crooked Scales
+target Grizzly Bears
+target Memnite
+pass
+cast Shock > Grizzly Bears
+settle
+opt Heads
+n
+settle
+count 0 Memnite 0
+
+=== Scales C5: both gone, nothing is flipped
+players 2
+bf 0 Crooked Scales; Memnite; Mountain*10
+bf 1 Grizzly Bears; Mountain*2
+hand 1 Shock*2
+do
+act Crooked Scales
+target Grizzly Bears
+target Memnite
+pass
+cast Shock > Grizzly Bears
+cast Shock > Memnite
+settle
+ask priority 0
+noevent CoinFlipped
+
+=== Auction D1: the land side of an instant cannot be picked
+players 2
+bf 0 Mountain*8
+bf 1 Grizzly Bears
+hand 0 Thieves' Auction; Valakut Awakening // Valakut Stoneforge
+lib 0 Island*5
+lib 1 Island*5
+do
+land Valakut Stoneforge
+cast Thieves' Auction
+resolve
+refuse cards Valakut Awakening
+
+=== Auction D2: what comes of it
+players 2
+bf 0 Mountain*7
+hand 0 Thieves' Auction; Valakut Awakening // Valakut Stoneforge
+do
+land Valakut Stoneforge
+cast Thieves' Auction
+resolve
+refuse cards Valakut Awakening
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+
+=== Auction D4: a Clone and a planeswalker, a stolen creature may go back; nothing but tokens
+players 2
+bf 0 Mountain*17; Plains*2; The Wandering Emperor !l1
+bf 1 Grizzly Bears
+hand 0 Thieves' Auction; Raise the Alarm; Act of Treason
+do
+cast Raise the Alarm
+settle
+cast Act of Treason > Grizzly Bears
+settle
+cast Thieves' Auction
+resolve
+count 0 Soldier 2
+cards The Wandering Emperor
+on The Wandering Emperor loyalty 3
+ask choose-cards 1
+cards Grizzly Bears
+count 1 Grizzly Bears 1
+
+=== Auction D3: an Aura with nothing to enchant to the end stays in exile
+players 2
+bf 0 Mountain*9; Plains*2; Mutavault
+hand 0 Thieves' Auction; Pacifism
+do
+act Mutavault
+settle
+cast Pacifism > Mutavault
+settle
+cast Thieves' Auction
+resolve
+refuse cards Pacifism
+cards Mutavault
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+cards Mountain
+cards Plains
+ask priority 0
+zone exile Pacifism
+tapped Mutavault

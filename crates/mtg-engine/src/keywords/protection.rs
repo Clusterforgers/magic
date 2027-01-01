@@ -3,6 +3,8 @@
 //! source, so a colour, a card type, a player's objects and everything are all the same rule.
 
 use mtg_cards::keyword::Keyword;
+use mtg_cards::refs::{Pred, Selector};
+use mtg_core::ids::ObjectId;
 
 use super::{Holder, KeywordRules, Source};
 use crate::characteristics::controller_of_object;
@@ -46,14 +48,67 @@ impl KeywordRules for Protection {
         if quality.is_empty() {
             return true;
         }
+        // Before an X is announced the spell may still come to any mana value; each X is judged as it is offered.
+        if source.cast_by.is_some()
+            && source.cast_x.is_none()
+            && has_x(state, source.object.id)
+            && reads_x(quality)
+        {
+            return false;
+        }
         let mut scope = Scope::announcing(state, controller, anchor);
         scope.snapshots = source.snapshots.to_vec();
         scope.casting = source.cast_by.map(|caster| (source.object.id, caster));
+        scope.cast_x = source.cast_x.map(|x| (source.object.id, x));
         if source.r6097_colorless {
             scope.r6097_colorless = Some(source.object);
         }
         scope.selects(quality, source.object).unwrap_or(false)
     }
+}
+
+/// Whether the card `id` has `{X}` in its mana cost.
+fn has_x(state: &GameState, id: ObjectId) -> bool {
+    state
+        .object(id)
+        .is_some_and(|card| card.card().x_in_cost > 0)
+}
+
+/// Whether the quality may hang on the X of a spell: it asks for more than colors, types and whose the spell is.
+fn reads_x(quality: &Selector) -> bool {
+    fn plain(pred: &Pred) -> bool {
+        match pred {
+            Pred::Color(_)
+            | Pred::Colorless
+            | Pred::Type(_)
+            | Pred::Supertype(_)
+            | Pred::Subtype(_)
+            | Pred::ControlledBy(_)
+            | Pred::OwnedBy(_) => true,
+            Pred::Not(inner) => plain(inner),
+            Pred::AnyOf(any) => any.iter().all(plain),
+            _ => false,
+        }
+    }
+    !quality.0.iter().all(plain)
+}
+
+/// Whether what the cast of the card `spell` may target hangs on its X whatever the spell asks for: it has `{X}`, and
+/// something on the table is protected from a mana value (CR 202.3e, 702.16b).
+pub(crate) fn x_decides(state: &GameState, spell: ObjectId) -> bool {
+    let reads = |keyword: &Keyword| match keyword {
+        Keyword::Protection(from) | Keyword::ProtectionSparing { from, .. } => reads_x(from),
+        _ => false,
+    };
+    state.possible.protection
+        && state
+            .object(spell)
+            .is_some_and(|card| !matches!(card.zone(), Zone::Battlefield | Zone::Stack))
+        && has_x(state, spell)
+        && ((state.zone(Zone::Battlefield).iter())
+            .any(|id| super::keywords_of(state, *id).into_iter().any(reads))
+            || (state.alive_players())
+                .any(|player| super::player_keywords(state, player).into_iter().any(reads)))
 }
 
 #[cfg(test)]
@@ -138,6 +193,7 @@ mod tests {
             snapshots: &[],
             r6097_colorless: false,
             cast_by: None,
+            cast_x: None,
         };
         assert!(!protected_from(&game, holder, without));
         let known = [&shot];
@@ -146,6 +202,7 @@ mod tests {
             snapshots: &known,
             r6097_colorless: false,
             cast_by: None,
+            cast_x: None,
         };
         assert!(protected_from(&game, holder, with));
     }

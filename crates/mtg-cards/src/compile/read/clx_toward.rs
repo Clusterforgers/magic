@@ -423,6 +423,10 @@ pub fn clx_says(ability: &Ability, clause: &str) -> bool {
 /// Whether the clause is a wording of the ability, and how far the walk came in it.
 pub fn clx_walk(ability: &Ability, clause: &str) -> (bool, Reach) {
     let reach = RefCell::new(Reach::default());
+    // What the writers may not say of these rules the walk may not either.
+    if super::clifd_held::refuses(ability, clause) {
+        return (false, reach.into_inner());
+    }
     if super::written_memo::sharing(|| says(ability, clause, &reach)) {
         return (true, reach.into_inner());
     }

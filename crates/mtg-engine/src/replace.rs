@@ -305,6 +305,7 @@ fn r6097_judged(state: &GameState, scope: &mut Scope<'_>, dealer: ObjectRef) {
             snapshots: &[],
             r6097_colorless: false,
             cast_by: None,
+            cast_x: None,
         },
     ) {
         scope.r6097_colorless = Some(dealer);
@@ -1480,7 +1481,10 @@ impl Pass<'_> {
                 object: *object,
                 face: *face,
             },
-            Event::PlayerLost { player, .. } => Unit::Loss { player: *player },
+            // Nothing replaces a concession (CR 104.3a), and a game somebody wins ends at once (CR 104.2b).
+            Event::PlayerLost { player, reason } if !rul5_first_win::ends_at_once(reason) => {
+                Unit::Loss { player: *player }
+            }
             Event::PermanentUntapped { object }
                 if self.state.turn().step() == crate::turn::Step::Untap
                     && self.state.object(*object).is_some_and(|untapping| {

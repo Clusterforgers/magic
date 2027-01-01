@@ -30,32 +30,36 @@
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
             "effects": [
               {
-                "PlayerLooksAtTop": {
-                  "who": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
-                  "of": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
-                  "count": 2,
-                  "as": "looked"
-                }
-              },
-              {
-                "Choose": {
-                  "who": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
-                  "from": { "Bound": "looked" },
-                  "as": "kept2",
-                  "rest_as": "rest3"
-                }
-              },
-              { "Move": { "what": { "Bound": "rest3" }, "to": "Graveyard" } },
-              {
-                "Manifest": {
-                  "who": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } }
-                }
-              },
-              {
-                "Performed": {
-                  "action": "ManifestedDread",
-                  "who": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
-                  "card": { "Bound": "rest3" }
+                "RepeatEach": {
+                  "over": { "OwnerOf": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] } },
+                  "as": "owner",
+                  "effects": [
+                    {
+                      "PlayerLooksAtTop": {
+                        "who": { "Bound": "owner" },
+                        "of": { "Bound": "owner" },
+                        "count": 2,
+                        "as": "looked"
+                      }
+                    },
+                    {
+                      "Choose": {
+                        "who": { "Bound": "owner" },
+                        "from": { "Bound": "looked" },
+                        "as": "kept2",
+                        "rest_as": "rest3"
+                      }
+                    },
+                    { "Move": { "what": { "Bound": "rest3" }, "to": "Graveyard" } },
+                    { "Manifest": { "who": { "Bound": "owner" } } },
+                    {
+                      "Performed": {
+                        "action": "ManifestedDread",
+                        "who": { "Bound": "owner" },
+                        "card": { "Bound": "rest3" }
+                      }
+                    }
+                  ]
                 }
               }
             ]

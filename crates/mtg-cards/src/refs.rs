@@ -846,6 +846,9 @@ pub enum Pred {
     /// ("that targets only a single nonland permanent an opponent controls": several targets that are the same permanent
     /// count, two different ones do not).
     R114TargetsOnlyOne(Selector),
+    /// Is a spell or ability on the stack whose targets are all one permanent or all one player, in one place or several
+    /// ("that targets only a single permanent or player").
+    TargetsOnlyOnePermanentOrPlayer,
     /// Is represented by a card whose printed characteristics the selector names, whatever the object is now: "If it's a
     /// creature card" of a face-down permanent whose card was revealed. A token is no card.
     CardIs(Selector),

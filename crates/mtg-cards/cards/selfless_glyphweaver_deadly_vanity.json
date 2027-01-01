@@ -35,11 +35,19 @@
                   "from": {
                     "Each": [{ "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] }]
                   },
-                  "as": "kept",
-                  "rest_as": "others"
+                  "as": "kept"
                 }
               },
-              { "Destroy": { "what": { "Bound": "others" }, "regenerate": false } }
+              {
+                "Destroy": {
+                  "what": {
+                    "Each": [
+                      { "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] },
+                      { "Not": { "Is": { "Bound": "kept" } } }
+                    ]
+                  }
+                }
+              }
             ]
           }
         }

@@ -383,12 +383,14 @@ fn put_on_stack(state: &mut GameState, put: &PutOnStack) -> Result<(), EngineErr
     let card = state
         .source_object(source.id)
         .ok_or_else(|| invalid(format!("the source {source:?} of an ability is gone")))?;
+    let host_then = crate::last_seen::host_named(state, &rules, &put.snapshot);
     let object = GameObject::on_stack(
         id,
         put.controller,
         card,
         put.choices.clone(),
         AbilityObject {
+            host_then,
             source,
             clj3_face: put.snapshot.face,
             snapshot: put.snapshot.clone(),

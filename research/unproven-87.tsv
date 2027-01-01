@@ -1,0 +1,88 @@
+card	verdict	where	fault	state
+Aclazotz, Deepest Betrayal // Temple of the Dead	right	four players with land, nonland and empty hands; Mind Rot; stolen and killed; token, Clone; Rest in Peace; Temple's condition and its resolution with full hands		
+Alacrian Armory	right	Vehicle animated with +0/+1 and vigilance until end of turn; Mount saddled and its attack trigger; no target chosen; Armory destroyed; opponent's Vehicle refused		
+Alania, Divergent Storm	wrong	first instant/sorcery/Otter, copy of a countered spell, X, changeling instant, creature copy as token, 4 seats, opponent hexproof, draw impossible, a second Alania cast	Card data: the Otter condition shuts out every spell NAMED Alania, Divergent Storm, but a card's own name in its text means only that object (CR 201.5), so a second Alania card cast while one is on the battlefield is the first Otter spell other than this Alania and must trigger; no trigger came (unp2b.play A2). Not seen in a play: the mend; read from Pred::Other in resolve/value.rs, which compares object ids.	mended
+Archnemesis	right	attack on the enchanted player (two creatures), on another, on his planeswalker; attacked and moved, declined; control taken by another and by the enchanted player		
+Auspicious Starrix	right	mutated once and twice, over and under; killed in answer; library too small; Aura onto a hexproof creature		
+Barbed Foliage	right	flanker loses flanking and takes 1; flyer unhurt; attacks on another player or a planeswalker do nothing		
+Belbe, Corrupted Observer	right	two losers of four, opponent's turn, own loss only, loser out of the game, extra main phase, stolen, life paid		
+Berserker's Frenzy	right	both rows, nobody chosen, tapped and flying, another's turn with two defenders, second combat, after blockers, the ignored die (Farideh)		
+Brotherhood Scribe	right	artifact lost in answer; two Scribes; several energy at once; later creature; opponent's turn		
+Callous Oppressor	right	opponent of the controller's choice names the type (4 players); changeling refused; stays tapped and keeps; untapped in answer gives nothing; killed gives back		
+Canyon Vaulter	right	crew in main 1/2, in combat, on opponent's turn, killed in answer, saddle, two Vaulters, stolen		
+Captain's Maneuver	right	player, creature, planeswalker; second target gone before and after resolving; used up, turn over, two sources at once		
+Consumed by Greed	right	tie; gift to a third player; Sigarda; Assault Suit; graveyard target exiled; casualty without gift		
+Council's Judgment	right	4 players, tie exiles both; lands and own permanents refused; no abstaining; no candidate; stolen own creature		
+Crazed Firecat	right	four wins, Hardened Scales (one event), Krark's Thumb, killed in answer		
+Curse of Surveillance	right	two Curses, nobody chosen, on myself, destroyed in answer with and without another Curse		
+Custodi Squire	right	four players tie and plurality; Squire dead in answer and voted for; nothing to vote for; card exiled in answer		
+Diaochan, Artful Beauty	right	4 players, chosen opponent targets, hexproof refused, same target twice, first target gone, Diaochan killed in answer; timing incl. no attack made		
+Duskmantle Seer	right	both at 0 a draw, 4 seats, split card, X card, Platinum Emperion, empty library, Notion Thief		
+ED-E, Lonesome Eyebot	right	more, equal, attacker killed in answer, 0, 1 and 3 counters at the sacrifice		
+Endurance	right	cards under a third player's library; no target; evoke; no other green card		
+Fireball	wrong	X 5 on three; one target gone; X less than targets; copy; zero targets refused	card data: the target bounds have min 1, but the ruling says Fireball may be cast with zero targets for any X	mended
+Game Over	right	life 10 and 11 of 20, 20 and 21 of 40, Two-Headed Giant 15 of 30, a player out of the game, indestructible		
+Glimpse the Impossible	right	land and creature played, two cards in the library, Rest in Peace, card exiled again, a turn later		
+Harold and Bob, First Numens	right	Aura and its characteristics; mana and rad counters, also while casting; no Forest; stolen; Clone, Mirage Mirror, token; Forest destroyed or stolen		
+Heat Stroke	right	blocker and blocked die, unblocked lives; indestructible and regenerated live; enchantment cast after blocks; blinked creature lives; blocker killed first		
+Hit // Run	right	opponent's choice, nothing to sacrifice, Sigarda, Rest in Peace, token copy, copied creature's last mana value; Run with 3 attackers, teammate's attacker, attacker gone before and after		
+Hiveheart Shaman	right	dual land, Wastes, nothing fits, declined, Insect by types, Blood Moon		
+Homing Lightning	right	same names of three players; hexproof twin; target gone; face-down creatures; tokens		
+Hulk's Thunderclap	right	behold from hand and from the battlefield; not beheld; artifact creature refused; damage source bounced, enchantment still destroyed		
+Hurl into History	right	cast, to hand, uncounterable, X spell, countered itself, mana value 0, spell copy, Leyline of the Void, no instant targets		
+Ichorplate Golem	right	enters with and without oil, oil removed or creature killed in answer, opponent's creature, itself with oil		
+In Too Deep	right	creature, planeswalker, Clue, land creature; split second; the Clue sacrificed by its controller		
+Incarnation Technique	right	demonstrate in 4 players, order of the copies; declined; no creature card; Rest in Peace		
+Isu the Abominable	right	snow land and spell from the top, nonsnow refused, land drop used, opponent's turn, wrong color, killed in answer, own entry, two Isus. Wording only: one payment asks three questions (a blank yes/no, the color, Pay?)		
+Izzet Staticaster	right	three of a name at four players, hexproof, target gone, source gone, token copy, two face-down creatures		
+Jocasta, Automaton Avenger	right	two commanders; an opponent's commander stolen; exiled from the graveyard in answer; chosen player attacked		
+Kethis, the Hidden Hand	wrong	land and spells played from the graveyard; later card not; next turn not; Yixlid Jailer before (still playable) and after (must not be)	card data, corner case: the cards must GAIN an ability (Oracle text and ruling), so a Yixlid Jailer that enters after the grant removes it (CR 613.7); the rules make a player permission instead, and Isamaru stays castable	open: (clgrgy)
+Life and Limb	right	both seats, changeling, Dryad Arbor, Urborg, Blood Moon older and newer with shock lands, Turn to Frog, Saprolings as lands, land entering as a creature, Armageddon		
+Maelstrom Djinn	right	cast face up, turned up, returned in answer, turned down and up again (two vanishings)		
+Manascape Refractor	wrong	enters tapped; Treetop Village paid with Mountains; Evolving Wilds and Strip Mine; Blood Moon; Coffers, Nykthos, City of Brass, Mystic Gate	Engine: the cost of a mana ability ignores permission to spend mana as though of any color (CR 609.4b, 605.1a). With an opponent's Mystic Gate the Refractor's "{W/U}, {T}" is offered with a Plains but not with a Mountain. Third ability of the card does nothing for filter abilities. Same fault for an own Mystic Gate under Mycosynth Lattice. The card data is right.	mended in the engine
+March of Burgeoning Life	wrong	cost paid with cards, X bound, search by name, enters tapped, target gone; one Forest and two green cards with a mana value 2 target: not castable	engine: the card cannot be cast when only the exiled cards make a large enough X payable (ruling: X 4 with two cards exiled costs {G}). ways.rs hindrance_noting -> announce/x.rs paid_in_full tries each X with cheapest(), and announce/mp6_paid_less.rs skips repeatable optional costs (!cost.repeatable), so X is judged without the {2} reductions. Same fault in March of Otherworldly Light (one Plains, one white card, Grizzly Bears)	mended in the engine
+Mausoleum Turnkey	right	4 seats (an opponent picked, he targets), card exiled in answer, no creature card, Panharmonicon		
+Mesmerizing Benthid	right	hexproof with and without Illusions, a changeling, an opponent's Illusion; two blocks and the untap steps		
+Michiko Konda, Truth Seeker	right	double strike and a second attacker; Bolt; Mogg Fanatic; Sigarda; Fog; own source		
+Misfortune	right	4 players, caster picks the chooser, only the chooser is hit; both modes; copied by Reverberate		
+Moonstone Harbinger	right	gain and loss, once a turn, next own turn, opponent's turn, killed in answer, changeling, latecomer, two of them		
+Mutalith Vortex Beast	wrong	three opponents with two seeds, dead in answer, an opponent gone; before the second coin the first card is drawn	card data: flip, draw and damage are done opponent by opponent; the text flips a coin for each opponent first, then draws, then deals damage (CR 608.2c; Yusri, Fortune's Flame has it so)	mended
+Nafs Asp	right	two hits with one paid; paid in the same turn; Asp dead; four players; too late in the draw step		
+Nahiri's Warcrafting	right	excess on creature, damaged creature, planeswalker and battle; doubled damage; none taken; no excess; land played; permission gone next turn		
+Necrologia	right	own end step only, more than one's life refused, Platinum Emperion (X=0), Twincast		
+Neheb, the Eternal	right	two opponents and own loss, two blockers, extra main phase, opponent lost, loss before Neheb and in answer, another's turn		
+Niv-Mizzet Reborn	right	ten cards with two of a pair, hybrid and three colors; library of two		
+Noetic Scales	right	each player's upkeep; hand counted on resolution; stolen creature to its owner		
+Old-Growth Troll	wrong	returns on a Forest, token made, no Forest, stolen, lost abilities, token copy, bear and Elvish Visionary as copies, Forest taken, Rest in Peace, exiled in answer	Card data: LoseAbilities is not in the text. Ruling: a copy "will return to the battlefield as an Aura with both its own normal abilities and the two new abilities" (Bronzehide Lion and Harold and Bob print "loses all other abilities", the Troll does not). Elvish Visionary that died as a copy of the Troll returns and draws nothing; the Troll Aura has no trample (unp2k.play N12, N13).	mended
+Path of Ancestry	right	no or colorless commander, commander cast by two Paths, Mana Reflection, changeling, other type, instant		
+Peerless Recycling	right	gift to a third player; no gift; one permanent card only; one target exiled; casualty without gift		
+Pelt Collector	right	raised in answer; entering creature killed in answer; two die at once give one counter; stolen creature dies; exile no; negative power; dies together; trample at three		
+Pippin, Guard of the Citadel	right	ward paid and unpaid, not itself, types offered, instant, enchantment drops Pacifism, creature cannot block, killed in answer		
+Promise of Loyalty	wrong	four players, planeswalker, counter moved, Sigarda, Solemnity, control taken, two Promises, Blood Artist on each side (all right); Vorinclex under the opponent: no counter on Vorinclex, 2 expected	engine: each player puts the counter on their own creature, yet the caster counts as the one who puts them all, so Vorinclex's controller gets half instead of double (Vorinclex ruling: who puts the counters decides; CR 122.6)	open: (clputb)
+Reckoner Shakedown	right	card chosen; declined with a Vehicle; only lands and no creature		
+Regenerations Restored	right	Vampire Hexmage once for all counters; Hex Parasite leaves some; sacrifice first gives no turn; on an opponent's turn; own upkeep		
+Reviving Vapors	right	split card, X card, two cards, one card, empty library, Platinum Emperion, Rest in Peace		
+Ritual of the Returned	right	Tarmogoyf, Walking Ballista, Serra Angel, card exiled in answer, Char-Rumbler (-1 gives a 0/3; CR 107.1b leaves room for -1/3: doubtful)		
+Roar of Jukai	right	blocker gone; spliced on Lava Spike and Glacial Ray; Erebos; Platinum Emperion at three players		
+Sazacap's Brew	right	gift in 4 players, no gift, no card to discard, creature gone in answer, copied		
+Selfless Glyphweaver // Deadly Vanity	wrong	indestructible against Wrath, latecomer, turn's end; Vanity saving an opponent's creature, planeswalker, indestructible, hexproof, nothing there, regeneration	Card data, Deadly Vanity: "regenerate":false means "can't be regenerated", which the card does not say (CR 701.19). Drudge Skeletons with a shield died (unp2k.play Q5); under Day of Judgment they live (unp2l.play Q5b).	mended
+Sewer Nemesis	right	another and myself chosen, Clone, chosen player leaves, killed in answer		
+Shaun & Rebecca, Agents	right	The Animus in graveyard, hand, library; Ashiok; mana at priority and while casting	Card data right. Engine, minor: The Animus lying in the graveyard may be declined; CR 701.23b frees the searcher only for hidden zones.	
+Sivriss, Nightmare Speaker	right	4 players: one pays, one cannot, one declines; Rest in Peace; empty library; not itself		
+Six-Sided Die	right	results 1,3,4,5,6 on a creature with a counter, target gone (no roll), Barbarian Class; result 2 only read in the rules		
+Sliver Legion	right	both sides, changeling, two Legions, damage turned lethal, Legion no longer a Sliver		
+Sneak Attack	right	two creatures, one blinked; stolen; used in the end step; In Too Deep on it; Containment Priest; declined		
+Stormbreath Dragon	right	each opponent by own hand on resolution; second activation nothing; killed in answer to the trigger; white spell refused		
+Suppression Ray // Orderly Plaza	right	already tapped not choosable, hexproof, pay 2, choose none, no energy, stun holds; land enters tapped, makes W		
+Swinging Ship	right	visited by a roll, second combat and untap, tokens that entered attacking, a creature tapped otherwise		
+Sylvan Library	right	one paid and one put back; life 7 and 3; Underrealm Lich; Notion Thief; Spirit of the Labyrinth; draw in the upkeep		
+Tale's End	right	nonlegendary spell refused; legendary spell, triggered and activated ability countered		
+Tempt with Reflections	right	4 seats with two takers in turn order, target gone, Doubling Season on both sides, counters not copied, legendary		
+Unexpected Request	right	attach and unattach, declined, two Equipment, moved by equip, none, already attached, target killed		
+Unidentified Hovership	wrong	leaves in answer; leaves later; owner not controller; exiled token; two exiled with Panharmonicon, one owner and two owners	Card data: with two owners (ruling: each player who owns one or more of the exiled cards manifests dread) the steps take both owners as one group: each is shown and may choose among the four cards of both libraries, and the put-aside cards are shared. Played: player 2's Paranormal Analyst put player 1's Island into player 1's hand in place of player 2's own card. With one owner it is right.	mended
+Venture Forth	right	land in, rest under, 3 time counters, cast again from suspend; no land; countered; suspended from hand; copy		
+Wax-Wane Witness	right	loss, damage plus gain, life paid, two lifelinkers, opponent's turn, opponent's life, stolen		
+Wear Down	wrong	not promised, promised with one target illegal, one target only; Scrap Trawler and Sol Ring both destroyed: one trigger, two expected	card data: the two targets are destroyed one after the other; one instruction destroys both at once, so what leaves first sees the other leave (CR 608.2c, 603.10a); Convert to Slime does it with Together	mended
+Willie Lumpkin, Postman	right	three players, drawn and not drawn; planeswalker of mine; Willie dead; later creature; damage to a planeswalker		
+Wolf in _____ Clothing	right	three unique vowels; y counted; no sticker no trigger; Wolf killed in answer		
+Yuma, Proud Protector	wrong	reduction, colors not reduced, enter and attack, discard, mill, both seats, Rest in Peace, Yuma and Desert together, Blood Moon, token copy of a Desert, stolen	a Desert token is no card, and it made a Plant Warrior	mended

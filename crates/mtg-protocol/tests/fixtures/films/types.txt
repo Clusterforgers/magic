@@ -2811,3 +2811,4 @@ Zone|Stack
 + Event|PilesReopened.stand: number # a new variant: no older page holds one
 + ReplayMoment.others?: boolean # optional: older pages leave it out
 + Event|LandPlayed.through?: number # optional: older pages leave it out
++ SpendTraits.all_creature_types?: boolean # optional: older pages leave it out

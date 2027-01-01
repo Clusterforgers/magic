@@ -1014,6 +1014,7 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
             count,
             new_targets,
             each_target: None,
+            each_player: false,
         } => {
             let mut text = format!("copy the ability {}", of(what));
             if *count != Amount::one() {

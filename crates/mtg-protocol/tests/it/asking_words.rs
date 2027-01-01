@@ -506,3 +506,19 @@ fn mays(effects: &[Effect], path: &mut Vec<usize>, found: &mut dyn FnMut(&[usize
         path.pop();
     }
 }
+
+#[test]
+fn every_offer_of_the_library_has_words() {
+    let mut found = std::collections::BTreeSet::new();
+    for name in corpus::corpus().unwrap().names() {
+        let card = corpus::card(name).unwrap();
+        for rules in &card.rules {
+            mays(rules.effects(), &mut Vec::new(), &mut |path| {
+                if may_question(&card, rules, path).is_none() {
+                    found.insert(card.name.clone());
+                }
+            });
+        }
+    }
+    assert!(found.is_empty(), "offers without words: {found:?}");
+}

@@ -41,7 +41,7 @@ use crate::state::GameState;
 use crate::zones::Zone;
 
 /// The words of a rule that speaks of a spell or an ability on the stack.
-const OF_THE_STACK: [&str; 12] = [
+const OF_THE_STACK: [&str; 13] = [
     "Ability",
     "AbilityFrom",
     "CastBefore",
@@ -54,6 +54,7 @@ const OF_THE_STACK: [&str; 12] = [
     "Stack",
     "TargetedBy",
     "Targeting",
+    "TargetsOnlyOnePermanentOrPlayer",
 ];
 
 /// Whether anything `player` could do now may be a response to a spell or ability on the stack, whose top object is theirs.

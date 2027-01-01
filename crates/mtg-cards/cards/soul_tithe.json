@@ -14,16 +14,11 @@
             "effects": [
               {
                 "Pay": {
-                  "who": { "ControllerOf": "Attached" },
+                  "who": "Triggering",
                   "cost": "{1}",
                   "times": { "Stat": { "of": "Attached", "stat": "ManaValue" } },
                   "unpaid": [
-                    {
-                      "Sacrifice": {
-                        "who": { "ControllerOf": "Attached" },
-                        "filter": [{ "Is": "Attached" }]
-                      }
-                    }
+                    { "Sacrifice": { "who": "Triggering", "filter": [{ "Is": "Attached" }] } }
                   ]
                 }
               }

@@ -1,0 +1,1305 @@
+# Goal: the cards no wording proves (`unproven.txt`) do as their text and rulings say, something in the way among it.
+
+=== Alacrian Armory: a Vehicle becomes a creature with the bonus, until end of turn
+players 2
+at 1 0 Upkeep
+bf 0 Alacrian Armory; Smuggler's Copter; Grizzly Bears
+bf 1 Smuggler's Copter; Hill Giant
+do
+pt Grizzly Bears 2/3
+is Grizzly Bears Vigilance
+pt Hill Giant 3/3
+isnt Hill Giant Vigilance
+until Begin
+settle
+refuse target Smuggler's Copter@1
+refuse target Grizzly Bears
+target Smuggler's Copter@0
+settle
+is Smuggler's Copter@0 Creature
+is Smuggler's Copter@0 Artifact
+pt Smuggler's Copter@0 3/4
+is Smuggler's Copter@0 Vigilance
+until 2.Upkeep
+isnt Smuggler's Copter@0 Creature
+
+=== Alacrian Armory: a Mount becomes saddled and its attack trigger sees it; not a creature twice
+players 2
+at 1 0 Upkeep
+bf 0 Alacrian Armory; Brightfield Mustang
+do
+until Begin
+settle
+target Brightfield Mustang
+settle
+isnt Brightfield Mustang Artifact
+pass
+pass
+attack Brightfield Mustang>1
+settle
+on Brightfield Mustang +1/+1 1
+pt Brightfield Mustang 4/5
+
+=== Alacrian Armory: no trigger on the opponent's turn, none chosen is allowed, target destroyed in answer
+players 2
+at 1 0 Upkeep
+bf 0 Alacrian Armory; Smuggler's Copter; Brightfield Mustang
+bf 1 Mountain*2; Mountain
+hand 1 Smash to Smithereens
+do
+until Begin
+settle
+target -
+settle
+isnt Smuggler's Copter Creature
+until 2.Main1
+cast Smash to Smithereens > Alacrian Armory
+settle
+isnt Brightfield Mustang Vigilance
+pt Brightfield Mustang 3/3
+until 2.Main2
+
+=== Barbed Foliage: a flanker loses flanking and takes 1, a flyer takes none
+players 2
+bf 0 Blazing Blade Askari; Serra Angel
+bf 1 Barbed Foliage; Hill Giant
+do
+until Att
+attack Blazing Blade Askari>1; Serra Angel>1
+settle
+damaged Blazing Blade Askari 1
+damaged Serra Angel 0
+isnt Blazing Blade Askari Flanking
+pass
+pass
+block Hill Giant>Blazing Blade Askari
+settle
+pt Hill Giant 3/3
+until 2.Upkeep
+count 0 Blazing Blade Askari 0
+
+=== Callous Oppressor: two players, control while it remains tapped
+players 2
+bf 0 Island*3
+bf 1 Grizzly Bears; Mothdust Changeling; Hill Giant
+hand 0 Callous Oppressor
+do
+cast Callous Oppressor
+settle
+ask choose-option 1
+opt Bear
+settle
+until 3.Main1
+act Callous Oppressor
+refuse target Grizzly Bears
+refuse target Mothdust Changeling
+target Hill Giant
+settle
+count 0 Hill Giant 1
+until 4.Main1
+count 0 Hill Giant 1
+until 5.Untap
+cards Callous Oppressor
+until 5.Main1
+count 0 Hill Giant 1
+until 7.Untap
+cards
+until 7.Main1
+count 0 Hill Giant 0
+count 1 Hill Giant 1
+
+=== Council's Judgment: a permanent you do not control, tokens and a tie; the caster is first
+players 4
+bf 0 Plains*3; Sol Ring
+bf 1 Grizzly Bears; Forest
+bf 2 Glorious Anthem
+hand 0 Council's Judgment
+do
+cast Council's Judgment
+settle
+ask choose-cards 0
+refuse cards Sol Ring
+refuse cards Forest
+refuse cards
+cards Grizzly Bears
+ask choose-cards 1
+cards Glorious Anthem
+ask choose-cards 2
+refuse cards
+cards Grizzly Bears
+ask choose-cards 3
+cards Glorious Anthem
+settle
+zone exile Grizzly Bears; Glorious Anthem
+
+=== Council's Judgment: nothing to vote for
+players 2
+bf 0 Plains*3; Sol Ring
+bf 1 Forest
+hand 0 Council's Judgment
+do
+cast Council's Judgment
+settle
+size exile 0
+zone gy 0 Council's Judgment
+
+=== Council's Judgment: what an opponent controls counts, though you own it
+players 2
+bf 0 Plains*3; Grizzly Bears
+bf 1 Mountain*3; Forest
+hand 1 Act of Treason
+hand 0 Council's Judgment
+bf 0 Leyline of Anticipation
+do
+until 2.Main1
+cast Act of Treason > Grizzly Bears
+settle
+until 2.Main2
+pass
+cast Council's Judgment
+settle
+zone exile Grizzly Bears
+
+=== Diaochan: an opponent of my choice targets; both may be the same; the second is destroyed after the first
+players 4
+bf 0 Diaochan, Artful Beauty
+bf 1 Grizzly Bears
+bf 2 Hill Giant; Slippery Bogle
+do
+act Diaochan, Artful Beauty
+refuse target Slippery Bogle
+target Grizzly Bears
+
+=== Diaochan: only my turn and before attackers
+players 2
+bf 0 Diaochan, Artful Beauty; Grizzly Bears
+bf 1 Hill Giant
+do
+can act Diaochan, Artful Beauty
+until Begin
+can act Diaochan, Artful Beauty
+until Att
+attack Grizzly Bears>1
+cannot act Diaochan, Artful Beauty
+until Main2
+cannot act Diaochan, Artful Beauty
+until 2.Upkeep
+cannot act Diaochan, Artful Beauty
+until 3.Upkeep
+can act Diaochan, Artful Beauty
+
+=== Diaochan: two players
+players 2
+bf 0 Diaochan, Artful Beauty; Grizzly Bears
+bf 1 Hill Giant
+do
+act Diaochan, Artful Beauty
+target Hill Giant
+ask choose-targets 1
+target Diaochan, Artful Beauty
+settle
+count 1 Hill Giant 0
+count 0 Diaochan, Artful Beauty 0
+count 0 Grizzly Bears 1
+
+=== Fireball: more targets than X does nothing, no target is allowed
+players 2
+bf 0 Mountain*6
+bf 1 Grizzly Bears*3
+hand 0 Fireball*2
+do
+cast Fireball
+num 1
+target Grizzly Bears; p1
+settle
+life 1 20
+damaged Grizzly Bears 0
+cast Fireball
+num 2
+target -
+settle
+zone gy 0 Fireball; Fireball
+life 1 20
+
+=== Heat Stroke: blocker and blocked die at end of combat, an unblocked attacker and a bystander live
+players 2
+bf 0 Hill Giant; Serra Angel; Heat Stroke; Memnite
+bf 1 Darksteel Myr; Wall of Omens; Ornithopter
+do
+until Att
+attack Hill Giant>1; Serra Angel>1
+pass
+pass
+block Wall of Omens>Hill Giant; Darksteel Myr>Hill Giant
+until Dmg
+damage Wall of Omens=3
+until EndC
+settle
+count 1 Wall of Omens 0
+count 0 Hill Giant 0
+count 1 Darksteel Myr 1
+count 0 Serra Angel 1
+count 1 Ornithopter 1
+count 0 Memnite 1
+
+=== Heat Stroke: it came after the blocks and still sees them; a creature that left and returned is another
+players 2
+bf 0 Hill Giant; Serra Angel; Mountain*3; Leyline of Anticipation; Plains; Forest
+bf 1 Wall of Omens; Memnite
+hand 0 Heat Stroke; Cloudshift
+do
+until Att
+attack Hill Giant>1
+pass
+pass
+block Wall of Omens>Hill Giant
+cast Heat Stroke
+settle
+cast Cloudshift > Hill Giant
+settle
+until EndC
+settle
+count 1 Wall of Omens 0
+count 0 Hill Giant 1
+count 1 Memnite 1
+
+=== Hulk's Thunderclap: no Gamma, no artifact
+players 2
+bf 0 Forest*2; Hill Giant
+bf 1 Grizzly Bears; Sol Ring
+hand 0 Hulk's Thunderclap
+do
+cast Hulk's Thunderclap
+target Hill Giant
+target Grizzly Bears
+settle
+count 1 Sol Ring 1
+count 1 Grizzly Bears 0
+
+=== Incarnation Technique: under Rest in Peace
+players 2
+bf 0 Swamp*5
+bf 1 Rest in Peace
+lib 0 Serra Angel; Forest*14
+hand 0 Incarnation Technique
+do
+cast Incarnation Technique
+settle
+n
+settle
+count 0 Serra Angel 0
+size exile 6
+
+=== Kethis: play from the graveyard
+players 2
+bf 0 Kethis, the Hidden Hand; Plains*2; Swamp
+gy 0 Isamaru, Hound of Konda; Jace Beleren; Karakas; Thalia, Guardian of Thraben; Grizzly Bears; Geist of Saint Traft
+do
+act Kethis, the Hidden Hand
+refuse cards Grizzly Bears; Jace Beleren
+cards Jace Beleren; Geist of Saint Traft
+settle
+land gy:Karakas
+cast gy:Isamaru, Hound of Konda
+settle
+cast gy:Thalia, Guardian of Thraben
+settle
+taps 0 2
+refuse cast gy:Grizzly Bears
+count 0 Karakas 1
+count 0 Isamaru, Hound of Konda 1
+count 0 Thalia, Guardian of Thraben 1
+
+=== Kethis: a card put there later does not gain it; nor next turn
+players 2
+bf 0 Kethis, the Hidden Hand; Plains*3; Mountain
+gy 0 Isamaru, Hound of Konda; Jace Beleren; Karakas; 
+hand 0 Lightning Bolt
+do
+act Kethis, the Hidden Hand
+cards Jace Beleren; Karakas
+settle
+cast gy:Isamaru, Hound of Konda
+settle
+cast Lightning Bolt > Isamaru, Hound of Konda
+settle
+zone gy 0 Isamaru, Hound of Konda; Lightning Bolt
+refuse cast gy:Isamaru, Hound of Konda
+cannot act Kethis, the Hidden Hand
+
+=== Kethis: Jailer was there before, the grant is later; gone next turn
+players 2
+bf 0 Kethis, the Hidden Hand; Plains*3; Mountain
+bf 1 Yixlid Jailer
+gy 0 Isamaru, Hound of Konda; Jace Beleren; Karakas
+do
+act Kethis, the Hidden Hand
+cards Jace Beleren; Karakas
+settle
+can cast gy:Isamaru, Hound of Konda
+until Upkeep
+until 3.Main1
+refuse cast gy:Isamaru, Hound of Konda
+
+=== Barbed Foliage: the flanker that attacks another keeps flanking
+players 3
+bf 0 Blazing Blade Askari
+bf 1 Barbed Foliage
+bf 2 Hill Giant
+do
+until Att
+attack Blazing Blade Askari>2
+settle
+pass
+pass
+pass
+block Hill Giant>Blazing Blade Askari
+settle
+pt Hill Giant 2/2
+
+=== Callous Oppressor: untapped in answer, no control
+players 2
+bf 0 Callous Oppressor; Island
+bf 1 Hill Giant
+hand 0 Twiddle
+do
+act Callous Oppressor > Hill Giant
+cast Twiddle > Callous Oppressor
+resolve
+y
+opt Untap
+settle
+untapped Callous Oppressor
+count 0 Hill Giant 0
+
+=== Callous Oppressor: killed while it holds the Giant
+players 2
+bf 0 Callous Oppressor
+bf 1 Hill Giant; Mountain
+hand 1 Lightning Bolt
+do
+act Callous Oppressor > Hill Giant
+settle
+count 0 Hill Giant 1
+pass
+cast Lightning Bolt > Callous Oppressor
+settle
+count 1 Hill Giant 1
+
+=== Diaochan: the same target twice, the chosen opponent is asked; her own removal does not stop it
+players 4
+bf 0 Diaochan, Artful Beauty; Mountain
+bf 1 Grizzly Bears
+bf 2 Hill Giant; Slippery Bogle
+hand 0 Shock
+do
+act Diaochan, Artful Beauty
+target Grizzly Bears
+opt 1
+ask choose-targets 2
+refuse target Slippery Bogle
+target Grizzly Bears
+cast Shock > Diaochan, Artful Beauty
+settle
+count 1 Grizzly Bears 0
+count 2 Hill Giant 1
+
+=== Diaochan: the first target gone, the second still dies
+players 2
+bf 0 Diaochan, Artful Beauty; Island
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Unsummon
+do
+act Diaochan, Artful Beauty
+target Grizzly Bears
+target Hill Giant
+cast Unsummon > Grizzly Bears
+settle
+zone hand 1 Grizzly Bears
+count 1 Hill Giant 0
+
+=== Heat Stroke: the opponent's turn; a regenerated creature lives
+players 2
+at 2 1 Main1
+bf 0 Heat Stroke; Wall of Omens; Swamp; Drudge Skeletons
+bf 1 Hill Giant; Serra Angel; Memnite
+do
+until Att
+attack Hill Giant>0; Serra Angel>0
+pass
+pass
+block Drudge Skeletons>Hill Giant; Wall of Omens>Hill Giant
+until Dmg
+damage Wall of Omens=3
+pass
+act Drudge Skeletons
+settle
+until EndC
+settle
+until Main2
+count 0 Drudge Skeletons 1
+count 0 Wall of Omens 0
+count 1 Hill Giant 0
+count 1 Serra Angel 1
+
+=== Hulk's Thunderclap: beheld by a card shown, the artifact goes too
+players 2
+bf 0 Forest*2; Hill Giant
+bf 1 Grizzly Bears; Sol Ring; Ornithopter; Glorious Anthem
+hand 0 Hulk's Thunderclap; Gamma Grotesque
+do
+cast Hulk's Thunderclap
+costs 0
+target Hill Giant
+refuse target Hill Giant
+target Grizzly Bears
+refuse target Ornithopter
+refuse target -
+target Sol Ring
+settle
+count 1 Sol Ring 0
+count 1 Grizzly Bears 0
+zone hand 0 Gamma Grotesque
+
+=== Hulk's Thunderclap: the source bounced, no damage, the Anthem still goes
+players 2
+bf 0 Forest*2; Hill Giant; Hulk, Gamma Goliath
+bf 1 Grizzly Bears; Glorious Anthem; Island
+hand 0 Hulk's Thunderclap
+hand 1 Unsummon
+do
+cast Hulk's Thunderclap
+costs 0
+target Hill Giant
+target Grizzly Bears
+target Glorious Anthem
+pass
+cast Unsummon > Hill Giant
+settle
+count 1 Glorious Anthem 0
+damaged Grizzly Bears 0
+
+=== Incarnation Technique: order of copies and who returns what
+players 4
+bf 0 Swamp*5
+lib 0 Serra Angel; Forest*14
+lib 1 Forest*10
+lib 2 Forest*10
+gy 0 Grizzly Bears
+gy 1 Hill Giant
+gy 2 Hill Giant
+hand 0 Incarnation Technique
+do
+cast Incarnation Technique
+resolve
+y
+opt 1
+stack 3
+resolve
+count 2 Hill Giant 1
+size gy 2 5
+resolve
+refuse cards
+cards Grizzly Bears
+count 0 Grizzly Bears 1
+settle
+count 0 Serra Angel 1
+count 1 Hill Giant 0
+size gy 0 10
+
+=== Incarnation Technique: declined, no opponent's copy; no creature at all
+players 2
+bf 0 Swamp*5
+lib 0 Forest*14
+gy 1 Hill Giant
+hand 0 Incarnation Technique
+do
+cast Incarnation Technique
+settle
+n
+settle
+count 1 Hill Giant 0
+size gy 0 6
+
+=== Kethis: the ability twice; a card of the opponent is not in it; the opponent may not
+players 2
+bf 0 Kethis, the Hidden Hand; Plains*2; Swamp; Forest; Island*3
+gy 0 Isamaru, Hound of Konda; Jace Beleren; Karakas; Geist of Saint Traft; Thalia, Guardian of Thraben
+gy 1 Isamaru, Hound of Konda; Jace Beleren; Karakas
+hand 0 Karakas
+do
+act Kethis, the Hidden Hand
+cards Isamaru, Hound of Konda; Geist of Saint Traft
+settle
+land hand:Karakas
+refuse land gy:Karakas
+cast gy:Jace Beleren
+settle
+taps 0 2
+until End
+refuse cast gy:Thalia, Guardian of Thraben
+
+=== March: two cards exiled pay four, the token's name is searched, it enters tapped
+players 2
+bf 0 Forest
+bf 1 Grizzly Bears; Hill Giant; Ornithopter
+lib 0 Serra Angel; Grizzly Bears; Forest*5
+hand 0 March of Burgeoning Life; Llanowar Elves; Giant Growth; Lightning Bolt
+do
+can cast March of Burgeoning Life
+
+=== March: two cards exiled, four Forests, X 3 and up
+players 2
+bf 0 Forest*4
+bf 1 Grizzly Bears; Hill Giant
+lib 0 Serra Angel; Grizzly Bears; Forest*5
+hand 0 March of Burgeoning Life; Llanowar Elves; Giant Growth; Lightning Bolt
+do
+cast March of Burgeoning Life
+num 2
+cards Llanowar Elves
+num 3
+refuse target Hill Giant
+target Grizzly Bears
+settle
+cards Grizzly Bears
+settle
+taps 0 1
+tapped Grizzly Bears@0
+zone exile Llanowar Elves; Giant Growth
+
+=== March: X must be greater than the mana value
+players 2
+bf 0 Forest*3
+bf 1 Grizzly Bears; Ornithopter
+lib 0 Ornithopter; Forest; Forest*5
+hand 0 March of Burgeoning Life
+do
+cast March of Burgeoning Life
+refuse num 0
+num 2
+refuse target Grizzly Bears
+target Ornithopter
+settle
+cards Ornithopter
+settle
+tapped Ornithopter@0
+
+=== March: all green cards in exile, a greater X
+players 2
+bf 0 Forest*4
+bf 1 Grizzly Bears; Island
+lib 0 Forest; Grizzly Bears; Forest*5
+hand 0 March of Burgeoning Life
+hand 1 Unsummon
+do
+cast March of Burgeoning Life
+target Grizzly Bears
+pass
+cast Unsummon > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+size lib 0 7
+
+=== Misfortune: four players
+players 4
+bf 0 Swamp*2; Mountain; Forest; Grizzly Bears
+bf 1 Hill Giant
+bf 2 Grizzly Bears; Serra Angel
+hand 0 Misfortune
+do
+cast Misfortune
+opt 1
+ask choose-mode 2
+mode 1
+settle
+life 2 16
+life 1 20
+pt Hill Giant 3/3
+pt Serra Angel 3/3
+pt Grizzly Bears@2 1/1
+pt Grizzly Bears@0 2/2
+
+=== Misfortune: two players, both ways
+players 2
+bf 0 Swamp*2; Mountain; Forest; Grizzly Bears
+bf 1 Hill Giant; Memnite
+hand 0 Misfortune
+do
+cast Misfortune
+ask choose-mode 1
+mode 1
+settle
+life 1 16
+life 0 20
+pt Hill Giant 2/2
+count 1 Memnite 0
+pt Grizzly Bears 2/2
+
+=== Misfortune: two players, the first
+players 2
+bf 0 Swamp*2; Mountain; Forest; Grizzly Bears
+bf 1 Hill Giant; Memnite
+hand 0 Misfortune
+do
+cast Misfortune
+mode 0
+settle
+life 1 20
+life 0 24
+pt Hill Giant 3/3
+pt Grizzly Bears 3/3
+
+=== Nahiri's Warcrafting: three excess, a land exiled and played, the rest under
+players 2
+bf 0 Mountain*3
+bf 1 Grizzly Bears
+lib 0 Serra Angel; Forest; Hill Giant; Shock; Plains
+hand 0 Nahiri's Warcrafting
+do
+cast Nahiri's Warcrafting > Grizzly Bears
+settle
+refuse cards Serra Angel; Forest
+cards Forest
+settle
+size exile 1
+land exile:Forest
+size lib 0 4
+top 0 0 -
+
+=== Nahiri's Warcrafting: a loyalty of three leaves two; the card is gone next turn
+players 2
+bf 0 Mountain*4
+bf 1 Jace Beleren !l3
+lib 0 Shock; Forest; Hill Giant; Plains; Forest*5
+hand 0 Nahiri's Warcrafting
+do
+cast Nahiri's Warcrafting > Jace Beleren
+settle
+cards Shock
+settle
+can cast exile:Shock
+until 2.Main1
+until 3.Main1
+refuse cast exile:Shock
+
+=== Nahiri's Warcrafting: a battle of four
+players 2
+bf 0 Mountain*4; Swamp
+bf 1 Memnite
+hand 0 Invasion of Azgol // Ashen Reaper; Nahiri's Warcrafting
+lib 0 Shock; Forest; Plains
+do
+cast Invasion of Azgol
+settle
+target p1
+settle
+cast Nahiri's Warcrafting
+target Invasion of Azgol
+settle
+refuse cards Forest
+cards Shock
+size exile 1
+
+=== Noetic Scales: the player whose upkeep it is; owners' hands; counted on resolution
+players 2
+at 2 1 Untap
+bf 0 Noetic Scales; Serra Angel
+bf 1 Hill Giant; Grizzly Bears; Colossal Dreadmaw; Memnite; Island
+hand 1 Opt; Shock; Shock; Shock
+do
+until 2.Upkeep
+stack 1
+cast Opt
+settle
+scry
+settle
+count 1 Hill Giant 1
+count 1 Colossal Dreadmaw 0
+
+=== Noetic Scales: two in hand, the three and the six go, the two stays though the hand grows
+players 2
+at 2 1 Untap
+bf 0 Noetic Scales; Serra Angel
+bf 1 Hill Giant; Grizzly Bears; Colossal Dreadmaw; Memnite
+hand 1 Shock; Shock
+do
+until Upkeep
+settle
+count 1 Hill Giant 0
+count 1 Colossal Dreadmaw 0
+count 1 Grizzly Bears 1
+count 1 Memnite 1
+count 0 Serra Angel 1
+
+=== Noetic Scales: a stolen creature goes to its owner
+players 2
+bf 0 Noetic Scales; Callous Oppressor
+bf 1 Hill Giant
+do
+act Callous Oppressor > Hill Giant
+settle
+until 2.Main1
+count 0 Hill Giant 1
+until 3.Untap
+cards Callous Oppressor
+until 3.Main1
+count 0 Hill Giant 0
+size hand 0 2
+count 0 Callous Oppressor 0
+
+=== Misfortune: copied, the chooser stays
+players 2
+bf 0 Swamp*2; Mountain*3; Forest; Grizzly Bears
+bf 1 Serra Angel
+hand 0 Misfortune; Reverberate
+do
+cast Misfortune
+mode 1
+cast Reverberate > stack:Misfortune
+settle
+life 1 12
+pt Serra Angel 2/2
+pt Grizzly Bears 2/2
+
+=== Sazacap's Brew copied: the gift twice, the bonus twice
+players 2
+bf 0 Mountain*4; Grizzly Bears
+hand 0 Sazacap's Brew; Shock; Reverberate
+do
+cast Sazacap's Brew
+costs 65537
+cards Shock
+target p0
+target Grizzly Bears
+cast Reverberate > stack:Sazacap's Brew
+resolve
+n
+settle
+count 1 Fish 2
+size hand 0 4
+pt Grizzly Bears 6/2
+
+=== Diaochan: no attack was made, the second main phase is too late
+players 2
+bf 0 Diaochan, Artful Beauty; Grizzly Bears
+bf 1 Hill Giant
+do
+until Main2
+cannot act Diaochan, Artful Beauty
+
+=== Heat Stroke: the blocker is gone, the blocked attacker still dies
+players 2
+bf 0 Hill Giant; Heat Stroke; Mountain
+bf 1 Memnite
+hand 0 Shock
+do
+until Att
+attack Hill Giant>1
+pass
+pass
+block Memnite>Hill Giant
+cast Shock > Memnite
+settle
+until EndC
+settle
+count 0 Hill Giant 0
+
+=== Heat Stroke: an attack blocked in the first combat, a second combat
+players 2
+bf 0 Hill Giant; Serra Angel; Mountain*5; Aggravated Assault; Heat Stroke
+bf 1 Ornithopter
+do
+until Att
+attack Serra Angel>1
+pass
+pass
+block Ornithopter>Serra Angel
+until Main2
+count 0 Serra Angel 0
+count 0 Hill Giant 1
+life 1 20
+
+=== March: three green cards, one Forest, no X but those the cards open; Otherworldly the same
+players 2
+bf 0 Plains
+bf 1 Grizzly Bears
+hand 0 March of Otherworldly Light; Serra Angel
+do
+can cast March of Otherworldly Light
+
+=== Pelt Collector: entering, a raise in answer stops the counter
+players 2
+bf 0 Pelt Collector; Mountain*8; Forest*4
+hand 0 Hill Giant; Hill Giant; Giant Growth; Grizzly Bears; Memnite
+do
+cast Memnite
+settle
+on Pelt Collector +1/+1 0
+cast Hill Giant
+resolve
+stack 1
+cast Giant Growth > Pelt Collector
+settle
+on Pelt Collector +1/+1 0
+cast Hill Giant
+settle
+on Pelt Collector +1/+1 0
+until 3.Main1
+cast Grizzly Bears
+settle
+on Pelt Collector +1/+1 1
+
+=== Pelt Collector: the entering one killed in answer, both triggers
+players 2
+bf 0 Pelt Collector; Mountain*5
+hand 0 Hill Giant; Lightning Bolt
+do
+cast Hill Giant
+resolve
+cast Lightning Bolt > Hill Giant
+resolve
+stack 2
+settle
+on Pelt Collector +1/+1 2
+
+=== Pelt Collector: two 3/3s on the board die at once, one counter and not two; an opponent's is nothing
+players 2
+bf 0 Pelt Collector !p2; Serra Angel; Serra Angel; Mountain*4
+bf 1 Serra Angel
+hand 0 Anger of the Gods; Giant Growth
+bf 0 Forest; Mountain; Glorious Anthem
+do
+pt Pelt Collector 4/4
+cast Giant Growth > Pelt Collector
+settle
+
+=== Pelt Collector: two 3/2s die at once beside a 2/5
+players 2
+bf 0 Pelt Collector !p1; Goblin Piker; Goblin Piker; Mountain*6; Glorious Anthem
+hand 0 Giant Growth; Pyroclasm; Fog
+do
+pt Goblin Piker 3/2
+pt Pelt Collector 3/3
+cast Pyroclasm
+settle
+on Pelt Collector +1/+1 1
+
+=== Pelt Collector: three counters trample, two do not; a stolen creature's death counts, one exiled not
+players 2
+bf 0 Pelt Collector !p2; Mountain*7; Plains*2
+bf 1 Serra Angel; Serra Angel
+hand 0 Act of Treason; Lightning Bolt; Lightning Bolt; Act of Treason; Path to Exile
+do
+isnt Pelt Collector Trample
+cast Act of Treason > Serra Angel
+settle
+on Pelt Collector +1/+1 2
+cast Path to Exile > Serra Angel@0
+settle
+n
+settle
+on Pelt Collector +1/+1 2
+
+=== Pelt Collector: a stolen creature dies
+players 2
+bf 0 Pelt Collector !p2; Mountain*7; Plains*2
+bf 1 Serra Angel; Serra Angel
+hand 0 Act of Treason; Murder
+bf 0 Swamp*3
+do
+cast Act of Treason > Serra Angel
+settle
+cast Murder > Serra Angel@0
+settle
+on Pelt Collector +1/+1 3
+is Pelt Collector Trample
+pt Pelt Collector 4/4
+
+=== Pelt Collector: below zero a 0/2 is greater
+players 2
+bf 0 Pelt Collector; Sensory Deprivation !a0.0
+hand 0 Ornithopter
+do
+pt Pelt Collector -2/1
+cast Ornithopter
+settle
+on Pelt Collector +1/+1 1
+
+=== Pelt Collector: under Rest in Peace nothing dies
+players 2
+bf 0 Pelt Collector; Serra Angel; Swamp*3; Rest in Peace
+hand 0 Murder
+do
+cast Murder > Serra Angel
+settle
+on Pelt Collector +1/+1 0
+
+=== Pelt Collector: it dies with the larger one
+players 2
+bf 0 Pelt Collector; Serra Angel; Plains*4
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+zone gy 0 Pelt Collector; Serra Angel; Wrath of God
+
+=== Regenerations Restored: Vampire Hexmage takes all at once; one scry, one life, an extra turn
+players 2
+bf 0 Regenerations Restored !ktime=5; Vampire Hexmage
+do
+act Vampire Hexmage > Regenerations Restored
+settle
+scry
+settle
+life 0 21
+zone exile Regenerations Restored
+until 2.Main1
+turn 2 0
+until 3.Main1
+turn 3 1
+
+=== Regenerations Restored: the sacrifice first, then no exile and no turn
+players 2
+bf 0 Regenerations Restored !ktime=5; Vampire Hexmage
+do
+act Vampire Hexmage > Regenerations Restored
+resolve
+order 1,0
+settle
+scry
+settle
+life 0 21
+zone gy 0 Regenerations Restored; Vampire Hexmage
+until 2.Main1
+turn 2 1
+
+=== Regenerations Restored: some counters left, no exile
+players 2
+bf 0 Regenerations Restored !ktime=5; Hex Parasite; Swamp*5
+do
+act Hex Parasite
+num 2
+target Regenerations Restored
+settle
+opt time counter
+opt time counter
+settle
+scry
+settle
+pt Hex Parasite 3/1
+life 0 21
+on Regenerations Restored time 3
+size exile 0
+turn 1 0
+
+=== Regenerations Restored: its own upkeep, the last counter
+players 2
+at 1 0 Untap
+bf 0 Regenerations Restored !ktime=1
+do
+until 1.Upkeep
+settle
+scry
+settle
+until 2.Main1
+turn 2 0
+zone exile Regenerations Restored
+
+=== Sazacap's Brew: the gift, then two cards, then the bonus
+players 4
+bf 0 Mountain*2; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Sazacap's Brew; Shock; Forest
+do
+cast Sazacap's Brew
+costs 65538
+cards Shock
+target p1
+refuse target Hill Giant
+target Grizzly Bears
+settle
+count 2 Fish 1
+tapped Fish@2
+is Fish@2 Blue
+pt Fish@2 1/1
+size hand 1 2
+pt Grizzly Bears 4/2
+zone gy 0 Shock; Sazacap's Brew
+
+=== Sazacap's Brew: gift, the creature gone in answer, the cards still come
+players 2
+bf 0 Mountain*2; Grizzly Bears
+bf 1 Island
+hand 0 Sazacap's Brew; Shock
+hand 1 Unsummon
+do
+cast Sazacap's Brew
+costs 65537
+target p0
+target Grizzly Bears
+pass
+cast Unsummon > Grizzly Bears
+settle
+count 1 Fish 1
+size hand 0 3
+
+=== Sazacap's Brew: no card to discard
+players 2
+bf 0 Mountain*2; Grizzly Bears
+hand 0 Sazacap's Brew
+do
+cannot cast Sazacap's Brew
+
+=== Sazacap's Brew: no gift, the opponent draws
+players 2
+bf 0 Mountain*2; Grizzly Bears
+hand 0 Sazacap's Brew; Shock
+do
+cast Sazacap's Brew
+costs -
+target p1
+settle
+size hand 1 2
+count 1 Fish 0
+pt Grizzly Bears 2/2
+
+=== Sivriss: three opponents, one pays, one cannot, one will not
+players 4
+life 2 2
+bf 0 Sivriss, Nightmare Speaker; Sol Ring; Forest; Memnite
+lib 0 Serra Angel; Shock; Hill Giant; Forest*5
+do
+act Sivriss, Nightmare Speaker
+cards Memnite
+settle
+ask yes-no 1
+y
+life 1 17
+zone gy 0 Serra Angel; Memnite; Shock
+refuse y
+n
+settle
+n
+settle
+zone hand 0 Shock; Hill Giant
+zone gy 0 Serra Angel; Memnite
+life 2 2
+life 3 20
+
+=== Sivriss: the library holds one card, Rest in Peace
+players 2
+bf 0 Sivriss, Nightmare Speaker; Sol Ring
+bf 1 Rest in Peace
+lib 0 Serra Angel; Shock; Hill Giant; Forest*5
+do
+act Sivriss, Nightmare Speaker
+settle
+n
+settle
+size hand 0 0
+size exile 2
+life 1 20
+
+=== Sivriss: no library
+players 2
+bf 0 Sivriss, Nightmare Speaker; Sol Ring
+lib 0 -
+gy 0 Shock
+do
+act Sivriss, Nightmare Speaker
+settle
+n
+settle
+zone gy 0 Sol Ring; Shock
+
+=== Sivriss: not itself
+players 2
+bf 0 Sivriss, Nightmare Speaker; Forest
+do
+cannot act Sivriss, Nightmare Speaker
+
+=== Stormbreath Dragon: each opponent by their own hand as the ability resolves
+players 4
+bf 0 Stormbreath Dragon; Mountain*7
+hand 1 Shock*3
+hand 2 Shock
+bf 1 Mountain*2
+do
+act Stormbreath Dragon
+resolve
+stack 1
+pt Stormbreath Dragon 7/7
+pass
+cast Shock > p3
+settle
+life 1 18
+life 2 19
+life 3 18
+life 0 20
+
+=== Stormbreath Dragon: a second activation does nothing; killed in answer, no trigger
+players 2
+bf 0 Stormbreath Dragon; Mountain*14
+hand 1 Shock*3
+do
+act Stormbreath Dragon
+act Stormbreath Dragon
+settle
+on Stormbreath Dragon +1/+1 3
+life 1 17
+
+=== Stormbreath Dragon: protection from white, haste; gone with the trigger on the stack
+players 2
+bf 0 Stormbreath Dragon !s; Mountain*7
+bf 1 Plains; Swamp*3
+hand 1 Path to Exile; Murder; Shock
+do
+act Stormbreath Dragon
+resolve
+pass
+cannot cast Path to Exile
+cast Murder > Stormbreath Dragon
+settle
+life 1 18
+
+=== Tale's End: a legendary spell, not another; a trigger, an ability, no mana ability
+players 2
+bf 0 Island*6; Plains*2
+bf 1 Mountain*3; Forest*4; Prodigal Sorcerer
+at 2 1 Main1
+hand 0 Tale's End*3
+hand 1 Grizzly Bears; Isamaru, Hound of Konda; Elvish Visionary
+bf 1 Plains
+do
+cast Grizzly Bears
+pass
+cannot cast Tale's End
+settle
+count 1 Grizzly Bears 1
+cast Isamaru, Hound of Konda
+pass
+cast Tale's End
+target stack:Isamaru, Hound of Konda
+settle
+zone gy 1 Isamaru, Hound of Konda
+cast Elvish Visionary
+resolve
+pass
+cast Tale's End > stack:ability of Elvish Visionary
+settle
+size hand 1 0
+act Prodigal Sorcerer > p0
+pass
+cast Tale's End > stack:ability of Prodigal Sorcerer
+settle
+life 0 20
+
+=== Venture Forth: cards till the land, the rest under, itself exiled with three
+players 2
+bf 0 Forest*4
+lib 0 Shock; Serra Angel; Mountain; Hill Giant; Plains; Swamp; Island; Island
+hand 0 Venture Forth
+do
+cast Venture Forth
+settle
+untapped Mountain
+size lib 0 7
+zone exile Venture Forth
+on exile:Venture Forth time 3
+top 0 0 -
+until 3.Main1
+on exile:Venture Forth time 2
+until 5.Main1
+until 7.Upkeep
+settle
+y
+settle
+size lib 0 4
+on exile:Venture Forth time 3
+count 0 Mountain 1
+
+=== Venture Forth: no land at all
+players 2
+bf 0 Forest*4
+lib 0 Shock; Serra Angel
+hand 0 Venture Forth
+do
+cast Venture Forth
+settle
+size lib 0 2
+zone exile Venture Forth
+
+=== Venture Forth: countered stays in the graveyard; suspended from the hand
+players 2
+bf 0 Forest*6; Island*2
+bf 1 Island*2
+lib 0 Mountain; Forest*9
+hand 0 Venture Forth*2
+hand 1 Counterspell
+do
+suspend Venture Forth
+on exile:Venture Forth time 3
+taps 0 2
+cast Venture Forth
+pass
+cast Counterspell > stack:Venture Forth
+settle
+zone gy 0 Venture Forth
+
+=== Venture Forth: a copy exiles itself and is gone
+players 2
+bf 0 Forest*4; Mountain*2
+lib 0 Shock; Mountain; Serra Angel; Plains; Forest*5
+hand 0 Venture Forth; Reverberate
+do
+cast Venture Forth
+cast Reverberate > stack:Venture Forth
+settle
+zone exile Venture Forth
+size lib 0 7
+
+=== Wolf: three vowels, up to three creatures
+players 2
+bf 0 Swamp*4
+bf 1 Hill Giant; Memnite; Grizzly Bears; Serra Angel
+hand 0 Wolf in _____ Clothing
+stickers 0 Night Brushwagg Ringmaster; Slimy Burrito Illusion; Demonic Tourist Laser
+do
+cast Wolf in _____ Clothing
+settle
+y
+opt 5
+opt 0
+settle
+refuse target Hill Giant; Memnite; Grizzly Bears; Serra Angel
+target Hill Giant; Memnite; Grizzly Bears
+settle
+pt Hill Giant 2/2
+count 1 Memnite 0
+pt Serra Angel 4/4
+until 2.Upkeep
+pt Hill Giant 3/3
+
+=== Wolf: y is a vowel; no sticker, no trigger
+players 2
+bf 0 Swamp*8
+bf 1 Hill Giant; Memnite; Grizzly Bears; Serra Angel
+hand 0 Wolf in _____ Clothing*2
+stickers 0 Night Brushwagg Ringmaster; Slimy Burrito Illusion; Demonic Tourist Laser
+do
+cast Wolf in _____ Clothing
+settle
+n
+settle
+ask priority 0
+cast Wolf in _____ Clothing
+settle
+y
+opt 3
+opt 0
+settle
+refuse target Hill Giant; Memnite; Grizzly Bears
+target Hill Giant; Memnite
+settle
+pt Hill Giant 2/2

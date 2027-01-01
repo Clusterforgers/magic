@@ -2062,6 +2062,44 @@ fn x_short_way(
     noted.get()
 }
 
+/// The parts of a way with the least X it allows.
+fn parts_from(way: &Way, least: u32) -> std::borrow::Cow<'_, [Part]> {
+    if least == 0 {
+        std::borrow::Cow::Borrowed(&way.parts)
+    } else {
+        way.parts.iter().map(|part| part.at(least)).collect()
+    }
+}
+
+/// The greatest mana value mana at hand asks of its spell; 0 for a spell without X, whose mana value is fixed.
+fn most_of_value(card: &GameObject, pool: &ManaPool, sources: &[ManaOption]) -> u32 {
+    if card.card().x_in_cost == 0 {
+        return 0;
+    }
+    (crate::spend::value_thresholds(pool, sources)
+        .last()
+        .copied())
+    .unwrap_or(0)
+}
+
+/// What a spell is paid as once X is chosen; as it is when no mana asks for a mana value.
+fn spend_at_x<'a>(
+    state: &GameState,
+    id: ObjectId,
+    spend: &'a Spend,
+    (x, most): (u32, u32),
+) -> std::borrow::Cow<'a, Spend> {
+    use std::borrow::Cow;
+    if most == 0 {
+        return Cow::Borrowed(spend);
+    }
+    Cow::Owned(
+        spend
+            .clone()
+            .clp_at_x(state, &announce::What::Spell(id), Some(x)),
+    )
+}
+
 /// [`hindrance_as_is`], noting the first way [`x_short_way`] names in `x_short`.
 fn hindrance_noting(
     state: &GameState,
@@ -2119,6 +2157,7 @@ fn hindrance_noting(
         let cost = way
             .cost(card.card().mana_cost.as_ref())
             .map(|cost| crate::c9_emerge_ways::c9_emerge_offered(state, player, id, way, cost));
+        let most = most_of_value(card, pool, sources);
         let paid = |cost: &ManaCost| {
             announce::paid_for_x(
                 state,
@@ -2129,7 +2168,11 @@ fn hindrance_noting(
                     way.alternative,
                 ),
                 cost,
-                |total| can_afford_with(&any.cost(total), pool, sources, help.help(), life, &spend),
+                most,
+                |total, x| {
+                    let spend = spend_at_x(state, id, &spend, (x, most));
+                    can_afford_with(&any.cost(total), pool, sources, help.help(), life, &spend)
+                },
             )
         };
         match cost.as_ref().map(paid) {
@@ -2153,11 +2196,7 @@ fn hindrance_noting(
         // "X can't be 0": a part that counts X takes at least the least X the way allows; a way with no least X is judged
         // by its parts as they are (a Shoal's pick sets its own X).
         let least = r115_way_least_x(state, player, id, way.alternative, way.variant);
-        let parts: std::borrow::Cow<'_, [Part]> = if least == 0 {
-            std::borrow::Cow::Borrowed(&way.parts)
-        } else {
-            way.parts.iter().map(|part| part.at(least)).collect()
-        };
+        let parts = parts_from(way, least);
         (cost.is_none() || !parts_payable(state, player, id, &parts)).then_some(Unplayable::Cost)
     };
     let mut nearest = None;

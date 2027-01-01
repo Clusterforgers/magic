@@ -31,6 +31,7 @@ mod cle3_divide_damage;
 mod cle_maker;
 mod cle_put_back;
 mod cle_room_half;
+mod clqtxt_for;
 mod cls2_rather_named;
 mod clw_named_object;
 mod clw_still_there;
@@ -499,7 +500,7 @@ fn dispatch(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             },
         }),
         Effect::May { .. } => may::run(cx, effect),
-        Effect::Pay { .. } => pay::run(cx, effect),
+        Effect::Pay { .. } => pay::run(cx, effect).map(|run| clqtxt_for::named(cx, effect, run)),
         Effect::PayAnyTimes { .. } => l32a_pay_times::run(cx, effect),
         Effect::Reattack { .. } => l32a_reattack::run(cx, effect),
         Effect::StillResolves => Ok(Run::events(Vec::new())),

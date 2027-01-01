@@ -305,6 +305,9 @@ fn phrase_of(selector: &Selector, cards: bool) -> (String, String) {
             Pred::AnyOf(any) if on_the_stack(any).is_some() => nouns.extend(on_the_stack(any)),
             Pred::AnyOf(any) => adjectives.extend(either_word(any)),
             Pred::SingleTarget => tail.push("with a single target".to_owned()),
+            Pred::TargetsOnlyOnePermanentOrPlayer => {
+                tail.push("that targets only a single permanent or player".to_owned());
+            }
             Pred::Not(inner) => tail.extend(without(inner)),
             _ => {}
         }

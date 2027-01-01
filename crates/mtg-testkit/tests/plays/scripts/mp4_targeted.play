@@ -89,6 +89,8 @@ hand 0 Giant Growth
 do
 cast Giant Growth > Zada, Hedron Grinder
 settle
+cards Grizzly Bears; Memnite
+settle
 pt Grizzly Bears 5/5
 pt Memnite 4/4
 pt Zada, Hedron Grinder 6/6
@@ -105,6 +107,8 @@ settle
 count 0 Golem 2
 pass
 cast Lightning Bolt > Golem
+settle
+cards Golem; Precursor Golem
 settle
 count 0 Golem 0
 count 0 Precursor Golem 0

@@ -21,7 +21,6 @@
                       "becomes": [
                         { "SetTypes": ["Enchantment"] },
                         { "AddSubtype": "Aura" },
-                        "LoseAbilities",
                         {
                           "AddKeyword": {
                             "Enchant": [{ "Subtype": "Forest" }, { "ControlledBy": "You" }]

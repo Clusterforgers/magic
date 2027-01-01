@@ -18,8 +18,8 @@ use crate::zones::Zone;
 /// is in. Every move carries `ZoneCause::Exiled` and the step carries what the object was. Indestructible does not
 /// matter. An ability, which is not an object that changes zones, the spell that is resolving (unless the effect names it as
 /// `This`, "Exile ~.", or as the one that would enter, "exile it instead": it leaves the stack by its own effect and no
-/// graveyard move follows), an object already in exile,
-/// a permanent that is phased out, one that has changed zones since it was named and a name that repeats are passed
+/// graveyard move follows), an object already in exile that no earlier step
+/// named, a permanent that is phased out, one that has changed zones since it was named and a name that repeats are passed
 /// over. The effect's `as` name
 /// holds the objects exiled as the objects they become in exile (CR 400.7), so a later step can return them.
 ///
@@ -89,11 +89,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let resolving_spell = object.zone() == Zone::Stack
             && object.id() == cx.resolving.object()
             && !matches!(what, Ref::This | Ref::Triggering);
-        // A phased-out permanent is treated as though it does not exist (CR 702.26b): an ability already on the stack
-        // cannot exile it, so "exile this, then return it" leaves it phased out with its counters.
         if object.kind() == ObjectKind::Ability
             || resolving_spell
-            || matches!(object.zone(), Zone::Exile | Zone::PhasedOut)
+            || passes_over(object.zone(), what)
         {
             continue;
         }
@@ -134,6 +132,19 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         snapshots,
         next: Next::Sibling,
     })
+}
+
+/// Whether an effect that exiles `what` leaves a card in this zone be.
+///
+/// A phased-out permanent is treated as though it does not exist (CR 702.26b): an ability already on the stack cannot
+/// exile it, so "exile this, then return it" leaves it phased out with its counters. A card in exile that an earlier step
+/// named is exiled again: it changes no zone and is a new object (CR 406.7).
+fn passes_over(zone: Zone, what: &Ref) -> bool {
+    match zone {
+        Zone::PhasedOut => true,
+        Zone::Exile => !matches!(what, Ref::Bound(_)),
+        _ => false,
+    }
 }
 
 /// The cards of each merged or melded permanent among `piles` in the order in which the ability's controller has them

@@ -1,0 +1,660 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== RP1 Radiant Performer: my Shock in four players, each player and permanent once
+players 4
+bf 0 Mountain*6
+bf 1 Grizzly Bears
+bf 2 Ornithopter; Forest
+hand 0 Shock; Radiant Performer
+do
+cast Shock > p1
+cast Radiant Performer
+resolve
+target stack:Shock
+resolve
+cards Grizzly Bears; Ornithopter; Radiant Performer
+settle
+life 0 18
+life 1 18
+life 2 18
+life 3 18
+count 1 Grizzly Bears 0
+count 2 Ornithopter 0
+count 0 Radiant Performer 0
+
+=== RP2 Radiant Performer: an opponent's Doom Blade, copies are mine, hexproof and black
+players 2
+bf 0 Mountain*5; Slippery Bogle; Savannah Lions; Archmage Emeritus
+bf 1 Swamp*2; Slippery Bogle; Bitterblossom; Gravedigger; Grizzly Bears
+hand 0 Radiant Performer
+hand 1 Doom Blade
+lib 0 Forest*9
+do
+until 1.Main1
+pass
+cast Doom Blade > Savannah Lions
+pass
+cast Radiant Performer
+resolve
+target stack:Doom Blade
+resolve
+refuse cards Gravedigger; Radiant Performer; Archmage Emeritus; Slippery Bogle@1; Grizzly Bears
+cards Radiant Performer; Archmage Emeritus; Slippery Bogle@1; Grizzly Bears
+settle
+count 0 Slippery Bogle 1
+count 1 Slippery Bogle 1
+count 1 Gravedigger 1
+count 1 Grizzly Bears 0
+count 0 Radiant Performer 0
+count 0 Savannah Lions 0
+size hand 0 4
+
+=== RP3 Radiant Performer: put in by Cloudshift, no trigger the second time
+players 2
+bf 0 Mountain*6; Plains
+hand 0 Shock; Radiant Performer; Cloudshift
+do
+cast Radiant Performer
+settle
+cast Shock > p1
+cast Cloudshift > Radiant Performer
+settle
+life 0 20
+life 1 18
+count 0 Radiant Performer 1
+
+=== RP4 Radiant Performer: a Clone cast from hand as her triggers, Counterspell is no choice
+players 2
+bf 0 Mountain*6; Island*6; Radiant Performer; Leyline of Anticipation
+hand 0 Shock; Clone
+do
+cast Shock > p1
+cast Clone
+resolve
+cards Radiant Performer
+settle
+target stack:Shock
+settle
+cards Radiant Performer; Radiant Performer
+settle
+life 0 18
+life 1 18
+count 0 Radiant Performer 0
+
+=== RP5 Radiant Performer: Seeds of Strength all on one; not on two
+players 2
+bf 0 Mountain*5; Forest*3; Plains*3; Savannah Lions; Memnite
+bf 1 Grizzly Bears
+hand 0 Seeds of Strength; Radiant Performer
+do
+cast Seeds of Strength > Memnite | Memnite | Memnite
+cast Radiant Performer
+resolve
+target stack:Seeds of Strength
+settle
+cards Radiant Performer; Savannah Lions; Grizzly Bears
+settle
+pt Memnite 4/4
+pt Savannah Lions 5/4
+pt Grizzly Bears 5/5
+pt Radiant Performer 5/5
+
+=== RP6 Radiant Performer: Seeds of Strength on two creatures is no choice
+players 2
+bf 0 Mountain*5; Forest*3; Plains*3; Savannah Lions; Memnite
+hand 0 Seeds of Strength; Radiant Performer
+do
+cast Seeds of Strength > Memnite | Memnite | Savannah Lions
+cast Radiant Performer
+resolve
+settle
+pt Memnite 3/3
+pt Savannah Lions 3/2
+pt Radiant Performer 2/2
+
+=== RP7 Radiant Performer: an ability, its source gone; Performer killed in answer
+players 3
+bf 0 Mountain*5; Prodigal Pyromancer; Swamp*3
+bf 1 Grizzly Bears; Swamp*3; Mountain
+hand 0 Radiant Performer
+hand 1 Murder; Shock
+do
+act Prodigal Pyromancer > p1
+cast Radiant Performer
+pass
+cast Shock > Prodigal Pyromancer
+settle
+target ability of Prodigal Pyromancer
+pass
+cast Murder > Radiant Performer
+settle
+life 0 19
+life 1 19
+life 2 19
+count 1 Grizzly Bears 1
+damaged Grizzly Bears 1
+
+=== RP8 Radiant Performer: the chosen spell is countered in answer, no copies
+players 2
+bf 0 Mountain*6
+bf 1 Island*2
+hand 0 Radiant Performer; Shock
+hand 1 Counterspell
+do
+cast Shock > p1
+cast Radiant Performer
+resolve
+target stack:Shock
+pass
+cast Counterspell > stack:Shock
+settle
+life 0 20
+life 1 20
+count 0 Radiant Performer 1
+
+=== RP9 Radiant Performer: Pacifism, copies of an Aura are tokens; a stolen creature
+players 2
+bf 0 Mountain*6; Plains*2; Leyline of Anticipation; Savannah Lions
+bf 1 Grizzly Bears
+hand 0 Radiant Performer; Pacifism
+do
+cast Pacifism > Grizzly Bears
+cast Radiant Performer
+resolve
+target stack:Pacifism
+settle
+cards Radiant Performer; Savannah Lions
+settle
+count 0 Pacifism 3
+
+=== RP10 Radiant Performer: Act of Aggression copies, all of theirs are mine; only creatures an opponent controls
+players 4
+bf 0 Mountain*12
+bf 1 Grizzly Bears; Invisible Stalker
+bf 2 Memnite !t
+bf 3 Ornithopter
+hand 0 Radiant Performer; Act of Aggression
+do
+cast Act of Aggression > Grizzly Bears
+cast Radiant Performer
+resolve
+target stack:Act of Aggression
+settle
+cards Memnite; Ornithopter
+settle
+count 0 Grizzly Bears 1
+count 0 Memnite 1
+count 0 Ornithopter 1
+count 1 Invisible Stalker 1
+untapped Memnite
+
+=== SK1 Shadow Kin: four players, an opponent's creature, then another from the copy
+players 4
+bf 0 Shadow Kin
+lib 0 Shock; Forest*2; Forest; Serra Angel; Forest*8
+lib 1 Forest; Grizzly Bears; Forest*12
+lib 2 Forest*12
+lib 3 Forest; Colossal Dreadmaw; Forest*12
+do
+until 5.Upkeep
+settle
+refuse cards Shock
+cards Colossal Dreadmaw
+settle
+zone exile Colossal Dreadmaw
+pt Colossal Dreadmaw 6/6
+is Colossal Dreadmaw Trample
+isnt Colossal Dreadmaw Flash
+size gy 0 3
+size gy 1 3
+size gy 2 3
+size gy 3 2
+count 0 Shadow Kin 0
+
+=== SK2 Shadow Kin: twice; declining the second keeps it
+players 2
+bf 0 Shadow Kin !p1
+lib 0 Serra Angel; Forest*3; Memnite; Forest*20
+lib 1 Forest*20
+do
+until 3.Upkeep
+settle
+cards Serra Angel
+settle
+pt Serra Angel 5/5
+until 5.Upkeep
+settle
+cards Memnite
+settle
+pt Memnite 2/2
+isnt Memnite Flying
+zone exile Serra Angel; Memnite
+until 7.Upkeep
+settle
+size gy 1 9
+
+=== SK3 Shadow Kin: Rest in Peace, the milled card is found in exile
+players 2
+bf 0 Shadow Kin
+bf 1 Rest in Peace
+lib 0 Serra Angel; Forest*20
+lib 1 Forest*20
+do
+until 3.Upkeep
+settle
+cards Serra Angel
+settle
+pt Serra Angel 4/4
+size exile 6
+
+=== SK4 Shadow Kin: Leyline of the Void, an opponent's card
+players 2
+bf 0 Shadow Kin; Leyline of the Void
+lib 0 Forest*20
+lib 1 Forest; Serra Angel; Forest*20
+do
+until 3.Upkeep
+settle
+cards Serra Angel
+settle
+pt Serra Angel 4/4
+size exile 3
+
+=== SK5 Shadow Kin: killed in answer, mill and exile still
+players 2
+bf 0 Shadow Kin
+bf 1 Mountain
+hand 1 Shock
+lib 0 Serra Angel; Forest*20
+lib 1 Forest*20
+do
+until 3.Upkeep
+pass
+cast Shock > Shadow Kin
+settle
+cards Serra Angel
+settle
+zone exile Serra Angel
+count 0 Serra Angel 0
+size gy 1 4
+
+=== SK6 Shadow Kin: a token copy and the original, each its own; a Clone of the changed one keeps the ability
+players 2
+bf 0 Shadow Kin; Island*8
+hand 0 Cackling Counterpart; Clone
+lib 0 Serra Angel; Forest*2; Memnite; Forest*20
+lib 1 Forest*20
+do
+cast Cackling Counterpart > Shadow Kin
+settle
+until 3.Upkeep
+settle
+cards Serra Angel
+settle
+cards Memnite
+settle
+count 0 Serra Angel 1
+count 0 Memnite 1
+count 0 Shadow Kin 0
+size gy 1 6
+
+=== SK7 Shadow Kin: Clone of it as an Angel has the ability too
+players 2
+bf 0 Shadow Kin; Island*8
+hand 0 Clone
+lib 0 Serra Angel; Forest*20
+lib 1 Forest*20
+do
+until 3.Upkeep
+settle
+cards Serra Angel
+settle
+until 3.Main1
+cast Clone
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 2
+size gy 1 3
+until 5.Upkeep
+order
+settle
+until 5.Main1
+size gy 1 9
+
+=== SK8 Shadow Kin: as a copy of a milled Shadow Kin it has the ability twice
+players 2
+bf 0 Shadow Kin
+lib 0 Shadow Kin; Forest*20
+lib 1 Forest*20
+do
+until 3.Upkeep
+settle
+cards Shadow Kin
+settle
+until 5.Main1
+size gy 1 9
+
+=== SK9 Shadow Kin: stolen for good it mills in the thief's upkeep; no creature, no question
+players 2
+bf 0 Shadow Kin
+bf 1 Control Magic !a0.0; Forest
+lib 0 Forest*20
+lib 1 Serra Angel; Forest*20
+do
+until 2.Upkeep
+settle
+cards Serra Angel
+settle
+count 1 Serra Angel 1
+until 3.Main1
+size gy 0 3
+size gy 1 2
+
+=== SK10 Shadow Kin: Turn to Frog in answer, still becomes the card, 1/1 blue Frog till end, then Angel
+players 2
+bf 0 Shadow Kin; Island*2
+hand 0 Turn to Frog
+lib 0 Serra Angel; Forest*20
+lib 1 Forest*20
+do
+until 3.Upkeep
+cast Turn to Frog > Shadow Kin
+settle
+cards Serra Angel
+settle
+pt Serra Angel 1/1
+isnt Serra Angel Flying
+until 4.Main1
+pt Serra Angel 4/4
+until 5.Main1
+size gy 1 6
+
+=== UH1 Unnatural Hunger: sacrifice another or take five
+players 2
+bf 0 Swamp*5
+hand 0 Unnatural Hunger
+bf 1 Serra Angel; Memnite
+do
+cast Unnatural Hunger > Serra Angel
+settle
+until 2.Upkeep
+settle
+ask yes-no 1
+y
+settle
+life 1 20
+count 1 Memnite 0
+count 1 Serra Angel 1
+until 3.Main1
+life 0 20
+until 4.Upkeep
+settle
+n
+settle
+life 1 16
+
+=== UH2 Unnatural Hunger: three creatures, chosen; refuses the enchanted one and lands; declines
+players 4
+bf 0 Unnatural Hunger !a1.0
+bf 1 Serra Angel; Memnite; Ornithopter; Forest
+bf 2 Grizzly Bears
+do
+until 2.Upkeep
+settle
+y
+refuse cards Serra Angel
+refuse cards Forest
+refuse cards Grizzly Bears
+cards Ornithopter
+settle
+life 1 20
+count 1 Memnite 1
+until 6.Upkeep
+settle
+n
+settle
+life 1 16
+life 2 20
+count 1 Memnite 1
+
+=== UH3 Unnatural Hunger: stolen creature, its new controller pays
+players 2
+bf 0 Unnatural Hunger !a1.0; Control Magic !a1.0
+bf 1 Serra Angel; Memnite
+do
+until 2.Main1
+life 1 20
+until 3.Upkeep
+settle
+n
+settle
+life 0 16
+life 1 20
+
+=== UH4 Unnatural Hunger: the creature killed in answer, last known power
+players 2
+bf 0 Unnatural Hunger !a1.0; Swamp*3
+bf 1 Serra Angel !p1
+hand 0 Murder
+do
+until 2.Upkeep
+pass
+cast Murder > Serra Angel
+settle
+n
+settle
+life 1 15
+zone gy 0 Unnatural Hunger; Murder
+
+=== UH5 Unnatural Hunger: killed in answer, another may still be sacrificed
+players 2
+bf 0 Unnatural Hunger !a1.0; Swamp*3
+bf 1 Serra Angel; Memnite
+hand 0 Murder
+do
+until 2.Upkeep
+pass
+cast Murder > Serra Angel
+settle
+y
+settle
+life 1 20
+count 1 Memnite 0
+
+=== UH6 Unnatural Hunger: Sigarda, cannot be made to sacrifice
+players 2
+bf 0 Unnatural Hunger !a1.0
+bf 1 Serra Angel; Memnite; Sigarda, Host of Herons
+do
+until 2.Upkeep
+settle
+n
+settle
+life 1 16
+count 1 Memnite 1
+
+=== UH7 Unnatural Hunger: power nought and power shrunk in answer
+players 2
+bf 0 Unnatural Hunger !a1.0; Island*2
+bf 1 Serra Angel
+hand 0 Turn to Frog
+do
+until 2.Upkeep
+pass
+cast Turn to Frog > Serra Angel
+settle
+n
+settle
+life 1 19
+
+=== UH8 Unnatural Hunger: stolen in answer, that creature's upkeep player is still asked
+players 2
+bf 0 Unnatural Hunger !a1.0; Mountain*5
+bf 1 Serra Angel; Memnite
+hand 0 Act of Aggression
+do
+until 2.Upkeep
+pass
+cast Act of Aggression > Serra Angel
+settle
+ask yes-no 1
+n
+settle
+life 1 16
+life 0 20
+count 0 Serra Angel 1
+
+=== UH9 Unnatural Hunger: two of them, own creature, a token
+players 2
+bf 0 Unnatural Hunger !a0.1; Serra Angel; Island*3
+hand 0 Cackling Counterpart
+bf 1 Unnatural Hunger !a0.1; Grizzly Bears
+do
+cast Cackling Counterpart > Serra Angel
+settle
+count 0 Serra Angel 2
+until 3.Upkeep
+settle
+y
+settle
+count 0 Serra Angel 1
+life 0 20
+n
+settle
+life 0 16
+count 1 Grizzly Bears 1
+
+=== RP11 Radiant Performer: an opponent's Act of Aggression, his opponents' creatures, copies are mine
+players 4
+bf 0 Mountain*5; Savannah Lions
+bf 1 Mountain*5; Ornithopter
+bf 2 Memnite
+hand 0 Radiant Performer
+hand 1 Act of Aggression
+do
+pass
+cast Act of Aggression > Savannah Lions
+pass
+pass
+pass
+cast Radiant Performer
+resolve
+settle
+target stack:Act of Aggression
+settle
+cards Radiant Performer; Memnite
+settle
+count 0 Memnite 1
+count 0 Radiant Performer 1
+count 1 Savannah Lions 1
+count 1 Ornithopter 1
+
+=== RP12 Radiant Performer: Leyline of Sanctity is passed over; a token copy of her has no trigger
+players 3
+bf 0 Mountain*6; Island*3
+bf 1 Leyline of Sanctity; Ornithopter
+hand 0 Radiant Performer; Cackling Counterpart; Shock
+do
+cast Radiant Performer
+settle
+cast Shock > p2
+cast Cackling Counterpart > Radiant Performer
+settle
+life 0 20
+life 1 20
+life 2 18
+count 0 Radiant Performer 2
+
+=== RP13 Radiant Performer: a player with hexproof gets no copy
+players 3
+bf 0 Mountain*6
+bf 1 Leyline of Sanctity
+hand 0 Radiant Performer; Shock
+do
+cast Shock > p2
+cast Radiant Performer
+settle
+target stack:Shock
+settle
+life 0 18
+life 1 20
+life 2 18
+
+=== SK11 Shadow Kin: declined, nothing exiled
+players 2
+bf 0 Shadow Kin
+lib 0 Serra Angel; Forest*20
+lib 1 Forest*20
+do
+until 3.Upkeep
+settle
+cards
+settle
+count 0 Shadow Kin 1
+zone gy 0 Serra Angel; Forest*2
+size exile 0
+
+=== SK12 Shadow Kin: taken in answer, I choose, it changes under its thief until end of turn
+players 2
+bf 0 Shadow Kin
+bf 1 Mountain*5
+hand 1 Act of Aggression
+lib 0 Serra Angel; Forest*20
+lib 1 Forest*20
+do
+until 3.Upkeep
+pass
+cast Act of Aggression > Shadow Kin
+settle
+ask choose-cards 0
+cards Serra Angel
+settle
+count 1 Serra Angel 1
+until 4.Main1
+count 0 Serra Angel 1
+size gy 1 4
+
+=== SK13 Shadow Kin: blinked in answer, the new one stays itself
+players 2
+bf 0 Shadow Kin; Plains
+hand 0 Cloudshift
+lib 0 Serra Angel; Forest*20
+lib 1 Forest*20
+do
+until 3.Upkeep
+cast Cloudshift > Shadow Kin
+settle
+cards Serra Angel
+settle
+count 0 Shadow Kin 1
+zone exile Serra Angel
+
+=== SK14 Shadow Kin: a land creature is a creature card, a counter and damage stay
+players 2
+bf 0 Shadow Kin !p2
+lib 0 Dryad Arbor; Forest*20
+lib 1 Forest*20
+do
+until 3.Upkeep
+settle
+cards Dryad Arbor
+settle
+pt Dryad Arbor 3/3
+is Dryad Arbor Land
+on Dryad Arbor +1/+1 2
+
+=== UH10 Unnatural Hunger: the Aura destroyed in answer, damage still
+players 4
+bf 0 Unnatural Hunger !a1.0
+bf 1 Serra Angel; Plains*2
+hand 1 Disenchant
+do
+until 2.Upkeep
+cast Disenchant > Unnatural Hunger
+settle
+n
+settle
+life 1 16
+life 0 20
+life 2 20

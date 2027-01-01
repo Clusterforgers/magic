@@ -1,0 +1,1670 @@
+# Goal: the cards no wording proves (`unproven.txt`) do as their text and rulings say, something in the way among it.
+
+=== Aclazotz A: four players, land, nothing, nonland
+players 4
+bf 0 Aclazotz, Deepest Betrayal // Temple of the Dead
+hand 1 Forest
+hand 3 Shock
+lib 0 Island*9
+do
+until Att
+attack Aclazotz, Deepest Betrayal>1
+settle
+size hand 0 1
+size hand 1 0
+size hand 3 0
+count 0 Bat 1
+
+=== Aclazotz B: two lands discarded to Mind Rot, two bats; dies to Temple tapped
+players 2
+bf 0 Aclazotz, Deepest Betrayal // Temple of the Dead; Swamp*12
+bf 1 Mountain
+hand 0 Mind Rot; Murder
+hand 1 Forest*2
+do
+cast Mind Rot > p1
+settle
+count 0 Bat 2
+cast Murder > Aclazotz, Deepest Betrayal
+settle
+count 0 Temple of the Dead 1
+tapped Temple of the Dead
+until 3.Main1
+act Temple of the Dead
+settle
+count 0 Aclazotz, Deepest Betrayal 1
+tapped Aclazotz, Deepest Betrayal
+
+=== Aclazotz C: stolen one dies, returns under its owner's control; transform not with full hands, sorcery only
+players 2
+bf 0 Aclazotz, Deepest Betrayal // Temple of the Dead; Swamp*3
+bf 1 Mountain*3; Swamp*3
+hand 1 Act of Treason; Murder; Shock; Opt
+hand 0 Forest*3
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Main1
+cast Act of Treason > Aclazotz, Deepest Betrayal
+settle
+cast Murder > Aclazotz, Deepest Betrayal
+settle
+count 0 Temple of the Dead 1
+count 1 Temple of the Dead 0
+until 3.Upkeep
+cannot act Temple of the Dead
+until 3.Main1
+cannot act Temple of the Dead
+
+=== Aclazotz D: exiled by Rest in Peace, a Clone of it and a token stay gone
+players 2
+bf 0 Aclazotz, Deepest Betrayal // Temple of the Dead; Swamp*6; Island*8
+hand 0 Clone; Murder*2; Cackling Counterpart
+do
+cast Cackling Counterpart > Aclazotz, Deepest Betrayal
+settle
+cards Aclazotz, Deepest Betrayal~1
+settle
+count 0 Temple of the Dead 0
+count 0 Aclazotz, Deepest Betrayal 1
+cast Murder > Aclazotz, Deepest Betrayal
+settle
+count 0 Temple of the Dead 1
+
+=== Aclazotz E: Clone dies and stays
+players 2
+bf 1 Aclazotz, Deepest Betrayal // Temple of the Dead
+bf 0 Swamp*6; Island*8
+hand 0 Clone; Murder
+do
+cast Clone
+settle
+cards Aclazotz, Deepest Betrayal
+settle
+count 0 Aclazotz, Deepest Betrayal 1
+cast Murder > Aclazotz, Deepest Betrayal@0
+settle
+zone gy 0 Clone; Murder
+count 0 Temple of the Dead 0
+
+=== Aclazotz F: opponent who cannot discard among two that have; ability resolves with more cards later
+players 2
+bf 0 Aclazotz, Deepest Betrayal // Temple of the Dead; Swamp*3
+bf 1 Rest in Peace; Swamp
+hand 1 Forest
+lib 0 Island*5
+do
+until Att
+attack Aclazotz, Deepest Betrayal>1
+settle
+count 0 Bat 1
+size hand 0 0
+zone exile Forest
+
+=== Starrix A: mutated once then twice
+players 2
+bf 0 Forest*12; Colossal Dreadmaw
+hand 0 Auspicious Starrix; Migratory Greathorn
+lib 0 Shock; Grizzly Bears; Opt; Forest; Shock; Memnite; Island*3
+do
+cast Auspicious Starrix
+opt 1
+target Colossal Dreadmaw
+settle
+y
+settle
+count 0 Grizzly Bears 1
+zone exile Shock
+pt Auspicious Starrix 6/6
+cast Migratory Greathorn
+opt 1
+target Auspicious Starrix
+settle
+y
+settle
+cards Island
+settle
+count 0 Forest 13
+count 0 Memnite 1
+zone exile Shock*2; Opt
+size lib 0 2
+count 0 Island 1
+
+=== Starrix B2: removed in answer, X is one still
+players 2
+bf 0 Forest*12; Grizzly Bears
+bf 1 Swamp*3
+hand 1 Murder
+hand 0 Auspicious Starrix
+lib 0 Shock; Memnite; Ornithopter
+do
+cast Auspicious Starrix
+opt 1
+target Grizzly Bears
+resolve
+y
+pass
+cast Murder > Auspicious Starrix
+settle
+zone exile Shock
+count 0 Memnite 1
+count 0 Ornithopter 0
+
+=== Scribe A: metalcraft, pump, later creature not, lost artifact in answer
+players 2
+bf 0 Brotherhood Scribe; Memnite; Ornithopter; Sol Ring; Mountain; Forest*2
+hand 0 Attune with Aether; Savannah Lions; Shatter
+bf 0 Mountain; Plains
+lib 0 Forest*5
+do
+act Brotherhood Scribe
+cast Shatter > Sol Ring
+settle
+counters 0 energy 1
+pt Brotherhood Scribe 2/4
+pt Memnite 2/2
+cannot act Brotherhood Scribe
+cast Savannah Lions
+settle
+pt Savannah Lions 2/1
+cast Attune with Aether
+settle
+cards Forest
+settle
+counters 0 energy 3
+pt Brotherhood Scribe 3/5
+pt Savannah Lions 3/2
+until 2.Main1
+pt Brotherhood Scribe 1/3
+
+=== Scribe B: not in an opponent's turn
+players 2
+bf 0 Brotherhood Scribe; Memnite; Ornithopter; Sol Ring
+lib 1 Forest*5
+lib 0 Forest*5
+do
+until 2.Main1
+pass
+act Brotherhood Scribe
+settle
+counters 0 energy 1
+pt Memnite 1/1
+
+=== Squire A: four votes, tie, a land is no choice
+players 4
+bf 0 Plains*5
+gy 0 Forest; Grizzly Bears; Sol Ring; Shock; Pacifism
+hand 0 Custodi Squire
+do
+cast Custodi Squire
+settle
+ask choose-cards 0
+refuse cards Forest
+refuse cards Shock
+refuse cards
+cards Grizzly Bears
+settle
+ask choose-cards 1
+cards Sol Ring
+settle
+cards Sol Ring
+settle
+cards Grizzly Bears
+settle
+zone hand 0 Grizzly Bears; Sol Ring
+zone gy 0 Forest; Shock; Pacifism
+
+=== Squire B: dead in answer it may be voted for; majority
+players 3
+bf 0 Plains*5
+bf 1 Swamp*3
+hand 1 Murder
+gy 0 Sol Ring
+hand 0 Custodi Squire
+do
+cast Custodi Squire
+resolve
+pass
+cast Murder > Custodi Squire
+settle
+cards Custodi Squire
+settle
+cards Sol Ring
+settle
+cards Sol Ring
+settle
+zone hand 0 Sol Ring
+zone gy 0 Custodi Squire
+
+=== Squire C: nothing to vote for
+players 2
+bf 0 Plains*5
+gy 0 Forest; Shock
+hand 0 Custodi Squire
+do
+cast Custodi Squire
+settle
+ask priority 0
+zone gy 0 Forest; Shock
+
+=== Endurance A: the cards go under the library
+players 4
+bf 0 Forest*3
+lib 2 Plains
+gy 2 Shock; Hill Giant; Opt
+gy 0 Memnite
+hand 0 Endurance
+do
+cast Endurance
+settle
+target p2
+settle
+size gy 2 0
+size lib 2 4
+zone gy 0 Memnite
+
+=== Endurance B: no target; evoke sacrifices; not with itself
+players 2
+gy 1 Shock
+hand 0 Endurance; Llanowar Elves
+do
+cast Endurance
+settle
+target -
+settle
+zone gy 0 Endurance
+zone gy 1 Shock
+zone exile Llanowar Elves
+
+=== Endurance C: no other green card, no evoke
+players 2
+hand 0 Endurance; Shock
+do
+cannot cast Endurance
+
+=== Harold A: returns as an Aura, three mana, two rad counters
+players 2
+bf 0 Harold and Bob, First Numens; Forest*2; Swamp*3
+bf 1 Forest
+hand 0 Murder
+do
+cast Murder > Harold and Bob, First Numens
+settle
+cards Forest
+settle
+count 0 Harold and Bob, First Numens 1
+attached Harold and Bob, First Numens to Forest
+is Harold and Bob, First Numens Enchantment
+is Harold and Bob, First Numens Aura
+is Harold and Bob, First Numens Legendary
+is Harold and Bob, First Numens Green
+isnt Harold and Bob, First Numens Creature
+isnt Harold and Bob, First Numens Treefolk
+isnt Harold and Bob, First Numens Reach
+isnt Harold and Bob, First Numens Vigilance
+
+=== Harold B: no Forest of mine, stays in the graveyard
+players 2
+bf 0 Harold and Bob, First Numens; Swamp*3
+bf 1 Forest
+hand 0 Murder
+do
+cast Murder > Harold and Bob, First Numens
+settle
+zone gy 0 Harold and Bob, First Numens; Murder
+
+=== Harold C: stolen, it returns to the thief's Forest
+players 2
+bf 0 Harold and Bob, First Numens; Forest
+bf 1 Mountain*3; Swamp*3; Forest
+hand 1 Act of Treason; Murder
+lib 1 Plains*5
+lib 0 Plains*5
+do
+until 2.Main1
+cast Act of Treason > Harold and Bob, First Numens
+settle
+cast Murder > Harold and Bob, First Numens
+settle
+count 1 Harold and Bob, First Numens 1
+
+=== Harold D: a Clone of it returns as an Aura named Clone
+players 2
+bf 1 Harold and Bob, First Numens
+bf 0 Forest; Swamp*3; Island*4
+hand 0 Clone; Murder
+do
+cast Clone
+settle
+cards Harold and Bob, First Numens
+settle
+cast Murder > Harold and Bob, First Numens@0
+settle
+count 0 Clone 1
+attached Clone to Forest
+is Clone Aura
+is Clone Blue
+
+=== Harold E: a token copy does not
+players 2
+bf 0 Harold and Bob, First Numens; Forest; Swamp*3; Island*8
+bf 1 Mirror Gallery
+hand 0 Cackling Counterpart; Murder
+do
+cast Cackling Counterpart > Harold and Bob, First Numens
+settle
+cast Murder > Harold and Bob, First Numens~2
+settle
+count 0 Harold and Bob, First Numens 1
+zone gy 0 Murder; Cackling Counterpart
+
+=== Homing A: same names hit, hexproof too, others not
+players 3
+bf 0 Mountain*4
+bf 1 Slippery Bogle; Grizzly Bears !p5; Hill Giant
+bf 2 Grizzly Bears !p5
+bf 0 Grizzly Bears
+hand 0 Homing Lightning
+do
+cast Homing Lightning > Grizzly Bears@1
+settle
+damaged Grizzly Bears@1 4
+damaged Grizzly Bears@2 4
+count 0 Grizzly Bears 0
+count 1 Hill Giant 1
+
+=== Homing B: hexproof twin; target gone in answer does nothing
+players 2
+bf 0 Mountain*4; Invisible Stalker
+bf 1 Invisible Stalker; Grizzly Bears*2; Island
+hand 1 Boomerang
+bf 1 Island
+hand 0 Homing Lightning
+do
+refuse cast Homing Lightning > Invisible Stalker@1
+undo
+cast Homing Lightning > Grizzly Bears
+pass
+cast Boomerang > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+
+=== Homing B2: hexproof twin is hit
+players 2
+bf 0 Mountain*4; Invisible Stalker
+bf 1 Invisible Stalker
+hand 0 Homing Lightning
+do
+cast Homing Lightning > Invisible Stalker@0
+settle
+count 1 Invisible Stalker 0
+count 0 Invisible Stalker 0
+
+=== Homing C: tokens of one name, and nameless creatures share none
+players 2
+at 1 1 Main1
+bf 0 Mountain*4
+bf 1 Plains*2; Scroll of Fate; Scroll of Fate
+hand 1 Raise the Alarm; Memnite; Ornithopter
+hand 0 Homing Lightning
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Raise the Alarm
+settle
+act Scroll of Fate
+settle
+cards Memnite
+settle
+act Scroll of Fate
+settle
+until 2.Main1
+cast Homing Lightning > ?Memnite
+settle
+count 1 Soldier 2
+zone gy 1 Raise the Alarm; Memnite
+
+=== Homing D: soldiers
+players 2
+bf 0 Mountain*4; Plains*2
+hand 0 Raise the Alarm; Homing Lightning
+do
+cast Raise the Alarm
+settle
+cast Homing Lightning > Soldier
+settle
+count 0 Soldier 0
+
+=== Starrix D: a mutation before it was there counts
+players 2
+bf 0 Forest*14; Colossal Dreadmaw
+hand 0 Auspicious Starrix; Migratory Greathorn
+lib 0 Shock; Grizzly Bears; Opt; Memnite; Shock; Island*3
+do
+cast Migratory Greathorn
+opt 1
+target Colossal Dreadmaw
+settle
+y
+settle
+cards
+settle
+cast Auspicious Starrix
+opt 1
+target Migratory Greathorn
+settle
+n
+settle
+cards
+settle
+pt Migratory Greathorn 3/4
+
+=== Greed A1: tie, the opponent chooses; gift to another player
+players 4
+bf 0 Swamp*3
+bf 1 Hill Giant; Hill Giant; Centaur Courser; Grizzly Bears
+gy 0 Memnite; Shock
+lib 1 Forest*3
+lib 2 Forest*3
+hand 0 Consumed by Greed
+do
+cast Consumed by Greed
+costs 65538
+target p1
+target Memnite
+settle
+ask choose-cards 1
+refuse cards Grizzly Bears
+cards Centaur Courser
+settle
+size hand 2 1
+size hand 1 0
+zone hand 0 Memnite
+count 1 Centaur Courser 0
+count 1 Hill Giant 2
+
+=== Greed B1: Sigarda guards, the card returns still, the draw is given
+players 2
+bf 0 Swamp*3
+bf 1 Sigarda, Host of Herons; Grizzly Bears
+gy 0 Memnite
+lib 1 Forest*3
+hand 0 Consumed by Greed
+do
+cast Consumed by Greed
+costs 65537
+target p1
+target Memnite
+settle
+count 1 Sigarda, Host of Herons 1
+count 1 Grizzly Bears 1
+zone hand 0 Memnite
+size hand 1 1
+
+=== Greed D: no gift, the smaller stays
+players 2
+bf 0 Swamp*3
+bf 1 Grizzly Bears !p2; Hill Giant; Mountain
+gy 0 Ornithopter
+hand 0 Consumed by Greed
+do
+cast Consumed by Greed
+costs -
+target p1
+settle
+count 1 Grizzly Bears 0
+count 1 Hill Giant 1
+zone hand 0 -
+
+=== Harold G: enchanting Forest itself leaves, the Aura dies and stays there
+players 2
+bf 0 Harold and Bob, First Numens; Forest*2; Swamp*3
+bf 1 Mountain
+hand 0 Murder
+bf 0 Strip Mine
+do
+cast Murder > Harold and Bob, First Numens
+settle
+cards Forest
+settle
+act Strip Mine > Forest~1
+settle
+zone gy 0 Strip Mine; Forest; Harold and Bob, First Numens; Murder
+ask priority 0
+
+=== Too Deep A: a creature with abilities, colorless Clue, its controller may crack it
+players 2
+bf 0 Island*2
+bf 1 Serra Angel !p1; Plains*2; Swords to Plowshares; Memnite
+lib 1 Forest*3
+hand 0 In Too Deep
+hand 1 Swords to Plowshares
+do
+cast In Too Deep > Serra Angel
+pass
+cannot cast Swords to Plowshares
+mana Plains
+settle
+isnt Serra Angel Creature
+isnt Serra Angel Angel
+isnt Serra Angel Flying
+isnt Serra Angel White
+is Serra Angel Artifact
+is Serra Angel Clue
+pass
+act Serra Angel
+settle
+size hand 1 2
+zone gy 1 Serra Angel
+zone gy 0 In Too Deep
+
+=== Too Deep B: a planeswalker, a Clue, no other artifact
+players 2
+bf 0 Island*8; Ornithopter; Sol Ring; Thraben Inspector; Plains
+bf 1 Jace Beleren !l3
+lib 0 Forest*3
+hand 0 In Too Deep*2; Thraben Inspector
+do
+cast Thraben Inspector
+settle
+refuse cast In Too Deep > Sol Ring
+undo
+cast In Too Deep > Clue
+settle
+attached In Too Deep to Clue
+act Clue
+settle
+size hand 0 2
+cast In Too Deep > Jace Beleren
+settle
+isnt Jace Beleren Planeswalker
+is Jace Beleren Clue
+is Jace Beleren Legendary
+isnt Jace Beleren Jace
+on Jace Beleren loyalty 3
+until 2.Main1
+cannot act Jace Beleren
+
+=== Too Deep C: a creature that gains abilities of others and a land creature
+players 2
+bf 0 Island*4; Dryad Arbor; Disenchant
+hand 0 In Too Deep
+do
+cast In Too Deep > Dryad Arbor
+settle
+isnt Dryad Arbor Land
+isnt Dryad Arbor Creature
+isnt Dryad Arbor Forest
+is Dryad Arbor Clue
+
+=== Jocasta A: commander damage, and the graveyard
+players 4
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains; Jocasta, Automaton Avenger; Swamp*3; Mountain
+hand 0 Murder
+lib 0 Plains*9
+lib 1 Plains*9
+lib 2 Plains*9
+lib 3 Plains*9
+do
+cast Isamaru, Hound of Konda
+settle
+until 5.Att
+attack Isamaru, Hound of Konda>1; Jocasta, Automaton Avenger>2
+settle
+stack 0
+until 5.Main2
+settle
+on Jocasta, Automaton Avenger +1/+1 1
+cast Murder > Jocasta, Automaton Avenger
+settle
+until 9.Att
+attack Isamaru, Hound of Konda>1
+settle
+y
+settle
+
+=== Jocasta B: no commander among the attackers, and an opponent's commander
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+cmd 1 Isamaru, Hound of Konda
+bf 0 Plains; Savannah Lions; Jocasta, Automaton Avenger; Mountain*3
+bf 1 Plains
+hand 0 Act of Treason
+gy 0 Jocasta, Automaton Avenger
+lib 0 Plains*9
+lib 1 Plains*9
+do
+until 2.Main1
+cast Isamaru, Hound of Konda
+settle
+until 3.Main1
+cast Act of Treason > Isamaru, Hound of Konda
+settle
+until 3.Att
+attack Isamaru, Hound of Konda>1; Savannah Lions>1
+settle
+ask priority 0
+zone gy 0 Jocasta, Automaton Avenger; Act of Treason
+until 3.Main2
+on Jocasta, Automaton Avenger +1/+1 0
+life 1 36
+
+=== Refractor A: enters tapped, any land's abilities, the color does not matter
+players 2
+bf 0 Plains*3
+bf 1 Treetop Village; Island
+hand 0 Manascape Refractor; Llanowar Elves
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Manascape Refractor
+settle
+tapped Manascape Refractor
+until 3.Main1
+act Manascape Refractor
+settle
+pt Manascape Refractor 3/3
+is Manascape Refractor Green
+is Manascape Refractor Artifact
+is Manascape Refractor Trample
+
+=== Refractor B: green from an opponent's Village for an elf
+players 2
+bf 0 Manascape Refractor; Blood Moon; Plains
+bf 1 Treetop Village; Island
+hand 0 Llanowar Elves
+do
+cannot cast Llanowar Elves
+cannot act Manascape Refractor
+
+=== Refractor C: Evolving Wilds sacrifices the Refractor; gone in answer
+players 2
+bf 0 Manascape Refractor; Evolving Wilds
+lib 0 Forest*3
+do
+act Manascape Refractor
+settle
+cards Forest
+settle
+count 0 Manascape Refractor 0
+count 0 Evolving Wilds 1
+count 0 Forest 1
+
+=== Refractor D: green for an elf; Strip Mine
+players 2
+bf 0 Manascape Refractor; Manascape Refractor; Forest; Strip Mine
+bf 1 Plains
+hand 0 Llanowar Elves; Shock
+do
+mana Manascape Refractor for G
+cast Llanowar Elves
+settle
+taps 0 0
+act Manascape Refractor > Plains
+settle
+count 1 Plains 0
+count 0 Strip Mine 1
+count 0 Manascape Refractor 1
+
+=== Harold H: its mana pays for a spell while it is cast
+players 2
+bf 0 Harold and Bob, First Numens; Forest; Swamp*3
+hand 0 Murder; Hill Giant
+lib 0 Shock; Forest*8
+lib 1 Forest*9
+do
+cast Murder > Harold and Bob, First Numens
+settle
+until 3.Main1
+byhand activate Forest
+cast Hill Giant
+opt Red
+settle
+counters 0 rad 2
+count 0 Hill Giant 1
+until 5.Draw
+size gy 0 1
+life 0 20
+until 5.Main1
+settle
+
+=== Michiko A: each source of an opponent, double strike twice, mine not
+players 3
+bf 0 Michiko Konda, Truth Seeker; Mogg Fanatic
+bf 1 Fencing Ace; Grizzly Bears; Plains*4
+bf 2 Forest
+lib 1 Forest*9
+lib 2 Forest*9
+lib 0 Forest*9
+do
+act Mogg Fanatic > p0
+settle
+ask priority 0
+life 0 19
+until 2.Att
+attack Fencing Ace>0; Grizzly Bears>0
+until 2.First
+settle
+cards Plains
+settle
+until 2.Dmg
+settle
+cards Plains
+settle
+cards Plains
+settle
+ask priority 1
+count 1 Plains 1
+count 2 Forest 1
+life 0 15
+
+=== Michiko B: a Bolt, the Bolt's controller, a land is enough; prevented damage not
+players 2
+at 2 1 Main1
+bf 0 Michiko Konda, Truth Seeker
+bf 1 Mountain*2; Memnite
+hand 1 Lightning Bolt*2
+do
+cast Lightning Bolt > p0
+settle
+ask choose-cards 1
+cards Mountain
+settle
+count 1 Mountain 1
+count 1 Memnite 1
+zone gy 1 Lightning Bolt; Mountain
+
+=== Michiko C: the source sacrificed itself; damage to Michiko is none to me
+players 2
+at 2 1 Main1
+bf 0 Michiko Konda, Truth Seeker !p2
+bf 1 Mogg Fanatic; Mogg Fanatic; Mountain; Sigarda, Host of Herons
+do
+act Mogg Fanatic > Michiko Konda, Truth Seeker
+settle
+ask priority 1
+count 1 Mountain 1
+act Mogg Fanatic > p0
+settle
+ask priority 1
+count 1 Mountain 1
+count 1 Sigarda, Host of Herons 1
+
+=== Michiko D: lifelink source and a fog
+players 2
+at 2 1 Main1
+bf 0 Michiko Konda, Truth Seeker; Forest
+bf 1 Grizzly Bears
+hand 0 Fog
+lib 1 Forest*5
+do
+until 2.Att
+attack Grizzly Bears>0
+pass
+cast Fog
+settle
+until 2.Main2
+settle
+count 1 Grizzly Bears 1
+
+=== Asp A: twice, paid once
+players 2
+at 2 0 Main1
+bf 0 Nafs Asp*2
+bf 1 Mountain
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 2.Att
+attack Nafs Asp>1; Nafs Asp>1
+until 2.Dmg
+settle
+until 2.Main2
+life 1 18
+until 3.Upkeep
+calloff Nafs Asp
+settle
+until 3.Main1
+settle
+life 1 17
+until 5.Main1
+life 1 17
+
+=== Asp B: dead in answer, four players, unpaid; the draw step of the one hit
+players 4
+at 2 0 Main1
+bf 0 Nafs Asp; Mountain
+hand 0 Shock
+bf 2 Mountain
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+until 2.Att
+attack Nafs Asp>2
+until 2.Main2
+settle
+cast Shock > Nafs Asp
+settle
+until 3.Main1
+life 1 20
+life 2 19
+until 4.Upkeep
+life 2 19
+until 4.Draw
+stack 1
+refuse calloff Nafs Asp
+settle
+until 4.Main1
+life 2 18
+until 8.Main1
+life 2 18
+
+=== Recycling A: gift, two cards, a draw
+players 3
+bf 0 Forest*2
+gy 0 Forest; Memnite; Shock
+lib 1 Plains*2
+lib 2 Plains*2
+hand 0 Peerless Recycling
+do
+cast Peerless Recycling
+costs 65538
+refuse target Shock
+target Forest
+refuse target Forest
+target Memnite
+settle
+zone hand 0 Forest; Memnite
+size hand 2 1
+
+=== Recycling B: no gift, one card; and one permanent card alone lets no promise
+players 2
+bf 0 Forest*2
+gy 0 Forest; Shock
+hand 0 Peerless Recycling
+do
+cast Peerless Recycling
+target Forest
+settle
+zone hand 0 Forest
+
+=== Recycling C: promised, one of the two gone
+players 2
+bf 0 Forest*2
+bf 1 Deathrite Shaman; Swamp
+gy 0 Forest; Memnite
+lib 1 Plains*2
+hand 0 Peerless Recycling
+do
+cast Peerless Recycling
+costs 65537
+target Forest
+target Memnite
+pass
+act Deathrite Shaman > gy:Forest
+resolve
+opt Green
+settle
+zone hand 0 Memnite
+size hand 1 1
+
+=== Shakedown A: a card chosen, no counters
+players 2
+bf 0 Swamp*3; Grizzly Bears
+hand 1 Forest; Shock; Memnite
+hand 0 Reckoner Shakedown
+do
+cast Reckoner Shakedown > p1
+settle
+refuse cards Forest
+cards Shock
+settle
+on Grizzly Bears +1/+1 0
+zone gy 1 Shock
+
+=== Shakedown B: declined, counters on a Vehicle
+players 2
+bf 0 Swamp*3; Grizzly Bears; Smuggler's Copter; Sol Ring
+bf 1 Hill Giant
+hand 1 Forest; Shock; Memnite
+hand 0 Reckoner Shakedown
+do
+cast Reckoner Shakedown > p1
+settle
+cards
+settle
+refuse cards Sol Ring
+refuse cards Hill Giant
+cards Smuggler's Copter
+settle
+on Smuggler's Copter +1/+1 2
+size hand 1 3
+
+=== Roar A: blocked creatures only, blocker gone still blocked
+players 2
+at 2 0 Main1
+bf 0 Forest*3; Grizzly Bears; Hill Giant; Memnite; Mogg Fanatic
+bf 1 Mogg Fanatic; Ornithopter
+hand 0 Roar of Jukai
+do
+until 2.Att
+attack Grizzly Bears>1; Hill Giant>1; Memnite>1
+pass
+pass
+block Mogg Fanatic>Grizzly Bears; Ornithopter>Hill Giant
+pass
+act Mogg Fanatic > p0
+pass
+pass
+cast Roar of Jukai
+settle
+pt Grizzly Bears 4/4
+pt Hill Giant 5/5
+pt Memnite 1/1
+pt Ornithopter 0/2
+
+=== Shaun A: from the graveyard, and the mana with a mill
+players 2
+bf 0 Forest; Plains; Island; Sol Ring
+gy 0 The Animus
+lib 0 Forest*5
+hand 0 Shaun & Rebecca, Agents; Memnite
+do
+cast Shaun & Rebecca, Agents
+settle
+cards The Animus
+settle
+count 0 The Animus 1
+until 3.Main1
+act Shaun & Rebecca, Agents
+stack 1
+pool 0 C
+settle
+size gy 0 2
+pool 0 C
+
+=== Shaun C: paying for a spell, the mill waits for the cast
+players 2
+bf 0 Shaun & Rebecca, Agents; Plains
+lib 0 Forest*5
+hand 0 Mind Stone; Llanowar Elves
+do
+byhand activate Shaun & Rebecca, Agents
+cast Mind Stone
+pay
+stack 2
+size gy 0 0
+settle
+size gy 0 2
+count 0 Mind Stone 1
+
+=== Sneak A: haste, sacrificed; blinked not
+players 2
+bf 0 Sneak Attack; Mountain*3; Plains
+hand 0 Hill Giant; Serra Angel; Cloudshift; Memnite; Shock
+do
+act Sneak Attack
+settle
+y
+settle
+cards Hill Giant
+settle
+is Hill Giant Haste
+act Sneak Attack
+settle
+y
+settle
+cards Serra Angel
+settle
+cast Cloudshift > Serra Angel
+settle
+isnt Serra Angel Haste
+until End
+settle
+count 0 Hill Giant 0
+count 0 Serra Angel 1
+zone gy 0 Hill Giant; Cloudshift
+
+=== Sneak B: stolen in the turn, kept by its thief
+players 2
+bf 0 Sneak Attack; Mountain
+bf 1 Island*4; Vedalken Orrery
+hand 1 Control Magic
+hand 0 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Sneak Attack
+settle
+y
+settle
+pass
+cast Control Magic > Hill Giant
+settle
+until 1.End
+settle
+count 1 Hill Giant 1
+until 3.Main1
+count 1 Hill Giant 1
+
+=== Sneak C: put in the end step, sacrificed at the next one; none chosen
+players 2
+bf 0 Sneak Attack; Mountain*2
+hand 0 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Sneak Attack
+settle
+n
+settle
+size hand 0 1
+until 1.End
+act Sneak Attack
+settle
+y
+settle
+until 2.Main1
+count 0 Hill Giant 1
+until 2.End
+settle
+count 0 Hill Giant 0
+
+=== Library A: one paid, one on top; drawn this turn only
+players 2
+at 5 0 Upkeep
+bf 0 Sylvan Library
+hand 0 Shock
+lib 0 Forest; Island; Swamp; Plains
+do
+until Draw
+settle
+y
+settle
+refuse cards Shock; Forest
+cards Forest; Island
+y
+n
+settle
+life 0 16
+size hand 0 3
+size lib 0 2
+
+=== Library B: life 7 pays for one only
+players 2
+at 5 0 Upkeep
+life 0 7
+bf 0 Sylvan Library
+lib 0 Forest; Island; Swamp; Plains
+do
+until Draw
+settle
+y
+settle
+cards Forest; Island
+y
+refuse y
+n
+settle
+life 0 3
+size hand 0 2
+
+=== Library C: life 3
+players 2
+at 5 0 Upkeep
+life 0 3
+bf 0 Sylvan Library
+lib 0 Forest; Island; Swamp; Plains
+do
+until Draw
+settle
+y
+settle
+cards Forest; Island
+refuse y
+n
+n
+settle
+size hand 0 1
+
+=== Library D: the draws replaced by Underrealm Lich
+players 2
+at 5 0 Upkeep
+bf 0 Sylvan Library; Underrealm Lich
+hand 0 Shock
+lib 0 Forest*12
+do
+until Draw
+cards Forest
+settle
+y
+cards Forest
+cards Forest
+settle
+ask priority 0
+life 0 20
+stack 0
+size hand 0 4
+
+=== Hovership A: leaves in answer, the creature is exiled for good
+players 2
+bf 0 Plains*3
+bf 1 Grizzly Bears; Serra Angel !p2; Forest; Island*2
+hand 1 Disenchant
+bf 1 Plains*2
+lib 1 Memnite; Shock; Forest
+hand 0 Unidentified Hovership
+do
+cast Unidentified Hovership
+settle
+refuse target Serra Angel
+target Grizzly Bears
+pass
+cast Disenchant > Unidentified Hovership
+settle
+zone exile Grizzly Bears
+size lib 1 3
+
+=== Hovership C: the owner, not the controller; a token owner none
+players 3
+bf 0 Plains*3; Disenchant
+bf 0 Plains*2
+bf 1 Mind Control !a2.0
+bf 2 Grizzly Bears
+lib 1 Forest*3
+lib 2 Memnite
+hand 0 Unidentified Hovership; Disenchant
+do
+cast Unidentified Hovership
+settle
+target Grizzly Bears
+settle
+cast Disenchant > Unidentified Hovership
+settle
+count 2 ?Memnite 1
+
+=== Willie A: four players, draws, the one hit can't attack me in its next turn
+players 3
+at 2 0 Main1
+bf 0 Willie Lumpkin, Postman; Jace Beleren !l3
+bf 1 Grizzly Bears; Hill Giant
+bf 2 Memnite
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+until 2.Att
+attack Willie Lumpkin, Postman>1
+pass
+pass
+pass
+until 2.Dmg
+settle
+ask yes-no 1
+size hand 0 1
+y
+settle
+size hand 0 1
+size hand 1 1
+until 3.Att
+refuse attack Grizzly Bears>0
+refuse attack Grizzly Bears>Jace Beleren
+attack Grizzly Bears>2
+until 4.Att
+attack Memnite>0
+until 6.Att
+attack Grizzly Bears>0
+
+=== Willie C: gone, the promise holds; a creature that comes later too
+players 2
+at 2 0 Main1
+bf 0 Willie Lumpkin, Postman; Mountain
+bf 1 Grizzly Bears
+hand 0 Shock*2
+hand 1 Raging Goblin
+bf 1 Mountain
+bf 0 Mountain
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 2.Att
+attack Willie Lumpkin, Postman>1
+until 2.Dmg
+settle
+y
+settle
+cast Shock > Willie Lumpkin, Postman
+settle
+until 3.Main1
+cast Raging Goblin
+settle
+until 3.Main2
+life 0 20
+
+=== Library G: Notion Thief takes the two, the normal one drawn stays the only choice
+players 2
+at 5 0 Upkeep
+bf 0 Sylvan Library
+bf 1 Notion Thief
+hand 0 Shock
+lib 0 Forest*12
+do
+until Draw
+settle
+y
+settle
+n
+settle
+size hand 0 1
+size hand 1 2
+life 0 20
+
+=== Hovership E: the exiled card has left exile; flying and crew
+players 2
+bf 0 Unidentified Hovership; Grizzly Bears
+bf 1 Ornithopter; Serra Angel; Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+at 2 0 Main1
+do
+act Unidentified Hovership
+settle
+is Unidentified Hovership Creature
+is Unidentified Hovership Flying
+pt Unidentified Hovership 2/2
+
+=== Sneak D: the creature put in is no creature at the end step, still sacrificed; Dryad Arbor is no creature card trouble
+players 2
+bf 0 Sneak Attack; Mountain; Island*2
+hand 0 Hill Giant; In Too Deep
+lib 0 Forest*9
+do
+act Sneak Attack
+settle
+y
+settle
+cast In Too Deep > Hill Giant
+settle
+is Hill Giant Clue
+until End
+settle
+count 0 Hill Giant 0
+
+=== Asp D: a second payer, paid in the turn it hit; poison the other
+players 2
+at 2 0 Main1
+bf 0 Nafs Asp
+bf 1 Mountain*2
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 2.Att
+attack Nafs Asp>1
+until 2.Dmg
+settle
+pass
+calloff Nafs Asp
+until 2.Main2
+pass
+refuse calloff Nafs Asp
+until 5.Main1
+life 1 19
+
+=== Silverquill A: casualty paid, no gift: no card comes back
+players 2
+bf 0 Swamp*3; Silverquill, the Disputant; Memnite*2
+bf 1 Grizzly Bears; Hill Giant; Serra Angel
+gy 0 Shivan Dragon
+lib 1 Forest*5
+hand 0 Consumed by Greed
+do
+cast Consumed by Greed
+costs 1
+cards Memnite
+target p1
+settle
+zone hand 0 -
+
+=== Dread A: two owners with real libraries
+players 3
+bf 0 Plains*5; Panharmonicon
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+lib 1 Memnite; Island; Swamp
+lib 2 Ornithopter; Forest; Plains
+hand 0 Unidentified Hovership; Disenchant
+do
+cast Unidentified Hovership
+settle
+target Grizzly Bears
+target Hill Giant
+settle
+cast Disenchant > Unidentified Hovership
+settle
+cards Memnite
+settle
+cards Ornithopter
+settle
+count 1 ?Memnite 1
+count 2 ?Ornithopter 1
+zone gy 1 Island
+zone gy 2 Forest
+
+=== Dread B: two of one owner, one manifest
+players 2
+bf 0 Plains*5; Panharmonicon
+bf 1 Grizzly Bears; Hill Giant
+lib 1 Memnite; Island; Swamp
+hand 0 Unidentified Hovership; Disenchant
+do
+cast Unidentified Hovership
+settle
+target Grizzly Bears
+target Hill Giant
+settle
+cast Disenchant > Unidentified Hovership
+settle
+cards Island
+settle
+count 1 ?Island 1
+zone gy 1 Memnite
+size lib 1 1
+
+=== Mirror A: a noncreature-card that copies Harold returns
+players 2
+bf 0 Mirage Mirror; Harold and Bob, First Numens; Forest*3; Swamp*3; Mirror Gallery
+hand 0 Murder
+do
+act Mirage Mirror > Harold and Bob, First Numens
+settle
+cast Murder > Harold and Bob, First Numens~1
+settle
+cards Forest
+settle
+count 0 Mirage Mirror 1
+isnt Mirage Mirror Artifact
+
+=== Refractor F: City of Brass does not hurt, Urborg makes black, filter lands by any color
+players 2
+bf 0 Manascape Refractor; Mountain
+bf 1 City of Brass; Urborg, Tomb of Yawgmoth; Mystic Gate; Boseiju, Who Endures
+hand 0 Shock; Llanowar Elves
+do
+ways
+mana Mountain
+cannot act Manascape Refractor
+mana Manascape Refractor for W
+settle
+pool 0 WB
+life 0 20
+stack 0
+
+=== Roar E: spliced on Glacial Ray in combat
+players 2
+at 2 0 Main1
+bf 0 Mountain*2; Forest; Grizzly Bears
+bf 1 Ornithopter
+hand 0 Glacial Ray; Roar of Jukai
+do
+until 2.Att
+attack Grizzly Bears>1
+pass
+pass
+block Ornithopter>Grizzly Bears
+cast Glacial Ray
+costs 0
+target p1
+settle
+life 1 23
+pt Grizzly Bears 4/4
+zone hand 0 Roar of Jukai
+taps 0 2
+
+=== Greed F: negative and tied powers with one that can't go; hexproof opponent
+players 2
+bf 0 Swamp*3
+bf 1 Leyline of Sanctity; Grizzly Bears
+hand 0 Consumed by Greed
+do
+cannot cast Consumed by Greed
+
+=== Greed G: a tie with a suited creature: the other goes
+players 2
+bf 0 Swamp*3
+bf 1 Hill Giant; Assault Suit !a1.0; Serra Angel !p1
+hand 0 Consumed by Greed
+do
+pt Hill Giant 5/5
+cast Consumed by Greed > p1
+settle
+count 1 Serra Angel 0
+count 1 Hill Giant 1
+
+=== Sneak E: Containment Priest keeps it out
+players 2
+bf 0 Sneak Attack; Mountain
+bf 1 Containment Priest
+hand 0 Hill Giant
+lib 0 Forest*9
+do
+act Sneak Attack
+settle
+y
+settle
+zone exile Hill Giant
+until End
+settle
+count 1 Containment Priest 1
+
+=== Niv C: the cards end where they should
+players 2
+bf 0 Plains; Island; Swamp; Mountain; Forest
+lib 0 Lightning Helix; Boros Charm; Watchwolf; Terminate; Putrefy; Siege Rhino; Serra Angel; Azorius Charm; Kitchen Finks; Sol Ring; Dimir Charm
+hand 0 Niv-Mizzet Reborn
+do
+cast Niv-Mizzet Reborn
+settle
+refuse cards Lightning Helix; Boros Charm; Terminate; Putrefy; Azorius Charm
+cards Lightning Helix; Kitchen Finks; Terminate; Putrefy; Azorius Charm
+settle
+zone hand 0 Lightning Helix; Kitchen Finks; Terminate; Putrefy; Azorius Charm
+size lib 0 6
+
+=== Willie D: two Willies' worth, double damage by copy; planeswalker damage gives nothing
+players 2
+at 2 0 Main1
+bf 0 Willie Lumpkin, Postman
+bf 1 Jace Beleren !l3; Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 2.Att
+attack Willie Lumpkin, Postman>Jace Beleren
+until 2.Main2
+on Jace Beleren loyalty 2
+size hand 0 0
+
+=== Michiko F: a source that is gone
+players 2
+at 2 1 Main1
+bf 0 Michiko Konda, Truth Seeker
+bf 1 Mogg Fanatic; Mountain
+do
+act Mogg Fanatic > p0
+settle
+count 1 Mountain 0
+
+=== Squire D: four votes three ways, 2-1-1
+players 4
+bf 0 Plains*5
+gy 0 Grizzly Bears; Sol Ring; Pacifism
+hand 0 Custodi Squire
+do
+cast Custodi Squire
+settle
+cards Grizzly Bears
+settle
+cards Sol Ring
+settle
+cards Pacifism
+settle
+cards Pacifism
+settle
+zone hand 0 Pacifism
+
+=== Refractor I: Mutavault's own pump, and channel stays in the hand
+players 2
+bf 0 Manascape Refractor; Mountain*3
+bf 1 Mutavault; Boseiju, Who Endures
+do
+act Manascape Refractor
+settle
+pt Manascape Refractor 2/2
+is Manascape Refractor Artifact
+is Manascape Refractor Creature
+
+=== Dread C: one picks the other's card
+players 3
+bf 0 Plains*5; Panharmonicon
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+lib 1 Memnite; Island; Swamp
+lib 2 Ornithopter; Forest; Plains
+hand 0 Unidentified Hovership; Disenchant
+do
+cast Unidentified Hovership
+settle
+target Grizzly Bears
+target Hill Giant
+settle
+cast Disenchant > Unidentified Hovership
+settle
+refuse cards Ornithopter
+
+=== Dread D: the Analyst takes the wrong card
+players 3
+bf 0 Plains*5; Panharmonicon
+bf 1 Grizzly Bears
+bf 2 Hill Giant; Paranormal Analyst
+lib 1 Memnite; Island; Swamp
+lib 2 Ornithopter; Forest; Plains
+hand 0 Unidentified Hovership; Disenchant
+do
+cast Unidentified Hovership
+settle
+target Grizzly Bears
+target Hill Giant
+settle
+cast Disenchant > Unidentified Hovership
+settle
+cards Memnite
+cards Ornithopter
+settle
+zone hand 2 Forest
+
+=== Jocasta D: two commanders, both trigger; it attacks the player chosen
+players 3
+commander
+cmd 0 Isamaru, Hound of Konda; Kraum, Ludevic's Opus
+bf 0 Plains; Island*4; Mountain*2
+gy 0 Jocasta, Automaton Avenger*2
+lib 0 Plains*9
+lib 1 Plains*9
+lib 2 Plains*9
+do
+cast Isamaru, Hound of Konda
+settle
+until 4.Main1
+cast Kraum, Ludevic's Opus
+settle
+until 4.Att
+attack Isamaru, Hound of Konda>1; Kraum, Ludevic's Opus>1
+settle
+y
+opt 1
+settle
+n
+settle
+attacking Jocasta, Automaton Avenger>2
+tapped Jocasta, Automaton Avenger
+until 4.Main2
+on Jocasta, Automaton Avenger +1/+1 2
+life 2 38
+
+=== Scribe C: two artifact energy at once, one trigger; another player's Scribe silent
+players 2
+bf 0 Brotherhood Scribe; Brotherhood Scribe; Island*1; Mountain
+bf 1 Brotherhood Scribe; Grizzly Bears
+hand 0 Harnessed Lightning
+do
+cast Harnessed Lightning > Grizzly Bears
+settle
+n
+settle
+counters 0 energy 3
+pt Brotherhood Scribe@0 3/5
+pt Brotherhood Scribe@1 1/3
+
+=== H1: an activation from a payment (Treetop by red, for control)
+players 2
+bf 0 Manascape Refractor; Mountain*2
+bf 1 Treetop Village
+do
+act Manascape Refractor
+settle
+pt Manascape Refractor 3/3
+
+=== H2: double damage, the Animus from the library, shuffled
+players 2
+bf 0 Forest; Plains; Island; Sol Ring
+lib 0 Forest*2; The Animus; Forest*2
+hand 0 Shaun & Rebecca, Agents
+do
+cast Shaun & Rebecca, Agents
+settle
+cards The Animus
+settle
+count 0 The Animus 1
+event Shuffled
+
+=== A2: the Temple resolves with two or more cards in every hand
+players 2
+bf 0 Aclazotz, Deepest Betrayal // Temple of the Dead; Swamp*12
+hand 0 Murder
+bf 1 Island*8
+hand 1 Opportunity; Opportunity; Forest
+lib 1 Island*19
+lib 0 Forest*19
+do
+cast Murder > Aclazotz, Deepest Betrayal
+settle
+until 3.Main1
+act Temple of the Dead
+pass
+cast Opportunity > p0
+settle
+size hand 0 5
+count 0 Aclazotz, Deepest Betrayal 1
+tapped Aclazotz, Deepest Betrayal
+
+=== Yuma, Proud Protector: a Desert card makes a Plant Warrior, a token that is a Desert none
+players 2
+bf 0 Yuma, Proud Protector; Nature's Revolt; Desert; Mountain*6; Island*6
+hand 0 Stolen Identity; Stone Rain*2
+do
+cast Stolen Identity > Desert
+settle
+cards -
+settle
+count 0 Desert 2
+cast Stone Rain > Desert
+settle
+cast Stone Rain > Desert
+settle
+count 0 Desert 0
+count 0 Plant Warrior 1

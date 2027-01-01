@@ -443,6 +443,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::PhyrexianInCost
         | Pred::GenericCost(_)
         | Pred::SingleTarget
+        | Pred::TargetsOnlyOnePermanentOrPlayer
         | Pred::HasAnyCounter
         | Pred::Named(_)
         | Pred::OriginallyPrintedIn(_)

@@ -43,7 +43,14 @@
                     }
                   },
                   "then": [
-                    { "Exile": { "what": { "Bound": "discarded" }, "as": "exiled" } },
+                    {
+                      "Exile": {
+                        "what": {
+                          "Each": [{ "Is": { "Bound": "discarded" } }, { "In": "Graveyard" }]
+                        },
+                        "as": "exiled"
+                      }
+                    },
                     {
                       "If": {
                         "condition": "Performed",

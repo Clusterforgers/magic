@@ -421,6 +421,7 @@ mod tests {
                 spec_bases: Vec::new(),
                 target_base: 0,
                 departed: &[],
+                host_then: None,
                 bindings: &bindings,
                 snapshots: Vec::new(),
                 cause: None,

@@ -1,0 +1,297 @@
+# Goal: nine faults a blind reading found stay mended for every card that shares their cause: each has a play by the rulings and a near miss.
+
+=== Lavabrink Venturer: protection from odd mana values reads the {X} that was announced (CR 202.3e)
+players 2
+bf 1 Mountain*6
+hand 1 Blaze
+hand 0 Lavabrink Venturer
+bf 0 Plains*3
+do
+cast Lavabrink Venturer
+settle
+opt odd
+settle
+until 2.Main1
+cast Blaze
+num 2
+refuse target Lavabrink Venturer
+target p0
+settle
+life 0 18
+
+=== Lavabrink Venturer: an even mana value is not stopped by protection from odd
+players 2
+bf 1 Mountain*6
+hand 1 Blaze
+hand 0 Lavabrink Venturer
+bf 0 Plains*3
+do
+cast Lavabrink Venturer
+settle
+opt odd
+settle
+until 2.Main1
+cast Blaze
+num 3
+target Lavabrink Venturer
+settle
+zone gy 0 Lavabrink Venturer
+
+=== Anzrag's Rampage: the card Containment Priest kept in exile is not returned to the hand
+players 2
+bf 0 Mountain*5
+bf 1 Containment Priest; Sol Ring
+lib 0 Serra Angel; Forest*9
+hand 0 Anzrag's Rampage
+do
+cast Anzrag's Rampage
+settle
+cards Serra Angel
+settle
+zone exile Serra Angel
+until 2.Upkeep
+size hand 0 0
+zone exile Serra Angel
+
+=== Anzrag's Rampage: the card that entered goes to the hand
+players 2
+bf 0 Mountain*5
+bf 1 Sol Ring
+lib 0 Serra Angel; Forest*9
+hand 0 Anzrag's Rampage
+do
+cast Anzrag's Rampage
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+until 2.Upkeep
+zone hand 0 Serra Angel
+
+=== Shadow Kin: a card milled into exile is exiled and copied
+players 2
+at 1 0 Untap
+bf 0 Shadow Kin
+bf 1 Rest in Peace
+lib 0 Serra Angel; Forest*9
+lib 1 Forest*9
+do
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+count 0 Shadow Kin 0
+
+=== Shadow Kin: nothing chosen, nothing exiled, nothing copied
+players 2
+at 1 0 Untap
+bf 0 Shadow Kin
+lib 0 Serra Angel; Forest*9
+lib 1 Forest*9
+do
+settle
+cards
+settle
+count 0 Shadow Kin 1
+zone gy 0 Serra Angel; Forest*2
+
+=== Unnatural Hunger: the creature returned in answer deals the power it last had
+players 2
+at 1 1 Untap
+bf 1 Serra Angel; Grizzly Bears; Island
+bf 0 Unnatural Hunger !a1.0
+hand 1 Boomerang
+bf 1 Island
+do
+until 1.Upkeep
+cast Boomerang > Serra Angel
+resolve
+zone gy 0 Unnatural Hunger
+settle
+n
+settle
+life 1 16
+
+=== Unnatural Hunger: another creature sacrificed, no damage
+players 2
+at 1 1 Untap
+bf 1 Serra Angel; Grizzly Bears
+bf 0 Unnatural Hunger !a1.0
+do
+settle
+y
+settle
+life 1 20
+count 1 Serra Angel 1
+count 1 Grizzly Bears 0
+
+=== Mechanized Production: "enchanted artifact" is what it is attached to as the ability resolves
+players 2
+at 1 0 Untap
+bf 0 Sol Ring; Mechanized Production !a0.0
+bf 1 Forest; Naturalize
+do
+settle
+count 0 Sol Ring 2
+
+=== Vona's Hunger: a creature its controller can't be made to sacrifice is not counted among those to choose
+players 2
+bf 0 Swamp*3
+bf 1 Sigarda, Host of Herons; Grizzly Bears
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+settle
+count 1 Grizzly Bears 1
+count 1 Sigarda, Host of Herons 1
+
+=== Vona's Hunger: without Sigarda a creature is sacrificed
+players 2
+bf 0 Swamp*3
+bf 1 Grizzly Bears
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+settle
+count 1 Grizzly Bears 0
+
+=== Zada, Hedron Grinder: the player who copies orders the copies, the spell itself resolves last
+players 2
+bf 0 Zada, Hedron Grinder; Grizzly Bears; Serra Angel; Mountain
+hand 0 Brute Strength
+bf 0 Mountain
+do
+cast Brute Strength > Zada, Hedron Grinder
+resolve
+ask order-cards 0
+cards Serra Angel; Grizzly Bears
+resolve
+pt Serra Angel 7/5
+pt Grizzly Bears 2/2
+resolve
+pt Grizzly Bears 5/3
+pt Zada, Hedron Grinder 3/3
+
+=== Zada, Hedron Grinder: one copy is not ordered
+players 2
+bf 0 Zada, Hedron Grinder; Grizzly Bears; Mountain*2
+hand 0 Brute Strength
+do
+cast Brute Strength > Zada, Hedron Grinder
+resolve
+stack 2
+settle
+pt Grizzly Bears 5/3
+
+=== Radiant Performer: an ability is copied for each other permanent and player it could target
+players 2
+bf 0 Mountain*5; Prodigal Pyromancer
+bf 1 Serra Angel
+hand 0 Radiant Performer
+do
+act Prodigal Pyromancer > p1
+cast Radiant Performer
+settle
+target ability of Prodigal Pyromancer
+resolve
+ask order-cards 0
+cards Prodigal Pyromancer; Radiant Performer; Serra Angel
+settle
+life 1 19
+life 0 19
+damaged Serra Angel 1
+count 0 Prodigal Pyromancer 0
+count 0 Radiant Performer 1
+
+=== Radiant Performer: an ability that targets two things is no target of its
+players 2
+bf 0 Mountain*5
+bf 1 Serra Angel
+hand 0 Radiant Performer; Forked Bolt
+bf 0 Mountain
+do
+cast Forked Bolt
+target Serra Angel; p1
+divide Serra Angel=1; p1=1
+cast Radiant Performer
+settle
+life 1 19
+life 0 20
+
+=== Wish: nothing is outside a Commander game, so the permission finds no card and the hand stays as it is
+players 2
+bf 0 Mountain*4
+hand 0 Wish; Lightning Bolt
+gy 0 Shock
+do
+cast Wish
+settle
+refuse cast Shock > p1
+cast Lightning Bolt > p1
+settle
+life 1 17
+
+=== Blaze: mana for spells with mana value 4 or greater pays for the X that makes it one, and for no X between
+players 2
+at 1 0 Upkeep
+bf 0 Ashling, Rekindled // Ashling, Rimebound; Island; Mountain*2
+hand 0 Blaze
+do
+until Main1
+settle
+y
+settle
+opt Red
+settle
+cast Blaze
+refuse num 2
+num 3
+target p1
+settle
+life 1 17
+
+=== Blaze: without that mana the two lands pay for an X of one
+players 2
+bf 0 Mountain*2
+hand 0 Blaze
+do
+cast Blaze
+refuse num 2
+num 1
+target p1
+settle
+life 1 19
+
+=== Pox Plague: a permanent its controller can't be made to sacrifice is no choice
+players 2
+bf 0 Swamp*5
+bf 1 Sigarda, Host of Herons; Forest*3
+hand 0 Pox Plague
+do
+cast Pox Plague
+settle
+count 1 Forest 3
+count 1 Sigarda, Host of Herons 1
+
+=== The Trickster-God's Heist: the second target is another permanent
+players 2
+bf 0 The Trickster-God's Heist !klore=1
+bf 1 Sol Ring; Mind Stone; Glorious Anthem
+do
+refuse target Sol Ring | Sol Ring
+target Mind Stone
+settle
+count 1 Sol Ring 1
+count 1 Mind Stone 1
+
+=== The Trickster-God's Heist: the Saga itself may be one of the two
+players 2
+bf 0 The Trickster-God's Heist !klore=1
+bf 1 Sol Ring; Mind Stone; Glorious Anthem
+do
+target Glorious Anthem | The Trickster-God's Heist
+settle
+y
+settle
+count 0 Glorious Anthem 1
+count 1 The Trickster-God's Heist 1

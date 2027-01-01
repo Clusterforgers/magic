@@ -634,6 +634,9 @@ fn part(ctx: &Ctx, pred: &Pred) -> Part {
         }
         Pred::HasAnyCounter => Part::After("with a counter".to_owned()),
         Pred::SingleTarget => Part::After("with a single target".to_owned()),
+        Pred::TargetsOnlyOnePermanentOrPlayer => {
+            Part::After("that targets only a single permanent or player".to_owned())
+        }
         Pred::Targeting(what) => Part::After(format!("that targets {}", selector(ctx, what))),
         Pred::ChosenAs(name) => Part::After(format!("with \u{201c}{name}\u{201d}")),
         Pred::TopOfLibrary => Part::After("on top of that library".to_owned()),

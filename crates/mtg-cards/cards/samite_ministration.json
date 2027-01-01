@@ -33,7 +33,13 @@
                               "selector": [{ "AnyOf": [{ "Color": "Black" }, { "Color": "Red" }] }]
                             }
                           },
-                          "then": [{ "GainLife": { "amount": "Triggering" } }]
+                          "then": [
+                            {
+                              "Reflexive": {
+                                "effects": [{ "GainLife": { "amount": "Triggering" } }]
+                              }
+                            }
+                          ]
                         }
                       }
                     ]

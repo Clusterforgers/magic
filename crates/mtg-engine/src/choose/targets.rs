@@ -151,6 +151,13 @@ pub(crate) fn reads_x(spec: &TargetSpec) -> bool {
     without_x(&spec.what) != spec.what || reads_x_count(spec)
 }
 
+/// Whether the targets of `specs`, asked as `source` is announced, depend on X: one of them [`reads_x`], or `source` is a
+/// card being cast whose mana value, X included, decides what protection shuts it out of.
+pub(crate) fn any_reads_x(state: &GameState, source: ObjectId, specs: &[TargetSpec]) -> bool {
+    !specs.is_empty()
+        && (specs.iter().any(reads_x) || keywords::protection::x_decides(state, source))
+}
+
 /// Whether how many targets `spec` takes depends on X: an exact count such as "X target creature cards".
 fn reads_x_count(spec: &TargetSpec) -> bool {
     spec.bounds.min == Amount::X
@@ -750,6 +757,7 @@ fn legal_up_to(
         snapshots: &scope.snapshots,
         r6097_colorless: false,
         cast_by,
+        cast_x: cast_by.and(x),
     };
     let forbidden = |target: Target| {
         crate::prohibit::forbidden(

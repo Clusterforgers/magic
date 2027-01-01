@@ -1,0 +1,942 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== Nexus Mentality A: no commander, one mode only; moves every kind
+players 2
+bf 0 Island*4; Grizzly Bears !p3 !kstun=1 !kflying=1; Hill Giant
+bf 1 Serra Angel !p2
+lib 0 Forest*9
+hand 0 Nexus Mentality
+do
+cast Nexus Mentality
+refuse mode 0,1
+mode 0
+refuse target Serra Angel
+refuse target Island
+target Grizzly Bears
+refuse target Grizzly Bears
+target Hill Giant
+settle
+on Grizzly Bears +1/+1 0
+on Hill Giant +1/+1 3
+on Hill Giant stun 1
+is Hill Giant Flying
+isnt Grizzly Bears Flying
+size hand 0 0
+
+=== Nexus Mentality B: opponent's commander under my control, both, the moved ones are then removed and drawn for
+players 4
+commander
+cmd 1 Savannah Lions
+bf 1 Plains
+bf 0 Island*6; Mountain*6; Grizzly Bears !p3 !kcharge=1; Hill Giant !p1
+hand 0 Act of Treason; Nexus Mentality
+lib 0 Forest*20
+lib 1 Forest*20
+lib 2 Forest*20
+lib 3 Forest*20
+at 1 1 Main1
+do
+cast Savannah Lions
+settle
+until 4.Main1
+cast Act of Treason > Savannah Lions
+settle
+cast Nexus Mentality
+mode 0,1
+target Grizzly Bears | Hill Giant | Hill Giant
+settle
+on Grizzly Bears +1/+1 0
+on Hill Giant charge 0
+on Hill Giant +1/+1 0
+size hand 0 6
+
+=== Nexus Mentality C: Solemnity, nothing can be moved, so nothing is removed; mode two does remove
+players 2
+bf 0 Island*8; Grizzly Bears !p3; Hill Giant; Solemnity
+lib 0 Forest*9
+hand 0 Nexus Mentality*2
+do
+cast Nexus Mentality
+mode 0
+target Grizzly Bears | Hill Giant
+settle
+on Grizzly Bears +1/+1 3
+on Hill Giant +1/+1 0
+cast Nexus Mentality
+mode 1
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 0
+size hand 0 3
+
+=== Nexus Mentality D: Hardened Scales and Doubling Season on the put, draws by what was removed
+players 2
+bf 0 Island*8; Grizzly Bears !p3 !kcharge=2; Hill Giant; Doubling Season
+lib 0 Forest*20
+hand 0 Nexus Mentality*2
+do
+cast Nexus Mentality
+mode 0
+target Grizzly Bears | Hill Giant
+settle
+on Hill Giant +1/+1 6
+on Hill Giant charge 4
+cast Nexus Mentality
+mode 1
+target Hill Giant
+settle
+size hand 0 10
+
+=== Nexus Mentality E: destination gone in answer, nothing moved; source gone
+players 2
+bf 0 Island*8; Grizzly Bears !p3; Hill Giant; Serra Angel
+bf 1 Swamp*6
+hand 1 Murder*2
+hand 0 Nexus Mentality*2
+do
+cast Nexus Mentality
+mode 0
+target Grizzly Bears | Hill Giant
+pass
+cast Murder > Hill Giant
+settle
+on Grizzly Bears +1/+1 3
+cast Nexus Mentality
+mode 0
+target Grizzly Bears | Serra Angel
+pass
+cast Murder > Grizzly Bears
+settle
+on Serra Angel +1/+1 0
+
+=== Nexus Mentality F: loyalty for cards, the planeswalker goes; none is none
+players 2
+bf 0 Island*8; Chandra Nalaar !l6; Grizzly Bears
+lib 0 Forest*20
+hand 0 Nexus Mentality*2
+do
+cast Nexus Mentality
+mode 1
+target Chandra Nalaar
+settle
+size hand 0 7
+count 0 Chandra Nalaar 0
+cast Nexus Mentality
+mode 1
+target Grizzly Bears
+settle
+size hand 0 6
+
+=== Nexus Mentality G: one commander of mine, both with first mode gone; stolen target of mode two
+players 2
+commander
+cmd 0 Savannah Lions
+bf 0 Island*8; Plains; Grizzly Bears !p3; Hill Giant; Serra Angel !p2
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Forest*20
+hand 0 Nexus Mentality
+do
+cast Savannah Lions
+settle
+cast Nexus Mentality
+mode 0,1
+target Grizzly Bears | Hill Giant | Serra Angel
+pass
+cast Murder > Hill Giant
+settle
+on Grizzly Bears +1/+1 3
+on Serra Angel +1/+1 0
+size hand 0 2
+
+=== Nexus Mentality H: commander dies in answer, both still
+players 2
+commander
+cmd 0 Savannah Lions
+bf 0 Island*8; Plains; Grizzly Bears !p3; Hill Giant !p1
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Forest*20
+hand 0 Nexus Mentality
+do
+cast Savannah Lions
+settle
+cast Nexus Mentality
+mode 0,1
+target Grizzly Bears | Hill Giant | Hill Giant
+pass
+cast Murder > Savannah Lions
+settle
+n
+settle
+on Hill Giant +1/+1 0
+on Grizzly Bears +1/+1 0
+size hand 0 4
+
+=== Nexus Mentality I: commander in the command zone only, or the opponent's one, is none
+players 2
+commander
+cmd 0 Hill Giant
+cmd 1 Savannah Lions
+at 1 1 Main1
+bf 1 Plains
+bf 0 Island*4; Grizzly Bears !p3; Serra Angel
+lib 0 Forest*20
+hand 0 Nexus Mentality
+do
+cast Savannah Lions
+settle
+pass
+cast Nexus Mentality
+refuse mode 0,1
+mode 1
+target Grizzly Bears
+settle
+size hand 0 3
+
+=== Stomping Slabs A: one among the seven
+players 2
+bf 0 Mountain*3
+bf 1 Serra Angel
+lib 0 Forest*6; Stomping Slabs; Island*3
+hand 0 Stomping Slabs
+do
+cast Stomping Slabs > p1
+settle
+cards Stomping Slabs; Forest; Forest; Forest; Forest; Forest; Forest
+settle
+life 1 13
+size lib 0 10
+top 0 0 -
+
+=== Stomping Slabs B: the eighth does not count; itself does not count
+players 2
+bf 0 Mountain*3
+lib 0 Forest*7; Stomping Slabs; Island*3
+hand 0 Stomping Slabs
+do
+cast Stomping Slabs > p1
+settle
+cards Forest; Forest; Forest; Forest; Forest; Forest; Forest
+settle
+life 1 20
+size lib 0 11
+
+=== Stomping Slabs C: three cards only; two of them still seven; target gone, nothing revealed
+players 2
+bf 0 Mountain*6
+bf 1 Serra Angel; Island
+hand 1 Unsummon
+lib 0 Forest; Stomping Slabs*2
+hand 0 Stomping Slabs*2
+do
+cast Stomping Slabs > Serra Angel
+pass
+cast Unsummon > Serra Angel
+settle
+noevent Revealed
+size lib 0 3
+cast Stomping Slabs > p1
+settle
+cards Forest; Stomping Slabs; Stomping Slabs
+settle
+life 1 13
+
+=== Stomping Slabs D: empty library
+players 2
+bf 0 Mountain*3
+lib 0 -
+hand 0 Stomping Slabs
+do
+cast Stomping Slabs > p1
+settle
+ask priority 0
+life 1 20
+over -
+
+=== Valiant Endeavor A: see
+players 3
+seed 1
+bf 0 Plains*6; Memnite; Parallel Lives
+bf 1 Grizzly Bears; Hill Giant; Darksteel Myr
+bf 2 Serra Angel; Craw Wurm; Ornithopter; Colossal Dreadmaw
+hand 0 Valiant Endeavor
+do
+cast Valiant Endeavor
+settle
+opt 0
+settle
+count 1 Hill Giant 0
+count 1 Grizzly Bears 1
+count 2 Serra Angel 0
+count 2 Craw Wurm 0
+count 2 Ornithopter 1
+count 0 Memnite 1
+count 0 Knight 10
+is Knight~1 Vigilance
+is Knight~1 White
+pt Knight~1 2/2
+
+=== Vona's Hunger A: nine permanents no, one each; the ones without are spared
+players 4
+bf 0 Swamp*8; Memnite
+bf 1 Grizzly Bears; Hill Giant; Serra Angel
+bf 3 Sigarda, Host of Herons; Memnite
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+settle
+ask choose-cards 1
+cards Hill Giant
+settle
+count 1 Hill Giant 0
+count 1 Grizzly Bears 1
+count 0 Memnite 1
+count 3 Memnite 1
+
+=== Vona's Hunger B: ten, blessing on resolving, half rounded up by each one's own number
+players 4
+at 1 2 Main1
+bf 0 Swamp*9; Memnite
+bf 1 Grizzly Bears; Hill Giant; Serra Angel
+bf 2 Grizzly Bears*4; Hill Giant; Sol Ring
+bf 3 Ornithopter
+hand 0 Vona's Hunger
+do
+pass
+pass
+cast Vona's Hunger
+settle
+ask choose-cards 2
+refuse cards Grizzly Bears~1; Grizzly Bears~2
+cards Grizzly Bears~1; Grizzly Bears~2; Hill Giant
+settle
+count 2 Grizzly Bears 4
+ask choose-cards 1
+refuse cards Serra Angel
+cards Serra Angel; Hill Giant
+settle
+count 1 Grizzly Bears 1
+count 1 Serra Angel 0
+count 2 Grizzly Bears 2
+count 2 Hill Giant 0
+count 3 Ornithopter 0
+
+=== Vona's Hunger C: blessing stays with fewer permanents; lost in answer does not come
+players 2
+bf 0 Swamp*9; Memnite
+bf 1 Grizzly Bears*3; Hill Giant; Mountain*2
+hand 1 Shock*2
+hand 0 Vona's Hunger*2
+do
+cast Vona's Hunger
+pass
+cast Shock > Memnite
+settle
+cards Hill Giant
+settle
+count 1 Grizzly Bears 3
+count 1 Hill Giant 0
+cast Vona's Hunger
+settle
+cards Grizzly Bears~1
+settle
+count 1 Grizzly Bears 2
+
+=== Vona's Hunger D: blessed, then fewer permanents, still half
+players 2
+bf 0 Swamp*9; Memnite
+bf 1 Grizzly Bears*5; Mountain*2
+hand 1 Shock*2
+hand 0 Vona's Hunger*2
+do
+cast Vona's Hunger
+settle
+cards Grizzly Bears~1; Grizzly Bears~2; Grizzly Bears~3
+settle
+count 1 Grizzly Bears 2
+pass
+cast Shock > Memnite
+settle
+cast Vona's Hunger
+settle
+cards Grizzly Bears~1
+settle
+count 1 Grizzly Bears 1
+
+=== Vona's Hunger F: blessed, four: two; a stolen one counts for who has it
+players 2
+bf 0 Swamp*9; Memnite; Hill Giant
+bf 1 Island*4; Grizzly Bears*3
+hand 1 Ray of Command; Counterspell
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+pass
+cast Ray of Command > Hill Giant
+settle
+cards Hill Giant; Grizzly Bears~1
+settle
+count 1 Grizzly Bears 2
+count 1 Hill Giant 0
+zone gy 0 Vona's Hunger; Hill Giant
+
+=== Enlightened Confidant A: no life gained, no trigger
+players 2
+bf 0 Enlightened Confidant; Forest
+bf 1 Radiant Fountain
+lib 0 Memnite; Forest*5
+do
+until 2.Main1
+noevent AbilityTriggered
+size gy 0 0
+size lib 0 6
+
+=== Enlightened Confidant C: three gained, four is too much, remains in the graveyard
+players 2
+bf 0 Enlightened Confidant
+lib 0 Hill Giant; Forest*5
+lib 1 Forest*9
+do
+until Att
+attack Enlightened Confidant>1
+settle
+until End
+settle
+cards Hill Giant
+settle
+zone gy 0 Hill Giant
+size hand 0 0
+
+=== Enlightened Confidant D: kept on top; then next turn not
+players 2
+bf 0 Enlightened Confidant
+lib 0 Memnite; Forest*5
+lib 1 Forest*9
+do
+until Att
+attack Enlightened Confidant>1
+settle
+until End
+settle
+cards
+settle
+size hand 0 0
+until 2.Main1
+size hand 0 0
+size lib 0 6
+
+=== Enlightened Confidant E: Rest in Peace, the card is exiled and stays
+players 2
+bf 0 Enlightened Confidant; Rest in Peace
+lib 0 Memnite; Forest*5
+lib 1 Forest*9
+do
+until Att
+attack Enlightened Confidant>1
+settle
+until End
+settle
+cards Memnite
+settle
+size hand 0 0
+zone exile Memnite
+
+=== Enlightened Confidant F: a split card has both values; X is 0
+players 2
+bf 0 Enlightened Confidant*2
+lib 0 Wear // Tear; Hangarback Walker; Forest*5
+lib 1 Forest*9
+do
+until Att
+attack Enlightened Confidant~1>1
+settle
+until End
+order
+settle
+cards Wear // Tear
+settle
+zone gy 0 Wear // Tear
+cards Hangarback Walker
+settle
+zone gy 0 Wear // Tear
+zone hand 0 Hangarback Walker
+
+=== Enlightened Confidant G: gone in answer, the surveil still; life lost does not count against
+players 2
+bf 0 Enlightened Confidant; Swamp*4
+bf 1 Mountain*5
+hand 1 Shock; Lightning Bolt
+lib 0 Grizzly Bears; Forest*5
+do
+until Att
+attack Enlightened Confidant>1
+settle
+until End
+pass
+cast Shock > Enlightened Confidant
+resolve
+pass
+cast Lightning Bolt > p0
+settle
+cards Grizzly Bears
+settle
+life 0 19
+zone hand 0 Grizzly Bears
+
+=== Enlightened Confidant H: Leyline of the Void of the opponent, empty library
+players 2
+bf 0 Enlightened Confidant
+bf 1 Leyline of the Void
+lib 0 Forest*5
+do
+until Att
+attack Enlightened Confidant>1
+settle
+until End
+settle
+cards Forest
+settle
+zone exile Forest
+size hand 0 0
+
+=== Oath of Lieges A: own upkeep, the only one with more, basic onto the field
+players 2
+at 1 0 Untap
+bf 0 Oath of Lieges; Plains
+bf 1 Forest*3
+lib 0 Shock; Dryad Arbor; Taiga; Island; Forest
+do
+until 1.Upkeep
+refuse target p0
+target p1
+settle
+y
+refuse cards Taiga
+refuse cards Dryad Arbor
+cards Island
+settle
+count 0 Island 1
+untapped Island
+event LibraryShuffled
+
+=== Oath of Lieges B: nobody with more, no trigger on the stack; equal
+players 2
+at 1 0 Untap
+bf 0 Oath of Lieges; Plains*3
+bf 1 Forest*3
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 1.Draw
+size lib 0 9
+noevent LibraryShuffled
+
+=== Oath of Lieges C: the opponent's upkeep, he chooses among those with more, not me though I control it
+players 4
+at 1 1 Untap
+bf 0 Oath of Lieges; Plains*3
+bf 1 Forest
+bf 2 Forest*2
+bf 3 Forest
+lib 0 Forest*9
+lib 1 Swamp*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+until 1.Upkeep
+refuse target p3
+refuse target p1
+target p2
+settle
+ask yes-no 1
+y
+cards Swamp
+settle
+count 1 Swamp 1
+size lib 0 9
+
+=== Oath of Lieges D: made equal in answer
+players 2
+at 1 0 Untap
+bf 0 Oath of Lieges; Plains*3
+bf 1 Forest*4; Zuran Orb
+lib 0 Forest*9
+do
+until 1.Upkeep
+target p1
+pass
+act Zuran Orb
+cards Forest
+settle
+count 0 Forest 0
+noevent LibraryShuffled
+until 1.Main1
+
+=== Oath of Lieges E: declined, no shuffle; Oath gone in answer, still
+players 2
+at 1 0 Untap
+bf 0 Oath of Lieges; Plains*3
+bf 1 Forest*2; Plains*2
+hand 1 Disenchant
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 1.Upkeep
+target p1
+pass
+cast Disenchant > Oath of Lieges
+settle
+y
+cards Forest
+settle
+count 0 Forest 1
+
+=== Oath of Lieges F: declined, no shuffle
+players 2
+at 1 0 Untap
+bf 0 Oath of Lieges; Plains*3
+bf 1 Forest*4
+lib 0 Forest*9
+do
+until 1.Upkeep
+target p1
+settle
+n
+settle
+count 0 Forest 0
+noevent LibraryShuffled
+
+=== Oath of Lieges H: hexproof of the chooser's opponent stops only opponents of the Oath's controller
+players 2
+at 1 1 Untap
+bf 0 Oath of Lieges; Plains*3; Leyline of Sanctity
+bf 1 Forest
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 1.Upkeep
+target p0
+settle
+y
+cards Forest
+settle
+count 1 Forest 2
+
+=== Oath of Lieges I: hexproof opponent cannot be the target
+players 2
+at 1 0 Untap
+bf 0 Oath of Lieges; Plains*3
+bf 1 Forest*5; Leyline of Sanctity
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 1.Draw
+count 0 Forest 0
+
+=== Nexus Mentality J: Hardened Scales; the second mode upon the bare source draws nothing; source of the first stolen
+players 2
+commander
+cmd 0 Savannah Lions
+bf 0 Island*8; Plains; Grizzly Bears !p3; Hill Giant; Hardened Scales
+bf 1 Island*4
+lib 0 Forest*20
+hand 0 Nexus Mentality
+do
+cast Savannah Lions
+settle
+cast Nexus Mentality
+mode 0,1
+target Grizzly Bears | Hill Giant | Grizzly Bears
+settle
+on Hill Giant +1/+1 4
+size hand 0 0
+
+=== Nexus Mentality K: stolen in answer, illegal
+players 2
+bf 0 Island*8; Grizzly Bears !p3; Hill Giant
+bf 1 Island*4
+hand 1 Ray of Command
+lib 0 Forest*20
+hand 0 Nexus Mentality
+do
+cast Nexus Mentality
+mode 1
+target Grizzly Bears
+pass
+cast Ray of Command > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 3
+size hand 0 0
+
+=== Nexus Mentality L: one nonland permanent, only the second mode; to Melira's Keepers nothing goes
+players 2
+bf 0 Island*8; Grizzly Bears !p3; Melira's Keepers
+lib 0 Forest*20
+hand 0 Nexus Mentality
+do
+cast Nexus Mentality
+mode 0
+target Grizzly Bears | Melira's Keepers
+settle
+on Grizzly Bears +1/+1 3
+on Melira's Keepers +1/+1 0
+
+=== Stomping Slabs E: a copy, each with its own look; the copy's own target
+players 2
+bf 0 Mountain*5; Island*2
+bf 1 Serra Angel
+lib 0 Stomping Slabs; Forest*9
+hand 0 Stomping Slabs; Twincast
+do
+cast Stomping Slabs > Serra Angel
+cast Twincast > stack:Stomping Slabs
+resolve
+y
+target p1
+resolve
+cards Stomping Slabs; Forest; Forest; Forest; Forest; Forest; Forest
+settle
+life 1 13
+size lib 0 10
+settle
+
+=== Enlightened Confidant I: gained at Main, more in answer, sum of both
+players 2
+bf 0 Enlightened Confidant; Plains*3
+hand 0 Healing Salve*2
+lib 0 Serra Angel; Forest*5
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+until End
+cast Healing Salve
+mode 0
+target p0
+settle
+cards Serra Angel
+settle
+zone hand 0 Serra Angel
+zone gy 0 Healing Salve*2
+
+=== Enlightened Confidant J: only the opponent gained; gained in his turn not mine
+players 2
+bf 0 Enlightened Confidant; Plains*3
+hand 0 Healing Salve*2
+lib 0 Serra Angel; Forest*5
+lib 1 Forest*5
+do
+cast Healing Salve
+mode 0
+target p1
+settle
+until End
+stack 0
+until 2.Main1
+pass
+cast Healing Salve
+mode 0
+target p0
+settle
+until 2.End
+stack 0
+zone lib 0 Serra Angel; Forest*5
+size gy 0 2
+
+=== Enlightened Confidant L: a surveil payoff sees it
+players 2
+bf 0 Enlightened Confidant; Plains*3; Thoughtbound Phantasm
+hand 0 Healing Salve
+lib 0 Memnite; Ornithopter; Forest*5
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+until End
+settle
+cards
+settle
+on Thoughtbound Phantasm +1/+1 1
+
+=== Enlightened Confidant M: a double-faced card, front value; empty library
+players 2
+bf 0 Enlightened Confidant; Plains*3; Thoughtbound Phantasm
+hand 0 Healing Salve
+lib 0 Delver of Secrets // Insectile Aberration
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+until End
+settle
+cards Delver of Secrets
+settle
+size hand 0 1
+
+=== Enlightened Confidant N: empty library
+players 2
+bf 0 Enlightened Confidant; Plains*3
+hand 0 Healing Salve
+lib 0 -
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+until End
+settle
+ask priority 0
+size hand 0 0
+
+=== Valiant Endeavor B: one chosen, the Knights come after and live; no power stays; regeneration and indestructible
+players 4
+seed 7
+bf 0 Plains*6; Memnite; Glorious Anthem
+bf 1 Ornithopter; Darksteel Colossus; Progenitus
+bf 3 Grizzly Bears !m1; Sol Ring
+bf 2 Wall of Omens; Grizzly Bears !m1; Memnite !p4
+hand 0 Valiant Endeavor
+do
+cast Valiant Endeavor
+settle
+opt 0
+settle
+count 0 Memnite 0
+count 0 Knight 2
+pt Knight~1 3/3
+count 1 Ornithopter 1
+count 1 Darksteel Colossus 1
+count 1 Progenitus 0
+count 2 Wall of Omens 1
+count 2 Grizzly Bears 0
+count 2 Memnite 0
+count 3 Sol Ring 1
+
+=== Valiant Endeavor C: a double
+players 2
+seed 8
+bf 0 Plains*6
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Valiant Endeavor
+do
+cast Valiant Endeavor
+settle
+count 1 Grizzly Bears 1
+count 1 Hill Giant 0
+count 0 Knight 3
+
+=== Valiant Endeavor D: Wyll, one die more, the lowest put aside
+players 2
+seed 7
+bf 0 Plains*6; Wyll, Blade of Frontiers
+bf 1 Darksteel Myr; Giant Spider; Serra Angel
+hand 0 Valiant Endeavor
+do
+cast Valiant Endeavor
+settle
+opt 1
+settle
+count 1 Giant Spider 1
+count 1 Serra Angel 0
+count 0 Knight 2
+on Wyll, Blade of Frontiers +1/+1 1
+
+=== Oath of Lieges J: a teammate with more is no target
+players 4
+teams teams
+at 1 0 Untap
+bf 0 Oath of Lieges; Plains*2
+bf 1 Forest*5
+bf 2 Forest*5
+bf 3 Forest*5
+lib 0 Forest*9
+do
+until 1.Upkeep
+refuse target p2
+target p3
+settle
+y
+cards Forest
+settle
+count 0 Forest 1
+
+=== Oath of Lieges L: Two-Headed Giant, both players' upkeep
+players 4
+teams two_headed_giant
+at 1 2 Untap
+bf 0 Oath of Lieges; Plains*2
+bf 2 Plains
+bf 3 Plains
+lib 2 Forest*9
+lib 3 Swamp*9
+do
+until 1.Upkeep
+order 0,1
+target p0
+target p0
+settle
+ask yes-no 3
+y
+cards Swamp
+settle
+ask yes-no 2
+y
+cards Forest
+settle
+count 3 Swamp 1
+count 2 Forest 1
+
+=== Oath of Lieges M: Aven Mindcensor, only the top four
+players 2
+at 1 0 Untap
+bf 0 Oath of Lieges
+bf 1 Forest; Aven Mindcensor
+lib 0 Shock*4; Forest*4
+do
+until 1.Upkeep
+target p1
+settle
+y
+settle
+count 0 Forest 0
+event LibraryShuffled
+
+=== Oath of Lieges N: a stolen Oath, and two of them
+players 2
+at 1 1 Untap
+bf 0 Oath of Lieges*2; Plains*2
+lib 1 Forest*9
+do
+until 1.Upkeep
+order 0,1
+target p0
+target p0
+settle
+y
+cards Forest
+settle
+y
+cards Forest
+settle
+count 1 Forest 2
+
+=== Vona's Hunger G: countered, no blessing; a token is a creature; no creatures, nothing asked
+players 3
+bf 0 Swamp*9; Memnite
+bf 1 Island*2; Grizzly Bears
+hand 1 Counterspell
+hand 0 Vona's Hunger*2
+do
+cast Vona's Hunger
+pass
+cast Counterspell > stack:Vona's Hunger
+settle
+noevent CitysBlessing
+cast Vona's Hunger
+settle
+event CitysBlessing
+count 1 Grizzly Bears 0

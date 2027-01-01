@@ -1,4 +1,4 @@
-//! Goal: a shield against a source of your choice is written with whom it protects, how long it goes on, who takes the damage instead and what follows damage from a source of a color; the words are refused when the rules protect another, last for one damage instead of all, ask another color, do another step or leave a target unnamed.
+//! Goal: a shield against a source of your choice is written with whom it protects, how long it goes on, who takes the damage instead and what follows damage from a source of a color; the words are refused when the rules protect another, last for one damage instead of all, ask another color, do another step, gain at once what an ability on the stack gains, or leave a target unnamed.
 use super::*;
 
 /// Whether some wording the checker accepts for the rules is the clause.
@@ -28,6 +28,8 @@ const RED: &str = r#"{"Color":"Red"}"#;
 const BLACK: &str = r#"{"Color":"Black"}"#;
 const BLACK_OR_RED: &str = r#"{"AnyOf":[{"Color":"Black"},{"Color":"Red"}]}"#;
 const GAIN: &str = r#"{"GainLife":{"amount":"Triggering"}}"#;
+const GAIN_ON_THE_STACK: &str =
+    r#"{"Reflexive":{"effects":[{"GainLife":{"amount":"Triggering"}}]}}"#;
 const LOSE: &str = r#"{"LoseLife":{"amount":"Triggering"}}"#;
 const BURN: &str = r#"{"DealDamage":{"source":"This","to":{"ControllerOf":{"Bound":"source"}},"amount":"Triggering"}}"#;
 const BURN_ALL: &str = r#"{"DealDamage":{"source":"This","to":"Opponents","amount":"Triggering"}}"#;
@@ -45,14 +47,21 @@ const MINISTRATION: &str = "Prevent all damage that would be dealt to you this t
 #[rstest]
 #[case::burns_the_controller(ANY, TARGET, follow(NEXT, RED, BURN), PASSAGE, true)]
 #[case::you_and_yours("", YOU_AND_YOURS, follow(NEXT, BLACK, GAIN), BANE, true)]
-#[case::every_time("", YOU, follow(ALL, BLACK_OR_RED, GAIN), MINISTRATION, true)]
+#[case::every_time(
+    "",
+    YOU,
+    follow(ALL, BLACK_OR_RED, GAIN_ON_THE_STACK),
+    MINISTRATION,
+    true
+)]
+#[case::gained_at_once("", YOU, follow(ALL, BLACK_OR_RED, GAIN), MINISTRATION, false)]
 #[case::another_color(ANY, TARGET, follow(NEXT, BLACK, BURN), PASSAGE, false)]
 #[case::every_opponent(ANY, TARGET, follow(NEXT, RED, BURN_ALL), PASSAGE, false)]
 #[case::an_unnamed_target(ANY, YOU, follow(NEXT, RED, BURN), PASSAGE, false)]
 #[case::you_alone("", YOU, follow(NEXT, BLACK, GAIN), BANE, false)]
 #[case::life_lost("", YOU_AND_YOURS, follow(NEXT, BLACK, LOSE), BANE, false)]
 #[case::the_next_time_only("", YOU, follow(NEXT, BLACK_OR_RED, GAIN), MINISTRATION, false)]
-#[case::one_color("", YOU, follow(ALL, RED, GAIN), MINISTRATION, false)]
+#[case::one_color("", YOU, follow(ALL, RED, GAIN_ON_THE_STACK), MINISTRATION, false)]
 fn a_shield_is_written_with_what_follows(
     #[case] targets: &str,
     #[case] to: &str,

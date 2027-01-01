@@ -8,6 +8,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use mtg_cards::ability::Ability;
+use mtg_cards::refs::Ref;
+use mtg_cards::trigger::TriggerPattern;
 use mtg_core::ids::ObjectId;
 
 use crate::abilities::AbilityObject;
@@ -37,7 +40,33 @@ fn beside(shot: &Snapshot) -> impl Iterator<Item = ObjectId> + '_ {
 /// The snapshots an ability on the stack reads its objects by once they have left.
 fn kept(ability: &AbilityObject) -> impl Iterator<Item = &Snapshot> {
     let caused = ability.cause.iter().flat_map(|cause| &cause.snapshots);
-    std::iter::once(&ability.snapshot).chain(caused)
+    std::iter::once(&ability.snapshot)
+        .chain(caused)
+        .chain(ability.host_then.as_deref())
+}
+
+/// What the source of a triggered ability is attached to, when its trigger names that permanent: "At the beginning of the
+/// upkeep of enchanted creature's controller" makes every later "that creature" the one it was then (CR 608.2h). An
+/// ability that says "enchanted artifact" as it resolves asks what the Aura is attached to by then.
+pub(crate) fn host_named(
+    state: &GameState,
+    rules: &Ability,
+    source: &Snapshot,
+) -> Option<Box<Snapshot>> {
+    let Ability::Triggered { when, .. } = rules else {
+        return None;
+    };
+    let TriggerPattern::StepBegins {
+        whose: Ref::ControllerOf(of),
+        ..
+    } = when
+    else {
+        return None;
+    };
+    let host = source.host.filter(|_| **of == Ref::Attached)?;
+    snapshot(state, host.id)
+        .filter(|now| now.reference() == host)
+        .map(Box::new)
 }
 
 /// Before `event`: when it is the first of a run in which permanents leave, the abilities on the stack keep the
@@ -98,7 +127,8 @@ pub(crate) fn before(state: &mut GameState, event: &Event) {
             .cause
             .iter_mut()
             .flat_map(|cause| &mut cause.snapshots);
-        for shot in std::iter::once(&mut ability.snapshot).chain(caused) {
+        let host = ability.host_then.as_deref_mut();
+        for shot in (std::iter::once(&mut ability.snapshot).chain(caused)).chain(host) {
             let Some(now) = now.get(&shot.reference()) else {
                 continue;
             };

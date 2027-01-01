@@ -27,11 +27,20 @@
               }
             ],
             "effects": [
-              { "Destroy": { "what": { "Target": 0 } } },
               {
                 "If": {
                   "condition": "AdditionalCostPaid",
-                  "then": [{ "Destroy": { "what": { "Target": 1 } } }]
+                  "then": [
+                    {
+                      "Together": {
+                        "effects": [
+                          { "Destroy": { "what": { "Target": 0 } } },
+                          { "Destroy": { "what": { "Target": 1 } } }
+                        ]
+                      }
+                    }
+                  ],
+                  "otherwise": [{ "Destroy": { "what": { "Target": 0 } } }]
                 }
               }
             ]

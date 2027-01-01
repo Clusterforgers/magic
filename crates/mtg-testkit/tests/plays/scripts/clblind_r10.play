@@ -1,0 +1,1499 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== Depthshaker Titan A: three targets, land keeps its type, melee over two opponents, sacrificed
+players 4
+bf 0 Mountain*7; Sol Ring !s; Consulate Dreadnought; Darksteel Citadel; Bonesplitter; Ornithopter
+bf 1 Mind Stone
+hand 0 Depthshaker Titan
+do
+cast Depthshaker Titan
+settle
+ask choose-targets 0
+refuse target Mind Stone
+refuse target Ornithopter
+refuse target Mountain
+target Sol Ring; Consulate Dreadnought; Darksteel Citadel
+settle
+pt Sol Ring 3/3
+pt Consulate Dreadnought 3/3
+is Consulate Dreadnought Vehicle
+pt Darksteel Citadel 3/3
+is Darksteel Citadel Land
+is Darksteel Citadel Indestructible
+is Sol Ring Haste
+is Sol Ring Trample
+is Ornithopter Trample
+isnt Bonesplitter Creature
+mana Darksteel Citadel
+until Att
+attack Depthshaker Titan>1; Sol Ring>1; Consulate Dreadnought>2; Ornithopter>2
+settle
+pt Depthshaker Titan 7/7
+pt Sol Ring 5/5
+pt Consulate Dreadnought 5/5
+pt Ornithopter 2/4
+until End
+settle
+count 0 Sol Ring 0
+count 0 Consulate Dreadnought 0
+count 0 Darksteel Citadel 0
+count 0 Depthshaker Titan 1
+count 0 Bonesplitter 1
+count 0 Ornithopter 1
+
+=== Depthshaker Titan B: dies in answer, a target destroyed in answer; no haste then
+players 2
+bf 0 Mountain*7; Sol Ring; Mind Stone !s; Bonesplitter !s
+bf 1 Swamp*3; Mountain*2
+hand 1 Murder; Shatter
+hand 0 Depthshaker Titan
+do
+cast Depthshaker Titan
+resolve
+target Sol Ring; Mind Stone
+pass
+cast Murder > Depthshaker Titan
+resolve
+pass
+cast Shatter > Sol Ring
+settle
+pt Mind Stone 3/3
+isnt Mind Stone Haste
+isnt Mind Stone Trample
+count 0 Sol Ring 0
+until End
+settle
+count 0 Mind Stone 0
+count 0 Bonesplitter 1
+
+=== Depthshaker Titan C: no target; crewing keeps 3/3; no blank target
+players 2
+bf 0 Mountain*7; Consulate Dreadnought; Colossal Dreadmaw
+hand 0 Depthshaker Titan
+do
+cast Depthshaker Titan
+settle
+target Consulate Dreadnought
+settle
+act Consulate Dreadnought
+cards Colossal Dreadmaw
+settle
+pt Consulate Dreadnought 3/3
+
+=== Depthshaker Titan D: chooses nobody
+players 2
+bf 0 Mountain*7; Sol Ring
+hand 0 Depthshaker Titan
+do
+cast Depthshaker Titan
+settle
+target -
+settle
+isnt Sol Ring Creature
+until End
+settle
+count 0 Sol Ring 1
+
+=== Depthshaker Titan E: an animated one changed control is not sacrificed by me and stays a creature
+players 2
+bf 0 Mountain*7; Sol Ring; Mind Stone
+bf 1 Mountain*3; Vedalken Orrery
+hand 1 Act of Treason
+hand 0 Depthshaker Titan
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Depthshaker Titan
+settle
+target Sol Ring; Mind Stone
+settle
+pass
+cast Act of Treason > Sol Ring
+settle
+count 1 Sol Ring 1
+isnt Sol Ring Trample
+until End
+settle
+count 0 Mind Stone 0
+count 1 Sol Ring 1
+until 2.Main1
+count 0 Sol Ring 1
+pt Sol Ring 3/3
+until 2.End
+settle
+count 0 Sol Ring 1
+
+=== Depthshaker Titan F: two Titans, melee twice; attack on a planeswalker counts nobody
+players 3
+bf 0 Depthshaker Titan; Ornithopter; Memnite
+bf 1 Jace Beleren !l3
+do
+until Att
+attack Memnite>Jace Beleren; Ornithopter>2
+settle
+pt Memnite 2/2
+pt Ornithopter 1/3
+
+=== Depthshaker Titan G: token copy gives a second melee
+players 3
+bf 0 Depthshaker Titan; Memnite; Ornithopter; Island*4
+hand 0 Cackling Counterpart
+do
+cast Cackling Counterpart > Depthshaker Titan
+settle
+until Att
+attack Memnite>1; Ornithopter>2
+settle
+pt Memnite 5/5
+pt Ornithopter 4/6
+
+=== Depthshaker Titan H: entering in the end step, the sacrifice waits for the next
+players 2
+bf 0 Depthshaker Titan; Sol Ring; Plains
+hand 0 Cloudshift
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+cast Cloudshift > Depthshaker Titan
+settle
+target Sol Ring
+settle
+count 0 Sol Ring 1
+until 2.Main1
+pt Sol Ring 3/3
+until 2.End
+settle
+count 0 Sol Ring 0
+
+=== Kellan, the Kid A: flashback, free spell of equal mana value
+players 2
+bf 0 Kellan, the Kid; Island*3
+gy 0 Think Twice
+hand 0 Grizzly Bears; Hill Giant; Shock; Forest
+lib 0 Plains*9
+do
+cast Think Twice
+ask priority 0
+stack 2
+resolve
+y
+stack 2
+settle
+count 0 Grizzly Bears 1
+size hand 0 4
+
+=== Kellan, the Kid B: declines, a land instead, though a land was played; second decline
+players 2
+bf 0 Kellan, the Kid; Island*3
+gy 0 Think Twice
+hand 0 Grizzly Bears; Forest*2
+lib 0 Plains*9
+do
+land Forest
+cast Think Twice
+resolve
+n
+cards Forest
+settle
+count 0 Forest 2
+count 0 Grizzly Bears 0
+
+=== Kellan, the Kid C: from hand nothing; opponent's flashback nothing
+players 2
+bf 0 Kellan, the Kid; Island*3
+bf 1 Island*3
+gy 1 Think Twice
+hand 0 Think Twice; Grizzly Bears
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Think Twice
+stack 1
+settle
+pass
+cast Think Twice
+stack 1
+
+=== Out of the Tombs A: two then four
+players 2
+bf 0 Out of the Tombs
+lib 0 Island*20
+lib 1 Island*20
+do
+until 3.Upkeep
+settle
+on Out of the Tombs eon 2
+size gy 0 2
+until 5.Upkeep
+settle
+on Out of the Tombs eon 4
+size gy 0 6
+size hand 1 2
+
+=== Out of the Tombs B: the last card drawn, then two creatures returned
+players 2
+bf 0 Out of the Tombs; Island*6
+gy 0 Grizzly Bears; Hill Giant; Shock
+gy 1 Serra Angel
+hand 0 Divination*2
+lib 0 Forest
+do
+cast Divination
+settle
+refuse cards Shock
+refuse cards -
+refuse cards Serra Angel
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+size hand 0 2
+cast Divination
+settle
+over 1
+
+=== Out of the Tombs C: two draws, two creatures, no loss
+players 2
+bf 0 Out of the Tombs; Island*6
+gy 0 Grizzly Bears; Hill Giant; Serra Angel
+hand 0 Divination
+lib 0 -
+do
+cast Divination
+settle
+cards Hill Giant
+settle
+cards Serra Angel
+settle
+count 0 Hill Giant 1
+count 0 Serra Angel 1
+over -
+
+=== Song of Blood A: two creatures of four; every attacker gets it
+players 3
+bf 0 Mountain*2; Memnite; Ornithopter; Grizzly Bears
+hand 0 Song of Blood
+lib 0 Hill Giant; Shock; Dryad Arbor; Island; Serra Angel
+do
+cast Song of Blood
+settle
+size gy 0 5
+until Att
+attack Memnite>1; Ornithopter>2
+settle
+pt Memnite 3/1
+pt Ornithopter 2/2
+pt Grizzly Bears 2/2
+
+=== Song of Blood B: twice attacking, Seize the Day; a graveyard left since counts
+players 2
+bf 0 Mountain*6; Memnite; Tormod's Crypt
+hand 0 Song of Blood; Seize the Day
+lib 0 Hill Giant; Shock; Island*2; Serra Angel
+do
+cast Song of Blood
+settle
+act Tormod's Crypt > p0
+settle
+until Att
+attack Memnite>1
+settle
+pt Memnite 2/1
+until Main2
+cast Seize the Day > Memnite
+settle
+until Att
+attack Memnite>1
+settle
+pt Memnite 3/1
+
+=== Song of Blood C: Rest in Peace, none counted
+players 2
+bf 0 Mountain*2; Memnite; Rest in Peace
+hand 0 Song of Blood
+lib 0 Hill Giant*4; Serra Angel
+do
+cast Song of Blood
+settle
+size gy 0 0
+until Att
+attack Memnite>1
+settle
+pt Memnite 1/1
+
+=== Song of Blood D: an opponent's attackers too, in that one's turn; over the turn after
+players 2
+bf 0 Mountain*2; Vedalken Orrery
+bf 1 Memnite
+hand 0 Song of Blood
+lib 0 Hill Giant*3; Serra Angel; Island*9
+lib 1 Island*9
+do
+until 2.Main1
+pass
+cast Song of Blood
+settle
+until 2.Att
+attack Memnite>0
+settle
+pt Memnite 5/1
+until 4.Att
+attack Memnite>0
+settle
+pt Memnite 1/1
+
+=== Depthshaker Titan I: a Vehicle crewed in answer is no legal target
+players 2
+bf 0 Mountain*7; Consulate Dreadnought; Colossal Dreadmaw; Sol Ring; Mind Stone; Plains
+hand 0 Depthshaker Titan; Cloudshift
+do
+cast Depthshaker Titan
+settle
+target Consulate Dreadnought; Sol Ring; Mind Stone
+act Consulate Dreadnought
+cards Colossal Dreadmaw
+settle
+pt Consulate Dreadnought 7/11
+pt Mind Stone 3/3
+cast Cloudshift > Mind Stone
+settle
+isnt Mind Stone Creature
+until End
+settle
+count 0 Consulate Dreadnought 1
+count 0 Sol Ring 0
+count 0 Mind Stone 1
+
+=== Depthshaker Titan J: Panharmonicon, two triggers; the sacrifice countered by Green Slime
+players 2
+bf 0 Mountain*7; Panharmonicon; Sol Ring; Mind Stone
+bf 1 Forest*3
+hand 0 Depthshaker Titan
+hand 1 Green Slime
+do
+cast Depthshaker Titan
+settle
+target Sol Ring; Panharmonicon
+settle
+target Mind Stone
+settle
+pt Panharmonicon 3/3
+pt Mind Stone 3/3
+until End
+settle
+count 0 Mind Stone 0
+count 0 Sol Ring 0
+count 0 Panharmonicon 0
+count 0 Depthshaker Titan 1
+
+=== Depthshaker Titan K: Lattice, a planeswalker and a land stay what they are
+players 2
+bf 0 Mountain*8; Mycosynth Lattice; Jace Beleren !l3; Grizzly Bears
+hand 0 Depthshaker Titan
+do
+cast Depthshaker Titan
+settle
+refuse target Grizzly Bears
+target Jace Beleren; Mountain
+settle
+is Jace Beleren Planeswalker
+pt Jace Beleren 3/3
+is Jace Beleren Trample
+is Grizzly Bears Trample
+on Jace Beleren loyalty 3
+until End
+settle
+count 0 Jace Beleren 0
+count 0 Mountain 7
+
+=== Depthshaker Titan L: stolen Titan gives to the thief's
+players 3
+bf 0 Depthshaker Titan; Ornithopter
+bf 1 Mountain*3; Memnite
+hand 1 Act of Treason
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Main1
+cast Act of Treason > Depthshaker Titan
+settle
+isnt Ornithopter Haste
+is Memnite Haste
+until 2.Att
+attack Depthshaker Titan>0; Memnite>2
+settle
+pt Memnite 3/3
+pt Depthshaker Titan 7/7
+
+=== Kellan, the Kid D: a commander cast, mana value one; equal
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Kellan, the Kid; Plains
+hand 0 Goblin Guide; Grizzly Bears; Memnite
+do
+cast Isamaru, Hound of Konda
+resolve
+refuse cards Grizzly Bears
+cards Goblin Guide
+settle
+count 0 Goblin Guide 1
+count 0 Isamaru, Hound of Konda 1
+
+=== Kellan, the Kid E: Memory alone has six; the free spell comes before it
+players 2
+bf 0 Kellan, the Kid; Island*6
+gy 0 Commit // Memory
+hand 0 Colossal Dreadmaw; Depthshaker Titan; Forest
+do
+cast Commit // Memory
+stack 2
+resolve
+y
+stack 2
+resolve
+count 0 Colossal Dreadmaw 1
+stack 1
+
+=== Kellan, the Kid F: countered in answer still counts; Kellan gone too
+players 2
+bf 0 Kellan, the Kid; Island*3
+bf 1 Island*2; Swamp*3
+hand 1 Counterspell; Murder
+gy 0 Think Twice
+hand 0 Grizzly Bears; Hill Giant
+do
+cast Think Twice
+pass
+cast Counterspell > Think Twice
+resolve
+pass
+cast Murder > Kellan, the Kid
+resolve
+stack 1
+resolve
+y
+settle
+count 0 Grizzly Bears 1
+
+=== Kellan, the Kid G: a double-faced card by each face
+players 2
+bf 0 Kellan, the Kid; Island*3
+gy 0 Think Twice
+hand 0 Valki, God of Lies // Tibalt, Cosmic Impostor; Turntimber Symbiosis // Turntimber, Serpentine Wood; Bonecrusher Giant // Stomp
+do
+cast Think Twice
+resolve
+y
+settle
+count 0 Valki, God of Lies 1
+count 0 Tibalt, Cosmic Impostor 0
+
+=== Kellan, the Kid H: adventure from exile, mana value three
+players 2
+bf 0 Kellan, the Kid; Mountain*5
+hand 0 Bonecrusher Giant // Stomp; Murder; Uro, Titan of Nature's Wrath; Hill Giant
+do
+cast Bonecrusher Giant
+opt 1
+target p1
+stack 1
+settle
+life 1 18
+cast Bonecrusher Giant
+stack 2
+resolve
+y
+settle
+n
+settle
+count 0 Bonecrusher Giant 1
+zone gy 0 Uro, Titan of Nature's Wrath
+
+=== Kellan, the Kid I: a thief chooses from the own hand
+players 2
+bf 0 Kellan, the Kid
+hand 0 Ornithopter
+bf 1 Mountain*3; Island*3
+hand 1 Act of Treason; Memnite
+gy 1 Think Twice
+lib 1 Island*9
+lib 0 Island*9
+do
+until 2.Main1
+cast Act of Treason > Kellan, the Kid
+settle
+cast Think Twice
+ask priority 1
+resolve
+ask yes-no 1
+y
+settle
+count 1 Memnite 1
+
+=== Kellan, the Kid J: Trinisphere, the tax cannot be paid, so a land
+players 2
+bf 0 Kellan, the Kid; Island*3; Trinisphere
+gy 0 Think Twice
+hand 0 Grizzly Bears; Forest
+do
+cast Think Twice
+resolve
+cards Forest
+settle
+count 0 Forest 1
+count 0 Grizzly Bears 0
+
+=== Kellan, the Kid K: X spell from the graveyard; X in the hand is zero; Aura
+players 2
+bf 0 Kellan, the Kid; Island*2; Mountain*4
+bf 1 Serra Angel
+gy 0 Fireball
+hand 0 Snapcaster Mage; Hill Giant; Hangarback Walker; Pacifism; Serra Angel
+do
+cast Snapcaster Mage
+stack 1
+settle
+
+=== Kellan, the Kid M: Hangarback Walker with X zero
+players 2
+bf 0 Kellan, the Kid; Island*3
+gy 0 Think Twice
+hand 0 Hangarback Walker
+do
+cast Think Twice
+resolve
+y
+settle
+zone gy 0 Hangarback Walker
+
+=== Out of the Tombs D: Doubling Season, four and then eight
+players 2
+bf 0 Out of the Tombs; Doubling Season
+lib 0 Island*20
+lib 1 Island*20
+do
+until 3.Upkeep
+settle
+on Out of the Tombs eon 4
+size gy 0 4
+
+=== Out of the Tombs E: destroyed in answer with four counters, four milled
+players 2
+bf 0 Out of the Tombs !keon=4
+bf 1 Plains*2
+hand 1 Disenchant
+lib 0 Island*20
+lib 1 Island*20
+do
+until 3.Upkeep
+pass
+cast Disenchant > Out of the Tombs
+settle
+size gy 0 5
+
+=== Out of the Tombs F: Grafdigger's Cage, it cannot, four players
+players 4
+bf 0 Out of the Tombs; Island*3; Grafdigger's Cage
+gy 0 Grizzly Bears
+hand 0 Divination
+lib 0 -
+do
+cast Divination
+settle
+left 0
+over -
+
+=== Out of the Tombs G: no loss under Platinum Angel
+players 2
+bf 0 Out of the Tombs; Island*3; Platinum Angel
+hand 0 Divination
+lib 0 -
+do
+cast Divination
+settle
+alive 0
+over -
+
+=== Out of the Tombs H: Laboratory Maniac, the player's choice
+players 2
+bf 0 Out of the Tombs; Island*3; Laboratory Maniac
+gy 0 Grizzly Bears
+hand 0 Divination
+lib 0 -
+do
+cast Divination
+resolve
+ask choose-replacement 0
+replace 1
+
+=== Out of the Tombs J: draw step with the library milled away
+players 2
+bf 0 Out of the Tombs
+lib 0 Island; Grizzly Bears
+lib 1 Island*9
+do
+until 3.Upkeep
+settle
+size gy 0 2
+pass
+pass
+settle
+count 0 Grizzly Bears 1
+size hand 0 0
+over -
+
+=== Song of Blood E: Kozilek is counted, a Colossus is not, library short
+players 2
+bf 0 Mountain*2; Memnite
+hand 0 Song of Blood
+lib 0 Darksteel Colossus; Kozilek, Butcher of Truth; Valki, God of Lies // Tibalt, Cosmic Impostor
+do
+cast Song of Blood
+settle
+until Att
+attack Memnite>1
+settle
+pt Memnite 3/1
+
+=== Song of Blood F: copied, two triggers; a creature that came later
+players 2
+bf 0 Mountain*5
+hand 0 Song of Blood; Fork; Goblin Guide
+lib 0 Hill Giant; Shock*3; Hill Giant*2; Island*2; Plains*5
+lib 1 Plains*3
+do
+cast Song of Blood
+cast Fork > Song of Blood
+settle
+size gy 0 10
+cast Goblin Guide
+settle
+until Att
+attack Goblin Guide>1
+settle
+pt Goblin Guide 5/2
+until 2.Main1
+pt Goblin Guide 2/2
+
+=== Song of Blood G: opponent's Leyline of the Void
+players 2
+bf 0 Mountain*2; Memnite
+bf 1 Leyline of the Void
+hand 0 Song of Blood
+lib 0 Hill Giant*4; Plains
+do
+cast Song of Blood
+settle
+size gy 0 0
+until Att
+attack Memnite>1
+settle
+pt Memnite 1/1
+
+=== Kellan, the Kid N: X counted, Fireball from the graveyard
+players 2
+bf 0 Kellan, the Kid; Island*2; Mountain*4
+bf 1 Serra Angel
+gy 0 Fireball
+hand 0 Snapcaster Mage; Air Elemental; Hill Giant; Tibalt's Trickery
+do
+cast Snapcaster Mage
+settle
+target Fireball
+settle
+cast Fireball
+num 3
+target p1
+settle
+y
+settle
+count 0 Hill Giant 1
+life 1 17
+
+=== Kellan, the Kid O: Tibalt under a spell of eight
+players 2
+bf 0 Kellan, the Kid; Island*10
+gy 0 Treasure Cruise
+hand 0 Snapcaster Mage; Valki, God of Lies // Tibalt, Cosmic Impostor
+lib 0 Plains*9
+do
+cast Snapcaster Mage
+settle
+target Treasure Cruise
+settle
+cast Treasure Cruise
+resolve
+y
+opt 1
+settle
+count 0 Tibalt, Cosmic Impostor 1
+
+=== Kellan, the Kid P: a copy cast from exile, and a commander tax does not count
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Kellan, the Kid; Forest*2
+hand 0 Forest; Hill Giant
+do
+cast Grizzly Bears
+resolve
+cards Forest
+settle
+count 0 Forest 3
+count 0 Grizzly Bears 1
+
+=== Kellan, the Kid Q: a foretold card, mana value printed
+players 2
+bf 0 Kellan, the Kid; Forest*4
+hand 0 Green Slime; Uro, Titan of Nature's Wrath; Grizzly Bears; Air Elemental
+lib 0 Plains*9
+lib 1 Plains*9
+do
+foretell Green Slime
+until 2.Main1
+pass
+cast Green Slime
+resolve
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 0 Green Slime 1
+
+=== Green Slime A: Oblivion Ring countered and destroyed
+players 2
+bf 0 Forest*3; Grizzly Bears
+bf 1 Plains*3
+hand 0 Green Slime
+hand 1 Oblivion Ring
+lib 1 Island*9
+do
+until 2.Main1
+cast Oblivion Ring
+resolve
+target Grizzly Bears
+pass
+cast Green Slime
+resolve
+target ability of Oblivion Ring
+settle
+count 0 Grizzly Bears 1
+zone gy 1 Oblivion Ring
+count 0 Green Slime 1
+
+=== Green Slime B: foretold, cast for one; Top's ability, the Top destroyed; creature's ability no target
+players 2
+bf 0 Forest*3
+bf 1 Sensei's Divining Top; Prodigal Sorcerer; Island
+hand 0 Green Slime
+lib 1 Island*9
+lib 0 Island*9
+do
+foretell Green Slime
+cannot cast Green Slime
+taps 0 2
+until 2.Main1
+act Prodigal Sorcerer > p0
+act Sensei's Divining Top##1
+pass
+cast Green Slime
+taps 0 3
+resolve
+refuse target ability of Prodigal Sorcerer
+target ability of Sensei's Divining Top
+settle
+zone gy 1 Sensei's Divining Top
+size hand 1 1
+life 0 19
+
+=== Green Slime C: a source sacrificed for the cost
+players 2
+bf 0 Forest*3
+bf 1 Tormod's Crypt*2
+gy 0 Shock
+hand 0 Green Slime
+do
+pass
+act Tormod's Crypt > p0
+pass
+cast Green Slime
+resolve
+target ability of Tormod's Crypt
+settle
+zone gy 0 Shock
+count 1 Tormod's Crypt 1
+zone gy 1 Tormod's Crypt
+
+=== Green Slime D: an artifact creature's, indestructible; my own must be chosen
+players 2
+bf 0 Forest*3; Walking Ballista !p2; Darksteel Forge
+hand 0 Green Slime
+do
+act Walking Ballista > p1
+cast Green Slime
+resolve
+target ability of Walking Ballista
+settle
+life 1 20
+count 0 Walking Ballista 1
+
+=== Green Slime E: an animated one's own, destroyed though I do not control it, by a copy of Slime
+players 2
+bf 0 Forest*3; Island*4
+bf 1 Mind Stone; Island
+hand 0 Green Slime; Clone
+lib 1 Island*9
+do
+pass
+act Mind Stone
+pass
+cast Green Slime
+resolve
+target ability of Mind Stone
+settle
+size hand 1 0
+zone gy 1 Mind Stone
+
+=== Green Slime F: nothing to target, a mana ability and a spell
+players 2
+bf 0 Forest*3
+bf 1 Mind Stone; Mountain
+hand 1 Shock
+hand 0 Green Slime
+do
+pass
+mana Mind Stone
+cast Shock > p0
+pass
+cast Green Slime
+resolve
+stack 1
+settle
+life 0 18
+count 0 Green Slime 1
+
+=== Green Slime G: a stolen artifact's ability; triggered of an enchantment, mine own under his control; four players
+players 4
+bf 0 Forest*3
+bf 2 Howling Mine; Out of the Tombs
+lib 0 Island*20
+lib 1 Island*20
+lib 2 Island*20
+lib 3 Island*20
+hand 0 Green Slime
+do
+until 3.Upkeep
+pass
+pass
+cast Green Slime
+resolve
+target ability of Out of the Tombs
+settle
+count 2 Out of the Tombs 0
+size gy 2 1
+
+=== Academic Probation A: a name, three opponents, I may cast it; ends with my turn
+players 4
+bf 0 Plains*2; Swamp*3
+bf 1 Swamp*3; Vedalken Orrery
+bf 2 Swamp*3; Vedalken Orrery
+hand 0 Academic Probation; Murder
+hand 1 Murder
+hand 2 Murder; Shock
+bf 2 Mountain
+bf 1 Grizzly Bears
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+cast Academic Probation
+mode 0
+settle
+name Murder
+settle
+can cast Murder
+pass
+cannot cast Murder
+pass
+cannot cast Murder
+can cast Shock
+until 4.End
+pass
+pass
+cannot cast Murder
+until 5.Upkeep
+pass
+can cast Murder
+
+=== Academic Probation B: a permanent, mana ability and attack; a flicker frees it
+players 2
+bf 0 Plains*2
+bf 1 Llanowar Elves; Grizzly Bears; Plains; Forest
+hand 0 Academic Probation
+hand 1 Cloudshift
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Academic Probation
+mode 1
+refuse target Forest
+target Llanowar Elves
+settle
+until 2.Main1
+refuse mana Llanowar Elves
+cannot act Llanowar Elves
+cast Cloudshift > Llanowar Elves
+settle
+until 2.Att
+attack Grizzly Bears>0
+settle
+
+=== Academic Probation C: attack and block, on my own creature too; the Vehicle crew
+players 2
+bf 0 Plains*4; Grizzly Bears; Smuggler's Copter; Hill Giant
+bf 1 Serra Angel
+hand 0 Academic Probation*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Academic Probation
+mode 1
+target Smuggler's Copter
+settle
+cannot act Smuggler's Copter
+cast Academic Probation
+mode 1
+target Hill Giant
+settle
+until Att
+refuse attack Hill Giant>1
+attack Grizzly Bears>1
+settle
+until 2.Att
+attack Serra Angel>0
+until Blk
+refuse block Hill Giant>Serra Angel
+until 3.Main1
+act Smuggler's Copter
+cards Hill Giant
+settle
+
+=== Academic Probation D: a noncreature one that becomes a creature, triggered abilities work
+players 2
+bf 0 Plains*2; Mountain
+bf 1 Mountain*7; Howling Mine; Sol Ring
+hand 0 Academic Probation
+hand 1 Depthshaker Titan
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Academic Probation
+mode 1
+target Howling Mine
+settle
+until 2.Main1
+size hand 1 3
+cast Depthshaker Titan
+settle
+target Howling Mine; Sol Ring
+settle
+is Howling Mine Haste
+until 2.Att
+refuse attack Howling Mine>0
+attack Sol Ring>0
+
+=== Academic Probation E: one half of a split card, one face of an adventure
+players 2
+bf 0 Plains*4
+bf 1 Mountain*4; Island*4; Vedalken Orrery
+hand 0 Academic Probation*2
+hand 1 Fire // Ice; Bonecrusher Giant // Stomp
+do
+cast Academic Probation
+mode 0
+settle
+name Fire
+settle
+cast Academic Probation
+mode 0
+settle
+name Stomp
+settle
+pass
+can cast Fire // Ice
+can cast Bonecrusher Giant
+cast Fire // Ice
+undo
+cast Bonecrusher Giant
+
+=== Yuna's Whistle A: a creature of four, the rest under
+players 2
+bf 0 Forest*3; Grizzly Bears
+bf 1 Serra Angel
+hand 0 Yuna's Whistle
+lib 0 Shock; Island; Hill Giant; Opt; Opt
+do
+cast Yuna's Whistle
+resolve
+refuse target Serra Angel
+target Grizzly Bears
+zone hand 0 Hill Giant
+settle
+pt Grizzly Bears 6/6
+size lib 0 4
+top 0 0 -
+
+=== Yuna's Whistle B: no creature card, nothing triggers, library kept
+players 2
+bf 0 Forest*3; Grizzly Bears
+hand 0 Yuna's Whistle
+lib 0 Shock; Island; Opt
+do
+cast Yuna's Whistle
+settle
+pt Grizzly Bears 2/2
+size lib 0 3
+size hand 0 0
+over -
+
+=== Yuna's Whistle C: no creature of mine, or only an X of zero; Dryad Arbor
+players 2
+bf 0 Forest*6
+bf 1 Serra Angel
+hand 0 Yuna's Whistle*2
+lib 0 Shock; Hangarback Walker; Dryad Arbor; Island
+do
+cast Yuna's Whistle
+settle
+zone hand 0 Hangarback Walker; Yuna's Whistle
+cast Yuna's Whistle
+settle
+zone hand 0 Hangarback Walker; Dryad Arbor
+pt Serra Angel 4/4
+
+=== Yuna's Whistle D: Doubling Season; the target killed in answer
+players 2
+bf 0 Forest*6; Grizzly Bears; Hill Giant; Doubling Season
+bf 1 Swamp*3
+hand 1 Murder
+hand 0 Yuna's Whistle*2
+lib 0 Bonecrusher Giant // Stomp; Serra Angel; Island
+do
+cast Yuna's Whistle
+resolve
+target Grizzly Bears
+settle
+pt Grizzly Bears 8/8
+cast Yuna's Whistle
+resolve
+target Hill Giant
+pass
+cast Murder > Hill Giant
+settle
+pt Grizzly Bears 8/8
+zone hand 0 Bonecrusher Giant; Serra Angel
+
+=== Yuna's Whistle E: the opponent's turn, X stays though the card was cast or discarded meanwhile
+players 2
+bf 0 Forest*3; Grizzly Bears; Island*2
+hand 0 Yuna's Whistle
+lib 0 Snapcaster Mage; Island*3
+do
+cast Yuna's Whistle
+resolve
+target Grizzly Bears
+cast Snapcaster Mage
+settle
+target Yuna's Whistle
+settle
+pt Grizzly Bears 4/4
+count 0 Snapcaster Mage 1
+
+=== Harness Infinity A: swapped; itself exiled; Megrim silent
+players 2
+bf 0 Forest*4; Swamp*3
+bf 1 Megrim
+hand 0 Harness Infinity; Shock; Opt; Grizzly Bears
+gy 0 Hill Giant; Island
+do
+cast Harness Infinity
+settle
+zone hand 0 Hill Giant; Island
+zone gy 0 Shock; Opt; Grizzly Bears
+zone exile Harness Infinity
+life 0 20
+
+=== Harness Infinity B: an empty hand; an empty graveyard
+players 2
+bf 0 Forest*8; Swamp*6
+hand 0 Harness Infinity
+gy 0 Hill Giant; Harness Infinity; Shock*8
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Harness Infinity
+settle
+size hand 0 10
+size gy 0 0
+cast Harness Infinity
+settle
+size hand 0 0
+size gy 0 9
+size exile 2
+
+=== Harness Infinity C: Leyline of the Void, the hand is exiled, the graveyard comes
+players 2
+bf 0 Forest*4; Swamp*3
+bf 1 Leyline of the Void
+hand 0 Harness Infinity; Shock; Opt
+gy 0 Hill Giant
+do
+cast Harness Infinity
+settle
+zone hand 0 Hill Giant
+size gy 0 0
+size exile 3
+
+=== Harness Infinity D: countered it goes to the graveyard, Kozilek in hand triggers
+players 2
+bf 0 Forest*8; Swamp*6
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Harness Infinity*2; Kozilek, Butcher of Truth; Darksteel Colossus; Shock
+gy 0 Hill Giant
+lib 0 Island*3
+do
+cast Harness Infinity
+pass
+cast Counterspell > Harness Infinity
+settle
+zone gy 0 Hill Giant; Harness Infinity
+cast Harness Infinity
+settle
+zone hand 0 Hill Giant; Harness Infinity
+size gy 0 0
+size lib 0 6
+
+=== Harness Infinity E: cleanup discards to seven; cast again; copy for the other
+players 2
+bf 0 Forest*4; Swamp*3
+bf 1 Island*2
+hand 1 Twincast; Opt; Grizzly Bears
+gy 1 Serra Angel
+hand 0 Harness Infinity
+gy 0 Shock*9
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Harness Infinity
+pass
+cast Twincast > Harness Infinity
+settle
+zone hand 1 Serra Angel; Twincast
+zone gy 1 Opt; Grizzly Bears
+size hand 0 9
+until 2.Upkeep
+size hand 0 7
+size gy 0 2
+
+=== Kellan, the Kid R: Silence, no free spell but a land; a spell land is no land card
+players 2
+bf 0 Kellan, the Kid; Island*3
+bf 1 Plains
+hand 1 Silence
+gy 0 Think Twice
+hand 0 Memnite; Forest; Turntimber Symbiosis // Turntimber, Serpentine Wood
+do
+cast Think Twice
+pass
+cast Silence
+resolve
+resolve
+refuse cards Turntimber Symbiosis
+cards Forest
+settle
+count 0 Forest 1
+count 0 Memnite 0
+
+=== Kellan, the Kid S: Isochron Scepter's copy is cast from exile; an opponent's spell from my flashback no
+players 2
+bf 0 Kellan, the Kid; Isochron Scepter; Island*4
+hand 0 Shock; Memnite; Forest
+do
+cast Memnite
+stack 1
+settle
+count 0 Forest 0
+
+=== Green Slime H: Golos blinked in answer, the new one stays
+players 2
+bf 0 Forest*3
+bf 1 Mountain*5; Plains; Forest*2
+hand 0 Green Slime
+hand 1 Golos, Tireless Pilgrim; Cloudshift
+lib 1 Swamp*9
+do
+until 2.Main1
+cast Golos, Tireless Pilgrim
+resolve
+pass
+cast Green Slime
+resolve
+target ability of Golos, Tireless Pilgrim
+cast Cloudshift > Golos, Tireless Pilgrim
+resolve
+stack 3
+settle
+n
+settle
+stack 0
+count 1 Golos, Tireless Pilgrim 1
+zone gy 1 Cloudshift
+
+=== Green Slime I: a dying artifact's trigger; an equip ability
+players 2
+bf 0 Forest*6; Mountain*2
+bf 1 Ichor Wellspring; Bonesplitter; Grizzly Bears; Mountain
+hand 0 Green Slime*2; Shatter
+lib 1 Swamp*9
+do
+cast Shatter > Ichor Wellspring
+resolve
+cast Green Slime
+resolve
+target ability of Ichor Wellspring
+settle
+size hand 1 0
+zone gy 1 Ichor Wellspring
+until 2.Main1
+act Bonesplitter > Grizzly Bears
+pass
+cast Green Slime
+resolve
+target ability of Bonesplitter
+settle
+pt Grizzly Bears 2/2
+zone gy 1 Ichor Wellspring; Bonesplitter
+
+=== Green Slime J: the Titan's delayed sacrifice
+players 2
+bf 0 Forest*3
+bf 1 Mountain*7; Sol Ring
+hand 0 Green Slime
+hand 1 Depthshaker Titan
+lib 1 Swamp*9
+do
+until 2.Main1
+cast Depthshaker Titan
+settle
+target Sol Ring
+settle
+until 2.End
+pass
+cast Green Slime
+resolve
+target ability of Depthshaker Titan
+settle
+count 1 Sol Ring 1
+count 1 Depthshaker Titan 0
+
+=== Green Slime K: an enchantment gives a creature the ability, the source is the creature
+players 2
+bf 0 Forest*3
+bf 1 Grizzly Bears; Presence of Gond !a1.0
+hand 0 Green Slime
+do
+pass
+act Grizzly Bears
+pass
+cast Green Slime
+resolve
+stack 1
+settle
+count 1 Elf Warrior 1
+count 1 Presence of Gond 1
+
+=== Academic Probation F: an extra turn is my next turn
+players 2
+bf 0 Plains*2; Island*5
+bf 1 Swamp*3; Grizzly Bears; Jace Beleren !l3
+hand 0 Academic Probation; Time Warp
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Academic Probation
+mode 0
+settle
+name Murder
+settle
+cast Time Warp > p0
+settle
+until 1.End
+pass
+cannot cast Murder
+until 2.Main1
+turn 2 0
+pass
+can cast Murder
+
+=== Academic Probation G: I left; it lasts until my turn would begin; loyalty and flashback
+players 4
+bf 0 Plains*4
+bf 1 Island*6; Jace Beleren !l3
+bf 2 Island*3; Vedalken Orrery
+gy 1 Think Twice
+hand 2 Think Twice
+hand 0 Academic Probation*2
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+cast Academic Probation
+mode 0
+settle
+name Think Twice
+settle
+cast Academic Probation
+mode 1
+target Jace Beleren
+settle
+concede 0
+until 2.Main1
+cannot act Jace Beleren
+cannot cast Think Twice
+until 3.Main1
+cannot cast Think Twice
+until 4.Main1
+until 5.Upkeep
+can cast Think Twice
+until 5.Main1
+can act Jace Beleren
+
+=== Academic Probation H: a name on the stack resolves; foretold and put onto the battlefield; controls of it change
+players 2
+bf 0 Plains*2; Vedalken Orrery
+bf 1 Forest*4; Grizzly Bears
+hand 0 Academic Probation
+hand 1 Green Slime; Grizzly Bears
+do
+until 2.Main1
+cast Grizzly Bears
+pass
+cast Academic Probation
+mode 0
+settle
+name Grizzly Bears
+settle
+count 1 Grizzly Bears 2
+
+=== Academic Probation I: the stolen one is still held
+players 2
+bf 0 Plains*2; Mountain*3
+bf 1 Grizzly Bears
+hand 0 Academic Probation; Act of Treason
+do
+cast Academic Probation
+mode 1
+target Grizzly Bears
+settle
+cast Act of Treason > Grizzly Bears
+settle
+until Att
+refuse attack Grizzly Bears>1
+
+=== Out of the Tombs L: given away; the other player's library and graveyard
+players 2
+bf 0 Island*3; Out of the Tombs
+hand 0 Donate
+gy 0 Grizzly Bears
+gy 1 Hill Giant
+lib 1 -
+lib 0 Island*9
+do
+cast Donate > p1 | Out of the Tombs
+settle
+count 1 Out of the Tombs 1
+until 2.Upkeep
+settle
+on Out of the Tombs eon 2
+until 2.Draw
+count 1 Hill Giant 1
+over -
+
+=== Out of the Tombs M: no counters may be put, none milled; opponent's halving
+players 2
+bf 0 Out of the Tombs; Solemnity
+lib 0 Island*9
+lib 1 Island*9
+do
+until 3.Upkeep
+settle
+size gy 0 0
+
+=== Out of the Tombs N: two of them
+players 2
+bf 0 Out of the Tombs*2; Island*3
+gy 0 Grizzly Bears; Hill Giant
+hand 0 Divination
+lib 0 -
+do
+cast Divination
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+count 0 Hill Giant 1
+over -
+
+=== Depthshaker Titan M: a 0/2 artifact that stops being a creature; Panharmonicon as the animated attacker; melee when an opponent was attacked by another's creature
+players 4
+bf 0 Depthshaker Titan; Ornithopter; Grizzly Bears
+do
+until Att
+attack Ornithopter>1; Grizzly Bears>3
+settle
+pt Ornithopter 2/4
+pt Grizzly Bears 2/2
+
+=== Yuna's Whistle F: Kozilek's ten, hexproof mine, four players
+players 4
+bf 0 Forest*3; Slippery Bogle
+bf 3 Grizzly Bears
+hand 0 Yuna's Whistle
+lib 0 Forest*3; Kozilek, Butcher of Truth; Forest*2
+do
+cast Yuna's Whistle
+resolve
+target Slippery Bogle
+settle
+pt Slippery Bogle 11/11
+size lib 0 5
+
+=== Harness Infinity G: Rest in Peace; flashback
+players 2
+bf 0 Forest*4; Swamp*7; Mountain*4; Rest in Peace
+hand 0 Harness Infinity; Shock
+do
+cast Harness Infinity
+settle
+size hand 0 0
+size gy 0 0
+size exile 2
+
+=== Yuna's Whistle G: the rest under, what was below is on top
+players 2
+bf 0 Forest*3; Grizzly Bears; Island*3
+hand 0 Yuna's Whistle; Divination
+lib 0 Shock; Plains; Hill Giant; Opt; Memnite
+do
+cast Yuna's Whistle
+settle
+target Grizzly Bears
+settle
+cast Divination
+settle
+zone hand 0 Hill Giant; Opt; Memnite
+zone lib 0 Shock; Plains

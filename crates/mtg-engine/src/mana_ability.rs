@@ -595,6 +595,13 @@ fn rule_mana(
         only.extend(crate::spend::snow_rider(state, id));
         let once = shape.limit.is_some();
         let cost = crate::activation_kind::mana_modified(state, id, shape.mana.clone());
+        // "You may spend mana as though it were mana of any color" is for the cost of a mana ability too (CR 609.4b).
+        let cost = crate::priority::rul5_spent_as(
+            state,
+            player,
+            crate::rules::ep24_spend_as(state, player, None, Some(address)),
+            cost,
+        );
         // Every use takes others or pays from what is left, so what limits the uses is what the cost takes and pays.
         let lasts = pays
             .iter()
