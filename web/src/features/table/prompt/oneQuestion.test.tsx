@@ -145,6 +145,7 @@ describe('targets of several kinds', () => {
       { ChooseTargets: { ...of(object(foeA), object(foeB)), ...first } },
       { asking: { question: 'Destroy target creature.', later } },
     )
+  const sentence = (): string => document.querySelector('[data-slot="prompt-text"]')?.textContent ?? ''
   const steps = (): string[] =>
     [...document.querySelectorAll('[data-slot="prompt-step"]')].map((one) => one.textContent ?? '')
 
@@ -152,7 +153,6 @@ describe('targets of several kinds', () => {
     const { user, card, marks, answer } = mount({}, [
       { options: of(object(own)), question: 'Put a +1/+1 counter on target creature you control.' },
     ])
-    const sentence = (): string => document.querySelector('[data-slot="prompt-text"]')?.textContent ?? ''
     expect(sentence()).toMatch(/Destroy target creature\. Put a \+1\/\+1 counter/u)
     expect([foeA, foeB, own].map((id) => marks().get(id))).toEqual(['legal', 'legal', 'legal'])
     await user.click(card(own))
