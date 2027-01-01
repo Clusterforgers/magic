@@ -126,6 +126,7 @@ A verdict on a card (what its rules read back as, what the checker finds with a 
 | `same` (`games_go_alike`) | whole games of four bots, and the same with the seats turned one place round the table (CR 101.4); `SAME_GAMES=<n>` plays n a part, `SAME_GAME=<seed>` prints one | 4 min |
 | `happened` | every card, cast and in play, goes on for 90 random answers under every invariant on two tables: every creature regenerates, Notion Thief takes the draws and nobody gains life and no counter is put; or the players' creatures are exchanged and what dies is exiled (CR 614.6, 608.2h) | 65 min |
 | `turned_over` | a card cast on a table and on the same with every permanent in the opposite order does the same: what an effect does to several objects at once does not depend on which comes first (CR 608.2f) | 3 min |
+| `once` | no second target is asked for as a question of its own where the first answer has no bearing on it (CR 601.2c); `WALK_REPORT=<path>` lists every question that follows another with nothing learnt between, by its cause (`research/once.md`) | 30 min |
 
 - On four cores a gate slice of a walk takes 15 to 70 seconds, all of them together about four minutes; the release run takes them whole.
 - Random answers differ between two runs, so a difference counts only when no answer of one side leads where an answer of the other does.
