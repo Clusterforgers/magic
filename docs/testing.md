@@ -40,6 +40,7 @@ How the checks run, what they select, and how a new worktree starts from a warm 
 
 - The seeded suites (bot-game campaigns, fuzz tables, house-rule and many-seat games) are listed in `scripts/seed-slices.txt`, one `<unit> [<test path prefix>]` per line (`<unit> !<prefix>` keeps a part whole). Each test, and each case of a table, falls into one of n slices by a hash of its full name.
 - `MTG_SEED_SLICE=k/n` runs slice k of n, `all` runs them whole. Unset, the gate runs slice `(commit mod 4) + 1` of 4 of the commit checked, so a rerun repeats the same tests and successive commits cover every slice; every other mode runs all. The gate prints `seed slice: k/n` and how many tests each sliced binary runs.
+- `MTG_PAYMENT_CASES=n` sets the cases of every payment property (`mana.rs`, 512 without it): `MTG_PAYMENT_CASES=60000 cargo test -p mtg-engine --lib mana::tests`.
 - A slice holds whole tests, so a campaign keeps every seed of its range: split a long campaign into cases (table sizes, deck families, seed ranges) rather than growing it. A test of a sliced suite may take up to 20 s.
 - A failing test is printed with the command that runs it alone (`cargo test -p <crate> --test <binary> -- --exact <name>`) and the slice. A `for_each_seed` campaign prints its lowest failing seed: `MTG_FUZZ_SEED=<seed>` plays it alone (after `ulimit -v 12000000` in that shell, so that it cannot eat the memory), `MTG_FUZZ_FROM` shifts the seeds, `MTG_FUZZ_GAMES` resizes the campaign.
 
