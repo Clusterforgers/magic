@@ -11,9 +11,9 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_cards::keyword::Keyword;
 use mtg_core::color::Color;
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
-use mtg_engine::choose::{ChoiceOption, NumberChoice, OptionChoice, Target, TargetChoice};
+use mtg_engine::choose::{CardsChoice, NumberChoice, Target, TargetChoice};
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice};
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -278,30 +278,15 @@ fn r5517_invasion_of_arcavios_finds_a_spell_in_the_graveyard(
             break;
         }
         match &decision.kind {
-            // Outside the game is no choice: only the library and the graveyard are offered.
-            DecisionKind::ChooseOption(options)
-                if options
-                    .options
-                    .iter()
-                    .all(|option| matches!(option, ChoiceOption::Label(_))) =>
-            {
-                let labels: Vec<String> = options
-                    .options
-                    .iter()
-                    .filter_map(|option| match option {
-                        ChoiceOption::Label(label) => Some(label.to_lowercase()),
-                        _ => None,
-                    })
-                    .collect();
-                assert!(
-                    labels.iter().all(|label| !label.contains("outside")),
-                    "{labels:?}"
-                );
-                let at = labels
-                    .iter()
-                    .position(|label| label == "graveyard")
-                    .unwrap();
-                driver.answer(Answer::ChooseOption(OptionChoice(at)))?;
+            // Both places are searched at once, and outside the game is none of them.
+            DecisionKind::ChooseCards(options) => {
+                assert!(!options.text.contains("outside"), "{}", options.text);
+                let opt = |id: &&ObjectId| {
+                    let object = driver.state().object(**id);
+                    object.is_some_and(|object| object.card().name == "Opt")
+                };
+                let found = options.from.iter().filter(opt).copied().collect();
+                driver.answer(Answer::ChooseCards(CardsChoice(found)))?;
             }
             DecisionKind::Priority(_) => {
                 driver.pass()?;

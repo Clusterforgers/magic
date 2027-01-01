@@ -5,6 +5,8 @@
 //! each nonland card milled this way (CR 728.1). It is on an object in the player's command zone, made once, so
 //! it waits on the stack and can be answered, copied and countered.
 
+use std::sync::LazyLock;
+
 use mtg_cards::value::CounterKind;
 use mtg_core::ids::{ObjectId, PlayerId};
 
@@ -19,15 +21,18 @@ pub(crate) fn w7b_rad() -> CounterKind {
     CounterKind::Other("rad".to_owned())
 }
 
+/// The rad counter kind, made once: every pass of the state-based actions asks for it.
+static RAD: LazyLock<CounterKind> = LazyLock::new(w7b_rad);
+
 /// What one pass of the state-based actions gives: an object that stands for their radiation to each player with rad
 /// counters who has none yet.
 pub(crate) fn sync(state: &GameState) -> Vec<Event> {
-    let rad = w7b_rad();
+    let rad = &*RAD;
     let mut next = state.next_object;
     state
         .players()
         .iter()
-        .filter(|player| player.counters_of(&rad) > 0 && state.is_alive(player.id()))
+        .filter(|player| player.counters_of(rad) > 0 && state.is_alive(player.id()))
         .map(crate::player::Player::id)
         .filter(|player| {
             !state
