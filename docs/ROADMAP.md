@@ -63,7 +63,7 @@ Round 4
 
 Round 5
 
-- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1r; about 6 h
+- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1r; about 9 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai59b, ai64b; about 5 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i, bc1n; about 6 h
@@ -92,6 +92,7 @@ Round 5
 
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
+- [ ] (uk5) A cost paid several times asks once for all it takes, with the number beside the cards: Explosive Singularity with six creatures to tap asks seven questions now (`announce/optional.rs`, the picks of `announce/`)
 - [ ] (ui95a) Who gives up at a table that plays on sees the cards that were still in their hand when they next open the deck (`heldCards`, noted only when the game ends)
 - [ ] (ui95b) The paths of `web/bench/flows/decks.mjs` carry the commit that changed them (`since`, `until`)
 - [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words (`sheet_steps`, the lines `raw`), and an object only noted is named by what it is
