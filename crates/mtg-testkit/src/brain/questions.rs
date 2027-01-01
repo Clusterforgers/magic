@@ -417,6 +417,24 @@ pub fn gained(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> 
     (picked.len() >= options.min as usize && !picked.is_empty()).then_some(picked)
 }
 
+/// The seat's own tapped permanents an effect untaps, what makes mana first; `None` for any other question and where
+/// nothing of its own is tapped.
+pub fn untapped(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> {
+    let plays = follows(Rule::Untaps) || follows(Rule::Circles);
+    if !plays || !super::needs::untaps(seen, options.source) {
+        return None;
+    }
+    let own = |id: &ObjectId| {
+        let body = seen.body(*id)?;
+        (body.controller == seen.seat() && body.tapped).then_some((!body.makes_mana, *id))
+    };
+    let mut tapped: Vec<(bool, ObjectId)> = options.from.iter().filter_map(own).collect();
+    tapped.sort();
+    let most = options.max as usize;
+    let picked: Vec<ObjectId> = tapped.into_iter().take(most).map(|(_, id)| id).collect();
+    (picked.len() >= options.min as usize && !picked.is_empty()).then_some(picked)
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {

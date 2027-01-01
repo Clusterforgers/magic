@@ -399,6 +399,16 @@ pub enum Rule {
     Relief = 141,
     /// Lands that stay tapped and a turn without spells cost the mana they take ([`super::bound`]).
     Bound = 142,
+    /// A combo goes round too where its pieces leave and come back, pay for each other or are copies, and one that draws
+    /// the library goes on until what wins lies in hand ([`super::combo::rounds`]).
+    Circles = 143,
+    /// An effect that untaps permanents untaps the seat's own, what makes mana first.
+    Untaps = 144,
+    /// A combo that lies whole is broken while a piece of it waits on the stack ([`super::combo::stops::last_chance`]).
+    LastChance = 145,
+    /// In a duel a creature that would hold back as much as it deals does not attack
+    /// ([`super::combat::plan_attack`]).
+    Sentries = 146,
 }
 }
 
@@ -415,11 +425,18 @@ pub fn follows(rule: Rule) -> bool {
     let half = |half: f64| (knobs.combos - 1.0).abs() < 0.5 || (knobs.combos - half).abs() < 0.5;
     let combos = match rule as u8 {
         117..=121 => half(2.0),
-        122 | 123 | 127 | 128 => half(3.0),
+        122 | 123 | 127 | 128 | 143 => half(3.0),
         126 => knobs.answers > if looks_ahead() { 1.5 } else { 0.5 },
         _ => true,
     };
-    let plays = knobs.sense >= number || knobs.trial & on_trial(u32::from(rule as u8)) != 0;
+    // What goes round a combo plays wherever the seat goes for its own.
+    let since = if matches!(rule, Rule::Circles) {
+        Rule::Assault as u8
+    } else {
+        rule as u8
+    };
+    let plays =
+        knobs.sense >= f64::from(since) || knobs.trial & on_trial(u32::from(rule as u8)) != 0;
     plays && !left_out && alone && aims && combos
 }
 
@@ -431,12 +448,12 @@ fn new(rule: Rule) -> bool {
     matches!(rule as u8, 73 | 74 | 87..=89 | 98 | 100..)
 }
 
-/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135 and 140 to 142), 2 answers to
+/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135, 140 to 142 and 144), 2 answers to
 /// a play's other questions (60 to 69), 3 planeswalkers and the evaluation (70 to 79, 125 and 130 to 133), 4 combat (80
 /// to 89, 112, 124 and 136 to 139), 5 blocks by arithmetic (73 and 74),
 /// 6 what a play gives up or sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the
-/// turn (100, 102 and 105 to 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121 and 126), 11
-/// the seat's own (122, 123, 127 and 128); 0 for the rules before them. The last pack is those that are new since the last release,
+/// turn (100, 102 and 105 to 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121, 126 and 145), 11
+/// the seat's own (122, 123, 127, 128 and 143); 0 for the rules before them. The last pack is those that are new since the last release,
 /// whatever else they belong to.
 fn pack_of(rule: Rule) -> f64 {
     match rule as u8 {
@@ -447,9 +464,9 @@ fn pack_of(rule: Rule) -> f64 {
         80..=89 | 112 | 124 | 136..=139 => 4.0,
         101 | 109..=111 => 7.0,
         103 | 104 | 108 => 9.0,
-        117..=121 | 126 => 10.0,
-        122 | 123 | 127 | 128 => 11.0,
-        134 | 135 | 140..=142 => 1.0,
+        117..=121 | 126 | 145 => 10.0,
+        122 | 123 | 127 | 128 | 143 => 11.0,
+        134 | 135 | 140..=142 | 144 => 1.0,
         100.. => 8.0,
         53.. => 1.0,
         _ => 0.0,

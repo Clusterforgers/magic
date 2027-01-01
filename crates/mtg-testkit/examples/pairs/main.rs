@@ -4,6 +4,7 @@
 //!   Normal at every seat in the same redealt worlds (`play.rs`), with `QUICK=1` by the quick policy. The bot's answer
 //!   and the other that won most are then played in the fresh worlds, by Normal (`QUICK=all`: by the quick policy).
 //!   `DEAR=1` takes the answers the evaluation reads as far apart instead; `MINUTES=<n>` begins no game after so long.
+//!   `SHOW=1` prints the table at each attack.
 //! - `cross <family,...> <positions>...` fits the linear model to four fifths of the games and judges it on the others.
 //! - `test <family,...> <pull> <learnt,...> <positions>...` fits it to some files and judges it on others. `READS=terms`
 //!   reads the numbers of the evaluation alone, here and with `cross`.

@@ -4,17 +4,23 @@
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
+use mtg_cards::ability::Ability;
+use mtg_cards::effect::Effect;
+use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Engine;
+use mtg_engine::abilities::AbilityRef;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction, PriorityOptions};
 use mtg_engine::zones::Zone;
 
 use super::super::knobs::{Rule, follows};
 use super::super::priority;
+use super::super::rules;
 use super::super::seen::Seen;
 use super::super::sim::{Horizon, Search};
 use super::super::threat::traits;
 use super::piece;
+use super::table::Table;
 
 /// The most turns of the pieces that are followed for a round that repeats, and how many are looked at in all.
 const DEPTH: usize = 4;
@@ -23,8 +29,14 @@ const LOOKED: usize = 100;
 const PLAYS: usize = 240;
 /// The simulations spent on the look for a round; the rest shows that it wins.
 const EXPLORED: u32 = 120;
+/// How many times as much is spent on a round that answers its own spells where the pieces may leave and come back.
+const WIDER: u32 = 2;
 /// The rounds a seat goes of a combo that does not kill by itself.
 const MOST: i64 = 100;
+/// The cards a seat leaves in its library when it goes round a combo that draws it.
+const LAST_CARDS: i64 = 2;
+/// The creatures of one turn of the pieces that tell triggers which bring each other.
+const CROWD: i64 = 12;
 /// The mana that floats beyond what any one card costs: it is there to be spent on a win.
 pub const FLOATS: u32 = 12;
 
@@ -36,11 +48,34 @@ pub struct Move {
     /// None on an empty stack; else it is made while the seat's own spell or ability before it still waits there, once so
     /// many objects above that one have resolved.
     pub reply: Option<u8>,
+    /// The piece that makes it, by its place in the table: a copy of it or a new one plays the same where the first is gone.
+    pub by: Option<u16>,
 }
 
 impl From<PriorityAction> for Move {
     fn from(play: PriorityAction) -> Move {
-        Move { play, reply: None }
+        Move {
+            play,
+            reply: None,
+            by: None,
+        }
+    }
+}
+
+impl Move {
+    /// `play` with the piece that makes it, as the seat of `seen` sees it.
+    fn of(play: PriorityAction, seen: &Seen<'_>) -> Move {
+        let object = match &play {
+            PriorityAction::CastSpell(id) => Some(*id),
+            PriorityAction::Activate(ability) => Some(ability.object),
+            PriorityAction::ActivateMana(source) => Some(source.object),
+            _ => None,
+        };
+        let by = object.and_then(|id| seen.card(id).and_then(piece));
+        Move {
+            by,
+            ..Move::from(play)
+        }
     }
 }
 
@@ -52,6 +87,8 @@ pub struct Script {
     times: u32,
     /// Whether its rounds win: a loop they run into goes on until the opponents are dead.
     wins: bool,
+    /// Whether its rounds bring cards: among them may be what wins.
+    pub draws: bool,
     /// The pieces its effects are aimed at ([`super::going`]).
     pub pieces: Vec<u16>,
 }
@@ -129,7 +166,7 @@ impl Script {
 struct Stock {
     /// The life and libraries the opponents have lost, counted down.
     foes: i64,
-    /// The mana in the pool and the untapped lands, which pay for a round as well.
+    /// The mana in the pool and the untapped permanents that make some, which pay for a round as well.
     mana: i64,
     /// The power of its creatures.
     army: i64,
@@ -148,10 +185,12 @@ impl Stock {
         let left = |player: PlayerId| {
             i64::from(seen.life(player).max(0)) + whole(seen.library_size(player))
         };
-        let (mut army, mut crowd, mut lands) = (0, 0, 0);
+        let (mut army, mut crowd, mut untapped) = (0, 0, 0);
         for body in seen.bodies() {
-            if body.controller == seat && body.is_land() && !body.tapped {
-                lands += 1;
+            // A Treasure and a rock pay for a round as a land does.
+            let source = body.is_land() || body.makes_mana && follows(Rule::Circles);
+            if body.controller == seat && source && !body.tapped {
+                untapped += 1;
             }
             if body.controller == seat && body.is_creature() {
                 army += i64::from(body.power());
@@ -161,7 +200,7 @@ impl Stock {
         let pool = engine.state().player(seat).map_or(0, |p| p.mana().total());
         Stock {
             foes: -seen.opponents().into_iter().map(left).sum::<i64>(),
-            mana: i64::from(pool) + lands,
+            mana: i64::from(pool) + untapped,
             army,
             crowd,
             cards: whole(seen.hand_size(seat)),
@@ -186,6 +225,9 @@ impl Stock {
             .count();
         let blockers = i64::try_from(blockers).unwrap_or(i64::MAX);
         let library = i64::try_from(seen.library_size(seat)).unwrap_or(i64::MAX);
+        if self.cards > before.cards && library < LAST_CARDS && follows(Rule::Circles) {
+            return None;
+        }
         let ways = [
             (Good::Foes, self.foes - before.foes, i64::MAX),
             (Good::Mana, self.mana - before.mana, 2 * need + 20),
@@ -204,6 +246,8 @@ impl Stock {
         Some(Gain {
             good,
             rounds: u32::try_from(rounds).unwrap_or(1),
+            each,
+            wanted,
         })
     }
 }
@@ -224,6 +268,31 @@ enum Good {
 struct Gain {
     good: Good,
     rounds: u32,
+    /// How much of it one round brought, and how much of it is enough.
+    each: i64,
+    wanted: i64,
+}
+
+/// The rounds until there is twice as much as `wanted`, where three rounds in a row brought `brought`: a crowd that doubles
+/// is enough long before one that grows by the same.
+fn until_enough(brought: [i64; 3], wanted: i64) -> u32 {
+    let [first, before, each] = brought;
+    if each <= before || before <= 0 {
+        return u32::MAX;
+    }
+    let doubles = each - before > before - first;
+    let (mut sum, mut last, mut rounds) = (0_i64, each, 1);
+    while sum < wanted.saturating_mul(2) && rounds < 100 {
+        // Each round brings more than the last, by the same factor or by as much.
+        last = if doubles {
+            (last.saturating_mul(each) / before).max(last + 1)
+        } else {
+            last + each - before
+        };
+        sum = sum.saturating_add(last);
+        rounds += 1;
+    }
+    rounds
 }
 
 /// A table reached on the way to a round: the turns of the pieces that led to it, and what the seat had after each.
@@ -270,13 +339,18 @@ fn looked_for(
         stocks: vec![stock],
     });
     let mut met = HashSet::from([first]);
-    let floor = search.left().saturating_sub(EXPLORED);
+    let wider = if replies && follows(Rule::Circles) {
+        WIDER
+    } else {
+        1
+    };
+    let floor = search.left().saturating_sub(EXPLORED * wider);
     let mut looked = 0;
     let mut kept: Option<(Good, Script)> = None;
     while let Some(table) = tables.pop_front() {
         for (turn, waits) in next_turns(search, &table, pieces, replies) {
             looked += 1;
-            if looked > LOOKED || search.left() <= floor {
+            if looked > LOOKED * wider as usize || search.left() <= floor {
                 return kept.map(|(_, script)| script);
             }
             let mut turns = table.turns.clone();
@@ -288,7 +362,7 @@ fn looked_for(
             };
             let stock = Stock::of(&after, seat);
             // Triggers that bring each other fill the table in one turn: there is no round to go.
-            if replies && !waits && heap(&table.stocks[0], &stock, &after, seat) {
+            if !waits && heap(&table.stocks[0], &stock, &after, seat, replies) {
                 return Some(Script::once(turns.concat()));
             }
             for start in (0..turns.len()).rev() {
@@ -324,6 +398,7 @@ fn looked_for(
                                 lead: lead.into(),
                                 round,
                                 times: times + 1,
+                                draws: gain.good == Good::Cards,
                                 ..Script::default()
                             };
                             kept = Some((gain.good, script));
@@ -351,8 +426,15 @@ fn looked_for(
     kept.map(|(_, script)| script)
 }
 
-/// Whether the seat has come by enough creatures since `before` to take the healthiest opponent out with them.
-fn heap(before: &Stock, now: &Stock, engine: &Engine, seat: PlayerId) -> bool {
+/// Whether the seat has come by enough creatures since `before` to take the healthiest opponent out with them, by a play
+/// that answers its own where it `replies`, or by so many that they bring each other.
+fn heap(before: &Stock, now: &Stock, engine: &Engine, seat: PlayerId, replies: bool) -> bool {
+    if follows(Rule::Circles) && now.crowd - before.crowd >= CROWD {
+        return true;
+    }
+    if !replies {
+        return false;
+    }
     let seen = Seen::new(engine.state(), seat);
     let lives = seen.opponents().into_iter().map(|foe| seen.life(foe));
     let most = i64::from(lives.max().unwrap_or(i32::MAX));
@@ -370,7 +452,9 @@ fn next_turns(
     let turns = if table.held() {
         replies_of(search, &table.world, pieces)
     } else {
-        turns_of(&table.world, search.seat(), pieces)
+        // A reply taps the lands itself, and without an untap to come there is no need to do so before.
+        let lands = !follows(Rule::Circles) || !replies && untaps(&table.world, pieces);
+        turns_of(&table.world, search.seat(), pieces, lands)
     };
     let mut ways = Vec::new();
     for turn in turns {
@@ -379,15 +463,42 @@ fn next_turns(
             turn.last(),
             Some(Move {
                 play: PriorityAction::ActivateMana(_),
-                reply: None
+                reply: None,
+                ..
             })
         );
-        ways.push((turn.clone(), false));
+        // Lands tapped in reply are for the rounds to come, while the spell still waits.
+        let taps = |next: &Move| matches!(next.play, PriorityAction::ActivateMana(_));
+        let lands = turn.len() > 1 && turn.iter().all(taps) && turn[0].reply.is_some();
+        if !lands {
+            ways.push((turn.clone(), false));
+        }
         if replies && !mana {
             ways.push((turn, true));
         }
     }
     ways
+}
+
+/// Whether an effect of the cards `pieces` untaps something, or one of them is a land that may come and go.
+fn untaps(engine: &Engine, pieces: &[u16]) -> bool {
+    let state = engine.state();
+    let known = Table::known();
+    pieces.iter().any(|at| {
+        let name = known.card(*at).map(|card| card.name);
+        let mut objects = state.objects();
+        let object = objects.find(|object| Some(object.card().name.as_str()) == name);
+        object.is_some_and(|object| {
+            let mut rules = object.card().rules.iter();
+            let untap = |rule: &std::sync::Arc<Ability>| {
+                let effects = rules::each(rule.effects());
+                effects
+                    .iter()
+                    .any(|effect| matches!(effect, Effect::Untap { .. }))
+            };
+            object.card().types.contains(&CardType::Land) || rules.any(untap)
+        })
+    })
 }
 
 /// The events a play may bring for the price of one simulation; a play that brings more counts as several.
@@ -398,6 +509,8 @@ const ROUND_EVENTS: usize = 2_000;
 
 /// The events by which the last round of a combo may be longer than its first, all rounds between them added.
 const GROWTH: usize = 1_000;
+/// [`GROWTH`] of rounds that grow by a few events only.
+const SLOW_GROWTH: usize = 20_000;
 
 /// The most rounds worth going when each brings `longer` more events than the one before: a storm of copies takes ever
 /// longer to resolve. One event more is no growth: the mana that piles up brings it.
@@ -405,7 +518,12 @@ fn bearable(longer: usize) -> u32 {
     if longer <= 1 {
         return u32::MAX;
     }
-    let rounds = GROWTH.checked_div(longer).map_or(usize::MAX, usize::isqrt);
+    let growth = if longer <= 8 && follows(Rule::Circles) {
+        SLOW_GROWTH
+    } else {
+        GROWTH
+    };
+    let rounds = growth.checked_div(longer).map_or(usize::MAX, usize::isqrt);
     u32::try_from(rounds.max(2)).unwrap_or(u32::MAX)
 }
 
@@ -447,7 +565,7 @@ fn repeated(
     let mut before = *stock;
     search.run_loops(if kills { u32::MAX } else { 0 });
     let mut went = None;
-    let mut last = usize::MAX;
+    let (mut last, mut each) = (usize::MAX, gain.each);
     for nth in 1..=most {
         if !search.can_simulate() {
             break;
@@ -469,11 +587,16 @@ fn repeated(
                 before = now;
                 world = after;
                 if !kills && nth == most {
-                    went = Some(Went::On(
-                        gain.rounds.min(bearable(took.saturating_sub(last))),
-                    ));
+                    let enough = more
+                        .filter(|_| follows(Rule::Circles))
+                        .map_or(u32::MAX, |more| {
+                            until_enough([gain.each, each, more.each], more.wanted)
+                        });
+                    let longer = bearable(took.saturating_sub(last));
+                    went = Some(Went::On(gain.rounds.min(longer).min(enough)));
                 }
                 last = took;
+                each = more.map_or(each, |more| more.each);
             }
             _ => break,
         }
@@ -483,8 +606,8 @@ fn repeated(
 }
 
 /// What `seat` may do now with the cards `pieces`: cast them from its hand, use their abilities, or tap what makes mana,
-/// all but its lands and all of it.
-fn turns_of(engine: &Engine, seat: PlayerId, pieces: &[u16]) -> Vec<Vec<Move>> {
+/// all but its lands and, with `lands`, all of it.
+fn turns_of(engine: &Engine, seat: PlayerId, pieces: &[u16], lands: bool) -> Vec<Vec<Move>> {
     let Some(options) = offered(engine, seat, false) else {
         return Vec::new();
     };
@@ -494,22 +617,49 @@ fn turns_of(engine: &Engine, seat: PlayerId, pieces: &[u16]) -> Vec<Vec<Move>> {
         card.is_some_and(|card| pieces.contains(&card))
     };
     let mut turns: Vec<Vec<PriorityAction>> = Vec::new();
-    for lands in [false, true] {
-        let tapped = taps(&seen, options, lands);
+    for with_lands in [false, true] {
+        if with_lands && !lands {
+            continue;
+        }
+        let tapped = taps(&seen, options, with_lands);
         if !tapped.is_empty() && !turns.contains(&tapped) {
             turns.push(tapped);
         }
     }
+    turns.extend(eats(options, is_piece).map(|play| vec![play]));
     let abilities = options.abilities.iter().filter(|a| is_piece(a.object));
     turns.extend(abilities.map(|ability| vec![PriorityAction::Activate(*ability)]));
     let spells = options.castable.iter().filter(|id| is_piece(**id));
     turns.extend(spells.map(|id| vec![PriorityAction::CastSpell(*id)]));
-    let moves = |turn: Vec<PriorityAction>| turn.into_iter().map(Move::from).collect();
+    let moves = |turn: Vec<PriorityAction>| {
+        let moves = turn.into_iter().map(|play| Move::of(play, &seen));
+        moves.collect()
+    };
     turns.into_iter().map(moves).collect()
+}
+
+/// The mana abilities of the pieces that take more than a tap: one that exiles or sacrifices a creature (Food Chain).
+fn eats(
+    options: &PriorityOptions,
+    is_piece: impl Fn(ObjectId) -> bool,
+) -> impl Iterator<Item = PriorityAction> {
+    let more = options.mana_abilities.iter().filter(move |option| {
+        let takes = option.sacrifice || option.exile || option.tapless;
+        takes && follows(Rule::Circles) && is_piece(option.source.object)
+    });
+    let mut met: Vec<ObjectId> = Vec::new();
+    let first = more.filter(move |option| {
+        let new = !met.contains(&option.source.object);
+        met.push(option.source.object);
+        new
+    });
+    first.map(|option| PriorityAction::ActivateMana(option.source))
 }
 
 /// The most objects that resolve above the seat's own spell or ability before it is answered.
 const LET_GO: u8 = 2;
+/// The same where each of them brings something (the copies of a ritual, a Treasure for each).
+const LET_GO_ON: u8 = 6;
 
 /// What the seat may do with the cards `pieces` while its own spell or ability waits on the stack of `engine`: cast one,
 /// use an ability, or tap one for mana, now or once an object or two above it have resolved.
@@ -517,11 +667,21 @@ fn replies_of(search: &mut Search, engine: &Engine, pieces: &[u16]) -> Vec<Vec<M
     let seat = search.seat();
     let mut found = Vec::new();
     let mut world = Box::new(engine.clone());
-    for waits in 0..=LET_GO {
+    let most = if follows(Rule::Circles) {
+        LET_GO_ON
+    } else {
+        LET_GO
+    };
+    let mut stock = Stock::of(engine, seat);
+    for waits in 0..=most {
         if waits > 0 {
             match step(search, &world, &PriorityAction::Pass, true) {
                 Some(Stepped::On(after)) => world = after,
                 _ => break,
+            }
+            let now = Stock::of(&world, seat);
+            if std::mem::replace(&mut stock, now) == now && waits > LET_GO {
+                continue;
             }
         }
         let Some(options) = offered(&world, seat, true) else {
@@ -537,13 +697,23 @@ fn replies_of(search: &mut Search, engine: &Engine, pieces: &[u16]) -> Vec<Vec<M
         let plays = spells
             .map(|id| PriorityAction::CastSpell(*id))
             .chain(abilities.map(|ability| PriorityAction::Activate(*ability)))
-            .chain(taps(&seen, options, false));
+            .chain(taps(&seen, options, false))
+            .chain(eats(options, is_piece));
         found.extend(plays.map(|play| {
             vec![Move {
-                play,
                 reply: Some(waits),
+                ..Move::of(play, &seen)
             }]
         }));
+        // All the lands at once: one that leaves and comes back is tapped in every round.
+        let lands = taps(&seen, options, true);
+        if follows(Rule::Circles) && !lands.is_empty() && waits <= LET_GO {
+            let tapped = lands.into_iter().enumerate().map(|(nth, play)| Move {
+                reply: Some(if nth == 0 { waits } else { 0 }),
+                ..Move::of(play, &seen)
+            });
+            found.push(tapped.collect());
+        }
     }
     found
 }
@@ -587,9 +757,12 @@ fn offered(engine: &Engine, seat: PlayerId, held: bool) -> Option<&PriorityOptio
     }
 }
 
-/// Whether `seat` can do `next` now: with nothing on the stack, or as a reply with its own object on top.
-pub fn plays_now(engine: &Engine, seat: PlayerId, next: &Move) -> bool {
-    offered(engine, seat, next.reply.is_some()).is_some_and(|options| match &next.play {
+/// The play `seat` makes now for `next`, with nothing on the stack or as a reply with its own object on top: that play, or
+/// the same one of another object of the same piece (a copy, a card that came back as a new one); none when it can do
+/// neither.
+pub fn plays_now(engine: &Engine, seat: PlayerId, next: &Move) -> Option<PriorityAction> {
+    let options = offered(engine, seat, next.reply.is_some())?;
+    let stands = match &next.play {
         PriorityAction::CastSpell(id) => options.castable.contains(id),
         PriorityAction::Activate(ability) => options.abilities.contains(ability),
         PriorityAction::ActivateMana(source) => options
@@ -597,7 +770,32 @@ pub fn plays_now(engine: &Engine, seat: PlayerId, next: &Move) -> bool {
             .iter()
             .any(|option| option.source == *source),
         _ => false,
-    })
+    };
+    if stands {
+        return Some(next.play.clone());
+    }
+    let by = next.by.filter(|_| follows(Rule::Circles))?;
+    let seen = Seen::new(engine.state(), seat);
+    let same = |id: ObjectId| seen.card(id).and_then(piece) == Some(by);
+    match &next.play {
+        PriorityAction::CastSpell(_) => {
+            let other = options.castable.iter().find(|id| same(**id));
+            other.map(|id| PriorityAction::CastSpell(*id))
+        }
+        PriorityAction::Activate(ability) => {
+            let does = |other: &&AbilityRef| other.ability == ability.ability && same(other.object);
+            let other = options.abilities.iter().find(does);
+            other.map(|other| PriorityAction::Activate(*other))
+        }
+        PriorityAction::ActivateMana(source) => {
+            let makes = options.mana_abilities.iter().map(|option| option.source);
+            let other = makes
+                .filter(|other| other.ability == source.ability)
+                .find(|other| same(other.object));
+            other.map(PriorityAction::ActivateMana)
+        }
+        _ => None,
+    }
 }
 
 /// A game after a play: over, won or not, or going on.
@@ -642,19 +840,33 @@ fn all(search: &mut Search, world: &Engine, plays: &[Move], waits: bool) -> Opti
                 over @ Stepped::Over(_) => return Some(over),
             }
         }
-        if !plays_now(&world, search.seat(), next) {
-            return None;
-        }
+        let play = plays_now(&world, search.seat(), next)?;
         let answered = plays
             .get(at + 1)
             .map_or(waits, |after| after.reply.is_some());
-        match step(search, &world, &next.play, answered)? {
+        match step(search, &world, &play, answered)? {
             Stepped::On(after) => world = after,
             over @ Stepped::Over(_) => return Some(over),
         }
     }
     // One that was to be answered and is gone already is another play.
     (waits != world.state().stack().is_empty()).then_some(Stepped::On(world))
+}
+
+/// The play that wins the game for the seat at once, in the world redealt with `key`.
+pub fn wins_at_once(search: &mut Search, engine: &Engine, key: u64) -> Option<Script> {
+    let options = offered(engine, search.seat(), false)?;
+    let mut world = engine.clone();
+    world.redeal(search.seat(), key);
+    let seen = Seen::new(engine.state(), search.seat());
+    let mut plays = priority::plays(&seen, options).into_iter();
+    plays.find_map(|play| {
+        let won = matches!(
+            step(search, &world, &play, false),
+            Some(Stepped::Over(true))
+        );
+        won.then(|| Script::once([play]))
+    })
 }
 
 /// What the seat does with the mana that floats: the play that wins, else the one that hurts its opponents most, makes the
@@ -714,7 +926,10 @@ pub fn spend(search: &mut Search, engine: &Engine, key: u64) -> Option<Script> {
 /// (the counters of Walking Ballista).
 fn then_kills(search: &mut Search, world: &Engine, stock: &Stock, lead: &[Move]) -> Option<Script> {
     let seat = search.seat();
-    let cast = |id: ObjectId| lead.contains(&PriorityAction::CastSpell(id).into());
+    let cast = |id: ObjectId| {
+        let mut plays = lead.iter().map(|next| &next.play);
+        plays.any(|play| *play == PriorityAction::CastSpell(id))
+    };
     let options = offered(world, seat, false)?;
     let abilities = options.abilities.iter().filter(|a| cast(a.object));
     abilities
@@ -829,6 +1044,17 @@ mod tests {
     #[case::far_more(5_000, 2)]
     fn rounds_that_grow_are_few(#[case] longer: usize, #[case] rounds: u32) {
         assert_eq!(bearable(longer), rounds);
+    }
+
+    /// Rounds that bring the same each time are not cut short; those that bring ever more end once there is enough.
+    #[rstest]
+    #[case::the_same([5, 5, 5], u32::MAX)]
+    #[case::fewer([5, 5, 3], u32::MAX)]
+    #[case::nothing_before([0, 0, 3], u32::MAX)]
+    #[case::twice_as_many([2, 4, 8], 4)]
+    #[case::one_more([3, 4, 5], 10)]
+    fn a_crowd_that_multiplies_is_soon_enough(#[case] brought: [i64; 3], #[case] rounds: u32) {
+        assert_eq!(until_enough(brought, 40), rounds);
     }
 
     /// A loop on the way to a win runs as often as the table needs and takes no round of the script.

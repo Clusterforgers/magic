@@ -61,7 +61,7 @@ pub mod winner;
 use std::collections::HashMap;
 use std::time::Instant;
 
-use mtg_core::ids::PlayerId;
+use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::Target;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::loops::LoopAnswer;
@@ -199,6 +199,8 @@ impl SeatBrain for EasyBrain {
 }
 
 /// Plays a seat with heuristics and a budgeted search on engine clones ([`Search`]).
+// Independent marks of the turn and of the combo under way.
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Clone)]
 pub struct HeuristicBot {
     seat: PlayerId,
@@ -247,6 +249,10 @@ pub struct HeuristicBot {
     shelves: decks::Shelves,
     /// How often the seat began one this turn.
     begun: usize,
+    /// Whether the last one it began draws cards: what wins may have come with them.
+    draws: bool,
+    /// The spell that breaks an opponent's combo while it is cast, and what it is aimed at.
+    breaking: Option<(ObjectId, ObjectId)>,
     /// How often this turn it looked for a way in vain.
     in_vain: usize,
     /// How often in the game it looked in vain for a way with these pieces: some win in combat alone.
@@ -306,6 +312,8 @@ impl HeuristicBot {
             shelves: decks::Shelves::default(),
             lists: Vec::new(),
             begun: 0,
+            draws: false,
+            breaking: None,
             in_vain: 0,
             hopeless: HashMap::new(),
         }
@@ -408,7 +416,15 @@ impl HeuristicBot {
         }
         let pieces = self.going.clone();
         let mut shelves = std::mem::take(&mut self.shelves);
-        let answer = combo::going::with(&pieces, || {
+        // A round that is over may begin the next by itself (Dualcaster Mage copies what brings it back).
+        let enough = self.script.is_over()
+            && !self.script.may_win()
+            && !pieces.is_empty()
+            && follows(Rule::Circles);
+        let going = |work: &mut dyn FnMut() -> Answer| {
+            combo::going::with(&pieces, || combo::going::ended(enough, work))
+        };
+        let answer = going(&mut || {
             let mut work = || eval::facing(&seen, ahead, || self.weighed(decision, engine));
             let knobs = knobs::knobs();
             // Only a tree search has playouts to judge.
@@ -456,8 +472,8 @@ impl HeuristicBot {
         }
         if let Some(next) = self.script.pull() {
             self.on_its_way = true;
-            if rounds::plays_now(engine, self.seat, &next) {
-                return Some(next.play);
+            if let Some(play) = rounds::plays_now(engine, self.seat, &next) {
+                return Some(play);
             }
             self.script = Script::default();
         }
@@ -470,6 +486,14 @@ impl HeuristicBot {
         if follows(Rule::Assemble)
             && pool.is_some_and(|player| player.mana().total() >= rounds::FLOATS)
             && let Some(mut script) = rounds::spend(&mut search, engine, key)
+            && let Some(next) = script.pull()
+        {
+            self.script = script;
+            self.on_its_way = true;
+            return Some(next.play);
+        }
+        if self.draws
+            && let Some(mut script) = rounds::wins_at_once(&mut search, engine, key)
             && let Some(next) = script.pull()
         {
             self.script = script;
@@ -497,7 +521,13 @@ impl HeuristicBot {
             return None;
         };
         // One that brings more without winning is begun twice a turn at most: it has what it takes by then.
-        self.begun += if script.may_win() { 1 } else { COMBO_TRIES / 2 };
+        self.draws = script.draws && follows(Rule::Circles);
+        self.begun += match script.may_win() {
+            true => 1,
+            // The library ends, and with it the drawing.
+            false if self.draws => 0,
+            false => COMBO_TRIES / 2,
+        };
         let next = script.pull();
         self.going.clone_from(&script.pieces);
         self.script = script;
@@ -526,6 +556,7 @@ impl HeuristicBot {
             self.assault.clear();
             self.sent = false;
             self.begun = 0;
+            self.draws = false;
             self.in_vain = 0;
         }
         let step = engine.state().turn().step();
@@ -609,11 +640,53 @@ impl HeuristicBot {
                 decision.kind,
                 DecisionKind::YesNo(_) | DecisionKind::ChooseCosts(_)
             )
+            || self.on_its_way && self.takes_pieces(decision, engine)
         {
             let settings = self.settings.quick();
             return Some(Search::new(self.seat, settings, key).quick(engine, decision));
         }
         None
+    }
+
+    /// Whether `decision` asks for cards or several targets, and the combo under way takes its own pieces.
+    fn takes_pieces(&self, decision: &Decision, engine: &Engine) -> bool {
+        let seen = Seen::new(engine.state(), self.seat);
+        match &decision.kind {
+            DecisionKind::ChooseCards(options) => combo::going::taken(&seen, options).is_some(),
+            DecisionKind::ChooseOption(options) => combo::going::color(&seen, options).is_some(),
+            DecisionKind::ChooseTargets(options) => {
+                options.max > 1 && combo::going::aimed_together(&seen, options).is_some()
+            }
+            _ => false,
+        }
+    }
+
+    /// What the seat answers to `decision` to break a combo that lies whole: the spell that does, then its target.
+    fn breaks(&mut self, decision: &Decision, engine: &Engine) -> Option<Answer> {
+        match &decision.kind {
+            DecisionKind::Priority(options) => {
+                let seen = Seen::new(engine.state(), self.seat);
+                self.breaking = combo::stops::last_chance(&seen, options);
+                let (spell, _) = self.breaking?;
+                let play = PriorityAction::CastSpell(spell);
+                // One that was taken back is not tried again.
+                if self.played.contains(&play) {
+                    self.breaking = None;
+                    return None;
+                }
+                self.played.push(play.clone());
+                Some(Answer::Priority(play))
+            }
+            DecisionKind::ChooseTargets(options) => {
+                let (_, at) = self.breaking.filter(|(id, _)| *id == options.source)?;
+                let legal = options.c10_dice_choosable().iter().copied();
+                let aimed = |target: &Target| target.object().is_some_and(|object| object.id == at);
+                let target = legal.into_iter().find(aimed)?;
+                self.breaking = None;
+                Some(targets::target_answer(options, vec![target]))
+            }
+            _ => None,
+        }
     }
 
     /// The answer the heuristics and the searches find for `decision`.
@@ -628,6 +701,9 @@ impl HeuristicBot {
                 self.played.push(play.clone());
             }
             return Answer::Priority(play);
+        }
+        if pending && let Some(answer) = self.breaks(decision, engine) {
+            return answer;
         }
         if pending
             && let DecisionKind::Priority(options) = &decision.kind

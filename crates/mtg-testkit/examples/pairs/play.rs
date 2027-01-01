@@ -10,6 +10,7 @@ use std::time::Instant;
 
 use mtg_core::ids::PlayerId;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine};
 use mtg_testkit::brain::eval::{Weights, evaluate_with, facing, terms};
 use mtg_testkit::brain::windows::Windows;
@@ -234,6 +235,37 @@ fn race(
     }
 }
 
+/// The table of the game `seed` at a decision, as the seat that decides sees it.
+fn board(engine: &Engine, seed: u64) -> String {
+    let Some(seat) = engine.decision().map(|decision| decision.player) else {
+        return String::new();
+    };
+    let (state, seen) = (engine.state(), Seen::new(engine.state(), seat));
+    let mut text = format!("deal {seed}, turn {}", state.turn().number());
+    let named = |id| seen.card(id).map_or("?", |card| card.name.as_str());
+    for player in state.alive_players() {
+        let life = state.player(player).map_or(0, |p| p.life());
+        let hand = state.zone(Zone::Hand(player));
+        let who = if player == seat { "it" } else { "other" };
+        text += &format!("\n  {who}: {life} life, {} in hand", hand.len());
+        if player == seat {
+            let cards: Vec<&str> = hand.iter().map(|id| named(*id)).collect();
+            text += &format!(" ({})", cards.join(", "));
+        }
+        let bodies = seen.bodies();
+        for body in bodies.iter().filter(|body| body.controller == player) {
+            let tapped = if body.tapped { ", tapped" } else { "" };
+            let name = named(body.id);
+            text += &if body.chars.is_creature() {
+                format!("; {name} {}/{}{tapped}", body.power(), body.toughness())
+            } else {
+                format!("; {name}{tapped}")
+            };
+        }
+    }
+    text
+}
+
 /// Plays the games of `seeds` in `mode` and writes their close decisions to `out`.
 pub fn play(mode: Mode, seeds: Range<u64>, threads: u64, out: &Path, worlds: [usize; 2]) {
     let file = Mutex::new(std::io::BufWriter::new(std::fs::File::create(out).unwrap()));
@@ -311,6 +343,9 @@ pub fn play(mode: Mode, seeds: Range<u64>, threads: u64, out: &Path, worlds: [us
                             race(&spot, &mut answers, &[0, at], more, key, fresh, |p| {
                                 &mut p.fresh
                             });
+                        }
+                        if std::env::var("SHOW").is_ok() && spot.sort == Sort::Attack {
+                            println!("{}", board(&spot.engine, seed));
                         }
                         let row = Row {
                             mode: name.into(),

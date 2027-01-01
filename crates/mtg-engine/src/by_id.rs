@@ -189,6 +189,7 @@ impl<T> ById<T> {
     }
 
     /// The value of `id`.
+    #[inline]
     pub(crate) fn get(&self, id: ObjectId) -> Option<&Arc<T>> {
         match &self.places {
             Some(places) => self.values.get(places.get(id)?),

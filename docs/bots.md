@@ -167,7 +167,7 @@ Every search deals the unseen cards of each player anew from their real hand and
 
 **The seat's own.** With a combo whole and paid for, the seat looks for the plays that win in redealt worlds: its cards in some order, or a few turns of the pieces (casts, abilities, the tapping of what makes mana) after which it has more of something and can do the same again. It goes round until the opponents are dead, or up to 100 times for mana, creatures, cards or life, the engine's shortcut running the rounds where it offers one ([Loops](#loops)). While it goes off its effects aim at its own pieces and it names a card its library does not hold. With 12 mana floating it looks for what to spend it on: a play that wins, a permanent whose ability then kills over and over (Walking Ballista), else the play that hurts most or finds the most cards. The look is bounded by its work, not by the clock: 120 simulations to find a round, three looks in vain a turn and five a game with the same pieces, and fewer rounds where each takes longer than the last.
 
-`combo_drill <level> [combos] [seats] [W|E|all]` lays the most played combos before a bot, on the table or with `HELD=1` in hand, and lists those it does not win with. Where no round on an empty stack is found, the seat looks for one in which a play answers its own spell or ability, and holds priority for it; a combo that adds combats is played out by attacks ([Combos that need a reply, and combats](#combos-that-need-a-reply-and-combats)). The drill's table has one creature for a combo that wants something more, no artifacts or hands of the opponents, and a library of lands, so a combo that only draws wins nothing there.
+`combo_drill <level> [combos] [seats] [W|E|all]` lays the most played combos before a bot, on the table or with `HELD=1` in hand, and lists those it does not win with. Where no round on an empty stack is found, the seat looks for one in which a play answers its own spell or ability, and holds priority for it; a combo that adds combats is played out by attacks ([Combos that need a reply, and combats](#combos-that-need-a-reply-and-combats)). The drill's table has one creature for a combo that wants something more, no artifacts or hands of the opponents, and a library of lands with Thassa's Oracle and Walking Ballista in it (`BARE=1` leaves them out).
 
 The square of the chance to have one whole soon is the player's peril: a dozen faint chances of a lone card say nothing of who wins. What hangs on a card is the peril it takes along. Each use is a rule that can be left out alone; the knob `Knobs::combos` puts them in play (1 all, 2 those on the combos of others, 3 the seat's own; [Known combos](#known-combos)):
 
@@ -603,13 +603,79 @@ What stands against the pilot as it wins (`ROOM=1`, the share of its 518 and 525
 - Somebody holds an answer in 64% of the pilot's wins, but one that fits lies in hand in about 25%: this is all a better choice can win.
 - The rule halves the wins in which the seat has tapped out with an answer that fits. Few of these games turn: the answer stops one piece, and the pilot wins with another or by its creatures.
 
+The same table for what stops a piece alone (a counterspell for the spell, removal that takes the permanent), Normal without the rules, its 124 losses among 200 deals of `combo_pilot` from 2310000:
+
+| In the turn the pilot wins | Share |
+| --- | --- |
+| No answer in any hand | 41.1% |
+| Mana spent: it meets no piece, it meets one | 14.5%, 10.5% |
+| Mana open, nothing to aim at | 12.9% |
+| Castable at nothing that matters | 10.5% |
+| Castable at a piece, and let pass | 8.1% |
+| One cast in reply | 2.4% |
+| An answer spent on another card in the last three turns | 12.9% |
+| An ability on the table that fits, and let pass | 1.6% |
+
+What is let pass is mostly a loop: Exquisite Blood with Starscape Cleric drains one life a trigger, no look at the next plays shows what that comes to, and the seat holds Long Road Home through 38 triggers.
+
+Rule 145 (on trial, `with=145`; `stops::last_chance`): when an opponent has a combo whole and a card of it is on top of the stack, the seat casts what breaks it: a counterspell at that spell, removal at the piece that the combo hangs on, and that in reply to the ability, not before. The bar, set before the first game, for `normal*1:with=145` against `normal*1`; no match is made longer:
+
+1. `combo_pilot`, duels, 800 deals from 2304000: the bots win more games against the pilot, with the 95% interval of the paired gain whole above zero.
+2. `bot_tournament` mode `duels`, 200 deals from 2306000, and mode `combos` with `DUEL=1`, 100 deals from 2307000: the middle is at least 49% in each.
+3. The mean answer takes at most 3% longer in the duels.
+
+It misses the bar and stays off:
+
+| Match | Deals | Result | Mean answer |
+| --- | --- | --- | --- |
+| `combo_pilot`, duels | 800 | the pilot wins 65.2% either way, +0.0 ± 0.3 points | 3.6 ms against 4.2 |
+| `duels` | 200 | 50.0 ± 0.0% | 2.60 ms against 2.57 |
+| `combos`, `DUEL=1` | 100 | 50.0 ± 0.0% | 3.52 ms against 3.51 |
+
+- It changes the course of 10 of the 800 pilot games and the winner of two, one each way. A loop that the seat watches with the right answer in hand is rare: much of what the table calls let pass is a tutor, or a piece while no combo is whole.
+- An answer is missing, or its mana, in two losses of three. What could be won is in the deck and in the mana kept open, and keeping it open (rule 126) wins no more games either.
+
 #### Combos that need a reply, and combats
 
 Rule 127: where no round of plays on an empty stack wins, the seat looks for one that answers its own spell or ability (`brain/combo/rounds.rs`): Dualcaster Mage above Twinflame, Basalt Monolith tapped again before its untap ability resolves. A table asks no seat with its own object on top of the stack, so the brain holds priority for as long as its next play is such a reply (`SeatBrain::holds_priority`; at a live table the bot turns Full Control on and off again). A cost or an effect its combo offers is taken as in the simulation that found it. Rule 128: a combo that adds combats is played by one simple way, everything attacks and the pieces are used, when a simulation of that way wins this turn (`brain/combo/assault.rs`). Both belong to the seat's own half (`combos=3`).
 
-`combo_drill`, Normal, the 240 most played combos: 78 end in a win with both rules, 66 without them.
+`combo_drill` with `BARE=1`, Normal, the 240 most played combos: 83 end in a win with both rules, 73 without them.
 
 The bar for the seat's own half is the one above; the match is `normal*1:combos=3` against `normal*1`, `bot_tournament` mode `combos` with `DUEL=1`, 200 deals from 2077000. It is not met, so the half stays off: 47.8 ± 3.0% won, and an answer takes 52% more time (6.7 against 4.4 ms).
+
+#### Combos whose pieces come back
+
+Rule 143 (`combos=3`): the rounds of `brain/combo/rounds.rs` go on where a piece leaves and comes back as a new object, a copy takes its place, a piece is exiled for mana or a spell is bought back. Effects of the combo are aimed at pieces, two triggers at two of them, and at none once there is enough; a cost is paid with the piece that returns. A combo that draws goes on until what wins lies in hand, and rounds that multiply end once there is enough. Rule 144 (on trial, `with=144`): an effect that untaps permanents untaps the seat's own, what makes mana first (Peregrine Drake); without it the seat untaps none.
+
+`combo_drill normal*1:combos=3` against `normal*1:combos=3,without=143`, 2,734 of the about 3,030 combos the cards can build, each to a win for the seat:
+
+| Combos | Number | Won without rule 143 | Won with it |
+| --- | --- | --- | --- |
+| Win by themselves | 582 | 169 | 177 |
+| The same, with something more | 828 | 253 | 253 |
+| Go on without end | 601 | 83 | 204 |
+| The same, with something more | 723 | 118 | 159 |
+| All | 2,734 | 623 | 793 |
+| The 240 most played | 240 | 82 | 104 |
+
+It gains 176 and loses six (Felidar Guardian with Saheeli Rai stops after two rounds). The others are not counted: two thoughts about Astral Dragon with a doubler do not end, and the rest lie after them in the list.
+
+The bar, set before the first game. No match is made longer, and the middle of a match without combos is the share of games won:
+
+1. Rule 143 with the seat's own half, `normal*1:combos=3` against `normal*1`. It goes on when all hold: `bot_tournament` mode `combos` with `DUEL=1`, 200 deals from 2300000, more games won with the whole 95% interval above 50%; `nocombos` with `DUEL=1`, 100 deals from 2301000, the middle at least 49%; the mean answer there at most 3% longer.
+2. Rule 144, `normal*1:with=144` against `normal*1`. It goes on when the middle is at least 49% both in `duels`, 200 deals from 2302000, and in `cpod`, 60 deals from 2303000, and the mean answer is at most 3% longer.
+
+Neither goes on:
+
+| Match | Deals | Won | Mean answer |
+| --- | --- | --- | --- |
+| Rule 143, `combos`, `DUEL=1` | 200 | 49.0 ± 3.4% | 5.6 ms against 3.4 |
+| Rule 143, `nocombos`, `DUEL=1` | 100 | 50.0 ± 0.0% | 4.6 ms against 4.6 |
+| Rule 144, `duels` | 200 | 50.0 ± 0.0% | 1.08 ms against 1.07 |
+| Rule 144, `cpod` | 60 | 49.2 ± 1.6% | 2.53 ms against 2.56 |
+
+- Rule 143 misses it: a bot that can finish these combos wins no more games with the decks that hold them, and thinks longer. It plays where the seat goes for its own combos (`combos=1` or `3`).
+- Rule 144 meets the line above, but that line asks less than the bar for play (The model of who wins), which wants more games won or a pilot that wins fewer. It shows neither and stays on trial; a seat that goes for its own combos untaps with it all the same.
 
 #### Blockers out of the way, and planeswalkers that give to all
 
@@ -751,6 +817,20 @@ How much there is to gain, in duels by Normal's games. "Clearly" is 1.96 standar
 
 The games are made again with `pairs play`: `duel 2220000 285` and `duel 2221000 139` (learning, `QUICK=1`, `16 0` worlds), `duel 2230000 134` and `duel 2232000 149` (judged, the same), `duel 2200100 25`, `duel 2202100 29` and `duel 2204100 15` (`QUICK=1`, `16 24`), `duel 2206000 54` (`DEAR=1 QUICK=1`, `16 24`) and `pod 2212000 17` (`QUICK=all`, `12 24`); then `READS=terms pairs test all 0.1 <learnt,...> <judged>...`.
 
+The five attacks, the seat's answer and the other each played on in 400 fresh worlds instead of 24 (`pairs play duel <deal> 1`, `QUICK=1`, `16 400`; `SHOW=1` prints the table):
+
+| Deal | Table | Normal sends | What it overlooks | Better by |
+| --- | --- | --- | --- | --- |
+| 2200120, turn 6 | 20 life each, a 2/2 against an untapped 2/1, six cards in hand | the 2/2 | The 2/1 trades with it or strikes back past it | 5 points, 21% against 16% |
+| 2202115, turn 5 | 20 life each, a 2/2 flier against a 3/2 | the flier | At home it holds the 3/2 | 7 points, 81% against 74% |
+| 2202126, turn 15 | 15 life against 12, two fliers 2/2 and a 2/1 against two 2/1 and a tapped 3/3 | a flier and the 2/1 | The 2/1 is blocked, and at home it holds a 2/1 | 15 points, 75% against 60% |
+| 2202128, turn 27 | 22 life against 18, five creatures | four of them | Nothing: one fewer wins as often | 1 point, 71% against 70% |
+| 2204112, turn 10 | 8 life against 16, a 2/2 flier, a 1/3 and a 3/3 against a 4/1 trampler, a 2/1 and two 1/1 | the flier and the 1/3 | The 1/3 deals one and holds a 2/1 | 37 points, 61% against 25% |
+
+One cause fits four of them: a small creature goes for a point or two and lies tapped when the creature it would have held back strikes for as much or more. Rule 146 (on trial, `with=146`; `combat::sentries_home`): in a duel such a creature stays home, unless the attack kills. The bar, set before the first game, for `normal*1:with=146` against `normal*1`; no match is made longer: `bot_tournament` mode `duels`, 1,200 deals from 2311000, more games won with the whole 95% interval above 50%; `cpod`, 60 deals from 2313000, the middle at least 49%; the mean answer in each at most 3% longer.
+
+It misses the bar and stays off: the duels give 49.7 ± 0.8%, the pods 49.2 ± 1.6%. Keeping such a creature home is right at these four tables and as often wrong elsewhere.
+
 ### Terms and fights on trial
 
 Rules 130 to 142 are off (`Knobs::sense` 129); `with=<n>` switches one on.
@@ -818,11 +898,11 @@ A game at a table of four that lasts longer than 150 s is slow in its answers, n
 
 | Deal | Turns | Answers | Thought, by rotation | Longest thought |
 | --- | --- | --- | --- | --- |
-| 2141184 | 53, 57 | 2,600, 2,757 | 20 s, 37 s | 0.7 s, 2.2 s |
-| 2142171 | 61, 59 | 3,498, 3,182 | 113 s, 29 s | 5.9 s, 0.9 s |
-| 2142096, second rotation | 65 | 3,337 | 57 s | 3.2 s |
+| 2141184 | 35, 37 | 1,567, 1,679 | 2 s, 3 s | 0.1 s, 0.1 s |
+| 2142171 | 61, 59 | 3,498, 3,182 | 37 s, 16 s | 1.5 s, 0.4 s |
+| 2142096, second rotation | 65 | 3,337 | 31 s | 1.4 s |
 
-The tables hold 50 to 100 permanents, many of them Auras, and a Pearl-Ear, Imperial Advisor. A static ability that gives spells no more than a way to pay does not copy the game for each card in hand ([performance.md](performance.md)); with the copy a single thought there takes up to 9.7 s. What is left is the work of trying each play at such a table.
+The tables hold 50 to 100 permanents, many of them Auras, and a Pearl-Ear, Imperial Advisor. A static ability that gives spells no more than a way to pay does not copy the game for each card in hand ([performance.md](performance.md)); with the copy a single thought there takes up to 9.7 s. The layers try an effect against those alone that touch what it reads ([engine.md](engine.md), Continuous effects); tried against all, a thought takes up to 5.9 s. What is left is the work of trying each play at such a table.
 
 ### Loops at a crowded table
 

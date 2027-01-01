@@ -4,8 +4,9 @@
 use std::sync::{Arc, Mutex};
 
 use mtg_core::ids::{ObjectId, PlayerId};
-use mtg_engine::choose::Target;
+use mtg_engine::choose::{Target, TargetChoice};
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, Engine, GameState};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::combo::stops::piece_met;
@@ -61,6 +62,13 @@ pub struct Turn {
     pub chance: f64,
     /// What was let pass and what could have been cast at it.
     pub passed: Vec<(String, String)>,
+    /// The answers aimed from this turn to the next of the pilot at a card of a combo or one that finds it, and at
+    /// anything else of the pilot's.
+    pub at_piece: u32,
+    /// The others.
+    pub at_other: u32,
+    /// Whether an ability on the table that removes or counters could be used at such a card in reply, and was not.
+    pub ability: bool,
 }
 
 /// The turns of the pilot in a game.
@@ -74,6 +82,8 @@ pub struct Watching {
     pub pilot: PlayerId,
     /// Where it is noted.
     pub room: Room,
+    /// The seed of the deal.
+    pub deal: u64,
 }
 
 /// The name of the card `id` is, or is an ability of.
@@ -82,31 +92,86 @@ fn name(state: &GameState, id: ObjectId) -> String {
     source.map_or_else(String::new, |source| source.whole_card().name.clone())
 }
 
-/// Whether the spell `id`, cast by the player asked now, may be aimed at a card of the pilot that is part of a combo or
-/// finds one.
-fn fits(engine: &Engine, decision: &Decision, id: ObjectId, pilot: PlayerId) -> bool {
+/// Whether the card `id` of the pilot is part of a combo or finds one.
+fn matters(state: &GameState, id: ObjectId) -> bool {
+    let source = state.source_object(id).or_else(|| state.object(id));
+    source.is_some_and(|object| {
+        let card = object.whole_card();
+        piece(card).is_some() || seeks(card)
+    })
+}
+
+/// Whether `play` of the player asked now counters a spell or removes a permanent of the pilot that is part of a combo or
+/// finds one: what is aimed at a player, a graveyard or the library stops none.
+fn fits(engine: &Engine, decision: &Decision, play: PriorityAction, pilot: PlayerId) -> bool {
+    let source = match &play {
+        PriorityAction::CastSpell(id) => *id,
+        PriorityAction::Activate(ability) => ability.object,
+        _ => return false,
+    };
+    let source = engine.state().object(source);
+    let read = source
+        .map(|source| traits(source.whole_card()))
+        .unwrap_or_default();
     let mut cast = engine.clone();
-    let answer = Answer::Priority(PriorityAction::CastSpell(id));
+    let answer = Answer::Priority(play);
     if apply_answer(&mut cast, decision, answer).is_err() {
         return false;
     }
-    let matters = |target: &Target| match target {
-        Target::Object(object) => cast.state().object(object.id).is_some_and(|object| {
-            let card = object.whole_card();
-            object.controller() == pilot && (piece(card).is_some() || seeks(card))
-        }),
-        Target::Player(_) => false,
+    let state = cast.state();
+    let matters = |target: &Target| {
+        let object = target.object().and_then(|at| state.object(at.id));
+        object.is_some_and(|object| {
+            let reached = if state.zone(Zone::Battlefield).contains(&object.id()) {
+                read.removal
+            } else {
+                read.counter && state.stack().contains(&object.id())
+            };
+            reached && object.controller() == pilot && matters(state, object.id())
+        })
     };
     match cast.decision().map(|asked| &asked.kind) {
         Some(DecisionKind::ChooseTargets(options)) => {
             options.c10_dice_choosable().iter().any(matters)
         }
-        // A wipe, or modes and costs are asked first.
-        _ => true,
+        // Modes and costs are asked first.
+        Some(DecisionKind::ChooseMode(_) | DecisionKind::ChooseCosts(_)) => read.counter,
+        _ => false,
     }
 }
 
 impl Watching {
+    /// Notes what the answers of the pilot's opponents are aimed at.
+    fn note_aim(&self, decision: &Decision, answer: &Answer, state: &GameState) {
+        let (
+            DecisionKind::ChooseTargets(options),
+            Answer::ChooseTargets(TargetChoice::Targets(chosen)),
+        ) = (&decision.kind, answer)
+        else {
+            return;
+        };
+        let source = state.source_object(options.source);
+        let source = source.or_else(|| state.object(options.source));
+        let reads = source.is_some_and(|source| decks::read(source.whole_card()).answer);
+        let mut room = self.room.lock().unwrap();
+        let Some(turn) = room
+            .last_mut()
+            .filter(|_| reads && decision.player != self.pilot)
+        else {
+            return;
+        };
+        for target in chosen {
+            let object = target.object().and_then(|at| state.object(at.id));
+            if let Some(object) = object.filter(|object| object.controller() == self.pilot) {
+                if matters(state, object.id()) {
+                    turn.at_piece += 1;
+                } else {
+                    turn.at_other += 1;
+                }
+            }
+        }
+    }
+
     fn begin(&self, engine: &Engine) -> Turn {
         let state = engine.state();
         let mut turn = Turn {
@@ -155,6 +220,9 @@ impl Watching {
 impl SeatBrain for Watching {
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
         let answer = self.inner.choose(decision, table);
+        if let Some(engine) = table {
+            self.note_aim(decision, &answer, engine.state());
+        }
         let Some(engine) = table.filter(|engine| !engine.announcing()) else {
             return answer;
         };
@@ -183,9 +251,26 @@ impl SeatBrain for Watching {
         let seen = Seen::new(state, decision.player);
         let answers = |id: &&ObjectId| seen.card(**id).is_some_and(|card| decks::read(card).answer);
         let castable: Vec<&ObjectId> = options.castable.iter().filter(answers).collect();
-        let aimed = castable
-            .iter()
-            .find(|id| fits(engine, decision, ***id, self.pilot));
+        let aimed = castable.iter().find(|id| {
+            fits(
+                engine,
+                decision,
+                PriorityAction::CastSpell(***id),
+                self.pilot,
+            )
+        });
+        let used = matches!(&answer, Answer::Priority(PriorityAction::Activate(_)));
+        turn.ability |= !used
+            && options.abilities.iter().any(|ability| {
+                let card = seen.card(ability.object).map(traits).unwrap_or_default();
+                (card.counter || card.removal)
+                    && fits(
+                        engine,
+                        decision,
+                        PriorityAction::Activate(*ability),
+                        self.pilot,
+                    )
+            });
         if let Some(could) = aimed.or(castable.first()) {
             let cast =
                 matches!(&answer, Answer::Priority(PriorityAction::CastSpell(id)) if answers(&id));
@@ -195,7 +280,13 @@ impl SeatBrain for Watching {
                 None => Stood::Unfit,
             });
             if !cast && aimed.is_some() {
-                turn.passed.push((name(state, *top), name(state, **could)));
+                let said = format!(
+                    "deal {} turn {}: {}",
+                    self.deal,
+                    turn.number,
+                    name(state, *top)
+                );
+                turn.passed.push((said, name(state, **could)));
             }
         }
         answer
@@ -223,6 +314,34 @@ pub fn tell(games: &[Vec<Turn>]) {
         println!(
             "{words:38} {last:5.1}% in the turn it won, {near:5.1}% at best in the last three"
         );
+    }
+    let (piece, other) = games.iter().flatten().fold((0, 0), |(piece, other), turn| {
+        (piece + turn.at_piece, other + turn.at_other)
+    });
+    println!("answers aimed at a piece or what finds one {piece}, at anything else {other}");
+    let share = |holds: &dyn Fn(&Vec<Turn>) -> bool| {
+        100.0 * games.iter().filter(|game| holds(game)).count() as f64 / all
+    };
+    println!(
+        "{:.1}% with an answer spent on something else in the last three turns",
+        share(&|game| game
+            .iter()
+            .rev()
+            .take(1 + BEFORE)
+            .any(|turn| turn.at_other > 0))
+    );
+    println!(
+        "{:.1}% with an ability on the table that fits, let pass",
+        share(&|game| game.last().is_some_and(|turn| turn.ability))
+    );
+    if std::env::var("PASSED").is_ok() {
+        for (top, could) in games
+            .iter()
+            .filter_map(|game| game.last())
+            .flat_map(|t| &t.passed)
+        {
+            println!("  passed: {top} <- {could}");
+        }
     }
     let mean = |of: &dyn Fn(&Turn) -> f64, back: usize| {
         let turns = games.iter().filter_map(|game| game.iter().rev().nth(back));

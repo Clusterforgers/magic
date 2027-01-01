@@ -116,9 +116,62 @@ pub fn kinds(seen: &Seen<'_>, options: &OptionOptions) -> Vec<usize> {
     found
 }
 
+/// The card types a cost reduction or a bonus may name.
+const TYPES: [CardType; 6] = [
+    CardType::Artifact,
+    CardType::Creature,
+    CardType::Enchantment,
+    CardType::Instant,
+    CardType::Planeswalker,
+    CardType::Sorcery,
+];
+
+/// The card type most of the seat's own cards have that are no lands, when a permanent of its own asks for one as it
+/// enters (Cloud Key); the pieces of a combo under way count before all others.
+pub fn own_type(seen: &Seen<'_>, options: &OptionOptions) -> Option<usize> {
+    if !follows(Rule::Circles) {
+        return None;
+    }
+    let source = seen.state().source_object(options.source)?;
+    if source.controller() != seen.seat() {
+        return None;
+    }
+    let cards = own_cards(seen);
+    let cards: Vec<_> = cards
+        .into_iter()
+        .filter(|id| *id != options.source)
+        .filter_map(|id| seen.chars(id).map(|chars| (id, chars)))
+        .filter(|(_, chars)| !chars.types.contains(CardType::Land))
+        .collect();
+    let shared = |name: &str| {
+        let of = cards.iter().filter(|(_, chars)| {
+            let mut types = TYPES.into_iter().filter(|kind| chars.types.contains(*kind));
+            types.any(|kind| format!("{kind:?}") == name)
+        });
+        of.map(|(id, _)| {
+            if super::combo::going::takes_part(seen, *id) {
+                100
+            } else {
+                1
+            }
+        })
+        .sum::<usize>()
+    };
+    let offered = options.options.iter().enumerate();
+    let counted = offered.filter_map(|(at, option)| match option {
+        ChoiceOption::Label(name) => Some((shared(name), std::cmp::Reverse(at))),
+        _ => None,
+    });
+    let best = counted.max().filter(|(shared, _)| *shared > 0);
+    best.map(|(_, std::cmp::Reverse(at))| at)
+}
+
 /// The colour most of the seat's own cards have, when a permanent of its own asks for one and no protection is at
 /// stake: a mana source, a cost reduction, a pump for a colour.
 pub fn own_color(seen: &Seen<'_>, options: &OptionOptions) -> Option<usize> {
+    if let Some(at) = super::combo::going::color(seen, options) {
+        return Some(at);
+    }
     if !follows(Rule::Naming) {
         return None;
     }

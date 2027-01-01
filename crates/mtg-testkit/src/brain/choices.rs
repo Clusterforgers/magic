@@ -378,7 +378,9 @@ const DOOMED: f64 = 0.05;
 /// hand least useful first (a discard), anything else most valuable first; as many as the least count asks, or as
 /// many as allowed when they are not the seat's own.
 pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
-    let known = questions::gained(seen, options)
+    let known = super::combo::going::taken(seen, options)
+        .or_else(|| questions::untapped(seen, options))
+        .or_else(|| questions::gained(seen, options))
         .or_else(|| split_evenly(seen, options))
         .or_else(|| from_library(seen, options))
         .or_else(|| proliferated(seen, options));
@@ -549,6 +551,7 @@ pub fn quick_choice(engine: &Engine, decision: &Decision, random: &mut RandomBot
         DecisionKind::ChooseOption(options) => super::naming::kinds(&seen, options)
             .first()
             .copied()
+            .or_else(|| super::naming::own_type(&seen, options))
             .or_else(|| tap_or_untap(&seen, &options.options))
             .or_else(|| super::naming::own_color(&seen, options))
             .or_else(|| threatening_color(&seen, &options.options))
@@ -1069,6 +1072,15 @@ pub(super) fn looked(engine: &Engine, decision: &Decision) -> Vec<Answer> {
     let mut answers = match &decision.kind {
         _ if !follows(Rule::Looks) => Vec::new(),
         DecisionKind::ChooseMode(options) => mode_sets(engine, decision, options),
+        // A piece pays for what its combo needs (buyback) before the mana it makes is there.
+        DecisionKind::ChooseCosts(options)
+            if super::combo::going::piece_asks(
+                &Seen::new(engine.state(), decision.player),
+                options.source,
+            ) =>
+        {
+            Vec::new()
+        }
         DecisionKind::ChooseCosts(options) => {
             questions::cost_sets(&Seen::new(engine.state(), decision.player), options)
         }

@@ -271,6 +271,7 @@ fn main() {
                                     inner,
                                     pilot: PlayerId::from_index(pilot),
                                     room: Arc::clone(&noted),
+                                    deal: seed,
                                 }) as Box<dyn SeatBrain>
                             };
                             brains = brains.into_iter().map(watch).collect();
