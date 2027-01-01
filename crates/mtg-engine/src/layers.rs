@@ -1922,6 +1922,7 @@ fn run_layers(
     registered: &[&ContinuousEffect],
     elsewhere: &[StaticElsewhere],
 ) -> Layers {
+    mtg_core::halt::spend_on(held.len());
     let mut pass = Pass {
         state,
         held,
@@ -1975,6 +1976,8 @@ impl<'a> Pass<'a> {
         let mut free = Self::independent(&waiting);
         while !waiting.is_empty() {
             mtg_core::halt::check();
+            // Each effect looks at every object for those it affects.
+            mtg_core::halt::spend_on(self.held.len() / 8);
             let at = if free { 0 } else { self.next(&waiting) };
             let chosen = waiting.remove(at);
             if self.apply(&chosen) {

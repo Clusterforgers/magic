@@ -10,6 +10,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use mtg_core::halt;
 use mtg_engine::Decision;
 use mtg_engine::decision::DecisionKind;
 
@@ -25,6 +26,8 @@ pub const DECISION_CAP: Duration = Duration::from_millis(4_500);
 #[derive(Debug, Clone, Default)]
 pub struct Stop {
     at: Option<Instant>,
+    /// The count of [`halt::spent`] it comes at.
+    spent: Option<u64>,
     cancel: Option<Arc<AtomicBool>>,
 }
 
@@ -33,7 +36,15 @@ impl Stop {
     pub fn at(at: Instant) -> Stop {
         Stop {
             at: Some(at),
-            cancel: None,
+            ..Stop::default()
+        }
+    }
+
+    /// A stop once [`halt::spent`] has reached `spent`: the same place in every run of a brain without a clock.
+    pub fn after(spent: u64) -> Stop {
+        Stop {
+            spent: Some(spent),
+            ..Stop::default()
         }
     }
 
@@ -49,6 +60,7 @@ impl Stop {
         self.cancel
             .as_ref()
             .is_some_and(|cancel| cancel.load(Ordering::Relaxed))
+            || self.spent.is_some_and(|most| halt::spent() >= most)
             || self.at.is_some_and(|at| Instant::now() >= at)
     }
 
@@ -58,12 +70,18 @@ impl Stop {
             return self;
         };
         Stop {
-            at: match (self.at, outer.at) {
-                (Some(a), Some(b)) => Some(a.min(b)),
-                (a, b) => a.or(b),
-            },
+            at: earlier(self.at, outer.at),
+            spent: earlier(self.spent, outer.spent),
             cancel: self.cancel.or_else(|| outer.cancel.clone()),
         }
+    }
+}
+
+/// The earlier of two limits, either of which may not be set.
+fn earlier<T: Ord>(a: Option<T>, b: Option<T>) -> Option<T> {
+    match (a, b) {
+        (Some(a), Some(b)) => Some(a.min(b)),
+        (a, b) => a.or(b),
     }
 }
 
@@ -190,6 +208,28 @@ pub fn lethal_in_reach(seen: &Seen<'_>) -> bool {
 pub fn cap(started: Instant) -> Instant {
     started + DECISION_CAP.saturating_sub(SLACK)
 }
+
+/// The permanents from which a battlefield is a throng: nothing much is learnt there in any time a table would wait.
+pub const THRONG: usize = 1_000;
+
+/// The longest a decision over a throng may take.
+pub const THRONG_CAP: Duration = Duration::from_millis(1_500);
+
+/// [`cap`] on a battlefield of `permanents`: sooner over a [`THRONG`], where a turn asks as much as at any table.
+pub fn cap_on(started: Instant, permanents: usize) -> Instant {
+    if permanents < THRONG {
+        return cap(started);
+    }
+    started + THRONG_CAP.saturating_sub(SLACK)
+}
+
+/// The work ([`halt::spent`]) one decision of a brain without a clock may take. No decision at a table people reach by hand
+/// comes near it; among thousands of permanents it ends after a few seconds, at the same place every time.
+pub const WORK: u64 = 20_000_000;
+
+/// The work one simulation of a search may take: one that takes more tells nothing, and the plays beside it are still
+/// judged.
+pub const SIMULATION_WORK: u64 = WORK / 16;
 
 /// The search budget of one decision.
 #[derive(Debug, Clone, Copy, PartialEq)]

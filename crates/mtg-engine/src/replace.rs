@@ -3098,6 +3098,8 @@ impl Pass<'_> {
     /// Asks `player` which effect of `pool` applies first to the slot `at`.
     fn which_first(&mut self, at: usize, player: PlayerId, pool: &[&Candidate]) -> Decision {
         self.ask_about(at..at + 1);
+        let read = crate::priority::is_read();
+        let written = |words: &dyn Fn() -> String| if read { words() } else { String::new() };
         Decision {
             player,
             kind: DecisionKind::ChooseReplacement(ReplacementOptions {
@@ -3107,11 +3109,11 @@ impl Pass<'_> {
                         source: c.object.id,
                         ability: c.origin.ability_index(),
                         shield: c.origin.shield(),
-                        text: self.words(c),
+                        text: written(&|| self.words(c)),
                         result: String::new(),
                     })
                     .collect(),
-                text: self.describe(&self.slots[at].item),
+                text: written(&|| self.describe(&self.slots[at].item)),
             }),
         }
     }
@@ -4000,6 +4002,9 @@ impl Pass<'_> {
                 crate::bound::at_once(self.slots.len().saturating_add(size(more(1))))?;
             }
             Item::One(_) => {}
+        }
+        if let Item::Tokens(run) = &self.slots[at].item {
+            mtg_core::halt::spend_on(run.len());
         }
         let item = self.slots[at].item.clone();
         let mut twins: Vec<(ObjectId, ObjectId)> = Vec::new();

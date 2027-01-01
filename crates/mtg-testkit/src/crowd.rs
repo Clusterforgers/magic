@@ -197,6 +197,82 @@ pub fn mixed(seed: u64, count: usize) -> Result<GameSetup, ScenarioError> {
     scenario.setup()
 }
 
+/// Tables of thousands of permanents for a bot to think at: what one of its plays asks of the engine there takes far longer
+/// than its clock (`docs/performance.md`, Thoughts in a crowd).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Throng {
+    /// Tokens of every seat beside token doublers, and an Astral Dragon in hand that copies one of them.
+    Doubled,
+    /// Creatures of every kind of trigger and static ability, and devices that make, hurt or remove them.
+    Mixed,
+    /// Tokens alike under an anthem on both sides, some spells in hand.
+    Alike,
+    /// Creatures that count each other, under several Coats of Arms.
+    Counted,
+}
+
+impl Throng {
+    /// Every table.
+    pub const ALL: [Throng; 4] = [
+        Throng::Doubled,
+        Throng::Mixed,
+        Throng::Alike,
+        Throng::Counted,
+    ];
+
+    /// The name on a command line.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Throng::Doubled => "doubled",
+            Throng::Mixed => "mixed",
+            Throng::Alike => "alike",
+            Throng::Counted => "counted",
+        }
+    }
+
+    /// The table with about `count` permanents in all.
+    pub fn setup(self, count: usize) -> Result<GameSetup, ScenarioError> {
+        let each = count / SEATS;
+        let lands = || -> Result<Vec<_>, ScenarioError> {
+            let names = ["Plains", "Island", "Swamp", "Mountain", "Forest"];
+            let cycle = names.iter().cycle().take(20);
+            cycle.map(|name| Ok(ready(card(name)?))).collect()
+        };
+        let (own, hand): (&[&str], &[&str]) = match self {
+            Throng::Mixed => return mixed(7, each.saturating_sub(3)),
+            Throng::Doubled => (
+                &["Doubling Season", "Doubling Season", "Parallel Lives"],
+                &["Astral Dragon", "Rite of Replication", "Lightning Bolt"],
+            ),
+            Throng::Alike => (
+                &["Glorious Anthem"],
+                &["Overrun", "Wrath of God", "Lightning Bolt", "Clone"],
+            ),
+            Throng::Counted => (
+                &["Coat of Arms", "Coat of Arms", "Glorious Anthem"],
+                &["Overrun", "Wrath of God", "Murder"],
+            ),
+        };
+        let mut scenario = Scenario::new(SEATS).seed(7).at(9, 0, Step::Main1);
+        for seat in 0..SEATS {
+            let mut laid = lands()?;
+            for name in own {
+                laid.push(ready(card(name)?));
+            }
+            let token = ready(Crowd::Attack.token()?);
+            let left = each.saturating_sub(laid.len());
+            laid.extend(std::iter::repeat_n(token, left));
+            let hand: Result<Vec<_>, _> = hand.iter().map(|name| card(name)).collect();
+            scenario = scenario
+                .life(seat, 40)
+                .library(seat, vec![free_creature("Card", 1, 1); 30])
+                .hand(seat, hand?)
+                .battlefield(seat, laid);
+        }
+        scenario.setup()
+    }
+}
+
 /// Each token's own trigger: its controller gains a life as combat begins.
 const TRIGGER: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"BeginCombat","whose":"You"}},"effects":[{"GainLife":{"who":"You","amount":1}}]}}"#;
 

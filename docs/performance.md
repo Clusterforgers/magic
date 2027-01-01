@@ -8,7 +8,7 @@ How load time, table speed, bot load, payments, the checker's judging and the me
 | Why is a deck list or a precon page slow? | [Deck lists](#deck-lists), [Precon views](#precon-views) |
 | Why is a move slow at the server? What does `slow move` in the log say? | [Profile](#profile), Server; [Move views](#move-views), [Questions](#questions), [Game work](#game-work), [Game writes](#game-writes) |
 | What does an engine answer cost, and what must a change to the engine keep? | [Bot games](#bot-games), [Playouts](#playouts), [Bot thought](#bot-thought) |
-| What about huge boards? | [Paying on a crowded board](#paying-on-a-crowded-board), [Crowds](#crowds), [Crowded boards](#crowded-boards) |
+| What about huge boards? | [Paying on a crowded board](#paying-on-a-crowded-board), [Crowds](#crowds), [Thoughts in a crowd](#thoughts-in-a-crowd), [Crowded boards](#crowded-boards) |
 | How much do bots take from the server? | [Bot load](#bot-load) |
 | Why is judging cards slow? | [Judging](#judging), [Cards to read](#cards-to-read) |
 | How much memory do the card jobs hold? | [Card memory](#card-memory) |
@@ -235,6 +235,30 @@ The game keeps about 1.1 kB for each event of its log.
 - Rules: an event asks only the watchers that can hear it (`triggers/heard.rs`); equal triggers are found equal by what they share and not compared one by one (`triggers/alike.rs`); the objects on the stack and the permanents of a loop's point are read as runs of equal ones (`loops/shape.rs`); a patch of the layers moves what was kept (`layers.rs`, `Kept::take_before`); a copy of the engine shares the log (`engine/log.rs`). An attacker is found by its id (`CombatState::attacker`), and the next triggers stand at the front of the queue. What is left is one pass over the board an answer, mostly the offers of the player with priority.
 - Limits: what one effect and one answer may do is bounded ([engine.md](engine.md), Bounds), and so is the log of a game ([server.md](server.md), Game work).
 - Bound: `tests/cost/main.rs` holds what a trigger allocates for each permanent more and `layers/changed.rs` what a death copies, by counts; `tests/walks/crowds.rs` plays random games over mixed crowds in a debug build, which compares everything kept with a fresh one.
+
+## Thoughts in a crowd
+
+How long a bot thinks among thousands of permanents, where a single answer of the engine takes longer than its clock ([bots.md](bots.md), Clock).
+
+- Method: the `mtg-testkit` example `crowd_thought <level> <table|all> [permanents] [answers]` lays the tables of `crowd::Throng` (token doublers with an Astral Dragon in hand, a mixed crowd, tokens alike under an anthem, creatures under Coats of Arms) for three seats and prints the longest thought by kind of question, in processor time.
+- The longest thought on the live clock, in seconds; "before" stops between the steps of a search alone:
+
+| Table | Normal before, 1,500 | Normal, 1,500 | Hard, 1,500 | Normal, 18,000 | Very Hard, 18,000 |
+| --- | --- | --- | --- | --- | --- |
+| `doubled` | 1.8 | 0.3 | 1.0 | 0.3 | 0.9 |
+| `mixed` | 7.8 | 0.6 | 1.2 | 1.1 | 1.0 |
+| `alike` | 2.6 | 0.3 | 1.2 | 0.5 | 1.0 |
+| `counted` | 2.5 | 0.8 | 1.2 | 0.7 | 1.1 |
+
+Before, Hard at 18,000 permanents does not end a thought in 50 s.
+
+- Cause: the clock was read once for so many events, steps or passes, whatever each of them walked over. Between two readings lay whole passes over the board, the pairs of every attacker with every blocker, a worth worked out again for each pair, and the words that tell a person what each order of replacement effects comes to, worked out by making the tokens up to forty times over.
+- Rules:
+  - A walk says how long it is (`halt::spend_on`), and the flags and the clock are read each 64 units of work, about eight events. Outside a work that can be given up nothing is counted.
+  - A thought without a clock ends after so much work, so the same seed gives the same game (`clock::WORK`).
+  - A playout is asked its questions without words (`priority::as_playout`), and a person's question of replacement effects leaves out what each choice comes to where working that out takes too long (`replace_results::MOST_WORK`).
+  - Above 250,000 pairs of attackers and blockers the sure damage takes each blocker to stop the hardest hitter.
+- Bound: `tests/game/brain_throng.rs` lays 19,800 permanents, where a battlefield holds 20,000, and holds that each level ends its thoughts below the server's deadline, and that a thought without a clock gives the same answers twice.
 
 ## Crowded boards
 

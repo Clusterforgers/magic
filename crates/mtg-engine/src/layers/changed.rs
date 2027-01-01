@@ -25,6 +25,8 @@ const OWN_GRAVES: &str = r#"{"Static":{"affected":"This","mods":[{"AddType":"Cre
 const OWN_LIFE: &str = r#"{"Static":{"affected":"This","mods":[{"AddType":"Creature"},{"SetPT":{"power":{"Life":"You"},"toughness":1}}]}}"#;
 const OWN_COUNT: &str = r#"{"Static":{"affected":"This","mods":[{"AddType":"Creature"},{"SetPT":{"power":{"Count":[{"Type":"Creature"}]},"toughness":1}}]}}"#;
 const COUNTS: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Count":[{"Type":"Creature"}]},"toughness":0}}]}}"#;
+/// The size of one creature is how many enchantments there are, as an Aura on it may say.
+const WORN: &str = r#"{"Static":{"affected":{"Each":[{"Named":"Fox"}]},"mods":[{"ModifyPT":{"power":{"Count":[{"Type":"Enchantment"},{"ControlledBy":"You"}]},"toughness":{"Times":{"of":{"Count":[{"Type":"Enchantment"}]},"by":2}}}}]}}"#;
 const GRAVES: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Count":[{"In":"Graveyard"}]},"toughness":0}}]}}"#;
 const LIFE: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Life":"You"},"toughness":0}}]}}"#;
 
@@ -35,6 +37,7 @@ enum Happens {
     Bounced,
     Token,
     TokenThatReachesOthers,
+    Enchants,
     Counter,
     KeywordCounter,
     Effect,
@@ -45,15 +48,16 @@ enum Happens {
 }
 
 use Happens::{
-    Bounced, Counter, Dies, Effect, EffectEnds, KeywordCounter, LifeGained, LifeLost, SourceLeaves,
-    Token, TokenThatReachesOthers,
+    Bounced, Counter, Dies, Effect, EffectEnds, Enchants, KeywordCounter, LifeGained, LifeLost,
+    SourceLeaves, Token, TokenThatReachesOthers,
 };
 
-const ALL: [Happens; 11] = [
+const ALL: [Happens; 12] = [
     Dies,
     Bounced,
     Token,
     TokenThatReachesOthers,
+    Enchants,
     Counter,
     KeywordCounter,
     Effect,
@@ -148,6 +152,10 @@ fn event(game: &GameState, happens: Happens) -> Event {
             game,
             (*creature("Lord", 1, 1)).clone().with_rules(rules(ANTHEM)),
         ),
+        Enchants => token(
+            game,
+            CardDefinition::new("Shrine").with_type(CardType::Enchantment),
+        ),
         Counter => counter(game, "Bear", "+1/+1"),
         KeywordCounter => counter(game, "Bear", "flying"),
         Effect => effect(game, 1),
@@ -191,9 +199,10 @@ fn made_anew(game: &GameState, after: &dyn fmt::Debug) -> bool {
 #[case::of_itself(OF_ITSELF, &[TokenThatReachesOthers])]
 #[case::graveyards_for_itself(OWN_GRAVES, &[TokenThatReachesOthers])]
 #[case::a_life_total_for_itself(OWN_LIFE, &[TokenThatReachesOthers])]
-#[case::a_count_of_creatures_for_itself(OWN_COUNT, &[Dies, Bounced, Token, TokenThatReachesOthers, Counter, KeywordCounter, Effect, EffectEnds, SourceLeaves])]
+#[case::a_count_of_creatures_for_itself(OWN_COUNT, &[Dies, Bounced, Token, TokenThatReachesOthers])]
+#[case::a_count_of_enchantments_for_one(WORN, &[TokenThatReachesOthers, Enchants, Effect, EffectEnds, SourceLeaves])]
 #[case::a_count_of_creatures(COUNTS, &[Dies, Bounced, Token, TokenThatReachesOthers, Counter, KeywordCounter, Effect, EffectEnds, SourceLeaves])]
-#[case::a_count_of_graveyards(GRAVES, &[Dies, Bounced, Token, TokenThatReachesOthers, SourceLeaves])]
+#[case::a_count_of_graveyards(GRAVES, &[Dies, Bounced, Token, TokenThatReachesOthers, Enchants, SourceLeaves])]
 #[case::a_life_total(LIFE, &[TokenThatReachesOthers, LifeLost, LifeGained, SourceLeaves])]
 #[case::no_static(r#"{"Keyword":"Vigilance"}"#, &[TokenThatReachesOthers])]
 fn only_what_an_effect_reads_across_permanents_is_worked_out_again(
@@ -213,14 +222,60 @@ fn only_what_an_effect_reads_across_permanents_is_worked_out_again(
     }
 }
 
+/// An effect for as long as one permanent has a counter reads that permanent alone: no event works out the others again, and
+/// it ends with the last counter.
+#[rstest]
+#[case::a_size(Modification::ModifyPowerToughness { power: 2, toughness: 2 })]
+#[case::no_attack(Modification::CantAttackYou { you: ME, attacked: mtg_cards::modify::Attacked::Both })]
+fn an_effect_that_lasts_with_a_counter_follows_its_permanent(#[case] modification: Modification) {
+    let mut game = table(ANTHEM);
+    let owl = named(&game, "Owl");
+    let vow = CounterKind::Other("vow".to_owned());
+    let lasting = Event::EffectCreated {
+        effect: Box::new(ContinuousEffect::new(
+            EffectId(8),
+            Selector::Objects(vec![owl]),
+            modification,
+            Duration::WhileHasCounter(Box::new(vow.clone())),
+            9,
+        )),
+    };
+    let vows = |delta| {
+        Event::CountersChanged(CountersChanged {
+            on: Target::Object(owl),
+            counter: vow.clone(),
+            delta,
+        })
+    };
+    everything(&game);
+    let others = [Counter, Dies, LifeLost, Token].map(|happens| event(&game, happens));
+    let held = |game: &GameState| {
+        let changed = game.layers().get(owl.id).map(|held| held.applied.len());
+        changed.unwrap_or_default()
+    };
+    let before = held(&game);
+    apply_event(&mut game, &vows(1)).unwrap();
+    apply_event(&mut game, &lasting).unwrap();
+    assert!(!made_anew(&game, &"the effect begins"));
+    assert_eq!(held(&game), before + 1);
+    for happens in others {
+        apply_event(&mut game, &happens).unwrap();
+        assert!(!made_anew(&game, &happens));
+    }
+    assert_eq!(held(&game), before + 1);
+    apply_event(&mut game, &vows(-1)).unwrap();
+    assert!(!made_anew(&game, &"the counter goes"));
+    assert_eq!(held(&game), before);
+}
+
 /// Every pair of events with no reading between them, then a third after a reading.
 #[rstest]
 fn events_between_two_readings_add_up(
     #[values(
-        ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, COUNTS, GRAVES, LIFE
+        ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, WORN, COUNTS, GRAVES, LIFE
     )]
     ability: &str,
-    #[values(Dies, Token, Counter, Effect, EffectEnds, LifeLost)] first: Happens,
+    #[values(Dies, Token, Enchants, Counter, Effect, EffectEnds, LifeLost)] first: Happens,
     #[values(Bounced, KeywordCounter, TokenThatReachesOthers, SourceLeaves)] second: Happens,
 ) {
     let mut game = table(ability);
@@ -241,7 +296,7 @@ fn events_between_two_readings_add_up(
 #[rstest]
 fn a_permanent_put_face_down_reads_nothing_afterwards(
     #[values(
-        ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, COUNTS, GRAVES, LIFE
+        ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, WORN, COUNTS, GRAVES, LIFE
     )]
     ability: &str,
     #[values(true, false)] face_down: bool,
@@ -440,7 +495,7 @@ proptest::proptest! {
         which in 0usize..8,
         made in proptest::collection::vec((0u8..3, proptest::bool::ANY, proptest::bool::ANY), 1..12),
     ) {
-        let rules = [ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, COUNTS, GRAVES, LIFE];
+        let rules = [ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, WORN, COUNTS, GRAVES, LIFE];
         let mut game = table(rules[which]);
         let attack = Event::AttackersDeclared {
             player: ME,

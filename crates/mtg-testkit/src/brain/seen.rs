@@ -283,6 +283,8 @@ impl<'a> Seen<'a> {
 
     /// The object `id` when the seat may identify it.
     fn object(&self, id: ObjectId) -> Option<&'a GameObject> {
+        // Every walk of a brain over the table asks here: one over thousands of permanents ends with its time.
+        mtg_core::halt::spend(1);
         self.visible(id).then(|| self.state.object(id)).flatten()
     }
 

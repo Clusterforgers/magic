@@ -158,6 +158,8 @@ pub struct Engine {
     looping: bool,
     /// Which priority decisions of a playout have their options read ([`Engine::set_reading`]).
     reading: Option<Reading>,
+    /// The permanents past which a playout ends ([`Engine::set_reading`]).
+    crowd: Option<usize>,
 }
 
 impl Engine {
@@ -196,6 +198,7 @@ impl Engine {
             watch: crate::loops::Watch::default(),
             looping: false,
             reading: None,
+            crowd: None,
         };
         engine.advance()?;
         // A loop offer the log ends on is asked again.
@@ -1322,7 +1325,9 @@ impl Engine {
         events: Vec<Event>,
         journal: Vec<(PlayerId, Choice)>,
     ) -> Result<(), EngineError> {
-        match replace::process(&self.state, events, &journal)? {
+        let process = || replace::process(&self.state, events, &journal);
+        let playout = self.reading.is_some();
+        match if playout { crate::priority::as_playout(process) } else { process() }? {
             Processed::Events(events) => {
                 self.held = None;
                 let events = crate::r304b_lost_priority::r304b_passed_on(&self.state, events);
@@ -1335,7 +1340,10 @@ impl Engine {
                 about,
             } => {
                 self.fold_and_log(first)?;
-                if let DecisionKind::ChooseReplacement(options) = &mut decision.kind {
+                // What each choice comes to is for a person to read: a playout is asked without it.
+                if let DecisionKind::ChooseReplacement(options) = &mut decision.kind
+                    && !playout
+                {
                     crate::replace_results::fill(
                         &self.state,
                         (&proposed, &about),
@@ -1531,6 +1539,12 @@ impl Engine {
         let (mut idle, mut resolving) = (0, 0);
         while resolving < MAX_INTERNAL_STEPS {
             mtg_core::halt::check();
+            // The checks between two steps look at every permanent.
+            mtg_core::halt::spend_on(self.state.zone(crate::zones::Zone::Battlefield).len() / 8);
+            if self.outgrown() {
+                self.set_decision(None);
+                return Ok(());
+            }
             let mark = self.events.len();
             let trigger = self.trigger_being_put();
             match self.advance_step() {

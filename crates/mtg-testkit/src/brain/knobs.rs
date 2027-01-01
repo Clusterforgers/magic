@@ -409,6 +409,9 @@ pub enum Rule {
     /// In a duel a creature that would hold back as much as it deals does not attack
     /// ([`super::combat::plan_attack`]).
     Sentries = 146,
+    /// The other seats of a simulation answer what a play asks them (modes, cards, yes or no) for themselves, not at
+    /// random ([`super::sim::Search::quick`]).
+    Replies = 147,
 }
 }
 

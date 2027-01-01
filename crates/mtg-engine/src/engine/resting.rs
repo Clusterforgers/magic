@@ -42,6 +42,7 @@ impl Engine {
             watch: self.watch.clone(),
             looping: self.looping,
             reading: self.reading,
+            crowd: self.crowd,
         }
     }
 

@@ -5,6 +5,7 @@ use mtg_core::ids::PlayerId;
 
 use super::Engine;
 use crate::state::GameState;
+use crate::zones::Zone;
 
 /// Which priority decisions have their options read.
 #[derive(Debug, Clone, Copy)]
@@ -16,12 +17,27 @@ pub struct Reading {
     pub reads: fn(&GameState, PlayerId, PlayerId) -> bool,
 }
 
+/// The permanents one answer of a playout may add before the playout ends between two steps: what so many more are worth
+/// is known, and what each of them sets off is not worth the time.
+const MORE: usize = 1_000;
+
 impl Engine {
     /// Has the priority decisions that `reading` does not read offer a pass alone, for a playout on a copy of a game;
     /// `None` works every one out again. A pass is always legal, so the game goes on as it would with every option
     /// worked out: options a loop is judged by are worked out whatever `reading` says.
     pub fn set_reading(&mut self, reading: Option<Reading>) {
         self.reading = reading;
+        self.crowd = self.reading.map(|_| self.permanents() + MORE);
+    }
+
+    fn permanents(&self) -> usize {
+        self.state.zone(Zone::Battlefield).len()
+    }
+
+    /// Whether the battlefield of a playout has grown past what its answers may add: it ends there with no decision, in
+    /// the state between two steps.
+    pub(super) fn outgrown(&self) -> bool {
+        self.crowd.is_some_and(|most| self.permanents() > most)
     }
 
     /// Works out the options of the pending priority decision if a playout may have left them out, and of every later

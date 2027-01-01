@@ -55,6 +55,10 @@ Easy plays a land when it can, else a random legal answer that aims nothing at t
 
 - Every decision ends within 4.5 s of being asked (`clock::DECISION_CAP`).
 - A timed brain runs under a hard stop (`clock::Stop`). The server adds its deadline and a flag it raises when it stops waiting. Every loop checks the stop (`clock::stopped`); the endgame probe has its own stop of 0.4 s. An engine step that runs past the stop is halted inside (`mtg_core::halt`) and its world dropped.
+- On a battlefield of 1,000 permanents or more (`clock::THRONG`) a decision ends within 1.5 s: a turn asks as many questions there as anywhere, and a longer look finds nothing more.
+- An untimed brain has a limit too, counted in work and not in seconds (`halt::spent`, `clock::WORK`): a walk over a board or a pass over the layers counts by its length, so the thought ends at the same place in every run. One simulation may take a sixteenth of it. The dearest decision of a game of 61 turns at a table of four with 100 permanents takes less than half of it.
+- A decision cut short answers with the best play found so far, else with what the heuristics said, else with an attack by all where that surely kills an opponent, else with the least the rules ask.
+- A simulation whose one answer brings more than 1,000 permanents is scored where it stands (`Engine::set_reading`).
 - The budget follows importance: up to 3× with lethal in reach, 2.5× over an opposing spell worth answering, 1.5× for combat and big spells, 0.5 to 0.6× for small plays.
 - On a crowded board the tree search gets a smaller share (`clock::board_share`): all up to 30 permanents, proportionally less beyond, never under 0.35.
 - An untimed brain searches by count and replays with its seed.
@@ -267,6 +271,8 @@ All programs are examples of `mtg-testkit` (`cargo run --release -p mtg-testkit 
 | Who wins from a position, and does the model tell better than the evaluation? | `who_wins` |
 | Where is another play close to the bot's the better one, and can a model of pairs tell? | `pairs` |
 | Where does the time of a long game go? | `long_games` |
+| How long does a bot think among thousands of permanents? | `crowd_thought` |
+| Where do the seats of a deck that wins little lose, turn by turn? | `deck_lives` |
 
 ### Levels by name
 
@@ -830,6 +836,10 @@ The five attacks, the seat's answer and the other each played on in 400 fresh wo
 One cause fits four of them: a small creature goes for a point or two and lies tapped when the creature it would have held back strikes for as much or more. Rule 146 (on trial, `with=146`; `combat::sentries_home`): in a duel such a creature stays home, unless the attack kills. The bar, set before the first game, for `normal*1:with=146` against `normal*1`; no match is made longer: `bot_tournament` mode `duels`, 1,200 deals from 2311000, more games won with the whole 95% interval above 50%; `cpod`, 60 deals from 2313000, the middle at least 49%; the mean answer in each at most 3% longer.
 
 It misses the bar and stays off: the duels give 49.7 ± 0.8%, the pods 49.2 ± 1.6%. Keeping such a creature home is right at these four tables and as often wrong elsewhere.
+
+### Answers of the others
+
+Rule 147 (on trial, `with=147`; `Search::quick`): in Normal's simulations the other seats answer what a play asks them (modes, cards, yes or no) by the quick policies, as in Hard's, not at random. The bar, set before the first game, for `normal*1:with=147` against `normal*1`; no match is made longer: `bot_tournament` mode `duels`, 1,200 deals from 2401000, and `cpod`, 60 deals from 2403000; more games won in one of them with the whole 95% interval above 50%, the middle at least 49% in the other, and the mean answer in each at most 3% longer.
 
 ### Terms and fights on trial
 

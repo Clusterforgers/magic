@@ -10,6 +10,7 @@
 
 use std::collections::BTreeMap;
 
+use mtg_core::halt::{self, Halt};
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::choose::{Choice, ReplacementOptions, Target};
@@ -24,6 +25,10 @@ use crate::zones::Zone;
 
 /// The most times the replacement step is tried for one question; a question that needs more says no results.
 const MOST_TRIED: usize = 40;
+
+/// The work (`halt::spent`) a question's tries may take: where thousands of tokens arrive, what each choice comes to is
+/// left unsaid rather than waited for.
+const MOST_WORK: u64 = 100_000;
 
 /// What a batch comes to, a sentence for each kind of thing.
 type Outcome = Vec<String>;
@@ -155,14 +160,24 @@ pub(crate) fn fill(
         left: MOST_TRIED,
     };
     let mut answers = journal.to_vec();
-    let found: Vec<Option<Vec<Outcome>>> = (0..options.candidates.len())
-        .map(|index| {
+    let count = options.candidates.len();
+    let mut tried = || -> Vec<Option<Vec<Outcome>>> {
+        let each = (0..count).map(|index| {
             answers.push((player, Choice::Replacement(index)));
             let outcomes = trial.outcomes(&mut answers);
             answers.pop();
             outcomes
-        })
-        .collect();
+        });
+        each.collect()
+    };
+    let most = Halt::after(halt::spent() + MOST_WORK);
+    let Some(found) =
+        halt::caught(|| halt::until(most, || crate::priority::as_playout(&mut tried)))
+    else {
+        // The halt of the work around this one goes on.
+        halt::check();
+        return;
+    };
     let every: Vec<&Outcome> = found.iter().flatten().flatten().collect();
     // What the batch comes to whichever is first says nothing about the choice, unless nothing else can be said.
     let known = found.iter().all(Option::is_some);

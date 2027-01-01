@@ -110,6 +110,8 @@ pub(crate) fn lent_now(state: &GameState, donor: ObjectId, lend: Lend) -> Vec<Bo
 /// The ability at `address` as the layers give it to the object that has it now.
 pub(crate) fn held(state: &GameState, address: AbilityRef) -> Option<Arc<Ability>> {
     let holder = state.layers().get(address.object)?;
+    // A permanent with the abilities of thousands of others has as many to look through.
+    mtg_core::halt::spend_on(holder.abilities.len() / 64);
     let found = holder.abilities.iter().find(|held| held.address == address);
     found.map(|held| Arc::clone(&held.body))
 }

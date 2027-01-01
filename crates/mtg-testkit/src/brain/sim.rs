@@ -8,6 +8,7 @@
 
 use std::time::{Duration, Instant};
 
+use mtg_core::halt::{self, Halt};
 use mtg_core::ids::PlayerId;
 use mtg_engine::choose::{Target, TargetChoice};
 use mtg_engine::decision::{Answer, DecisionKind, MulliganChoice, PayChoice, PriorityAction};
@@ -280,6 +281,10 @@ const ROLLOUT_PLAYS: u32 = 6;
 /// The clock of the fallback search ([`Settings::quick`]).
 pub const QUICK_TIME: Duration = Duration::from_millis(250);
 
+/// How far past its clock a step of a simulation may run before it is halted: one that ends within it is scored where it
+/// stands, a longer one (thousands of permanents) tells nothing.
+const STEP_OVER: Duration = Duration::from_millis(50);
+
 /// Whether `step` comes after the combat damage of its turn.
 pub fn after_combat(step: Step) -> bool {
     matches!(
@@ -393,11 +398,28 @@ impl Search {
     /// [`Search::played`] on a game the search may use up, taking one simulation from the budget without checking it.
     pub fn play_out(
         &mut self,
-        mut sim: Engine,
+        sim: Engine,
         answer: Answer,
         horizon: Horizon,
     ) -> Option<(Outcome, Engine)> {
         self.sims_left = self.sims_left.saturating_sub(1);
+        // A simulation that was ended by its clock may have left a play half judged.
+        self.judging = false;
+        let most = Halt::after(halt::spent() + super::clock::SIMULATION_WORK);
+        let end = match self.deadline {
+            Some(deadline) => most.and(&Halt::at(deadline + STEP_OVER)),
+            None => most,
+        };
+        halt::caught(|| halt::until(end, || self.simulated(sim, answer, horizon))).flatten()
+    }
+
+    /// [`Search::play_out`] within its clock.
+    fn simulated(
+        &mut self,
+        mut sim: Engine,
+        answer: Answer,
+        horizon: Horizon,
+    ) -> Option<(Outcome, Engine)> {
         let decision = sim.decision()?.clone();
         super::tried::note(&decision, &answer);
         let start = Start::of(&sim);
@@ -694,7 +716,7 @@ impl Search {
                 let wanted = options.min.max(1) as usize;
                 target_answer(options, ranked.into_iter().take(wanted).collect())
             }
-            _ if own || self.settings.fair => {
+            _ if own || self.settings.fair || follows(Rule::Replies) => {
                 self.luck(decision);
                 super::choices::quick_choice(engine, decision, &mut self.others)
             }
