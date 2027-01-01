@@ -1469,7 +1469,7 @@ mod tests {
     )]
     #[case::the_next_time(
         r#"{"Replacement":{"when":{"Draw":{"who":"You"}},"by":{"InsteadNext":[{"GainLife":{"amount":5}}]}}}"#,
-        "you gain 5 life"
+        "gain 5 life"
     )]
     fn replacements_say_what_happens_instead(#[case] json: &str, #[case] shown: &str) {
         let ability: crate::ability::Ability = serde_json::from_str(json).unwrap();

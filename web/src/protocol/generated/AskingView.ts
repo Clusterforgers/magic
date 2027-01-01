@@ -89,6 +89,11 @@ run?: RunView,
  * question that stands alone.
  */
 as_one?: AsOne, 
+/**
+ * The targets of the same spell or ability that may be chosen with those asked for, in the order they are announced:
+ * one `Answer::AsOne` holds a `ChooseTargets` for the question itself and one for each of these. Left out where the
+ * question stands alone.
+ */
 later?: Array<LaterView>, 
 /**
  * Where the cards of a search go when they are parted with it (`Then::Split`): the place of the cards picked out

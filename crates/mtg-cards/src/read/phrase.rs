@@ -574,7 +574,7 @@ fn noun_phrase(ctx: &Ctx, selector: &Selector, plural: bool, default: &str) -> S
 
 /// "a" or "an" before a noun.
 fn article(noun: &str) -> &'static str {
-    if noun.starts_with(['a', 'e', 'i', 'o', 'u']) {
+    if noun.starts_with(['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O']) {
         "an"
     } else {
         "a"

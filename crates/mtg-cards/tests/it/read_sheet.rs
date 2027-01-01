@@ -12,7 +12,7 @@ use mtg_cards::card::{Card, Face, ImplStatus, Span};
 use mtg_cards::compile::compile;
 use mtg_cards::load::{Library, slug};
 use mtg_cards::proposal::{Verdict, check};
-use mtg_cards::read::{ReadRow, ReadSheet, RowState, sheet};
+use mtg_cards::read::{ReadRow, ReadSheet, RowState, ability_steps, sheet, unphrased_shapes};
 use mtg_cards::support::{PrintedCard, Support, support};
 use rstest::rstest;
 
@@ -496,4 +496,31 @@ fn the_label_names_the_kind_of_ability(#[case] name: &str, #[case] label: &str) 
     let shown = sheet_of(name);
     let labels: Vec<&String> = shown.rows.iter().map(|row| &row.label).collect();
     assert!(labels.contains(&&label.to_owned()), "{labels:?}");
+}
+
+#[rstest]
+#[case::a_block_of_this_turn(
+    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Destroy":{"what":{"Each":[{"Type":"Creature"},{"BlockedThisTurnBy":{"Target":0}}]}}}]}}"#,
+    "destroy each creature that was blocked this turn by target creature"
+)]
+#[case::the_damage_of_some(
+    r#"{"Activated":{"cost":["Tap"],"condition":{"Compare":{"left":{"DamageDealers":{"to":"You","by":[{"Subtype":"Pirate"}],"combat":true}},"op":"Ge","right":3}},"effects":[{"Draw":{}}]}}"#,
+    "the number of Pirates that dealt combat damage to you this turn is at least 3"
+)]
+#[case::a_copy_for_each(
+    r#"{"Spell":{"targets":[{"what":{"Object":["Spell"]}}],"effects":[{"CopySpell":{"what":{"Target":0},"each_target":[{"Type":"Creature"}]}}]}}"#,
+    "for each other creature it could target"
+)]
+#[case::looked_at_by_one(
+    r#"{"Spell":{"targets":[{"what":"Player"}],"effects":[{"ExileTop":{"who":{"Target":0},"as":"kept","r406_held_by":"You"}}]}}"#,
+    "face down, looked at only by you"
+)]
+fn a_shape_has_words(#[case] ability: &str, #[case] words: &str) {
+    let ability: Ability = serde_json::from_str(ability).unwrap();
+    let steps = ability_steps(&ability);
+    assert!(
+        steps.iter().any(|step| step.text.contains(words)),
+        "{steps:?}"
+    );
+    assert_eq!(unphrased_shapes(&ability), Vec::<String>::new());
 }

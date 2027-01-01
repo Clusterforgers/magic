@@ -104,15 +104,15 @@ export const ONCE = [
       {
         name: 'yes, then the card',
         until: CHOSEN_IS_YES,
-        steps: ['hand Faerie Impostor', PAY, 'pass', 'css [data-answer="yes"]', 'card Silvercoat Lion @0'],
+        steps: ['hand Faerie Impostor', PAY, 'css [data-answer="yes"]', 'card Silvercoat Lion @0'],
       },
       {
         name: 'the card',
         since: CHOSEN_IS_YES,
-        steps: ['hand Faerie Impostor', PAY, 'pass', 'card Silvercoat Lion @0'],
+        steps: ['hand Faerie Impostor', PAY, 'card Silvercoat Lion @0'],
       },
     ],
-    fewest: { clicks: 3, questions: 3 },
+    fewest: { clicks: 2, questions: 1 },
     done: ({ view }) => gone(view, 'Silvercoat Lion', 0) && on(view, 'Faerie Impostor', 0).length === 1,
   },
 ]
