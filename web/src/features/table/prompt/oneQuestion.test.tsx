@@ -166,6 +166,8 @@ describe('targets of several kinds', () => {
   it('give each press to the first kind that is open to it, and a chip takes its target back', async () => {
     const both = of(object(foeA), object(foeB))
     const { user, card, answer } = mount({}, [{ options: both, apart: [0], question: 'Tap another.' }])
+    // One target fits both, so the sentence says which question the press answers.
+    expect(sentence()).toMatch(/First: destroy target creature\. Then: tap another\.$/u)
     await user.click(card(foeA))
     // The same one again is no other target: the press takes it back.
     await user.click(card(foeA))

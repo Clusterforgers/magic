@@ -93,13 +93,24 @@ function partWords({ options, question }: TargetPart, chosen: number): string {
   return chosen === 0 ? `${bare}.` : `${bare} (${chosen} chosen).`
 }
 
-/** What is still asked: the words of every part that has room, in their order. */
+/**
+ * What is still asked: the words of every part that has room, in their order. Where one target fits several of them the
+ * first open one gets it, so the sentence says which comes first: "First: target creature gets +2/+2. Then: another
+ * target creature gets -2/-2."
+ */
 export function partsSentence(subject: string, parts: readonly TargetPart[], chosen: Chosen): string {
   const open = parts.flatMap((part, at) => {
     const own = chosen[at] ?? []
-    return isOpen(part, own) ? [partWords(part, own.length)] : []
+    return isOpen(part, own) ? [{ part, words: partWords(part, own.length) }] : []
   })
-  return `${subject}: ${open.length === 0 ? 'every target is chosen.' : open.join(' ')}`
+  if (open.length === 0) return `${subject}: every target is chosen.`
+  const first = open[0]?.part.options.legal ?? []
+  const ordered = open.slice(1).some(({ part }) => first.some((target) => holds(part.options.legal, target)))
+  const said = open.map(({ words }, place) => {
+    if (!ordered) return words
+    return `${place === 0 ? 'First' : 'Then'}: ${words.slice(0, 1).toLowerCase()}${words.slice(1)}`
+  })
+  return `${subject}: ${said.join(' ')}`
 }
 
 /** What a press on `target` does: the words of the part it fills, or that it is taken back. */

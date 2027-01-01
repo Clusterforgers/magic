@@ -10,7 +10,7 @@ export const CHOSEN_IS_YES = '89eae595b'
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
 const KINDS = ['Priority', 'ChooseTargets', 'PayMana']
-const taps = (count) => Array.from({ length: count }, () => 'card Grizzly Bears @0')
+const TAPS = ['Grizzly Bears', 'Silvercoat Lion', 'Hill Giant'].map((name) => `card ${name} @0`)
 
 export const ONCE = [
   {
@@ -67,28 +67,31 @@ export const ONCE = [
   },
   {
     id: 'cost-needs-cards',
-    goal: 'Deal 10 damage to Bo with Explosive Singularity, tapping three Grizzly Bears for it.',
+    goal: 'Deal 10 damage to Bo with Explosive Singularity, tapping Grizzly Bears, Silvercoat Lion and Hill Giant for it.',
     asks: CAST,
     weight: 1,
     kinds: ['Priority', 'ChooseNumber', 'ChooseCards', 'ChooseTargets', 'PayMana'],
     table: duel(
-      { hand: ['Explosive Singularity'], battlefield: ['Mountain*7', 'Grizzly Bears*4', 'Silvercoat Lion'] },
+      {
+        hand: ['Explosive Singularity'],
+        battlefield: ['Mountain*7', 'Grizzly Bears', 'Silvercoat Lion', 'Hill Giant', 'Centaur Courser'],
+      },
       bo,
     ),
     ways: [
       {
         name: 'how often, then a creature each time',
         until: TOGETHER,
-        steps: ['hand Explosive Singularity', 'button 3*', ...taps(3), 'button Bo*', PAY, 'pass'],
+        steps: ['hand Explosive Singularity', 'button 3*', ...TAPS, 'button Bo*', PAY, 'pass'],
       },
       {
         name: 'the creatures',
         since: TOGETHER,
-        steps: ['hand Explosive Singularity', ...taps(3), 'button Confirm', 'button Bo*', PAY, 'pass'],
+        steps: ['hand Explosive Singularity', ...TAPS, 'button Confirm', 'button Bo*', PAY, 'pass'],
       },
     ],
     fewest: { clicks: 6, questions: 3 },
-    done: ({ view }) => life(view, 1) === 10 && on(view, 'Grizzly Bears', 0).filter(tapped).length === 3,
+    done: ({ view }) => life(view, 1) === 10 && on(view, 'Hill Giant', 0).some(tapped),
   },
   {
     id: 'may-with-its-card',
