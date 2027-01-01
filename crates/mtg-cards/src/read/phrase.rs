@@ -411,8 +411,20 @@ pub(super) fn source(ctx: &Ctx, objects: &Selector) -> String {
     noun_phrase(ctx, objects, false, "source")
 }
 
+/// The words of a selector that names one object, which takes no article: "this permanent", "what was paid".
+pub(super) fn the_one(ctx: &Ctx, objects: &Selector) -> Option<String> {
+    match objects.0.as_slice() {
+        [Pred::This] => Some(who(ctx, &Ref::This)),
+        [Pred::Is(one)] => Some(who(ctx, one)),
+        _ => None,
+    }
+}
+
 /// A selector as a noun phrase with its article: "a permanent", "an artifact you control".
 pub(super) fn a_selector(ctx: &Ctx, objects: &Selector) -> String {
+    if let Some(one) = the_one(ctx, objects) {
+        return one;
+    }
     let noun = selector(ctx, objects);
     format!("{} {noun}", article(&noun))
 }

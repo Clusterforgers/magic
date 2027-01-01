@@ -513,7 +513,7 @@ pub(super) fn keyword(ctx: &Ctx, keyword: &Keyword) -> Option<String> {
             let given: Vec<String> = abilities.iter().map(in_a_line).collect();
             format!("backup {count} giving {}", given.join(" and "))
         }
-        Keyword::Companion(condition) => format!("companion: {}", deck_words(ctx, condition)),
+        Keyword::Companion(condition) => format!("companion if {}", deck_words(ctx, condition)),
         Keyword::EnchantPlayer { opponent } => if *opponent {
             "enchant opponent"
         } else {
@@ -837,17 +837,22 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> Option<String> {
             per,
             cost,
         } => {
-            let creatures = if attackers.0.is_empty() {
-                "creatures".to_owned()
-            } else {
-                phrase::selectors(ctx, attackers)
+            let one = phrase::the_one(ctx, attackers);
+            let alone = one.is_some();
+            let creatures = one.unwrap_or_else(|| match attackers.0.is_empty() {
+                true => "creatures".to_owned(),
+                false => phrase::selectors(ctx, attackers),
+            });
+            let (whom, they) = match who {
+                Ref::EachPlayer => ("players".to_owned(), "they control"),
+                Ref::You => ("you".to_owned(), "you control"),
+                who => (phrase::who(ctx, who), "they control"),
             };
-            let whom = phrase::who(ctx, who);
             let whom = match attacked {
                 Attacked::Player => whom,
-                Attacked::Planeswalkers => format!("planeswalkers {whom} control"),
-                Attacked::Both => format!("{whom} or planeswalkers {whom} control"),
-                Attacked::Permanents => format!("{whom} or permanents {whom} control"),
+                Attacked::Planeswalkers => format!("planeswalkers of {whom}"),
+                Attacked::Both => format!("{whom} or planeswalkers {they}"),
+                Attacked::Permanents => format!("{whom} or permanents {they}"),
             };
             let mut price: Vec<String> = Vec::new();
             if *mana != ManaCostX::default() {
@@ -868,8 +873,10 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> Option<String> {
                 format!(", times {}", phrase::amount(ctx, per))
             };
             format!(
-                "{creatures} can't attack {whom} unless their controller {} for each of them{each}",
-                price.join(" and ")
+                "{creatures} can't attack {whom} unless {} controller {}{}{each}",
+                if alone { "its" } else { "their" },
+                price.join(" and "),
+                if alone { "" } else { " for each of them" },
             )
         }
         GameRule::IgnoreHexproof {
@@ -884,7 +891,7 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> Option<String> {
                 .map(|one| phrase::who(ctx, one))
                 .collect();
             format!(
-                "{} may target {} as though they didn't have hexproof{}",
+                "{} may target {} as though without hexproof{}",
                 phrase::who(ctx, by),
                 covered.join(" and "),
                 if *shroud { " or shroud" } else { "" }
@@ -2150,9 +2157,13 @@ mod tests {
         r#"{"AttackTax":{"attacked":"Player","attackers":[{"Color":"Green"},{"Type":"Creature"}],"cost":[{"Sacrifice":{"filter":[{"Type":"Land"}]}}]}}"#,
         "green creatures can't attack you unless their controller pays this: sacrifice a land for each of them"
     )]
+    #[case::attack_cost_of_one(
+        r#"{"AttackTax":{"who":"EachPlayer","attacked":"Both","attackers":["This"],"cost":[{"Sacrifice":{"filter":[{"Type":"Land"}]}}]}}"#,
+        "this permanent can't attack players or planeswalkers they control unless its controller pays this: sacrifice a land"
+    )]
     #[case::shroud(
         r#"{"IgnoreHexproof":{"by":"You","what":"This","shroud":true}}"#,
-        "you may target this permanent as though they didn't have hexproof or shroud"
+        "you may target this permanent as though without hexproof or shroud"
     )]
     fn a_rule_has_words(#[case] json: &str, #[case] shown: &str) {
         let rule: GameRule = serde_json::from_str(json).unwrap();
@@ -2162,15 +2173,15 @@ mod tests {
     #[rstest]
     #[case::fact(
         r#"{"Has":{"of":[{"Not":{"Type":"Land"}}],"fact":"OddManaValue"}}"#,
-        "companion: each nonland card in your starting deck has an odd mana value"
+        "companion if each nonland card in your starting deck has an odd mana value"
     )]
     #[case::larger(
         r#"{"ExtraCards":20}"#,
-        "companion: your starting deck has at least 20 cards more than the minimum deck size"
+        "companion if your starting deck has at least 20 cards more than the minimum deck size"
     )]
     #[case::names(
         r#"{"Distinct":{}}"#,
-        "companion: each card in your starting deck has a different name"
+        "companion if each card in your starting deck has a different name"
     )]
     fn a_companion_says_what_it_asks(#[case] condition: &str, #[case] shown: &str) {
         let json = format!(r#"{{"Companion":{condition}}}"#);
