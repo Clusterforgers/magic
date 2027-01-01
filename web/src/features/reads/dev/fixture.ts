@@ -253,6 +253,7 @@ export function fixtureReadsApi(options: ReadFixtureOptions = {}): ReadsApi {
       if (options.listFails !== undefined) throw new DeckError('network', 0, 'Could not reach the server.')
       return share()
     },
+    async putShareAway() {},
     async pass(oracleId, readHash) {
       await wait()
       if (options.stale === true || cards.get(oracleId)?.read_hash !== readHash) {

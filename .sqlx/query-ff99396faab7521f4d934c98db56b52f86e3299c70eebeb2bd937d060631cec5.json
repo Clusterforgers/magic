@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT note AS \"note!\" FROM read_passes\n               WHERE oracle_id = $1 AND read_hash = $2 AND user_id <> $3 AND note IS NOT NULL\n               ORDER BY passed_at DESC, user_id LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "note!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "read_passes",
+            "name": "note"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "ff99396faab7521f4d934c98db56b52f86e3299c70eebeb2bd937d060631cec5"
+}

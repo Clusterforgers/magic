@@ -1,4 +1,4 @@
-//! Goal: over real HTTP on Postgres each signed-in account has ten of the most played cards nobody confirmed: two accounts hold different ones, two sessions of one account the same, a verdict or a pass counts and takes its card out, a card another player confirms is replaced, a pass is no verdict and needs the current draft, and ten done are the end of the share.
+//! Goal: over real HTTP on Postgres each signed-in account has ten of the most played cards nobody confirmed: two accounts hold different ones, two sessions of one account the same, a verdict or a pass counts and takes its card out, a card another player confirms is replaced, a pass is no verdict and needs the current draft, ten done are the end of the share, an invitation put away on one device is away on the others for its week alone, and what puzzled a reader who passed stands on the card for the next one.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::HashSet;
@@ -191,4 +191,47 @@ async fn a_share_is_read_to_its_end(pool: PgPool) {
     assert_eq!(state[0].state, mtg_db::ReadState::Pending);
     let rested = ids(&share(&server, &bob).await);
     assert!(!rested.contains(&passed.to_string()), "{rested:?}");
+}
+
+#[sqlx::test(migrations = false)]
+async fn an_invitation_put_away_on_one_device_is_away_on_all(pool: PgPool) {
+    let (_, _, server) = start(&pool).await;
+    let ann = register(server.addr, "ann", PASSWORD).await;
+    let phone = login(server.addr, "ann", PASSWORD).await;
+    let bob = register(server.addr, "bob", PASSWORD).await;
+    let before = share(&server, &ann).await;
+    assert_eq!(before.get("away"), None);
+    let away = async |week: &Value| {
+        let body = json!({"week": week}).to_string();
+        ann.put(server.addr, "/api/reads/share/away", &body)
+            .await
+            .status
+    };
+    assert_eq!(away(&json!("2001-01-01")).await, 400, "a week long gone");
+    assert_eq!(away(&before["next"]).await, 400, "a week to come");
+    assert_eq!(share(&server, &phone).await.get("away"), None);
+    assert_eq!(away(&before["week"]).await, 204);
+    assert_eq!(share(&server, &phone).await["away"], true);
+    assert_eq!(share(&server, &bob).await.get("away"), None);
+}
+
+#[sqlx::test(migrations = false)]
+async fn what_puzzled_a_reader_stands_on_the_card_for_the_next(pool: PgPool) {
+    let (_, _, server) = start(&pool).await;
+    let ann = register(server.addr, "ann", PASSWORD).await;
+    let bob = register(server.addr, "bob", PASSWORD).await;
+    let card = share(&server, &ann).await["cards"][0].clone();
+    let path = format!("/api/reads/{}", card["oracle_id"].as_str().unwrap());
+    for (note, status) in [
+        (json!("x".repeat(281)), 400),
+        (json!("  "), 204),
+        (json!(" once or each turn? "), 204),
+    ] {
+        let body = json!({"read_hash": card["read_hash"], "note": note}).to_string();
+        let reply = ann.put(server.addr, &format!("{path}/pass"), &body).await;
+        assert_eq!(reply.status, status, "{}", reply.text());
+    }
+    let seen = async |who: &Browser| who.get(server.addr, &path).await.json();
+    assert_eq!(seen(&bob).await["puzzled"], json!(["once or each turn?"]));
+    assert_eq!(seen(&ann).await.get("puzzled"), None, "no news to herself");
 }

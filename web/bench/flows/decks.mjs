@@ -1,8 +1,11 @@
 /**
  * The ways from an idea to a deck ready to play (research/decks.md): a marked deck mended, a commander chosen, lands
- * counted, a precon made one's own and a list that was pasted and closed. Each flow lists every path; a version is
- * measured by the best it has.
+ * counted, a precon made one's own and a list that was pasted and closed. Each flow lists every path with the commit
+ * that brought it; a version is measured by the best it has.
  */
+
+/** The commit that brought the answers beside the issues, the number of copies typed, a precon's own deck and the kept list. */
+const ANSWERS = '32682243d'
 
 const says = async (page, words) => (await page.getByText(words).filter({ visible: true }).count()) > 0
 
@@ -27,7 +30,7 @@ export const DECKS = [
     shows: 'tab Stats*',
     ways: [
       { name: 'the bin', steps: ['button Remove Goblin Guide from the command zone'] },
-      { name: 'the answer beside the issue', steps: ['button Lead with Krenko, Mob Boss'] },
+      { name: 'the answer beside the issue', since: ANSWERS, steps: ['button Lead with Krenko, Mob Boss'] },
     ],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => (await page.locator('[data-commander]').count()) === 1,
@@ -42,7 +45,7 @@ export const DECKS = [
     shows: 'tab Stats*',
     ways: [
       { name: 'the card in the deck', steps: ['button Remove one Black Lotus'] },
-      { name: 'the answer beside the issue', steps: ['button Remove Black Lotus'] },
+      { name: 'the answer beside the issue', since: ANSWERS, steps: ['button Remove Black Lotus'] },
     ],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => !(await says(page, /Black Lotus is banned/)),
@@ -64,7 +67,7 @@ export const DECKS = [
           'button Remove one Lightning Bolt',
         ],
       },
-      { name: 'the answer beside the issue', steps: ['button Keep one copy'] },
+      { name: 'the answer beside the issue', since: ANSWERS, steps: ['button Keep one copy'] },
     ],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => !(await says(page, /Lightning Bolt: \d+ copies/)),
@@ -79,7 +82,7 @@ export const DECKS = [
     shows: 'tab Stats*',
     ways: [
       { name: 'one at a time', steps: Array.from({ length: 10 }, () => 'button Remove one Mountain') },
-      { name: 'the number typed', steps: ['field Copies of Mountain = 84', 'key Enter'] },
+      { name: 'the number typed', since: ANSWERS, steps: ['field Copies of Mountain = 84', 'key Enter'] },
     ],
     fewest: { clicks: 1, questions: 1 },
     done: ({ page }) => holds(page, 'Mountain', 84),
@@ -91,7 +94,13 @@ export const DECKS = [
     weight: 2,
     path: '/precons',
     account: {},
-    steps: ['button Details of Vampiric Bloodlust', 'button Change cards'],
+    ways: [
+      {
+        name: 'changed in its window',
+        since: ANSWERS,
+        steps: ['button Details of Vampiric Bloodlust', 'button Change cards'],
+      },
+    ],
     fewest: { clicks: 2, questions: 2 },
     done: ({ url }) => /^\/decks\/./.test(url.pathname),
   },
@@ -108,7 +117,11 @@ export const DECKS = [
         name: 'pasted again',
         steps: ['button Import deck', `css #import-text << ${LIST}`, 'button Save deck'],
       },
-      { name: 'the list still there', steps: ['button Import deck', 'button Read list', 'button Save deck'] },
+      {
+        name: 'the list still there',
+        since: ANSWERS,
+        steps: ['button Import deck', 'button Read list', 'button Save deck'],
+      },
     ],
     fewest: { clicks: 2, questions: 2 },
     done: async ({ page, url }) =>

@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import type { PlayerId } from '@/protocol/generated'
 import { KeywordText } from './KeywordLater'
+import { sharesTurn } from '@/lib/teams'
 import { inName } from '@/lib/glossary/inName'
 import { cn } from '@/lib/utils'
 import { foldLog } from './logFold'
@@ -94,6 +95,14 @@ export function LogPanel() {
         state.view?.players.filter((player) => player.lost === null).map((player) => player.seat) ?? [],
     ),
   )
+  // While the viewer's turn runs the page still holds the round before it, however long it was.
+  const round = usePlay((state) =>
+    state.view !== null &&
+    viewer !== null &&
+    sharesTurn(state.view.house_rules?.teams, viewer, state.view.turn.active)
+      ? state.since?.round
+      : undefined,
+  )
   const lines = useMemo(
     () =>
       foldLog(
@@ -118,6 +127,7 @@ export function LogPanel() {
           players,
           viewer,
           summaries: summariesOf(session, viewer),
+          live: round === undefined ? undefined : { turn: turn.number, round },
           heads: turnHeads(
             log,
             { turn, first_player: turn.first, players: players ?? [], teams: teams ?? null },
@@ -127,7 +137,7 @@ export function LogPanel() {
         },
       ),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `printedVersion` tells that `knownDoorFaces` learned a card
-    [log, objects, logNames, seat, seats, players, teams, turn, viewer, printedVersion, session],
+    [log, objects, logNames, seat, seats, players, teams, turn, viewer, printedVersion, session, round],
   )
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true)

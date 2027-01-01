@@ -72,9 +72,38 @@ fn players(of: &Value) -> bool {
     }
 }
 
+/// What an object only noted is, as a noun without its article; `targets` are those of the ability that notes it.
+fn noted(of: &Value, targets: &Value) -> Option<String> {
+    let named = match of {
+        Value::String(name) => match name.as_str() {
+            "Triggering" => "one that triggered this",
+            "Dealer" => "source of the damage",
+            "Paid" => "one paid with",
+            "ActivePlayer" => "player whose turn it was",
+            _ => return None,
+        },
+        Value::Object(fields) if fields.contains_key("Arrived") => "card it became",
+        Value::Object(fields) if fields.contains_key("SourceOf") => "source of that ability",
+        Value::Object(fields) => {
+            let at = usize::try_from(fields.get("Target")?.as_u64()?).ok()?;
+            let what = targets.get(at)?.get("what")?;
+            return Some(match what.as_str() {
+                Some("Player" | "Opponent") => "targeted player".to_owned(),
+                Some(_) => "target chosen".to_owned(),
+                None => format!(
+                    "targeted {}",
+                    kind(what).unwrap_or_else(|| "object".to_owned())
+                ),
+            });
+        }
+        _ => return None,
+    };
+    Some(named.to_owned())
+}
+
 /// The thing a step finds, as a noun without its article, and whether it is more than one.
 #[allow(clippy::too_many_lines)] // one arm for every shape
-fn noun(variant: &str, key: &str, step: &Map<String, Value>) -> (String, bool) {
+fn noun(variant: &str, key: &str, step: &Map<String, Value>, targets: &Value) -> (String, bool) {
     let null = Value::Null;
     let field = |name: &str| step.get(name).unwrap_or(&null);
     let one = one(step);
@@ -190,6 +219,9 @@ fn noun(variant: &str, key: &str, step: &Map<String, Value>) -> (String, bool) {
             if of.get("ControllerOf").is_some() || of.get("OwnerOf").is_some() || players(of) {
                 return ("noted player".to_owned(), false);
             }
+            if let Some(what) = noted(of, targets) {
+                return (what, false);
+            }
             let (what, many) = thing("noted", "object", of);
             if field("what").get("Each").is_some() || step.get("adds").is_some() {
                 (format!("{}s", what.trim_end_matches('s')), true)
@@ -197,6 +229,8 @@ fn noun(variant: &str, key: &str, step: &Map<String, Value>) -> (String, bool) {
                 (what, many)
             }
         }
+        ("Vote", "tally") => ("votes cast".to_owned(), true),
+        ("Vote", _) => ("voted choice".to_owned(), false),
         ("Continuous", _) => ("changed permanents".to_owned(), true),
         ("Tap", _) => ("tapped permanents".to_owned(), true),
         ("Untap", _) => ("untapped permanents".to_owned(), true),
@@ -206,7 +240,7 @@ fn noun(variant: &str, key: &str, step: &Map<String, Value>) -> (String, bool) {
 }
 
 /// The keys under which a step gives a name.
-const KEYS: [&str; 9] = [
+const KEYS: [&str; 10] = [
     "as",
     "bind",
     "rest_as",
@@ -216,27 +250,34 @@ const KEYS: [&str; 9] = [
     "slot",
     "won_as",
     "excess_as",
+    "tally",
 ];
 
 /// Every name the steps of `value` give with its noun, in the order they are given.
-fn given(value: &Value, variant: &str, found: &mut Vec<(String, String)>) {
+fn given(value: &Value, variant: &str, targets: &Value, found: &mut Vec<(String, String)>) {
     match value {
         Value::Object(fields) => {
+            let targets = fields
+                .get("targets")
+                .filter(|own| own.is_array())
+                .unwrap_or(targets);
             let names = KEYS
                 .iter()
                 .filter_map(|key| Some((*key, fields.get(*key)?.as_str()?)));
             let reads = variant == "Remembered" || variant == "ChosenAs";
             for (key, name) in names.filter(|_| !reads) {
                 if !found.iter().any(|(known, _)| known == name) {
-                    found.push((name.to_owned(), noun(variant, key, fields).0));
+                    found.push((name.to_owned(), noun(variant, key, fields, targets).0));
                 }
             }
             for (key, inner) in fields {
                 let tag = key.starts_with(|letter: char| letter.is_ascii_uppercase());
-                given(inner, if tag { key } else { variant }, found);
+                given(inner, if tag { key } else { variant }, targets, found);
             }
         }
-        Value::Array(items) => items.iter().for_each(|item| given(item, variant, found)),
+        Value::Array(items) => items
+            .iter()
+            .for_each(|item| given(item, variant, targets, found)),
         _ => {}
     }
 }
@@ -292,7 +333,7 @@ pub(super) fn worded(ability: &Ability, steps: &mut [Step]) {
         return;
     };
     let mut found = Vec::new();
-    given(&rules, "", &mut found);
+    given(&rules, "", &Value::Null, &mut found);
     let mut words: Vec<(String, String, bool)> = Vec::new();
     let said = |phrase: &str| steps.iter().any(|step| step.text.contains(phrase));
     for (at, (name, noun)) in found.iter().enumerate() {

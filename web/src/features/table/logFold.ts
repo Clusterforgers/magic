@@ -11,7 +11,8 @@ import { byHandLine, manualRun, manualText, remember } from './manual/manualLog'
 import { bookkeepingEvents } from './logBookkeeping'
 import { payingEvents } from './logPaying'
 import { foldRepeats } from './logRepeats'
-import { sinceLastTurn } from './sinceTurn'
+import { roundLines, sinceLastTurn } from './sinceTurn'
+import type { Round } from '@/play/round'
 import { STEP_LABEL } from './turnText'
 import { sentenceCase, speak, voiced } from './speech'
 
@@ -82,6 +83,8 @@ export interface FoldOptions {
   viewer?: PlayerId | null
   /** The summaries told so far, by the line of the turn they opened; one stays as it was once the log drops lines it was read from. */
   summaries?: Summaries | undefined
+  /** What the page gathered of the round before the viewer's turn `turn`, which may be longer than the log. */
+  live?: { turn: number; round: Round } | undefined
   /** The words over each turn by the place of its event (`turnHeads`); a turn without any is told by its number. */
   heads?: ReadonlyMap<number, string>
 }
@@ -412,7 +415,12 @@ export function foldLog(log: readonly LogEntry[], given: EventNames, options: Fo
       const first = log[0]?.seq ?? 0
       const told = options.summaries?.get(seq)
       let since = told?.lines ?? []
-      if (told === undefined || told.first >= first) {
+      const live = options.live?.turn === view.TurnBegan.number ? options.live.round : undefined
+      // Before the first turn of a game and before an extra turn no other seat had one to tell of.
+      if (live?.active !== undefined && live.active !== options.viewer) {
+        since = roundLines(live, names, options.viewer)
+        options.summaries?.set(seq, { first, lines: since })
+      } else if (told === undefined || told.first >= first) {
         since = sinceLastTurn(log, index, names, options.viewer)
         options.summaries?.set(seq, { first, lines: since })
       }

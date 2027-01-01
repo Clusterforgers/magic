@@ -15,6 +15,7 @@ import type { PreconsApi } from '@/net/precons'
 import type { DecksApi } from '@/net/decks'
 import { REMOVED_TEXT } from '@/net/socket'
 import { browserTimers } from '@/net/timers'
+import { watchHeld } from '@/features/again/playedDeck'
 import { useAuth } from '@/features/auth/context'
 import { createSession } from '@/play/session'
 import type { Session, SessionDeps } from '@/play/session'
@@ -239,6 +240,7 @@ function SeatedGame({
     return lesson === null ? plain : lessonSession(plain)
   })
   useConnected(session)
+  useEffect(() => (watch ? undefined : watchHeld(gameId, session.store)), [gameId, session, watch])
   useDeckPrefetch(
     useStore(session.store, (store) => (store.phase === 'over' ? NO_PICTURES : store.deckPictures)),
     useStore(session.store, (store) => store.phase === 'lobby' && store.lobby !== null),

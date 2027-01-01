@@ -1,4 +1,4 @@
-// Goal: the share of the week is one card after the other to an end one can reach: the page counts what was done before, a verdict and "Not sure" both move on and count, "Not sure" sends no verdict and needs no wait, the last card brings thanks, the next day and the ways on, and the lists beside it stay one press away. The invitation says how many cards wait, only to a signed-in reader while some do, and once put away stays so until the next share.
+// Goal: the share of the week is one card after the other to an end one can reach: the page counts what was done before, a verdict and "Not sure" both move on and count, "Not sure" sends no verdict and needs no wait, the last card brings thanks, the next day and the ways on, and the lists beside it stay one press away. The invitation says how many cards wait, only to a signed-in reader while some do, and once put away stays so until the next share, on every device. A reader who is not sure may say what puzzles them, and the next reader of the card sees it.
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '@/features/auth/context'
@@ -10,6 +10,7 @@ import { renderInRouter } from '@/test-utils/router'
 import { READ_CARDS, READ_QUEUE, fixtureReadsApi } from './dev/fixture'
 import type { ReadFixtureOptions } from './dev/fixture'
 import { READ_DELAY_MS } from './model'
+import { ReadCardView } from './ReadCardView'
 import { ReadPage } from './ReadPage'
 import { ShareInvite, inviteWords } from './ShareInvite'
 import { nextDay } from './ShareWords'
@@ -130,6 +131,43 @@ describe('the share', () => {
   })
 })
 
+describe('what puzzles a reader', () => {
+  it('goes with the pass, and only once something is written', async () => {
+    const { pass, judge } = await renderShare()
+    await card(FIRST)
+    const { read_hash, oracle_id } = Object.values(READ_CARDS)[0]!
+    fireEvent.click(screen.getByRole('button', { name: 'Say what puzzles you' }))
+    const field = screen.getByRole('textbox', { name: /^What puzzles you/ })
+    expect(field).toHaveFocus()
+    const sends = screen.getByRole('button', { name: 'Send: not sure' })
+    fireEvent.click(sends)
+    expect(pass).not.toHaveBeenCalled()
+    fireEvent.change(field, { target: { value: ' Once or each turn? ' } })
+    fireEvent.click(sends)
+    await card(SECOND)
+    expect(pass.mock.calls).toEqual([[oracle_id, read_hash, 'Once or each turn?']])
+    expect(judge).not.toHaveBeenCalled()
+    // The next card starts without the note of the last.
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+
+  it.each([[[]], [['Any target?']], [['Any target?', 'Whose upkeep?']]])(
+    'stands on the card of the next reader: %j',
+    async (puzzled) => {
+      const api = fixtureReadsApi()
+      await renderInRouter(
+        <ReadCardView
+          api={{ ...api, get: async (id) => ({ ...(await api.get(id)), puzzled }) }}
+          oracleId={Object.values(READ_CARDS)[0]!.oracle_id}
+        />,
+      )
+      await card(FIRST)
+      const said = [...document.querySelectorAll('[data-slot="read-puzzled"]')].map((one) => one.textContent)
+      expect(said).toEqual(puzzled.map((note) => `Another reader was not sure: “${note}”`))
+    },
+  )
+})
+
 const share = (cards: number, rest: Partial<ReadShare> = {}): ReadShare => ({
   cards: Array.from({ length: cards }, () => READ_QUEUE.cards[0]!),
   done: 0,
@@ -147,6 +185,7 @@ describe('the invitation', () => {
     [share(0, { judging: 40 }), null, null],
     [share(7, { done: 3 }), null, { kind: 'waits', cards: 7 }],
     [share(7), '2026-12-28', { kind: 'away' }],
+    [share(7, { away: true }), null, { kind: 'away' }],
     [share(10), '2026-12-21', { kind: 'waits', cards: 10 }],
   ])('case %#', (given, away, expected) => {
     expect(invitationOf(given, away)).toEqual(expected)
@@ -155,12 +194,13 @@ describe('the invitation', () => {
   const invite = async (user: string | null, given: ReadShare) => {
     toReadClient.clear()
     const asked = vi.fn(async () => given)
+    const putShareAway = vi.fn(() => Promise.reject(new Error('the server did not hear')))
     const view = await renderInRouter(
       <AuthContext value={store(user)}>
-        <ShareInvite api={{ share: asked }} instead={<p>The old notice</p>} />
+        <ShareInvite api={{ share: asked, putShareAway }} instead={<p>The old notice</p>} />
       </AuthContext>,
     )
-    return { ...view, asked }
+    return { ...view, asked, putShareAway }
   }
 
   it('leads to the share, is put away for the week and comes back with the next share', async () => {
@@ -169,6 +209,7 @@ describe('the invitation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Put away until next week' }))
     expect(screen.queryByRole('link')).toBeNull()
     expect(screen.queryByText('The old notice')).toBeNull()
+    expect(first.putShareAway.mock.calls).toEqual([['2026-12-28']])
     first.unmount()
 
     const second = await invite('ada', share(9))

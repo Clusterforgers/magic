@@ -93,9 +93,7 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (uk5) A cost paid several times asks once for all it takes, with the number beside the cards: Explosive Singularity with six creatures to tap asks seven questions now (`announce/optional.rs`, the picks of `announce/`)
-- [ ] (ui95a) Who gives up at a table that plays on sees the cards that were still in their hand when they next open the deck (`heldCards`, noted only when the game ends)
-- [ ] (ui95b) The paths of `web/bench/flows/decks.mjs` carry the commit that changed them (`since`, `until`)
-- [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words (`sheet_steps`, the lines `raw`), and an object only noted is named by what it is
+- [ ] (ui84d) The 971 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what is attached, `instead next`, craft, the draft
 
 ## Bots
 
@@ -166,5 +164,3 @@ Round 5
 - [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part
 - [ ] (ch6) Under reduced motion the picker shows a still picture of a result (the `jpg` of KLIPY's answer) in place of its name
 - [ ] (ch7) The search of GIFs offers a few words for a game of Magic ("good game", "nice play", "oops") before anything is typed
-- [ ] (ui84b) An invitation to check cards that was put away stays away on the account's other devices (`mtg.share-away` is kept per browser)
-- [ ] (ui84c) A reader who is not sure can say what puzzled them, for the next reader of the card (`read_passes` holds no note)

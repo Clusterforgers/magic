@@ -13,6 +13,7 @@ import type {
   ReadShare,
   ReadState,
   ReadVerdict,
+  ShareAwayBody,
 } from '@/protocol/generated'
 import type { ReadTarget } from '@/lib/toRead'
 import type { Fetch } from './api'
@@ -41,8 +42,13 @@ export interface ReadsApi {
   get(oracleId: string): Promise<ReadCard>
   /** `PUT /api/reads/{oracle_id}`: the account's verdict on the draft with `read_hash`; answers the card after it. */
   judge(oracleId: string, body: ReadBody): Promise<ReadCard>
-  /** `PUT /api/reads/{oracle_id}/pass`: the account is not sure of the draft with `readHash` and leaves it to another reader. */
-  pass(oracleId: string, readHash: string): Promise<void>
+  /** `PUT /api/reads/share/away`: puts the invitation of the share of `week` away on every device of the account. */
+  putShareAway(week: string): Promise<void>
+  /**
+   * `PUT /api/reads/{oracle_id}/pass`: the account is not sure of the draft with `readHash` and leaves it to another
+   * reader, who reads in `note` what puzzled it.
+   */
+  pass(oracleId: string, readHash: string, note?: string): Promise<void>
 }
 
 const STATES: readonly ReadState[] = ['pending', 'approved', 'wrong']
@@ -89,6 +95,7 @@ function readCard(body: unknown): ReadCard | null {
   const sheet = body.sheet
   if (!isRecord(sheet) || !isText(sheet.card) || !isListOf(sheet.faces, isText)) return null
   if (!isListOf(sheet.rows, isRow) || !isListOf(sheet.extra, isRow)) return null
+  if (body.puzzled !== undefined && !isListOf(body.puzzled, isText)) return null
   const mine = body.mine
   if (mine !== null) {
     if (!isRecord(mine) || !isVerdict(mine.verdict) || !isNote(mine.note)) return null
@@ -110,6 +117,7 @@ const isQueueCard = (card: unknown): card is ReadQueue['cards'][number] =>
 function readShare(body: unknown): ReadShare | null {
   if (!isRecord(body) || !isText(body.week) || !isText(body.next)) return null
   if (!isCount(body.done) || !isCount(body.judging)) return null
+  if (body.away !== undefined && !isFlag(body.away)) return null
   return isListOf(body.cards, isQueueCard) ? (body as unknown as ReadShare) : null
 }
 
@@ -185,11 +193,17 @@ export function createReadsApi(options: ReadsOptions = {}): ReadsApi {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
       }),
-    pass: (oracleId, readHash) =>
+    putShareAway: (week) =>
+      call(`${base}/api/reads/share/away`, () => undefined, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ week } satisfies ShareAwayBody),
+      }),
+    pass: (oracleId, readHash, note) =>
       call(`${cardPath(oracleId)}/pass`, () => undefined, {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ read_hash: readHash } satisfies PassBody),
+        body: JSON.stringify({ read_hash: readHash, note } satisfies PassBody),
       }),
   }
 }

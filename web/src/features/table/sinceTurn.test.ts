@@ -1,8 +1,11 @@
-/** Goal: under the head of a turn of the viewer the log says what each other seat cast and attacked the viewer with since the viewer's last turn, who is out, and what the viewer lost (a creature that died of damage and a token among it, cards milled), equal names counted and long lists cut to a number; it starts after the viewer's own turn, tells only public events, stays away in the first turn and for a spectator, and says so when nothing happened; a summary that was told stays as it was once the log drops the lines it was read from. */
+/** Goal: under the head of a turn of the viewer the log says what each other seat cast and whom it attacked since the viewer's last turn, and what left the table by whose doing, who is out, and what the viewer lost (a creature that died of damage and a token among it, cards milled), equal names counted and long lists cut to a number; it starts after the viewer's own turn, tells only public events, stays away in the first turn and for a spectator, and says so when nothing happened; a summary that was told stays as it was once the log drops the lines it was read from. */
 import { describe, expect, it } from 'vitest'
+import { NO_ROUND } from '@/play/round'
+import type { Round } from '@/play/round'
 import type { LogEntry } from '@/play/store'
 import type { DamageForm, Event, ObjectId } from '@/protocol/generated'
 import type { EventNames } from './eventText'
+import { sinceLastTurn } from './sinceTurn'
 import { foldLog } from './logFold'
 import type { Summaries } from './logFold'
 
@@ -67,7 +70,7 @@ const HEAD = 'Since your last turn'
 
 describe('since your last turn', () => {
   it.each<[string, Event[], string[]]>([
-    ['nothing', [], ['No spells, and nobody attacked you']],
+    ['nothing', [], ['No spells and no attacks']],
     ['a spell', [cast(1, 1)], ['Bo: cast Shock']],
     [
       'spells of two',
@@ -77,18 +80,18 @@ describe('since your last turn', () => {
     [
       'an attack at you',
       [attack(1, [3, 4, 5], 0), life(0, -3)],
-      ['Bo: attacked you with Goblin ×3', 'You: −3 life'],
+      ['You: −3 life', 'Bo: attacked you with Goblin ×3'],
     ],
-    ['an attack at another', [attack(1, [3, 4, 5], 2), life(2, -3)], ['No spells, and nobody attacked you']],
+    ['an attack at another', [attack(1, [3, 4, 5], 2), life(2, -3)], ['Bo: attacked Cy with Goblin ×3']],
     [
       'your losses',
       [cast(1, 9), dies(6), dies(8), dies(3)],
-      ['Bo: cast Murder', 'You: lost Bear and Sol Ring'],
+      ['You: lost Bear and Sol Ring', 'Bo: cast Murder'],
     ],
     [
       'your creatures that died of damage',
       [cast(1, 1), died(6), died(3), died(7)],
-      ['Bo: cast Shock', 'You: lost Bear and Elf'],
+      ['You: lost Bear and Elf', 'Bo: cast Shock'],
     ],
     [
       'your token that died, and not that of another',
@@ -105,14 +108,14 @@ describe('since your last turn', () => {
     [
       'a permanent that left and came back',
       [dies(6), { ZoneChanged: { object: 6, from: { Graveyard: 0 }, to: 'Battlefield', cause: 'Moved' } }],
-      ['No spells, and nobody attacked you'],
+      ['No spells and no attacks'],
     ],
     ['damage to you', [hurt(0, 4), hurt(0, 3), life(0, 2)], ['You: −5 life']],
-    ['damage to another', [hurt(1, 4)], ['No spells, and nobody attacked you']],
-    ['infect', [hurt(0, 4, 'Infect')], ['No spells, and nobody attacked you']],
+    ['damage to another', [hurt(1, 4)], ['No spells and no attacks']],
+    ['infect', [hurt(0, 4, 'Infect')], ['No spells and no attacks']],
     ['damage that costs double', [hurt(0, 4, { LossTimes: 2 })], ['You: −8 life']],
     ['your life', [life(0, -5), life(0, 2)], ['You: −3 life']],
-    ['your own answer', [cast(0, 1)], ['No spells, and nobody attacked you']],
+    ['your own answer', [cast(0, 1)], ['No spells and no attacks']],
     ['a player who lost', [{ PlayerLost: { player: 3, reason: 'Conceded' } }], ['Di: conceded']],
   ])('tells %s', (_name, events, lines) => {
     expect(summary([turn(1, 0), cast(0, 2), dies(7), turn(2, 1), ...events, turn(5, 0)])).toEqual([
@@ -139,6 +142,16 @@ describe('since your last turn', () => {
     expect(summary([turn(1, 0), turn(2, 1), turn(5, 0), cast(0, 1), turn(6, 0)])).toEqual([])
   })
 
+  it.each<[string, Event]>([
+    ['a spell', cast(0, 8)],
+    ['an attack', attack(0, [6], 1)],
+    ['a land', { LandPlayed: { player: 0, object: 7 } } as Event],
+  ])('leaves out the rest of their own turn where a cut log begins within it: %s', (_what, own) => {
+    const events = [own, hurt(1, 4), turn(2, 1), cast(1, 1), turn(3, 0)]
+    const log = events.map((event, at) => ({ seq: at + 50, event: { Public: event } }) as LogEntry)
+    expect(sinceLastTurn(log, 4, NAMES_OF, 0)).toEqual(['Bo: cast Shock'])
+  })
+
   it('tells what is left of a log that no longer reaches back', () => {
     expect(summary([cast(1, 1), turn(4, 3), turn(5, 0)], 0, 300)).toEqual([HEAD, 'Bo: cast Shock'])
   })
@@ -151,7 +164,7 @@ describe('a summary that was told', () => {
     foldLog(entries, NAMES_OF, { seats: [0, 1], viewer: 0, summaries })
       .filter(({ kind, text }) => kind === 'since' && text !== HEAD)
       .map(({ text }) => text)
-  const whole = ['Bo: cast Shock and Murder', 'You: −4 life']
+  const whole = ['You: −4 life', 'Bo: cast Shock and Murder']
 
   it.each([1, 2, 3, 4, 5])('stays as it was once the log dropped its oldest %i lines', (dropped) => {
     const summaries: Summaries = new Map()
@@ -163,6 +176,35 @@ describe('a summary that was told', () => {
     const summaries: Summaries = new Map()
     told(log, summaries)
     const other = log.map((entry, at) => (at === 4 ? { ...entry, event: { Public: cast(1, 2) } } : entry))
-    expect(told(other as LogEntry[], summaries)).toEqual(['Bo: cast Shock and Opt', 'You: −4 life'])
+    expect(told(other as LogEntry[], summaries)).toEqual(['You: −4 life', 'Bo: cast Shock and Opt'])
+  })
+
+  it.each([
+    ['the first turn of a game', 1, undefined],
+    ['an extra turn', 2, 0],
+  ])('is not told on %s, whatever the page kept', (_, number, active) => {
+    const turns = Array.from({ length: number }, (_, at) => ({
+      seq: at,
+      event: { Public: { TurnBegan: { active: 0, number: at + 1 } } },
+    })) as LogEntry[]
+    const live = { turn: number, round: { ...NO_ROUND, active } }
+    const lines = foldLog(turns, NAMES_OF, { seats: [0, 1], viewer: 0, live })
+    expect(lines.filter(({ kind }) => kind === 'since')).toEqual([])
+  })
+
+  it('is read from the round the page kept where that is longer than the log, and stays so', () => {
+    const summaries: Summaries = new Map()
+    const round = { ...NO_ROUND, active: 1, casts: [{ seat: 1, id: 9, card: 'Murder' }] }
+    const lines = (live?: { turn: number; round: Round }): string[] =>
+      foldLog(log.slice(3), NAMES_OF, { seats: [0, 1], viewer: 0, summaries, live })
+        .filter(({ kind, text }) => kind === 'since' && text !== HEAD)
+        .map(({ text }) => text)
+    expect(lines({ turn: 3, round })).toEqual(['Bo: cast Murder'])
+    // The turn is over and the page keeps another round; the log has dropped lines since.
+    expect(
+      foldLog(log.slice(4), NAMES_OF, { seats: [0, 1], viewer: 0, summaries, live: { turn: 5, round } })
+        .filter(({ kind, text }) => kind === 'since' && text !== HEAD)
+        .map(({ text }) => text),
+    ).toEqual(['Bo: cast Murder'])
   })
 })

@@ -1,5 +1,7 @@
 /** The deck this tab's last game was played with, and the cards its player still held at the end, for the builder. */
 import { isRecord, isText } from '@/net/check'
+import { playedSeat } from '@/play/store'
+import type { PlayStore } from '@/play/store'
 import type { StateView } from '@/protocol/generated'
 
 const KEY = 'magic.playedDeck'
@@ -67,7 +69,30 @@ export function noteHeld(game: string, held: string[]): void {
   if (played?.game === game) keep({ ...played, held })
 }
 
-/** The cards still held when the last game with the stored deck `deckId` ended; empty when another deck came after. */
+const isOut = (view: StateView, seat: number): boolean =>
+  view.players.some((player) => player.seat === seat && player.lost !== null)
+
+/**
+ * Notes what the player of `game` held as their seat went out of a game that may play on without them: their cards leave
+ * the game with them (CR 800.4a), so the hand is the one of the state before. Returns what ends the watch.
+ */
+export function watchHeld(game: string, store: PlayStore): () => void {
+  return store.subscribe((next, prev) => {
+    const seat = playedSeat(next)
+    if (seat === null || next.view === null || prev.view === null || next.view === prev.view) return
+    if (!isOut(next.view, seat) || isOut(prev.view, seat)) return
+    const left = heldCards(next.view, seat)
+    noteHeld(game, left.length > 0 ? left : heldCards(prev.view, seat))
+  })
+}
+
+/** Notes what `seat` holds at the end of `game`; a seat that went out before the end holds nothing any more. */
+export function noteHeldAtEnd(game: string, view: StateView, seat: number): void {
+  const held = heldCards(view, seat)
+  if (held.length > 0 || !isOut(view, seat)) noteHeld(game, held)
+}
+
+/** The cards still held when the last game with the stored deck `deckId` ended for its player; empty when another deck came after. */
 export function heldWith(deckId: string): string[] {
   const played = read()
   return played?.deck.id === deckId ? played.held : []

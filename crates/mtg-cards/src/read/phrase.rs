@@ -686,9 +686,25 @@ fn negated(ctx: &Ctx, inner: &Pred) -> Part {
         Part::Kind(text) | Part::After(text) => Part::After(match text.as_str() {
             "you control" => "you don't control".to_owned(),
             "you own" => "you don't own".to_owned(),
-            _ => format!("not {text}"),
+            _ => without(&text),
         }),
     }
+}
+
+/// "that isn't", "without": the opposite of the words after a noun.
+fn without(text: &str) -> String {
+    const OPPOSITES: [(&str, &str); 6] = [
+        ("that is ", "that isn't "),
+        ("that was ", "that wasn't "),
+        ("that can ", "that can't "),
+        ("that shares a ", "that shares no "),
+        ("with a ", "without a "),
+        ("with an ", "without an "),
+    ];
+    OPPOSITES
+        .iter()
+        .find_map(|(with, without)| Some(format!("{without}{}", text.strip_prefix(with)?)))
+        .unwrap_or_else(|| format!("not {text}"))
 }
 
 /// A sum as words: "a + b", a negative part as "- 1".

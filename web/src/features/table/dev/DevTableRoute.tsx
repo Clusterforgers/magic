@@ -246,7 +246,12 @@ export function DevTableRoute() {
     })
   }, [takeback, game, view])
   useEffect(() => {
-    if (news === true && view !== null) game.session.store.setState({ since: devNews(view.objects) })
+    if (news !== true || view === null) return
+    // A turn begins over an empty stack and before any combat.
+    game.session.store.setState({
+      since: devNews(view.objects),
+      view: { ...view, stack: { ...view.stack, count: 0, cards: [] } },
+    })
   }, [news, game, view])
   useEffect(() => {
     if (goback === undefined || view === null) return

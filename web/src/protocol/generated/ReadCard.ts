@@ -42,4 +42,8 @@ sheet: ReadSheet,
 /**
  * The account's verdict, if it gave one.
  */
-mine: MyRead | null, };
+mine: MyRead | null, 
+/**
+ * What puzzled other readers who left this draft to somebody else, the newest first; left out when nobody said.
+ */
+puzzled?: Array<string>, };

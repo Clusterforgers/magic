@@ -21,7 +21,7 @@ import { TeamBadge } from '@/components/TeamBadge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
 import { LobbyChat } from '@/features/chat/LobbyChat'
-import { heldCards, noteHeld, playedDeck } from '@/features/again/playedDeck'
+import { noteHeldAtEnd, playedDeck } from '@/features/again/playedDeck'
 import type { PlayedDeck } from '@/features/again/playedDeck'
 import { saveLastTable } from '@/features/again/lastTable'
 import { TableAgain } from '@/features/again/TableAgain'
@@ -126,8 +126,7 @@ export function GameOver({
 
   const [deck] = useState(() => (watch || lookup.game?.from !== undefined ? null : playedDeck(game)))
   useEffect(() => {
-    if (deck !== null && view !== null && seat !== null && result !== null)
-      noteHeld(game, heldCards(view, seat))
+    if (deck !== null && view !== null && seat !== null && result !== null) noteHeldAtEnd(game, view, seat)
   }, [deck, game, result, seat, view])
 
   if (result === null) return null

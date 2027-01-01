@@ -63,6 +63,7 @@ async fn applies_to_an_empty_database_and_can_be_rerun(pool: PgPool) {
             "read_backs",
             "read_passes",
             "rulings",
+            "share_away",
             "user_prefs"
         ]
     );

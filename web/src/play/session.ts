@@ -627,7 +627,7 @@ export function createSession(deps: SessionDeps): Session {
       heldSeat: deps.watch === true ? null : mySeat(state),
       tableOnly: from.table_only === true,
       // What one side knew of a card is not told on another: the history comes anew with the snapshot.
-      ...(side === state.watchSide ? {} : { log: [], logNames: {} }),
+      ...(side === state.watchSide ? {} : { log: [], logNames: {}, since: null }),
     }
   }
 
@@ -678,9 +678,17 @@ export function createSession(deps: SessionDeps): Session {
         logNames: mergeLogNames(state.logNames, message.names),
         since: sinceSnapshot(
           state.since,
-          { view: state.view, objects: state.objectsById },
+          {
+            view: state.view,
+            objects: state.objectsById,
+            names: mergeLogNames(state.logNames, message.names),
+          },
           { view, objects: objectsById },
-          { history: message.log ?? [], rewound: message.rewound === true },
+          {
+            history: message.log ?? [],
+            missed: message.seq - (state.seq ?? 0),
+            rewound: message.rewound === true,
+          },
           state.seat,
         ),
         snapshots: state.snapshots + 1,
@@ -724,8 +732,8 @@ export function createSession(deps: SessionDeps): Session {
       log: appendLog(state.log, batch.from_seq, batch.events, state.objectsById, objectsById, batch.shown),
       since: sinceAfter(
         state.since,
-        { view: state.view, objects: state.objectsById },
-        view,
+        { view: state.view, objects: state.objectsById, names: state.logNames },
+        { view, objects: objectsById },
         batch.events,
         state.seat,
       ),

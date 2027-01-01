@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM share_away WHERE user_id = $1 AND week = $2) AS \"away!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "away!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1e22ed8ddef8301ecee855c1bb2a0e5045f6c115883a99296a868b1b0f954b1e"
+}

@@ -76,6 +76,18 @@ pub struct ReadShare {
     pub next: String,
     /// How many more drafts are still being judged; until it is 0 the share holds no cards.
     pub judging: u32,
+    /// The account put this week's invitation away, on whatever device; left out (false) while it did not.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub away: bool,
+}
+
+/// The body of `PUT /api/reads/share/away`: the account puts the invitation of this week's share away.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+pub struct ShareAwayBody {
+    /// The week the page showed (`ReadShare.week`); another than the current one is 400.
+    pub week: String,
 }
 
 /// The body of `PUT /api/reads/{oracle_id}/pass`: the reader is not sure and leaves the draft to another one.
@@ -84,6 +96,10 @@ pub struct ReadShare {
 pub struct PassBody {
     /// The `read_hash` of the draft the page showed; another than the current one is 409 `stale_read`.
     pub read_hash: String,
+    /// What puzzles the reader, for the next one; at most `MAX_FIX_NOTE_CHARS` characters.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub note: Option<String>,
 }
 
 /// The account's own verdict on a card.
@@ -120,6 +136,10 @@ pub struct ReadCard {
     pub sheet: ReadSheet,
     /// The account's verdict, if it gave one.
     pub mine: Option<MyRead>,
+    /// What puzzled other readers who left this draft to somebody else, the newest first; left out when nobody said.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<String>>", optional)]
+    pub puzzled: Vec<String>,
 }
 
 /// A card's current draft as the card endpoint shows it.

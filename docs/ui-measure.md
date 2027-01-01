@@ -2,17 +2,17 @@
 
 How a new version of the interface is compared with an old one: the flows, the measures, what counts as better, the readers and the runner (`web/bench/`). A change of the interface is merged only when it is better by [What counts as better](#what-counts-as-better).
 
-| Question                                                   | Section                                                                                                          |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Compare two versions; the runner's options                 | [Run](#run)                                                                                                      |
-| Add or change a flow, and set its `fewest`                 | [Flows](#flows), [Fewest](#fewest)                                                                               |
-| What is measured and which change matters                  | [Measures](#measures), [Expert time](#expert-time)                                                               |
-| Is it better, may it be merged                             | [What counts as better](#what-counts-as-better), [Results](#results)                                             |
-| What a screen says to somebody who sees it first           | [Readers](#readers), [Moments](#moments), [Crowded tables](#crowded-tables)                                      |
-| Find questions that say too little; count what a play asks | [What a question says](#what-a-question-says), [How many questions a play asks](#how-many-questions-a-play-asks) |
-| Play whole games; ask what just happened                   | [An evening](#an-evening), [The other ways to play](#the-other-ways-to-play), [What happened](#what-happened)    |
-| Which finding to mend first                                | [Ranking findings](#ranking-findings)                                                                            |
-| Trust the runner; what it cannot see                       | [Controls](#controls), [Limits](#limits)                                                                         |
+| Question                                                   | Section                                                                                                                    |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Compare two versions; the runner's options                 | [Run](#run)                                                                                                                |
+| Add or change a flow, and set its `fewest`                 | [Flows](#flows), [Fewest](#fewest)                                                                                         |
+| What is measured and which change matters                  | [Measures](#measures), [Expert time](#expert-time)                                                                         |
+| Is it better, may it be merged                             | [What counts as better](#what-counts-as-better), [Results](#results)                                                       |
+| What a screen says to somebody who sees it first           | [Readers](#readers), [Moments](#moments), [Since your last turn](#since-your-last-turn), [Crowded tables](#crowded-tables) |
+| Find questions that say too little; count what a play asks | [What a question says](#what-a-question-says), [How many questions a play asks](#how-many-questions-a-play-asks)           |
+| Play whole games; ask what just happened                   | [An evening](#an-evening), [The other ways to play](#the-other-ways-to-play), [What happened](#what-happened)              |
+| Which finding to mend first                                | [Ranking findings](#ranking-findings)                                                                                      |
+| Trust the runner; what it cannot see                       | [Controls](#controls), [Limits](#limits)                                                                                   |
 
 ## Run
 
@@ -191,13 +191,13 @@ The ways have flows of their own: `six-attack` and `six-burn` (who of five is hi
 
 What "Skip stops with nothing new to do" spares, for all seats together in 100 turns, with the plays a bot made at a spared stop ([idle-stops.md](../research/idle-stops.md)):
 
-| | Stops without the choice | Spared | Plays a player announces |
-| --- | --- | --- | --- |
-| Commander, precons | 594 | 141 (130 to 152) | 0.4 (0.0 to 1.1) |
-| Commander, built decks | 507 | 164 (147 to 183) | 1.3 (0.4 to 2.3) |
-| Duel | 698 | 122 (102 to 145) | 1.6 (0.0 to 3.7) |
-| Two-Headed Giant | 1,394 | 297 (257 to 341) | 1.4 (0.0 to 3.3) |
-| Boss fight | 1,006 | 213 (187 to 246) | 0.0 |
+|                        | Stops without the choice | Spared           | Plays a player announces |
+| ---------------------- | ------------------------ | ---------------- | ------------------------ |
+| Commander, precons     | 594                      | 141 (130 to 152) | 0.4 (0.0 to 1.1)         |
+| Commander, built decks | 507                      | 164 (147 to 183) | 1.3 (0.4 to 2.3)         |
+| Duel                   | 698                      | 122 (102 to 145) | 1.6 (0.0 to 3.7)         |
+| Two-Headed Giant       | 1,394                    | 297 (257 to 341) | 1.4 (0.0 to 3.3)         |
+| Boss fight             | 1,006                    | 213 (187 to 246) | 0.0                      |
 
 Each of those plays (15 in sixty games) was open to the seat in its first main phase of that turn as well, and a stop for one turn or Full Control for the next window brings the second main phase back. None is out of reach. With the choice on for every seat the stops nobody uses fall from 477 (410 to 540) to 298 (237 to 354) in 100 turns.
 
@@ -260,6 +260,18 @@ node web/bench/faults/pages.mjs --at <web> --pages /,/new,/precons --presses 6 -
 
 - Turned down: "-3 soon" (as clear, but it pushes the life total out of a narrow box), a second line under both pass buttons (no clearer than one, and two words more a flow), "No stop at Upkeep, so you pass · to be asked, press Stops" (no clearer than the short line), the controller's name before the ability on a wide screen (no clearer than the dot), "+2 wait below" (no clearer than "+2 more"), an hourglass for the word "deciding" (18 of 20; it stands where a long name or a team's chip leaves no room).
 
+### Since your last turn
+
+`web/bench/evening/since.mjs` shows recorded rounds of an evening in the page of any commit and takes nine pictures of each: six while the others play, three as the own turn begins. `sinceReaders.mjs` deals them to fresh readers, who say what left, what came, who attacked whom, what changed on their side and what could kill them, with `--away` from the three of their own turn alone; judges who do not know the versions mark the answers against the facts, and `score` adds them up.
+
+```sh
+node web/bench/evening/since.mjs --run <evening dir> --rounds <rounds.json> --ref <commit> --out <dir>
+node web/bench/evening/sinceReaders.mjs prepare --pictures <dir> --out <dir> [--away]
+```
+
+- Readers who see every picture of a wide table miss nothing of a round (the log stands open), so that size shows a difference only for those who looked away.
+- The same 16 rounds on the page before and with the recap, two readers of each: 48 % against 90 % of the facts on a phone for who looked away, 81 % against 95 % for who did not ([since.md](../research/since.md)).
+
 ### Crowded tables
 
 `web/bench/crowded.mjs` asks what a table tells rather than where to press: 20 tables of the development page (`doing=1`, `holds=1`), each with a card looked at (hovered, or tapped on a phone) and one question ("Why is this creature 7/2?", "Whose turn is it, and who may act?"), at three sizes for two running dev servers. It writes the pictures into 12 packets in which no table comes twice, the readers' text of each packet, and `key.json` with what a right answer holds; whoever runs it judges the sentences against that. An older version needs the newer `dev/` scenes copied over its own, so that both show the same tables.
@@ -270,14 +282,14 @@ node web/bench/faults/pages.mjs --at <web> --pages /,/new,/precons --presses 6 -
 
 Expert seconds of these parts against `stage-v238`, three plays at each size:
 
-| Flow | 1400x900 | 1280x720 | 390x844 |
-| --- | --- | --- | --- |
-| `deck-one-leader` | 2.3 → 2.3 | 2.3 → 2.3 | 2.0 → 2.0 |
-| `deck-banned` | 2.7 → 2.4 | 2.7 → 2.7 | 2.4 → 2.3 |
-| `deck-copies` (three presses → one) | 3.5 → 2.3 | 3.1 → 2.7 | 3.1 → 2.3 |
-| `deck-lands` (ten presses → a number typed) | 4.5 → 4.3 | 4.9 → 4.3 | 4.2 → 4.0 |
-| `deck-from-precon` | no way → 4.7 | no way → 4.7 | no way → 4.5 |
-| `deck-paste-closed` (pasted again → still there) | 6.9 → 5.5 | 6.9 → 5.4 | 5.8 → 4.5 |
+| Flow                                             | 1400x900     | 1280x720     | 390x844      |
+| ------------------------------------------------ | ------------ | ------------ | ------------ |
+| `deck-one-leader`                                | 2.3 → 2.3    | 2.3 → 2.3    | 2.0 → 2.0    |
+| `deck-banned`                                    | 2.7 → 2.4    | 2.7 → 2.7    | 2.4 → 2.3    |
+| `deck-copies` (three presses → one)              | 3.5 → 2.3    | 3.1 → 2.7    | 3.1 → 2.3    |
+| `deck-lands` (ten presses → a number typed)      | 4.5 → 4.3    | 4.9 → 4.3    | 4.2 → 4.0    |
+| `deck-from-precon`                               | no way → 4.7 | no way → 4.7 | no way → 4.5 |
+| `deck-paste-closed` (pasted again → still there) | 6.9 → 5.5    | 6.9 → 5.4    | 5.8 → 4.5    |
 
 Over the five flows both versions finish, a flow takes 0.41 s less (0.14 to 0.83) and no more questions or windows; the fall in presses is not proven over so few flows (-2.8, -6 to 0). The price: five boxes more move, since an issue that is mended leaves with its button, and the answers beside the issues add about 20 words to a marked deck.
 
@@ -285,14 +297,14 @@ Over the five flows both versions finish, a flow takes 0.41 s less (0.14 to 0.83
 
 `web/bench/legal.mjs` draws six full boards of the development page (150 cards at most, three sizes) light and dark, with and without color, with the mark of the page and with a tried one laid over it (`legal.css`: a cyan ring that no card frame or button has, and a tab over the card's top edge). Each of eight fresh readers sees every board once and names the cards the site marks, without knowing that there are two versions; a named point inside a marked card finds it.
 
-| | Mark of the page | Tried |
-| --- | --- | --- |
-| Full size: found | 239 of 244 (98 %, 95 to 99) | 240 of 244 (98 %, 96 to 99) |
-| Full size: named without the mark | 6 of 245 | 1 of 241 |
-| Full size: how sure, 1 to 5 | 3.7 | 4.6 |
+|                                                    | Mark of the page            | Tried                       |
+| -------------------------------------------------- | --------------------------- | --------------------------- |
+| Full size: found                                   | 239 of 244 (98 %, 95 to 99) | 240 of 244 (98 %, 96 to 99) |
+| Full size: named without the mark                  | 6 of 245                    | 1 of 241                    |
+| Full size: how sure, 1 to 5                        | 3.7                         | 4.6                         |
 | Half size (`--glance`), eight other readers: found | 191 of 244 (78 %, 73 to 83) | 202 of 244 (83 %, 78 to 87) |
-| Half size, with color | 102 of 122 (84 %) | 106 of 122 (87 %) |
-| Half size, without color | 89 of 122 (73 %) | 96 of 122 (79 %) |
+| Half size, with color                              | 102 of 122 (84 %)           | 106 of 122 (87 %)           |
+| Half size, without color                           | 89 of 122 (73 %)            | 96 of 122 (79 %)            |
 
 Readers find as many marked cards with both, so the page keeps its mark. They are surer with the tried one and describe it in the same words every time, and the half-size pictures lean its way without proving it: the intervals overlap. Pictures show what is found, not how soon; that takes people.
 

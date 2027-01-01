@@ -25,4 +25,8 @@ next: string,
 /**
  * How many more drafts are still being judged; until it is 0 the share holds no cards.
  */
-judging: number, };
+judging: number, 
+/**
+ * The account put this week's invitation away, on whatever device; left out (false) while it did not.
+ */
+away?: boolean, };

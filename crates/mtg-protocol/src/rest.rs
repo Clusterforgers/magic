@@ -100,7 +100,7 @@ pub use prefs::{
 };
 pub use reads::{
     CardDraft, MyRead, PassBody, ReadBody, ReadCard, ReadQueue, ReadQueueCard, ReadShare,
-    ReadVerdict,
+    ReadVerdict, ShareAwayBody,
 };
 pub use stats::{
     BestMoment, BestMoments, BetweenSide, CircleStats, GameStats, MAX_STATS_CARDS, MAX_STATS_DECKS,

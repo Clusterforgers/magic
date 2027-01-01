@@ -490,6 +490,7 @@ export type { SeenCard } from "./SeenCard";
 export type { Selector } from "./Selector";
 export type { ServerMessage } from "./ServerMessage";
 export type { SetMatchOutcome } from "./SetMatchOutcome";
+export type { ShareAwayBody } from "./ShareAwayBody";
 export type { SharedAmount } from "./SharedAmount";
 export type { ShopItem } from "./ShopItem";
 export type { ShortMana } from "./ShortMana";

@@ -68,21 +68,39 @@ function MineLine({ card }: { card: ReadCard }) {
   )
 }
 
+/** What puzzled the readers who left the card to somebody else: where the next one looks first. */
+function PuzzledLines({ card }: { card: ReadCard }) {
+  return card.puzzled?.map((note) => (
+    <p key={note} data-slot="read-puzzled" className="text-sm [overflow-wrap:anywhere] text-foreground">
+      <span className="text-muted-foreground">Another reader was not sure:</span> “{note}”
+    </p>
+  ))
+}
+
+/** What a note under the answers is for: it says what is wrong, or what puzzles a reader who leaves the card. */
+const NOTES = {
+  wrong: { label: 'What do the rules do wrong?', button: 'Send: reads wrong' },
+  unsure: {
+    label: 'What puzzles you? The next reader sees it, without your name.',
+    button: 'Send: not sure',
+  },
+} as const
+
 interface VerdictProps {
   card: ReadCard
   ready: boolean
   sending: ReturnType<typeof useReadCard>['sending']
   send: (verdict: ReadVerdict, note: string | null) => void
-  /** Leaves the card to another reader; none where that is not offered. */
-  pass?: () => void
+  /** Leaves the card to another reader, with what puzzles this one; none where that is not offered. */
+  pass?: (note?: string) => void
   reload: () => void
   keys: boolean
   className?: string
 }
 
-/** Correct, Wrong and Not sure, with their keys, the note a `wrong` needs, and what the server said. */
+/** Correct, Wrong and Not sure, with their keys, the note a `wrong` needs and a pass may have, and what the server said. */
 function VerdictBar({ card, ready, sending, send, pass, reload, keys, className }: VerdictProps) {
-  const [noting, setNoting] = useState(false)
+  const [noting, setNoting] = useState<keyof typeof NOTES | null>(null)
   const [note, setNote] = useState('')
   const [tried, setTried] = useState(false)
   const field = useId()
@@ -93,7 +111,7 @@ function VerdictBar({ card, ready, sending, send, pass, reload, keys, className 
   const problem = noteProblem(note)
 
   useEffect(() => {
-    if (noting) area.current?.focus()
+    if (noting !== null) area.current?.focus()
   }, [noting])
 
   useEffect(() => {
@@ -110,16 +128,18 @@ function VerdictBar({ card, ready, sending, send, pass, reload, keys, className 
       if (!live) return
       event.preventDefault()
       if (verdict === 'correct') send('correct', null)
-      else setNoting(true)
+      else setNoting('wrong')
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [keys, busy, live, send, pass])
 
-  const submitWrong = (): void => {
+  const submit = (): void => {
     setTried(true)
-    if (problem !== null || !live) return
-    send('wrong', note.trim())
+    if (problem !== null) return
+    if (noting === 'unsure') {
+      if (!busy) pass?.(note.trim())
+    } else if (live) send('wrong', note.trim())
   }
 
   return (
@@ -147,9 +167,9 @@ function VerdictBar({ card, ready, sending, send, pass, reload, keys, className 
           data-verdict="wrong"
           variant="outline"
           aria-disabled={!live}
-          aria-expanded={noting}
+          aria-expanded={noting === 'wrong'}
           onClick={() => {
-            if (live) setNoting(true)
+            if (live) setNoting('wrong')
           }}
         >
           <XIcon aria-hidden="true" />
@@ -171,16 +191,27 @@ function VerdictBar({ card, ready, sending, send, pass, reload, keys, className 
           </Button>
         )}
       </div>
-      {noting ? (
+      {pass === undefined || noting !== null ? null : (
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          className="h-auto w-fit justify-self-start px-0 text-muted-foreground max-sm:min-h-11"
+          onClick={() => setNoting('unsure')}
+        >
+          Say what puzzles you
+        </Button>
+      )}
+      {noting !== null ? (
         <form
           className="grid gap-2"
           onSubmit={(event) => {
             event.preventDefault()
-            submitWrong()
+            submit()
           }}
         >
           <label htmlFor={field} className="text-sm font-medium">
-            What do the rules do wrong?
+            {NOTES[noting].label}
           </label>
           <textarea
             id={field}
@@ -199,11 +230,11 @@ function VerdictBar({ card, ready, sending, send, pass, reload, keys, className 
               {tried && problem !== null ? problem : `${note.length} of ${MAX_READ_NOTE_CHARS}`}
             </p>
             <div className="flex gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setNoting(false)}>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setNoting(null)}>
                 Cancel
               </Button>
-              <Button type="submit" size="sm" aria-disabled={!live}>
-                Send: reads wrong
+              <Button type="submit" size="sm" aria-disabled={noting === 'wrong' ? !live : busy}>
+                {NOTES[noting].button}
               </Button>
             </div>
           </div>
@@ -295,6 +326,7 @@ export function ReadCardView({
         {counts === null ? null : <p className="text-sm text-muted-foreground">{counts}.</p>}
         {look === null ? null : <p className="text-sm text-foreground">{look}</p>}
         <MineLine card={card} />
+        <PuzzledLines card={card} />
       </header>
       <ReadSheet sheet={card.sheet} name={card.name} />
       <VerdictBar

@@ -365,19 +365,3 @@ describe('the note of skipped steps in less room', () => {
     expect(skipShorter(steps)).toEqual(forms)
   })
 })
-
-describe('since the last turn', () => {
-  const said = ['Bo: cast Shock', 'Cy: cast Opt', 'Di: conceded', 'You: −3 life']
-  it.each([
-    ['leads the lines of the own turn', 0, 1, ['since', 'skipped']],
-    ['fills them when many did something', 0, 4, ['since', 'since', 'since']],
-    ["stays out of another's turn", 1, 4, ['skipped']],
-  ])('%s', (_what, active, count, kinds) => {
-    const before = momentAt(at(6, 1 - active, 'Main2'))
-    const after = momentAt(at(7, active, 'Main1'))
-    const feed = deriveFeed(before, after, passTurn(7, active), nameOf, { since: said.slice(0, count) })
-    expect(lines(feed).map(([kind]) => kind)).toEqual(kinds)
-    // Old news under the banner of a new turn says that it is.
-    for (const [kind, text] of lines(feed)) expect(text.startsWith('Earlier · ')).toBe(kind === 'since')
-  })
-})
