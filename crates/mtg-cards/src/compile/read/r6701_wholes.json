@@ -74,8 +74,8 @@
       }
      },
      {
-      "Choose": {
-       "from": {
+      "CastFromZone": {
+       "what": {
         "Each": [
          {
           "Is": {
@@ -91,25 +91,8 @@
          },
          {
           "In": "Exile"
-         },
-         {
-          "Not": {
-           "Type": "Land"
-          }
          }
         ]
-       },
-       "count": {
-        "min": 0,
-        "max": 1
-       },
-       "as": "card"
-      }
-     },
-     {
-      "CastFromZone": {
-       "what": {
-        "Bound": "card"
        },
        "free": true
       }

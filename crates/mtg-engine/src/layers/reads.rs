@@ -393,6 +393,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::Dungeon
         | Pred::Emblem
         | Pred::CanBeSacrificed
+        | Pred::CanGetCounter(_)
         | Pred::Ability(_)
         | Pred::Tapped
         | Pred::Untapped

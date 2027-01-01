@@ -2805,3 +2805,4 @@ Zone|Stack
 + Why|Unmet.needs: string # a new variant: no older page holds one
 - Event|R706DieIgnored.effect: EffectId # wider: an older page always has the effect, and it reads as before
 + Event|R706DieIgnored.effect: EffectId | null # null only where a rule ignores the lowest die, which no older page tells
++ R111CauseEvent|ClpStayed # a new variant: no older page holds one

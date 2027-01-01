@@ -16,17 +16,17 @@
               }
             ],
             "effects": [
-              { "Destroy": { "what": { "Target": 0 }, "as": "destroyed" } },
+              { "Destroy": { "what": { "Target": 0 } } },
               {
                 "DealDamage": {
                   "to": { "Each": [{ "Type": "Creature" }] },
-                  "amount": { "Count": [{ "Is": { "Bound": "destroyed" } }, { "In": "Graveyard" }] }
+                  "amount": { "CleDied": [{ "Subtype": "Mountain" }] }
                 }
               },
               {
                 "DealDamage": {
                   "to": "EachPlayer",
-                  "amount": { "Count": [{ "Is": { "Bound": "destroyed" } }, { "In": "Graveyard" }] }
+                  "amount": { "CleDied": [{ "Subtype": "Mountain" }] }
                 }
               }
             ]

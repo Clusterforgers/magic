@@ -34,8 +34,20 @@
                       }
                     ]
                   },
-                  "then": [{ "Draw": {} }],
-                  "otherwise": [{ "PutCounters": { "on": "This", "counter": "+1/+1", "count": 2 } }]
+                  "then": [{ "Draw": { "as": "drawn" } }]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "drawn" },
+                      "selector": [],
+                      "op": "Eq",
+                      "right": 0
+                    }
+                  },
+                  "then": [{ "PutCounters": { "on": "This", "counter": "+1/+1", "count": 2 } }]
                 }
               }
             ]

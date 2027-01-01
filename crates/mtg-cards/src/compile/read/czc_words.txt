@@ -1214,8 +1214,8 @@ cond {"CountOf":{"subject":{"Bound":"$x"},"selector":[{"ControlledBy":"You"},"En
   <x obj> entered under your control
 cond {"All":[{"Compare":{"left":{"Players":"$t:target"},"op":"Ge","right":1}},{"Compare":{"left":"DamageDealtThisWay","op":"Gt","right":0}}]}
   a player is dealt damage this way<t known>
-cond {"CountOf":{"subject":{"Arrived":{"of":"$t:target","zone":"Graveyard"}},"selector":[],"op":"Ge","right":1}}
-  <t obj> is put into a graveyard this way
+cond {"Compare":{"left":{"CleDied":"$f"},"op":"Ge","right":1}}
+  that <f single> is put into a graveyard this way
 amount {"Greatest":{"of":[{"Is":"$x:bound"},{"Type":"Creature"},{"In":"Graveyard"}],"stat":"$s"}}
   the greatest <s stat> among creature cards put into your graveyard this way<x known>
 each {"Count":[{"Is":"$x:bound"},{"In":"Graveyard"}]}
@@ -3833,7 +3833,7 @@ each {"CountOf":{"of":"Paid","filter":["$q"]}}
   <q kind> sacrificed this way
 step {"Continuous":{"affected":"$o","mods":[{"ModifyPT":{"power":{"Times":{"by":"$a:num","of":"$x"}},"toughness":0}}],"duration":"$d"}}
   <x each> , <o obj> gets an additional <a plus0> <d time>
-step [{"Choose":{"who":"$p","from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":"Chooser"},"$a"]},"as":"$e"}},{"Choose":{"who":"$p","from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":"Chooser"},"$b"]},"as":"$f"}},{"Choose":{"who":"$p","from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":"Chooser"},"$c"]},"as":"$g"}},{"Choose":{"who":"$p","from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":"Chooser"},"$d"]},"as":"$h"}},{"Sacrifice":{"who":"$p","filter":[{"Not":{"Type":"Land"}},{"Not":{"Is":{"Bound":"$e"}}},{"Not":{"Is":{"Bound":"$f"}}},{"Not":{"Is":{"Bound":"$g"}}},{"Not":{"Is":{"Bound":"$h"}}}],"count":{"Count":[{"Not":{"Type":"Land"}},{"Not":{"Is":{"Bound":"$e"}}},{"Not":{"Is":{"Bound":"$f"}}},{"Not":{"Is":{"Bound":"$g"}}},{"Not":{"Is":{"Bound":"$h"}}}]}}}]
+step {"RepeatEach":{"over":"$p","as":"$w","effects":[{"Choose":{"who":{"Bound":"$w"},"from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":{"Bound":"$w"}},"$a"]},"as":"$e"}},{"Choose":{"who":{"Bound":"$w"},"from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":{"Bound":"$w"}},"$b"]},"as":"$f"}},{"Choose":{"who":{"Bound":"$w"},"from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":{"Bound":"$w"}},"$c"]},"as":"$g"}},{"Choose":{"who":{"Bound":"$w"},"from":{"Each":[{"Not":{"Type":"Land"}},{"ControlledBy":{"Bound":"$w"}},"$d"]},"as":"$h"}},{"Sacrifice":{"who":{"Bound":"$w"},"filter":[{"Not":{"Type":"Land"}},{"ControlledBy":{"Bound":"$w"}},{"Not":{"Is":{"Bound":"$e"}}},{"Not":{"Is":{"Bound":"$f"}}},{"Not":{"Is":{"Bound":"$g"}}},{"Not":{"Is":{"Bound":"$h"}}}],"count":{"Count":[{"Not":{"Type":"Land"}},{"ControlledBy":{"Bound":"$w"}},{"Not":{"Is":{"Bound":"$e"}}},{"Not":{"Is":{"Bound":"$f"}}},{"Not":{"Is":{"Bound":"$g"}}},{"Not":{"Is":{"Bound":"$h"}}}]}}}]}}
   <p do choose> <a+b+c+d say fourof> from among the nonland permanents they control , then <p do sacrifice> the rest
 fourof ["$a","$b","$c","$d"]
   [a|an] <a kind> , [a|an] <b kind> , [a|an] <c kind> , and [a|an] <d kind>
@@ -4411,3 +4411,80 @@ step {"Destroy":{"what":"$x:bound"}}
   <x known>destroy those creatures
 ability {"AdditionalCost":{"cost":["$c"],"required":true}}
   as an additional cost to cast ~ , <c cost>
+clauses {"Test":{"left":{"Stat":{"of":"Candidate","stat":"ManaValue"}},"op":"Eq","right":{"Times":{"by":2,"of":{"Half":{"of":{"Stat":{"of":"Candidate","stat":"ManaValue"}},"up":false}}}}}}
+  with even mana values
+step {"Exile":{"what":{"Arrived":{"of":"Triggering","zone":"Graveyard"}}}}
+  exile that card from your graveyard
+step {"Exile":{"what":"$t:target"}}
+  @t {"what":{"Another":{"what":{"Object":"$q"},"earlier":[0]}},"bounds":{"min":0,"max":"$n"}}
+  you may exile up to <n n> other target <q single>
+amount {"Sum":[{"Stat":{"of":"$x:bound","stat":"Power"}},{"Times":{"by":-1,"of":{"Stat":{"of":"$x","stat":"BasePower"}}}}]}
+  the difference<x known>
+step {"DelayedTrigger":{"when":"$w","once":false,"this_turn":true,"effects":"$e"}}
+  <w say eachtime> this turn , <e steps>
+eachtime {"StepBegins":{"step":"BeginCombat"}}
+  at the beginning of each combat
+step {"DealDamage":{"to":"Dealer","amount":"Triggering"}}
+  ~ deals that much damage to that creature
+step {"DealDamage":{"to":{"ControllerOf":"Dealer"},"amount":"Triggering"}}
+  ~ deals that much damage to the source 's controller
+step {"Move":{"what":"$x:bound","to":"$z"}}
+  if any of those cards remain exiled , <z say putback><x known>
+ability {"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"CantBeBlockedBy":["$rest..",{"ControlledBy":"$p:player"}]}]}}
+  <p who> can't block with <rest many>
+group [{"Type":"Creature"},{"Not":{"Subtype":"$a"}},{"Not":{"Subtype":"$b"}},{"Not":{"Subtype":"$c"}},{"Not":{"Subtype":"$d"}}]
+  creature that isn't [a|an] <a name> , <b name> , <c name> , or <d name>
+step [{"Continuous":{"affected":"$t:target","mods":[{"AddType":"Creature"},{"SetPT":{"power":0,"toughness":0}},{"AddKeyword":"Haste"}],"duration":"Forever"}},{"PutCounters":{"on":"$t","counter":"+1/+1"}},{"DelayedTrigger":{"when":{"AnyOf":[{"ZoneChange":{"what":[{"Is":"$t"}],"from":"Battlefield","to":"Graveyard"}},{"ZoneChange":{"what":[{"Is":"$t"}],"from":"Battlefield","to":"Exile"}}]},"effects":[{"Move":{"what":"Triggering","to":{"Battlefield":{"tapped":true,"under":"You"}}}}]}},{"Performed":{"action":"Earthbent"}}]
+  @t {"what":{"Object":[{"Type":"Land"},{"ControlledBy":"You"}]}}
+  earthbend 1
+  = land
+step {"Continuous":{"affected":"$t:target","mods":"$m","duration":{"WhileHasCounter":"$c"}}}
+  for as long as that land has a <c ctr> counter on it , it <m say landgoes><t known>
+landgoes [{"SetLandTypes":[]},"LoseAbilities",{"GrantAbility":"$a"}]
+  loses all land types and abilities and has <a quote>
+step {"Continuous":{"affected":"$t:target","mods":[{"AddKeyword":"$k"},{"AddKeyword":"$h:data"}],"duration":"$d"}}
+  <t obj> gains <k kw> and <h say guardcolor> <d time>
+guardcolor {"HexproofFrom":[{"ChosenAs":"$c"}]}
+  hexproof from that color
+step {"Continuous":{"affected":"$t:target","mods":["$m"],"duration":"UntilEndOfTurn"}}
+  <t known>it <m say cantbe> this turn
+cantbe {"CantBeBlockedBy":[{"Type":"Creature"},{"ChosenAs":"$c"}]}
+  can't be blocked by creatures of that color
+step [{"RepeatEach":{"over":"$t:target","as":"$p","effects":[{"Choose":{"who":{"Bound":"$p"},"from":{"Each":["$q",{"ControlledBy":{"Bound":"$p"}},{"GreatestAmong":{"stat":"$s","group":["$q",{"ControlledBy":{"Bound":"$p"}}]}}]},"as":"$c"}},{"Bind":{"what":{"Bound":"$c"},"as":"$x","adds":true}}]}},{"Sacrifice":{"who":"EachPlayer","filter":[{"Is":{"Bound":"$x"}}],"count":{"Count":[{"Is":{"Bound":"$x"}}]}}}]
+  <t do sacrifice> a <q kind> with the greatest <s stat> among <q kinds> that player controls
+step {"If":{"condition":{"Matches":{"subject":"Dealer","selector":["$q"]}},"then":"$s","otherwise":"$o"}}
+  <q say hurtby> <s steps> . <q say hurtbynon> <o steps>
+hurtby "$q"
+  if damage from a <q kind> source is prevented this way ,
+hurtbynon "$q"
+  if damage from a <q say nonkind> source is prevented this way ,
+nonkind "$q"
+  non<q kind>
+putback "$z:str"
+  return them to <z say whosezone>
+whosezone "Graveyard"
+  their owners' graveyards
+plays {"what":["TopOfLibrary"],"from":"Library","play":true}
+  play cards from the top of your library
+amount {"Stat":{"of":"Candidate","stat":"BasePower"}}
+  that creature 's base power
+clause {"Test":{"left":{"Stat":{"of":"Candidate","stat":"$s"}},"op":"Gt","right":"$a"}}
+  with <s stat> greater than <a amt>
+step [{"If":{"condition":{"CountOf":{"subject":"$x:bound","selector":[{"Type":"$t"}],"op":"Ge","right":1}},"then":"$a"}},{"If":{"condition":{"CountOf":{"subject":"$x","selector":[{"Not":{"Type":"$t"}}],"op":"Ge","right":1}},"then":"$b"}}]
+  <x known><t say ifkind> <a steps> . <t say ifnonkind> <b steps>
+ifkind "$t"
+  if it's a <t kind> card ,
+ifnonkind "$t"
+  if it's a non<t kind> card ,
+step [{"Rule":{"rule":{"PlayersHave":{"who":"You","keyword":"$a:data"}},"duration":"$d"}},{"Rule":{"rule":{"PlayersHave":{"who":"You","keyword":"$b:data"}},"duration":"$d"}},{"Continuous":{"affected":{"Each":[{"ControlledBy":"You"}]},"mods":[{"AddKeyword":"$a"},{"AddKeyword":"$b"}],"duration":"$d"}}]
+  you and permanents you control gain <a say hexof> <b say andof> <d time>
+hexof {"HexproofFrom":["$q"]}
+  hexproof from <q kind>
+andof {"HexproofFrom":["$q"]}
+  and from <q kind>
+ability {"Replacement":{"when":{"CountersPut":{"on":{"Each":"$g"}}},"by":"$b"}}
+  if one or more counters would be put on <g one> , <b say howmanyof> of each of those kinds of counters are put on <b say thesame> instead
+howmanyof {"Multiply":2}
+  twice that many
+thesame {"Multiply":2}
+  it

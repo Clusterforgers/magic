@@ -32,19 +32,14 @@
                   "as": "opp",
                   "effects": [
                     {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "In": "Graveyard" },
-                            { "OwnedBy": { "Bound": "opp" } },
-                            { "Not": { "Type": "Land" } }
-                          ]
+                      "CastFromZone": {
+                        "what": {
+                          "Each": [{ "In": "Graveyard" }, { "OwnedBy": { "Bound": "opp" } }]
                         },
-                        "count": { "min": 0, "max": 1 },
-                        "as": "card"
+                        "free": true,
+                        "as": "cast"
                       }
                     },
-                    { "CastFromZone": { "what": { "Bound": "card" }, "free": true, "as": "cast" } },
                     {
                       "Shield": {
                         "when": {

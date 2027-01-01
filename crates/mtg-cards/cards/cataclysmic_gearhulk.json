@@ -13,76 +13,86 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
-                "Choose": {
-                  "who": "EachPlayer",
-                  "from": {
-                    "Each": [
-                      { "Not": { "Type": "Land" } },
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Artifact" }
-                    ]
-                  },
-                  "as": "artifact"
-                }
-              },
-              {
-                "Choose": {
-                  "who": "EachPlayer",
-                  "from": {
-                    "Each": [
-                      { "Not": { "Type": "Land" } },
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Creature" }
-                    ]
-                  },
-                  "as": "creature"
-                }
-              },
-              {
-                "Choose": {
-                  "who": "EachPlayer",
-                  "from": {
-                    "Each": [
-                      { "Not": { "Type": "Land" } },
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Enchantment" }
-                    ]
-                  },
-                  "as": "enchantment"
-                }
-              },
-              {
-                "Choose": {
-                  "who": "EachPlayer",
-                  "from": {
-                    "Each": [
-                      { "Not": { "Type": "Land" } },
-                      { "ControlledBy": "Chooser" },
-                      { "Type": "Planeswalker" }
-                    ]
-                  },
-                  "as": "planeswalker"
-                }
-              },
-              {
-                "Sacrifice": {
-                  "who": "EachPlayer",
-                  "filter": [
-                    { "Not": { "Type": "Land" } },
-                    { "Not": { "Is": { "Bound": "artifact" } } },
-                    { "Not": { "Is": { "Bound": "creature" } } },
-                    { "Not": { "Is": { "Bound": "enchantment" } } },
-                    { "Not": { "Is": { "Bound": "planeswalker" } } }
-                  ],
-                  "count": {
-                    "Count": [
-                      { "Not": { "Type": "Land" } },
-                      { "Not": { "Is": { "Bound": "artifact" } } },
-                      { "Not": { "Is": { "Bound": "creature" } } },
-                      { "Not": { "Is": { "Bound": "enchantment" } } },
-                      { "Not": { "Is": { "Bound": "planeswalker" } } }
-                    ]
-                  }
+                "RepeatEach": {
+                  "over": "EachPlayer",
+                  "as": "p",
+                  "effects": [
+                    {
+                      "Choose": {
+                        "who": { "Bound": "p" },
+                        "from": {
+                          "Each": [
+                            { "Not": { "Type": "Land" } },
+                            { "ControlledBy": { "Bound": "p" } },
+                            { "Type": "Artifact" }
+                          ]
+                        },
+                        "as": "artifact"
+                      }
+                    },
+                    {
+                      "Choose": {
+                        "who": { "Bound": "p" },
+                        "from": {
+                          "Each": [
+                            { "Not": { "Type": "Land" } },
+                            { "ControlledBy": { "Bound": "p" } },
+                            { "Type": "Creature" }
+                          ]
+                        },
+                        "as": "creature"
+                      }
+                    },
+                    {
+                      "Choose": {
+                        "who": { "Bound": "p" },
+                        "from": {
+                          "Each": [
+                            { "Not": { "Type": "Land" } },
+                            { "ControlledBy": { "Bound": "p" } },
+                            { "Type": "Enchantment" }
+                          ]
+                        },
+                        "as": "enchantment"
+                      }
+                    },
+                    {
+                      "Choose": {
+                        "who": { "Bound": "p" },
+                        "from": {
+                          "Each": [
+                            { "Not": { "Type": "Land" } },
+                            { "ControlledBy": { "Bound": "p" } },
+                            { "Type": "Planeswalker" }
+                          ]
+                        },
+                        "as": "planeswalker"
+                      }
+                    },
+                    {
+                      "Sacrifice": {
+                        "who": { "Bound": "p" },
+                        "filter": [
+                          { "Not": { "Type": "Land" } },
+                          { "ControlledBy": { "Bound": "p" } },
+                          { "Not": { "Is": { "Bound": "artifact" } } },
+                          { "Not": { "Is": { "Bound": "creature" } } },
+                          { "Not": { "Is": { "Bound": "enchantment" } } },
+                          { "Not": { "Is": { "Bound": "planeswalker" } } }
+                        ],
+                        "count": {
+                          "Count": [
+                            { "Not": { "Type": "Land" } },
+                            { "ControlledBy": { "Bound": "p" } },
+                            { "Not": { "Is": { "Bound": "artifact" } } },
+                            { "Not": { "Is": { "Bound": "creature" } } },
+                            { "Not": { "Is": { "Bound": "enchantment" } } },
+                            { "Not": { "Is": { "Bound": "planeswalker" } } }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             ]

@@ -17,8 +17,9 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use super::prim::left_name;
 use super::{Bindings, CLEAR, Cx, Progress, ResolveError, Resolving, Run, counted, scope_of, tree};
 use crate::choose::{Choice, Target};
-use crate::events::Event;
+use crate::events::{Event, ZoneCause};
 use crate::object::{Chosen, GameObject};
+use crate::snapshot::{Snapshot, snapshot};
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -26,6 +27,8 @@ use crate::zones::Zone;
 const PARK: &str = "~pass:park";
 /// The prefix of the bound name, before the amount, that keeps with a waiting pass the player who pays life by its action.
 const LIFE: &str = "~pass:life:";
+/// The bound name that keeps with a waiting pass the permanents its action sacrifices.
+const GONE: &str = "~pass:gone";
 /// The prefix of the bound name, before the place of the pass, of the step a pass did together with the others.
 const ACTED: &str = "~pass:acted:";
 /// The prefix of the bound name, before the place of the pass, of the step that goes on with a pass.
@@ -138,10 +141,43 @@ pub(super) fn park(
             _ => None,
         }));
     }
-    Some(Progress::Done(vec![step_done(
-        [at.as_slice(), &[tree::NEXT_PASS]].concat(),
-        bound,
-    )]))
+    let gone = events.iter().filter_map(|event| match event {
+        Event::ZoneChanged {
+            object,
+            cause: ZoneCause::Sacrificed,
+            ..
+        } => cx.state().object(*object),
+        _ => None,
+    });
+    let gone: Vec<Target> = gone
+        .map(|object| Target::Object(object.reference()))
+        .collect();
+    if !gone.is_empty() {
+        bound.push((GONE.to_owned(), gone));
+    }
+    let mut parked = step_done([at.as_slice(), &[tree::NEXT_PASS]].concat(), bound);
+    // The permanent the pass is about can be given up to pay for a later one: its controller is the one it had.
+    if pays_for_each(repeat)
+        && let Event::StepDone { snapshots, .. } = &mut parked
+    {
+        *snapshots = about(cx, repeat);
+    }
+    Some(Progress::Done(vec![parked]))
+}
+
+/// The permanent the pass under way is about, as it is.
+fn about(cx: &Cx<'_>, repeat: &Effect) -> Vec<Snapshot> {
+    let Effect::RepeatEach { bind, .. } = repeat else {
+        return Vec::new();
+    };
+    let named = cx.resolving.bindings.get(bind).into_iter().flatten();
+    named
+        .filter_map(|target| match target {
+            Target::Object(object) => cx.state().object(object.id),
+            Target::Player(_) => None,
+        })
+        .filter_map(|object| snapshot(cx.state(), object.id()))
+        .collect()
 }
 
 /// What happens at the start of a next pass once no player is left to choose: the pass that goes on after its last
@@ -208,6 +244,23 @@ impl Passes {
             .fold(0, u32::saturating_add)
     }
 
+    /// Whether a waiting action sacrifices the permanent: no other can sacrifice it too.
+    pub(crate) fn sacrifice_promised(&self, permanent: ObjectId) -> bool {
+        self.all
+            .iter()
+            .filter(|pass| pass.ready)
+            .filter_map(|pass| pass.bindings.get(GONE))
+            .flatten()
+            .any(|gone| matches!(gone, Target::Object(object) if object.id == permanent))
+    }
+
+    /// Forgets what the passes from `place` on sacrifice: each was chosen beside what those before it had chosen.
+    fn forget_sacrifices_from(&mut self, place: usize) {
+        for pass in self.all.iter_mut().skip(place) {
+            pass.bindings.remove(GONE);
+        }
+    }
+
     /// Forgets the life the waiting actions pay, for the moment they happen: each was held against the others when it was
     /// chosen.
     fn forget_promises(&mut self) {
@@ -267,6 +320,15 @@ fn act(
         pass.take_up(&mut at);
         at.journal.clone_from(&pass.journal);
         at.cle2_passes.forget_promises();
+        at.cle2_passes.forget_sacrifices_from(place);
+        // What it was to sacrifice is gone (sacrificed for the mana of another payment), so it is chosen again.
+        let stays = |gone: &Target| {
+            matches!(gone, Target::Object(object)
+            if state.object(object.id).is_some_and(|live| live.counter() == object.counter))
+        };
+        if !pass.bindings.get(GONE).into_iter().flatten().all(stays) {
+            at.journal.clear();
+        }
         let effect = tree::effect_at(effects, chosen, &at.position)
             .ok_or_else(|| ResolveError::Invalid("a pass waits at no step".into()))?;
         let noted = RefCell::new(Vec::new());
@@ -425,8 +487,11 @@ pub(crate) fn fold_step(
             journal: std::mem::take(&mut resolving.journal),
             ready: true,
         };
-        let promised = bound.iter().filter(|(name, _)| name.starts_with(LIFE));
+        let promised = bound
+            .iter()
+            .filter(|(name, _)| name.starts_with(LIFE) || name == GONE);
         pass.bindings.extend(promised.cloned());
+        resolving.snapshots.extend(snapshots.iter().cloned());
         let passes = &mut resolving.cle2_passes;
         match passes.running.take().and_then(|at| passes.all.get_mut(at)) {
             Some(running) => *running = pass,
@@ -449,7 +514,8 @@ pub(crate) fn fold_step(
         // The names of the step are folded over those of the pass alone.
         let mut own = Resolving::begin(resolving.object);
         own.bindings = pass.bindings;
-        own.bindings.retain(|name, _| !name.starts_with(LIFE));
+        own.bindings
+            .retain(|name, _| !name.starts_with(LIFE) && name != GONE);
         own.lets = pass.lets;
         own.chosen = pass.chosen;
         let bound: Vec<_> = bound
@@ -609,6 +675,29 @@ mod tests {
     ) {
         let effect: Effect = serde_json::from_str(&format!(
             r#"{{"RepeatEach":{{"over":{over},"as":"p","effects":[{body}]}}}}"#
+        ))
+        .unwrap();
+        assert_eq!(acts_together(&effect), together);
+    }
+
+    #[rstest]
+    #[case::counters_on_each(r#"{"PutCounters":{"on":{"Bound":"p"},"counter":"+1/+1"}}"#, true)]
+    #[case::counters_on_another(r#"{"PutCounters":{"on":"This","counter":"+1/+1"}}"#, false)]
+    #[case::each_deals_damage(
+        r#"{"DealDamage":{"source":{"Bound":"p"},"to":{"Bound":"p"},"amount":1}}"#,
+        true
+    )]
+    #[case::each_grows(
+        r#"{"Continuous":{"affected":{"Bound":"p"},"mods":[{"AddKeyword":"Haste"}],"duration":"UntilEndOfTurn"}}"#,
+        true
+    )]
+    #[case::a_roll(r#"{"RollDice":{"sides":6,"results":[]}}"#, false)]
+    fn one_deed_for_each_of_several_permanents_is_a_batch(
+        #[case] body: &str,
+        #[case] together: bool,
+    ) {
+        let effect: Effect = serde_json::from_str(&format!(
+            r#"{{"RepeatEach":{{"over":{{"Each":[{{"Type":"Creature"}}]}},"as":"p","effects":[{body}]}}}}"#
         ))
         .unwrap();
         assert_eq!(acts_together(&effect), together);

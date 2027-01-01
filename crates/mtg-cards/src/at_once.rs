@@ -23,9 +23,9 @@ pub fn acts_together(effect: &Effect) -> bool {
     each_player || ce8_each_thing(effect) || pays_for_each(effect)
 }
 
-/// Whether the repeat has the controller or owner of each of several permanents pay life for it or have something done
-/// ("for each creature, its controller sacrifices it unless they pay X life"): every player chooses for all of theirs in
-/// turn order, then all of it happens at once (CR 101.4).
+/// Whether the repeat has the controller or owner of each of several permanents pay life or mana for it or have something
+/// done ("for each creature, its controller sacrifices it unless they pay X life"): every player chooses for all of theirs
+/// in turn order, then all of it happens at once (CR 101.4).
 pub fn pays_for_each(effect: &Effect) -> bool {
     let Effect::RepeatEach {
         over,
@@ -45,7 +45,7 @@ pub fn pays_for_each(effect: &Effect) -> bool {
             matches!(step, Effect::Pay { who, cost, .. }
                 if its_player(who)
                     && !cost.0.is_empty()
-                    && cost.0.iter().all(|item| matches!(item, CostItem::PayLife(_))))
+                    && cost.0.iter().all(|item| matches!(item, CostItem::PayLife(_) | CostItem::Mana(_))))
                 && branches(step).into_iter().flatten().all(acts)
         })
 }
@@ -70,6 +70,35 @@ pub fn ce8_each_thing(effect: &Effect) -> bool {
     matches!(over, Ref::Each(_) | Ref::Bound(_))
         && effects.iter().all(chooses_or_moves)
         && effects.iter().any(moves)
+        || one_deed_for_each(effect)
+}
+
+/// Whether the repeat does one thing for each of several permanents, each number taken before any of it is done: it puts
+/// counters on each or gives it something ("double the power of each creature you control"), or each deals its damage
+/// ("each creature deals damage to itself equal to its power"), all of it at once (CR 608.2f).
+fn one_deed_for_each(effect: &Effect) -> bool {
+    let Effect::RepeatEach {
+        over,
+        bind,
+        effects,
+    } = effect
+    else {
+        return false;
+    };
+    matches!(over, Ref::Each(_) | Ref::Bound(_) | Ref::Target(_))
+        && match effects.as_slice() {
+            [Effect::DealDamage { .. }] => true,
+            [
+                Effect::PutCounters {
+                    on: Ref::Bound(on), ..
+                }
+                | Effect::Continuous {
+                    affected: Ref::Bound(on),
+                    ..
+                },
+            ] => on == bind,
+            _ => false,
+        }
 }
 
 /// Whether the step has one player search or choose from cards of their own again and again, once for each player of the

@@ -866,6 +866,8 @@ pub enum Prohibited {
     RemoveCounterOf(crate::value::CounterKind),
     /// Have triggered abilities of the subjects' permanents trigger from the event the pattern describes (CR 603).
     Trigger(TriggerPattern),
+    /// Have abilities of this keyword trigger.
+    ClpTriggerOfKeyword(crate::rmt7_kinds::KeywordKind),
     /// Become attached, or have anything attached to them (CR 701.3).
     Attach,
     /// Have the attachments the selector picks attached to them: such an attachment can't become attached, and one attached
@@ -1738,7 +1740,7 @@ pub enum GameRule {
         /// The event that causes the trigger, as a triggered ability describes it; every event when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         cause: Option<TriggerPattern>,
-        /// Only abilities of the permanents it selects trigger again; every permanent of the controller when absent.
+        /// Only abilities of the permanents it selects, anyone's; every permanent of the controller when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         source: Option<Selector>,
     },

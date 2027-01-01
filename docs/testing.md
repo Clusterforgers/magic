@@ -140,6 +140,15 @@ A verdict on a card (what its rules read back as, what the checker finds with a 
 - It accuses no card: a reader looks at each, since bots seldom make some boards (a creature dying before the spell that asks for it). `research/smoke-idle.md` says how many faulty and right cards it names.
 - A trigger that never triggers is not named: rare events make it as frequent on right cards as on faulty ones.
 
+## Cards with something in the way
+
+A rules file can read a stand-in: a value equal to the right one on a clean table, and different once an event is replaced, prevented or impossible, a permanent is controlled by another than its owner, or another permanent acts at the same time. Green tests and a reader of the rules pass it; a play with that thing on the table does not (`research/stand-ins.md`).
+
+- `clp_inter_event.play`, `clp_inter_owner.play` and `clp_inter_bystander.play` (`crates/mtg-testkit/tests/plays/scripts`) play proven cards by class of what interferes: regeneration, Notion Thief, Solemnity and Rest in Peace; a stolen or exchanged permanent; a lifelinker beside creatures that deal damage together. A mended cause adds the other cards of its shape there.
+- `clp_xcopy.play` (X, copies, free casts), `clp_seats.play` (three or four players, one of whom leaves), `clp_layers.play` (abilities and types taken away) and `clp_time.play` (extra, second and ended turns and combats) do the same for cards drawn at random from each class, `clp_popular.play` and `clp_mid.play` for the most played ones and for a draw among the 10,000 most played.
+- `clp_own_words.rs` (`mtg-cards`) asks of every card whose text says "destroyed this way", "countered this way", "drew a card this way" or the like that its rules read just that. A card that reads it another way stands in its list and has a play.
+- A new card whose text asks what happened gets a play with the thing in the way before it joins the corpus.
+
 ## Dev table
 
 `/dev/deal` plays a real game from a small description, by hand or by Playwright, on a development machine only.

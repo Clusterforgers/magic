@@ -68,7 +68,13 @@ fn dealt(
     };
     let source = match source {
         None => cx.scope.source,
-        Some(named) => match cx.scope.objects(named)?.first().copied() {
+        Some(named) => match cx
+            .scope
+            .objects(named)?
+            .first()
+            .copied()
+            .or_else(|| cx.scope.clp_carried_target(named))
+        {
             Some(object) => object,
             // A creature that is no longer a legal target deals no damage; the spell does the rest (CR 608.2b).
             None => return Ok((Vec::new(), Vec::new())),

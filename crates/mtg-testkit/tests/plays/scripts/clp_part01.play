@@ -1,0 +1,1380 @@
+=== Flesh Duplicate: it counts down on its controller's upkeeps alone and is sacrificed at the third
+players 2
+bf 0 Island*2
+bf 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+hand 0 Flesh Duplicate
+do
+cast Flesh Duplicate
+settle
+cards Grizzly Bears
+settle
+on Grizzly Bears@0 time 3
+until 2.Main1
+on Grizzly Bears@0 time 3
+until 3.Main1
+on Grizzly Bears@0 time 2
+until 5.Main1
+on Grizzly Bears@0 time 1
+until 7.Main1
+count 0 Grizzly Bears 0
+zone gy 0 Flesh Duplicate
+count 1 Grizzly Bears 1
+
+=== Flesh Duplicate: a copy of the copy has vanishing once, with three counters of its own
+players 2
+bf 0 Island*8
+bf 1 Grizzly Bears
+lib 0 Forest*9
+hand 0 Flesh Duplicate; Clone
+do
+cast Flesh Duplicate
+settle
+cards Grizzly Bears
+settle
+cast Clone
+settle
+cards Grizzly Bears@0
+settle
+on Grizzly Bears@0~1 time 3
+on Grizzly Bears@0~2 time 3
+until 3.Upkeep
+order
+stack 2
+settle
+on Grizzly Bears@0~1 time 2
+on Grizzly Bears@0~2 time 2
+
+=== Flesh Duplicate: a second one copying the first still has three counters and loses one at a time
+players 2
+bf 0 Island*4
+bf 1 Grizzly Bears
+lib 0 Forest*9
+hand 0 Flesh Duplicate*2
+do
+cast Flesh Duplicate
+settle
+cards Grizzly Bears
+settle
+cast Flesh Duplicate
+settle
+cards Grizzly Bears@0
+settle
+on Grizzly Bears@0~1 time 3
+on Grizzly Bears@0~2 time 3
+until 3.Upkeep
+order
+stack 2
+settle
+on Grizzly Bears@0~1 time 2
+on Grizzly Bears@0~2 time 2
+
+=== Flesh Duplicate: a creature with vanishing 2 is copied with two counters, and its trigger is the copier's
+players 2
+bf 0 Island*2
+bf 1 Keldon Marauders !ktime=2
+hand 0 Flesh Duplicate
+do
+cast Flesh Duplicate
+settle
+cards Keldon Marauders
+settle
+target p1
+settle
+on Keldon Marauders@0 time 2
+life 1 19
+
+=== Flesh Duplicate: declined it is a 0/0 that dies
+players 2
+bf 0 Island*2
+bf 1 Grizzly Bears
+hand 0 Flesh Duplicate
+do
+cast Flesh Duplicate
+settle
+cards -
+settle
+zone gy 0 Flesh Duplicate
+
+=== Flesh Duplicate: beside Loading Zone it enters with six time counters
+players 2
+bf 0 Island*2; Loading Zone
+bf 1 Grizzly Bears
+hand 0 Flesh Duplicate
+do
+cast Flesh Duplicate
+settle
+cards Grizzly Bears
+settle
+on Grizzly Bears@0 time 6
+
+=== Full Throttle: cast before combat it makes three combats, and no untap before the next one begins
+players 2
+bf 0 Mountain*6; Grizzly Bears; Hill Giant !t
+hand 0 Full Throttle
+do
+cast Full Throttle
+settle
+until 1.Att
+attack Grizzly Bears>1
+until 1.EndC
+tapped Grizzly Bears
+until 1.Att
+untapped Grizzly Bears
+tapped Hill Giant
+attack Grizzly Bears>1
+until 1.EndC
+until 1.Att
+attack Grizzly Bears>1
+until 1.Main2
+life 1 14
+until 1.End
+life 1 14
+
+=== Full Throttle: two of them make five combats
+players 2
+bf 0 Mountain*12; Grizzly Bears
+hand 0 Full Throttle*2
+do
+cast Full Throttle
+settle
+cast Full Throttle
+settle
+until 1.Begin
+order
+settle
+until 1.Att
+attack Grizzly Bears>1
+until 1.EndC
+until 1.Begin
+order
+settle
+until 1.Att
+attack Grizzly Bears>1
+until 1.EndC
+until 1.Begin
+order
+settle
+until 1.Att
+attack Grizzly Bears>1
+until 1.EndC
+until 1.Begin
+order
+settle
+rounds 1
+settle
+life 1 12
+until 1.Att
+attack Grizzly Bears>1
+until 1.Main2
+life 1 10
+until 1.End
+life 1 10
+turn 1 0
+
+=== Full Throttle: an attacker that now belongs to an opponent untaps too
+players 2
+bf 0 Mountain*9; Grizzly Bears
+hand 0 Full Throttle; Harmless Offering
+do
+until 1.Att
+attack Grizzly Bears>1
+until 1.Main2
+cast Harmless Offering > p1 | Grizzly Bears
+settle
+tapped Grizzly Bears@1
+cast Full Throttle
+settle
+tapped Grizzly Bears@1
+until 1.Begin
+settle
+untapped Grizzly Bears@1
+
+=== Gandalf the White: a trigger of an opponent's permanent is not doubled, mine for an opponent's artifact is
+players 2
+bf 0 Gandalf the White; Zulaport Cutthroat; Blood Artist; Mountain
+bf 1 Memnite; Blood Artist
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Memnite
+settle
+target p1
+target p1
+settle
+target p0
+settle
+life 1 19
+life 0 21
+
+=== Gandalf the White: a legendary creature comes from the command zone in an opponent's turn
+players 2
+commander
+at 2 1 Main1
+life 0 20
+bf 0 Gandalf the White; Plains
+cmd 0 Isamaru, Hound of Konda
+hand 0 Grizzly Bears
+do
+pass
+cannot cast Grizzly Bears
+cast cmd:Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+
+=== Gandalf the White: a legendary land entering makes landfall trigger twice, a basic once
+players 2
+bf 0 Gandalf the White; Jaddi Offshoot; Exploration
+hand 0 Karakas; Forest
+do
+land Karakas
+settle
+life 0 22
+land Forest
+settle
+life 0 23
+
+=== Goblin Welder: an opponent's artifact goes and that opponent gets the card back
+players 2
+bf 0 Goblin Welder
+bf 1 Ornithopter
+gy 0 Memnite
+gy 1 Wurmcoil Engine
+do
+act Goblin Welder > Ornithopter | gy:Wurmcoil Engine
+settle
+count 1 Wurmcoil Engine 1
+count 0 Wurmcoil Engine 0
+zone gy 1 Ornithopter
+
+=== Goblin Welder: an artifact of one player and a card of another are no pair
+players 3
+bf 0 Goblin Welder; Memnite
+bf 1 Ornithopter
+gy 2 Wurmcoil Engine
+do
+cannot act Goblin Welder
+
+=== Goblin Welder: a stolen artifact counts for the player who controls it now
+players 2
+bf 0 Goblin Welder; Mountain*3
+bf 1 Memnite
+gy 0 Wurmcoil Engine
+hand 0 Act of Treason
+do
+cannot act Goblin Welder
+cast Act of Treason > Memnite
+settle
+act Goblin Welder > Memnite | gy:Wurmcoil Engine
+settle
+count 0 Wurmcoil Engine 1
+zone gy 1 Memnite
+zone gy 0 Act of Treason
+
+=== Goblin Welder: the artifact changes hands in response, the card is no longer in its controller's graveyard
+players 2
+bf 0 Goblin Welder; Island*4
+bf 1 Memnite
+gy 1 Wurmcoil Engine
+hand 0 Ray of Command
+do
+act Goblin Welder > Memnite | gy:Wurmcoil Engine
+cast Ray of Command > Memnite
+settle
+count 0 Memnite 1
+zone gy 1 Wurmcoil Engine
+
+=== Goblin Welder: a token is sacrificed for a Battlesphere that brings four Myr
+players 2
+bf 0 Goblin Welder; Strike It Rich; Mountain
+hand 0 Strike It Rich
+gy 0 Myr Battlesphere
+do
+cast Strike It Rich
+settle
+act Goblin Welder > Treasure | gy:Myr Battlesphere
+settle
+count 0 Treasure 0
+count 0 Myr Battlesphere 1
+count 0 Myr 4
+
+=== Gogo, Mysterious Mime: declined neither creature gets anything nor must attack
+players 2
+bf 0 Gogo, Mysterious Mime; Grizzly Bears
+do
+until Begin
+settle
+target Grizzly Bears
+settle
+n
+settle
+pt Gogo, Mysterious Mime 2/2
+pt Grizzly Bears 2/2
+isnt Grizzly Bears Haste
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 18
+
+=== Gogo, Mysterious Mime: gone before the trigger resolves, the target gets nothing
+players 2
+bf 0 Gogo, Mysterious Mime; Grizzly Bears; Mountain
+hand 0 Lightning Bolt
+do
+until Begin
+settle
+target Grizzly Bears
+cast Lightning Bolt > Gogo, Mysterious Mime
+resolve
+settle
+ask priority 0
+pt Grizzly Bears 2/2
+isnt Grizzly Bears Haste
+
+=== Gogo, Mysterious Mime: the copy of a Walker with X is 2/0 and dies
+players 2
+bf 0 Gogo, Mysterious Mime; Hangarback Walker !p3
+do
+until Begin
+settle
+target Hangarback Walker
+settle
+y
+settle
+zone gy 0 Gogo, Mysterious Mime
+pt Hangarback Walker 5/3
+
+=== Gogo, Mysterious Mime: alone, or in the turn of another, it asks nothing
+players 2
+bf 0 Gogo, Mysterious Mime
+bf 1 Grizzly Bears
+hand 0 Memnite
+do
+until 1.Begin
+stack 0
+until 1.Main2
+cast Memnite
+settle
+until 2.Begin
+stack 0
+
+=== Gonti, Night Minister: a card held on for a later turn is cast with the wrong mana, without Gonti no Treasure comes
+players 3
+bf 0 Gonti, Night Minister; Grizzly Bears
+bf 1 Mountain*3; Swamp*3
+lib 2 Craw Wurm; Forest*5
+hand 1 Threaten; Murder
+at 2 1 Main1
+do
+cast Threaten > Grizzly Bears
+settle
+until 2.Att
+attack Grizzly Bears>2
+until 2.Main2
+cast Murder > Gonti, Night Minister
+settle
+until 4.Main1
+cannot exile:Craw Wurm
+until 5.Main1
+cast exile:Craw Wurm
+taps 1 6
+settle
+count 1 Craw Wurm 1
+count 1 Treasure 0
+
+=== Gonti, Night Minister: a land of the exiled cards takes the land play and makes no Treasure
+players 2
+bf 0 Gonti, Night Minister; Grizzly Bears
+hand 0 Swamp
+lib 1 Forest; Shock
+do
+until Att
+attack Grizzly Bears>1; Gonti, Night Minister>1
+until Dmg
+order
+settle
+until Main2
+size exile 2
+land exile:Forest
+count 0 Forest 1
+count 0 Treasure 0
+cannot land hand:Swamp
+
+=== Gonti, Night Minister: an attacker that dies dealing its damage still gives its controller the card
+players 3
+bf 0 Gonti, Night Minister
+bf 1 Colossal Dreadmaw; Mountain
+bf 2 Craw Wurm
+lib 2 Shock; Forest*5
+at 2 1 Main1
+do
+until 2.Att
+attack Colossal Dreadmaw>2
+until Blk
+block Craw Wurm>Colossal Dreadmaw
+until Dmg
+damage Craw Wurm=4
+settle
+until 2.Main2
+count 1 Colossal Dreadmaw 0
+life 2 18
+cast exile:Shock > p0
+settle
+count 1 Treasure 1
+
+=== Gonti, Night Minister: an empty library gives no card
+players 2
+bf 0 Gonti, Night Minister
+lib 1 -
+do
+until Att
+attack Gonti, Night Minister>1
+until Main2
+size exile 0
+life 1 17
+
+=== Guardian Project: returned to the hand in response the creature still draws
+players 2
+bf 0 Guardian Project; Forest*2; Island
+hand 0 Grizzly Bears; Unsummon
+lib 0 Island*9
+do
+mana Forest
+mana Forest
+cast Grizzly Bears
+resolve
+stack 1
+cast Unsummon > Grizzly Bears
+settle
+size hand 0 2
+
+=== Guardian Project: two of one name entering together draw nothing, the third creature does
+players 2
+bf 0 Guardian Project; Swamp*5
+gy 0 Grizzly Bears*2; Hill Giant
+hand 0 Living Death
+lib 0 Island*9
+do
+cast Living Death
+settle
+count 0 Grizzly Bears 2
+count 0 Hill Giant 1
+size hand 0 1
+
+=== Guardian Project: the same name on an opponent's side or in their graveyard does not matter
+players 2
+bf 0 Guardian Project; Forest*2
+bf 1 Grizzly Bears
+gy 1 Grizzly Bears
+hand 0 Grizzly Bears
+lib 0 Island*9
+do
+cast Grizzly Bears
+settle
+size hand 0 1
+
+=== Guardian Project: a Clone of my own creature shares its name, of an opponent's it does not
+players 2
+bf 0 Guardian Project; Island*8; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Clone*2
+lib 0 Forest*9
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+size hand 0 1
+cast Clone
+settle
+cards Hill Giant
+settle
+size hand 0 1
+
+=== Gwenom, Remorseless: killed after the trigger, the permission stays this turn and the life paid is the card's
+players 2
+bf 0 Gwenom, Remorseless; Swamp*3; Forest*2
+hand 0 Murder
+lib 0 Grizzly Bears; Runeclaw Bear; Forest*5
+do
+cannot cast lib:Grizzly Bears
+until Att
+attack Gwenom, Remorseless>1
+settle
+cast Murder > Gwenom, Remorseless
+settle
+cannot cast lib:Grizzly Bears
+until Main2
+cast lib:Grizzly Bears
+settle
+life 0 18
+taps 0 3
+count 0 Grizzly Bears 1
+until 3.Main1
+cannot cast lib:Forest
+size lib 0 5
+
+=== Gwenom, Remorseless: with less life than the mana value the spell can't be cast
+players 2
+life 0 1
+bf 0 Gwenom, Remorseless; Island*3
+lib 0 Think Twice; Forest*5
+do
+until Att
+attack Gwenom, Remorseless>1
+settle
+cannot cast lib:Think Twice
+
+=== Gwenom, Remorseless: an X is zero and the life is what the rest costs
+players 2
+bf 0 Gwenom, Remorseless; Mountain*5
+lib 0 Blaze; Forest*5
+do
+until Att
+attack Gwenom, Remorseless>1
+settle
+until Main2
+cast lib:Blaze
+target p1
+settle
+life 0 23
+life 1 16
+taps 0 0
+
+=== Gwenom, Remorseless: the Adventure is paid by its own mana value
+players 2
+bf 0 Gwenom, Remorseless; Mountain*5
+bf 1 Hill Giant
+lib 0 Bonecrusher Giant // Stomp; Forest*5
+do
+until Att
+attack Gwenom, Remorseless>1
+settle
+cast lib:Bonecrusher Giant
+target Hill Giant
+settle
+life 0 18
+taps 0 0
+damaged Hill Giant 2
+
+=== Hit the Mother Lode: a card of mana value ten makes no Treasure, one of twelve is passed over
+players 2
+bf 0 Mountain*7
+hand 0 Hit the Mother Lode
+lib 0 Forest; Blightsteel Colossus; Ulamog, the Ceaseless Hunger; Island
+do
+cast Hit the Mother Lode
+settle
+n
+settle
+count 0 Treasure 0
+zone hand 0 Ulamog, the Ceaseless Hunger
+zone lib 0 Forest; Blightsteel Colossus; Island
+
+=== Hit the Mother Lode: a split card counts both halves
+players 2
+bf 0 Mountain*7
+hand 0 Hit the Mother Lode
+lib 0 Fire // Ice; Island
+do
+cast Hit the Mother Lode
+settle
+n
+settle
+count 0 Treasure 6
+zone hand 0 Fire // Ice
+
+=== Hit the Mother Lode: the X of the card is zero, the Treasures are there before the spell resolves
+players 2
+bf 0 Mountain*7
+hand 0 Hit the Mother Lode
+lib 0 Blaze; Island
+do
+cast Hit the Mother Lode
+resolve
+y
+target p1
+stack 1
+count 0 Treasure 9
+settle
+life 1 20
+zone gy 0 Blaze; Hit the Mother Lode
+
+=== Improvisation Capstone: the copy comes in each of my first main phases, also after it was declined
+players 2
+bf 0 Mountain*7
+hand 0 Improvisation Capstone
+lib 0 Forest; Shock; Grizzly Bears; Runeclaw Bear; Forest; Craw Wurm; Forest; Colossal Dreadmaw; Forest*5
+do
+cast Improvisation Capstone
+settle
+cards -
+settle
+zone exile Forest; Shock; Grizzly Bears; Runeclaw Bear; Improvisation Capstone
+cannot exile:Shock
+cannot land exile:Forest
+until 1.Main2
+stack 0
+until 2.Main1
+stack 0
+until 3.Main1
+settle
+n
+settle
+size exile 5
+until 3.Main2
+stack 0
+until 5.Main1
+settle
+
+=== Improvisation Capstone: a small library is exiled whole and nobody loses yet
+players 2
+bf 0 Mountain*7
+hand 0 Improvisation Capstone
+lib 0 Forest; Shock; Memnite
+do
+cast Improvisation Capstone
+settle
+cards -
+settle
+size lib 0 0
+size exile 4
+over -
+
+=== Improvisation Capstone: countered it has no paradigm
+players 2
+bf 0 Mountain*7
+bf 1 Island*2
+hand 0 Improvisation Capstone
+hand 1 Counterspell
+lib 0 Forest*9
+do
+cast Improvisation Capstone
+pass
+cast Counterspell > stack:Improvisation Capstone
+settle
+zone gy 0 Improvisation Capstone
+until 3.Main1
+stack 0
+ask priority 0
+size exile 0
+
+=== Lae'zel's Acrobatics: a stolen creature goes back to its owner, a token stays
+players 2
+seed 3
+bf 0 Plains*6; Mountain*3
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Lae'zel's Acrobatics; Raise the Alarm; Act of Treason
+do
+cast Raise the Alarm
+settle
+cast Act of Treason > Hill Giant
+settle
+cast Lae'zel's Acrobatics
+settle
+count 0 Soldier 2
+zone exile Hill Giant
+count 1 Grizzly Bears 1
+until 2.Upkeep
+count 1 Hill Giant 1
+size exile 0
+
+=== Lae'zel's Acrobatics: cast in an end step it waits for the next one
+players 2
+seed 3
+at 1 0 End
+bf 0 Plains*4; Memnite
+hand 0 Lae'zel's Acrobatics
+do
+cast Lae'zel's Acrobatics
+settle
+until 2.Main2
+zone exile Memnite
+until 3.Upkeep
+count 0 Memnite 1
+
+=== Leyline Tyrant: only red is paid, more than that is not offered
+players 2
+bf 0 Leyline Tyrant; Mountain*2; Swamp*6
+hand 0 Murder
+do
+byhand Swamp for B; Swamp for B; Swamp for B
+cast Murder > Leyline Tyrant
+settle
+y
+refuse num 3
+num 2
+target p1
+settle
+life 1 18
+taps 0 5
+
+=== Leyline Tyrant: declined nothing is dealt
+players 2
+bf 0 Leyline Tyrant; Mountain*2; Swamp*3
+hand 0 Murder
+do
+byhand Swamp for B; Swamp for B; Swamp for B
+cast Murder > Leyline Tyrant
+settle
+n
+settle
+ask priority 0
+life 1 20
+stack 0
+
+=== Leyline Tyrant: the player who controls it as it dies pays
+players 2
+bf 0 Leyline Tyrant; Mountain*3
+bf 1 Mountain*4; Swamp*3
+hand 1 Act of Treason; Murder
+at 2 1 Main1
+do
+byhand Mountain for R; Mountain for R; Mountain for R
+cast Act of Treason > Leyline Tyrant
+settle
+byhand Swamp for B; Swamp for B; Swamp for B
+cast Murder > Leyline Tyrant
+settle
+y
+num 1
+target p0
+settle
+life 0 19
+taps 0 0
+
+=== Liliana, Dreadhorde General: the last ability, one opponent makes all choices before the next
+players 3
+bf 0 Liliana, Dreadhorde General !l9
+bf 1 Grizzly Bears; Hill Giant; Forest; Swamp
+bf 2 Grizzly Bears; Hill Giant; Forest; Swamp; Sol Ring
+do
+act Liliana, Dreadhorde General#3
+settle
+ask choose-cards 1
+cards Grizzly Bears@1
+ask choose-cards 1
+cards Forest@1
+ask choose-cards 2
+count 1 Hill Giant 1
+cards Hill Giant@2
+ask choose-cards 2
+cards Swamp@2
+settle
+count 1 Grizzly Bears 1
+count 1 Forest 1
+count 1 Hill Giant 0
+count 1 Swamp 0
+count 2 Hill Giant 1
+count 2 Swamp 1
+count 2 Sol Ring 1
+count 2 Grizzly Bears 0
+count 2 Forest 0
+
+=== Liliana, Dreadhorde General: with four loyalty spent she is gone before the creatures die
+players 2
+bf 0 Liliana, Dreadhorde General !l4; Grizzly Bears; Memnite
+lib 0 Forest*5
+do
+act Liliana, Dreadhorde General#2
+settle
+count 0 Grizzly Bears 0
+count 0 Memnite 0
+size hand 0 0
+
+=== Liliana, Dreadhorde General: an artifact land and an artifact creature are kept beside a creature and a land
+players 2
+bf 0 Liliana, Dreadhorde General !l9
+bf 1 Seat of the Synod; Forest; Memnite; Craw Wurm
+do
+act Liliana, Dreadhorde General#3
+settle
+cards Seat of the Synod
+cards Craw Wurm
+cards Forest
+settle
+count 1 Seat of the Synod 1
+count 1 Craw Wurm 1
+count 1 Forest 1
+count 1 Memnite 0
+
+=== Liliana of the Veil: the player aimed at chooses the creature, hexproof is no help
+players 2
+bf 0 Liliana of the Veil !l3
+bf 1 Slippery Bogle; Craw Wurm
+do
+act Liliana of the Veil#1 > p1
+settle
+ask choose-cards 1
+cards Slippery Bogle
+settle
+count 1 Craw Wurm 1
+zone gy 1 Slippery Bogle
+on Liliana of the Veil loyalty 1
+
+=== Liliana of the Veil: an empty pile may be chosen, nothing goes
+players 2
+bf 0 Liliana of the Veil !l6
+bf 1 Forest*2; Memnite
+do
+act Liliana of the Veil#2 > p1
+settle
+ask choose-cards 0
+cards -
+settle
+ask choose-option 1
+opt 0
+settle
+count 1 Forest 2
+count 1 Memnite 1
+
+=== Liliana of the Veil: a creature the player took is among the piles and goes to its owner's graveyard
+players 2
+bf 0 Liliana of the Veil !l6; Craw Wurm
+bf 1 Control Magic !a0.1; Forest
+do
+count 1 Craw Wurm 1
+act Liliana of the Veil#2 > p1
+settle
+cards Craw Wurm; Control Magic
+settle
+opt 0
+settle
+zone gy 0 Craw Wurm; Liliana of the Veil
+zone gy 1 Control Magic
+count 1 Forest 1
+
+=== Lim-Dûl's Vault: two life deep the eleventh to fifteenth cards are on top
+players 2
+bf 0 Island; Swamp
+lib 0 Forest*10; Memnite; Shock; Craw Wurm; Hill Giant; Opt; Forest*4
+hand 0 Lim-Dûl's Vault
+do
+cast Lim-Dûl's Vault
+settle
+y
+cards Forest; Forest; Forest; Forest; Forest
+y
+cards Forest; Forest; Forest; Forest; Forest
+n
+cards Craw Wurm; Opt; Hill Giant; Shock; Memnite
+settle
+life 0 18
+size lib 0 19
+until 3.Main1
+zone hand 0 Craw Wurm
+
+=== Lim-Dûl's Vault: at one life it may be paid once, then no more
+players 2
+life 0 1
+bf 0 Island; Swamp
+lib 0 Memnite; Shock; Forest
+hand 0 Lim-Dûl's Vault
+do
+cast Lim-Dûl's Vault
+settle
+ask yes-no 0
+y
+cards Memnite; Shock; Forest
+life 0 0
+refuse y
+n
+cards Memnite; Shock; Forest
+settle
+over 1
+
+=== Lim-Dûl's Vault: an empty library is no trouble
+players 2
+bf 0 Island; Swamp
+lib 0 -
+hand 0 Lim-Dûl's Vault
+do
+cast Lim-Dûl's Vault
+settle
+n
+settle
+over -
+life 0 20
+zone gy 0 Lim-Dûl's Vault
+
+=== Loading Zone: counters a creature enters with are doubled, a planeswalker's loyalty and an artifact's are not
+players 2
+bf 0 Loading Zone; Forest*2; Swamp*3; Mountain; Island
+hand 0 Hangarback Walker; Liliana of the Veil; Pentad Prism
+do
+byhand Forest for G; Forest for G
+cast Hangarback Walker
+num 1
+settle
+on Hangarback Walker +1/+1 2
+cast Liliana of the Veil
+settle
+on Liliana of the Veil loyalty 3
+cast Pentad Prism
+settle
+on Pentad Prism charge 2
+
+=== Loading Zone: an opponent's -1/-1 counter on my creature is doubled, mine on theirs is not
+players 2
+bf 0 Loading Zone; Craw Wurm; Forest
+bf 1 Fume Spitter; Hill Giant
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Hill Giant
+settle
+on Hill Giant +1/+1 1
+pass
+act Fume Spitter > Craw Wurm
+settle
+on Craw Wurm -1/-1 2
+
+=== Loading Zone: a Spacecraft that is no creature is stationed twice as far
+players 2
+bf 0 Loading Zone; Uthros Research Craft; Grizzly Bears
+do
+act Uthros Research Craft
+settle
+isnt Uthros Research Craft Creature
+on Uthros Research Craft charge 4
+
+=== Loading Zone: warped it is cast again on a later turn for its mana cost and stays
+players 2
+bf 0 Forest*5; Memnite
+hand 0 Loading Zone; Battlegrowth
+do
+cast Loading Zone
+opt Warp
+taps 0 1
+settle
+count 0 Loading Zone 1
+cast Battlegrowth > Memnite
+settle
+on Memnite +1/+1 2
+until 1.End
+settle
+zone exile Loading Zone
+on Memnite +1/+1 2
+cannot exile:Loading Zone
+until 2.Main1
+pass
+cannot exile:Loading Zone
+until 3.Main1
+cast exile:Loading Zone
+taps 0 4
+settle
+until 5.Main1
+count 0 Loading Zone 1
+
+=== Loading Zone: given away while warped, its owner is the one who may cast it
+players 2
+bf 0 Forest*4; Mountain*4
+bf 1 Forest*6
+hand 0 Loading Zone; Donate
+bf 0 Island*3
+do
+cast Loading Zone
+opt Warp
+settle
+cast Donate > p1 | Loading Zone
+settle
+count 1 Loading Zone 1
+until 2.Main1
+zone exile Loading Zone
+cannot exile:Loading Zone
+until 3.Main1
+can cast exile:Loading Zone
+
+=== Mnemonic Betrayal: a creature waits for a main phase, one exiled again stays in exile
+players 3
+bf 0 Island*6; Swamp*6; Plains*2; Memnite
+hand 0 Mnemonic Betrayal; Swords to Plowshares
+gy 1 Grizzly Bears; Shock
+gy 2 Hill Giant
+do
+cast Mnemonic Betrayal
+settle
+cast exile:Grizzly Bears
+settle
+cast Swords to Plowshares > Grizzly Bears
+settle
+cannot exile:Grizzly Bears
+until 1.Att
+attack Memnite>1
+can exile:Shock
+cannot exile:Hill Giant
+until 2.Main1
+zone exile Mnemonic Betrayal; Grizzly Bears
+zone gy 1 Shock
+zone gy 2 Hill Giant
+
+=== Mnemonic Betrayal: a card sent on an adventure is not returned
+players 2
+bf 0 Island*6; Swamp*6; Mountain
+hand 0 Mnemonic Betrayal
+gy 1 Bonecrusher Giant // Stomp
+do
+cast Mnemonic Betrayal
+settle
+cast exile:Bonecrusher Giant
+opt 1
+target p1
+settle
+life 1 18
+until 3.Main1
+size gy 1 0
+cast exile:Bonecrusher Giant
+settle
+count 0 Bonecrusher Giant 1
+
+=== Mockingbird: cast for nothing it copies only what has mana value 0
+players 2
+bf 0 Omniscience; Grizzly Bears; Memnite
+hand 0 Mockingbird
+do
+cast Mockingbird
+settle
+refuse cards Grizzly Bears
+cards Memnite
+settle
+count 0 Memnite 2
+is Memnite~2 Flying
+
+=== Mockingbird: put onto the battlefield from the graveyard no mana was spent
+players 2
+bf 0 Swamp; Grizzly Bears
+gy 0 Mockingbird
+hand 0 Reanimate
+do
+cast Reanimate > gy:Mockingbird
+settle
+pt Mockingbird 1/1
+count 0 Grizzly Bears 1
+life 0 19
+
+=== Mockingbird: a Clone of a plain one may copy on with the mana spent for the Clone
+players 2
+bf 0 Island*4; Mockingbird; Hill Giant; Craw Wurm
+hand 0 Clone
+do
+cast Clone
+settle
+cards Mockingbird
+settle
+refuse cards Craw Wurm
+cards Hill Giant
+settle
+count 0 Hill Giant 2
+is Hill Giant~2 Flying
+is Hill Giant~2 Bird
+
+=== Mockingbird: a Clone of the copy is a Bird that flies
+players 2
+bf 0 Island*9; Hill Giant
+hand 0 Mockingbird; Clone
+do
+cast Mockingbird
+num 3
+settle
+cards Hill Giant
+settle
+cast Clone
+settle
+cards Hill Giant~1
+settle
+count 0 Hill Giant 3
+is Hill Giant~3 Flying
+is Hill Giant~3 Bird
+
+=== Muldrotha, the Gravetide: the Adventure of a creature card is no permanent spell
+players 2
+bf 0 Muldrotha, the Gravetide; Mountain*3
+bf 1 Hill Giant
+gy 0 Bonecrusher Giant // Stomp
+do
+cast gy:Bonecrusher Giant
+taps 0 3
+settle
+count 0 Bonecrusher Giant 1
+
+=== Muldrotha, the Gravetide: with mana for the Adventure alone nothing can be cast
+players 2
+bf 0 Muldrotha, the Gravetide; Mountain*2
+bf 1 Hill Giant
+gy 0 Bonecrusher Giant // Stomp
+do
+cannot cast gy:Bonecrusher Giant
+
+=== Muldrotha, the Gravetide: a second one gives a second creature, and the next turn of mine starts anew
+players 2
+bf 0 Muldrotha, the Gravetide; Mirror Gallery; Forest*6; Island*4
+gy 0 Grizzly Bears; Runeclaw Bear; Llanowar Elves; Elvish Mystic
+hand 0 Clone
+lib 0 Forest*9
+do
+cast gy:Grizzly Bears
+settle
+cannot cast gy:Runeclaw Bear
+cast Clone
+settle
+cards Muldrotha, the Gravetide
+settle
+cast gy:Runeclaw Bear
+settle
+cannot cast gy:Llanowar Elves
+until 3.Main1
+cast gy:Llanowar Elves
+settle
+cast gy:Elvish Mystic
+settle
+count 0 Elvish Mystic 1
+
+=== Muldrotha, the Gravetide: the land on the back of a card is played, its sorcery is not cast
+players 2
+bf 0 Muldrotha, the Gravetide; Mountain*5
+gy 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+do
+cannot cast gy:Shatterskull Smashing // Shatterskull, the Hammer Pass
+land Shatterskull, the Hammer Pass
+settle
+n
+settle
+size gy 0 0
+
+=== Mutational Advantage: the damage to a planeswalker is prevented, a counter that comes later protects nothing
+players 2
+bf 0 Liliana of the Veil !l3; Hill Giant; Forest*2; Island; Forest
+bf 1 Grizzly Bears; Mountain
+hand 0 Mutational Advantage; Battlegrowth
+hand 1 Lightning Bolt
+at 2 1 Main1
+do
+until 2.Att
+attack Grizzly Bears>Liliana of the Veil
+pass
+cast Mutational Advantage
+settle
+cards Liliana of the Veil
+settle
+on Liliana of the Veil loyalty 4
+pass
+cast Battlegrowth > Hill Giant
+settle
+isnt Hill Giant Hexproof
+until 2.Main2
+on Liliana of the Veil loyalty 4
+cast Lightning Bolt > Hill Giant
+settle
+damaged Hill Giant 3
+
+=== Mutational Advantage: indestructible does not save a creature from its own -1/-1 counters
+players 2
+bf 0 Grizzly Bears !m1; Forest*2; Island
+hand 0 Mutational Advantage
+do
+cast Mutational Advantage
+settle
+cards Grizzly Bears
+settle
+zone gy 0 Grizzly Bears; Mutational Advantage
+
+=== Mutational Advantage: the protection ends with the turn
+players 2
+bf 0 Grizzly Bears !p1; Forest*2; Island
+bf 1 Mountain
+hand 0 Mutational Advantage
+hand 1 Lightning Bolt
+do
+cast Mutational Advantage
+settle
+cards -
+settle
+until 2.Main1
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+
+=== Myr Battlesphere: its four new Myr make twelve damage
+players 2
+bf 0 Forest*7
+hand 0 Myr Battlesphere
+do
+cast Myr Battlesphere
+settle
+count 0 Myr 4
+until 3.Att
+attack Myr Battlesphere>1
+settle
+y
+cards Myr; Myr; Myr; Myr
+settle
+pt Myr Battlesphere 8/7
+life 1 16
+until 3.Main2
+life 1 8
+
+=== Myr Battlesphere: declined it deals its four, a Changeling is a Myr
+players 3
+bf 0 Myr Battlesphere; Woodland Changeling
+do
+until 1.Att
+attack Myr Battlesphere>2
+settle
+y
+cards Woodland Changeling
+settle
+life 2 19
+life 1 20
+tapped Woodland Changeling
+until 1.Main2
+life 2 14
+until 4.Att
+attack Myr Battlesphere>1
+settle
+n
+settle
+untapped Woodland Changeling
+until 4.Main2
+life 1 16
+
+=== Necromancy: with no creature card to target it stays and is no Aura
+players 2
+bf 0 Swamp*3
+gy 0 Shock
+hand 0 Necromancy
+do
+cast Necromancy
+settle
+count 0 Necromancy 1
+isnt Necromancy Aura
+until 2.Main1
+count 0 Necromancy 1
+
+=== Necromancy: the card is gone in response, in my own upkeep it is sacrificed at the cleanup all the same
+players 2
+at 1 0 Upkeep
+bf 0 Swamp*3
+bf 1 Swamp*3; Relic of Progenitus
+gy 0 Hill Giant
+hand 0 Necromancy
+do
+cast Necromancy
+resolve
+target gy:Hill Giant
+pass
+act Relic of Progenitus#1
+settle
+count 0 Necromancy 1
+isnt Necromancy Aura
+until 1.End
+count 0 Necromancy 1
+until 2.Upkeep
+count 0 Necromancy 0
+
+=== Necromancy: a creature that left and came back is not the one it holds
+players 2
+bf 0 Swamp*3; Plains
+gy 0 Hill Giant
+hand 0 Necromancy; Cloudshift
+do
+cast Necromancy
+settle
+target gy:Hill Giant
+settle
+cast Cloudshift > Hill Giant
+settle
+count 0 Necromancy 0
+count 0 Hill Giant 1
+
+=== Necromancy: returned to the hand, its creature is sacrificed
+players 2
+bf 0 Swamp*3; Island*2
+gy 1 Hill Giant
+hand 0 Necromancy; Boomerang
+do
+cast Necromancy
+settle
+target Hill Giant
+settle
+cast Boomerang > Necromancy
+settle
+zone hand 0 Necromancy
+zone gy 1 Hill Giant
+event Sacrificed
+
+=== Mockingbird: blinked it comes back without mana spent and is itself
+players 2
+bf 0 Island*3; Plains; Grizzly Bears
+hand 0 Mockingbird; Ephemerate
+do
+cast Mockingbird
+num 1
+settle
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+cast Ephemerate
+target Grizzly Bears~2
+settle
+count 0 Mockingbird 1
+pt Mockingbird 1/1
+
+=== Improvisation Capstone: a second one and a cast copy still leave one trigger each turn
+players 2
+bf 0 Mountain*14
+hand 0 Improvisation Capstone*2
+lib 0 Craw Wurm; Craw Wurm; Forest; Craw Wurm; Forest*9
+do
+cast Improvisation Capstone
+settle
+cards -
+settle
+cast Improvisation Capstone
+settle
+cards -
+settle
+size exile 4
+until 3.Main1
+stack 1
+settle
+y
+settle
+cards Craw Wurm
+settle
+count 0 Craw Wurm 1
+size exile 4
+stack 0
+until 5.Main1
+stack 1
+
+=== Lae'zel's Acrobatics: nine or less, the creatures enter once, at the end step
+players 2
+seed 1
+bf 0 Plains*4; Mulldrifter
+hand 0 Lae'zel's Acrobatics
+lib 0 Forest*20
+do
+cast Lae'zel's Acrobatics
+settle
+size hand 0 0
+zone exile Mulldrifter
+until End
+settle
+count 0 Mulldrifter 1
+size hand 0 2
+
+=== Gwenom, Remorseless: half of a split card costs its own mana value, the last life may be paid
+players 2
+life 0 2
+bf 0 Gwenom, Remorseless; Mountain*5
+bf 1 Hill Giant
+lib 0 Fire // Ice; Forest*5
+do
+until Att
+attack Gwenom, Remorseless>1
+settle
+cast lib:Fire // Ice
+opt Fire
+target Hill Giant
+taps 0 0
+life 0 0
+over 1

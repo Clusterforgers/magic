@@ -44,19 +44,17 @@
             "when": { "Attacks": { "what": ["This"] } },
             "effects": [
               {
-                "Choose": {
-                  "from": {
+                "CastFromZone": {
+                  "what": {
                     "Each": [
                       { "In": "Exile" },
                       { "OwnedBy": "You" },
-                      { "HasCounter": { "Other": "dream" } },
-                      { "Not": { "Type": "Land" } }
+                      { "HasCounter": { "Other": "dream" } }
                     ]
                   },
-                  "as": "dream"
+                  "free": true
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "dream" }, "free": true } }
+              }
             ]
           }
         }

@@ -28,19 +28,11 @@
               },
               { "Counter": { "what": { "Target": 0 }, "as": "countered" } },
               {
-                "Choose": {
-                  "from": {
-                    "Each": [
-                      { "Not": { "Type": "Land" } },
-                      { "Is": { "Bound": "countered" } },
-                      { "In": "Exile" }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "picked2"
+                "CastFromZone": {
+                  "what": { "Each": [{ "Is": { "Bound": "countered" } }, { "In": "Exile" }] },
+                  "free": true
                 }
-              },
-              { "CastFromZone": { "what": { "Bound": "picked2" }, "free": true } }
+              }
             ]
           }
         }

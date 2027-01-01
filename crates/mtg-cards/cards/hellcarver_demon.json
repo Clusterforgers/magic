@@ -22,13 +22,7 @@
               { "ExileTop": { "count": 6, "as": "exiled" } },
               {
                 "P160CastWithin": {
-                  "from": {
-                    "Each": [
-                      { "Is": { "Bound": "exiled" } },
-                      { "Not": { "Type": "Land" } },
-                      { "In": "Exile" }
-                    ]
-                  },
+                  "from": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
                   "free": true
                 }
               }

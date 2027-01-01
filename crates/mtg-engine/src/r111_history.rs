@@ -108,10 +108,7 @@ impl Scope<'_> {
             let Some(object) = target.object() else {
                 continue;
             };
-            let Some(controller) = self
-                .state
-                .object(object.id)
-                .map(crate::object::GameObject::controller)
+            let Some(controller) = crate::characteristics::controller_of(self.state, object.id)
             else {
                 continue;
             };

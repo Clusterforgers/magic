@@ -1,0 +1,303 @@
+=== Emrakul, the World Anew: no spell can target it, a spell that destroys all does
+players 2
+bf 0 Wastes*12
+bf 1 Grizzly Bears; Mountain; Plains*4; Swamp*3
+hand 0 Emrakul, the World Anew
+hand 1 Murder; Wrath of God
+do
+cast Emrakul, the World Anew
+target p1
+settle
+count 0 Grizzly Bears 1
+until 2.Main1
+refuse cast Murder > Emrakul, the World Anew
+
+=== Emrakul, the World Anew: a spell that destroys all creatures destroys it
+players 2
+bf 0 Wastes*12
+bf 1 Grizzly Bears; Mountain; Plains*4; Swamp*3
+hand 0 Emrakul, the World Anew
+hand 1 Murder; Wrath of God
+do
+cast Emrakul, the World Anew
+target p1
+settle
+count 0 Grizzly Bears 1
+until 2.Main1
+cast Wrath of God
+settle
+count 0 Emrakul, the World Anew 0
+zone gy 1 Grizzly Bears; Wrath of God
+
+=== Cloud, Midgar Mercenary: an opponent's Skullclamp on him triggers twice for that opponent
+players 2
+bf 0 Cloud, Midgar Mercenary !p2; Swamp*3; Mountain
+bf 1 Skullclamp
+lib 1 Forest*9
+hand 0 Murder; Magnetic Theft
+do
+cast Magnetic Theft
+target Skullclamp
+target Cloud, Midgar Mercenary
+settle
+attached Skullclamp to Cloud, Midgar Mercenary
+cast Murder > Cloud, Midgar Mercenary
+settle
+size hand 1 4
+size hand 0 0
+
+=== Devoted Caretaker: a creature with protection from instant and sorcery spells can't be targeted by one
+players 2
+bf 0 Devoted Caretaker; Grizzly Bears; Plains
+bf 1 Mountain
+hand 1 Lightning Bolt
+do
+act Devoted Caretaker > Grizzly Bears
+settle
+pass
+refuse cast Lightning Bolt > Grizzly Bears
+
+=== Wizard's Staff: on an opponent's creature its triggered ability triggers twice for that opponent
+players 2
+bf 0 Wizard's Staff; Mountain*2; Memnite
+bf 1 Blood Artist
+hand 0 Magnetic Theft; Shock
+do
+cast Magnetic Theft
+target Wizard's Staff
+target Blood Artist
+settle
+attached Wizard's Staff to Blood Artist
+cast Shock > Memnite
+settle
+target p0
+settle
+target p0
+settle
+life 0 18
+life 1 22
+
+=== Necromancy: cast by the leave of a Vedalken Orrery it is not sacrificed
+players 2
+at 2 1 Main1
+bf 0 Swamp*3; Vedalken Orrery
+gy 0 Hill Giant
+hand 0 Necromancy
+do
+pass
+cast Necromancy
+settle
+target gy:Hill Giant
+settle
+until 3.Main1
+count 0 Necromancy 1
+count 0 Hill Giant 1
+
+=== Necromancy: cast off sorcery timing, one trigger alone goes on the stack as it enters
+players 2
+at 1 0 Upkeep
+bf 0 Swamp*3
+gy 0 Hill Giant
+hand 0 Necromancy
+do
+cast Necromancy
+resolve
+ask choose-targets 0
+target gy:Hill Giant
+stack 1
+
+=== Cataclysmic Gearhulk: each player makes all choices before the next
+players 2
+bf 0 Plains*5; Memnite; Ornithopter; Grizzly Bears
+bf 1 Memnite; Ornithopter; Grizzly Bears; Hill Giant
+hand 0 Cataclysmic Gearhulk
+do
+cast Cataclysmic Gearhulk
+settle
+ask choose-cards 0
+cards Memnite
+ask choose-cards 0
+
+=== Nowhere to Run: ward given later than it entered does not trigger either
+players 2
+bf 0 Nowhere to Run; Mountain
+bf 1 Grizzly Bears; Brotherhood Regalia; Island*3
+hand 0 Lightning Bolt
+at 2 1 Main1
+do
+act Brotherhood Regalia > Grizzly Bears
+settle
+until 3.Main1
+cast Lightning Bolt > Grizzly Bears
+stack 1
+settle
+zone gy 1 Grizzly Bears
+
+=== Semester's End: Spark Double returning as a planeswalker gets one more loyalty
+players 2
+bf 0 Plains*4; Spark Double !p3; Jace Beleren !l5
+hand 0 Semester's End
+do
+cast Semester's End > Spark Double
+settle
+until 1.End
+settle
+cards Jace Beleren
+settle
+count 0 Jace Beleren 2
+on Jace Beleren~2 loyalty 5
+on Jace Beleren~2 +1/+1 0
+
+=== Sovereign Okinec Ahau: every difference is taken before any counter is put
+players 2
+bf 0 Sovereign Okinec Ahau; Grizzly Bears !p2; Serra Angel; Gleam of Authority !a0.2
+do
+pt Serra Angel 6/6
+until Att
+attack Sovereign Okinec Ahau>1
+settle
+on Grizzly Bears +1/+1 4
+on Serra Angel +1/+1 2
+
+=== Nowhere to Run: hexproof from a color is seen past as well
+players 2
+bf 0 Nowhere to Run; Mountain
+bf 1 Skrelv, Defector Mite; Grizzly Bears; Plains
+hand 0 Lightning Bolt
+at 2 1 Main1
+do
+act Skrelv, Defector Mite > Grizzly Bears
+settle
+opt Red
+settle
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+
+=== Teferi's Time Twist: Spark Double returning as a planeswalker gets no +1/+1 counter
+players 2
+bf 0 Island*2; Spark Double !p3; Jace Beleren !l5
+hand 0 Teferi's Time Twist
+do
+cast Teferi's Time Twist > Spark Double
+settle
+until 1.End
+settle
+cards Jace Beleren
+settle
+on Jace Beleren~2 loyalty 4
+on Jace Beleren~2 +1/+1 0
+
+=== Canopy Gargantuan: every toughness is read before any counter is put
+players 2
+bf 0 Canopy Gargantuan; Grizzly Bears; Serra Angel; Gleam of Authority !a0.2
+at 2 1 End
+do
+until 3.Draw
+settle
+on Grizzly Bears +1/+1 2
+on Serra Angel +1/+1 4
+
+=== Glaring Spotlight: hexproof from a color is seen past as well
+players 2
+bf 0 Glaring Spotlight; Mountain
+bf 1 Skrelv, Defector Mite; Grizzly Bears; Plains
+hand 0 Lightning Bolt
+at 2 1 Main1
+do
+act Skrelv, Defector Mite > Grizzly Bears
+settle
+opt Red
+settle
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+
+=== Tuktuk Scrapper: a Treasure token put into a graveyard this way counts
+players 2
+bf 0 Mountain*4
+bf 1 Mountain
+hand 0 Tuktuk Scrapper
+hand 1 Strike It Rich
+at 2 1 Main1
+do
+cast Strike It Rich
+settle
+until 3.Main1
+cast Tuktuk Scrapper
+settle
+target Treasure
+settle
+y
+settle
+count 1 Treasure 0
+life 1 19
+
+=== Tuktuk Scrapper: an artifact card does
+players 2
+bf 0 Mountain*4
+bf 1 Sol Ring
+hand 0 Tuktuk Scrapper
+do
+cast Tuktuk Scrapper
+settle
+target Sol Ring
+settle
+y
+settle
+life 1 19
+
+=== Explosion of Riches: two cards drawn in place of one are two cards, and each costs an opponent 5 life
+players 2
+bf 0 Mountain*6; Teferi's Ageless Insight
+hand 0 Explosion of Riches
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Explosion of Riches
+settle
+y
+settle
+size hand 0 2
+size hand 1 1
+life 1 5
+
+=== Explosion of Riches: who declines draws nothing and costs nobody life
+players 2
+bf 0 Mountain*6
+hand 0 Explosion of Riches
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Explosion of Riches
+settle
+n
+settle
+size hand 1 0
+life 1 15
+
+=== Primeval Spawn: flickered it was not cast with mana and is exiled
+players 2
+bf 0 Primeval Spawn; Plains*5
+hand 0 Cloudshift
+lib 0 Island*12
+do
+cast Cloudshift > Primeval Spawn
+settle
+count 0 Primeval Spawn 0
+size exile 11
+
+=== Cloudshift: a creature that may not come back stays in exile, and the spell is done
+players 2
+bf 0 Grizzly Bears; Plains*2
+bf 1 Containment Priest
+hand 0 Cloudshift
+lib 0 Island*3
+do
+cast Cloudshift > Grizzly Bears
+settle
+ask priority 0
+size exile 1
+count 0 Grizzly Bears 0

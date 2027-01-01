@@ -1,22 +1,22 @@
-group	drafts	among_first_3000	among_first_10000	weight	most_played
-not written back: the head of an ability or a static ability	400	29	163	43.6	guardian_project mockingbird tainted_pact agadeems_awakening_agadeem_the_undercrypt sakashima_of_a_thousand_faces
-not written back: other steps	210	12	82	20.0	tibalts_trickery carpet_of_flowers terastodon delina_wild_mage abundance
-the reader reads the text otherwise than the draft	144	5	45	11.9	muldrotha_the_gravetide ruthless_technomancer swarmyard_massacre loading_zone gandalf_the_white
-only a wording one card prints is missing	55	14	37	11.2	arcane_denial dauthi_voidwalker torment_of_hailfire beseech_the_mirror ram_through
-not written back: a choice among objects	107	6	39	10.5	liliana_dreadhorde_general myr_battlesphere the_black_gate scroll_rack will_of_the_abzan
-not written back: a continuous effect	51	3	19	5.0	skrelv_defector_mite toph_hardheaded_teacher ultima_origin_of_oblivion the_irencrag afterlife_from_the_loam
-not written back: cards moved	49	2	14	4.3	necromancy mnemonic_betrayal meathook_massacre_ii yedora_grave_gardener transmute_artifact
-not written back: a permission or a prohibition	32	3	13	3.5	veil_of_summer aminatous_augury gwenom_remorseless slicer_hired_muscle_slicer_high_speed_antagonist walking_bulwark
-not written back: things kept in mind	30	3	12	3.2	patriarchs_bidding wand_of_wonder tishanas_tidebinder benthic_anomaly snort
-not written back: tokens made	27	1	12	2.9	replicating_ring echoing_assault mutable_explorer mardu_siegebreaker mirror_march
-not written back: a condition and what follows	23	3	8	2.8	springheart_nantuko goblin_welder comeuppance gilgamesh_master_at_arms faramir_prince_of_ithilien
-not written back: steps done for each	21	1	11	2.4	expropriate phyresis_outbreak diluvian_primordial kefka_dancing_mad guff_rewrites_history
-not written back: cards exiled	19	2	8	2.2	currency_converter tinybones_bauble_burglar eowyn_fearless_knight faerie_artisans possibility_storm
-not written back: counters put	19	0	6	1.9	communal_brewing garruk_cursed_huntsman norns_decree elspeth_resplendent aetherflux_conduit
-not written back: a trigger set up for later	22	2	6	1.9	full_throttle laezels_acrobatics magus_lucea_kane jayas_phoenix the_ruinous_powers
-not written back: cards looked at	11	0	5	1.0	ixhel_scion_of_atraxa cybership anzrags_rampage yennett_cryptic_sovereign experimental_lab_staff_room
-not written back: damage	13	0	4	1.0	ensnared_by_the_mara vial_smasher_the_fierce chandra_dressed_to_kill widespread_brutality chandra_pyromaster
-not written back: a chosen number, name or kind	16	0	3	1.0	fatespinner gollum_scheming_guide master_of_predicaments the_seventh_doctor territorial_aetherkite
-not written back: a search	13	0	3	0.8	disorienting_choice central_elevator_promising_stairs lotuslight_dancers chandra_heart_of_fire fireminds_foresight
-the card names something no rules engine step does (conjure, seek, perpetual)	9	0	0	0.1	andrios_roaming_explorer current_curriculum darksteel_hydra hamza_might_of_the_yathan ichor_aberration
-an ability of the draft no clause prints	1	0	0	0.0	hela_mistress_of_darkness_dark_tutor
+group	drafts	among_first_3000	among_first_10000	weight	most_played	played_and_right
+not written back: the head of an ability or a static ability	399	28	162	43.2	guardian_project mockingbird tainted_pact agadeems_awakening_agadeem_the_undercrypt sakashima_of_a_thousand_faces	28
+not written back: other steps	210	12	82	20.0	tibalts_trickery carpet_of_flowers terastodon delina_wild_mage abundance	11
+the reader reads the text otherwise than the draft	142	3	43	11.3	muldrotha_the_gravetide ruthless_technomancer gandalf_the_white infantry_shield clavile_o_first_of_the_blessed	2
+only a wording one card prints is missing	53	12	35	10.6	arcane_denial dauthi_voidwalker torment_of_hailfire beseech_the_mirror ram_through	12
+not written back: a choice among objects	106	5	38	10.2	liliana_dreadhorde_general myr_battlesphere the_black_gate scroll_rack tragic_arrogance	5
+not written back: a continuous effect	48	0	16	4.0	the_irencrag afterlife_from_the_loam depthshaker_titan kitesail_larcenist sokrates_athenian_teacher	0
+not written back: cards moved	48	1	13	4.0	necromancy meathook_massacre_ii yedora_grave_gardener transmute_artifact campfire	1
+not written back: things kept in mind	30	3	12	3.2	patriarchs_bidding wand_of_wonder tishanas_tidebinder benthic_anomaly snort	3
+not written back: tokens made	27	1	12	2.9	replicating_ring echoing_assault mutable_explorer mardu_siegebreaker mirror_march	1
+not written back: a permission or a prohibition	30	1	11	2.6	aminatous_augury slicer_hired_muscle_slicer_high_speed_antagonist walking_bulwark havengul_lich soul_partition	1
+not written back: a condition and what follows	22	2	7	2.6	springheart_nantuko goblin_welder gilgamesh_master_at_arms faramir_prince_of_ithilien spider_verse	2
+not written back: steps done for each	21	1	11	2.4	expropriate phyresis_outbreak diluvian_primordial kefka_dancing_mad guff_rewrites_history	1
+not written back: cards exiled	18	1	7	1.9	tinybones_bauble_burglar eowyn_fearless_knight faerie_artisans possibility_storm doomsday	1
+not written back: counters put	19	0	6	1.9	communal_brewing garruk_cursed_huntsman norns_decree elspeth_resplendent aetherflux_conduit	0
+not written back: a trigger set up for later	21	1	5	1.5	laezels_acrobatics magus_lucea_kane jayas_phoenix the_ruinous_powers aphelia_viper_whisperer	1
+not written back: cards looked at	11	0	5	1.0	ixhel_scion_of_atraxa cybership anzrags_rampage yennett_cryptic_sovereign experimental_lab_staff_room	0
+not written back: damage	13	0	4	1.0	ensnared_by_the_mara vial_smasher_the_fierce chandra_dressed_to_kill widespread_brutality chandra_pyromaster	0
+not written back: a chosen number, name or kind	16	0	3	1.0	fatespinner gollum_scheming_guide master_of_predicaments the_seventh_doctor territorial_aetherkite	0
+not written back: a search	13	0	3	0.8	disorienting_choice central_elevator_promising_stairs lotuslight_dancers chandra_heart_of_fire fireminds_foresight	0
+the card names something no rules engine step does (conjure, seek, perpetual)	9	0	0	0.1	andrios_roaming_explorer current_curriculum darksteel_hydra hamza_might_of_the_yathan ichor_aberration	0
+an ability of the draft no clause prints	1	0	0	0.0	hela_mistress_of_darkness_dark_tutor	0

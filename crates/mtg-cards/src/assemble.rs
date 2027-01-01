@@ -541,6 +541,7 @@ impl<'a> ManaProduced<'a> {
             Produce::Devotion => ManaProduced::Devotion,
             Produce::OfTapped
             | Produce::CostOf(_)
+            | Produce::ClpColoredCostOf(_)
             | Produce::R6501UnspentDoubled
             | Produce::R112Noted { .. }
             | Produce::R112OneOfCount { .. } => return None,

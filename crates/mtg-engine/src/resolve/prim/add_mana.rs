@@ -113,9 +113,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         // A triggered mana ability adds its mana with the tap that triggered it (`mana_bonus`), never on the stack.
         Produce::OfTapped => return unsupported("Effect.AddMana.OfTapped.Stack"),
         // "Add mana equal to enchanted permanent's mana cost": one list for each way to read its symbols.
-        Produce::CostOf(of) => {
+        Produce::CostOf(of) | Produce::ClpColoredCostOf(of) => {
             let objects = cx.scope.objects(of)?;
-            let symbols: Vec<mtg_core::mana::ManaSymbol> = match objects.as_slice() {
+            let mut symbols: Vec<mtg_core::mana::ManaSymbol> = match objects.as_slice() {
                 [object] => state
                     .object(object.id)
                     .filter(|found| found.face_down().is_none())
@@ -123,9 +123,13 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     .map_or_default(|cost| cost.symbols().to_vec()),
                 _ => Vec::new(),
             };
-            let Some(lists) = r5511_cost_lists(&symbols) else {
+            let colored = matches!(mana, Produce::ClpColoredCostOf(_));
+            symbols.retain(|symbol| !colored || !symbol.colors().is_empty());
+            let Some(mut lists) = r5511_cost_lists(&symbols) else {
                 return unsupported("Effect.AddMana.CostOf.Snow");
             };
+            // A hybrid of a color and colorless stands for its color alone here.
+            lists.retain(|list| !colored || !list.contains(&ManaType::Colorless));
             let added = Added {
                 players: &players,
                 times,

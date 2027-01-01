@@ -644,7 +644,10 @@ impl<'a> R6601Hosts<'a> {
         let Some(object) = scratch.object(token.object) else {
             return Ok(None);
         };
-        let objects = attach::hosts_when_entering(scratch, object, controller).unwrap_or_default();
+        let mut objects =
+            attach::hosts_when_entering(scratch, object, controller).unwrap_or_default();
+        // A permanent that enters with it is nothing it can enchant (CR 303.4f).
+        objects.retain(|host| self.state.object(*host).is_some());
         let players = attach::player_hosts_when_entering(scratch, object, controller);
         let host = match (objects.as_slice(), players.as_slice()) {
             ([], []) => None,

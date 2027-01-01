@@ -47,7 +47,7 @@ mod value_test_tests;
 use std::sync::Arc;
 
 use mtg_cards::ability::Ability;
-use mtg_cards::effect::Effect;
+use mtg_cards::effect::{Destination, Effect};
 use mtg_core::ids::{ObjectId, PlayerId};
 
 pub use as_one::{AsOne, Then, as_one};
@@ -592,6 +592,47 @@ fn scope_of<'a>(
         noted: None,
         cle3_mana: None,
     }
+}
+
+/// The counters the move under way gives a card that enters as a permanent of some kind (`r122_typed_counters`), each with
+/// whether `arrived` is one in `after`, the game with it on the battlefield. None outside such a move.
+pub(crate) fn clp_typed_counters(
+    state: &GameState,
+    after: &GameState,
+    arrived: ObjectRef,
+) -> Vec<(mtg_cards::value::CounterKind, i32, bool)> {
+    let found = || {
+        let resolving = state.resolving()?;
+        let object = state.object(resolving.object)?;
+        let rules = rules_of(state, object)?;
+        let Effect::Move {
+            to:
+                Destination::R6502BattlefieldAs {
+                    r122_typed_counters: typed,
+                    ..
+                },
+            ..
+        } = tree::effect_at(
+            rules.effects(),
+            &object.choices().modes,
+            resolving.position(),
+        )?
+        else {
+            return None;
+        };
+        let scope = scope_of(state, object, resolving, &rules);
+        let judged = Scope {
+            state: after,
+            ..scope.clone()
+        };
+        let each = typed.iter().filter_map(|(filter, kind, count)| {
+            let count = i32::try_from(scope.amount(count).ok()?).ok()?;
+            let matches = judged.selects(filter, arrived).ok()?;
+            (count > 0).then(|| (kind.clone(), count, matches))
+        });
+        Some(each.collect())
+    };
+    found().unwrap_or_default()
 }
 
 /// The objects `named` stands for in the resolution under way, which a payment asked for by it speaks of ("you may exile

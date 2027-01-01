@@ -1,0 +1,1536 @@
+=== Abundance: each draw of a draw three is asked for apart, and only the real draw sets off a draw trigger
+players 2
+bf 0 Abundance; Sheoldred, the Apocalypse; Island
+lib 0 Forest; Memnite; Shock; Forest; Opt; Forest*3
+hand 0 Ancestral Recall
+do
+cast Ancestral Recall > p0
+settle
+opt 2
+settle
+opt 0
+settle
+opt 1
+settle
+size hand 0 3
+life 0 22
+
+=== Abundance: an opponent's draw is not asked about
+players 2
+bf 0 Abundance
+bf 1 Island*3
+hand 1 Divination
+at 2 1 Main1
+do
+cast Divination
+settle
+ask priority 1
+size hand 1 2
+
+=== Abundance: a declined draw from an empty library loses the game
+players 2
+bf 0 Abundance; Island*3
+lib 0 -
+hand 0 Divination
+do
+cast Divination
+settle
+opt 0
+settle
+opt 1
+settle
+over 1
+
+=== Aetherspouts: the owner of a stolen attacker chooses for it and gets it back into the own library
+players 2
+bf 0 Mountain*3; Memnite
+bf 1 Grizzly Bears; Island*5
+hand 0 Act of Treason
+hand 1 Aetherspouts
+lib 0 Forest*3
+lib 1 Forest*3
+do
+cast Act of Treason > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1; Memnite>1
+pass
+cast Aetherspouts
+settle
+ask choose-option 0
+opt 0
+settle
+ask choose-option 1
+opt 0
+settle
+size lib 0 4
+size lib 1 4
+size gy 1 1
+
+=== Aetherspouts: an attacking token is gone and a creature at home stays
+players 2
+at 2 1 Main1
+bf 0 Island*5
+bf 1 Plains*2; Hill Giant; Memnite
+hand 0 Aetherspouts
+hand 1 Raise the Alarm
+lib 1 Forest*6
+do
+until 2.End
+cast Raise the Alarm
+settle
+until 4.Att
+attack Soldier>0; Hill Giant>0
+pass
+cast Aetherspouts
+settle
+opt 0
+settle
+opt 1
+settle
+count 1 Soldier 1
+count 1 Hill Giant 0
+count 1 Memnite 1
+size lib 1 6
+life 0 20
+
+=== Agadeem's Awakening: one creature card of each mana value up to X comes back
+players 2
+bf 0 Swamp*6
+gy 0 Memnite; Elvish Mystic; Grizzly Bears; Savannah Lions; Hill Giant
+hand 0 Agadeem's Awakening // Agadeem, the Undercrypt
+do
+cast Agadeem's Awakening
+num 2
+refuse target Elvish Mystic; Savannah Lions
+refuse target Hill Giant
+target Memnite; Elvish Mystic; Grizzly Bears
+settle
+count 0 Memnite 1
+count 0 Elvish Mystic 1
+count 0 Grizzly Bears 1
+size gy 0 3
+
+=== Agadeem's Awakening: a target gone in response leaves the others to return
+players 2
+bf 0 Swamp*5
+bf 1 Scavenging Ooze; Forest
+gy 0 Elvish Mystic; Grizzly Bears
+hand 0 Agadeem's Awakening // Agadeem, the Undercrypt
+do
+cast Agadeem's Awakening
+num 2
+target Elvish Mystic; Grizzly Bears
+pass
+act Scavenging Ooze > gy:Grizzly Bears
+settle
+count 0 Elvish Mystic 1
+count 0 Grizzly Bears 0
+
+=== Agadeem, the Undercrypt: three life for an untapped land, tapped without
+players 2
+hand 0 Agadeem's Awakening // Agadeem, the Undercrypt
+do
+land Agadeem, the Undercrypt
+n
+life 0 20
+tapped Agadeem, the Undercrypt
+
+=== Agadeem, the Undercrypt: three life paid, it enters untapped and makes black
+players 2
+hand 0 Agadeem's Awakening // Agadeem, the Undercrypt
+do
+land Agadeem, the Undercrypt
+y
+life 0 17
+mana Agadeem, the Undercrypt
+pool 0 B
+
+=== Aminatou's Augury: the instant side of an exiled creature card is the one instant, a creature is still free
+players 2
+bf 0 Island*8
+bf 1 Hill Giant
+hand 0 Aminatou's Augury
+lib 0 Bonecrusher Giant // Stomp; Grizzly Bears; Shock; Opt; Forest*4; Forest*4
+do
+cast Aminatou's Augury
+settle
+cards -
+settle
+cast Shock > p1
+settle
+life 1 18
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+cannot exile:Opt
+cannot exile:Bonecrusher Giant
+
+=== Aminatou's Augury: a library of three cards is exiled whole and a land is free after the land drop
+players 2
+bf 0 Island*8
+hand 0 Aminatou's Augury; Island
+lib 0 Forest; Swamp; Hangarback Walker
+do
+land Island
+cast Aminatou's Augury
+settle
+cards Swamp
+settle
+count 0 Swamp 1
+size lib 0 0
+alive 0
+cast Hangarback Walker
+settle
+count 0 Hangarback Walker 0
+zone gy 0 Aminatou's Augury; Hangarback Walker
+zone exile Forest
+
+=== Arcane Denial: the caster counters the own spell and draws for both parts
+players 3
+bf 0 Island*2; Plains
+hand 0 Arcane Denial; Shock; Savannah Lions
+lib 0 Forest*5
+do
+cast Savannah Lions
+cast Arcane Denial > stack:Savannah Lions
+settle
+count 0 Savannah Lions 0
+until 2.Upkeep
+settle
+num 2
+settle
+size hand 0 4
+size hand 1 0
+until 3.Upkeep
+settle
+size hand 0 4
+
+=== Arcane Denial: a spell that can't be countered resolves and its controller still draws
+players 2
+bf 0 Forest*6
+bf 1 Island*2
+hand 0 Carnage Tyrant
+hand 1 Arcane Denial
+lib 0 Forest*5
+do
+cast Carnage Tyrant
+pass
+cast Arcane Denial > stack:Carnage Tyrant
+settle
+count 0 Carnage Tyrant 1
+until 2.Upkeep
+settle
+num 2
+settle
+size hand 0 2
+size hand 1 1
+
+=== Arcane Denial: a target gone before it resolves gives nobody a card
+players 2
+bf 0 Mountain
+bf 1 Island*4
+hand 0 Shock
+hand 1 Arcane Denial; Counterspell
+do
+cast Shock > p1
+pass
+cast Arcane Denial > stack:Shock
+cast Counterspell > stack:Shock
+settle
+until 2.Upkeep
+settle
+size hand 0 0
+size hand 1 0
+zone gy 1 Arcane Denial; Counterspell
+
+=== Avatar's Wrath: with its one target gone nothing is exiled and it goes to the graveyard
+players 2
+bf 0 Plains*4; Memnite
+bf 1 Hill Giant; Mountain
+hand 0 Avatar's Wrath
+hand 1 Shock
+do
+cast Avatar's Wrath > Memnite
+pass
+cast Shock > Memnite
+settle
+count 1 Hill Giant 1
+zone gy 0 Avatar's Wrath; Memnite
+size exile 0
+
+=== Avatar's Wrath: without a target all creatures go, the caster may cast the own ones at once
+players 3
+bf 0 Plains*6; Hill Giant
+bf 1 Grizzly Bears
+bf 2 Memnite
+hand 0 Avatar's Wrath
+do
+cast Avatar's Wrath
+target -
+settle
+zone exile Avatar's Wrath; Hill Giant; Grizzly Bears; Memnite
+cannot exile:Grizzly Bears
+cast exile:Hill Giant
+settle
+taps 0 6
+count 0 Hill Giant 1
+
+=== Avatar's Wrath: a stolen creature is cast by its owner, not by who controlled it
+players 2
+bf 0 Mountain*3; Plains*6
+bf 1 Grizzly Bears; Plains*2
+hand 0 Act of Treason; Avatar's Wrath
+do
+cast Act of Treason > Grizzly Bears
+settle
+cast Avatar's Wrath
+target -
+settle
+zone exile Avatar's Wrath; Grizzly Bears
+cannot exile:Grizzly Bears
+until 4.Main1
+cast exile:Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+taps 1 2
+
+=== Beseech the Mirror: without a bargain nothing is offered
+players 2
+bf 0 Swamp*4; Sol Ring
+hand 0 Beseech the Mirror
+lib 0 Forest; Grizzly Bears
+do
+cast Beseech the Mirror
+costs -
+settle
+cards Grizzly Bears
+settle
+ask priority 0
+zone hand 0 Grizzly Bears
+count 0 Sol Ring 1
+size exile 0
+
+=== Beseech the Mirror: bargained and declined, the card goes to the hand
+players 2
+bf 0 Swamp*4; Sol Ring
+hand 0 Beseech the Mirror
+lib 0 Forest; Grizzly Bears
+do
+cast Beseech the Mirror
+costs 0
+settle
+cards Grizzly Bears
+settle
+n
+settle
+zone hand 0 Grizzly Bears
+size exile 0
+
+=== Beseech the Mirror: a land found is not played but taken
+players 2
+bf 0 Swamp*4; Sol Ring
+hand 0 Beseech the Mirror
+lib 0 Forest; Grizzly Bears
+do
+cast Beseech the Mirror
+costs 0
+settle
+cards Forest
+settle
+ask priority 0
+zone hand 0 Forest
+count 0 Forest 0
+
+=== Beseech the Mirror: of a dear creature card the cheap sorcery side may be cast
+players 2
+bf 0 Swamp*4; Sol Ring
+hand 0 Beseech the Mirror
+lib 0 Beanstalk Giant // Fertile Footsteps; Forest*3
+do
+cast Beseech the Mirror
+costs 0
+settle
+cards Beanstalk Giant
+settle
+ask yes-no 0
+y
+settle
+cards Forest
+settle
+count 0 Forest 1
+count 0 Beanstalk Giant 0
+zone exile Beanstalk Giant
+
+=== Beseech the Mirror: an empty library finds nothing
+players 2
+bf 0 Swamp*4; Sol Ring
+hand 0 Beseech the Mirror
+lib 0 -
+do
+cast Beseech the Mirror
+costs 0
+settle
+ask priority 0
+size hand 0 0
+size exile 0
+alive 0
+
+=== Carpet of Flowers: two of them each add mana once
+players 2
+bf 0 Carpet of Flowers*2
+bf 1 Island*3
+at 1 0 Draw
+do
+until 1.Main1
+settle
+target p1
+settle
+target p1
+settle
+y
+opt Blue
+settle
+y
+opt Green
+pool 0 UUUGGG
+until 1.Main2
+stack 0
+
+=== Carpet of Flowers: it is asked in the additional main phase too
+players 2
+bf 0 Carpet of Flowers; Mountain*4
+bf 1 Island*2
+hand 0 Relentless Assault
+at 1 0 Draw
+do
+until 1.Main1
+target p1
+settle
+n
+until 1.Main2
+target p1
+settle
+n
+cast Relentless Assault
+settle
+pass
+pass
+until Main2
+ask choose-targets 0
+target p1
+settle
+y
+opt Blue
+pool 0 UU
+
+=== Cloud, Midgar Mercenary: Skullclamp on him draws four when he dies
+players 2
+bf 0 Cloud, Midgar Mercenary !p2; Skullclamp !a0.0; Swamp*3
+lib 0 Forest*9
+hand 0 Murder
+do
+cast Murder > Cloud, Midgar Mercenary
+settle
+size hand 0 4
+
+=== Cloud, Midgar Mercenary: an Equipment on another creature triggers once though he is equipped too
+players 2
+bf 0 Cloud, Midgar Mercenary; Bonesplitter !a0.0; Grizzly Bears; Skullclamp !a0.2; Swamp*3
+lib 0 Forest*9
+hand 0 Murder
+do
+cast Murder > Grizzly Bears
+settle
+size hand 0 2
+
+=== Cloud, Midgar Mercenary: Sword of Fire and Ice on him shoots two targets and draws two
+players 2
+bf 0 Cloud, Midgar Mercenary; Sword of Fire and Ice !a0.0
+bf 1 Grizzly Bears !t
+lib 0 Forest*9
+do
+until Att
+attack Cloud, Midgar Mercenary>1
+until Dmg
+settle
+target p1
+settle
+target Grizzly Bears
+settle
+life 1 14
+count 1 Grizzly Bears 0
+size hand 0 2
+
+=== Comet Storm: one target gone, the other still takes X
+players 2
+bf 0 Mountain*6
+bf 1 Grizzly Bears; Plains*2
+hand 0 Comet Storm
+hand 1 Cloudshift
+do
+cast Comet Storm
+num 1
+num 3
+refuse target p1; p1
+target p1; Grizzly Bears
+pass
+cast Cloudshift > Grizzly Bears
+settle
+life 1 17
+count 1 Grizzly Bears 1
+
+=== Comeuppance: a planeswalker that came after it is covered, a creature is not
+players 2
+bf 0 Plains*4; Island*3; Grizzly Bears
+bf 1 Mountain*2
+hand 0 Comeuppance; Jace Beleren
+hand 1 Lightning Bolt; Shock
+do
+cast Comeuppance
+settle
+cast Jace Beleren
+settle
+pass
+cast Lightning Bolt > Jace Beleren
+settle
+on Jace Beleren loyalty 3
+life 1 17
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+life 1 17
+
+=== Comeuppance: each of two attackers takes what it would have dealt, deathtouch does not come back
+players 3
+at 2 1 Main1
+bf 0 Plains*4
+bf 1 Hill Giant; Typhoid Rats !p2
+bf 2 Mountain
+hand 0 Comeuppance
+hand 2 Lightning Bolt
+do
+until Att
+attack Hill Giant>0; Typhoid Rats>0
+pass
+pass
+cast Comeuppance
+settle
+pass
+cast Lightning Bolt > p0
+settle
+life 2 17
+until EndC
+life 0 20
+life 1 20
+count 1 Hill Giant 0
+count 1 Typhoid Rats 0
+
+=== Comeuppance: the caster's own source is not prevented and the next turn it is over
+players 2
+bf 0 Plains*4; Ancient Tomb
+bf 1 Hill Giant
+hand 0 Comeuppance
+do
+cast Comeuppance
+settle
+mana Ancient Tomb
+life 0 18
+until 2.Att
+attack Hill Giant>0
+until 2.Main2
+life 0 15
+count 1 Hill Giant 1
+
+=== Currency Converter: a land exiled becomes a Treasure, a spell a Rogue
+players 2
+bf 0 Currency Converter; Forest*2
+hand 0 Shock
+lib 0 Island; Forest*5
+do
+act Currency Converter
+settle
+cards Shock
+settle
+y
+settle
+zone exile Shock
+until 3.Main1
+act Currency Converter#2
+settle
+zone gy 0 Shock
+count 0 Rogue 1
+pt Rogue 2/2
+is Rogue Black
+size exile 0
+
+=== Currency Converter: of two cards discarded at once one goes back for each tap
+players 2
+at 2 1 Main1
+bf 0 Currency Converter
+bf 1 Swamp*3
+hand 0 Shock; Forest
+hand 1 Mind Rot
+do
+cast Mind Rot > p0
+settle
+y
+settle
+y
+settle
+zone exile Shock; Forest
+until 3.Upkeep
+act Currency Converter#2
+settle
+cards Forest
+settle
+zone gy 0 Forest
+zone exile Shock
+count 0 Treasure 1
+count 0 Rogue 0
+
+=== Currency Converter: tapped with nothing exiled it makes nothing
+players 2
+bf 0 Currency Converter
+gy 0 Forest; Shock
+do
+act Currency Converter#2
+settle
+count 0 Treasure 0
+count 0 Rogue 0
+size gy 0 2
+
+=== Currency Converter: a card another one exiled is not its own
+players 2
+at 2 1 Main1
+bf 0 Currency Converter*2
+bf 1 Swamp*3
+hand 0 Forest
+hand 1 Mind Rot
+do
+cast Mind Rot > p0
+settle
+y
+settle
+stack 0
+zone exile Forest
+until 3.Upkeep
+act Currency Converter~1#2
+settle
+count 0 Treasure 0
+act Currency Converter#2
+settle
+count 0 Treasure 1
+zone gy 0 Forest
+
+=== Currency Converter: a declined card stays in the graveyard and an opponent's discard is nothing
+players 2
+bf 0 Currency Converter; Forest*2; Swamp*3
+hand 0 Mind Rot; Shock
+hand 1 Forest*2
+lib 0 Island*5
+do
+cast Mind Rot > p1
+settle
+ask priority 0
+act Currency Converter
+settle
+cards Shock
+settle
+n
+settle
+zone gy 0 Mind Rot; Shock
+size exile 0
+
+=== Dauthi Voidwalker: an opponent's creature that dies with it is exiled, the own ones die
+players 3
+bf 0 Dauthi Voidwalker; Memnite; Plains*4
+bf 1 Grizzly Bears
+bf 2 Hill Giant
+hand 0 Wrath of God
+do
+cast Wrath of God
+settle
+zone exile Grizzly Bears; Hill Giant
+on exile:Hill Giant void 1
+zone gy 0 Dauthi Voidwalker; Memnite; Wrath of God
+
+=== Dauthi Voidwalker: a land of an opponent takes the land drop, and the leave ends with the turn
+players 3
+bf 0 Dauthi Voidwalker; Swamp*3
+hand 0 Mind Rot; Plains
+hand 1 Forest; Shock
+do
+cast Mind Rot > p1
+settle
+zone exile Forest; Shock
+act Dauthi Voidwalker
+settle
+cards Forest
+settle
+cannot exile:Shock
+land exile:Forest
+count 0 Forest 1
+cannot land Plains
+size gy 0 2
+
+=== Dauthi Voidwalker: a card not played in the turn stays in exile
+players 2
+bf 0 Dauthi Voidwalker; Swamp*3
+hand 0 Mind Rot
+hand 1 Shock
+do
+cast Mind Rot > p1
+settle
+act Dauthi Voidwalker
+settle
+can exile:Shock
+until 3.Main1
+cannot exile:Shock
+
+=== Dauthi Voidwalker: the exiled cards of every opponent are open, one exiled without a counter is not
+players 3
+bf 0 Dauthi Voidwalker; Swamp*3; Plains
+bf 1 Mountain
+bf 2 Memnite
+hand 0 Mind Rot; Swords to Plowshares
+hand 1 Shock; Opt
+do
+cast Swords to Plowshares > Memnite
+settle
+cast Mind Rot > p1
+settle
+zone exile Memnite; Shock; Opt
+act Dauthi Voidwalker
+settle
+refuse cards Memnite
+cards Shock
+settle
+cast exile:Shock > p2
+settle
+life 2 19
+
+=== Deep Gnome Terramancer: two lands at once bring one Plains
+players 2
+at 2 1 Main1
+bf 0 Deep Gnome Terramancer
+bf 1 Forest*3
+hand 1 Harrow
+lib 0 Plains*3; Forest
+lib 1 Forest*5
+do
+cast Harrow
+settle
+cards Forest
+settle
+cards Forest; Forest
+settle
+y
+cards Plains
+settle
+stack 0
+count 0 Plains 1
+
+=== Deep Gnome Terramancer: a first chance declined leaves the second one of the turn
+players 2
+at 2 1 Main1
+bf 0 Deep Gnome Terramancer
+bf 1 Forest*6
+hand 1 Rampant Growth*3
+lib 0 Plains*3; Forest
+lib 1 Forest*9
+do
+cast Rampant Growth
+settle
+cards Forest
+settle
+n
+settle
+count 0 Plains 0
+cast Rampant Growth
+settle
+cards Forest
+settle
+y
+cards Plains
+settle
+count 0 Plains 1
+cast Rampant Growth
+settle
+cards Forest
+settle
+ask priority 1
+count 0 Plains 1
+
+=== Deep Gnome Terramancer: the own land is nothing to it, a nonbasic Plains is found
+players 2
+bf 0 Deep Gnome Terramancer; Forest*2
+bf 1 Forest*2
+hand 0 Rampant Growth
+hand 1 Rampant Growth
+lib 0 Savannah; Forest*4
+lib 1 Forest*9
+do
+cast Rampant Growth
+settle
+cards Forest
+settle
+ask priority 0
+stack 0
+until 2.Main1
+cast Rampant Growth
+settle
+cards Forest
+settle
+y
+cards Savannah
+settle
+count 0 Savannah 1
+
+=== Deep Gnome Terramancer: lands for both opponents from one spell bring one Plains
+players 3
+at 2 1 Main1
+bf 0 Deep Gnome Terramancer
+bf 1 Veteran Explorer; Swamp*3
+hand 1 Murder
+lib 0 Plains*5
+lib 1 Forest*5
+lib 2 Forest*5
+do
+cast Murder > Veteran Explorer
+settle
+y
+cards Forest*2
+settle
+y
+cards Forest*2
+settle
+n
+settle
+y
+cards Plains
+settle
+stack 0
+ask priority 1
+count 0 Plains 1
+
+=== Defense Grid: an opponent's spell costs three more on my turn, mine on his, none on the own
+players 3
+bf 0 Defense Grid; Mountain*4
+bf 1 Mountain*4
+bf 2 Mountain*3
+hand 0 Shock*2
+hand 1 Shock*2
+hand 2 Shock
+do
+cast Shock > p1
+settle
+taps 0 1
+pass
+cast Shock > p0
+settle
+taps 1 4
+pass
+pass
+until 2.Main1
+cast Shock > p0
+settle
+taps 1 1
+pass
+cannot Shock
+
+=== Defense Grid: two of them ask for six more
+players 2
+bf 0 Defense Grid*2; Mountain*6
+bf 1 Mountain*7
+hand 1 Shock
+do
+pass
+cast Shock > p0
+settle
+taps 1 7
+
+=== Delina, Wild Mage: a token of herself is not legendary and does not trigger
+players 2
+seed 8
+bf 0 Delina, Wild Mage
+do
+until Att
+attack Delina, Wild Mage>1
+settle
+target Delina, Wild Mage
+settle
+count 0 Delina, Wild Mage 2
+isnt Delina, Wild Mage~2 Legendary
+tapped Delina, Wild Mage~2
+stack 0
+until Main2
+count 0 Delina, Wild Mage 1
+life 1 14
+
+=== Delina, Wild Mage: a target gone in response means no roll and no token
+players 2
+seed 8
+bf 0 Delina, Wild Mage; Grizzly Bears
+bf 1 Mountain
+hand 1 Shock
+do
+until Att
+attack Delina, Wild Mage>1
+settle
+target Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+noevent Roll
+
+=== Derevi, Empyrial Tactician: put in from the command zone without a cast or a tax
+players 4
+commander
+cmd 0 Derevi, Empyrial Tactician
+bf 0 Forest*2; Plains*2; Island*2
+bf 1 Hill Giant
+at 2 1 Main1
+do
+pass
+pass
+pass
+act cmd:Derevi, Empyrial Tactician
+settle
+target Hill Giant
+settle
+y
+opt Tap
+settle
+tapped Hill Giant
+count 0 Derevi, Empyrial Tactician 1
+taps 0 4
+noevent SpellCast
+
+=== Derevi, Empyrial Tactician: a second activation finds her on the battlefield and does nothing
+players 2
+commander
+cmd 0 Derevi, Empyrial Tactician
+bf 0 Forest*4; Plains*2; Island*2; Memnite
+do
+act cmd:Derevi, Empyrial Tactician
+act cmd:Derevi, Empyrial Tactician
+resolve
+target Memnite
+settle
+y
+opt Tap
+settle
+tapped Memnite
+ask priority 0
+stack 0
+count 0 Derevi, Empyrial Tactician 1
+
+=== Derevi, Empyrial Tactician: each creature that hits has its own target, tapped or untapped
+players 2
+bf 0 Derevi, Empyrial Tactician; Memnite; Forest !t
+bf 1 Hill Giant !t; Island
+do
+until Att
+attack Derevi, Empyrial Tactician>1; Memnite>1
+until Dmg
+settle
+target Forest
+target Island
+settle
+y
+opt Tap
+settle
+y
+opt Untap
+settle
+untapped Forest
+tapped Island
+life 1 17
+
+=== Derevi, Empyrial Tactician: a blocked creature and a declined tap leave all as it is
+players 2
+bf 0 Derevi, Empyrial Tactician; Memnite
+bf 1 Giant Spider; Island
+do
+until Att
+attack Derevi, Empyrial Tactician>1; Memnite>1
+until Blk
+block Giant Spider>Memnite
+until Dmg
+settle
+target Island
+settle
+n
+settle
+stack 0
+untapped Island
+
+=== Doppelgang: X of two makes two of each of two, none for the one that left
+players 2
+bf 0 Forest*4; Island*4; Elvish Visionary
+bf 1 Grizzly Bears !p1 !t; Mountain
+lib 0 Forest*9
+hand 0 Doppelgang
+do
+cast Doppelgang
+num 2
+target Elvish Visionary; Grizzly Bears
+settle
+count 0 Elvish Visionary 3
+count 0 Grizzly Bears 2
+count 1 Grizzly Bears 1
+pt Grizzly Bears@0 2/2
+untapped Grizzly Bears@0
+size hand 0 2
+
+=== Doppelgang: of two targets one is gone, the other is copied twice
+players 2
+bf 0 Forest*4; Island*4; Sol Ring
+bf 1 Grizzly Bears; Mountain
+hand 0 Doppelgang
+hand 1 Shock
+do
+cast Doppelgang
+num 2
+target Sol Ring; Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+count 0 Sol Ring 3
+count 0 Grizzly Bears 0
+
+=== Doppelgang: X of zero has no target and makes nothing
+players 2
+bf 0 Forest; Island; Sol Ring
+hand 0 Doppelgang
+do
+cast Doppelgang
+settle
+count 0 Sol Ring 1
+zone gy 0 Doppelgang
+
+=== Eerie Ultimatum: lands and planeswalkers return, a sorcery card with a land behind it does not
+players 2
+bf 0 Plains*2; Swamp*3; Forest*2
+bf 1 Leonin Arbiter !t
+gy 0 Pacifism; Agadeem's Awakening // Agadeem, the Undercrypt; Jace Beleren; Island; Memnite; Shock
+hand 0 Eerie Ultimatum
+do
+cast Eerie Ultimatum
+resolve
+refuse cards gy:Shock
+refuse cards gy:Agadeem's Awakening
+cards gy:Jace Beleren; gy:Island; gy:Memnite
+settle
+count 0 Jace Beleren 1
+on Jace Beleren loyalty 3
+count 0 Island 1
+untapped Island
+count 0 Memnite 1
+size gy 0 4
+
+=== Eerie Ultimatum: nothing need be returned
+players 2
+bf 0 Plains*2; Swamp*3; Forest*2
+gy 0 Memnite
+hand 0 Eerie Ultimatum
+do
+cast Eerie Ultimatum
+resolve
+cards -
+settle
+count 0 Memnite 0
+size gy 0 2
+
+=== Eladamri, Korvecdal: two creatures that just came pay, a creature from the hand enters without a cast
+players 2
+bf 0 Eladamri, Korvecdal; Memnite !s; Ornithopter !s; Forest
+lib 0 Forest*5
+hand 0 Craw Wurm; Forest
+do
+act Eladamri, Korvecdal
+settle
+opt 0
+settle
+cards Craw Wurm
+settle
+count 0 Craw Wurm 1
+tapped Memnite
+tapped Ornithopter
+tapped Eladamri, Korvecdal
+noevent SpellCast
+
+=== Eladamri, Korvecdal: a land on top is shown and stays there
+players 2
+bf 0 Eladamri, Korvecdal; Memnite; Ornithopter; Forest
+lib 0 Swamp; Forest*5
+hand 0 Craw Wurm
+do
+cannot lib:Swamp
+act Eladamri, Korvecdal
+settle
+opt 1
+settle
+top 0 0 Swamp
+size lib 0 6
+count 0 Swamp 0
+size hand 0 1
+
+=== Eladamri, Korvecdal: one other creature is not enough, nor is it used on another's turn
+players 2
+bf 0 Eladamri, Korvecdal; Memnite; Forest
+hand 0 Ornithopter; Craw Wurm
+do
+cannot act Eladamri, Korvecdal
+cast Ornithopter
+settle
+can act Eladamri, Korvecdal
+until 2.Main1
+pass
+cannot act Eladamri, Korvecdal
+
+=== Eladamri, Korvecdal: from the top the creature is cast, not its instant side
+players 2
+bf 0 Eladamri, Korvecdal; Mountain*3
+bf 1 Hill Giant
+lib 0 Bonecrusher Giant // Stomp; Forest*3
+do
+cast lib:Bonecrusher Giant
+settle
+count 0 Bonecrusher Giant 1
+size lib 0 3
+
+=== Eladamri, Korvecdal: he is gone in response and the creature still enters
+players 2
+bf 0 Eladamri, Korvecdal; Memnite; Ornithopter; Forest
+bf 1 Mountain
+lib 0 Craw Wurm; Forest*5
+hand 1 Lightning Bolt
+do
+act Eladamri, Korvecdal
+pass
+cast Lightning Bolt > Eladamri, Korvecdal
+settle
+opt 1
+settle
+count 0 Eladamri, Korvecdal 0
+count 0 Craw Wurm 1
+
+=== Emrakul, the World Anew: a flier that came on an earlier turn can block it
+players 2
+bf 0 Emrakul, the World Anew
+bf 1 Birds of Paradise; Forest*3; Plains*3
+at 1 0 Main1
+do
+until Att
+attack Emrakul, the World Anew>1
+until Blk
+block Birds of Paradise>Emrakul, the World Anew
+until Main2
+life 1 20
+
+=== Emrakul, the World Anew: a spell that destroys all creatures destroys it, and the stolen ones go to their owner
+players 2
+bf 0 Wastes*12
+bf 1 Grizzly Bears; Mountain; Plains*4; Swamp*3
+hand 0 Emrakul, the World Anew
+hand 1 Murder; Wrath of God
+do
+cast Emrakul, the World Anew
+target p1
+settle
+count 0 Grizzly Bears 1
+until 2.Main1
+cast Wrath of God
+settle
+count 0 Emrakul, the World Anew 0
+zone gy 1 Grizzly Bears; Wrath of God
+
+=== Emrakul, the World Anew: when it leaves, the stolen creature goes to its owner's graveyard and others keep theirs
+players 3
+bf 0 Wastes*12; Memnite
+bf 1 Grizzly Bears
+bf 2 Ornithopter; Karakas
+hand 0 Emrakul, the World Anew
+hand 1 Savannah Lions
+do
+cast Emrakul, the World Anew
+target p1
+settle
+pass
+pass
+act Karakas > Emrakul, the World Anew
+settle
+zone hand 0 Emrakul, the World Anew
+zone gy 0 Memnite
+zone gy 1 Grizzly Bears
+count 2 Ornithopter 1
+
+=== Emrakul, the World Anew: put onto the battlefield without a cast it takes nobody's creatures
+players 2
+bf 0 Eladamri, Korvecdal; Memnite; Ornithopter; Forest
+bf 1 Hill Giant
+hand 0 Emrakul, the World Anew
+lib 0 Forest*5
+do
+act Eladamri, Korvecdal
+settle
+opt 0
+settle
+settle
+count 0 Emrakul, the World Anew 1
+count 1 Hill Giant 1
+stack 0
+
+=== Emrakul, the World Anew: madness declined puts it into the graveyard
+players 2
+at 2 1 Main1
+bf 0 Wastes*6
+bf 1 Swamp*3
+hand 0 Emrakul, the World Anew
+hand 1 Mind Rot
+do
+cast Mind Rot > p0
+settle
+n
+settle
+zone gy 0 Emrakul, the World Anew
+size exile 0
+
+=== Expropriate: every vote of a player with two counts, for turns and for permanents
+players 2
+bf 0 Island*9; Tivit, Seller of Secrets
+bf 1 Invisible Stalker; Forest
+hand 0 Expropriate
+do
+cast Expropriate
+settle
+opt time
+opt time
+opt money
+settle
+cards Invisible Stalker
+settle
+count 0 Invisible Stalker 1
+until 2.Main1
+turn 2 0
+until 3.Main1
+turn 3 0
+until 4.Main1
+turn 4 1
+
+=== Expropriate: two money votes of one voter take two of the voter's permanents
+players 2
+bf 0 Island*9
+bf 1 Tivit, Seller of Secrets; Sol Ring; Memnite
+hand 0 Expropriate
+do
+cast Expropriate
+settle
+opt time
+opt money
+opt money
+settle
+cards Sol Ring
+settle
+cards Memnite
+settle
+count 0 Sol Ring 1
+count 0 Memnite 1
+count 1 Tivit, Seller of Secrets 1
+until 2.Main1
+turn 2 0
+until 3.Main1
+turn 3 1
+
+=== Ezuri's Predation: a deathtouch creature takes one Beast with it, the caster's creatures are left out
+players 3
+bf 0 Forest*8; Memnite
+bf 1 Typhoid Rats
+bf 2 Invisible Stalker
+hand 0 Ezuri's Predation
+do
+cast Ezuri's Predation
+settle
+count 0 Phyrexian Beast 1
+count 0 Memnite 1
+count 1 Typhoid Rats 0
+count 2 Invisible Stalker 0
+
+=== Ezuri's Predation: without a creature there is no Beast
+players 2
+bf 0 Forest*8; Memnite
+hand 0 Ezuri's Predation
+do
+cast Ezuri's Predation
+settle
+count 0 Phyrexian Beast 0
+
+=== Finale of Revelation: nine is not ten
+players 2
+bf 0 Island*11
+hand 0 Finale of Revelation
+gy 0 Shock*3
+lib 0 Forest*20
+do
+cast Finale of Revelation
+num 9
+settle
+ask priority 0
+size gy 0 3
+size hand 0 9
+zone exile Finale of Revelation
+taps 0 11
+until 1.End
+pass
+pass
+settle
+ask discard 0
+
+=== Finale of Revelation: at ten the graveyard fills a short library, and the hand has no limit in later turns
+players 2
+bf 0 Island*12
+bf 1 Memnite
+hand 0 Finale of Revelation
+gy 0 Shock*9
+gy 1 Opt
+lib 0 Forest*4
+do
+cast Finale of Revelation
+num 10
+settle
+cards Island*2
+settle
+alive 0
+size hand 0 10
+size lib 0 3
+size gy 0 0
+size gy 1 1
+taps 0 10
+until 4.Upkeep
+size hand 0 11
+
+=== Currency Converter: a land exiled again on its way to the graveyard still makes a Treasure
+players 2
+at 2 1 Main1
+bf 0 Currency Converter
+bf 1 Swamp*3; Plains*2
+hand 0 Forest
+hand 1 Mind Rot; Rest in Peace
+do
+cast Mind Rot > p0
+settle
+y
+settle
+cast Rest in Peace
+settle
+until 3.Upkeep
+act Currency Converter#2
+settle
+count 0 Treasure 1
+size gy 0 0
+
+=== Beseech the Mirror: of a split card only the half of four or less is cast
+players 2
+bf 0 Swamp*4; Sol Ring
+bf 1 Forest
+hand 0 Beseech the Mirror
+lib 0 Boom // Bust; Forest*3
+do
+cast Beseech the Mirror
+costs 0
+settle
+cards Boom // Bust
+settle
+y
+target Swamp
+target Forest
+settle
+count 1 Forest 0
+count 0 Swamp 3
+
+=== Emrakul, the World Anew: a creature cast this turn can neither block nor target it
+players 2
+bf 0 Emrakul, the World Anew; Hill Giant
+bf 1 Island*3; Swamp*4
+hand 1 Brazen Borrower // Petty Theft; Ravenous Chupacabra
+do
+until Att
+attack Emrakul, the World Anew>1
+pass
+cast Brazen Borrower
+opt 0
+resolve
+count 1 Brazen Borrower 1
+until Blk
+refuse block Brazen Borrower>Emrakul, the World Anew
+until Dmg
+settle
+life 1 8
+until 2.Main1
+cast Ravenous Chupacabra
+settle
+refuse target Emrakul, the World Anew
+target Hill Giant
+settle
+count 0 Emrakul, the World Anew 1
+
+=== Emrakul, the World Anew: the ability of a permanent from an earlier turn targets it
+players 2
+bf 0 Emrakul, the World Anew
+bf 1 Prodigal Sorcerer
+do
+pass
+act Prodigal Sorcerer > Emrakul, the World Anew
+settle
+damaged Emrakul, the World Anew 1
+
+=== Comeuppance: a creature that is gone when its damage is prevented takes none, nor does its controller
+players 2
+bf 0 Plains*4
+bf 1 Mogg Fanatic
+hand 0 Comeuppance
+do
+cast Comeuppance
+settle
+pass
+act Mogg Fanatic > p0
+settle
+life 0 20
+life 1 20
+
+=== Beseech the Mirror: a copy of a bargained one is bargained, each casts its card free
+players 2
+bf 0 Swamp*4; Mountain*2; Sol Ring
+hand 0 Beseech the Mirror; Reverberate
+lib 0 Grizzly Bears; Hill Giant; Forest*3
+do
+cast Beseech the Mirror
+costs 0
+cast Reverberate > stack:Beseech the Mirror
+settle
+cards Grizzly Bears
+settle
+y
+settle
+cards Hill Giant
+settle
+y
+settle
+count 0 Grizzly Bears 1
+count 0 Hill Giant 1
+size hand 0 0
+
+=== Defense Grid: a spell without a cost asks for three on another's turn
+players 2
+bf 0 Defense Grid; Mountain
+bf 1 Island*3
+hand 0 Shock
+hand 1 Pact of Negation
+do
+cast Shock > p1
+pass
+cast Pact of Negation > stack:Shock
+settle
+taps 1 3
+life 1 20
+
+=== Dauthi Voidwalker: two of them leave one void counter, and the card is open to either
+players 2
+bf 0 Dauthi Voidwalker*2; Mountain
+bf 1 Memnite
+hand 0 Shock
+do
+cast Shock > Memnite
+settle
+on exile:Memnite void 1
+act Dauthi Voidwalker~2
+settle
+cast exile:Memnite
+settle
+count 0 Memnite 1
+
+=== Delina, Wild Mage: the token is exiled at end of combat and does not die
+players 2
+seed 8
+bf 0 Delina, Wild Mage; Blood Artist
+do
+until Att
+attack Delina, Wild Mage>1
+settle
+target Blood Artist
+settle
+count 0 Blood Artist 2
+until Main2
+count 0 Blood Artist 1
+life 0 20
+life 1 17
+
+=== Doppelgang: of a legendary permanent one is kept, and all are the caster's
+players 2
+bf 0 Forest*2; Island*3
+bf 1 Isamaru, Hound of Konda
+hand 0 Doppelgang
+do
+cast Doppelgang
+num 1
+target Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 1
+count 1 Isamaru, Hound of Konda 1
+
+=== Agadeem's Awakening: X of zero reaches one creature card without mana value, or none
+players 2
+bf 0 Swamp*3
+gy 0 Memnite; Ornithopter; Elvish Mystic
+hand 0 Agadeem's Awakening // Agadeem, the Undercrypt
+do
+cast Agadeem's Awakening
+refuse target Elvish Mystic
+refuse target Memnite; Ornithopter
+target Ornithopter
+settle
+count 0 Ornithopter 1
+size gy 0 3
+
+=== Deep Gnome Terramancer: two of them each bring a Plains
+players 2
+at 2 1 Main1
+bf 0 Deep Gnome Terramancer*2
+bf 1 Forest*2
+hand 1 Rampant Growth
+lib 0 Plains*3; Forest
+lib 1 Forest*5
+do
+cast Rampant Growth
+settle
+cards Forest
+settle
+y
+cards Plains
+settle
+y
+cards Plains
+settle
+stack 0
+count 0 Plains 2
+
+=== Avatar's Wrath: an opponent's commander waits in the command zone until the caster's next turn
+players 2
+commander
+cmd 1 Isamaru, Hound of Konda
+bf 0 Plains*4
+bf 1 Plains
+hand 0 Avatar's Wrath
+do
+cast Avatar's Wrath
+settle
+until 2.Main1
+cannot cmd:Isamaru, Hound of Konda
+until 4.Main1
+cast cmd:Isamaru, Hound of Konda
+settle
+count 1 Isamaru, Hound of Konda 1

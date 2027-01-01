@@ -264,6 +264,9 @@ pub struct Source<'a> {
     pub snapshots: &'a [&'a Snapshot],
     /// A rule makes it a colorless source of damage, and the damage it would deal is judged (CR 609.7).
     pub r6097_colorless: bool,
+    /// The player who casts it, while the cast is announced and the card still lies where it is cast from: it is a spell
+    /// on the stack already (CR 601.2a).
+    pub cast_by: Option<PlayerId>,
 }
 
 impl Source<'static> {
@@ -273,6 +276,7 @@ impl Source<'static> {
             object: object.reference(),
             snapshots: &[],
             r6097_colorless: false,
+            cast_by: None,
         })
     }
 }
@@ -852,6 +856,31 @@ pub(crate) fn grants_instant_timing(state: &GameState, id: ObjectId) -> bool {
         .into_iter()
         .any(|keyword| rules(keyword).grants_timing(keyword))
         || crate::ce8_own_flash::has(state, id)
+}
+
+/// Whether a card with a flash that costs its permanent ([`Keyword::FlashSacrifice`]) is cast off sorcery timing by the
+/// leave of something else: another effect gives it flash or has it cast as it resolves, or it is a free cast.
+pub(crate) fn r6f_cast_by_another_leave(
+    state: &GameState,
+    player: PlayerId,
+    id: ObjectId,
+    way: Option<mtg_cards::value::CastWay>,
+) -> bool {
+    let held = keywords_of(state, id);
+    held.iter()
+        .any(|keyword| matches!(keyword, Keyword::FlashSacrifice))
+        && (state.resolving().is_some()
+            || way == Some(mtg_cards::value::CastWay::Free)
+            || held.iter().any(|keyword| {
+                !matches!(keyword, Keyword::FlashSacrifice) && rules(keyword).grants_timing(keyword)
+            })
+            || state.object(id).is_some_and(|card| {
+                crate::rules::cast_permissions(state)
+                    .iter()
+                    .any(|permission| {
+                        permission.clread16_flash_alone() && permission.covers(state, player, card)
+                    })
+            }))
 }
 
 /// Whether a spell on the stack silences the players: none may cast spells or activate abilities that are not mana

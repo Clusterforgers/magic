@@ -7,7 +7,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::choose::Target;
 use crate::error::EngineError;
+use crate::events::Event;
 use crate::fold::{invalid, player_mut};
+use crate::object::ObjectRef;
 use crate::state::{GameState, Tally};
 use crate::zones::Zone;
 
@@ -21,6 +23,16 @@ pub struct CountersChanged {
     pub counter: CounterKind,
     /// How many were added (positive) or removed (negative).
     pub delta: i32,
+}
+
+/// Whether a counter of this kind can be put on the object, by the rules that forbid counters (CR 614.17).
+pub(crate) fn can_get(state: &GameState, on: ObjectRef, counter: &CounterKind) -> bool {
+    let one = Event::CountersChanged(CountersChanged {
+        on: Target::Object(on),
+        counter: counter.clone(),
+        delta: 1,
+    });
+    !crate::prohibit::filter(state, vec![one]).is_empty()
 }
 
 /// Whether counters of this kind change the characteristics of the permanent that holds them: the power and toughness

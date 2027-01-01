@@ -1,0 +1,1144 @@
+=== The Phasing of Zhalfir: an umbra and a regeneration save theirs, the stolen Angel gives its token to the thief
+players 2
+bf 0 Island*4; Grizzly Bears; Bear Umbra !a0.4; Elvish Mystic; Control Magic !a1.0
+bf 1 Serra Angel; Hill Giant; Ornithopter; Drudge Skeletons; Swamp
+hand 0 The Phasing of Zhalfir
+do
+cast The Phasing of Zhalfir
+resolve
+opt Chapter 3
+pass
+act Drudge Skeletons
+settle
+count 0 Grizzly Bears 1
+count 0 Bear Umbra 0
+count 1 Drudge Skeletons 1
+count 0 Phyrexian 2
+count 1 Phyrexian 2
+
+=== The Phasing of Zhalfir: Rest in Peace exiles the destroyed, they count, the shielded one does not
+players 2
+bf 0 Island*4; Rest in Peace
+bf 1 Hill Giant; Serra Angel; Grizzly Bears !kshield=1
+hand 0 The Phasing of Zhalfir
+do
+cast The Phasing of Zhalfir
+resolve
+opt Chapter 3
+settle
+zone exile Hill Giant; Serra Angel; The Phasing of Zhalfir
+on Grizzly Bears shield 0
+count 1 Phyrexian 2
+
+=== The Curse of Fenric: a shielded and a regenerated creature give no Mutant, the destroyed one does
+players 3
+bf 0 Plains*2; Forest*2; Grizzly Bears !kshield=1
+bf 1 Drudge Skeletons; Swamp
+bf 2 Hill Giant
+hand 0 The Curse of Fenric
+do
+cast The Curse of Fenric
+settle
+target Grizzly Bears; Drudge Skeletons; Hill Giant
+pass
+act Drudge Skeletons
+settle
+count 0 Grizzly Bears 1
+count 1 Drudge Skeletons 1
+count 0 Mutant 0
+count 1 Mutant 0
+count 2 Mutant 1
+
+=== The Curse of Fenric: a creature Rest in Peace exiles gives a Mutant to who controlled it
+players 2
+bf 0 Plains*2; Forest*2; Rest in Peace; Control Magic !a1.0
+bf 1 Serra Angel; Grizzly Bears !kshield=1
+hand 0 The Curse of Fenric
+do
+cast The Curse of Fenric
+settle
+target Serra Angel; Grizzly Bears
+settle
+zone exile Serra Angel; Control Magic
+count 0 Mutant 1
+count 1 Mutant 0
+
+=== Smashing Success: a shielded artifact gives no Treasure
+players 2
+bf 0 Mountain*4
+bf 1 Sol Ring !kshield=1
+hand 0 Smashing Success
+do
+cast Smashing Success > Sol Ring
+settle
+count 1 Sol Ring 1
+on Sol Ring shield 0
+count 0 Treasure 0
+
+=== Smashing Success: an umbra destroyed in place of an artifact creature is no artifact
+players 2
+bf 0 Mountain*4
+bf 1 Ornithopter; Bear Umbra !a1.0
+hand 0 Smashing Success
+do
+cast Smashing Success > Ornithopter
+settle
+count 1 Ornithopter 1
+count 1 Bear Umbra 0
+count 0 Treasure 0
+
+=== Smashing Success: a Golem that regenerates gives no Treasure
+players 2
+bf 0 Mountain*4
+bf 1 Matopi Golem; Swamp
+hand 0 Smashing Success
+do
+cast Smashing Success > Matopi Golem
+pass
+act Matopi Golem
+settle
+count 1 Matopi Golem 1
+on Matopi Golem -1/-1 1
+count 0 Treasure 0
+
+=== Smashing Success: an artifact Rest in Peace exiles gives a Treasure
+players 2
+bf 0 Mountain*4; Rest in Peace
+bf 1 Sol Ring
+hand 0 Smashing Success
+do
+cast Smashing Success > Sol Ring
+settle
+count 1 Sol Ring 0
+count 0 Treasure 1
+
+=== The Elderspell: of three planeswalkers the shielded one gives no counters
+players 2
+bf 0 Swamp*2; Narset, Parter of Veils !l5
+bf 1 Jace Beleren !l3 !kshield=1; The Royal Scions !l5; Jace, Mirror Mage !l4
+hand 0 The Elderspell
+do
+cast The Elderspell > Jace Beleren; The Royal Scions; Jace, Mirror Mage
+settle
+count 1 Jace Beleren 1
+on Jace Beleren shield 0
+count 1 The Royal Scions 0
+count 1 Jace, Mirror Mage 0
+on Narset, Parter of Veils loyalty 9
+
+=== The Elderspell: planeswalkers Rest in Peace exiles count, the shielded one does not
+players 2
+bf 0 Swamp*2; Narset, Parter of Veils !l5; Rest in Peace
+bf 1 Jace Beleren !l3 !kshield=1; The Royal Scions !l5
+hand 0 The Elderspell
+do
+cast The Elderspell > Jace Beleren; The Royal Scions
+settle
+zone exile The Elderspell; The Royal Scions
+on Narset, Parter of Veils loyalty 7
+
+=== Shredder's Technique: a shielded enchantment costs no life
+players 2
+life 0 20
+bf 0 Swamp*3
+bf 1 Greater Good !kshield=1
+hand 0 Shredder's Technique
+do
+cast Shredder's Technique > Greater Good
+settle
+count 1 Greater Good 1
+on Greater Good shield 0
+life 0 20
+
+=== Shredder's Technique: an enchantment Rest in Peace exiles costs 2 life
+players 2
+life 0 20
+bf 0 Swamp*3; Rest in Peace
+bf 1 Greater Good
+hand 0 Shredder's Technique
+do
+cast Shredder's Technique > Greater Good
+settle
+count 1 Greater Good 0
+life 0 18
+
+=== Shredder's Technique: an enchantment creature that regenerates costs no life
+players 2
+life 0 20
+bf 0 Swamp*3
+bf 1 Spirit of the Labyrinth; Broken Fall
+hand 0 Shredder's Technique
+do
+cast Shredder's Technique > Spirit of the Labyrinth
+pass
+act Broken Fall > Spirit of the Labyrinth
+settle
+count 1 Spirit of the Labyrinth 1
+life 0 20
+
+=== Stench of Evil: a shielded Plains deals nothing, a stolen one hurts its thief
+players 2
+life 0 20
+life 1 20
+bf 0 Swamp*4; Annex !a1.0
+bf 1 Plains; Plains; Plains; Plains !kshield=1
+hand 0 Stench of Evil
+do
+count 0 Plains 1
+cast Stench of Evil
+settle
+ask yes-no 0
+n
+settle
+ask yes-no 1
+n
+settle
+ask yes-no 1
+n
+settle
+count 0 Plains 0
+count 1 Plains 1
+on Plains shield 0
+life 0 19
+life 1 18
+
+=== Stench of Evil: Plains Rest in Peace exiles count and one of two is paid for
+players 2
+life 1 20
+bf 0 Swamp*4; Rest in Peace
+bf 1 Plains*2; Plains !kshield=1; Island*2
+hand 0 Stench of Evil
+do
+cast Stench of Evil
+settle
+ask yes-no 1
+y
+settle
+ask yes-no 1
+n
+settle
+count 1 Plains 1
+taps 1 2
+life 1 19
+
+=== Cleansing Meditation: only my destroyed enchantments return, the shielded one never left
+players 2
+bf 0 Plains*3; Greater Good !kshield=1; Broken Fall; Steal Enchantment !a1.0
+bf 1 Notion Thief; Spirit of the Labyrinth
+gy 0 Shock*6; Annex
+hand 0 Cleansing Meditation
+do
+cast Cleansing Meditation
+settle
+count 0 Greater Good 1
+on Greater Good shield 0
+count 0 Broken Fall 1
+count 0 Annex 0
+count 0 Spirit of the Labyrinth 0
+zone gy 1 Spirit of the Labyrinth
+
+=== Cleansing Meditation: what Rest in Peace exiles does not return
+players 2
+bf 0 Plains*3; Rest in Peace; Broken Fall; Greater Good !kshield=1
+gy 0 Shock*7
+hand 0 Cleansing Meditation
+do
+cast Cleansing Meditation
+settle
+count 0 Broken Fall 0
+count 0 Rest in Peace 0
+count 0 Greater Good 1
+
+=== Cleansing Meditation: an umbra destroyed in place of an enchantment creature returns, the creature stayed
+players 2
+bf 0 Plains*3; Spirit of the Labyrinth; Bear Umbra !a0.3
+gy 0 Shock*7
+hand 0 Cleansing Meditation
+do
+cast Cleansing Meditation
+settle
+count 0 Spirit of the Labyrinth 1
+count 0 Bear Umbra 1
+attached Bear Umbra to Spirit of the Labyrinth
+
+=== Sylvan Primordial: the shielded permanent finds no Forest, the other one does
+players 3
+bf 0 Forest*7
+bf 1 Greater Good !kshield=1
+bf 2 Sol Ring
+lib 0 Forest*5
+hand 0 Sylvan Primordial
+do
+cast Sylvan Primordial
+settle
+target Greater Good; Sol Ring
+settle
+count 1 Greater Good 1
+count 2 Sol Ring 0
+refuse cards Forest; Forest
+cards Forest
+settle
+count 0 Forest 8
+
+=== Sylvan Primordial: both that Rest in Peace exiles find a Forest
+players 3
+bf 0 Forest*7; Rest in Peace
+bf 1 Greater Good
+bf 2 Sol Ring
+lib 0 Forest*5
+hand 0 Sylvan Primordial
+do
+cast Sylvan Primordial
+settle
+target Greater Good; Sol Ring
+settle
+cards Forest; Forest
+settle
+count 0 Forest 9
+
+=== March of Souls: no regeneration, but a shield and an umbra save and give no Spirit
+players 2
+bf 0 Plains*5; Grizzly Bears; Bear Umbra !a0.5; Control Magic !a1.0
+bf 1 Serra Angel; Drudge Skeletons; Swamp; Hill Giant !kshield=1; Ornithopter
+hand 0 March of Souls
+do
+cast March of Souls
+pass
+act Drudge Skeletons
+settle
+count 0 Grizzly Bears 1
+count 1 Hill Giant 1
+zone gy 1 Serra Angel; Drudge Skeletons; Ornithopter
+count 0 Spirit 1
+count 1 Spirit 2
+
+=== March of Souls: creatures Rest in Peace exiles give Spirits
+players 2
+bf 0 Plains*5; Rest in Peace
+bf 1 Serra Angel; Hill Giant !kshield=1; Ornithopter
+hand 0 March of Souls
+do
+cast March of Souls
+settle
+count 1 Hill Giant 1
+count 1 Spirit 2
+
+=== Red Sun's Twilight: only the destroyed are copied, not the shielded and the regenerated
+players 2
+bf 0 Mountain*7
+bf 1 Sol Ring !kshield=1; Matopi Golem; Swamp; Ornithopter; Howling Mine; The Celestus
+hand 0 Red Sun's Twilight
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Red Sun's Twilight
+num 5
+target Sol Ring; Matopi Golem; Ornithopter; Howling Mine; The Celestus
+pass
+act Matopi Golem
+settle
+count 1 Sol Ring 1
+count 1 Matopi Golem 1
+count 0 Sol Ring 0
+count 0 Matopi Golem 0
+count 0 Ornithopter 1
+count 0 Howling Mine 1
+count 0 The Celestus 1
+is Ornithopter@0 Haste
+until End
+settle
+count 0 Ornithopter 0
+count 0 Howling Mine 0
+
+=== Red Sun's Twilight: what Rest in Peace exiles is copied
+players 2
+bf 0 Mountain*7; Rest in Peace
+bf 1 Sol Ring !kshield=1; Ornithopter; Howling Mine; The Celestus; Matopi Golem
+hand 0 Red Sun's Twilight
+do
+cast Red Sun's Twilight
+num 5
+target Sol Ring; Matopi Golem; Ornithopter; Howling Mine; The Celestus
+settle
+count 0 Sol Ring 0
+count 0 Matopi Golem 1
+count 0 Ornithopter 1
+count 0 Howling Mine 1
+count 0 The Celestus 1
+
+=== Rampage of the Clans: the saved give no Centaur, the stolen one gives it to its thief
+players 2
+bf 0 Forest*4; Sol Ring !kshield=1; Steal Artifact !a1.0
+bf 1 Howling Mine; Ornithopter; Bear Umbra !a1.1; Matopi Golem; Swamp; Greater Good
+hand 0 Rampage of the Clans
+do
+count 0 Howling Mine 1
+cast Rampage of the Clans
+pass
+act Matopi Golem
+settle
+count 0 Sol Ring 1
+count 1 Ornithopter 1
+count 1 Matopi Golem 1
+count 1 Bear Umbra 0
+count 0 Centaur 2
+count 1 Centaur 2
+
+=== Rampage of the Clans: what Rest in Peace exiles counts, itself too
+players 2
+bf 0 Forest*4; Rest in Peace
+bf 1 Howling Mine; Greater Good !kshield=1; Ornithopter
+hand 0 Rampage of the Clans
+do
+cast Rampage of the Clans
+settle
+count 1 Greater Good 1
+count 0 Centaur 1
+count 1 Centaur 2
+
+=== Acolyte Hybrid: a shielded artifact draws nothing
+players 2
+bf 0 Acolyte Hybrid
+bf 1 Sol Ring !kshield=1
+lib 1 Forest*5
+do
+until Att
+attack Acolyte Hybrid>1
+target Sol Ring
+settle
+count 1 Sol Ring 1
+on Sol Ring shield 0
+size hand 1 0
+
+=== Acolyte Hybrid: a Golem that regenerates draws nothing
+players 2
+bf 0 Acolyte Hybrid
+bf 1 Matopi Golem; Swamp
+lib 1 Forest*5
+do
+until Att
+attack Acolyte Hybrid>1
+target Matopi Golem
+pass
+act Matopi Golem
+settle
+count 1 Matopi Golem 1
+size hand 1 0
+
+=== Acolyte Hybrid: a stolen artifact Rest in Peace exiles draws for its thief
+players 2
+bf 0 Acolyte Hybrid; Rest in Peace; Steal Artifact !a1.0
+bf 1 Sol Ring
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until Att
+attack Acolyte Hybrid>1
+target Sol Ring
+settle
+count 0 Sol Ring 0
+size hand 0 1
+size hand 1 0
+
+=== Transforming Flourish: a shielded creature exiles no card
+players 2
+bf 0 Mountain*3
+bf 1 Hill Giant !kshield=1
+lib 1 Forest; Grizzly Bears; Forest*3
+hand 0 Transforming Flourish
+do
+cast Transforming Flourish > Hill Giant
+settle
+n
+settle
+count 1 Hill Giant 1
+on Hill Giant shield 0
+size lib 1 5
+
+=== Transforming Flourish: a creature that regenerates and one its umbra saves exile no card
+players 2
+bf 0 Mountain*3
+bf 1 Drudge Skeletons; Swamp; Ornithopter; Bear Umbra !a1.2
+lib 0 Forest*5
+lib 1 Forest; Grizzly Bears; Forest*3
+hand 0 Transforming Flourish
+do
+cast Transforming Flourish > Ornithopter
+settle
+n
+pass
+act Drudge Skeletons
+settle
+count 1 Ornithopter 1
+count 1 Bear Umbra 0
+size lib 1 5
+
+=== Transforming Flourish: a creature Rest in Peace exiles was destroyed
+players 2
+bf 0 Mountain*3; Rest in Peace
+bf 1 Hill Giant
+lib 1 Forest; Grizzly Bears; Forest*3
+hand 0 Transforming Flourish
+do
+cast Transforming Flourish > Hill Giant
+settle
+n
+settle
+ask yes-no 1
+y
+settle
+count 1 Hill Giant 0
+count 1 Grizzly Bears 1
+size lib 1 3
+
+=== Krenko's Buzzcrusher: the shielded land gives no search
+players 2
+bf 0 Mountain*4; Boros Garrison
+bf 1 Dimir Guildgate !kshield=1
+lib 0 Plains*5
+lib 1 Swamp*5
+hand 0 Krenko's Buzzcrusher
+do
+cast Krenko's Buzzcrusher
+settle
+cards Boros Garrison
+cards Dimir Guildgate
+settle
+count 1 Dimir Guildgate 1
+ask yes-no 0
+y
+cards Plains
+settle
+count 0 Plains 1
+tapped Plains
+count 1 Swamp 0
+size lib 1 5
+
+=== Krenko's Buzzcrusher: the thief of a land searches, not its owner, though Rest in Peace exiles it
+players 2
+bf 0 Mountain*4; Annex !a1.0; Rest in Peace
+bf 1 Dimir Guildgate; Boros Garrison !kshield=1
+lib 0 Plains*5
+lib 1 Swamp*5
+hand 0 Krenko's Buzzcrusher
+do
+count 0 Dimir Guildgate 1
+cast Krenko's Buzzcrusher
+settle
+cards Dimir Guildgate
+cards Boros Garrison
+settle
+ask yes-no 0
+y
+cards Plains
+settle
+count 0 Plains 1
+size lib 1 5
+count 1 Boros Garrison 1
+
+=== Seeds of Innocence: no regeneration, and the thief of a stolen artifact gains its life
+players 2
+life 0 20
+life 1 20
+bf 0 Forest*3; Steal Artifact !a1.0
+bf 1 Howling Mine; Matopi Golem; Swamp; Ornithopter
+hand 0 Seeds of Innocence
+do
+cast Seeds of Innocence
+pass
+act Matopi Golem
+settle
+count 1 Matopi Golem 0
+life 0 22
+life 1 25
+
+=== Seeds of Innocence: artifacts Rest in Peace exiles give life
+players 2
+life 1 20
+bf 0 Forest*3; Rest in Peace
+bf 1 Howling Mine; Sol Ring
+hand 0 Seeds of Innocence
+do
+cast Seeds of Innocence
+settle
+zone exile Howling Mine; Sol Ring; Seeds of Innocence
+life 1 23
+
+=== Temporary Truce: cards Notion Thief takes are not drawn and give life
+players 2
+life 0 20
+life 1 20
+bf 0 Plains*2
+bf 1 Notion Thief
+lib 0 Forest*9
+lib 1 Island*9
+hand 0 Temporary Truce
+do
+cast Temporary Truce
+settle
+ask choose-number 0
+num 2
+settle
+num 1
+settle
+size hand 0 0
+size hand 1 3
+life 0 24
+life 1 22
+
+=== Temporary Truce: Spirit of the Labyrinth leaves one card of two
+players 2
+life 0 20
+life 1 20
+bf 0 Plains*2; Spirit of the Labyrinth
+lib 0 Forest*9
+lib 1 Island*9
+hand 0 Temporary Truce
+do
+cast Temporary Truce
+settle
+num 1
+settle
+num 0
+settle
+size hand 0 1
+size hand 1 0
+life 0 22
+life 1 24
+
+=== Sarek, Federation Ambassador: fifteen types draw three cards and give counters
+players 2
+bf 0 Sarek, Federation Ambassador; Grizzly Bears; Hill Giant; Drudge Skeletons; Serra Angel; Prodigal Sorcerer; Elvish Mystic; Azra Bladeseeker; Trade Route Envoy; Messenger Jays
+lib 0 Forest*9
+do
+until Begin
+settle
+size hand 0 3
+on Grizzly Bears +1/+1 2
+
+=== Sarek, Federation Ambassador: cards Notion Thief takes give no counters
+players 2
+bf 0 Sarek, Federation Ambassador; Grizzly Bears; Hill Giant; Drudge Skeletons; Serra Angel; Prodigal Sorcerer; Elvish Mystic; Azra Bladeseeker; Trade Route Envoy; Messenger Jays
+bf 1 Notion Thief
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until Begin
+settle
+size hand 0 0
+size hand 1 3
+on Grizzly Bears +1/+1 0
+
+=== Sarek, Federation Ambassador: Spirit of the Labyrinth leaves one card and no counters
+players 2
+bf 0 Sarek, Federation Ambassador; Grizzly Bears; Hill Giant; Drudge Skeletons; Serra Angel; Prodigal Sorcerer; Elvish Mystic; Azra Bladeseeker; Trade Route Envoy; Messenger Jays
+bf 1 Spirit of the Labyrinth
+lib 0 Forest*9
+do
+until Begin
+settle
+size hand 0 1
+on Grizzly Bears +1/+1 0
+
+=== The Royal Scions: four cards drawn deal damage for the whole hand
+players 2
+life 1 20
+bf 0 The Royal Scions !l8
+hand 0 Shock*2
+lib 0 Forest*9
+do
+act The Royal Scions#2
+settle
+target p1
+settle
+size hand 0 6
+life 1 14
+
+=== The Royal Scions: cards Notion Thief takes were not drawn, nothing is dealt
+players 2
+life 1 20
+bf 0 The Royal Scions !l8
+bf 1 Notion Thief
+hand 0 Shock*2
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act The Royal Scions#2
+settle
+size hand 0 2
+size hand 1 4
+ask priority 0
+stack 0
+life 1 20
+
+=== The Royal Scions: a card Notion Thief takes does not keep the discard away
+players 2
+bf 0 The Royal Scions !l5
+bf 1 Notion Thief
+hand 0 Shock*2
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act The Royal Scions##0
+settle
+cards Shock
+settle
+size hand 0 1
+size hand 1 1
+zone gy 0 Shock
+
+=== Messenger Jays: cards Notion Thief takes ask no discard
+players 2
+bf 0 Island*5
+bf 1 Notion Thief
+hand 0 Messenger Jays; Shock*3
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Messenger Jays
+settle
+opt 1
+opt 1
+settle
+ask priority 0
+size hand 0 3
+size hand 1 2
+size gy 0 0
+on Messenger Jays +1/+1 0
+
+=== Messenger Jays: Spirit of the Labyrinth leaves one card and one discard
+players 2
+bf 0 Island*5; Spirit of the Labyrinth
+hand 0 Messenger Jays; Shock*3
+lib 0 Forest*9
+do
+cast Messenger Jays
+settle
+opt 1
+opt 1
+settle
+cards Shock
+settle
+ask priority 0
+size hand 0 3
+size gy 0 1
+
+=== Rise of the Deathbringer: cards Notion Thief takes cost no life
+players 2
+life 0 20
+bf 0 Swamp*5; Hill Giant
+bf 1 Notion Thief
+hand 0 Rise of the Deathbringer
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Rise of the Deathbringer
+mode 0
+settle
+size hand 0 0
+size hand 1 3
+life 0 20
+
+=== Rise of the Deathbringer: Spirit of the Labyrinth leaves one card and one life lost
+players 2
+life 0 20
+bf 0 Swamp*5; Hill Giant
+bf 1 Spirit of the Labyrinth
+hand 0 Rise of the Deathbringer
+lib 0 Forest*9
+do
+cast Rise of the Deathbringer
+mode 0
+settle
+size hand 0 1
+life 0 19
+
+=== Trade Route Envoy: a card Notion Thief takes is not drawn and gives the counter
+players 2
+bf 0 Forest*4; Grizzly Bears !p1
+bf 1 Notion Thief
+hand 0 Trade Route Envoy
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Trade Route Envoy
+settle
+size hand 0 0
+size hand 1 1
+on Trade Route Envoy +1/+1 1
+
+=== Trade Route Envoy: a second card under Spirit of the Labyrinth is not drawn and gives the counter
+players 2
+bf 0 Forest*4; Grizzly Bears !p1; Jace Beleren !l3; Spirit of the Labyrinth
+hand 0 Trade Route Envoy
+lib 0 Forest*9
+do
+act Jace Beleren##1 > p0
+settle
+size hand 0 2
+cast Trade Route Envoy
+settle
+size hand 0 1
+on Trade Route Envoy +1/+1 1
+
+=== Azra Bladeseeker: the discard was made, Notion Thief takes the card
+players 2
+bf 0 Mountain*3
+bf 1 Notion Thief
+hand 0 Azra Bladeseeker; Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Azra Bladeseeker
+settle
+y
+settle
+zone gy 0 Shock
+size hand 0 0
+size hand 1 1
+
+=== Azra Bladeseeker: a discarded card Rest in Peace exiles was discarded
+players 2
+bf 0 Mountain*3; Rest in Peace
+hand 0 Azra Bladeseeker; Shock
+lib 0 Forest*9
+do
+cast Azra Bladeseeker
+settle
+y
+settle
+zone exile Shock
+size hand 0 1
+
+=== Cut a Deal: the caster's Notion Thief takes the cards, the opponents drew none
+players 3
+bf 0 Plains*3; Notion Thief
+hand 0 Cut a Deal
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Cut a Deal
+settle
+size hand 0 2
+size hand 1 0
+size hand 2 0
+
+=== Cut a Deal: an opponent's Notion Thief lets only its player draw
+players 3
+bf 0 Plains*3
+bf 1 Notion Thief
+hand 0 Cut a Deal
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Cut a Deal
+settle
+size hand 0 0
+size hand 1 3
+size hand 2 0
+
+=== Cut a Deal: an opponent who drew already under Spirit of the Labyrinth draws nothing
+players 4
+bf 0 Plains*3; Spirit of the Labyrinth; Jace Beleren !l3
+hand 0 Cut a Deal
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+act Jace Beleren##1 > p1
+settle
+cast Cut a Deal
+settle
+size hand 0 1
+size hand 1 1
+size hand 2 1
+size hand 3 1
+
+=== Jace, Mirror Mage: a card Notion Thief takes removes no loyalty
+players 2
+bf 0 Jace, Mirror Mage !l4
+bf 1 Notion Thief
+lib 0 Grizzly Bears*5
+lib 1 Hill Giant*5
+do
+act Jace, Mirror Mage##1
+settle
+size hand 0 0
+size hand 1 1
+on Jace, Mirror Mage loyalty 4
+
+=== Jace, Mirror Mage: no second card under Spirit of the Labyrinth and no loyalty removed
+players 2
+bf 0 Jace, Mirror Mage !l4; Jace Beleren !l3; Spirit of the Labyrinth
+lib 0 Hill Giant; Grizzly Bears*5
+do
+act Jace Beleren##1 > p0
+settle
+act Jace, Mirror Mage##1
+settle
+zone hand 0 Hill Giant
+on Jace, Mirror Mage loyalty 4
+
+=== Sindbad: a card Notion Thief takes is not discarded and no other one is
+players 2
+bf 0 Sindbad
+bf 1 Notion Thief
+hand 0 Shock
+lib 0 Hill Giant*5
+lib 1 Hill Giant*5
+do
+act Sindbad
+settle
+zone hand 0 Shock
+zone hand 1 Hill Giant
+size gy 0 0
+size gy 1 0
+
+=== Sindbad: no second card under Spirit of the Labyrinth and no discard
+players 2
+bf 0 Sindbad; Spirit of the Labyrinth; Jace Beleren !l3
+lib 0 Hill Giant*5
+do
+act Jace Beleren##1 > p0
+settle
+act Sindbad
+settle
+zone hand 0 Hill Giant
+size gy 0 0
+
+=== Faadiyah Seer: a card Notion Thief takes is not discarded and no other one is
+players 2
+bf 0 Faadiyah Seer
+bf 1 Notion Thief
+hand 0 Shock
+lib 0 Hill Giant*5
+lib 1 Hill Giant*5
+do
+act Fa'adiyah Seer
+settle
+zone hand 0 Shock
+zone hand 1 Hill Giant
+size gy 0 0
+size gy 1 0
+
+=== Faadiyah Seer: no second card under Spirit of the Labyrinth and no discard
+players 2
+bf 0 Faadiyah Seer; Spirit of the Labyrinth; Jace Beleren !l3
+lib 0 Hill Giant*5
+do
+act Jace Beleren##1 > p0
+settle
+act Fa'adiyah Seer
+settle
+zone hand 0 Hill Giant
+size gy 0 0
+
+=== Pact Weapon: a card Notion Thief takes gives no power and costs no life
+players 2
+life 0 20
+bf 0 Grizzly Bears; Pact Weapon !a0.0
+bf 1 Notion Thief
+lib 0 Hill Giant*5
+lib 1 Serra Angel*5
+do
+until Att
+attack Grizzly Bears>1
+settle
+size hand 0 0
+size hand 1 1
+pt Grizzly Bears 2/2
+life 0 20
+
+=== Pact Weapon: no second card under Spirit of the Labyrinth, no power and no life lost
+players 2
+life 0 20
+bf 0 Grizzly Bears; Pact Weapon !a0.0; Spirit of the Labyrinth; Jace Beleren !l3
+lib 0 Hill Giant*5
+do
+act Jace Beleren##1 > p0
+settle
+until Att
+attack Grizzly Bears>1
+settle
+size hand 0 1
+pt Grizzly Bears 2/2
+life 0 20
+
+=== Read the Runes: cards Notion Thief takes ask neither a discard nor a sacrifice
+players 2
+bf 0 Island*3
+bf 1 Notion Thief
+hand 0 Read the Runes; Shock*3
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Read the Runes
+num 2
+settle
+ask priority 0
+size hand 0 3
+size hand 1 2
+count 0 Island 3
+
+=== Read the Runes: Spirit of the Labyrinth leaves one card and one discard
+players 2
+bf 0 Island*4; Spirit of the Labyrinth
+hand 0 Read the Runes; Shock*3
+lib 0 Forest*9
+do
+cast Read the Runes
+num 3
+settle
+n
+settle
+cards Shock
+settle
+ask priority 0
+size hand 0 3
+count 0 Island 4
+
+=== Krovikan Sorcerer: of two cards Notion Thief takes none is discarded
+players 2
+bf 0 Krovikan Sorcerer
+bf 1 Notion Thief
+hand 0 Doom Blade; Shock*2
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Krovikan Sorcerer##1
+settle
+ask priority 0
+zone hand 0 Shock; Shock
+zone gy 0 Doom Blade
+size hand 1 2
+size gy 1 0
+
+=== Krovikan Sorcerer: Spirit of the Labyrinth leaves one card, and that one is discarded
+players 2
+bf 0 Krovikan Sorcerer; Spirit of the Labyrinth
+hand 0 Doom Blade; Shock*2
+lib 0 Forest*9
+do
+act Krovikan Sorcerer##1
+settle
+zone hand 0 Shock; Shock
+zone gy 0 Doom Blade; Forest
+
+=== Shredder's Technique: the umbra the spell destroys in place of the creature is an enchantment destroyed this way
+players 2
+life 0 20
+bf 0 Swamp*3
+bf 1 Hill Giant; Bear Umbra !a1.0
+hand 0 Shredder's Technique
+do
+cast Shredder's Technique > Hill Giant
+settle
+count 1 Hill Giant 1
+count 1 Bear Umbra 0
+life 0 18
+
+=== Seeds of Innocence: a shielded artifact is one of those artifacts and gives life
+players 2
+life 1 20
+bf 0 Forest*3
+bf 1 Howling Mine; Sol Ring !kshield=1
+hand 0 Seeds of Innocence
+do
+cast Seeds of Innocence
+settle
+count 1 Sol Ring 1
+on Sol Ring shield 0
+life 1 23
+
+
+=== Braids, Arisen Nightmare: an artifact creature that Kenrith's Transformation made a creature alone asks for no artifact
+players 2
+at 1 0 Main2
+bf 0 Braids, Arisen Nightmare; Memnite; Kenrith's Transformation !a0.1
+bf 1 Sol Ring
+lib 0 Forest*5
+do
+isnt Memnite Artifact
+until End
+settle
+cards Memnite
+settle
+ask priority 0
+life 1 18
+=== Braids, Arisen Nightmare: a creature token sacrificed
+players 2
+at 1 0 Main1
+bf 0 Braids, Arisen Nightmare; Plains*2
+bf 1 Hill Giant; Sol Ring
+hand 0 Raise the Alarm
+lib 0 Forest*5
+do
+cast Raise the Alarm
+settle
+until End
+settle
+cards Soldier
+settle
+ask choose-cards 1
+refuse cards Sol Ring
+cards Hill Giant
+settle
+life 1 20
+=== Braids, Arisen Nightmare: an animated Mutavault is a land and a creature
+players 2
+at 1 0 Main2
+bf 0 Braids, Arisen Nightmare; Mutavault; Swamp
+bf 1 Grizzly Bears
+lib 0 Forest*5
+do
+act Mutavault
+settle
+is Mutavault Creature
+until End
+settle
+cards Mutavault
+settle
+ask choose-cards 1
+cards Grizzly Bears
+settle
+life 1 20
+=== Descendants' Fury: a token sacrificed shares its type
+players 2
+at 1 0 Main1
+bf 0 Descendants' Fury; Mountain*2
+hand 0 Dragon Fodder
+lib 0 Forest*2; Goblin Piledriver; Forest*3
+lib 1 Forest*6
+do
+cast Dragon Fodder
+settle
+until 3.Att
+attack Goblin~1>1
+until Dmg
+settle
+y
+settle
+count 0 Goblin Piledriver 1
+=== Braids, Arisen Nightmare: a Treasure is an artifact, the opponent may answer with Sol Ring
+players 2
+at 1 0 Main1
+bf 0 Braids, Arisen Nightmare; Mountain*2
+bf 1 Sol Ring; Hill Giant
+hand 0 Dockside Extortionist
+lib 0 Forest*5
+do
+cast Dockside Extortionist
+settle
+count 0 Treasure 1
+until End
+settle
+cards Treasure
+settle
+ask choose-cards 1
+cards Sol Ring
+settle
+life 1 20
+size hand 0 0

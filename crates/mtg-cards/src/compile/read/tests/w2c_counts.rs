@@ -117,3 +117,17 @@ fn w2c_coven_near_misses_stay_unread(#[case] text: &str) {
         "{text}"
     );
 }
+
+#[rstest]
+#[case::creature(r#"[{"Type":"Creature"}]"#, Some("creature that died this way"))]
+#[case::mountain(r#"[{"Subtype":"Mountain"}]"#, None)]
+#[case::artifact(r#"[{"Type":"Artifact"}]"#, None)]
+#[case::either(r#"[{"AnyOf":[{"Type":"Creature"},{"Type":"Land"}]}]"#, None)]
+fn clp_only_creatures_and_planeswalkers_are_said_to_die(
+    #[case] of: &str,
+    #[case] text: Option<&str>,
+) {
+    use crate::compile::read::{cle_died::cle_died_text, selectors::Form};
+    let of: crate::refs::Selector = serde_json::from_str(of).unwrap();
+    assert_eq!(cle_died_text(&of, Form::Count).as_deref(), text);
+}

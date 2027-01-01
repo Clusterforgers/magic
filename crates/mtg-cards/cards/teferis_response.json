@@ -26,10 +26,21 @@
               {
                 "If": {
                   "condition": {
-                    "Matches": {
-                      "subject": { "Bound": "source" },
-                      "selector": [{ "In": "Battlefield" }]
-                    }
+                    "All": [
+                      {
+                        "Compare": {
+                          "left": { "Count": [{ "In": "Stack" }, { "Is": { "Target": 0 } }] },
+                          "op": "Eq",
+                          "right": 0
+                        }
+                      },
+                      {
+                        "Matches": {
+                          "subject": { "Bound": "source" },
+                          "selector": [{ "In": "Battlefield" }]
+                        }
+                      }
+                    ]
                   },
                   "then": [{ "Destroy": { "what": { "Bound": "source" } } }]
                 }

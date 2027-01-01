@@ -1167,6 +1167,7 @@ impl<'a> Walker<'a> {
                 self.at("HasThisAbility", |w| w.granted(ability));
             }
             Pred::R702185Warped => self.uses("Pred", "R702185Warped"),
+            Pred::CanGetCounter(_) => self.uses("Pred", "CanGetCounter"),
             Pred::Drafted(_) => self.uses("Pred", "Drafted"),
             Pred::ControlledBy(r)
             | Pred::OwnedBy(r)
@@ -5088,6 +5089,9 @@ impl Walker<'_> {
             Produce::CostOf(of) => {
                 self.at("CostOf", |w| w.reference(of, Kind::Object));
             }
+            Produce::ClpColoredCostOf(of) => {
+                self.at("ClpColoredCostOf", |w| w.reference(of, Kind::Object));
+            }
             Produce::Instead {
                 base,
                 when,
@@ -6149,6 +6153,18 @@ impl Walker<'_> {
                         w.scope.numbers.insert(name.clone());
                     }
                 }
+            }
+            // "You and that player each gain that much life": one player named twice gains once, twice as much.
+            Effect::GainLife {
+                who: Ref::Union(parts),
+                amount,
+            } if parts.len() > 1 => {
+                w.at("who", |w| {
+                    for part in parts {
+                        w.reference(part, Kind::Player);
+                    }
+                });
+                w.at("amount", |w| w.amount(amount));
             }
             Effect::GainLife { who, amount } | Effect::LoseLife { who, amount } => {
                 w.at("who", |w| w.reference(who, Kind::Player));
@@ -9631,6 +9647,7 @@ fn picks(cost: &Cost) -> bool {
                 | CostItem::Craft { .. }
                 | CostItem::Forage
                 | CostItem::ExileTop(_)
+                | CostItem::Mill(_)
                 | CostItem::DiscardRandom(_)
         ),
     })
@@ -10845,6 +10862,9 @@ mod tests {
     #[case::an_aura_that_enchants_a_creature(r#"{"Keyword":{"Enchant":[{"Type":"Creature"}]}}"#, &["Keyword.Enchant"])]
     #[case::an_aura_that_enchants_a_card_in_a_graveyard(r#"{"Keyword":{"Enchant":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#, &["Keyword.Enchant", "Keyword.Enchant.Graveyard"])]
     #[case::an_aura_that_enchants_a_card_in_exile(r#"{"Keyword":{"Enchant":[{"Type":"Creature"},{"In":"Exile"}]}}"#, &["Keyword.Enchant", "Keyword.Enchant.Elsewhere"])]
+    #[case::life_for_two_named_players(r#"{"Spell":{"targets":[{"what":"Player"}],"effects":[{"GainLife":{"who":{"Union":["You",{"Target":0}]},"amount":2}}]}}"#, &["Ability.Spell", "Effect.GainLife"])]
+    #[case::mana_of_the_colored_symbols(r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"AddMana":{"mana":{"ClpColoredCostOf":{"Target":0}}}}]}}"#, &["Ability.Spell", "Effect.AddMana"])]
+    #[case::mana_of_the_milled_card(r#"{"Activated":{"cost":[{"Mill":1}],"effects":[{"AddMana":{"mana":{"ClpColoredCostOf":"Paid"}}}]}}"#, &["Ability.Activated", "Cost.Mill", "Effect.AddMana"])]
     #[case::a_treasure_like_mana_ability(r#"{"Activated":{"cost":["Tap","SacrificeSelf"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}}]}}"#, &["Ability.Activated", "Cost.SacrificeSelf", "Cost.Tap", "Effect.AddMana"])]
     #[case::sol_ring(r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Colorless","Colorless"]}}}]}}"#, &["Ability.Activated", "Ability.ManaAbility.Complex", "Cost.Tap", "Effect.AddMana"])]
     #[case::mana_for_creature_spells_only(r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":1},"only":[{"Spell":{"types":["Creature"]}}]}}]}}"#, &["Ability.Activated", "Cost.Tap", "Effect.AddMana", "Effect.AddMana.Restricted"])]
@@ -11069,6 +11089,10 @@ mod tests {
         "MustBlockAttacker"
     )]
     #[case::combat(r#"{"Combat":{"who":"This","quirk":"CantBlockAlone"}}"#, "Combat")]
+    #[case::a_keyword_kept_from_triggering(
+        r#"{"Cant":{"who":{"Each":[{"Type":"Creature"}]},"action":{"ClpTriggerOfKeyword":"Ward"}}}"#,
+        "Cant.ClpTriggerOfKeyword"
+    )]
     #[case::hexproof_ignored(
         r#"{"IgnoreHexproof":{"by":"You","players":"Opponents"}}"#,
         "IgnoreHexproof"

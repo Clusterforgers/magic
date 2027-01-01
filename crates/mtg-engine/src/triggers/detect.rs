@@ -3867,7 +3867,7 @@ fn object_triggers(
             };
             let mut cause = cause;
             if cause.event.is_none() {
-                cause.event = r111_on_trigger::r111_event(happened);
+                cause.event = r111_on_trigger::r111_event(happened, source.id, &cause.subjects);
             }
             let granter = r60310_kept(state, used.after, address, &cause.snapshots);
             cause.snapshots.extend(granter);
@@ -3885,8 +3885,9 @@ fn object_triggers(
                 used.acts.insert((source, address.source, address.ability));
             }
             // An ability that triggers only once each turn does so once, whatever else is said of it; one that works
-            // from another zone than the battlefield triggers again only when the rule names its zone (`again_watches`).
-            if limit.is_none() {
+            // from another zone than the battlefield triggers again only when the rule names its zone (`again_watches`). The
+            // Ring's abilities are an emblem's, and no permanent's (CR 701.54c).
+            if limit.is_none() && address.source.ring().is_none() {
                 for _ in 0..repeats(
                     state,
                     happened,
@@ -4081,7 +4082,7 @@ fn ce6_by_the_act(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'
 }
 
 /// How many additional times a triggered ability of a permanent `controller` controls triggers on `happened`: once for
-/// each rule in force that says so and whose event this is.
+/// each rule in force that says so and whose event this is, whoever controls the rule when it names the permanents.
 fn repeats(
     state: &GameState,
     happened: &Happened,
@@ -4092,7 +4093,8 @@ fn repeats(
 ) -> usize {
     triggers_again(state)
         .iter()
-        .filter(|again| again.controller == controller)
+        // A rule that names the permanents says itself whose they are ("equipped creature").
+        .filter(|again| again.from.is_some() || again.controller == controller)
         .filter(|again| {
             !by_the_act || matches!(again.cause, None | Some(TriggerPattern::Sacrificed { .. }))
         })
@@ -4106,12 +4108,53 @@ fn repeats(
         })
         .filter(|again| {
             let scope = Scope::announcing(state, again.controller, again.source);
-            again
-                .cause
-                .as_ref()
-                .is_none_or(|cause| clread12_caused(cause, happened, triggered, &scope))
+            again.cause.as_ref().is_none_or(|cause| {
+                clread12_caused(cause, happened, triggered, &scope)
+                    || clp_attacking_caused(state, cause, happened, &scope)
+            })
         })
         .count()
+}
+
+/// Whether a creature `cause` names by its attack ("a creature attacking causes") is one of those whose attack `happened`
+/// tells in another form: alone, together, or of a player ("whenever you attack", "whenever a creature attacks alone").
+fn clp_attacking_caused(
+    state: &GameState,
+    cause: &TriggerPattern,
+    happened: &Happened,
+    scope: &Scope<'_>,
+) -> bool {
+    let TriggerPattern::Attacks { what } = cause else {
+        return false;
+    };
+    let at_player = |player: PlayerId| -> Vec<ObjectId> {
+        let attackers = state.combat.attackers().iter();
+        attackers
+            .filter(|attacker| attacker.target == AttackTarget::Player(player))
+            .map(|attacker| attacker.object)
+            .collect()
+    };
+    let attackers = match happened {
+        Happened::AttackedAlone { attacker } | Happened::AttackedPlayer { attacker, .. } => {
+            vec![*attacker]
+        }
+        Happened::AttackedTogether { attackers }
+        | Happened::AttackedTogetherAt { attackers, .. }
+        | Happened::R5502AttackedAtOrWalkers { attackers, .. }
+        | Happened::Clread17AttackedWalker { attackers, .. } => attackers.clone(),
+        Happened::PlayerAttacked { at } => at_player(*at),
+        Happened::PlayerAttacks { by, at, .. } => {
+            let mut theirs = at_player(*at);
+            theirs.retain(|attacker| controller_of(state, *attacker) == Some(*by));
+            theirs
+        }
+        _ => return false,
+    };
+    attackers.into_iter().any(|attacker| {
+        state
+            .object(attacker)
+            .is_some_and(|object| scope.selects(what, object.reference()).unwrap_or(false))
+    })
 }
 
 /// Whether a rule that makes triggered abilities trigger again covers the abilities of `watcher` by where it is: a
@@ -4143,6 +4186,19 @@ fn forbid_triggers(
     deaths: (&GameState, &[Happened]),
 ) {
     let acts = std::mem::take(&mut used.acts);
+    if crate::prohibit::clp_silences_keywords(state) {
+        let tail = found.split_off(first.min(found.len()));
+        found.extend(tail.into_iter().filter(|ability| {
+            let address = AbilityRef {
+                object: ability.source.id,
+                ability: ability.ability,
+                source: ability.origin,
+            };
+            crate::ability_reader::keyword_adding(state, address).is_none_or(|keyword| {
+                !crate::prohibit::clp_keyword_silenced(state, ability.source.id, &keyword)
+            })
+        }));
+    }
     for (ban, pattern) in crate::prohibit::trigger_bans(state) {
         let mut index = first;
         while index < found.len() {

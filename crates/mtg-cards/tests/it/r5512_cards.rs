@@ -116,7 +116,11 @@ fn r5512_reads_back_whole(#[case] name: &str) {
     r#""abilities": [{ "ControlledBy": "You" }, { "Not": { "OwnedBy": "You" } }]"#,
     r#""abilities": [{ "ControlledBy": "You" }]"#
 )]
-#[case::nathan_any_number("Nathan Drake, Treasure Hunter", r#""max": 1"#, r#""max": 2"#)]
+#[case::nathan_from_a_graveyard(
+    "Nathan Drake, Treasure Hunter",
+    r#""In": "Exile""#,
+    r#""In": "Graveyard""#
+)]
 #[case::pod_two_plus("Synthesis Pod", "\"Sum\": [1,", "\"Sum\": [2,")]
 #[case::unicorn_other_costs("Adarkar Unicorn", "\"CumulativeUpkeep\"", "\"OtherCosts\"")]
 #[case::pools_forever(

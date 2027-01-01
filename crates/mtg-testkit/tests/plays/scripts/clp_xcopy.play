@@ -1,0 +1,1750 @@
+=== Jacob Frye: the copy of a legendary Assassin is cast for its mana and the card stays in exile
+players 2
+bf 0 Jacob Frye; Island*2; Swamp*2
+gy 0 Ramses, Assassin Lord
+lib 0 Forest*5
+do
+until Att
+attack Jacob Frye>1
+until Dmg
+target gy:Ramses, Assassin Lord
+settle
+cards Ramses, Assassin Lord
+y
+settle
+count 0 Ramses, Assassin Lord 1
+taps 0 4
+zone exile Ramses, Assassin Lord
+zone gy 0 -
+
+=== Striding Shotcaller: the copy of the prepared spell is cast with an X and counts it in its mana value
+players 2
+bf 0 Striding Shotcaller // Run the Play; Ovika, Enigma Goliath; Forest*2; Island*2
+lib 0 Forest*5
+do
+until Att
+attack Ovika, Enigma Goliath>1
+until Main2
+cast Run the Play
+num 2
+target Striding Shotcaller; Ovika, Enigma Goliath
+settle
+count 0 Phyrexian Goblin 4
+pt Striding Shotcaller 1/5
+pt Ovika, Enigma Goliath 7/7
+size hand 0 1
+cannot cast Run the Play
+
+=== Empty the Warrens: copies were not cast and do not count for the next storm
+players 2
+bf 0 Mountain*9
+hand 0 Shock; Empty the Warrens*2
+do
+cast Shock > p1
+settle
+cast Empty the Warrens
+settle
+count 0 Goblin 4
+cast Empty the Warrens
+settle
+count 0 Goblin 10
+
+=== World War Hulk: Dyadrine cast for nothing enters without counters
+players 2
+bf 0 Forest*5; Plains*4
+hand 0 World War Hulk; Dyadrine, Synthesis Amalgam
+do
+cast World War Hulk
+settle
+cast Dyadrine, Synthesis Amalgam
+opt 1
+settle
+on Dyadrine, Synthesis Amalgam +1/+1 0
+pt Dyadrine, Synthesis Amalgam 0/1
+taps 0 5
+
+=== World War Hulk: a kicker is still paid and the free spell was the next one
+players 2
+bf 0 Forest*9
+hand 0 World War Hulk; Kavu Titan
+do
+cast World War Hulk
+settle
+cast Kavu Titan
+opt 1
+costs 0
+settle
+pt Kavu Titan 5/5
+taps 0 8
+
+=== The Capitoline Triad: cards with X count nothing in the graveyard
+players 2
+bf 0 The Capitoline Triad; Grizzly Bears
+gy 0 Emrakul, the World Anew; Ulamog, the Infinite Gyre; Mishra, Artificer Prodigy; Search for Azcanta // Azcanta, the Sunken Ruin; Hangarback Walker; Stonecoil Serpent; Blightsteel Colossus
+do
+can act The Capitoline Triad
+act The Capitoline Triad
+refuse cards Emrakul, the World Anew; Ulamog, the Infinite Gyre; Mishra, Artificer Prodigy; Search for Azcanta; Hangarback Walker; Stonecoil Serpent
+cards Emrakul, the World Anew; Ulamog, the Infinite Gyre; Mishra, Artificer Prodigy; Search for Azcanta; Hangarback Walker; Stonecoil Serpent; Blightsteel Colossus
+settle
+pt Grizzly Bears 9/9
+
+=== The Capitoline Triad: with 29 in the graveyard nothing can be activated
+players 2
+bf 0 The Capitoline Triad
+gy 0 Emrakul, the World Anew; Ulamog, the Infinite Gyre; Mishra, Artificer Prodigy; Search for Azcanta // Azcanta, the Sunken Ruin; Hangarback Walker; Stonecoil Serpent; Hill Giant
+do
+cannot act The Capitoline Triad
+
+=== Mist Dancer: an encored token has the mana value of the card and they see each other
+players 3
+bf 0 Island*7
+gy 0 Mist Dancer
+do
+act gy:Mist Dancer
+settle
+count 0 Mist Dancer 2
+zone exile Mist Dancer
+mv Mist Dancer~1 5
+pt Mist Dancer~1 4/3
+until End
+settle
+count 0 Mist Dancer 0
+
+=== Lazav, the Multifarious: a card with X in its cost has mana value 0 in the graveyard
+players 2
+bf 0 Lazav, the Multifarious; Glorious Anthem; Island*3
+gy 0 Hangarback Walker; Bonecrusher Giant // Stomp
+do
+act Lazav, the Multifarious
+num 0
+target gy:Hangarback Walker
+settle
+pt Lazav, the Multifarious 1/1
+mv Lazav, the Multifarious 0
+act Lazav, the Multifarious##1
+num 3
+target gy:Bonecrusher Giant
+settle
+mv Lazav, the Multifarious 3
+pt Lazav, the Multifarious 5/4
+is Lazav, the Multifarious Legendary
+
+=== Pernicious Deed: a transformed creature, a token copy and an artifact with X
+players 2
+bf 0 Pernicious Deed; Delver of Secrets // Insectile Aberration; Forest*3; Hill Giant; Island*3
+bf 1 Hangarback Walker !p3; Grizzly Bears
+hand 0 Moonmist; Cackling Counterpart
+do
+cast Moonmist
+settle
+count 0 Insectile Aberration 1
+mv Insectile Aberration 1
+cast Cackling Counterpart > Hill Giant
+settle
+mv Hill Giant~2 4
+act Pernicious Deed
+num 1
+settle
+count 0 Insectile Aberration 0
+count 1 Hangarback Walker 0
+count 1 Thopter 3
+count 1 Grizzly Bears 1
+count 0 Hill Giant 2
+
+=== Bring to Light: two colors find a spell with X and no split card or Giant of more
+players 2
+bf 0 Forest*2; Island*3
+bf 1 Hill Giant
+lib 0 Bonecrusher Giant // Stomp; Fire // Ice; Blaze; Forest
+hand 0 Bring to Light
+do
+cast Bring to Light
+settle
+refuse cards Bonecrusher Giant
+refuse cards Fire // Ice
+cards Blaze
+settle
+y
+target p1
+settle
+life 1 20
+zone gy 0 Bring to Light; Blaze
+
+=== Bring to Light: no mana was spent on a copy
+players 2
+bf 0 Forest*2; Island*3; Plains; Swamp; Mountain
+lib 0 Grizzly Bears; Hangarback Walker; Hill Giant
+hand 0 Bring to Light; Twincast
+do
+byhand Forest; Island; Plains; Swamp; Mountain
+cast Bring to Light
+cast Twincast > stack:Bring to Light
+resolve
+settle
+ask choose-cards 0
+refuse cards Grizzly Bears
+cards Hangarback Walker
+y
+settle
+cards Hill Giant
+
+=== Press the Enemy: a returned spell counts its X
+players 2
+bf 0 Mountain*4
+bf 1 Island*4
+hand 0 Blaze
+hand 1 Press the Enemy; Divination
+lib 1 Forest*5
+do
+cast Blaze
+num 3
+target p1
+pass
+cast Press the Enemy > stack:Blaze
+settle
+zone hand 0 Blaze
+y
+settle
+size hand 1 2
+zone gy 1 Press the Enemy; Divination
+life 1 20
+
+=== Press the Enemy: half of a split card is a spell of its own mana value
+players 2
+bf 1 Grizzly Bears
+bf 0 Island*4; Hill Giant
+hand 0 Press the Enemy; Fire // Ice
+lib 0 Forest*5
+do
+cast Press the Enemy > Grizzly Bears
+settle
+y
+opt Fire
+target Hill Giant; p1
+divide Hill Giant=1; p1=1
+settle
+life 1 19
+damaged Hill Giant 1
+zone hand 1 Grizzly Bears
+
+=== Ruinous Intrusion: a copy of another artifact counts what it was
+players 2
+bf 0 Island*4; Forest*4; Hill Giant; Sol Ring
+hand 0 Phyrexian Metamorph; Ruinous Intrusion
+do
+byhand Island; Island; Island; Island
+cast Phyrexian Metamorph
+settle
+cards Sol Ring
+settle
+cast Ruinous Intrusion > Sol Ring~2 | Hill Giant
+settle
+on Hill Giant +1/+1 1
+
+=== Ruinous Intrusion: an artifact with X counts nothing
+players 2
+bf 0 Forest*4; Hill Giant
+bf 1 Hangarback Walker !p4
+hand 0 Ruinous Intrusion
+do
+cast Ruinous Intrusion > Hangarback Walker | Hill Giant
+settle
+on Hill Giant +1/+1 0
+zone exile Hangarback Walker
+
+=== Mizzix, Replica Rider: the copy of a permanent spell with X has that X and is sacrificed
+players 2
+bf 0 Mizzix, Replica Rider; Lurrus of the Dream-Den; Mountain*8
+gy 0 Stonecoil Serpent
+do
+cast Stonecoil Serpent
+num 2
+settle
+y
+settle
+count 0 Stonecoil Serpent 2
+pt Stonecoil Serpent~1 2/2
+pt Stonecoil Serpent~2 2/2
+until End
+settle
+count 0 Stonecoil Serpent 1
+
+=== Silverquill Lecturer: the copies of Stonecoil Serpent have its X
+players 2
+bf 0 Silverquill Lecturer; Forest*3
+hand 0 Stonecoil Serpent
+do
+cast Stonecoil Serpent
+num 3
+settle
+y
+settle
+count 0 Stonecoil Serpent 2
+count 1 Stonecoil Serpent 1
+pt Stonecoil Serpent~1 3/3
+pt Stonecoil Serpent~2 3/3
+pt Stonecoil Serpent@1 3/3
+mv Stonecoil Serpent~1 0
+
+=== Dyadrine, Synthesis Amalgam: with a demonstrated copy
+players 2
+bf 0 Silverquill Lecturer; Mirror Gallery; Forest*3; Plains*3
+hand 0 Dyadrine, Synthesis Amalgam
+do
+cast Dyadrine, Synthesis Amalgam
+num 4
+settle
+y
+settle
+count 0 Dyadrine, Synthesis Amalgam 2
+on Dyadrine, Synthesis Amalgam@1 +1/+1 0
+on Dyadrine, Synthesis Amalgam@0~1 +1/+1 0
+on Dyadrine, Synthesis Amalgam@0~2 +1/+1 6
+
+=== Mindclaw Shaman: the additional cost of the opponent's spell is paid
+players 2
+bf 0 Mountain*5; Hill Giant
+hand 0 Mindclaw Shaman
+hand 1 Altar's Reap; Grizzly Bears
+lib 0 Forest*5
+do
+cast Mindclaw Shaman
+settle
+target p1
+settle
+y
+cards Hill Giant
+settle
+size hand 0 2
+zone gy 0 Hill Giant
+zone gy 1 Altar's Reap
+
+=== Mindclaw Shaman: of an adventurer card only the sorcery or instant is cast
+players 2
+bf 0 Mountain*5
+bf 1 Grizzly Bears
+hand 0 Mindclaw Shaman
+hand 1 Bonecrusher Giant // Stomp
+do
+cast Mindclaw Shaman
+settle
+target p1
+settle
+y
+target Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+zone exile Bonecrusher Giant
+
+=== Solstice Revelations: the Stomp is weighed, not the Giant
+players 2
+bf 0 Mountain*3
+hand 0 Solstice Revelations
+lib 0 Forest; Bonecrusher Giant // Stomp; Forest*3
+do
+cast Solstice Revelations
+settle
+y
+target p1
+settle
+life 1 18
+zone exile Bonecrusher Giant; Forest
+size hand 0 0
+
+=== Solstice Revelations: a card that is too big goes to the hand
+players 2
+bf 0 Mountain*3
+hand 0 Solstice Revelations
+lib 0 Forest; Palladium Myr; Forest*3
+do
+cast Solstice Revelations
+settle
+ask priority 0
+zone hand 0 Palladium Myr
+
+=== Phantom Steed: the token is a copy of the front of the exiled card
+players 2
+bf 0 Delver of Secrets // Insectile Aberration; Forest*2; Island*4; Fervor
+hand 0 Phantom Steed; Moonmist
+do
+byhand Forest; Forest
+cast Moonmist
+settle
+cast Phantom Steed
+settle
+target Insectile Aberration
+settle
+zone exile Delver of Secrets
+until Att
+attack Phantom Steed>1
+settle
+count 0 Delver of Secrets 1
+pt Delver of Secrets 1/1
+is Delver of Secrets Illusion
+is Delver of Secrets Human
+mv Delver of Secrets 1
+
+=== Brinelin, the Moon Kraken: X counts on the stack
+players 2
+bf 0 Brinelin, the Moon Kraken; Mountain*11
+bf 1 Hill Giant
+hand 0 Blaze*2
+do
+cast Blaze
+num 4
+target p1
+stack 1
+settle
+cast Blaze
+num 5
+target p1
+target Hill Giant
+settle
+y
+settle
+zone hand 1 Hill Giant
+life 1 11
+
+=== Ovika, Enigma Goliath: half a split card, a spell with X and no Goblin for a copy
+players 2
+bf 0 Ovika, Enigma Goliath; Mountain*5
+hand 0 Fire // Ice; Blaze
+do
+cast Fire // Ice
+target p1
+settle
+count 0 Phyrexian Goblin 2
+cast Blaze
+num 2
+target p1
+settle
+count 0 Phyrexian Goblin 5
+
+=== Mindleech Mass: the kicker of the opponent's card is paid
+players 2
+bf 0 Mindleech Mass; Forest*3
+hand 1 Kavu Titan; Hill Giant
+do
+until Att
+attack Mindleech Mass>1
+until Dmg
+settle
+y
+cards Kavu Titan
+costs 0
+settle
+count 0 Kavu Titan 1
+pt Kavu Titan 5/5
+taps 0 3
+
+=== Ertha Jo, Frontier Mentor: the copy of an ability with X has the same X
+players 2
+bf 0 Ertha Jo, Frontier Mentor; Banshee; Swamp*4
+do
+act Banshee
+num 4
+target p1
+settle
+target p1
+settle
+life 1 16
+life 0 16
+
+=== Volcanic Torrent: a split card counts both halves and the cascaded spell is counted
+players 2
+bf 0 Mountain*5
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Volcanic Torrent
+lib 0 Forest; Beck // Call; Shock; Forest*3
+do
+cast Volcanic Torrent
+settle
+y
+target p1
+settle
+life 1 18
+count 1 Grizzly Bears 0
+damaged Hill Giant 2
+
+=== Ovika, Enigma Goliath: a copy of a spell with X was not cast
+players 2
+bf 0 Ovika, Enigma Goliath; Mountain*3; Island*2
+hand 0 Blaze; Twincast
+do
+cast Blaze
+num 2
+target p1
+cast Twincast > stack:Blaze
+settle
+n
+settle
+count 0 Phyrexian Goblin 5
+life 1 16
+
+=== Svella, Ice Shaper: half a split card is cast for nothing
+players 2
+bf 0 Svella, Ice Shaper; Mountain*4; Forest*4
+lib 0 Beck // Call; Blaze; Forest*6
+do
+act Svella, Ice Shaper#1
+settle
+cards Beck // Call
+opt Call
+settle
+count 0 Bird 4
+size lib 0 7
+
+=== Majestic Genesis: a commander with X has the mana value it has on the battlefield
+players 2
+commander
+cmd 0 Dyadrine, Synthesis Amalgam
+bf 0 Forest*8; Plains*5
+hand 0 Majestic Genesis
+lib 0 Memnite; Mind Stone; Grizzly Bears; Forest*3
+do
+cast Dyadrine, Synthesis Amalgam
+num 3
+settle
+on Dyadrine, Synthesis Amalgam +1/+1 5
+cast Majestic Genesis
+settle
+cards Memnite; Mind Stone
+settle
+count 0 Grizzly Bears 0
+size lib 0 4
+
+=== Codie, Vociferous Codex: the next spell counts its X
+players 2
+bf 0 Codie, Vociferous Codex; Mountain*4
+hand 0 Blaze
+lib 0 Forest; Majestic Genesis; Tidings; Grizzly Bears; Divination; Forest*5
+do
+mana Codie, Vociferous Codex
+settle
+cast Blaze
+num 4
+target p1
+settle
+ask priority 0
+life 1 16
+can cast Divination
+size exile 1
+
+=== Jeong Jeong, the Deserter: the copied Lesson casts for nothing as well
+players 2
+bf 0 Jeong Jeong, the Deserter; Mountain*6
+hand 0 Solstice Revelations
+lib 0 Shock*2; Forest*3
+do
+act Jeong Jeong, the Deserter
+settle
+cast Solstice Revelations
+settle
+y
+target p1
+settle
+y
+target p1
+settle
+life 1 16
+size lib 0 3
+
+=== Fix What's Broken: cast for nothing from another hand, the life is paid and X is that
+players 2
+bf 0 Mountain*5
+gy 0 Palladium Myr; Hill Giant; Hangarback Walker; Mind Stone
+gy 1 Grizzly Bears
+hand 0 Mindclaw Shaman
+hand 1 Fix What's Broken
+do
+cast Mindclaw Shaman
+settle
+target p1
+settle
+y
+num 3
+settle
+life 0 17
+zone gy 0 Hill Giant; Hangarback Walker; Mind Stone
+zone gy 1 Grizzly Bears; Fix What's Broken
+
+=== Blue Sun's Twilight: a creature with X has mana value 0
+players 2
+bf 0 Island*3
+bf 1 Stonecoil Serpent !p5; Grizzly Bears
+hand 0 Blue Sun's Twilight
+do
+cast Blue Sun's Twilight
+num 1
+refuse target Grizzly Bears
+target Stonecoil Serpent
+settle
+count 0 Stonecoil Serpent 1
+
+=== Blue Sun's Twilight: the copy has the same X
+players 2
+bf 0 Island*9
+bf 1 Hill Giant
+hand 0 Blue Sun's Twilight; Twincast
+do
+cast Blue Sun's Twilight
+num 5
+target Hill Giant
+cast Twincast > stack:Blue Sun's Twilight
+settle
+count 0 Hill Giant 3
+count 1 Hill Giant 0
+
+=== Shaun, Father of Synths: a copy of Dyadrine has no counters and is exiled as he leaves
+players 2
+bf 0 Shaun, Father of Synths; Dyadrine, Synthesis Amalgam !p3; Swamp*3; Glorious Anthem
+hand 0 Murder
+do
+until Att
+attack Dyadrine, Synthesis Amalgam>1
+settle
+target Dyadrine, Synthesis Amalgam
+settle
+y
+settle
+count 0 Dyadrine, Synthesis Amalgam 2
+pt Dyadrine, Synthesis Amalgam~2 1/2
+isnt Dyadrine, Synthesis Amalgam~2 Legendary
+is Dyadrine, Synthesis Amalgam~2 Synth
+pt Dyadrine, Synthesis Amalgam~1 4/5
+cast Murder > Shaun, Father of Synths
+settle
+count 0 Dyadrine, Synthesis Amalgam 1
+pt Dyadrine, Synthesis Amalgam 4/5
+
+=== Vraska, Golgari Queen: a Walker of any size has mana value 0
+players 2
+bf 0 Vraska, Golgari Queen !l4
+bf 1 Hangarback Walker !p8; Hill Giant
+do
+act Vraska, Golgari Queen#1
+refuse target Hill Giant
+target Hangarback Walker
+settle
+count 1 Hangarback Walker 0
+count 1 Thopter 8
+
+=== Vraska, Golgari Queen: a Clone has the mana value of what it copies
+players 2
+bf 0 Vraska, Golgari Queen !l4; Island*4
+bf 1 Grizzly Bears
+hand 0 Clone
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+mv Grizzly Bears@0 2
+act Vraska, Golgari Queen#1
+target Grizzly Bears@0
+settle
+zone gy 0 Clone
+count 1 Grizzly Bears 1
+
+=== Grist, Voracious Larva: a Serpent cast from the graveyard with X
+players 2
+bf 0 Grist, Voracious Larva // Grist, the Plague Swarm; Lurrus of the Dream-Den; Forest*3
+gy 0 Stonecoil Serpent
+do
+cast Stonecoil Serpent
+num 2
+settle
+y
+settle
+count 0 Grist, the Plague Swarm 1
+mv Grist, the Plague Swarm 1
+
+=== Adaptive Training Post: a copied spell has its X and adds no counter
+players 2
+bf 0 Adaptive Training Post !c3; Mountain*3
+hand 0 Blaze
+do
+act Adaptive Training Post
+settle
+cast Blaze
+num 2
+target p1
+settle
+n
+settle
+life 1 16
+on Adaptive Training Post charge 1
+
+=== Garth One-Eye: the copy of Regrowth is cast for its mana
+players 2
+know Regrowth
+bf 0 Garth One-Eye; Ovika, Enigma Goliath; Forest*4
+gy 0 Hill Giant
+lib 0 Forest*9
+do
+act Garth One-Eye
+settle
+opt Regrowth
+y
+target gy:Hill Giant
+settle
+zone hand 0 Hill Giant
+count 0 Phyrexian Goblin 2
+taps 0 2
+size exile 0
+
+=== Iron Man, Titan of Innovation: a copied artifact is worth what it was
+players 2
+bf 0 Iron Man, Titan of Innovation; Island*4; Sol Ring
+hand 0 Phyrexian Metamorph
+lib 0 Mind Stone; Hedron Archive; Hangarback Walker; Forest
+do
+byhand Island; Island; Island; Island
+cast Phyrexian Metamorph
+settle
+cards Sol Ring
+settle
+until Att
+attack Iron Man, Titan of Innovation>1
+settle
+y
+cards Sol Ring~1
+refuse cards Hedron Archive
+cards Mind Stone
+settle
+count 0 Mind Stone 1
+tapped Mind Stone
+zone gy 0 Phyrexian Metamorph
+
+=== Sisay, Weatherlight Captain: her last power counts and a card of more is not found
+players 2
+bf 0 Sisay, Weatherlight Captain; Plains; Island; Swamp; Mountain; Forest; Dyadrine, Synthesis Amalgam !p2
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Mishra, Artificer Prodigy; Lurrus of the Dream-Den; Mox Amber; Forest
+do
+pt Sisay, Weatherlight Captain 4/4
+act Sisay, Weatherlight Captain
+pass
+cast Murder > Sisay, Weatherlight Captain
+settle
+refuse cards Mishra, Artificer Prodigy
+cards Lurrus of the Dream-Den
+settle
+count 0 Lurrus of the Dream-Den 1
+
+=== Living Laser: two discards make two tokens that do not attack anew
+players 2
+bf 0 Living Laser; Mountain
+hand 0 Faithless Looting; Forest*2
+lib 0 Forest*5
+do
+cast Faithless Looting
+settle
+cards Forest; Forest
+settle
+until Att
+attack Living Laser>1
+settle
+count 0 Living Laser 3
+mv Living Laser~2 5
+isnt Living Laser~2 Legendary
+until End
+settle
+count 0 Living Laser 1
+
+=== Healing Technique: a split card counts both halves and a card with X its other symbols
+players 2
+bf 0 Forest*4
+gy 0 Fire // Ice; Blaze
+gy 1 Hill Giant
+hand 0 Healing Technique
+do
+cast Healing Technique > gy:Fire // Ice
+settle
+y
+target gy:Blaze
+settle
+target gy:Hill Giant
+settle
+life 0 25
+life 1 24
+zone hand 0 Fire // Ice; Blaze
+zone hand 1 Hill Giant
+zone exile Healing Technique
+
+=== Jacob Hauken, Inspector: half a split card under Hauken's Insight is cast for nothing, and a land is played next turn
+players 2
+bf 0 Jacob Hauken, Inspector // Hauken's Insight; Island*6; Memnite
+bf 1 Hill Giant
+hand 0 Beck // Call; Blaze
+lib 0 Forest*9
+do
+act Jacob Hauken, Inspector
+settle
+cards Beck // Call
+y
+settle
+count 0 Hauken's Insight 1
+mv Hauken's Insight 2
+cast Beck // Call
+opt Call
+settle
+count 0 Bird 4
+taps 0 6
+until 3.Main1
+can land exile:Forest
+land exile:Forest
+size exile 0
+cannot land Forest
+
+=== Naktamun Lorespinner: the Wheel of a prepared creature is a spell of three mana
+players 2
+at 1 0 Untap
+bf 0 Naktamun Lorespinner // Wheel of Fortune; Ovika, Enigma Goliath; Mountain*3
+bf 1 Mountain
+hand 0 Shock
+hand 1 Forest*3
+lib 0 Forest*20
+lib 1 Forest*20
+do
+until Main1
+cast Wheel of Fortune
+settle
+count 0 Phyrexian Goblin 3
+size hand 0 7
+size hand 1 7
+size gy 1 3
+count 0 Naktamun Lorespinner 1
+cannot cast Wheel of Fortune
+
+=== Fleeting Reflection: a copy of the back of a card has mana value 0
+players 2
+bf 0 Delver of Secrets // Insectile Aberration; Forest*2; Island*2; Hill Giant
+bf 1 Grizzly Bears
+hand 0 Moonmist; Fleeting Reflection
+do
+byhand Forest; Forest
+cast Moonmist
+settle
+cast Fleeting Reflection > Hill Giant | Insectile Aberration
+settle
+mv Insectile Aberration~1 1
+mv Insectile Aberration~2 0
+pt Insectile Aberration~2 3/2
+until 2.Upkeep
+count 0 Hill Giant 1
+
+=== Fleeting Reflection: a copy of a Serpent has none of its counters
+players 2
+bf 0 Glorious Anthem; Island*2; Hill Giant !t
+bf 1 Stonecoil Serpent !p4
+hand 0 Fleeting Reflection
+do
+cast Fleeting Reflection > Hill Giant | Stonecoil Serpent
+settle
+pt Stonecoil Serpent@0 1/1
+mv Stonecoil Serpent@0 0
+untapped Stonecoil Serpent@0
+
+=== Tasha, the Witch Queen: the opponent's card is cast for nothing with its additional cost
+players 2
+bf 0 Tasha, the Witch Queen !l4; Hill Giant
+gy 1 Altar's Reap
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Tasha, the Witch Queen#1
+target gy:Altar's Reap
+settle
+on exile:Altar's Reap page 1
+until 3.Main1
+act Tasha, the Witch Queen#2
+settle
+cards Altar's Reap
+y
+settle
+count 0 Demon 1
+zone gy 0 Hill Giant
+zone gy 1 Altar's Reap
+size hand 0 4
+
+=== Defacing Duskmage: a copy of Vandal's Edit is cast for three mana
+players 2
+bf 0 Defacing Duskmage // Vandal's Edit; Ovika, Enigma Goliath; Island*4; Plains*2; Swamp
+hand 0 Skyscribing
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Skyscribing
+num 2
+settle
+count 0 Phyrexian Goblin 4
+cast Vandal's Edit
+settle
+count 0 Phyrexian Goblin 7
+size hand 0 4
+life 0 18
+life 1 18
+cannot cast Vandal's Edit
+
+=== Arcane Endeavor: one half of a split card is weighed
+players 2
+bf 0 Island*7
+hand 0 Arcane Endeavor; Fire // Ice
+lib 0 Forest*20
+do
+cast Arcane Endeavor
+settle
+opt 0
+y
+opt Fire
+target p1
+settle
+life 1 18
+size hand 0 1
+
+=== Redoubled Stormsinger: a token copied this turn is copied again
+players 2
+bf 0 Redoubled Stormsinger; Hill Giant !p1; Island*3
+hand 0 Cackling Counterpart
+do
+cast Cackling Counterpart > Hill Giant
+settle
+until Att
+attack Redoubled Stormsinger>1
+settle
+count 0 Hill Giant 3
+pt Hill Giant~3 3/3
+mv Hill Giant~3 4
+until End
+settle
+count 0 Hill Giant 2
+
+=== Visions of Dominance: a commander with X in the command zone counts its other symbols
+players 2
+commander
+cmd 0 Dyadrine, Synthesis Amalgam
+bf 0 Ovika, Enigma Goliath; Forest*11
+gy 0 Visions of Dominance
+do
+cast Visions of Dominance
+target Ovika, Enigma Goliath
+settle
+on Ovika, Enigma Goliath +1/+1 2
+taps 0 8
+count 0 Phyrexian Goblin 3
+zone exile Visions of Dominance
+
+=== Sorcerous Squall: delved it has mana value nine and the Stomp cast after it two
+players 2
+bf 0 Ovika, Enigma Goliath; Island*3
+bf 1 Hill Giant
+gy 0 Forest*6
+hand 0 Sorcerous Squall
+lib 1 Forest*4; Bonecrusher Giant // Stomp; Forest*8
+do
+cast Sorcerous Squall > p1
+settle
+y
+target Hill Giant
+settle
+damaged Hill Giant 2
+count 0 Phyrexian Goblin 11
+zone exile Forest*6; Bonecrusher Giant
+
+=== Summon: Good King Mog XII: copies of a spell make no Moogle
+players 2
+bf 0 Plains*5; Island*2; Mountain
+hand 0 Summon: Good King Mog XII; Shock; Twincast
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Summon: Good King Mog XII
+settle
+count 0 Moogle 2
+until 3.Main1
+settle
+cast Shock > p1
+cast Twincast > stack:Shock
+settle
+cards Moogle
+settle
+n
+settle
+cards Moogle
+settle
+count 0 Moogle 4
+life 1 16
+
+=== Pre-War Formalwear: a Serpent from the graveyard wears it at once
+players 2
+bf 0 Plains*3
+gy 0 Stonecoil Serpent; Hill Giant
+hand 0 Pre-War Formalwear
+do
+cast Pre-War Formalwear
+settle
+refuse target gy:Hill Giant
+target gy:Stonecoil Serpent
+settle
+pt Stonecoil Serpent 2/2
+
+=== God-Eternal Kefnet: the copy of a card with X costs two less and counts its X
+players 2
+bf 0 God-Eternal Kefnet; Ovika, Enigma Goliath; Island*3; Mountain*2
+hand 0 Divination
+lib 0 Blaze; Forest*5
+do
+cast Divination
+settle
+cards Blaze
+settle
+y
+num 3
+target p1
+settle
+life 1 17
+count 0 Phyrexian Goblin 7
+taps 0 5
+
+=== Wyll's Reversal: the copy of a spell has its X
+players 2
+bf 0 Emrakul, the World Anew; Mountain*7
+hand 0 Blaze; Wyll's Reversal
+do
+cast Blaze
+num 3
+target p1
+cast Wyll's Reversal > stack:Blaze
+settle
+n
+settle
+n
+settle
+life 1 14
+
+=== Scarlet Witch, Chaotic Avenger: a Stomp is a noncreature spell though the Giant is no Hero
+players 2
+bf 0 Scarlet Witch, Chaotic Avenger
+bf 1 Grizzly Bears
+lib 0 Bonecrusher Giant // Stomp; Grizzly Bears; Forest*3
+do
+until Att
+attack Scarlet Witch, Chaotic Avenger>1
+until Dmg
+settle
+y
+target Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+size exile 2
+
+=== Will of the Temur: both modes, and the new token counts
+players 2
+commander
+cmd 0 Dyadrine, Synthesis Amalgam
+bf 0 Island*7; Forest; Plains
+bf 1 Ovika, Enigma Goliath; Hill Giant
+hand 0 Will of the Temur
+lib 0 Forest*9
+do
+cast Dyadrine, Synthesis Amalgam
+num 1
+settle
+cast Will of the Temur
+mode 0,1
+target Hill Giant | p0
+settle
+pt Hill Giant@0 4/4
+is Hill Giant@0 Dragon
+mv Hill Giant@0 4
+size hand 0 4
+
+=== Release to the Wind: the Chalice comes back for its multikicker alone
+players 2
+bf 0 Island*7; Everflowing Chalice !c1
+hand 0 Release to the Wind
+do
+byhand Island; Island; Island
+cast Release to the Wind > Everflowing Chalice
+settle
+cast Everflowing Chalice
+num 2
+settle
+on Everflowing Chalice charge 2
+taps 0 7
+
+=== Release to the Wind: a Serpent cast for nothing has no counters
+players 2
+bf 0 Island*6; Stonecoil Serpent !p3; Glorious Anthem
+hand 0 Release to the Wind
+do
+cast Release to the Wind > Stonecoil Serpent
+settle
+cast Stonecoil Serpent
+settle
+pt Stonecoil Serpent 1/1
+taps 0 3
+
+=== Once Upon a Time: the first spell of the game is cast for nothing with its mana value
+players 2
+bf 0 Forest*2; Ovika, Enigma Goliath
+hand 0 Once Upon a Time*2
+lib 0 Grizzly Bears; Forest*12
+do
+cast Once Upon a Time
+opt 1
+settle
+cards Grizzly Bears
+settle
+count 0 Phyrexian Goblin 2
+taps 0 0
+cast Once Upon a Time
+settle
+cards -
+settle
+taps 0 2
+count 0 Phyrexian Goblin 4
+
+=== Vault 112: Sadistic Simulation: a card is played for the energy paid
+players 2
+at 1 0 Main1
+bf 0 Mountain*4; Island; Island
+hand 0 Vault 112: Sadistic Simulation
+lib 0 Forest*2; Blaze*9
+life 1 20
+lib 1 Forest*9
+do
+cast Vault 112: Sadistic Simulation
+settle
+counters 0 energy 2
+until 3.Main1
+settle
+counters 0 energy 4
+until 5.Main1
+settle
+y
+num 4
+settle
+cards Blaze
+y
+target p1
+settle
+life 1 20
+counters 0 energy 0
+size exile 3
+taps 0 0
+
+=== Scrap Welder: the sacrificed copy is worth what it was
+players 2
+bf 0 Scrap Welder; Island*4; Hedron Archive
+gy 0 Palladium Myr; Hedron Archive
+hand 0 Phyrexian Metamorph
+do
+byhand Island; Island; Island; Island
+cast Phyrexian Metamorph
+settle
+cards Hedron Archive
+settle
+act Scrap Welder
+cards Hedron Archive~2
+target gy:Palladium Myr
+settle
+count 0 Palladium Myr 1
+count 0 Hedron Archive 1
+is Palladium Myr Haste
+
+=== Coalstoke Gearhulk: a Serpent from a graveyard dies with its finality counter
+players 2
+bf 0 Swamp*2; Mountain*3
+gy 1 Stonecoil Serpent; Ovika, Enigma Goliath; Palladium Myr
+hand 0 Coalstoke Gearhulk
+do
+cast Coalstoke Gearhulk
+settle
+refuse target gy:Ovika, Enigma Goliath
+target gy:Stonecoil Serpent
+settle
+count 0 Stonecoil Serpent 0
+zone exile Stonecoil Serpent
+
+=== Invasion of Amonkhet: the Convert is cast transformed and becomes a copy of what lies in a graveyard
+players 2
+bf 0 Island*2; Swamp; Mountain*4; Ovika, Enigma Goliath
+hand 0 Invasion of Amonkhet // Lazotep Convert; Shock; Blaze
+hand 1 Memnite
+lib 0 Hill Giant; Forest*9
+lib 1 Forest*9
+do
+cast Invasion of Amonkhet
+settle
+zone gy 1 Forest*3; Memnite
+cast Shock > Invasion of Amonkhet
+settle
+cast Blaze
+num 2
+target Invasion of Amonkhet
+settle
+y
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+pt Hill Giant@0 4/4
+is Hill Giant@0 Black
+is Hill Giant@0 Red
+is Hill Giant@0 Zombie
+mv Hill Giant@0 4
+count 0 Phyrexian Goblin 7
+zone exile -
+
+=== Gale's Redirection: the X of the exiled spell counts for the roll and is zero as it is cast
+players 2
+bf 0 Mountain*15
+bf 1 Island*5
+hand 0 Flame Discharge
+hand 1 Gale's Redirection
+bf 1 Island*5; Hill Giant
+do
+cast Flame Discharge
+num 14
+target Hill Giant
+pass
+cast Gale's Redirection > stack:Flame Discharge
+settle
+pass
+cast Flame Discharge
+target Hill Giant
+settle
+damaged Hill Giant 0
+taps 1 5
+zone gy 0 Flame Discharge
+
+=== Lazav, the Multifarious: a Delver is worth one, and no half of a card is worth two
+players 2
+bf 0 Lazav, the Multifarious; Island*3
+gy 0 Delver of Secrets // Insectile Aberration; Bonecrusher Giant // Stomp
+do
+act Lazav, the Multifarious
+refuse num 2
+refuse num 0
+num 1
+refuse target gy:Bonecrusher Giant
+target gy:Delver of Secrets
+settle
+pt Lazav, the Multifarious 1/1
+
+=== Pernicious Deed: X 0 takes a token, a face-down creature and a Serpent and leaves a Delver turned over
+players 2
+bf 0 Pernicious Deed; Delver of Secrets // Insectile Aberration; Forest*3; Plains*3; Sol Ring
+bf 1 Stonecoil Serpent !p3
+hand 0 Moonmist; Exalted Angel
+do
+byhand Plains; Plains; Plains
+cast Exalted Angel
+opt 1
+settle
+byhand Forest; Forest
+cast Moonmist
+settle
+act Pernicious Deed
+num 0
+settle
+zone gy 0 Pernicious Deed; Exalted Angel; Moonmist
+zone gy 1 Stonecoil Serpent
+count 0 Insectile Aberration 1
+count 0 Sol Ring 1
+
+=== Ertha Jo, Frontier Mentor: a loyalty ability is copied and its copy weighs the target by itself
+players 2
+bf 0 Ertha Jo, Frontier Mentor; Vraska, Golgari Queen !l4
+bf 1 Grizzly Bears; Hangarback Walker !p5; Hill Giant
+do
+act Vraska, Golgari Queen#1
+target Grizzly Bears
+settle
+refuse target Hill Giant
+target Hangarback Walker
+settle
+count 1 Hangarback Walker 0
+count 1 Grizzly Bears 0
+
+=== Press the Enemy: a copy of a spell ceases and still weighs what it copied
+players 2
+bf 0 Mountain*5; Island*2
+bf 1 Island*4
+hand 0 Blaze; Twincast
+hand 1 Press the Enemy; Majestic Genesis; Tidings
+lib 1 Forest*9
+do
+cast Blaze
+num 4
+target p1
+cast Twincast > stack:Blaze
+resolve
+n
+pass
+cast Press the Enemy > stack:Blaze~2
+settle
+y
+settle
+size hand 0 0
+life 1 16
+size hand 1 5
+
+=== Blue Sun's Twilight: cast for nothing its X is 0
+players 2
+bf 0 Mountain*5
+bf 1 Grizzly Bears; Hangarback Walker !p2
+hand 0 Mindclaw Shaman
+hand 1 Blue Sun's Twilight
+do
+cast Mindclaw Shaman
+settle
+target p1
+settle
+y
+refuse target Grizzly Bears
+target Hangarback Walker
+settle
+count 0 Hangarback Walker 1
+pt Hangarback Walker 2/2
+
+=== Will of the Temur: a copy has no second mode of its own and the mana value of a copied Serpent is 0
+players 2
+bf 0 Island*8
+bf 1 Stonecoil Serpent !p5; Ovika, Enigma Goliath
+hand 0 Will of the Temur; Twincast
+lib 0 Forest*9
+do
+cast Will of the Temur
+refuse mode 0,1
+mode 0
+target Stonecoil Serpent
+settle
+pt Stonecoil Serpent@0 4/4
+mv Stonecoil Serpent@0 0
+is Stonecoil Serpent@0 Dragon
+
+=== Dyadrine, Synthesis Amalgam: mana spent on a tax counts as well
+players 2
+bf 0 Forest*4; Plains*3
+bf 1 Thalia, Guardian of Thraben; Sphere of Resistance
+hand 0 Dyadrine, Synthesis Amalgam
+do
+cast Dyadrine, Synthesis Amalgam
+num 3
+settle
+on Dyadrine, Synthesis Amalgam +1/+1 6
+mv Dyadrine, Synthesis Amalgam 2
+
+=== Arcane Endeavor: a spell with X is cast for nothing with X 0
+players 2
+bf 0 Island*7; Ovika, Enigma Goliath
+hand 0 Arcane Endeavor; Blaze
+lib 0 Forest*20
+do
+cast Arcane Endeavor
+settle
+opt 1
+y
+target p1
+settle
+life 1 20
+count 0 Phyrexian Goblin 8
+
+=== God-Eternal Kefnet: a copy that is not cast is gone
+players 2
+bf 0 God-Eternal Kefnet; Island*3
+hand 0 Divination
+lib 0 Blaze; Forest*5
+do
+cast Divination
+settle
+cards Blaze
+settle
+zone hand 0 Blaze; Forest
+zone exile -
+
+=== Release to the Wind: a card with two faces may come back from either side
+players 2
+bf 0 Delver of Secrets // Insectile Aberration; Island*3; Forest*2
+hand 0 Release to the Wind; Moonmist
+do
+byhand Forest; Forest
+cast Moonmist
+settle
+cast Release to the Wind > Insectile Aberration
+settle
+cast Delver of Secrets
+settle
+count 0 Delver of Secrets 1
+count 0 Insectile Aberration 0
+taps 0 5
+
+=== Shaun, Father of Synths: a copy of a transformed legend is a copy of that side
+players 2
+bf 0 Shaun, Father of Synths; Grist, Voracious Larva // Grist, the Plague Swarm
+do
+until Att
+attack Grist, Voracious Larva>1
+settle
+target Grist, Voracious Larva
+settle
+y
+settle
+count 0 Grist, Voracious Larva 2
+mv Grist, Voracious Larva~2 1
+
+=== Mizzix, Replica Rider: the copy of a flashed back spell is cast once more for nothing
+players 2
+bf 0 Mizzix, Replica Rider; Ovika, Enigma Goliath; Mountain*9
+gy 0 Solstice Revelations
+lib 0 Shock; Shock; Forest*5
+do
+cast Solstice Revelations
+settle
+y
+settle
+y
+target p1
+settle
+n
+settle
+y
+target p1
+settle
+n
+settle
+life 1 16
+size exile 1
+count 0 Phyrexian Goblin 5
+
+=== Healing Technique: the card returned to a hand is worth what it was in the graveyard
+players 2
+bf 0 Forest*4
+gy 0 Hangarback Walker; Delver of Secrets // Insectile Aberration
+gy 1 Hill Giant
+hand 0 Healing Technique
+do
+cast Healing Technique > gy:Hangarback Walker
+settle
+n
+settle
+life 0 20
+zone hand 0 Hangarback Walker
+
+=== Bring to Light: cast for nothing from another hand it finds only what costs nothing
+players 2
+bf 0 Mountain*5
+hand 0 Mindclaw Shaman
+hand 1 Bring to Light
+lib 0 Grizzly Bears; Hangarback Walker; Blaze; Memnite
+lib 1 Forest*3
+do
+cast Mindclaw Shaman
+settle
+target p1
+settle
+y
+settle
+refuse cards Blaze
+cards Memnite
+settle
+y
+settle
+count 0 Memnite 1
+
+=== Visions of Dominance: a commander that is a copy of a Giant counts as it
+players 2
+commander
+cmd 0 Lazav, the Multifarious
+bf 0 Island*3; Swamp*2; Forest*9
+lib 0 Forest*5
+gy 0 Visions of Dominance; Bonecrusher Giant // Stomp
+do
+byhand Island; Swamp
+cast Lazav, the Multifarious
+settle
+cards -
+settle
+byhand Island; Island; Swamp
+act Lazav, the Multifarious
+target gy:Bonecrusher Giant
+settle
+mv Lazav, the Multifarious 3
+taps 0 5
+cast Visions of Dominance
+target Lazav, the Multifarious
+settle
+pt Lazav, the Multifarious 6/5
+taps 0 12
+
+=== Will of the Temur: a token copy of a transformed Delver has both faces and is worth one
+players 2
+bf 0 Delver of Secrets // Insectile Aberration; Island*6; Forest*2
+hand 0 Will of the Temur; Moonmist
+do
+byhand Forest; Forest
+cast Moonmist
+settle
+cast Will of the Temur
+mode 0
+target Insectile Aberration
+settle
+count 0 Insectile Aberration 2
+mv Insectile Aberration~1 1
+mv Insectile Aberration~2 1
+is Insectile Aberration~2 Dragon
+
+=== Ruinous Intrusion: the back of a card is worth its front
+players 2
+bf 0 Jacob Hauken, Inspector // Hauken's Insight; Island*6; Forest*4; Hill Giant
+hand 0 Ruinous Intrusion; Shock
+lib 0 Forest*9
+do
+act Jacob Hauken, Inspector
+settle
+cards Shock
+y
+settle
+cast Ruinous Intrusion > Hauken's Insight | Hill Giant
+settle
+on Hill Giant +1/+1 2
+
+=== Press the Enemy: a returned Clone is worth what it was
+players 2
+at 2 1 Main1
+bf 0 Island*4; Grizzly Bears
+bf 1 Island*4
+hand 0 Press the Enemy; Divination; Blaze
+hand 1 Clone
+do
+cast Clone
+settle
+cards Grizzly Bears
+settle
+pass
+cast Press the Enemy > Grizzly Bears@1
+settle
+zone hand 1 Clone
+asks Blaze
+y
+target p1
+settle
+ask priority 1
+size hand 0 1
+
+=== Grist, Voracious Larva: the last ability makes small copies of cards with X and two faces
+players 2
+bf 0 Grist, Voracious Larva // Grist, the Plague Swarm; Lurrus of the Dream-Den; Forest*3
+gy 0 Memnite; Hangarback Walker; Delver of Secrets // Insectile Aberration
+lib 0 Forest*30
+lib 1 Forest*30
+do
+cast Memnite
+settle
+y
+settle
+act Grist, the Plague Swarm#0
+settle
+until 3.Main1
+act Grist, the Plague Swarm#0
+settle
+until 5.Main1
+act Grist, the Plague Swarm#0
+settle
+until 7.Main1
+act Grist, the Plague Swarm#2
+settle
+count 0 Hangarback Walker 1
+pt Hangarback Walker 1/1
+count 0 Delver of Secrets 1
+pt Delver of Secrets 1/1
+is Delver of Secrets Green
+is Delver of Secrets Insect
+mv Hangarback Walker 0
+mv Delver of Secrets 1
+
+=== Ovika, Enigma Goliath: a fused spell is worth both halves
+players 2
+bf 0 Ovika, Enigma Goliath; Mountain*3; Plains*2
+bf 1 Mind Stone; Glorious Anthem
+hand 0 Wear // Tear
+do
+cast Wear // Tear
+opt Wear // Tear
+target Mind Stone | Glorious Anthem
+settle
+count 0 Phyrexian Goblin 3
+count 1 Mind Stone 0
+count 1 Glorious Anthem 0
+
+=== Brinelin, the Moon Kraken: a prototype is worth its smaller cost
+players 2
+bf 0 Brinelin, the Moon Kraken; Mountain*3; Steel Seraph
+bf 1 Hill Giant
+hand 0 Blitz Automaton
+do
+cast Blitz Automaton
+settle
+ask priority 0
+stack 0
+mv Blitz Automaton 3
+pt Blitz Automaton 3/2
+mv Steel Seraph 6
+
+=== Vraska, Golgari Queen: a prototype and its copy are worth the smaller cost
+players 2
+bf 0 Vraska, Golgari Queen !l4; Mountain*3; Island*3
+hand 0 Blitz Automaton; Cackling Counterpart
+do
+cast Blitz Automaton
+settle
+cast Cackling Counterpart > Blitz Automaton
+settle
+mv Blitz Automaton~2 3
+pt Blitz Automaton~2 3/2
+act Vraska, Golgari Queen#1
+target Blitz Automaton~2
+settle
+count 0 Blitz Automaton 1
+
+=== Scrap Welder: a sacrificed prototype is worth what it was
+players 2
+bf 0 Scrap Welder; Mountain*3
+gy 0 Palladium Myr; Mind Stone
+hand 0 Blitz Automaton
+do
+cast Blitz Automaton
+settle
+act Scrap Welder
+refuse target gy:Palladium Myr
+target gy:Mind Stone
+settle
+count 0 Mind Stone 1
+zone gy 0 Palladium Myr; Blitz Automaton
+
+=== Release to the Wind: a prototype comes back whole
+players 2
+bf 0 Mountain*3; Island*3
+hand 0 Blitz Automaton; Release to the Wind
+do
+cast Blitz Automaton
+settle
+cast Release to the Wind > Blitz Automaton
+settle
+cast Blitz Automaton
+opt 0
+settle
+pt Blitz Automaton 6/4
+mv Blitz Automaton 7
+taps 0 6
+
+=== Solstice Revelations: a prototype of three may be cast where seven may not
+players 2
+bf 0 Mountain*4
+hand 0 Solstice Revelations
+lib 0 Blitz Automaton; Forest*3
+do
+cast Solstice Revelations
+settle
+y
+settle
+pt Blitz Automaton 3/2
+mv Blitz Automaton 3
+taps 0 3
+
+=== Healing Technique: a prototype counts whole in the graveyard
+players 2
+bf 0 Forest*4
+gy 0 Blitz Automaton
+hand 0 Healing Technique
+do
+cast Healing Technique > gy:Blitz Automaton
+settle
+n
+settle
+life 0 27
+
+=== Ruinous Intrusion: a prototype is worth its smaller cost as it left
+players 2
+bf 0 Mountain*3; Forest*4; Hill Giant
+hand 0 Blitz Automaton; Ruinous Intrusion
+do
+byhand Mountain; Mountain; Mountain
+cast Blitz Automaton
+opt 1
+settle
+cast Ruinous Intrusion > Blitz Automaton | Hill Giant
+settle
+on Hill Giant +1/+1 3
+
+=== Silverquill Lecturer: the copies of a prototype are prototypes
+players 2
+bf 0 Silverquill Lecturer; Mountain*3
+hand 0 Blitz Automaton
+do
+cast Blitz Automaton
+settle
+y
+settle
+count 0 Blitz Automaton 2
+pt Blitz Automaton~1 3/2
+pt Blitz Automaton@1 3/2
+mv Blitz Automaton@1 3
+
+=== Jacob Hauken, Inspector: a spell with X under Hauken's Insight has X 0
+players 2
+bf 0 Jacob Hauken, Inspector // Hauken's Insight; Island*6; Ovika, Enigma Goliath
+hand 0 Blaze
+lib 0 Forest*9
+do
+act Jacob Hauken, Inspector
+settle
+cards Blaze
+y
+settle
+cast Blaze
+target p1
+settle
+life 1 20
+count 0 Phyrexian Goblin 1
+taps 0 6
+
+=== Emergency Powers: cast in the main phase it has its addendum though it is exiled by then
+players 2
+bf 0 Island*6; Plains*3
+hand 0 Emergency Powers
+lib 0 Forest*30
+lib 1 Forest*30
+do
+cast Emergency Powers
+settle
+ask choose-cards 0
+cards Forest
+settle
+count 0 Forest 1
+size hand 0 6
+
+=== Emergency Powers: a copy was not cast, so it has no addendum
+players 2
+bf 0 Island*6; Plains*3
+hand 0 Emergency Powers; Twincast
+lib 0 Forest*30
+lib 1 Forest*30
+do
+cast Emergency Powers
+cast Twincast > stack:Emergency Powers
+resolve
+resolve
+ask priority 0
+stack 1
+size hand 0 7
+settle
+ask choose-cards 0
+cards Forest
+settle
+count 0 Forest 1

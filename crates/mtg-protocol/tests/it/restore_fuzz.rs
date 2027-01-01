@@ -55,12 +55,14 @@ fn differs(live: &Engine, back: &Engine) -> Option<String> {
 
 /// Whether `now` asks how a land enters that `then` offers the same player to play: the play is logged once it is answered.
 fn taken_up_again(now: &Decision, then: &Decision) -> bool {
-    match (&now.kind, &then.kind) {
-        (DecisionKind::ChooseOption(asked), DecisionKind::Priority(offered)) => {
-            now.player == then.player && offered.playable_lands.contains(&asked.source)
-        }
-        _ => false,
-    }
+    let land = match &now.kind {
+        DecisionKind::ChooseOption(asked) => asked.source,
+        DecisionKind::ChooseCards(asked) => asked.source,
+        DecisionKind::YesNo(asked) => asked.source,
+        _ => return false,
+    };
+    matches!(&then.kind, DecisionKind::Priority(offered)
+        if now.player == then.player && offered.playable_lands.contains(&land))
 }
 
 /// The decision without the mana abilities it offers to undo, which a restart forgets.

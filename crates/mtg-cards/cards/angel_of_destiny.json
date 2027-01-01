@@ -19,8 +19,7 @@
               }
             },
             "effects": [
-              { "GainLife": { "amount": "Triggering" } },
-              { "GainLife": { "who": "Triggering", "amount": "Triggering" } }
+              { "GainLife": { "who": { "Union": ["You", "Triggering"] }, "amount": "Triggering" } }
             ]
           }
         },

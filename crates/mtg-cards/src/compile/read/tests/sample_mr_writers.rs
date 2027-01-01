@@ -50,7 +50,7 @@ fn another_sacrifice_does_not_read_as_the_controllers(#[case] json: &str, #[case
 const NADIR_KRAKEN: &str = r#"{"Triggered":{"when":{"Drew":{"who":"You"}},"effects":[{"Pay":{"cost":"{1}","paid":[{"PutCounters":{"on":"This","counter":"+1/+1"}},{"CreateToken":{"token":{"Custom":{"name":"Tentacle","colors":["Blue"],"types":["Creature"],"subtypes":["Tentacle"],"power":1,"toughness":1}}}}]}}]}}"#;
 
 /// "When this creature enters, you may destroy another target creature. If a creature is destroyed this way, you gain life equal to its toughness."
-const NOXIOUS_GEARHULK: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":[{"Type":"Creature"},"Other"]}}],"effects":[{"May":{"effects":[{"Destroy":{"what":{"Target":0}}}]}},{"If":{"condition":"Performed","then":[{"GainLife":{"amount":{"Stat":{"of":{"Target":0},"stat":"Toughness"}}}}]}}]}}"#;
+const NOXIOUS_GEARHULK: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":[{"Type":"Creature"},"Other"]}}],"effects":[{"May":{"effects":[{"Destroy":{"what":{"Target":0}}}]}},{"If":{"condition":{"Compare":{"left":{"Destroyed":[{"Type":"Creature"}]},"op":"Gt","right":0}},"then":[{"GainLife":{"amount":{"Stat":{"of":{"Target":0},"stat":"Toughness"}}}}]}}]}}"#;
 
 #[rstest]
 #[case::the_steps_of_a_payment_joined_by_and(

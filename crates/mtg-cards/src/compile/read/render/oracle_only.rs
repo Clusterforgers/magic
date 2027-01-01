@@ -126,7 +126,6 @@ mod destroy_and;
 mod destroy_targets;
 mod destroy_that;
 mod destroy_two;
-mod destroyed_this_way;
 mod died_each;
 mod discard_play;
 mod discarded_was;
@@ -596,7 +595,6 @@ fn add_middle(ability: &Ability, texts: &mut Vec<String>) {
     pass(texts);
     destroy_and::add(ability, texts);
     pass(texts);
-    destroyed_this_way::add(ability, texts);
     pass(texts);
     also_create::add(ability, texts);
     pass(texts);

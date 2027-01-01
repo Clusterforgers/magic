@@ -1,0 +1,1274 @@
+=== Panharmonicon: two creature tokens, a batch twice, each of them twice, and a token created is no entering
+players 2
+bf 0 Panharmonicon; Cloakwood Swarmkeeper; Woodland Champion; Soul Warden; Mirkwood Bats; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+on Cloakwood Swarmkeeper +1/+1 2
+on Woodland Champion +1/+1 4
+life 0 24
+life 1 18
+
+=== Panharmonicon: a Treasure is an artifact entering for the batch
+players 2
+bf 0 Panharmonicon; Cloakwood Swarmkeeper; Ingenious Artillerist; Mirkwood Bats; Soul Warden; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Strike It Rich
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Strike It Rich
+settle
+on Cloakwood Swarmkeeper +1/+1 2
+life 1 17
+life 0 20
+
+=== Panharmonicon: an enchantment is neither, constellation once
+players 2
+bf 0 Panharmonicon; Setessan Champion; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Glorious Anthem
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Glorious Anthem
+settle
+on Setessan Champion +1/+1 1
+size hand 0 1
+
+=== Panharmonicon: an ability that triggers once each turn still triggers once
+players 2
+bf 0 Panharmonicon; Tocasia's Welcome; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Raise the Alarm; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+size hand 0 2
+cast Grizzly Bears
+settle
+size hand 0 1
+
+=== Panharmonicon: Genesis Chamber makes two for a card and none for a token
+players 2
+bf 0 Panharmonicon; Genesis Chamber; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Grizzly Bears; Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Grizzly Bears
+settle
+count 0 Myr 2
+cast Raise the Alarm
+settle
+count 0 Myr 2
+
+=== Yarok: a face-down creature enters, evolve too
+players 2
+bf 0 Yarok, the Desecrated; Kadena, Slinking Sorcerer; Cloudfin Raptor; Cloakwood Swarmkeeper; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Soul Summons
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Soul Summons
+settle
+size hand 0 2
+on Cloudfin Raptor +1/+1 2
+on Cloakwood Swarmkeeper +1/+1 0
+
+=== Yarok: enters or dies, twice for the one and once for the other
+players 2
+bf 0 Yarok, the Desecrated; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Undercellar Myconid; Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Undercellar Myconid
+settle
+count 0 Saproling 2
+cast Murder > Undercellar Myconid
+settle
+count 0 Saproling 3
+
+=== Teysa: enters or dies, once for the one and twice for the other
+players 2
+bf 0 Teysa Karlov; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Undercellar Myconid; Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Undercellar Myconid
+settle
+count 0 Saproling 1
+cast Murder > Undercellar Myconid
+settle
+count 0 Saproling 3
+
+=== Yarok: a chapter is no entering
+players 2
+bf 0 Yarok, the Desecrated; Setessan Champion; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 History of Benalia
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast History of Benalia
+settle
+count 0 Knight 1
+on Setessan Champion +1/+1 2
+
+=== Yarok: unlocking a door is no entering, the Room is
+players 2
+bf 0 Yarok, the Desecrated; Setessan Champion; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Mirror Room // Fractured Realm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Mirror Room // Fractured Realm
+opt 0
+resolve
+order
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+on Setessan Champion +1/+1 2
+
+=== Elesh Norn of an opponent: a batch, a face-down creature, evolve, constellation: nothing; a token created and an attack do
+players 2
+bf 0 Cloakwood Swarmkeeper; Woodland Champion; Mirkwood Bats; Cloudfin Raptor; Setessan Champion; Kadena, Slinking Sorcerer; Grave Titan; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+bf 1 Elesh Norn, Mother of Machines
+hand 0 Raise the Alarm; Glorious Anthem; Soul Summons
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+cast Glorious Anthem
+settle
+cast Soul Summons
+settle
+on Cloakwood Swarmkeeper +1/+1 0
+on Woodland Champion +1/+1 0
+on Cloudfin Raptor +1/+1 0
+on Setessan Champion +1/+1 0
+size hand 0 0
+life 1 18
+until 1.Att
+attack Grave Titan>1
+settle
+count 0 Zombie 2
+
+=== Starfield Vocalist: an enchantment batch and an artifact batch
+players 2
+bf 0 Starfield Vocalist; Elvish Archivist; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Glorious Anthem; Strike It Rich
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Glorious Anthem
+settle
+size hand 0 2
+cast Strike It Rich
+settle
+on Elvish Archivist +1/+1 2
+
+=== Virtue of Knowledge: The Lost and the Damned, a land from elsewhere twice, a cast once
+players 2
+bf 0 Virtue of Knowledge // Vantress Visions; The Lost and the Damned; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Rampant Growth; Strike It Rich
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Rampant Growth
+settle
+show
+cards Forest
+settle
+count 0 Spawn 2
+
+=== Ancient Greenwarden: land tokens in a batch twice, other tokens once
+players 2
+bf 0 Ancient Greenwarden; Cloakwood Swarmkeeper; Woodland Champion; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 David and Carol Marcus, Creators; Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast David and Carol Marcus, Creators
+settle
+on Cloakwood Swarmkeeper +1/+1 2
+on Woodland Champion +1/+1 2
+cast Raise the Alarm
+settle
+on Cloakwood Swarmkeeper +1/+1 3
+on Woodland Champion +1/+1 4
+
+=== Traveling Chocobo: Bird tokens in a batch twice, Soldiers once
+players 2
+bf 0 Traveling Chocobo; Cloakwood Swarmkeeper; Woodland Champion; Soul Warden; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Battle Screech; Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Battle Screech
+settle
+on Cloakwood Swarmkeeper +1/+1 2
+on Woodland Champion +1/+1 4
+life 0 24
+cast Raise the Alarm
+settle
+on Cloakwood Swarmkeeper +1/+1 3
+on Woodland Champion +1/+1 6
+life 0 26
+
+=== Naban: a Wizard among those of a batch
+players 2
+bf 0 Naban, Dean of Iteration; Cloakwood Swarmkeeper; Soul Warden; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Rally the Ancestors
+gy 0 Fugitive Wizard; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Rally the Ancestors
+num 2
+settle
+life 0 23
+
+=== Naban: no Wizard in the batch, or a Wizard face down
+players 2
+bf 0 Naban, Dean of Iteration; Cloakwood Swarmkeeper; Soul Warden; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Rally the Ancestors
+gy 0 Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Rally the Ancestors
+num 2
+settle
+life 0 21
+
+=== Drivnod: two die at once, a batch twice, each twice, an artifact that is a creature too
+players 2
+bf 0 Drivnod, Carnage Dominus; Vengeful Townsfolk; Simic Slaw; Syr Konrad, the Grim; Scrapheap; Ornithopter*2; Sol Ring; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Pyroclasm; Naturalize
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Pyroclasm
+settle
+on Vengeful Townsfolk +1/+1 2
+on Simic Slaw charge 2
+life 1 16
+life 0 24
+cast Naturalize > Sol Ring
+settle
+life 0 25
+on Simic Slaw charge 2
+
+=== Teysa: tokens that die, leave, or are exiled
+players 2
+bf 0 Teysa Karlov; Nadier's Nightblade; Syr Vondam, Sunstar Exemplar; Dreadhound; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Raise the Alarm; Aggravate; Swords to Plowshares; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+cast Aggravate > p0
+settle
+life 1 12
+life 0 28
+on Syr Vondam, Sunstar Exemplar +1/+1 4
+cast Grizzly Bears
+settle
+cast Swords to Plowshares > Grizzly Bears
+settle
+life 0 31
+on Syr Vondam, Sunstar Exemplar +1/+1 5
+life 1 12
+
+=== Drivnod: an ability given to the creature twice, a spell's delayed one once
+players 2
+bf 0 Drivnod, Carnage Dominus; Hill Giant; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Rabid Attack; A Good Day to Die; Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Rabid Attack > Hill Giant
+settle
+cast A Good Day to Die > Hill Giant
+settle
+cast Lightning Bolt > Hill Giant
+settle
+size hand 0 3
+
+=== Drivnod: a creature dealt damage by Abattoir Ghoul dies
+players 2
+bf 0 Drivnod, Carnage Dominus; Abattoir Ghoul; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+bf 1 Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Abattoir Ghoul>1
+until Blk
+block Grizzly Bears>Abattoir Ghoul
+until 1.Dmg
+settle
+life 0 24
+
+=== Drivnod: undying comes back once
+players 2
+bf 0 Drivnod, Carnage Dominus; Young Wolf; Syr Konrad, the Grim; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > Young Wolf
+settle
+on Young Wolf +1/+1 1
+life 1 17
+
+=== Drivnod: a planeswalker that dies is no creature
+players 2
+bf 0 Drivnod, Carnage Dominus; Massacre Girl, Most Wanted; Chandra, Torch of Defiance !l4; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Hero's Downfall; Hero's Downfall
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Hero's Downfall > Chandra, Torch of Defiance
+settle
+target p1
+settle
+life 1 19
+cast Hero's Downfall > Grizzly Bears
+settle
+target p1
+target p1
+settle
+life 1 17
+
+=== Drivnod: a land and Femeref Enchantress's enchantment creature
+players 2
+bf 0 Drivnod, Carnage Dominus; Femeref Enchantress; Glorious Anthem; Goldenhide Ox; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Naturalize; Naturalize
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Naturalize > Glorious Anthem
+settle
+size hand 0 2
+cast Naturalize > Goldenhide Ox
+settle
+size hand 0 3
+
+=== The Masamune: the bearer's ability on a death twice, another's once
+players 2
+bf 0 Vengeful Townsfolk; The Masamune !a0.0; Syr Konrad, the Grim; Simic Slaw; Raging Goblin*2; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Aggravate
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Aggravate > p0
+settle
+on Vengeful Townsfolk +1/+1 2
+on Simic Slaw charge 1
+life 1 18
+
+=== The Masamune: the bearer dies itself
+players 2
+bf 0 Doomed Traveler; The Masamune !a0.0; Doomed Traveler; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Shock; Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > Doomed Traveler
+settle
+count 0 Spirit 2
+cast Shock > Doomed Traveler
+settle
+count 0 Spirit 3
+
+=== Krang: each draw, the second draw
+players 2
+bf 0 Krang, the All-Powerful; Lorescale Coatl; Lat-Nam Adept; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Divination
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Divination
+settle
+on Lorescale Coatl +1/+1 4
+on Lat-Nam Adept +1/+1 2
+on Krang, the All-Powerful +1/+1 2
+
+=== Krang: an opponent's draws
+players 2
+bf 0 Krang, the All-Powerful; Underworld Dreams; Black Widow, Agile Avenger; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Vision Skeins
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Vision Skeins
+settle
+life 1 16
+on Krang, the All-Powerful +1/+1 4
+on Black Widow, Agile Avenger +1/+1 2
+size hand 0 4
+
+=== Krang: Orcish Bowmasters, a draw twice and entering once
+players 2
+bf 0 Krang, the All-Powerful; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Orcish Bowmasters; Vision Skeins
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Orcish Bowmasters
+settle
+target p1
+settle
+life 1 19
+cast Vision Skeins
+settle
+target p1
+target p1
+target p1
+target p1
+settle
+life 1 15
+on Orc Army +1/+1 5
+
+=== Veyran: magecraft, prowess, heroic and the second spell of a turn
+players 2
+bf 0 Veyran, Voice of Duality; Clever Lumimancer; Monk of the Open Hand; Monastery Swiftspear; Lagonna-Band Trailblazer; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Shock; Giant Growth
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > p1
+settle
+pt Clever Lumimancer 4/5
+pt Veyran, Voice of Duality 4/4
+pt Monastery Swiftspear 3/4
+on Monk of the Open Hand +1/+1 0
+cast Giant Growth > Lagonna-Band Trailblazer
+settle
+pt Clever Lumimancer 8/9
+on Lagonna-Band Trailblazer +1/+1 2
+on Monk of the Open Hand +1/+1 2
+
+=== Veyran: a creature spell is the second, once
+players 2
+bf 0 Veyran, Voice of Duality; Monk of the Open Hand; Clever Lumimancer; Monastery Swiftspear; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Shock; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > p1
+settle
+cast Grizzly Bears
+settle
+on Monk of the Open Hand +1/+1 1
+pt Clever Lumimancer 4/5
+pt Monastery Swiftspear 3/4
+
+=== Veyran: an artifact spell and prowess once
+players 2
+bf 0 Veyran, Voice of Duality; Monastery Swiftspear; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Sol Ring
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Sol Ring
+settle
+pt Monastery Swiftspear 2/3
+pt Veyran, Voice of Duality 2/2
+
+=== Veyran: a copy of an instant, twice for whoever copies
+players 2
+bf 0 Veyran, Voice of Duality; Kalamax, the Stormsire; Clever Lumimancer; Monastery Swiftspear; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Shock; Reverberate
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > p1
+order
+cast Reverberate > stack:Shock
+settle
+n
+settle
+on Kalamax, the Stormsire +1/+1 2
+pt Clever Lumimancer 12/13
+pt Monastery Swiftspear 5/6
+life 1 16
+
+=== Veyran: extort twice for an instant, once for a creature
+players 2
+bf 0 Veyran, Voice of Duality; Syndic of Tithes; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Shock; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > p1
+settle
+y
+settle
+y
+settle
+life 1 16
+life 0 22
+cast Grizzly Bears
+settle
+y
+settle
+life 1 15
+
+=== Veyran: an opponent's spell is not you casting
+players 2
+bf 0 Veyran, Voice of Duality; Mage Hunter; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+bf 1 Mountain
+hand 1 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pass
+cast Shock > p0
+settle
+life 1 19
+
+=== Dr. Beverly Crusher: gain, gain or lose, the first time of a turn
+players 2
+bf 0 Dr. Beverly Crusher; Ajani's Pridemate; Wax-Wane Witness; Cat Collector; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Life Goes On; Sign in Blood
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Life Goes On
+settle
+on Dr. Beverly Crusher +1/+1 2
+on Ajani's Pridemate +1/+1 2
+pt Wax-Wane Witness 4/4
+count 0 Cat 2
+cast Sign in Blood > p0
+settle
+pt Wax-Wane Witness 5/4
+on Ajani's Pridemate +1/+1 2
+
+=== Dr. Beverly Crusher: an ability given by an Aura, a spell's own once
+players 2
+bf 0 Dr. Beverly Crusher; Grizzly Bears; Sunbond !a0.1; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 False Cure; Life Goes On
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast False Cure
+settle
+cast Life Goes On
+settle
+on Grizzly Bears +1/+1 8
+life 0 16
+
+=== Dr. Beverly Crusher: lifelink of two creatures is two gains
+players 2
+bf 0 Dr. Beverly Crusher; Ajani's Pridemate; Child of Night*2; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Child of Night>1; Child of Night>1
+until 1.Dmg
+settle
+on Ajani's Pridemate +1/+1 4
+life 0 24
+
+=== Felix Five-Boots: one or more deal combat damage, renown, an opponent is dealt damage
+players 2
+bf 0 Felix Five-Boots; Professional Face-Breaker; War Elemental; Goblin Glory Chaser; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Goblin Glory Chaser>1; Grizzly Bears>1
+until 1.Dmg
+settle
+count 0 Treasure 2
+on Goblin Glory Chaser +1/+1 1
+on War Elemental +1/+1 6
+
+=== Felix Five-Boots: damage outside combat once, in combat twice
+players 2
+bf 0 Felix Five-Boots; War Elemental; Fungal Shambler; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Soul's Fire
+hand 1 Island*6
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Soul's Fire > Fungal Shambler | p1
+settle
+cards Island
+settle
+size hand 0 1
+size hand 1 5
+on War Elemental +1/+1 6
+until 1.Att
+attack Fungal Shambler>1
+until 1.Dmg
+settle
+cards Island
+settle
+cards Island
+settle
+until 1.Main2
+show
+size hand 0 3
+size hand 1 3
+on War Elemental +1/+1 18
+
+=== Felix Five-Boots: a batch for each player dealt damage
+players 3
+bf 0 Felix Five-Boots; Professional Face-Breaker; Grizzly Bears*2; Hill Giant
+do
+until 1.Att
+attack Grizzly Bears>1; Grizzly Bears>2; Hill Giant>2
+until 1.Main2
+settle
+count 0 Treasure 4
+
+=== Windcrag Siege: an attack with two or more
+players 2
+bf 0 Military Intelligence; Grizzly Bears*2; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Windcrag Siege
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Windcrag Siege
+settle
+opt Mardu
+settle
+until 1.Att
+attack Grizzly Bears>1; Grizzly Bears>1
+settle
+size hand 0 2
+
+=== Delney: a batch of a small creature, twice a turn that has one
+players 2
+bf 0 Delney, Streetwise Lookout; Cloakwood Swarmkeeper; Morbid Opportunist; Woodland Champion; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Raise the Alarm; Aggravate
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+on Cloakwood Swarmkeeper +1/+1 2
+on Woodland Champion +1/+1 4
+cast Aggravate > p0
+settle
+size hand 0 1
+
+=== Delney: she dies with the others
+players 2
+bf 0 Delney, Streetwise Lookout; Zulaport Cutthroat; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Pyroclasm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Pyroclasm
+settle
+life 1 14
+life 0 26
+
+=== Katara: an Ally that dies with others, a batch of another once
+players 2
+bf 0 Katara, the Fearless; Zulaport Cutthroat; Grizzly Bears; Vengeful Townsfolk; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Pyroclasm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Pyroclasm
+settle
+life 1 16
+on Vengeful Townsfolk +1/+1 1
+
+=== Annie Joins Up: her own once, a legend's batch and a legend that dies
+players 2
+bf 0 Vraan, Executioner Thane; Grizzly Bears; Kokusho, the Evening Star; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+bf 1 Colossal Dreadmaw
+hand 0 Annie Joins Up; Shock; Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Annie Joins Up
+settle
+target Colossal Dreadmaw
+stack 1
+settle
+count 1 Colossal Dreadmaw 1
+damaged Colossal Dreadmaw 5
+cast Shock > Grizzly Bears
+settle
+life 1 18
+cast Murder > Kokusho, the Evening Star
+settle
+life 1 8
+life 0 32
+
+=== Harmonic Prodigy: other Wizards and Shamans twice, itself once
+players 2
+bf 0 Harmonic Prodigy; Clever Lumimancer; Monastery Swiftspear; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > p1
+settle
+pt Clever Lumimancer 4/5
+pt Harmonic Prodigy 2/4
+pt Monastery Swiftspear 2/3
+
+=== Roaming Throne: a batch of combat damage of a Human
+players 2
+bf 0 Professional Face-Breaker; Grizzly Bears*2; Cloakwood Swarmkeeper; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Roaming Throne; Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Roaming Throne
+settle
+opt Human
+settle
+until 1.Att
+attack Grizzly Bears>1; Grizzly Bears>1
+until 1.Main2
+settle
+count 0 Treasure 2
+on Cloakwood Swarmkeeper +1/+1 2
+
+=== Twinflame Travelers: an opponent dealt noncombat damage
+players 2
+bf 0 Twinflame Travelers; Wildfire Elemental; Master of Barbs; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Lightning Bolt > p1
+settle
+pt Grizzly Bears 5/2
+
+=== Sanctum of All: the sixth Shrine counts as it enters
+players 2
+bf 0 Sanctum of All; Crescent Island Temple; Go-Shintai of Ancient Wars; Go-Shintai of Lost Wisdom; Go-Shintai of Hidden Cruelty; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Honden of Night's Reach
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Honden of Night's Reach
+settle
+count 0 Monk 2
+
+=== Sanctum of All: five Shrines are too few
+players 2
+bf 0 Sanctum of All; Crescent Island Temple; Go-Shintai of Ancient Wars; Go-Shintai of Lost Wisdom; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Honden of Night's Reach
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Honden of Night's Reach
+settle
+count 0 Monk 1
+
+=== Bifur: the story stays when the artifacts are gone
+players 2
+bf 0 Bifur, Melodic Rider; Sol Ring; Ornithopter; Memnite; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Shatter
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shatter > Sol Ring
+settle
+until 1.Att
+attack Bifur, Melodic Rider>1
+target Grizzly Bears
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 2
+
+=== Clara Oswald and Dr. Crusher: three times
+players 2
+bf 0 Clara Oswald; Dr. Beverly Crusher; Ajani's Pridemate; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Life Goes On
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Life Goes On
+settle
+on Dr. Beverly Crusher +1/+1 3
+on Ajani's Pridemate +1/+1 2
+
+=== Chief of the Wilds: a battle twice, its own once
+players 2
+bf 0 Chief of the Wilds; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Invasion of Zendikar // Awakened Skyclave; Young Wolf; Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Invasion of Zendikar
+settle
+cards Forest; Forest
+settle
+cards Forest; Forest
+settle
+size lib 0 8
+cast Young Wolf
+settle
+on Chief of the Wilds +1/+1 2
+
+=== Jabs: a stolen creature twice, one's own once
+players 2
+bf 0 Jabs, Mistress of Mockery; Cloakwood Swarmkeeper; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+bf 1 Ajani's Pridemate
+hand 0 Entrancing Melody; Life Goes On; Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Entrancing Melody
+num 2
+target Ajani's Pridemate
+settle
+cast Life Goes On
+settle
+on Ajani's Pridemate +1/+1 2
+cast Raise the Alarm
+settle
+on Cloakwood Swarmkeeper +1/+1 1
+
+=== Lwaxana Troi: the chosen creature's batch and its own death
+players 2
+bf 0 Lwaxana Troi, Charming Guest; Doomed Traveler; Cloakwood Swarmkeeper; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Shock; Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Lwaxana Troi, Charming Guest > Doomed Traveler
+settle
+cast Raise the Alarm
+settle
+on Cloakwood Swarmkeeper +1/+1 1
+cast Shock > Doomed Traveler
+settle
+count 0 Spirit 2
+
+=== Hama Pashar: a room twice
+players 2
+bf 0 Hama Pashar, Ruin Seeker; Dungeon Map; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Dungeon Map
+settle
+opt Tomb
+settle
+life 0 18
+life 1 18
+
+=== Dungeon Delver: a commander has it, and without one on the battlefield the room comes once
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Dungeon Delver; Dungeon Map; Dungeon Map; Plains*9
+lib 0 Forest*12
+lib 1 Forest*12
+life 0 20
+do
+act Dungeon Map
+settle
+opt Tomb
+settle
+life 0 19
+life 1 39
+
+=== Dungeon Delver: with the commander on the battlefield twice
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Dungeon Delver; Dungeon Map; Plains*9
+lib 0 Forest*12
+lib 1 Forest*12
+life 0 20
+do
+cast Isamaru, Hound of Konda
+settle
+act Dungeon Map
+settle
+opt Tomb
+settle
+life 0 18
+life 1 38
+
+=== Echoes of Eternity: a colorless permanent's batch twice, and a copy that becomes a token is not created
+players 2
+bf 0 Echoes of Eternity; Mondrak, Glory Dominus; Simic Slaw; Cloakwood Swarmkeeper; Wastes*9; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Desolation Twin; Murder
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Desolation Twin
+settle
+count 0 Eldrazi 4
+count 0 Desolation Twin 2
+on Cloakwood Swarmkeeper +1/+1 3
+cast Murder > Cloakwood Swarmkeeper
+settle
+on Simic Slaw charge 2
+
+=== Fractured Realm: every triggered ability, batch or not, and its other door
+players 2
+bf 0 Soul Warden; Cloakwood Swarmkeeper; Mirkwood Bats; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Mirror Room // Fractured Realm; Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Mirror Room // Fractured Realm
+opt 1
+settle
+cast Raise the Alarm
+settle
+life 0 24
+life 1 16
+on Cloakwood Swarmkeeper +1/+1 2
+unlock Mirror Room
+target Soul Warden
+target Soul Warden
+settle
+count 0 Soul Warden 3
+
+=== Wizard's Staff: a batch of the bearer
+players 2
+bf 0 Cloakwood Swarmkeeper; Wizard's Staff !a0.0; Woodland Champion; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+on Cloakwood Swarmkeeper +1/+1 2
+on Woodland Champion +1/+1 2
+pt Cloakwood Swarmkeeper 5/5
+
+=== Torpor Orb: batches, face down, evolve, tokens; not a Treasure, a creation or an attack
+players 2
+bf 0 Torpor Orb; Cloakwood Swarmkeeper; Mirkwood Bats; Kadena, Slinking Sorcerer; Cloudfin Raptor; Grave Titan; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Raise the Alarm; Soul Summons; Strike It Rich
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+cast Soul Summons
+settle
+on Cloakwood Swarmkeeper +1/+1 0
+on Cloudfin Raptor +1/+1 0
+size hand 0 1
+life 1 18
+cast Strike It Rich
+settle
+on Cloakwood Swarmkeeper +1/+1 1
+life 1 17
+until 1.Att
+attack Grave Titan>1
+settle
+count 0 Zombie 2
+
+=== Torpor Orb: land creature tokens in a batch
+players 2
+bf 0 Torpor Orb; Cloakwood Swarmkeeper; Tireless Provisioner; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 David and Carol Marcus, Creators
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast David and Carol Marcus, Creators
+settle
+on Cloakwood Swarmkeeper +1/+1 0
+count 0 Treasure 0
+count 0 Food 0
+
+=== Doorkeeper Thrull: an artifact batch nothing, an enchantment one
+players 2
+bf 0 Doorkeeper Thrull; Cloakwood Swarmkeeper; Elvish Archivist; Setessan Champion; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Strike It Rich; Glorious Anthem
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Strike It Rich
+settle
+on Cloakwood Swarmkeeper +1/+1 0
+on Elvish Archivist +1/+1 0
+cast Glorious Anthem
+settle
+on Setessan Champion +1/+1 1
+size hand 0 2
+
+=== Strict Proctor: each ability is countered unless paid, a creation is not
+players 2
+bf 0 Soul Warden; Mirkwood Bats; Grave Titan; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+bf 1 Strict Proctor
+hand 0 Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+n
+settle
+y
+settle
+life 0 21
+life 1 18
+until 1.Att
+attack Grave Titan>1
+resolve
+count 0 Zombie 2
+
+=== Hushbringer: batches, tokens that leave by dying, enters or dies; a planeswalker and a sacrifice still do
+players 2
+bf 0 Hushbringer; Vengeful Townsfolk; Simic Slaw; Nadier's Nightblade; Undercellar Myconid; Massacre Girl, Most Wanted; Chandra, Torch of Defiance !l4; Cloakwood Swarmkeeper !p2; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Raise the Alarm; Aggravate; Shock; Hero's Downfall
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+on Cloakwood Swarmkeeper +1/+1 2
+cast Aggravate > p0
+settle
+on Vengeful Townsfolk +1/+1 0
+on Simic Slaw charge 0
+life 1 20
+cast Shock > Undercellar Myconid
+settle
+count 0 Saproling 0
+cast Hero's Downfall > Chandra, Torch of Defiance
+settle
+target p1
+settle
+life 1 19
+
+=== Containment Priest: Dryad Arbor played as a land is exiled, tokens stay
+players 2
+bf 0 Containment Priest; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Dryad Arbor; Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+land Dryad Arbor
+settle
+count 0 Dryad Arbor 0
+size exile 1
+cast Raise the Alarm
+settle
+count 0 Soldier 2
+
+=== Containment Priest: a copy of a creature spell becomes a token
+players 2
+bf 0 Containment Priest; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Grizzly Bears; Double Major
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Grizzly Bears
+cast Double Major > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+
+=== Anointed Procession: a copy of a creature spell is not created
+players 2
+bf 0 Anointed Procession; Mirkwood Bats; Cloakwood Swarmkeeper; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Grizzly Bears; Double Major
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Grizzly Bears
+cast Double Major > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+life 1 20
+on Cloakwood Swarmkeeper +1/+1 1
+
+=== Doubling Season beside Panharmonicon: one batch of four, twice, its counters doubled
+players 2
+bf 0 Doubling Season; Panharmonicon; Cloakwood Swarmkeeper; Woodland Champion; Mirkwood Bats; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+count 0 Soldier 4
+on Cloakwood Swarmkeeper +1/+1 4
+on Woodland Champion +1/+1 16
+life 1 16
+
+=== Mondrak: amassing, two Armies and one of them bigger
+players 2
+bf 0 Mondrak, Glory Dominus; Cloakwood Swarmkeeper; Mirkwood Bats; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Orcish Bowmasters
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Orcish Bowmasters
+settle
+target p1
+settle
+cards Orc Army
+settle
+life 1 17
+on Cloakwood Swarmkeeper +1/+1 1
+
+=== Delney: a batch of discards and a batch of cards milled
+players 2
+bf 0 Delney, Streetwise Lookout; Marauding Mako; Devourer of Memory; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Thrilling Discovery; Forest; Forest
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Thrilling Discovery
+settle
+y
+settle
+on Marauding Mako +1/+1 4
+act Devourer of Memory
+settle
+pt Devourer of Memory 4/3
+
+=== Fractured Realm: a batch of counters put
+players 2
+bf 0 Wickersmith's Tools; Hill Giant; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Mirror Room // Fractured Realm; Virulent Wound
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Mirror Room // Fractured Realm
+opt 1
+settle
+cast Virulent Wound > Hill Giant
+settle
+on Wickersmith's Tools charge 2
+
+=== Splinter: a Ninja and a batch of cards that leave the graveyard
+players 2
+bf 0 Splinter, Radical Rat; Undead Hand Ninja; Tormod's Crypt; Desecrated Tomb; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+gy 0 Grizzly Bears; Hill Giant
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Tormod's Crypt > p0
+settle
+life 1 18
+life 0 22
+count 0 Bat 1
+
+=== Delney: Willow Geist as Remorseful Cleric exiles the graveyard
+players 2
+bf 0 Delney, Streetwise Lookout; Willow Geist; Remorseful Cleric; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+gy 0 Grizzly Bears; Hill Giant
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Remorseful Cleric > p0
+settle
+on Willow Geist +1/+1 2
+
+=== Fractured Realm: Desecrated Tomb as Tormod's Crypt exiles the graveyard
+players 2
+bf 0 Desecrated Tomb; Tormod's Crypt; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Mirror Room // Fractured Realm
+gy 0 Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Mirror Room // Fractured Realm
+opt 1
+settle
+act Tormod's Crypt > p0
+settle
+count 0 Bat 2
+
+=== Strict Proctor: a batch is countered unless paid
+players 2
+bf 0 Cloakwood Swarmkeeper; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+bf 1 Strict Proctor
+hand 0 Raise the Alarm; Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+ask yes-no 0
+n
+settle
+on Cloakwood Swarmkeeper +1/+1 0
+cast Raise the Alarm
+settle
+y
+settle
+on Cloakwood Swarmkeeper +1/+1 1
+
+=== Containment Priest: a manifested card is a creature that was not cast
+players 2
+bf 0 Containment Priest; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Soul Summons
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Soul Summons
+settle
+size exile 1
+size lib 0 11
+
+=== Containment Priest: a creature card manifested
+players 2
+bf 0 Containment Priest; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Soul Summons
+lib 0 Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Soul Summons
+settle
+size exile 1
+
+=== Containment Priest: an enchantment that is a creature by Opalescence
+players 2
+bf 0 Containment Priest; Opalescence; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Replenish
+gy 0 Glorious Anthem
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Replenish
+settle
+size exile 1
+count 0 Glorious Anthem 0
+
+=== Containment Priest: an artifact that is a creature by March of the Machines
+players 2
+bf 0 Containment Priest; March of the Machines; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Tune Up
+gy 0 Mind Stone
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Tune Up > gy:Mind Stone
+settle
+count 0 Mind Stone 0
+
+=== Containment Priest: a God without devotion is no creature as it enters
+players 2
+bf 0 Containment Priest; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*3
+hand 0 Perennation
+gy 0 Erebos, God of the Dead
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Perennation > gy:Erebos, God of the Dead
+settle
+count 0 Erebos, God of the Dead 1

@@ -26,23 +26,9 @@
                 "DealDamage": { "to": { "Bound": "opponent" }, "amount": { "ChosenAs": "number" } }
               },
               {
-                "Choose": {
-                  "who": { "Bound": "opponent" },
-                  "from": {
-                    "Each": [
-                      { "Is": { "Bound": "exiled" } },
-                      { "In": "Exile" },
-                      { "Not": { "Type": "Land" } }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "card"
-                }
-              },
-              {
                 "CastFromZone": {
                   "who": { "Bound": "opponent" },
-                  "what": { "Bound": "card" },
+                  "what": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
                   "free": true
                 }
               },

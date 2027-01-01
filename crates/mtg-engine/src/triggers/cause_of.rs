@@ -30,7 +30,8 @@ pub(crate) struct CausedBy {
 pub(crate) fn cause_of(pre: &GameState, events: &[Event], post: &GameState) -> Option<CausedBy> {
     let cause = cause_of_batch(pre, events, post)?;
     // "They put the same number and kind of counters": the counters of the batch are that player's (CR 122.6).
-    let putter = events.iter().find_map(|event| match event {
+    // Counters put in the course of something else are told apart from it (`counter_putters`).
+    let putter = events.first().and_then(|event| match event {
         Event::R115CountersPutBy { player } => Some(*player),
         _ => None,
     });

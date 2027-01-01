@@ -40,24 +40,18 @@
                         "as": "foe",
                         "effects": [
                           {
-                            "Choose": {
+                            "SacrificeUpTo": {
                               "who": { "Bound": "foe" },
-                              "from": {
-                                "Each": [
-                                  { "ControlledBy": { "Bound": "foe" } },
-                                  { "SharesType": { "Bound": "it" } }
-                                ]
-                              },
-                              "count": { "min": 0, "max": 1 },
-                              "as": "pick"
+                              "filter": [{ "SharesType": { "Departed": { "Bound": "it" } } }],
+                              "count": 1,
+                              "as": "given"
                             }
                           },
-                          { "Bind": { "what": { "Bound": "pick" }, "as": "picks", "adds": true } },
                           {
                             "If": {
                               "condition": {
                                 "Compare": {
-                                  "left": { "CountOf": { "of": { "Bound": "pick" }, "filter": [] } },
+                                  "left": { "Bound": "given~moved" },
                                   "op": "Eq",
                                   "right": 0
                                 }
@@ -74,12 +68,6 @@
                             }
                           }
                         ]
-                      }
-                    },
-                    {
-                      "Sacrifice": {
-                        "who": "Opponents",
-                        "filter": [{ "Is": { "Bound": "picks" } }]
                       }
                     },
                     { "LoseLife": { "who": { "Bound": "decliners" }, "amount": 2 } },

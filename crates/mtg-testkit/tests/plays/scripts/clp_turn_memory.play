@@ -1,0 +1,1158 @@
+=== Anti-Venom: Solemnity, damage prevented, no counters
+players 2
+life 0 20
+bf 0 Anti-Venom, Horrifying Healer; Solemnity; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Anti-Venom, Horrifying Healer
+settle
+damaged Anti-Venom, Horrifying Healer 0
+pt Anti-Venom, Horrifying Healer 5/5
+
+=== Gatta and Luzzu: Solemnity, damage prevented, no counters
+players 2
+life 0 20
+bf 0 Grizzly Bears; Plains*3; Solemnity; Mountain
+hand 0 Gatta and Luzzu; Lightning Bolt
+do
+cast Gatta and Luzzu
+settle
+target Grizzly Bears
+settle
+cast Lightning Bolt > Grizzly Bears
+settle
+damaged Grizzly Bears 0
+pt Grizzly Bears 2/2
+
+=== Ironscale Hydra: Solemnity, combat damage prevented, no counter
+players 2
+bf 0 Craw Wurm; Solemnity
+bf 1 Ironscale Hydra
+do
+until 1.Att
+attack Craw Wurm>1
+until 1.Blk
+block Ironscale Hydra>Craw Wurm
+until 1.EndC
+count 1 Ironscale Hydra 1
+damaged Ironscale Hydra 0
+pt Ironscale Hydra 5/5
+zone gy 0 Craw Wurm
+
+=== Jared Carthalion: Solemnity, prevented while the monarch, no counters
+players 2
+life 0 20
+bf 0 Jared Carthalion, True Heir; Island*4; Solemnity; Mountain
+hand 0 Azure Fleet Admiral; Lightning Bolt
+do
+cast Azure Fleet Admiral
+settle
+cast Lightning Bolt > Jared Carthalion, True Heir
+settle
+damaged Jared Carthalion, True Heir 0
+pt Jared Carthalion, True Heir 3/3
+
+=== Nine Lives: Solemnity, damage prevented, no counter
+players 2
+life 0 20
+bf 0 Nine Lives; Solemnity
+bf 1 Mountain*2
+hand 1 Lightning Bolt*2
+at 2 1 Main1
+do
+cast Lightning Bolt > p0
+settle
+cast Lightning Bolt > p0
+settle
+life 0 20
+on Nine Lives incarnation 0
+count 0 Nine Lives 1
+
+=== Brace for Impact: Solemnity, damage prevented, no counters
+players 2
+life 0 20
+bf 0 Watchwolf; Plains*5; Solemnity; Mountain
+hand 0 Brace for Impact; Lightning Bolt
+do
+cast Brace for Impact > Watchwolf
+settle
+cast Lightning Bolt > Watchwolf
+settle
+damaged Watchwolf 0
+pt Watchwolf 3/3
+
+=== Stormwild Capridor: Solemnity, damage prevented, no counters
+players 2
+life 0 20
+bf 0 Stormwild Capridor; Solemnity; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Stormwild Capridor
+settle
+count 0 Stormwild Capridor 1
+damaged Stormwild Capridor 0
+pt Stormwild Capridor 1/3
+
+=== Temper: Solemnity, two of three prevented, no counters
+players 2
+life 0 20
+bf 0 Giant Spider; Plains*4; Solemnity; Mountain
+hand 0 Temper; Lightning Bolt
+do
+cast Temper
+num 2
+target Giant Spider
+settle
+cast Lightning Bolt > Giant Spider
+settle
+damaged Giant Spider 1
+pt Giant Spider 2/4
+
+=== Test of Faith: Solemnity, damage prevented, no counters
+players 2
+life 0 20
+bf 0 Grizzly Bears; Plains*2; Solemnity; Mountain
+hand 0 Test of Faith; Lightning Bolt
+do
+cast Test of Faith > Grizzly Bears
+settle
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+damaged Grizzly Bears 0
+pt Grizzly Bears 2/2
+
+=== Lichenthrope: Solemnity, damage replaced, no counters
+players 2
+life 0 20
+bf 0 Lichenthrope; Solemnity; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Lichenthrope
+settle
+damaged Lichenthrope 0
+pt Lichenthrope 5/5
+
+=== Szadek: Solemnity, no damage, no counters, the mill stays
+players 2
+life 1 20
+bf 0 Szadek, Lord of Secrets; Solemnity
+lib 1 Forest*9
+do
+until 1.Att
+attack Szadek, Lord of Secrets>1
+until 1.EndC
+life 1 20
+pt Szadek, Lord of Secrets 5/5
+size gy 1 5
+
+=== Hidden Stockpile: a stolen creature that left counts for its thief
+players 2
+bf 0 Mountain*3; Carrion Feeder; Hidden Stockpile
+bf 1 Grizzly Bears
+hand 0 Act of Treason; -
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+until 1.End
+settle
+count 0 Servo 1
+
+=== Hidden Stockpile: an own creature that died under an opponent does not count
+players 2
+bf 0 Hill Giant; Swamp*3; Hidden Stockpile
+bf 1 Mind Control !a0.0
+hand 0 Murder; -
+lib 0 Forest*9
+lib 1 Forest*9
+do
+count 1 Hill Giant 1
+cast Murder > Hill Giant
+settle
+zone gy 1 Mind Control
+until 1.End
+settle
+count 0 Servo 0
+
+=== Renegade Rallier: a stolen creature that left counts for its thief
+players 2
+bf 0 Mountain*3; Carrion Feeder; Plains; Forest*2
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Renegade Rallier
+lib 0 Forest*9
+lib 1 Forest*9
+gy 0 Elvish Mystic
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Renegade Rallier
+settle
+target Elvish Mystic
+settle
+count 0 Elvish Mystic 1
+
+=== Renegade Rallier: an own creature that died under an opponent does not count
+players 2
+bf 0 Hill Giant; Swamp*3; Plains; Forest*2
+bf 1 Mind Control !a0.0
+hand 0 Murder; Renegade Rallier
+lib 0 Forest*9
+lib 1 Forest*9
+gy 0 Elvish Mystic
+do
+count 1 Hill Giant 1
+cast Murder > Hill Giant
+settle
+zone gy 1 Mind Control
+cast Renegade Rallier
+settle
+ask priority 0
+count 0 Elvish Mystic 0
+
+=== Narnam Renegade: a stolen creature that left counts for its thief
+players 2
+bf 0 Mountain*3; Carrion Feeder; Forest
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Narnam Renegade
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Narnam Renegade
+settle
+pt Narnam Renegade 2/3
+
+=== Narnam Renegade: an own creature that died under an opponent does not count
+players 2
+bf 0 Hill Giant; Swamp*3; Forest
+bf 1 Mind Control !a0.0
+hand 0 Murder; Narnam Renegade
+lib 0 Forest*9
+lib 1 Forest*9
+do
+count 1 Hill Giant 1
+cast Murder > Hill Giant
+settle
+zone gy 1 Mind Control
+cast Narnam Renegade
+settle
+pt Narnam Renegade 1/2
+
+=== Body Count: a stolen creature that left counts for its thief
+players 2
+bf 0 Mountain*3; Carrion Feeder; Swamp*3
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Body Count
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast Body Count
+settle
+size hand 0 1
+
+=== Body Count: an own creature that died under an opponent does not count
+players 2
+bf 0 Hill Giant; Swamp*3; Swamp*3
+bf 1 Mind Control !a0.0
+hand 0 Murder; Body Count
+lib 0 Forest*9
+lib 1 Forest*9
+do
+count 1 Hill Giant 1
+cast Murder > Hill Giant
+settle
+zone gy 1 Mind Control
+cast Body Count
+settle
+size hand 0 0
+
+=== Faramir: a stolen creature that left counts for its thief
+players 2
+bf 0 Mountain*3; Carrion Feeder; Faramir, Field Commander
+bf 1 Grizzly Bears
+hand 0 Act of Treason; -
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+until 1.End
+settle
+size hand 0 1
+
+=== Faramir: an own creature that died under an opponent does not count
+players 2
+bf 0 Hill Giant; Swamp*3; Faramir, Field Commander
+bf 1 Mind Control !a0.0
+hand 0 Murder; -
+lib 0 Forest*9
+lib 1 Forest*9
+do
+count 1 Hill Giant 1
+cast Murder > Hill Giant
+settle
+zone gy 1 Mind Control
+until 1.End
+settle
+size hand 0 0
+
+=== Gorma: a stolen creature that left counts for its thief
+players 2
+bf 0 Mountain*3; Carrion Feeder; Gorma, the Gullet; Forest
+bf 1 Grizzly Bears
+hand 0 Act of Treason; Elvish Mystic
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+pt Gorma, the Gullet 2/2
+cast Elvish Mystic
+settle
+pt Elvish Mystic 2/2
+
+=== Gorma: an own creature that died under an opponent does not count
+players 2
+bf 0 Hill Giant; Swamp*3; Gorma, the Gullet; Forest
+bf 1 Mind Control !a0.0
+hand 0 Murder; Elvish Mystic
+lib 0 Forest*9
+lib 1 Forest*9
+do
+count 1 Hill Giant 1
+cast Murder > Hill Giant
+settle
+zone gy 1 Mind Control
+pt Gorma, the Gullet 1/1
+cast Elvish Mystic
+settle
+pt Elvish Mystic 1/1
+
+=== Priest of the Crossing: a stolen creature that left counts for its thief
+players 2
+bf 0 Mountain*3; Carrion Feeder; Priest of the Crossing
+bf 1 Grizzly Bears
+hand 0 Act of Treason; -
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+until 1.End
+settle
+pt Priest of the Crossing 4/4
+pt Carrion Feeder 3/3
+
+=== Priest of the Crossing: an own creature that died under an opponent does not count
+players 2
+bf 0 Hill Giant; Swamp*3; Priest of the Crossing
+bf 1 Mind Control !a0.0
+hand 0 Murder; -
+lib 0 Forest*9
+lib 1 Forest*9
+do
+count 1 Hill Giant 1
+cast Murder > Hill Giant
+settle
+zone gy 1 Mind Control
+until 1.End
+settle
+pt Priest of the Crossing 3/3
+
+=== That's Rough Buddy: a stolen creature that left counts for its thief
+players 2
+bf 0 Mountain*3; Carrion Feeder; Plains*2; Giant Spider
+bf 1 Grizzly Bears
+hand 0 Act of Treason; That's Rough Buddy
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Act of Treason > Grizzly Bears
+settle
+act Carrion Feeder
+cards Grizzly Bears
+settle
+cast That's Rough Buddy > Giant Spider
+settle
+pt Giant Spider 4/6
+size hand 0 1
+
+=== That's Rough Buddy: an own creature that died under an opponent does not count
+players 2
+bf 0 Hill Giant; Swamp*3; Plains*2; Giant Spider
+bf 1 Mind Control !a0.0
+hand 0 Murder; That's Rough Buddy
+lib 0 Forest*9
+lib 1 Forest*9
+do
+count 1 Hill Giant 1
+cast Murder > Hill Giant
+settle
+zone gy 1 Mind Control
+cast That's Rough Buddy > Giant Spider
+settle
+pt Giant Spider 3/5
+size hand 0 1
+
+=== Briarbridge Patrol: three stolen Clues its controller sacrificed
+players 2
+bf 0 Briarbridge Patrol; Forest*6; Confiscate !a1.0; Confiscate !a1.1; Confiscate !a1.2
+bf 1 Rope*3
+hand 0 Serra Angel
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Rope~1
+settle
+act Rope~1
+settle
+act Rope~1
+settle
+size gy 1 3
+until 1.End
+settle
+y
+settle
+count 0 Serra Angel 1
+
+=== Briarbridge Patrol: own Clues an opponent sacrificed do not count
+players 2
+bf 0 Briarbridge Patrol; Rope*3
+bf 1 Forest*6; Confiscate !a0.1; Confiscate !a0.2; Confiscate !a0.3
+hand 0 Serra Angel
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pass
+act Rope~1
+settle
+pass
+act Rope~1
+settle
+pass
+act Rope~1
+settle
+size gy 0 3
+until 1.End
+settle
+ask priority
+count 0 Serra Angel 0
+
+=== Korvold: a stolen permanent its controller sacrificed counts
+players 2
+life 1 20
+bf 0 Carrion Feeder; Mind Control !a1.0; Swamp*2; Mountain*2; Forest*2
+bf 1 Ornithopter
+hand 0 Korvold, Gleeful Glutton
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Carrion Feeder
+cards Ornithopter
+settle
+zone gy 1 Ornithopter
+cast Korvold, Gleeful Glutton
+settle
+taps 0 6
+count 0 Korvold, Gleeful Glutton 1
+
+=== Korvold: an own permanent an opponent sacrificed does not count
+players 2
+life 1 20
+bf 0 Ornithopter; Swamp*2; Mountain*2; Forest*2
+bf 1 Carrion Feeder; Mind Control !a0.0
+hand 0 Korvold, Gleeful Glutton
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pass
+act Carrion Feeder
+cards Ornithopter
+settle
+zone gy 0 Ornithopter
+turn 1 0
+cannot cast Korvold, Gleeful Glutton
+
+=== Count Nefaria: a stolen permanent its controller sacrificed counts
+players 2
+life 1 20
+bf 0 Carrion Feeder; Mind Control !a1.0; Swamp*4
+bf 1 Ornithopter
+hand 0 Count Nefaria
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Carrion Feeder
+cards Ornithopter
+settle
+zone gy 1 Ornithopter
+cast Count Nefaria
+settle
+taps 0 4
+count 0 Count Nefaria 1
+
+=== Count Nefaria: an own permanent an opponent sacrificed does not count
+players 2
+life 1 20
+bf 0 Ornithopter; Swamp*4
+bf 1 Carrion Feeder; Mind Control !a0.0
+hand 0 Count Nefaria
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pass
+act Carrion Feeder
+cards Ornithopter
+settle
+zone gy 0 Ornithopter
+turn 1 0
+cannot cast Count Nefaria
+
+=== Sawblade Skinripper: a stolen permanent its controller sacrificed counts
+players 2
+life 1 20
+bf 0 Carrion Feeder; Mind Control !a1.0; Sawblade Skinripper
+bf 1 Ornithopter
+hand 0 -
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Carrion Feeder
+cards Ornithopter
+settle
+zone gy 1 Ornithopter
+until 1.End
+settle
+target p1
+settle
+life 1 19
+
+=== Sawblade Skinripper: an own permanent an opponent sacrificed does not count
+players 2
+life 1 20
+bf 0 Ornithopter; Sawblade Skinripper
+bf 1 Carrion Feeder; Mind Control !a0.0
+hand 0 -
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pass
+act Carrion Feeder
+cards Ornithopter
+settle
+zone gy 0 Ornithopter
+turn 1 0
+until 1.End
+settle
+life 1 20
+
+=== Pyre-Sledge Arsonist: a stolen permanent its controller sacrificed counts
+players 2
+life 1 20
+bf 0 Carrion Feeder; Mind Control !a1.0; Pyre-Sledge Arsonist; Mountain
+bf 1 Ornithopter
+hand 0 -
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Carrion Feeder
+cards Ornithopter
+settle
+zone gy 1 Ornithopter
+act Pyre-Sledge Arsonist > p1
+settle
+life 1 19
+
+=== Pyre-Sledge Arsonist: an own permanent an opponent sacrificed does not count
+players 2
+life 1 20
+bf 0 Ornithopter; Pyre-Sledge Arsonist; Mountain
+bf 1 Carrion Feeder; Mind Control !a0.0
+hand 0 -
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pass
+act Carrion Feeder
+cards Ornithopter
+settle
+zone gy 0 Ornithopter
+turn 1 0
+act Pyre-Sledge Arsonist > p1
+settle
+life 1 20
+
+=== Sawblade Skinripper: two stolen creatures sacrificed to itself
+players 2
+life 1 20
+bf 0 Sawblade Skinripper; Swamp*4; Mind Control !a1.0; Mind Control !a1.1
+bf 1 Hill Giant; Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Sawblade Skinripper
+cards Hill Giant
+settle
+act Sawblade Skinripper
+cards Grizzly Bears
+settle
+pt Sawblade Skinripper 5/4
+until 1.End
+settle
+target p1
+settle
+life 1 18
+
+=== Eowyn: one that entered and was taken since counts
+players 2
+life 1 20
+bf 0 Éowyn, Shieldmaiden; Plains
+bf 1 Island*4
+hand 0 Elite Vanguard
+hand 1 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Elite Vanguard
+settle
+pass
+cast Ray of Command > Elite Vanguard
+settle
+count 1 Elite Vanguard 1
+until 1.Begin
+settle
+count 0 Human Knight 2
+
+=== Eowyn: one that entered under an opponent and was borrowed does not count
+players 2
+life 1 20
+bf 0 Mountain*3; Éowyn, Shieldmaiden
+bf 1 Vedalken Orrery; Plains; Mountain; Forest
+hand 0 Act of Treason
+hand 1 Elite Vanguard
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pass
+cast Elite Vanguard
+settle
+cast Act of Treason > Elite Vanguard
+settle
+count 0 Elite Vanguard 1
+until 1.Begin
+settle
+count 0 Human Knight 0
+
+=== Hobgoblin Bandit Lord: one that entered and was taken since counts
+players 2
+life 1 20
+bf 0 Hobgoblin Bandit Lord; Mountain*2
+bf 1 Island*4
+hand 0 Raging Goblin
+hand 1 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Raging Goblin
+settle
+pass
+cast Ray of Command > Raging Goblin
+settle
+count 1 Raging Goblin 1
+act Hobgoblin Bandit Lord > p1
+settle
+life 1 19
+
+=== Hobgoblin Bandit Lord: one that entered under an opponent and was borrowed does not count
+players 2
+life 1 20
+bf 0 Mountain*3; Hobgoblin Bandit Lord; Mountain
+bf 1 Vedalken Orrery; Plains; Mountain; Forest
+hand 0 Act of Treason
+hand 1 Raging Goblin
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pass
+cast Raging Goblin
+settle
+cast Act of Treason > Raging Goblin
+settle
+count 0 Raging Goblin 1
+act Hobgoblin Bandit Lord > p1
+settle
+life 1 20
+
+=== Park Heights Pegasus: a Drake given away after it entered counts, the creature got does not
+players 2
+life 0 20
+life 1 20
+bf 0 Park Heights Pegasus; Island*2; Forest
+bf 1 Hill Giant
+hand 0 Gilded Drake; Elvish Mystic
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Gilded Drake
+settle
+target Hill Giant
+settle
+count 1 Gilded Drake 1
+cast Elvish Mystic
+settle
+until 1.Att
+attack Park Heights Pegasus>1
+until 1.EndC
+life 1 18
+size hand 0 1
+
+=== Park Heights Pegasus: a Drake alone is one creature
+players 2
+bf 0 Park Heights Pegasus; Island*2
+bf 1 Hill Giant
+hand 0 Gilded Drake
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Gilded Drake
+settle
+target Hill Giant
+settle
+count 1 Gilded Drake 1
+until 1.Att
+attack Park Heights Pegasus>1
+until 1.EndC
+size hand 0 0
+
+=== Park Heights Pegasus: one that entered under an opponent and was borrowed does not count
+players 2
+life 1 20
+bf 0 Mountain*3; Park Heights Pegasus; Forest
+bf 1 Vedalken Orrery; Plains; Mountain; Forest
+hand 0 Act of Treason; Elvish Mystic
+hand 1 Raging Goblin
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Elvish Mystic
+settle
+pass
+cast Raging Goblin
+settle
+cast Act of Treason > Raging Goblin
+settle
+count 0 Raging Goblin 1
+until 1.Att
+attack Park Heights Pegasus>1
+until 1.EndC
+life 1 18
+size hand 0 0
+
+=== Tuinvale Guide: a Drake given away after it entered counts, the creature got does not
+players 2
+life 0 20
+life 1 20
+bf 0 Tuinvale Guide; Island*2; Forest
+bf 1 Hill Giant
+hand 0 Gilded Drake; Elvish Mystic
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Gilded Drake
+settle
+target Hill Giant
+settle
+count 1 Gilded Drake 1
+pt Tuinvale Guide 2/3
+isnt Tuinvale Guide Lifelink
+cast Elvish Mystic
+settle
+pt Tuinvale Guide 3/3
+is Tuinvale Guide Lifelink
+
+=== Tuinvale Guide: one that entered under an opponent and was borrowed does not count
+players 2
+life 1 20
+bf 0 Mountain*3; Tuinvale Guide; Forest
+bf 1 Vedalken Orrery; Plains; Mountain; Forest
+hand 0 Act of Treason; Elvish Mystic
+hand 1 Raging Goblin
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Elvish Mystic
+settle
+pass
+cast Raging Goblin
+settle
+cast Act of Treason > Raging Goblin
+settle
+count 0 Raging Goblin 1
+pt Tuinvale Guide 2/3
+isnt Tuinvale Guide Lifelink
+
+=== Armory Mice: a Drake given away after it entered counts, the creature got does not
+players 2
+life 0 20
+life 1 20
+bf 0 Armory Mice; Island*2; Forest
+bf 1 Hill Giant
+hand 0 Gilded Drake; Elvish Mystic
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Gilded Drake
+settle
+target Hill Giant
+settle
+count 1 Gilded Drake 1
+pt Armory Mice 3/1
+cast Elvish Mystic
+settle
+pt Armory Mice 3/3
+
+=== Armory Mice: one that entered under an opponent and was borrowed does not count
+players 2
+life 1 20
+bf 0 Mountain*3; Armory Mice; Forest
+bf 1 Vedalken Orrery; Plains; Mountain; Forest
+hand 0 Act of Treason; Elvish Mystic
+hand 1 Raging Goblin
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Elvish Mystic
+settle
+pass
+cast Raging Goblin
+settle
+cast Act of Treason > Raging Goblin
+settle
+count 0 Raging Goblin 1
+pt Armory Mice 3/1
+
+=== Whiplash Trap: an opponent's Drake given away after it entered counts
+players 2
+at 2 1 Main1
+bf 0 Island; Hill Giant
+bf 1 Island*2; Forest
+hand 0 Whiplash Trap
+hand 1 Gilded Drake; Elvish Mystic
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Gilded Drake
+settle
+target Hill Giant
+settle
+count 0 Gilded Drake 1
+pass
+cannot cast Whiplash Trap
+pass
+until 2.Main2
+cast Elvish Mystic
+settle
+pass
+cast Whiplash Trap
+target Gilded Drake; Hill Giant
+settle
+zone hand 0 Hill Giant
+zone hand 1 Gilded Drake
+
+=== Whiplash Trap: a creature the opponent borrowed did not enter under them
+players 2
+at 2 1 Main1
+bf 0 Island; Vedalken Orrery; Forest
+bf 1 Mountain*3; Forest
+hand 0 Whiplash Trap; Elvish Mystic
+hand 1 Act of Treason; Llanowar Elves
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Llanowar Elves
+settle
+pass
+cast Elvish Mystic
+settle
+cast Act of Treason > Elvish Mystic
+settle
+count 1 Elvish Mystic 1
+count 1 Llanowar Elves 1
+pass
+ask priority 0
+cannot cast Whiplash Trap
+
+=== Baloth Cage Trap: an opponent's artifact taken since it entered counts
+players 2
+at 2 1 Main1
+bf 0 Island*4; Forest*2
+hand 0 Baloth Cage Trap; Ray of Command
+hand 1 Ornithopter
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Ornithopter
+settle
+pass
+byhand Island; Island; Island; Island
+cast Ray of Command > Ornithopter
+settle
+count 0 Ornithopter 1
+pass
+cast Baloth Cage Trap
+settle
+count 0 Beast 1
+
+=== Baloth Cage Trap: an artifact the opponent borrowed did not enter under them
+players 2
+at 2 1 Main1
+bf 0 Vedalken Orrery; Forest*2
+bf 1 Mountain*3
+hand 0 Baloth Cage Trap; Ornithopter
+hand 1 Act of Treason
+lib 0 Forest*9
+lib 1 Forest*9
+do
+pass
+cast Ornithopter
+settle
+cast Act of Treason > Ornithopter
+settle
+count 1 Ornithopter 1
+pass
+ask priority 0
+cannot cast Baloth Cage Trap
+
+=== Goblin Rock Sled: attacking for a borrower does not hold it back for its owner
+players 2
+bf 0 Mountain*3
+bf 1 Goblin Rock Sled; Mountain
+hand 0 Act of Treason
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Act of Treason > Goblin Rock Sled
+settle
+until 1.Att
+attack Goblin Rock Sled>1
+settle
+tapped Goblin Rock Sled
+until 2.Main1
+count 1 Goblin Rock Sled 1
+untapped Goblin Rock Sled
+
+=== Goblin Rock Sled: attacking for its owner does not hold it back for who takes it
+players 2
+at 1 1 Main1
+bf 0 Mountain; Island*5
+bf 1 Goblin Rock Sled
+hand 0 Mind Control
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 1.Att
+attack Goblin Rock Sled>0
+until 2.Main1
+cast Mind Control > Goblin Rock Sled
+settle
+count 0 Goblin Rock Sled 1
+tapped Goblin Rock Sled
+until 4.Main1
+untapped Goblin Rock Sled
+
+=== Goblin Rock Sled: it attacked in its owner's last turn and for a borrower since
+players 2
+at 1 1 Main1
+bf 0 Mountain*3
+bf 1 Goblin Rock Sled; Mountain
+hand 0 Act of Treason
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 1.Att
+attack Goblin Rock Sled>0
+until 2.Main1
+cast Act of Treason > Goblin Rock Sled
+settle
+until 2.Att
+attack Goblin Rock Sled>1
+until 3.Main1
+count 1 Goblin Rock Sled 1
+tapped Goblin Rock Sled
+until 5.Main1
+untapped Goblin Rock Sled
+
+=== The Akroan War: both read their power before the lifelink
+players 2
+at 1 0 Upkeep
+life 0 20
+bf 0 Cursed Courtier !t; Serra Avatar !t; The Akroan War !klore=2
+bf 1 Hill Giant !t; Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 1.Main1
+settle
+life 0 23
+count 0 Cursed Courtier 0
+count 0 Serra Avatar 1
+damaged Serra Avatar 20
+count 1 Hill Giant 0
+damaged Grizzly Bears 0
+count 0 The Akroan War 0
+
+=== Signature Slam: both read their power before the lifelink
+players 2
+life 0 20
+bf 0 Cursed Courtier !p1; Serra Avatar !p1; Forest*3
+bf 1 Darksteel Myr
+hand 0 Signature Slam
+do
+cast Signature Slam > Serra Avatar | Darksteel Myr
+settle
+life 0 24
+damaged Darksteel Myr 26
+
+=== Moonlight Hunt: both read their power before the lifelink
+players 2
+life 0 20
+bf 0 Cursed Courtier; Serra Avatar; Forest*2; Maskwood Nexus
+bf 1 Darksteel Myr
+hand 0 Moonlight Hunt
+do
+cast Moonlight Hunt > Darksteel Myr
+settle
+life 0 23
+damaged Darksteel Myr 23
+
+=== Alpha Brawl: those who hit back read their power before the lifelink
+players 2
+life 1 20
+bf 0 Mountain*8
+bf 1 Cursed Courtier; Serra Avatar; Darksteel Myr
+hand 0 Alpha Brawl
+do
+cast Alpha Brawl > Darksteel Myr
+settle
+life 1 23
+damaged Darksteel Myr 23
+count 1 Cursed Courtier 1
+
+=== Alpha Brawl: they hit back after the lifelink of the first and though lethally hit
+players 2
+life 1 20
+bf 0 Mountain*8
+bf 1 Cursed Courtier; Serra Avatar; Shielded by Faith !a1.0; Grizzly Bears
+hand 0 Alpha Brawl
+do
+cast Alpha Brawl > Cursed Courtier
+settle
+life 1 26
+damaged Serra Avatar 3
+count 1 Grizzly Bears 0
+damaged Cursed Courtier 28
+
+
+=== Allies at Last: both read their power before the lifelink
+players 2
+life 0 20
+bf 0 Cursed Courtier; Serra Avatar; Forest*3
+bf 1 Darksteel Myr
+hand 0 Allies at Last
+do
+cast Allies at Last > Cursed Courtier; Serra Avatar | Darksteel Myr
+settle
+life 0 23
+damaged Darksteel Myr 23
+
+=== Band Together: both read their power before the lifelink
+players 2
+life 0 20
+bf 0 Cursed Courtier; Serra Avatar; Forest*3
+bf 1 Darksteel Myr
+hand 0 Band Together
+do
+cast Band Together > Cursed Courtier; Serra Avatar | Darksteel Myr
+settle
+life 0 23
+damaged Darksteel Myr 23
+
+=== Coordinated Clobbering: both read their power before the lifelink
+players 2
+life 0 20
+bf 0 Cursed Courtier; Serra Avatar; Forest*1
+bf 1 Darksteel Myr
+hand 0 Coordinated Clobbering
+do
+cast Coordinated Clobbering > Cursed Courtier; Serra Avatar | Darksteel Myr
+settle
+life 0 23
+damaged Darksteel Myr 23
+
+=== Tandem Takedown: both read their power before the lifelink
+players 2
+life 0 20
+bf 0 Cursed Courtier; Serra Avatar; Forest*3
+bf 1 Darksteel Myr
+hand 0 Tandem Takedown
+do
+cast Tandem Takedown > Cursed Courtier; Serra Avatar | Darksteel Myr
+settle
+life 0 24
+damaged Darksteel Myr 25
+
+=== Terrific Team-Up: both read their power before the lifelink
+players 2
+life 0 20
+bf 0 Cursed Courtier; Serra Avatar; Forest*2
+bf 1 Darksteel Myr
+hand 0 Terrific Team-Up
+do
+cast Terrific Team-Up > Cursed Courtier; Serra Avatar | Darksteel Myr
+settle
+life 0 24
+damaged Darksteel Myr 25
+
+=== Polukranos: those who hit back read their power before the lifelink, a dying one too
+players 2
+life 1 20
+bf 0 Polukranos, World Eater; Shielded by Faith !a0.0; Forest*7
+bf 1 Cursed Courtier; Serra Avatar; Grizzly Bears !d1
+do
+act Polukranos, World Eater
+num 3
+settle
+target Cursed Courtier; Serra Avatar; Grizzly Bears
+divide Cursed Courtier=1; Serra Avatar=1; Grizzly Bears=1
+settle
+life 1 23
+count 1 Grizzly Bears 0
+damaged Serra Avatar 1
+on Polukranos, World Eater +1/+1 3
+damaged Polukranos, World Eater 25

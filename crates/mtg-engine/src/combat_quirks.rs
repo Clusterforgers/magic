@@ -326,7 +326,8 @@ pub(crate) fn ignores_protection(
     controller: PlayerId,
 ) -> bool {
     let shroud = matches!(keyword, Keyword::Shroud);
-    if !shroud && !matches!(keyword, Keyword::Hexproof) {
+    // Hexproof from a quality is a kind of hexproof (CR 702.11f).
+    if !shroud && !matches!(keyword, Keyword::Hexproof | Keyword::HexproofFrom(_)) {
         return false;
     }
     state.rules().quirks.ignored.iter().any(|rule| {

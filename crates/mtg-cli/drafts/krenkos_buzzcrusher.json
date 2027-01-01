@@ -43,11 +43,11 @@
                   "effects": [
                     {
                       "May": {
-                        "who": { "ControllerOf": { "Bound": "land" } },
+                        "who": { "ControllerOf": { "Departed": { "Bound": "land" } } },
                         "effects": [
                           {
                             "Search": {
-                              "who": { "ControllerOf": { "Bound": "land" } },
+                              "who": { "ControllerOf": { "Departed": { "Bound": "land" } } },
                               "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
                               "as": "basic"
                             }
@@ -58,7 +58,11 @@
                               "to": { "Battlefield": { "tapped": true } }
                             }
                           },
-                          { "Shuffle": { "who": { "ControllerOf": { "Bound": "land" } } } }
+                          {
+                            "Shuffle": {
+                              "who": { "ControllerOf": { "Departed": { "Bound": "land" } } }
+                            }
+                          }
                         ]
                       }
                     }

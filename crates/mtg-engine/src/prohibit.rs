@@ -705,6 +705,28 @@ pub(crate) fn trigger_bans(
         })
 }
 
+/// Whether the abilities a keyword of some kind gives a permanent are kept from triggering.
+pub(crate) fn clp_silences_keywords(state: &GameState) -> bool {
+    let cants = &state.rules().cants;
+    cants
+        .iter()
+        .any(|ban| matches!(ban.action, Prohibited::ClpTriggerOfKeyword(_)))
+}
+
+/// Whether an ability `keyword` gives `source` is kept from triggering ("ward abilities of those creatures don't trigger").
+pub(crate) fn clp_keyword_silenced(
+    state: &GameState,
+    source: ObjectId,
+    keyword: &mtg_cards::keyword::Keyword,
+) -> bool {
+    state.rules().cants.iter().any(|ban| match ban.action {
+        Prohibited::ClpTriggerOfKeyword(kind) => {
+            kind.covers(keyword) && covers(&ban.who, None, Some(source))
+        }
+        _ => false,
+    })
+}
+
 /// Whether the turn of `player` skips `step`: the cleanup step never does (CR 514).
 pub(crate) fn skips_step(state: &GameState, player: PlayerId, step: Step) -> bool {
     step != Step::Cleanup && forbidden(state, Doing::SkipStep { player, step })

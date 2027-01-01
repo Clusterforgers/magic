@@ -213,7 +213,7 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 - Convoke, improvise and delve (`help.rs`) help after the total is fixed and exclude objects the cast's other costs take. Artifacts and creatures help with a waterbend cost for the generic mana of that cost alone (`required::waterbend_part`, CR 701.67b).
 - `PayChoice::Complete(partial)` validates the parts and auto-pays the rest. Payment is one answer, so nothing is paid before it.
 - `Payment.life` is 2 per Phyrexian symbol, at most the life total (`PayOptions.life`, `max_life`). A cast logs `LifePaid`, `SpellCast`, the taps and `ManaSpent`, all validated first.
-- The spell keeps which sources paid (`Choices.spent_from`) and the pool each unrestricted mana's source kind (`ManaPool.sources`), for `Amount::ManaSpent { from }`.
+- The spell keeps which sources paid (`Choices.spent_from`) and the pool each unrestricted mana's source kind (`ManaPool.sources`), for `Amount::ManaSpent { from }`; a token sacrificed for its mana is read as it was printed (CR 608.2h).
 
 ## Priority options
 
@@ -260,6 +260,7 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
 - Counters and attachments live in `PermanentState`; `GameState::host_of` names the host only while it is the same object. `CountersChanged` refuses a no-op or overdraw.
 - Snapshots (`snapshot.rs`) are last known information; the evaluator reads live while the counter matches, else the snapshot.
   - An ability on the stack takes its source and the objects of its event as they are just before they leave, with what is attached to them; what leaves in one run of events is read as it was before the first (`last_seen.rs`, CR 113.7a, 608.2h).
+  - "That card" of a trigger is followed to where its event put it. After an event that moved nothing (damage, a block, a tapping; `R111CauseEvent::ClpStayed`) an object that left since is a new one and is not found (CR 400.7).
   - `Snapshot.shown` and `mana_value` keep the printed side it showed (a copy, a merged permanent, a face), and `Seen::printed`, `face_up`, `mana_cost` and `mana_value` are the only reads of it. "That card's mana value" of a card a step put onto the battlefield is the card's own, whatever it entered as.
   - A delayed trigger keeps the permanents its names stand for the same way from the moment it is set up (CR 603.7c), and the log of activations keeps the source as it was before the costs were paid (`turn_log.rs`).
   - `CopyAbility` copies an ability that has left the stack from `tallies.left_abilities`, with its targets and choices (CR 608.2h, 707.10).
@@ -378,7 +379,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - An effect that taps an entering permanent and one that has it enter untapped undo each other, so its controller orders them (`replace/ce7_tap_order.rs`, CR 616.1). Attacking tokens a replacement adds get their own question of what they attack (`replace/ce7_added_attackers.rs`, CR 508.4). A cause filter reads the controller of the resolving or announced spell (`triggers::cause_of`).
 - A mill is one event (`ReplaceWhen::Mill`, `replace/e19_mill.rs`). Keyword actions (`Explores`, `Connives`, `Proliferates`) are replaced before they are performed (`resolve/prim/r406_actions.rs`).
 - Shields are `RuleEffect`s; `ShieldShape` (mtg-cards) names those the engine plays. A class shield fixes its targets as it begins (`bound`). "The next time ..." covers all the damage of that time (`replace/clread21_next_time.rs`), `ReplaceBy::NextBatch` the first batch it changes.
-- After the replacement effects a batch loses what no rule allows: the counters an arriving permanent can't have (`mp3_entering_counters`, CR 614.17) and the draws past a limit (`replace/mp3_draw_limit.rs`), so a replaced draw uses up no limit. A move onto the battlefield that a rule forbids is no arrival: later steps read the card where it lies.
+- After the replacement effects a batch loses what no rule allows: the counters an arriving permanent can't have (`mp3_entering_counters`, CR 614.17) and the draws past a limit (`replace/mp3_draw_limit.rs`), so a replaced draw uses up no limit. A move onto the battlefield that a rule forbids is no arrival: later steps read the card where it lies. What a replacement keeps from entering is judged as the permanent it would be (`replace/clread7_barred.rs`, CR 614.12).
 - Life paid is life lost (CR 119.4): a `LifeLoss` replacement also covers `Event::LifePaid`, whose price stays and whose rest is a `LifeLost` beside it. Damage replaced through `Instead` takes its lifelink gain with it.
 - An inner draw of an `Instead` passes through the remaining replacements first, and the steps after it read only a card that was drawn (`replace/r114_inner_draws.rs`, CR 614.6).
 - A replacement condition on a draw ("while you have no cards in hand", "while your library has no cards in it") is judged after the draws of the batch before it (`lg1_before_draw`, CR 121.2).

@@ -267,6 +267,7 @@ const RUNS: &[&str] = &[
     "Stat.R6500StationValue",
     "Stat.R112ModesChosen",
     "Stat.R107GenericMana",
+    "Pred.CanGetCounter",
     "Pred.R112Modal",
     "Pred.R119CanBeBeamedUp",
     "Amount.R374AtMost",
@@ -368,6 +369,7 @@ const RUNS: &[&str] = &[
     "Effect.AddMana.Lasts",
     "Effect.AddMana.WhenSpent",
     "Effect.AddMana.CommanderIdentity",
+    "Effect.AddMana.ClpColoredCostOf",
     "Effect.AddMana.CostOf",
     "Effect.AddMana.R6501UnspentDoubled",
     "Effect.AddMana.ProducedBy",
@@ -817,6 +819,7 @@ const RUNS: &[&str] = &[
     "Rule.Cant.PutCounterOf",
     "Rule.Cant.RemoveCounterOf",
     "Rule.Cant.Trigger",
+    "Rule.Cant.ClpTriggerOfKeyword",
     "Rule.Cant.Attach",
     "Rule.Cant.BeAttachedBy",
     "Rule.Cant.Discard",
@@ -2089,6 +2092,7 @@ mod tests {
     #[case::cant_put_counter("Rule.Cant.PutCounter", true)]
     #[case::cant_put_counter_of("Rule.Cant.PutCounterOf", true)]
     #[case::cant_trigger("Rule.Cant.Trigger", true)]
+    #[case::cant_trigger_a_keyword("Rule.Cant.ClpTriggerOfKeyword", true)]
     #[case::cant_attach("Rule.Cant.Attach", true)]
     #[case::cant_be_attached_by("Rule.Cant.BeAttachedBy", true)]
     #[case::cant_discard("Rule.Cant.Discard", true)]

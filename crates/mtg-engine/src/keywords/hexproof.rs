@@ -62,6 +62,12 @@ pub(crate) fn ep23_player_hexproof_from(
                 crate::resolve::Scope::announcing(state, holder, from.reference())
                     .selects(quality, from.reference())
                     .unwrap_or(false)
+                    && !crate::combat_quirks::ignores_protection(
+                        state,
+                        crate::combat_quirks::Holder::Player(holder),
+                        keyword,
+                        controller,
+                    )
             }
             _ => false,
         })

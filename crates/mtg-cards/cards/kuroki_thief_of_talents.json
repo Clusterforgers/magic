@@ -25,19 +25,11 @@
                   "then": [
                     { "LookAtHand": { "of": { "Target": 0 } } },
                     {
-                      "Choose": {
-                        "from": {
-                          "Each": [
-                            { "In": "Hand" },
-                            { "OwnedBy": { "Target": 0 } },
-                            { "Not": { "Type": "Land" } }
-                          ]
-                        },
-                        "count": { "min": 0, "max": 1 },
-                        "as": "card"
+                      "CastFromZone": {
+                        "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
+                        "free": true
                       }
-                    },
-                    { "CastFromZone": { "what": { "Bound": "card" }, "free": true } }
+                    }
                   ],
                   "otherwise": [{ "PutCounters": { "on": "This", "counter": "+1/+1", "count": 2 } }]
                 }

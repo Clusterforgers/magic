@@ -15,7 +15,7 @@ use crate::zones::Zone;
 
 /// Logs a creature that fought for its controller, with the creature it fought (`TallyEvent::Fought`).
 pub(crate) fn r6100_fold_fought(state: &mut GameState, object: ObjectId, other: ObjectId) {
-    let Some(controller) = state.object(object).map(GameObject::controller) else {
+    let Some(controller) = crate::characteristics::controller_of(state, object) else {
         return;
     };
     let other = state

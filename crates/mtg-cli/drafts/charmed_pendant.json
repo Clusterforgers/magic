@@ -10,73 +10,7 @@
         {
           "Activated": {
             "cost": ["Tap", { "Mill": 1 }],
-            "effects": [
-              {
-                "AddMana": {
-                  "mana": { "Fixed": ["White"] },
-                  "times": {
-                    "ManaSymbols": {
-                      "color": "White",
-                      "of": {
-                        "Each": [{ "In": "Graveyard" }, { "OwnedBy": "You" }, "TopOfGraveyard"]
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "AddMana": {
-                  "mana": { "Fixed": ["Blue"] },
-                  "times": {
-                    "ManaSymbols": {
-                      "color": "Blue",
-                      "of": {
-                        "Each": [{ "In": "Graveyard" }, { "OwnedBy": "You" }, "TopOfGraveyard"]
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "AddMana": {
-                  "mana": { "Fixed": ["Black"] },
-                  "times": {
-                    "ManaSymbols": {
-                      "color": "Black",
-                      "of": {
-                        "Each": [{ "In": "Graveyard" }, { "OwnedBy": "You" }, "TopOfGraveyard"]
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "AddMana": {
-                  "mana": { "Fixed": ["Red"] },
-                  "times": {
-                    "ManaSymbols": {
-                      "color": "Red",
-                      "of": {
-                        "Each": [{ "In": "Graveyard" }, { "OwnedBy": "You" }, "TopOfGraveyard"]
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "AddMana": {
-                  "mana": { "Fixed": ["Green"] },
-                  "times": {
-                    "ManaSymbols": {
-                      "color": "Green",
-                      "of": {
-                        "Each": [{ "In": "Graveyard" }, { "OwnedBy": "You" }, "TopOfGraveyard"]
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "effects": [{ "AddMana": { "mana": { "ClpColoredCostOf": "Paid" } } }]
           }
         }
       ]

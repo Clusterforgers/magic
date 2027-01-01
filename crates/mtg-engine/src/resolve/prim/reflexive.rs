@@ -164,7 +164,7 @@ fn named_by_targets(cx: &Cx<'_>, targets: &[TargetSpec]) -> Vec<(String, Vec<Tar
         .collect()
 }
 
-/// Writes in each comparison, controller, number of targets and divided amount that reads a bound name; `None` when one
+/// Writes in each comparison, controller, owner, number of targets and divided amount that reads a bound name; `None` when one
 /// can't be read.
 fn fix_bound(scope: &Scope<'_>, value: &mut Value) -> Option<()> {
     match value {
@@ -172,14 +172,26 @@ fn fix_bound(scope: &Scope<'_>, value: &mut Value) -> Option<()> {
             return items.iter_mut().try_for_each(|item| fix_bound(scope, item));
         }
         Value::Object(fields) => {
-            if let Some(who) = fields.get("ControlledBy").filter(|who| names_bound(who)) {
-                let who: Ref = serde_json::from_value(who.clone()).ok()?;
-                let [player] = *scope.players(&who).ok()? else {
-                    return None;
+            for whose in ["ControlledBy", "OwnedBy"] {
+                let Some(who) = fields.get(whose) else {
+                    continue;
                 };
-                let seat = super::continuous::r110_seat_of(player)?;
-                fields.insert("ControlledBy".to_owned(), json!({ "R110Seat": seat }));
-            } else if let Some(to) = fields
+                // "That player" of the event this resolution reads is nobody to the trigger, which has no event of its own.
+                let of_event = who == "Triggering";
+                if !of_event && !names_bound(who) {
+                    continue;
+                }
+                let who: Ref = serde_json::from_value(who.clone()).ok()?;
+                match *scope.players(&who).unwrap_or_default() {
+                    [player] => {
+                        let seat = super::continuous::r110_seat_of(player)?;
+                        fields.insert(whose.to_owned(), json!({ "R110Seat": seat }));
+                    }
+                    _ if of_event || whose == "OwnedBy" => {}
+                    _ => return None,
+                }
+            }
+            if let Some(to) = fields
                 .get_mut("Compare")
                 .and_then(|compared| compared.get_mut("to"))
                 .filter(|to| names_bound(to))

@@ -55,90 +55,105 @@
             "cost": { "Minus": 9 },
             "effects": [
               {
-                "Choose": {
-                  "who": "Opponents",
-                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Artifact" }] },
-                  "as": "card2"
-                }
-              },
-              {
-                "Choose": {
-                  "who": "Opponents",
-                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Battle" }] },
-                  "as": "card3"
-                }
-              },
-              {
-                "Choose": {
-                  "who": "Opponents",
-                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Creature" }] },
-                  "as": "card4"
-                }
-              },
-              {
-                "Choose": {
-                  "who": "Opponents",
-                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Enchantment" }] },
-                  "as": "card5"
-                }
-              },
-              {
-                "Choose": {
-                  "who": "Opponents",
-                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Land" }] },
-                  "as": "card6"
-                }
-              },
-              {
-                "Choose": {
-                  "who": "Opponents",
-                  "from": { "Each": [{ "ControlledBy": "Chooser" }, { "Type": "Planeswalker" }] },
-                  "as": "card7"
-                }
-              },
-              {
-                "Bind": {
-                  "what": {
-                    "Each": [
-                      {
-                        "AnyOf": [
-                          { "Is": { "Bound": "card2" } },
-                          { "Is": { "Bound": "card3" } },
-                          { "Is": { "Bound": "card4" } },
-                          { "Is": { "Bound": "card5" } },
-                          { "Is": { "Bound": "card6" } },
-                          { "Is": { "Bound": "card7" } }
-                        ]
-                      },
-                      {
-                        "AnyOf": [
-                          { "In": "Battlefield" },
-                          { "In": "Hand" },
-                          { "In": "Library" },
-                          { "In": "Graveyard" },
-                          { "In": "Exile" },
-                          { "In": "Stack" }
-                        ]
+                "RepeatEach": {
+                  "over": "Opponents",
+                  "as": "opponent",
+                  "effects": [
+                    {
+                      "Choose": {
+                        "who": { "Bound": "opponent" },
+                        "from": {
+                          "Each": [
+                            { "ControlledBy": { "Bound": "opponent" } },
+                            { "Type": "Artifact" }
+                          ]
+                        },
+                        "as": "artifact"
                       }
-                    ]
-                  },
-                  "as": "picks"
-                }
-              },
-              { "Reveal": { "what": { "Bound": "picks" } } },
-              {
-                "Sacrifice": {
-                  "who": "Opponents",
-                  "filter": [
-                    { "Not": { "Is": { "Bound": "picks" } } },
-                    { "ControlledBy": "Opponents" }
-                  ],
-                  "count": {
-                    "Count": [
-                      { "Not": { "Is": { "Bound": "picks" } } },
-                      { "ControlledBy": "Opponents" }
-                    ]
-                  }
+                    },
+                    {
+                      "Choose": {
+                        "who": { "Bound": "opponent" },
+                        "from": {
+                          "Each": [
+                            { "ControlledBy": { "Bound": "opponent" } },
+                            { "Type": "Battle" }
+                          ]
+                        },
+                        "as": "battle"
+                      }
+                    },
+                    {
+                      "Choose": {
+                        "who": { "Bound": "opponent" },
+                        "from": {
+                          "Each": [
+                            { "ControlledBy": { "Bound": "opponent" } },
+                            { "Type": "Creature" }
+                          ]
+                        },
+                        "as": "creature"
+                      }
+                    },
+                    {
+                      "Choose": {
+                        "who": { "Bound": "opponent" },
+                        "from": {
+                          "Each": [
+                            { "ControlledBy": { "Bound": "opponent" } },
+                            { "Type": "Enchantment" }
+                          ]
+                        },
+                        "as": "enchantment"
+                      }
+                    },
+                    {
+                      "Choose": {
+                        "who": { "Bound": "opponent" },
+                        "from": {
+                          "Each": [{ "ControlledBy": { "Bound": "opponent" } }, { "Type": "Land" }]
+                        },
+                        "as": "land"
+                      }
+                    },
+                    {
+                      "Choose": {
+                        "who": { "Bound": "opponent" },
+                        "from": {
+                          "Each": [
+                            { "ControlledBy": { "Bound": "opponent" } },
+                            { "Type": "Planeswalker" }
+                          ]
+                        },
+                        "as": "planeswalker"
+                      }
+                    },
+                    {
+                      "Sacrifice": {
+                        "who": { "Bound": "opponent" },
+                        "filter": [
+                          { "ControlledBy": { "Bound": "opponent" } },
+                          { "Not": { "Is": { "Bound": "artifact" } } },
+                          { "Not": { "Is": { "Bound": "battle" } } },
+                          { "Not": { "Is": { "Bound": "creature" } } },
+                          { "Not": { "Is": { "Bound": "enchantment" } } },
+                          { "Not": { "Is": { "Bound": "land" } } },
+                          { "Not": { "Is": { "Bound": "planeswalker" } } }
+                        ],
+                        "count": {
+                          "Count": [
+                            { "ControlledBy": { "Bound": "opponent" } },
+                            { "Not": { "Is": { "Bound": "artifact" } } },
+                            { "Not": { "Is": { "Bound": "battle" } } },
+                            { "Not": { "Is": { "Bound": "creature" } } },
+                            { "Not": { "Is": { "Bound": "enchantment" } } },
+                            { "Not": { "Is": { "Bound": "land" } } },
+                            { "Not": { "Is": { "Bound": "planeswalker" } } }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             ]

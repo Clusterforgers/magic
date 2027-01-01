@@ -222,10 +222,13 @@ fn replaced(
                 let twins = std::mem::take(&mut step.twins);
                 let mut events = step.finish();
                 cost_counters::resettle(&original, &mut events);
+                // What is put in place of an event can be forbidden as the event itself ("counters can't be put on creatures").
+                let events = crate::prohibit::filter(state, events);
                 let mut events = mp3_within_limits(state, events);
                 mp1_named_tokens::renamed(&original, &mut events, &twins);
                 drawn_names::renamed(state, &original, &mut events);
                 clj3e_commanders::recounted(&original, &mut events);
+                really_done::corrected(state, &original, &mut events);
                 return r4708_reveal::r4708_reveals(state, original, events, &left);
             }
         }
@@ -266,6 +269,7 @@ fn r6097_judged(state: &GameState, scope: &mut Scope<'_>, dealer: ObjectRef) {
             object: dealer,
             snapshots: &[],
             r6097_colorless: false,
+            cast_by: None,
         },
     ) {
         scope.r6097_colorless = Some(dealer);
@@ -3102,6 +3106,7 @@ impl Pass<'_> {
                 return Ok(Run::Ask(decision));
             }
             self.w9c_split_tokens(at);
+            self.clp_entering_together(at);
             let candidates = self.candidates(at)?;
             let chosen = if candidates.is_empty() {
                 match self.r109_enter_tokens(at) {
@@ -4773,6 +4778,7 @@ impl Pass<'_> {
                 frozen: false,
             },
         );
+        self.clp_typed_by_copy(at, object, &inherited);
         self.begin_copied_counters(at, object, &definition, &inherited);
     }
 
@@ -5071,6 +5077,46 @@ impl Pass<'_> {
             }
         }
         Ok(kinds)
+    }
+
+    /// Joins the counters of one kind a permanent enters with, its own and those something else gives it, to one event:
+    /// what replaces counters being put applies to all of them together and once (CR 614.5, 122.6a).
+    fn clp_entering_together(&mut self, at: usize) {
+        let entering = |slot: &Slot| match &slot.item {
+            Item::One(Event::CountersChanged(changed)) if changed.delta > 0 && !slot.frozen => {
+                match changed.on {
+                    Target::Object(on) => Some((on, changed.counter.clone(), changed.delta)),
+                    Target::Player(_) => None,
+                }
+            }
+            _ => None,
+        };
+        let Some((on, kind, _)) = entering(&self.slots[at]) else {
+            return;
+        };
+        if self.entering_controller(on.id).is_none() {
+            return;
+        }
+        let mut more = 0_i32;
+        let mut applied = Vec::new();
+        let mut later = at + 1;
+        while later < self.slots.len() {
+            match entering(&self.slots[later]) {
+                Some((other, counter, delta)) if other == on && counter == kind => {
+                    more = more.saturating_add(delta);
+                    applied.extend(self.slots.remove(later).applied);
+                }
+                _ => later += 1,
+            }
+        }
+        if let Item::One(Event::CountersChanged(changed)) = &mut self.slots[at].item {
+            changed.delta = changed.delta.saturating_add(more);
+        }
+        for origin in applied {
+            if !self.slots[at].applied.contains(&origin) {
+                self.slots[at].applied.push(origin);
+            }
+        }
     }
 
     fn enter_with_counters(
@@ -5586,6 +5632,7 @@ mod damage_counters;
 mod day;
 mod r304_as_enters;
 mod r614_enters_then;
+mod typed_counters;
 pub(crate) use r614_enters_then::putter;
 
 /// An exception of a copy as it enters with its base power and toughness worked out now ("its power and toughness are
@@ -5730,6 +5777,7 @@ mod r6008_library;
 mod r6603_draws;
 mod r6603_transforms;
 mod r6703_onto_battlefield;
+mod really_done;
 mod rul5_first_win;
 mod w9c_prevent;
 

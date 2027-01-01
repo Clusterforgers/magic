@@ -27,4 +27,4 @@ attacker: ObjectId,
 /**
  * What it attacks.
  */
-at: AttackTarget, } };
+at: AttackTarget, } } | "ClpStayed";

@@ -20,23 +20,9 @@
             ],
             "effects": [
               {
-                "Choose": {
-                  "who": { "Target": 0 },
-                  "from": {
-                    "Each": [
-                      { "In": "Hand" },
-                      { "OwnedBy": { "Target": 0 } },
-                      { "Not": { "Type": "Land" } }
-                    ]
-                  },
-                  "count": { "min": 0, "max": 1 },
-                  "as": "card"
-                }
-              },
-              {
                 "CastFromZone": {
                   "who": { "Target": 0 },
-                  "what": { "Bound": "card" },
+                  "what": { "Each": [{ "In": "Hand" }, { "OwnedBy": { "Target": 0 } }] },
                   "free": true,
                   "as": "spell"
                 }

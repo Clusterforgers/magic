@@ -374,6 +374,8 @@ pub enum Pred {
     /// Is a permanent its controller can sacrifice (CR 101.2): "sacrifices half the creatures they control" is chosen among
     /// those no effect keeps from it.
     CanBeSacrificed,
+    /// No rule forbids a counter of this kind on it.
+    CanGetCounter(CounterKind),
     /// Shares a land type with one of the objects the reference names (`{"SharesLandType": {"Bound": "land"}}`).
     SharesLandType(Ref),
     /// Shares a creature type with each of the objects the reference names ("that shares a creature type with each

@@ -1,0 +1,1420 @@
+=== Chrome Mox: each of two makes the color of its own card
+players 2
+hand 0 Chrome Mox*2; Shock; Giant Growth
+do
+cast Chrome Mox
+settle
+y
+cards Shock
+settle
+cast Chrome Mox
+settle
+y
+cards Giant Growth
+settle
+mana Chrome Mox~1
+pool 0 R
+mana Chrome Mox
+pool 0 RG
+
+=== Duplicant: each of two is the size of its own card
+players 2
+bf 0 Swamp*12
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Duplicant*2
+do
+cast Duplicant
+settle
+target Grizzly Bears
+settle
+y
+settle
+pt Duplicant 2/2
+is Duplicant Bear
+is Duplicant Shapeshifter
+cast Duplicant
+settle
+target Hill Giant
+settle
+y
+settle
+pt Duplicant~1 2/2
+pt Duplicant~2 3/3
+is Duplicant~2 Giant
+isnt Duplicant~1 Giant
+isnt Duplicant~2 Bear
+
+=== Semblance Anvil: two of them each take {2} off for their own card's types
+players 2
+bf 0 Wastes*6
+hand 0 Semblance Anvil*2; Darksteel Myr; Grizzly Bears; Duplicant; Mind Stone
+do
+cast Semblance Anvil
+settle
+y
+cards Darksteel Myr
+settle
+taps 0 3
+cast Semblance Anvil
+settle
+y
+cards Grizzly Bears
+settle
+taps 0 4
+cast Duplicant
+taps 0 6
+settle
+
+=== Skyclave Apparition: each of two pays for its own card
+players 2
+bf 0 Plains*9; Swamp*3
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Skyclave Apparition*2; Murder
+do
+cast Skyclave Apparition
+settle
+target Hill Giant
+settle
+cast Skyclave Apparition
+settle
+target Grizzly Bears
+settle
+cast Murder > Skyclave Apparition~2
+settle
+count 1 Illusion 1
+count 0 Illusion 0
+pt Illusion 2/2
+zone exile Hill Giant; Grizzly Bears
+
+=== Skyclave Apparition: gone before its first ability resolves it gives nothing and the card stays away
+players 2
+bf 0 Plains*9; Swamp*3
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Skyclave Apparition*2; Murder
+do
+cast Skyclave Apparition
+settle
+target Hill Giant
+settle
+cast Skyclave Apparition
+settle
+target Grizzly Bears
+cast Murder > Skyclave Apparition~2
+settle
+count 1 Illusion 0
+zone exile Hill Giant; Grizzly Bears
+
+=== Hostage Taker: each of two holds its own card
+players 2
+bf 0 Swamp*9; Island*6
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Hostage Taker*2; Murder
+do
+cast Hostage Taker
+settle
+target Hill Giant
+settle
+cast Hostage Taker
+settle
+target Grizzly Bears
+settle
+can cast Hill Giant
+can cast Grizzly Bears
+cast Murder > Hostage Taker~1
+settle
+count 1 Hill Giant 1
+zone exile Grizzly Bears
+can cast Grizzly Bears
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Ugin, the Ineffable: each Spirit brings its own card
+players 2
+bf 0 Ugin, the Ineffable !l4; Swamp*6
+hand 0 Murder
+lib 0 Hill Giant; Gray Ogre; Savannah Lions; Forest*5
+do
+act Ugin, the Ineffable
+settle
+until 3.Main1
+act Ugin, the Ineffable
+settle
+cast Murder > Spirit~2
+settle
+
+=== Isochron Scepter: one that left and came back has no card
+players 2
+bf 0 Island*12; Mind Stone
+hand 0 Isochron Scepter; Lightning Bolt; Ghostly Flicker
+do
+cast Isochron Scepter
+settle
+y
+cards Lightning Bolt
+settle
+cast Ghostly Flicker > Isochron Scepter; Mind Stone
+settle
+act Isochron Scepter
+settle
+ask priority 0
+stack 0
+life 1 20
+zone exile Lightning Bolt
+
+=== Duplicant: an animated land is no creature card in exile
+players 2
+bf 0 Swamp*6
+bf 1 Hostile Desert; Forest*4
+gy 1 Forest
+hand 0 Duplicant
+do
+cast Duplicant
+pass
+act Hostile Desert
+pass
+resolve
+settle
+target Hostile Desert
+settle
+y
+settle
+zone exile Forest; Hostile Desert
+pt Duplicant 2/4
+
+=== Nightveil Specter: whoever controls it plays the cards
+players 2
+bf 0 Nightveil Specter; Swamp*6
+bf 1 Mountain*6
+lib 1 Gray Ogre; Forest*5
+lib 0 Forest*5
+hand 1 Act of Treason
+do
+until Att
+attack Nightveil Specter>1
+until Main2
+zone exile Gray Ogre
+until 2.Main1
+cannot cast Gray Ogre
+cast Act of Treason > Nightveil Specter
+settle
+can cast Gray Ogre
+cast Gray Ogre
+settle
+count 1 Gray Ogre 1
+
+=== Angel of Serenity: one that takes the other frees what that one held
+players 2
+bf 0 Plains*16; Swamp*3
+bf 1 Hill Giant; Gray Ogre; Savannah Lions
+hand 0 Angel of Serenity*2; Murder
+gy 1 Grizzly Bears
+do
+byhand Plains~1; Plains~2; Plains~3; Plains~4; Plains~5; Plains~6; Plains~7
+cast Angel of Serenity
+settle
+target Hill Giant; gy:Grizzly Bears
+settle
+y
+settle
+zone exile Hill Giant; Grizzly Bears
+byhand Plains; Plains; Plains; Plains; Plains; Plains; Plains
+cast Angel of Serenity
+settle
+target Angel of Serenity~1; Gray Ogre
+settle
+y
+settle
+zone exile Angel of Serenity; Gray Ogre
+zone hand 1 Hill Giant; Grizzly Bears
+cast Murder > Angel of Serenity
+settle
+zone exile -
+zone hand 0 Angel of Serenity
+zone hand 1 Hill Giant; Grizzly Bears; Gray Ogre
+
+=== Agatha's Soul Cauldron: each player's gives its own cards' abilities
+players 2
+bf 0 Agatha's Soul Cauldron; Grizzly Bears; Runeclaw Bear
+bf 1 Agatha's Soul Cauldron; Hill Giant; Gray Ogre !p1
+gy 0 Prodigal Sorcerer
+gy 1 Llanowar Elves
+do
+act Agatha's Soul Cauldron > gy:Prodigal Sorcerer
+settle
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 1
+can act Grizzly Bears
+cannot act Runeclaw Bear
+pass
+cannot act Gray Ogre
+act Agatha's Soul Cauldron > gy:Llanowar Elves
+settle
+target Hill Giant
+settle
+until 2.Main1
+mana Gray Ogre
+pool 1 G
+cannot act Gray Ogre
+pass
+refuse mana Grizzly Bears
+can act Grizzly Bears
+
+=== Canopy Gargantuan: the toughness of each is read before the first counter
+players 2
+bf 0 Canopy Gargantuan; Kyler, Sigardian Emissary; Elite Vanguard; Grizzly Bears
+lib 0 Forest*5
+lib 1 Forest*5
+at 2 1 Main1
+do
+until 3.Upkeep
+settle
+on Kyler, Sigardian Emissary +1/+1 2
+on Elite Vanguard +1/+1 1
+on Grizzly Bears +1/+1 2
+pt Elite Vanguard 5/4
+on Canopy Gargantuan +1/+1 0
+
+=== Living Death: cards another effect exiled stay and a Priest gives its hostage back at once
+players 2
+bf 0 Plains*3; Swamp*8; Gray Ogre
+bf 1 Hill Giant; Runeclaw Bear
+gy 0 Savannah Lions
+gy 1 Grizzly Bears; Forest
+hand 0 Banisher Priest; Living Death; Crypt Incursion
+do
+byhand Swamp; Swamp; Swamp
+cast Crypt Incursion > p1
+settle
+zone exile Grizzly Bears
+byhand Plains; Plains; Plains
+cast Banisher Priest
+settle
+target Hill Giant
+settle
+cast Living Death
+settle
+zone exile Grizzly Bears
+count 0 Savannah Lions 1
+count 1 Hill Giant 1
+zone gy 0 Banisher Priest; Gray Ogre; Living Death; Crypt Incursion
+zone gy 1 Runeclaw Bear; Forest
+
+=== Isochron Scepter: each of two copies its own card
+players 2
+bf 0 Island*12
+hand 0 Isochron Scepter*2; Lightning Bolt; Shock
+do
+cast Isochron Scepter
+settle
+y
+cards Lightning Bolt
+settle
+cast Isochron Scepter
+settle
+y
+cards Shock
+settle
+act Isochron Scepter~2
+settle
+asks Shock
+n
+settle
+act Isochron Scepter
+settle
+asks Lightning Bolt
+y
+target p1
+settle
+life 1 17
+
+=== Mimic Vat: a second Vat leaves the card of the first alone
+players 2
+bf 0 Swamp*12; Mimic Vat*2; Grizzly Bears; Hill Giant; Savannah Lions
+hand 0 Murder*3
+do
+cast Murder > Grizzly Bears
+settle
+y
+settle
+zone exile Grizzly Bears
+cast Murder > Hill Giant
+resolve
+order 1,0
+settle
+y
+settle
+zone exile Grizzly Bears; Hill Giant
+cast Murder > Savannah Lions
+resolve
+order 1,0
+settle
+y
+settle
+zone exile Grizzly Bears; Savannah Lions
+byhand Swamp; Swamp; Swamp
+act Mimic Vat~2
+settle
+count 0 Grizzly Bears 1
+
+=== Theater of Horrors: a destroyed one takes its permission along
+players 2
+bf 0 Theater of Horrors*2; Swamp*4; Mountain*6; Plains*2
+hand 0 Disenchant
+lib 0 Savannah Lions; Hill Giant; Gray Ogre; Forest*5
+at 2 1 Main1
+do
+until 3.Upkeep
+order
+resolve
+settle
+until 3.Main1
+zone exile Savannah Lions; Hill Giant
+cannot cast Hill Giant
+byhand Mountain; Swamp; Swamp; Swamp
+act Theater of Horrors > p1
+settle
+can cast Hill Giant
+can cast Savannah Lions
+byhand Plains; Mountain
+cast Disenchant > Theater of Horrors~1
+settle
+cannot cast Hill Giant
+can cast Savannah Lions
+
+=== Admonition Angel: of two only the one that leaves gives back
+players 2
+bf 0 Admonition Angel*2; Swamp*6
+bf 1 Hill Giant; Gray Ogre
+hand 0 Forest; Murder
+do
+land Forest
+settle
+target Hill Giant
+target Gray Ogre
+settle
+y
+settle
+y
+settle
+zone exile Hill Giant; Gray Ogre
+cast Murder > Admonition Angel~2
+settle
+count 1 Gray Ogre 1
+zone exile Hill Giant
+
+=== Clash of Titans: the two deal what they were before the lifelink
+players 2
+bf 0 Cursed Courtier; Serra Avatar; Mountain*6
+hand 0 Clash of Titans
+do
+cast Clash of Titans > Cursed Courtier | Serra Avatar
+settle
+life 0 23
+count 0 Serra Avatar 1
+damaged Serra Avatar 3
+event target: Object(<Cursed Courtier#31>), amount: 20
+
+=== Biogenic Upgrade: only the targets double
+players 2
+bf 0 Grizzly Bears !p1; Grizzly Bears !p1; Hill Giant; Forest*6
+hand 0 Biogenic Upgrade
+do
+cast Biogenic Upgrade > Grizzly Bears~2; Hill Giant
+divide Grizzly Bears=1; Hill Giant=2
+settle
+on Grizzly Bears~1 +1/+1 1
+on Grizzly Bears~2 +1/+1 4
+on Hill Giant +1/+1 4
+
+=== Saw in Half: the pumped power of a Clone is halved and the copies are of what it copied
+players 2
+bf 0 Island*5; Swamp*6; Forest*3; Glorious Anthem
+bf 1 Hill Giant
+hand 0 Clone; Saw in Half; Giant Growth
+do
+byhand Island; Island; Island; Island
+cast Clone
+settle
+cards Hill Giant
+settle
+pt Hill Giant@0 4/4
+byhand Forest
+cast Giant Growth > Hill Giant@0
+settle
+cast Saw in Half > Hill Giant@0
+settle
+count 0 Hill Giant 2
+pt Hill Giant@0~1 5/5
+pt Hill Giant@0~2 5/5
+zone gy 0 Clone; Giant Growth; Saw in Half
+
+=== Witch's Oven: the Archers count themselves and the anthem as they were sacrificed
+players 2
+bf 0 Witch's Oven; Jagged-Scar Archers; Llanowar Elves; Elvish Mystic; Glorious Anthem
+do
+act Witch's Oven
+cards Jagged-Scar Archers
+settle
+count 0 Food 2
+
+=== Momentous Fall: power and toughness as the creature last was
+players 2
+bf 0 Jagged-Scar Archers; Llanowar Elves; Glorious Anthem; Forest*4
+lib 0 Forest*9
+hand 0 Momentous Fall
+do
+cast Momentous Fall
+cards Jagged-Scar Archers
+settle
+size hand 0 3
+life 0 23
+
+=== Extraplanar Lens: each of two adds for its own land alone
+players 2
+bf 0 Forest*5; Island*5
+bf 1 Forest
+hand 0 Extraplanar Lens*2
+do
+byhand Forest~1; Forest~2; Island~1
+cast Extraplanar Lens
+settle
+target Forest~3
+settle
+y
+settle
+byhand Island; Island; Island
+cast Extraplanar Lens
+settle
+target Island~5
+settle
+y
+settle
+zone exile Forest; Island
+mana Forest
+pool 0 GG
+pass
+mana Forest
+pool 1 GG
+
+=== Nightveil Specter: of two each has its own card and one that dies takes its permission along
+players 2
+bf 0 Nightveil Specter*2; Swamp*6; Mountain*4
+bf 1 Mountain*6
+lib 1 Gray Ogre; Hill Giant; Forest*5
+lib 0 Forest*5
+hand 0 Murder
+do
+until Att
+attack Nightveil Specter>1; Nightveil Specter>1
+until Dmg
+settle
+until Main2
+zone exile Gray Ogre; Hill Giant
+can cast Gray Ogre
+can cast Hill Giant
+byhand Swamp; Swamp; Swamp
+cast Murder > Nightveil Specter~1
+settle
+can cast Gray Ogre
+cannot cast Hill Giant
+
+=== Birthing Pod: a Clone has the mana value of what it copied
+players 2
+bf 0 Island*4; Forest*3; Birthing Pod; Memnite
+bf 1 Grizzly Bears
+lib 0 Forest; Centaur Courser; Serra Angel; Hill Giant; Forest*4
+hand 0 Clone
+do
+byhand Island; Island; Island; Island
+cast Clone
+settle
+cards Grizzly Bears
+settle
+act Birthing Pod
+cards Grizzly Bears
+settle
+refuse cards Serra Angel
+cards Centaur Courser
+settle
+count 0 Centaur Courser 1
+
+=== Brago, King Eternal: owners get their cards, tokens stay away and a Priest may take another
+players 2
+bf 0 Brago, King Eternal; Plains*8; Mountain*6
+bf 1 Hill Giant; Gray Ogre; Savannah Lions; Runeclaw Bear
+lib 0 Forest*5
+hand 0 Banisher Priest; Act of Treason; Krenko's Command
+do
+byhand Plains; Plains; Plains
+cast Banisher Priest
+settle
+target Hill Giant
+settle
+byhand Mountain; Mountain
+cast Krenko's Command
+settle
+byhand Mountain; Mountain; Mountain
+cast Act of Treason > Gray Ogre
+settle
+until Att
+attack Brago, King Eternal>1
+until Dmg
+settle
+target Banisher Priest; Gray Ogre; Goblin~1
+settle
+count 0 Goblin 1
+count 1 Gray Ogre 1
+count 1 Hill Giant 1
+target Savannah Lions
+settle
+count 1 Savannah Lions 0
+count 1 Hill Giant 1
+zone exile Savannah Lions
+
+=== Eerie Interlude: only its own cards come back
+players 2
+bf 0 Plains*10; Grizzly Bears*2
+bf 1 Plains*6
+hand 0 Eerie Interlude
+hand 1 Banisher Priest
+lib 0 Forest*5
+lib 1 Forest*5
+at 2 1 Main1
+do
+cast Banisher Priest
+settle
+target Grizzly Bears~1
+settle
+pass
+cast Eerie Interlude > Grizzly Bears
+settle
+zone exile Grizzly Bears; Grizzly Bears
+until 2.End
+settle
+count 0 Grizzly Bears 1
+zone exile Grizzly Bears
+
+=== Abdel Adrian, Gorion's Ward: tokens count and another effect's card stays away
+players 2
+bf 0 Plains*9; Mountain*2; Swamp*3; Hill Giant; Gray Ogre
+bf 1 Plains*6
+hand 0 Abdel Adrian, Gorion's Ward; Krenko's Command; Murder
+hand 1 Banisher Priest
+lib 0 Forest*5
+lib 1 Forest*5
+at 2 1 Main1
+do
+cast Banisher Priest
+settle
+target Hill Giant
+settle
+until 3.Main1
+byhand Mountain; Mountain
+cast Krenko's Command
+settle
+byhand Plains; Plains; Plains; Plains; Plains
+cast Abdel Adrian, Gorion's Ward
+settle
+cards Gray Ogre; Goblin
+settle
+count 0 Soldier 2
+count 0 Goblin 1
+zone exile Hill Giant; Gray Ogre
+cast Murder > Abdel Adrian, Gorion's Ward
+settle
+zone exile Hill Giant
+count 0 Gray Ogre 1
+count 0 Goblin 1
+
+=== Ghost Vacuum: each of two returns its own creature cards
+players 2
+bf 0 Ghost Vacuum*2; Island*6
+gy 1 Grizzly Bears; Hill Giant; Forest
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Ghost Vacuum~1 > gy:Grizzly Bears
+settle
+act Ghost Vacuum > gy:Hill Giant
+settle
+until 3.Main1
+act Ghost Vacuum~1#1
+settle
+count 0 Grizzly Bears 1
+count 0 Hill Giant 0
+pt Grizzly Bears 1/1
+is Grizzly Bears Spirit
+is Grizzly Bears Bear
+on Grizzly Bears flying 1
+zone exile Hill Giant
+
+=== Unlicensed Hearse: each of two counts its own cards
+players 2
+bf 0 Unlicensed Hearse*2
+bf 1 Island*3
+gy 1 Grizzly Bears; Hill Giant; Forest
+gy 0 Opt
+do
+act Unlicensed Hearse~1 > gy:Grizzly Bears; gy:Hill Giant
+settle
+act Unlicensed Hearse > gy:Opt
+settle
+pt Unlicensed Hearse~1 2/2
+pt Unlicensed Hearse~2 1/1
+
+=== Koh, the Face Stealer: only the last chosen card
+players 2
+bf 0 Swamp*12
+bf 1 Prodigal Sorcerer; Llanowar Elves
+hand 0 Koh, the Face Stealer; Murder
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Koh, the Face Stealer
+settle
+target Prodigal Sorcerer
+settle
+cast Murder > Llanowar Elves
+settle
+y
+settle
+until 3.Main1
+act Koh, the Face Stealer
+settle
+cards exile:Llanowar Elves
+settle
+mana Koh, the Face Stealer
+pool 0 G
+
+=== Myr Welder: each of two has the abilities of its own card
+players 2
+bf 0 Myr Welder*2; Island*5
+gy 0 Rod of Ruin; Icy Manipulator
+lib 0 Forest*5
+lib 1 Forest*9
+do
+act Myr Welder~1 > gy:Rod of Ruin
+settle
+act Myr Welder > gy:Icy Manipulator
+settle
+until 3.Main1
+byhand Island
+act Myr Welder~2 > Myr Welder~2
+settle
+byhand Island; Island; Island
+act Myr Welder > p1
+settle
+life 1 19
+
+=== Bag of Holding: a discarded card belongs to one of two Bags
+players 2
+bf 0 Bag of Holding*2; Island*14
+hand 0 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+do
+byhand Island; Island
+act Bag of Holding~1#1
+settle
+cards Hill Giant
+settle
+zone exile Hill Giant
+until 3.Main1
+byhand Island; Island; Island; Island
+act Bag of Holding~1#2
+settle
+zone exile Hill Giant
+byhand Island; Island; Island; Island
+act Bag of Holding#2
+settle
+zone exile -
+zone hand 0 Forest; Forest; Hill Giant
+
+=== Shelob, Dread Weaver: a card under Banisher Priest is not hers
+players 2
+bf 0 Shelob, Dread Weaver; Swamp*12; Plains*3
+bf 1 Grizzly Bears; Runeclaw Bear; Gray Ogre
+hand 0 Banisher Priest; Murder
+lib 0 Forest*4
+do
+byhand Plains; Plains; Plains
+cast Banisher Priest
+settle
+target Grizzly Bears
+settle
+cannot act Shelob, Dread Weaver#1
+byhand Swamp; Swamp; Swamp
+cast Murder > Runeclaw Bear
+settle
+byhand Swamp; Swamp; Swamp
+act Shelob, Dread Weaver#1
+settle
+zone exile Grizzly Bears
+zone gy 1 Runeclaw Bear
+on Shelob, Dread Weaver +1/+1 2
+cannot act Shelob, Dread Weaver#1
+
+=== Dino DNA: each of two targets its own cards
+players 2
+bf 0 Dino DNA*2; Swamp*16
+gy 1 Grizzly Bears; Gray Ogre
+do
+byhand Swamp
+act Dino DNA~1 > gy:Grizzly Bears
+settle
+byhand Swamp
+act Dino DNA~2 > gy:Gray Ogre
+settle
+byhand Swamp; Swamp; Swamp; Swamp; Swamp; Swamp
+act Dino DNA~1#1 > exile:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+act Dino DNA~1#1
+refuse target exile:Gray Ogre
+target exile:Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+
+=== Victimize: the chosen cards return and the creature sacrificed for them stays
+players 2
+bf 0 Grizzly Bears; Swamp*3
+gy 0 Hill Giant; Gray Ogre
+hand 0 Victimize
+do
+cast Victimize > gy:Hill Giant; gy:Gray Ogre
+settle
+zone gy 0 Grizzly Bears; Victimize
+tapped Hill Giant
+tapped Gray Ogre
+
+=== Hazel's Brewmaster: Food keeps the abilities of the one that stays
+players 2
+bf 0 Swamp*12
+bf 1 Darksteel Myr
+gy 1 Prodigal Sorcerer; Llanowar Elves
+hand 0 Hazel's Brewmaster*2; Murder
+do
+cast Hazel's Brewmaster
+settle
+target gy:Prodigal Sorcerer
+settle
+cast Hazel's Brewmaster
+settle
+target gy:Llanowar Elves
+settle
+act Food~1##1 > p1
+settle
+life 1 19
+cast Murder > Hazel's Brewmaster~1
+settle
+refuse act Food~2##1
+mana Food
+pool 0 G
+
+=== Oubliette: of two only the one that leaves gives its creature back
+players 2
+bf 0 Swamp*6; Plains*2
+bf 1 Hill Giant; Gray Ogre
+hand 0 Oubliette*2; Disenchant
+do
+byhand Swamp; Swamp; Swamp
+cast Oubliette
+settle
+target Hill Giant
+settle
+byhand Swamp; Swamp; Swamp
+cast Oubliette
+settle
+target Gray Ogre
+settle
+cast Disenchant > Oubliette~1
+settle
+tapped Hill Giant
+count 1 Gray Ogre 0
+
+=== Out of Time: a creature Oubliette phased out is neither counted nor given back
+players 2
+bf 0 Swamp*3; Plains*8
+bf 1 Hill Giant; Gray Ogre; Savannah Lions
+hand 0 Oubliette; Out of Time; Disenchant
+do
+byhand Swamp; Swamp; Swamp
+cast Oubliette
+settle
+target Hill Giant
+settle
+byhand Plains; Plains; Plains
+cast Out of Time
+settle
+on Out of Time time 2
+count 1 Gray Ogre 0
+cast Disenchant > Out of Time
+settle
+count 1 Hill Giant 0
+count 1 Gray Ogre 1
+count 1 Savannah Lions 1
+
+=== Gruff Triplets: each death reads the power it had
+players 2
+bf 0 Forest*6; Swamp*6; Grizzly Bears
+hand 0 Gruff Triplets; Murder*2
+do
+byhand Forest; Forest; Forest; Forest; Forest; Forest
+cast Gruff Triplets
+settle
+count 0 Gruff Triplets 3
+cast Murder > Gruff Triplets~1
+settle
+on Gruff Triplets~1 +1/+1 3
+on Gruff Triplets~2 +1/+1 3
+on Grizzly Bears +1/+1 0
+cast Murder > Gruff Triplets~1
+settle
+count 0 Gruff Triplets 1
+pt Gruff Triplets 12/12
+
+=== Solidarity of Heroes: each target doubles its own number
+players 2
+bf 0 Grizzly Bears !p1; Runeclaw Bear !p3; Grizzly Bears !p2; Forest*4
+hand 0 Solidarity of Heroes
+do
+cast Solidarity of Heroes > Grizzly Bears~1; Runeclaw Bear
+settle
+on Grizzly Bears~1 +1/+1 2
+on Runeclaw Bear +1/+1 6
+on Grizzly Bears~2 +1/+1 2
+
+=== Hoarding Dragon: of two each brings its own card
+players 2
+bf 0 Mountain*10; Swamp*6
+lib 0 Mind Stone; Sol Ring; Forest*5
+hand 0 Hoarding Dragon*2; Murder*2
+do
+byhand Mountain; Mountain; Mountain; Mountain; Mountain
+cast Hoarding Dragon
+settle
+y
+cards Mind Stone
+settle
+byhand Mountain; Mountain; Mountain; Mountain; Mountain
+cast Hoarding Dragon
+settle
+y
+cards Sol Ring
+settle
+cast Murder > Hoarding Dragon~2
+settle
+y
+settle
+zone hand 0 Murder; Sol Ring
+zone exile Mind Stone
+
+=== Colfenor's Urn: each of two needs three of its own
+players 2
+bf 0 Colfenor's Urn*2; Giant Spider; Serra Angel; Craw Wurm; Vastwood Gorger; Plains*4
+hand 0 Wrath of God
+lib 0 Forest*5
+do
+cast Wrath of God
+settle
+y
+settle
+n
+settle
+y
+settle
+n
+settle
+y
+settle
+n
+settle
+y
+settle
+size exile 4
+until 1.End
+settle
+count 0 Colfenor's Urn 1
+count 0 Serra Angel 1
+count 0 Giant Spider 1
+count 0 Craw Wurm 1
+zone exile Vastwood Gorger
+
+=== Promise of Loyalty: the ban is for the caster alone and for the creatures it marked alone
+players 3
+bf 0 Plains*5; Forest
+bf 1 Hill Giant; Gray Ogre; Forest*2; Plains*4
+bf 2 Serra Angel
+hand 0 Promise of Loyalty
+hand 1 Runeclaw Bear
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+do
+cast Promise of Loyalty
+settle
+cards Hill Giant
+settle
+until 2.Main1
+until Att
+refuse attack Hill Giant>0
+attack Hill Giant>2
+
+=== Sower of Discord: each of two reads its own pair
+players 3
+bf 0 Swamp*12; Mountain*2
+hand 0 Sower of Discord*2; Lightning Bolt; Shock
+do
+byhand Swamp; Swamp; Swamp; Swamp; Swamp; Swamp
+cast Sower of Discord
+settle
+opt 1
+opt 1
+settle
+byhand Swamp; Swamp; Swamp; Swamp; Swamp; Swamp
+cast Sower of Discord
+settle
+opt 0
+opt 0
+settle
+cast Lightning Bolt > p1
+settle
+life 1 17
+life 2 17
+life 0 17
+cast Shock > p2
+settle
+life 1 15
+life 2 15
+life 0 17
+
+=== Gonti, Lord of Luxury: the permission outlives him and stays with his first controller
+players 2
+bf 0 Swamp*12; Mountain*3
+bf 1 Mountain*8
+lib 1 Gray Ogre; Hill Giant; Forest*2; Savannah Lions; Runeclaw Bear; Forest*6
+lib 0 Forest*5
+hand 0 Gonti, Lord of Luxury; Murder
+hand 1 Act of Treason
+do
+cast Gonti, Lord of Luxury
+settle
+target p1
+settle
+cards Gray Ogre
+settle
+can cast Gray Ogre
+until 2.Main1
+cast Act of Treason > Gonti, Lord of Luxury
+settle
+cannot cast Gray Ogre
+until 3.Main1
+cast Murder > Gonti, Lord of Luxury
+settle
+can cast Gray Ogre
+cast Gray Ogre
+settle
+count 0 Gray Ogre 1
+
+=== Intellect Devourer: of two only the one that leaves gives its card back
+players 2
+bf 0 Swamp*16
+hand 0 Intellect Devourer*2; Murder
+hand 1 Gray Ogre; Walking Corpse
+do
+cast Intellect Devourer
+settle
+cards Gray Ogre
+settle
+cast Intellect Devourer
+settle
+zone exile Gray Ogre; Walking Corpse
+can cast Gray Ogre
+cast Murder > Intellect Devourer~1
+settle
+zone exile Walking Corpse
+zone hand 1 Gray Ogre
+can cast Walking Corpse
+
+=== Squandered Resources: Urborg itself was a Swamp as it was sacrificed
+players 2
+bf 0 Squandered Resources; Urborg, Tomb of Yawgmoth !t; Forest !t
+do
+act Squandered Resources
+cards Urborg, Tomb of Yawgmoth
+pool 0 B
+
+=== Steward of the Harvest: of two the one that stays still shares its land
+players 2
+bf 0 Forest*8; Swamp*4; Grizzly Bears
+gy 0 Plains; Island
+hand 0 Steward of the Harvest*2; Murder
+do
+byhand Forest; Forest; Forest; Forest
+cast Steward of the Harvest
+settle
+target gy:Plains
+settle
+byhand Forest; Forest; Forest; Forest
+cast Steward of the Harvest
+settle
+target gy:Island
+settle
+cast Murder > Steward of the Harvest~1
+settle
+mana Grizzly Bears
+pool 0 U
+
+=== Arcbond: two on a creature that lives each answer, the look-alike does not
+players 2
+bf 0 Mountain*8
+bf 1 Serra Angel*2; Grizzly Bears
+hand 0 Arcbond*2; Shock
+do
+byhand Mountain; Mountain; Mountain
+cast Arcbond > Serra Angel~1
+settle
+byhand Mountain; Mountain; Mountain
+cast Arcbond > Serra Angel~1
+settle
+cast Shock > Serra Angel~1
+settle
+life 0 16
+life 1 16
+count 1 Grizzly Bears 0
+count 1 Serra Angel 1
+
+=== Squandered Resources: a land makes what it could make as it was sacrificed
+players 2
+bf 0 Squandered Resources; Urborg, Tomb of Yawgmoth; Forest !t
+do
+act Squandered Resources
+cards Forest
+asks Black
+asks Green
+opt Black
+pool 0 B
+
+=== Emperor of Bones: each of two puts only its own card and sacrifices that one
+players 2
+bf 0 Emperor of Bones*2; Swamp*4; Grizzly Bears
+gy 1 Grizzly Bears; Hill Giant
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until Begin
+settle
+target gy:Grizzly Bears
+target gy:Hill Giant
+settle
+zone exile Grizzly Bears; Hill Giant
+act Emperor of Bones~1
+settle
+count 0 Grizzly Bears 2
+count 0 Hill Giant 0
+until 1.End
+settle
+count 0 Grizzly Bears 1
+zone gy 0 -
+zone exile Grizzly Bears; Hill Giant
+
+=== Curse of the Swine: who controls it gets the Boar, a token counts and a creature gone does not
+players 2
+bf 0 Island*8; Mountain*5; Swamp*3
+bf 1 Hill Giant; Gray Ogre
+hand 0 Curse of the Swine; Act of Treason; Krenko's Command; Murder
+do
+byhand Mountain; Mountain; Mountain
+cast Act of Treason > Hill Giant
+settle
+byhand Mountain; Mountain
+cast Krenko's Command
+settle
+byhand Island; Island; Island; Island; Island
+cast Curse of the Swine
+num 3
+target Hill Giant; Goblin; Gray Ogre
+cast Murder > Gray Ogre
+settle
+count 0 Boar 2
+count 1 Boar 0
+count 0 Goblin 1
+zone exile Hill Giant
+
+=== Gisa, Glorious Resurrector: only what she exiled comes to her
+players 2
+bf 0 Gisa, Glorious Resurrector; Swamp*6; Plains*3
+bf 1 Hill Giant; Gray Ogre
+hand 0 Banisher Priest; Murder
+lib 0 Forest*5
+lib 1 Forest*5
+do
+byhand Plains; Plains; Plains
+cast Banisher Priest
+settle
+target Hill Giant
+settle
+cast Murder > Gray Ogre
+settle
+zone exile Gray Ogre; Hill Giant
+until 3.Upkeep
+settle
+count 0 Gray Ogre 1
+count 0 Hill Giant 0
+zone exile Hill Giant
+
+=== Sunfall: tokens count and the hostage of a Priest does not
+players 2
+bf 0 Plains*8; Mountain*2
+bf 1 Hill Giant; Gray Ogre
+hand 0 Banisher Priest; Sunfall; Krenko's Command
+do
+byhand Plains; Plains; Plains
+cast Banisher Priest
+settle
+target Hill Giant
+settle
+byhand Mountain; Mountain
+cast Krenko's Command
+settle
+cast Sunfall
+settle
+on Incubator +1/+1 4
+count 1 Hill Giant 1
+zone exile Banisher Priest; Gray Ogre
+
+=== Thundermaw Hellkite: a flier it cannot harm is tapped all the same, one without flying is not
+players 2
+bf 0 Mountain*5; Storm Crow
+bf 1 Sphinx of the Steel Wind; Wind Drake; Grizzly Bears
+hand 0 Thundermaw Hellkite
+do
+cast Thundermaw Hellkite
+settle
+tapped Sphinx of the Steel Wind
+damaged Sphinx of the Steel Wind 0
+tapped Wind Drake
+damaged Wind Drake 1
+untapped Grizzly Bears
+untapped Storm Crow
+
+=== Watcher for Tomorrow: of two each brings its own card
+players 2
+bf 0 Island*4; Swamp*6
+lib 0 Gray Ogre; Forest*3; Savannah Lions; Forest*12
+hand 0 Watcher for Tomorrow*2; Murder
+do
+byhand Island; Island
+cast Watcher for Tomorrow
+settle
+cards Gray Ogre
+settle
+byhand Island; Island
+cast Watcher for Tomorrow
+settle
+cards Savannah Lions
+settle
+cast Murder > Watcher for Tomorrow~2
+settle
+zone hand 0 Savannah Lions
+
+=== Saproling Burst: a token reads its own Burst and falls with it alone
+players 2
+bf 0 Forest*10; Plains*2
+hand 0 Saproling Burst*2; Disenchant
+do
+cast Saproling Burst
+settle
+cast Saproling Burst
+settle
+act Saproling Burst~1
+settle
+act Saproling Burst~1
+settle
+act Saproling Burst~2
+settle
+pt Saproling~1 5/5
+pt Saproling~2 5/5
+pt Saproling~3 6/6
+cast Disenchant > Saproling Burst~1
+settle
+count 0 Saproling 1
+pt Saproling 6/6
+
+=== Dual Nature: of two only the tokens of the one that leaves go
+players 2
+bf 0 Dual Nature*2; Forest*2; Plains*2
+hand 0 Grizzly Bears; Disenchant
+do
+byhand Forest; Forest
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 3
+cast Disenchant > Dual Nature~1
+settle
+count 0 Grizzly Bears 2
+
+=== Arcane Artisan: of two only the tokens of the one that leaves go
+players 2
+bf 0 Arcane Artisan*2; Island*6; Swamp*3
+hand 0 Gray Ogre; Hill Giant; Murder
+lib 0 Forest*9
+do
+act Arcane Artisan~1 > p0
+settle
+cards Gray Ogre
+settle
+act Arcane Artisan > p0
+settle
+cards Hill Giant
+settle
+cast Murder > Arcane Artisan~1
+settle
+until 1.End
+settle
+count 0 Gray Ogre 0
+count 0 Hill Giant 1
+
+=== Arcane Bombardment: of two one takes the only card and copies it alone
+players 2
+bf 0 Arcane Bombardment*2; Mountain*2
+gy 0 Lightning Bolt
+hand 0 Shock
+do
+cast Shock > p1
+settle
+cards Lightning Bolt
+target p1
+settle
+ask priority 0
+life 1 15
+zone exile Lightning Bolt
+
+=== Valakut Exploration: of two the one destroyed leaves its card in exile
+players 2
+bf 0 Valakut Exploration*2; Plains*2
+lib 0 Gray Ogre; Savannah Lions; Forest*5
+hand 0 Forest; Disenchant
+do
+land Forest
+settle
+zone exile Gray Ogre; Savannah Lions
+byhand Plains; Plains
+cast Disenchant > Valakut Exploration~1
+settle
+until 1.End
+settle
+life 1 19
+zone exile Savannah Lions
+
+=== Prototype Portal: each of two copies its own card at its own price
+players 2
+bf 0 Island*13
+hand 0 Prototype Portal*2; Juggernaut; Mind Stone
+lib 0 Forest*5
+do
+cast Prototype Portal
+settle
+y
+cards Juggernaut
+settle
+cast Prototype Portal
+settle
+y
+settle
+zone exile Juggernaut; Mind Stone
+cannot act Prototype Portal~1##1
+act Prototype Portal~2
+settle
+count 0 Mind Stone 1
+count 0 Juggernaut 0
+taps 0 10
+
+=== Jared Carthalion: it counts each target's own colors
+players 2
+bf 0 Jared Carthalion !l6; Watchwolf; Woolly Thoctar
+do
+act Jared Carthalion#1 > Watchwolf; Woolly Thoctar
+settle
+on Watchwolf +1/+1 2
+on Woolly Thoctar +1/+1 3
+
+=== Sanctuary Blade: each of two reads the color chosen for it last
+players 2
+bf 0 Sanctuary Blade*2; Grizzly Bears; Hill Giant; Plains*9
+bf 1 Mountain*3; Swamp*2
+hand 1 Lightning Bolt; Doom Blade
+do
+act Sanctuary Blade~1 > Grizzly Bears
+settle
+opt Red
+settle
+act Sanctuary Blade~2 > Hill Giant
+settle
+opt Black
+settle
+pass
+cast Lightning Bolt
+refuse target Grizzly Bears
+target Hill Giant
+settle
+count 0 Hill Giant 0
+pass
+cast Doom Blade > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+
+=== Wave of Reckoning: the Avatar takes what it was before the lifelink
+players 2
+bf 0 Cursed Courtier; Serra Avatar; Plains*5
+hand 0 Wave of Reckoning
+do
+cast Wave of Reckoning
+settle
+life 0 23
+count 0 Cursed Courtier 0
+count 0 Serra Avatar 1
+damaged Serra Avatar 20
+pt Serra Avatar 23/23
+
+=== Kamahl's Will: the Avatar deals what it was before the lifelink
+players 2
+bf 0 Cursed Courtier; Serra Avatar; Forest*6
+bf 1 Darksteel Myr
+hand 0 Kamahl's Will
+do
+cast Kamahl's Will
+mode 1
+target Darksteel Myr
+settle
+life 0 23
+damaged Darksteel Myr 23
+
+=== Solar Blaze: the Avatar takes what it was before the lifelink
+players 2
+bf 0 Cursed Courtier; Serra Avatar; Plains*4; Mountain*4
+hand 0 Solar Blaze
+do
+cast Solar Blaze
+settle
+life 0 23
+count 0 Serra Avatar 1
+damaged Serra Avatar 20
+
+=== Arcbond: a creature killed by the damage still deals it to everybody
+players 2
+bf 0 Mountain*8
+bf 1 Grizzly Bears*2; Serra Angel
+hand 0 Arcbond; Lightning Bolt
+do
+byhand Mountain; Mountain; Mountain
+cast Arcbond > Grizzly Bears~1
+settle
+cast Lightning Bolt > Grizzly Bears~1
+settle
+life 0 17
+life 1 17
+count 1 Grizzly Bears 0
+damaged Serra Angel 3
