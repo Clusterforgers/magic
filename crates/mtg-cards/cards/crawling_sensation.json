@@ -16,14 +16,18 @@
         {
           "Triggered": {
             "when": {
-              "Batch": {
-                "ZoneChange": {
-                  "what": [{ "Type": "Land" }, { "Not": "Token" }, { "OwnedBy": "You" }],
-                  "to": "Graveyard"
-                }
+              "Nth": {
+                "event": {
+                  "Batch": {
+                    "ZoneChange": {
+                      "what": [{ "Type": "Land" }, { "Not": "Token" }, { "OwnedBy": "You" }],
+                      "to": "Graveyard"
+                    }
+                  }
+                },
+                "nth": 1
               }
             },
-            "limit": "OncePerTurn",
             "effects": [
               {
                 "CreateToken": {

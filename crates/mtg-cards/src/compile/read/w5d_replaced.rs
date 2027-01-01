@@ -148,6 +148,7 @@ fn w5d_power_step() -> Effect {
             of: Ref::Triggering,
             stat: StatKind::Power,
         },
+        by: None,
     }
 }
 
@@ -185,6 +186,7 @@ fn w5d_combat_damage(r: &mut Reader<'_>) -> Option<Ability> {
                 on: Ref::This,
                 counter: CounterKind::PlusOnePlusOne,
                 count: Amount::Triggering,
+                by: None,
             },
             Effect::Mill {
                 who: Ref::Triggering,
@@ -430,8 +432,7 @@ fn w5d_texts(when: &ReplaceWhen, effects: &[Effect]) -> Option<Vec<String>> {
             [Effect::PutCounters {
                 on: Ref::This,
                 counter: CounterKind::PlusOnePlusOne,
-                count: Amount::Triggering,
-            }, Effect::Mill {
+                count: Amount::Triggering, by: None }, Effect::Mill {
                 who: Ref::Triggering,
                 count: Amount::Triggering, ..
             }],

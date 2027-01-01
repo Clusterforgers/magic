@@ -29,12 +29,6 @@
                 "Move": { "what": { "Bound": "kept2" }, "to": { "Battlefield": {} }, "as": "moved" }
               },
               {
-                "Move": {
-                  "what": { "Bound": "top" },
-                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                }
-              },
-              {
                 "Continuous": {
                   "affected": { "Bound": "moved" },
                   "mods": [
@@ -48,6 +42,12 @@
                     }
                   ],
                   "duration": "Forever"
+                }
+              },
+              {
+                "Move": {
+                  "what": { "Bound": "top" },
+                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
                 }
               }
             ]

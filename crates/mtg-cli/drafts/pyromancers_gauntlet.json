@@ -12,15 +12,15 @@
             "when": {
               "Damage": {
                 "source": [
+                  { "Color": "Red" },
+                  { "ControlledBy": "You" },
                   {
                     "AnyOf": [
-                      { "Type": "Instant" },
-                      { "Type": "Sorcery" },
+                      { "Not": { "AnyOf": [{ "Not": "Spell" }, { "Not": { "Type": "Instant" } }] } },
+                      { "Not": { "AnyOf": [{ "Not": "Spell" }, { "Not": { "Type": "Sorcery" } }] } },
                       { "Type": "Planeswalker" }
                     ]
-                  },
-                  { "ControlledBy": "You" },
-                  { "Color": "Red" }
+                  }
                 ]
               }
             },

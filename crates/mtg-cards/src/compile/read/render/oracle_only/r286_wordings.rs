@@ -155,6 +155,7 @@ fn after_prevention(effect: &Effect) -> Vec<String> {
             on: Ref::This,
             counter,
             count: Amount::Triggering,
+            by: None,
         } => vec![format!(
             "put that many {} counters on it",
             counter_name(counter)

@@ -25,6 +25,8 @@ pub(crate) struct Circle {
     next: usize,
     rounds: u32,
     cards: BTreeSet<String>,
+    /// Losses of the game replaced one after the other.
+    spared: u32,
 }
 
 impl Circle {
@@ -50,6 +52,13 @@ impl Circle {
         });
         self.count(how, moves)
             .then(|| std::mem::take(&mut self.cards).into_iter().collect())
+    }
+
+    /// Notes a loss of the game that was replaced; whether as many in a row as make a loop were, which goes on without end
+    /// (CR 104.4b; ruling of Lich's Mirror).
+    pub(super) fn spared(&mut self) -> bool {
+        self.spared += 1;
+        self.spared >= ROUNDS
     }
 
     /// Counts the rounds of an answer given `how`; whether they circle.

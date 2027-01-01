@@ -235,6 +235,11 @@ impl Watch {
         self.circle.note(state, how, events)
     }
 
+    /// Whether losses of the game replaced one after the other, this one among them, go on without end.
+    pub(crate) fn clteam_spared(&mut self) -> bool {
+        self.circle.spared()
+    }
+
     /// Forgets the triggers put on the stack: a player has priority.
     pub(crate) fn uncircled(&mut self) {
         self.circle = super::circle::Circle::default();

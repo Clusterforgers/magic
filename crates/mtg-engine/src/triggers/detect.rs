@@ -17,6 +17,7 @@ use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 mod by_hand;
 mod ce7_token_dies;
+mod clfrst_graved;
 mod did;
 mod l293_discards;
 mod r111_on_trigger;
@@ -3446,6 +3447,16 @@ fn found_causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>
                 .iter()
                 .filter(|member| e16a_first_discards(scope.state, members, member));
             batch_causes(inner, firsts, scope)
+        }
+        // "Whenever one or more land cards are put into your graveyard from anywhere for the first time each turn".
+        (TriggerPattern::Nth { event, nth: 1 }, Happened::Batch(members)) if matches!(&**event, TriggerPattern::Batch(inner) if inner.clfrst_kind().is_some()) =>
+        {
+            let TriggerPattern::Batch(inner) = &**event else {
+                return Vec::new();
+            };
+            let mut found = batch_causes(inner, members.iter(), scope);
+            found.retain(|_| clfrst_graved::first(scope, members, inner));
+            found
         }
         (TriggerPattern::Batch(_), _) | (_, Happened::Batch(_)) => Vec::new(),
         // "Whenever a +1/+1 counter is put on ~" and "is removed from ~" trigger once for each counter (CR 603.2c), each

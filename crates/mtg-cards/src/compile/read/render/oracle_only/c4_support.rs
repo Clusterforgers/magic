@@ -31,6 +31,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 on: Ref::Target(0),
                 counter: CounterKind::PlusOnePlusOne,
                 count,
+                by: None,
             },
         ],
     ) = (targets.as_slice(), effects.as_slice())

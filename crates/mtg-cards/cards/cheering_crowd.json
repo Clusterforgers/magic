@@ -14,7 +14,11 @@
               {
                 "May": {
                   "who": "TriggeringPlayer",
-                  "effects": [{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]
+                  "effects": [
+                    {
+                      "PutCounters": { "on": "This", "counter": "+1/+1", "by": "TriggeringPlayer" }
+                    }
+                  ]
                 }
               },
               {

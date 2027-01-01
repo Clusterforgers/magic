@@ -230,7 +230,10 @@ impl Scene<'_> {
                 of.is_none() && zone.is_library() && also.is_empty()
             }
             Effect::Choose { from, .. } => is_found(from) || is_of_the_library(from),
-            Effect::Reveal { what } => is_found(what),
+            Effect::Reveal { what }
+            | Effect::Manifest {
+                cards: Some(what), ..
+            } => is_found(what),
             Effect::Shuffle { .. } | Effect::Crewed { .. } => true,
             Effect::Move { what, to, .. } => {
                 let known = matches!(

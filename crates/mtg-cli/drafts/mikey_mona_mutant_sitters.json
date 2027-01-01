@@ -32,7 +32,8 @@
                           "PutCounters": {
                             "on": { "Bound": "picked" },
                             "counter": "+1/+1",
-                            "count": 2
+                            "count": 2,
+                            "by": { "Target": 0 }
                           }
                         }
                       ]

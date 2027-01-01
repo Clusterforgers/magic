@@ -4,6 +4,7 @@
 
 mod exceptions;
 mod facts;
+mod putters;
 mod shape;
 mod text;
 mod timing;
@@ -38,6 +39,7 @@ fn every_finding(face: &Face, shown: &PrintedFace) -> Vec<String> {
     let text = Text::of(shown);
     let mut found = words::check(&text, &facts);
     vocabulary::check(&text, &facts, &mut found);
+    putters::check(&text, &facts, &mut found);
     shape::check(&text, &rules, &mut found);
     timing::check(&text, &rules, &mut found);
     found

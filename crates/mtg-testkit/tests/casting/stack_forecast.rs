@@ -55,6 +55,7 @@ fn bolster() -> Arc<CardDefinition> {
             on: Ref::Target(0),
             counter: CounterKind::PlusOnePlusOne,
             count: Amount::Fixed(2),
+            by: None,
         }],
     )
 }

@@ -839,6 +839,7 @@ impl<'a> Scope<'a> {
                     | TurnTally::CountersPut
                     | TurnTally::UntappedLandsAsTurnBegan
                     | TurnTally::R115AttackPower
+                    | TurnTally::ClfrstAttacksOfPower(_)
             )
         {
             return Err(ResolveError::Unsupported("Amount.TalliedLastTurn.Kind"));
@@ -892,6 +893,15 @@ impl<'a> Scope<'a> {
                     })
                     .sum();
                 return Ok(i64::from(total));
+            }
+            TurnTally::ClfrstAttacksOfPower(power) => {
+                let players = self.ce6_counted(who)?;
+                let attacks = &self.state.tallies.r5522.clfrst_attacks;
+                let many = attacks
+                    .iter()
+                    .filter(|(who, total)| players.contains(who) && *total >= power)
+                    .count();
+                return Ok(i64::try_from(many).unwrap_or(i64::MAX));
             }
             TurnTally::R115AttackPower => {
                 let total: u32 = (self.ce6_counted(who)?.into_iter())

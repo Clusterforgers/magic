@@ -42,6 +42,7 @@ impl KeywordRules for Backup {
             on: Ref::Target(0),
             counter: CounterKind::PlusOnePlusOne,
             count: Amount::Fixed(i32::try_from(*count).unwrap_or(i32::MAX)),
+            by: None,
         }];
         let mods = grants(abilities);
         if !mods.is_empty() {

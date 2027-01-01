@@ -42,6 +42,7 @@ impl KeywordRules for Station {
                     of: Ref::Paid,
                     stat: StatKind::R6500StationValue,
                 },
+                by: None,
             }],
         }]
     }

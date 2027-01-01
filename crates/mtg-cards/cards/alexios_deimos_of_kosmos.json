@@ -23,7 +23,7 @@
                 }
               },
               { "Untap": { "what": "This" } },
-              { "PutCounters": { "on": "This", "counter": "+1/+1" } },
+              { "PutCounters": { "on": "This", "counter": "+1/+1", "by": "Triggering" } },
               {
                 "Continuous": {
                   "affected": "This",

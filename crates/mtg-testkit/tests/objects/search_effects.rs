@@ -215,6 +215,7 @@ fn rampant_growth_puts_the_basic_land_chosen_onto_the_battlefield_tapped_and_shu
         player: pid(0),
         zone: Zone::Library(pid(0)),
         cards: vec![land],
+        goes_on: false,
     };
     assert!(events.contains(&Event::CardsFound(found)));
     assert!(

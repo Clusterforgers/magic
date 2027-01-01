@@ -18,6 +18,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
             on: Ref::You,
             counter: CounterKind::Other(name),
             count,
+            by: None,
         } if name == "energy" => counted_parts(count),
         _ => None,
     });

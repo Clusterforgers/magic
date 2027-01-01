@@ -50,6 +50,7 @@ fn growth(count: i32) -> Arc<CardDefinition> {
                     on: Ref::Target(0),
                     counter: CounterKind::PlusOnePlusOne,
                     count: Amount::Fixed(count),
+                    by: None,
                 }],
             }),
     )

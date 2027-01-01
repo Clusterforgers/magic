@@ -70,7 +70,8 @@
                             "on": {
                               "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 1 } }]
                             },
-                            "counter": "+1/+1"
+                            "counter": "+1/+1",
+                            "by": { "Target": 1 }
                           }
                         }
                       ]
@@ -88,7 +89,8 @@
                             "on": {
                               "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 1 } }]
                             },
-                            "counter": "+1/+1"
+                            "counter": "+1/+1",
+                            "by": { "Target": 1 }
                           }
                         }
                       ]

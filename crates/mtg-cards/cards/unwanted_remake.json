@@ -28,8 +28,13 @@
                   "rest_as": "rest3"
                 }
               },
+              {
+                "Manifest": {
+                  "who": { "ControllerOf": { "Target": 0 } },
+                  "cards": { "Bound": "kept2" }
+                }
+              },
               { "Move": { "what": { "Bound": "rest3" }, "to": "Graveyard" } },
-              { "Manifest": { "who": { "ControllerOf": { "Target": 0 } } } },
               {
                 "Performed": {
                   "action": "ManifestedDread",

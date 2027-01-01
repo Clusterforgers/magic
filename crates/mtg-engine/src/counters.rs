@@ -109,10 +109,11 @@ pub(crate) fn fold(state: &mut GameState, event: &CountersChanged) -> Result<(),
                     .entry((named, event.counter.clone()))
                     .or_insert(0);
                 *kind = kind.saturating_add(1);
-                let by = state.resolving_controller();
-                if let Some(player) =
-                    by.or_else(|| crate::characteristics::controller_of(state, named.id))
-                {
+                // Counters a permanent enters with are put there by its controller (CR 122.6a).
+                let by = state
+                    .resolving_controller()
+                    .or_else(|| crate::characteristics::controller_of(state, named.id));
+                if let Some(player) = by {
                     let put = state
                         .tallies
                         .cle3_counters_by

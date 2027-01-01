@@ -1,0 +1,434 @@
+# Goal: what readers found against the rulings: who puts a counter, the first time of a turn counted before a permanent came, a team that loses as one, copies for players in the order chosen and a rule given to a card in a graveyard.
+
+=== Promise of Loyalty beside my Vorinclex: my counter is doubled, theirs halved to none
+players 2
+bf 0 Plains*5; Vorinclex, Monstrous Raider
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Promise of Loyalty
+do
+cast Promise of Loyalty
+settle
+cards Grizzly Bears
+settle
+on Vorinclex, Monstrous Raider vow 2
+on Grizzly Bears vow 0
+count 1 Hill Giant 0
+
+=== Promise of Loyalty beside their Vorinclex: their counter is doubled, mine is none
+players 2
+bf 0 Plains*5; Grizzly Bears
+bf 1 Vorinclex, Monstrous Raider
+hand 0 Promise of Loyalty
+do
+cast Promise of Loyalty
+settle
+on Vorinclex, Monstrous Raider vow 2
+on Grizzly Bears vow 0
+
+=== Hunted Nightmare beside my Vorinclex: the opponent puts the counter, half of one is none
+players 2
+bf 0 Swamp*3; Vorinclex, Monstrous Raider
+bf 1 Grizzly Bears
+hand 0 Hunted Nightmare
+do
+cast Hunted Nightmare
+settle
+on Grizzly Bears deathtouch 0
+
+=== Agitator Ant beside my Vorinclex: four of mine, one of theirs
+players 2
+bf 0 Agitator Ant; Vorinclex, Monstrous Raider
+bf 1 Grizzly Bears
+do
+until End
+resolve
+y
+cards Agitator Ant
+settle
+y
+settle
+on Agitator Ant +1/+1 4
+on Grizzly Bears +1/+1 1
+
+=== Orzhov Advokist beside my Vorinclex: put at one time, each by its own player
+players 2
+at 3 0 Untap
+bf 0 Orzhov Advokist; Vorinclex, Monstrous Raider
+bf 1 Grizzly Bears
+do
+until Upkeep
+resolve
+cards Orzhov Advokist
+settle
+cards Grizzly Bears
+settle
+on Orzhov Advokist +1/+1 4
+on Grizzly Bears +1/+1 1
+
+=== near: the counters of my own Battlegrowth are mine on any creature, doubled
+players 2
+bf 0 Forest*5; Vorinclex, Monstrous Raider
+bf 1 Grizzly Bears
+hand 0 Battlegrowth
+do
+cast Battlegrowth > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 2
+
+=== Crawling Sensation: a land card put there before it came was the first of the turn
+players 2
+bf 0 Forest*3; Mountain*4
+hand 0 Crawling Sensation; Forgotten Cave*2
+lib 0 Forest*9
+do
+act hand:Forgotten Cave
+settle
+cast Crawling Sensation
+settle
+act hand:Forgotten Cave
+settle
+size gy 0 2
+count 0 Insect 0
+
+=== near: Crawling Sensation there first sees the first land card, not the second
+players 2
+bf 0 Crawling Sensation; Mountain*2
+hand 0 Forgotten Cave*2
+lib 0 Forest*9
+do
+act hand:Forgotten Cave
+settle
+count 0 Insect 1
+act hand:Forgotten Cave
+settle
+count 0 Insect 1
+
+=== Axgard Artisan: counters put before it was there do not count, they were on another
+players 2
+bf 0 Forest*3; Axgard Artisan; Grizzly Bears
+hand 0 Battlegrowth*3
+do
+cast Battlegrowth > Grizzly Bears
+settle
+count 0 Treasure 0
+cast Battlegrowth > Axgard Artisan
+settle
+count 0 Treasure 1
+cast Battlegrowth > Axgard Artisan
+settle
+count 0 Treasure 1
+
+=== Stunning Reversal in a team: my mate decks, the team stays, I draw and our life is 1
+players 4
+teams two_headed_giant
+bf 0 Swamp*4
+bf 1 Island*6
+hand 0 Stunning Reversal
+hand 1 Divination
+lib 0 Forest*12
+lib 1 Island
+do
+cast Stunning Reversal
+settle
+pass
+cast Divination
+settle
+over -
+alive 0
+alive 1
+life 0 1
+size hand 0 7
+
+=== near: without it the team loses as the mate decks
+players 4
+teams two_headed_giant
+bf 1 Island*6
+hand 1 Divination
+lib 0 Forest*12
+lib 1 Island
+do
+pass
+cast Divination
+settle
+over team 1
+
+=== Lich's Mirror shuffles itself away: a hand of seven and a life total of 20
+players 2
+bf 0 Island*3; Lich's Mirror; Mountain
+hand 0 Shock
+life 0 2
+lib 0 Forest*12
+do
+cast Shock > p0
+settle
+over -
+life 0 20
+size hand 0 7
+count 0 Lich's Mirror 0
+
+=== Lich's Mirror in a team: the team's loss is one event, the Mirror replaces all of it
+players 4
+teams two_headed_giant
+bf 0 Lich's Mirror
+bf 1 Island*6
+hand 1 Divination
+lib 0 Forest*12
+lib 1 Island
+do
+pass
+cast Divination
+settle
+over -
+alive 1
+size hand 0 7
+
+=== Lich's Mirror of another owner stays, and ten poison counters lose again without end: the game is a draw
+players 2
+bf 0 Island*4; Swamp*5; Ornithopter
+bf 1 Lich's Mirror
+hand 0 Legerdemain; Caress of Phyrexia
+poison 0 9
+lib 0 Forest*12
+do
+cast Legerdemain > Lich's Mirror | Ornithopter
+settle
+cast Caress of Phyrexia > p0
+settle
+over draw
+
+=== near: Lich's Mirror of my own goes with my permanents, and ten poison counters lose the game after it
+players 2
+bf 0 Swamp*5; Lich's Mirror
+hand 0 Caress of Phyrexia
+poison 0 9
+lib 0 Forest*12
+do
+cast Caress of Phyrexia > p0
+settle
+over 1
+
+=== Kethis: a Yixlid Jailer that enters later takes the rule away
+players 2
+bf 0 Kethis, the Hidden Hand; Plains*4; Swamp*2; Leyline of Anticipation
+hand 0 Yixlid Jailer
+gy 0 Isamaru, Hound of Konda; Jace Beleren; Karakas
+do
+act Kethis, the Hidden Hand
+cards Jace Beleren; Karakas
+settle
+can cast gy:Isamaru, Hound of Konda
+cast Yixlid Jailer
+settle
+refuse cast gy:Isamaru, Hound of Konda
+
+=== Case of the Uneaten Feast: creature cards gain it, one put there later does not
+players 2
+bf 0 Case of the Uneaten Feast; Plains*2; Mountain; Soul Warden*3
+gy 0 Savannah Lions; Lightning Helix
+hand 0 Isamaru, Hound of Konda; Elite Vanguard; Shock
+lib 0 Forest*9
+do
+cast Isamaru, Hound of Konda
+settle
+cast Elite Vanguard
+settle
+until 3.Main1
+act Case of the Uneaten Feast
+settle
+cast Shock > Isamaru, Hound of Konda
+settle
+refuse cast gy:Isamaru, Hound of Konda
+refuse cast gy:Lightning Helix
+cast gy:Savannah Lions
+settle
+count 0 Savannah Lions 1
+
+=== Radiate: the copy for the other player first, as its controller chooses
+players 3
+bf 0 Mountain*9
+bf 1 Grizzly Bears
+hand 0 Lightning Bolt; Radiate
+do
+cast Lightning Bolt > p1
+cast Radiate > stack:Lightning Bolt
+resolve
+ask choose-option 0
+asks the copy that resolves next
+opt 2
+ask choose-option 0
+opt 0
+resolve
+life 2 17
+life 0 20
+count 1 Grizzly Bears 1
+resolve
+zone gy 1 Grizzly Bears
+life 0 20
+resolve
+life 0 17
+life 1 20
+resolve
+life 1 17
+
+=== Invoke Calamity and a bought back Capsize: the exile first, as its controller chooses
+players 2
+bf 0 Mountain*5; Island*3
+bf 1 Hill Giant
+hand 0 Invoke Calamity; Capsize
+do
+byhand Mountain; Mountain; Mountain; Mountain; Mountain
+cast Invoke Calamity
+resolve
+cards Capsize
+costs 0
+target Hill Giant
+resolve
+ask choose-replacement 0
+replace 0
+settle
+zone exile Invoke Calamity; Capsize
+
+=== Invoke Calamity and a bought back Capsize: the hand first, as its controller chooses
+players 2
+bf 0 Mountain*5; Island*3
+bf 1 Hill Giant
+hand 0 Invoke Calamity; Capsize
+do
+byhand Mountain; Mountain; Mountain; Mountain; Mountain
+cast Invoke Calamity
+resolve
+cards Capsize
+costs 0
+target Hill Giant
+resolve
+ask choose-replacement 0
+replace 1
+settle
+zone hand 0 Capsize
+
+=== A bought back Capsize beside Rest in Peace: its controller chooses too, and may take the hand
+players 2
+bf 0 Island*6
+bf 1 Hill Giant; Rest in Peace
+hand 0 Capsize
+do
+cast Capsize
+costs 0
+target Hill Giant
+resolve
+ask choose-replacement 0
+replace 1
+settle
+zone hand 0 Capsize
+
+=== Desert Were-Worm cast after an attack of 12: the next attack of 12 is not the first of the turn
+players 2
+bf 0 Mountain*10; Colossal Dreadmaw; Gigantosaurus; Leyline of Anticipation
+hand 0 Relentless Assault; Desert Were-Worm
+life 1 60
+do
+until Att
+attack Colossal Dreadmaw>1; Gigantosaurus>1
+settle
+until Main2
+cast Relentless Assault
+settle
+cast Desert Were-Worm
+settle
+until Att
+attack Colossal Dreadmaw>1; Gigantosaurus>1
+settle
+tapped Colossal Dreadmaw
+tapped Gigantosaurus
+
+=== near: Desert Were-Worm there before the attack of 12 untaps the attackers, one more combat phase follows
+players 2
+bf 0 Mountain*6; Colossal Dreadmaw; Gigantosaurus; Desert Were-Worm
+life 1 60
+do
+until Att
+attack Colossal Dreadmaw>1; Gigantosaurus>1
+settle
+untapped Colossal Dreadmaw
+untapped Gigantosaurus
+
+=== Krosan Verge: a Forest and a Plains are found in one search
+players 2
+bf 0 Krosan Verge; Forest*2; Grizzly Bears
+bf 1 Ob Nixilis, Unshackled; Hill Giant
+lib 0 Forest; Plains; Island
+do
+act Krosan Verge
+settle
+cards Forest
+settle
+cards Plains
+settle
+count 0 Forest 3
+count 0 Plains 1
+life 0 10
+
+=== near: two abilities of Krosan Verge are two searches
+players 2
+life 0 40
+bf 0 Krosan Verge*2; Forest*4; Grizzly Bears
+bf 1 Ob Nixilis, Unshackled; Hill Giant
+lib 0 Forest*2; Plains*2; Island
+do
+act Krosan Verge
+settle
+cards Forest
+settle
+cards Plains
+settle
+life 0 30
+act Krosan Verge
+settle
+cards Forest
+settle
+cards Plains
+settle
+life 0 20
+
+=== Fire Servant doubles a red instant spell and no card that is cycled
+players 2
+bf 0 Fire Servant; Mountain*6
+bf 1 Serra Angel
+hand 0 Lightning Bolt; Slice and Dice
+lib 0 Forest*5
+do
+cast Lightning Bolt > p1
+settle
+life 1 14
+act Slice and Dice
+settle
+y
+settle
+damaged Serra Angel 1
+
+=== Botanical Brawler: a creature that enters with counters had them put on it for the first time
+players 2
+bf 0 Plains; Forest*5
+hand 0 Botanical Brawler; Endless One; Battlegrowth
+do
+cast Botanical Brawler
+settle
+cast Endless One
+num 2
+settle
+on Botanical Brawler +1/+1 3
+cast Battlegrowth > Endless One
+settle
+on Botanical Brawler +1/+1 3
+
+=== Manifest Dread: the card left over shuffles itself into the library after the other is manifested
+players 2
+bf 0 Forest*2
+hand 0 Manifest Dread
+lib 0 Grizzly Bears; Darksteel Colossus; Forest*8
+do
+cast Manifest Dread
+settle
+cards Grizzly Bears
+settle
+pt ?Grizzly Bears 2/2

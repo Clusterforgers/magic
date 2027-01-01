@@ -125,7 +125,16 @@ pub(super) fn r117_join_wordings(ability: &Ability) -> Vec<String> {
     let Ok(pair) = serde_json::from_value::<Vec<Effect>>(serde_json::Value::Array(pair)) else {
         return Vec::new();
     };
-    let [first, Effect::PutCounters { on, counter, count }] = pair.as_slice() else {
+    let [
+        first,
+        Effect::PutCounters {
+            on,
+            counter,
+            count,
+            by: None,
+        },
+    ] = pair.as_slice()
+    else {
         return Vec::new();
     };
     let tapped = r117_tapped(std::slice::from_ref(first));

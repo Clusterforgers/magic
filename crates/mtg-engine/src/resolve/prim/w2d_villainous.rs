@@ -227,12 +227,19 @@ fn clp_done_by_chooser(cx: &Cx<'_>, player: PlayerId, effects: &[Effect]) -> Opt
     named.then(|| serde_json::from_value(value).ok()).flatten()
 }
 
-/// The effects with the names they bind objects under left out, or none when they no longer read as effects.
+/// The effects with the names they bind objects under left out, and the player who puts counters, who is the one the
+/// option is shown to; none when they no longer read as effects.
 fn unbound(effects: &[Effect]) -> Option<Vec<Effect>> {
     fn strip(value: &mut serde_json::Value) {
         match value {
             serde_json::Value::Object(map) => {
                 map.remove("as");
+                if let Some(put) = map
+                    .get_mut("PutCounters")
+                    .and_then(|put| put.as_object_mut())
+                {
+                    put.remove("by");
+                }
                 map.values_mut().for_each(strip);
             }
             serde_json::Value::Array(items) => items.iter_mut().for_each(strip),

@@ -21,6 +21,7 @@ fn w9c_counters() -> Vec<Effect> {
         on: Ref::Triggering,
         counter: CounterKind::PlusOnePlusOne,
         count: Amount::Triggering,
+        by: None,
     }]
 }
 

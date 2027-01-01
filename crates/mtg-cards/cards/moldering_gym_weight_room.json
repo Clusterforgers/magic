@@ -33,8 +33,8 @@
             "effects": [
               { "LookAtTop": { "count": 2, "as": "looked" } },
               { "Choose": { "from": { "Bound": "looked" }, "as": "kept2", "rest_as": "rest3" } },
+              { "Manifest": { "cards": { "Bound": "kept2" }, "as": "manifested4" } },
               { "Move": { "what": { "Bound": "rest3" }, "to": "Graveyard" } },
-              { "Manifest": { "as": "manifested4" } },
               { "Performed": { "action": "ManifestedDread", "card": { "Bound": "rest3" } } },
               {
                 "PutCounters": { "on": { "Bound": "manifested4" }, "counter": "+1/+1", "count": 3 }

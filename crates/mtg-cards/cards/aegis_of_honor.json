@@ -16,7 +16,10 @@
                   "when": {
                     "Damage": {
                       "to": "You",
-                      "source": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }]
+                      "source": [
+                        "Spell",
+                        { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }
+                      ]
                     }
                   },
                   "by": {

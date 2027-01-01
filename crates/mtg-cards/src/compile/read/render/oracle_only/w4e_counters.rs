@@ -96,6 +96,7 @@ fn divided(targets: &[TargetSpec], effects: &[Effect]) -> Option<String> {
             on: Ref::Target(0),
             counter,
             count: Amount::Divided,
+            by: None,
         },
     ] = effects
     else {
@@ -132,6 +133,7 @@ fn each_of_up_to(targets: &[TargetSpec], effects: &[Effect]) -> Option<String> {
             on: Ref::Bound(on),
             counter,
             count,
+            by: None,
         },
     ] = effects
     else {
@@ -158,6 +160,7 @@ fn listed(targets: &[TargetSpec], effects: &[Effect]) -> Vec<String> {
                 on: Ref::Target(0),
                 counter,
                 count,
+                by: None,
             } => w4e_counter_phrase(count, counter),
             _ => None,
         })

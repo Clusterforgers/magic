@@ -5,6 +5,8 @@
 //! amount ("put an incarnation counter on ~") for each source as well.
 
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::Ref;
+use mtg_cards::trigger::TriggerPattern;
 use serde_json::Value;
 
 use super::w5d_instead::Ran;
@@ -13,6 +15,18 @@ use crate::combat::DamageTarget;
 use crate::decision::Decision;
 use crate::events::Event;
 use mtg_core::ids::ObjectId;
+
+/// Has a trigger these steps set off at once say what did: "whenever damage is prevented this way", where a step a player
+/// takes says "when you do" (`wording`). The name stands for nobody, so the pattern never matches an event.
+fn clwhen_says_prevented(event: &mut Event) {
+    if let Event::DelayedTriggerCreated(created) = event
+        && created.when == TriggerPattern::AnyOf(Vec::new())
+    {
+        created.when = TriggerPattern::DamagePrevented {
+            who: Ref::Bound(crate::wording::THIS_WAY.to_owned()),
+        };
+    }
+}
 
 /// Damage one effect prevented in the batch, with the steps that follow it.
 #[derive(Debug, Clone)]
@@ -151,7 +165,8 @@ impl Pass<'_> {
             Ran::Ask(decision) => return Some(decision),
             Ran::Kept => Vec::new(),
         };
-        let events = self.w9c_fresh_tokens(events);
+        let mut events = self.w9c_fresh_tokens(events);
+        events.iter_mut().for_each(clwhen_says_prevented);
         self.slots
             .extend(slots_of(events).into_iter().map(|mut slot| {
                 slot.applied.clone_from(&first.applied);

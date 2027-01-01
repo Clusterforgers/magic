@@ -38,7 +38,15 @@
               {
                 "May": {
                   "who": "Triggering",
-                  "effects": [{ "PutCounters": { "on": "This", "counter": { "Other": "time" } } }]
+                  "effects": [
+                    {
+                      "PutCounters": {
+                        "on": "This",
+                        "counter": { "Other": "time" },
+                        "by": "Triggering"
+                      }
+                    }
+                  ]
                 }
               }
             ]

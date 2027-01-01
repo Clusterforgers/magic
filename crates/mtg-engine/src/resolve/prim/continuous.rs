@@ -123,7 +123,8 @@ const fn loses_abilities(wanted: &Wanted) -> bool {
 
 /// The objects the effect names as it begins: permanents and spells (what a spell gains stays with the permanent it
 /// becomes, CR 608.3, `follow_spell`), and cards in a graveyard, in exile when it only adds keywords ("gains flashback
-/// until end of turn", "If you do, it has affinity for artifacts" of a card cast from exile) or in a hand ("its foretell
+/// until end of turn", "If you do, it has affinity for artifacts" of a card cast from exile) or the permission to be cast
+/// from there, or in a hand ("its foretell
 /// cost is its mana cost reduced by {2}").
 fn named_objects(
     cx: &Cx<'_>,
@@ -141,6 +142,18 @@ fn named_objects(
                 | mtg_cards::ability::Ability::Activated { from: mtg_cards::refs::ZoneKind::Exile, .. }
                 | mtg_cards::ability::Ability::CostModifier { .. }))
     });
+    // A card gains the permission to be cast from where it lies ("Each legendary card in your graveyard gains 'You may
+    // play this card from your graveyard'").
+    let permitted = |zone: Zone| {
+        mods.iter().all(|wanted| {
+            matches!(wanted, Wanted::GrantAbility(granted)
+                if matches!(&**granted, mtg_cards::ability::Ability::Rule {
+                    rule: mtg_cards::modify::GameRule::MayCast(_), from, ..
+                } if matches!((from, zone),
+                    (mtg_cards::refs::ZoneKind::Graveyard, Zone::Graveyard(_))
+                        | (mtg_cards::refs::ZoneKind::Exile, Zone::Exile))))
+        })
+    };
     Ok(cx
         .scope
         .live_objects(affected)?
@@ -153,6 +166,7 @@ fn named_objects(
                         Zone::Graveyard(_) | Zone::Exile | Zone::Hand(_)
                     ))
                 || (r112_works_in_exile && object.zone() == Zone::Exile)
+                || permitted(object.zone())
         })
         .map(GameObject::reference)
         .collect())

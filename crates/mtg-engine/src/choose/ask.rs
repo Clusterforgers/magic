@@ -147,6 +147,34 @@ impl<'a> Questions<'a> {
         }
     }
 
+    /// The place of the one of `options` `player` chooses.
+    pub(crate) fn option(
+        &mut self,
+        player: PlayerId,
+        options: Vec<ChoiceOption>,
+        text: String,
+    ) -> Result<usize, Stop> {
+        let options = OptionOptions {
+            can_cancel: false,
+            barred: Vec::new(),
+            source: self.source,
+            options,
+            text,
+        };
+        match self.answers.next() {
+            None => Err(Stop::Ask(Box::new(Decision {
+                player,
+                kind: DecisionKind::ChooseOption(options),
+            }))),
+            Some((who, Choice::Option(chosen)))
+                if *who == player && *chosen < options.options.len() =>
+            {
+                Ok(*chosen)
+            }
+            Some(other) => Err(Self::unfit(other, player, "choice of an option")),
+        }
+    }
+
     /// How `player` splits `cards` (top first) into the cards that stay on top and those for the bottom, each in order.
     pub(crate) fn scry(
         &mut self,

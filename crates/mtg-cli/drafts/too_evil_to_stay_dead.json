@@ -17,29 +17,36 @@
                     { "Type": "Creature" },
                     { "In": "Graveyard" },
                     { "OwnedBy": "You" },
-                    {
-                      "AnyOf": [
-                        { "Compare": { "stat": "ManaValue", "op": "Le", "to": 4 } },
-                        {
-                          "Test": {
-                            "left": {
-                              "When": {
-                                "condition": "AdditionalCostPaid",
-                                "then": 1,
-                                "otherwise": 0
-                              }
-                            },
-                            "op": "Ge",
-                            "right": 1
-                          }
-                        }
-                      ]
-                    }
+                    { "Compare": { "stat": "ManaValue", "op": "Le", "to": 4 } }
                   ]
+                },
+                "bounds": {
+                  "min": {
+                    "When": { "condition": "AdditionalCostPaid", "then": 0, "otherwise": 1 }
+                  },
+                  "max": {
+                    "When": { "condition": "AdditionalCostPaid", "then": 0, "otherwise": 1 }
+                  }
+                }
+              },
+              {
+                "what": {
+                  "Object": [{ "Type": "Creature" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
+                },
+                "bounds": {
+                  "min": {
+                    "When": { "condition": "AdditionalCostPaid", "then": 1, "otherwise": 0 }
+                  },
+                  "max": {
+                    "When": { "condition": "AdditionalCostPaid", "then": 1, "otherwise": 0 }
+                  }
                 }
               }
             ],
-            "effects": [{ "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } }]
+            "effects": [
+              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } },
+              { "Move": { "what": { "Target": 1 }, "to": { "Battlefield": {} } } }
+            ]
           }
         }
       ]

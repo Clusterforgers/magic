@@ -42,16 +42,20 @@
             "condition": { "Matches": { "subject": "This", "selector": ["Solved"] } },
             "effects": [
               {
-                "Bind": {
-                  "what": {
+                "Continuous": {
+                  "affected": {
                     "Each": [{ "Type": "Creature" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
                   },
-                  "as": "cards"
-                }
-              },
-              {
-                "Rule": {
-                  "rule": { "MayCast": { "from": "Graveyard", "only": { "Bound": "cards" } } },
+                  "mods": [
+                    {
+                      "GrantAbility": {
+                        "Rule": {
+                          "rule": { "MayCast": { "what": ["This"], "from": "Graveyard" } },
+                          "from": "Graveyard"
+                        }
+                      }
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               }

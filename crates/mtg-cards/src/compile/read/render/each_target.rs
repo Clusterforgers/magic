@@ -33,6 +33,7 @@ fn counters_on_each(targets: &[TargetSpec], effects: &[Effect], apart: bool) -> 
             on: Ref::Target(number),
             counter,
             count,
+            by: None,
         } = effect
         else {
             return None;

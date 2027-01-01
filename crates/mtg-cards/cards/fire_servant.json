@@ -12,6 +12,7 @@
             "when": {
               "Damage": {
                 "source": [
+                  "Spell",
                   { "Color": "Red" },
                   { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
                   { "ControlledBy": "You" }

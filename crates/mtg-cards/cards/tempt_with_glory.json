@@ -33,7 +33,8 @@
                                   { "ControlledBy": { "Bound": "opp" } }
                                 ]
                               },
-                              "counter": "+1/+1"
+                              "counter": "+1/+1",
+                              "by": { "Bound": "opp" }
                             }
                           },
                           { "Bind": { "what": { "Bound": "opp" }, "as": "accepted", "adds": true } }

@@ -305,6 +305,7 @@ fn grow(kind: CardType) -> Effect {
         on: all(kind),
         counter: mtg_cards::value::CounterKind::plus_one(),
         count: mtg_cards::value::Amount::one(),
+        by: None,
     }
 }
 

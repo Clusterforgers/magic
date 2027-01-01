@@ -26,10 +26,10 @@
                       "YourTurn"
                     ]
                   },
-                  "then": [{ "Scry": { "count": 3 } }]
+                  "then": [{ "Scry": { "count": 3 } }, { "Draw": { "count": 3 } }],
+                  "otherwise": [{ "Draw": { "count": 3 } }]
                 }
-              },
-              { "Draw": { "count": 3 } }
+              }
             ]
           }
         }

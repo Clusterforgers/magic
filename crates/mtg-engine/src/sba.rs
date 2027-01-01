@@ -153,6 +153,16 @@ fn refills_of(state: &GameState, lost: &[Event]) -> Vec<Event> {
     events
 }
 
+/// The players a batch of state-based actions would have lose the game.
+pub(crate) fn clteam_losing(events: &[Event]) -> Vec<PlayerId> {
+    (events.iter())
+        .filter_map(|event| match event {
+            Event::PlayerLost { player, .. } => Some(*player),
+            _ => None,
+        })
+        .collect()
+}
+
 /// One simultaneous pass over players and creatures; empty once the state is stable.
 pub(crate) fn check(state: &GameState) -> Vec<Event> {
     let mut events = failed_draws_checked(state);

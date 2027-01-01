@@ -1879,6 +1879,7 @@ impl<'a> Walker<'a> {
                         | TurnTally::Clread17DungeonsNamed
                         | TurnTally::SpellsCastThisGame
                         | TurnTally::R115AttackPower
+                        | TurnTally::ClfrstAttacksOfPower(_)
                 ) {
                     self.problem("last turn is kept for the counts of players only");
                 }
@@ -3645,7 +3646,7 @@ impl<'a> Walker<'a> {
     /// An ability a modification grants is checked as the ability it is, in a scope of its own. An activated, a
     /// triggered, a static, a rule, a replacement or a cost-modifying ability can be granted (CR 613.1f): a keyword is
     /// `AddKeyword`, and the others work only as printed. A granted rule or replacement works from the battlefield, where
-    /// the layers give it.
+    /// the layers give it, or lets the card it is given to be cast from where it lies.
     fn granted(&mut self, granted: &Ability) {
         match granted {
             // A loyalty ability is an activated ability (CR 606.3): "Planeswalkers you control have '[0]: Proliferate.'"
@@ -3655,6 +3656,13 @@ impl<'a> Walker<'a> {
             | Ability::Static { .. }
             | Ability::CostModifier { .. } => {}
             Ability::AltCast { .. } if self.r6701_spell_grant => {}
+            // A card in a graveyard or in exile is given the permission to cast or play itself from there: `rule_zone` says
+            // which rules work where.
+            Ability::Rule {
+                rule: GameRule::MayCast(permission),
+                from: ZoneKind::Graveyard | ZoneKind::Exile,
+                ..
+            } if permission.what.0 == [Pred::This] => {}
             Ability::Rule { from, .. } | Ability::Replacement { from, .. } => {
                 if !from.is_battlefield() {
                     self.problem("a granted rule or replacement works from the battlefield");
@@ -4303,6 +4311,8 @@ impl Walker<'_> {
                 } if source.is_empty() && !matches!(to, Ref::You | Ref::Opponents | Ref::EachPlayer | Ref::Defending))
                     // A player's first discards of the turn, of any card or of a kind.
                     || matches!(&**inner, TriggerPattern::Discarded { .. })
+                    // The first cards of a kind put into the player's graveyard in the turn.
+                    || inner.clfrst_kind().is_some()
             }
             // The times the card dealt combat damage to a player in a turn.
             TriggerPattern::DealsDamage {
@@ -4317,7 +4327,7 @@ impl Walker<'_> {
         };
         if !counted {
             self.problem(
-                "only cards drawn, spells cast, life gained or lost, cards cycled, surveils, investigations, tokens you create, attacks, counters put on an object, becoming crewed or saddled, becoming a target of what anyone or you control, damage dealt to an object from any source, the card's combat damage to a player or a player's first discards are counted in a turn",
+                "only cards drawn, spells cast, life gained or lost, cards cycled, surveils, investigations, tokens you create, attacks, counters put on an object, becoming crewed or saddled, becoming a target of what anyone or you control, damage dealt to an object from any source, the card's combat damage to a player a player's first discards or the first cards of some types put into your graveyard are counted in a turn",
             );
         }
         self.at("event", |w| w.trigger_pattern(event));
@@ -6213,7 +6223,11 @@ impl Walker<'_> {
                 w.at("mana", |w| w.produce(mana));
                 w.at("times", |w| w.amount(times));
             }
-            Effect::PutCounters { on, count, counter } => {
+            Effect::PutCounters { on, count, counter, by } => {
+                if let Some(by) = by {
+                    w.uses("Effect", "PutCounters.By");
+                    w.at("by", |w| w.reference(by, Kind::Player));
+                }
                 // A loyalty or +1/+1 counter never goes on a player, nor energy on a permanent (CR 122.1).
                 let holder = if counter.held_by_players() {
                     Kind::Player

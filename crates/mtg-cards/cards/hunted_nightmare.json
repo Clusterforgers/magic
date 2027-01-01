@@ -23,7 +23,8 @@
               {
                 "PutCounters": {
                   "on": { "Bound": "creature" },
-                  "counter": { "Other": "deathtouch" }
+                  "counter": { "Other": "deathtouch" },
+                  "by": { "Target": 0 }
                 }
               }
             ]

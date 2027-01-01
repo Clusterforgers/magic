@@ -124,7 +124,7 @@ amount {"HighestLife":"Opponents"}
   the highest life total among your opponents
 cond {"Compare":{"left":{"Count":[{"Type":"Creature"},{"PairedWith":"This"},{"HasKeyword":"$k"}]},"op":"Ge","right":1}}
   it's paired with a creature with <k kw>
-clause {"AnyOf":[{"Not":{"AnyOf":[{"Not":{"ControlledBy":"You"}},{"Not":"$q"}]}},{"Not":{"ControlledBy":"You"}}]}
+clause {"AnyOf":[{"Not":{"AnyOf":[{"Not":{"ControlledBy":"You"}},{"Not":{"Not":"$q"}}]}},{"Not":{"ControlledBy":"You"}}]}
   except for <=Creature+q+=You many>
 adj "Unblocked"
   unblocked
@@ -905,8 +905,9 @@ event {"Batch":{"AllPlayers":{"DealsDamage":{"source":[{"ControlledBy":"You"}],"
   a source you control deals noncombat damage to one or more of your opponents
 step [{"Bind":{"what":"Triggering","as":"$p"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Draw","whose":{"Bound":"$p"}}},"effects":[{"Pay":{"who":{"Bound":"$p"},"cost":"$m","unpaid":[{"LoseLife":{"who":{"Bound":"$p"},"amount":"$n:num"}}]}}]}}]
   that player loses <n n> life at the beginning of their next draw step unless they pay <m mana> before that draw step
-step [{"Bind":{"what":{"Each":["$q",{"In":"Graveyard"},{"OwnedBy":"You"}]},"as":"$x"}},{"Rule":{"rule":{"MayCast":{"what":[{"Is":{"Bound":"$x"}}],"from":"Graveyard","play":true}},"duration":"UntilEndOfTurn"}}]
-  until end of turn , each <q kind> card in your graveyard gains " you may play ~ from your graveyard "
+step {"Continuous":{"affected":{"Each":["$q",{"In":"Graveyard"},{"OwnedBy":"You"}]},"mods":[{"GrantAbility":"$a"}],"duration":"UntilEndOfTurn"}}
+  until end of turn , each <q kind> card in your graveyard gains <a quote>
+  <q kind> cards in your graveyard gain <a quote> until end of turn
 step {"ExileTop":{"count":{"AnyCounters":"Triggering"},"as":"$x"}}
   exile that many cards from the top of your library
 step {"If":{"condition":{"Any":[{"Compare":{"left":{"Count":[{"SharesName":"Triggering"},{"In":"Graveyard"}]},"op":"Ge","right":1}},{"Compare":{"left":{"Count":[{"SharesName":"Triggering"},{"Not":"Token"},{"In":"Battlefield"}]},"op":"Ge","right":1}}]},"then":[{"Counter":{"what":"Triggering"}}]}}
@@ -3789,7 +3790,7 @@ step [{"Choose":{"from":{"Each":["$q",{"OwnedBy":"You"},{"In":"Graveyard"}]},"co
 step [{"Tap":{"what":"$t:target"}},{"PutCounters":{"on":"$t:target","counter":{"Other":"stun"}}}]
   @t {"what":{"Object":"$g"},"bounds":{"min":1,"max":"Promised"}}
   tap target <g single> and put a stun counter on it
-step [{"LookAtTop":{"who":"$p","count":2,"as":"$a"}},{"Choose":{"who":"$p","from":{"Bound":"$a"},"as":"$b","rest_as":"$c"}},{"Move":{"what":{"Bound":"$c"},"to":"Graveyard"}},{"Manifest":{"who":"$p"}},{"Performed":{"action":"ManifestedDread","who":"$p","card":{"Bound":"$c"}}}]
+step [{"LookAtTop":{"who":"$p","count":2,"as":"$a"}},{"Choose":{"who":"$p","from":{"Bound":"$a"},"as":"$b","rest_as":"$c"}},{"Manifest":{"who":"$p","cards":{"Bound":"$b"}}},{"Move":{"what":{"Bound":"$c"},"to":"Graveyard"}},{"Performed":{"action":"ManifestedDread","who":"$p","card":{"Bound":"$c"}}}]
   <p who> manifests dread
 step [{"Choose":{"who":"$p","from":{"Each":"$g"},"as":"$x"}},{"Attach":{"what":"This","to":{"Bound":"$x"}}}]
   <p do attach> ~ to <g say theirs>

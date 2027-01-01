@@ -170,6 +170,7 @@ fn flips_won(counter: crate::value::CounterKind) -> Vec<Effect> {
             on: Ref::This,
             counter,
             count: Amount::Bound(WON.to_owned()),
+            by: None,
         },
     ]
 }

@@ -75,6 +75,7 @@ fn library_costs(state: &GameState, player: PlayerId) -> bool {
             player,
             zone: library,
             cards: Vec::new(),
+            goes_on: false,
         }),
         Event::LibraryShuffled {
             player,
@@ -130,6 +131,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Some(amount) => usize::try_from(cx.scope.amount(amount)?.max(0)).unwrap_or(usize::MAX),
     };
     let required = usize::try_from(cx.scope.amount(&count.min)?.max(0)).unwrap_or(usize::MAX);
+    let goes_on = super::search::goes_on(cx, effect);
     let mut asked = Questions::new(cx);
     let mut events = Vec::new();
     let mut found: Vec<Target> = Vec::new();
@@ -225,6 +227,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 player,
                 zone: place,
                 cards: here,
+                goes_on,
             }));
         }
         if *reveal && !cards.is_empty() {

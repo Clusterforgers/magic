@@ -699,8 +699,15 @@ fn bounds_of_count(ctx: &Ctx, count: &Amount) -> String {
 #[allow(clippy::too_many_lines)] // one arm for every shape
 fn counters(ctx: &Ctx, effect: &Effect) -> Option<String> {
     Some(match effect {
-        Effect::PutCounters { on, counter, count } => format!(
-            "put {} on {}",
+        Effect::PutCounters {
+            on,
+            counter,
+            count,
+            by,
+        } => format!(
+            "{}put {} on {}",
+            by.as_ref()
+                .map_or_else(String::new, |by| format!("have {} ", phrase::who(ctx, by))),
             phrase::counted(
                 ctx,
                 count,

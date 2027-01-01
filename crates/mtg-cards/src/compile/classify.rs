@@ -89,8 +89,12 @@ fn is_spell_rule(body: &str) -> bool {
         // The card's own permission to be cast from its graveyard (Eelectrocute).
         || body.starts_with("You may cast this card from your graveyard as long as ")
         || body.starts_with("You may cast ~ from your graveyard as long as ")
+        || body == "You may cast this card from your graveyard."
         // A spell's own color, which works in every zone (CR 604.3): "Awaken the Maelstrom is all colors."
-        || body == "~ is all colors."
+        || matches!(body, "~ is all colors." | "~ is colorless.")
+        // Its own flash while something holds ("Take for a Ride has flash as long as you've committed a crime this turn.").
+        || body.starts_with("~ has flash as long as ")
+        || (body.starts_with("If ") && body.contains(", this spell costs "))
         // An X the spell defines from an opponent's graveyard as it is cast (CR 107.3c): Spoils of War.
         || (body.starts_with("X is the number of ") && body.ends_with(" in an opponent's graveyard as you cast this spell."))
 }
@@ -599,6 +603,23 @@ mod tests {
         "You may cast this card from your graveyard as long as you've rolled a 6 this turn. If you cast it this way and it would be put into your graveyard, exile it instead.",
         true,
         Static
+    )]
+    #[case::from_the_graveyard("You may cast this card from your graveyard.", true, Static)]
+    #[case::its_color("~ is colorless.", true, Static)]
+    #[case::its_flash(
+        "~ has flash as long as you've committed a crime this turn.",
+        true,
+        Static
+    )]
+    #[case::cost_under_a_condition(
+        "If you weren't the starting player, this spell costs {1} less to cast.",
+        true,
+        Static
+    )]
+    #[case::an_effect_that_costs(
+        "If you control a Giant, spells your opponents cast this turn cost {1} more to cast.",
+        true,
+        Spell
     )]
     #[case::r6402_a_graveyard_step_is_no_permission(
         "You may return target card from your graveyard to your hand.",

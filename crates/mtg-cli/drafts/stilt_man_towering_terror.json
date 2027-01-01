@@ -39,8 +39,15 @@
                 }
               },
               {
-                "Rule": {
-                  "rule": { "Cant": { "who": { "Target": 0 }, "action": "Sacrifice" } },
+                "Continuous": {
+                  "affected": { "Target": 0 },
+                  "mods": [
+                    {
+                      "GrantAbility": {
+                        "Rule": { "rule": { "Cant": { "who": "This", "action": "Sacrifice" } } }
+                      }
+                    }
+                  ],
                   "duration": "UntilEndOfYourNextTurn"
                 }
               }

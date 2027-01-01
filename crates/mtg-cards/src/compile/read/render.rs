@@ -681,6 +681,9 @@ fn produced_wordings(texts: &mut Vec<String>) {
 pub fn written_variants(ability: &Ability) -> Vec<String> {
     let mut texts = super::written_memo::whole(ability, |ability| {
         super::table_work::anew(ability, |ability| {
+            if let Some(texts) = super::clputb_by::texts(ability, written_variants) {
+                return texts;
+            }
             if let Some(texts) = super::ce6_doubling::ce6_texts(ability, written_variants) {
                 return texts;
             }
@@ -3074,11 +3077,21 @@ impl Writer<'_> {
         }
         Some(match effect {
             // A player gets counters: "target player gets four rad counters", "each opponent gets a poison counter".
-            Effect::PutCounters { on, counter, count } if self.player_gets(on) => {
+            Effect::PutCounters {
+                on,
+                counter,
+                count,
+                by: None,
+            } if self.player_gets(on) => {
                 let player = self.player(on)?;
                 format!("{player} gets {}", counters::text(counter, count)?)
             }
-            Effect::PutCounters { on, counter, count } => {
+            Effect::PutCounters {
+                on,
+                counter,
+                count,
+                by: None,
+            } => {
                 // "put a +1/+1 counter on target creature for each Elf you control"
                 let (each, tail) = match counted_parts(count) {
                     Some((each, tail)) => (each, format!(" {tail}")),
@@ -3561,6 +3574,7 @@ impl Writer<'_> {
                 on: Ref::You,
                 counter: CounterKind::Other(ticket),
                 count,
+                by: None,
             } if ticket == super::effects::TICKET => {
                 format!("you get {}", costs::tickets_text(count)?)
             }

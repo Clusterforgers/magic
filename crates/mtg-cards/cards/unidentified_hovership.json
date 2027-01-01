@@ -50,8 +50,8 @@
                         "rest_as": "rest3"
                       }
                     },
+                    { "Manifest": { "who": { "Bound": "owner" }, "cards": { "Bound": "kept2" } } },
                     { "Move": { "what": { "Bound": "rest3" }, "to": "Graveyard" } },
-                    { "Manifest": { "who": { "Bound": "owner" } } },
                     {
                       "Performed": {
                         "action": "ManifestedDread",

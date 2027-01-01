@@ -47,6 +47,7 @@ fn r4704_excess_energy(combat: Option<bool>) -> Ability {
             on: Ref::You,
             counter: CounterKind::Other("energy".to_owned()),
             count: r4704_that_excess(),
+            by: None,
         }],
     }
 }

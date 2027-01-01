@@ -3,6 +3,7 @@
 //! dealt combat damage this game by a creature named ~", "target opponent previously dealt damage by it").
 
 use mtg_cards::refs::{Ref, Selector};
+use mtg_core::card::CardTypes;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use crate::object::ObjectRef;
@@ -53,12 +54,19 @@ pub(crate) struct R5522Turn {
     pub(crate) combat_graved: Vec<ObjectRef>,
     /// The creatures that could have been declared as attackers in a declare attackers step this turn.
     pub(crate) could_attack: BTreeSet<ObjectRef>,
+    /// The cards put into a graveyard this turn: whose graveyard, the card as it lay there, and its card types.
+    pub(crate) clfrst_graved: Vec<(PlayerId, ObjectRef, CardTypes)>,
+    /// The attacks declared this turn: who attacked, and the total power they attacked with.
+    pub(crate) clfrst_attacks: Vec<(PlayerId, u32)>,
 }
 
 impl R5522Turn {
     /// Whether nothing is kept yet.
     pub(crate) fn is_empty(&self) -> bool {
-        self.combat_graved.is_empty() && self.could_attack.is_empty()
+        self.combat_graved.is_empty()
+            && self.could_attack.is_empty()
+            && self.clfrst_graved.is_empty()
+            && self.clfrst_attacks.is_empty()
     }
 }
 use crate::state::GameState;

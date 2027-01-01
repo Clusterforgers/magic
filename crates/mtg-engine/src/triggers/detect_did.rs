@@ -105,6 +105,7 @@ fn searched_own(_: &GameState, player: PlayerId, _: ObjectId) -> Vec<Event> {
         player,
         zone: Zone::Library(player),
         cards: Vec::new(),
+        goes_on: false,
     })]
 }
 
@@ -115,6 +116,7 @@ fn searched_other(_: &GameState, player: PlayerId, _: ObjectId) -> Vec<Event> {
         player,
         zone: Zone::Library(other),
         cards: Vec::new(),
+        goes_on: false,
     })]
 }
 

@@ -41,6 +41,7 @@ pub(super) fn put_a_counter(cost: Cost, counter: CounterKind) -> Ability {
             on: Ref::This,
             counter,
             count: Amount::one(),
+            by: None,
         }],
     }
 }

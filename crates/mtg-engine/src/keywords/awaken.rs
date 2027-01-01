@@ -59,6 +59,7 @@ pub(crate) fn awakened(card: &GameObject, rules: Arc<Ability>) -> Arc<Ability> {
                 on: land.clone(),
                 counter: CounterKind::PlusOnePlusOne,
                 count: Amount::Fixed(i32::try_from(count).unwrap_or(i32::MAX)),
+                by: None,
             },
             Effect::Continuous {
                 affected: land,

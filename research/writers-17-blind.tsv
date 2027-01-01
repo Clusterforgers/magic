@@ -1,0 +1,94 @@
+card	verdict	where	fault or remark	state
+Aethermage's Touch	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@aethermages_touch
+Arm the Cathars	right	three, first target gone, same twice refused, one alone	plays and JSON agree with the text	@arm_the_cathars
+Back for Seconds	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@back_for_seconds
+Baki's Curse	right	two Auras, Equipment, Aura of any player	plays and JSON agree with the text	@bakis_curse
+Blood on the Snow	right	six and two snow mana, planeswalker mode, copy	Plays as the text and rulings say.	@blood_on_the_snow
+Borderland Explorer	right	three seats, Rest in Peace, one refuses; discards are chosen before any is made	plays and JSON agree with the text	@borderland_explorer
+Burn from Within	wrong	X=2 aimed at a player whose damage Pariah moves onto a Darksteel Myr	The Myr keeps indestructible and stays (and would not be exiled if it died); the text acts on any creature "dealt damage this way", but the JSON looks at Target 0 only. Aimed at a creature itself it is right.	mended in the draft
+Call Damage Control	right	all plays	plays and JSON agree with text and rulings	@call_damage_control
+Captain Howler, Sea Scourge	right	two discarded at once, an opponent's creature aimed at, double strike with two triggers	Plays as the text says (ward played too: {2} and 2 life).	@captain_howler_sea_scourge
+Cemetery Illuminator	right	once a turn, in the foe's turn, blinked, an adventure side	plays and JSON agree with the text	@cemetery_illuminator
+Chaotic Transformation	right	each type, no match, same target twice, stolen creature, one target gone	plays and JSON agree with the text	@chaotic_transformation
+Cybership	wrong	turned a face-down morph card up	After being turned face up the card stays a 2/2 Cyberman artifact; ruling: the effect making it a Cyberman ends and it is whatever is printed (Battering Craghorn 3/1, Exalted Angel 4/5).	mended in the engine for 6 cards
+Death Match	right	opponent chooses and may refuse; hexproof judged by the enchantment's controller; creature gone before it resolves	JSON read against the text, no fault found	@death_match
+Decoy Gambit	right	all plays	all choices come before draws and returns, a stolen target is not asked about	@decoy_gambit
+Desperate Research	right	three of the name, basic name refused, short library	Plays as the text says.	@desperate_research
+Dewdrop Cure	right	all plays	plays and JSON agree with text and rulings	@dewdrop_cure
+Discordant Spirit	wrong	Two-Headed Giant, Lightning Bolt dealt to you in the other team's turn	It triggers once for each opponent of the active team and gets six counters (8/8) instead of three (5/5); the ruling says it triggers only once per end of turn. "whose: Opponents" should be each end step with the condition that it is an opponent's turn. With two or three single players it is right.	mended in the draft
+Discover the Impossible	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@discover_the_impossible
+Eidolon of Countless Battles	right	bestowed, target gone, host dead, on a foe's creature	plays and JSON agree with the text	@eidolon_of_countless_battles
+Eon Frolicker	right	three seats, protection until my turn, reanimated	plays and JSON agree with the text	@eon_frolicker
+Espers to Magicite	right	two foes, noncreature refused, token doubled	plays and JSON agree with the text	@espers_to_magicite
+Eternal Flame	right	all plays	plays and JSON agree with text and rulings	@eternal_flame
+Eumidian Wastewaker	wrong	I sacrifice Blood Artist, the foe Hill Giant	The foe's sacrifice comes after mine as an event of its own, so Blood Artist triggers once; both choose in turn order, then discard and sacrifice at the same time (rule 101.4), so it must trigger twice. Costs, draws, Rest in Peace and encore were right.	open, clonce
+Feral Encounter	right	all plays	plays and JSON agree with text and rulings	@feral_encounter
+First Family	right	all plays	plays and JSON agree with text and rulings	@first_family
+Flame Sweep	right	fliers on both sides, a stolen flier, an opponent's copy	Plays as the text and ruling say.	@flame_sweep
+Ghostfire	right	protection from red, Torbran, colour in hand and on the stack	Plays as the text says.	@ghostfire
+Gloom Ripper	right	Elves and graveyard, no opposing target, killed in answer, later Elf does not change X	JSON read against the text, no fault found	@gloom_ripper
+Gnostro, Voice of the Crags	right	countered spell, opponent's spell, spell in response, copy, zero	Plays as the text and ruling say.	@gnostro_voice_of_the_crags
+Grave Betrayal	right	counters, end step death, Doubling Season, card gone from the graveyard	plays and JSON agree with the text	@grave_betrayal
+Hela, Mistress of Darkness // Dark Tutor	right	first refused then used, foe's turn, Tutor from the graveyard only	plays and JSON agree with the text	@hela_mistress_of_darkness_dark_tutor
+Increasing Confusion	right	from hand, flashback, a copy of the flashback spell	plays and JSON agree with the text	@increasing_confusion
+Infantry Shield	right	2/2 and last known power, Doubling Season, three players	Plays as the text says.	@infantry_shield
+Isengard Unleashed	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@isengard_unleashed
+Ixhel, Scion of Atraxa	right	three seats, Ixhel killed in answer, land and spell of any colour	plays and JSON agree with the text	@ixhel_scion_of_atraxa
+Kamahl's Sledge	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@kamahls_sledge
+Keldon Flamesage	right	enlist first, killed in answer, too dear	plays and JSON agree with the text	@keldon_flamesage
+Kotose, the Silent Spider	right	all plays	plays and JSON agree with text and rulings	@kotose_the_silent_spider
+Last Rites	right	all plays	plays and JSON agree with text and rulings	@last_rites
+Liberated Livestock	right	all plays	right; the question for each token has an empty text (interface only)	@liberated_livestock
+Lobelia, Defender of Bag End	right	three players, two activations, killed in response, blinked	Plays as the text and rulings say.	@lobelia_defender_of_bag_end
+Madame Null, Power Broker	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@madame_null_power_broker
+Master Chef	right	commander alone, stolen by an opponent, returned at once with others	Plays as the text and rulings say.	@master_chef
+Mega Flare	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@mega_flare
+Mitotic Manipulation	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@mitotic_manipulation
+Nephalia Academy	right	all plays	plays and JSON agree with text and rulings	@nephalia_academy
+Nissa's Judgment	right	all plays	plays and JSON agree with text and rulings	@nissas_judgment
+Nissa's Triumph	right	snow and nonbasic Forest, foe's Nissa, two Nissas	plays and JSON agree with the text	@nissas_triumph
+Phyrexian Dreadnought	right	all plays	right; offers also itself as the 12 power, as the rules allow	@phyrexian_dreadnought
+Pirated Copy	right	all plays	two copies, a stranger's Bears, an animated land all right	@pirated_copy
+Precognitive Perception	right	own main phase, upkeep, opponent's main phase, copy	Plays as the text and rulings say.	@precognitive_perception
+Puca's Covenant	right	last known counters, refused then used, two dying together	Plays as the text says.	@pucas_covenant
+Pyromancer's Gauntlet	wrong	Slice and Dice cycled, its trigger deals 1 to each creature	The card in the graveyard is taken for a red sorcery spell and deals 3 instead of 1; only a spell (on the stack) or a red planeswalker gets plus 2, the source filter lacks the stack for instants and sorceries (rule 112.1).	mended in the draft and in 4 proven cards that ask for an instant or sorcery spell
+Radagast of Rhosgobel	right	all plays	plays and JSON agree with text and rulings	@radagast_of_rhosgobel
+Rashmi and Ragavan	right	free, too dear and paid, refused, not next turn, Rashmi as the first spell	plays and JSON agree with the text	@rashmi_and_ragavan
+Reckless Velocitaur	right	two crewing in the main phase, combat, opponent's turn, a Mount	Plays as the text says.	@reckless_velocitaur
+Ride Down	wrong	blocker that entered the battlefield blocking (Flash Foliage)	The attacker gains trample; ruling: attackers of a creature not declared as a blocker that combat do not gain trample.	open, clride
+Sacred Boon	wrong	cast in the main phase, damage prevented in the end step	The end-step trigger is made only when damage is prevented: none is on the stack at this end step, and damage prevented in it gives counters at the NEXT turn's end step; it should trigger at the first end step after the spell resolves (CR 603.7), counting what was prevented by its resolution.	open, clprev
+Scars of the Veteran	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@scars_of_the_veteran
+Seasons Past	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@seasons_past
+See the Truth	right	hand, flashback by Snapcaster Mage, a copy of the flashed back one	Plays as the text and rulings say.	@see_the_truth
+Shadow of Mortality	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@shadow_of_mortality
+Shard Convergence	wrong	an opponent controls Ob Nixilis, Unshackled	Four Search effects make four searches: Ob Nixilis triggers four times (40 life) and should trigger once, for the card says to search once for all four cards (CR 701.23). What is found is right. Krosan Verge in the corpus is built and fails the same way.	mended in the engine for 14 cards
+Sin Prodder	right	three seats, killed in answer, land of value 0	plays and JSON agree with the text	@sin_prodder
+Smelting Vat	right	total of four, land of mana value zero, alone	Plays as the text says.	@smelting_vat
+Sorceress's Schemes	right	all plays	right; the target prompt says 'target permanent you own' (wording only)	@sorceresss_schemes
+Stalwart Successor	wrong	a creature entering with counters (Endless One X=2)	Does not trigger for counters a creature enters with; CR 122.6 counts these as counters put on it, so it should get one more (3, not 2).	mended in the engine
+Steamcore Scholar	right	instant, flier, two lands, one card held	plays and JSON agree with the text	@steamcore_scholar
+Stilt-Man, Towering Terror	right	two Villains on one player, one on another; return after my next turn; sacrifice refused	JSON read against the text, no fault found	@stilt_man_towering_terror
+Stroke of Luck	wrong	the plain case and a short library	The life lost is 4 minus the cards looked at, not the cards put into the hand: two Shocks taken from four cards cost 0 life instead of 2, one of a two-card library costs 2 instead of 1, an empty library costs 4 instead of 0 (the count of "top" follows the cards into hand and library).	mended in the draft
+Sugar Coat	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@sugar_coat
+Take for a Ride	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@take_for_a_ride
+Taster of Wares	right	one and three Goblins, fewer cards than Goblins, Taster gone	Plays as the text and rulings say; the opponent picks what is revealed.	@taster_of_wares
+Temporal Extortion	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@temporal_extortion
+Territorial Aetherkite	right	two, one and no energy paid, killed with the reflexive trigger waiting	Plays as the text says; after the number it asks once more whether to pay.	@territorial_aetherkite
+The Eighth Doctor	right	once a turn, land or spell, exiled on leaving, nothing on the opponent's turn, two Doctors	JSON read against the text, no fault found	@the_eighth_doctor
+Their Number Is Legion	right	X 2, countered and recast, Doubling Season	plays and JSON agree with the text	@their_number_is_legion
+Too Evil to Stay Dead	wrong	teamwork chosen, creature card of mana value 6 in the graveyard	With the teamwork cost chosen only cards of mana value 4 or less are legal targets, and the spell is not castable with only a bigger card there; it should target any creature card in your graveyard. The Test on AdditionalCostPaid in the target is not true while targets are chosen.	mended in the draft
+Unexpected Results	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@unexpected_results
+Unforgiving Overtake	right	all plays	plays and JSON agree with text and rulings	@unforgiving_overtake
+Unnatural Summons	wrong	Darksteel Colossus and Grizzly Bears on top, the Bears chosen	The Colossus is put into the graveyard first and shuffles the library, then Manifest takes the new top card (a Plains); CR 701.62a manifests the chosen card first and then moves the rest. The shared manifest dread steps of the corpus have the same order. Cost, rebound and the plain case are right.	mended in 35 rules files
+Voice of Resurgence	right	killed by the spell in your turn, own spell, countered spell, opponent's turn	Plays as the text and rulings say.	@voice_of_resurgence
+Volatile Arsonist // Dire-Strain Anarchist	right	three targets, night, Furnace of Rath	plays and JSON agree with the text	@volatile_arsonist_dire_strain_anarchist
+Volcanic Eruption	right	indestructible, Rest in Peace, X 0, lifelink once, Blood Moon	plays and JSON agree with the text	@volcanic_eruption
+We Say Thee Nay!	right	without teamwork, with a summoning-sick creature, a copy	Plays as the text says; the cost label reads "you control you control".	@we_say_thee_nay
+Wildfire Howl	right	all plays	plays and JSON agree with text and rulings	@wildfire_howl
+Winter, Cynical Opportunist	right	four types with a finality counter, three types, refused	Plays as the text says; the question of the "may" has an empty text.	@winter_cynical_opportunist
+Yedora, Grave Gardener	wrong	a Forest that is a card with morph (Exalted Angel) is turned face up	It stays a Forest land and no creature (4/5, no type Creature); by the ruling the effect ends when it is turned face up and it is the printed creature again. "becomes" under R6502BattlefieldAs has no end at turning up.	mended in the engine for 6 cards
+Zara, Renegade Recruiter	right	all plays	right; the question says 'from your hand' though it is the defender's (wording only)	@zara_renegade_recruiter
+Ziatora's Envoy	wrong	top card split, adventure or modal double-faced with a land back, 5 damage	Judges the whole card: a split card of total value 8 with a half of 2, Beanstalk Giant's adventure of 3 and the land back of Turntimber Symbiosis go to hand unasked; the spell as cast counts (CR 709.3a, 715.3a, 601.3e) and a land face may be played.	open, clface
+Zimone's Experiment	right	land and creature, two lands, none, Dryad Arbor	Plays as the text says.	@zimones_experiment
+Zimone, Infinite Analyst	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@zimone_infinite_analyst
+Zombie Assassin	right	plain, edge and hindered plays pass	JSON read against the text, no fault found	@zombie_assassin

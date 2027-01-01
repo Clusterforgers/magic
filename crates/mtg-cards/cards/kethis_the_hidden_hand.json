@@ -21,26 +21,26 @@
             ],
             "effects": [
               {
-                "Bind": {
-                  "what": {
+                "Continuous": {
+                  "affected": {
                     "Each": [
                       { "Supertype": "Legendary" },
                       { "In": "Graveyard" },
                       { "OwnedBy": "You" }
                     ]
                   },
-                  "as": "legends"
-                }
-              },
-              {
-                "Rule": {
-                  "rule": {
-                    "MayCast": {
-                      "what": [{ "Is": { "Bound": "legends" } }],
-                      "from": "Graveyard",
-                      "play": true
+                  "mods": [
+                    {
+                      "GrantAbility": {
+                        "Rule": {
+                          "rule": {
+                            "MayCast": { "what": ["This"], "from": "Graveyard", "play": true }
+                          },
+                          "from": "Graveyard"
+                        }
+                      }
                     }
-                  },
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               }

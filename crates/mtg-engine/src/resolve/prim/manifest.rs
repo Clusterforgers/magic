@@ -127,7 +127,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     })
 }
 
-/// The cards `cards` names, each still in a hand, put onto the battlefield face down under the control of the first
+/// The cards `cards` names, each still in a hand or a library ("manifest one of them", CR 701.62a), put onto the battlefield face down under the control of the first
 /// player `who` names who is in the game ("cloak a card from your hand", "each manifest two cards from their hands"): one
 /// `ZoneChanged` each, and an `Entered` after it when that player is not the card's owner; bound as `run` binds them.
 fn r4710_named(
@@ -146,7 +146,8 @@ fn r4710_named(
         let Some(object) = state.object(card.id).filter(|o| o.reference() == card) else {
             continue;
         };
-        let Zone::Hand(owner) = object.zone() else {
+        let from = object.zone();
+        let (Zone::Hand(owner) | Zone::Library(owner)) = from else {
             continue;
         };
         // Each player puts down the cards of their own hand; a card of another hand goes to the first player named.
@@ -161,7 +162,7 @@ fn r4710_named(
         };
         events.push(Event::ZoneChanged {
             object: card.id,
-            from: Zone::Hand(owner),
+            from,
             to: Zone::Battlefield,
             cause: if cloak {
                 ZoneCause::Cloaked { by: player }

@@ -207,6 +207,7 @@ fn chosen_counter_text(effects: &[Effect]) -> Option<String> {
             on: Ref::Bound(on),
             counter,
             count: Amount::Fixed(1),
+            by: None,
         },
     ] = effects
     else {

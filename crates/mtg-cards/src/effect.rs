@@ -1247,6 +1247,10 @@ pub enum Effect {
         /// How many.
         #[serde(default = "Amount::one", skip_serializing_if = "Amount::is_one")]
         count: Amount,
+        /// The player who puts the counters, when not the controller of the effect ("that player puts a counter on ...",
+        /// CR 122.6): replacement effects and triggers that care who puts counters see them.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        by: Option<Ref>,
     },
     /// Removes counters from an object or player; one that has fewer loses what it has.
     RemoveCounters {
@@ -3591,7 +3595,7 @@ mod tests {
         r#"{"Pay":{"who":"Triggering","cost":"{1}","unpaid":[{"Draw":{}}]}}"#
     )]
     #[case::put_a_poison_counter_on_a_player(
-        Effect::PutCounters { on: Ref::Target(0), counter: CounterKind::Poison, count: Amount::one() },
+        Effect::PutCounters { on: Ref::Target(0), counter: CounterKind::Poison, count: Amount::one(), by: None },
         r#"{"PutCounters":{"on":{"Target":0},"counter":"poison"}}"#
     )]
     #[case::remove_all_the_counters_of_a_kind(

@@ -141,3 +141,6 @@ old_types_stay | becomes/becoming * named | SetName Named name SetNames Custom S
 duration | until the end of their next turn | R6700UntilEndOfTheirNextTurn
 clause_missing | as though it were mana of any | spend_as R112SpendAs SpendColorAs R111SpendColorAs SpendManaAs ExileFound
 clause_missing | has/have undaunted | Undaunted
+type_word_lost | instant or sorcery spell/spells * would deal | source>Spell Not>Spell Target
+type_word_lost | dealt by instant and/or sorcery spell/spells | source>Spell Not>Spell Target
+type_word_lost | sorcery spell causes | source>Spell Not>Spell

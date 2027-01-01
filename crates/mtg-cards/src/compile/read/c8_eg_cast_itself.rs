@@ -65,14 +65,19 @@ pub fn c8_eg_texts(rule: &GameRule, condition: Option<&Condition>, zone: ZoneKin
     let GameRule::MayCast(permission) = rule else {
         return Vec::new();
     };
-    if *permission != c8_eg_permission(permission.additional.clone(), zone) {
+    // A land is played, a spell is cast: "you may play" is both.
+    let expected = CastPermission {
+        play: permission.play,
+        ..c8_eg_permission(permission.additional.clone(), zone)
+    };
+    if *permission != expected {
         return Vec::new();
     }
+    let act = if permission.play { "play" } else { "cast" };
     let mut base = match zone {
-        ZoneKind::Exile => "You may cast ~ from exile",
-        _ => "You may cast ~ from your graveyard",
-    }
-    .to_owned();
+        ZoneKind::Exile => format!("You may {act} ~ from exile"),
+        _ => format!("You may {act} ~ from your graveyard"),
+    };
     if let Some(cost) = &permission.additional {
         let Some(paying) = super::dk1d_by_paying::text(cost) else {
             return Vec::new();

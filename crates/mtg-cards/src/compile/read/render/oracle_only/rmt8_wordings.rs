@@ -486,7 +486,15 @@ fn fought_since_upkeep(ability: &Ability) -> Vec<String> {
         (false, true, true) => "has blocked or been blocked",
         _ => return Vec::new(),
     };
-    let [Effect::PutCounters { on, counter, count }] = then.as_slice() else {
+    let [
+        Effect::PutCounters {
+            on,
+            counter,
+            count,
+            by: None,
+        },
+    ] = then.as_slice()
+    else {
         return Vec::new();
     };
     let [

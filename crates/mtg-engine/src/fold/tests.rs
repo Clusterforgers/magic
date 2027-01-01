@@ -602,6 +602,7 @@ fn a_search_of_the_own_library_is_tallied(
             player: searcher,
             zone: Zone::Library(PlayerId::from_index(owner)),
             cards: Vec::new(),
+            goes_on: false,
         })],
     );
     assert_eq!(

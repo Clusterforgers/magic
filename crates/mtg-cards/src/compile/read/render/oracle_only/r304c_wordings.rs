@@ -715,6 +715,7 @@ fn per_prevented(step: &Effect, to: Option<&Ref>, heads: &[String]) -> Vec<Strin
             on,
             counter,
             count: Amount::Triggering,
+            by: None,
         } => Effect::PutCounters {
             // Damage to the card itself puts the counters on the card the event names: on ~.
             on: if *on == Ref::Triggering && to == Some(&Ref::This) {
@@ -724,6 +725,7 @@ fn per_prevented(step: &Effect, to: Option<&Ref>, heads: &[String]) -> Vec<Strin
             },
             counter: counter.clone(),
             count: Amount::Fixed(1),
+            by: None,
         },
         Effect::CreateToken {
             count: Amount::Triggering,

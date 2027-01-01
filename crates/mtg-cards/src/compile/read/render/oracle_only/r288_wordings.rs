@@ -457,6 +457,7 @@ fn distributed(targets: &[TargetSpec], effects: &[Effect]) -> Option<String> {
             on: Ref::Target(0),
             counter,
             count: Amount::Divided,
+            by: None,
         },
     ] = effects
     else {

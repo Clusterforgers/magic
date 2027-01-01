@@ -186,6 +186,24 @@ impl Engine {
         }
     }
 
+    /// Ends the game in a draw when the losses just replaced go on without end; whether it did.
+    pub(super) fn clteam_lost_again(&mut self, losing: &[PlayerId]) -> Result<bool, EngineError> {
+        let stays = |player: &PlayerId| {
+            let seat = self.state.player(*player);
+            seat.is_some_and(crate::player::Player::is_in_game)
+        };
+        if losing.is_empty()
+            || self.held.is_some()
+            || !losing.iter().any(stays)
+            || !self.watch.clteam_spared()
+        {
+            return Ok(false);
+        }
+        self.pending = None;
+        self.draw_by_loop(&[])?;
+        Ok(true)
+    }
+
     /// Ends the game in a draw for every player still in it (CR 104.4b, 732.4).
     fn draw_by_loop(&mut self, cards: &[String]) -> Result<Vec<Event>, EngineError> {
         let mark = self.events.len();

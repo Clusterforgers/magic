@@ -938,12 +938,14 @@ fn predicate(r: &mut Reader<'_>, who: &Ref) -> Option<Effect> {
             on: who,
             counter: CounterKind::Other(TICKET.to_owned()),
             count: r.attempt(costs::tickets)?,
+            by: None,
         },
         "get" | "gets" => match r.attempt(costs::energy) {
             Some(count) => Effect::PutCounters {
                 on: who,
                 counter: CounterKind::Other("energy".to_owned()),
                 count,
+                by: None,
             },
             // "you get two rad counters", "each opponent gets a poison counter".
             None => super::w7b_player_counters::w7b_read(r, who)?,

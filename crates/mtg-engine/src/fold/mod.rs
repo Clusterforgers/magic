@@ -429,7 +429,7 @@ fn show_learned(state: &mut GameState, event: &Event) {
         }
         Event::HandLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::CardsFound(found) => {
-            if found.zone == Zone::Library(found.player) {
+            if found.zone == Zone::Library(found.player) && !found.goes_on {
                 state.tally(found.player, Tally::OwnLibrarySearched);
             }
             sight::show(state, Some(found.player), &found.cards);
@@ -885,6 +885,12 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         Event::ClassLevelGained { object, level, .. } => set_level(state, *object, *level)?,
         Event::TurnedFaceUp { object, player, .. } => {
             turn_face_up(state, *object)?;
+            let ends = |effect: &crate::effects::ContinuousEffect| {
+                effect.face_down
+                    && matches!(&effect.selector, crate::effects::Selector::Objects(objects)
+                        if objects.iter().any(|named| named.id == *object))
+            };
+            state.effects.retain(|effect| !ends(effect));
             state.tally(*player, Tally::R5522TurnedFaceUp);
             state.record(
                 mtg_cards::value::TallyEvent::TurnedFaceUp,

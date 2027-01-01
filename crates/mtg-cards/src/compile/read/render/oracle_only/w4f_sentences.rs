@@ -1,6 +1,6 @@
 //! Sentences the oracle text joins, orders or shortens where the renderers write them apart: "proliferate twice",
 //! "you lose 1 life and amass Zombies 1", "Choose one. Activate only as a sorcery." before the modes, "Exile ~ with three
-//! time counters on it.", "for the first time each turn", "~ becomes ... until end of turn and can't be blocked this
+//! time counters on it.", "~ becomes ... until end of turn and can't be blocked this
 //! turn", "Choose a color. ... protection from the chosen color", "Remove X time counters from ~ and exile it", two
 //! damage steps on the mana spent in one sentence and "put your choice of ... or ..." for two modes of counters.
 
@@ -11,13 +11,12 @@ use crate::seek::Seek as _;
 type W4fRewording = fn(&str) -> Option<String>;
 
 /// Each rewording, in the order they are applied one after another.
-const W4F_REWORDINGS: [W4fRewording; 10] = [
+const W4F_REWORDINGS: [W4fRewording; 9] = [
     w4f_choice_of,
     w4f_twice,
     w4f_and_amass,
     w4f_limit_first,
     w4f_exiled_with,
-    w4f_first_time,
     w4f_and_unblockable,
     w4f_chosen_color,
     w4f_exile_it,
@@ -104,21 +103,6 @@ fn w4f_exiled_with(text: &str) -> Option<String> {
             &rest[end + 5..]
         )
     })
-}
-
-/// "Whenever ..., .... This ability triggers only once each turn." as "Whenever ... for the first time each turn, ...".
-fn w4f_first_time(text: &str) -> Option<String> {
-    let body = [
-        " This ability triggers only once each turn.",
-        " Then this ability triggers only once each turn.",
-    ]
-    .iter()
-    .find_map(|limit| text.strip_suffix(limit))?;
-    let event = body.strip_prefix("Whenever ")?;
-    let (event, effects) = event.cut_once(", ")?;
-    Some(format!(
-        "Whenever {event} for the first time each turn, {effects}"
-    ))
 }
 
 /// "~ becomes ... until end of turn. ~ can't be blocked this turn." as one sentence with "and".

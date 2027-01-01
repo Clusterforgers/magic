@@ -18,6 +18,7 @@ pub(super) fn times(cx: &Cx<'_>) -> Result<u32, ResolveError> {
         on,
         counter,
         count: Amount::Fixed(printed),
+        ..
     }) = before(cx)
     else {
         return Ok(1);

@@ -9,8 +9,12 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "Batch": { "CountersPut": { "what": ["This"], "counter": "+1/+1" } } },
-            "limit": "OncePerTurn",
+            "when": {
+              "Nth": {
+                "event": { "CountersPut": { "what": ["This"], "counter": "+1/+1" } },
+                "nth": 1
+              }
+            },
             "effects": [{ "CreateToken": { "token": { "Named": "treasure" } } }]
           }
         }

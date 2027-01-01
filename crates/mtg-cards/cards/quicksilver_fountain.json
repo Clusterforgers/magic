@@ -27,7 +27,13 @@
               }
             ],
             "effects": [
-              { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "flood" } } },
+              {
+                "PutCounters": {
+                  "on": { "Target": 0 },
+                  "counter": { "Other": "flood" },
+                  "by": "Triggering"
+                }
+              },
               {
                 "Continuous": {
                   "affected": { "Target": 0 },

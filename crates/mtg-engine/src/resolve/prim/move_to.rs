@@ -547,7 +547,10 @@ fn onto_battlefield(
             )));
         }
         events.extend(super::r6502_enters_as::arriving(
-            cx, object, becomes, &mut made,
+            cx,
+            object,
+            (becomes, face_down),
+            &mut made,
         ));
         snapshots.extend(shot);
         // A card that can't enter stays the object it is, and the steps after the move read it where it lies.

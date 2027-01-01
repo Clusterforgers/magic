@@ -322,6 +322,8 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                     1,
                 );
             }
+            let attacks = state.combat.r115_attack_power.clone();
+            state.tallies.r5522.clfrst_attacks.extend(attacks);
             state.combat.attackers_declared = true;
         }
         Event::BlockersDeclared { player, blocks } => {

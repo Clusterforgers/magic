@@ -21,7 +21,15 @@
                 "OneOf": {
                   "who": "Triggering",
                   "options": [
-                    [{ "PutCounters": { "on": "This", "counter": { "Other": "doom" } } }],
+                    [
+                      {
+                        "PutCounters": {
+                          "on": "This",
+                          "counter": { "Other": "doom" },
+                          "by": "Triggering"
+                        }
+                      }
+                    ],
                     [{ "RemoveCounters": { "from": "This", "counter": { "Other": "doom" } } }],
                     []
                   ]

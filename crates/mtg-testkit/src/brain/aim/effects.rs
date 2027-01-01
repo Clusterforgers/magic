@@ -145,7 +145,9 @@ impl<'a> Reader<'a> {
             Effect::GainLife { who, amount } => self.to(who, 1.0 + 0.4 * size(amount).abs()),
             Effect::LoseLife { who, amount } => self.to(who, -(1.0 + 0.4 * size(amount).abs())),
             Effect::AddMana { who, .. } => self.to(who, 3.0),
-            Effect::PutCounters { on, counter, count } => {
+            Effect::PutCounters {
+                on, counter, count, ..
+            } => {
                 self.to(on, counter_worth(counter) * size(count).abs().max(1.0));
             }
             Effect::PutRandomCounter { on, among } => {

@@ -9,7 +9,8 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "StepBegins": { "step": "End", "whose": "Opponents" } },
+            "when": { "StepBegins": { "step": "End" } },
+            "if": { "Not": "YourTurn" },
             "effects": [
               {
                 "PutCounters": {

@@ -52,6 +52,7 @@ impl KeywordRules for Evolve {
                 on: Ref::This,
                 counter: CounterKind::PlusOnePlusOne,
                 count: Amount::one(),
+                by: None,
             }],
         }]
     }

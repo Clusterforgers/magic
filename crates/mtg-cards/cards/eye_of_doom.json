@@ -24,7 +24,11 @@
                       }
                     },
                     {
-                      "PutCounters": { "on": { "Bound": "chosen" }, "counter": { "Other": "doom" } }
+                      "PutCounters": {
+                        "on": { "Bound": "chosen" },
+                        "counter": { "Other": "doom" },
+                        "by": { "Bound": "player" }
+                      }
                     }
                   ]
                 }
