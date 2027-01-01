@@ -27,6 +27,27 @@ fn times(state: &GameState, player: PlayerId, cost: &Optional) -> std::ops::Rang
     1..=most
 }
 
+/// How often, from twice on, the player can give the parts of the repeatable cost `index` of the spell `ctx` announces.
+pub(super) fn times_claimed<'a>(
+    ctx: &'a Ctx<'_>,
+    index: usize,
+) -> impl Iterator<Item = usize> + 'a {
+    let cost = ctx.needs.optional.get(index).filter(|cost| cost.repeatable);
+    let spell = match ctx.what {
+        What::Spell(spell) if ctx.state.possible.costs => Some(*spell),
+        _ => None,
+    };
+    cost.zip(spell).into_iter().flat_map(move |(cost, spell)| {
+        times(ctx.state, ctx.player, cost)
+            .skip(1)
+            .take_while(move |times| {
+                Price::casting(vec![cost.parts.clone(); *times].concat())
+                    .claimed(ctx.state, ctx.player, spell)
+                    .is_some()
+            })
+    })
+}
+
 /// The least total of `spell` with one of its optional costs paid when that is less than `base`, the total without them:
 /// only a cost whose parts `player` can give now counts, as often as they can.
 pub(super) fn mp6_paid_less(

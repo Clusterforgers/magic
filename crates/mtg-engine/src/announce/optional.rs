@@ -467,22 +467,23 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             work.done.optional = true;
             return None;
         };
-        let most = most_times(ctx, work.choices, index);
-        if most == 0 {
+        let Some((fewest, most)) = times_paid(ctx, work.choices, index) else {
             settled += 1;
             continue;
-        }
+        };
+        let min = if paid_without(ctx, work) { 0 } else { fewest };
+        let number = |times: usize| u32::try_from(times).unwrap_or(u32::MAX);
         let label = ctx.needs.optional.get(index).map_or("", |cost| &cost.label);
         return Some(ctx.ask(DecisionKind::ChooseNumber(NumberOptions {
             source: ctx.source,
-            min: 0,
-            max: u32::try_from(most).ok(),
-            except: Vec::new(),
+            min: number(min),
+            max: Some(number(most)),
+            except: (min.max(1)..fewest).map(number).collect(),
             text: times_asked(ctx, work.choices, index, (most, label)),
             can_cancel: ctx.can_cancel(),
             cost: None,
             per_x: 0,
-            x_left: x_left_by_times(ctx, work.choices, index, most).into(),
+            x_left: x_left_by_times(ctx, work.choices, index, min..=most).into(),
             secret: false,
         })));
     }
@@ -555,17 +556,23 @@ pub(super) fn add(ctx: &Ctx<'_>, choices: &Choices, mana: Option<ManaCost>) -> O
     Some(ManaCost::from_symbols(symbols))
 }
 
+/// Whether the spell can be paid for, in some way it can be cast, with no more optional costs than are chosen.
+fn paid_without(ctx: &Ctx<'_>, work: &Work<'_>) -> bool {
+    let choices = &*work.choices;
+    if work.done.alternative {
+        affordable(ctx, choices, &[])
+    } else {
+        super::alternative::in_some_way(ctx, choices, |trial| affordable(ctx, trial, &[]))
+    }
+}
+
 /// Why the spell cannot be cast with none of its optional costs paid, when one of them makes it cheaper and only then can
 /// it be paid for (`mp6_paid_less`).
 fn short_without(ctx: &Ctx<'_>, work: &Work<'_>) -> Option<Why> {
     let choices = &*work.choices;
-    let paid = if work.done.alternative {
-        affordable(ctx, choices, &[])
-    } else {
-        super::alternative::in_some_way(ctx, choices, |trial| affordable(ctx, trial, &[]))
-    };
-    let repeats = |index| most_times(ctx, choices, index) > 0;
-    (!paid && !ctx.needs.repeatable().any(repeats)).then(|| super::barred::unpaid(ctx, choices).why)
+    let repeats = |index| times_paid(ctx, choices, index).is_some();
+    (!paid_without(ctx, work) && !ctx.needs.repeatable().any(repeats))
+        .then(|| super::barred::unpaid(ctx, choices).why)
 }
 
 /// The target the spell lacks with none of its optional costs paid, when one of those `offered` gives every target a legal
@@ -617,6 +624,7 @@ fn offers(ctx: &Ctx<'_>, choices: &Choices) -> (Vec<OptionalCost>, Vec<BarredCos
         };
         let bar = match modes_short {
             Some(why) => why.into(),
+            None if cost.repeatable && times_paid(ctx, choices, index).is_some() => continue,
             None if affordable(ctx, choices, &[index]) => {
                 if let Some(why) = takes_a_target(ctx, choices, &[index]) {
                     barred.push(BarredCost {
@@ -744,21 +752,32 @@ fn takes_a_mode(ctx: &Ctx<'_>, choices: &Choices, trial: &Choices) -> Option<Why
         .flatten()
 }
 
-/// The most times the player can pay the repeatable cost `index` on top of what is chosen, with a target for each time that
-/// asks for one more.
-fn most_times(ctx: &Ctx<'_>, choices: &Choices, index: usize) -> usize {
-    (1..=MOST_TIMES)
-        .take_while(|times| {
-            let more = vec![index; *times];
-            affordable(ctx, choices, &more) && takes_a_target(ctx, choices, &more).is_none()
-        })
-        .count()
+/// The fewest and the most times the player can pay the repeatable cost `index` on top of what is chosen, with a target for
+/// each time that asks for one more; `None` when they cannot pay it at all. The fewest are more than one where each payment
+/// takes mana off the total and one alone takes too little ("This spell costs {1} less to cast for each creature tapped this
+/// way", CR 601.2b, 601.2f).
+fn times_paid(ctx: &Ctx<'_>, choices: &Choices, index: usize) -> Option<(usize, usize)> {
+    let pays = |times: &usize| {
+        let more = vec![index; *times];
+        affordable(ctx, choices, &more) && takes_a_target(ctx, choices, &more).is_none()
+    };
+    let fewest = if pays(&1) {
+        1
+    } else {
+        super::mp6_paid_less::times_claimed(ctx, index).find(pays)?
+    };
+    let most = (fewest..=MOST_TIMES).take_while(pays).last()?;
+    Some((fewest, most))
 }
 
-/// The most X can be with each number of times from none to `most` that the cost `index` is paid; empty when no X of the
-/// mana cost follows.
-fn x_left_by_times(ctx: &Ctx<'_>, choices: &Choices, index: usize, most: usize) -> Vec<u32> {
-    (0..=most)
+/// The most X can be with each number of `times` that the cost `index` is paid; empty when no X of the mana cost follows.
+fn x_left_by_times(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    index: usize,
+    times: std::ops::RangeInclusive<usize>,
+) -> Vec<u32> {
+    times
         .map_while(|times| {
             let mut trial = choices.clone();
             trial.optional_costs.extend(vec![index; times]);
