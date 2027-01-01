@@ -676,14 +676,23 @@ What it does to play:
 | | Normal, from 2046000 | duels | 50% won, no deal changed: there is one to aim at | 187 | |
 | Aim (`winner_aim` 2) | Hard (`hard*0.1`), from 2049000 | against the pilot, which wins 31.0% instead of 52.4% | 21.4 ± 18.3 points fewer | 42 | |
 | | Hard (`hard*0.1`), from 2081000, the number of deals fixed before | against the pilot, which wins 53.0% instead of 59.6% | 6.6 ± 6.9 points fewer | 198 | |
+| | Hard, from 2083000 | against the pilot, which wins 51.7% instead of 58.7% | 7.0 ± 4.5 points fewer | 499 | |
+| | Very Hard, from 2084000 | against the pilot, which wins 51.0% instead of 58.0% | 7.7 ± 5.8 points fewer | 300 | -1.2% |
+| At every table | Normal, from 2090000 | pods without combos | 44.8 ± 3.4% won, 45.2 ± 2.1% outlasted | 300 | |
+| | Normal, from 2092000 | pods of precons | 49.5 ± 3.4% won, 47.2 ± 2.2% outlasted | 300 | |
+| | Hard, from 2087000 | pods without combos | 44.2 ± 5.7% won, 47.0 ± 3.9% outlasted | 100 | |
+| Near a combo (`winner_from` 0.25) | Normal, from 2096000 | against the pilot, which wins 53.8% instead of 63.5% | 9.8 ± 4.1 points fewer | 400 | +16% |
+| | Hard, from 2100000 | against the pilot, which wins 53.0% instead of 59.4% | 6.4 ± 3.6 points fewer | 500 | -6.5% |
+| | Normal, from 2097000 | pods without combos | 50.1 ± 0.1% won | 400 | |
+| | Normal, from 2098000 | pods of precons | 50.0 ± 0.0% won | 400 | |
+| | Normal, from 2099000 | pods with combos | 49.4 ± 2.3% won, 49.0 ± 1.4% outlasted | 398 | |
 | Simulations (`winner` 2) | Normal, from 2040000 | duels | 46.2 ± 2.8% won | 250 | +6% |
 | | Normal, from 2042000 | pods | 52.3 ± 12.0% won, 52.8 ± 7.7% outlasted | 22 | |
 | The same, half its share and half the evaluation's | Normal, from 2045000 | duels | 47.7 ± 2.9% won | 174 | |
 | The same, the answers in hand added | Normal, from 2060100 | duels | 49.1 ± 4.2% won | 106 | +6% |
 | Playouts (`winner` 1) | Hard (`hard*0.1`), from 2048000 | duels | 50% won, no deal changed: a rollout or two a search | 54 | |
 
-- **Aim** meets the bar for Normal and is on there (`Knobs::winner_aim` 1): attacks, burn and removal at a table of several opponents go by the model's chances. Without the pilot it is even; with one it goes at who is about to win. The pilot's match was looked at as it ran and made longer; the interval held zero at 108 deals and lies above it at 129, 169, 200 and 232. The time is over six ranges of positions, 0.6 to 2.7% each, since the targets of one question read the table once.
-- **Aim** stays off for Hard and Very Hard: 42 deals against the pilot, no pods and no time taken are too little to tell. Nor do the held-out games tell for them: in 29 pods of Hard bots the model's loss is 0.015 ± 0.055 above the danger's.
+- **Aim** counts at every level, and only while an opponent is near a known combo (`Knobs::winner_aim` 2, `Knobs::winner_from` 0.25 of `combo::Near::chance`): attacks, burn and removal at a table of several opponents then go by the model's chances, else by the danger. The model goes at who is about to win; at tables without one it aims worse than the danger (44.8 ± 3.4% won), so it has no say there. The limit was chosen on one set of deals out of 0, 0.02, 0.1 and 0.25 and confirmed on others.
 - **Simulations** stay off: play in duels is worse, and an answer takes 6% longer. In the suite the seat spends counterspells, removal and wipes on small creatures (183 of 209 cases, 191 without). In the games the model learns from, answers still in hand go with games lost, for a seat that cannot use them loses: the model reads what goes with winning, not what a play changes. With the evaluation's worth of the answers in hand added, 186 cases and even play in too few deals to tell.
 - **Playouts** stay off for Hard and Very Hard: too little to tell. At `hard*0.3` a search makes three rollouts, and the suite falls from 187 to 182 cases.
 

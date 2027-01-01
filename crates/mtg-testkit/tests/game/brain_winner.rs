@@ -4,6 +4,7 @@
 //! where, and more of what wins games brings a higher one.
 #![allow(clippy::unwrap_used)]
 
+use mtg_core::color::Color;
 use mtg_core::house::HouseRules;
 use mtg_engine::Engine;
 use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
@@ -17,7 +18,7 @@ use mtg_testkit::brain::threat::aim_worths;
 use mtg_testkit::brain::winner::{Table, chance, dangers, model, read};
 use mtg_testkit::brain::{Level, Seen, brain};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
-use mtg_testkit::cards::{island, plains, swamp};
+use mtg_testkit::cards::{island, land, plains, swamp};
 use mtg_testkit::commander_cards::combo_setup;
 use mtg_testkit::corpus::card;
 use mtg_testkit::pilot_decks::pilot_setup;
@@ -232,8 +233,8 @@ fn the_dangers_part_as_the_chances_do(#[values(2, 3, 4)] seats: usize) {
     assert!((shares[0] - chance(&seen)).abs() < 1e-4);
 }
 
-/// Normal aims by the model's chances at a table of several opponents; a brain that searches ahead keeps the danger
-/// until the knob reaches it, and with the knob at 0 no one asks the model.
+/// Where the model counts at every table, the knob tells who aims by its chances among several opponents: no one at 0, a
+/// brain that does not search ahead at 1, every brain at 2.
 #[rstest]
 fn the_knob_tells_who_aims_by_the_model(
     #[values(3, 4)] seats: usize,
@@ -247,6 +248,7 @@ fn the_knob_tells_who_aims_by_the_model(
     let worths = |winner_aim: f64| {
         let knobs = Knobs {
             winner_aim,
+            winner_from: 0.0,
             ..Knobs::TUNED
         };
         let read = || aim_worths(&seen, &players, &bodies);
@@ -261,4 +263,35 @@ fn the_knob_tells_who_aims_by_the_model(
             assert!((worth - danger).abs() < 1.0, "{worth} for {danger}");
         }
     }
+}
+
+/// As tuned, every brain aims by the model once an opponent is near a known combo, and by the danger at any other table.
+#[rstest]
+#[case::two_pieces(&["Exquisite Blood", "Sanguine Bond"], true)]
+#[case::no_piece(&["Glorious Anthem", "Phyrexian Arena"], false)]
+fn the_model_aims_only_where_an_opponent_is_near_a_combo(
+    #[case] theirs: &[&str],
+    #[case] near: bool,
+    #[values(false, true)] ahead: bool,
+) {
+    let lands = |color| (0..6).map(move |_| ready(land(color)));
+    let pieces = theirs.iter().map(|name| ready(card(name).unwrap()));
+    let engine = Scenario::new(3)
+        .at(8, 0, Step::Main1)
+        .battlefield(0, lands(Color::Green).collect::<Vec<_>>())
+        .battlefield(1, lands(Color::Black).chain(pieces).collect::<Vec<_>>())
+        .battlefield(2, lands(Color::Green).collect::<Vec<_>>())
+        .build()
+        .unwrap();
+    let seen = Seen::new(engine.state(), pid(0));
+    let (players, bodies) = (seen.alive(), seen.bodies());
+    let worths = |winner_aim: f64| {
+        let knobs = Knobs {
+            winner_aim,
+            ..Knobs::TUNED
+        };
+        let read = || aim_worths(&seen, &players, &bodies);
+        with_knobs(knobs, || facing(&seen, ahead, read))
+    };
+    assert_eq!(worths(Knobs::TUNED.winner_aim) != worths(0.0), near);
 }

@@ -63,7 +63,7 @@ Round 4
 
 Round 5
 
-- The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h, bc1i; about 12 h
+- The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h; about 8 h
 - Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
 - Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
 - Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1k, bc1l, bc1m, ai66e, bc1g; about 20 h
@@ -111,7 +111,6 @@ Round 5
 
 - [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts do, 77% against 71% (`examples/foresight.rs` from a3740f0c7, `brain/eval.rs`)
 - [ ] (bc1h) The model of who wins judges the end of a simulation at no loss in duels: it also learns from pairs of positions, one table before and after a play, each played out, so that it tells what a play changes and not only what goes with winning (`Knobs::winner` 2, off now: 46.2 ± 2.8% won; `examples/who_wins`)
-- [ ] (bc1i) Hard and Very Hard aim by the model of who wins (`Knobs::winner_aim` 2) when 200 deals of `combo_pilot` and of pods meet the bar Normal met
 - [ ] (ai64a) The evaluation counts cards playable from a graveyard, 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
 - [ ] (ai62d) The evaluation reads commander damage dealt and taken (`Rule::Danger` of a3740f0c7, unmeasured) and evasion beyond flying and menace in `eval::pressure`
 - [ ] (ai62a) An attack counts on the trick in hand, and on what a trigger kills rather than a flat worth (`brain/clash.rs`; `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill`)

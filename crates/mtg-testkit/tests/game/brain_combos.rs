@@ -423,6 +423,8 @@ fn the_cases_hold_with_and_without_aim(
     let knobs = Knobs {
         aim,
         combos: 1.0,
+        // The rules answer for themselves, without the model beside them.
+        winner_aim: 0.0,
         ..Knobs::TUNED
     };
     let of_combos = cases()

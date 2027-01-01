@@ -449,8 +449,8 @@ impl Knobs {
         pack: 0.0,
         aim: 1.0,
         winner: 0.0,
-        winner_aim: 1.0,
-        winner_from: 0.0,
+        winner_aim: 2.0,
+        winner_from: 0.25,
         answers: 0.0,
         reserve: 30.0,
     };
