@@ -8,8 +8,8 @@ use crate::decision::{Answer, Decision, DecisionKind, PriorityAction};
 use crate::error::{EngineError, IllegalAnswer};
 use crate::events::Event;
 use crate::loops::{
-    How, LOOP_CAP, LOOP_LEAVES, LOOP_PROOF, LOOP_WORK, LoopAnswer, LoopCycle, LoopLife, LoopOffer,
-    LoopOptions, LoopStep, LoopSummary, LoopTokens, Taken,
+    Found, How, LOOP_CAP, LOOP_LEAVES, LOOP_PROOF, LOOP_WORK, LoopAnswer, LoopCycle, LoopLife,
+    LoopOffer, LoopOptions, LoopStep, LoopSummary, LoopTokens, Taken,
 };
 use crate::state::{GameResult, Stage};
 
@@ -81,14 +81,7 @@ impl Engine {
         }
         if found.mandatory() {
             // No one can do anything else: a loop that never ends is a draw (CR 104.4b), one that ends runs to its end.
-            // Counters and damage that pile up on a permanent may end it, so it first runs on for a while.
-            let times = match (bounded, found.wear.up) {
-                // Once the life or the poison has done all it can, a player it did not end the game for stays.
-                (true, _) if !found.spends() => found.ends_in.unwrap_or(LOOP_CAP).min(LOOP_CAP),
-                (true, _) => LOOP_CAP,
-                (false, true) => LOOP_PROOF,
-                (false, false) => 0,
-            };
+            let times = rounds_alone(&found);
             if times > 0 {
                 let (ran, more) = self.repeat_loop(&found.cycle(), &found.cards, None, times)?;
                 events.extend(more);
@@ -321,6 +314,18 @@ impl Engine {
             .iter()
             .map(|player| (player.id, i64::from(player.life)))
             .collect()
+    }
+}
+
+/// How many rounds a loop no one can stop runs before it is judged again. Counters and damage that pile up on a permanent
+/// may end it, so it first runs on for a while; once the life or the poison has done all it can, a player it did not end
+/// the game for stays.
+fn rounds_alone(found: &Found) -> u32 {
+    match (found.bounded(), found.wear.up) {
+        (true, _) if !found.spends() => found.ends_in.unwrap_or(LOOP_CAP).min(LOOP_CAP),
+        (true, _) => LOOP_CAP,
+        (false, true) => LOOP_PROOF,
+        (false, false) => 0,
     }
 }
 
