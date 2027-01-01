@@ -1,5 +1,13 @@
 import { createContext, useContext } from 'react'
-import type { Answer, AskingView, Decision, DecisionId, NumberOptions, ObjectId, YesNoOptions } from '@/protocol/generated'
+import type {
+  Answer,
+  AskingView,
+  Decision,
+  DecisionId,
+  NumberOptions,
+  ObjectId,
+  YesNoOptions,
+} from '@/protocol/generated'
 import type { DecisionName } from '../turnText'
 
 /** The cards a prompt has selected, in the order they were chosen. Empty again whenever the decision changes. */

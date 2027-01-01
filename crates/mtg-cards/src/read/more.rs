@@ -99,6 +99,12 @@ pub(super) fn amount(ctx: &Ctx, value: &Amount) -> Option<String> {
             phrase::condition(ctx, condition),
             of(otherwise)
         ),
+        Amount::DamageDealers { to, by, combat } => format!(
+            "the number of {} that dealt {}damage to {} this turn",
+            phrase::selectors(ctx, by),
+            if *combat { "combat " } else { "" },
+            phrase::who(ctx, to)
+        ),
         Amount::Tally { event, who, filter } => format!(
             "the number of {} this turn",
             logged(ctx, *event, who, filter)
@@ -983,6 +989,26 @@ pub(super) fn quality(ctx: &Ctx, pred: &Pred) -> Option<String> {
             _ => format!("with {} attached", phrase::a_selector(ctx, what)),
         },
         Pred::SameCard(of) => format!("that is the same card as {}", phrase::who(ctx, of)),
+        Pred::BlockedThisTurnBy(by) => {
+            format!("that was blocked this turn by {}", phrase::who(ctx, by))
+        }
+        Pred::SpentFrom { from, least } => {
+            let kinds: Vec<String> = (from.subtypes.iter().map(|one| one.0.clone()))
+                .chain((from.types.iter()).map(|one| generic::words(&format!("{one:?}"))))
+                .collect();
+            let plain = crate::spend::SpendFilter {
+                types: from.types.clone(),
+                subtypes: from.subtypes.clone(),
+                ..crate::spend::SpendFilter::default()
+            };
+            if *from != plain || kinds.is_empty() {
+                return None;
+            }
+            format!(
+                "for which at least {least} mana of a {} source was spent",
+                kinds.join(" or ")
+            )
+        }
         Pred::SharesTypeOf { with, types } => format!(
             "that is, like {}, {}",
             phrase::who(ctx, with),
@@ -1308,7 +1334,7 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
             bind,
             sealed,
             bottom,
-            r406_held_by: None,
+            r406_held_by,
         } => act(
             who,
             "exile",
@@ -1320,10 +1346,11 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
                     cards(count)
                 },
                 phrase::whose(ctx, who),
-                if *sealed {
-                    " face down, looked at by nobody"
-                } else {
-                    ""
+                match r406_held_by {
+                    Some(holder) =>
+                        format!(" face down, looked at only by {}", phrase::who(ctx, holder)),
+                    None if *sealed => " face down, looked at by nobody".to_owned(),
+                    None => String::new(),
                 }
             ),
         ),
@@ -1424,10 +1451,18 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
             count,
             new_targets,
             except,
-            each_target: None,
-            each_player: false,
+            each_target,
+            each_player,
         } => {
             let mut text = act(who, "copy", &of(what));
+            if let Some(others) = each_target {
+                let _ = write!(
+                    text,
+                    " for each other {}{} it could target",
+                    phrase::selector(ctx, others),
+                    if *each_player { " or player" } else { "" }
+                );
+            }
             if *count != Amount::one() {
                 let _ = write!(text, " {} times", phrase::amount(ctx, count));
             }
