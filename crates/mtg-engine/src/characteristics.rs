@@ -585,9 +585,7 @@ pub(crate) fn r377_blocked_by_all(state: &GameState, id: ObjectId) -> usize {
     }
     let Some(defender) = state
         .combat()
-        .attackers()
-        .iter()
-        .find(|attacker| attacker.object() == id)
+        .attacker(id)
         .and_then(|attacker| attacker.defender(state))
     else {
         return 1;

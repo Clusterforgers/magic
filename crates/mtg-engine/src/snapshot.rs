@@ -300,9 +300,7 @@ fn made_of(
             .is_some_and(crate::object::PermanentState::suspected),
         attacking: state
             .combat()
-            .attackers()
-            .iter()
-            .find(|attacker| attacker.object() == id)
+            .attacker(id)
             .map(crate::combat::Attacker::target),
         blocking: state.combat().is_blocking(id),
         alone: state.combat().is_attacking_alone(id) || state.combat().is_blocking_alone(id),

@@ -31,6 +31,9 @@ pub enum ScenarioError {
     /// The engine rejected the setup.
     #[error(transparent)]
     Engine(#[from] EngineError),
+    /// Rules written out in a board do not read.
+    #[error("the rules of a board do not read: {0}")]
+    Unread(String),
 }
 
 /// A permanent that starts untapped and ready to act.

@@ -461,7 +461,7 @@ fn repeated(
             Some(Stepped::On(after)) => {
                 let now = Stock::of(&after, seat);
                 let more = now.gain(&before, &after, seat);
-                let took = after.events().len().saturating_sub(world.events().len());
+                let took = after.logged().saturating_sub(world.logged());
                 let slow = !kills && took > ROUND_EVENTS;
                 if more.is_none_or(|more| more.good != gain.good) || slow {
                     break;
@@ -622,7 +622,7 @@ pub fn step(
         Horizon::Settle
     };
     let (_, mut after) = search.played(world, Answer::Priority(play.clone()), horizon)?;
-    let took = after.events().len().saturating_sub(world.events().len());
+    let took = after.logged().saturating_sub(world.logged());
     search.charge(u32::try_from(took / A_SIMULATION).unwrap_or(u32::MAX));
     if let Some(won) = Seen::new(after.state(), search.seat()).over() {
         return Some(Stepped::Over(won));

@@ -66,10 +66,10 @@ Round 5
 - The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h; about 8 h
 - Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
 - Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
-- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1k, bc1l, bc1m, ai66e, bc1g; about 20 h
+- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1k, bc1l, ai66e, bc1g; about 18 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai63e, ai59b, ai64b; about 8 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
-- Combat among tokens (`forecast.rs`): pf4i; about 4 h
+- Combat among tokens (`forecast.rs`): pf4i, bc1n; about 6 h
 - Writers in stages (`mtg-cards/src/compile/read`, one agent alone in that crate, four sessions): pf3; about 16 h
 
 ## Checks and builds
@@ -117,7 +117,6 @@ Round 5
 - [ ] (bc1k) A bot goes round a combo whose pieces leave the table and come back, as new objects, and one that pays for buyback above its own spell (Dualcaster Mage with Ghostly Flicker, Reiterate; `brain/combo/rounds.rs`, `combo_drill`)
 - [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
 - [ ] (bc1l) A bot wins with a combo that draws its library: it goes round until what wins lies in hand (Sensei's Divining Top engines, Food Chain, Displacer Kitten, Abdel Adrian), and `combo_drill` lays a library that holds a win (78 of the 240 most played end in a win; `brain/combo/rounds.rs`)
-- [ ] (bc1m) A table with several permanents that double tokens answers in its time: with three Exalted Sunborn and Preston, the Vanisher one step of the engine runs for more than 20 s (`bot_tournament` mode `combos`, `combos=3`, seed 2076034; `mtg-engine`)
 - [ ] (ai66e) Normal draws two cards with The Aetherspark where five loyalty are worth it, or the kept file says that it holds them (`tests/game/unplayed.rs`: it takes the +1 alone at each table; `RATCHET=1`)
 - [ ] (bc1g) A bot stops a pilot's combo measurably often: an answer that fits lies in hand in a quarter of the pilot's wins, half of them with its mana spent, which rule 126 cures without a gain in games won (off now: +0.9 ± 2.2 points for Normal; `combo_pilot` with `ROOM=1`, `brain/combo/stops.rs`)
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
@@ -137,6 +136,7 @@ Round 5
 - [ ] (rt1n) What lands could produce is worked out once per state, so a four-seat game with 16 Exotic Orchards answers in about 0.1 ms and not 40 (`mana_kinds.rs`)
 - [ ] (pc2b) `GET /api/precons` answers from the held index at once while a new one is built, and precon deck checks and seat decks use the kept judgements
 - [ ] (pf4i) The forecast of blocks counts a combat without triggers or replacement effects by its sums alone (a third of a playout on token boards, `docs/performance.md`, Playouts)
+- [ ] (bc1n) One trigger of each of 3,000 tokens is over in a second: each of the 9,000 answers still goes once over the board for what the player with priority may do (5.1 s; `crowd_cost triggers 3000`; `mtg-engine`)
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold): no late writer misses a fold, and an ability's words hang on the ability alone
 - [ ] (pf4a) An event runs no whole pass over the layers while an effect counts or picks by other permanents: each effect keeps its set and amount until an event writes what it reads (6 to 8% of a playout on big boards, `docs/performance.md`, Playouts)
 - [ ] (pf4e) The set of a static ability that names cards in several zones is kept for the pass like one of permanents (`layers/counts.rs`; four fifths of a pass on the copies board)

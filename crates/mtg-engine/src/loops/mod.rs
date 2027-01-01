@@ -1,6 +1,7 @@
 //! Loops (CR 104.4b, CR 732): the engine notes the state at every priority decision, finds a cycle that repeats, and
 //! either ends the game in a draw, runs it to its end, or offers its driver a shortcut of a number of iterations.
 
+pub(crate) mod attack;
 mod circle;
 mod equal;
 mod maze;
@@ -11,7 +12,7 @@ use mtg_core::ids::PlayerId;
 use serde::{Deserialize, Serialize};
 
 pub(crate) use equal::{POLICIES, Policy, answer as equal_answer, between_equals};
-pub(crate) use maze::position;
+pub(crate) use maze::{glance, position};
 pub(crate) use shape::{shape as shape_at, stack_names};
 pub(crate) use watch::{Found, How, Taken, Watch, absolute};
 

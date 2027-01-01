@@ -9,6 +9,7 @@ use serde_json::Value;
 
 use super::shape::{self, Counts, Measure, Wear, Worn};
 use crate::decision::{Answer, Decision, DecisionKind, PriorityAction};
+use crate::engine::Log;
 use crate::events::Event;
 use crate::state::GameState;
 use crate::turn::Step;
@@ -61,6 +62,8 @@ pub(crate) struct Taken {
     pub answer: Answer,
     /// How it was given.
     pub how: How,
+    /// The attack it declares as a rule for the creatures of each name (`attack.rs`).
+    pub every: Option<Value>,
     /// It chose between equals (`equal.rs`), so another answer in its place is the same round of a loop.
     pub equal: bool,
 }
@@ -83,7 +86,9 @@ struct Board {
     worn: Vec<Worn>,
     lives: Vec<(PlayerId, i64)>,
     poison: Vec<i64>,
-    stack: Vec<String>,
+    /// How many spells and abilities are on the stack, and their names (`shape::stack_names`).
+    height: usize,
+    stack: Vec<(String, usize)>,
 }
 
 impl Board {
@@ -101,6 +106,7 @@ impl Board {
                 .iter()
                 .map(|player| i64::from(player.counters_of(&CounterKind::Poison)))
                 .collect(),
+            height: state.stack().len(),
             stack: shape::stack_names(state),
         }
     }
@@ -251,12 +257,7 @@ impl Watch {
 
     /// Notes the priority point `state` stands at, `holder` holding priority, after the events `log`, and returns the loop
     /// it closes, if any.
-    pub(crate) fn mark(
-        &mut self,
-        state: &GameState,
-        holder: PlayerId,
-        log: &[Event],
-    ) -> Option<Found> {
+    pub(crate) fn mark(&mut self, state: &GameState, holder: PlayerId, log: &Log) -> Option<Found> {
         let turn = state.turn();
         let scope = (turn.number(), turn.step());
         if self.turn != scope.0 {
@@ -275,10 +276,8 @@ impl Watch {
         }
         self.in_step += 1;
         // A pass of priority changes nothing a point holds, so the points of one round share it.
-        let same = self.marks.last().filter(|mark| {
-            log.get(mark.log..)
-                .is_some_and(|since| since.iter().all(crate::checked::keeps))
-        });
+        let same =
+            (self.marks.last()).filter(|mark| log.since_all(mark.log, crate::checked::keeps));
         let board = same.map_or_else(
             || Arc::new(Board::of(state)),
             |mark| Arc::clone(&mark.board),
@@ -328,7 +327,7 @@ impl Watch {
         }
         // Triggers that resolve one after another repeat nothing: the stack only empties. Most points of a turn that share
         // a shape are of this kind, and a shorter stack tells them without a count.
-        if marks[last].board.stack.len() < marks[last - period].board.stack.len() {
+        if marks[last].board.height < marks[last - period].board.height {
             return None;
         }
         let [oldest, older, delta] = [0, 1, 2].map(|k| {
@@ -396,6 +395,7 @@ impl Watch {
         let window = marks[0].next_object;
         let mut answers: Option<Vec<Value>> = None;
         let mut seen: Option<Vec<Value>> = None;
+        let mut rules: Option<Vec<Option<&Value>>> = None;
         for k in 0..CYCLES {
             let (from, to) = (&marks[last - (k + 1) * period], &marks[last - k * period]);
             let taken = self.answers(from, to)?;
@@ -412,10 +412,20 @@ impl Watch {
                     }
                 })
                 .collect();
-            match &seen {
-                Some(seen) if *seen != told => return None,
-                Some(_) => {}
-                None => (seen, answers) = (Some(told), Some(cycle)),
+            let (Some(seen), Some(rules), Some(answers)) = (&seen, &rules, &mut answers) else {
+                rules = Some(taken.iter().map(|taken| taken.every.as_ref()).collect());
+                (seen, answers) = (Some(told), Some(cycle));
+                continue;
+            };
+            if seen.len() != told.len() {
+                return None;
+            }
+            for (at, now) in told.iter().enumerate() {
+                if seen[at] != *now {
+                    // An attack with one creature more is the same where it is one with every creature of its name.
+                    let rule = rules[at].filter(|rule| taken[at].every.as_ref() == Some(*rule))?;
+                    answers[at] = rule.clone();
+                }
             }
         }
         answers
@@ -477,7 +487,7 @@ fn cycles_to(left: i64, each: i64) -> Option<i64> {
 fn cards_of(state: &GameState, marks: &[Arc<Mark>], taken: &[Arc<Taken>]) -> Vec<String> {
     let mut names: Vec<String> = marks
         .iter()
-        .flat_map(|mark| mark.board.stack.iter().cloned())
+        .flat_map(|mark| mark.board.stack.iter().map(|(name, _)| name.clone()))
         .collect();
     for answer in taken {
         if let Answer::Priority(PriorityAction::Activate(ability)) = &answer.answer

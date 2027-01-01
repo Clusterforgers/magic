@@ -41,6 +41,10 @@ pub const WAITING: usize = 30;
 /// the one before was aimed at is still in play.
 pub const AIMS: usize = 5;
 
+/// Attacks a turn of a seat that take nothing from its opponents before it attacks no more than it has to: combat phases
+/// that bring each other come back for ever.
+pub const ATTACKS: usize = 10;
+
 /// Iterations of such a loop in a game a bot plays out in its head: enough to show what it is worth.
 pub const SIMULATED: u32 = 20;
 
@@ -176,6 +180,16 @@ pub struct Again {
     offers: Offers,
     aimed: Vec<Aimed>,
     used: Vec<Used>,
+    attacks: Attacks,
+}
+
+/// The attacks of a seat this turn.
+#[derive(Debug, Clone, Default)]
+struct Attacks {
+    /// Those since the last one that took something from its opponents.
+    idle: usize,
+    /// The least its opponents had left, in life, cards and permanents, when it attacked.
+    least: Option<usize>,
 }
 
 /// How often an ability was used by tokens of one name that were made this turn.
@@ -210,12 +224,43 @@ struct Aimed {
 
 impl Again {
     /// The answer that ends a loop where `decision` would go on with one: an offer turned down ([`declined`],
-    /// [`Self::declined`]) or another object taken ([`circling`], [`Self::elsewhere`]).
+    /// [`Self::declined`]), another object taken ([`circling`], [`Self::elsewhere`]) or no attack ([`Self::at_rest`]).
     pub fn ended(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
         declined(engine, decision)
             .or_else(|| self.declined(engine, decision))
             .or_else(|| circling(engine, decision))
             .or_else(|| self.elsewhere(engine, decision))
+            .or_else(|| self.at_rest(engine, decision))
+    }
+
+    /// The least attack the rules allow, once [`ATTACKS`] of the seat's attacks this turn took nothing from anybody.
+    fn at_rest(&mut self, engine: &Engine, decision: &Decision) -> Option<Answer> {
+        let DecisionKind::DeclareAttackers(options) = &decision.kind else {
+            return None;
+        };
+        self.begin(engine);
+        let idle = self.attacks.idle >= ATTACKS && !self.took(engine, decision.player);
+        idle.then(|| Answer::DeclareAttackers(options.legal_attack()))
+    }
+
+    /// Whether the opponents of `player` have less than at the seat's attack before.
+    fn took(&self, engine: &Engine, player: PlayerId) -> bool {
+        let left = left_to_lose(engine, player) + permanents_against(engine, player);
+        self.attacks.least.is_none_or(|least| left < least)
+    }
+
+    /// Counts an attack `player` declares.
+    fn attack_of(&mut self, engine: &Engine, player: PlayerId) {
+        self.begin(engine);
+        let left = left_to_lose(engine, player) + permanents_against(engine, player);
+        if self.took(engine, player) {
+            self.attacks = Attacks {
+                idle: 0,
+                least: Some(left),
+            };
+        } else {
+            self.attacks.idle += 1;
+        }
     }
 
     /// The refusal of the offer `decision` makes once the seat has taken it [`AGAIN`] times in this position or
@@ -291,7 +336,7 @@ impl Again {
 
     /// Counts `ability` when a token made this turn uses it.
     fn use_of(&mut self, engine: &Engine, player: PlayerId, ability: &AbilityRef) {
-        let turn = engine.events().iter().rev();
+        let turn = engine.log().rev();
         let fresh = turn
             .take_while(|event| !matches!(event, Event::TurnBegan { .. }))
             .any(|event| matches!(event, Event::TokenCreated(token) if token.object == ability.object));
@@ -323,6 +368,9 @@ impl Again {
     pub fn note(&mut self, engine: &Engine, decision: &Decision, answer: &Answer) {
         if let Answer::Priority(PriorityAction::Activate(ability)) = answer {
             self.use_of(engine, decision.player, ability);
+        }
+        if matches!(decision.kind, DecisionKind::DeclareAttackers(_)) {
+            self.attack_of(engine, decision.player);
         }
         let Some((from, _)) = forced(decision) else {
             return;
@@ -482,18 +530,13 @@ fn forced(decision: &Decision) -> Option<(ObjectId, Vec<ObjectId>)> {
 
 /// The name of the object `id`, which a token keeps once it has ceased to exist: its trigger still asks.
 fn name(engine: &Engine, id: ObjectId) -> Option<&str> {
-    let here = engine.state().object(id);
-    here.map(|object| object.card().name.as_str()).or_else(|| {
-        engine.events().iter().rev().find_map(|event| match event {
-            Event::TokenCreated(token) if token.object == id => Some(token.name.as_str()),
-            _ => None,
-        })
-    })
+    let object = engine.state().source_object(id)?;
+    Some(object.card().name.as_str())
 }
 
 /// How many spells and abilities have resolved this turn.
 fn resolved(engine: &Engine) -> usize {
-    let turn = engine.events().iter().rev();
+    let turn = engine.log().rev();
     turn.take_while(|event| !matches!(event, Event::TurnBegan { .. }))
         .filter(|event| matches!(event, Event::ResolutionEnded { .. }))
         .count()
@@ -534,7 +577,7 @@ impl Offers {
         let (source, no) = refusal(decision)?;
         let (player, source) = (decision.player, name(engine, source)?);
         let left = left_to_lose(engine, player);
-        let stand = Stand::of(engine.state(), player, engine.events());
+        let stand = Stand::of(engine.state(), player, engine.logged());
         let asking = engine.state().stack().last().copied();
         let known = |taken: &&mut Taken| taken.player == player && taken.source == source;
         let Some(taken) = self.0.iter_mut().find(known) else {
@@ -555,7 +598,7 @@ impl Offers {
             return Some(no);
         }
         let before = std::mem::replace(&mut taken.last, stand);
-        let round = engine.events().get(before.logged..).unwrap_or_default();
+        let round = engine.events_since(before.logged);
         let asked = std::mem::replace(&mut taken.asked, asking);
         let brought = brought(engine, player, source, asked, round);
         taken.returns |= brought > 0;
@@ -664,6 +707,17 @@ fn left_to_lose(engine: &Engine, player: PlayerId) -> usize {
         .sum()
 }
 
+/// The permanents of `player`'s opponents.
+fn permanents_against(engine: &Engine, player: PlayerId) -> usize {
+    let state = engine.state();
+    let theirs = state.zone(Zone::Battlefield).iter().filter(|id| {
+        state
+            .object(**id)
+            .is_some_and(|object| !state.are_teammates(player, object.controller()))
+    });
+    theirs.count()
+}
+
 /// A fingerprint of the position an object of `source`'s name asks `player` in: what outlasts the turn, the stack,
 /// what is tapped or damaged, the mana and the effects in force.
 fn position(engine: &Engine, player: PlayerId, source: ObjectId) -> u64 {
@@ -686,7 +740,7 @@ fn position(engine: &Engine, player: PlayerId, source: ObjectId) -> u64 {
 /// Whether `player` stopped a loop this turn that an object of `source`'s name takes part in.
 fn stopped(engine: &Engine, player: PlayerId, source: ObjectId) -> bool {
     let mut stop = false;
-    for event in engine.events().iter().rev() {
+    for event in engine.log().rev() {
         match event {
             Event::TurnBegan { .. } => return false,
             Event::LoopStopped { player: by } => stop = *by == player,

@@ -178,7 +178,7 @@ fn r5507_roll_many(
         .players(who)?
         .into_iter()
         .find(|player| state.is_alive(*player));
-    let dice = u32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(0);
+    let dice = u32::try_from(cx.times(count)?).unwrap_or(0);
     // The roll is logged as the results stand once the player has changed them (`r6402_change_roll`).
     let (rolled, events) = match player {
         Some(player) => {
@@ -255,7 +255,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Ok(Run::events(Vec::new()));
     };
     let dice = match highest {
-        Some(count) => u32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(0),
+        Some(count) => u32::try_from(cx.times(count)?).unwrap_or(0),
         None => *dice,
     };
     let natural = rolls(state, player, *sides, dice);

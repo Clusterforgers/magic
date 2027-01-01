@@ -24,6 +24,8 @@ pub(crate) struct Maze {
     /// The length of run from which positions are kept; it doubles with each walk that finds a way out.
     from: u32,
     met: BTreeSet<u64>,
+    /// What the points passed look like at a glance.
+    glimpsed: BTreeSet<u64>,
 }
 
 impl Maze {
@@ -47,6 +49,11 @@ impl Maze {
         self.run >= self.from.max(PATIENCE)
     }
 
+    /// Notes what a point looks like at a glance; whether one of the run looked so before.
+    pub(crate) fn glimpse(&mut self, key: u64) -> bool {
+        !self.glimpsed.insert(key)
+    }
+
     /// Notes the position `key`; whether the run met it before.
     pub(crate) fn meet(&mut self, key: u64) -> bool {
         !self.met.insert(key)
@@ -56,7 +63,32 @@ impl Maze {
     pub(crate) fn open(&mut self) {
         self.from = self.run.saturating_mul(2);
         self.met.clear();
+        self.glimpsed.clear();
     }
+}
+
+/// A key of the position where `holder` has priority that reads no object: equal positions share it. A position that comes
+/// back is known by it the second time it is met, and by [`position`] the third.
+pub(crate) fn glance(state: &GameState, holder: PlayerId) -> u64 {
+    let players: Vec<_> = state
+        .players()
+        .iter()
+        .map(|player| {
+            let sizes = [
+                Zone::Hand(player.id),
+                Zone::Library(player.id),
+                Zone::Graveyard(player.id),
+            ];
+            (player.life, sizes.map(|zone| state.zone(zone).len()))
+        })
+        .collect();
+    crate::hash::stable_hash(&(
+        shape::shape(state, holder),
+        state.rng_index(),
+        players,
+        [Zone::Stack, Zone::Battlefield, Zone::Exile].map(|zone| state.zone(zone).len()),
+        state.effects().len(),
+    ))
 }
 
 /// The key of the position where `holder` has priority. Unlike the shape of a point it tells objects apart and says

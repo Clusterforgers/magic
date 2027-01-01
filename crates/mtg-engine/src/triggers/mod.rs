@@ -29,6 +29,7 @@ mod detect_except;
 mod detect_nth;
 #[cfg(test)]
 mod detect_turn_nth;
+mod heard;
 #[cfg(test)]
 mod l291_detect;
 mod life_floor;

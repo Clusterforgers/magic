@@ -2,8 +2,8 @@
 //! own life or library.
 
 use mtg_core::ids::PlayerId;
+use mtg_engine::GameState;
 use mtg_engine::loops::LoopOptions;
-use mtg_engine::{Event, GameState};
 
 use super::seen::Seen;
 
@@ -127,7 +127,7 @@ pub struct Stand {
 
 impl Stand {
     /// How `player` stands in `state` after `events`.
-    pub fn of(state: &GameState, player: PlayerId, events: &[Event]) -> Stand {
+    pub fn of(state: &GameState, player: PlayerId, logged: usize) -> Stand {
         let seen = Seen::new(state, player);
         let foes = seen.opponents();
         Stand {
@@ -136,7 +136,7 @@ impl Stand {
                 i64::try_from(seen.library_size(player)).unwrap_or(i64::MAX),
             ),
             foes: foes.iter().map(|foe| i64::from(seen.life(*foe))).sum(),
-            logged: events.len(),
+            logged,
         }
     }
 

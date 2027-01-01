@@ -749,7 +749,12 @@ async fn play(
                 );
                 if code == ErrorCode::Unfinished {
                     sleep(AFTER_UNFINISHED).await;
-                    held.unfinished();
+                    if message == crate::table::FULL {
+                        // The people decide how a full game ends, so the bot asks again for as long as they think.
+                        held.sent.clear();
+                    } else {
+                        held.unfinished();
+                    }
                 }
                 if next_try(handle, seat, &mut held).await.is_none() {
                     return Ended::Over;

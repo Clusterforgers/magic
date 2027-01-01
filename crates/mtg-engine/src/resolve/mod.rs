@@ -367,6 +367,13 @@ impl Cx<'_> {
         self.scope.controller
     }
 
+    /// How many times `amount` tells an effect to do its thing, none when it is negative; refused when a game has no room
+    /// for as many (`bound`).
+    pub(crate) fn times(&self, amount: &mtg_cards::value::Amount) -> Result<usize, ResolveError> {
+        let times = usize::try_from(self.scope.amount(amount)?.max(0)).unwrap_or(usize::MAX);
+        Ok(crate::bound::at_once(times)?)
+    }
+
     /// The answers given to this step so far.
     pub fn journal(&self) -> &[(PlayerId, Choice)] {
         &self.resolving.journal

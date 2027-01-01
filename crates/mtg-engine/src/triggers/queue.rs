@@ -188,7 +188,7 @@ impl TriggerRun {
 
 /// Adds `member` to the run of `round` and `controller`, and forgets the runs that have left the stack.
 fn join_run(state: &mut GameState, round: u32, controller: PlayerId, member: RunMember) {
-    let stack = state.zones.get(crate::zones::Zone::Stack).to_vec();
+    let stack = state.zones.get(crate::zones::Zone::Stack);
     state
         .trigger_runs
         .retain(|run| run.members.iter().any(|m| stack.contains(&m.object)));
@@ -388,14 +388,17 @@ pub(crate) fn group(state: &GameState, player: PlayerId) -> Vec<usize> {
 
 /// The queue positions of the triggers of the next round whose controller is one of `theirs`.
 fn waiting_of(state: &GameState, theirs: impl Fn(PlayerId) -> bool) -> Vec<usize> {
-    let Some(round) = state.pending_triggers.iter().map(|e| e.round).min() else {
+    // Rounds only grow, so the next one stands at the front.
+    debug_assert!(state.pending_triggers.is_sorted_by_key(|e| e.round));
+    let Some(round) = state.pending_triggers.first().map(|e| e.round) else {
         return Vec::new();
     };
     state
         .pending_triggers
         .iter()
         .enumerate()
-        .filter(|(_, e)| e.round == round && theirs(e.trigger.controller))
+        .take_while(|(_, e)| e.round == round)
+        .filter(|(_, e)| theirs(e.trigger.controller))
         .map(|(at, _)| at)
         .collect()
 }
@@ -507,7 +510,7 @@ fn order_matters(state: &GameState, group: &[usize]) -> bool {
             of_one_source(first, e)
                 && taker(state, first) == taker(state, e)
                 && of_one_kind(first, e)
-        }) || entries().all(|e| super::alike::alike(state, first, e)))
+        }) || super::alike::all_alike(state, first, entries().map(|e| &**e)))
 }
 
 /// Whom a waiting ability of the monarch or the initiative gives the title to (CR 725.2, 726.2): the controller of what

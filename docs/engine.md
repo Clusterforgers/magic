@@ -144,6 +144,7 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 - Every die spends one substream. `DieRolled` carries the result and the `natural` number. A rule that changes a roll applies as `RollDice` resolves (CR 706.2) and in payment for a cost's die (`CostItem::R114RollDie`); rules that ignore or reroll dice ask at every roll (`r706_dice.rs`).
 - A coin flip (CR 705) asks the call (`ChoiceOption::Side`); `CoinFlipped` logs call, side and `won`. A flip that only looks for heads (`FlipCoin.heads`) asks no call and is neither won nor lost (`uncalled`, CR 705.2).
 - A half-finished cast lives outside the state; backing out (`Answer::Undo`, or `Cancel` where `can_cancel`) drops it with no event ([The way back](#the-way-back), [Take-backs](#take-backs)).
+- The log is shared by the copies of an engine (`engine/log.rs`): a copy holds only the events it adds, so looking ahead late in a long game costs what is played and not what was.
 - Answers are validated before any mutation. A fold failure rolls back by replay; `checkpoint`/`restore` let the server undo a step it failed to persist.
 - `concede` is legal any time (CR 104.3a): `PlayerLost { Conceded }` and normal elimination.
 - A turn whose active player left goes on without one (CR 800.4): `active_player` is `None`, untap, draw, attacks and discard are skipped, priority starts with the next player (`active_or_next`); `TurnView.active_left` shows it.
@@ -187,6 +188,13 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
   - a triggered ability that cannot be put on the stack.
 
   The log goes back to before the failed step first, and one answer leaves at most `MAX_GIVEN_UP` of them.
+
+### Bounds
+
+Tokens that double tokens pass every number within a few turns, so what one effect and one answer may do has a bound (`bound.rs`), far past what a table uses:
+
+- An effect makes no tokens that take the battlefield past 20,000 permanents (`MAX_PERMANENTS`) and does its thing at most 20,000 times at once (`MAX_AT_ONCE`: cards drawn, dice, mana, copies, counted after the replacement effects that multiply it). One that would is left to the table whole, in every engine, before anything is allocated. A single token always arrives.
+- An answer sets off at most 100,000 events (`MAX_EVENTS_AT_ONCE`). One that would is refused with `EngineError::TooLong` and changes nothing. Within it any number of triggers goes on the stack; only a single resolution has a bound on its steps (`MAX_INTERNAL_STEPS`).
 
 ### By-hand lines
 
@@ -396,6 +404,8 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
   - `Effect::Together` steps (CR 603.2c; `recover_batch` after a rebuild);
   - the passes of a `RepeatEach` whose body is one `DealDamage`, and two damage steps in a row of the same source and amount when one of them is dealt to a group (`resolve/tree.rs`, CR 120.4);
   - a `RepeatEach` over players whose body holds only what players do at the same time: the choices are made in turn order, then all of it happens at once (`resolve/cle2_passes.rs`, CR 101.4), each time anew in a process done X times. A repeat over permanents whose controllers pay life for each or have something done is one too: the life is paid once everyone has chosen, and a player promises no more than they have (CR 119.4). Where one player chooses again for each of them from cards of their own, or searches, the passes follow each other.
+- An event asks only the permanents that may hear it: `triggers/heard.rs` sorts the watchers by the kind of event their abilities name and keeps apart those that only watch themselves, so a token that enters beside a thousand with "when this dies" asks none of them. Debug builds ask every watcher and hold that the others stay silent.
+- Triggers of equal sources run the same rules, so their order is not asked and not compared two by two (`triggers/alike.rs`).
 - A trigger carries its controller, the event's subjects with snapshots (`Ref::Triggering`) and a source snapshot; `limits_spent` clears each turn, and an ability another permanent gives loses its entry when that permanent leaves (CR 400.7).
 - `mtg_cards::binds` is the table of what each event binds: an event names one side as `Triggering` and the other as `Dealer` (what did it) or `Against` (whom it met), so a block is about the blocker, combat damage to a player about that player, and an attachment about its host. `causes` asserts in debug builds that detection fills exactly that.
 - Of a becomes-the-target event `Triggering` names the object that became the target, a player it names is the controller of the spell or ability that targets, and a counter, copy or change of targets finds that spell or ability (`Scope::r603_parties`).
@@ -546,8 +556,9 @@ Loops follow CR 104.4b and 732 (`loops/`, `engine/loop_run.rs`).
 - Wear (`shape::wear`): a permanent that loses counters, or comes closer to dying of damage or -1/-1 counters, in every one of the three cycles pays a cost that runs out.
 - A loop is mandatory when nobody chose and nobody passed while able to act; bounded when some count falls each cycle, or poison rises. Life that falls and poison that rises bound it only until they have done all they can (`Found::ends_in`): a player still there without life (Herald of Eternal Dawn, Phyrexian Unlife) loses it forever, and the loop is a draw.
 - Triggers that bring each other back before any resolves have no priority point between them (`loops/circle.rs`): twenty rounds of forced answers draw the game.
-- A loop whose rounds differ by the targets chosen (rings of permanents that exile each other) repeats no cycle (`loops/maze.rs`, `engine/maze_run.rs`): after 120 answers in a row that were forced, passes without `can_act` or targets, a position that comes back starts a walk over every legal target in copies of the game, at most 4,000 answers. When every way leads back to positions met, the game is a draw; a way out doubles the run the next walk waits for. A position tells objects apart, unlike a shape, and leaves out timestamps and what happened earlier in the turn.
+- A loop whose rounds differ by the targets chosen (rings of permanents that exile each other) repeats no cycle (`loops/maze.rs`, `engine/maze_run.rs`): after 120 answers in a row that were forced, passes without `can_act` or targets, a position that comes back (a cheap key of the board is compared first, the whole position only where that repeats) starts a walk over every legal target in copies of the game, at most 4,000 answers. When every way leads back to positions met, the game is a draw; a way out doubles the run the next walk waits for. A position tells objects apart, unlike a shape, and leaves out timestamps and what happened earlier in the turn.
 - A choice between equals ends nothing (`loops/equal.rs`): the order of triggers that run the same rules, and which permanent of one name the legend rule leaves. A loop with no other choice, in which nobody passed who could act, is walked in copies of the game with every way of making them (`engine/equal_run.rs`); it is mandatory when each brings it back, else it is offered.
+- An attack that names every creature of a name is known by that rule and not by the creatures (`loops/attack.rs`), so a loop of combats that brings one attacker more each round (Godo, Bandit Warlord with Helm of the Host) is offered, and each round of the shortcut attacks with those there are by then. An attack that leaves some of a name at home is compared by its creatures.
 - A mandatory unbounded loop draws the game (CR 104.4b): `LoopDrawn {cards}`, `GameEnded { Draw }`. One that piles counters or damage on a permanent first runs `LOOP_PROOF` (200) rounds, as an ability may wait for them. A mandatory bounded one runs to its end as a shortcut.
 - An unbounded loop whose only choices are targets and orders of triggers offers its driver the draw once it has been offered `LOOP_LEAVES` (5) times in a turn: nobody can refuse to go on, and no target was a way out.
 - A loop that shows cards of a library is no shortcut (CR 732.2a), unless its driver mills them.

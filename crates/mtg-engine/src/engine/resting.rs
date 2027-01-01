@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use super::Engine;
+use super::{Engine, log::Log};
 use crate::events::Event;
 
 impl Clone for Engine {
@@ -25,7 +25,7 @@ impl Engine {
         Engine {
             setup: Arc::clone(&self.setup),
             state: self.state.twin(),
-            events: Vec::new(),
+            events: Log::default(),
             decision: self.decision.clone(),
             shown: self.shown.clone(),
             pending: self.pending.clone(),
@@ -49,7 +49,7 @@ impl Engine {
     #[must_use]
     pub fn with_log(self, log: Vec<Event>) -> Engine {
         Engine {
-            events: log,
+            events: log.into(),
             ..self
         }
     }

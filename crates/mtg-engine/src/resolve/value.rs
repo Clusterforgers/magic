@@ -88,12 +88,16 @@ pub enum ResolveError {
     /// A player's answer to a question of the resolution does not do what it must; the answer is refused.
     #[error("{0}")]
     Illegal(crate::error::IllegalAnswer),
+    /// The effect would make or do more than a game holds; it is left to the table.
+    #[error("{0}")]
+    TooMany(#[from] crate::bound::TooMany),
 }
 
 impl From<ResolveError> for crate::error::EngineError {
     fn from(error: ResolveError) -> Self {
         match error {
             ResolveError::Illegal(illegal) => crate::error::EngineError::Illegal(illegal),
+            ResolveError::TooMany(many) => many.into(),
             other => crate::error::EngineError::Resolution(other.to_string()),
         }
     }

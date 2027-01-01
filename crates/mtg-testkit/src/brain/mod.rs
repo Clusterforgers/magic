@@ -43,6 +43,7 @@ pub mod suite;
 pub mod table;
 pub mod targets;
 pub mod threat;
+pub mod together;
 pub mod tried;
 mod truce;
 mod untold;
@@ -218,6 +219,8 @@ pub struct HeuristicBot {
     next_asked: Option<Instant>,
     /// The bot backed out of paying for its attack: the declaration that comes back does only what the rules require.
     backed_out: bool,
+    /// The answer that stands for a crowd of equal triggers.
+    together: together::Together,
     /// The offers the seat took this turn.
     again: Again,
     /// What the seat had when it last looked for a way through its own combo and found none.
@@ -286,6 +289,7 @@ impl HeuristicBot {
             started: Instant::now(),
             next_asked: None,
             backed_out: false,
+            together: together::Together::default(),
             again: Again::default(),
             no_way: None,
             script: Script::default(),
@@ -1140,6 +1144,12 @@ impl SeatBrain for HeuristicBot {
         self.started = self.next_asked.take().unwrap_or_else(Instant::now);
         // An answer that was halted may have left the quick ones.
         self.settings = self.level;
+        if let Some(engine) = table.filter(|engine| engine.decision() == Some(decision))
+            && let Some(answer) = self.together.given(engine, self.seat)
+        {
+            self.again.note(engine, decision, &answer);
+            return answer;
+        }
         let answer = match table {
             // A timed brain stops every loop of its search at the decision cap.
             Some(engine) if self.settings.time.is_some() => {
@@ -1152,6 +1162,9 @@ impl SeatBrain for HeuristicBot {
         };
         if let Some(engine) = table {
             self.again.note(engine, decision, &answer);
+            if engine.decision() == Some(decision) {
+                self.together.note(engine, self.seat, &answer);
+            }
         }
         self.payable(decision, answer, table)
     }

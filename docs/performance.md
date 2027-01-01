@@ -8,7 +8,7 @@ How load time, table speed, bot load, payments, the checker's judging and the me
 | Why is a deck list or a precon page slow? | [Deck lists](#deck-lists), [Precon views](#precon-views) |
 | Why is a move slow at the server? What does `slow move` in the log say? | [Profile](#profile), Server; [Move views](#move-views), [Questions](#questions), [Game work](#game-work), [Game writes](#game-writes) |
 | What does an engine answer cost, and what must a change to the engine keep? | [Bot games](#bot-games), [Playouts](#playouts), [Bot thought](#bot-thought) |
-| What about huge boards? | [Paying on a crowded board](#paying-on-a-crowded-board), [Crowded boards](#crowded-boards) |
+| What about huge boards? | [Paying on a crowded board](#paying-on-a-crowded-board), [Crowds](#crowds), [Crowded boards](#crowded-boards) |
 | How much do bots take from the server? | [Bot load](#bot-load) |
 | Why is judging cards slow? | [Judging](#judging), [Cards to read](#cards-to-read) |
 | How much memory do the card jobs hold? | [Card memory](#card-memory) |
@@ -199,12 +199,41 @@ Bound: each debug build compares what is kept with a fresh result at every readi
 
 - `layers/changed.rs` holds which events work out one permanent and which all. `layers/still/walk.rs` plays every static ability of the corpus whose reads are named over a random run of events and compares each reading with a new pass. A second walk puts what looks at cards elsewhere beside cards that measure hands, lands and life totals there.
 - `tests/game/playout_copies.rs` plays copies that leave options out beside the whole game. Proptests compare tokens that come together, the mana of random sources under random rules and the copies of a state with the same worked out one by one.
-- The `cost` family of `mtg-testkit` bounds the allocations one more permanent alike adds in a debug build, whose slow twins it counts too: a source of mana 20 an answer, a token 51 and a creature destroyed 7.
+- The `cost` family of `mtg-testkit` bounds the allocations one more permanent alike adds in a debug build, whose slow twins it counts too: a source of mana 20 an answer, a token 51, a creature destroyed 7 and a trigger of a crowd 38.
 
 ## Paying on a crowded board
 
 - Bounds: `crates/mtg-engine/src/mana_scale_tests.rs` (60 and 120 sources of every kind), `web/src/features/table/prompt/paymentScale.test.tsx` and `web/e2e/pay-crowd.spec.ts` (`?prompt=pay-crowd`, `pay-crowd-120`; the pay step opens in under 1 s at 2 and 4 seats, 1400 and 390 wide).
 - Rules: permanents alike are one choice in every payment search; a payment stops growing once it has more parts than mana to use; the client tries the greedy payment first, caches its answers per decision, adds at most four sources that cost mana and gives the benefit of the doubt after 60 payments; the engine answers affordability from one-mana sources first and refuses at once a cost above everything the sources make.
+
+## Crowds
+
+What one move costs with so many tokens alike in play (`mtg_testkit::crowd`): a pass, a trigger of each, an attack with all, half of them more at once, and all of them dying, each beside a rule that changes them.
+
+- Method: `cargo run --release -p mtg-testkit --example crowd_cost [crowd|all] [tokens...]` plays each crowd and prints the time of its answers, the slowest, the events, a digest of the game and the memory held. `node web/bench/crowd.mjs --url <dev server>` times the page: the tokens arrive, one taps, all tap.
+- The same games: `crowd_walk [seeds] [creatures] [answers]` plays random games over mixed crowds (`crowd::mixed`) and prints one number for each from the state hash and the question after every answer, so two builds that print the same lines played the same games.
+
+The whole move and its slowest answer, in ms, on a cloud machine with four cores (profiling build); "before" is the engine without the rules below:
+
+| Move | Engine | 100 | 300 | 1,000 | 3,000 |
+| --- | --- | --- | --- | --- | --- |
+| A pass (3 answers) | before | 0.1 / 0.1 | 0.1 / 0.1 | 0.5 / 0.3 | 1.3 / 1.0 |
+| | now | 0.1 / 0.1 | 0.1 / 0.1 | 0.4 / 0.3 | 1.4 / 1.0 |
+| One trigger of each (three answers a token) | before | 16 / 4.6 | 135 / 34 | 1,489 / 354 | 15,127 / 3,498 |
+| | now | 7 / 1.1 | 57 / 3.7 | 464 / 26 | 5,069 / 191 |
+| An attack with all (20 answers) | before | 1.0 / 0.3 | 2.6 / 0.9 | 12 / 4.8 | 71 / 30 |
+| | now | 1.0 / 0.3 | 2.4 / 0.7 | 8 / 2.5 | 28 / 8 |
+| Half as many arrive (4 answers) | before | 0.7 / 0.6 | 1.6 / 1.4 | 9.5 / 8.9 | 125 / 124 |
+| | now | 0.7 / 0.5 | 1.1 / 0.9 | 3.4 / 2.9 | 15 / 13 |
+| All die (4 answers) | before | 1.1 / 1.0 | 4.2 / 4.0 | 25 / 25 | 232 / 231 |
+| | now | 1.1 / 1.0 | 2.7 / 2.5 | 11 / 10 | 39 / 37 |
+
+The game keeps about 1.1 kB for each event of its log.
+
+- Page (development build, 1400x900, desktop speed), from the change to the second frame after it: 100, 300, 1,000 and 3,000 tokens arrive in 235, 253, 244 and 271 ms, one taps in 188, 231, 234 and 237 ms, all tap in 89, 72, 88 and 117 ms. Equal tokens are one pile, so the page holds 2,766 elements whatever their number, 2,977 in ten piles; the layout needs no change.
+- Rules: an event asks only the watchers that can hear it (`triggers/heard.rs`); equal triggers are found equal by what they share and not compared one by one (`triggers/alike.rs`); the objects on the stack and the permanents of a loop's point are read as runs of equal ones (`loops/shape.rs`); a patch of the layers moves what was kept (`layers.rs`, `Kept::take_before`); a copy of the engine shares the log (`engine/log.rs`). An attacker is found by its id (`CombatState::attacker`), and the next triggers stand at the front of the queue. What is left is one pass over the board an answer, mostly the offers of the player with priority.
+- Limits: what one effect and one answer may do is bounded ([engine.md](engine.md), Bounds), and so is the log of a game ([server.md](server.md), Game work).
+- Bound: `tests/cost/main.rs` holds what a trigger allocates for each permanent more and `layers/changed.rs` what a death copies, by counts; `tests/walks/crowds.rs` plays random games over mixed crowds in a debug build, which compares everything kept with a fresh one.
 
 ## Crowded boards
 

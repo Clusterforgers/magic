@@ -66,7 +66,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         mana = if cx.scope.holds(when)? { instead } else { base };
     }
     let state = cx.state();
-    let mut times = usize::try_from(cx.scope.amount(times)?.max(0)).unwrap_or(0);
+    let mut times = cx.times(times)?;
     let players: Vec<PlayerId> = cx
         .scope
         .players(who)?
@@ -141,8 +141,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
         // Each mana of the combination is picked as it is added: the pick is asked once for each of them.
         Produce::AnyCombination { count, among } => {
-            let count = usize::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(0);
-            times = times.saturating_mul(count);
+            times = crate::bound::at_once(times.saturating_mul(cx.times(count)?))?;
             let types = if among.is_empty() {
                 COLORS.iter().copied().map(mana_of).collect()
             } else {
@@ -189,7 +188,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             return Ok(Run::events(events));
         }
         Produce::AnyColor(each) => {
-            let each = u32::try_from(cx.scope.amount(each)?.max(0)).unwrap_or(0);
+            let each = u32::try_from(cx.times(each)?).unwrap_or(0);
             (COLORS.iter().copied().map(mana_of).collect(), each)
         }
         Produce::Instead { .. } => return unsupported("Effect.AddMana.Instead.Nested"),
@@ -208,7 +207,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
         Produce::OneOf(types) => (types.clone(), 1),
         Produce::R112OneOfCount { among, count } => {
-            let each = u32::try_from(cx.scope.amount(count)?.max(0)).unwrap_or(0);
+            let each = u32::try_from(cx.times(count)?).unwrap_or(0);
             if each == 0 {
                 return Ok(Run::events(events));
             }
@@ -231,7 +230,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                         )
                         .unwrap_or(u32::MAX),
                     );
-                    let added = usize::try_from(held).unwrap_or(0).saturating_mul(times);
+                    let added = crate::bound::at_once(
+                        usize::try_from(held).unwrap_or(0).saturating_mul(times),
+                    )?;
                     events.extend(std::iter::repeat_n(
                         Event::ManaAdded {
                             player: *player,

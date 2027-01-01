@@ -5,6 +5,7 @@ mod affected_amounts;
 mod as_one;
 mod belanna_scrapper;
 mod binding_eyes;
+mod bounds;
 mod bz39_blast_zone;
 mod c10_any_cards;
 mod c10_dice_per_player;

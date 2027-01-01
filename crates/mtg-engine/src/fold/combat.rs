@@ -336,9 +336,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                 }
                 let target = state
                     .combat
-                    .attackers
-                    .iter_mut()
-                    .find(|a| a.object == *attacker)
+                    .attacker_mut(*attacker)
                     .ok_or_else(|| invalid(format!("{attacker:?} is not attacking")))?;
                 target.blockers.push(*blocker);
                 target.blocked = true;
@@ -391,9 +389,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             }
             let target = state
                 .combat
-                .attackers
-                .iter_mut()
-                .find(|a| a.object == *attacker)
+                .attacker_mut(*attacker)
                 .ok_or_else(|| invalid(format!("{attacker:?} is not attacking")))?;
             target.assignment = Some(assignment.clone());
         }
@@ -458,9 +454,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
         Event::AttackRedirected { object, target } => {
             let attacker = state
                 .combat
-                .attackers
-                .iter_mut()
-                .find(|a| a.object == *object)
+                .attacker_mut(*object)
                 .ok_or_else(|| invalid(format!("{object:?} is not attacking")))?;
             attacker.target = *target;
             attacker.target_left = false;
@@ -470,9 +464,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
         Event::R6400Unblocked { attacker } => {
             let target = state
                 .combat
-                .attackers
-                .iter_mut()
-                .find(|a| a.object == *attacker)
+                .attacker_mut(*attacker)
                 .ok_or_else(|| invalid(format!("{attacker:?} is not attacking")))?;
             if !target.blockers.is_empty() {
                 return Err(invalid(format!(
@@ -493,9 +485,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             if let Some(from) = from {
                 let old = state
                     .combat
-                    .attackers
-                    .iter_mut()
-                    .find(|a| a.object == *from)
+                    .attacker_mut(*from)
                     .filter(|a| a.blockers.contains(blocker))
                     .ok_or_else(|| invalid(format!("{blocker:?} is not blocking {from:?}")))?;
                 old.blockers.retain(|b| b != blocker);
@@ -508,7 +498,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                     }
                 }
             }
-            if let Some(target) = state.combat.attackers.iter_mut().find(|a| a.object == *to) {
+            if let Some(target) = state.combat.attacker_mut(*to) {
                 if !target.blockers.contains(blocker) {
                     target.blockers.push(*blocker);
                 }
@@ -525,9 +515,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             let player = crate::characteristics::controller_of(state, *blocker);
             let target = state
                 .combat
-                .attackers
-                .iter_mut()
-                .find(|a| a.object == *attacker)
+                .attacker_mut(*attacker)
                 .ok_or_else(|| invalid(format!("{attacker:?} is not attacking")))?;
             if !target.blockers.contains(blocker) {
                 target.blockers.push(*blocker);
@@ -546,9 +534,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             for attacker in attackers {
                 let target = state
                     .combat
-                    .attackers
-                    .iter_mut()
-                    .find(|a| a.object == *attacker)
+                    .attacker_mut(*attacker)
                     .ok_or_else(|| invalid(format!("{attacker:?} is not attacking")))?;
                 target.blocked = true;
             }

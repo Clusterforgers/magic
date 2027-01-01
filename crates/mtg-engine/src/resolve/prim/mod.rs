@@ -633,7 +633,10 @@ mod tests {
                     );
                     false
                 }
-                Ok(_) | Err(ResolveError::Invalid(_) | ResolveError::Illegal(_)) => true,
+                Ok(_)
+                | Err(
+                    ResolveError::Invalid(_) | ResolveError::Illegal(_) | ResolveError::TooMany(_),
+                ) => true,
             };
             assert_eq!(plays, caps().runs(&name), "{name}");
             if plays {

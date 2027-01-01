@@ -3,6 +3,7 @@
 pub(crate) mod anyway;
 mod equal_run;
 mod give_up;
+mod log;
 mod loop_run;
 mod maze_run;
 mod preview_targets;
@@ -39,9 +40,11 @@ use crate::setup::GameSetup;
 use crate::state::{GameResult, GameState, Stage};
 use crate::take_back::{self, LastAction, ManaRun, StepFacts, TakeBackOffer, TakeBackRefusal};
 use crate::triggers;
+pub(crate) use log::Log;
 use reading::Reading;
 
-/// Internal progress steps allowed between decisions before the engine reports a stall.
+/// Steps one spell or ability may resolve for without a decision before the engine reports a stall. Steps between
+/// resolutions, as ten thousand triggers go on the stack, are bounded by the events they log ([`crate::bound`]).
 const MAX_INTERNAL_STEPS: usize = 10_000;
 /// Steps in a row that log nothing before the engine reports a stall: the next one would do nothing either.
 const MAX_IDLE_STEPS: usize = 100;
@@ -73,6 +76,14 @@ struct Held {
 
 /// Replays `events` over the initial state of `setup`.
 pub fn replay(setup: &GameSetup, events: &[Event]) -> Result<GameState, EngineError> {
+    replay_all(setup, events.iter())
+}
+
+/// [`replay`] of the events an iterator gives.
+fn replay_all<'a>(
+    setup: &GameSetup,
+    events: impl Iterator<Item = &'a Event>,
+) -> Result<GameState, EngineError> {
     let mut state = GameState::from_setup(setup)?;
     for event in events {
         apply_event(&mut state, event)?;
@@ -116,7 +127,7 @@ pub struct Engine {
     /// Shared, so a copy of the engine costs no copy of the decks.
     setup: Arc<GameSetup>,
     state: GameState,
-    events: Vec<Event>,
+    events: Log,
     decision: Option<Decision>,
     /// The decision as the players see it: asked of the player who answers it, which a control of its player changes
     /// (`player_control::answerer`).
@@ -166,7 +177,7 @@ impl Engine {
         let mut engine = Engine {
             setup,
             state,
-            events,
+            events: events.into(),
             decision: None,
             shown: None,
             pending: None,
@@ -210,7 +221,22 @@ impl Engine {
 
     /// Every event so far, from the start of the game.
     pub fn events(&self) -> &[Event] {
-        &self.events
+        self.events.all()
+    }
+
+    /// How many events there are so far.
+    pub fn logged(&self) -> usize {
+        self.events.len()
+    }
+
+    /// The events from `from` on, none when the log is no longer.
+    pub fn events_since(&self, from: usize) -> &[Event] {
+        self.events.since(from)
+    }
+
+    /// [`events`](Engine::events) to go through from either end: in a copy of a game it reads the log it shares in place.
+    pub fn log(&self) -> impl DoubleEndedIterator<Item = &Event> + Clone {
+        self.events.iter()
     }
 
     /// The setup the game was created from.
@@ -245,7 +271,7 @@ impl Engine {
         }
         self.being_announced()
             .map_or_default(|(pending, decision)| {
-                pending.steps(&self.state, &self.events, decision.kind.can_undo())
+                pending.steps(&self.state, self.events.all(), decision.kind.can_undo())
             })
     }
 
@@ -445,7 +471,9 @@ impl Engine {
     /// event produced, including the automatic steps that followed the answer.
     pub fn apply(&mut self, answer: Answer) -> Result<Vec<Event>, EngineError> {
         no_trigger_removed(&answer)?;
-        self.apply_any(answer)
+        let events = self.apply_any(answer);
+        self.events.settle();
+        events
     }
 
     /// [`apply`](Engine::apply) with any answer, also the table's own.
@@ -523,7 +551,8 @@ impl Engine {
         let watched = self.loop_how(decision, &answer).map(|how| {
             let equal = how == crate::loops::How::Chose
                 && crate::loops::between_equals(&self.state, decision);
-            (how, equal, decision.kind.name(), answer.clone())
+            let every = crate::loops::attack::every(&self.state, decision, &answer);
+            (how, equal, decision.kind.name(), answer.clone(), every)
         });
         let given = answer.clone();
         let outcome = handle(
@@ -540,7 +569,7 @@ impl Engine {
         if let (Outcome::StepBack(n), Some(pending)) = (&outcome, self.pending.as_ref()) {
             let to = usize::try_from(*n)
                 .ok()
-                .and_then(|n| pending.back(&self.state, &self.events, n));
+                .and_then(|n| pending.back(&self.state, self.events.all(), n));
             back = Some(to.ok_or(crate::error::IllegalAnswer::NotOffered("a step back"))?);
         }
         let announced = self
@@ -595,12 +624,13 @@ impl Engine {
             take_back::next_last(self.last.take(), &self.state, self.mana_run.as_ref(), &step);
         self.mana_run = take_back::next_run(self.mana_run.take(), &step);
         self.passes = crate::go_back::next_passes(std::mem::take(&mut self.passes), &step, place);
-        if let Some((how, equal, kind, answer)) = watched {
+        if let Some((how, equal, kind, answer, every)) = watched {
             let taken = crate::loops::Taken {
                 player,
                 kind,
                 answer,
                 how,
+                every,
                 equal,
             };
             self.watch_loops(taken, &mut events)?;
@@ -618,7 +648,7 @@ impl Engine {
         });
         match self.mana_run.as_ref() {
             Some(run) if holds && run.player == player && self.held.is_none() => {
-                crate::mana_undo::offers(run, &self.events, &self.state)
+                crate::mana_undo::offers(run, self.events.all(), &self.state)
             }
             _ => Vec::new(),
         }
@@ -652,7 +682,10 @@ impl Engine {
         let tap = run.taps[index];
         let to = tap.to.min(self.events.len());
         let from = tap.from.min(to);
-        let kept = [&self.events[..from], &self.events[to..]].concat();
+        let kept = {
+            let log = self.events.all();
+            [&log[..from], &log[to..]].concat()
+        };
         let mut rebuilt = Engine::resume_shared(Arc::clone(&self.setup), kept)?;
         rebuilt.commit(vec![Event::ManaUndone { player, source }])?;
         rebuilt.advance()?;
@@ -664,7 +697,7 @@ impl Engine {
         rebuilt.last = self.last.take();
         rebuilt.mana_run = Some(crate::mana_undo::without(&run, index));
         *self = rebuilt;
-        Ok(self.events[from..].to_vec())
+        Ok(self.events.since(from).to_vec())
     }
 
     /// Where the mana abilities `player` activated just before the cast they back out of begin, when the log can be cut
@@ -677,7 +710,10 @@ impl Engine {
         let casting = self.pending.as_ref().is_some_and(|pending| {
             pending.player == player && matches!(pending.what, What::Spell(_) | What::Ability(_))
         });
-        let since = self.events.get(run.from..)?;
+        if run.from > self.events.len() {
+            return None;
+        }
+        let since = self.events.since(run.from);
         (casting && take_back::refusal(since, player, run.rng, &self.state).is_none())
             .then_some(run.from)
     }
@@ -703,7 +739,7 @@ impl Engine {
         if let Some(blocked) = last.blocked {
             return Err(blocked);
         }
-        let since = self.events.get(last.from..).unwrap_or_default();
+        let since = self.events.since(last.from);
         match take_back::refusal(since, player, last.rng, &self.state) {
             Some(refusal) => Err(refusal),
             None => Ok(last.offer.clone()),
@@ -752,7 +788,7 @@ impl Engine {
             })
             .ok_or(GoBackRefusal::Nothing)?;
         let point = &self.passes[index];
-        let since = self.events.get(point.from..).unwrap_or_default();
+        let since = self.events.since(point.from);
         let after = &self.passes[index + 1..];
         if let Some(refusal) = crate::go_back::refusal_in(since, after, player) {
             return Err(refusal);
@@ -804,8 +840,10 @@ impl Engine {
     /// Rebuilds the game from the log up to `from`, logs `note` if any, and keeps the cut events for a restore.
     fn rewind(&mut self, from: usize, note: Option<Event>) -> Result<Vec<Event>, EngineError> {
         let from = from.min(self.events.len());
-        let mut rebuilt =
-            Engine::resume_shared(Arc::clone(&self.setup), self.events[..from].to_vec())?;
+        let mut rebuilt = Engine::resume_shared(
+            Arc::clone(&self.setup),
+            self.events.before(from).cloned().collect(),
+        )?;
         if let Some(note) = note {
             rebuilt.commit(vec![note])?;
             rebuilt.advance()?;
@@ -816,7 +854,7 @@ impl Engine {
         rebuilt.fail_soft = self.fail_soft;
         rebuilt.dropped.push((from, cut));
         *self = rebuilt;
-        Ok(self.events[from..].to_vec())
+        Ok(self.events.since(from).to_vec())
     }
 
     /// Where the log was cut back to since `checkpoint`, if a rewind cut it: the events from there on replace those
@@ -951,7 +989,7 @@ impl Engine {
                 self.events.len()
             )));
         }
-        let state = replay(&self.setup, &self.events[..checkpoint.mark])?;
+        let state = replay_all(&self.setup, self.events.before(checkpoint.mark))?;
         self.events.truncate(checkpoint.mark);
         self.state = state;
         self.set_decision(checkpoint.decision);
@@ -1315,6 +1353,9 @@ impl Engine {
         for batch in crate::resolve::rul5_one_by_one(&self.state, events) {
             self.fold_batch(batch)?;
         }
+        if self.events.recent() > crate::bound::MAX_EVENTS_AT_ONCE {
+            return Err(EngineError::TooLong(self.events.recent()));
+        }
         Ok(())
     }
 
@@ -1352,7 +1393,7 @@ impl Engine {
             return Ok(());
         }
         // The tenth permanent gives the blessing at once, the third of a story its story, before what triggers on its arrival is judged (CR 702.131c).
-        for event in crate::citys_blessing::arrivals(&self.state, &self.events[start..]) {
+        for event in crate::citys_blessing::arrivals(&self.state, self.events.since(start)) {
             apply_event(&mut self.state, &event)?;
             self.events.push(event);
         }
@@ -1360,11 +1401,11 @@ impl Engine {
             Some((from, state)) => (
                 from,
                 Some(state),
-                self.state.watches() || triggers::introduces(&self.events[from..]),
+                self.state.watches() || triggers::introduces(self.events.since(from)),
             ),
             None => (start, before, watching),
         };
-        if let Some(event) = crate::rul5_world::together(&self.state, &self.events[scanned..]) {
+        if let Some(event) = crate::rul5_world::together(&self.state, self.events.since(scanned)) {
             apply_event(&mut self.state, &event)?;
             self.events.push(event);
         }
@@ -1380,7 +1421,7 @@ impl Engine {
         // A by-hand line is due as its event happens, before the abilities that trigger on the same events.
         for line in triggers::due(
             before.as_ref().unwrap_or(&self.state),
-            &self.events[scanned..],
+            self.events.since(scanned),
             &self.state,
         ) {
             let event = Event::ByHandDue(Box::new(line));
@@ -1392,7 +1433,7 @@ impl Engine {
         for _ in 0..MAX_TRIGGER_CHAIN {
             let triggered = triggers::detect(
                 before.as_ref().unwrap_or(&self.state),
-                &self.events[scanned..],
+                self.events.since(scanned),
                 &self.state,
             );
             if triggered.is_empty() {
@@ -1439,15 +1480,16 @@ impl Engine {
         let start = self
             .events
             .iter()
-            .rposition(|event| match event {
+            .rev()
+            .position(|event| match event {
                 Event::ResolutionBegan { .. } => true,
                 Event::StepDone { position, .. } => {
                     !crate::resolve::together_at(&self.state, position)
                 }
                 _ => false,
             })
-            .map_or(0, |at| at + 1);
-        Ok((start, replay(&self.setup, &self.events[..start])?))
+            .map_or(0, |after| self.events.len() - after);
+        Ok((start, replay_all(&self.setup, self.events.before(start))?))
     }
 
     /// Runs the game until a decision is needed or the game ends, leaving to the table what cannot be run
@@ -1465,8 +1507,8 @@ impl Engine {
     /// The steps of [`advance`](Engine::advance); a failure says where the log stood before the step that failed and which
     /// triggered ability it was putting on the stack.
     fn advance_steps(&mut self) -> Result<(), give_up::Failure> {
-        let mut idle = 0;
-        for _ in 0..MAX_INTERNAL_STEPS {
+        let (mut idle, mut resolving) = (0, 0);
+        while resolving < MAX_INTERNAL_STEPS {
             mtg_core::halt::check();
             let mark = self.events.len();
             let trigger = self.trigger_being_put();
@@ -1481,6 +1523,11 @@ impl Engine {
                 }
                 Err(error) => return Err((mark, trigger, error)),
             }
+            resolving = if self.state.resolving().is_some() {
+                resolving + 1
+            } else {
+                0
+            };
         }
         Err((
             self.events.len(),
@@ -1661,7 +1708,7 @@ impl Engine {
     ) -> Result<Vec<Event>, EngineError> {
         let mark = checkpoint.mark;
         match result {
-            Ok(()) => Ok(self.events[mark..].to_vec()),
+            Ok(()) => Ok(self.events.since(mark).to_vec()),
             Err(error) => {
                 // A prefix that already folded once cannot fail to replay; if it somehow does, the original error is the useful one.
                 let _ = self.restore(checkpoint);

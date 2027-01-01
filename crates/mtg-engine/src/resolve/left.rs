@@ -36,13 +36,17 @@ pub(super) fn left_to_table(
     error: &ResolveError,
 ) -> Option<Vec<Event>> {
     let source = source_of(object);
-    // What the engine does not play yet is never a reason to stop a game, whoever wrote the card.
+    // What the engine does not play yet, or a game has no room for, is never a reason to stop it, whoever wrote the card.
     let on_a_read = state
         .source_object(source.id)
         .is_some_and(|holder| holder.card().read);
     // A refused answer is the player's to correct, never the table's.
     if matches!(error, ResolveError::Illegal(_))
-        || (!on_a_read && !matches!(error, ResolveError::Unsupported(_)))
+        || (!on_a_read
+            && !matches!(
+                error,
+                ResolveError::Unsupported(_) | ResolveError::TooMany(_)
+            ))
     {
         return None;
     }

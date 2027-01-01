@@ -9,6 +9,7 @@ use mtg_cards::modify::CombatQuirk;
 use mtg_core::ids::ObjectId;
 
 use crate::decision::{BlockOptions, BlockerOption};
+use crate::r5502_blocked_by_one::could_be_blocked;
 use crate::state::GameState;
 
 /// Lists each attacker some offered blocker could block that must be blocked by several creatures as many times in
@@ -18,12 +19,7 @@ pub(crate) fn r6001_list_several(
     blockers: &[BlockerOption],
     listed: &mut Vec<ObjectId>,
 ) {
-    let mut seen: Vec<ObjectId> = Vec::new();
-    for attacker in blockers.iter().flat_map(|option| option.can_block.iter()) {
-        if seen.contains(attacker) {
-            continue;
-        }
-        seen.push(*attacker);
+    for attacker in &could_be_blocked(blockers) {
         let most = state
             .rules()
             .quirks

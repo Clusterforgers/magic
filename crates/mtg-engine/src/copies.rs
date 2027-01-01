@@ -396,6 +396,14 @@ pub(crate) fn fold(state: &mut GameState, event: &BecameCopy) -> Result<(), Engi
         (true, None, None) => Some(C10XpCopyEnds::Cleanup),
         (false, None, None) => None,
     };
+    state.possible.ends_copies |= matches!(
+        ends,
+        Some(
+            C10XpCopyEnds::Unattached(_)
+                | C10XpCopyEnds::R6104Untapped(_)
+                | C10XpCopyEnds::Ce8Left(_)
+        )
+    );
     permanent.copy = Some(match ends {
         Some(ends) => began.temporary(ends, permanent.copy.take()),
         None => began,
@@ -647,9 +655,25 @@ pub(crate) fn fold_ended(state: &mut GameState, ended: &Event) -> Result<(), Eng
     }
 }
 
+/// Whether a copy effect lasts only while another object stays attached, tapped or on the battlefield.
+fn ends_with_another(state: &GameState) -> bool {
+    state
+        .objects()
+        .filter_map(GameObject::copy_effect)
+        .any(|copy| {
+            !(copy.r370_attached_ends().is_empty()
+                && copy.r6104_tapped_ends().is_empty()
+                && copy.ce8_left_ends().is_empty())
+        })
+}
+
 /// The `CopyEnded` events of the copy effects that lasted while an object stayed attached to the copy, once it no longer
 /// is: it moved to another permanent, was unattached or left the battlefield (CR 611.2b).
 pub(crate) fn r370_unattached_copies(state: &GameState) -> Vec<Event> {
+    if !state.possible.ends_copies {
+        debug_assert!(!ends_with_another(state), "a copy that ends was not noted");
+        return Vec::new();
+    }
     let mut events = Vec::new();
     for object in state.objects() {
         let Some(copy) = object.copy_effect() else {
@@ -680,6 +704,10 @@ pub(crate) fn r370_unattached_copies(state: &GameState) -> Vec<Event> {
 /// untapped, left the battlefield or is another object (CR 611.2b); and of those that lasted until an object left the
 /// battlefield, once it has (CR 610.3). One that phased out has not left (CR 702.26d).
 pub(crate) fn r6104_untapped_copies(state: &GameState) -> Vec<Event> {
+    if !state.possible.ends_copies {
+        debug_assert!(!ends_with_another(state), "a copy that ends was not noted");
+        return Vec::new();
+    }
     let mut events = Vec::new();
     for object in state.objects() {
         let Some(copy) = object.copy_effect() else {

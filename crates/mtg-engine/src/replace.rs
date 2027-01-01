@@ -3475,7 +3475,7 @@ impl Pass<'_> {
                     self.next_source.entry(id).or_insert(*source);
                 }
                 self.end_once_shield(candidate);
-                self.scale(at, by, &applied);
+                self.scale(at, by, &applied)?;
             }
             (
                 ReplaceBy::MoveTo(ZoneKind::Command),
@@ -3930,7 +3930,12 @@ impl Pass<'_> {
 
     /// Multiplies or increases the number in the event: the tokens, the damage, the counters, the life, the cards drawn.
     #[allow(clippy::too_many_lines)] // one arm for each kind of number
-    fn scale(&mut self, at: usize, by: &ReplaceBy, applied: &[Origin]) {
+    fn scale(
+        &mut self,
+        at: usize,
+        by: &ReplaceBy,
+        applied: &[Origin],
+    ) -> Result<(), crate::bound::TooMany> {
         let more = |amount: u32| match by {
             ReplaceBy::Multiply(times) => amount.saturating_mul(*times),
             ReplaceBy::Add(extra) => amount.saturating_add(*extra),
@@ -3939,6 +3944,21 @@ impl Pass<'_> {
             ReplaceBy::Cap(most) => amount.min(*most),
             _ => amount,
         };
+        let size = |count: u32| usize::try_from(count).unwrap_or(usize::MAX);
+        match &self.slots[at].item {
+            Item::Tokens(run) => {
+                let made = match by {
+                    ReplaceBy::Multiply(times) => run.len().saturating_mul(size(*times)),
+                    ReplaceBy::Add(extra) => run.len().saturating_add(size(*extra)),
+                    _ => run.len(),
+                };
+                crate::bound::tokens(self.state, made)?;
+            }
+            Item::One(Event::CardDrawn { .. } | Event::DrewFromEmptyLibrary { .. }) => {
+                crate::bound::at_once(self.slots.len().saturating_add(size(more(1))))?;
+            }
+            Item::One(_) => {}
+        }
         let item = self.slots[at].item.clone();
         let mut twins: Vec<(ObjectId, ObjectId)> = Vec::new();
         let rebuilt: Vec<Item> = match item {
@@ -4042,6 +4062,7 @@ impl Pass<'_> {
             })
             .collect();
         self.slots.splice(at..=at, slots);
+        Ok(())
     }
 
     /// The counters the tokens of the batch enter with and what they enter attached to, once more for each token made beside

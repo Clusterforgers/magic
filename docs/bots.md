@@ -209,6 +209,9 @@ No loop goes on for ever, whether or not the engine sees it (`Again`):
 - The same holds for an ability that tokens made this turn use one after the other (`Again::used_up`).
 - A source that must be given a target or an object (a Venser, Fervent Forger that copies an opponent's Venser) is given another one on that side after 30 rounds in a turn on objects of one name; without another on that side it goes on. For a target the bound is five when each round has a new source and leaves what the last one took in play; removal that clears a table of tokens is no loop.
 - A trigger that comes back while the ones before it still wait on the stack (two Black Bolts, Inhuman King that aim at each other) leaves no player priority in between and is aimed elsewhere after three (`circling`, simulations too).
+- Ten attacks of a seat in one turn that take no life, library or permanent from an opponent (`ATTACKS`) are its last: from then on it attacks only with what has to, so combats that bring each other end.
+
+Of twenty or more equal triggers that ask the same yes, option or mode (`brain/together.rs`) the seat thinks over every tenth and answers the others alike, unless it lost life since or has ten cards or fewer left. Targets are chosen one by one.
 
 ### Boss seats
 

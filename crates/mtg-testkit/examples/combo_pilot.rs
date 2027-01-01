@@ -3,7 +3,7 @@
 //! game) with a deck of combos and bots with a deck of answers against it. Each deal is played twice: all bots of the
 //! first level, then all of the other one, or with `MIXED=1` (three seats) one of each, which then swap. It prints how
 //! often the pilot wins in either, the paired difference with its 95% interval, the pilot's wins with a combo, and the
-//! time of an answer. `ROOM=1` tells what stood against the pilot in the games it won (`room`). The levels are names of `config` (`hard*1:combos=2`); `MINUTES=<n>` starts no deal after so long.
+//! time of an answer. `CROWD=1` prints what stands at the table every hundredth answer, `ROOM=1` tells what stood against the pilot in the games it won (`room`). The levels are names of `config` (`hard*1:combos=2`); `MINUTES=<n>` starts no deal after so long.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -39,6 +39,36 @@ const GIVEN_UP: Duration = Duration::from_secs(8);
 /// The time and number of the answers of one side.
 type Spent = Arc<Mutex<(Duration, u64)>>;
 
+/// Prints what stands at the table every hundredth answer, for `CROWD=1`: what holds a slow game up.
+fn tell_crowd(table: &Engine) {
+    static GIVEN: AtomicU64 = AtomicU64::new(0);
+    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+    let given = GIVEN.fetch_add(1, Ordering::Relaxed);
+    if !given.is_multiple_of(100) {
+        return;
+    }
+    let since = LAST.lock().unwrap().replace(Instant::now());
+    let state = table.state();
+    let mut names: std::collections::BTreeMap<String, usize> = Default::default();
+    for id in state.zone(mtg_engine::zones::Zone::Battlefield) {
+        *names
+            .entry(state.object(*id).unwrap().card().name.clone())
+            .or_default() += 1;
+    }
+    let field: usize = names.values().sum();
+    let mut names: Vec<(usize, String)> = names.into_iter().map(|(name, n)| (n, name)).collect();
+    names.sort_unstable_by(|a, b| b.cmp(a));
+    names.truncate(6);
+    println!(
+        "  {given} answers, t{} {:?}, last hundred {:.2} s, {} events, {field} permanents, stack {}, {names:?}",
+        state.turn().number(),
+        state.turn().step(),
+        since.map_or(0.0, |since| since.elapsed().as_secs_f64()),
+        table.events().len(),
+        state.stack().len(),
+    );
+}
+
 /// A brain that times its answers.
 struct Timed {
     inner: Box<dyn SeatBrain>,
@@ -53,6 +83,9 @@ impl SeatBrain for Timed {
             .filter(|_| std::env::var("ASKED").is_ok())
         {
             println!("  t{} asks {}", state.turn().number(), decision.kind.name());
+        }
+        if let Some(table) = table.filter(|_| std::env::var("CROWD").is_ok()) {
+            tell_crowd(table);
         }
         // As at a live table an answer that is not there in time is given up.
         let halt = Halt::at(begun + GIVEN_UP);

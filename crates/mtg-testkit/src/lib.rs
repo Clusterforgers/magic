@@ -39,6 +39,7 @@ pub mod cost_choice_cards;
 pub mod count_cards;
 pub mod counter_cards;
 pub mod counting_cards;
+pub mod crowd;
 pub mod curse_cards;
 pub mod day_night_cards;
 pub mod decks;

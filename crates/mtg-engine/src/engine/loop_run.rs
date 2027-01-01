@@ -109,7 +109,8 @@ impl Engine {
             per_iteration: LoopStep {
                 tokens: tokens_of(
                     self.events
-                        .get(found.log.0..found.log.1)
+                        .since(found.log.0)
+                        .get(..found.log.1.saturating_sub(found.log.0))
                         .unwrap_or_default(),
                 ),
                 life: found.life.clone(),
@@ -180,7 +181,7 @@ impl Engine {
                     player: offer.player,
                 }])?;
                 self.advance()?;
-                Ok(self.events[mark..].to_vec())
+                Ok(self.events.since(mark).to_vec())
             }
         }
     }
@@ -198,7 +199,7 @@ impl Engine {
             },
         ])?;
         self.advance()?;
-        Ok(self.events[mark..].to_vec())
+        Ok(self.events.since(mark).to_vec())
     }
 
     /// Repeats `cycle`, a cycle of the loop of `cards`, up to `times` times from the priority point it starts at, giving
@@ -244,7 +245,11 @@ impl Engine {
                             crate::loops::shape_at(&self.state, given.player) == at
                         })
                 });
-                let answer = crate::loops::absolute(&self.state, &given.answer, base);
+                let attack = self.decision.as_ref().and_then(|decision| {
+                    crate::loops::attack::again(&self.state, decision, &given.answer)
+                });
+                let answer =
+                    attack.or_else(|| crate::loops::absolute(&self.state, &given.answer, base));
                 let Some(answer) = answer.filter(|_| fits) else {
                     break 'run;
                 };
@@ -282,7 +287,7 @@ impl Engine {
             cards: cards.to_vec(),
             iterations: done,
             total: LoopStep {
-                tokens: tokens_of(&self.events[mark..]),
+                tokens: tokens_of(self.events.since(mark)),
                 life,
             },
             events: u32::try_from(made).unwrap_or(u32::MAX),
@@ -290,7 +295,7 @@ impl Engine {
         let event = Event::LoopRepeated(Box::new(summary));
         crate::fold::apply_event(&mut self.state, &event)?;
         self.events.push(event);
-        Ok((done, self.events[mark..].to_vec()))
+        Ok((done, self.events.since(mark).to_vec()))
     }
 
     /// Works out every option of the priority decision the engine waits on, which a shortcut made with a pass alone.

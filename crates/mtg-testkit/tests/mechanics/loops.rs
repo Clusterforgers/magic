@@ -1,4 +1,4 @@
-//! Goal: loops at tables of two to four seats with corpus cards (CR 104.4b, 732): a loop of mandatory actions that never ends is a draw for everyone still in the game, one that ends (a life drain) runs to the end of the game, a drain at a player who stays in the game without life is a draw, by itself or on the word of whoever aims it once no target was a way out, a loop driven by a choice ("may", a target, an activation) is offered to its driver, who runs N iterations in one batch summed up by one event, a player who could respond is asked about a mandatory loop and may let it be a draw, a loop whose only choices are between equals (the order of equal triggers, which of equal legends stays) is a draw however they are made, and a third player can still respond once the batch is over; a loop offer survives a rebuild of the engine from the log, and a game taken up from its log anywhere in a loop comes to the same offer or the same draw.
+//! Goal: loops at tables of two to four seats with corpus cards (CR 104.4b, 732): a loop of mandatory actions that never ends is a draw for everyone still in the game, one that ends (a life drain) runs to the end of the game, a drain at a player who stays in the game without life is a draw, by itself or on the word of whoever aims it once no target was a way out, a loop driven by a choice ("may", a target, an activation, an attack with every creature of a name) is offered to its driver, who runs N iterations in one batch summed up by one event, a player who could respond is asked about a mandatory loop and may let it be a draw, a loop whose only choices are between equals (the order of equal triggers, which of equal legends stays) is a draw however they are made, and a third player can still respond once the batch is over; a loop offer survives a rebuild of the engine from the log, and a game taken up from its log anywhere in a loop comes to the same offer or the same draw.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -8,12 +8,15 @@ use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::Target;
 use mtg_engine::choose::{CardsChoice, OptionChoice, TargetChoice, TriggersChoice, YesNoChoice};
+use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{Answer, Decision, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::loops::{LoopAnswer, LoopOptions, LoopSummary};
+use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event, GameResult, replay};
 use mtg_testkit::cards::land;
 use mtg_testkit::corpus::card;
+use mtg_testkit::scenario::attached_to;
 use mtg_testkit::{Driver, Scenario, ScriptError, ready};
 use rstest::rstest;
 
@@ -817,4 +820,80 @@ fn a_loop_somebody_can_leave_is_no_draw_by_itself(
     assert!(!options.bounded);
     assert_eq!(driver.state().result(), None);
     Ok(())
+}
+
+/// Seat 0 controls Godo with Helm of the Host, whose copies each add a combat phase the first time they attack, so every
+/// combat has one Godo more; the players attacked have life enough for hundreds.
+fn godo_table(seats: usize) -> Driver {
+    let helm = attached_to(ready(card("Helm of the Host").unwrap()), 0, 0);
+    let mut scenario = Scenario::new(seats)
+        .at(5, 0, Step::Main1)
+        .battlefield(0, [ready(card("Godo, Bandit Warlord").unwrap()), helm]);
+    for seat in 1..seats {
+        scenario = scenario.life(seat, 1_000_000);
+    }
+    Driver::from_scenario(scenario).unwrap()
+}
+
+/// Attacks with what `attackers` picks of those offered and turns every offer down.
+fn charging(
+    mut attackers: impl FnMut(&[ObjectId]) -> Vec<ObjectId>,
+) -> impl FnMut(&Driver, &Decision) -> Option<Answer> {
+    move |_, decision| match &decision.kind {
+        DecisionKind::YesNo(_) => Some(Answer::YesNo(YesNoChoice(false))),
+        DecisionKind::DeclareAttackers(options) => {
+            let offered: Vec<ObjectId> = options.attackers.iter().map(|a| a.object).collect();
+            let target = AttackTarget::Player(pid(1));
+            let chosen = attackers(&offered).into_iter().map(|id| (id, target));
+            Some(Answer::DeclareAttackers(chosen.collect()))
+        }
+        _ => None,
+    }
+}
+
+#[rstest]
+fn a_loop_of_combats_whose_attack_grows_is_offered_and_run(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(1, 40)] times: u32,
+) -> Result<(), ScriptError> {
+    let mut driver = godo_table(seats);
+    let (asked, options) =
+        play(&mut driver, 1_000, charging(<[ObjectId]>::to_vec))?.expect("the loop is offered");
+    assert_eq!(asked, pid(0));
+    assert_eq!(options.per_iteration.tokens.len(), 1);
+    assert_eq!(options.per_iteration.tokens[0].count, 1);
+    let godos = || tokens_named(&driver, "Godo, Bandit Warlord");
+    let (before, combats) = (godos(), driver.state().turn().combats());
+    assert!(before < 12, "found after {before} Godos");
+    let events = driver.answer(Answer::Loop(LoopAnswer::Repeat(times)))?;
+    let ran: u32 = summaries(&events)
+        .iter()
+        .map(|summary| summary.iterations)
+        .sum();
+    assert_eq!(ran, times);
+    let more = tokens_named(&driver, "Godo, Bandit Warlord") - before;
+    assert_eq!(more, times as usize);
+    assert_eq!(driver.state().turn().combats() - combats, times);
+    let replayed = replay(driver.engine().setup(), driver.engine().events()).unwrap();
+    assert_eq!(replayed.state_hash(), driver.state().state_hash());
+    Ok(())
+}
+
+/// An attack that leaves another number of them at home each time is another choice each time.
+#[rstest]
+fn an_attack_that_leaves_creatures_at_home_is_no_rule(#[values(2, 3)] seats: usize) {
+    let mut driver = godo_table(seats);
+    // The newest one brings the next combat; of the others another half comes along each time.
+    let some = |offered: &[ObjectId]| {
+        let newest = offered.iter().max().copied();
+        let others = offered.iter().copied().filter(|id| Some(*id) != newest);
+        let others: Vec<ObjectId> = others.collect();
+        let half = others.len() / 2;
+        newest
+            .into_iter()
+            .chain(others.into_iter().take(half))
+            .collect()
+    };
+    let offer = play(&mut driver, 300, charging(some)).unwrap();
+    assert!(offer.is_none(), "{offer:?}");
 }

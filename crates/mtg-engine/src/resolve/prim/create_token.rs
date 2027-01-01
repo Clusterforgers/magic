@@ -468,7 +468,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     if number == 0 || players.is_empty() {
         return Ok(none_made(bind.as_ref()));
     }
-    let each = number * made_from.len();
+    let each = number.saturating_mul(made_from.len());
+    crate::bound::tokens(state, each.saturating_mul(players.len()))?;
     let mut hosts = R6601Hosts::new(cx);
     let mut aims: Vec<(PlayerId, Vec<Option<AttackTarget>>)> = Vec::with_capacity(players.len());
     // "Tapped and attacking that player or a planeswalker they control": the controller chooses among them.

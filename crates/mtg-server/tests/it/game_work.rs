@@ -1,4 +1,4 @@
-//! Goal: a game that computes for long, wherever it hangs, holds up nobody else: its own table is told, bots whose join or answer is given up play on, a work past the limit is taken back with the log and the question as they were, a move that was already saved stands, an answer given again is timed once, whoever waits is answered, a game that hangs again and again is refused its moves until its threads are free, and other games and `/healthz` answer all the while.
+//! Goal: a game whose log is full takes no play until its players take one back or concede; a game that computes for long, wherever it hangs, holds up nobody else: its own table is told, bots whose join or answer is given up play on, a work past the limit is taken back with the log and the question as they were, a move that was already saved stands, an answer given again is timed once, whoever waits is answered, a game that hangs again and again is refused its moves until its threads are free, and other games and `/healthz` answer all the while.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -160,6 +160,7 @@ fn limits() -> WorkLimits {
         notice: Duration::from_millis(100),
         limit: Duration::from_millis(600),
         lost_per_game: 2,
+        events: usize::MAX,
         probe: None,
     }
 }
@@ -608,6 +609,80 @@ async fn a_move_saved_before_the_hang_stands(#[values(2, 4)] seats: usize) {
     two.all_threads_back().await;
     // Nothing of the lost work reaches the log later.
     assert_eq!(two.log().await, log);
+}
+
+/// Casts seat 0's creature in the slow game and pays for it.
+async fn cast(two: &mut Two) {
+    let (at, id, decision) = passive_until_priority(&two.slow, &mut two.clients).await;
+    assert_eq!(at, 0);
+    let DecisionKind::Priority(options) = decision.kind else {
+        panic!("no priority")
+    };
+    let cast = ClientMessage::Answer {
+        decision: id,
+        answer: Answer::Priority(PriorityAction::CastSpell(options.castable[0])),
+    };
+    two.clients[0].say(&two.slow, cast).await;
+    let (decision, _) = two.clients[0].decision().await;
+    let pay = ClientMessage::Answer {
+        decision,
+        answer: Answer::PayMana(PayChoice::Auto),
+    };
+    two.clients[0].say(&two.slow, pay).await;
+    two.slow.status().await.unwrap();
+}
+
+/// A game whose log is full takes no more plays and says so; its players take a play back and go on, or concede.
+#[rstest]
+#[tokio::test]
+async fn a_game_that_is_full_is_taken_back_or_ended_by_its_players(
+    #[values(2, 4)] seats: usize,
+    #[values(false, true)] concedes: bool,
+) {
+    let mut measured = Two::start(Place::Views, seats, roomy(), limits()).await;
+    measured.asked().await;
+    let room = measured.log().await.len() + 3;
+    let full = WorkLimits {
+        events: room,
+        ..limits()
+    };
+    let mut two = Two::start(Place::Views, seats, roomy(), full).await;
+    cast(&mut two).await;
+    let log = two.log().await;
+    assert!(log.len() >= room, "the play that fills the log stands");
+
+    let (at, id, _) = passive_until_priority(&two.slow, &mut two.clients).await;
+    for _ in 0..3 {
+        two.pass(at, id).await;
+        two.slow.status().await.unwrap();
+        let heard = two.clients[at].drain();
+        let refused = refusals(&heard);
+        assert_eq!(refused.len(), 1);
+        assert_eq!(refused[0].0, ErrorCode::Unfinished);
+        assert!(refused[0].1.contains("as large as"), "{refused:?}");
+        assert!(questions(&heard).contains(&id), "it is asked again");
+    }
+    assert_eq!(two.log().await, log);
+    assert!(two.quick.status().await.is_ok(), "the other game answers");
+
+    if concedes {
+        for client in &two.clients[1..] {
+            client.say(&two.slow, ClientMessage::Concede).await;
+        }
+        two.clients[0]
+            .until(|m| matches!(m, ServerMessage::GameOver { .. }).then_some(()))
+            .await;
+        return;
+    }
+    two.clients[0].say(&two.slow, ClientMessage::TakeBack).await;
+    for client in &two.clients[1..] {
+        let vote = ClientMessage::TakeBackVote { approve: true };
+        client.say(&two.slow, vote).await;
+    }
+    two.slow.status().await.unwrap();
+    assert!(two.log().await.len() < room);
+    let (at, id) = two.asked().await;
+    two.goes_on(at, id).await;
 }
 
 #[rstest]
