@@ -29,6 +29,15 @@ fn expect_status(
     }
 }
 
+/// A shuffled library is known to nobody: the cards looked at by hand are not told apart any more.
+fn clw_forgotten(state: &mut GameState, player: PlayerId, order: &[ObjectId]) {
+    state.looked_by_hand.retain(|(seat, _)| *seat != player);
+    crate::sight::forget_revealed(state, player);
+    state
+        .r5504_looked
+        .retain(|shown| !order.contains(&shown.card.id));
+}
+
 pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
     match event {
         Event::FirstPlayerChosen { player } => {
@@ -44,9 +53,7 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             }
             state.zones.set(zone, order.clone());
             state.rng_index += 1;
-            // A shuffled library is known to nobody: the cards looked at by hand are not told apart any more.
-            state.looked_by_hand.retain(|(seat, _)| seat != player);
-            crate::sight::forget_revealed(state, *player);
+            clw_forgotten(state, *player, order);
             // Shuffled in with the others, what a search found is a card of the library again.
             if let Some(resolving) = state.resolving.as_mut() {
                 resolving.found.retain(|card| !order.contains(&card.id));

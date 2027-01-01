@@ -1,0 +1,2954 @@
+# Cards in another form: proven cards, each played with something in the way.
+
+=== Smothering Tithe: each player draws two at once, each opponent is asked for each card and only a payment saves one Treasure
+players 3
+bf 0 Smothering Tithe; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Island*2
+bf 2 Island*4
+hand 0 Vision Skeins
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Vision Skeins
+settle
+y
+settle
+y
+settle
+y
+settle
+n
+settle
+count 0 Treasure 1
+size hand 0 2
+
+=== Smothering Tithe: a card its player draws in an opponent's place is no draw of the opponent, a cycled one is
+players 2
+bf 0 Smothering Tithe; Notion Thief
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Divination
+at 2 1 Main1
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Divination
+settle
+count 0 Treasure 0
+size hand 0 2
+
+=== Garruk's Uprising: of three tokens made at once the two with enough power under two anthems draw, and so does a copy for its copied power
+players 2
+bf 0 Garruk's Uprising; Giant Spider; Glorious Anthem*2; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Colossal Dreadmaw
+hand 0 Bestial Menace; Clone
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Bestial Menace
+settle
+size hand 0 3
+cast Clone
+settle
+cards Colossal Dreadmaw
+settle
+size hand 0 3
+
+=== Blood Artist: it dies with the doubler of deaths and an opposing creature, and every death counts twice
+players 2
+bf 0 Blood Artist; Teysa Karlov; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears
+hand 0 Damnation
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Damnation
+resolve
+target p1
+target p1
+target p1
+target p1
+target p1
+target p1
+settle
+life 0 26
+life 1 14
+
+=== Professional Face-Breaker: a double striker and another creature hit two players, one Treasure for each player and each damage step
+players 3
+bf 0 Professional Face-Breaker; Fencing Ace; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+until 1.Att
+attack Fencing Ace>1; Grizzly Bears>2; Professional Face-Breaker>1
+until 1.Main2
+count 0 Treasure 3
+life 1 16
+life 2 18
+
+=== Beast Whisperer: a face-down creature spell is one, its copy is not cast and a bestowed one is no creature spell
+players 2
+bf 0 Beast Whisperer; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Exalted Angel; Double Major; Boon Satyr
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Exalted Angel
+opt 1
+resolve
+size hand 0 3
+cast Double Major > stack:?Exalted Angel
+settle
+size hand 0 2
+cast Boon Satyr
+opt 1
+target Grizzly Bears
+settle
+size hand 0 1
+pt Grizzly Bears 6/4
+
+=== Zulaport Cutthroat: it dies with a stolen creature and one of its player's own that another holds
+players 3
+bf 0 Zulaport Cutthroat; Grizzly Bears; Control Magic !a1.0; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Giant Spider; Control Magic !a0.1
+hand 0 Damnation
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+count 1 Grizzly Bears 1
+count 0 Giant Spider 1
+cast Damnation
+settle
+life 0 22
+life 1 18
+life 2 18
+
+=== Morbid Opportunist: once a turn for two separate deaths, and again for the new object a flicker makes of it
+players 2
+bf 0 Morbid Opportunist; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears*3
+hand 0 Shock*3; Cloudshift
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > Grizzly Bears
+settle
+size hand 0 4
+cast Shock > Grizzly Bears
+settle
+size hand 0 3
+cast Cloudshift > Morbid Opportunist
+settle
+cast Shock > Grizzly Bears
+settle
+size hand 0 2
+
+=== Orcish Bowmasters: the second draw of the draw step counts, the first does not, and a batch counts for each card
+players 2
+bf 0 Orcish Bowmasters; Howling Mine
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Divination
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 2.Draw
+settle
+target p1
+settle
+life 1 19
+on Orc Army +1/+1 1
+until 2.Main1
+cast Divination
+resolve
+target p1
+target p1
+settle
+life 1 17
+on Orc Army +1/+1 3
+
+=== Orcish Bowmasters: with Doubling Season two Armies come, one gets two counters and the other dies
+players 2
+bf 0 Doubling Season; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Orcish Bowmasters
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Orcish Bowmasters
+settle
+target p1
+settle
+cards Orc Army~1
+settle
+count 0 Orc Army 1
+pt Orc Army 2/2
+life 1 19
+
+=== Ragavan, Nimble Pilferer: an adventurer it exiles is cast as the adventure first and as the creature afterwards
+players 2
+bf 0 Ragavan, Nimble Pilferer; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+lib 1 Bonecrusher Giant // Stomp; Forest*9
+lib 0 Forest*12
+do
+until 1.Att
+attack Ragavan, Nimble Pilferer>1
+until 1.Main2
+count 0 Treasure 1
+cast Stomp > p1
+settle
+life 1 16
+cast Bonecrusher Giant
+settle
+count 0 Bonecrusher Giant 1
+
+=== Ragavan, Nimble Pilferer: dashed and flickered it is a new object and stays at the end of turn
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Ragavan, Nimble Pilferer*2; Cloudshift
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Ragavan, Nimble Pilferer
+opt 1
+settle
+is Ragavan, Nimble Pilferer Haste
+cast Cloudshift > Ragavan, Nimble Pilferer
+settle
+isnt Ragavan, Nimble Pilferer Haste
+until 2.Upkeep
+count 0 Ragavan, Nimble Pilferer 1
+
+=== Ragavan, Nimble Pilferer: a land it exiles can not be played and a copy of it is not returned
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Ragavan, Nimble Pilferer
+bf 1 Grizzly Bears
+lib 1 Forest*9
+hand 0 Shock
+lib 0 Forest*12
+do
+cast Shock > Grizzly Bears
+settle
+until 1.Att
+attack Ragavan, Nimble Pilferer>1
+until 1.Main2
+size exile 1
+cannot land Forest
+
+=== Aetherflux Reservoir: spells cast before it count, itself does and the storm copies do not
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Shock; Aetherflux Reservoir; Grapeshot
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > p1
+settle
+cast Aetherflux Reservoir
+settle
+life 0 20
+cast Grapeshot > p1
+settle
+n
+n
+settle
+life 0 23
+life 1 15
+
+=== Aetherflux Reservoir: a second spell in response to the trigger makes both count two
+players 2
+bf 0 Aetherflux Reservoir; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Divination; Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Divination
+cast Shock > p1
+settle
+life 0 24
+
+=== Rampaging Baloths: three lands return at once and the one that is a creature counts twice with Panharmonicon
+players 2
+bf 0 Rampaging Baloths; Panharmonicon; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+gy 0 Forest*2; Dryad Arbor
+hand 0 Splendid Reclamation
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Splendid Reclamation
+settle
+count 0 Beast 4
+
+=== Toski, Bearer of Secrets: a trampler that dies as its damage is dealt still draws
+players 2
+bf 0 Toski, Bearer of Secrets; Colossal Dreadmaw; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Typhoid Rats
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Toski, Bearer of Secrets>1; Colossal Dreadmaw>1
+until 1.Blk
+block Typhoid Rats>Colossal Dreadmaw
+pass
+pass
+damage Typhoid Rats=1
+settle
+life 1 14
+size hand 0 2
+count 0 Colossal Dreadmaw 0
+
+=== Bident of Thassa: double strike draws twice and poison is damage too
+players 2
+bf 0 Bident of Thassa; Fencing Ace; Glistener Elf; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Fencing Ace>1; Glistener Elf>1
+until 1.First
+settle
+y
+settle
+size hand 0 1
+pass
+pass
+settle
+y
+settle
+y
+settle
+size hand 0 3
+counters 1 poison 1
+life 1 18
+
+=== Adeline, Resplendent Cathar: with a second trigger of attacking four tokens attack, none of which was declared
+players 3
+bf 0 Adeline, Resplendent Cathar; Isshin, Two Heavens as One; Hellrider; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+until 1.Att
+attack Adeline, Resplendent Cathar>1
+settle
+count 0 Human 4
+life 1 18
+life 2 20
+pt Adeline, Resplendent Cathar 7/4
+until 1.Main2
+life 1 9
+life 2 18
+
+=== Birgi, God of Storytelling // Harnfel, Horn of Bounty: each spell of two adds red mana that lasts through the steps until the turn ends
+players 2
+bf 0 Birgi, God of Storytelling // Harnfel, Horn of Bounty
+bf 1 Mountain*3
+hand 0 Ornithopter*2
+hand 1 Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Ornithopter
+settle
+cast Ornithopter
+settle
+pool 0 RR
+until 1.End
+pool 0 RR
+pass
+cast Shock > p0
+settle
+pool 0 RR
+until 2.Upkeep
+pool 0 -
+
+=== Birgi, God of Storytelling // Harnfel, Horn of Bounty: the horn exiles a second copy, which is cast by its front face, and a land is played beside it
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Birgi, God of Storytelling // Harnfel, Horn of Bounty; Shock
+lib 0 Birgi, God of Storytelling // Harnfel, Horn of Bounty; Forest*9
+lib 1 Forest*12
+do
+cast Harnfel, Horn of Bounty
+settle
+act Harnfel, Horn of Bounty
+settle
+size exile 2
+zone gy 0 Shock
+land exile:Forest
+cast exile:Birgi, God of Storytelling
+opt 0
+settle
+count 0 Birgi, God of Storytelling 1
+count 0 Forest 6
+
+=== Massacre Wurm: a borrowed bear costs its holder life, and a creature that dies with the Wurm counts
+players 3
+bf 0 Control Magic !a1.0; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears*2; Giant Spider
+bf 2 Control Magic !a0.1
+hand 0 Massacre Wurm; Damnation
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Massacre Wurm
+settle
+life 1 18
+cast Damnation
+settle
+life 1 16
+life 2 20
+life 0 20
+
+=== Elemental Bond: a manifested card with an anthem has power three, two Soldiers with it have not
+players 2
+bf 0 Elemental Bond; Glorious Anthem; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Soul Summons; Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Soul Summons
+settle
+size hand 0 2
+cast Raise the Alarm
+settle
+size hand 0 1
+
+=== Puresteel Paladin: a token copy of an Equipment enters too and is equipped for nothing
+players 2
+bf 0 Puresteel Paladin; Bonesplitter; Ornithopter; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Saheeli's Artistry
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Saheeli's Artistry
+mode 0
+target Bonesplitter
+settle
+y
+settle
+size hand 0 1
+act Bonesplitter~2##1 > Ornithopter
+settle
+pt Ornithopter 2/2
+taps 0 6
+
+=== Ancient Copper Dragon: with double strike it rolls twice
+players 2
+bf 0 Ancient Copper Dragon; Fireshrieker !a0.0
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Ancient Copper Dragon>1
+until 1.Main2
+count 0 Treasure 24
+life 1 8
+
+=== Bontu's Monument: a black creature cast face down is a creature spell but no black one
+players 3
+bf 0 Bontu's Monument; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Grinning Demon*2
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Grinning Demon
+opt 1
+settle
+taps 0 3
+life 0 21
+life 1 19
+life 2 19
+cast Grinning Demon
+opt 0
+settle
+taps 0 6
+life 0 22
+
+=== Archaeomancer's Map: three lands return at once, and the ability checks again after each land it brings
+players 2
+bf 0 Archaeomancer's Map; Plains*6
+bf 1 Forest*5
+hand 0 Plains*5
+hand 1 Splendid Reclamation
+gy 1 Forest*3
+at 2 1 Main1
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Splendid Reclamation
+settle
+y
+cards Plains
+settle
+y
+cards Plains
+settle
+count 0 Plains 8
+size hand 0 3
+
+=== Hammer of Nazahn: it returns together with another Equipment and the one of an opponent
+players 2
+bf 0 Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+gy 0 Hammer of Nazahn; Bonesplitter
+gy 1 Bonesplitter
+hand 0 Open the Vaults
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Open the Vaults
+settle
+target Grizzly Bears
+target Grizzly Bears
+settle
+y
+settle
+y
+settle
+pt Grizzly Bears 6/2
+count 1 Bonesplitter 1
+is Grizzly Bears Indestructible
+
+=== Valley Floodcaller: a changeling counts once for each of two spells and not for the storm copy
+players 2
+bf 0 Valley Floodcaller !t; Woodland Changeling !t; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Shock; Grapeshot
+at 2 1 Main1
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pass
+cast Shock > p1
+settle
+pass
+cast Grapeshot > p1
+settle
+n
+settle
+pt Woodland Changeling 4/4
+pt Valley Floodcaller 4/4
+untapped Woodland Changeling
+life 1 16
+
+=== Niv-Mizzet, Parun: a copied spell is not cast, and each card of a batch deals damage
+players 2
+bf 0 Niv-Mizzet, Parun; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Divination; Twincast
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Divination
+resolve
+target p1
+resolve
+cast Twincast > stack:Divination
+settle
+target p1
+settle
+target p1
+target p1
+settle
+target p1
+target p1
+settle
+life 1 14
+size hand 0 6
+
+=== Talrand, Sky Summoner: an adventure is an instant, the creature is none and storm copies are not cast
+players 2
+bf 0 Talrand, Sky Summoner; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Bonecrusher Giant // Stomp; Grapeshot
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Stomp > p1
+settle
+count 0 Drake 1
+cast Bonecrusher Giant
+settle
+count 0 Drake 1
+cast Grapeshot > p1
+settle
+n
+n
+settle
+count 0 Drake 2
+life 1 15
+
+=== Ayara, First of Locthwain: two Zombies made at once count each, a black card face down does not
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Ayara, First of Locthwain; Grave Titan; Grinning Demon
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Ayara, First of Locthwain
+settle
+life 0 21
+cast Grinning Demon
+opt 1
+settle
+life 0 21
+cast Grave Titan
+settle
+life 0 24
+life 1 16
+life 2 16
+
+=== Forsaken Monument: a face-down creature is a colorless spell and creature, and three mana come from a rock that makes two
+players 2
+bf 0 Forsaken Monument; Hedron Archive; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Exalted Angel; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+mana Hedron Archive
+pool 0 CCC
+cast Exalted Angel
+opt 1
+settle
+life 0 22
+pt ?Exalted Angel 4/4
+cast Grizzly Bears
+settle
+life 0 22
+pt Grizzly Bears 2/2
+
+=== Buster Sword: only the damage that tramples over the blocker counts, and the card it drew is cast
+players 2
+bf 0 Colossal Dreadmaw; Buster Sword !a0.0; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Giant Spider
+hand 0 Ancient Copper Dragon
+lib 0 Serra Angel; Forest*9
+lib 1 Forest*12
+do
+until 1.Att
+attack Colossal Dreadmaw>1
+until 1.Blk
+block Giant Spider>Colossal Dreadmaw
+pass
+pass
+damage Giant Spider=4
+settle
+y
+settle
+life 1 15
+count 0 Serra Angel 1
+zone hand 0 Ancient Copper Dragon
+
+=== Buster Sword: a card whose adventure is small enough may be cast as the adventure, though the card is too big
+players 2
+bf 0 Ornithopter; Buster Sword !a0.0
+bf 1 Grizzly Bears
+hand 0 Colossal Badger // Dig Deep; Serra Angel; Darksteel Myr
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Ornithopter>1
+until 1.Blk
+pass
+pass
+settle
+cards Colossal Badger
+target Ornithopter
+settle
+on Ornithopter +1/+1 0
+size gy 0 4
+zone exile Colossal Badger
+
+=== Aesi, Tyrant of Gyre Strait: a land fetched counts as one played, and three are played with Exploration
+players 2
+bf 0 Aesi, Tyrant of Gyre Strait; Exploration
+hand 0 Evolving Wilds; Forest*3
+lib 0 Forest*12
+lib 1 Forest*12
+do
+land Evolving Wilds
+settle
+y
+act Evolving Wilds
+settle
+cards Forest
+settle
+y
+settle
+land Forest
+settle
+y
+land Forest
+settle
+y
+settle
+size hand 0 5
+cannot land Forest
+
+=== Boromir, Warden of the Tower: a spell paid by convoking creatures alone is countered, and so is one without cost
+players 2
+bf 0 Boromir, Warden of the Tower
+bf 1 Elite Vanguard*5
+hand 1 Venerated Loxodon; Ornithopter
+at 2 1 Main1
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Ornithopter
+settle
+zone gy 1 Ornithopter
+cast Venerated Loxodon
+settle
+zone gy 1 Ornithopter; Venerated Loxodon
+tapped Elite Vanguard~5
+
+=== Boromir, Warden of the Tower: storm copies for which no mana was spent are not cast and stay
+players 2
+bf 0 Boromir, Warden of the Tower
+bf 1 Mountain*2
+hand 1 Ornithopter; Grapeshot
+at 2 1 Main1
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Ornithopter
+settle
+zone gy 1 Ornithopter
+cast Grapeshot > p0
+settle
+n
+settle
+life 0 18
+
+=== Burgeoning: a land played from the graveyard triggers it, lands an effect puts down do not
+players 2
+bf 0 Burgeoning
+bf 1 Crucible of Worlds; Forest*3
+hand 0 Forest*3
+hand 1 Cultivate
+gy 1 Forest
+at 2 1 Main1
+lib 0 Forest*12
+lib 1 Forest*12
+do
+land gy:Forest
+settle
+y
+cards Forest
+settle
+size hand 0 2
+cast Cultivate
+settle
+cards Forest; Forest
+settle
+cards Forest
+settle
+size hand 0 2
+count 1 Forest 5
+
+=== Burgeoning: a land face of a double-faced card is a land played
+players 2
+bf 0 Burgeoning*2
+bf 1 Mountain
+hand 0 Forest*3
+hand 1 Shatterskull Smashing // Shatterskull, the Hammer Pass
+at 2 1 Main1
+lib 0 Forest*12
+lib 1 Forest*12
+do
+land Shatterskull, the Hammer Pass
+n
+settle
+y
+cards Forest
+settle
+y
+cards Forest
+settle
+size hand 0 1
+count 0 Forest 2
+
+=== Kappa Cannoneer: it counts itself and each of two Servos made at once
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Kappa Cannoneer; Whirler Rogue
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Kappa Cannoneer
+settle
+pt Kappa Cannoneer 5/5
+cast Whirler Rogue
+settle
+pt Kappa Cannoneer 7/7
+
+=== Caged Sun: a land that makes two colors adds one mana, and a land that is a green creature grows
+players 2
+bf 0 Simic Growth Chamber; Dryad Arbor; Llanowar Elves; Plains*6
+hand 0 Caged Sun
+lib 0 Forest*12
+lib 1 Forest*12
+do
+byhand Plains; Plains; Plains; Plains; Plains; Plains
+cast Caged Sun
+settle
+opt Green
+settle
+pt Dryad Arbor 2/2
+mana Simic Growth Chamber
+pool 0 UGG
+mana Dryad Arbor
+pool 0 UGGGG
+mana Llanowar Elves
+pool 0 UGGGGG
+
+=== Kardur, Doomscourge: in one wipe the tokens that entered attacking count with the declared attackers, creatures at home do not
+players 3
+bf 0 Kardur, Doomscourge; Adeline, Resplendent Cathar; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Giant Spider
+hand 0 Fated Retribution
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+until 1.Att
+attack Kardur, Doomscourge>1; Grizzly Bears>1
+settle
+cast Fated Retribution
+settle
+scry -
+settle
+life 0 24
+life 1 16
+life 2 16
+
+=== Kardur, Doomscourge: a creature that comes later must attack too, and not Kardur's player
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Mountain
+hand 0 Kardur, Doomscourge
+hand 1 Raging Goblin
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Kardur, Doomscourge
+settle
+until 2.Main1
+cast Raging Goblin
+settle
+until 2.Att
+refuse attack -
+refuse attack Raging Goblin>0
+attack Raging Goblin>2
+until 2.Main2
+life 2 19
+
+=== Moldervine Reclamation: it is destroyed together with a creature and a borrowed one and still counts both
+players 2
+bf 0 Moldervine Reclamation; Grizzly Bears; Nevinyrral's Disk; Control Magic !a1.0; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Giant Spider; Serra Angel
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Nevinyrral's Disk
+settle
+life 0 22
+size hand 0 2
+count 0 Moldervine Reclamation 0
+
+=== Managorger Hydra: spells of both players count and a storm copy does not
+players 2
+bf 0 Managorger Hydra; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Mountain
+hand 0 Shock; Grapeshot
+hand 1 Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Shock > p1
+pass
+cast Lightning Bolt > p0
+settle
+on Managorger Hydra +1/+1 2
+cast Grapeshot > p1
+settle
+n
+n
+settle
+on Managorger Hydra +1/+1 3
+life 1 15
+
+=== Managorger Hydra: a spell cast for a second time from the graveyard counts again and a creature face down does
+players 2
+bf 0 Managorger Hydra; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Exalted Angel; Faithless Looting; Forest*2
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Exalted Angel
+opt 1
+settle
+on Managorger Hydra +1/+1 1
+cast Faithless Looting
+settle
+cards Forest; Forest
+settle
+cast gy:Faithless Looting
+settle
+on Managorger Hydra +1/+1 3
+
+=== Yahenni, Undying Partisan: its own player's bear in the hands of an opponent counts, a borrowed one that is sacrificed does not
+players 2
+bf 0 Yahenni, Undying Partisan; Grizzly Bears; Control Magic !a1.0; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Giant Spider; Control Magic !a0.1; Serra Angel
+hand 0 Damnation
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Yahenni, Undying Partisan
+settle
+on Yahenni, Undying Partisan +1/+1 0
+cast Damnation
+settle
+on Yahenni, Undying Partisan +1/+1 2
+
+=== Herd Heirloom: with double strike the blocked creature draws for what tramples over and again for the second damage
+players 2
+bf 0 Herd Heirloom; Colossal Dreadmaw; Fireshrieker !a0.1
+bf 1 Giant Spider
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Herd Heirloom > Colossal Dreadmaw
+settle
+until 1.Att
+attack Colossal Dreadmaw>1
+until 1.Blk
+block Giant Spider>Colossal Dreadmaw
+pass
+pass
+damage Giant Spider=4
+settle
+size hand 0 1
+life 1 18
+until 1.Main2
+size hand 0 2
+life 1 12
+
+=== Genji Glove: with a second trigger of attacking there are two more combats, in which it does not trigger
+players 2
+bf 0 Isshin, Two Heavens as One; Grizzly Bears; Genji Glove !a0.1
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Grizzly Bears>1
+settle
+untapped Grizzly Bears
+until 1.EndC
+life 1 16
+until 1.Att
+attack Grizzly Bears>1
+settle
+tapped Grizzly Bears
+until 1.EndC
+life 1 12
+until 1.Main2
+life 1 12
+
+=== Genji Glove: in the second combat of the turn another bearer does not trigger it
+players 2
+bf 0 Genji Glove; Grizzly Bears; Runeclaw Bear; Aggravated Assault; Mountain*11
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Aggravated Assault
+settle
+until 1.Att
+attack Grizzly Bears>1
+until 1.Main2
+act Genji Glove > Runeclaw Bear
+settle
+until 1.Att
+attack Runeclaw Bear>1
+settle
+tapped Runeclaw Bear
+until 1.End
+life 1 14
+
+=== Setessan Champion: two enchantments returned at once count each, and so does an enchantment played as a land
+players 2
+bf 0 Setessan Champion; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+gy 0 Burgeoning; Exploration
+gy 1 Exploration
+hand 0 Open the Vaults; Urza's Saga
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Open the Vaults
+settle
+size hand 0 3
+on Setessan Champion +1/+1 2
+land Urza's Saga
+settle
+on Setessan Champion +1/+1 3
+size hand 0 3
+
+=== Door of Destinies: a changeling and an instant that is a Goblin count, a Goblin cast face down does not
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Door of Destinies; Tarfire; Woodland Changeling; Skirk Commando
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Door of Destinies
+settle
+opt Goblin
+settle
+cast Tarfire > p1
+settle
+on Door of Destinies charge 1
+cast Skirk Commando
+opt 1
+settle
+on Door of Destinies charge 1
+cast Woodland Changeling
+settle
+on Door of Destinies charge 2
+pt Woodland Changeling 4/4
+
+=== Vivi Ornitier: storm copies are not cast, each cast counts once for its counter and for each opponent
+players 3
+bf 0 Vivi Ornitier; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Shock; Grapeshot; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Shock > p1
+settle
+cast Grizzly Bears
+settle
+on Vivi Ornitier +1/+1 1
+cast Grapeshot > p1
+settle
+n
+n
+settle
+on Vivi Ornitier +1/+1 2
+life 1 13
+life 2 18
+
+=== Drakuseth, Maw of Flames: with a second trigger of attacking it deals its damage twice, each time to targets of its own
+players 2
+bf 0 Drakuseth, Maw of Flames; Isshin, Two Heavens as One
+bf 1 Giant Spider; Grizzly Bears; Serra Angel
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Drakuseth, Maw of Flames>1
+target p1 | Giant Spider; Grizzly Bears
+target Serra Angel | p1
+settle
+life 1 13
+damaged Giant Spider 3
+count 1 Grizzly Bears 0
+count 1 Serra Angel 0
+
+=== Exemplar of Light: two lifelinkers are two gains and one card, and a gain in the next turn draws again
+players 2
+bf 0 Exemplar of Light; Child of Night; Vampire Nighthawk; Plains
+hand 0 Swords to Plowshares
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Child of Night>1; Vampire Nighthawk>1
+until 1.Main2
+on Exemplar of Light +1/+1 2
+size hand 0 2
+until 2.Main1
+pass
+cast Swords to Plowshares > Child of Night
+settle
+on Exemplar of Light +1/+1 3
+size hand 0 2
+life 0 26
+
+=== Tezzeret, Cruel Captain: two Thopters made at once give two loyalty, and the untapped one grows
+players 2
+bf 0 Tezzeret, Cruel Captain; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Whirler Rogue
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Whirler Rogue
+settle
+on Tezzeret, Cruel Captain loyalty 6
+act Tezzeret, Cruel Captain##0 > Thopter
+settle
+on Tezzeret, Cruel Captain loyalty 6
+pt Thopter~1 2/2
+
+=== Tezzeret, Cruel Captain: a Vehicle the emblem turns into a Robot stays 0/0 with its counters when it is crewed
+players 2
+bf 0 Tezzeret, Cruel Captain !l7; Smuggler's Copter; Grizzly Bears
+lib 0 Forest*12
+lib 1 Forest*12
+do
+act Tezzeret, Cruel Captain##2
+settle
+until 1.Begin
+settle
+target Smuggler's Copter
+settle
+pt Smuggler's Copter 3/3
+act Smuggler's Copter
+settle
+pt Smuggler's Copter 3/3
+
+=== Kambal, Profiteering Mayor: three different tokens made at once are each copied tapped, and only the first batch of the turn
+players 3
+bf 0 Kambal, Profiteering Mayor
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Bestial Menace; Raise the Alarm
+at 2 1 Main1
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+cast Bestial Menace
+settle
+count 0 Snake 1
+count 0 Wolf 1
+count 0 Elephant 1
+tapped Elephant@0
+life 0 21
+life 1 19
+life 2 19
+cast Raise the Alarm
+settle
+count 0 Soldier 0
+life 0 21
+
+=== Marwyn, the Nurturer: three Elf tokens and a changeling count, an Elf cast face down does not
+players 2
+bf 0 Marwyn, the Nurturer; Glorious Anthem; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Hunting Triad; Woodland Changeling; Tribal Forcemage
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Hunting Triad
+settle
+on Marwyn, the Nurturer +1/+1 3
+cast Tribal Forcemage
+opt 1
+settle
+on Marwyn, the Nurturer +1/+1 3
+cast Woodland Changeling
+settle
+on Marwyn, the Nurturer +1/+1 4
+mana Marwyn, the Nurturer
+pool 0 GGGGGG
+
+=== Wan Shi Tong, Librarian: doubled counters do not change what it draws, and a search one opponent makes for a Path counts
+players 2
+bf 0 Doubling Season; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears
+hand 0 Wan Shi Tong, Librarian; Path to Exile
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Wan Shi Tong, Librarian
+num 3
+settle
+on Wan Shi Tong, Librarian +1/+1 6
+size hand 0 2
+cast Path to Exile > Grizzly Bears
+settle
+y
+settle
+cards Forest
+settle
+on Wan Shi Tong, Librarian +1/+1 8
+size hand 0 2
+
+=== Sphere Grid: with double strike the first damage gives the counter with which the second is bigger
+players 2
+bf 0 Sphere Grid; Grizzly Bears; Fireshrieker !a0.1; Elite Vanguard
+bf 1 Ornithopter
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Grizzly Bears>1; Elite Vanguard>1
+until 1.Blk
+block Ornithopter>Elite Vanguard
+until 1.Main2
+life 1 15
+on Grizzly Bears +1/+1 2
+on Elite Vanguard +1/+1 0
+is Grizzly Bears Reach
+isnt Elite Vanguard Trample
+
+=== Waste Not: a land that is a creature counts as both, in one discard with an instant
+players 2
+bf 0 Waste Not; Swamp*3
+hand 0 Mind Rot
+hand 1 Dryad Arbor; Shock
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Mind Rot > p1
+settle
+count 0 Zombie 1
+pool 0 BB
+size hand 0 1
+
+=== Scourge of the Throne: with a second trigger of attacking it gets two counters and two more combats
+players 3
+bf 0 Scourge of the Throne; Isshin, Two Heavens as One; Grizzly Bears
+life 1 60
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+until 1.Att
+attack Scourge of the Throne>1; Grizzly Bears>1
+settle
+untapped Grizzly Bears
+on Scourge of the Throne +1/+1 2
+until 1.EndC
+life 1 51
+until 1.Att
+attack Scourge of the Throne>1
+settle
+on Scourge of the Throne +1/+1 4
+tapped Scourge of the Throne
+until 1.Main2
+life 1 42
+
+=== Scourge of the Throne: the player falls behind before the ability resolves, so it gets its counter and no second combat
+players 2
+bf 0 Scourge of the Throne; Mountain
+hand 0 Lightning Bolt
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 1.Att
+attack Scourge of the Throne>1
+order
+cast Lightning Bolt > p1
+settle
+on Scourge of the Throne +1/+1 1
+tapped Scourge of the Throne
+until 1.Main2
+life 1 11
+turn 1 0
+
+=== Duelist's Heritage: an opponent attacks another with two creatures and one of them gets double strike, once
+players 3
+bf 0 Duelist's Heritage
+bf 1 Grizzly Bears*2
+at 2 1 Main1
+lib 0 Forest*12
+lib 1 Forest*12
+lib 2 Forest*12
+do
+until 2.Att
+attack Grizzly Bears>2; Grizzly Bears>2
+target Grizzly Bears~1
+settle
+y
+settle
+until 2.Main2
+life 2 14
+
+=== Elenda, the Dusk Rose: creatures that die with her no longer make her bigger
+players 2
+bf 0 Elenda, the Dusk Rose !p2; Glorious Anthem; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears
+hand 0 Damnation
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Damnation
+settle
+count 0 Vampire 4
+
+=== Elenda, the Dusk Rose: a shrinking wipe takes her power away before she dies
+players 2
+bf 0 Elenda, the Dusk Rose !p4; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Toxic Deluge
+lib 0 Forest*12
+lib 1 Forest*12
+do
+pt Elenda, the Dusk Rose 5/5
+cast Toxic Deluge
+num 5
+settle
+count 0 Elenda, the Dusk Rose 0
+count 0 Vampire 0
+
+=== Simic Ascendancy: counters a creature enters with count, and both they and the growth are doubled
+players 2
+bf 0 Simic Ascendancy; Doubling Season; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Walking Ballista
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Walking Ballista
+num 2
+settle
+on Walking Ballista +1/+1 4
+on Simic Ascendancy growth 8
+act Simic Ascendancy > Walking Ballista
+settle
+on Walking Ballista +1/+1 6
+on Simic Ascendancy growth 12
+
+=== Simic Ascendancy: nineteen growth counters do not win at upkeep, twenty do
+players 2
+bf 0 Simic Ascendancy !kgrowth=19; Simic Ascendancy !kgrowth=1; Forest*2; Island; Grizzly Bears
+at 2 1 End
+lib 0 Forest*12
+lib 1 Forest*12
+do
+until 3.Draw
+over -
+act Simic Ascendancy~1 > Grizzly Bears
+settle
+on Simic Ascendancy~1 growth 20
+on Simic Ascendancy~2 growth 2
+until 5.Upkeep
+settle
+over 0
+
+=== Grave Titan: a doubler of entering doubles the copy's Zombies, a doubler of attacking those of the attack
+players 2
+bf 0 Grave Titan; Panharmonicon; Isshin, Two Heavens as One; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Clone
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Clone
+settle
+cards Grave Titan
+settle
+count 0 Zombie 4
+until 1.Att
+attack Grave Titan~1>1
+settle
+count 0 Zombie 8
+
+=== Esper Sentinel: shot in response, its last power with the counter sets the price
+players 2
+at 2 1 Main1
+bf 0 Esper Sentinel !p1
+bf 1 Island*2; Mountain*2
+hand 1 Opt; Shock
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+byhand Island
+cast Opt
+stack 2
+byhand Mountain
+cast Shock > Esper Sentinel
+resolve
+count 0 Esper Sentinel 0
+resolve
+y
+taps 1 4
+size hand 0 0
+
+=== Esper Sentinel: a creature spell first, a copy of an own spell never
+players 2
+at 2 1 Main1
+bf 0 Esper Sentinel
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Grizzly Bears; Shock; Reverberate
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Grizzly Bears
+stack 1
+settle
+cast Shock > p0
+stack 2
+resolve
+n
+size hand 0 1
+cast Reverberate > stack:Shock
+stack 2
+settle
+n
+settle
+size hand 0 1
+life 0 16
+
+=== City of Brass: an opponent's Icy Manipulator taps it, and taps it in vain when it is tapped
+players 2
+bf 0 City of Brass
+bf 1 Icy Manipulator*2; Wastes*2
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+pass
+act Icy Manipulator > City of Brass
+settle
+tapped City of Brass
+life 0 19
+pass
+act Icy Manipulator > City of Brass
+settle
+life 0 19
+life 1 20
+
+=== Tireless Provisioner: two lands at once, and Panharmonicon sees only the land that is a creature
+players 2
+bf 0 Tireless Provisioner; Panharmonicon; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Ranger's Path; Dryad Arbor
+lib 0 Forest*2; Wastes*9
+lib 1 Wastes*9
+do
+cast Ranger's Path
+settle
+cards Forest; Forest
+settle
+opt Food
+settle
+opt Treasure
+settle
+count 0 Food 1
+count 0 Treasure 1
+land Dryad Arbor
+settle
+opt Treasure
+settle
+opt Treasure
+settle
+count 0 Treasure 3
+
+=== Impact Tremors: it enters together with two creatures, one of them an artifact
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+gy 0 Impact Tremors; Ornithopter; Darksteel Myr; Sol Ring
+hand 0 Open the Vaults
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Open the Vaults
+settle
+life 0 20
+life 1 18
+life 2 18
+
+=== Impact Tremors: a manifested card enters once and turned up enters no more
+players 2
+bf 0 Impact Tremors; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Soul Summons
+lib 0 Grizzly Bears; Wastes*9
+lib 1 Wastes*9
+do
+cast Soul Summons
+settle
+life 1 19
+faceup Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+life 1 19
+
+=== Mirkwood Bats: a copy of a creature spell becomes a token that nobody creates, its sacrifice counts
+players 2
+bf 0 Mirkwood Bats; Viscera Seer; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Grizzly Bears; Double Major
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Grizzly Bears
+cast Double Major > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+life 1 20
+act Viscera Seer
+cards Grizzly Bears~1
+settle
+scry -
+settle
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry -
+settle
+life 1 19
+
+=== Mirkwood Bats: Doubling Season makes two and each Treasure spent counts
+players 3
+bf 0 Mirkwood Bats; Doubling Season; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Strike It Rich
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Strike It Rich
+settle
+count 0 Treasure 2
+life 1 18
+life 2 18
+mana Treasure for R
+settle
+life 1 17
+life 2 17
+
+=== Mirkwood Bats: an opponent's edict takes them together with two own tokens, each token counts
+players 2
+bf 0 Mirkwood Bats; Rosie Cotton of South Lane; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Raise the Alarm
+hand 1 Blasphemous Edict
+bf 1 Swamp*5
+at 2 1 Main1
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+pass
+cast Raise the Alarm
+settle
+target Mirkwood Bats
+settle
+target Mirkwood Bats
+settle
+life 1 18
+on Mirkwood Bats +1/+1 2
+cast Blasphemous Edict
+settle
+life 1 16
+count 0 Soldier 0
+
+=== Sword of the Animist: an opponent's creature carries it and the owner of the Sword searches
+players 2
+at 2 1 Main1
+bf 0 Sword of the Animist !a1.0
+bf 1 Grizzly Bears
+lib 0 Forest*2; Wastes*3
+lib 1 Forest*2; Wastes*3
+do
+until 2.Att
+attack Grizzly Bears>0
+settle
+ask yes-no 0
+y
+cards Forest
+settle
+count 0 Forest 1
+count 1 Forest 0
+tapped Forest
+until 2.Main2
+life 0 17
+
+=== Sword of the Animist: the trigger copied by a Resonator, a land for each
+players 2
+bf 0 Sword of the Animist !a0.1; Grizzly Bears; Strionic Resonator; Wastes*2
+lib 0 Forest*2; Shock*3
+lib 1 Shock*3
+do
+until Att
+attack Grizzly Bears>1
+act Strionic Resonator > stack:ability of Sword of the Animist
+settle
+y
+cards Forest
+settle
+y
+cards Forest
+settle
+count 0 Forest 2
+tapped Forest~2
+
+=== Archmage Emeritus: a storm copy counts, and so does an own copy of an opponent's spell
+players 2
+bf 0 Archmage Emeritus; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Mountain
+hand 0 Shock; Grapeshot; Reverberate
+hand 1 Lightning Bolt
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Shock > p1
+settle
+size hand 0 3
+cast Grapeshot > p1
+settle
+n
+settle
+size hand 0 4
+life 1 16
+pass
+cast Lightning Bolt > p0
+pass
+cast Reverberate > stack:Lightning Bolt
+settle
+y
+target p1
+settle
+size hand 0 5
+life 0 17
+life 1 13
+
+=== Etali, Primal Storm: an opponent's bolt is cast first and the own Twincast copies it, the land stays
+players 3
+bf 0 Etali, Primal Storm
+lib 0 Twincast; Wastes*5
+lib 1 Lightning Strike; Wastes*5
+lib 2 Forest; Wastes*5
+do
+until Att
+attack Etali, Primal Storm>1
+settle
+cards Lightning Strike
+target p1
+cards Twincast
+target stack:Lightning Strike
+settle
+y
+target p2
+settle
+zone exile Forest
+zone gy 0 Twincast
+zone gy 1 Lightning Strike
+life 1 17
+life 2 17
+
+=== Bastion of Remembrance: a Disk takes it together with its Soldier and two creatures
+players 2
+bf 0 Nevinyrral's Disk; Runeclaw Bear; Hill Giant; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears
+hand 0 Bastion of Remembrance
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Bastion of Remembrance
+settle
+count 0 Human Soldier 1
+act Nevinyrral's Disk
+settle
+count 0 Bastion of Remembrance 0
+count 1 Grizzly Bears 0
+life 0 23
+life 1 17
+
+=== Vanquisher's Banner: a Goblin cast face down is none, a changeling is one
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*2
+hand 0 Vanquisher's Banner; Skirk Commando; Universal Automaton
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Vanquisher's Banner
+settle
+opt Goblin
+settle
+cast Universal Automaton
+settle
+size hand 0 2
+pt Universal Automaton 2/2
+cast Skirk Commando
+opt face down
+settle
+size hand 0 1
+pt ?Skirk Commando 2/2
+
+=== Forgotten Ancient: a storm copy is not cast, and nothing moves under Solemnity
+players 2
+at 2 1 Main1
+bf 0 Forgotten Ancient; Grizzly Bears
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Shock; Grapeshot; Solemnity
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Shock > p0
+settle
+y
+settle
+cast Grapeshot > p0
+settle
+y
+settle
+n
+settle
+on Forgotten Ancient +1/+1 2
+life 0 16
+cast Solemnity
+settle
+y
+settle
+on Forgotten Ancient +1/+1 3
+until 3.Upkeep
+settle
+ask priority 0
+on Forgotten Ancient +1/+1 3
+on Grizzly Bears +1/+1 0
+
+=== Forgotten Ancient: shared out between two creatures, Hardened Scales adds to each
+players 2
+bf 0 Forgotten Ancient !p4; Grizzly Bears; Hill Giant; Hardened Scales
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until 3.Upkeep
+settle
+cards Grizzly Bears; Hill Giant
+num 3
+settle
+on Grizzly Bears +1/+1 4
+on Hill Giant +1/+1 2
+on Forgotten Ancient +1/+1 0
+
+=== Kutzil, Malamet Exemplar: a batch with first strike and one without, a creature as printed adds nothing
+players 2
+bf 0 Kutzil, Malamet Exemplar; White Knight !p1; Grizzly Bears !p1; Hill Giant !p1
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack White Knight>1; Grizzly Bears>1; Hill Giant>1
+until Main2
+size hand 0 2
+life 1 10
+
+=== Kutzil, Malamet Exemplar: a power set by Turn to Frog is the base, a star is too
+players 2
+bf 0 Kutzil, Malamet Exemplar; Grizzly Bears; Tarmogoyf; Island*2
+gy 0 Forest
+hand 0 Turn to Frog
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Begin
+cast Turn to Frog > Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1; Tarmogoyf>1
+until Main2
+size hand 0 0
+life 1 17
+
+=== Tatyova, Benthic Druid: two lands of a Scapeshift, one of them found for the sacrifice of itself
+players 2
+bf 0 Tatyova, Benthic Druid; Forest*4
+hand 0 Scapeshift
+lib 0 Island; Plains; Wastes*6
+lib 1 Wastes
+do
+cast Scapeshift
+settle
+cards Forest; Forest
+settle
+cards Island; Plains
+settle
+life 0 22
+size hand 0 2
+count 0 Forest 2
+
+=== Field of the Dead: eight lands of a Scapeshift with two Fields, each Field for each land
+players 2
+bf 0 Forest*8
+hand 0 Scapeshift
+lib 0 Plains; Island; Swamp; Mountain; Forest; Wastes; Field of the Dead*2; Shock*3
+lib 1 Wastes
+do
+cast Scapeshift
+settle
+cards Forest; Forest; Forest; Forest; Forest; Forest; Forest; Forest
+settle
+cards Plains; Island; Swamp; Mountain; Forest; Wastes; Field of the Dead; Field of the Dead
+settle
+count 0 Zombie 16
+
+=== Terror of the Peaks: the creature grows and dies in response, its last power counts
+players 2
+bf 0 Terror of the Peaks; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Hill Giant; Giant Growth; Murder
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Hill Giant
+resolve
+target p1
+cast Giant Growth > Hill Giant
+resolve
+cast Murder > Hill Giant
+resolve
+count 0 Hill Giant 0
+settle
+life 1 14
+
+=== Terror of the Peaks: a copy of an opponent's spell costs no life, the spell does
+players 2
+at 2 1 Main1
+bf 0 Terror of the Peaks
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Shock; Fork
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Shock > p0
+life 1 20
+cast Fork > stack:Shock
+resolve
+y
+target Terror of the Peaks
+settle
+life 1 20
+damaged Terror of the Peaks 2
+life 0 18
+
+=== Terror of the Peaks: two tokens at once and a manifested card, each its own power
+players 2
+bf 0 Terror of the Peaks; Glorious Anthem; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Raise the Alarm; Soul Summons
+lib 0 Shivan Dragon; Wastes*9
+lib 1 Wastes
+do
+cast Raise the Alarm
+settle
+target p1
+settle
+target p1
+settle
+life 1 16
+cast Soul Summons
+settle
+target p1
+settle
+life 1 13
+
+=== Necropotence: a cycled card is a discarded one, and a card set aside in the end step waits a turn
+players 2
+bf 0 Necropotence; Forest*3
+hand 0 Tranquil Thicket
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+act Tranquil Thicket
+settle
+zone exile Tranquil Thicket
+zone gy 0 -
+size hand 0 1
+until 1.End
+act Necropotence
+settle
+size exile 2
+size hand 0 1
+life 0 19
+until 2.Main1
+size hand 0 1
+until 3.Main1
+size hand 0 1
+until 3.End
+settle
+size hand 0 2
+size exile 1
+
+=== Six: a creature and an artifact from the graveyard for a land each, no instant, no flash on the other turn
+players 2
+bf 0 Six; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Forest*3
+gy 0 Grizzly Bears; Ornithopter; Shock; Ambush Viper
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cannot cast Shock
+can cast Ambush Viper
+cast Ornithopter
+cards Forest
+settle
+cast Grizzly Bears
+cards Forest
+settle
+count 0 Grizzly Bears 1
+count 0 Ornithopter 1
+size hand 0 1
+until 2.Main1
+pass
+cannot cast Ambush Viper
+
+=== Tribute to the World Tree: two of them, the counters of the first make the second draw
+players 2
+bf 0 Tribute to the World Tree*2; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Raise the Alarm
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Raise the Alarm
+settle
+size hand 0 2
+pt Soldier~1 3/3
+pt Soldier~2 3/3
+
+=== Tribute to the World Tree: a Giant that dies in response had power three
+players 2
+bf 0 Tribute to the World Tree; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Hill Giant; Lightning Bolt
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Hill Giant
+resolve
+cast Lightning Bolt > Hill Giant
+settle
+count 0 Hill Giant 0
+size hand 0 1
+
+=== Caretaker's Talent: a copied creature spell enters as a token nobody created, and draws
+players 2
+bf 0 Caretaker's Talent; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Grizzly Bears; Double Major; Raise the Alarm
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Grizzly Bears
+cast Double Major > stack:Grizzly Bears
+settle
+size hand 0 2
+cast Raise the Alarm
+settle
+size hand 0 1
+
+=== Caretaker's Talent: level two copies the copy, which enters for the second Talent's draw as well
+players 2
+bf 0 Caretaker's Talent*2; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Raise the Alarm
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+act Caretaker's Talent
+settle
+size hand 0 1
+cast Raise the Alarm
+settle
+size hand 0 2
+count 0 Soldier 2
+act Caretaker's Talent~2
+settle
+target Soldier
+settle
+count 0 Soldier 3
+size hand 0 2
+
+=== Tireless Tracker: Clues given to the Ironworks count, a Clue card that is no token too
+players 2
+bf 0 Tireless Tracker; Krark-Clan Ironworks; Wrench; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Ranger's Path
+lib 0 Forest*2; Wastes*9
+lib 1 Wastes
+do
+cast Ranger's Path
+settle
+cards Forest; Forest
+settle
+count 0 Clue 2
+act Krark-Clan Ironworks
+cards Clue
+settle
+on Tireless Tracker +1/+1 1
+act Krark-Clan Ironworks
+cards Wrench
+settle
+on Tireless Tracker +1/+1 2
+pool 0 CCCC
+
+=== Archivist of Oghma: the exile of an opponent's creature lets them search, and Bribery searches another library
+players 2
+bf 0 Archivist of Oghma; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+lib 0 Wastes; Shivan Dragon; Wastes*5
+lib 1 Forest; Wastes*5
+hand 0 Path to Exile
+hand 1 Bribery
+do
+cast Path to Exile > Grizzly Bears
+settle
+y
+cards Forest
+settle
+life 0 21
+size hand 0 1
+until 2.Main1
+cast Bribery > p0
+settle
+cards Shivan Dragon
+settle
+count 1 Shivan Dragon 1
+life 0 21
+size hand 0 1
+
+=== Veyran, Voice of Duality: each cast and the copy twice, a creature spell for the Ancient once
+players 2
+bf 0 Veyran, Voice of Duality; Forgotten Ancient; Young Pyromancer; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Shock; Reverberate; Grizzly Bears
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Shock > p1
+settle
+y
+settle
+y
+settle
+count 0 Elemental 2
+pt Veyran, Voice of Duality 4/4
+on Forgotten Ancient +1/+1 2
+cast Grizzly Bears
+settle
+y
+settle
+on Forgotten Ancient +1/+1 3
+pt Veyran, Voice of Duality 4/4
+
+=== Veyran, Voice of Duality: an opponent's spell doubles nothing, the own copy of it does
+players 2
+at 2 1 Main1
+bf 0 Veyran, Voice of Duality; Forgotten Ancient; Archmage Emeritus; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Mountain
+hand 0 Reverberate
+hand 1 Lightning Bolt
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Lightning Bolt > p0
+stack 2
+resolve
+y
+on Forgotten Ancient +1/+1 1
+pass
+cast Reverberate > stack:Lightning Bolt
+settle
+y
+settle
+y
+settle
+n
+settle
+on Forgotten Ancient +1/+1 3
+pt Veyran, Voice of Duality 6/6
+size hand 0 4
+life 0 14
+
+=== Collective Resistance: one Myr destroyed first and made indestructible too late
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Ornithopter; Honor of the Pure
+hand 0 Collective Resistance
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Collective Resistance
+mode 0,1,2
+target Ornithopter
+target Honor of the Pure
+target Ornithopter
+taps 0 4
+settle
+count 1 Ornithopter 0
+count 1 Honor of the Pure 0
+
+=== High Tide: a copy of it adds as well, and an Island by type tapped for black
+players 2
+bf 0 Watery Grave; Mountain*2; Island; Dryad Arbor
+bf 1 Island; Icy Manipulator
+hand 0 High Tide; Reverberate
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+byhand Island
+cast High Tide
+byhand Mountain; Mountain
+cast Reverberate > stack:High Tide
+settle
+mana Watery Grave for B
+pool 0 UUB
+pass
+mana Island@1
+pool 1 UUU
+
+=== Tocasia's Welcome: a token copy of a Dragon costs six, the same Dragon manifested nothing
+players 2
+bf 0 Tocasia's Welcome; Shivan Dragon; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Cackling Counterpart; Soul Summons
+lib 0 Shivan Dragon; Wastes*9
+lib 1 Wastes*9
+do
+cast Cackling Counterpart > Shivan Dragon
+settle
+count 0 Shivan Dragon 2
+size hand 0 1
+cast Soul Summons
+settle
+size hand 0 1
+
+=== Sigarda's Aid: an artifact that enters as a copy of an Equipment is one
+players 2
+bf 0 Sigarda's Aid; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Bonesplitter
+hand 0 Sculpting Steel
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Sculpting Steel
+settle
+cards Bonesplitter
+settle
+target Grizzly Bears
+settle
+y
+settle
+attached Bonesplitter@0 to Grizzly Bears
+pt Grizzly Bears 4/2
+
+=== Dragon Tempest: two Dragons of one Living Death, each counts both
+players 2
+bf 0 Dragon Tempest; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+gy 0 Shivan Dragon; Dragon Hatchling; Grizzly Bears
+hand 0 Living Death
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Living Death
+settle
+target p1
+settle
+target p1
+settle
+life 1 16
+is Shivan Dragon Haste
+is Dragon Hatchling Haste
+isnt Grizzly Bears Haste
+
+=== Dragon Tempest: a Dragon shot in response deals damage, for the Dragons left
+players 2
+bf 0 Dragon Tempest; Shivan Dragon; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Dragon Hatchling; Lightning Bolt
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Dragon Hatchling
+resolve
+order
+target p1
+cast Lightning Bolt > Dragon Hatchling
+settle
+count 0 Dragon Hatchling 0
+life 1 19
+event DamageDealt { source: <Dragon Hatchling
+
+=== Delney, Streetwise Lookout: she dies with a Doomed Traveler, whose Spirit comes twice, the Bastion's own once
+players 2
+bf 0 Delney, Streetwise Lookout; Doomed Traveler; Bastion of Remembrance; Hill Giant; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Pyroclasm
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Pyroclasm
+settle
+count 0 Spirit 2
+life 1 18
+life 0 22
+
+=== Delney, Streetwise Lookout: Krenko grows past power two, and the second trigger is there all the same
+players 2
+bf 0 Delney, Streetwise Lookout; Krenko, Tin Street Kingpin; Glorious Anthem
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Krenko, Tin Street Kingpin>1
+settle
+on Krenko, Tin Street Kingpin +1/+1 2
+count 0 Goblin 7
+
+=== Nadier's Nightblade: it leaves with two tokens, to a hand
+players 3
+bf 0 Nadier's Nightblade; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Raise the Alarm; Evacuation
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Raise the Alarm
+settle
+cast Evacuation
+settle
+count 0 Soldier 0
+size hand 0 2
+life 0 22
+life 1 18
+life 2 18
+
+=== Kodama of the West Tree: an opponent's Equipment modifies, an opponent's Aura does not, a stun counter does
+players 2
+bf 0 Kodama of the West Tree; Grizzly Bears; White Knight; Hill Giant !kstun=1
+bf 1 Bonesplitter !a0.1; Holy Strength !a0.2
+lib 0 Forest*6
+lib 1 Forest*6
+do
+is Grizzly Bears Trample
+isnt White Knight Trample
+is Hill Giant Trample
+until Att
+attack Grizzly Bears>1; White Knight>1; Hill Giant>1
+until Dmg
+settle
+cards Forest
+settle
+cards Forest
+settle
+count 0 Forest 2
+life 1 10
+
+=== Reconnaissance Mission: double strike twice, an attack on a planeswalker nothing
+players 2
+bf 0 Reconnaissance Mission; Fencing Ace; Grizzly Bears; Hill Giant
+bf 1 Jace Beleren !l5
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Fencing Ace>1; Grizzly Bears>Jace Beleren; Hill Giant>1
+until First
+settle
+y
+size hand 0 1
+until Dmg
+settle
+y
+settle
+y
+settle
+size hand 0 3
+on Jace Beleren loyalty 3
+life 1 15
+
+=== Krenko, Tin Street Kingpin: under Doubling Season two counters and twice the Goblins
+players 2
+bf 0 Krenko, Tin Street Kingpin; Doubling Season
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Krenko, Tin Street Kingpin>1
+settle
+on Krenko, Tin Street Kingpin +1/+1 2
+count 0 Goblin 6
+
+=== Krenko, Tin Street Kingpin: murdered in response with two counters, its last power counts without a new one
+players 2
+bf 0 Krenko, Tin Street Kingpin !p2
+bf 1 Swamp*3; Hardened Scales
+hand 1 Murder
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Krenko, Tin Street Kingpin>1
+pass
+cast Murder > Krenko, Tin Street Kingpin
+settle
+count 0 Krenko, Tin Street Kingpin 0
+count 0 Goblin 3
+
+=== Cruel Celebrant: a wipe with a token and a planeswalker that is a creature
+players 2
+bf 0 Cruel Celebrant; Gideon Jura !l6; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Hill Giant
+hand 0 Raise the Alarm; Damnation; Hero's Downfall
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+act Gideon Jura#2
+settle
+is Gideon Jura Creature
+cast Raise the Alarm
+settle
+cast Damnation
+settle
+life 1 15
+life 0 25
+
+=== Cruel Celebrant: a planeswalker that is destroyed died, an opponent's creature is no matter
+players 2
+bf 0 Cruel Celebrant; Jace Beleren !l3; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Hill Giant
+hand 0 Hero's Downfall; Murder
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Murder > Hill Giant
+settle
+life 0 20
+cast Hero's Downfall > Jace Beleren
+settle
+life 0 21
+life 1 19
+
+=== Razorkin Needlehead: seven cards of a Wheel are seven draws, cards put into the hand are none
+players 2
+bf 0 Razorkin Needlehead; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Wheel of Fortune
+lib 0 Wastes*12
+lib 1 Plains*12
+do
+cast Wheel of Fortune
+settle
+life 1 13
+life 0 20
+size hand 1 7
+
+=== Razorkin Needlehead: a card the Thief takes is not drawn by the opponent
+players 2
+bf 0 Razorkin Needlehead; Notion Thief
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+at 2 1 Main1
+hand 1 Ancestral Recall
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Ancestral Recall > p1
+settle
+life 1 20
+size hand 0 3
+size hand 1 0
+
+=== Arasta of the Endless Web: the spell side of an adventurer is an instant, the creature is not, a storm copy not cast
+players 2
+at 2 1 Main1
+bf 0 Arasta of the Endless Web
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Bonecrusher Giant // Stomp; Grapeshot
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Stomp > p0
+settle
+count 0 Spider 1
+cast Bonecrusher Giant
+settle
+count 0 Spider 1
+cast Grapeshot > p0
+settle
+n
+settle
+n
+settle
+count 0 Spider 2
+
+=== Tataru Taru: the card she gives on the own turn makes the Treasure, a second one not, nor one on the opponent's turn
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Tataru Taru; Ancestral Recall
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Tataru Taru
+settle
+target p1
+settle
+y
+settle
+count 0 Treasure 1
+tapped Treasure
+size hand 0 2
+cast Ancestral Recall > p1
+settle
+count 0 Treasure 1
+until 2.Main1
+settle
+count 0 Treasure 1
+
+=== Midnight Reaper: dies with a stolen Bears, a manifested card and two tokens
+players 2
+bf 0 Midnight Reaper; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Swamp*4
+bf 1 Hill Giant
+hand 0 Raise the Alarm; Damnation; Soul Summons
+lib 0 Forest; Wastes*9
+lib 1 Wastes
+do
+cast Raise the Alarm
+settle
+cast Soul Summons
+settle
+cast Damnation
+settle
+life 0 17
+size hand 0 3
+
+=== Elesh Norn, Mother of Machines: enters with two Walls of one Living Death, each side's for the one who has her
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+gy 0 Elesh Norn, Mother of Machines; Wall of Omens
+gy 1 Wall of Blossoms; Soul Warden
+hand 0 Living Death
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Living Death
+settle
+size hand 0 2
+size hand 1 0
+life 1 20
+
+=== Charismatic Conqueror: two tokens at once, one tapped by choice and one tapped before the question
+players 2
+at 2 1 Main1
+bf 0 Charismatic Conqueror; Icy Manipulator; Wastes
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Raise the Alarm
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Raise the Alarm
+resolve
+stack 2
+pass
+act Icy Manipulator > Soldier
+resolve
+settle
+ask yes-no 1
+y
+settle
+ask priority 1
+tapped Soldier~1
+tapped Soldier~2
+count 0 Vampire 1
+
+=== Karlach, Fury of Avernus: tokens that enter attacking are untapped too, and the second combat starts no third
+players 2
+bf 0 Karlach, Fury of Avernus; Hero of Bladehold
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Hero of Bladehold>1
+order 0,2,1
+settle
+count 0 Soldier 2
+untapped Soldier~1
+untapped Soldier~2
+untapped Hero of Bladehold
+is Soldier~2 FirstStrike
+until First
+life 1 13
+until EndC
+until Att
+attack Hero of Bladehold>1
+settle
+tapped Hero of Bladehold
+count 0 Soldier 4
+until EndC
+life 1 6
+until Main2
+
+=== Karlach, Fury of Avernus: her trigger copied makes two more combats, and neither of them starts another
+players 2
+bf 0 Karlach, Fury of Avernus; Grizzly Bears; Strionic Resonator; Wastes*2
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Grizzly Bears>1
+act Strionic Resonator > stack:ability of Karlach, Fury of Avernus
+settle
+until EndC
+life 1 18
+until Att
+attack Grizzly Bears>1
+until EndC
+life 1 16
+untapped Karlach, Fury of Avernus
+until Att
+attack Karlach, Fury of Avernus>1
+until EndC
+life 1 11
+until Main2
+turn 1 0
+
+=== K'rrik, Son of Yawgmoth: black in an activation cost for life, and a copied spell is not cast
+players 2
+bf 0 K'rrik, Son of Yawgmoth; Drudge Skeletons; Mountain*3
+hand 0 Sign in Blood; Reverberate
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+act Drudge Skeletons
+settle
+life 0 18
+cast Sign in Blood > p1
+cast Reverberate > stack:Sign in Blood
+settle
+n
+settle
+life 0 14
+life 1 16
+size hand 1 4
+on K'rrik, Son of Yawgmoth +1/+1 1
+
+=== Anim Pakal, Thousandth Moon: murdered in response with two counters, two Gnomes attack
+players 2
+bf 0 Anim Pakal, Thousandth Moon !p2; Grizzly Bears; Hill Giant
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+stack 1
+pass
+cast Murder > Anim Pakal, Thousandth Moon
+settle
+count 0 Anim Pakal, Thousandth Moon 0
+count 0 Gnome 2
+tapped Gnome~2
+until Main2
+life 1 13
+
+=== Anim Pakal, Thousandth Moon: Hardened Scales and Doubling Season make four counters and eight Gnomes, Gnomes alone set off nothing
+players 2
+bf 0 Anim Pakal, Thousandth Moon; Hardened Scales; Doubling Season
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Anim Pakal, Thousandth Moon>1
+settle
+on Anim Pakal, Thousandth Moon +1/+1 4
+count 0 Gnome 8
+until 3.Att
+attack Gnome~1>1; Gnome~2>1
+stack 0
+settle
+count 0 Gnome 8
+on Anim Pakal, Thousandth Moon +1/+1 4
+
+=== Up the Beanstalk: X makes five, a copy of the spell draws nothing, a face-down spell costs nothing
+players 2
+bf 0 Up the Beanstalk; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Blaze; Reverberate; Exalted Angel
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Blaze
+num 4
+target p1
+stack 2
+settle
+size hand 0 3
+life 1 16
+cast Exalted Angel
+opt face down
+stack 1
+settle
+size hand 0 2
+
+=== Up the Beanstalk: a five-drop copied by Reverberate draws once
+players 2
+bf 0 Up the Beanstalk; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Blaze; Reverberate
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Blaze
+num 4
+target p1
+cast Reverberate > stack:Blaze
+settle
+n
+settle
+life 1 12
+size hand 0 1
+
+=== Badgermole Cub: the land it bends is a creature tapped for mana, a creature tapped for a Drum is not
+players 2
+bf 0 Forest*3; Springleaf Drum; Grizzly Bears
+hand 0 Badgermole Cub
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+byhand Forest; Forest
+cast Badgermole Cub
+settle
+target Forest~3
+settle
+pt Forest~3 1/1
+is Forest~3 Haste
+mana Forest
+pool 0 GG
+act Springleaf Drum
+cards Grizzly Bears
+opt Blue
+tapped Grizzly Bears
+pool 0 UGG
+
+=== Painful Quandary: an empty hand can only pay life, and a storm copy is not cast
+players 2
+at 2 1 Main1
+bf 0 Painful Quandary
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Opt; Grapeshot; Shock
+lib 0 Wastes*3
+lib 1 Forest*6
+do
+cast Shock > p0
+settle
+y
+cards Opt
+settle
+life 1 20
+cast Grapeshot > p0
+settle
+n
+settle
+n
+settle
+life 1 15
+life 0 16
+
+=== Magda, Brazen Outlaw: a changeling attacks with her, one that enters tapped was never tapped
+players 2
+bf 0 Magda, Brazen Outlaw; Universal Automaton; Grizzly Bears
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+pt Universal Automaton 2/1
+until Att
+attack Magda, Brazen Outlaw>1; Universal Automaton>1; Grizzly Bears>1
+settle
+count 0 Treasure 2
+
+=== Magda, Brazen Outlaw: a Dwarf tapped for a Drum and one by an opponent, a tapped one in vain
+players 2
+bf 0 Magda, Brazen Outlaw; Springleaf Drum; Universal Automaton
+bf 1 Icy Manipulator*2; Wastes*2
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+act Springleaf Drum
+cards Universal Automaton
+opt Blue
+settle
+count 0 Treasure 1
+pass
+act Icy Manipulator > Magda, Brazen Outlaw
+settle
+count 0 Treasure 2
+pass
+act Icy Manipulator > Magda, Brazen Outlaw
+settle
+count 0 Treasure 2
+
+=== Artisan of Kozilek: countered, and its cast still brings back the creature
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Island*2
+gy 0 Shivan Dragon
+hand 0 Artisan of Kozilek
+hand 1 Counterspell
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Artisan of Kozilek
+target Shivan Dragon
+pass
+cast Counterspell > stack:Artisan of Kozilek
+settle
+y
+settle
+count 0 Shivan Dragon 1
+zone gy 0 Artisan of Kozilek
+
+=== Artisan of Kozilek: put onto the battlefield without a cast it returns nothing, and it annihilates two Treasures
+players 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears; Forest*2
+gy 0 Artisan of Kozilek; Shivan Dragon
+hand 0 Zombify
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Zombify > Artisan of Kozilek
+settle
+zone gy 0 Zombify; Shivan Dragon
+until 3.Att
+attack Artisan of Kozilek>1
+settle
+cards Grizzly Bears; Forest
+settle
+count 1 Grizzly Bears 0
+count 1 Forest 1
+
+=== Shark Typhoon: X counts on the stack, a cycled Typhoon is no spell for the other one
+players 2
+bf 0 Shark Typhoon; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Island*3
+hand 0 Blaze; Shark Typhoon; Reverberate
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Blaze
+num 3
+target p1
+settle
+count 0 Shark 1
+pt Shark 4/4
+act Shark Typhoon
+num 2
+settle
+count 0 Shark 2
+pt Shark~2 2/2
+size hand 0 2
+
+=== Liberator, Urza's Battlethopter: delve is no mana, a tax is, and two against two is not greater
+players 2
+bf 0 Liberator, Urza's Battlethopter; Thorn of Amethyst; Mountain*2; Forest*2; Island*2
+gy 0 Shock*7
+hand 0 Treasure Cruise; Shock; Grizzly Bears; Ornithopter
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Ornithopter
+settle
+on Liberator, Urza's Battlethopter +1/+1 0
+byhand Mountain; Mountain
+cast Shock > p1
+settle
+on Liberator, Urza's Battlethopter +1/+1 1
+byhand Forest; Forest
+cast Grizzly Bears
+settle
+on Liberator, Urza's Battlethopter +1/+1 1
+cast Treasure Cruise
+stack 1
+settle
+size gy 0 2
+on Liberator, Urza's Battlethopter +1/+1 1
+size hand 0 3
+
+=== Amulet of Vigor: tokens that enter tapped and attacking are untapped and attack on
+players 2
+bf 0 Amulet of Vigor*2; Hero of Bladehold
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Hero of Bladehold>1
+order 0,1
+settle
+count 0 Soldier 2
+untapped Soldier~1
+untapped Soldier~2
+tapped Hero of Bladehold
+attacking Soldier~1>1
+until Main2
+life 1 13
+
+=== Amulet of Vigor: a land that enters tapped is untapped, a land given tapped to an opponent is not
+players 2
+bf 0 Amulet of Vigor; Forest*2
+bf 1 Tatyova, Benthic Druid
+hand 0 Simic Guildgate; Rampant Growth
+lib 0 Forest*5
+lib 1 Forest*5
+do
+land Simic Guildgate
+settle
+untapped Simic Guildgate
+byhand Forest; Forest
+cast Rampant Growth
+settle
+cards Forest
+settle
+untapped Forest~3
+tapped Forest~1
+life 1 20
+
+=== Rosie Cotton of South Lane: a copied creature spell creates no token, two Soldiers are two
+players 2
+bf 0 Rosie Cotton of South Lane; Hill Giant; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Grizzly Bears; Double Major; Raise the Alarm
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Grizzly Bears
+cast Double Major > stack:Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+on Hill Giant +1/+1 0
+cast Raise the Alarm
+settle
+target Hill Giant
+settle
+target Soldier~1
+settle
+on Hill Giant +1/+1 1
+on Soldier~1 +1/+1 1
+
+=== Gleaming Splendor: it comes after the first card, and a batch of three is one second card for each opponent
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Wastes*5
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Gleaming Splendor; Ancestral Recall*2
+lib 0 Wastes*9
+lib 1 Wastes*9
+lib 2 Wastes*9
+do
+cast Ancestral Recall > p1
+settle
+cast Gleaming Splendor
+settle
+cast Ancestral Recall > p2
+settle
+count 0 Treasure 1
+act Gleaming Splendor > p1; p2
+settle
+count 0 Treasure 1
+size hand 1 4
+size hand 2 4
+
+=== Gleaming Splendor: the draw step gives the first card and the own ability the second
+players 2
+bf 0 Gleaming Splendor; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until 2.Upkeep
+pass
+until 2.Draw
+size hand 1 1
+count 0 Treasure 0
+pass
+act Gleaming Splendor > p0; p1
+settle
+count 0 Treasure 1
+size hand 1 2
+size hand 0 1
+
+=== Vexing Bauble: a probe paid with life and a free artifact are countered, a tax paid saves, a copy is not cast
+players 2
+bf 0 Vexing Bauble; Thorn of Amethyst; Ornithopter; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Ornithopter; Mox Ruby; Shock; Reverberate
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Ornithopter
+stack 2
+settle
+count 0 Ornithopter 1
+zone gy 0 Ornithopter
+cast Mox Ruby
+stack 1
+settle
+count 0 Mox Ruby 1
+cast Shock > p1
+cast Reverberate > stack:Shock
+settle
+n
+settle
+life 1 16
+
+=== Vexing Bauble: two life for a Phyrexian symbol is no mana
+players 2
+bf 0 Vexing Bauble; Gleaming Splendor
+hand 0 Gitaxian Probe
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Gitaxian Probe > p1
+life 0 18
+stack 2
+settle
+size hand 0 0
+zone gy 0 Gitaxian Probe
+
+=== Sword of Fire and Ice: double strike twice, and the second trigger loses its target and the card
+players 2
+bf 0 Sword of Fire and Ice !a0.1; Fencing Ace; Island
+bf 1 Hill Giant*2; Island
+hand 1 Unsummon
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until Att
+attack Fencing Ace>1
+until First
+target p1
+settle
+size hand 0 1
+life 1 15
+until Dmg
+target Hill Giant
+pass
+cast Unsummon > Hill Giant
+settle
+size hand 0 1
+life 1 12
+count 1 Hill Giant 1
+
+=== Sword of Fire and Ice: an opponent's creature wears it, and the card and the damage are the Sword's controller's
+players 2
+at 2 1 Main1
+bf 0 Sword of Fire and Ice !a1.0
+bf 1 Grizzly Bears
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until 2.Att
+attack Grizzly Bears>0
+until Dmg
+ask choose-targets 0
+target p1
+settle
+size hand 0 1
+size hand 1 0
+life 0 16
+life 1 18
+
+=== Dreadhorde Invasion: Doubling Season makes two Armies and the chosen one two counters
+players 2
+bf 0 Dreadhorde Invasion; Doubling Season
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+until 3.Upkeep
+settle
+cards Zombie Army~1
+settle
+count 0 Zombie Army 1
+pt Zombie Army 2/2
+life 0 19
+
+=== Dreadhorde Invasion: a token copy of a changeling attacks with power six, the card beside it has no lifelink
+players 2
+bf 0 Dreadhorde Invasion; Universal Automaton; Glorious Anthem*5; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Cackling Counterpart
+lib 0 Wastes*12
+lib 1 Wastes*12
+do
+cast Cackling Counterpart > Universal Automaton
+settle
+until 3.Upkeep
+settle
+cards Universal Automaton~1
+settle
+life 0 19
+until 3.Att
+attack Universal Automaton>1; Universal Automaton>1
+settle
+isnt Universal Automaton~1 Lifelink
+is Universal Automaton~2 Lifelink
+until Main2
+life 1 7
+life 0 25

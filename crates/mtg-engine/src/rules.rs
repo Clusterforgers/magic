@@ -21,7 +21,7 @@ use mtg_cards::effect::Place;
 use mtg_cards::keyword::Keyword;
 use mtg_cards::mana::ManaCostX;
 use mtg_cards::modify::{Attacked, CastRider, GameRule, ManaChange, Prohibited, SpendAs};
-use mtg_cards::refs::{Ref, Selector, ZoneKind};
+use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::trigger::{ReplaceBy, ReplaceWhen, TriggerPattern};
 use mtg_cards::value::{Condition, CounterKind};
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
@@ -4956,7 +4956,7 @@ fn opened_with_its_zone(way: Option<mtg_cards::value::CastWay>) -> bool {
 }
 
 /// The permission whose use the play of `card` by `player` from `from` counts: the first that covers it as it is played,
-/// when each one that does counts its uses. A land goes through a permission to play cards, a cast for the mana cost or a
+/// when each one that does counts its uses, or the one its caster chose among them. A land goes through a permission to play cards, a cast for the mana cost or a
 /// cost of the card that works in every zone (`mp1_ways_anywhere`: dash, evoke, face down) through one that opens the zone
 /// (neither from the player's own hand or a command zone), a free cast through a free one, and a cast for the cost a
 /// permission puts in place of the mana cost through the first with such a cost, which is the way that cast takes
@@ -4966,8 +4966,76 @@ fn counted_permission(
     player: PlayerId,
     card: ObjectId,
     from: Zone,
-    kind: PlayedAs,
+    (kind, through): (PlayedAs, Option<u8>),
 ) -> Option<&Cast> {
+    let covering = counted_permissions(state, player, card, from, kind);
+    covering
+        .get(usize::from(through.unwrap_or(0)))
+        .or(covering.first())
+        .copied()
+}
+
+/// What the permissions are called that the cast or land play of `card` by `player` from `from` may use up, in the order
+/// `counted_permission` numbers them: the card that gives each, with the card type it is for where it gives several.
+pub(crate) fn clw_permissions(
+    state: &GameState,
+    player: PlayerId,
+    card: ObjectId,
+    from: Zone,
+    kind: PlayedAs,
+) -> Vec<String> {
+    let covering = counted_permissions(state, player, card, from, kind);
+    covering
+        .iter()
+        .map(|cast| {
+            let name = state
+                .object(cast.source.id)
+                .map_or_else(String::new, |source| source.card().name.clone());
+            let kinds: Vec<String> = (cast.what.0.iter())
+                .filter_map(|pred| match pred {
+                    Pred::Type(kind) => Some(format!("{kind:?}").to_lowercase()),
+                    _ => None,
+                })
+                .collect();
+            if kinds.is_empty() {
+                name
+            } else {
+                let ending = match kind {
+                    PlayedAs::Land(_) => "",
+                    _ => " spell",
+                };
+                format!("{name}, as the {}{ending}", kinds.join(" "))
+            }
+        })
+        .collect()
+}
+
+/// The permissions that count their uses and cover the play of `card`, each of another key, when none that counts none
+/// does: the play uses up one of them (`counted_permission`).
+fn counted_permissions(
+    state: &GameState,
+    player: PlayerId,
+    card: ObjectId,
+    from: Zone,
+    kind: PlayedAs,
+) -> Vec<&Cast> {
+    let mut found: Vec<&Cast> = covering_permissions(state, player, card, from, kind);
+    if found.iter().any(|cast| !cast.counted()) {
+        return Vec::new();
+    }
+    let mut keys = BTreeSet::new();
+    found.retain(|cast| keys.insert(cast.limit_key()));
+    found
+}
+
+/// The permissions through which the play of `card` can go, in the order they are found (`counted_permission`).
+fn covering_permissions(
+    state: &GameState,
+    player: PlayerId,
+    card: ObjectId,
+    from: Zone,
+    kind: PlayedAs,
+) -> Vec<&Cast> {
     use mtg_cards::value::CastWay;
     let casts = cast_permissions(state);
     let zone = crate::resolve::zone_kind(from);
@@ -4980,15 +5048,17 @@ fn counted_permission(
         }
     };
     let judged = laid.as_ref().unwrap_or(&faced);
-    let card = judged.object(card)?;
+    let Some(card) = judged.object(card) else {
+        return Vec::new();
+    };
     let covering = casts
         .iter()
         .filter(|cast| cast.covers(judged, player, card));
-    let through = match kind {
-        PlayedAs::Land(_) if away => {
-            first_uncounted(covering.filter(|cast| cast.play && cast.from == Some(zone)))
-        }
-        _ if kind.is_free() => first_uncounted(covering.filter(|cast| cast.free)),
+    match kind {
+        PlayedAs::Land(_) if away => covering
+            .filter(|cast| cast.play && cast.from == Some(zone))
+            .collect(),
+        _ if kind.is_free() => covering.filter(|cast| cast.free).collect(),
         PlayedAs::Spell(way) => {
             let covering: Vec<&Cast> = covering.collect();
             let rather = covering
@@ -4996,28 +5066,23 @@ fn counted_permission(
                 .copied()
                 .find(|cast| way == Some(CastWay::Alternative) && cast.instead.is_some());
             if rather.is_some() {
-                rather
+                rather.into_iter().collect()
             } else if away && opened_with_its_zone(way) {
-                first_uncounted(
-                    covering
-                        .into_iter()
-                        .filter(|cast| cast.adds_to_printed(zone)),
-                )
+                covering
+                    .into_iter()
+                    .filter(|cast| cast.adds_to_printed(zone))
+                    .collect()
             } else {
-                None
+                Vec::new()
             }
         }
         PlayedAs::PrototypeRather => covering
             .into_iter()
-            .find(|cast| cast.instead.is_some() || cast.rather.is_some()),
-        PlayedAs::Land(_) | PlayedAs::PrototypeFree => None,
-    }?;
-    through.counted().then_some(through)
-}
-
-/// The first of `covering` that counts no uses, else the first of them.
-fn first_uncounted<'a>(covering: impl Iterator<Item = &'a Cast>) -> Option<&'a Cast> {
-    covering.min_by_key(|cast| cast.counted())
+            .find(|cast| cast.instead.is_some() || cast.rather.is_some())
+            .into_iter()
+            .collect(),
+        PlayedAs::Land(_) | PlayedAs::PrototypeFree => Vec::new(),
+    }
 }
 
 /// The key of the limited permission the play of `card` by `player` from `from` uses up (`counted_permission`).
@@ -5026,7 +5091,7 @@ pub(crate) fn r5503_limit_use(
     player: PlayerId,
     card: ObjectId,
     from: Zone,
-    kind: PlayedAs,
+    kind: (PlayedAs, Option<u8>),
 ) -> Option<LimitKey> {
     counted_permission(state, player, card, from, kind)
         .filter(|cast| cast.limit.is_some())
@@ -5040,7 +5105,7 @@ pub(crate) fn c11b_once_source(
     player: PlayerId,
     card: ObjectId,
     from: Zone,
-    kind: PlayedAs,
+    kind: (PlayedAs, Option<u8>),
 ) -> Option<OnceKey> {
     counted_permission(state, player, card, from, kind)
         .filter(|cast| cast.once)
@@ -5054,8 +5119,13 @@ pub(crate) fn r401_cast_riders(
     player: PlayerId,
     card: ObjectId,
     from: Zone,
-    kind: PlayedAs,
+    (kind, through): (PlayedAs, Option<u8>),
 ) -> Vec<CastRider> {
+    if through.is_some()
+        && let Some(cast) = counted_permission(state, player, card, from, (kind, through))
+    {
+        return cast.riders.clone();
+    }
     let free = kind.is_free();
     let way = match kind {
         PlayedAs::Spell(way) => way,
@@ -5113,15 +5183,22 @@ pub(crate) fn permission_spends_as(
 }
 
 /// The riders of the permission `player` plays the land `card` through, from the zone it is in: the first permission that
-/// covers it, one without riders and one that works every time before the others; none for a land in a hand.
+/// covers it, one without riders and one that works every time before the others, or the one its player chose; none for a
+/// land in a hand.
 pub(crate) fn en1_land_riders(
     state: &GameState,
     player: PlayerId,
     card: ObjectId,
+    (face, through): (Option<u8>, Option<u8>),
 ) -> Vec<CastRider> {
     let Some(card) = state.object(card) else {
         return Vec::new();
     };
+    if through.is_some() {
+        let kind = (PlayedAs::Land(face), through);
+        return counted_permission(state, player, card.id(), card.zone(), kind)
+            .map_or_default(|cast| cast.riders.clone());
+    }
     if card.zone() == Zone::Hand(player) {
         return Vec::new();
     }
@@ -5935,6 +6012,7 @@ mod tests {
                 player: ME,
                 object: land,
                 face: None,
+                through: None,
             };
             apply_event(game, &event).unwrap();
         };
@@ -5989,6 +6067,7 @@ mod tests {
             player: ME,
             object: card,
             face: None,
+            through: None,
         };
         apply_event(&mut game, &event).unwrap();
         assert_eq!(game.object(card).unwrap().zone(), Zone::Battlefield);
@@ -6054,6 +6133,7 @@ mod tests {
                 player: ME,
                 object: card,
                 face: None,
+                through: None,
             };
             apply_event(&mut game, &event).unwrap();
             let land = game.object(card).unwrap();

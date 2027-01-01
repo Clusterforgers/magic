@@ -22,6 +22,39 @@
               }
             ]
           }
+        },
+        {
+          "Replacement": {
+            "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
+            "by": {
+              "Plus": [
+                {
+                  "R6051PlayerGains": {
+                    "abilities": [
+                      {
+                        "Static": {
+                          "affected": {
+                            "Each": [{ "Type": "Artifact" }, { "Not": { "Type": "Creature" } }]
+                          },
+                          "mods": [
+                            "LoseAbilities",
+                            { "AddType": "Artifact" },
+                            { "AddType": "Creature" },
+                            {
+                              "SetPT": {
+                                "power": { "Stat": { "of": "Affected", "stat": "ManaValue" } },
+                                "toughness": { "Stat": { "of": "Affected", "stat": "ManaValue" } }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
         }
       ]
     }

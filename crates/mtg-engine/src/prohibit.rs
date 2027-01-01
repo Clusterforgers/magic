@@ -854,6 +854,12 @@ fn doings(state: &GameState, event: &Event) -> Vec<Doing> {
     found
 }
 
+/// Whether a prohibition in force forbids what `event` does, so that it can't happen in `state`.
+pub fn clw_impossible(state: &GameState, event: &Event) -> bool {
+    !state.rules().cants.is_empty()
+        && (doings(state, event).into_iter()).any(|doing| forbidden(state, doing))
+}
+
 /// Whether a rule in force keeps something from entering the battlefield.
 pub(crate) fn ce6_bars_entering(state: &GameState) -> bool {
     state

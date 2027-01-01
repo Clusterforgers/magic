@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef } from 'react'
 import { useStore } from 'zustand'
 import { usePlay } from '@/features/game/gameContext'
+import { playedSeat } from '@/play/store'
 import { lazyPart } from '../lazyPart'
 import { useSide } from '../sideContext'
 import { TableOptionsContext, TOUR_BY_DEFAULT } from '../tableOptions'
@@ -32,12 +33,12 @@ function useStepTab(step: TourStep | undefined): void {
 
 /**
  * The table tour for a new player, on the Learn coach's light (`TourCoach`): one anchor of the table lit at a time with
- * a card that says what it is for. It starts by itself the first time a seat sits at a table in this browser
+ * a card that says what it is for. It starts by itself the first time a player (no spectator) sits at a table in this browser
  * (`tourSeen`) and again from the help menu (`TableOptions.tour`).
  */
 export function TableTour() {
   const index = useStore(tourStore, (state) => state.step)
-  const seated = usePlay((state) => state.seat !== null)
+  const seated = usePlay((state) => state.view !== null && playedSeat(state) !== null)
   const step = index === null ? undefined : TOUR[index]
   useStepTab(step)
 

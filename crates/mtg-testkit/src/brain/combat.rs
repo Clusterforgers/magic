@@ -1298,7 +1298,7 @@ pub fn attack_candidates(seen: &Seen<'_>, options: &AttackOptions) -> Vec<Attack
         options.legal_attack(),
     ];
     let held = candidates[0].clone();
-    candidates.insert(1, super::clash::better_attack(seen, options, held));
+    candidates.insert(1, super::clash::better_attack(seen, options, held, &[]));
     for other in offered
         .iter()
         .copied()
@@ -1444,9 +1444,13 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     if let Some(kill) = payable_kill(engine, &seen, options) {
         return kill;
     }
+    if let Some(kill) = super::charge::kills_at_once(search, engine, &seen, options) {
+        return kill;
+    }
     if !search.settings().combat_search {
         let attack = if search.settings().careful {
-            super::clash::better_attack(&seen, options, safe_attack(&seen, options))
+            let onsets = super::charge::onsets(search, engine, &seen, options);
+            super::clash::better_attack(&seen, options, safe_attack(&seen, options), &onsets)
         } else {
             quick_attack(&seen, options)
         };
@@ -1469,7 +1473,11 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     if search.settings().careful {
         let safe = safe_attack(&seen, options);
         candidates.insert(0, safe.clone());
-        candidates.insert(0, super::clash::better_attack(&seen, options, safe));
+        let onsets = super::charge::onsets(search, engine, &seen, options);
+        candidates.insert(
+            0,
+            super::clash::better_attack(&seen, options, safe, &onsets),
+        );
     }
     if search.settings().lookahead {
         let others = others_worth_trying(&seen, &bodies, &offered, at, &candidates);

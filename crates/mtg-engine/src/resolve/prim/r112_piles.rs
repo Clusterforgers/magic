@@ -5,7 +5,9 @@ use mtg_cards::effect::{Effect, R112PilePick};
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::wrong_effect;
-use crate::choose::{ChoiceOption, Questions, Stop, Target};
+use crate::announce::{AnnouncedStep, StepChoice};
+use crate::choose::{Choice, ChoiceOption, Questions, Stop, Target};
+use crate::decision::{Decision, DecisionKind};
 use crate::events::Event;
 use crate::object::ObjectRef;
 use crate::resolve::{Cx, Next, ResolveError, Run};
@@ -64,6 +66,43 @@ fn separate(
     }
     separated.resize(piles.len(), Vec::new());
     Ok(separated)
+}
+
+/// The piles the player asked by `decision` for the next one has made so far while an effect resolves, each with the number
+/// of the step's answers that stand when it is asked again; `None` at any other question. Nothing hidden is shown between
+/// two piles of one player: nobody else answers and nothing happens.
+pub(crate) fn made(state: &GameState, decision: &Decision) -> Option<Vec<AnnouncedStep>> {
+    if !matches!(decision.kind, DecisionKind::ChooseCards(_)) {
+        return None;
+    }
+    let resolving = state.resolving()?;
+    let object = state.object(resolving.object())?;
+    let rules = crate::resolve::rules_of(state, object)?;
+    let modes = &object.choices().modes;
+    let Effect::R112Piles { piles, .. } =
+        crate::resolve::effect_at(rules.effects(), modes, resolving.position())?
+    else {
+        return None;
+    };
+    let journal = resolving.journal();
+    let first = journal
+        .iter()
+        .rposition(|(player, _)| *player != decision.player)
+        .map_or(0, |at| at + 1);
+    let steps = journal.iter().enumerate().skip(first).zip(piles);
+    let made = steps.filter_map(|((at, (_, choice)), name)| {
+        let Choice::Cards(cards) = choice else {
+            return None;
+        };
+        Some(AnnouncedStep {
+            back: u32::try_from(at).ok(),
+            chose: StepChoice::Pile {
+                name: name.replace('_', " "),
+                cards: cards.clone(),
+            },
+        })
+    });
+    Some(made.collect())
 }
 
 /// What the step found: each separator's piles and, with a pick, the index of the pile chosen of each.

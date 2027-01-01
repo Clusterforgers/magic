@@ -1,0 +1,612 @@
+=== Petals of Insight: put on the bottom, it comes back to the hand
+players 2
+bf 0 Island*5
+hand 0 Petals of Insight
+lib 0 Shock; Forest; Memnite; Swamp
+do
+cast Petals of Insight
+settle
+y
+settle
+cards Shock; Forest; Memnite
+settle
+zone hand 0 Petals of Insight
+size lib 0 4
+size gy 0 0
+
+=== Petals of Insight: kept on top, the three are drawn and the spell is spent
+players 2
+bf 0 Island*5
+hand 0 Petals of Insight
+lib 0 Shock; Forest; Memnite; Swamp
+do
+cast Petals of Insight
+settle
+n
+settle
+zone hand 0 Shock; Forest; Memnite
+zone gy 0 Petals of Insight
+zone lib 0 Swamp
+
+=== Stomping Slabs: one of its name among the seven is seven damage
+players 2
+bf 0 Mountain*3
+hand 0 Stomping Slabs
+lib 0 Shock; Forest; Stomping Slabs; Swamp; Plains; Island; Memnite; Mountain
+do
+cast Stomping Slabs > p1
+settle
+cards Shock; Forest; Stomping Slabs; Swamp; Plains; Island; Memnite
+settle
+life 1 13
+size lib 0 8
+size hand 0 0
+
+=== Stomping Slabs: the eighth card does not count
+players 2
+bf 0 Mountain*3
+hand 0 Stomping Slabs
+lib 0 Shock; Forest; Opt; Swamp; Plains; Island; Memnite; Stomping Slabs
+do
+cast Stomping Slabs > p1
+settle
+cards Shock; Forest; Opt; Swamp; Plains; Island; Memnite
+settle
+life 1 20
+size lib 0 8
+
+=== Song of Blood: two creature cards are +2/+0 for every attacker, whoever it is
+players 2
+bf 0 Mountain*2; Grizzly Bears; Hill Giant; Elvish Mystic
+hand 0 Song of Blood
+lib 0 Memnite; Shock; Air Elemental; Swamp; Forest
+do
+cast Song of Blood
+settle
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+settle
+pt Grizzly Bears 4/2
+pt Hill Giant 5/3
+pt Elvish Mystic 1/1
+until 2.Main1
+pt Grizzly Bears 2/2
+
+=== Song of Blood: no creature card, no bonus; the graveyard before it does not count
+players 2
+bf 0 Mountain*2; Grizzly Bears
+hand 0 Song of Blood
+gy 0 Air Elemental; Memnite
+lib 0 Shock; Shock; Swamp; Swamp; Forest
+do
+cast Song of Blood
+settle
+until Att
+attack Grizzly Bears>1
+settle
+pt Grizzly Bears 2/2
+
+=== Mists of Lórien: all of the same mana value go back, lands and others stay
+players 2
+bf 0 Island*3; Grizzly Bears; Memnite
+bf 1 Runeclaw Bear; Hill Giant; Forest
+hand 0 Mists of Lórien
+do
+cast Mists of Lórien > Runeclaw Bear
+settle
+zone hand 0 Grizzly Bears
+zone hand 1 Runeclaw Bear
+count 0 Memnite 1
+count 1 Hill Giant 1
+count 1 Forest 1
+
+=== Mists of Lórien: a target of mana value zero leaves the lands, a stolen one goes to its owner
+players 2
+bf 0 Island*3; Memnite
+bf 1 Ornithopter; Control Magic !a0.3; Mountain
+hand 0 Mists of Lórien
+do
+cast Mists of Lórien > Memnite
+settle
+zone hand 0 Memnite
+zone hand 1 Ornithopter
+count 0 Island 3
+count 1 Mountain 1
+
+=== Mists of Lórien: its target is gone, so nothing goes back
+players 2
+bf 0 Island*3; Grizzly Bears
+bf 1 Runeclaw Bear; Mountain
+hand 0 Mists of Lórien
+hand 1 Shock
+do
+cast Mists of Lórien > Runeclaw Bear
+pass
+cast Shock > Runeclaw Bear
+settle
+count 0 Grizzly Bears 1
+size hand 0 0
+
+=== Extraordinary Journey: each owner may play the exiled card, and its return draws a card for its controller once
+players 2
+bf 0 Island*6
+bf 1 Grizzly Bears; Elvish Mystic; Forest*3
+hand 0 Extraordinary Journey
+lib 0 Shock; Swamp; Plains
+do
+cast Extraordinary Journey
+num 2
+settle
+target Grizzly Bears; Elvish Mystic
+settle
+zone exile Grizzly Bears; Elvish Mystic
+cannot Grizzly Bears
+until 2.Main1
+cast Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+size hand 0 1
+cast Elvish Mystic
+settle
+count 1 Elvish Mystic 1
+size hand 0 1
+
+=== Extraordinary Journey: a creature cast from a hand draws nothing
+players 2
+bf 0 Extraordinary Journey; Forest*2
+hand 0 Grizzly Bears
+lib 0 Shock; Swamp; Plains
+do
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+size hand 0 0
+
+=== Plague Reaver: the others of its controller go at the end step, an opponent's stay
+players 2
+bf 0 Plague Reaver; Grizzly Bears; Memnite; Forest
+bf 1 Hill Giant
+do
+until End
+settle
+count 0 Plague Reaver 1
+count 0 Grizzly Bears 0
+count 0 Memnite 0
+count 0 Forest 1
+count 1 Hill Giant 1
+
+=== Plague Reaver: given away, it comes back at the next upkeep of that player, not at the one before
+players 3
+bf 0 Plague Reaver
+hand 0 Shock; Swamp
+do
+act Plague Reaver > p2
+settle
+zone gy 0 Plague Reaver; Shock; Swamp
+until 2.Main1
+zone gy 0 Plague Reaver; Shock; Swamp
+until 3.Main1
+count 2 Plague Reaver 1
+zone gy 0 Shock; Swamp
+
+=== Localized Destruction: the one energy paid saves your creatures of power one
+players 2
+bf 0 Plains*5; Elvish Mystic; Grizzly Bears
+bf 1 Llanowar Elves
+hand 0 Localized Destruction
+do
+cast Localized Destruction
+settle
+num 1
+y
+settle
+count 0 Elvish Mystic 1
+count 0 Grizzly Bears 0
+count 1 Llanowar Elves 0
+counters 0 energy 0
+
+=== Localized Destruction: nothing paid, everything dies and the energy is kept
+players 2
+bf 0 Plains*5; Elvish Mystic; Ornithopter
+hand 0 Localized Destruction
+do
+cast Localized Destruction
+settle
+num 0
+settle
+count 0 Elvish Mystic 0
+count 0 Ornithopter 0
+counters 0 energy 1
+
+=== Jhoira, Weatherlight Corsair: the first historic permanent card is yours, and its mana value is the life lost
+players 2
+bf 0 Swamp*6
+hand 0 Jhoira, Weatherlight Corsair
+lib 1 Shock; Forest; Hill Giant; Juggernaut; Sol Ring; Plains
+do
+cast Jhoira, Weatherlight Corsair
+settle
+target p1
+settle
+count 0 Juggernaut 1
+life 0 16
+life 1 20
+size lib 1 5
+size hand 1 0
+
+=== Jhoira, Weatherlight Corsair: no historic permanent card, no life lost
+players 2
+bf 0 Swamp*6
+hand 0 Jhoira, Weatherlight Corsair
+lib 1 Shock; Forest; Hill Giant
+do
+cast Jhoira, Weatherlight Corsair
+settle
+target p1
+settle
+life 0 20
+size lib 1 3
+
+=== Kav Landseeker: the Lander stays through this turn and the opponent's and goes at the end of your next
+players 2
+bf 0 Forest; Mountain*3
+hand 0 Kav Landseeker
+do
+cast Kav Landseeker
+settle
+count 0 Lander 1
+until 2.Main1
+count 0 Lander 1
+until 3.Main1
+count 0 Lander 1
+until 4.Main1
+count 0 Lander 0
+count 0 Kav Landseeker 1
+
+=== Kav Landseeker: an opponent's creature that came in leaves your token alone
+players 2
+bf 1 Forest; Mountain*3
+bf 0 Forest
+hand 1 Kav Landseeker
+do
+until 2.Main1
+cast Kav Landseeker
+settle
+until 3.Main1
+count 1 Lander 1
+until 4.Main1
+count 1 Lander 1
+until 5.Main1
+count 1 Lander 0
+
+=== Meandering Towershell: it attacks, is gone for a round and comes back attacking
+players 2
+bf 0 Meandering Towershell
+do
+until Att
+attack Meandering Towershell>1
+settle
+zone exile Meandering Towershell
+until 2.Main1
+zone exile Meandering Towershell
+until 3.Main1
+zone exile Meandering Towershell
+until Main2
+settle
+count 0 Meandering Towershell 1
+tapped Meandering Towershell
+life 1 15
+
+=== Meandering Towershell: stolen for the attack, it comes back to the one who attacked with it
+players 2
+bf 0 Mountain*3
+bf 1 Meandering Towershell
+hand 0 Act of Treason
+do
+cast Act of Treason > Meandering Towershell
+settle
+until Att
+attack Meandering Towershell>1
+settle
+until 3.Main1
+zone exile Meandering Towershell
+until Main2
+settle
+count 0 Meandering Towershell 1
+life 1 15
+
+=== Magus of the Mind: two spells cast are three cards, free this turn only
+players 2
+bf 0 Island; Magus of the Mind; Mountain
+hand 0 Memnite; Shock
+lib 0 Grizzly Bears; Forest; Hill Giant; Divination; Opt
+do
+cast Memnite
+settle
+cast Shock > p1
+settle
+act Magus of the Mind
+settle
+size exile 3
+size lib 0 2
+
+=== Magus of the Mind: a land and a spell come from exile for nothing
+players 2
+bf 0 Island; Magus of the Mind
+lib 0 Forest
+do
+act Magus of the Mind
+settle
+land Forest
+count 0 Forest 1
+size exile 0
+
+=== Magus of the Mind: what is not cast this turn stays in exile
+players 2
+bf 0 Island; Magus of the Mind
+lib 0 Hill Giant
+do
+act Magus of the Mind
+settle
+can Hill Giant
+until 2.Main1
+cannot Hill Giant
+zone exile Hill Giant
+
+=== Yuna's Whistle: the counters are the mana value of the creature card found
+players 2
+bf 0 Forest*3; Memnite
+hand 0 Yuna's Whistle
+lib 0 Shock; Hill Giant; Opt
+do
+cast Yuna's Whistle
+settle
+target Memnite
+settle
+zone hand 0 Hill Giant
+size lib 0 2
+pt Memnite 5/5
+
+=== Yuna's Whistle: no creature card, nothing is found and no counters come
+players 2
+bf 0 Forest*3; Memnite
+hand 0 Yuna's Whistle
+lib 0 Shock; Opt
+do
+cast Yuna's Whistle
+settle
+size lib 0 2
+size hand 0 0
+pt Memnite 1/1
+
+=== Choco, Seeker of Paradise: one bird, one card; a land goes onto the battlefield tapped
+players 2
+bf 0 Choco, Seeker of Paradise
+lib 0 Forest; Shock
+do
+until Att
+attack Choco, Seeker of Paradise>1
+settle
+cards -
+settle
+cards Forest
+settle
+count 0 Forest 1
+tapped Forest
+size hand 0 0
+pt Choco, Seeker of Paradise 4/5
+
+=== Choco, Seeker of Paradise: the card put into the hand is no longer among those for the battlefield or the graveyard
+players 2
+bf 0 Choco, Seeker of Paradise; Birds of Paradise
+lib 0 Forest; Shock; Swamp
+do
+until Att
+attack Choco, Seeker of Paradise>1; Birds of Paradise>1
+settle
+cards Forest
+settle
+size lib 0 1
+zone hand 0 Forest
+zone gy 0 Shock
+pt Choco, Seeker of Paradise 3/5
+
+=== Dwarven Sea Clan: an attacker of a player with an Island takes two at end of combat
+players 2
+bf 0 Dwarven Sea Clan
+bf 1 Island; Grizzly Bears
+do
+until 2.Att
+attack Grizzly Bears>0
+pass
+act Dwarven Sea Clan > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+until 2.Main2
+count 1 Grizzly Bears 0
+
+=== Dwarven Sea Clan: without an Island there is no target
+players 2
+bf 0 Dwarven Sea Clan
+bf 1 Forest; Grizzly Bears
+do
+until 2.Att
+attack Grizzly Bears>0
+pass
+refuse act Dwarven Sea Clan > Grizzly Bears
+
+=== Dwarven Sea Clan: an opponent's blocker is a target where that player has an Island
+players 2
+bf 0 Dwarven Sea Clan; Hill Giant
+bf 1 Island; Colossal Dreadmaw
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Colossal Dreadmaw>Hill Giant
+act Dwarven Sea Clan > Colossal Dreadmaw
+settle
+until Main2
+
+=== Cauldron's Gift: three black mana mill four, and a creature card just milled comes back with a counter
+players 2
+bf 0 Swamp*5
+hand 0 Cauldron's Gift
+lib 0 Shock; Grizzly Bears; Opt; Divination; Hill Giant
+do
+cast Cauldron's Gift
+settle
+y
+settle
+size lib 0 1
+pt Grizzly Bears 3/3
+size gy 0 4
+
+=== Cauldron's Gift: two black mana mill nothing
+players 2
+bf 0 Swamp*2; Plains*3
+hand 0 Cauldron's Gift
+lib 0 Shock; Hill Giant; Opt; Divination
+gy 0 Grizzly Bears
+do
+cast Cauldron's Gift
+settle
+y
+settle
+size lib 0 4
+pt Grizzly Bears 3/3
+
+=== Cauldron's Gift: no creature card, nothing comes back
+players 2
+bf 0 Swamp*5
+hand 0 Cauldron's Gift
+lib 0 Shock; Opt; Divination; Island
+do
+cast Cauldron's Gift
+settle
+size lib 0 0
+size gy 0 5
+
+=== Shadow Kin: it becomes a copy of a creature card an opponent milled and keeps its ability
+players 2
+bf 0 Shadow Kin
+lib 0 Shock; Opt; Divination; Island; Island
+lib 1 Shock; Hill Giant; Opt; Island; Island
+do
+until 3.Upkeep
+settle
+cards Hill Giant
+settle
+count 0 Shadow Kin 0
+pt Hill Giant 3/3
+zone exile Hill Giant
+until 5.Upkeep
+settle
+size gy 0 4
+
+=== Shadow Kin: no creature card milled, nothing changes
+players 2
+bf 0 Shadow Kin
+lib 0 Shock; Opt; Divination; Island; Island; Island
+lib 1 Shock; Opt; Divination; Island; Island; Island
+do
+until 3.Upkeep
+settle
+size gy 0 3
+size gy 1 3
+count 0 Shadow Kin 1
+
+=== Underdark Rift: the creature lies beneath as many cards as the die shows
+players 2
+bf 0 Island*5; Underdark Rift
+bf 1 Grizzly Bears
+lib 1 Shock; Shock; Shock; Shock; Shock; Shock; Shock; Shock; Shock; Shock; Shock; Shock
+do
+act Underdark Rift > Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+size lib 1 13
+zone exile Underdark Rift
+
+=== Underdark Rift: with fewer cards than the die shows it is the last one
+players 2
+bf 0 Island*5; Underdark Rift
+bf 1 Grizzly Bears
+lib 1 -
+do
+act Underdark Rift > Grizzly Bears
+settle
+size lib 1 1
+top 0 1 -
+
+=== Mystic Barrier: the direction chosen last holds, for every player
+players 3
+bf 0 Plains*5; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Mystic Barrier
+do
+cast Mystic Barrier
+settle
+opt 0
+settle
+until Att
+refuse attack Grizzly Bears>2
+attack Grizzly Bears>1
+until 2.Att
+refuse attack Hill Giant>0
+attack Hill Giant>2
+until 4.Upkeep
+settle
+opt 1
+settle
+until 4.Att
+refuse attack Grizzly Bears>1
+attack Grizzly Bears>2
+
+=== Mystic Barrier: with two players either direction is the one opponent
+players 2
+bf 0 Plains*5; Grizzly Bears
+hand 0 Mystic Barrier
+do
+cast Mystic Barrier
+settle
+opt 1
+settle
+until Att
+attack Grizzly Bears>1
+
+=== Anoint with Affliction: mana value 3 or less is exiled, more is not
+players 2
+bf 0 Swamp*4
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Anoint with Affliction*2
+do
+cast Anoint with Affliction > Grizzly Bears
+settle
+zone exile Grizzly Bears
+cast Anoint with Affliction > Hill Giant
+settle
+count 1 Hill Giant 1
+
+=== Anoint with Affliction: the poison of its controller counts, whatever the mana value
+players 2
+poison 1 3
+bf 0 Swamp*2
+bf 1 Hill Giant
+hand 0 Anoint with Affliction
+do
+cast Anoint with Affliction > Hill Giant
+settle
+zone exile Hill Giant
+
+=== Anoint with Affliction: the poison of the caster does not count
+players 2
+poison 0 3
+bf 0 Swamp*2
+bf 1 Hill Giant
+hand 0 Anoint with Affliction
+do
+cast Anoint with Affliction > Hill Giant
+settle
+count 1 Hill Giant 1
+

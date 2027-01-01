@@ -42,6 +42,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .filter(|player| cx.state().is_alive(*player))
         .collect();
     let (mut candidates, mut own) = candidates_of(cx, from, &choosers)?;
+    super::clw_still_there::keep(cx, (from, bind), &mut candidates, &mut own)?;
     super::ce7_hosts::keep(cx, bind, &mut candidates, &mut own);
     super::clj2_sources::keep(cx, from, &mut candidates, &mut own)?;
     let total = candidates.len();

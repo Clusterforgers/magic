@@ -65,6 +65,9 @@ const SIGN_PX = 18
 // is, with their gap. A turned face gives it its whole edge.
 const HEAD_HEIGHT = 0.34
 const HEAD_LEAST_PX = 50
+// The height of a by-hand or read mark of the head column, and the width of a read mark as low as the other signs.
+const HEAD_MARK_PX = 24
+const READ_SIGN_PX = 20
 // The head column takes 70 % of the face's width; the "By hand" mark with its word is 70 px wide, so a narrower head shows the icon.
 const HEAD_SHARE = 0.7
 const BY_HAND_WORD_PX = 70
@@ -169,9 +172,18 @@ export function Overlay({
   const headUp = turned && badge !== null && width * FACE_SHARE - statWidth(badge.text) < SIGN_PX
   // The head's signs share that one line with the foot stack.
   const states = head.length + (sick ? 1 : 0) + (manual.length > 0 ? 1 : 0)
-  // Who checked its rules is the first to go where that line is full.
+  const height = turned ? (width * 5) / 7 : (width * 7) / 5
+  const headHeight = turned ? height * FACE_SHARE : Math.max(height * HEAD_HEIGHT, HEAD_LEAST_PX)
+  const headTall =
+    (head.length + (sick ? 1 : 0) + granted.length + (note?.label === undefined ? 0 : 1)) * MARK_ROW_PX +
+    (manual.length > 0 ? HEAD_MARK_PX + MARK_GAP_PX : 0)
+  // Who checked its rules is the first to go where that line, or the column, is full.
+  const unread = readWord(object) !== null
   const checked =
-    readWord(object) !== null && !(headUp && (states + 1) * SIGN_PX - MARK_GAP_PX > width * FACE_SHARE)
+    unread &&
+    (headUp
+      ? (states + 1) * SIGN_PX - MARK_GAP_PX <= width * FACE_SHARE
+      : headTall + HEAD_MARK_PX <= headHeight)
   const headSigns = states + (checked ? 1 : 0)
   const markRoom = above || turned ? width * FACE_SHARE - (headUp ? headSigns * SIGN_PX : 0) : footWidth
   // A word of the head column stops at the stat box, which shares the foot of a card on its side.
@@ -182,7 +194,6 @@ export function Overlay({
   // The word of what is new shares the one line of a low face with the signs beside it.
   const newsRoom = headUp ? width * FACE_SHARE - (headSigns - 1) * SIGN_PX : headRoom
   const wordFits = (word: string): boolean => !small && markPx(word, font) + ICON_PX <= markRoom
-  const height = turned ? (width * 5) / 7 : (width * 7) / 5
   const rows = footRows(height)
   const hand: MarkBox[] = [
     ...(revealed
@@ -242,13 +253,20 @@ export function Overlay({
     turned && badge !== null
       ? Math.floor((height * FACE_SHARE - STAT_BOX_PX) / MARK_ROW_PX) - footLines
       : Math.max(2, Math.floor((height * STATE_HEIGHT) / MARK_ROW_PX) - footLines)
+  // Beside a full column the top edge is free, unless the foot stack of a card on its side stands there.
+  const columnPx = Math.max(
+    manual.length > 0 ? HEAD_MARK_PX : SIGN_PX - MARK_GAP_PX,
+    ...head.map((chip) => markPx(chip.label, font)).filter((px) => px <= headRoom),
+  )
+  const besidePx = width * (turned ? 0.025 : 0.03) + columnPx + MARK_GAP_PX
+  const beside =
+    unread &&
+    !checked &&
+    !headUp &&
+    !(turned && (hasFoot || doings.length > 0)) &&
+    besidePx + READ_SIGN_PX <= width
   const hasHead =
-    head.length > 0 ||
-    granted.length > 0 ||
-    sick ||
-    manual.length > 0 ||
-    object.read === true ||
-    note?.label !== undefined
+    head.length > 0 || granted.length > 0 || sick || manual.length > 0 || checked || note?.label !== undefined
   return (
     <span data-slot="card-overlay" className="pointer-events-none absolute inset-0">
       {sick ? (
@@ -388,11 +406,7 @@ export function Overlay({
         <span
           data-slot="card-marks-head"
           style={{
-            maxHeight: headUp
-              ? MARK_ROW_PX - MARK_GAP_PX
-              : turned
-                ? height * FACE_SHARE
-                : Math.max(height * HEAD_HEIGHT, HEAD_LEAST_PX),
+            maxHeight: headUp ? MARK_ROW_PX - MARK_GAP_PX : headHeight,
           }}
           className={cn(
             'absolute flex gap-0.5 overflow-hidden',
@@ -460,6 +474,11 @@ export function Overlay({
               <span className="truncate">{note.label}</span>
             </span>
           )}
+        </span>
+      ) : null}
+      {beside ? (
+        <span className={cn('absolute flex', turned ? 'top-[3%]' : 'top-[1.5%]')} style={{ right: besidePx }}>
+          <ReadMark object={object} spot="chip" compact text={text} />
         </span>
       ) : null}
       {badge === null ? null : (

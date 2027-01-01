@@ -9,6 +9,7 @@ import { defineConfig } from 'vitest/config'
 import { chunkGroups } from './vite.chunks.ts'
 import { ownIcons } from './vite.icons.ts'
 import { lastChild } from './vite.lastChild.ts'
+import { drawnWithoutServer } from './vite.pictures.ts'
 import { preloadPages } from './vite.preload.ts'
 import { scaled } from './src/test-utils/loadFactor.ts'
 
@@ -75,6 +76,7 @@ export default defineConfig({
   // opens a socket whose Origin equals the Host it was asked for. `preview` reuses these rules.
   server: {
     proxy: {
+      '/api/images': { target: gameServer, changeOrigin: false, configure: drawnWithoutServer },
       '/api': { target: gameServer, changeOrigin: false },
       '/ws': { target: gameServer, changeOrigin: false, ws: true },
       '/dev-table': { target: dealDoor },

@@ -9,8 +9,11 @@
 //! for its team: teammates are its own side in every evaluation. [`Deep`] is a determinized Monte Carlo search over a
 //! seat's candidate answers that a level's settings may add.
 
+mod again;
 pub mod aim;
 mod aside;
+mod bound;
+mod charge;
 pub mod choices;
 pub mod clash;
 pub mod clock;
@@ -28,7 +31,9 @@ mod leavings;
 pub mod naming;
 pub mod needs;
 mod openings;
+mod peril;
 pub mod priority;
+mod purse;
 pub mod questions;
 mod race;
 pub mod reading;
@@ -47,6 +52,7 @@ pub mod together;
 pub mod tried;
 mod truce;
 mod untold;
+pub mod volley;
 pub mod walkers;
 pub mod wanted;
 pub mod windows;
@@ -749,7 +755,8 @@ impl HeuristicBot {
                 Answer::Priority(play)
             }
             DecisionKind::DeclareAttackers(options) if pending => {
-                Answer::DeclareAttackers(combat::plan_attack(&mut search, engine, options))
+                let attack = combat::plan_attack(&mut search, engine, options);
+                charge::declared(&search, engine, options, &attack)
             }
             DecisionKind::DeclareBlockers(options) if pending => {
                 Answer::DeclareBlockers(combat::plan_blocks(&mut search, engine, options))
@@ -759,7 +766,8 @@ impl HeuristicBot {
                 options,
             )),
             DecisionKind::PayMana(options) if options.auto_available => {
-                Answer::PayMana(PayChoice::Auto)
+                let seen = Seen::new(engine.state(), self.seat);
+                Answer::PayMana(purse::payment(engine, &seen, options))
             }
             // Only a mana ability that does more than add mana (Vexing Puzzlebox) pays the rest: it is activated first.
             DecisionKind::PayMana(options) if !options.announced.is_empty() => {
@@ -815,6 +823,9 @@ impl HeuristicBot {
         most: usize,
     ) -> Answer {
         let seen = Seen::new(engine.state(), search.seat());
+        if let Some(target) = volley::aimed(&seen, options) {
+            return targets::target_answer(options, vec![target]);
+        }
         let mut sets = targets::target_sets(&seen, options);
         if !sets.is_empty() {
             let fallback = sets[0].clone();

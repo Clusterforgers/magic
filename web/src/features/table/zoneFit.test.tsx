@@ -327,4 +327,35 @@ describe('the edge fade', () => {
     })
     expect(zone).toHaveAttribute('data-fade', 'top')
   })
+
+  it.each([
+    ['a zone that did not fade', 90, 'none'],
+    ['a zone that faded while it was fuller', 400, 'bottom'],
+  ])('waits for a card that slides past the edge: %s', async (_, before, meanwhile) => {
+    room.width = 300
+    room.height = 90
+    room.scroll = before
+    renderTable({ seats: 2 })
+    const zone = document.querySelector<HTMLElement>(
+      '[data-battlefield-seat="1"] [data-slot="battlefield-zone"]',
+    )!
+    // The slide lengthens the zone, and nothing but its end says that it is short again.
+    let arrive = (): void => undefined
+    const slide = { playState: 'running', effect: { getComputedTiming: () => ({ endTime: 220 }) } }
+    const finished = new Promise<void>((done) => (arrive = done))
+    const endless = { playState: 'running', effect: { getComputedTiming: () => ({ endTime: Infinity }) } }
+    zone.getAnimations = () => [{ ...slide, finished }, endless] as unknown as Animation[]
+    room.scroll = 105
+    act(() => {
+      zone.dispatchEvent(new Event('scroll'))
+    })
+    expect(zone).toHaveAttribute('data-fade', meanwhile)
+    room.scroll = 90
+    zone.getAnimations = () => [endless] as unknown as Animation[]
+    await act(async () => {
+      arrive()
+      await finished
+    })
+    expect(zone).toHaveAttribute('data-fade', 'none')
+  })
 })

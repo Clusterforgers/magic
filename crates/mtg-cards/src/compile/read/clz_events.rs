@@ -638,6 +638,7 @@ impl Script<'_> {
             }
         }
         let Some(compare) = asked.get("Compare") else {
+            found.extend(self.casts_what_is(when, asked, &on));
             return found;
         };
         let (left, op, right) = (&compare["left"], &compare["op"], &compare["right"]);

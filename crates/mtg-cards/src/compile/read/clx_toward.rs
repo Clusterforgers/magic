@@ -155,6 +155,8 @@ pub(super) struct Swap {
     pub(super) group: Option<Vec<Value>>,
     /// Whether the amount is said by "for each" and the number is its factor.
     pub(super) each: bool,
+    /// Which of the steps hold the amounts or the group.
+    counted: Vec<bool>,
 }
 
 impl Swap {
@@ -175,6 +177,12 @@ impl Swap {
             let mut value = std::mem::take(&mut swap.data);
             swap.change(&mut value, "", amounts, group);
             sized_as_printed(&mut value);
+            swap.counted = match (data, &value) {
+                (Value::Array(was), Value::Array(now)) => {
+                    was.iter().zip(now).map(|(was, now)| was != now).collect()
+                }
+                _ => Vec::new(),
+            };
             swap.data = value;
             let fits = (!amounts || !swap.amounts.is_empty())
                 && group == swap.group.is_some()
@@ -640,7 +648,8 @@ impl Script<'_> {
                 continue;
             };
             let mut start = vec![place.clone()];
-            if swap.each {
+            // "For each ..., do A and B" counts every step, "do A and B for each ..." the last one at least.
+            if swap.each && swap.counted.iter().all(|counts| *counts) {
                 start = self
                     .for_each(&swap.amounts, place)
                     .iter()
@@ -651,8 +660,10 @@ impl Script<'_> {
             for (at, from) in start.iter().enumerate() {
                 for on in self.step_plain(steps, from, &swap) {
                     if swap.each && at + 1 == start.len() {
-                        found.extend(self.for_each(&swap.amounts, &on));
-                    } else {
+                        if swap.counted.last() != Some(&false) {
+                            found.extend(self.for_each(&swap.amounts, &on));
+                        }
+                    } else if !swap.each || !self.step_follows(&on) {
                         found.push(on);
                     }
                 }
@@ -660,6 +671,11 @@ impl Script<'_> {
         }
         Self::few(&mut found);
         found
+    }
+
+    /// Whether the sentence goes on with another step: "for each ..., add {G} and you gain 1 life" counts that step too.
+    fn step_follows(&self, place: &Place) -> bool {
+        self.lit(place, "and").is_some() || self.lit(place, ", then").is_some()
     }
 
     /// "For each creature you control": what the one amount counts, by one or by its factor.

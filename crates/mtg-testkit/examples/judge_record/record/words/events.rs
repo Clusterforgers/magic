@@ -947,6 +947,12 @@ impl Scribe {
     /// The words of piles, sectors, stickers, attractions, contraptions and colors chosen.
     fn odd_words(&self, event: &Event) -> Option<String> {
         Some(match event {
+            Event::PilesReopened { player, stand } => {
+                format!(
+                    "{} goes back to an earlier pile, {stand} stand",
+                    seat(*player)
+                )
+            }
             Event::R509PilesAssigned { player, piles } => {
                 let piles: Vec<String> = piles
                     .iter()

@@ -610,6 +610,7 @@ mod tests {
                 player,
                 object: ours,
                 face: None,
+                through: None,
             },
             Event::ResolutionEnded {
                 object: stack,

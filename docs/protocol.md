@@ -213,6 +213,7 @@ What a player reads before choosing: what X can still be, what each choice costs
 - A cost's picks are asked before targets (an X counted from targets after), so `TargetOptions.paid` and `CardsOptions.targeted` can mark what the other took. Both only inform.
 - `Answer::Undo` backs out at any question with `can_cancel` (`DecisionKind::can_undo`); `ChooseOption` and `ChooseCards` of a cost have only it. Elsewhere it is refused (`NotOffered`).
 - `Answer::Back(n)` goes back to a step of the announcement: its first `n` answers stand and the next question comes as a new `Decision`, with nothing else sent to anyone ([engine.md](engine.md), Announcement).
+- The same answer goes back to an earlier pile of a player who separates cards into piles; `AskingView.steps` has the piles made.
 - `Decision.asking.steps` lists what the seat answered so far, in order, as `AnnouncedStep {back?, chose}` (`StepChoice`). A press on a step sends its `back`; a step without one has no way back. An answer another seat gave is no step.
 - `PayOptions.can_cancel` allows `PayChoice::Cancel`; `PayChoice::Complete(Payment)` sends a partial payment for the engine to finish; a rejected answer leaves the decision pending.
 - `PayOptions.proposal` is the payment the game would make (`mana::propose`, present while `auto_available`), laid out from the start to confirm or change. `PayOptions.ability` names the ability paid for.
@@ -242,6 +243,7 @@ The settings of `AutoChoices`; when the server applies each is in [server.md](se
 
 - `skip_triggers` passes at once with any triggered ability on top of the stack.
 - `show_payment` asks also a payment that can be made in one way only, which is made at once otherwise.
+- `skip_idle` ("Skip stops with nothing new to do") asks at a lasting stop only a seat that can act, and passes for the seat's own second main phase while nothing happened since its first and nobody had an attack to choose; a one-turn stop asks as ever ([server.md](server.md), Windows).
 - `auto_pay` answers `PayMana` with `Auto` whenever plain mana pays; otherwise `PayOptions.asked` (`AskedWhy`) says what more it needs (`NoPayment` when none). `auto_pay_all` pays those too unless it would take the last life.
 - `stack_stops` (`StackStops`, default `All`) picks the top objects the seat is asked at: `All`; `Answerable` (its own only while something it could do may be a response to a spell or ability on the stack, and every other); `Opponents`; or `Aimed` (an opponent's that targets the seat, a teammate or what they control or own). `Opponents` and `Aimed` read controller and targets only and pass at once; `Answerable` reads what the seat could do and passes after the dwell.
 

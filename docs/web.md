@@ -387,6 +387,7 @@ The table moves only when a change needs a new layout, and then in one step.
 - Nothing to do: the newest `NothingToDo` of the turn shows in the steps it speaks for until the viewer answers, beside a prompt as a short status line.
 - A play taken back: the viewer's newest `AnnouncementRewound` shows "<card> could not be played. <detail>" (`prompt/rewound.ts`) until the next answer; other seats read only that a play was not finished.
 - Steps of an announcement (`StepChips`, `stepText.ts`; [ui-design.md](ui-design.md), The line of steps): a chip for each of `AskingView.steps` over every question; a press answers `Back` with the step's `back`; a step without `back` is no button. A mode the question says again is "Choose another mode", or no chip without a way back. The last pick of an exact or full number answers while the announcement can be cancelled (`answersWhenFull`).
+- The piles made so far are chips of the same line ("First: 3 cards").
 - Presses that carry over (`carryOver.ts`): a payment's Confirm takes no press, and no Enter reaches another answer, for 300 ms after the seat's last answer and until it has stood for 150 ms; then every press counts, and the pass buttons wait as long after a payment (`justPaid`). A box at a card ignores the second press of a double click. A card that comes under a mouse at rest shows its preview only once the mouse moves (`pointerRest.ts`).
 - What cannot be chosen now (`OptionOptions.barred`, `CostsOptions.barred`, `ModeOptions.barred`) stands at its place among the others with why under it (`BarredLine`): no press, key or focus, and the list has it as its description for a screen reader. The number keys count what can be chosen. A barred target (`TargetOptions.barred`, `barredTargets.ts`) is dimmed on the table with what is missing at its foot and when pressed, and the sentence names it.
 - A card with one play and something it cannot use now (a cast short of mana beside its cycling) opens the chooser with both (`blockedPlays`); a press on a card that can do nothing says why for each way (`barredLine`).
@@ -538,7 +539,7 @@ The Priority prompt's controls (`prompt/PassControls.tsx`, in the controls dock)
 - The step ladder is the stop ladder (`turn/StepLadder`, `StopMark`, `play/stops.ts`): each step that gives priority is a button (`data-slot="stop"`, `aria-pressed`, `data-keep`); untap and cleanup take none; one tab stop. A press sets a one-turn stop or clears one; Shift or Keep sets a lasting stop (`pressRequest`).
 - `StopControlsProvider` holds the Keep toggle, the side ("Mine" or "Theirs", `StopSideSwitch`) and `press`. The ladder sits in the top bar from 1024 px (`TablePlan.ladderInBar`), else in the Stops panel.
 - `StopsDock` is the dock's Stops button: its panel (`StopsBar`) holds the ladder where the bar has none, Full Control (`FullControlToggle`), the auto-pass switches and the stack stops; the button names what is held (`paceMarks`: "Stops, 2 set, passing until my turn").
-- The Full Control menu (`FlowMenu.tsx`) ends with the pace settings: "End my turn by hand", the auto choices (`session.setAutoChoices`, saved with the account), the abilities always yielded to, each with a way to take it back, and the default stops. "Always pay for me" is answered on the server, so it never shows a prompt.
+- The Full Control menu (`FlowMenu.tsx`) ends with the pace settings: "End my turn by hand", the auto choices (`session.setAutoChoices`, saved with the account), the abilities always yielded to, each with a way to take it back, and the default stops. "Always pay for me" is answered on the server, so it never shows a prompt. "Skip stops with nothing new to do" (`skip_idle`, off at first; [server.md](server.md), Idle stops) passes a quiet second main phase; the feed then names the reason beside the skipped step.
 
 ### Response clock
 
@@ -694,7 +695,7 @@ Every `/dev/*` route exists only with `import.meta.env.DEV`; `devBuild.test.ts` 
 
 What `/dev/table` takes (`devSearch.ts`):
 
-- Seats, board, mode, step, stops, a prompt (`DEV_PROMPTS`) and boards of a size (`permanents`, 8 to 60 a seat; `bare=1` empties every board); real pictures (`cards=real`).
+- Seats, board, mode, step, stops, a prompt (`DEV_PROMPTS`) and boards of a size (`permanents`, 8 to 60 a seat; `bare=1` empties every board); real pictures (`cards=real`: the printed names of `table/dev/cardIds.json` by their oracle ids, and with no server running the development server draws a picture for each, `vite.pictures.ts`).
 - An effect (`fx`, and an Effects button in the top bar's tool slot `bar-tools`, in its flow so it covers no control) and scenes (`dev/*Scene.ts`), such as `doing=1`, which puts what resolved abilities leave behind on real cards, and `holds=1`, one permanent for each thing a card can hold or stand for.
 - Two teams (`teams=2v2 | 2hg`) and a boss fight (`boss` minions, rules from `dev/bossContent.ts`, the boss's side attacking every hero: `withBossAttack`; `spirit=1` makes the viewer a Spirit with no permanents or hand).
 - The result page (`result=won | lost | draw | team`, `dev/endScene.ts`) and the layout script (`script=layout`, [Holding still](#holding-still)).

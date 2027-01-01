@@ -4,7 +4,8 @@
 //! each kind of table between Normal bots and writes one line for every question the table asks (`docs/ui-measure.md`,
 //! Interruptions). With `STOPS_ALL=1` every seat is in Full Control, and `one_way` and `waits` mark what the table would answer
 //! for it. `STOPS_ANSWERABLE=1` gives every seat the `Answerable` stack stops; `responds` marks, with either, whether
-//! they would ask there.
+//! they would ask there. Every seat holds the stops of a new account; `STOPS_SKIP_IDLE=1` gives every seat "Skip stops with
+//! nothing new to do", and `skips` marks, with either, the stops it takes away.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -19,7 +20,7 @@ use mtg_engine::decision::{PayChoice, PriorityAction};
 use mtg_engine::format::Commander;
 use mtg_engine::setup::GameSetup;
 use mtg_engine::{Answer, Decision, DecisionKind, Engine, GameState, draw_answers, own_answers};
-use mtg_protocol::{AutoChoices, FullControlMode, StackStops, StateView};
+use mtg_protocol::{AutoChoices, FullControlMode, StackStops, StateView, Stop};
 use mtg_testkit::RandomBot;
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::{Level, brain};
@@ -29,9 +30,10 @@ use rstest::rstest;
 use serde_json::{Value, json};
 
 use super::{Halt, Running};
+use crate::idle_stops;
 use crate::pace::Pace;
 use crate::stops::{self, Stops};
-use crate::windows::Window;
+use crate::windows::{self, Verdict, Window};
 use crate::yields::Yields;
 
 /// The most turns a game is played for.
@@ -344,8 +346,43 @@ fn name(state: &GameState, id: mtg_core::ids::ObjectId) -> String {
         .unwrap_or_default()
 }
 
+/// Whether the table would ask the seat of `decision` with the stops of a new account, out of Full Control, and would not
+/// with "Skip stops with nothing new to do" on.
+fn skipped(engine: &Engine, decision: &Decision, stops: &Stops) -> bool {
+    let seat = decision.player;
+    let asks = |skip_idle| {
+        let mut stops = stops.clone();
+        stops.set_full_control(seat, FullControlMode::Off);
+        stops.set_auto_choices(
+            seat,
+            AutoChoices {
+                skip_idle,
+                ..AutoChoices::default()
+            },
+        );
+        let mut yields = Yields::new(engine.state().players().len());
+        windows::verdict(decision, &stops, &mut yields, engine.state()) == Verdict::Ask
+    };
+    asks(false) && !asks(true)
+}
+
+/// Whether a lasting stop of `seat` asks it where the game stands.
+fn pinned(state: &GameState, stops: &Stops, seat: PlayerId) -> bool {
+    let window = Window::at(state, seat);
+    stops.lasting(seat, window.side(), window.step) == Some(true)
+}
+
+/// Gives `seat` the stops of a new account.
+fn pin(stops: &mut Stops, seat: PlayerId) {
+    let pinned: Vec<Stop> =
+        serde_json::from_value(mtg_db::default_stops()).expect("the stops of a new account read");
+    for stop in pinned {
+        stops.set(seat, stop).expect("a player gets priority there");
+    }
+}
+
 /// What is asked and what was answered, as one line.
-fn line(engine: &Engine, decision: &Decision, answer: &Answer) -> Value {
+fn line(engine: &Engine, decision: &Decision, answer: &Answer, stops: &Stops) -> Value {
     let state = engine.state();
     let turn = state.turn();
     let seat = decision.player;
@@ -372,6 +409,9 @@ fn line(engine: &Engine, decision: &Decision, answer: &Answer) -> Value {
         line["waits"] = json!(
             Window::at(state, seat).others_do() && draw_answers::only_waits(state, seat, options)
         );
+        line["pinned"] = json!(pinned(state, stops, seat));
+        line["quiet"] = json!(stops.quiet());
+        line["skips"] = json!(skipped(engine, decision, stops));
         line["responds"] = json!(own_answers::may_respond(state, seat, options));
         let names = |ids: &[mtg_core::ids::ObjectId]| {
             ids.iter().map(|id| name(state, *id)).collect::<Vec<_>>()
@@ -447,7 +487,13 @@ fn line(engine: &Engine, decision: &Decision, answer: &Answer) -> Value {
 
 /// Plays the table of `kind` and `seed` between Normal bots, the table passing as it does for people who set nothing,
 /// for `turns` turns, and tells every question it asks.
-fn play(kind: &str, seed: u64, turns: u32, mode: FullControlMode, level: StackStops) -> Vec<Value> {
+fn play(
+    kind: &str,
+    seed: u64,
+    turns: u32,
+    mode: FullControlMode,
+    choices: AutoChoices,
+) -> Vec<Value> {
     let pace = Pace {
         auto_pass: true,
         ..Pace::MANUAL
@@ -456,12 +502,9 @@ fn play(kind: &str, seed: u64, turns: u32, mode: FullControlMode, level: StackSt
     let seats = setup.players.len();
     let mut running = Running::new(Engine::new(setup).expect("the table starts"), pace);
     let (mut stops, mut yields) = (Stops::with_mode(seats, mode), Yields::new(seats));
-    let choices = AutoChoices {
-        stack_stops: level,
-        ..AutoChoices::default()
-    };
     for seat in 0..seats {
         stops.set_auto_choices(PlayerId::from_index(seat), choices);
+        pin(&mut stops, PlayerId::from_index(seat));
     }
     let mut brains: Vec<_> = (0..seats)
         .map(|seat| {
@@ -486,7 +529,7 @@ fn play(kind: &str, seed: u64, turns: u32, mode: FullControlMode, level: StackSt
             break;
         }
         let answer = brains[decision.player.index()].choose(&decision, Some(&running.engine));
-        let mut one = line(&running.engine, &decision, &answer);
+        let mut one = line(&running.engine, &decision, &answer, &stops);
         one["game"] = json!(format!("{kind}-{seed}"));
         told.push(one);
         // The stops follow an answer as they do at a table (`GameActor::publish_with`).
@@ -496,7 +539,11 @@ fn play(kind: &str, seed: u64, turns: u32, mode: FullControlMode, level: StackSt
         let Ok(events) = apply_answer(&mut running.engine, &decision, answer) else {
             break;
         };
-        stops.left(at, &events);
+        stops.left(
+            at,
+            idle_stops::asked_to_attack(Some(&decision)).is_some(),
+            &events,
+        );
         stops.resolved(&on_stack, &events);
         if passed {
             stops.passed(decision.player);
@@ -509,7 +556,12 @@ fn play(kind: &str, seed: u64, turns: u32, mode: FullControlMode, level: StackSt
 fn a_stop_is_a_moment_to_act_and_a_payment_a_choice(
     #[values("commander", "duel", "giant", "boss")] kind: &str,
 ) {
-    let told = play(kind, 3, 6, FullControlMode::Off, StackStops::All);
+    // A lasting stop asks a seat that cannot act too, unless the seat wants none of those.
+    let choices = AutoChoices {
+        skip_idle: true,
+        ..AutoChoices::default()
+    };
+    let told = play(kind, 3, 6, FullControlMode::Off, choices);
     let stops: Vec<_> = told
         .iter()
         .filter(|one| one["kind"] == "priority")
@@ -528,7 +580,7 @@ fn what_the_table_answers_for_a_seat_was_no_choice(
     #[values("commander", "built", "duel", "giant", "boss")] kind: &str,
     #[values(5, 6)] seed: u64,
 ) {
-    let told = play(kind, seed, 8, FullControlMode::Held, StackStops::All);
+    let told = play(kind, seed, 8, FullControlMode::Held, AutoChoices::default());
     let paid = told.iter().filter(|one| one["one_way"] == true);
     let mut payments = 0;
     for one in paid {
@@ -557,9 +609,13 @@ fn count() {
         Some(_) => FullControlMode::Held,
         None => FullControlMode::Off,
     };
-    let level = match std::env::var_os("STOPS_ANSWERABLE") {
-        Some(_) => StackStops::Answerable,
-        None => StackStops::All,
+    let choices = AutoChoices {
+        stack_stops: match std::env::var_os("STOPS_ANSWERABLE") {
+            Some(_) => StackStops::Answerable,
+            None => StackStops::All,
+        },
+        skip_idle: std::env::var_os("STOPS_SKIP_IDLE").is_some(),
+        ..AutoChoices::default()
     };
     let from: u64 =
         std::env::var("STOPS_FROM").map_or(1, |text| text.parse().expect("the first seed"));
@@ -577,7 +633,7 @@ fn count() {
                     while let Some((kind, seed)) =
                         tables.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
                     {
-                        let lines = play(kind, *seed, TURNS, mode, level);
+                        let lines = play(kind, *seed, TURNS, mode, choices);
                         let mut told = told.lock().expect("no writer failed");
                         for line in lines {
                             let _ = writeln!(told, "{line}");

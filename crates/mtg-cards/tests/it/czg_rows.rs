@@ -1,5 +1,6 @@
 //! Goal: no row of the table of small wordings holds a whole printed sentence of one corpus card, with holes or without:
-//! such a row says what one card says and proves nothing about it.
+//! such a row says what one card says and proves nothing about it. The rows whose words stand on one card alone as a part
+//! of a sentence are those of a list that only shrinks.
 #![allow(clippy::unwrap_used)]
 
 use std::collections::{BTreeSet, HashMap};
@@ -10,6 +11,8 @@ use crate::common::printed;
 
 /// The table of small wordings.
 const TABLE: &str = include_str!("../../src/compile/read/czc_words.txt");
+/// The rows whose words one card alone prints: the card and the row's first wording, sorted.
+const ALONE: &str = include_str!("../fixtures/one_card_rows.txt");
 /// The most characters a hole takes in a printed line.
 const HOLE: usize = 160;
 /// Fewer letters than this between two holes find no card.
@@ -210,8 +213,21 @@ fn rows(table: &str) -> Vec<(usize, Vec<String>)> {
     rows
 }
 
-/// The rows of which one card alone holds the words, and holds them as a whole sentence: the row's line and the card.
-fn of_one_card(table: &str, cards: &[(String, Vec<String>)]) -> Vec<(usize, String)> {
+/// A row of which one card alone holds the words.
+#[derive(Debug)]
+struct Alone {
+    /// The row's line in the table.
+    at: usize,
+    /// The card.
+    card: String,
+    /// The row's first wording.
+    way: String,
+    /// Whether the words are a whole sentence of the card.
+    whole: bool,
+}
+
+/// The rows of which one card alone holds the words.
+fn of_one_card(table: &str, cards: &[(String, Vec<String>)]) -> Vec<Alone> {
     let mut known: HashMap<&str, BTreeSet<&str>> = HashMap::new();
     for (name, lines) in cards {
         for line in lines {
@@ -246,8 +262,13 @@ fn of_one_card(table: &str, cards: &[(String, Vec<String>)]) -> Vec<(usize, Stri
                     }
                 }
             }
-            if let Some(name) = held.first().filter(|_| whole && held.len() == 1) {
-                found.push((*at, (*name).to_owned()));
+            if let (Some(name), 1) = (held.first(), held.len()) {
+                found.push(Alone {
+                    at: *at,
+                    card: (*name).to_owned(),
+                    way: ways.first().cloned().unwrap_or_default(),
+                    whole,
+                });
             }
         }
         found
@@ -269,8 +290,37 @@ fn worded_way(way: &str) -> String {
     way.replace(" 's", "'s").replace("'s", " 's")
 }
 
+/// What keeps the rows that stand on one card from being exactly the listed ones: a new one, a listed one that is gone or
+/// stands on a second card, a list out of order.
+fn alone_problems(found: &BTreeSet<String>, list: &str) -> Vec<String> {
+    let listed: BTreeSet<String> = list.lines().map(str::to_owned).collect();
+    let new = (found.difference(&listed))
+        .map(|row| format!("{row}: a new row on one card's words; find a second card or drop it"));
+    let gone = (listed.difference(found))
+        .map(|row| format!("{row}: stands on one card no more; take it off one_card_rows.txt"));
+    let order = (!list.lines().is_sorted_by(|one, next| one < next))
+        .then(|| "one_card_rows.txt is not sorted without duplicates".to_owned());
+    new.chain(gone).chain(order).collect()
+}
+
+#[rstest]
+#[case::as_listed(&["Opt: one", "Opt: two"], "Opt: one\nOpt: two\n", 0)]
+#[case::a_new_row(&["Opt: one", "Opt: two"], "Opt: one\n", 1)]
+#[case::a_row_gone(&["Opt: one"], "Opt: one\nOpt: two\n", 1)]
+#[case::one_for_another(&["Opt: one"], "Opt: two\n", 2)]
+#[case::out_of_order(&["Opt: one", "Opt: two"], "Opt: two\nOpt: one\n", 1)]
+fn a_row_joins_the_list_by_no_change(
+    #[case] found: &[&str],
+    #[case] list: &str,
+    #[case] problems: usize,
+) {
+    let found = found.iter().map(|row| (*row).to_owned()).collect();
+    let told = alone_problems(&found, list);
+    assert_eq!(told.len(), problems, "{told:?}");
+}
+
 #[test]
-fn no_row_is_a_sentence_of_one_card() {
+fn no_new_row_stands_on_one_card_and_none_is_its_sentence() {
     let cards: Vec<(String, Vec<String>)> = printed()
         .into_iter()
         .map(|card| {
@@ -282,10 +332,19 @@ fn no_row_is_a_sentence_of_one_card() {
         })
         .collect();
     let found = of_one_card(TABLE, &cards);
+    let whole: Vec<(usize, &str)> = (found.iter())
+        .filter(|row| row.whole)
+        .map(|row| (row.at, row.card.as_str()))
+        .collect();
     assert!(
-        found.is_empty(),
-        "rows that are one card's sentence (line, card): {found:#?}"
+        whole.is_empty(),
+        "rows that are one card's sentence (line, card): {whole:#?}"
     );
+    let rows = (found.iter())
+        .map(|row| format!("{}: {}", row.card, row.way))
+        .collect();
+    let problems = alone_problems(&rows, ALONE);
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 
 #[rstest]
@@ -308,5 +367,6 @@ fn a_whole_sentence_of_one_card_is_refused(#[case] way: &str, #[case] refused: b
         card("Study", "Draw three cards. (You may.)"),
     ];
     let found = of_one_card(&format!("step \"$x\"\n{way}\n"), &cards);
-    assert_eq!(found.len(), usize::from(refused), "{found:?}");
+    let whole = found.iter().filter(|row| row.whole).count();
+    assert_eq!(whole, usize::from(refused), "{found:?}");
 }

@@ -1,0 +1,101 @@
+=== Mockingbird: a creature of the mana spent is offered, one above it is not, and the copy flies as a Bird
+players 2
+bf 0 Island*3
+bf 1 Grizzly Bears; Hill Giant; Serra Angel
+hand 0 Mockingbird
+do
+cast Mockingbird
+num 1
+settle
+refuse cards Hill Giant
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+pt Grizzly Bears@0 2/2
+is Grizzly Bears@0 Flying
+is Grizzly Bears@0 Bird
+is Grizzly Bears@0 Bear
+=== Mockingbird: put onto the battlefield without a cast no mana was spent, a token of mana value 0 is offered alone
+players 2
+bf 0 Swamp*3
+bf 1 Grizzly Bears; Memnite
+gy 0 Mockingbird
+hand 0 Exhume
+do
+cast Exhume
+settle
+refuse cards Grizzly Bears
+cards Memnite
+settle
+count 0 Memnite 1
+=== Mockingbird: its player need not copy
+players 2
+bf 0 Island*3
+bf 1 Grizzly Bears
+hand 0 Mockingbird
+do
+cast Mockingbird
+num 2
+settle
+cards -
+settle
+count 0 Mockingbird 1
+pt Mockingbird 1/1
+=== Superior Spider-Man: a creature card in any graveyard is copied with its enters ability and exiled
+players 2
+bf 0 Island*2; Swamp*2
+gy 1 Elvish Visionary; Shock
+lib 0 Forest*5
+hand 0 Superior Spider-Man
+do
+cast Superior Spider-Man
+settle
+refuse cards Shock
+cards Elvish Visionary
+settle
+count 0 Superior Spider-Man 1
+pt Superior Spider-Man 4/4
+is Superior Spider-Man Elf
+is Superior Spider-Man Spider
+size hand 0 1
+zone exile Elvish Visionary
+size gy 1 1
+=== Superior Spider-Man: no copy, nothing exiled
+players 2
+bf 0 Island*2; Swamp*2
+gy 1 Elvish Visionary
+hand 0 Superior Spider-Man
+do
+cast Superior Spider-Man
+settle
+cards -
+settle
+pt Superior Spider-Man 4/4
+size gy 1 1
+size hand 0 0
+=== Satoru Umezawa: he triggers once a turn, and his leaving does not stop a ninjutsu on the stack
+players 2
+bf 0 Satoru Umezawa; Memnite; Ornithopter; Island*4; Swamp*4; Plains
+hand 0 Colossal Dreadmaw; Craw Wurm; Swords to Plowshares
+lib 0 Forest*8
+do
+until Att
+attack Memnite>1; Ornithopter>1
+until Blk
+act Colossal Dreadmaw
+cards Memnite
+settle
+cards Forest
+settle
+cards Forest*2
+settle
+count 0 Colossal Dreadmaw 1
+tapped Colossal Dreadmaw
+attacking Colossal Dreadmaw>1
+act Craw Wurm
+cards Ornithopter
+cast Swords to Plowshares > Satoru Umezawa
+settle
+count 0 Satoru Umezawa 0
+count 0 Craw Wurm 1
+size hand 0 3

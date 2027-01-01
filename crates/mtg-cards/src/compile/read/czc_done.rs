@@ -129,6 +129,19 @@ pub(super) fn note_move(kind: &str, body: &Value, place: &mut Place) {
     place.lets.push((format!("{WENT}{name}"), json!(zone)));
 }
 
+/// Whether the condition asks for what a step put onto the battlefield without asking that it lies there: an arrival can be
+/// replaced by another zone (CR 614.6), and then nothing "is put onto the battlefield this way".
+fn arrival_unasked(condition: &Value, place: &Place) -> bool {
+    let Some((index, sel, ..)) = question(condition, place) else {
+        return false;
+    };
+    let entered = place.said[index].now.iter().any(|name| {
+        let name = (name.get("Bound").and_then(Value::as_str)).map(|name| format!("{WENT}{name}"));
+        name.is_some_and(|name| place.lets.contains(&(name, json!("Battlefield"))))
+    });
+    entered && !sel.contains(&json!({ "In": "Battlefield" }))
+}
+
 impl Script<'_> {
     /// The places after "a land card is discarded this way", "you put a Cave onto the battlefield this way" for a
     /// condition about what a step took; `now` asks for the words of a trigger, which has no past.
@@ -272,6 +285,9 @@ impl Script<'_> {
             return Vec::new();
         };
         let mut found = Vec::new();
+        if arrival_unasked(condition, place) {
+            return found;
+        }
         let mut asked = self.done_ways(condition, true, &on);
         // "When a creature is put onto the battlefield this way": worded like an "if", but only of what was done.
         asked.extend(self.condition(condition, &on).into_iter().filter(|on| {

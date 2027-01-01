@@ -6,8 +6,10 @@
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
+use mtg_cards::modify::Modification;
 use mtg_cards::refs::Ref;
 use mtg_cards::trigger::TriggerPattern;
+use mtg_cards::value::Amount;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::combat::{AttackTarget, blockers_needed, pair_may_block};
 use mtg_engine::decision::{AttackOptions, BlockOptions};
@@ -42,6 +44,67 @@ const GANG: usize = 3;
 pub(super) const HUGE: i32 = 1_000_000;
 /// What each poison counter is worth, as the evaluation counts it.
 const POISON: f64 = 4.0;
+
+/// What the card and the mana of a trick are worth kept for another fight.
+const TRICK_CARD: f64 = 4.0;
+/// The tricks one attack is weighed with.
+const TRICKS: usize = 2;
+
+/// The pump spells for one creature in the seat's hand that it can cast in combat with its open mana, the biggest first.
+fn tricks(seen: &Seen<'_>) -> Vec<Trick> {
+    if !follows(Rule::Tricks) {
+        return Vec::new();
+    }
+    let open = threat::open_mana(seen, &seen.bodies());
+    let mut found: Vec<Trick> = seen
+        .own_hand()
+        .iter()
+        .filter(|id| seen.mana_value(**id) <= open)
+        .filter_map(|id| {
+            let card = seen.card(*id)?;
+            if !threat::traits(card).fast {
+                return None;
+            }
+            card.rules.iter().find_map(|rule| pump(rule))
+        })
+        .collect();
+    found.sort_by_key(|trick| std::cmp::Reverse(trick.power + trick.toughness));
+    found.truncate(TRICKS);
+    found
+}
+
+/// What the spell `rule` adds to the one creature it targets.
+fn pump(rule: &Ability) -> Option<Trick> {
+    let Ability::Spell {
+        targets, effects, ..
+    } = rule
+    else {
+        return None;
+    };
+    if targets.len() != 1 {
+        return None;
+    }
+    effects.iter().find_map(|effect| {
+        let Effect::Continuous {
+            affected: Ref::Target(0),
+            mods,
+            ..
+        } = effect
+        else {
+            return None;
+        };
+        mods.iter().find_map(|change| match change {
+            Modification::ModifyPT {
+                power: Amount::Fixed(power),
+                toughness: Amount::Fixed(toughness),
+            } if *power >= 0 && *toughness >= 0 => Some(Trick {
+                power: *power,
+                toughness: *toughness,
+            }),
+            _ => None,
+        })
+    })
+}
 
 /// A creature in a fight.
 // Independent facts about one creature.
@@ -131,7 +194,7 @@ fn fighting_worth(seen: &Seen<'_>, body: &Body, field: &[Body]) -> f64 {
 }
 
 /// Whether `rule` triggers as its creature attacks.
-fn of_attacking(rule: &Ability) -> bool {
+pub(super) fn of_attacking(rule: &Ability) -> bool {
     matches!(rule, Ability::Triggered { when, .. } if matches!(when,
         TriggerPattern::Attacks { .. }
             | TriggerPattern::AttacksAlone { .. }
@@ -411,6 +474,15 @@ struct Clash<'a> {
     teams: Vec<u32>,
     foes: Vec<Foe>,
     guards: Vec<Guard>,
+    /// The pump spells in hand that the open mana pays for, the best first.
+    tricks: Vec<Trick>,
+}
+
+/// A spell that makes a creature bigger for the turn.
+#[derive(Debug, Clone, Copy)]
+struct Trick {
+    power: i32,
+    toughness: i32,
 }
 
 /// Where each attacker goes: a front, or home.
@@ -487,15 +559,44 @@ impl<'a> Clash<'a> {
             teams,
             foes,
             guards,
+            tricks: tricks(seen),
         }
     }
 
-    /// What `blocks` (by attacker, the walls on it) come to at `front` for the attackers in `who`.
+    /// [`Clash::met`], with the trick in hand on the attacker it does most for, for the card it costs.
     fn toll(&self, front: &Front, who: &[usize], blocks: &[Vec<usize>]) -> Toll {
+        let mut best = self.met(front, who, blocks, None);
+        for trick in &self.tricks {
+            for at in who {
+                let mut toll = self.met(front, who, blocks, Some((*at, *trick)));
+                toll.worth -= TRICK_CARD;
+                if toll.worth > best.worth {
+                    best = toll;
+                }
+            }
+        }
+        best
+    }
+
+    /// What `blocks` (by attacker, the walls on it) come to at `front` for the attackers in `who`, one of them under a
+    /// `trick`.
+    fn met(
+        &self,
+        front: &Front,
+        who: &[usize],
+        blocks: &[Vec<usize>],
+        trick: Option<(usize, Trick)>,
+    ) -> Toll {
         let (mut damage, mut poison, mut gained, mut worth) = (0, front.poison, 0, 0.0);
         let mut beheaded = false;
         for (at, walls) in who.iter().zip(blocks) {
-            let sent = &self.sent[*at];
+            let bigger = trick.filter(|(on, _)| on == at).map(|(_, trick)| {
+                let mut sent = self.sent[*at].clone();
+                sent.power = (sent.power + trick.power).max(0);
+                sent.toughness += trick.toughness;
+                sent
+            });
+            let sent = bigger.as_ref().unwrap_or(&self.sent[*at]);
             let through = if walls.is_empty() {
                 sent.hits()
             } else {
@@ -885,11 +986,22 @@ fn groups(able: &[usize], held: &[usize], needs: usize, gang: usize) -> Vec<Vec<
 /// The attack on players worth most by the model, when it is worth clearly more than `held` (an attack another reading
 /// found); `held` otherwise, and whenever the model does not read the declaration: a boss's side, attacks on
 /// permanents.
-pub fn better_attack(seen: &Seen<'_>, options: &AttackOptions, held: Attack) -> Attack {
+/// What the triggers of attacking bring is read from `onsets`, by attacker, where it was played out.
+pub fn better_attack(
+    seen: &Seen<'_>,
+    options: &AttackOptions,
+    held: Attack,
+    onsets: &[(ObjectId, f64)],
+) -> Attack {
     if !follows(Rule::Clash) || super::spotlight::boss_seat(seen) {
         return held;
     }
-    let clash = Clash::new(seen, options);
+    let mut clash = Clash::new(seen, options);
+    for sent in &mut clash.sent {
+        let onset = onsets.iter().find(|(id, _)| *id == sent.id);
+        sent.trigger = onset.map_or(sent.trigger, |(_, brought)| *brought);
+    }
+    let clash = clash;
     let Some(plan) = clash.plan(&held) else {
         return held;
     };

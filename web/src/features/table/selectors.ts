@@ -199,7 +199,7 @@ export function isYourTurn(state: PlayState): boolean {
 /** Whether this seat may still concede: it is in the game, which has not ended. */
 export function canConcede(state: PlayState): boolean {
   const { view, seat } = state
-  if (seat === null || view === null || state.phase !== 'playing') return false
+  if (seat === null || view === null || view.spectator === true || state.phase !== 'playing') return false
   if (view.stage === 'Finished' || view.result !== null) return false
   const player = playerOf(state, seat)
   return player !== undefined && player.lost === null

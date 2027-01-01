@@ -1216,10 +1216,15 @@ impl RandomBot {
         }
         let mut artifacts = options.help.improvise.clone();
         self.rng.shuffle(&mut artifacts);
+        // A waterbend cost takes only so many.
+        let most = options
+            .help
+            .improvise_most
+            .map_or(usize::MAX, |most| most as usize);
         let mut improvise = Vec::new();
         for artifact in artifacts {
             let convoked = convoke.iter().any(|c: &Convoked| c.creature == artifact);
-            if generic > 0 && !convoked && self.rng.below(2) == 0 {
+            if generic > 0 && improvise.len() < most && !convoked && self.rng.below(2) == 0 {
                 generic -= 1;
                 improvise.push(artifact);
             }

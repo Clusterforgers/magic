@@ -171,7 +171,7 @@ function Life({ seat, life, as, className, team, spirit = false }: LifeProps) {
       </span>
       {small ? (
         // Where the name shares a narrow row with the life the word goes first; the smaller figure still says it.
-        <span aria-hidden="true" className="text-xs font-medium @min-[14rem]:@max-[22rem]:hidden">
+        <span aria-hidden="true" className="text-xs font-medium low:hidden @min-[14rem]:@max-[22rem]:hidden">
           shared
         </span>
       ) : null}
@@ -696,6 +696,8 @@ export const SeatPanel = memo(function SeatPanel({
       ['exile', exile, counts.exile],
       ['command', drawn, drawn.length],
     ]
+    // In a low pod whose deck may be looked through the sign opens the deck list itself, with the zones and marks above.
+    const listed = plan.oneRow && decked
     const piles = (
       <>
         {theirHand === null ? (
@@ -703,7 +705,11 @@ export const SeatPanel = memo(function SeatPanel({
         ) : (
           <ZoneButton zone="hand" owner={owner} ids={theirHand} density="line" />
         )}
-        <LibraryChip seat={seat} owner={owner} count={counts.library} density="line" />
+        {listed ? (
+          <CountChip zone="library" count={counts.library} density="line" />
+        ) : (
+          <LibraryChip seat={seat} owner={owner} count={counts.library} density="line" />
+        )}
         <ZoneButton zone="graveyard" owner={owner} ids={graveyard} density="line" />
         <ZoneButton zone="exile" owner={owner} ids={exile} density="line" />
         {commanders.length > 0 ? (
@@ -753,8 +759,13 @@ export const SeatPanel = memo(function SeatPanel({
               <PodList
                 slot="pod-zones"
                 owner={owner}
-                label={`${owner}'s zones and marks, opens the list`}
+                label={
+                  listed
+                    ? `${owner}'s zones, marks and deck, opens the list`
+                    : `${owner}'s zones and marks, opens the list`
+                }
                 title={`Everything about ${owner}`}
+                deck={listed ? seat : undefined}
                 className={cn(
                   'flex h-6 items-center rounded-lg text-muted-foreground',
                   !attacked && 'border border-border-strong/60 px-1',

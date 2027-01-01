@@ -14,6 +14,7 @@ const NO_STEPS: readonly AnnouncedStep[] = []
 /** The objects a step names. */
 function named({ chose }: AnnouncedStep): ObjectId[] {
   if ('Cards' in chose) return chose.Cards.cards
+  if ('Pile' in chose) return chose.Pile.cards
   if ('Targets' in chose) return chose.Targets.flatMap((one) => ('Object' in one ? [one.Object.id] : []))
   if ('Shares' in chose) return chose.Shares.flatMap(([one]) => ('Object' in one ? [one.Object.id] : []))
   return 'Option' in chose && 'SecretObject' in chose.Option ? [chose.Option.SecretObject] : []

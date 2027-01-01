@@ -15,8 +15,8 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     let creatures = json!({"Each": [{"Type": "Creature"}, {"ControlledBy": "You"}]});
     let hand = json!({"Count": [{"In": "Hand"}, {"OwnedBy": "You"}]});
     if let Some(subtype) = with_this(&value) {
-        let group =
-            json!({"Each": [{"AnyOf": ["This", {"Subtype": subtype}]}, {"ControlledBy": "You"}]});
+        let yours = json!({"R117AllOf": [{"Subtype": subtype}, {"ControlledBy": "You"}]});
+        let group = json!({"Each": [{"AnyOf": ["This", yours]}]});
         let named = format!("~ and {subtype}s you control each get");
         let swaps = [
             ("Creatures you control get", named.as_str()),
@@ -38,23 +38,23 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
     texts.extend(then);
 }
 
-/// The subtype of a group of "~ and the creatures of a subtype you control".
+/// The subtype of a group of "~ and the creatures of a subtype you control": ~ is in it whoever controls it (CR 201.5).
 fn with_this(value: &Value) -> Option<String> {
-    let found = value
-        .get("Each")
-        .and_then(Value::as_array)
-        .and_then(|each| match each.as_slice() {
-            [any, control] if *control == json!({"ControlledBy": "You"}) => {
-                match any.get("AnyOf")?.as_array()?.as_slice() {
-                    [this, subtype] if this == "This" => {
-                        Some(subtype.get("Subtype")?.as_str()?.to_owned())
-                    }
-                    _ => None,
-                }
-            }
-            _ => None,
-        });
-    found.or_else(|| match value {
+    let found = || {
+        let [any] = value.get("Each")?.as_array()?.as_slice() else {
+            return None;
+        };
+        let [this, yours] = any.get("AnyOf")?.as_array()?.as_slice() else {
+            return None;
+        };
+        let [subtype, control] = yours.get("R117AllOf")?.as_array()?.as_slice() else {
+            return None;
+        };
+        (this == "This" && *control == json!({"ControlledBy": "You"}))
+            .then(|| subtype.get("Subtype")?.as_str().map(str::to_owned))
+            .flatten()
+    };
+    found().or_else(|| match value {
         Value::Object(map) => map.values().find_map(with_this),
         Value::Array(items) => items.iter().find_map(with_this),
         _ => None,

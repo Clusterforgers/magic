@@ -136,7 +136,7 @@ impl GameState {
     pub(crate) fn resolving_controller(&self) -> Option<PlayerId> {
         let running = self.resolving()?;
         self.object(running.object)
-            .map(crate::object::GameObject::controller)
+            .map(|object| running.controlled_by(object))
     }
 
     /// Whether the object is the spell that was the `nth` spell cast this turn by any player, as it was cast.

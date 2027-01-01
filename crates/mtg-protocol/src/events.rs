@@ -552,6 +552,7 @@ fn redact(before: &GameState, event: &Event, viewer: Viewer) -> Option<HiddenEve
         | Event::R110ChoiceRevealed { .. }
         | Event::R111ChoiceKept { .. }
         | Event::R112Grouped { .. }
+        | Event::PilesReopened { .. }
         | Event::AttachedToPlayer { .. }
         | Event::Unattached { .. }
         | Event::Paired { .. }
@@ -2134,6 +2135,7 @@ mod tests {
             player: OWNER,
             object: t.hand,
             face: None,
+            through: None,
         };
         apply_event(&mut t.state, &played).unwrap();
         let event = Event::AbilityTriggered(Box::new(in_hand));

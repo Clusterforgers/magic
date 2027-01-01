@@ -167,6 +167,7 @@ impl Script<'_> {
             found.extend(self.with_its_like(name, place));
         }
         found.extend(self.two_joined(name, place));
+        found.extend(self.by_old_names(name, place));
         found
     }
 

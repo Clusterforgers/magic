@@ -77,10 +77,11 @@ pub(super) fn r109_token_view(
         matches!(event, Event::TokenCreated(token)
             if crate::ability_reader::printed_rules(token.shown()).any(|rules| mp5_enters_changed(rules)))
     });
-    let barred = shields.iter().any(|effect| {
-        matches!(&effect.rule, Rule::Replaces { when, .. } if super::clread7_barred::barred(when).is_some())
+    let by_effect = shields.iter().any(|effect| {
+        matches!(&effect.rule, Rule::Replaces { when, .. }
+            if matches!(when, ReplaceWhen::Enters { .. }) || super::clread7_barred::barred(when).is_some())
     });
-    if !from_sources && !own && !barred {
+    if !from_sources && !own && !by_effect {
         return None;
     }
     let mut view = state.clone();

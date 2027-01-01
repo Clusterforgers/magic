@@ -1,0 +1,109 @@
+card	verdict	where	state	fault	proven
+abundance	right				no: back in the drafts, its words stand on one card
+academic_probation	right				yes
+aetherflux_conduit	right				yes
+anoint_with_affliction	right				yes
+attempted_murder	right				yes
+cauldrons_gift	right				yes
+choco_seeker_of_paradise	right				yes
+clone_shell	right				yes
+delifs_cone	fault	engine	mended	the life was the power as the artifact was sacrificed, not as the trigger resolved	yes
+divergent_transformations	right				yes
+dwarven_sea_clan	right				yes
+extraordinary_journey	right				no: back in the drafts, its words stand on one card
+green_slime	right				yes
+jhoira_weatherlight_corsair	fault	card data	mended	the life lost was the mana value of the card, not of the permanent that entered as a copy	yes
+kaya_intangible_slayer	doubt	engine	open	an opponent scries before the next one says whether they do; the result is the same	yes
+kyloxs_voltstrider	right				yes
+meandering_towershell	fault	card data and engine	mended	its delayed trigger went on the stack in further combats, without effect	yes
+mnemonic_deluge	right				no: back in the drafts, its words stand on one card
+mockingbird	right				yes
+mystic_barrier	right				yes
+nettling_nuisance	right				yes
+petals_of_insight	right				yes
+saprazzan_bailiff	right				yes
+sarkhans_unsealing	right				yes
+shadow_kin	fault	engine	mended	a milled card that went to exile instead was offered and not copied	no: back in the drafts
+song_of_blood	right				yes
+stomping_slabs	right				yes
+strong_back	right				yes
+sungold_sentinel	right				yes
+superior_spider_man	right				yes
+tephraderm	right				yes
+tevesh_szat_doom_of_fools	right				yes
+the_twelfth_doctor	right				yes
+twisted_sewer_witch	right				yes
+unravel	right				yes
+vial_smasher_the_fierce	right				yes
+viviens_invocation	fault	card data	mended	the creature dealt its damage although it was exiled instead of entering	yes
+wojek_apothecary	right				yes
+yunas_whistle	right				yes
+zinnia_valleys_voice	fault	engine	mended	offspring printed and given made a token for each pair of payment and ability	yes
+aether_refinery	right				yes
+anzrags_rampage	right				yes
+ashling_rekindled_ashling_rimebound	right				yes
+aspect_of_wolf	right				yes
+astrologians_planisphere	right				yes
+bloodfeather_phoenix	right				yes
+breath_of_fury	right				yes
+capricious_efreet	right				yes
+cone_of_cold	fault	engine	mended	the freeze ended for all creatures with the first untap step of one controller; tokens entered untapped	yes
+dark_matter_manipulator	right				yes
+deep_cavern_bat	right				yes
+depthshaker_titan	right				yes
+enlightened_confidant	right				yes
+entropic_battlecruiser	right				yes
+flamescroll_celebrant_revel_in_silence	right				yes
+flunk	right				yes
+fractured_identity	right				yes
+graceful_takedown	right				yes
+grand_warlord_radha	right				yes
+grievous_wound	right				yes
+harness_infinity	right				yes
+hedron_field_purists	right				yes
+hint_of_insanity	right				yes
+impromptu_raid	right				yes
+incoming	right				yes
+kav_landseeker	fault	card data	mended	the sacrifice also triggered in the end step of the turn it was made and lapsed	yes
+kellan_the_kid	right				yes
+killing_wave	right				yes
+kindred_denial	right				yes
+lavabrink_venturer	right				yes
+lighthouse_chronologist	right				yes
+lithoform_blight	fault	engine	mended	with Urborg enchanted the other lands stopped being Swamps	yes
+localized_destruction	right				yes
+magus_of_the_mind	right				yes
+mists_of_lorien	right				yes
+moment_of_truth	right				yes
+morality_shift	right				yes
+mutable_explorer	right				yes
+nebuchadnezzar	right				yes
+nexus_mentality	right				yes
+neyali_suns_vanguard	right				yes
+norin_and_feldon	right				yes
+northampton_farm	right				yes
+oath_of_lieges	right				yes
+out_of_the_tombs	right				yes
+overgrown_pest	fault	engine	mended	a meld card was not offered as double-faced	yes
+paradox_surveyor	fault	engine	mended	a split card with {X} in one half was not offered	yes
+parallel_evolution	right				yes
+plague_reaver	right				yes
+radiant_performer	fault	card data	open (clcpa)	an ability was chosen and not copied; a spell whose several targets are one permanent was no target	no: back in the drafts
+reins_of_power	right				yes
+rites_of_initiation	right				yes
+sarpadian_empires_vol_vii	right				yes
+satoru_umezawa	right				yes
+security_bypass	right				yes
+self_destruct	right				yes
+spirespine	right				yes
+star_athlete	right				yes
+suncleanser	right				yes
+swift_reconfiguration	right				yes
+synthesizer_labship	right				yes
+thunderwave	right				yes
+twist_allegiance	right				yes
+underdark_rift	right				yes
+unnatural_hunger	fault	engine	open (clhung)	the creature gone in answer, no damage was dealt instead of its last power	no: back in the drafts
+valiant_endeavor	right				yes
+vonas_hunger	right				yes
+yunas_decision	right				yes

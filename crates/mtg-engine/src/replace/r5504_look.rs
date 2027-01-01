@@ -19,9 +19,11 @@ use crate::state::GameState;
 impl Pass<'_> {
     /// The answer of a step that stops at `decision`, with what its player sees before it.
     pub(super) fn r5504_asks(self, decision: Decision, proposed: Vec<Event>) -> Processed {
+        let mut first = self.clw_seen_before(&decision);
+        first.extend(self.r5504_first);
         Processed::Ask {
             decision: Box::new(decision),
-            first: self.r5504_first,
+            first,
             proposed,
             about: self.about,
         }
@@ -111,6 +113,7 @@ impl GameState {
     pub(crate) fn r5504_seen(&self, event: &Event) -> bool {
         let (to, cards) = match event {
             Event::HandLooked(looked) => (Some(looked.player), &looked.cards),
+            Event::LibraryLooked(looked) => (Some(looked.player), &looked.cards),
             Event::Revealed(revealed) => (None, &revealed.cards),
             _ => return false,
         };

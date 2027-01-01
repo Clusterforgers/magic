@@ -34,7 +34,7 @@ import { loadPickerDecks, notePlayed, readPlayed } from './deckPicker'
 import type { LastPlayed, PickerDecks } from './deckPicker'
 import { BossIntro } from './BossIntro'
 import { DescendPanel } from './DescendPanel'
-import { DeckPicker } from './DeckPicker'
+import { PICKER_DIALOG, DeckPicker } from './DeckPicker'
 import { FightLog } from './FightLog'
 import { floorTheme, heatTier, lastFight, listOf, nextStep, regroupLife } from './model'
 import type { FindCard } from './findCard'
@@ -491,7 +491,7 @@ export function DelvePage({
             open={fighting && replacing && me !== undefined}
             onOpenChange={(open) => !open && setReplacing(false)}
           >
-            <DialogContent className="max-w-6xl p-4 sm:p-6">
+            <DialogContent className={PICKER_DIALOG}>
               <DialogTitle>Choose a deck for {me?.name}</DialogTitle>
               <DialogDescription>
                 Your deck can no longer be played. The new one keeps the cards your rewards added.

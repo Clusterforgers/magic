@@ -36,7 +36,7 @@ fn abilities_of(card: &str) -> Vec<Ability> {
 #[case::eshki(corpus_card!("eshki_temurs_roar"))]
 #[case::thief_of_sanity(corpus_card!("thief_of_sanity"))]
 #[case::yasova(corpus_card!("yasova_dragonclaw"))]
-#[case::kellan_the_kid(draft!("kellan_the_kid"))]
+#[case::kellan_the_kid(corpus_card!("kellan_the_kid"))]
 #[case::saruman_of_many_colors(draft!("saruman_of_many_colors"))]
 fn the_words_the_table_shows_stop_at_the_bound(#[case] card: &str) {
     for ability in abilities_of(card) {

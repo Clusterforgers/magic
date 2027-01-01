@@ -57,6 +57,19 @@ describe('stepWords', () => {
       '2 +1/+1 from Card 1, 1 stun from Card 2',
       'Remove 3 counters. 2 +1/+1 from Card 1, 1 stun from Card 2',
     ],
+    ['an empty pile', { Pile: { name: 'first', cards: [] } }, 'First: nothing', 'First: nothing'],
+    [
+      'a pile',
+      { Pile: { name: 'second', cards: [4, 5] } },
+      'Second: Card 4, Card 5',
+      'Second: Card 4, Card 5',
+    ],
+    [
+      'a big pile',
+      { Pile: { name: 'first', cards: [1, 2, 3] } },
+      'First: 3 cards',
+      'First: Card 1, Card 2, Card 3',
+    ],
     ['no card', { Cards: { cards: [], text: '' } }, 'No card', 'No card'],
     [
       'shares',

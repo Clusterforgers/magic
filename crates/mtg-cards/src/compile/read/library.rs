@@ -331,6 +331,7 @@ pub(super) fn found_destination(r: &mut Reader<'_>) -> Option<Destination> {
             to,
             transformed: false,
             under: None,
+            or_stays: false,
         });
     }
     if r.words("onto the battlefield") {
@@ -802,6 +803,7 @@ pub(super) fn destination_text(to: &Destination) -> Option<String> {
             to: Ref::You,
             transformed: false,
             under: None,
+            or_stays: false,
         } => Some("onto the battlefield attached to you".to_owned()),
         Destination::Hand => Some("into your hand".to_owned()),
         Destination::Graveyard => Some("into your graveyard".to_owned()),

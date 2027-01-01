@@ -374,6 +374,7 @@ The pipeline's rules are in [cards-dsl.md](cards-dsl.md) (Execution); this secti
   - an answer of another seat (an assist, an opponent's choice).
 - The mana an ability activated for the payment added stays.
 - `Engine::announced_steps(seat)` lists the seat's own answers, `back` left out where there is no way back, and is empty for every other seat.
+- The piles a player makes while a spell or ability resolves are steps too (`StepChoice::Pile`, `r112_piles::made`): a separator of three or more piles goes back with `Back(n)` to the first `n` piles, since nothing hidden is shown between them. `Event::PilesReopened` takes the later answers out of the journal of the resolution, and the step runs again from there.
 
 ## Replacement
 
@@ -383,6 +384,8 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - A replacement question (`ChooseReplacement`, yes/no, a colour or type) holds the batch (`replacing()`); each answer reruns `process`. Answers are not logged; a batch the state cannot recompute (a land played, a cost) is lost with the engine, others are asked again.
 - `process` gathers effects once per batch and orders the candidates for each item by address; each `ReplacementCandidate` carries its `text`.
 - `Instead`, `Plus` and `PreventAnd` run inline (`resolve/inline.rs`); the effect's player answers the steps' questions (CR 614.1, 616). Steps that cannot run inline (`Modal`, `Pays`, `Casts`, `Waits`) are not offered, except a cast in a draw (`Instead.R115CastsResolving`, `resolve/r115_continued.rs`).
+- `Plus` on a permanent's own leaving of the battlefield starts one continuous effect with the move and uses no stack (`clw_and`, Titania's Song).
+- A player asked about a later draw of one instruction has been shown the cards of the earlier ones (`replace/clw_seen_draws.rs`, CR 121.2).
 - The steps of `PreventAnd` happen for damage that can't be prevented too; those of `PreventedAnd` ("prevented this way") read the damage prevented and stay idle then (CR 615.12).
 - Damage, life, counters and tokens for several players at one time ask each player in turn order which effect comes first, as permanents that leave together do (`Pass::sooner_in_turn_order`, CR 101.4, 616.1).
 - An effect that taps an entering permanent and one that has it enter untapped undo each other, so its controller orders them (`replace/ce7_tap_order.rs`, CR 616.1). Attacking tokens a replacement adds get their own question of what they attack (`replace/ce7_added_attackers.rs`, CR 508.4). A cause filter reads the controller of the resolving or announced spell (`triggers::cause_of`).
@@ -411,6 +414,13 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - Of a becomes-the-target event `Triggering` names the object that became the target, a player it names is the controller of the spell or ability that targets, and a counter, copy or change of targets finds that spell or ability (`Scope::r603_parties`).
 - A spell or ability that ends the turn drops the triggers that wait and gives nobody priority (CR 724.1). A spell cast from a graveyard is a card that leaves it for the triggers that watch one leave.
 - The uses of an ability are counted for each copy effect apart (`GameState::rul6_instance`): a permanent that becomes a copy again has its once a turn ability afresh.
+- A spell that several permissions of one use each cover asks which one it is cast through, and only that one is used up (`announce/clw_through.rs`, `Choices::through`). A land asks the same before it is played (`announce/clplot_land.rs`, `Event::LandPlayed.through`).
+- A cost modifier judges the spell as it is cast: face down it has no color, type line or power of its card (`announce/modifiers.rs`, CR 601.2f, 708.4).
+- The player who controlled a spell as it began to resolve controls its effects to the end, also once it has moved itself to its owner's zone (`Resolving::controlled_by`).
+- A card that a step moved from the battlefield is matched by who controlled it then (`clw_controlled_it`, CR 608.2h): "if you sacrificed a creature this way".
+- A delayed trigger on an event of an object its spell or ability named follows that object whatever its types are by then (`prim/clw_named_object.rs`, CR 603.7c).
+- "Put one of them onto the battlefield" offers what the move still finds (`clw_still_there.rs`, CR 608.2d); counters that cannot be put are not moved (CR 122.5) and are no choice of fabricate.
+- A game read back from its log gives a copied card its printed lines and its picture's identity from the cards of the setup (`clw_recalled.rs`).
 - The draw of the turn and the lore counters come before the abilities that wait at the start of the draw step and the precombat main phase go on the stack (`steps::acts_before_triggers`, CR 504.1, 505.4), so all of them are ordered together.
 - A card cast from a zone other than a hand is a move from that zone for triggers (`triggers/detect.rs::moved`).
 - Turn counts are fold tallies (`Tally::*`, `TurnTally`), cleared with the turn. A count over players something happened to this turn, or over opponents or each player, includes those who left the game since (`Scope::happened_to`, `Scope::ce6_counted`).

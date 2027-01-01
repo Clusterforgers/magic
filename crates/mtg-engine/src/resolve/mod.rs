@@ -63,8 +63,9 @@ pub(crate) use inline::{
 pub use left::LeftToTable;
 pub(crate) use left::{given_up, spell_given_up, trigger_given_up};
 pub use meant::{Meant, meant, meant_ahead};
-pub(crate) use prim::{first_step_done, lower};
+pub(crate) use prim::{first_step_done, lower, piles_made};
 pub use prim::{may_words, option_words};
+pub(crate) use tree::effect_at;
 pub use value::{Bindings, ResolveError, Scope};
 pub(crate) use value::{CastTargets, Judging, R5520_PAID, zone_kind};
 
@@ -125,6 +126,13 @@ pub(crate) const CARRIED_TRIGGERING: &str = "?triggering";
 /// The bound name a move onto the battlefield keeps the permanents it put there under, once a name that named their
 /// cards follows them: `Ref::Arrived` of that name then still finds them (CR 400.7).
 pub(crate) const R4007_ARRIVED: &str = "?arrived";
+
+/// The name that records that `name` named cards before a move onto the battlefield made it follow them: "that card's mana
+/// value" is the card's own, "that permanent's" (the name the move itself gave) is the permanent's.
+pub(crate) fn named_card(name: &str) -> String {
+    format!("?card {name}")
+}
+
 /// The bound name a move onto the battlefield keeps the ability's own card under, as the permanent it became: `Ref::This`
 /// of the later steps finds it ("return this card to the battlefield, then attach it", CR 400.7j).
 pub(crate) const RK2_ITSELF: &str = "?itself";
@@ -158,6 +166,9 @@ pub struct Shown {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Resolving {
     pub(crate) object: ObjectId,
+    /// Who controlled the spell as it began to resolve, who still controls its effects once it has moved itself to a
+    /// zone where it is its owner's card.
+    pub(crate) clw_controller: Option<PlayerId>,
     pub(crate) position: Vec<usize>,
     pub(crate) bindings: Bindings,
     pub(crate) snapshots: Vec<Snapshot>,
@@ -212,6 +223,7 @@ impl Resolving {
     pub(crate) fn begin(object: ObjectId) -> Self {
         Resolving {
             object,
+            clw_controller: None,
             position: START.to_vec(),
             bindings: Bindings::new(),
             snapshots: Vec::new(),
@@ -248,6 +260,13 @@ impl Resolving {
     /// The spell or ability.
     pub const fn object(&self) -> ObjectId {
         self.object
+    }
+
+    /// The player who controls what `object`, the spell or ability, does.
+    pub(crate) fn controlled_by(&self, object: &GameObject) -> PlayerId {
+        self.clw_controller
+            .filter(|_| object.zone() != Zone::Stack)
+            .unwrap_or_else(|| object.controller())
     }
 
     /// The path of the effect that runs next: indices into the effect tree.
@@ -566,7 +585,7 @@ fn scope_of<'a>(
         .map_or(0, |ordinal| targets_before(rules, chosen, ordinal));
     Scope {
         state,
-        controller: object.controller(),
+        controller: resolving.controlled_by(object),
         source: ability.map_or_else(|| object.reference(), AbilityObject::source),
         choices: object.choices(),
         specs: announced_specs(rules, chosen),

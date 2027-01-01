@@ -9,7 +9,9 @@ use super::wrong_effect;
 use crate::choose::Target;
 use crate::counters::{CountersChanged, held_by, kinds_held};
 use crate::events::Event;
+use crate::prohibit::Doing;
 use crate::resolve::{Cx, ResolveError, Run};
+use crate::state::GameState;
 
 /// The first permanent the effect names to give them up loses up to the count of the kind, no more than it has, and the
 /// first it names to take them gets that many, in one step. Nothing moves when either is missing (not on the battlefield,
@@ -17,6 +19,43 @@ use crate::resolve::{Cx, ResolveError, Run};
 /// A `from` that names a kind of permanent has each of them give up to the count; with `up_to` the controller picks the
 /// counters one at a time and may stop; onto a kind of permanent they share out counters of one kind (`ce8_move_among`).
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
+    let mut run = moved(cx, effect)?;
+    if let Run::Done { events, .. } = &mut run {
+        *events = both_halves(cx.state(), std::mem::take(events));
+    }
+    Ok(run)
+}
+
+/// The moves of `events`, each a removal and the counters put for it, without those of which a rule forbids a half: if
+/// either is impossible no counter is moved, and none is removed (CR 122.5).
+fn both_halves(state: &GameState, events: Vec<Event>) -> Vec<Event> {
+    let can = |event: &Event| {
+        let Event::CountersChanged(changed) = event else {
+            return true;
+        };
+        let (on, counter) = (changed.on, changed.counter.clone());
+        !crate::prohibit::forbidden(
+            state,
+            if changed.delta > 0 {
+                Doing::PutCounter { on, counter }
+            } else {
+                Doing::RemoveCounter { on, counter }
+            },
+        )
+    };
+    let mut kept = Vec::with_capacity(events.len());
+    let mut halves = events.into_iter();
+    while let Some(taken) = halves.next() {
+        let Some(put) = halves.next() else { break };
+        if can(&taken) && can(&put) {
+            kept.extend([taken, put]);
+        }
+    }
+    kept
+}
+
+/// What [`run`] moves before any rule is asked.
+fn moved(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::MoveCounters {
         from,
         to,
@@ -161,7 +200,6 @@ mod tests {
     use crate::fixtures::{creature, setup};
     use crate::object::ObjectRef;
     use crate::resolve::{Next, Resolving, Scope};
-    use crate::state::GameState;
 
     const ME: PlayerId = PlayerId(0);
 

@@ -1,4 +1,4 @@
-//! Goal: the table cannot tell a seat with a play from one without by what it is sent or when, at the windows the dwell hides. In two games with the same seed that differ by one card in a hidden hand, an instant the seat can cast against one it cannot afford, an attack that ends the game and a creature spell with the ability that triggers as it enters, the other seat (able to act or idle) is sent the same kinds of message, batches and views, each batch arriving 250 to 700 ms after the one before it on a paused clock, and nothing that depends on the hand (a yield, a stop, an error); a seat that is not stopped for a draw that waits hides it the same way, and so does one with the `Answerable` stack stops that is not stopped at its own spell or ability because nothing it holds is a response; with the dwell switched off the same comparison finds the difference, and so it does in a seat's own main phase with an empty stack, which the dwell leaves alone. A seat that asks for its next window (a click on an instant while passing) is asked there whether it can act or not, and the table cannot tell that either.
+//! Goal: the table cannot tell a seat with a play from one without by what it is sent or when, at the windows the dwell hides. In two games with the same seed that differ by one card in a hidden hand, an instant the seat can cast against one it cannot afford, an attack that ends the game and a creature spell with the ability that triggers as it enters, the other seat (able to act or idle) is sent the same kinds of message, batches and views, each batch arriving 250 to 700 ms after the one before it on a paused clock, and nothing that depends on the hand (a yield, a stop, an error); a seat that is not stopped for a draw that waits hides it the same way, and so does one with the `Answerable` stack stops that is not stopped at its own spell or ability because nothing it holds is a response; a seat that skips its idle stops (`skip_idle`) hides the same way at a lasting stop where it cannot act and at its second main phase after an attack, and is passed for at a second main phase where nothing happened since the first whatever it holds, unless it set a stop for that turn; with the dwell switched off the same comparison finds the difference, and so it does in a seat's own main phase with an empty stack, which the dwell leaves alone. A seat that asks for its next window (a click on an instant while passing) is asked there whether it can act or not, and the table cannot tell that either.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -19,7 +19,9 @@ use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{PayChoice, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_engine::{Answer, Decision, DecisionKind, Event, GameSetup};
-use mtg_protocol::{AutoChoices, ClientMessage, FullControlMode, ServerMessage, StackStops};
+use mtg_protocol::{
+    AutoChoices, ClientMessage, FullControlMode, ServerMessage, StackStops, StopSide,
+};
 use mtg_server::{Dwell, EventStore, GameConfig, MemoryStore, Pace, spawn_game_with};
 use mtg_testkit::cards::{damage, forest, free_creature, gain_life, giant, instant};
 use mtg_testkit::trigger_cards::{aimed_at, creature_with, trigger as ability, when};
@@ -821,4 +823,128 @@ async fn a_click_on_an_instant_while_passing_asks_the_seat_whether_it_can_act_or
     assert_eq!(asked(&with_a_play), [true, true]);
     assert_eq!(asked(&without), [false]);
     assert!(ended(&with_a_play) && ended(&without));
+}
+
+/// A stop `seat 0` sets at its own second main phase.
+fn second_main(keep: bool) -> ClientMessage {
+    stop(StopSide::Own, Step::Main2, keep)
+}
+
+fn stop(side: StopSide, step: Step, keep: bool) -> ClientMessage {
+    ClientMessage::SetStop {
+        side,
+        step,
+        on: true,
+        keep,
+    }
+}
+
+/// The wish to skip stops with nothing new to do.
+fn skips() -> ClientMessage {
+    ClientMessage::AutoChoices {
+        choices: AutoChoices {
+            skip_idle: true,
+            ..AutoChoices::default()
+        },
+    }
+}
+
+/// An attack seat 1 lives through: the second main phase of seat 0 comes after something happened.
+fn attack_and_after(holder: usize, card: Card) -> GameSetup {
+    quiet()
+        .at(2, 0, Step::DeclareAttackers)
+        .battlefield(0, [ready(free_creature("Raider", 2, 2))])
+        .hand(holder, [trick(card)])
+        .setup()
+        .unwrap()
+}
+
+/// With the choice on, a lasting stop asks a seat that can act and waits out the dwell for one that cannot.
+#[rstest]
+#[case::its_second_main_phase(0, StopSide::Own, Step::Main2)]
+#[case::its_combat_damage(0, StopSide::Own, Step::CombatDamage)]
+#[case::the_end_step_of_another_turn(1, StopSide::Opponent, Step::End)]
+#[tokio::test(start_paused = true)]
+async fn the_table_cannot_tell_who_could_act_at_a_lasting_stop_that_is_skipped(
+    #[case] holder: usize,
+    #[case] side: StopSide,
+    #[case] step: Step,
+) {
+    let requests = [skips(), stop(side, step, true)];
+    let game = |card, dwell| {
+        let setup = attack_and_after(holder, card);
+        let brains: [fn(&Decision) -> Answer; 2] = [attacking, passive];
+        play_requesting(setup, holder, dwell, brains, THINKING_MS, &requests)
+    };
+    let with_a_play = game(Card::Castable, Dwell::DEFAULT).await;
+    let without = game(Card::Unaffordable, Dwell::DEFAULT).await;
+    assert!(asked(&with_a_play).iter().all(|can_act| *can_act));
+    assert!(
+        asked(&with_a_play).len() >= 3,
+        "two of the combat and the stop"
+    );
+    assert_eq!(asked(&without), Vec::<bool>::new());
+    // The batch that ends the turn comes as late as any, and runs on into a main phase, which hides nothing.
+    let [with_a_play, without] = [with_a_play, without].map(|run| {
+        let mut run = through_turn(run, 2);
+        for heard in &mut run.others {
+            assert!(gaps(heard).iter().all(|gap| dwell_range().contains(gap)));
+            heard.pop();
+        }
+        run
+    });
+    assert_eq!(differences(&with_a_play, &without), Vec::<String>::new());
+
+    let bare = [
+        game(Card::Castable, Dwell::OFF).await,
+        game(Card::Unaffordable, Dwell::OFF).await,
+    ];
+    assert!(
+        !differences(&bare[0], &bare[1]).is_empty(),
+        "the dwell hides it"
+    );
+}
+
+/// Seat 0 holds a free instant from its first main phase on and only passes. Its questions of that turn, by what it set.
+#[rstest]
+#[case::a_lasting_stop(&[], true, false, 2)]
+#[case::the_choice_passes_the_quiet_one(&[skips()], true, false, 1)]
+#[case::a_stop_for_this_turn_asks(&[skips()], false, false, 2)]
+#[case::an_attack_held_back_asks(&[skips()], true, true, 2)]
+#[tokio::test(start_paused = true)]
+async fn a_quiet_second_main_phase_is_asked_for_by_a_stop_for_this_turn(
+    #[case] choices: &[ClientMessage],
+    #[case] keep: bool,
+    #[case] creature: bool,
+    #[case] questions: usize,
+) {
+    let mut setup = quiet()
+        .at(2, 0, Step::Main1)
+        .hand(0, [trick(Card::Castable)]);
+    if creature {
+        setup = setup.battlefield(0, [ready(free_creature("Raider", 2, 2))]);
+    }
+    let requests: Vec<_> = choices.iter().cloned().chain([second_main(keep)]).collect();
+    let brains: [fn(&Decision) -> Answer; 2] = [passive, passive];
+    let run = play_requesting(
+        setup.setup().unwrap(),
+        0,
+        Dwell::DEFAULT,
+        brains,
+        THINKING_MS,
+        &requests,
+    )
+    .await;
+    let mains = run
+        .holder
+        .iter()
+        .take_while(|(_, message)| {
+            !matches!(message, ServerMessage::Events(batch) if batch.table.turn.number > 2)
+        })
+        .filter(|(_, message)| {
+            matches!(message, ServerMessage::Decision { decision, .. }
+                if matches!(decision.kind, DecisionKind::Priority(_)))
+        })
+        .count();
+    assert_eq!(mains, questions);
 }

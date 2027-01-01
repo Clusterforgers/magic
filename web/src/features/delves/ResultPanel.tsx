@@ -38,9 +38,7 @@ export function ResultPanel({ view }: { view: DelveView }) {
               {row.chips.map((chip, i) => (
                 <EffectChip key={`${chip.kind}-${i}`} chip={chip} />
               ))}
-              {row.chips.length === 0 && row.rolls.length === 0 ? (
-                <span className="text-xs text-muted-foreground">No effect</span>
-              ) : null}
+              {row.nothing ? <span className="text-xs text-muted-foreground">No effect</span> : null}
             </span>
           </li>
         ))}

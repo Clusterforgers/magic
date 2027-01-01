@@ -505,6 +505,7 @@ fn lands_mana_and_cards_are_counted_over_the_turns() {
             player: p(0),
             object: forest,
             face: None,
+            through: None,
         },
         Event::PermanentTapped { object: forest },
         added(0),

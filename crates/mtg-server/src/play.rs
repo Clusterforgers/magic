@@ -154,6 +154,7 @@ impl<S: EventStore> GameActor<S> {
         let Step {
             before,
             checkpoint,
+            attacker,
             mut events,
             from_seq,
             origin,
@@ -164,7 +165,7 @@ impl<S: EventStore> GameActor<S> {
             cut,
         } = step;
         // The step's own events come first, so the passes that follow already meet the stops and the mode it left.
-        stops.left(stops::place(&before), &events);
+        stops.left(stops::place(&before), attacker.is_some(), &events);
         stops.resolved(&stops::by_hand_on_stack(&before), &events);
         if passed {
             stops.passed(origin);

@@ -201,12 +201,6 @@ const EXCUSED: &[(&str, &str, &str)] = &[
         "the line of the kicked spell stands beside the rule of the kicker",
     ),
     (
-        "Tephraderm",
-        "Type: Instant",
-        "a spell that deals damage is an instant or a sorcery",
-    ),
-    ("Tephraderm", "Type: Sorcery", "as above"),
-    (
         "The Trickster-God's Heist",
         "Other",
         "two targets of one word are two permanents",

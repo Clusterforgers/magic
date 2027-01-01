@@ -935,6 +935,15 @@ impl GameState {
         self.tallies.logged.push((event, player, shot));
     }
 
+    /// What the turn so far has logged, in order: the kind of event, the player it counts for and the object as it was.
+    /// An event happened to an object under whoever controlled it then (CR 608.2h), which a check may ask again.
+    pub fn clw_turn_log(
+        &self,
+    ) -> impl ExactSizeIterator<Item = (TallyEvent, PlayerId, &crate::snapshot::Snapshot)> {
+        let logged = self.tallies.logged.iter();
+        logged.map(|(event, player, shot)| (*event, *player, &**shot))
+    }
+
     /// How many spells and abilities made players guess or group cards or permanents into piles this turn.
     pub(crate) fn r112_grouped(&self) -> usize {
         self.tallies
@@ -1319,8 +1328,15 @@ impl Hash for GameState {
             self.looked_by_hand.hash(state);
         }
         // Likewise while no permanent waits for a choice made having seen a hand.
-        if !self.r5504_looked.is_empty() {
-            self.r5504_looked.hash(state);
+        // A card of a library a player learned of changes nothing in the game.
+        let in_library = |shown: &&crate::resolve::Shown| {
+            let zone = self.object(shown.card.id).map(GameObject::zone);
+            matches!(zone, Some(Zone::Library(_)))
+        };
+        let looked = self.r5504_looked.iter().filter(|shown| !in_library(shown));
+        let looked: Vec<_> = looked.collect();
+        if !looked.is_empty() {
+            looked.hash(state);
         }
         // Likewise a game in which no seat looked at a face-down permanent.
         if !self.looked_face_down.is_empty() {

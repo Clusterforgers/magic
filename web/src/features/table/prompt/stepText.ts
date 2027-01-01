@@ -60,6 +60,11 @@ export function stepWords(chose: StepChoice, viewer: PlayerId | null, names: Ste
     const words = listed(cards.map(names.object), '', 'cards')
     return { short: words.short, full: `${text} ${words.full}`.trim() }
   }
+  if ('Pile' in chose) {
+    const { name, cards } = chose.Pile
+    const pile = `${name.slice(0, 1).toUpperCase()}${name.slice(1)}: `
+    return cards.length === 0 ? same(`${pile}nothing`) : listed(cards.map(names.object), pile, 'cards')
+  }
   if ('Counters' in chose) {
     const { counters, text } = chose.Counters
     const rows = counters.map(

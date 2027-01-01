@@ -356,6 +356,11 @@ pub enum Event {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "ts", ts(optional))]
         face: Option<u8>,
+        /// The permission it was played through among several that are used up (`announce::clplot_land`), none where its
+        /// player had no choice.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        through: Option<u8>,
     },
     /// A spell was cast and put on the stack.
     SpellCast {
@@ -1073,6 +1078,13 @@ pub enum Event {
     R112Grouped {
         /// The spell or ability.
         object: ObjectId,
+    },
+    /// A player who separates objects into piles goes back to an earlier pile: the step keeps its first answers alone.
+    PilesReopened {
+        /// Who separates.
+        player: PlayerId,
+        /// How many answers of the step stand.
+        stand: u32,
     },
     /// A permanent keeps a value its ability chose as its own choice, public ("II — Choose a card name.").
     R111ChoiceKept {
@@ -2199,6 +2211,7 @@ impl Event {
             | Event::DelayedTriggerExpired { .. }
             | Event::ResolutionBegan { .. }
             | Event::ChoiceMade { .. }
+            | Event::PilesReopened { .. }
             | Event::OptionTaken { .. }
             | Event::StepDone { .. }
             | Event::R115Continued { .. }

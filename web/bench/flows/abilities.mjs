@@ -12,7 +12,7 @@ const ONE_MODE_ANSWERS = '4f76190bc'
 /** A search asks for the places of its cards with the cards. */
 const PLACES_ASKED = 'ac4b1da1d'
 /** A cost paid many times asks for its cards at once, a search of two places opens both. */
-const ONE_QUESTION = '6a70c79ba'
+const ONE_QUESTION = '3a697d3e4'
 const TARGET_KEPT = '4f76190bc'
 
 const rich = {

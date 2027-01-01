@@ -92,6 +92,7 @@ impl Script<'_> {
             found.extend(self.exhausts(body, place));
             if found.is_empty() {
                 found.extend(self.activated(body, place));
+                found.extend(self.x_is_not_zero(body, place));
             }
         }
         if matches!(kind, "Static" | "Rule" | "Replacement" | "CostModifier") {

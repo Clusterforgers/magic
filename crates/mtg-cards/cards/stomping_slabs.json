@@ -1,0 +1,41 @@
+{
+  "oracle_id": "b8780f7b-3093-4509-9cb9-afa9c5f218fa",
+  "name": "Stomping Slabs",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Stomping Slabs",
+      "oracle_fingerprint": "dd115732ebde6bc0a796790c13ad36c6",
+      "abilities": [
+        {
+          "Spell": {
+            "targets": [{ "what": "AnyTarget" }],
+            "effects": [
+              { "LookAtTop": { "count": 7, "as": "top" } },
+              { "Reveal": { "what": { "Bound": "top" } } },
+              {
+                "Move": {
+                  "what": { "Bound": "top" },
+                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "top" },
+                      "selector": [{ "Named": "Stomping Slabs" }],
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
+                  "then": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 7 } }]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

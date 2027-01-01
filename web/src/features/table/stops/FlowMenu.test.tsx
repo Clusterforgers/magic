@@ -47,6 +47,7 @@ describe('auto choices', () => {
     'Always pay for me': 'auto_pay',
     'Even with life, sacrifices and other costs': 'auto_pay_all',
     'Always show the payment': 'show_payment',
+    'Skip stops with nothing new to do': 'skip_idle',
   } as const
   it.each([
     ['Order my triggers by timestamp', none, { ...none, order_triggers: true }],
@@ -55,6 +56,8 @@ describe('auto choices', () => {
     ['Always pay for me', none, { ...none, auto_pay: true }],
     ['Always show the payment', none, { ...none, show_payment: true }],
     ['Always show the payment', { ...none, show_payment: true }, { ...none, show_payment: false }],
+    ['Skip stops with nothing new to do', none, { ...none, skip_idle: true }],
+    ['Skip stops with nothing new to do', { ...all, skip_idle: true }, { ...all, skip_idle: false }],
     ['Order my triggers by timestamp', all, { ...all, order_triggers: false }],
     ['Assign combat damage for me', all, { ...all, assign_damage: false }],
     ['Stop where my permanents can act', all, { ...all, smart_stops: false }],

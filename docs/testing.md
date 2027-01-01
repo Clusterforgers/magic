@@ -124,6 +124,8 @@ A verdict on a card (what its rules read back as, what the checker finds with a 
 | `wards` | an opponent's spell and an opponent's ability aim at every permanent the pool gives ward: the cost is asked, a refusal counters what aimed and a payment lets it through (CR 702.21a) | 1 min |
 | `same` (`needless`, `copied`, `phased`) | two games that must go alike, step by step: beside a permission nobody needs, as a card and as a token copy, phased in as the untap step begins or just before (CR 609.4b, 707.2, 502.1; `research/same.md`) | 50 min |
 | `same` (`games_go_alike`) | whole games of four bots, and the same with the seats turned one place round the table (CR 101.4); `SAME_GAMES=<n>` plays n a part, `SAME_GAME=<seed>` prints one | 4 min |
+| `happened` | every card, cast and in play, goes on for 90 random answers under every invariant on two tables: every creature regenerates, Notion Thief takes the draws and nobody gains life and no counter is put; or the players' creatures are exchanged and what dies is exiled (CR 614.6, 608.2h) | 65 min |
+| `turned_over` | a card cast on a table and on the same with every permanent in the opposite order does the same: what an effect does to several objects at once does not depend on which comes first (CR 608.2f) | 3 min |
 
 - On four cores a gate slice of a walk takes 15 to 70 seconds, all of them together about four minutes; the release run takes them whole.
 - Random answers differ between two runs, so a difference counts only when no answer of one side leads where an answer of the other does.
@@ -147,6 +149,8 @@ A rules file can read a stand-in: a value equal to the right one on a clean tabl
 - `clp_inter_event.play`, `clp_inter_owner.play` and `clp_inter_bystander.play` (`crates/mtg-testkit/tests/plays/scripts`) play proven cards by class of what interferes: regeneration, Notion Thief, Solemnity and Rest in Peace; a stolen or exchanged permanent; a lifelinker beside creatures that deal damage together. A mended cause adds the other cards of its shape there.
 - `clp_xcopy.play` (X, copies, free casts), `clp_seats.play` (three or four players, one of whom leaves), `clp_layers.play` (abilities and types taken away) and `clp_time.play` (extra, second and ended turns and combats) do the same for cards drawn at random from each class, `clp_popular.play` and `clp_mid.play` for the most played ones and for a draw among the 10,000 most played.
 - `clp_own_words.rs` (`mtg-cards`) asks of every card whose text says "destroyed this way", "countered this way", "drew a card this way" or the like that its rules read just that. A card that reads it another way stands in its list and has a play.
+- `clw_event.play`, `clw_owner.play`, `clw_bystander.play` and `clw_forms.play` play the next ones of each class, the most played first; `clw_same_cause.play` the cards that share a fault's cause, `clw_blind.play` forty drawn at random (`research/sample-6.md`), `clw2_blind.play` the faults a blind reading of newly proven cards found (`research/writers-15-blind.tsv`).
+- `clw_happened.rs` (`mtg-testkit`) holds every game of the invariants to it: a name a step gives stands for an object that came to be, a step counts no more objects than moved, what a rule forbids does not happen, a death counts for who controlled the permanent, and who can't gain life gains none. The walks `happened` and `turned_over` put every card on a table where that matters.
 - A new card whose text asks what happened gets a play with the thing in the way before it joins the corpus.
 
 ## Dev table

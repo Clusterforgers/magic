@@ -240,7 +240,7 @@ Every decision has one home that holds its question and answers; who asks and th
 
 - A viewer who turns to another tab mid-decision gets the question in the dock; nothing else moves a home.
 - Panel block, top to bottom: a kicker ("Asking you", "Resolving now · asks you", "<cause> · trigger 2 of 3"), the asking card with the asked clause marked, the question, one reading line, the detail, the clock and the answers as a fixed 44 px foot; only the detail scrolls. Under it: "Below it on the stack".
-- Dock form: the asking chip, a reading line, the question and the answers where the pass buttons stand, primary at the right. While the panel is the home the dock keeps the stops and one quiet line, "In the Stack panel" (A), which does not look like an answer; a payment's answers stand in the dock itself, Confirm where the pass button does, with its details in the panel.
+- Dock form: the asking chip, a reading line, the question and the answers where the pass buttons stand, primary at the right. On a low window the clock's words have a line of their own under the chip. While the panel is the home the dock keeps the stops and one quiet line, "In the Stack panel" (A), which does not look like an answer; a payment's answers stand in the dock itself, Confirm where the pass button does, with its details in the panel.
 - The bar keeps its height in every prompt; the payment sheet is at most 330 px and its handle folds it back.
 - On touch a finger held on a card reads it large, wherever the card is and whatever a tap on it does; a picked card never rests large over the cards still to choose from.
 - The opening hand keeps its centred panel; on a phone the hand dock shows the hand and the bar (on its side the controls dock) holds Keep and Mulligan.
@@ -364,6 +364,7 @@ Confirm therefore comes once in a cast, at the payment, where it means the same 
 - Going back to a step keeps the answers before it and asks the next question against the state of now; an answer that is no longer legal is where it stops ([engine.md](engine.md), The way back).
 - **Sent** to the announcing seat alone. The other seats and the log get nothing, neither for a step nor for going back, since an announcement writes no event before its payment.
 - **Nothing hidden is learnt.** Each question asks about what the player already saw. The clock of the seat runs on, so going back buys no time.
+- Who separates cards into three or more piles has the same line: a chip for each pile made, and a press makes it again. The last pile closes the question, as it does for the others at the table.
 - **After a random or hidden event there is no way back past it.** A roll or a card drawn by a mana ability while the cost was being paid, a mode or target the game chose at random and an answer another seat gave (assist, a target of an opponent's choice) close the way to the answers before them: the choice would be made knowing more. Those chips stay in sight and take no press; Cancel stands. A mana ability that only added mana closes nothing, and its mana stays. Once the payment is confirmed the steps are gone, and what a resolution asks has none: an answer there may already have shown a card to somebody.
 
 #### When the game answers
@@ -560,6 +561,7 @@ The pace of a game must not tell a seat what another holds. As in Arena, when a 
 - Payments: a seat out of Full Control that cannot pay from what is in sight is not asked and answers No; in Full Control it may only say No (`pay_leak.rs`).
 - Single answers: a question with one legal answer, all in sight, is answered for a seat out of Full Control; one whose answer could come from a hidden zone is always asked. Trigger order by timestamp and lethal damage in order (`AutoChoices`, off by default) read only public objects.
 - Smart stops (`AutoChoices.smart_stops`) and stack stops (`AutoChoices.stack_stops`, `All` by default) read the battlefield and the top object's controller and targets, never the hand; the level "My own only if I can respond" (`Answerable`) reads what the seat could do and waits behind the dwell.
+- "Skip stops with nothing new to do" (`AutoChoices.skip_idle`, off by default) passes at once only for what every player sees, a second main phase with nothing since the first; a lasting stop elsewhere asks a seat that can act and waits behind the dwell for one that cannot. A stop for one turn and Full Control at the next window are the ways to be asked all the same.
 - Timer bank (`PlayerView.bank`) and turn time (`PlayerView.turn_time_ms`) are public and follow from answering time only.
 - `PriorityGranted` and `PriorityPassed` are public for every window, skipped or not.
 - Visible by design: how long a seat that can act takes, a pass at the clock's deadline, and the choice of stops, Full Control and yields.
@@ -574,7 +576,11 @@ The pace of a game must not tell a seat what another holds. As in Arena, when a 
 - Seats: one that may be attacked has a dashed gold edge, the one chosen a solid one; a player who can be a target has a "Target" tag, a chosen one "✓ Target" in crimson, in a place of its own: the row beside it ends before the tag. These lines are drawn inside the seat's box, since a column of pods cuts off what stands outside.
 - A mark has words where they fit and its sign where they do not (`faceMarks.ts`), never a cut word. A text face makes room for its marks: the type goes first, then the cost of a card in play, then the keywords, last the name's second line. Over a picture the marks stand on the stat box when there is no room beside it.
 - A counter is its kind in words and how many; what has no room is "3 more", since a plus and a number beside counters reads as a bonus.
-- What the card is doing (attacking, blocking) comes before who checked its rules, which is left out where the one line of a low card is full.
+- What the card is doing (attacking, blocking) comes before who checked its rules, which stands at the top edge beside a column that is full, and is left out where that edge, or the one line of a low card, has no room. A mark is drawn whole or not at all.
+- A card another seat controls that is attached to yours has a dashed edge over a line of the ground, so the dash shows on a picture of any colour.
+- A line that runs past its edge fades there, and the fade is read once the cards stand still: a card that slides in makes the line longer for a moment.
+- The button with the number of cards past the edge of the hand lies over the art of the card under it, below its name and cost and above its power and toughness.
+- The count of a tapped pile hangs under the face, since a lying face is as low as its name and one line of signs.
 - What is new since your last turn ("New", "Grew", "Taken") is no state: a dark mark with a thin line, no ring and no colour, so it is never taken for chosen, attacking or a target; a card too small for the word has a sign of it. It goes with your first play.
 - An arrow starts and ends at the card as it is drawn, so at a tapped card and not at the place it stood in.
 - In a seat's corner the count of a pile takes the place of the top card's numbers, and a commander's tax stands above them.

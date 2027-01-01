@@ -18,8 +18,13 @@
               }
             ],
             "effects": [
-              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "moved" } },
-              { "Remember": { "what": { "Bound": "moved" }, "slot": "remembered" } }
+              { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} } } },
+              {
+                "Remember": {
+                  "what": { "Arrived": { "of": { "Target": 0 }, "zone": "Battlefield" } },
+                  "slot": "returned"
+                }
+              }
             ]
           }
         },
@@ -27,14 +32,13 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [{ "Is": { "Remembered": { "on": "This", "slot": "remembered" } } }],
+                "what": [{ "Is": { "Remembered": { "on": "This", "slot": "returned" } } }],
                 "from": "Battlefield",
                 "to": "Graveyard"
               }
             },
             "effects": [
               { "Exile": { "what": { "Arrived": { "of": "Triggering", "zone": "Graveyard" } } } },
-              { "Forget": { "slot": "remembered" } },
               { "Move": { "what": "This", "to": "Hand" } }
             ]
           }
@@ -43,8 +47,7 @@
           "Triggered": {
             "when": { "ZoneChange": { "what": ["This"], "from": "Battlefield" } },
             "effects": [
-              { "Exile": { "what": { "Remembered": { "on": "This", "slot": "remembered" } } } },
-              { "Forget": { "slot": "remembered" } }
+              { "Exile": { "what": { "Remembered": { "on": "This", "slot": "returned" } } } }
             ]
           }
         }

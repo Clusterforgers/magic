@@ -56,3 +56,66 @@ lib 0 Forest*5
 do
 can gy:Memnite
 cast gy:Zurgo Bellstriker
+=== Muldrotha beside Serra Paragon: the land goes through the one named, the other still opens the graveyard
+players 2
+at 1 0 Main1
+bf 0 Muldrotha, the Gravetide; Serra Paragon; Exploration
+gy 0 Forest; Plains; Swamp
+do
+land gy:Forest
+asks Choose which permission to play it with
+opt Serra Paragon
+count 0 Forest 1
+land gy:Plains
+ask priority 0
+count 0 Plains 1
+zone gy 0 Swamp
+=== Muldrotha beside Serra Paragon: a land played through Muldrotha leaves the Paragon a creature to cast
+players 2
+at 1 0 Main1
+bf 0 Muldrotha, the Gravetide; Serra Paragon; Forest*2
+gy 0 Forest; Grizzly Bears
+do
+land gy:Forest
+opt Muldrotha
+ask priority 0
+cast gy:Grizzly Bears
+asks Choose which permission to cast it with
+opt Serra Paragon
+settle
+count 0 Grizzly Bears 1
+=== Muldrotha beside Serra Paragon: a land played through the Paragon is exiled when it is destroyed, one played through Muldrotha is not
+players 2
+at 1 0 Main1
+bf 0 Muldrotha, the Gravetide; Serra Paragon; Exploration; Mountain*4
+hand 0 Stone Rain*2
+gy 0 Forest; Plains
+do
+land gy:Forest
+opt Serra Paragon
+land gy:Plains
+cast Stone Rain > Forest
+settle
+count 0 Forest 0
+zone exile Forest
+life 0 22
+=== Muldrotha beside another Muldrotha: the same name is used up unasked
+players 2
+at 1 0 Main1
+bf 0 Muldrotha, the Gravetide*2; Mirror Gallery; Exploration
+gy 0 Forest; Plains
+do
+land gy:Forest
+ask priority 0
+land gy:Plains
+count 0 Plains 1
+=== Muldrotha beside Crucible of Worlds: a permission that counts no use is taken unasked
+players 2
+at 1 0 Main1
+bf 0 Muldrotha, the Gravetide; Crucible of Worlds; Exploration
+gy 0 Forest; Plains
+do
+land gy:Forest
+ask priority 0
+land gy:Plains
+count 0 Plains 1

@@ -40,6 +40,8 @@ pub(crate) enum Outcome {
     BeginForetell(ObjectId),
     /// Start plotting this card from the hand: the payment of its plot cost is decided next.
     BeginPlot(ObjectId),
+    /// Start playing this land as this face: which of several permissions it uses up is decided next.
+    BeginLand(ObjectId, Option<u8>),
     /// Start bringing the companion, which will be this object, into the hand: the payment of {3} is decided next.
     BeginCompanion(ObjectId),
     /// Start turning this face-down permanent face up: the payment of its cost is decided next.
@@ -383,8 +385,14 @@ pub(crate) fn handle(
         (kind, Answer::Undo) => undo(pending.is_some(), kind),
         (kind, Answer::Back(n)) => {
             let announces = pending.is_some_and(|pending| pending.player == player);
+            let made = || crate::resolve::piles_made(state, decision).unwrap_or_default();
             if announces && kind.can_undo() {
                 Ok(Outcome::StepBack(n))
+            } else if pending.is_none() && made().iter().any(|step| step.back == Some(n)) {
+                Ok(Outcome::Events(vec![Event::PilesReopened {
+                    player,
+                    stand: n,
+                }]))
             } else {
                 Err(IllegalAnswer::NotOffered("a step back").into())
             }

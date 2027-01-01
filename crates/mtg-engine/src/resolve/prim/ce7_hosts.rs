@@ -112,7 +112,7 @@ pub(super) fn ce8_nothing_to_attach(
 }
 
 /// The steps after the running one, in its own list.
-fn steps_after<T>(cx: &Cx<'_>, find: impl Fn(&[Effect]) -> Option<T>) -> Option<T> {
+pub(super) fn steps_after<T>(cx: &Cx<'_>, find: impl Fn(&[Effect]) -> Option<T>) -> Option<T> {
     let state = cx.state();
     if cx.resolving.r115_continuing() {
         return None;

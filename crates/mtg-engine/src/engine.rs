@@ -166,8 +166,10 @@ impl Engine {
         Engine::resume(setup, Vec::new())
     }
 
-    /// Rebuilds a game from its setup and event log, then runs to the next decision.
-    pub fn resume(setup: GameSetup, events: Vec<Event>) -> Result<Engine, EngineError> {
+    /// Rebuilds a game from its setup and event log, then runs to the next decision; what a stored log leaves out of a
+    /// copied card is taken from the setup ([`crate::recall`]).
+    pub fn resume(setup: GameSetup, mut events: Vec<Event>) -> Result<Engine, EngineError> {
+        crate::recall(&setup, &mut events);
         Engine::resume_shared(Arc::new(setup), events)
     }
 
@@ -263,16 +265,34 @@ impl Engine {
         (decision.player == pending.player).then_some((pending, decision))
     }
 
-    /// The answers `seat` gave so far to the spell or ability it is announcing, in order, each with the way back to it
-    /// ([`Answer::Back`]); empty for every other seat and at any other decision.
+    /// The answers `seat` gave so far to the spell or ability it is announcing, or the piles it made so far of those a
+    /// resolving effect has it make, in order, each with the way back to it ([`Answer::Back`]); empty for every other seat and at any other decision.
     pub fn announced_steps(&self, seat: PlayerId) -> Vec<AnnouncedStep> {
         if self.shown.as_ref().map(|shown| shown.player) != Some(seat) {
             return Vec::new();
         }
-        self.being_announced()
-            .map_or_default(|(pending, decision)| {
-                pending.steps(&self.state, self.events.all(), decision.kind.can_undo())
-            })
+        if let Some((pending, decision)) = self.being_announced() {
+            return pending.steps(&self.state, self.events.all(), decision.kind.can_undo());
+        }
+        self.piles_made().unwrap_or_default()
+    }
+
+    /// The piles made so far by the player who is asked for the next one, `None` at any other question.
+    fn piles_made(&self) -> Option<Vec<AnnouncedStep>> {
+        let asked = self
+            .decision
+            .as_ref()
+            .filter(|_| self.pending.is_none() && self.held.is_none())?;
+        crate::resolve::piles_made(&self.state, asked)
+    }
+
+    /// How many answers led to the pending question since the first one its player can go back to; `None` at a decision
+    /// that no announcement and no separation into piles asks.
+    pub fn answers_taken(&self) -> Option<usize> {
+        match self.announcement() {
+            Some((_, answers)) => Some(answers),
+            None => self.piles_made().map(|piles| piles.len()),
+        }
     }
 
     /// What the seat that is asked now announces and how many answers it took, while it may back out of it: the table is
@@ -1199,6 +1219,7 @@ impl Engine {
             Outcome::R114BeginPayToDo(object, id) => {
                 self.special(player, object, Special::R114PayToDo(id))
             }
+            Outcome::BeginLand(land, face) => self.special(player, land, Special::PlayLand(face)),
             Outcome::BeginIgnore(object) => self.special(player, object, Special::IgnoreEffect),
             Outcome::BeginPrepared(permanent) => {
                 let (event, copy) = prepared::copy_of(&self.state, player, permanent)

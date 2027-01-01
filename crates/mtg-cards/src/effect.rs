@@ -219,6 +219,10 @@ pub enum Destination {
         /// Enters under this player's control; its owner's when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         under: Option<Ref>,
+        /// An Equipment or Fortification that may not be attached to it stays where it was too ("to the battlefield
+        /// attached to enchanted creature").
+        #[serde(default, skip_serializing_if = "is_false")]
+        or_stays: bool,
     },
     /// The battlefield under its owner's control as an object with these changes from the moment it enters, for as long
     /// as it stays ("return it to the battlefield. It's an Aura enchantment with enchant creature you control and ...,

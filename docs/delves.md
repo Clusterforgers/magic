@@ -308,6 +308,7 @@ A run continues below its first floor (`Run.floor`, from 1).
 
 - A run is the fold of its events (`run.rs`, `RunEvent`). The ladder is regenerated from the seed, never stored.
 - Decks are chosen once, in the lobby; afterwards only rewards change them. A fight's game lobby refuses a deck change (409 `deck_fixed`). A hero whose deck no longer plays holds the fight (`deck_problems`) and alone may choose another.
+- The deck picker (`DeckPicker.tsx`) shows the decks first at every size: the large preview stands only beside them, the buttons on the dialog's edge, and on a low window the line under the title goes.
 - A run unchanged for `STALE_DAYS` (7) with no live fight is abandoned when the list is read; the party's list leaves abandoned runs out. A run that ends ends its fight's table like a retreat; at boot the server ends every fight whose run no longer waits for it.
 - Every random draw comes from the seed keyed by room, hero and purpose (`rng.rs`), so a reload never rerolls.
 - Camp votes: the room with the most votes wins, a tie goes to the torch bearer (a role that moves on with every cleared room). Bot allies vote with the majority once the players did and answer offers by `Run::bot_moves`: the first relic and card; at a campfire rest when hurt, else Temper with the upgrade worth a card pick or more (`Upgrade::worth`); at the shop the relic or upgrade worth most that their gold buys; the newest Satchel card at the Mirror Pool. Ties go to the first offered.
@@ -328,6 +329,7 @@ What each page must show; how it is built: [web.md](web.md), Delves.
 - A cleared floor shows bank or descend with each ballot and what a descent changes; a descent into another theme shows a notice until its first room is cleared.
 - A risky relic is marked Dangerous; every relic and card shows its rarity by color and word. An event shows each option's cost and reward first and a "What happened" panel after.
 - A fight opens with the boss intro in place of the game's lobby: the boss's abilities in full, the party's decks and carried life, Ready to fight, and for the host Retreat (confirmed first). At the game's end the final table stays under the result (`FightEnd`) until "Continue to the run" or a 60 s countdown that "Stay" stops.
+- At the table a boss goes by its name before the epithet ("Old Gnarl"), and on a phone the turn's name gives way before the phase pill pushes a button out.
 - The Fight log lists each fight whose game ended or lost its table (`Run.fights`), newest first, each linking to its replay.
 
 ## Leaderboard

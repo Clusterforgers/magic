@@ -14,7 +14,7 @@ export interface RewoundNote {
 
 /** The newest play of the viewer taken back, while nothing went on the stack since in this turn, or null; wrap in `useShallow`. */
 export function latestRewound(state: PlayState): RewoundNote | null {
-  if (state.seat === null) return null
+  if (state.seat === null || state.view?.spectator === true) return null
   for (let index = state.log.length - 1; index >= 0; index -= 1) {
     const entry = state.log[index]
     if (entry === undefined || !('Public' in entry.event)) continue

@@ -94,6 +94,19 @@ pub struct Knobs {
     pub answers: f64,
     /// What a play that takes the mana of an answer costs where an opponent's combo is sure to come.
     pub reserve: f64,
+    /// The rules past [`FIRST_ON_TRIAL`] that play though they are off, a bit for each ([`on_trial`]); 0 for none.
+    pub trial: u32,
+}
+
+/// The first rule [`Knobs::trial`] has a bit for.
+pub const FIRST_ON_TRIAL: u32 = 129;
+
+/// The bit of rule `number` in [`Knobs::trial`]; 0 for a rule that has none.
+pub fn on_trial(number: u32) -> u32 {
+    number
+        .checked_sub(FIRST_ON_TRIAL)
+        .and_then(|at| 1_u32.checked_shl(at))
+        .unwrap_or(0)
 }
 
 /// Defines the rules and [`names_rule`], which knows the number of each.
@@ -359,6 +372,33 @@ pub enum Rule {
     Echo = 127,
     /// The seat goes round its combos that win in combat ([`super::combo::assault`]).
     Assault = 128,
+    /// Life counts for less the nearer one commander's damage is to losing the game, and a commander that gets through
+    /// for the rest of it is lethal.
+    Danger = 130,
+    /// The next attack is read with the rules on who may block whom, beyond flying and menace.
+    Unblocked = 131,
+    /// The next attack tramples over its blockers.
+    Trample = 132,
+    /// Cards that may be used from a graveyard count as part of a card in hand.
+    Graves = 133,
+    /// Burn spells in hand that kill an opponent together are cast at them ([`super::volley`]).
+    Volley = 134,
+    /// The mana of a counterspell is worth little while no opponent holds a card it could stop.
+    Unneeded = 135,
+    /// A creature that dies in the combat under way costs next to nothing to give up.
+    Doomed = 136,
+    /// An attack counts on the pump spell in hand that the open mana pays for.
+    Tricks = 137,
+    /// Triggers of attacking are worth what they do on a copy of the game, and win before blocks where they kill.
+    Onset = 138,
+    /// Attackers are exerted, and enlist creatures that stay home, where that gains ([`super::charge`]).
+    Effort = 139,
+    /// The sources that pay leave the colours of what else the seat holds ([`super::purse`]).
+    Purse = 140,
+    /// An effect that may be ended or ignored for a payment is, where that gains something.
+    Relief = 141,
+    /// Lands that stay tapped and a turn without spells cost the mana they take ([`super::bound`]).
+    Bound = 142,
 }
 }
 
@@ -379,7 +419,8 @@ pub fn follows(rule: Rule) -> bool {
         126 => knobs.answers > if looks_ahead() { 1.5 } else { 0.5 },
         _ => true,
     };
-    knobs.sense >= number && !left_out && alone && aims && combos
+    let plays = knobs.sense >= number || knobs.trial & on_trial(u32::from(rule as u8)) != 0;
+    plays && !left_out && alone && aims && combos
 }
 
 /// The packs of rules there are; one of them is left out whole by the knob `pack`.
@@ -390,8 +431,9 @@ fn new(rule: Rule) -> bool {
     matches!(rule as u8, 73 | 74 | 87..=89 | 98 | 100..)
 }
 
-/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90), 2 answers to a play's other questions (60 to
-/// 69), 3 planeswalkers and the evaluation (70 to 79 and 125), 4 combat (80 to 89, 112 and 124), 5 blocks by arithmetic (73 and 74),
+/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135 and 140 to 142), 2 answers to
+/// a play's other questions (60 to 69), 3 planeswalkers and the evaluation (70 to 79, 125 and 130 to 133), 4 combat (80
+/// to 89, 112, 124 and 136 to 139), 5 blocks by arithmetic (73 and 74),
 /// 6 what a play gives up or sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the
 /// turn (100, 102 and 105 to 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121 and 126), 11
 /// the seat's own (122, 123, 127 and 128); 0 for the rules before them. The last pack is those that are new since the last release,
@@ -401,12 +443,13 @@ fn pack_of(rule: Rule) -> f64 {
         60..=69 => 2.0,
         73 | 74 => 5.0,
         87..=89 | 98 => 6.0,
-        70..=79 | 125 => 3.0,
-        80..=89 | 112 | 124 => 4.0,
+        70..=79 | 125 | 130..=133 => 3.0,
+        80..=89 | 112 | 124 | 136..=139 => 4.0,
         101 | 109..=111 => 7.0,
         103 | 104 | 108 => 9.0,
         117..=121 | 126 => 10.0,
         122 | 123 | 127 | 128 => 11.0,
+        134 | 135 | 140..=142 => 1.0,
         100.. => 8.0,
         53.. => 1.0,
         _ => 0.0,
@@ -453,6 +496,7 @@ impl Knobs {
         winner_from: 0.25,
         answers: 0.0,
         reserve: 30.0,
+        trial: 0,
     };
 
     /// The constants every brain plays with.

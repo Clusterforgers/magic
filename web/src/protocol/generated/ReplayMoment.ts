@@ -35,6 +35,10 @@ amount: number | null,
  */
 card: string | null, 
 /**
+ * Whether other cards did part of `amount` beside it; left out while not.
+ */
+others?: boolean, 
+/**
  * The card it happened to, by name: the spell countered or the permanent taken.
  */
 on: string | null, 

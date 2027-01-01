@@ -52,6 +52,34 @@
       'choices choices choices choices'
       'answers answers answers answers';
   }
+  /* The dock of a low window is too narrow for the clock's words beside the chip: they have a line of their own. */
+  @media (max-height: 560px) {
+    &[data-home='dock']:has(> [data-slot='response-clock']):has(> [data-slot='prompt-asker']) {
+      grid-template-areas:
+        'chip reading . stops'
+        'clock clock clock clock'
+        'steps steps steps steps'
+        'question question question question'
+        'quote quote quote quote'
+        'choices choices choices choices'
+        'answers answers answers answers';
+      row-gap: 0.25rem;
+      & > [data-slot='response-clock'] {
+        justify-self: start;
+      }
+    }
+    &[data-home='dock']:has(> [data-slot='response-clock']):has(> [data-slot='prompt-asker']):not(
+        :has(> [data-slot='prompt-steps'])
+      ) {
+      grid-template-areas:
+        'chip reading . stops'
+        'clock clock clock clock'
+        'question question question question'
+        'quote quote quote quote'
+        'choices choices choices choices'
+        'answers answers answers answers';
+    }
+  }
   &[data-home='dock'] > [data-slot='asked-quote'] {
     grid-area: quote;
   }
@@ -1332,4 +1360,9 @@
   & [data-slot='card-row']:not([data-columns]) > [data-slot='card-stack'] > [data-candidate] {
     --card-w: calc((100cqi - 1rem) / 3 - 1px) !important;
   }
+}
+
+/* The line of a clock runs along the foot of the panel's question: under the last buttons, never through them. */
+.decision-home[data-home='panel']:has([data-slot='response-clock-bar']) {
+  padding-bottom: 0.5rem;
 }

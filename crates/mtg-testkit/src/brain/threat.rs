@@ -13,6 +13,7 @@ use mtg_cards::refs::{Ref, Selector};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_engine::zones::Zone;
 
 use super::combo;
 use super::eval::{creature_value, looks_ahead, permanent_value};
@@ -412,6 +413,19 @@ pub fn open_mana(seen: &Seen<'_>, bodies: &[Body]) -> u32 {
     u32::try_from(open).unwrap_or(u32::MAX)
 }
 
+/// What the mana of a counterspell counts for while no opponent holds a card: the next one drawn may be one to stop.
+const UNNEEDED: f64 = 0.25;
+
+/// Whether no opponent has a card in hand or a commander to cast, so that a counterspell waits for the next draw.
+fn nothing_to_counter(seen: &Seen<'_>) -> bool {
+    follows(Rule::Unneeded)
+        && seen.opponents().into_iter().all(|player| {
+            let leads = |id: &ObjectId| seen.is_commander(*id);
+            seen.hand_size(player) == 0
+                && !seen.state().zone(Zone::Command(player)).iter().any(leads)
+        })
+}
+
 /// The instant-speed interaction in the seat's hand other than `except`, as (mana value, share of [`hold_value`]).
 pub fn fast_interaction(seen: &Seen<'_>, except: Option<ObjectId>) -> Vec<(u32, f64)> {
     seen.own_hand()
@@ -419,7 +433,8 @@ pub fn fast_interaction(seen: &Seen<'_>, except: Option<ObjectId>) -> Vec<(u32, 
         .filter(|id| Some(**id) != except)
         .filter_map(|id| {
             let card = seen.card(*id)?;
-            let factor = interaction(card)?;
+            let idle = traits(card).counter && nothing_to_counter(seen);
+            let factor = interaction(card)? * if idle { UNNEEDED } else { 1.0 };
             traits(card).fast.then(|| (seen.mana_value(*id), factor))
         })
         .collect()

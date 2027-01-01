@@ -117,6 +117,7 @@ mod game_id;
 mod game_pool;
 mod go_backs;
 mod handle;
+mod idle_stops;
 mod images;
 pub mod join_code;
 mod judging;

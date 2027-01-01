@@ -134,7 +134,12 @@ pub fn rank_targets(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
         return pieces;
     }
     let ranked = burnt(seen, options, sides_ranked(seen, options));
-    spotlit(seen, options, ranked)
+    let mut ranked = spotlit(seen, options, ranked);
+    if let Some(target) = super::volley::aimed(seen, options) {
+        ranked.retain(|other| *other != target);
+        ranked.insert(0, target);
+    }
+    ranked
 }
 
 /// Whether `amount` damage takes the permanent `target` off the table; `false` for a player.

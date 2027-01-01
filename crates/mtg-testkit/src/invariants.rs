@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::clw_happened::Happened;
 use crate::shown_by_hand::ShownByHand;
 use mtg_cards::ability::{Ability, Timing};
 use mtg_cards::keyword::Keyword;
@@ -70,6 +71,9 @@ pub enum Violation {
     /// The counters on a permanent or a player disagree with the counters put on and removed.
     #[error("counter mismatch: {0}")]
     Counters(String),
+    /// A resolution or the turn's history says something happened that did not happen so.
+    #[error("not what happened: {0}")]
+    Happened(String),
 }
 
 /// The restriction an enchant keyword sets for a host, without "in a graveyard" for a host on the battlefield; `None`
@@ -809,6 +813,8 @@ pub struct InvariantChecker {
     expected_enchanted: BTreeMap<ObjectId, PlayerId>,
     /// What the table was shown or told by hand, checked against the state.
     shown: ShownByHand,
+    /// What happened since the last step of a resolution, checked against what the step says.
+    happened: Happened,
     loyalty_turns: BTreeMap<ObjectRef, (u32, u32)>,
     zones_seen: BTreeMap<ObjectId, (Zone, u32)>,
     events_seen: usize,
@@ -883,6 +889,7 @@ impl InvariantChecker {
             expected_player_counters,
             loyalty_turns: BTreeMap::new(),
             zones_seen: BTreeMap::new(),
+            happened: Happened::default(),
             shown: ShownByHand::default(),
             shadow,
             events_seen: 0,
@@ -1126,8 +1133,14 @@ impl InvariantChecker {
             } => characteristics(&self.shadow, *o).is_some_and(|chars| chars.is_creature()),
             _ => false,
         };
+        self.happened
+            .before(&self.shadow, event)
+            .map_err(Violation::Happened)?;
         apply_event(&mut self.shadow, event)
             .map_err(|e| Violation::Fold(format!("{event:?}: {e}")))?;
+        self.happened
+            .after(&self.shadow, event)
+            .map_err(Violation::Happened)?;
         if matches!(event, Event::TurnBegan { .. }) {
             check_turn_settled(&self.shadow)?;
         }

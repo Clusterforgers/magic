@@ -218,6 +218,7 @@ impl Script<'_> {
             }
         }
         found.extend(self.held_amount(amount, place));
+        found.extend(self.halved(amount, place));
         found.extend(self.two_sides(amount, place));
         for (key, words) in [("Greatest", "the greatest"), ("Total", "the total")] {
             let joint = if key == "Total" { "of" } else { "among" };

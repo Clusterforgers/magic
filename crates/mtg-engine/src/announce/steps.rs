@@ -69,6 +69,13 @@ pub enum StepChoice {
         /// What is done with them, in the words of the question ("Sacrifice a creature."); empty when it has none.
         text: String,
     },
+    /// The cards of one of the piles a resolving effect has the player make.
+    Pile {
+        /// The pile's name ("first").
+        name: String,
+        /// The objects in it.
+        cards: Vec<ObjectId>,
+    },
 }
 
 /// What begins an announcement, which the table may know: the questions after it are its player's alone.

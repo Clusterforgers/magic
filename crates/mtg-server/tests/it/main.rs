@@ -11,6 +11,7 @@ mod away;
 mod bad_network;
 mod bot_end_step;
 mod bot_fallbacks;
+mod bot_plays;
 mod bot_seats;
 mod busy_tables;
 mod by_hand_window;

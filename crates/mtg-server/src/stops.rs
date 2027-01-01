@@ -25,6 +25,7 @@ use mtg_protocol::{
 use thiserror::Error;
 
 use crate::actor::{Fatal, GameActor, Phase};
+use crate::idle_stops::Quiet;
 use crate::running::Rejection;
 use crate::store::EventStore;
 
@@ -70,6 +71,8 @@ struct Held {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Stops {
     seats: Vec<Held>,
+    /// Whether anything happened since the first main phase of the turn ended ([`crate::idle_stops`]).
+    quiet: Quiet,
     /// The teams of a table whose teams share their turns (Two-Headed Giant), so a teammate's turn is `Own`.
     shared: Option<Teams>,
 }
@@ -113,6 +116,7 @@ impl Stops {
                 };
                 seats
             ],
+            quiet: Quiet::default(),
             shared: None,
         }
     }
@@ -128,11 +132,16 @@ impl Stops {
         self.shared = teams.filter(|teams| teams.shares_turns()).cloned();
     }
 
-    /// Whether `seat` holds a stop at `step` of a turn on `side`, one-turn or lasting.
-    pub(crate) fn holds(&self, seat: PlayerId, side: StopSide, step: Step) -> bool {
+    /// Whether the stop `seat` holds at `step` of a turn on `side` lasts; `None` where it holds none.
+    pub(crate) fn lasting(&self, seat: PlayerId, side: StopSide, step: Step) -> Option<bool> {
         self.seats
             .get(seat.index())
-            .is_some_and(|held| held.stops.contains_key(&(side, step)))
+            .and_then(|held| held.stops.get(&(side, step)).copied())
+    }
+
+    /// Whether nothing has happened since the first main phase of the turn ended ([`Quiet`]).
+    pub(crate) fn quiet(&self) -> bool {
+        self.quiet.holds()
     }
 
     /// Whether the server passes for `seat` by its usual rules: the seat is in any mode but `Held`.
@@ -318,11 +327,14 @@ impl Stops {
         }
     }
 
-    /// Clears the one-turn stops of the steps that `events` left, applied with the game at `at`; lasting stops stay.
+    /// Clears the one-turn stops of the steps that `events` left, applied with the game at `at`; lasting stops stay. Also
+    /// follows whether anything happened since the first main phase; `attack` says the events answer a player who was
+    /// asked how to attack.
     ///
     /// A step is left when the next one begins, so a step the game entered and left in one go (declare attackers
     /// with nobody to attack) counts, and one it never entered does not.
-    pub(crate) fn left(&mut self, mut at: Place, events: &[Event]) {
+    pub(crate) fn left(&mut self, mut at: Place, attack: bool, events: &[Event]) {
+        self.quiet.follow(at.1, attack, events);
         for event in events {
             match event {
                 Event::TurnBegan { active, .. } => {
@@ -1038,8 +1050,15 @@ mod tests {
                     (side, step),
                     (StopSide::Own, Step::Main1) | (StopSide::Opponent, Step::End)
                 );
-                assert_eq!(stops.holds(ME, side, step), held, "{side:?} {step:?}");
-                assert!(!stops.holds(FOE, side, step), "another seat holds none");
+                assert_eq!(
+                    stops.lasting(ME, side, step).is_some(),
+                    held,
+                    "{side:?} {step:?}"
+                );
+                assert!(
+                    stops.lasting(FOE, side, step).is_none(),
+                    "another seat holds none"
+                );
             }
         }
     }
@@ -1069,7 +1088,7 @@ mod tests {
             Step::End
         };
         stops.set(ME, stop(side, other, true)).unwrap();
-        stops.left(at, events);
+        stops.left(at, false, events);
         let kept = stops.stops(ME);
         let lasting = kept.iter().copied().filter(|s| s.keep).collect();
         let one_turn = kept.into_iter().filter(|s| !s.keep).collect();
@@ -1113,7 +1132,7 @@ mod tests {
         };
         let mut stops = Stops::new(4).with_teams(Some(&teams));
         stops.set(ME, stop(side, Step::Main1, false)).unwrap();
-        stops.left((FOE, Step::Main1), &[began(Step::BeginCombat)]);
+        stops.left((FOE, Step::Main1), false, &[began(Step::BeginCombat)]);
         assert_eq!(stops.stops(ME).is_empty(), gone);
     }
 
@@ -1146,7 +1165,7 @@ mod tests {
         stops.set(ME, own(Step::Main1, false)).unwrap();
         // Set after seat 1's own upkeep passed: it waits for the next turn of seat 1.
         stops.set(ME, own(Step::Upkeep, false)).unwrap();
-        stops.left((ME, Step::Main1), &[began(Step::BeginCombat)]);
+        stops.left((ME, Step::Main1), false, &[began(Step::BeginCombat)]);
         assert_eq!(stops.stops(ME), [own(Step::Upkeep, false)]);
         // A whole turn of each seat goes by: seat 1's upkeep comes round again and ends the stop at it.
         let mut events = Vec::new();
@@ -1154,7 +1173,7 @@ mod tests {
         events.extend(turn(4, ME));
         events.push(began(Step::Upkeep));
         events.push(began(Step::Draw));
-        stops.left((ME, Step::End), &events);
+        stops.left((ME, Step::End), false, &events);
         assert_eq!(stops.stops(ME), []);
     }
 
@@ -1178,7 +1197,7 @@ mod tests {
                     mtg_engine::decision::PriorityAction::Pass,
                 ))
                 .unwrap();
-            stops.left(at, &events);
+            stops.left(at, false, &events);
             if (stops.stops(ME), stops.stops(FOE)) != before {
                 cleared.push(at);
             }

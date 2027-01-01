@@ -259,8 +259,49 @@ fn a_construct_without_a_writer_cannot_be_read_back_and_is_named(
     assert!(report.support.is_some());
 }
 
+/// The corpus cards with a clause no writer says, one name a line, sorted. The list only shrinks.
+const UNPROVEN: &str = include_str!("../fixtures/unproven.txt");
+
+/// What keeps the cards that do not read back from being exactly those listed: a proven card that no longer reads
+/// back, a listed one that does, a list out of order.
+fn unproven_problems(found: &[&str], list: &str) -> Vec<String> {
+    let listed: Vec<&str> = list.lines().collect();
+    let new = (found.iter())
+        .filter(|name| !listed.contains(name))
+        .map(|name| {
+            format!("{name}: a proven card no longer reads back; mend the writer or the rules")
+        });
+    let proven = (listed.iter())
+        .filter(|name| !found.contains(name))
+        .map(|name| format!("{name}: reads back; take it off tests/fixtures/unproven.txt"));
+    let order = (!listed.is_sorted_by(|one, next| one < next))
+        .then(|| "tests/fixtures/unproven.txt is not sorted without duplicates".to_owned());
+    new.chain(proven).chain(order).collect()
+}
+
+#[rstest]
+#[case::as_listed(&["Opt", "Shock"], "Opt\nShock\n", &[])]
+#[case::none(&[], "", &[])]
+#[case::a_new_one(&["Opt", "Shock"], "Shock\n", &["Opt: a proven card no longer"])]
+#[case::one_mended(&["Shock"], "Opt\nShock\n", &["Opt: reads back"])]
+#[case::one_for_another(&["Opt"], "Shock\n", &["Opt: a proven card", "Shock: reads back"])]
+#[case::out_of_order(&["Opt", "Shock"], "Shock\nOpt\n", &["tests/fixtures/unproven.txt is not sorted"])]
+#[case::twice(&["Opt"], "Opt\nOpt\n", &["tests/fixtures/unproven.txt is not sorted"])]
+fn a_card_joins_the_unproven_ones_by_no_change(
+    #[case] found: &[&str],
+    #[case] list: &str,
+    #[case] problems: &[&str],
+) {
+    let told = unproven_problems(found, list);
+    assert_eq!(told.len(), problems.len(), "{told:?}");
+    for (told, problem) in told.iter().zip(problems) {
+        assert!(told.starts_with(problem), "{told}");
+    }
+}
+
 /// Every hand-written file, read as a proposal, is valid and never contradicts the text of its card; the checker
-/// reports the state the library computes for the file.
+/// reports the state the library computes for the file. The files with a clause no writer says are those of
+/// `tests/fixtures/unproven.txt`.
 #[test]
 fn no_hand_written_file_is_invalid_or_mismatches_and_the_state_is_the_librarys() {
     let library = builtin::library().unwrap();
@@ -273,22 +314,30 @@ fn no_hand_written_file_is_invalid_or_mismatches_and_the_state_is_the_librarys()
     let known: Vec<_> = (cards.iter())
         .filter(|card| library.card(&card.oracle_id).is_some())
         .collect();
-    let wrong: Vec<String> = common::par_map(&known, |card| {
+    let judged = common::par_map(&known, |card| {
         let file = format!("{}.json", slug(&card.name));
         let text = std::fs::read_to_string(cards_dir().join(&file))
             .unwrap_or_else(|e| panic!("{file}: {e}"));
         let report = check(&text, card, &tokens, &all, &caps);
+        let unproven = report.unwritten().next().is_some();
         if !matches!(report.verdict(), Verdict::Accepted | Verdict::Unchecked) {
-            return Some(report.render(false));
+            return (Some(report.render(false)), unproven);
         }
         let state = report.support.as_ref().map(|record| record.support);
-        (state != Some(library.support(card, &caps).support))
-            .then(|| format!("{}: {state:?}", card.name))
-    })
-    .into_iter()
-    .flatten()
-    .collect();
+        let other = state != Some(library.support(card, &caps).support);
+        let wrong = other.then(|| format!("{}: {state:?}", card.name));
+        (wrong, unproven)
+    });
+    let wrong: Vec<&str> = (judged.iter())
+        .filter_map(|(wrong, _)| wrong.as_deref())
+        .collect();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    let unproven: Vec<&str> = (known.iter().zip(&judged))
+        .filter(|(_, (_, unproven))| *unproven)
+        .map(|(card, _)| card.name.as_str())
+        .collect();
+    let problems = unproven_problems(&unproven, UNPROVEN);
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
     let accepted = known.len();
     assert!(accepted >= 100, "only {accepted} files were checked");
 }

@@ -23,7 +23,7 @@ const NONE_SAID = '567c31f231'
 /** The button of a target question left open says what it does, "Choose none". */
 const NONE_CHOSEN = '1149745f8'
 /** The first numbers of a wide range are buttons from here on. */
-const X_BY_BUTTON = '4741d9aef'
+const X_BY_BUTTON = '49daa9e0a'
 
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i

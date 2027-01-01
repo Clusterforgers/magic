@@ -118,3 +118,13 @@ describe('a clause the question already says', () => {
     expect(saysAll(seenWords(asked), 'you may draw 2 cards')).toBe(true)
   })
 })
+
+describe('the symbols of the asked clause', () => {
+  it.each(WINDOWS.filter(([, , home]) => home !== 'panel'))('are drawn at %s', (_window, viewport) => {
+    const quote = table('ask-may', { seats: 4 }, viewport).one('[data-slot="asked-quote"]')
+    const seen = quote.cloneNode(true) as HTMLElement
+    for (const told of seen.querySelectorAll('.sr-only')) told.remove()
+    expect(seen.textContent).toContain('you may pay')
+    expect(seen.textContent).not.toMatch(/[{}]/)
+  })
+})

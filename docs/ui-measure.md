@@ -10,7 +10,7 @@ How a new version of the interface is compared with an old one: the flows, the m
 | Is it better, may it be merged                             | [What counts as better](#what-counts-as-better), [Results](#results)                                             |
 | What a screen says to somebody who sees it first           | [Readers](#readers), [Moments](#moments), [Crowded tables](#crowded-tables)                                      |
 | Find questions that say too little; count what a play asks | [What a question says](#what-a-question-says), [How many questions a play asks](#how-many-questions-a-play-asks) |
-| Play whole games; ask what just happened                   | [An evening](#an-evening), [What happened](#what-happened)                                                       |
+| Play whole games; ask what just happened                   | [An evening](#an-evening), [The other ways to play](#the-other-ways-to-play), [What happened](#what-happened)    |
 | Which finding to mend first                                | [Ranking findings](#ranking-findings)                                                                            |
 | Trust the runner; what it cannot see                       | [Controls](#controls), [Limits](#limits)                                                                         |
 
@@ -21,6 +21,7 @@ node web/bench/run.mjs --a origin/main --b HEAD          # both versions, every 
 node web/bench/run.mjs --a origin/main                   # one version: its numbers and its worst flows
 node web/bench/readers.mjs prepare --run <dir>           # the pictures and goals for fresh readers
 node web/bench/readers.mjs score --run <dir>             # their answers, scored into the report
+node web/bench/ways.mjs --at <web> --out <dir>           # whole games of the ways beside the plain table
 node web/bench/words.mjs <films> <out> [seat|watch]      # how often each line of the log comes up in recorded bot games
 ```
 
@@ -90,7 +91,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 | Accessibility faults        | elements axe-core faults (WCAG 2 A and AA) on the start screen                   | less   | 1                 | 0.2              |
 | Contrast faults             | those of them that are about contrast                                            | less   | 1                 | 0.2              |
 | Smallest side pressed       | the smaller exposed side of the smallest target on the path                      | more   | 4 px              | 2 px             |
-| Controls under 44 px        | on the start screen, touch only; none under a window                              | less   | 1                 | 0.5              |
+| Controls under 44 px        | on the start screen, touch only; none under a window                             | less   | 1                 | 0.5              |
 | First click right           | readers                                                                          | more   | 25 points         | 5 points         |
 | Question understood         | readers                                                                          | more   | 25 points         | 5 points         |
 
@@ -173,11 +174,37 @@ The same example counts without a page: `question_words lines` the lines and tar
 
 `node web/bench/evening/hand.mjs --ref <commit> --out <dir> --games giant-390,boss-390` seats somebody who sees the screen alone, a person or a reader, at a table of bots: they touch, hold and swipe over HTTP, one port a game, and get the picture of what followed after those of what the others did meanwhile. `presses.jsonl` keeps every touch with its time. The player's diary of what they looked at twice, scrolled for or pressed again is the finding.
 
+### The other ways to play
+
+`node web/bench/ways.mjs --at <web> --out <dir>` plays each way beside the plain table whole, from the create form to what comes after, with every person in a browser of their own against the real server: `delve` (two heroes, the lobby, the map, a boss and its rewards), `giant` (Two-Headed Giant, a person and a bot a side), `six` (a free-for-all of six, two of them people) and `duel` (two people without commanders, a third who watches and changes sides, then the film from both sides). `--ways`, `--sizes` (also 844x390), `--minutes` and `--together` cut a run down. The server needs cards, precons and `MTG_TEST_HOOKS=1`.
+
+For each person `record.jsonl` holds the questions, the screen's words and the presses, `frames.jsonl` the server's frames and `pictures/` a picture a question; `pages/` holds every page beside the table. What such games show, and how often, is in [`research/ways.md`](../research/ways.md).
+
+The ways have flows of their own: `six-attack` and `six-burn` (who of five is hit), `watch-across` (a spectator changes sides), `replay-side` (the film from another seat), `delve-path` and `delve-relic` (the next room, a reward).
+
 ### Interruptions
 
 `node web/bench/evening/interruptions.mjs <dir> [<dir of the other version>]` counts in the records of an evening what holds a player up, for a hundred turns with the interval over the games: every stop by whose turn it is and what is on the stack, every question by its kind, each with its presses and seconds; notices that cover buttons while a question stands; waits for the others and for the table's answer to a press; and what moves, scrolls or takes the focus with no press before it. `node web/bench/evening/rounds.mjs <dir> ...` tells how long an object stands on the stack before it resolves, by kind of table and by whether the player was asked meanwhile.
 
-`STOPS_OUT=<file> STOPS_GAMES=<n> cargo test -p mtg-server --lib interruptions::count -- --ignored` plays `n` bot games of each kind of table (precons, decks that players built, a duel, Two-Headed Giant, a boss fight) through the server's own windows and writes every question with what the seat could do, what it did, and how many different tables the answers lead to. A payment also tells whether the table makes it (`best`) and which cards of the hand, the board and the library it would put out of reach (`lost`, always empty). With `STOPS_ALL=1` a seed plays the same game before and after a change, so each question is compared with itself. `STOPS_ANSWERABLE=1` gives every seat that stack stops level, and `responds` tells of each stop whether the seat held a response. A change to the stops is judged on it by the moments it takes away at which somebody acted: none may be lost. A bot that never acts at a stop proves little, since bots miss plays people make; readers who are not told what is asked judge a sample of the stops.
+`STOPS_OUT=<file> STOPS_GAMES=<n> cargo test -p mtg-server --lib interruptions::count -- --ignored` plays `n` bot games of each kind of table (precons, decks that players built, a duel, Two-Headed Giant, a boss fight) through the server's own windows and writes every question with what the seat could do, what it did, and how many different tables the answers lead to. A payment also tells whether the table makes it (`best`) and which cards of the hand, the board and the library it would put out of reach (`lost`, always empty). With `STOPS_ALL=1` a seed plays the same game before and after a change, so each question is compared with itself. `STOPS_ANSWERABLE=1` gives every seat that stack stops level, and `responds` tells of each stop whether the seat held a response. `STOPS_SKIP_IDLE=1` gives every seat "Skip stops with nothing new to do", and `pinned`, `quiet` and `skips` tell of each stop whether a lasting stop of the seat asks it, whether the second main phase is quiet and whether that choice spares it. A change to the stops is judged on it by the moments it takes away at which somebody acted: none may be lost. A bot that never acts at a stop proves little, since bots miss plays people make; readers who are not told what is asked judge a sample of the stops.
+
+What "Skip stops with nothing new to do" spares, for all seats together in 100 turns, with the plays a bot made at a spared stop ([idle-stops.md](../research/idle-stops.md)):
+
+| | Stops without the choice | Spared | Plays a player announces |
+| --- | --- | --- | --- |
+| Commander, precons | 594 | 141 (130 to 152) | 0.4 (0.0 to 1.1) |
+| Commander, built decks | 507 | 164 (147 to 183) | 1.3 (0.4 to 2.3) |
+| Duel | 698 | 122 (102 to 145) | 1.6 (0.0 to 3.7) |
+| Two-Headed Giant | 1,394 | 297 (257 to 341) | 1.4 (0.0 to 3.3) |
+| Boss fight | 1,006 | 213 (187 to 246) | 0.0 |
+
+Each of those plays (15 in sixty games) was open to the seat in its first main phase of that turn as well, and a stop for one turn or Full Control for the next window brings the second main phase back. None is out of reach. With the choice on for every seat the stops nobody uses fall from 477 (410 to 540) to 298 (237 to 354) in 100 turns.
+
+### Waits
+
+`node web/bench/evening/waits.mjs <dir> [<dir of the other version>]` adds up where the table itself makes a player wait in recorded evenings: the time between two batches, or between an answer and the next batch, while no question of theirs stands, by what the table waited for, in 100 turns with the interval over the games. Nothing else may run on the machine: bots that wait for a processor look like a slow table. With fixed seeds both versions play much the same games, so a game is compared with itself.
+
+Ten games wait 830 s in 100 turns (642 to 1,017), and 1,015 s (770 to 1,290) where a bot waits before every question of a play; game for game that is 13.7 % less a turn (9.3 to 17.5). The causes and what stays long on purpose: [waits.md](../research/waits.md).
 
 ### Faults
 

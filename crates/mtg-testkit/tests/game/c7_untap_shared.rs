@@ -1,4 +1,4 @@
-//! Goal: on a shared team turn (Two-Headed Giant and shared turns, CR 805.3) one "doesn't untap during its controller's next untap step" effect that holds down permanents of several players of the team keeps them all tapped through that one untap step and expires once (Permafrost Trap on two teammates' creatures), at four and six seats; the log replays to the live state.
+//! Goal: on a shared team turn (Two-Headed Giant and shared turns, CR 805.3) a spell whose creatures "don't untap during their controller's next untap step" keeps those of several players of the team tapped through that one untap step, and its effect on each ends with it (Permafrost Trap on two teammates' creatures), at four and six seats; the log replays to the live state.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_cards::modify::Duration;
@@ -51,7 +51,7 @@ fn held(driver: &Driver) -> usize {
 #[case::two_headed_giant(TeamMode::TwoHeadedGiant, 2)]
 #[case::shared_four(TeamMode::SharedTurns, 2)]
 #[case::shared_six(TeamMode::SharedTurns, 3)]
-fn one_effect_on_two_teammates_ends_once_with_their_shared_untap_step(
+fn what_holds_two_teammates_ends_with_their_shared_untap_step(
     #[case] mode: TeamMode,
     #[case] size: usize,
 ) -> Result<(), ScriptError> {
@@ -63,13 +63,13 @@ fn one_effect_on_two_teammates_ends_once_with_their_shared_untap_step(
     driver.cast_at("Permafrost Trap", &[bears, runeclaw])?;
     driver.idle_until(1, Step::End)?;
     assert!(tapped(&driver, "Grizzly Bears") && tapped(&driver, "Llanowar Elf"));
-    assert_eq!(held(&driver), 1, "one effect holds both creatures");
+    assert_eq!(held(&driver), 2, "an effect holds each creature");
     driver.idle_until(2, Step::Upkeep)?;
     assert!(
         tapped(&driver, "Grizzly Bears") && tapped(&driver, "Llanowar Elf"),
         "the shared untap step keeps both tapped"
     );
-    assert_eq!(held(&driver), 0, "that untap step used the effect up");
+    assert_eq!(held(&driver), 0, "that untap step used both effects up");
     driver.idle_until(4, Step::Upkeep)?;
     assert!(!tapped(&driver, "Grizzly Bears") && !tapped(&driver, "Llanowar Elf"));
     let replayed = replay(&setup, driver.engine().events()).unwrap();

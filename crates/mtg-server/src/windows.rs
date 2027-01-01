@@ -20,11 +20,11 @@
 //!    empty stack, where what a seat holds shows anyway (a land or a spell is played in plain sight) and it is passed
 //!    for at once.
 //!
-//!    A seat whose only answers to another seat's object, or to the attack of another seat's turn, are card-draw abilities of its own board that are still there
-//!    after it or after the damage (a Clue, a Mind Stone; [`draw_answers::only_waits`]) is passed for as one that cannot act: the
+//!    A seat whose only answers to another seat's object, or to the attack of another seat's turn, are abilities of its own board that draw a card or store mana on a land and are still there
+//!    after it or after the damage (a Clue, a Mind Stone, Crucible of the Spirit Dragon; [`draw_answers::only_waits`]) is passed for as one that cannot act: the
 //!    same dwell, so nobody learns which of the two it was. Such a draw has its last useful moment at the end step before
 //!    the seat's own turn, so a seat with no card in hand is asked there; hand size, board and mana are public.
-//!    One that could fetch a land or look at its library with a permanent then ([`draw_answers::can_prepare`]) is asked
+//!    One that could fetch a land, look at its library or store mana with a permanent then ([`draw_answers::can_prepare`]) is asked
 //!    there whatever it holds: the land and the source untap at once.
 //!
 //!    A seat that nobody attacks, nor its team, is passed for the same way at the attackers of another seat's turn
@@ -48,8 +48,9 @@ use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_engine::{Decision, DecisionKind, GameState};
 use mtg_engine::{draw_answers, own_answers};
-use mtg_protocol::{FullControlMode, StackStops, StopSide};
+use mtg_protocol::{FullControlMode, StackStops, StopSide, YieldUntil};
 
+use crate::idle_stops;
 use crate::stops::Stops;
 use crate::yields::Yields;
 
@@ -232,7 +233,14 @@ pub(crate) fn verdict(
     let window = Window::at(state, seat);
     let mode = stops.full_control(seat);
     // Clauses of the seat's own that just resolved and wait for the table hold it as a stop does.
-    let stop = stops.holds(seat, window.side(), window.step) || stops.by_hand(seat);
+    let skips = stops.auto_choices(seat).skip_idle && !stops.by_hand(seat);
+    let second = idle_stops::is_second_main(window);
+    let pinned = stops.lasting(seat, window.side(), window.step);
+    // A lasting stop where the seat cannot act, or that would hold up "End turn" at its second main phase.
+    let idle = skips
+        && pinned == Some(true)
+        && (!options.can_act || (second && yields.get(seat) == Some(YieldUntil::EndOfTurn)));
+    let stop = stops.by_hand(seat) || (pinned.is_some() && !idle);
     // A seat in Full Control holds no yield; the yield is left alone for the rules below it.
     let yielding = mode == FullControlMode::Off && yields.passes(seat, state, stop);
     // Ending the turn by hand holds the seat as a stop does, but never ends a yield: one it asked for ends the turn.
@@ -252,7 +260,12 @@ pub(crate) fn verdict(
         && !(window.others_do() && draw_answers::only_waits(state, seat, options));
     let judged = judge(window, useful, stop || hold || last_draw, mode, yielding);
     let smart = stops.auto_choices(seat).smart_stops && !yielding;
-    smart::widen(judged, window, smart, state, seat, options)
+    let judged = smart::widen(judged, window, smart, state, seat, options);
+    if !skips || mode != FullControlMode::Off || pinned == Some(false) {
+        return judged;
+    }
+    let idle = pinned == Some(true) && !options.can_act;
+    idle_stops::judge(judged, window, stops.quiet(), idle, yielding)
 }
 
 /// Whether `window` is the attack of another seat's turn, with nothing on the stack, and nobody attacks `seat`, its

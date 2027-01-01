@@ -216,6 +216,7 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
         | Event::AbilityActivated { .. }
         | Event::ResolutionBegan { .. }
         | Event::ChoiceMade { .. }
+        | Event::PilesReopened { .. }
         | Event::StepDone { .. }
         | Event::R115Continued { .. }
         | Event::ResolutionEnded { .. } => resolution::apply(state, event),
@@ -419,6 +420,9 @@ fn fold_event(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
 /// What a player learned changes nothing in the game but who may identify the cards until the resolution ends.
 fn show_learned(state: &mut GameState, event: &Event) {
     match event {
+        Event::LibraryLooked(looked) if state.resolving.is_none() => {
+            state.r5504_note(Some(looked.player), &looked.cards);
+        }
         Event::LibraryLooked(looked) => sight::show(state, Some(looked.player), &looked.cards),
         Event::HandLooked(looked) if state.resolving.is_none() => {
             state.r5504_note(Some(looked.player), &looked.cards);

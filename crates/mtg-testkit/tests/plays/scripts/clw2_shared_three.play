@@ -1,0 +1,833 @@
+=== Aetherflux Conduit: the mana spent is the energy, a free spell gives none
+players 2
+bf 0 Aetherflux Conduit; Forest*2
+hand 0 Grizzly Bears; Ornithopter
+do
+cast Grizzly Bears
+settle
+counters 0 energy 2
+cast Ornithopter
+settle
+counters 0 energy 2
+
+=== Aetherflux Conduit: an opponent's spell gives nothing
+players 2
+bf 0 Aetherflux Conduit
+bf 1 Forest*2
+hand 1 Grizzly Bears
+do
+until 2.Main1
+cast Grizzly Bears
+settle
+counters 0 energy 0
+counters 1 energy 0
+count 1 Grizzly Bears 1
+
+=== Aetherflux Conduit: the spell it triggered on is countered first, the mana was still spent
+players 2
+bf 0 Aetherflux Conduit; Forest*2
+bf 1 Island*2
+hand 0 Grizzly Bears
+hand 1 Counterspell
+do
+cast Grizzly Bears
+pass
+cast Counterspell > Grizzly Bears
+resolve
+zone gy 0 Grizzly Bears
+settle
+counters 0 energy 2
+
+=== Sarkhan's Unsealing: power 4 is four damage to any target
+players 2
+bf 0 Sarkhan's Unsealing; Forest*5
+bf 1 Grizzly Bears
+hand 0 Thragtusk
+do
+cast Thragtusk
+target p1
+stack 2
+settle
+life 1 16
+count 1 Grizzly Bears 1
+
+=== Sarkhan's Unsealing: power 3 is too little and 7 is the other ability
+players 2
+bf 0 Sarkhan's Unsealing; Forest*8; Mountain*4
+bf 1 Hill Giant; Air Elemental
+hand 0 Hill Giant; Craw Wurm
+do
+cast Hill Giant
+stack 1
+settle
+life 1 20
+cast Craw Wurm
+target Hill Giant@1
+settle
+count 1 Hill Giant 0
+life 1 20
+
+=== Sarkhan's Unsealing: power 7 hits each opponent, their creatures and planeswalkers, not yours
+players 3
+bf 0 Sarkhan's Unsealing; Forest*8; Grizzly Bears
+bf 1 Hill Giant; Jace Beleren !l5
+bf 2 Grizzly Bears
+hand 0 Vorstclaw
+do
+cast Vorstclaw
+stack 2
+settle
+life 0 20
+life 1 16
+life 2 16
+count 0 Grizzly Bears 1
+count 1 Hill Giant 0
+count 2 Grizzly Bears 0
+on Jace Beleren loyalty 1
+count 0 Vorstclaw 1
+
+=== Vial Smasher the Fierce: the only opponent takes the mana value
+players 2
+bf 0 Vial Smasher the Fierce; Forest*2
+hand 0 Grizzly Bears; Ornithopter
+do
+cast Grizzly Bears
+settle
+life 1 18
+cast Ornithopter
+settle
+life 1 18
+
+=== Vial Smasher the Fierce: you may send it to that player's planeswalker, not to your own
+players 2
+bf 0 Vial Smasher the Fierce; Forest*2; Jace Beleren !l3
+bf 1 Garruk Wildspeaker !l5
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+ask choose-cards 0
+cards Garruk Wildspeaker
+settle
+life 1 20
+on Garruk Wildspeaker loyalty 3
+on Jace Beleren loyalty 3
+
+=== Vial Smasher the Fierce: an opponent's turn counts too
+players 2
+bf 0 Vial Smasher the Fierce; Mountain
+bf 1 Garruk Wildspeaker !l5
+hand 0 Shock
+do
+until 2.Main1
+pass
+cast Shock > p1
+resolve
+cards -
+life 1 19
+settle
+life 1 17
+
+=== Tevesh Szat, Doom of Fools: the plain sacrifice draws two
+players 2
+commander
+bf 0 Tevesh Szat, Doom of Fools !l4; Grizzly Bears
+lib 0 Forest*5
+do
+act Tevesh Szat, Doom of Fools#1
+settle
+y
+settle
+size hand 0 2
+zone gy 0 Grizzly Bears
+
+=== Tevesh Szat, Doom of Fools: nothing sacrificed, nothing drawn
+players 2
+commander
+bf 0 Tevesh Szat, Doom of Fools !l4; Grizzly Bears
+lib 0 Forest*5
+do
+act Tevesh Szat, Doom of Fools#1
+settle
+n
+settle
+size hand 0 0
+count 0 Grizzly Bears 1
+
+=== Tevesh Szat, Doom of Fools: a commander sacrificed draws three
+players 2
+commander
+bf 0 Tevesh Szat, Doom of Fools !l4; Forest*7
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains*3
+lib 0 Forest*5
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+act Tevesh Szat, Doom of Fools#1
+settle
+y
+settle
+size hand 0 3
+
+=== Tevesh Szat, Doom of Fools: all commanders, from the command zones too
+players 2
+commander
+bf 0 Tevesh Szat, Doom of Fools !l12
+cmd 0 Isamaru, Hound of Konda
+cmd 1 Kozilek, Butcher of Truth
+bf 1 Grizzly Bears
+do
+act Tevesh Szat, Doom of Fools#2
+settle
+count 0 Isamaru, Hound of Konda 1
+count 0 Kozilek, Butcher of Truth 1
+count 1 Grizzly Bears 1
+
+=== Aether Refinery: twice the energy and all of it into a token
+players 2
+bf 0 Aether Refinery
+do
+act Aether Refinery
+settle
+num 2
+y
+settle
+counters 0 energy 0
+count 0 Aetherborn 1
+pt Aetherborn 2/2
+
+=== Aether Refinery: paying nothing makes nothing
+players 2
+bf 0 Aether Refinery
+do
+act Aether Refinery
+settle
+num 0
+settle
+counters 0 energy 2
+count 0 Aetherborn 0
+
+=== Aether Refinery: two of them are four times, a part may be paid
+players 2
+bf 0 Aether Refinery*2
+do
+act Aether Refinery
+settle
+num 3
+y
+settle
+counters 0 energy 1
+pt Aetherborn 3/3
+
+=== Grievous Wound: ten life, two damage, four left
+players 2
+life 1 10
+bf 0 Swamp*5; Mountain
+hand 0 Shock; Grievous Wound
+do
+cast Grievous Wound > p1
+settle
+cast Shock > p1
+settle
+life 1 4
+life 0 20
+
+=== Nettling Nuisance: a player dealt damage by two Faeries gets one goaded Pirate
+players 3
+bf 0 Nettling Nuisance; Cloud Sprite
+do
+until Att
+attack Nettling Nuisance>1; Cloud Sprite>1
+settle
+until 1.Main2
+count 1 Pirate 1
+count 2 Pirate 0
+pt Pirate 4/2
+until 2.Att
+refuse attack -
+refuse attack Pirate>0
+attack Pirate>2
+until 2.Main2
+life 2 16
+
+=== Nettling Nuisance: a creature that is no Faerie does nothing
+players 2
+bf 0 Nettling Nuisance; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+until 1.Main2
+life 1 18
+count 1 Pirate 0
+
+=== Kylox's Voltstrider: six evidence wake it and the Shock cast goes to the bottom
+players 2
+bf 0 Kylox's Voltstrider; Mountain
+gy 0 Shock; Colossal Dreadmaw
+lib 0 Forest*3
+do
+act Kylox's Voltstrider
+cards Shock; Colossal Dreadmaw
+settle
+until Att
+attack Kylox's Voltstrider>1
+settle
+y
+target p1
+settle
+life 1 18
+zone gy 0 -
+zone exile Colossal Dreadmaw
+size lib 0 4
+
+=== Kylox's Voltstrider: no spell is cast
+players 2
+bf 0 Kylox's Voltstrider; Mountain
+gy 0 Shock; Colossal Dreadmaw
+lib 0 Forest*3
+do
+act Kylox's Voltstrider
+cards Shock; Colossal Dreadmaw
+settle
+until Att
+attack Kylox's Voltstrider>1
+settle
+n
+settle
+zone exile Colossal Dreadmaw; Shock
+size lib 0 3
+
+=== Kylox's Voltstrider: too little evidence
+players 2
+bf 0 Kylox's Voltstrider
+gy 0 Shock; Grizzly Bears
+do
+cannot act Kylox's Voltstrider
+
+=== Tephraderm: it hits back at the creature that blocks it
+players 2
+bf 0 Tephraderm
+bf 1 Hill Giant
+do
+until Att
+attack Tephraderm>1
+until Blk
+block Hill Giant>Tephraderm
+until 1.Main2
+count 1 Hill Giant 0
+count 0 Tephraderm 1
+life 1 20
+
+=== Tephraderm: a spell's damage goes to its controller, even when it dies of it
+players 2
+bf 0 Tephraderm
+bf 1 Mountain*7
+hand 1 Shock; Fiery Temper
+do
+until 2.Main1
+cast Shock > Tephraderm
+settle
+life 1 18
+cast Fiery Temper > Tephraderm
+settle
+life 1 15
+zone gy 0 Tephraderm
+
+=== Tephraderm: a creature's ability is that creature's damage, not a spell's
+players 2
+bf 0 Tephraderm
+bf 1 Prodigal Pyromancer
+do
+until 2.Main1
+act Prodigal Pyromancer > Tephraderm
+settle
+life 1 20
+damaged Tephraderm 1
+zone gy 1 Prodigal Pyromancer
+
+=== Twisted Sewer-Witch: each Rat you control gets a Role, the new one too
+players 2
+bf 0 Swamp*6; Typhoid Rats
+bf 1 Typhoid Rats; Plains
+hand 0 Twisted Sewer-Witch
+do
+cast Twisted Sewer-Witch
+settle
+pt Rat 2/2
+pt Typhoid Rats@0 2/2
+pt Typhoid Rats@1 1/1
+pt Twisted Sewer-Witch 3/4
+
+=== Twisted Sewer-Witch: a second Witch replaces the Roles, each opponent loses life for each put away
+players 2
+bf 0 Swamp*12; Typhoid Rats
+hand 0 Twisted Sewer-Witch*2
+do
+cast Twisted Sewer-Witch
+settle
+life 1 20
+cast Twisted Sewer-Witch
+settle
+count 0 Rat 2
+pt Typhoid Rats 2/2
+life 1 18
+
+=== Clone Shell: a creature card comes back under the one who controlled the Shell
+players 2
+bf 0 Island*5; Swamp*3
+hand 0 Clone Shell; Murder
+lib 0 Air Elemental; Forest; Shock; Island; Plains
+do
+cast Clone Shell
+settle
+cards Air Elemental
+settle
+cards Forest; Shock; Island
+settle
+size lib 0 4
+size exile 1
+cast Murder > Clone Shell
+settle
+count 0 Air Elemental 1
+size exile 0
+
+=== Clone Shell: another card stays in exile, face up
+players 2
+bf 0 Island*5; Swamp*3
+hand 0 Clone Shell; Murder
+lib 0 Air Elemental; Forest; Shock; Island; Plains
+do
+cast Clone Shell
+settle
+cards Shock
+settle
+cards Air Elemental; Forest; Island
+settle
+cast Murder > Clone Shell
+settle
+zone exile Shock
+size hand 0 0
+
+=== Northampton Farm: one creature returns, the others go to the hand
+players 2
+bf 0 Northampton Farm; Forest*3; Grizzly Bears; Hill Giant
+do
+act Northampton Farm#0 > Grizzly Bears
+settle
+until 3.Main1
+act Northampton Farm#0 > Hill Giant
+settle
+zone exile Grizzly Bears; Hill Giant
+until 5.Main1
+act Northampton Farm#1
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+zone hand 0 Forest; Forest; Grizzly Bears
+zone exile -
+
+=== Northampton Farm: nothing was exiled
+players 2
+bf 0 Northampton Farm; Forest*3; Grizzly Bears
+do
+act Northampton Farm#1
+settle
+zone gy 0 Northampton Farm
+count 0 Grizzly Bears 1
+size hand 0 0
+
+=== Lithoform Blight: the land makes colorless, or any color for one life, and nothing else
+players 2
+bf 0 Swamp*2
+bf 1 Forest
+lib 0 Shock
+hand 0 Lithoform Blight
+do
+cast Lithoform Blight > Forest
+settle
+size hand 0 1
+isnt Forest Forest
+until 2.Main1
+life 1 20
+is Forest Basic
+cannot act Forest
+mana Forest#0
+pool 1 C
+life 1 20
+
+=== Astrologian's Planisphere: a noncreature spell grows the wearer, a creature spell does not
+players 2
+bf 0 Grizzly Bears; Astrologian's Planisphere !a0.0; Mountain*2; Forest*2
+hand 0 Shock; Elvish Mystic
+do
+cast Shock > p1
+settle
+on Grizzly Bears +1/+1 1
+cast Elvish Mystic
+settle
+on Grizzly Bears +1/+1 1
+is Grizzly Bears Wizard
+is Grizzly Bears Bear
+
+=== Astrologian's Planisphere: the third card drawn in a turn
+players 2
+bf 0 Grizzly Bears; Astrologian's Planisphere !a0.0; Elvish Visionary
+bf 1 Island*3
+lib 0 Forest*5
+hand 1 Ancestral Recall
+do
+until 2.Main1
+cast Ancestral Recall > p0
+settle
+on Grizzly Bears +1/+1 1
+
+=== Norin and Feldon: the copy is hasty and flees from a spell
+players 2
+bf 0 Norin and Feldon; Mountain*4
+gy 0 Hill Giant
+hand 0 Shock
+do
+act Norin and Feldon > Hill Giant
+settle
+count 0 Hill Giant 1
+is Hill Giant Haste
+is Hill Giant Artifact
+zone gy 0 Hill Giant
+cast Shock > p1
+settle
+count 0 Hill Giant 0
+
+=== Norin and Feldon: it flees as it attacks itself
+players 2
+bf 0 Norin and Feldon; Mountain*3
+gy 0 Hill Giant
+do
+act Norin and Feldon > Hill Giant
+settle
+until Att
+attack Hill Giant>1
+settle
+count 0 Hill Giant 0
+until 1.Main2
+life 1 20
+
+=== Lithoform Blight: any color costs one life
+players 2
+bf 0 Swamp*2
+bf 1 Forest
+hand 0 Lithoform Blight
+do
+cast Lithoform Blight > Forest
+settle
+until 2.Main1
+mana Forest#1
+life 1 19
+
+=== Grievous Wound: two creatures at once are one trigger, another player's damage none
+players 3
+bf 0 Swamp*5; Grizzly Bears; Hill Giant; Air Elemental
+hand 0 Grievous Wound
+do
+cast Grievous Wound > p1
+settle
+until Att
+attack Grizzly Bears>1; Hill Giant>1; Air Elemental>2
+until Main2
+life 1 7
+life 2 16
+
+=== Kylox's Voltstrider: one spell only, the other instant stays in exile
+players 2
+bf 0 Kylox's Voltstrider; Mountain*2
+gy 0 Shock*2; Colossal Dreadmaw
+lib 0 Forest*3
+do
+act Kylox's Voltstrider
+cards Shock; Shock; Colossal Dreadmaw
+settle
+until Att
+attack Kylox's Voltstrider>1
+settle
+cards Shock
+target p1
+settle
+life 1 18
+zone exile Colossal Dreadmaw; Shock
+size lib 0 4
+
+=== Academic Probation: the named spell can't be cast by opponents until your next turn
+players 2
+bf 0 Plains*2
+bf 1 Forest*2; Mountain
+hand 0 Academic Probation
+hand 1 Grizzly Bears; Shock
+do
+cast Academic Probation
+mode 0
+settle
+name Grizzly Bears
+settle
+until 2.Main1
+refuse cast Grizzly Bears
+cast Shock > p0
+settle
+life 0 18
+until 4.Main1
+cast Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+
+=== Academic Probation: you may cast the named spell yourself
+players 2
+bf 0 Plains*2; Forest*2
+hand 0 Academic Probation; Grizzly Bears
+do
+cast Academic Probation
+mode 0
+settle
+name Grizzly Bears
+settle
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Academic Probation: the permanent neither attacks nor activates, until your next turn
+players 2
+bf 0 Plains*2
+bf 1 Prodigal Pyromancer
+hand 0 Academic Probation
+do
+cast Academic Probation
+mode 1
+target Prodigal Pyromancer
+settle
+until 2.Main1
+cannot act Prodigal Pyromancer
+until 4.Main1
+act Prodigal Pyromancer > p0
+settle
+life 0 19
+
+=== Aspect of Wolf: five Forests are two and three
+players 2
+bf 0 Forest*5; Grizzly Bears; Aspect of Wolf !a0.5
+bf 1 Forest*4
+hand 0 Forest
+do
+pt Grizzly Bears 4/5
+land Forest
+pt Grizzly Bears 5/5
+
+=== Aspect of Wolf: on another's creature your Forests count
+players 2
+bf 0 Forest; Aspect of Wolf !a1.4
+bf 1 Forest*4; Grizzly Bears
+do
+pt Grizzly Bears 2/3
+
+=== Unravel: a spell paid in full draws nothing
+players 2
+bf 0 Forest*2
+bf 1 Island*3
+hand 0 Grizzly Bears
+hand 1 Unravel
+lib 1 Shock*3
+do
+cast Grizzly Bears
+pass
+cast Unravel > Grizzly Bears
+settle
+zone gy 0 Grizzly Bears
+size hand 1 0
+
+=== Unravel: a spell with affinity was cheaper than its mana value
+players 2
+bf 0 Ornithopter*4
+bf 1 Island*3
+hand 0 Frogmite
+hand 1 Unravel
+lib 1 Shock*3
+do
+cast Frogmite
+pass
+cast Unravel > Frogmite
+settle
+zone gy 0 Frogmite
+size hand 1 1
+size hand 0 0
+
+=== Vona's Hunger: one creature each without the blessing
+players 2
+bf 0 Swamp*3
+bf 1 Grizzly Bears; Hill Giant; Air Elemental
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+settle
+cards Hill Giant
+settle
+count 1 Grizzly Bears 1
+count 1 Hill Giant 0
+count 1 Air Elemental 1
+
+=== Vona's Hunger: with ten permanents half of three, rounded up, and none of yours
+players 2
+bf 0 Swamp*9; Grizzly Bears
+bf 1 Grizzly Bears; Hill Giant; Air Elemental
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+settle
+cards Hill Giant; Air Elemental
+settle
+count 0 Grizzly Bears 1
+count 1 Grizzly Bears 1
+count 1 Hill Giant 0
+count 1 Air Elemental 0
+
+=== Depthshaker Titan: two relics attack as 3/3 tramplers with melee and are sacrificed
+players 2
+bf 0 Mountain*8; Sol Ring; Mind Stone; Darksteel Ingot
+hand 0 Depthshaker Titan
+do
+cast Depthshaker Titan
+settle
+target Sol Ring; Mind Stone
+settle
+pt Sol Ring 3/3
+is Sol Ring Artifact
+is Sol Ring Creature
+is Sol Ring Trample
+is Sol Ring Haste
+isnt Darksteel Ingot Creature
+until Att
+attack Sol Ring>1; Mind Stone>1
+settle
+pt Sol Ring 4/4
+until Main2
+life 1 12
+until 2.Main1
+count 0 Sol Ring 0
+count 0 Mind Stone 0
+count 0 Darksteel Ingot 1
+count 0 Depthshaker Titan 1
+
+=== Depthshaker Titan: none chosen, nothing is sacrificed
+players 2
+bf 0 Mountain*8; Sol Ring
+hand 0 Depthshaker Titan
+do
+cast Depthshaker Titan
+settle
+target -
+settle
+isnt Sol Ring Creature
+until 2.Main1
+count 0 Sol Ring 1
+
+=== Depthshaker Titan: a relic that is gone by then leaves the other to be sacrificed
+players 2
+bf 0 Mountain*8; Sol Ring; Mind Stone
+bf 1 Mountain
+hand 0 Depthshaker Titan
+hand 1 Lightning Bolt
+do
+cast Depthshaker Titan
+settle
+target Sol Ring; Mind Stone
+settle
+pass
+cast Lightning Bolt > Sol Ring
+settle
+count 0 Sol Ring 0
+until 2.Main1
+count 0 Mind Stone 0
+count 0 Depthshaker Titan 1
+
+=== Divergent Transformations: each controller finds a creature, the rest is shuffled in
+players 2
+bf 0 Mountain*7; Hill Giant
+bf 1 Grizzly Bears
+hand 0 Divergent Transformations
+lib 0 Forest; Shock; Air Elemental; Forest*2
+lib 1 Shock; Thragtusk; Forest*2
+do
+cast Divergent Transformations
+target Hill Giant; Grizzly Bears
+settle
+zone exile Hill Giant; Grizzly Bears
+count 0 Air Elemental 1
+count 1 Thragtusk 1
+size lib 0 4
+size lib 1 3
+size gy 1 0
+
+=== Divergent Transformations: both of one player's, one after another
+players 2
+bf 0 Mountain*7
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Divergent Transformations
+lib 1 Shock; Thragtusk; Forest; Air Elemental; Forest
+do
+cast Divergent Transformations
+target Hill Giant; Grizzly Bears
+settle
+count 1 Air Elemental 1
+count 1 Thragtusk 1
+size lib 1 3
+
+=== Divergent Transformations: a target that is gone is not replaced, nor is a library without creatures
+players 2
+bf 0 Mountain*7; Hill Giant
+bf 1 Grizzly Bears; Mountain
+hand 0 Divergent Transformations
+hand 1 Shock
+lib 0 Forest*4
+lib 1 Shock; Thragtusk; Forest*2
+do
+cast Divergent Transformations
+target Hill Giant; Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+zone exile Hill Giant
+count 1 Thragtusk 0
+size lib 0 4
+size lib 1 4
+
+=== Divergent Transformations: the player whose turn it is goes first, whatever the order of the targets
+players 2
+bf 0 Mountain*7; Hill Giant
+bf 1 Grizzly Bears
+hand 0 Divergent Transformations
+lib 0 Air Elemental; Forest*2
+lib 1 Thragtusk; Forest*2
+do
+cast Divergent Transformations
+target Grizzly Bears; Hill Giant
+settle
+count 0 Air Elemental 1
+count 1 Thragtusk 1
+life 1 25
+
+=== Vona's Hunger: each of two opponents gives half, none of a player without creatures
+players 3
+bf 0 Swamp*10
+bf 1 Grizzly Bears; Hill Giant; Air Elemental
+bf 2 Serra Angel; Thragtusk
+hand 0 Vona's Hunger
+do
+cast Vona's Hunger
+settle
+cards Hill Giant; Air Elemental
+settle
+cards Thragtusk
+settle
+count 1 Grizzly Bears 1
+count 1 Hill Giant 0
+count 1 Air Elemental 0
+count 2 Serra Angel 1
+count 2 Thragtusk 0
+

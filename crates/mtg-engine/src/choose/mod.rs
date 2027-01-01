@@ -281,6 +281,11 @@ pub struct CostTaken {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<usize>>", optional))]
     pub r6012f_paid: Vec<usize>,
+    /// Which of the permissions that are used up and cover the card the spell was cast through, by position among them;
+    /// none where its caster had no choice (`announce::clw_through`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub through: Option<u8>,
 }
 
 /// A sticker kicker paid as a spell was cast: the optional cost and the sticker chosen for the spell.
@@ -478,6 +483,16 @@ impl Choices {
         self.cost_taken
             .as_deref()
             .map_or(&[], |taken| &taken.players)
+    }
+
+    /// The permission its caster chose to cast the spell through (`CostTaken::through`).
+    pub(crate) fn through(&self) -> Option<u8> {
+        self.cost_taken.as_deref()?.through
+    }
+
+    /// Keeps the permission its caster chose to cast the spell through.
+    pub(crate) fn go_through(&mut self, permission: u8) {
+        self.cost_taken.get_or_insert_with(Box::default).through = Some(permission);
     }
 
     /// The value the caster chose as an additional cost while casting the spell (`CostTaken::r110_chosen`).

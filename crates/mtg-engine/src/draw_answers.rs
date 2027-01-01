@@ -17,6 +17,9 @@
 //! An ability that matters in combat alone waits like a draw while another seat's object is on the stack in a main phase,
 //! an upkeep, a draw step or an end step (`combat_answers.rs`).
 //!
+//! An ability by which a land stores mana on itself (Crucible of the Spirit Dragon: a counter that another ability of the
+//! land takes off for mana) waits the same way ([`stores`]): what it stores is spent in its player's own turn.
+//!
 //! An ability that puts counters on, destroys or changes each of a set of objects ("each green creature that entered this turn")
 //! does nothing while no object is in the set, whatever happens next: used now it would resolve first and find none. It
 //! never keeps the question. Nor does one that does something only if a number of the table is reached that is not now (a
@@ -44,7 +47,7 @@ use crate::stack_forecast;
 use crate::state::GameState;
 use crate::zones::Zone;
 
-/// Whether everything `player` can do now does nothing, brings them cards or matters in combat alone, with abilities of their
+/// Whether everything `player` can do now does nothing, brings them cards, stores mana on a land or matters in combat alone, with abilities of their
 /// own permanents, those that do something all still there to use once the object on top of the stack has resolved or, with
 /// none, once the damage of the declared attackers has been dealt.
 pub fn only_waits(state: &GameState, player: PlayerId, options: &PriorityOptions) -> bool {
@@ -63,7 +66,9 @@ pub fn only_waits(state: &GameState, player: PlayerId, options: &PriorityOptions
     if useful.is_empty() {
         return true;
     }
-    let later = |ability: &&AbilityRef| !draws(state, player, **ability);
+    let later = |ability: &&AbilityRef| {
+        !draws(state, player, **ability) && !stores(state, player, **ability)
+    };
     let fights: Vec<AbilityRef> = useful.iter().filter(later).copied().collect();
     if combat_answers::only_for_combat(state, player, &fights).len() != fights.len() {
         return false;
@@ -86,10 +91,14 @@ pub fn can_draw(state: &GameState, player: PlayerId, options: &PriorityOptions) 
     answers(state, options).any(|ability| draws(state, player, ability))
 }
 
-/// Whether an ability of a permanent of `player` could now fetch a land, or look at the library, for them: what is worth
-/// most right before their own turn, since the land and the source then untap. Everybody sees that it is so.
+/// Whether an ability of a permanent of `player` could now fetch a land, look at the library or store mana on a land for
+/// them: what is worth most right before their own turn, since the land and the source then untap. Everybody sees that it
+/// is so.
 pub fn can_prepare(state: &GameState, player: PlayerId, options: &PriorityOptions) -> bool {
     answers(state, options).any(|ability| {
+        if stores(state, player, ability) {
+            return true;
+        }
         draws(state, player, ability)
             && ability_reader::ability(state, ability).is_some_and(|rules| {
                 matches!(&*rules, Ability::Activated { effects, .. }
@@ -150,6 +159,68 @@ fn draws(state: &GameState, player: PlayerId, ability: AbilityRef) -> bool {
         && targets.is_empty()
         && brings_cards(effects)
         && (!fetches(effects) || !hears(state, player, &["Land", "Search", "Shuffle"]))
+}
+
+/// Whether `ability` is one of a land of `player`, for mana and `{T}` alone, that only puts counters on the land which another
+/// of its abilities takes off for mana. A land that is a creature has a use for its `{T}`, and a rule of the player's own
+/// permanents that names counters may make one worth more now.
+fn stores(state: &GameState, player: PlayerId, ability: AbilityRef) -> bool {
+    let Some(object) = state.object(ability.object) else {
+        return false;
+    };
+    let Some(rules) = ability_reader::ability(state, ability) else {
+        return false;
+    };
+    let Ability::Activated {
+        cost,
+        timing: Timing::Instant,
+        by: Activators::Controller,
+        targets,
+        effects,
+        ..
+    } = &*rules
+    else {
+        return false;
+    };
+    let [
+        Effect::PutCounters {
+            on: Ref::This,
+            counter: stored,
+            ..
+        },
+    ] = effects.as_slice()
+    else {
+        return false;
+    };
+    object.zone() == Zone::Battlefield
+        && controller_of_object(state, object) == player
+        && targets.is_empty()
+        && cost.0.contains(&CostItem::Tap)
+        && cost
+            .0
+            .iter()
+            .all(|item| matches!(item, CostItem::Mana(_) | CostItem::Tap))
+        && characteristics(state, ability.object)
+            .is_some_and(|looks| looks.types.contains(CardType::Land) && !looks.is_creature())
+        && ability_reader::abilities_of(state, ability.object)
+            .iter()
+            .any(|(_, other)| spends(other, stored))
+        && !hears(state, player, &["Counter"])
+}
+
+/// Whether `ability` takes counters of the kind `stored` off its source and adds mana for them, and nothing else.
+fn spends(ability: &Ability, stored: &CounterKind) -> bool {
+    let Ability::Activated { cost, effects, .. } = ability else {
+        return false;
+    };
+    let takes = cost.0.iter().any(|item| {
+        matches!(item, CostItem::RemoveCounters { counter: Some(counter), from: None, .. } if counter == stored)
+    });
+    takes
+        && !effects.is_empty()
+        && effects
+            .iter()
+            .all(|effect| matches!(effect, Effect::AddMana { .. }))
 }
 
 /// Whether `cost` is mana, `{T}`, counters of no use elsewhere, life beside `{T}` or the source itself.

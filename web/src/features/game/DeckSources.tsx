@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { LibraryIcon, UploadIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { EmptyState } from '@/components/EmptyState'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -127,6 +127,7 @@ export function OwnSource({
   precons,
   favourites,
   groups,
+  onNone,
   ...source
 }: SourceProps & {
   decks: DecksApi
@@ -134,6 +135,8 @@ export function OwnSource({
   favourites: ReadonlySet<string>
   /** The account's deck groups, which the list shows its decks in. */
   groups?: readonly GroupLike[]
+  /** Told once that the account has no deck at all to take here. */
+  onNone?(): void
 }) {
   const { state, reload } = useDeckList(decks)
   const [importing, setImporting] = useState(false)
@@ -157,6 +160,10 @@ export function OwnSource({
         : [],
     [state, starred, commander],
   )
+  const none = state.status === 'ready' && state.decks.length === 0 && favourites.size === 0
+  useEffect(() => {
+    if (none) onNone?.()
+  }, [none, onNone])
   if (state.status === 'unavailable') return null
   const total = state.status === 'ready' ? state.decks.length + starred.length : 0
   const list: ListState =

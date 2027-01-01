@@ -66,3 +66,43 @@ The cards that share a mended cause are played next, 67 more proven cards: on th
 | a permission outlives the phasing out of its source | Intet | The Day of the Doctor, Suncleanser, Stromgald Spy | `RuleEffect::clp_sees_its_source` |
 | what came back from a blink is taken for the old object | Haze Frog | every effect on "other" creatures that outlasts its source | `Pred::Other` |
 | "when you do, if" looks at the condition only | Earthbender Ascension | no other | `Reflexive` with `if` |
+
+## The next 330, the most played first
+The next proven cards of each class, drawn by how much they are played and told before any rules file is opened (`research/stand-ins-2.tsv`; plays in `clw_event.play`, `clw_owner.play`, `clw_bystander.play`, `clw_forms.play`). Of 16,676 ranked proven cards 2,709 belong to event, 2,313 to owner, 1,532 to bystander and 4,570 to forms; 247, 212, 120 and 295 of them had a play of their class before.
+
+| class | proven cards | at fault | the draw before |
+|---|---|---|---|
+| event | 110 | 4, 3.6 % (1.4 to 9.0) | 21.3 % (14.2 to 30.6) |
+| owner | 55 | 2, 3.6 % (1.0 to 12.3) | 7.7 % (4.2 to 13.6) |
+| bystander | 55 | 1, 1.8 % (0.3 to 9.6) | 6.2 % (2.5 to 15.0) |
+| forms | 110 | 2, 1.8 % (0.5 to 6.4) | 11.9 % (5.2 to 25.0) |
+| all | 330 | 9, 2.7 % (1.4 to 5.1) | 11.8 % (8.6 to 16.0) |
+
+The mends of the first draw hold for the cards that share its causes, so the second draw finds causes of few cards each.
+
+| cause | found by | shape | mended in |
+|---|---|---|---|
+| counters that cannot be put are taken away all the same | Forgotten Ancient | 14 cards that move counters | `prim/move_counters.rs`, `ce8_move_among.rs` |
+| fabricate offers counters that cannot be put | Marionette Master, Marionette Apprentice | 16 cards with fabricate | `prim/fabricate.rs` |
+| a cost modifier sees the card behind a face-down spell | Bontu's Monument, Goreclaw | every modifier that asks for a color, type, power or supertype | `announce/modifiers.rs` |
+| "one of them" offers a card that left since | Colossal Grave-Reaver | Rinoa, Angel Wing | `prim/clw_still_there.rs` |
+| a spell that moved itself is its owner's | Approach of the Second Sun | Hanabi Blast, Time Spiral, Ill-Gotten Gains, Rousing Refrain | `Resolving::controlled_by` |
+| a token put into the graveyard misses its own arrival | Ulamog, the Infinite Gyre | 9 cards "put into a graveyard from anywhere" | `triggers/detect.rs` |
+| who sacrificed a permanent is read from the card in the graveyard | Rise of the Witch-king | Deadly Brew, Desolation | `Scope::clw_controlled_it` |
+| what a rule keeps from moving is named as moved | every game's invariants, at Gilgamesh beside Grafdigger's Cage | every step that names what it moved | `replace.rs`: `clw_allowed` |
+
+## What the standing checks find without a script
+The rules of `clw_happened.rs` hold in every game the invariants watch; the walks `happened` and `turned_over` bring every card to a table where they matter. Both are run on the engine as it was before the mends, over the cards known to be at fault.
+
+| cause | found by a standing check | cards named |
+|---|---|---|
+| a permanent that regenerates counts as destroyed | a name stands for an object that came to be | Descent of the Dragons, Rain of Daggers, Shredder's Technique |
+| counters put in place of damage ignore Solemnity | what a rule forbids does not happen | Vigor |
+| what happened this turn is credited to the base controller | a death or sacrifice counts for who controlled the permanent | Dargo, Season of Loss, Mistcaller, Saffi Eriksdotter |
+| creatures that deal damage together read their power in turn | the same table in the opposite order ends alike | Wave of Reckoning, Solar Blaze |
+
+- 4 of the 21 causes of the first table are named without a script, and they are the ones most cards share.
+- In the first 4 of 48 parts, 1,628 cards and drafts in no chosen order, `happened` names 29 on that engine, 1.8 % (1.2 to 2.5): 28 for a death or sacrifice credited to the wrong player, Zero Point Ballad for a creature that regenerated.
+- On the engine after the mends both walks name no card in any of the 48 parts.
+- What they found by themselves: Gilgamesh beside Grafdigger's Cage.
+- What they cannot see is a fault of which the log says nothing: an ability that should have triggered and did not, a permission that outlives its source, a form of an event the rules file does not name, or a draw another player took, as a step keeps whose effect it is and not who drew. These keep needing a play.

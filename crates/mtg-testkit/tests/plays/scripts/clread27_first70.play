@@ -1018,6 +1018,7 @@ cannot Grizzly Bears
 
 === Mutable Explorer: a tapped Mutavault that wakes
 players 2
+know Mutavault
 bf 0 Forest*4
 hand 0 Mutable Explorer
 do

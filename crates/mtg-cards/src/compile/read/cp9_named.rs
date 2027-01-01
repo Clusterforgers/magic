@@ -83,6 +83,7 @@ fn cp9_scan<'a>(steps: &'a [Effect], found: &mut Cp9Found<'a>) {
                         to: Ref::Triggering,
                         transformed: false,
                         under: None,
+                        or_stays: false,
                     },
                 ..
             } => found.attached = true,

@@ -256,6 +256,11 @@ mod tests {
         r#""You""#,
         Some("Bear gains flying and gains haste until end of turn")
     )]
+    #[case::a_copy_with_a_loyalty_of_its_own(
+        r#"[{"CopySpell":{"what":"This","new_targets":true,"except":[{"RemoveSupertype":"Legendary"},{"SetLoyalty":"X"}]}}]"#,
+        r#""You""#,
+        Some("You copy Bear and may choose new targets for the copy, except it isn't legendary and has starting loyalty X")
+    )]
     #[case::nothing("[]", r#""You""#, None)]
     fn effects_read_as_one_line(
         #[case] effects: &str,

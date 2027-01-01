@@ -1,0 +1,40 @@
+{
+  "oracle_id": "2daa5b89-e772-4a2b-ad52-bbbf148c7b2f",
+  "name": "Mutational Advantage",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Mutational Advantage",
+      "oracle_fingerprint": "9cd4c01eaffa699bf405ed52f18b109c",
+      "abilities": [
+        {
+          "Spell": {
+            "effects": [
+              {
+                "Bind": {
+                  "what": { "Each": [{ "ControlledBy": "You" }, "HasAnyCounter"] },
+                  "as": "those"
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Bound": "those" },
+                  "mods": [{ "AddKeyword": "Hexproof" }, { "AddKeyword": "Indestructible" }],
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "Shield": {
+                  "when": { "Damage": { "to": { "Bound": "those" } } },
+                  "by": "Prevent",
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              { "Proliferate": {} }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

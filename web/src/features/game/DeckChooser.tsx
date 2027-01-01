@@ -111,6 +111,17 @@ export function DeckChooser({
   const kinds = deckKinds(format, signedIn)
   const first = kinds[0]?.kind ?? 'precons'
   const [tab, setTab] = useState<Kind>(first)
+  // Until a tab was pressed, an account without a deck starts at the decks that come with the game.
+  const pressed = useRef(false)
+  const second = kinds[1]?.kind ?? first
+  const open = useCallback((kind: Kind) => {
+    setTab(kind)
+    setSelected(null)
+    setOpened((before) => new Set(before).add(kind))
+  }, [])
+  const startElsewhere = useCallback(() => {
+    if (!pressed.current) open(second)
+  }, [open, second])
   // A list is fetched when its tab is first opened, then kept.
   const [opened, setOpened] = useState<ReadonlySet<Kind>>(new Set([first]))
   const shown = kinds.some((entry) => entry.kind === tab) ? tab : first
@@ -228,6 +239,7 @@ export function DeckChooser({
           {current == null || current.warnings === 0 ? null : (
             <LegalityWarning
               slot="seat-deck-warning"
+              low
               format={deckFormat(format)}
               issues={warning?.issues ?? current.warnings}
               lines={warning?.reasons.map((text, index) => ({ key: `${index}:${text}`, text }))}
@@ -285,9 +297,8 @@ export function DeckChooser({
               onValueChange={(value) => {
                 const next = kinds.find((entry) => entry.kind === value)
                 if (next === undefined) return
-                setTab(next.kind)
-                setSelected(null)
-                setOpened((before) => new Set(before).add(next.kind))
+                pressed.current = true
+                open(next.kind)
               }}
               className={cn('min-h-0 flex-col gap-3', folded ? 'hidden' : 'flex')}
             >
@@ -326,6 +337,7 @@ export function DeckChooser({
                       precons={preconState}
                       favourites={favourites.codes}
                       groups={deckGroups.groups}
+                      onNone={startElsewhere}
                       active={shown === entry.kind}
                       {...source}
                     />

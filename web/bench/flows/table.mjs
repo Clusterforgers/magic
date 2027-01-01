@@ -37,6 +37,11 @@ const heads = (you, at) => ({
   house_rules: { teams: { mode: 'two_headed_giant', seats: [0, 1, 0, 1] } },
   ...(at === undefined ? {} : { at }),
 })
+/** Six players, each for themselves; the others hold lands. */
+const six = (you, at) => ({
+  seats: [you, ...Array.from({ length: 5 }, () => ({ hand: ['Forest'], battlefield: ['Forest*2'] }))],
+  ...(at === undefined ? {} : { at }),
+})
 /** A duel in its middle, with cards in both graveyards. */
 const WATCHED = {
   seats: [
@@ -1364,6 +1369,30 @@ const FLOWS = [
     fewest: { clicks: 2, questions: 2 },
     done: ({ view }) => on(view, 'Grizzly Bears', 2)[0]?.power === 5,
   },
+  // A free-for-all of six
+  {
+    id: 'six-attack',
+    goal: 'Attack Eli, the fifth player of six, with Craw Wurm.',
+    asks: /attack/i,
+    weight: 1,
+    kinds: ['DeclareAttackers'],
+    table: six({ battlefield: ['Forest*3', 'Craw Wurm'] }, OWN_COMBAT),
+    steps: ['card Craw Wurm @0', 'player 4', 'button Confirm*', 'pass'],
+    fewest: { clicks: 3, questions: 1 },
+    done: ({ view }) => life(view, 4) === 14,
+  },
+  {
+    id: 'six-burn',
+    goal: 'Deal 3 damage to Fay, the last of six players, with Lightning Bolt.',
+    asks: /land|cast|play|main/i,
+    weight: 1,
+    kinds: ['Priority', 'ChooseTargets', 'PayMana'],
+    table: six({ hand: ['Lightning Bolt', 'Hill Giant'], battlefield: ['Mountain'] }),
+    steps: ['hand Lightning Bolt', 'player 5'],
+    touch: ['hand Lightning Bolt', 'button Fay*'],
+    fewest: { clicks: 2, questions: 2 },
+    done: ({ view }) => life(view, 5) === 17,
+  },
   // The talk at the table
   {
     id: 'chat-say',
@@ -1463,6 +1492,21 @@ const FLOWS = [
     ways: [{ name: 'the side in the bar', since: SIDES, steps: ["button Watch from Bo's side"] }],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => (await page.getByText("You see Bo's hand.").count()) > 0,
+  },
+  {
+    id: 'watch-across',
+    goal: 'You are watching Bo’s side. Look at the cards in the hand of the player across.',
+    asks: /watch|spectat|game|turn|side/i,
+    weight: 2,
+    kinds: ['Priority'],
+    watch: true,
+    account: {},
+    table: WATCHED,
+    lead: { until: { kind: 'Priority' } },
+    before: ["button Watch from Bo's side"],
+    steps: ["button Watch from You's side"],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.getByText("You see You's hand.").count()) > 0,
   },
   {
     id: 'watch-log',

@@ -15,7 +15,7 @@ const RMT1_WHOLES: [(&str, &str); 34] = [
         "−1: Exile another target permanent you own, then return it to the battlefield under your control.",
     ),
     (
-        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Choose":{"from":{"Each":[{"Type":"Land"},{"ControlledBy":"You"}]},"as":"land"}},{"Move":{"what":{"Bound":"land"},"to":"Hand"}},{"If":{"condition":{"Matches":{"subject":{"Bound":"land"},"selector":[{"Subtype":"Desert"},"Other"]}},"then":[{"Surveil":{}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"effects":[{"Choose":{"from":{"Each":[{"Type":"Land"},{"ControlledBy":"You"}]},"as":"land"}},{"Move":{"what":{"Bound":"land"},"to":"Hand","as":"returned"}},{"If":{"condition":{"All":[{"Compare":{"left":{"Bound":"returned~moved"},"op":"Ge","right":1}},{"Matches":{"subject":{"Bound":"land"},"selector":[{"Subtype":"Desert"},"Other"]}}]},"then":[{"Surveil":{}}]}}]}}"#,
         "When this land enters, return a land you control to its owner's hand. If another Desert was returned this way, surveil 1.",
     ),
     (

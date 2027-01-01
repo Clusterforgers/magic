@@ -25,11 +25,11 @@ const BOSS_ATTACK = '/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=decla
 const FEEDBACK = 'e3fa215da'
 const FEEDBACK_PLANNED = 'e3fa215da'
 /** The commit from which a guest's browser keeps their seat. */
-const KEPT_SEATS = '4976e4d47'
+const KEPT_SEATS = '3a697d3e4'
 /** The commit from which an invite link names its game and says at once that it began. */
-const NAMED_GAME = '8dc34e9c6'
+const NAMED_GAME = '3a697d3e4'
 /** The commit from which the host gives an open seat to a bot. */
-const BOT_FOR_SEAT = '1aa124a20'
+const BOT_FOR_SEAT = '3a697d3e4'
 /** The commit from which a player sees who watches and hides their hand from them. */
 const WATCHED_BY = '74907b6fc'
 
@@ -896,6 +896,24 @@ export const SCREENS = [
     done: ({ url }) => url.searchParams.get('play') === 'highlights',
   },
   {
+    id: 'replay-side',
+    goal: 'You are watching a finished game from Ada’s side. Watch it from Bo’s.',
+    asks: /replay|side|seen|watch|game/i,
+    weight: 1,
+    path: '/replay/g1',
+    account: {},
+    shows: 'button Step forward',
+    steps: ['field Seen from = Seen from Bo'],
+    touch: ['field Seen from = Bo'],
+    fewest: { clicks: 1, questions: 1 },
+    done: ({ page }) =>
+      page
+        .getByLabel('Seen from')
+        .first()
+        .evaluate((list) => list.value === '1')
+        .catch(() => false),
+  },
+  {
     id: 'replay-link',
     goal: 'Copy a link for a friend that shows how Ada nearly lost, at 1 life.',
     asks: /replay|moment|link|watch|game/i,
@@ -949,6 +967,31 @@ export const SCREENS = [
     ways: [{ name: 'beside the awards', since: END_MOMENTS, steps: ['link Alice lives at 1*'] }],
     fewest: { clicks: 1, questions: 1 },
     done: ({ url }) => url.pathname.startsWith('/replay/') && url.searchParams.get('step') === '277',
+  },
+  // A Delves run between two fights
+  {
+    id: 'delve-relic',
+    goal: 'The boss fell. Take the relic that gives your creatures +1/+0, Ember Idol.',
+    asks: /relic|pick|take|boss/i,
+    weight: 1,
+    path: '/delves/relics',
+    account: {},
+    shows: 'button Take Ember Idol',
+    steps: ['button Take Ember Idol'],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => (await page.getByRole('button', { name: 'Take Ember Idol' }).count()) === 0,
+  },
+  {
+    id: 'delve-path',
+    goal: 'Your party votes where to go next. Vote for the event.',
+    asks: /vote|room|next|path/i,
+    weight: 1,
+    path: '/delves/map',
+    account: {},
+    shows: 'button Vote for Event',
+    steps: ['button Vote for Event*'],
+    fewest: { clicks: 1, questions: 1 },
+    done: async ({ page }) => !(await says(page, 'still choosing')),
   },
   // The boss table of a Delve: the real table over a made-up fight, since a real one needs an account and its run
   {

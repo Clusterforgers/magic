@@ -1,4 +1,4 @@
-//! Goal: a seat whose only answer to another seat's object is an ability of its board that brings it cards (a draw, a scry, a look at the top of the library, a search for lands that come tapped or to the hand) is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open; what its player does with their own cards alone, a scry, a draw or a search for lands, takes nothing), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, or whatever it holds when a permanent could fetch a land or look at the library, and always by its own stop; an ability for mana and {T} that would act on each of a set that holds nothing is no reason to ask either, nor one whose number is not reached (a hideaway land), and one that finds something, costs more or does more is; so is a land that comes untapped, a search for another card, a land that a permanent hears and a card to cycle; nor is an ability that matters in combat alone, at a spell outside combat on anybody's turn, unless the spell asks for power, takes the source or the mana, a trigger hears the ability or it does more, and the combat asks about it; the reference rule of the testkit says the same.
+//! Goal: a seat whose only answer to another seat's object is an ability of its board that brings it cards (a draw, a scry, a look at the top of the library, a search for lands that come tapped or to the hand) is passed for after the same dwell as a seat with none, and asked where waiting loses the draw (the object takes its source, its mana or its game, or its outcome is open; what its player does with their own cards alone, a scry, a draw or a search for lands, takes nothing), the same while another seat attacks it or a third one, a seat nobody attacks is asked about the combat once, after blocks, except when the damage would take its game, its attacked source or when it holds a card it can cast, at the end step before its own turn with an empty hand alone, or whatever it holds when a permanent could fetch a land or look at the library, and always by its own stop; an ability for mana and {T} that would act on each of a set that holds nothing is no reason to ask either, nor one whose number is not reached (a hideaway land), and one that finds something, costs more or does more is; so is a land that comes untapped, a search for another card, a land that a permanent hears and a card to cycle; an ability by which a land stores a counter for mana on itself waits like a scry and is offered at the end step before its player's turn, unless a permanent names counters; nor is an ability that matters in combat alone, at a spell outside combat on anybody's turn, unless the spell asks for power, takes the source or the mana, a trigger hears the ability or it does more, and the combat asks about it; the reference rule of the testkit says the same.
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
@@ -169,6 +169,14 @@ fn holding(board: &[&str], hand: &[&str], effects: Vec<Effect>) -> Driver {
 #[case::one_that_cycles_for_a_land(&[], &["Ash Barrens"], Ask)]
 #[case::a_number_not_reached(&["Spinerock Knoll"], &[], Dwell)]
 #[case::all_together(&["Terramorphic Expanse", "Mazemind Tome", "Spinerock Knoll"], &[], Dwell)]
+#[case::mana_stored_for_mana(&["Crucible of the Spirit Dragon"], &[], Dwell)]
+#[case::mana_stored_for_a_tap(&["Fountain of Cho"], &[], Dwell)]
+#[case::mana_taken_off_without_a_tap(&["Dreadship Reef"], &[], Dwell)]
+#[case::a_charge_for_mana(&["Throne of Makindi"], &[], Dwell)]
+#[case::stored_mana_and_a_look(&["Crucible of the Spirit Dragon", "Icon of Ancestry"], &[], Dwell)]
+#[case::a_permanent_that_counts_its_own_counters(&["Crucible of the Spirit Dragon", "Mazemind Tome"], &[], Ask)]
+#[case::an_artifact_that_stores_mana(&["Kyren Toy"], &[], Ask)]
+#[case::a_counter_that_a_permanent_hears(&["Crucible of the Spirit Dragon", "Doubling Season"], &[], Ask)]
 fn what_brings_cards_later_as_well_is_no_reason_to_ask(
     #[case] board: &[&str],
     #[case] hand: &[&str],
@@ -183,6 +191,8 @@ fn what_brings_cards_later_as_well_is_no_reason_to_ask(
 #[case::its_creature_is_destroyed(&["Sakura-Tribe Elder"], &[], vec![destroy(CardType::Creature)])]
 #[case::its_artifact_is_tapped(&["Mazemind Tome"], &[], vec![tap(CardType::Artifact)])]
 #[case::the_game_ends(&["Terramorphic Expanse"], &[], vec![damage(Ref::Opponents, 40)])]
+#[case::the_land_that_stores_is_destroyed(&["Crucible of the Spirit Dragon"], &[], vec![destroy(CardType::Land)])]
+#[case::the_land_that_stores_is_tapped(&["Fountain of Cho"], &[], vec![tap(CardType::Land)])]
 fn what_the_object_takes_away_is_asked_before_it(
     #[case] board: &[&str],
     #[case] hand: &[&str],
@@ -609,6 +619,9 @@ fn the_last_moment_to_draw_asks_a_seat_with_an_empty_hand(
 #[case::a_land("Terramorphic Expanse", 0, Ask)]
 #[case::a_land_from_a_creature("Sakura-Tribe Elder", 0, Ask)]
 #[case::a_look_at_the_library("Mazemind Tome", 0, Ask)]
+#[case::mana_to_store("Crucible of the Spirit Dragon", 0, Ask)]
+#[case::mana_to_store_for_a_tap("Fountain of Cho", 0, Ask)]
+#[case::mana_to_store_before_the_turn_of_another("Crucible of the Spirit Dragon", 2, Pass)]
 #[case::before_the_turn_of_another("Terramorphic Expanse", 2, Pass)]
 #[case::a_draw_alone("Mind Stone", 0, Pass)]
 fn the_last_moment_to_fetch_or_look_asks_whatever_the_hand_holds(

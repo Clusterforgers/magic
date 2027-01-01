@@ -1,4 +1,4 @@
-// Goal: the log says nothing of a round of priority everybody passed (what resolves or the next step says it), "Bo and Cy pass" when an action cut the round short, nothing at all for a seat receiving priority, for the game's own housekeeping (untapping in the untap step, mana that empties, the end of combat and of effects, damage assigned, the cards that leave with a player) or for the bookkeeping of a resolution step, a trigger or a cast is one line until it does something, an activated ability is never said twice, a trigger names its targets in its own line, an answer names what asked, and every other line as it was, for 2 and 4 seats and for a game that has lost a seat; an attachment that moves says from which host, as far as the log has told.
+// Goal: the log says nothing of a round of priority everybody passed (what resolves or the next step says it), "Bo and Cy pass" when an action cut the round short, nothing at all for a seat receiving priority, for the game's own housekeeping (untapping in the untap step, mana that empties, the end of combat and of effects, damage assigned, the cards that leave with a player) or for the bookkeeping of a resolution step, a trigger or a cast is one line until it does something, an activated ability is never said twice, an attack a team does not make is told once, a trigger names its targets in its own line, an answer names what asked, and every other line as it was, for 2 and 4 seats and for a game that has lost a seat; an attachment that moves says from which host, as far as the log has told.
 import { describe, expect, it } from 'vitest'
 import type { HostRef } from '@/play/hosts'
 import type { LogEntry } from '@/play/store'
@@ -51,6 +51,21 @@ describe.each([2, 4])('the log of a %i seat game', (count) => {
       life(1, 1),
     ]
     expect(fold(events, seats)).toEqual(['Card 7 resolves', 'Bo loses 2 life', 'Bo loses 1 life'])
+  })
+
+  it('tells once that a team stays at home, and of a head that attacks beside one that does not', () => {
+    const chosen = (player: PlayerId, attackers: [number, { Player: PlayerId }][]): EventView =>
+      pub({ AttackersChosen: { player, attackers } })
+    const declared = (player: PlayerId, attackers: [number, { Player: PlayerId }][]): EventView =>
+      pub({ AttackersDeclared: { player, attackers } })
+    expect(fold([chosen(0, []), declared(0, [])], seats)).toEqual(["Alice doesn't attack"])
+    const attack: [number, { Player: PlayerId }][] = [[7, { Player: 1 }]]
+    // Told while the other head still chooses, and by the declaration alone once it is made.
+    const waits = [chosen(0, attack), chosen(1, [])]
+    expect(fold(waits, seats)).toEqual(['Alice chooses to attack Bo with Card 7'])
+    expect(fold([...waits, declared(0, attack)], seats)).toEqual(['Alice attacks Bo with Card 7'])
+    const refused = pub({ AttackChoicesRefused: { reason: 'no' } })
+    expect(fold([...waits, refused], seats)[0]).toBe('Alice chooses to attack Bo with Card 7')
   })
 
   it('tells an ability the game could not run in full weight between the steps it did and the end of its resolution', () => {

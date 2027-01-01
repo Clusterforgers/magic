@@ -4931,7 +4931,7 @@ mana Ancient Tomb
 pool 1 C
 life 1 16
 
-=== Ultima, Origin of Oblivion D6: Urborg itself blighted makes no Swamps
+=== Ultima, Origin of Oblivion D6: Urborg blighted still makes the other lands Swamps (CR 613.6), itself not
 players 2
 bf 0 Ultima, Origin of Oblivion
 bf 1 Forest; Urborg, Tomb of Yawgmoth
@@ -4941,7 +4941,7 @@ until Att
 attack Ultima, Origin of Oblivion>1
 target Urborg, Tomb of Yawgmoth
 settle
-isnt Forest Swamp
+is Forest Swamp
 isnt Urborg, Tomb of Yawgmoth Swamp
 until 2.Main1
 mana Urborg, Tomb of Yawgmoth

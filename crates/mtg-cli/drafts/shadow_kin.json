@@ -14,28 +14,34 @@
             "effects": [
               { "Mill": { "who": "EachPlayer", "count": 3, "as": "milled" } },
               {
-                "May": {
-                  "effects": [
-                    {
-                      "Choose": {
-                        "from": {
-                          "Each": [{ "Is": { "Bound": "milled" } }, { "Type": "Creature" }]
-                        },
-                        "as": "card"
-                      }
-                    },
-                    { "Exile": { "what": { "Bound": "card" }, "as": "exiled" } }
-                  ]
+                "Choose": {
+                  "from": {
+                    "Each": [
+                      { "Type": "Creature" },
+                      { "Is": { "Bound": "milled" } },
+                      { "AnyOf": [{ "In": "Graveyard" }, { "In": "Exile" }] }
+                    ]
+                  },
+                  "count": { "min": 0, "max": 1 },
+                  "as": "picked"
                 }
               },
+              { "Exile": { "what": { "Bound": "picked" }, "as": "exiled" } },
               {
                 "If": {
-                  "condition": "Performed",
+                  "condition": {
+                    "CountOf": {
+                      "subject": { "Bound": "picked" },
+                      "selector": [],
+                      "op": "Ge",
+                      "right": 1
+                    }
+                  },
                   "then": [
                     {
                       "BecomeCopy": {
                         "what": "This",
-                        "of": { "Bound": "exiled" },
+                        "of": { "Bound": "picked" },
                         "except": ["ThisAbility"],
                         "duration": "Forever"
                       }

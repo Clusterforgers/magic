@@ -37,8 +37,12 @@
                 "Continuous": {
                   "affected": {
                     "Each": [
-                      { "AnyOf": ["This", { "Subtype": "Drake" }] },
-                      { "ControlledBy": "You" }
+                      {
+                        "AnyOf": [
+                          "This",
+                          { "R117AllOf": [{ "Subtype": "Drake" }, { "ControlledBy": "You" }] }
+                        ]
+                      }
                     ]
                   },
                   "mods": [

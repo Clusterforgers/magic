@@ -16,6 +16,8 @@ mod clj4b_creature_types;
 mod clp_own_words;
 mod cls3_drops;
 mod cls3_unsaid;
+mod clw2_entered;
+mod clw2_near;
 mod common;
 mod compile;
 mod compile_corpus;

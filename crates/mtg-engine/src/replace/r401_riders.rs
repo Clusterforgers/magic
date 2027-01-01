@@ -51,8 +51,14 @@ impl Pass<'_> {
     /// The riders of the spell the unit moves that replace the move and have not been applied to it: the entering riders
     /// as it enters, the exile as it would go from the stack to a graveyard.
     pub(super) fn r401_rider_candidates(&self, slot: &Slot, unit: &Unit) -> Vec<Candidate> {
-        if let Item::One(Event::LandPlayed { player, object, .. }) = &slot.item {
-            return self.en1_land_rider(slot, *player, *object);
+        if let Item::One(Event::LandPlayed {
+            player,
+            object,
+            face,
+            through,
+        }) = &slot.item
+        {
+            return self.en1_land_rider(slot, *player, *object, (*face, *through));
         }
         let (object, entering) = match unit {
             Unit::Enter { object, .. } => (*object, true),
@@ -105,9 +111,15 @@ impl Pass<'_> {
     }
 
     /// The rider of the permission a land is played through that has it enter tapped, when it has not been applied.
-    fn en1_land_rider(&self, slot: &Slot, player: PlayerId, land: ObjectId) -> Vec<Candidate> {
+    fn en1_land_rider(
+        &self,
+        slot: &Slot,
+        player: PlayerId,
+        land: ObjectId,
+        as_face: (Option<u8>, Option<u8>),
+    ) -> Vec<Candidate> {
         let origin = Origin::R401Rider(0);
-        let tapped = en1_land_riders(self.state, player, land)
+        let tapped = en1_land_riders(self.state, player, land, as_face)
             .iter()
             .any(|rider| matches!(rider, CastRider::EntersTapped | CastRider::LandEntersTapped));
         let card = self

@@ -49,4 +49,4 @@ It holds back 52 stops, and a bot acted at none of them.
 ## What is left
 
 - An ability for combat that costs a card of the hand (Key to the City, Ghostly Pilferer: 85 stops in five games) stays a question: the discard may be what its player wants.
-- A counter put on a land to store mana (Crucible of the Spirit Dragon) stays a question at another player's object.
+- A counter put on a land to store mana (Crucible of the Spirit Dragon) waits as a scry does.

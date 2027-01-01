@@ -31,4 +31,12 @@ cards: Array<ObjectId>,
 /**
  * What is done with them, in the words of the question ("Sacrifice a creature."); empty when it has none.
  */
-text: string, } };
+text: string, } } | { "Pile": { 
+/**
+ * The pile's name ("first").
+ */
+name: string, 
+/**
+ * The objects in it.
+ */
+cards: Array<ObjectId>, } };

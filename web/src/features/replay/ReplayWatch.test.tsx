@@ -1,4 +1,4 @@
-// Goal: a replay with a head is watched by its moments: each stands on the time line and as a button in words, a press plays it from its lead-in and stops on it, the highlights play nothing else and stop at the end, turns, speeds and moments have keys the help lists, the address follows the viewer and opens at the step, the seat, the highlights or the record it names, a link is copied beside each moment, notes say what is rebuilt or cut short, and a phone has all of it in the controls.
+// Goal: a replay with a head is watched by its moments: each stands on the time line and as a button in words, a press plays it from its lead-in and stops on it, the highlights play nothing else and stop at the end, turns, speeds and moments have keys the help lists, the address follows the viewer and opens at the step, the seat, the highlights or the record it names, a link is copied beside each moment, a jump plays nothing of the steps it passes, notes say what is rebuilt or cut short, and a phone has all of it in the controls.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Viewport } from '@/features/table/layout'
@@ -28,13 +28,14 @@ afterEach(() => {
 })
 
 interface Opened {
+  cues?: boolean
   film?: Film
   head?: boolean
   place?: ReplaySearch
   viewport?: Viewport
 }
 
-async function open({ film = short, head = true, place, viewport = TEST_VIEWPORT }: Opened = {}) {
+async function open({ cues, film = short, head = true, place, viewport = TEST_VIEWPORT }: Opened = {}) {
   const places: ReplaySearch[] = []
   const server = fakeFetch(({ url }) => {
     if (!url.endsWith('/head')) {
@@ -45,7 +46,13 @@ async function open({ film = short, head = true, place, viewport = TEST_VIEWPORT
   })
   const onPlace = (next: ReplaySearch) => places.push(next)
   await renderInRouter(
-    <ReplayPage game={GAME} fetch={server.fetch} options={{ viewport }} place={place} onPlace={onPlace} />,
+    <ReplayPage
+      game={GAME}
+      fetch={server.fetch}
+      options={{ viewport, cues }}
+      place={place}
+      onPlace={onPlace}
+    />,
   )
   await screen.findByRole('toolbar', { name: 'Replay' })
   if (head) await waitFor(() => expect(chips().length).toBe(film.head.moments.length))
@@ -316,5 +323,30 @@ describe('the two ends of the film', () => {
     fireEvent.click(button('First step'))
     await waitFor(() => expect(slider()).toHaveValue('0'))
     expect(button('First step')).toBeDisabled()
+  })
+})
+
+describe('what the table plays of the film', () => {
+  const told = () => document.querySelector('[data-slot="turn-announcement"]')?.textContent ?? ''
+
+  it.each([
+    ['the end', () => fireEvent.click(button('Last step'))],
+    ['a step further on', () => fireEvent.change(slider(), { target: { value: '30' } })],
+  ])('is nothing of the way there when the viewer jumps to %s', async (_, jump) => {
+    await open({ film: long, cues: true })
+    await waitFor(() => expect(button('Last step')).toBeEnabled())
+    jump()
+    await waitFor(() => expect(step()).toBeGreaterThan(20))
+    expect(told()).toBe('')
+  })
+
+  it('is every step the viewer walks', async () => {
+    await open({ film: long, cues: true })
+    const heard = new Set<string>()
+    for (let taken = 0; taken < 30; taken += 1) {
+      fireEvent.click(button('Step forward'))
+      heard.add(told())
+    }
+    expect([...heard].filter((line) => / turn/.test(line)).length).toBeGreaterThan(1)
   })
 })

@@ -719,6 +719,13 @@ proptest! {
     }
 }
 
+/// The input the proptest above found: a payment named more help than its cost asked.
+#[test]
+fn six_seats_pay_with_no_more_help_than_the_cost_asks() {
+    let outcome = play_game(game_under(6, 1844, &HouseRules::default()), 1844);
+    assert!(outcome.is_ok(), "{:?}", outcome.err());
+}
+
 /// The input the proptest above found: Vraska's Fall made Ravenous Slime and another opponent's creature go together,
 /// and the Slime's exile put counters on the Slime after it had died.
 #[test]

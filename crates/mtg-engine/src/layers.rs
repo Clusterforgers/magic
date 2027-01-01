@@ -564,6 +564,8 @@ impl Held {
                 });
                 self.keep_newer_counter_keywords(stamp, |held| kind.covers(held));
             }
+            // "Loses all land types" sets no basic land type, so the abilities stay (CR 305.7).
+            Modification::SetLandTypes(types) if types.is_empty() => {}
             // The land has no ability of its rules text any more (CR 305.7); a layer 6 effect can still give one.
             Modification::LoseAbilities | Modification::SetLandTypes(_) => {
                 self.lose_abilities(matches!(modification, Modification::SetLandTypes(_)));
@@ -1303,6 +1305,7 @@ pub(crate) fn leaves_alone(event: &Event) -> bool {
             | Event::StepDone { .. }
             | Event::R115Continued { .. }
             | Event::ChoiceMade { .. }
+            | Event::PilesReopened { .. }
             | Event::OptionTaken { .. }
             | Event::LoopOffered(_)
             | Event::LoopStopped { .. }
@@ -2152,10 +2155,7 @@ impl<'a> Pass<'a> {
                 continue;
             }
             // "Is the chosen type" sets nothing while none is chosen, as for a token about to enter (CR 305.7, 614.12).
-            if matches!(wanted, Wanted::SetLandTypes(types) if types.is_empty())
-                && mods.contains(&Wanted::AddChosenSubtype)
-                && !self.chose_a_land_type(holder.id)
-            {
+            if sets_chosen_land(mods, wanted) && !self.chose_a_land_type(holder.id) {
                 continue;
             }
             let key = Key::Static(ability.address, index);
@@ -2387,13 +2387,31 @@ impl<'a> Pass<'a> {
         };
         let wanted = mods.get(cand.index)?;
         let _reading = Needing::enter(reads_of_modification(wanted));
-        let (modification, each) = self.lowered(&scope, wanted, &set)?;
+        let (modification, each) = self.lowered_of(&scope, mods, wanted, &set)?;
         Some(Foot {
             modification,
             each,
             set,
             players,
         })
+    }
+
+    /// [`lowered`](Self::lowered) for one of the modifications `mods` of an ability: "is the chosen type" sets the land type.
+    fn lowered_of(
+        &self,
+        scope: &Scope<'_>,
+        mods: &[Wanted],
+        wanted: &Wanted,
+        set: &BTreeSet<ObjectId>,
+    ) -> Option<(Modification, BTreeMap<ObjectId, Modification>)> {
+        if !sets_chosen_land(mods, wanted) {
+            return self.lowered(scope, wanted, set);
+        }
+        let (chosen, each) = self.lowered(scope, &Wanted::AddChosenSubtype, set)?;
+        let Modification::AddSubtype(land) = chosen else {
+            return None;
+        };
+        Some((Modification::SetLandTypes(vec![land]), each))
     }
 
     /// Applies the effect to every permanent it applies to, and notes that a static ability has begun to apply. Whether
@@ -2693,13 +2711,25 @@ fn power_toughness_from_counters(permanent: &PermanentState) -> (i32, i32) {
     (clamp(power), clamp(toughness))
 }
 
+/// Whether `wanted`, one of `mods`, takes the land types for the chosen one beside it ("is the chosen type"): the two set
+/// the type together (CR 305.7).
+fn sets_chosen_land(mods: &[Wanted], wanted: &Wanted) -> bool {
+    matches!(wanted, Wanted::SetLandTypes(types) if types.is_empty())
+        && mods.contains(&Wanted::AddChosenSubtype)
+}
+
 /// What the effect changes in the objects it applies to.
 fn writes_of(cand: &Cand<'_>) -> Traits {
     match &cand.what {
         Source::Registered(effect) => writes(&effect.modification),
         Source::Static(cand) => match &*cand.body {
             Ability::Static { mods, .. } => {
-                mods.get(cand.index).map_or(Traits::NONE, writes_of_wanted)
+                let wanted = mods.get(cand.index);
+                if wanted.is_some_and(|wanted| sets_chosen_land(mods, wanted)) {
+                    // The land becomes the chosen type and loses its abilities.
+                    return writes_of_wanted(&Wanted::SetLandTypesNthChosen(0));
+                }
+                wanted.map_or(Traits::NONE, writes_of_wanted)
             }
             _ => Traits::NONE,
         },

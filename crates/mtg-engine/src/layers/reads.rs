@@ -57,6 +57,8 @@ pub(crate) fn writes(modification: &Modification) -> Traits {
         | Modification::SetCreatureTypes(_)
         | Modification::Cle2SetArtifactTypes(_)
         | Modification::AddAllCreatureTypes => Traits::SUBTYPES,
+        // "Loses all land types" alone takes no ability; a type set instead does.
+        Modification::SetLandTypes(types) if types.is_empty() => Traits::SUBTYPES,
         // The land loses its abilities with its land types; a text change rewrites the rules, the keywords and the
         // subtypes.
         Modification::SetLandTypes(_)
@@ -130,6 +132,7 @@ pub(crate) fn writes_of_wanted(wanted: &Wanted) -> Traits {
         | Wanted::SetCreatureTypesChosen(_)
         | Wanted::AddCreatureTypeChosen(_)
         | Wanted::AddChosenSubtype => Traits::SUBTYPES,
+        Wanted::SetLandTypes(types) if types.is_empty() => Traits::SUBTYPES,
         Wanted::SetLandTypes(_)
         | Wanted::SetLandTypesChosen(_)
         | Wanted::SetLandTypesNthChosen(_)

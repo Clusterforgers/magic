@@ -14,7 +14,7 @@
               {
                 "Continuous": {
                   "affected": "This",
-                  "mods": [{ "AddType": "Creature" }],
+                  "mods": [{ "AddType": "Artifact" }, { "AddType": "Creature" }],
                   "duration": "UntilEndOfTurn"
                 }
               }
@@ -36,7 +36,7 @@
                 "Shield": {
                   "when": {
                     "ZoneChange": {
-                      "what": [{ "In": "Stack" }, { "Is": { "Bound": "cast" } }],
+                      "what": [{ "Is": { "Bound": "cast" } }],
                       "from": "Stack",
                       "to": "Graveyard"
                     }

@@ -71,7 +71,7 @@ impl Running {
 
     /// After a manual step, the clock (`due`, `shown_at`) of the pending decision when the new one is the same seat's
     /// and of the same kind, so a change by hand never starts or resets a clock. Clears the mark either way. After a step
-    /// back in an announcement the clock runs on the same way ([`stepped_clock`](Running::stepped_clock)).
+    /// back in an announcement or to an earlier pile the clock runs on the same way ([`stepped_clock`](Running::stepped_clock)).
     pub(super) fn carried_clock(
         &mut self,
         decision: &Decision,
@@ -100,7 +100,7 @@ impl Running {
     /// was asked before, so going back and answering again buys no time. A question that has no clock gets none.
     fn stepped_clock(&mut self, decision: &Decision) -> Option<(Option<Instant>, Option<Instant>)> {
         let most = self.stepped?;
-        let announced = self.engine.announcement().map(|(_, answers)| answers);
+        let announced = self.engine.answers_taken();
         if announced.is_none_or(|answers| answers > most) {
             self.stepped = None;
             return None;

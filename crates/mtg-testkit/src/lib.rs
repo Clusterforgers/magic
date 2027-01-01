@@ -26,6 +26,7 @@ pub mod chance_cards;
 pub mod change_cards;
 pub mod choice_cards;
 pub mod cipher_cards;
+mod clw_happened;
 pub mod combat_keyword_cards;
 pub mod commander_cards;
 pub mod companion_cards;

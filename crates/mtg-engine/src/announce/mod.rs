@@ -57,6 +57,8 @@ pub(crate) mod r5509_flagbearer;
 mod r5523_x_cap;
 pub(crate) use r121_02_x_per_opponent::least_count;
 pub(crate) use r5523_x_cap::{fixed_of, xs_of_targets};
+pub(crate) mod clplot_land;
+mod clw_through;
 mod counters_among;
 mod r6012_chosen_type;
 pub(crate) mod r6012f_any_amount;
@@ -499,6 +501,8 @@ pub(crate) enum Special {
     IgnoreEffect,
     /// Paying to do what this rule effect says (`GameRule::R114PayToDo`): the card is the one whose spell began it.
     R114PayToDo(mtg_core::ids::EffectId),
+    /// Playing the land as this face, once its player says which permission they use (`clplot_land.rs`).
+    PlayLand(Option<u8>),
 }
 
 /// A cast or activation that has begun and is not paid for yet.
@@ -1064,6 +1068,7 @@ fn special_next(
         Special::Unlock(door) => dk1c5_unlock::next(state, player, card, door),
         Special::EndEffect(effect) => e15g_paid_end::next(state, player, effect),
         Special::R114PayToDo(effect) => e15g_paid_end::r114_next(state, player, effect),
+        Special::PlayLand(face) => clplot_land::next(state, player, card, face, done),
         Special::IgnoreEffect => r109_ignore::next(state, player, card, choices, done),
     }
 }

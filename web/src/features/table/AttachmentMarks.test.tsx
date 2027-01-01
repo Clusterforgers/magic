@@ -65,6 +65,8 @@ describe('a tucked attachment', () => {
       'border-dashed',
       'border-muted-foreground',
     )
+    // The dashes lie on a line of the ground, or they melt into a bright picture behind them.
+    expect(theirs).toHaveClass('shadow-[0_0_0_2px_var(--background)]')
     expect(within(theirs).getByText(/Controlled by/)).toBeInTheDocument()
     expect(theirs.querySelector('[data-slot="tuck-owner"]')?.textContent).toMatch(/’s$/)
   })

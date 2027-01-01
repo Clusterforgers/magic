@@ -1,0 +1,645 @@
+=== Mnemonic Deluge: three copies of an opponent's Lightning Bolt are cast, one after the other
+players 2
+bf 0 Island*9
+gy 1 Lightning Bolt
+hand 0 Mnemonic Deluge
+do
+cast Mnemonic Deluge > gy:Lightning Bolt
+resolve
+y
+target p1
+y
+target p1
+y
+target p1
+settle
+life 1 11
+zone exile Lightning Bolt; Mnemonic Deluge
+
+=== Mnemonic Deluge: copies left uncast are gone, the card stays in exile
+players 2
+bf 0 Island*9
+gy 1 Divination
+hand 0 Mnemonic Deluge
+lib 0 Forest*9
+do
+cast Mnemonic Deluge > gy:Divination
+resolve
+y
+n
+n
+settle
+size hand 0 2
+zone exile Divination; Mnemonic Deluge
+
+=== Valiant Endeavor: of 6 and 4 the six chosen, one creature of power 6 goes and four Knights come
+players 2
+bf 0 Plains*6; Storm Crow
+bf 1 Craw Wurm; Serra Angel; Hill Giant
+hand 0 Valiant Endeavor
+seed 3
+do
+cast Valiant Endeavor
+resolve
+ask choose-option 0
+opt 0
+settle
+zone gy 1 Craw Wurm
+count 1 Serra Angel 1
+count 0 Knight 4
+is Knight Vigilance
+pt Knight 2/2
+
+=== Valiant Endeavor: the four chosen, power 4 goes too and six Knights come
+players 2
+bf 0 Plains*6; Storm Crow
+bf 1 Craw Wurm; Serra Angel; Hill Giant
+hand 0 Valiant Endeavor
+seed 3
+do
+cast Valiant Endeavor
+resolve
+ask choose-option 0
+opt 1
+settle
+zone gy 1 Craw Wurm; Serra Angel
+count 1 Hill Giant 1
+count 0 Storm Crow 1
+count 0 Knight 6
+
+=== Capricious Efreet: alone with no target of another it destroys itself
+players 2
+at 2 1 End
+bf 0 Capricious Efreet; Forest
+lib 0 Forest*3
+do
+until 3.Upkeep
+target Capricious Efreet
+settle
+zone gy 0 Capricious Efreet
+count 0 Forest 1
+
+=== Capricious Efreet: two targets of an opponent besides, one of the three goes
+players 2
+at 2 1 End
+bf 0 Capricious Efreet; Forest
+bf 1 Hill Giant; Mind Stone; Island
+lib 0 Forest*3
+do
+until 3.Upkeep
+target Capricious Efreet
+target Hill Giant; Mind Stone
+settle
+count 1 Island 1
+count 0 Forest 1
+
+=== Capricious Efreet: an illegal target by then, the choice is among the rest
+players 2
+at 2 1 End
+bf 0 Capricious Efreet
+bf 1 Mind Stone; Island*2
+lib 0 Forest*3
+do
+until 3.Upkeep
+target Capricious Efreet
+target Mind Stone
+pass
+act Mind Stone
+settle
+zone gy 0 Capricious Efreet
+
+=== Zinnia, Valley's Voice: a creature spell may pay two more for a 1/1 copy, and base power counts
+players 2
+bf 0 Zinnia, Valley's Voice; Forest*4
+bf 1 Llanowar Elves
+hand 0 Grizzly Bears
+do
+pt Zinnia, Valley's Voice 1/3
+cast Grizzly Bears
+costs 0
+settle
+count 0 Grizzly Bears 2
+pt Zinnia, Valley's Voice 2/3
+
+=== Zinnia, Valley's Voice: unpaid no copy comes; a pumped 1/1 has base power 1 still
+players 2
+bf 0 Zinnia, Valley's Voice; Forest*4; Llanowar Elves !p2
+hand 0 Grizzly Bears
+do
+pt Zinnia, Valley's Voice 2/3
+cast Grizzly Bears
+costs -
+settle
+count 0 Grizzly Bears 1
+taps 0 2
+
+=== Zinnia, Valley's Voice: an opponent's creature spell gains nothing
+players 2
+bf 0 Zinnia, Valley's Voice
+bf 1 Forest*4
+hand 1 Grizzly Bears
+at 2 1 Main1
+do
+cast Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+taps 1 2
+
+=== Green Slime: the ability of an artifact is countered and the artifact destroyed
+players 2
+bf 0 Forest*3
+bf 1 Rod of Ruin; Island*3
+hand 0 Green Slime
+at 2 1 Main1
+do
+act Rod of Ruin > p0
+pass
+cast Green Slime
+resolve
+target ability of Rod of Ruin
+settle
+life 0 20
+zone gy 1 Rod of Ruin
+count 0 Green Slime 1
+
+=== Green Slime: the source gone already, the ability is countered all the same
+players 2
+bf 0 Forest*3
+bf 1 Mind Stone; Island*3
+hand 0 Green Slime
+lib 1 Forest*3
+at 2 1 Main1
+do
+act Mind Stone
+pass
+cast Green Slime
+settle
+settle
+zone gy 1 Mind Stone
+size hand 1 0
+
+=== Green Slime: an ability of a creature is no target
+players 2
+bf 0 Forest*3
+bf 1 Prodigal Sorcerer
+hand 0 Green Slime
+at 2 1 Main1
+do
+act Prodigal Sorcerer > p0
+pass
+cast Green Slime
+settle
+settle
+life 0 19
+count 1 Prodigal Sorcerer 1
+
+=== Sungold Sentinel: with two creatures of the chosen colour about, neither blocks nor targets it
+players 2
+bf 0 Sungold Sentinel; Llanowar Elves; Grizzly Bears; Plains*2
+bf 1 Hill Giant; Mountain
+hand 1 Lightning Bolt
+do
+act Sungold Sentinel
+resolve
+opt Red
+settle
+until Att
+attack Sungold Sentinel>1
+until Blk
+refuse block Hill Giant>Sungold Sentinel
+refuse cast Lightning Bolt > Sungold Sentinel
+until Main2
+life 1 17
+
+=== Sungold Sentinel: a creature of another colour blocks it still
+players 2
+bf 0 Sungold Sentinel; Llanowar Elves; Grizzly Bears; Plains*2
+bf 1 Craw Wurm
+do
+act Sungold Sentinel
+resolve
+opt Red
+settle
+until Att
+attack Sungold Sentinel>1
+until Blk
+block Craw Wurm>Sungold Sentinel
+until Main2
+life 1 20
+
+=== Spirespine: as a creature it must block
+players 2
+bf 0 Grizzly Bears
+bf 1 Spirespine; Hill Giant
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+refuse block
+refuse block Hill Giant>Grizzly Bears
+block Spirespine>Grizzly Bears
+until Main2
+life 1 20
+
+=== Spirespine: bestowed on an opponent's creature that must block, and the host gone it is a creature that must
+players 2
+bf 0 Forest*5; Memnite; Mountain
+bf 1 Ornithopter
+hand 0 Spirespine; Lightning Bolt
+do
+cast Spirespine
+opt Bestow
+target Ornithopter
+settle
+pt Ornithopter 4/3
+until Att
+attack Memnite>1
+until Blk
+refuse block
+block Ornithopter>Memnite
+until Main2
+life 1 20
+cast Lightning Bolt > Ornithopter
+settle
+count 1 Ornithopter 0
+is Spirespine Creature
+
+=== Delif's Cone: unblocked you may gain life for its power and it deals nothing
+players 2
+bf 0 Delif's Cone; Craw Wurm
+bf 1 Grizzly Bears
+do
+act Delif's Cone > Craw Wurm
+settle
+until Att
+attack Craw Wurm>1
+until Blk
+block -
+settle
+y
+until Main2
+life 0 26
+life 1 20
+
+=== Delif's Cone: declined the damage is dealt
+players 2
+bf 0 Delif's Cone; Craw Wurm
+bf 1 Grizzly Bears
+do
+act Delif's Cone > Craw Wurm
+settle
+until Att
+attack Craw Wurm>1
+until Blk
+block -
+settle
+n
+until Main2
+life 0 20
+life 1 14
+
+=== Delif's Cone: blocked nothing happens
+players 2
+bf 0 Delif's Cone; Craw Wurm
+bf 1 Grizzly Bears
+do
+act Delif's Cone > Craw Wurm
+settle
+until Att
+attack Craw Wurm>1
+until Blk
+block Grizzly Bears>Craw Wurm
+until Main2
+life 0 20
+life 1 20
+zone gy 1 Grizzly Bears
+
+=== Saprazzan Bailiff: it empties every graveyard of artifacts and enchantments, a creature card stays
+players 2
+bf 0 Island*5
+hand 0 Saprazzan Bailiff
+gy 0 Mind Stone; Shock
+gy 1 Pacifism; Grizzly Bears; Ornithopter
+do
+cast Saprazzan Bailiff
+settle
+zone exile Mind Stone; Pacifism; Ornithopter
+zone gy 0 Shock
+zone gy 1 Grizzly Bears
+
+=== Saprazzan Bailiff: left, each card goes to its owner's hand, and what it exiled stays
+players 2
+bf 0 Saprazzan Bailiff; Mountain
+hand 0 Lightning Bolt
+gy 0 Mind Stone; Shock
+gy 1 Pacifism; Grizzly Bears; Ornithopter
+do
+cast Lightning Bolt > Saprazzan Bailiff
+settle
+zone hand 0 Mind Stone
+zone hand 1 Pacifism; Ornithopter
+zone gy 1 Grizzly Bears
+
+=== Strong Back: an Aura and an equip on the creature cost three less, each counts two
+players 2
+bf 0 Grizzly Bears; Strong Back !a0.0; Plains; Loxodon Warhammer; Hill Giant
+hand 0 Holy Strength
+do
+pt Grizzly Bears 4/4
+act Loxodon Warhammer > Grizzly Bears
+settle
+taps 0 0
+pt Grizzly Bears 9/6
+cast Holy Strength > Grizzly Bears
+settle
+taps 0 1
+pt Grizzly Bears 12/10
+
+=== Strong Back: an Aura on another creature and an opponent's Aura on the creature cost in full
+players 2
+bf 0 Grizzly Bears; Strong Back !a0.0; Plains; Hill Giant
+bf 1 Plains
+hand 0 Pacifism
+hand 1 Pacifism
+at 2 0 Main1
+do
+cast Pacifism > Grizzly Bears
+settle
+pt Grizzly Bears 6/6
+until 3.Main1
+refuse cast Pacifism > Grizzly Bears
+
+=== Vivien's Invocation: the creature put down deals its power to an opponent's creature
+players 2
+bf 0 Forest*7
+bf 1 Hill Giant
+lib 0 Shock; Craw Wurm; Forest*6
+hand 0 Vivien's Invocation
+do
+cast Vivien's Invocation
+resolve
+cards Craw Wurm
+settle
+target Hill Giant
+settle
+count 0 Craw Wurm 1
+zone gy 1 Hill Giant
+size lib 0 7
+
+=== Vivien's Invocation: no creature taken, nothing triggers
+players 2
+bf 0 Forest*7
+bf 1 Hill Giant
+lib 0 Shock; Craw Wurm; Forest*6
+hand 0 Vivien's Invocation
+do
+cast Vivien's Invocation
+resolve
+cards -
+settle
+ask priority 0
+stack 0
+count 1 Hill Giant 1
+size lib 0 8
+
+=== Vivien's Invocation: dead in response the creature still deals its power
+players 2
+bf 0 Forest*7
+bf 1 Hill Giant; Swamp*3
+lib 0 Shock; Craw Wurm; Forest*6
+hand 0 Vivien's Invocation
+hand 1 Murder
+do
+cast Vivien's Invocation
+resolve
+cards Craw Wurm
+target Hill Giant
+pass
+cast Murder > Craw Wurm
+settle
+count 0 Craw Wurm 0
+zone gy 1 Hill Giant; Murder
+
+=== Kaya, Intangible Slayer: a noncreature enchantment gives a 1/1 flying Spirit that keeps its types
+players 2
+bf 0 Kaya, Intangible Slayer
+bf 1 Glorious Anthem; Hill Giant
+do
+act Kaya, Intangible Slayer#3 > Glorious Anthem
+settle
+zone exile Glorious Anthem
+count 0 Glorious Anthem 1
+is Glorious Anthem Creature
+is Glorious Anthem Enchantment
+is Glorious Anthem Spirit
+is Glorious Anthem White
+is Glorious Anthem Flying
+pt Glorious Anthem 2/2
+on Kaya, Intangible Slayer loyalty 3
+
+=== Kaya, Intangible Slayer: an Aura is exiled and no token comes
+players 2
+bf 0 Kaya, Intangible Slayer
+bf 1 Hill Giant; Pacifism !a1.0
+do
+act Kaya, Intangible Slayer#3 > Pacifism
+settle
+zone exile Pacifism
+count 0 Pacifism 0
+
+=== Kaya, Intangible Slayer: what a copy copied is copied, not the printed card
+players 2
+at 2 1 Main1
+bf 0 Kaya, Intangible Slayer
+bf 1 Island*4; Hill Giant
+hand 1 Clone
+do
+cast Clone
+resolve
+cards Hill Giant
+settle
+until 3.Main1
+act Kaya, Intangible Slayer#3 > Hill Giant~2
+settle
+zone exile Clone
+count 0 Hill Giant 1
+count 1 Hill Giant 1
+pt Hill Giant@0 1/1
+is Hill Giant@0 Flying
+
+=== Wojek Apothecary: one damage is prevented on the target and on each that shares a colour
+players 2
+bf 0 Wojek Apothecary; Mountain*3
+bf 1 Grizzly Bears; Llanowar Elves; Goblin Piker; Memnite
+hand 0 Pyroclasm; Shock
+at 3 0 Main1
+do
+act Wojek Apothecary > Grizzly Bears
+settle
+cast Pyroclasm
+settle
+count 1 Grizzly Bears 1
+count 1 Goblin Piker 0
+count 1 Memnite 0
+count 1 Llanowar Elves 0
+count 0 Wojek Apothecary 0
+
+=== Wojek Apothecary: a colourless target shares with nobody, and the shield is used up
+players 2
+bf 0 Wojek Apothecary; Mountain*3
+bf 1 Ornithopter; Memnite; Llanowar Elves
+hand 0 Shock; Shock
+at 3 0 Main1
+do
+act Wojek Apothecary > Ornithopter
+settle
+cast Shock > Ornithopter
+settle
+count 1 Ornithopter 1
+cast Shock > Ornithopter
+settle
+count 1 Ornithopter 0
+count 1 Memnite 1
+
+=== Wojek Apothecary: the target gone, nobody is shielded
+players 2
+bf 0 Wojek Apothecary; Mountain*3
+bf 1 Grizzly Bears; Runeclaw Bear
+hand 0 Shock; Shock
+at 3 0 Main1
+do
+act Wojek Apothecary > Grizzly Bears
+cast Shock > Grizzly Bears
+settle
+cast Shock > Runeclaw Bear
+settle
+zone gy 1 Grizzly Bears; Runeclaw Bear
+
+=== The Twelfth Doctor: a spell from the hand has no demonstrate, the first from the graveyard has, the next has not
+players 3
+bf 0 The Twelfth Doctor; Mountain*12
+hand 0 Shock
+gy 0 Firebolt; Firebolt
+bf 1 Forest
+at 4 0 Main1
+do
+cast Shock > p1
+settle
+life 1 18
+on The Twelfth Doctor +1/+1 0
+cast Firebolt > p1
+stack 2
+settle
+y
+n
+opt 0
+target p0
+settle
+life 0 18
+life 1 14
+on The Twelfth Doctor +1/+1 1
+cast Firebolt > p1
+stack 1
+settle
+life 1 12
+
+=== The Twelfth Doctor: declined, nothing is copied, and that was the first spell of the turn
+players 2
+bf 0 The Twelfth Doctor; Mountain*12
+gy 0 Firebolt; Firebolt
+at 3 0 Main1
+do
+cast Firebolt > p1
+settle
+n
+settle
+life 1 18
+on The Twelfth Doctor +1/+1 0
+cast Firebolt > p1
+stack 1
+settle
+life 1 16
+
+=== Attempted Murder: each even result two counters, each odd a Storm Crow
+players 2
+bf 0 Island*6; Swamp*6
+bf 1 Darksteel Colossus
+hand 0 Attempted Murder
+seed 5
+do
+cast Attempted Murder
+num 4
+target Darksteel Colossus
+settle
+count 0 Storm Crow 2
+is Storm Crow Bird
+is Storm Crow Flying
+pt Darksteel Colossus 7/7
+
+=== Attempted Murder: X of 0 does nothing
+players 2
+bf 0 Island*6; Swamp*6
+bf 1 Darksteel Colossus
+hand 0 Attempted Murder
+do
+cast Attempted Murder
+num 0
+target Darksteel Colossus
+settle
+count 0 Storm Crow 0
+pt Darksteel Colossus 11/11
+
+=== Attempted Murder: its target gone, no die is rolled
+players 2
+bf 0 Island*6; Swamp*6; Mountain
+bf 1 Grizzly Bears
+hand 0 Attempted Murder; Lightning Bolt
+do
+cast Attempted Murder
+num 2
+target Grizzly Bears
+cast Lightning Bolt > Grizzly Bears
+settle
+count 0 Storm Crow 0
+zone gy 0 Attempted Murder; Lightning Bolt
+
+=== Kaya, Intangible Slayer: a token exiled is copied as it was
+players 2
+bf 0 Kaya, Intangible Slayer !l6; Plains*3
+bf 1 Mountain
+hand 0 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+act Kaya, Intangible Slayer#3 > Soldier
+settle
+count 0 Soldier 2
+pt Soldier~1 1/1
+
+=== Delif's Cone: who cannot gain life may not, and the damage is dealt
+players 2
+bf 0 Delif's Cone; Grizzly Bears
+bf 1 Erebos, God of the Dead
+do
+act Delif's Cone
+target Grizzly Bears
+settle
+until Att
+attack Grizzly Bears>1
+until Blk
+settle
+until Main2
+life 0 20
+life 1 18
+
+=== Ashling, the Limitless: an Elemental cast for the evoke he gives is sacrificed as it enters, and its copy stays
+players 2
+bf 0 Ashling, the Limitless; Mountain*4; Forest*2
+hand 0 Air Elemental
+do
+cast Air Elemental
+settle
+settle
+count 0 Air Elemental 1
+zone gy 0 Air Elemental
+

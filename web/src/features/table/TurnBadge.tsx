@@ -117,8 +117,9 @@ export function TurnBadge({ narrow = false }: { narrow?: boolean }) {
       {...anchor('turn.badge')}
       className={cn(
         'relative flex h-7 max-w-max grow-[999] basis-0 items-center max-sm:min-w-0',
-        // Beside a phase pill, which falls to its icon first, whose turn it is keeps its words up to a long name.
-        narrow && 'max-sm:min-w-[min(var(--turn-who,0px),9rem)]',
+        // Beside a phase pill, which falls to its icon first, whose turn it is keeps its words up to a long name
+        // and to the room the bar's buttons leave it.
+        narrow && 'max-sm:min-w-[min(var(--turn-who,0px),9rem,calc(100vw-17rem))]',
       )}
     >
       {phase === null ? null : <PhaseTag phase={phase} yours={yours} narrow={narrow} />}

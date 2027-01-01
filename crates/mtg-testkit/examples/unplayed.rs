@@ -1,7 +1,8 @@
 //! Which of the most played cards a bot never uses: `unplayed [cards] [config] [threads]` holds each card in hand at five
 //! tables (`mtg_testkit::unplayed`), lays each permanent on the table at the same five, and lists by what the rules do
 //! how many cards were never cast and how many abilities never used where they could be. `SHOW=n` names n cards of each
-//! group, `OUT=<file>` writes one JSON line a card, `WHY=<name;name>` shows what the seat makes of these cards alone,
+//! group, `OUT=<file>` writes one JSON line a card, `WHY=<name;name>` shows what the seat makes of these cards alone
+//! and the plays a rule puts aside,
 //! `RATCHET=1` writes the ratchet `tests/game/unplayed.rs` holds.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::pedantic)]
 
@@ -21,6 +22,7 @@ use mtg_testkit::brain::priority;
 use mtg_testkit::brain::seen::Seen;
 use mtg_testkit::brain::sim::{Horizon, Search, Settings};
 use mtg_testkit::brain::table::alike;
+use mtg_testkit::brain::tried::refusals;
 use mtg_testkit::brain::{Level, SeatBrain, brain};
 use mtg_testkit::corpus;
 use mtg_testkit::unplayed::{
@@ -45,6 +47,22 @@ fn seats(config: &str) -> Vec<Box<dyn SeatBrain>> {
     first.into_iter().chain(others).collect()
 }
 
+/// A brain that prints the plays it puts aside although they beat a pass, each with the rule that does.
+struct Told(Box<dyn SeatBrain>);
+
+impl SeatBrain for Told {
+    fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
+        let (answer, refused) = refusals(|| self.0.choose(decision, table));
+        for aside in refused {
+            println!(
+                "  aside: {:?} {} ({:+.2})",
+                aside.play, aside.why, aside.gain
+            );
+        }
+        answer
+    }
+}
+
 /// Prints what each play of `card` is worth beside the pass wherever it is offered, and what the seat does.
 fn why(card: &Printed, config: &str) {
     for place in [Place::Hand, Place::Table] {
@@ -56,10 +74,13 @@ fn why(card: &Printed, config: &str) {
             let Ok(table) = table(card, stand, place) else {
                 continue;
             };
+            let mut seats = seats(config);
+            let asked = seats.remove(0);
+            seats.insert(0, Box::new(Told(asked)));
             watch(
                 table,
                 &card.name,
-                &mut seats(config),
+                &mut seats,
                 &mut |engine, decision, answer| {
                     weigh(engine, decision, answer, &card.name);
                 },

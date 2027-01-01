@@ -541,11 +541,17 @@ fn moved(ctx: &Ctx, what: &Ref, to: &Destination) -> String {
             to,
             transformed,
             under,
+            or_stays,
         } => {
             format!(
-                "put {what} onto the battlefield{} attached to {}",
+                "put {what} onto the battlefield{} attached to {}{}",
                 entering(ctx, false, under.as_ref(), *transformed),
-                phrase::who(ctx, to)
+                phrase::who(ctx, to),
+                if *or_stays {
+                    "; what cannot be attached to it stays where it is"
+                } else {
+                    ""
+                }
             )
         }
         Destination::R122BattlefieldNoted { .. } => format!(

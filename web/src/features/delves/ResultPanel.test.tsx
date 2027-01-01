@@ -1,4 +1,4 @@
-// Goal: after a hero answers, the run page says what happened: each hero's choice with its gains and costs and how a gamble fell, the viewer first as You; it shows nothing until someone answered, and stays through the next fight and the vote but not in the lobby or at the end.
+// Goal: after a hero answers, the run page says what happened: each hero's choice with its gains and costs and how a gamble fell, the viewer first as You, and "No effect" only of an answer that changed nothing; it shows nothing until someone answered, and stays through the next fight and the vote but not in the lobby or at the end.
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderInRouter } from '@/test-utils/router'
@@ -41,6 +41,19 @@ describe('the result panel', () => {
     expect(within(region).getByText('−8 life').closest('[data-chip]')).toHaveAttribute('data-tone', 'cost')
     expect(within(region).getByText('+40 gold').closest('[data-chip]')).toHaveAttribute('data-tone', 'gain')
     expect(within(region).getByText('a relic').closest('[data-chip]')).toHaveAttribute('data-chip', 'relic')
+  })
+
+  it.each([
+    'took the relic Ember Charm',
+    'took the card Opt',
+    'took no relic',
+    'left the shop',
+    'copied Opt into the Satchel',
+  ])('never says that a hero who %s did so without effect', (what) => {
+    const taken = [{ hero: 0, what, outcomes: [], rolls: [] }]
+    render(<ResultPanel view={delveView({}, { status: 'Room', heroes, results: taken })} />)
+    expect(screen.getByText(`You ${what}`)).toBeInTheDocument()
+    expect(screen.queryByText('No effect')).toBeNull()
   })
 
   it('shows nothing before anyone answered', () => {

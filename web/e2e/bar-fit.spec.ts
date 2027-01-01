@@ -1,4 +1,4 @@
-// Goal: on a phone no control of the table's top bar leaves the window or is cut, whatever stands in the bar: at 390, 375 and 360 px, with day, night or neither, no lasting rule up to twelve, a count of unread chat on the panel button, a long name, your turn or another's, and house rules (which move into the chip's list where both stand), the Help, panel and menu buttons and the chip of what is in effect are whole and 44 px each way, none lies over another, and "Your turn" reads whole.
+// Goal: on a phone no control of the table's top bar leaves the window or is cut, whatever stands in the bar: at 390, 375 and 360 px, with day, night or neither, no lasting rule up to twelve, a count of unread chat on the panel button, a long name, your turn or another's, and house rules (which move into the chip's list where both stand), the Help, panel and menu buttons and the chip of what is in effect are whole and 44 px each way, none lies over another, "Your turn" reads whole, and the phase pill of a boss fight beside a long name pushes none of them out.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -33,8 +33,10 @@ async function barFaults(page: Page, chip: boolean, count: boolean): Promise<str
       for (const part of parts) {
         const at = part.getBoundingClientRect()
         if (at.left < 0 || at.right > wide) faults.push(`${named(part)} ends at ${at.right} of ${wide}`)
+        // The phase pill is a mark that opens its words; the buttons are what a finger has to hit.
         if (
           part.tagName === 'BUTTON' &&
+          !part.getAttribute('aria-label')?.startsWith('Phase ') &&
           (at.width < 44 || at.height < 44 || at.top < 0 || at.bottom > inside.bottom)
         )
           faults.push(`${named(part)} is ${at.width}x${at.height} from ${at.top}`)
@@ -85,6 +87,22 @@ for (const crowd of CROWDS)
         }
         expect(broken).toEqual([])
       })
+
+test('the top bar of a phone keeps every button in a boss fight, beside the phase pill', async ({ page }) => {
+  const broken: string[] = []
+  for (const look of ['turn=you', 'step=declareblockers', 'names=long', 'names=long&standing=night2']) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&boss=1&${look}`)
+    await page.locator('[data-region="bar"] [data-slot="turn-who"]').waitFor()
+    await page.addStyleTag({ content: '[data-slot="bar-tools"] { display: none !important; }' })
+    for (const width of [390, 375, 360]) {
+      await page.setViewportSize({ width, height: 844 })
+      const faults = await barFaults(page, look.includes('standing'), false)
+      if (faults.length > 0) broken.push(`${width} ${look}: ${faults.join('; ')}`)
+    }
+  }
+  expect(broken).toEqual([])
+})
 
 test('the list of what is in effect tells the house rules on a phone, and only there', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })

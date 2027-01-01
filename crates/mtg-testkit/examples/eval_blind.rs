@@ -1,18 +1,20 @@
-//! What the evaluation does not see: `cargo run --release -p mtg-testkit --example eval_blind`. Two seats at an even
-//! table; each line gives seat 0 one thing a good player would not trade for nothing and prints what that changes in
+//! What the evaluation does not see: `cargo run --release -p mtg-testkit --example eval_blind -- [rule]...`, each
+//! rule on trial named by its number. Two seats at an even table; each line gives seat 0 one thing a good player would not trade for nothing and prints what that changes in
 //! `eval::evaluate`. Zero is blind; poison and a card in hand are there as the yardstick.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
 
 use mtg_cards::CardDefinition;
+use mtg_cards::keyword::Keyword;
 use mtg_cards::value::CounterKind;
 use mtg_core::ids::PlayerId;
 use mtg_engine::Engine;
 use mtg_engine::turn::Step;
 use mtg_testkit::brain::Seen;
 use mtg_testkit::brain::eval::evaluate;
-use mtg_testkit::cards::{bear, island, monarcher, w15a_initiator};
+use mtg_testkit::brain::knobs::{Knobs, on_trial, with_knobs};
+use mtg_testkit::cards::{bear, island, keyworded, monarcher, w15a_initiator};
 use mtg_testkit::corpus::card;
 use mtg_testkit::driver::Driver;
 use mtg_testkit::scenario::{Scenario, ready};
@@ -47,6 +49,34 @@ fn after(spell: Arc<CardDefinition>) -> f64 {
 }
 
 fn main() {
+    let rules = std::env::args().skip(1);
+    let trial = rules.fold(0, |on, rule| on | on_trial(rule.parse().unwrap()));
+    let knobs = Knobs {
+        trial,
+        ..Knobs::TUNED
+    };
+    with_knobs(knobs, show);
+}
+
+/// A 3/3 for seat 0 with `keys`, which seat 1's one creature may not be able to block.
+fn raider(keys: &[Keyword]) -> Scenario {
+    let raider = ready(keyworded("Raider", 3, 3, keys));
+    Scenario::new(2)
+        .at(7, 0, Step::Main1)
+        .battlefield(
+            0,
+            [
+                ready(island()),
+                ready(island()),
+                ready(island()),
+                ready(bear()),
+                raider,
+            ],
+        )
+        .battlefield(1, [island(), island(), island(), bear()].map(ready))
+}
+
+fn show() {
     let base = worth(&even().build().unwrap());
     let other = |name: &str| CounterKind::Other(name.into());
     let given = [
@@ -71,6 +101,15 @@ fn main() {
     ];
     for (what, scenario) in given {
         let gained = worth(&scenario.build().unwrap()) - base;
+        println!("{gained:+6.2}  {what}");
+    }
+    let plain = worth(&raider(&[]).build().unwrap());
+    for (what, key) in [
+        ("a 3/3 with fear, past the same 3/3 without", Keyword::Fear),
+        ("a 3/3 with shadow", Keyword::Shadow),
+        ("a 3/3 with trample", Keyword::Trample),
+    ] {
+        let gained = worth(&raider(&[key]).build().unwrap()) - plain;
         println!("{gained:+6.2}  {what}");
     }
     let crowned = after(monarcher("Crown")) - base;

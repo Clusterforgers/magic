@@ -1,13 +1,17 @@
 /**
- * `/dev/table?cards=real`: the fixture with the oracle ids of the real cards it names, read from the card search of a
- * running server, so the table draws real pictures; and a few permanents that show what pictures carry over them.
+ * `/dev/table?cards=real`: the fixture with the oracle ids of the real cards it names (`cardIds.json`), so the table
+ * draws pictures: a running server's, else drawn ones (`vite.pictures.ts`); and a few permanents that show what pictures
+ * carry over them.
  */
-import type { CardsApi } from '@/net/cards'
+import cardIds from './cardIds.json'
 import type { Fixture } from './fixture'
 import type { ObjectView } from '@/protocol/generated'
 
 /** Oracle ids by card name. */
 export type RealIds = Readonly<Record<string, string>>
+
+/** The cards the dev tables name, by the records of the card fixtures (`crates/mtg-cards/tests/fixtures/corpus`). */
+export const REAL_IDS: RealIds = cardIds
 
 /** The cards added to the viewer's battlefield: a token, a planeswalker, a transformed card and a pumped creature. */
 export const SHOWCASE_NAMES = ['Jace Beleren', 'Delver of Secrets', 'Grizzly Bears'] as const
@@ -76,7 +80,7 @@ function showcase(first: number, viewer: number, ids: RealIds): ObjectView[] {
   ]
 }
 
-/** The card to look up for a face that is not the card's own name: the front of a transformed or modal double-faced card. */
+/** The card of a face that is not the card's own name: the front of a transformed or modal double-faced card. */
 export const FRONT_OF: Readonly<Record<string, string>> = {
   'Insectile Aberration': 'Delver of Secrets',
   'Agadeem, the Undercrypt': "Agadeem's Awakening",
@@ -101,19 +105,4 @@ export function withRealCards(fixture: Fixture, ids: RealIds, viewer: number): F
       battlefield: { count: cards.length, cards },
     },
   }
-}
-
-/** Looks each name up in the card search and keeps the exact match; one request per name, once. */
-export async function fetchRealIds(api: CardsApi, names: readonly string[]): Promise<RealIds> {
-  const found: Record<string, string> = {}
-  for (const name of new Set(names)) {
-    try {
-      const page = await api.search({ text: name, perPage: 20 })
-      const hit = page.cards.find((card) => card.name === name || card.name.startsWith(`${name} // `))
-      if (hit !== undefined) found[name] = hit.oracle_id
-    } catch {
-      // The table keeps its text face for a card the server does not know.
-    }
-  }
-  return found
 }

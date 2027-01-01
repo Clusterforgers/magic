@@ -46,6 +46,8 @@ export function batchBetween(prev: PlayState, next: PlayState): BatchStep | null
  */
 export function watchBatches(store: PlayStore, fx: Fx): () => void {
   return store.subscribe((next, prev) => {
+    // What still flies belongs to the table before the jump.
+    if (prev.snapshots !== next.snapshots) fx.clear()
     const step = batchBetween(prev, next)
     if (step === null) return
     const { moves, marks } = deriveMoves(step.before, step.after, step.events)

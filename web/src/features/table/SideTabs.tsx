@@ -14,6 +14,7 @@ import type { ComponentProps, CSSProperties, KeyboardEvent, ReactNode } from 're
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
+import { useViewerSeat } from './names'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { ReactButton } from '@/features/chat/ReactButton'
 import { cn } from '@/lib/utils'
@@ -81,13 +82,13 @@ function Count({ tab, className, hidden = false }: { tab: SideTab; className?: s
 
 /** The tabs of the viewer: a seat has Commands first, a viewer that is no seat has none. */
 function useTabs(): typeof TABS {
-  const seated = usePlay((state) => state.seat !== null)
+  const seated = useViewerSeat() !== null
   return seated ? TABS : TABS.filter(({ tab }) => tab !== 'commands')
 }
 
 /** The side area's name for this viewer: what its tabs hold. */
 function useSideName(): string {
-  return usePlay((state) => state.seat !== null) ? SEATED_NAME : SPECTATOR_NAME
+  return useViewerSeat() !== null ? SEATED_NAME : SPECTATOR_NAME
 }
 
 const PANEL_CLASS: Record<SideTab, string> = {

@@ -43,7 +43,8 @@ fn event(text: &str, name: &str) -> String {
     }
     let text = text
         .to_lowercase()
-        .replace("is put into a graveyard from the battlefield", "dies");
+        .replace("is put into a graveyard from the battlefield", "dies")
+        .replace(" and whenever ", " or ");
     text.split_once(", ")
         .map_or(text.clone(), |(event, _)| event.to_owned())
 }

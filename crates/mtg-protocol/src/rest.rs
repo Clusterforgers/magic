@@ -504,6 +504,10 @@ pub struct ReplayMoment {
     pub amount: Option<u32>,
     /// The card that did it, by name.
     pub card: Option<String>,
+    /// Whether other cards did part of `amount` beside it; left out while not.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub others: bool,
     /// The card it happened to, by name: the spell countered or the permanent taken.
     pub on: Option<String>,
     /// How much it is worth seeing, 0 to 100.

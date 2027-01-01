@@ -6,13 +6,12 @@ use std::time::Duration;
 
 use mtg_core::halt::{self, Halt};
 use mtg_core::ids::PlayerId;
-use mtg_engine::Decision;
-use mtg_engine::Engine;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::turn::Step;
+use mtg_engine::{Decision, Engine, Event};
 use mtg_protocol::{
-    ClientMessage, DecisionId, ErrorCode, FullControlMode, SeatList, ServerMessage, StopSide,
-    TableView,
+    ClientMessage, DecisionId, ErrorCode, EventView, FullControlMode, SeatList, ServerMessage,
+    StopSide, TableView,
 };
 use mtg_testkit::brain::windows::before_its_turn;
 use mtg_testkit::brain::{self, Level, SeatBrain};
@@ -29,7 +28,7 @@ mod tries;
 
 pub use tries::{MOST_TRIES, tries};
 
-/// How long a bot waits before it answers, so the people at the table can follow its plays.
+/// How long a bot waits after the table last showed something before it plays, so the people there can follow.
 pub const BOT_DELAY: Duration = Duration::from_millis(800);
 
 /// Between which waits a bot with `delay` lets something go ([`lets_go`]): there is nothing to follow in it. With
@@ -38,6 +37,36 @@ pub const BOT_DELAY: Duration = Duration::from_millis(800);
 fn letting_go(delay: Duration) -> Dwell {
     let ms = |span: Duration| u64::try_from(span.as_millis()).unwrap_or(u64::MAX);
     Dwell::between(ms(delay * 5 / 16), ms(delay * 7 / 8))
+}
+
+/// Whether `decision` is one that may be let go: a window at priority, an attack or a block.
+const fn may_let_go(decision: &Decision) -> bool {
+    matches!(
+        decision.kind,
+        DecisionKind::Priority(_)
+            | DecisionKind::DeclareAttackers(_)
+            | DecisionKind::DeclareBlockers(_)
+    )
+}
+
+/// Whether `events` show the table something to follow: more than passes, steps and the course of a resolution, whose
+/// object has been seen on the stack. An event this list does not know shows something.
+fn shows(events: &[EventView]) -> bool {
+    !events.iter().all(|event| {
+        matches!(
+            event,
+            EventView::Public(
+                Event::PriorityPassed { .. }
+                    | Event::PriorityGranted { .. }
+                    | Event::StepBegan { .. }
+                    | Event::NothingToDo { .. }
+                    | Event::ManaPoolEmptied { .. }
+                    | Event::CombatEnded
+                    | Event::ResolutionBegan { .. }
+                    | Event::StepDone { .. }
+            )
+        )
+    })
 }
 
 /// Whether `answer` plays nothing: a pass, no attack, no block.
@@ -434,6 +463,33 @@ pub fn safe_answer(decision: &Decision) -> Answer {
     fallback(decision).unwrap_or(Answer::Priority(PriorityAction::Pass))
 }
 
+/// What the bot knows of the table's pace.
+#[derive(Clone, Copy)]
+struct Shown {
+    /// When the table last showed something to follow.
+    at: Instant,
+    /// Whether the table stands where only the bot's stop asks it.
+    quiet: bool,
+}
+
+impl Shown {
+    /// A table the bot sees from now on.
+    fn new() -> Self {
+        Self {
+            at: Instant::now(),
+            quiet: false,
+        }
+    }
+
+    /// Notes how `table` stands for `seat`, after something it `shows` or after passes and steps alone.
+    fn stands(&mut self, table: &TableView, seat: PlayerId, shows: bool) {
+        if shows {
+            self.at = Instant::now();
+        }
+        self.quiet = at_a_quiet_end(table, seat);
+    }
+}
+
 /// A decision the bot holds and when it answers it.
 struct Waiting {
     id: DecisionId,
@@ -453,29 +509,31 @@ struct Waiting {
 }
 
 impl Waiting {
-    /// `decision`, answered after `delay`, or after `pause` by an answer that lets go; at once where the table stands at
-    /// a `quiet` end step.
+    /// `decision`, answered `delay` after the table last showed something, so the next question of a play nobody
+    /// has seen yet (its targets, its modes, its payment) is answered at once. An answer that lets go comes after `pause`
+    /// and a play no sooner; at a quiet end step the bot thinks at once.
     fn new(
         id: DecisionId,
         decision: Decision,
-        quiet: bool,
+        shown: Shown,
         delay: Duration,
         pause: Duration,
     ) -> Self {
-        let quiet = quiet && matches!(decision.kind, DecisionKind::Priority(_));
+        let quiet = shown.quiet && matches!(decision.kind, DecisionKind::Priority(_));
         let now = Instant::now();
-        let least = match decision.kind {
-            _ if quiet => Duration::ZERO,
-            DecisionKind::Priority(_)
-            | DecisionKind::DeclareAttackers(_)
-            | DecisionKind::DeclareBlockers(_) => pause,
-            _ => delay,
+        let followed = (shown.at + delay).max(now);
+        let due = if quiet {
+            now
+        } else if may_let_go(&decision) {
+            now + pause
+        } else {
+            followed
         };
         Self {
             id,
             decision,
-            due: now + least,
-            played_at: now + delay,
+            due,
+            played_at: followed.max(due),
             sent: Vec::new(),
             conceded: false,
             unfinished: 0,
@@ -639,7 +697,7 @@ pub(crate) struct BotLife {
 /// How the server's bots answer: the wait before each answer and the slots they think in.
 #[derive(Clone, Debug)]
 pub struct BotPace {
-    /// How long a bot waits before it answers ([`BOT_DELAY`]).
+    /// How long a bot waits after the table last showed something before it plays ([`BOT_DELAY`]).
     pub delay: Duration,
     /// The server's thinking slots.
     pub thinkers: Thinkers,
@@ -662,8 +720,7 @@ async fn play(
     pace: &BotPace,
 ) -> Ended {
     let mut waiting: Option<Waiting> = None;
-    // Whether the table stands where only the bot's stop asks it.
-    let mut quiet = false;
+    let mut shown = Shown::new();
     loop {
         let message = match &waiting {
             Some(held) => {
@@ -692,7 +749,7 @@ async fn play(
                     continue;
                 }
                 let pause = brain.pause(pace.delay);
-                waiting = Some(Waiting::new(id, decision, quiet, pace.delay, pause));
+                waiting = Some(Waiting::new(id, decision, shown, pace.delay, pause));
             }
             ServerMessage::DeckPictures { decks, .. } => brain.shows(&decks),
             // Asked ahead of its turn, and the round ended before that came.
@@ -701,11 +758,11 @@ async fn play(
             }
             ServerMessage::Events(batch) => {
                 brain.turn_is(batch.table.turn.number);
-                quiet = at_a_quiet_end(&batch.table, seat);
+                shown.stands(&batch.table, seat, shows(&batch.events));
             }
             ServerMessage::Snapshot { state, .. } => {
                 brain.turn_is(state.table.turn.number);
-                quiet = at_a_quiet_end(&state.table, seat);
+                shown.stands(&state.table, seat, true);
             }
             // A friendly table: a bot agrees to every take-back at once.
             ServerMessage::TakeBackAsked { waiting, .. } if waiting.contains(&seat) => {
@@ -967,24 +1024,71 @@ mod tests {
         assert_eq!(lets_go(&answer), soon);
     }
 
-    #[test]
-    fn a_question_that_may_be_let_go_is_thought_about_early_and_any_other_after_the_whole_delay() {
-        let (delay, pause) = (Duration::from_millis(800), Duration::from_millis(300));
-        let ask = |decision, quiet| {
-            let held = Waiting::new(DecisionId(1), decision, quiet, delay, pause);
-            held.played_at.duration_since(held.due)
-        };
-        let bottom = Decision {
+    #[rstest]
+    #[case::a_question_right_after_something(bottom(), 0, 800, 800)]
+    #[case::a_question_a_while_after(bottom(), 500, 300, 300)]
+    #[case::the_next_question_of_a_play_nobody_saw(bottom(), 2000, 0, 0)]
+    #[case::a_window_right_after_something(priority(vec![], vec![]), 0, 300, 800)]
+    #[case::a_window_a_while_after(priority(vec![], vec![]), 400, 300, 400)]
+    #[case::a_window_long_after(priority(vec![], vec![]), 2000, 300, 300)]
+    #[tokio::test(start_paused = true)]
+    async fn a_bot_waits_from_what_the_table_showed_last(
+        #[case] decision: Decision,
+        #[case] ago: u64,
+        #[case] thinks: u64,
+        #[case] plays: u64,
+    ) {
+        let shown = Shown::new();
+        tokio::time::advance(Duration::from_millis(ago)).await;
+        let pause = Duration::from_millis(300);
+        let held = Waiting::new(DecisionId(1), decision, shown, BOT_DELAY, pause);
+        let after = |at: Instant| at.duration_since(Instant::now());
+        assert_eq!(after(held.due), Duration::from_millis(thinks));
+        assert_eq!(after(held.played_at), Duration::from_millis(plays));
+    }
+
+    #[rstest]
+    #[case::nothing(vec![], false)]
+    #[case::passes_and_steps(
+        vec![Event::PriorityPassed { player: SEAT }, Event::StepBegan { step: Step::End }],
+        false
+    )]
+    #[case::the_end_of_a_combat(vec![Event::CombatEnded, Event::StepBegan { step: Step::Main2 }], false)]
+    #[case::a_loss_of_life_among_passes(
+        vec![Event::PriorityPassed { player: SEAT }, Event::LifeLost { player: SEAT, amount: 2 }],
+        true
+    )]
+    fn passes_and_steps_show_nothing_to_follow(#[case] events: Vec<Event>, #[case] follow: bool) {
+        let told: Vec<_> = events.into_iter().map(EventView::Public).collect();
+        assert_eq!(shows(&told), follow);
+    }
+
+    fn bottom() -> Decision {
+        Decision {
             player: SEAT,
             kind: DecisionKind::BottomCards(mtg_engine::decision::BottomOptions {
                 hand: vec![ObjectId(4)],
                 count: 1,
             }),
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_question_that_may_be_let_go_is_thought_about_early_and_any_other_after_the_whole_delay()
+     {
+        let (delay, pause) = (Duration::from_millis(800), Duration::from_millis(300));
+        let ask = |decision, quiet| {
+            let shown = Shown {
+                quiet,
+                ..Shown::new()
+            };
+            let held = Waiting::new(DecisionId(1), decision, shown, delay, pause);
+            held.played_at.duration_since(held.due)
         };
         let window = || priority(vec![ObjectId(4)], vec![]);
         assert_eq!(ask(window(), false), delay.checked_sub(pause).unwrap());
         assert_eq!(ask(window(), true), delay);
-        assert_eq!(ask(bottom, false), Duration::ZERO);
+        assert_eq!(ask(bottom(), false), Duration::ZERO);
     }
 
     #[test]

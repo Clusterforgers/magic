@@ -13,6 +13,8 @@ use super::wrong_effect;
 use crate::choose::{Questions, Stop, Target};
 use crate::counters::CountersChanged;
 use crate::events::Event;
+use crate::object::ObjectRef;
+use crate::prohibit::Doing;
 use crate::resolve::{Cx, ResolveError, Run};
 
 /// The controller of a source that is still on the battlefield chooses (`YesNo`, "you may") between the counters, as a
@@ -35,7 +37,12 @@ fn fabricate(cx: &Cx<'_>, count: &Amount) -> Result<Run, Stop> {
     if delta == 0 {
         return Ok(Run::events(Vec::new()));
     }
-    let Some(holder) = source.permanent else {
+    // An impossible choice is none (CR 608.2d): what can't have counters put on it makes the Servos.
+    let can = |on: ObjectRef| {
+        let (on, counter) = (Target::Object(on), CounterKind::PlusOnePlusOne);
+        !crate::prohibit::forbidden(cx.state(), Doing::PutCounter { on, counter })
+    };
+    let Some(holder) = source.permanent.filter(|on| can(*on)) else {
         return Ok(servos(cx, count)?);
     };
     let mut questions = Questions::new(cx);

@@ -95,6 +95,12 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
                 .push((*player, choice.clone()));
             Ok(())
         }
+        Event::PilesReopened { stand, .. } => {
+            resolving_mut(state)?
+                .journal
+                .truncate(usize::try_from(*stand).unwrap_or(usize::MAX));
+            Ok(())
+        }
         Event::StepDone {
             position,
             bound,
@@ -425,6 +431,8 @@ fn begin(state: &mut GameState, id: ObjectId) -> Result<(), EngineError> {
         return Err(invalid(format!("{id:?} is not the top of the stack")));
     }
     let mut resolving = Resolving::begin(id);
+    let spell = state.objects.get(&id).filter(|o| o.ability().is_none());
+    resolving.clw_controller = spell.map(crate::object::GameObject::controller);
     // A delayed trigger starts with the names the resolution that set it up had bound.
     if let Some(ability) = state.objects.get(&id).and_then(|o| o.ability()) {
         resolving.bindings.clone_from(ability.bindings());

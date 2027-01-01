@@ -18,7 +18,7 @@ use crate::events::{Event, ZoneCause};
 use crate::loyalty;
 use crate::mulligan::shuffled;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
-use crate::resolve::{Cx, Next, R4007_ARRIVED, RK2_ITSELF, ResolveError, Run, Scope};
+use crate::resolve::{Cx, Next, R4007_ARRIVED, RK2_ITSELF, ResolveError, Run, Scope, named_card};
 use crate::saga;
 use crate::snapshot::{Snapshot, snapshot};
 use crate::state::GameState;
@@ -78,6 +78,11 @@ fn movers<'a>(
         }
     }
     Ok(found)
+}
+
+/// The objects a move of what `from` names would find.
+pub(super) fn clw_movable(cx: &Cx<'_>, from: &Ref) -> Result<Vec<ObjectId>, ResolveError> {
+    Ok(movers(cx, from, true)?.iter().map(|one| one.id()).collect())
 }
 
 /// Whether an earlier step of this resolution exiled the permanent the reference names and it still lies there: "exile
@@ -241,6 +246,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             to,
             transformed,
             under,
+            or_stays,
         } => {
             let host = match cx
                 .scope
@@ -261,7 +267,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 under: entering_under(cx, under.as_ref())?,
                 transformed: *transformed,
                 counters: &[],
-                attached_to: Some(NamedHost { host }),
+                attached_to: Some(NamedHost {
+                    host,
+                    or_stays: *or_stays,
+                }),
                 only: None,
                 face_down: false,
                 becomes: &[],
@@ -374,6 +383,8 @@ impl Entry<'_> {
 struct NamedHost {
     /// The permanent on the battlefield or the player in the game, none when the reference names neither.
     host: Option<Host>,
+    /// Whether an Equipment or a Fortification that may not be attached to it stays where it is.
+    or_stays: bool,
 }
 
 /// How a card put onto the battlefield attached to a named permanent comes in.
@@ -386,16 +397,16 @@ enum Entering {
 
 /// What a card put onto the battlefield "attached to" a named permanent comes in as: an Aura only attached to a permanent
 /// it may enchant, otherwise it stays where it is (CR 303.4g); an Equipment or a Fortification attached when it may be
-/// and unattached when it may not (CR 301.5, 301.6); any other card unattached.
+/// and unattached when it may not (CR 301.5, 301.6), unless the move says that it stays then; any other card unattached.
 fn attached_entry(
     state: &GameState,
     object: &GameObject,
     controller: PlayerId,
-    named: Option<Host>,
+    named: NamedHost,
 ) -> Entering {
     match (
         attach::hosts_when_entering(state, object, controller),
-        named,
+        named.host,
     ) {
         (Some(_), Some(Host::Player(player))) => {
             if attach::player_hosts_when_entering(state, object, controller).contains(&player) {
@@ -408,9 +419,12 @@ fn attached_entry(
             Entering::Enters(Some(Host::Object(host)))
         }
         (Some(_), _) => Entering::Stays,
-        (None, Some(Host::Object(host))) => Entering::Enters(
-            attach::legal_host_entering(state, object.id(), host).then_some(Host::Object(host)),
-        ),
+        (None, Some(Host::Object(host)))
+            if attach::legal_host_entering(state, object.id(), host) =>
+        {
+            Entering::Enters(Some(Host::Object(host)))
+        }
+        (None, _) if named.or_stays => Entering::Stays,
         (None, _) => Entering::Enters(None),
     }
 }
@@ -476,7 +490,7 @@ fn onto_battlefield(
         let host = if face_down {
             None
         } else if let Some(named) = attached_to {
-            match attached_entry(state, object, controller, named.host) {
+            match attached_entry(state, object, controller, named) {
                 Entering::Stays => continue,
                 Entering::Enters(host) => host,
             }
@@ -687,7 +701,14 @@ fn arrived_as(cx: &Cx<'_>, what: &Ref, entered: &[ObjectId]) -> Vec<(String, Vec
             arrived.push(*target);
         }
     }
-    vec![(name, renewed), (R4007_ARRIVED.to_owned(), arrived)]
+    // The name still says the card: its mana value is the card's own, not that of a copy it became.
+    let card = Some(named_card(&name))
+        .filter(|card| matches!(what, Ref::Bound(_)) && !cx.scope.bindings.contains_key(card))
+        .map(|card| (card, Vec::new()));
+    [(name, renewed), (R4007_ARRIVED.to_owned(), arrived)]
+        .into_iter()
+        .chain(card)
+        .collect()
 }
 
 /// Whether the predicate wants a card in the zones each player has for themselves: a graveyard, a hand, or either.
@@ -1558,7 +1579,8 @@ mod tests {
                 (
                     R4007_ARRIVED.to_owned(),
                     vec![renewed(first), renewed(second)]
-                )
+                ),
+                (named_card("cards"), Vec::new())
             ],
             "what arrived is named again and kept as arrived, what stayed or was stale is not"
         );

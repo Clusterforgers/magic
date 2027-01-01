@@ -1,0 +1,41 @@
+{
+  "oracle_id": "528fe479-dab9-4cf8-bda0-1d226a644366",
+  "name": "Kav Landseeker",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Kav Landseeker",
+      "oracle_fingerprint": "1ccc448fce71dfe7776e8ec43048bf35",
+      "abilities": [
+        { "Keyword": "Menace" },
+        {
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [
+              { "CreateToken": { "token": { "Named": "lander" }, "as": "token" } },
+              { "Bind": { "what": "You", "as": "next" } },
+              { "Let": { "as": "turn", "amount": "TurnNumber" } },
+              {
+                "DelayedTrigger": {
+                  "when": { "StepBegins": { "step": "End", "whose": "You" } },
+                  "until": { "R6700UntilEndOfTheirNextTurn": { "Bound": "next" } },
+                  "effects": [
+                    {
+                      "Sacrifice": {
+                        "filter": [{ "Is": { "Bound": "token" } }],
+                        "count": { "Count": [{ "Is": { "Bound": "token" } }] }
+                      }
+                    }
+                  ],
+                  "intervening_if": {
+                    "Compare": { "left": "TurnNumber", "op": "Gt", "right": { "Bound": "turn" } }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

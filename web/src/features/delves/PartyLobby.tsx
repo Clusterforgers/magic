@@ -13,7 +13,7 @@ import type { GroupLike } from '@/features/decks/groups/grouping'
 import type { DeckEntry } from '@/features/game/deckEntries'
 import type { Brain, DelveAction, DelveView, Hero } from '@/protocol/generated'
 import { ColourPips, CommanderArt } from './CommanderArt'
-import { DeckPicker } from './DeckPicker'
+import { PICKER_DIALOG, DeckPicker } from './DeckPicker'
 import type { LastPlayed } from './deckPicker'
 import { delveJoinUrl } from './joinLink'
 import { brainText, isReady } from './model'
@@ -214,7 +214,7 @@ export function PartyLobby({
         )}
       </div>
       <Dialog open={pickingHero !== undefined} onOpenChange={(open) => !open && setPicking(null)}>
-        <DialogContent className="max-w-6xl p-4 sm:p-6">
+        <DialogContent className={PICKER_DIALOG}>
           <DialogTitle>Choose a deck for {pickingHero?.name}</DialogTitle>
           <DialogDescription>
             A Commander deck for the whole run, kept as it is; won cards wait in your Satchel.

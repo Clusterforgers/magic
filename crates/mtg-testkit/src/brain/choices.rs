@@ -371,6 +371,9 @@ fn from_hand(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> {
     (spares.len() >= few).then(|| spares.into_iter().take(most).collect())
 }
 
+/// The share of its worth a creature that dies in the combat under way still has.
+const DOOMED: f64 = 0.05;
+
 /// Cards chosen from `options` without a search: the seat's own permanents least valuable first (a sacrifice), its
 /// hand least useful first (a discard), anything else most valuable first; as many as the least count asks, or as
 /// many as allowed when they are not the seat's own.
@@ -402,6 +405,12 @@ pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
         .iter()
         .filter(|body| body.controller == seen.seat() && (body.is_land() || body.makes_mana))
         .count();
+    let doomed = if follows(Rule::Doomed) {
+        let fight = mtg_engine::forecast::pending_combat_forecast(seen.state());
+        fight.map_or_default(|fight| fight.dying().collect())
+    } else {
+        Vec::new()
+    };
     let held = |body: &Body| {
         if !follows(Rule::LeastLoss) {
             return permanent_value(body);
@@ -421,7 +430,13 @@ pub fn pick_cards(seen: &Seen<'_>, options: &CardsOptions) -> Vec<ObjectId> {
         } else {
             0.0
         };
-        fresh + permanent_value(body) + super::threat::engine_value(seen, body, &bodies) + mana
+        let worth =
+            fresh + permanent_value(body) + super::threat::engine_value(seen, body, &bodies) + mana;
+        if doomed.contains(&body.id) {
+            DOOMED * worth
+        } else {
+            worth
+        }
     };
     let own = |id: ObjectId| match seen.zone(id) {
         Some(Zone::Battlefield) => seen.controller(id).is_some_and(|p| seen.is_teammate(p)),

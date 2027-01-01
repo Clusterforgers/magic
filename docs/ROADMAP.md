@@ -64,10 +64,8 @@ Round 4
 Round 5
 
 - The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h; about 8 h
-- Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
-- Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
-- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1k, bc1l, ai66e, bc1g; about 18 h
-- Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai63e, ai59b, ai64b; about 8 h
+- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1k, bc1l, bc1g; about 17 h
+- Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai59b, ai64b; about 5 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i, bc1n; about 6 h
 - Writers in stages (`mtg-cards/src/compile/read`, one agent alone in that crate, four sessions): pf3; about 16 h
@@ -96,39 +94,29 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
-- [ ] (uk3) A card copied in a game keeps its printed lines and its picture's identity when the game is read back from its log (`CardDefinition::printed` and its neighbours are not serialized; a copy of The Guardian of Forever then says "Use its ability.")
-- [ ] (us89a) An ability that puts a counter for mana on its own land (Crucible of the Spirit Dragon) waits at another player's object as a scry does, and is offered before its player's own turn (`draw_answers.rs`)
-- [ ] (ui91c) A player who separates permanents into three or more piles goes back to an earlier pile, since nothing hidden is shown between them (`r112_piles.rs` asks each pile on its own and the choice is made while resolving)
-- [ ] (mb5) `/dev/table?cards=real` reads a card fixture of its own, so the asking card's art shows without a running server
-- [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `plan.oneRow`; a 44 px button beside the hand leaves the boss's name no room)
-- [ ] (uw2d) The trigger of Ob Nixilis, the Adversary says what it does: a copy with a loyalty of its own has words
+- [ ] (ui94a) A table of Easy bots waits once for a spell: they tap each land by hand, and each tap waits as a play does (`bots.rs`, `shows`; `research/waits.md`)
 - [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words (`sheet_steps`, the lines `raw`), and an object only noted is named by what it is
 
 ## Bots
 
 - [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts do, 77% against 71% (`examples/foresight.rs` from a3740f0c7, `brain/eval.rs`)
 - [ ] (bc1h) The model of who wins judges the end of a simulation at no loss in duels: it also learns from pairs of positions, one table before and after a play, each played out, so that it tells what a play changes and not only what goes with winning (`Knobs::winner` 2, off now: 46.2 ± 2.8% won; `examples/who_wins`)
-- [ ] (ai64a) The evaluation counts cards playable from a graveyard, 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
-- [ ] (ai62d) The evaluation reads commander damage dealt and taken (`Rule::Danger` of a3740f0c7, unmeasured) and evasion beyond flying and menace in `eval::pressure`
-- [ ] (ai62a) An attack counts on the trick in hand, and on what a trigger kills rather than a flat worth (`brain/clash.rs`; `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill`)
-- [ ] (ai62b) A creature that dies in this combat anyway is sacrificed for a small gain (`sacrifice_what_dies_anyway`)
+- [ ] (bt1a) Rule 137 (`Tricks`, an attack counts on the pump spell in hand) is measured on decks with six pump spells or more, the length of the match fixed beforehand, and goes on for a level or is deleted (`docs/bots.md`, Terms and fights on trial)
 - [ ] (bc1d) The seat's own combos win duels on decks that hold them, and `Knobs::combos` is on for that half (rule 122, off now: 123 alone changes next to no game; first to weigh: going off without the seat's own nearness in the evaluation, the pull on tutors and the cards held back; `docs/bots.md`, Known combos)
-- [ ] (ai63e) Burn spells in hand count together for a kill, and the mana of a counterspell is spent while no opponent can cast what it would stop (`examples/gap_positions.rs`)
+- [ ] (bt1b) Rules 130 to 136 and 138 to 142 are measured on precons with the cards they are for swapped into each deck, as `WALKERS=<n>` does (exert, flashback, attack triggers that kill, two burn spells, lands held down, effects that end for a payment); one that gains nothing there is deleted, 131 first, which loses at tables of four
 - [ ] (bc1k) A bot goes round a combo whose pieces leave the table and come back, as new objects, and one that pays for buyback above its own spell (Dualcaster Mage with Ghostly Flicker, Reiterate; `brain/combo/rounds.rs`, `combo_drill`)
 - [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
 - [ ] (bc1l) A bot wins with a combo that draws its library: it goes round until what wins lies in hand (Sensei's Divining Top engines, Food Chain, Displacer Kitten, Abdel Adrian), and `combo_drill` lays a library that holds a win (78 of the 240 most played end in a win; `brain/combo/rounds.rs`)
-- [ ] (ai66e) Normal draws two cards with The Aetherspark where five loyalty are worth it, or the kept file says that it holds them (`tests/game/unplayed.rs`: it takes the +1 alone at each table; `RATCHET=1`)
 - [ ] (bc1g) A bot stops a pilot's combo measurably often: an answer that fits lies in hand in a quarter of the pilot's wins, half of them with its mana spent, which rule 126 cures without a gain in games won (off now: +0.9 ± 2.2 points for Normal; `combo_pilot` with `ROOM=1`, `brain/combo/stops.rs`)
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
-- [ ] (ai64d) Which creature, Treasure, colour or life pays is compared where it matters (`PayChoice::Auto` in `choices::quick_choice`), with ai63c
+- [ ] (bt1c) A payment compares Treasures, convoking creatures and life beside plain lands (`brain/purse.rs` leaves every payment that takes one to the game)
+- [ ] (bt1d) Normal says why it empties The Aetherspark for two cards at a table of four where the evaluation reads the +1 at 7.7 more, and takes the better one (`unplayed` with `WHY`; `judge_plays` in `brain/priority.rs`)
+- [ ] (bt1e) Five games of Normal at tables of four that are given up after 150 s have a cause, in the rule on trial or without it (`bot_tournament`, seeds 2142061, 2142096, 2142171 and 2141184 of `tables`, 2160547 of `giant`)
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
 - [ ] (ai56) The abilities the unplayed bench never sees used fall below 187 of 889 cards (`examples/unplayed.rs`)
-- [ ] (ai65a) A play that keeps the seat's lands tapped or its next spells unspoken ("your lands don't untap", "you can't cast spells") costs what they would have done (11 cards, `brain/later.rs`)
 - [ ] (ai59f) A deck with few early creatures keeps itself alive until its plan comes together: Built From Scratch (C14) and Counter Intelligence (EOC) win pods with equal bots (`examples/bot_sense.rs`, mode `precon`, `DECK`)
 - [ ] (ai36a) The levels of the bots are as far apart as the owner wants: Hard beats Normal by 61.6 ± 3.8 % and Very Hard Hard by 48 ± 7 % in duels now
-- [ ] (ai62c) Bots exert and enlist where it gains (28 and 4 cards; `exert_for_the_second_combat`)
-- [ ] (ai63d) Bots pay to end or ignore an effect where that gains something (16 cards; `plays` in `brain/priority.rs`)
 
 ## Speed
 

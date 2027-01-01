@@ -5,7 +5,7 @@ import { COMMANDER_POD, MAX_FORM_SEATS, MAX_NAME_CHARS, MIN_SEATS } from '@/lib/
 import { defaultTeams, GIANT_SEATS, MIN_TEAM_SEATS, seatsProblem } from '@/lib/teams'
 import type { GameMode } from '@/lib/teams'
 import type { BotLevel, CreateGameRequest, DeckInfo } from '@/net/api'
-import type { PreconListItem, Visibility } from '@/protocol/generated'
+import type { PreconListItem, TeamMode, Teams, Visibility } from '@/protocol/generated'
 
 /** One seat in the form; `id` is a stable key that is never reused, so edits stay with their seat when another goes. */
 export interface SeatDraft {
@@ -254,8 +254,19 @@ export function ruleProblems(draft: Draft): Readonly<Record<string, string>> {
 }
 
 /**
+ * The teams of a new table with `bots` after the creator's seat. In Two-Headed Giant, where a team takes its turns
+ * together, the other head of the creator is the first friend to come: the bots fill the other team first.
+ */
+function teamsOf(mode: TeamMode, count: number, bots: number): Teams {
+  const teams = defaultTeams(mode, count)
+  if (mode !== 'two_headed_giant' || bots === 0) return teams
+  // One bot leaves the last seat of the other team to a friend.
+  return { mode, seats: bots === 1 ? [0, 1, 0, 1] : [0, 1, 1, 0] }
+}
+
+/**
  * The body for `POST /api/games`: the format, names trimmed and the house rules that differ from the format's, with
- * the default teams of a team mode. A link
+ * the teams of a team mode (`teamsOf`). A link
  * per seat holds every seat, each with the deck the form gave it, and is invite only. Otherwise only the creator's seat
  * is held, with its deck in a Normal game and none in Commander (the lobby's chooser judges decks against the table),
  * and the others, which the server never reads a name for, go out as `Player N` with no deck: whoever takes a seat
@@ -265,7 +276,9 @@ export function ruleProblems(draft: Draft): Readonly<Record<string, string>> {
 export function toRequest(draft: Draft, botDecks: readonly string[] = []): CreateGameRequest {
   const typed = requestRules(draft.rules, draft.format, draft.seats.length)
   const house =
-    draft.mode === 'free_for_all' ? typed : { ...typed, teams: defaultTeams(draft.mode, draft.seats.length) }
+    draft.mode === 'free_for_all'
+      ? typed
+      : { ...typed, teams: teamsOf(draft.mode, draft.seats.length, botsOf(draft)) }
   const rules = house === undefined ? {} : { house_rules: house }
   const bots = botsOf(draft)
   if (draft.links) {

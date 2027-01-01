@@ -8,6 +8,7 @@ What a spectator sees, how they change whose side they sit on, and how a player 
 - A spectator starts beside the first player who shows their hand, else at the table.
 - From a player's side the spectator sees what that player sees: the hand and the cards only that player knows. The table's side shows public information only and is always there.
 - The bar says it in words: "Watching from Bo's side", "You see Bo's hand." The hand carries Bo's name, the turn is "Bo's turn" and the log tells every player by name.
+- "You" is nobody for a spectator, also on a side: the table, the log and the forecast name the players, and there are no stops, no Commands tab, no "Passing for you" and no tour (`useViewerSeat`).
 - A player who is out, with their whole team, has the same bar in place of their controls: "You are out of the game" and the sides of those who still play.
   - They start on their own side with nobody's hand, and the server moves them only once they are out.
   - They stay the player they were in the chat, the result and Play again, and the one they sit beside is told as with any spectator.

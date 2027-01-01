@@ -202,6 +202,36 @@ fn a_mana_ability_is_never_told_as_on_the_stack(#[case] name: &str) {
     assert!(!lines().any(stacked), "{protocol}");
 }
 
+/// With one in play and one in the graveyard, an ability that works in the graveyard alone is told of the card there, by its
+/// zone, and not of the one in play (CR 113.6).
+#[rstest]
+#[case::with_a_cost("Metalwork Colossus")]
+#[case::with_mana("Reassembling Skeleton")]
+#[case::to_the_hand("Sanitarium Skeleton")]
+fn an_ability_of_another_zone_is_told_of_the_card_there_alone(#[case] name: &str) {
+    let mut engine = Scenario::new(2)
+        .battlefield(0, [ready(card(name).unwrap())])
+        .graveyard(0, [card(name).unwrap()])
+        .build()
+        .unwrap();
+    while !engine.state().turn().step().is_main() {
+        engine
+            .apply(Answer::Priority(PriorityAction::Pass))
+            .unwrap();
+    }
+    let decision = engine.decision().cloned().unwrap();
+    let mut scribe = Scribe::new(String::new());
+    scribe.decision(&engine, &decision, &Answer::Priority(PriorityAction::Pass));
+    let protocol = scribe.finish("").0;
+    let told = protocol.split("not usable: ").nth(1).unwrap_or_default();
+    assert!(
+        told.starts_with(name)
+            && told.contains(" on the P0 graveyard (")
+            && !told.contains(" on the battlefield ("),
+        "{protocol}"
+    );
+}
+
 /// The protocol of the first turns of a game in which seat 0 holds `name` with lands of every color, takes every "may",
 /// and draws `next`.
 ///

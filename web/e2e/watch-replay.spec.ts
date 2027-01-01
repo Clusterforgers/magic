@@ -87,6 +87,11 @@ test('a stranger watches a running game to its end, and the finished game replay
     const hand = eve.page.locator('[data-region="hand"] [data-slot="hand-slot"]:not([data-back])')
     const sides = eve.page.getByRole('group', { name: 'Watch from' })
     await expect(hand).toHaveCount(7)
+    // A name of ten letters is read whole on its side: two sides share the width of the dock.
+    await eve.page.setViewportSize({ width: 1400, height: 900 })
+    const cut = (names: Element[]): (string | null)[] =>
+      names.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent)
+    expect(await sides.locator('button .truncate').evaluateAll(cut)).toEqual([])
     // "Table" stands first, then the seats.
     await sides.getByRole('button').nth(2).click()
     await expect(sides.getByRole('button').nth(2)).toHaveAttribute('aria-pressed', 'true')
