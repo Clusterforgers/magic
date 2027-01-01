@@ -296,7 +296,7 @@ step {"If":{"condition":{"TriggeringSticker":"Art"},"then":[{"CreateToken":{"tok
   create a <t kind> token . if it's an art sticker , instead create <n n> <t kind> tokens
 event {"Did":{"action":"PutSticker","who":"You"}}
   you place a sticker
-step [{"Continuous":{"affected":"This","mods":[{"SetController":"$t:target"}],"duration":"Forever"}},{"PutCounters":{"on":"This","counter":"$c"}}]
+step [{"Continuous":{"affected":"This","mods":[{"SetController":"$t:target"}],"duration":"Forever"}},{"PutCounters":{"on":"This","counter":"$c","by":"$t"}}]
   @t {"what":"Opponent"}
   target opponent gains control of ~ and puts a <c ctr> counter on it
 step [{"LoseLife":{"amount":"$n"}},{"Draw":{}}]

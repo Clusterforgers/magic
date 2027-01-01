@@ -149,15 +149,8 @@ pub(super) fn prevent_all(text: &str, told: &Told) -> Vec<String> {
     changed.into_iter().collect()
 }
 
-/// "a creature you control" as "creatures you control", "a sorcery or instant spell" as "instant and sorcery spells"; what
-/// is one object stays.
+/// "a creature you control" as "creatures you control"; what is one object stays.
 fn many(one: &str) -> Option<String> {
-    if matches!(
-        one,
-        "an instant or sorcery spell" | "a sorcery or instant spell"
-    ) {
-        return Some("instant and sorcery spells".to_owned());
-    }
     let group = match one.strip_prefix("a ").or_else(|| one.strip_prefix("an ")) {
         Some(group) if !group.contains(" or ") && !group.contains(',') => group,
         Some(_) => return None,

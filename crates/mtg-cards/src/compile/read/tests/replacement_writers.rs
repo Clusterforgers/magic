@@ -29,6 +29,10 @@ fn writes(json: &str, text: &str) -> bool {
     r#"{"Replacement":{"when":{"Damage":{"to":"You","source":[{"ControlledBy":"Opponents"}]}},"by":{"PreventUpTo":1}}}"#,
     "If a source an opponent controls would deal damage to you, prevent 1 of that damage."
 )]
+#[case::prevent_all_from_spells(
+    r#"{"Replacement":{"when":{"Damage":{"source":["Spell",{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}]}},"by":"Prevent"}}"#,
+    "Prevent all damage that would be dealt by instant and sorcery spells."
+)]
 #[case::prevent_all_to_you(
     r#"{"Replacement":{"when":{"Damage":{"to":"You"}},"by":"Prevent"}}"#,
     "If damage would be dealt to you, prevent that damage."
@@ -114,6 +118,18 @@ fn replacements_are_written_as_the_card_words_them(#[case] json: &str, #[case] t
 }
 
 #[rstest]
+#[case::any_source_for_a_spell(
+    r#"{"Replacement":{"when":{"Damage":{"source":[{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}]}},"by":"Prevent"}}"#,
+    "Prevent all damage that would be dealt by instant and sorcery spells."
+)]
+#[case::creature_spells_for_sorceries(
+    r#"{"Replacement":{"when":{"Damage":{"source":["Spell",{"AnyOf":[{"Type":"Instant"},{"Type":"Creature"}]}]}},"by":"Prevent"}}"#,
+    "Prevent all damage that would be dealt by instant and sorcery spells."
+)]
+#[case::some_of_the_damage_for_all(
+    r#"{"Replacement":{"when":{"Damage":{"source":["Spell",{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}]}},"by":{"PreventUpTo":1}}}"#,
+    "Prevent all damage that would be dealt by instant and sorcery spells."
+)]
 #[case::fiendish_duo_for_you(
     r#"{"Replacement":{"when":{"Damage":{"to":"You"}},"by":{"Multiply":2}}}"#,
     "If a source would deal damage to an opponent, it deals double that damage to that player instead."

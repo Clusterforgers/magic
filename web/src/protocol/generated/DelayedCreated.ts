@@ -45,6 +45,10 @@ once: boolean,
  */
 this_turn: boolean, 
 /**
+ * Whether its event counts only in a later turn than the one it was set up in ("the next turn's upkeep").
+ */
+later_turn?: boolean, 
+/**
  * How long it waits instead ("until your next turn"), also when it triggers once.
  */
 until?: Duration, 
