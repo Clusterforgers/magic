@@ -10,11 +10,15 @@ import { useGame, usePlay } from '@/features/game/gameContext'
 import { resetDefaultStops, saveDefaultStops, useFlowPrefs } from '@/play/flowPrefs'
 import { defaultStopsWords } from './stopModel'
 
+const SKIP_IDLE = 'Skip stops with nothing new to do'
+const SKIP_IDLE_HINT =
+  'Your second main phase too, if nothing happened since the first. A stop for one turn still asks.'
+
 /**
  * The pace settings at the foot of the Full Control menu: "End my turn by hand" (the server holds the seat at its own
  * end step until it ends the turn), the decisions the server answers for the seat outside Full Control (its triggers in
  * timestamp order, combat damage lethal in order, every mana payment with no real choice, and with the switch under it every payment but one of the last life), smart stops (a step where a permanent of the seat can act is a
- * window), the sound cues (kept in this browser, `features/sound`), the abilities it always yields to (a click takes one back), and the pinned stops saved as the default of
+ * window), pinned stops passed for where there is nothing new to do, the sound cues (kept in this browser, `features/sound`), the abilities it always yields to (a click takes one back), and the pinned stops saved as the default of
  * every new game, with a reset. The end-turn setting, the auto choices and the default stops are kept in this browser
  * (or on the account, `play/flowPrefs`) and applied when a game is joined.
  */
@@ -61,6 +65,21 @@ export function FlowMenuItems() {
         onCheckedChange={(on) => session.setAutoChoices({ ...auto, smart_stops: on })}
       >
         Stop where my permanents can act
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem
+        data-slot="skip-idle"
+        checked={auto.skip_idle === true}
+        disabled={!online}
+        aria-labelledby="skip-idle-name"
+        aria-describedby="skip-idle-hint"
+        onCheckedChange={(on) => session.setAutoChoices({ ...auto, skip_idle: on })}
+      >
+        <span className="flex min-w-0 flex-col">
+          <span id="skip-idle-name">{SKIP_IDLE}</span>
+          <span id="skip-idle-hint" className="max-w-64 text-xs text-muted-foreground">
+            {SKIP_IDLE_HINT}
+          </span>
+        </span>
       </DropdownMenuCheckboxItem>
       <DropdownMenuCheckboxItem
         data-slot="auto-pay"

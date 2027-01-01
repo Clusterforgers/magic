@@ -95,11 +95,50 @@ describe.each(WIDTHS)('marks over a picture %i px wide', (width) => {
   })
 
   it('puts what the card is doing before who checked its rules', () => {
-    const head = draw(width, false).querySelector('[data-slot="card-marks-head"]')
-    const slots = [...(head?.children ?? [])].map((mark) => mark.getAttribute('data-slot'))
+    const box = draw(width, false)
+    const slots = [...box.querySelectorAll('[data-slot="card-marks-head"] > *, [data-slot="card-read"]')].map(
+      (mark) => mark.getAttribute('data-slot'),
+    )
     expect(slots[0]).toBe('card-status')
-    expect(slots).toContain('card-read')
+    expect(slots.filter((slot) => slot === 'card-read')).toHaveLength(1)
   })
+})
+
+describe('a column at the head that is full', () => {
+  // The height of a sign and of the mark of who checked the rules, each with the gap after it.
+  const ROW = 18
+  const READ = 26
+  const news = { what: 'New' } as const
+
+  it.each(WIDTHS.flatMap((width) => [false, true].map((turned) => [width, turned] as const)))(
+    'cuts no mark of it and sets who checked the rules beside it (%i px, turned: %s)',
+    (width, turned) => {
+      const object = permanent({ tapped: turned }, { kind: 'Token', read: true, unverified: true })
+      const box = renderTable({
+        ui: (
+          <Overlay
+            object={object}
+            role="attacking"
+            size="compact"
+            turned={turned}
+            width={width}
+            links={{ doing: [], news }}
+          />
+        ),
+      }).container
+      const head = box.querySelector<HTMLElement>('[data-slot="card-marks-head"]')
+      // On the lowest faces the marks stand in one line over the box, which has its own test.
+      if (head?.style.maxHeight === '16px') return
+      const tall = [...(head?.children ?? [])].reduce(
+        (sum, mark) => sum + (mark.getAttribute('data-slot') === 'card-read' ? READ : ROW),
+        -2,
+      )
+      expect(tall).toBeLessThanOrEqual(Number.parseFloat(head?.style.maxHeight ?? '0'))
+      // An upright face this narrow has its word up and no room beside it: the mark is left out whole, never cut.
+      const room = turned || width !== 55
+      expect(box.querySelectorAll('[data-slot="card-read"]')).toHaveLength(room ? 1 : 0)
+    },
+  )
 })
 
 describe('the one line over the box of a low card on its side', () => {

@@ -717,6 +717,7 @@ function isAutoChoices(value: unknown): value is SentAutoChoices {
     (value.auto_pay === undefined || isFlag(value.auto_pay)) &&
     (value.auto_pay_all === undefined || isFlag(value.auto_pay_all)) &&
     (value.show_payment === undefined || isFlag(value.show_payment)) &&
+    (value.skip_idle === undefined || isFlag(value.skip_idle)) &&
     (value.stack_stops === undefined ||
       ['All', 'Answerable', 'Opponents', 'Aimed'].includes(value.stack_stops as string))
   )

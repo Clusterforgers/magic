@@ -94,8 +94,7 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
-- [ ] (ui88a) At a boss table on a phone on its side a player's deck list opens in one press from the low pod too; it takes two there, through its list of zones and marks (`SeatPanel.tsx`, `plan.oneRow`; a 44 px button beside the hand leaves the boss's name no room)
-- [ ] (ui93a) With card pictures every mark on a full board can be seen (`e2e/paint-marks.spec.ts`, three scenes at 1280x720 and 1400x900): the ring of a legal card in the last row ends at the card's lower edge, another seat's attachment has no upper line, and a tapped card with three marks hides the one that says nobody read it
+- [ ] (ui94a) A table of Easy bots waits once for a spell: they tap each land by hand, and each tap waits as a play does (`bots.rs`, `shows`; `research/waits.md`)
 - [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words (`sheet_steps`, the lines `raw`), and an object only noted is named by what it is
 
 ## Bots

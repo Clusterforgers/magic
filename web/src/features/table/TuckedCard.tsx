@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
+import { cn } from '@/lib/utils'
 import type { ObjectId, PlayerId } from '@/protocol/generated'
 import { Card } from './Card'
 import type { CardSize } from './cardSize'
@@ -42,7 +43,11 @@ export function TuckedCard({ id, size, tabbable, style }: TuckedCardProps) {
       data-tucked={id}
       data-foreign={foreign}
       // The ground under each card keeps a dimmed or translucent face from showing the one behind it.
-      className="absolute left-0 rounded-md bg-lane"
+      // Under a dashed edge lies a line of the table's ground, so the dashes stand out on the picture behind them too.
+      className={cn(
+        'absolute left-0 rounded-md bg-lane',
+        foreign !== undefined && 'shadow-[0_0_0_2px_var(--background)]',
+      )}
       style={style}
     >
       <Card id={id} size={size} fit tabbable={tabbable} />

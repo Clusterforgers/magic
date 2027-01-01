@@ -229,6 +229,12 @@ pub struct AutoChoices {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(as = "Option<bool>", optional)]
     pub show_payment: bool,
+    /// "Skip stops with nothing new to do": a lasting stop asks only a seat that can act, and the seat's own second main
+    /// phase is passed for while nothing happened since its first and nobody had an attack to choose. A one-turn stop
+    /// asks as ever; left out (false) when off.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(as = "Option<bool>", optional)]
+    pub skip_idle: bool,
     /// Which objects on top of the stack the seat is asked at; left out when it is asked at all of them.
     #[serde(default, skip_serializing_if = "StackStops::is_all")]
     #[ts(as = "Option<StackStops>", optional)]

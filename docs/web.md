@@ -539,7 +539,7 @@ The Priority prompt's controls (`prompt/PassControls.tsx`, in the controls dock)
 - The step ladder is the stop ladder (`turn/StepLadder`, `StopMark`, `play/stops.ts`): each step that gives priority is a button (`data-slot="stop"`, `aria-pressed`, `data-keep`); untap and cleanup take none; one tab stop. A press sets a one-turn stop or clears one; Shift or Keep sets a lasting stop (`pressRequest`).
 - `StopControlsProvider` holds the Keep toggle, the side ("Mine" or "Theirs", `StopSideSwitch`) and `press`. The ladder sits in the top bar from 1024 px (`TablePlan.ladderInBar`), else in the Stops panel.
 - `StopsDock` is the dock's Stops button: its panel (`StopsBar`) holds the ladder where the bar has none, Full Control (`FullControlToggle`), the auto-pass switches and the stack stops; the button names what is held (`paceMarks`: "Stops, 2 set, passing until my turn").
-- The Full Control menu (`FlowMenu.tsx`) ends with the pace settings: "End my turn by hand", the auto choices (`session.setAutoChoices`, saved with the account), the abilities always yielded to, each with a way to take it back, and the default stops. "Always pay for me" is answered on the server, so it never shows a prompt.
+- The Full Control menu (`FlowMenu.tsx`) ends with the pace settings: "End my turn by hand", the auto choices (`session.setAutoChoices`, saved with the account), the abilities always yielded to, each with a way to take it back, and the default stops. "Always pay for me" is answered on the server, so it never shows a prompt. "Skip stops with nothing new to do" (`skip_idle`, off at first; [server.md](server.md), Idle stops) passes a quiet second main phase; the feed then names the reason beside the skipped step.
 
 ### Response clock
 

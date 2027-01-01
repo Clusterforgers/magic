@@ -18,6 +18,9 @@ import { usePreviewHandlers } from './usePreviewHandlers'
 /** A card this wide (px) has room for the count of its pile in larger figures. */
 const BIG_COUNT_PX = 56
 
+/** A lying face is as low as its name and one line of signs, so what hangs on its foot hangs under those. */
+const LYING_FOOT = '-bottom-3'
+
 /** Where the mana mark of a pile stands, clear of a count of one figure and of two. */
 const STRIP_LEFT = { small: ['left-7', 'left-9'], big: ['left-8', 'left-10'] } as const
 
@@ -175,10 +178,13 @@ export const CardStack = memo(function CardStack({
           <StackCount
             count={count}
             big={big}
-            className={picks ? 'bg-primary font-bold text-primary-foreground' : undefined}
+            className={cn(tapped && LYING_FOOT, picks && 'bg-primary font-bold text-primary-foreground')}
           />
           {/* What one of them gives, beside how many there are. */}
-          <ManaStrip id={id} className={STRIP_LEFT[big ? 'big' : 'small'][count > 9 ? 1 : 0]} />
+          <ManaStrip
+            id={id}
+            className={cn(tapped && LYING_FOOT, STRIP_LEFT[big ? 'big' : 'small'][count > 9 ? 1 : 0])}
+          />
         </FaceFoot>
       )}
       {chosen ? <ChosenMark /> : null}

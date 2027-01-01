@@ -4,6 +4,7 @@
  * its command zone, and the tokens the listed cards make. Opened from the seat's library chip and the table menu.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { whenIdle } from '@/features/cards/prefetch'
@@ -30,10 +31,12 @@ interface DeckListDialogProps {
   seat: PlayerId
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** What stands above the list: the zones and marks of a pod too low to show them, chips that say their words. */
+  head?: ReactNode
 }
 
 /** The dialog of a seat's list; nothing while the server told none for it. */
-export function DeckListDialog({ seat, open, onOpenChange }: DeckListDialogProps) {
+export function DeckListDialog({ seat, open, onOpenChange, head }: DeckListDialogProps) {
   const list = useSeatList(seat)
   const name = useSeatNamer()(seat)
   const own = useViewerSeat() === seat
@@ -50,7 +53,19 @@ export function DeckListDialog({ seat, open, onOpenChange }: DeckListDialogProps
           {own ? 'Your deck' : `${name}’s deck`}
         </DialogTitle>
         <DialogDescription>{listWords(list, name, own)}</DialogDescription>
-        <BODY.Part list={list} seen={seen} owner={own ? 'you' : name} />
+        {head === undefined ? (
+          <BODY.Part list={list} seen={seen} owner={own ? 'you' : name} />
+        ) : (
+          // Beside the cards, so a low window shows the top of both.
+          <div className="grid gap-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
+            <div data-slot="pod-all" className="flex flex-col gap-1 text-sm">
+              {head}
+            </div>
+            <div className="flex min-w-0 flex-col gap-4">
+              <BODY.Part list={list} seen={seen} owner={own ? 'you' : name} />
+            </div>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   )

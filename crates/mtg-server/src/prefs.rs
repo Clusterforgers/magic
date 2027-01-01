@@ -114,6 +114,7 @@ fn read(stored: StoredPrefs) -> UserPrefs {
             auto_pay: stored.auto_pay,
             auto_pay_all: stored.auto_pay_all,
             show_payment: stored.show_payment,
+            skip_idle: stored.skip_idle,
             // A word the server did not write reads as the default.
             stack_stops: serde_json::from_value(stored.stack_stops.into()).unwrap_or_default(),
         },
@@ -157,6 +158,7 @@ pub(crate) async fn put(
             .map_err(|_| ApiError::unavailable())?,
         full_control_held: prefs.full_control_held,
         stack_stops: prefs.auto_choices.stack_stops.as_str().to_owned(),
+        skip_idle: prefs.auto_choices.skip_idle,
     };
     s.repo
         .put(s.user, &stored)

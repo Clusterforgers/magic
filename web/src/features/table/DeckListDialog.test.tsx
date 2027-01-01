@@ -1,9 +1,11 @@
-// Goal: at every layout (desktop, short dock, phone on its side, phone upright) a seat's library chip opens the deck list the server told: a public list whole by group with its pictures and copies, a hidden deck's command zone alone with the commander's tokens, a seat without one keeps a plain figure, and at two, four and six seats every player's list is one press from their own place; the table menu opens the same lists, a card everybody has seen is marked with an eye and in words, and the pure helpers group, count and word them.
+// Goal: at every layout (desktop, short dock, phone on its side, phone upright) a seat's library chip opens the deck list the server told: a public list whole by group with its pictures and copies, a hidden deck's command zone alone with the commander's tokens, a seat without one keeps a plain figure, and at two, four and six seats every player's list is one press from their own place, from the one sign of a pod too low for a row of zones too, where its zones and marks stand beside the cards; the table menu opens the same lists, a card everybody has seen is marked with an eye and in words, and the pure helpers group, count and word them.
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ListCard, SeatList, SeenCard, TokenPicture } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
+import { PodRoomContext } from './podRoom'
+import { SeatPanel } from './SeatPanel'
 import {
   listSections,
   listWords,
@@ -129,6 +131,37 @@ describe('the deck list of a seat', () => {
         expect(/loses/.test(chip.getAttribute('aria-label') ?? '')).toBe(!out)
         expect(chip.classList.contains('text-destructive')).toBe(!out)
       }
+    },
+  )
+
+  it.each([
+    ['a whole list', [OWN, PUBLIC], 'zones, marks and deck', true],
+    ['the public part of a hidden deck', [OWN, HIDDEN], 'zones, marks and deck', true],
+    ['nothing to look through', [OWN], 'zones and marks', false],
+  ] as const)(
+    'opens from the one sign of a low pod, its zones beside it (%s)',
+    async (_, lists, words, listed) => {
+      const { container, user } = renderTable({
+        seats: 2,
+        ui: (
+          <PodRoomContext value={{ height: 48 }}>
+            <SeatPanel seat={1} variant="panel" />
+          </PodRoomContext>
+        ),
+        state: (state) => ({ ...state, deckLists: [...lists] }),
+      })
+      const sign = must(container.querySelector<HTMLElement>('[data-slot="pod-zones"]'))
+      expect(sign.getAttribute('aria-label')).toContain(words)
+      await user.click(sign)
+      const window = await screen.findByRole('dialog')
+      for (const zone of ['hand', 'library', 'graveyard', 'exile'])
+        expect(
+          window.parentElement?.querySelectorAll(`[data-slot="pod-all"] [data-zone="${zone}"]`),
+        ).toHaveLength(1)
+      expect(window.querySelectorAll('[data-slot="deck-line"]').length > 0).toBe(listed)
+      await user.keyboard('{Escape}')
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(sign).toHaveFocus()
     },
   )
 

@@ -75,7 +75,8 @@ export function HandMore({ zone, count }: { zone: RefObject<HTMLElement | null>;
             onClick={() => show(way)}
             style={way < 0 ? { left: lineOf(zone.current)?.offsetLeft ?? 0 } : undefined}
             className={cn(
-              'absolute bottom-1 z-40 flex h-7 items-center gap-0.5 rounded-md border bg-background px-1.5 text-xs font-semibold tabular-nums hit-area',
+              // Over the art: under the name and the cost, above the power and toughness of the card it lies on.
+              'absolute bottom-9.5 z-40 flex h-6 items-center gap-0.5 rounded-md border bg-background px-1.5 text-xs font-semibold tabular-nums hit-area',
               way < 0 ? 'flex-row-reverse' : 'right-0',
             )}
           >

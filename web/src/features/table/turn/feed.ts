@@ -73,6 +73,8 @@ export interface Feed {
 export interface FeedOptions {
   /** The viewer was passing on its own request (a yield), which explains its passes better than the table does. */
   yielding?: boolean
+  /** The viewer skips stops with nothing new to do, so its second main phase may pass though it had plays. */
+  skipsIdle?: boolean
   /** A replay: the banner names every turn in the third person, whatever seat the replay is seen from. */
   replay?: boolean
   /** What the others did since the viewer's last turn (`sinceLastTurn`), when the batch begins a turn of the viewer. */
@@ -99,8 +101,10 @@ export function skipShorter(steps: readonly Step[]): string[] {
   return [...forms, names.length === 1 ? 'Skipped a step' : `Skipped ${names.length} steps`]
 }
 
-/** The only sentence that explains a skip, and only the viewer's own: the game passed its main phase for it. */
+/** The sentences that explain a skip, and only the viewer's own: the game passed its main phase for it. */
 export const OWN_REASON = 'You had no plays'
+/** The same where the viewer skips its idle stops: a hand may have been full of plays, but of none that were new. */
+export const IDLE_REASON = 'Nothing new since your first main phase'
 
 interface Run {
   step: Step
@@ -263,6 +267,7 @@ export function deriveFeed(
 
   const went = ended.map((run) => run.step)
   const note = went.length === 0 ? null : skipNote(went)
+  const idle = options.skipsIdle === true && !ended.some((run) => run.own && run.step === 'Main1')
   const explained =
     options.yielding !== true &&
     ended.some((run) => run.own && (run.step === 'Main1' || run.step === 'Main2'))
@@ -285,7 +290,7 @@ export function deriveFeed(
     ...(note === null
       ? []
       : [{ kind: 'skipped', text: note, short: skipShorter(went) } satisfies TickerLine]),
-    ...(explained ? [{ kind: 'reason', text: OWN_REASON } satisfies TickerLine] : []),
+    ...(explained ? [{ kind: 'reason', text: idle ? IDLE_REASON : OWN_REASON } satisfies TickerLine] : []),
   ].slice(0, TICKER_MAX_LINES)
 
   const announcement =
@@ -344,6 +349,7 @@ export function feedBetween(
     const derived = deriveFeed(step.before, step.after, step.events, names, {
       since: replay ? [] : sinceOf(prev, next, names),
       yielding: prev.yielding !== null || next.yielding !== null,
+      skipsIdle: next.autoChoices.skip_idle === true,
       replay,
     })
     feed = isEmpty(derived) ? null : derived

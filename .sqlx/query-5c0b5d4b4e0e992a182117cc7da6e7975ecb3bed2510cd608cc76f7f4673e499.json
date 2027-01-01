@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT default_stops, end_turn_by_hand, auto_order_triggers, auto_assign_damage, auto_smart_stops, auto_skip_triggers, auto_pay, auto_pay_all, show_payment, auto_yields, hand_sort, full_control_held, stack_stops FROM user_prefs WHERE user_id = $1",
+  "query": "SELECT default_stops, end_turn_by_hand, auto_order_triggers, auto_assign_damage, auto_smart_stops, auto_skip_triggers, auto_pay, auto_pay_all, show_payment, auto_yields, hand_sort, full_control_held, stack_stops, skip_idle FROM user_prefs WHERE user_id = $1",
   "describe": {
     "columns": [
       {
@@ -145,6 +145,17 @@
             "name": "stack_stops"
           }
         }
+      },
+      {
+        "ordinal": 13,
+        "name": "skip_idle",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "user_prefs",
+            "name": "skip_idle"
+          }
+        }
       }
     ],
     "parameters": {
@@ -165,8 +176,9 @@
       false,
       true,
       false,
+      false,
       false
     ]
   },
-  "hash": "318da82a86572e85980934420d5e2da24c1d67909aec6a3a687c1ecb14dde0c8"
+  "hash": "5c0b5d4b4e0e992a182117cc7da6e7975ecb3bed2510cd608cc76f7f4673e499"
 }

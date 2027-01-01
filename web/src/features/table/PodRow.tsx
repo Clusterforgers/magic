@@ -4,6 +4,8 @@ import type { ReactNode, RefObject } from 'react'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import type { CoachMark } from '@/features/learn/anchors'
 import { cn } from '@/lib/utils'
+import type { PlayerId } from '@/protocol/generated'
+import { DeckListDialog } from './DeckListDialog'
 import './podRow.css'
 import { fitRow, sameFit } from './rowFit'
 import type { RowFit } from './rowFit'
@@ -118,7 +120,10 @@ function zoomOf(element: HTMLElement): number {
   return element.offsetWidth === 0 ? 1 : element.getBoundingClientRect().width / element.offsetWidth || 1
 }
 
-/** A button that opens `list`, chips of a pod, each on a line with its words beside it (`podRow.css`). */
+/**
+ * A button that opens `list`, chips of a pod, each on a line with its words beside it (`podRow.css`); with `deck` in the
+ * window of that seat's deck list, above the cards, so one press shows both.
+ */
 export function PodList({
   slot,
   owner,
@@ -126,6 +131,7 @@ export function PodList({
   title,
   className,
   list,
+  deck,
   children,
 }: {
   slot: string
@@ -135,19 +141,34 @@ export function PodList({
   title: string
   className: string
   list: ReactNode
+  deck?: PlayerId | undefined
   children: ReactNode
 }) {
+  const [open, setOpen] = useState(false)
+  const look = cn(
+    'relative hit-area cursor-pointer outline-offset-2 outline-primary hover:brightness-125 focus-visible:outline-2',
+    className,
+  )
+  if (deck !== undefined)
+    return (
+      <>
+        <button
+          type="button"
+          data-slot={slot}
+          aria-haspopup="dialog"
+          aria-label={label}
+          title={title}
+          className={look}
+          onClick={() => setOpen(true)}
+        >
+          {children}
+        </button>
+        <DeckListDialog seat={deck} open={open} onOpenChange={setOpen} head={list} />
+      </>
+    )
   return (
     <Popover>
-      <PopoverTrigger
-        data-slot={slot}
-        aria-label={label}
-        title={title}
-        className={cn(
-          'relative hit-area cursor-pointer outline-offset-2 outline-primary hover:brightness-125 focus-visible:outline-2',
-          className,
-        )}
-      >
+      <PopoverTrigger data-slot={slot} aria-label={label} title={title} className={look}>
         {children}
       </PopoverTrigger>
       <PopoverContent

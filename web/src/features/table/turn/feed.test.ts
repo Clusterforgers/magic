@@ -15,7 +15,7 @@ import {
 } from '@/test-utils/turnEvents'
 import type { TurnAt } from '@/test-utils/turnEvents'
 import type { EventView, Stage, Step } from '@/protocol/generated'
-import { deriveFeed, OWN_REASON, skipNote, skipShorter } from './feed'
+import { deriveFeed, IDLE_REASON, OWN_REASON, skipNote, skipShorter } from './feed'
 import type { Feed, TickerKind } from './feed'
 
 // A table of two seats: the round is every second turn.
@@ -278,6 +278,20 @@ describe('explaining a skip', () => {
       ['skipped', 'Skipped Precombat main, Beginning of combat'],
       ['reason', OWN_REASON],
     ])
+  })
+
+  it.each([
+    ['its second main phase alone', stepRound('Main2', 0), IDLE_REASON],
+    ['its first main phase too', [...stepRound('Main1', 0), ...stepRound('Main2', 0)], OWN_REASON],
+  ])('says for a viewer who skips idle stops that nothing was new: %s', (_what, events, reason) => {
+    const feed = deriveFeed(
+      momentAt(at(5, 0, 'Upkeep')),
+      momentAt(at(5, 0, 'End')),
+      [...events, begin('End'), grant(0)],
+      nameOf,
+      { skipsIdle: true },
+    )
+    expect(lines(feed).at(-1)).toEqual(['reason', reason])
   })
 
   it('does not blame a hand for a pass the viewer asked for', () => {

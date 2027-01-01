@@ -21,6 +21,7 @@ use crate::auto_skips;
 use crate::auto_yields;
 use crate::bank::Banks;
 use crate::dwell::Waits;
+use crate::idle_stops;
 use crate::pace::{self, Pace, chosen_answer};
 use crate::stack_stops;
 use crate::stops::{self, Stops};
@@ -98,6 +99,8 @@ pub(crate) struct Step {
     pub(crate) before: GameState,
     /// Undoes the step if it cannot be persisted.
     pub(crate) checkpoint: Checkpoint,
+    /// Who was asked how to attack before the step.
+    pub(crate) attacker: Option<PlayerId>,
     /// The events the step produced.
     pub(crate) events: Vec<Event>,
     /// Log position of the first event.
@@ -1003,6 +1006,7 @@ impl Running {
             let at = stops::place(self.engine.state());
             let on_stack = stops::by_hand_on_stack(self.engine.state());
             let seat = decision.player;
+            let attack = idle_stops::asked_to_attack(Some(decision)).is_some();
             let own = self.passed_ahead(seat);
             let from = count(self.engine.events().len());
             let passed = match self.engine.apply(answer) {
@@ -1016,7 +1020,7 @@ impl Running {
             };
             self.banks.watch(self.engine.state());
             self.watch_times();
-            stops.left(at, &passed);
+            stops.left(at, attack, &passed);
             stops.resolved(&on_stack, &passed);
             if own {
                 stops.passed(seat);
@@ -1080,6 +1084,7 @@ impl Running {
         let checkpoint = self.engine.checkpoint();
         let banks = self.banks.clone();
         let times = self.times.clone();
+        let attacker = idle_stops::asked_to_attack(self.engine.decision());
         let events = run(&mut self.engine)?;
         self.banks.watch(self.engine.state());
         self.watch_times();
@@ -1089,6 +1094,7 @@ impl Running {
         Ok(Step {
             before,
             checkpoint,
+            attacker,
             events,
             from_seq,
             origin,

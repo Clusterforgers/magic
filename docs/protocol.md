@@ -243,6 +243,7 @@ The settings of `AutoChoices`; when the server applies each is in [server.md](se
 
 - `skip_triggers` passes at once with any triggered ability on top of the stack.
 - `show_payment` asks also a payment that can be made in one way only, which is made at once otherwise.
+- `skip_idle` ("Skip stops with nothing new to do") asks at a lasting stop only a seat that can act, and passes for the seat's own second main phase while nothing happened since its first and nobody had an attack to choose; a one-turn stop asks as ever ([server.md](server.md), Windows).
 - `auto_pay` answers `PayMana` with `Auto` whenever plain mana pays; otherwise `PayOptions.asked` (`AskedWhy`) says what more it needs (`NoPayment` when none). `auto_pay_all` pays those too unless it would take the last life.
 - `stack_stops` (`StackStops`, default `All`) picks the top objects the seat is asked at: `All`; `Answerable` (its own only while something it could do may be a response to a spell or ability on the stack, and every other); `Opponents`; or `Aimed` (an opponent's that targets the seat, a teammate or what they control or own). `Opponents` and `Aimed` read controller and targets only and pass at once; `Answerable` reads what the seat could do and passes after the dwell.
 
