@@ -1,4 +1,4 @@
-//! Goal: a server may stop at any moment: at random decisions of four-seat games in which each corpus card is played, the game rebuilt from its setup and log alone holds the same state, shows every seat and a spectator the same view, waits for the same seat with the same decision and the same reading of it, and goes on from there; only an announcement under way is taken back, to the priority it began with.
+//! Goal: a server may stop at any moment: at random decisions of four-seat games in which each corpus card is played, the game rebuilt from its setup and log alone holds the same state, shows every seat and a spectator the same view, waits for the same seat with the same decision and the same reading of it, and goes on from there; only an announcement or a land play under way is taken back, to the priority it began with.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -43,11 +43,24 @@ fn differs(live: &Engine, back: &Engine) -> Option<String> {
         return (!matches!(then.kind, DecisionKind::Priority(_)) || then.player != now.player)
             .then(|| format!("an announcement comes back as {:?}", then.kind));
     }
+    if taken_up_again(now, then) {
+        return None;
+    }
     if kept(now) != kept(then) {
         return Some(format!("the decision: {now:?} came back as {then:?}"));
     }
     let asked = |engine: &Engine| AskingView::in_game(engine, now.player, then);
     (asked(live) != asked(back)).then(|| "the reading of the decision".into())
+}
+
+/// Whether `now` asks how a land enters that `then` offers the same player to play: the play is logged once it is answered.
+fn taken_up_again(now: &Decision, then: &Decision) -> bool {
+    match (&now.kind, &then.kind) {
+        (DecisionKind::ChooseOption(asked), DecisionKind::Priority(offered)) => {
+            now.player == then.player && offered.playable_lands.contains(&asked.source)
+        }
+        _ => false,
+    }
 }
 
 /// The decision without the mana abilities it offers to undo, which a restart forgets.
@@ -81,7 +94,8 @@ fn play(name: &str, seed: u64, answers: usize) -> Result<usize, String> {
                 return Err(format!("{name}, step {step}: {what}"));
             }
             restored += 1;
-            if engine.announcement().is_none() {
+            let same = back.decision().map(kept) == Some(kept(&decision));
+            if engine.announcement().is_none() && same {
                 engine = back;
             }
         }
