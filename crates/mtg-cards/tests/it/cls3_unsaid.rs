@@ -205,12 +205,6 @@ const EXCUSED: &[(&str, &str, &str)] = &[
         "Vehicle",
         "the line of the cost stands beside the rule of the spell",
     ),
-    (
-        "Venture Forth",
-        "Type: Artifact",
-        "a card put onto the battlefield is a permanent card",
-    ),
-    ("Venture Forth", "Type: Enchantment", "as above"),
 ];
 
 /// Whether the rule counts or asks for something of each player of a group ("each opponent who controls an Elf"): its

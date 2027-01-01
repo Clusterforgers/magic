@@ -31,17 +31,11 @@
             "effects": [
               { "Move": { "what": { "Target": 0 }, "to": { "Battlefield": {} }, "as": "moved" } },
               {
-                "Choose": {
-                  "from": { "Each": [{ "Type": "Creature" }, { "Is": { "Bound": "moved" } }] },
-                  "as": "card2"
-                }
-              },
-              {
                 "Either": {
                   "first": [
                     {
                       "PutCounters": {
-                        "on": { "Bound": "card2" },
+                        "on": { "Bound": "moved" },
                         "counter": { "Other": "first strike" }
                       }
                     }
@@ -52,7 +46,7 @@
                         "first": [
                           {
                             "PutCounters": {
-                              "on": { "Bound": "card2" },
+                              "on": { "Bound": "moved" },
                               "counter": { "Other": "vigilance" }
                             }
                           }
@@ -60,7 +54,7 @@
                         "second": [
                           {
                             "PutCounters": {
-                              "on": { "Bound": "card2" },
+                              "on": { "Bound": "moved" },
                               "counter": { "Other": "lifelink" }
                             }
                           }

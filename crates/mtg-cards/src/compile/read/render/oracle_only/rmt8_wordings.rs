@@ -166,7 +166,7 @@ fn life_per_target(ability: &Ability) -> Option<String> {
 }
 
 /// "target spell that targets only a single creature", from the wordings of the ability with "target spell with a
-/// single target": a spell with one target, which the selector picks.
+/// single target": a spell all of whose targets are one object the selector picks.
 fn single_kind(ability: &Ability) -> Vec<String> {
     let (Ability::Triggered { targets, .. }
     | Ability::Activated { targets, .. }
@@ -180,7 +180,7 @@ fn single_kind(ability: &Ability) -> Vec<String> {
     let Targetable::Object(selector) = &spec.what else {
         return Vec::new();
     };
-    let [Pred::Spell, Pred::SingleTarget, Pred::Targeting(aim)] = selector.0.as_slice() else {
+    let [Pred::Spell, Pred::R114TargetsOnlyOne(aim)] = selector.0.as_slice() else {
         return Vec::new();
     };
     let Some(noun) = phrase_text(aim, Form::Target) else {

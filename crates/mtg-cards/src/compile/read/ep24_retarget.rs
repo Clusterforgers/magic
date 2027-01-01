@@ -69,8 +69,12 @@ fn target_text(spec: &TargetSpec) -> Option<String> {
             "instant or sorcery spell"
         }
         [Pred::Spell, Pred::Type(CardType::Instant)] => "instant spell",
-        // "Targets only a player": its one target is a player.
-        [Pred::Spell, Pred::TargetsPlayer(Ref::EachPlayer)] if !single.is_empty() => {
+        // "Targets only a player": one player, named once or several times (CR 115.9c).
+        [
+            Pred::Spell,
+            Pred::TargetsPlayer(Ref::EachPlayer),
+            Pred::TargetsOnlyOnePermanentOrPlayer,
+        ] => {
             return Some("target spell that targets only a player".to_owned());
         }
         _ => return None,

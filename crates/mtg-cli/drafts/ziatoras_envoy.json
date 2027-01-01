@@ -7,49 +7,41 @@
       "name": "Ziatora's Envoy",
       "oracle_fingerprint": "cc848c1de057a79a06e12d19fb2724ce",
       "abilities": [
-        { "Keyword": "Trample" },
+        {
+          "Keyword": "Trample"
+        },
         {
           "Triggered": {
-            "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
+            "when": {
+              "DealsDamage": {
+                "source": [
+                  "This"
+                ],
+                "to": "EachPlayer",
+                "combat": true
+              }
+            },
             "effects": [
-              { "LookAtTop": { "as": "top" } },
               {
-                "If": {
-                  "condition": {
-                    "Matches": { "subject": { "Bound": "top" }, "selector": [{ "Type": "Land" }] }
+                "LookAtTop": {
+                  "as": "top"
+                }
+              },
+              {
+                "CastFromZone": {
+                  "what": {
+                    "Bound": "top"
                   },
-                  "then": [
-                    {
-                      "CastFromZone": {
-                        "what": { "Bound": "top" },
-                        "play": true,
-                        "otherwise": [{ "Move": { "what": { "Bound": "top" }, "to": "Hand" } }]
-                      }
-                    }
-                  ],
+                  "play": true,
+                  "free": true,
+                  "at_most": "Triggering",
                   "otherwise": [
                     {
-                      "If": {
-                        "condition": {
-                          "Matches": {
-                            "subject": { "Bound": "top" },
-                            "selector": [
-                              { "Compare": { "stat": "ManaValue", "op": "Le", "to": "Triggering" } }
-                            ]
-                          }
+                      "Move": {
+                        "what": {
+                          "Bound": "top"
                         },
-                        "then": [
-                          {
-                            "CastFromZone": {
-                              "what": { "Bound": "top" },
-                              "free": true,
-                              "otherwise": [
-                                { "Move": { "what": { "Bound": "top" }, "to": "Hand" } }
-                              ]
-                            }
-                          }
-                        ],
-                        "otherwise": [{ "Move": { "what": { "Bound": "top" }, "to": "Hand" } }]
+                        "to": "Hand"
                       }
                     }
                   ]
@@ -58,7 +50,11 @@
             ]
           }
         },
-        { "Keyword": { "Blitz": "{2}{B}{R}{G}" } }
+        {
+          "Keyword": {
+            "Blitz": "{2}{B}{R}{G}"
+          }
+        }
       ]
     }
   ]

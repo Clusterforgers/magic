@@ -18,4 +18,9 @@ zone: Zone,
 /**
  * The cards found.
  */
-cards: Array<ObjectId>, };
+cards: Array<ObjectId>, 
+/**
+ * The search one effect began goes on ("search your library for a Forest card and a Plains card"): the library is
+ * searched once.
+ */
+goes_on?: boolean, };

@@ -144,3 +144,4 @@ clause_missing | has/have undaunted | Undaunted
 type_word_lost | instant or sorcery spell/spells * would deal | source>Spell Not>Spell Target
 type_word_lost | dealt by instant and/or sorcery spell/spells | source>Spell Not>Spell Target
 type_word_lost | sorcery spell causes | source>Spell Not>Spell
+clause_missing | that targets only | R114TargetsOnlyOne R6104TargetsOnly TargetsOnlyOnePermanentOrPlayer

@@ -9,17 +9,7 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [
-              {
-                "what": {
-                  "Object": [
-                    "Spell",
-                    "SingleTarget",
-                    { "AnyOf": [{ "R6104TargetsOnly": [] }, { "TargetsPlayer": "EachPlayer" }] }
-                  ]
-                }
-              }
-            ],
+            "targets": [{ "what": { "Object": ["Spell", "TargetsOnlyOnePermanentOrPlayer"] } }],
             "effects": [
               {
                 "Continuous": {

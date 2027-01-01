@@ -9,61 +9,98 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "Attacks": { "what": ["This"] } },
+            "when": {
+              "Attacks": {
+                "what": [
+                  "This"
+                ]
+              }
+            },
             "effects": [
               {
-                "OneOf": {
-                  "options": [
-                    [{ "Discard": { "as": "d1" } }],
-                    [{ "Sacrifice": { "filter": [], "as": "s1" } }]
-                  ]
-                }
-              },
-              {
-                "OneOf": {
-                  "who": "Defending",
-                  "options": [
-                    [{ "Discard": { "who": "Defending", "as": "d2" } }],
-                    [{ "Sacrifice": { "who": "Defending", "filter": [], "as": "s2" } }]
+                "RepeatEach": {
+                  "over": {
+                    "Union": [
+                      "You",
+                      "Defending"
+                    ]
+                  },
+                  "as": "player",
+                  "effects": [
+                    {
+                      "OneOf": {
+                        "who": {
+                          "Bound": "player"
+                        },
+                        "options": [
+                          [
+                            {
+                              "Discard": {
+                                "who": {
+                                  "Bound": "player"
+                                },
+                                "as": "gone"
+                              }
+                            }
+                          ],
+                          [
+                            {
+                              "Sacrifice": {
+                                "who": {
+                                  "Bound": "player"
+                                },
+                                "filter": [],
+                                "as": "gone"
+                              }
+                            }
+                          ]
+                        ]
+                      }
+                    },
+                    {
+                      "Bind": {
+                        "what": {
+                          "Bound": "gone"
+                        },
+                        "as": "all",
+                        "adds": true
+                      }
+                    }
                   ]
                 }
               },
               {
                 "Draw": {
                   "count": {
-                    "Sum": [
-                      {
-                        "CountOf": {
-                          "of": { "Arrived": { "of": { "Bound": "d1" }, "zone": "Graveyard" } },
-                          "filter": [{ "Type": "Land" }]
+                    "CountOf": {
+                      "of": {
+                        "Arrived": {
+                          "of": {
+                            "Bound": "all"
+                          },
+                          "zone": "Graveyard"
                         }
                       },
-                      {
-                        "CountOf": {
-                          "of": { "Arrived": { "of": { "Bound": "s1" }, "zone": "Graveyard" } },
-                          "filter": [{ "Type": "Land" }, { "Not": "Token" }]
+                      "filter": [
+                        {
+                          "Type": "Land"
+                        },
+                        {
+                          "Not": "Token"
                         }
-                      },
-                      {
-                        "CountOf": {
-                          "of": { "Arrived": { "of": { "Bound": "d2" }, "zone": "Graveyard" } },
-                          "filter": [{ "Type": "Land" }]
-                        }
-                      },
-                      {
-                        "CountOf": {
-                          "of": { "Arrived": { "of": { "Bound": "s2" }, "zone": "Graveyard" } },
-                          "filter": [{ "Type": "Land" }, { "Not": "Token" }]
-                        }
-                      }
-                    ]
+                      ]
+                    }
                   }
                 }
               }
             ]
           }
         },
-        { "Keyword": { "Encore": "{6}{B}{B}" } }
+        {
+          "Keyword": {
+            "Encore": "{6}{B}{B}"
+          }
+        }
       ]
     }
   ]

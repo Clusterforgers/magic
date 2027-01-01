@@ -13,19 +13,8 @@
               {
                 "Search": {
                   "filter": [
-                    {
-                      "AnyOf": [
-                        {
-                          "Not": {
-                            "AnyOf": [
-                              { "Not": { "Type": "Land" } },
-                              { "Not": { "Supertype": "Basic" } }
-                            ]
-                          }
-                        },
-                        { "Subtype": "Town" }
-                      ]
-                    }
+                    { "Type": "Land" },
+                    { "AnyOf": [{ "Supertype": "Basic" }, { "Subtype": "Town" }] }
                   ],
                   "count": { "min": 0, "max": 2 },
                   "distinct": true,

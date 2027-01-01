@@ -61,7 +61,7 @@ fn says(json: &str, text: &str) -> bool {
     false
 )]
 #[case::single_creature(
-    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":["Spell","SingleTarget",{"Targeting":[{"Type":"Creature"}]}]}}],"effects":[{"ChangeTargets":{"what":{"Target":0},"to":"One","onto":"This"}}]}}"#,
+    r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"targets":[{"what":{"Object":["Spell",{"R114TargetsOnlyOne":[{"Type":"Creature"}]}]}}],"effects":[{"ChangeTargets":{"what":{"Target":0},"to":"One","onto":"This"}}]}}"#,
     "When ~ enters, change the target of target spell that targets only a single creature to ~.",
     true
 )]

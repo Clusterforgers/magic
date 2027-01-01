@@ -12,14 +12,14 @@
             "effects": [
               { "LookAtTop": { "count": 3, "as": "top" } },
               { "Reveal": { "what": { "Bound": "top" } } },
-              { "Choose": { "from": { "Bound": "top" }, "as": "card", "rest_as": "rest" } },
+              { "Choose": { "from": { "Bound": "top" }, "as": "card" } },
               { "Move": { "what": { "Bound": "card" }, "to": "Hand" } },
               {
                 "GainLife": {
                   "amount": { "Stat": { "of": { "Bound": "card" }, "stat": "ManaValue" } }
                 }
               },
-              { "Move": { "what": { "Bound": "rest" }, "to": "Graveyard" } }
+              { "Move": { "what": { "Bound": "top" }, "to": "Graveyard" } }
             ]
           }
         }

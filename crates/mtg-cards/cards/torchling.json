@@ -25,9 +25,7 @@
         {
           "Activated": {
             "cost": "{R}",
-            "targets": [
-              { "what": { "Object": ["Spell", "SingleTarget", { "Targeting": ["This"] }] } }
-            ],
+            "targets": [{ "what": { "Object": ["Spell", { "R114TargetsOnlyOne": ["This"] }] } }],
             "effects": [{ "ChangeTargets": { "what": { "Target": 0 }, "to": "Another" } }]
           }
         },

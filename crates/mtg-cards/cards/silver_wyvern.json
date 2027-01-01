@@ -16,8 +16,7 @@
                 "what": {
                   "Object": [
                     { "AnyOf": ["Spell", { "Ability": "Activated" }, { "Ability": "Triggered" }] },
-                    "SingleTarget",
-                    { "Targeting": ["This"] }
+                    { "R114TargetsOnlyOne": ["This"] }
                   ]
                 }
               }

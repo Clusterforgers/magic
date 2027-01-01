@@ -2439,6 +2439,15 @@ impl<'a> Scope<'a> {
             .collect()
     }
 
+    /// Whether `reference` is the permanent that gave the running ability, as it was before it left the battlefield:
+    /// "each other Aura attached to it" leaves it out of what was attached to a creature that died.
+    fn was_the_granter(&self, reference: ObjectRef) -> bool {
+        self.granter == Some(reference.id)
+            && self.granter_player.is_none()
+            && (self.state.object(reference.id))
+                .is_none_or(|now| now.counter() != reference.counter)
+    }
+
     /// The players `inner` names, and the controllers of the objects it names.
     fn players_or_controllers(&self, inner: &Ref) -> Result<Vec<Target>, ResolveError> {
         let mut seats = Vec::new();
@@ -3103,10 +3112,11 @@ impl<'a> Scope<'a> {
             // True of each alone: the cost that takes several keeps them apart (`parts::Pick`).
             Pred::Apart(_) => true,
             // An object asked about as it last existed is the one named although that has left since (CR 608.2h).
-            Pred::Is(named) => self
-                .objects(named)?
-                .into_iter()
-                .any(|object| object == reference || self.as_it_left(object) == reference),
+            Pred::Is(named) => {
+                (matches!(named, Ref::Granter) && self.was_the_granter(reference))
+                    || (self.objects(named)?.into_iter())
+                        .any(|object| object == reference || self.as_it_left(object) == reference)
+            }
             Pred::CanEnchant(hosts) => self.objects(hosts)?.iter().any(|host| {
                 let here = (state.object(host.id)).is_some_and(|now| now.counter() == host.counter);
                 here && crate::attach::legal_host_entering(state, reference.id, host.id)

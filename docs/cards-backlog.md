@@ -15,8 +15,8 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 - [ ] (clride) A creature put onto the battlefield blocking was never declared as a blocker: an attacker it blocks gains nothing from "creatures that were blocked by a creature declared this combat"
 - [ ] (clprev) "At the beginning of the next end step" counted from damage prevented triggers at the first end step after the spell, also when the damage is prevented in that step
-- [ ] (clonce) Players who each discard or sacrifice do it at the same moment after all have chosen (CR 101.4), also when each chooses which of the two it is
-- [ ] (clface) A limit on the mana value of a spell cast by an effect is asked of each half, adventure and back face by itself (CR 709.3a, 715.3a, 601.3e)
+- [ ] (clnxtu) "The next turn's upkeep" waits for an upkeep of a later turn: one in which the same turn has a second upkeep does not count, as it does for "the next upkeep"
+- [ ] (clmdbk) An effect that lets a player play a card as it resolves offers the land on the back of a modal double-faced card too
 - [ ] (r2da-c-e4) Mad Wizard's Lair: "draw three cards and reveal them. You may cast one of them without paying its mana cost" with the drawn cards bound, so Dungeon of the Mad Mage is offered
 - [ ] (clx9) Vengeance (the back of Hela, Mistress of Darkness, a card of April 2027) plays by its rules once they are published: now it is cast from the graveyard only and exiled, as its reminder text says
 - [ ] (fe1u) The manual panel (`manual.rs`) obeying `Cant` beyond drawing and life changes (the other manual actions bypass prohibitions); `prohibit.rs`, `manual.rs`

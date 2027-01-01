@@ -432,3 +432,25 @@ settle
 cards Grizzly Bears
 settle
 pt ?Grizzly Bears 2/2
+=== Reviving Vapors: one card in hand, its value in life, the other two in the graveyard
+players 2
+bf 0 Forest; Plains; Swamp; Island
+hand 0 Reviving Vapors
+lib 0 Hill Giant; Grizzly Bears; Serra Angel; Island*3
+do
+cast Reviving Vapors
+settle
+cards Serra Angel
+settle
+life 0 25
+zone hand 0 Serra Angel
+zone gy 0 Hill Giant; Grizzly Bears; Reviving Vapors
+=== Ritual of the Returned: the Zombie has the size of the card exiled
+players 2
+bf 0 Swamp*4
+hand 0 Ritual of the Returned
+gy 0 Serra Angel
+do
+cast Ritual of the Returned > gy:Serra Angel
+settle
+pt Zombie 4/4
