@@ -354,17 +354,7 @@ impl Watch {
         let to = &marks[last];
         let worn = [0, 1, 2, 3].map(|k| marks[first + k * period].board.worn.as_slice());
         let taken = self.answers(from, to)?;
-        let mut drivers = Vec::new();
-        let mut responders = Vec::new();
-        for answer in taken {
-            match answer.how {
-                How::Chose if !drivers.contains(&answer.player) => drivers.push(answer.player),
-                How::Passed { could_act: true } if !responders.contains(&answer.player) => {
-                    responders.push(answer.player);
-                }
-                _ => {}
-            }
-        }
+        let (drivers, responders) = free_players(taken);
         let cards = cards_of(state, &marks[last - period + 1..=last], taken);
         let mut shapes: Vec<u64> = marks[last - period + 1..=last]
             .iter()
@@ -448,6 +438,22 @@ fn life_changes(from: &Mark, to: &Mark) -> Vec<super::LoopLife> {
             change: after.1 - before.1,
         })
         .collect()
+}
+
+/// Who chose something in `taken`, and who passed while they could have acted, each in the order they did.
+fn free_players(taken: &[Arc<Taken>]) -> (Vec<PlayerId>, Vec<PlayerId>) {
+    let mut drivers = Vec::new();
+    let mut responders = Vec::new();
+    for answer in taken {
+        match answer.how {
+            How::Chose if !drivers.contains(&answer.player) => drivers.push(answer.player),
+            How::Passed { could_act: true } if !responders.contains(&answer.player) => {
+                responders.push(answer.player);
+            }
+            _ => {}
+        }
+    }
+    (drivers, responders)
 }
 
 /// The cycles until every player who loses life or gets poison between the two points is out of what keeps them in the
