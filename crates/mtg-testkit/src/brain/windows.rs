@@ -57,7 +57,8 @@ pub fn before_its_turn(state: &GameState, decision: &Decision) -> bool {
         && order.next() == Some(seat)
 }
 
-/// A brain at a table with [`Windows`]: where the table does not ask, the seat passes unasked.
+/// A brain at a table with [`Windows`]: where the table does not ask, the seat passes unasked, unless it holds priority
+/// to answer its own spell or ability ([`SeatBrain::holds_priority`]).
 pub struct Seated {
     /// The brain.
     pub inner: Box<dyn SeatBrain>,
@@ -67,7 +68,8 @@ pub struct Seated {
 
 impl SeatBrain for Seated {
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
-        if table.is_some_and(|engine| !asked(engine.state(), decision, self.windows)) {
+        let asked = |engine: &Engine| asked(engine.state(), decision, self.windows);
+        if !self.inner.holds_priority() && table.is_some_and(|engine| !asked(engine)) {
             return Answer::Priority(PriorityAction::Pass);
         }
         self.inner.choose(decision, table)
@@ -83,6 +85,10 @@ impl SeatBrain for Seated {
 
     fn set_lists(&mut self, open: &[PlayerId]) {
         self.inner.set_lists(open);
+    }
+
+    fn holds_priority(&self) -> bool {
+        self.inner.holds_priority()
     }
 }
 

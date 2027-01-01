@@ -4,6 +4,7 @@
 use std::cell::Cell;
 
 use super::eval::looks_ahead;
+use super::kept::lent;
 
 /// The policy constants a brain plays with.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -29,7 +30,8 @@ pub struct Knobs {
     /// What it is worth more where a combo is sure to come.
     pub hold_combo: f64,
     /// The rules on known combos in play (`docs/bots.md`, Known combos): 1 for all, 2 for those on the combos of others
-    /// ([`Rule::Nearing`] to [`Rule::Timely`]), 3 for the seat's own ([`Rule::Assemble`], [`Rule::Shield`]), 0 for none.
+    /// ([`Rule::Nearing`] to [`Rule::Timely`]), 3 for the seat's own ([`Rule::Assemble`],
+    /// [`Rule::Shield`], [`Rule::Echo`], [`Rule::Assault`]), 0 for none.
     pub combos: f64,
     /// Each further piece of held interaction counts this share of the one before.
     pub hold_decay: f64,
@@ -87,6 +89,11 @@ pub struct Knobs {
     /// How near an opponent has to be to a combo ([`super::combo::Near::chance`]) before [`Knobs::winner_aim`] counts; 0
     /// at every table.
     pub winner_from: f64,
+    /// Who keeps the mana of an answer while an opponent is near a combo ([`Rule::Reserve`]): 0 no one, 1 a brain that does
+    /// not search ahead, 2 every brain.
+    pub answers: f64,
+    /// What a play that takes the mana of an answer costs where an opponent's combo is sure to come.
+    pub reserve: f64,
 }
 
 /// Defines the rules and [`names_rule`], which knows the number of each.
@@ -342,6 +349,16 @@ pub enum Rule {
     Assemble = 122,
     /// The seat's own pieces of a combo are not given up or risked for less.
     Shield = 123,
+    /// An instant that holds blockers off for the turn is judged before combat by the attack it makes.
+    Parted = 124,
+    /// A planeswalker's ability that costs no loyalty is used when it brings the seat as much as any opponent.
+    Level = 125,
+    /// A play that takes the mana of an instant answer in hand costs more the nearer an opponent is to a combo.
+    Reserve = 126,
+    /// The seat answers its own spells and abilities where its combo needs it ([`super::combo::rounds`]).
+    Echo = 127,
+    /// The seat goes round its combos that win in combat ([`super::combo::assault`]).
+    Assault = 128,
 }
 }
 
@@ -358,7 +375,8 @@ pub fn follows(rule: Rule) -> bool {
     let half = |half: f64| (knobs.combos - 1.0).abs() < 0.5 || (knobs.combos - half).abs() < 0.5;
     let combos = match rule as u8 {
         117..=121 => half(2.0),
-        122 | 123 => half(3.0),
+        122 | 123 | 127 | 128 => half(3.0),
+        126 => knobs.answers > if looks_ahead() { 1.5 } else { 0.5 },
         _ => true,
     };
     knobs.sense >= number && !left_out && alone && aims && combos
@@ -373,22 +391,22 @@ fn new(rule: Rule) -> bool {
 }
 
 /// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90), 2 answers to a play's other questions (60 to
-/// 69), 3 planeswalkers and the evaluation (70 to 79), 4 combat (80 to 89 and 112), 5 blocks by arithmetic (73 and 74),
+/// 69), 3 planeswalkers and the evaluation (70 to 79 and 125), 4 combat (80 to 89, 112 and 124), 5 blocks by arithmetic (73 and 74),
 /// 6 what a play gives up or sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the
-/// turn (100, 102 and 105 to 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121), 11 the
-/// seat's own (from 122); 0 for the rules before them. The last pack is those that are new since the last release,
+/// turn (100, 102 and 105 to 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121 and 126), 11
+/// the seat's own (122, 123, 127 and 128); 0 for the rules before them. The last pack is those that are new since the last release,
 /// whatever else they belong to.
 fn pack_of(rule: Rule) -> f64 {
     match rule as u8 {
         60..=69 => 2.0,
         73 | 74 => 5.0,
         87..=89 | 98 => 6.0,
-        70..=79 => 3.0,
-        80..=89 | 112 => 4.0,
+        70..=79 | 125 => 3.0,
+        80..=89 | 112 | 124 => 4.0,
         101 | 109..=111 => 7.0,
         103 | 104 | 108 => 9.0,
-        117..=121 => 10.0,
-        122.. => 11.0,
+        117..=121 | 126 => 10.0,
+        122 | 123 | 127 | 128 => 11.0,
         100.. => 8.0,
         53.. => 1.0,
         _ => 0.0,
@@ -433,6 +451,8 @@ impl Knobs {
         winner: 0.0,
         winner_aim: 1.0,
         winner_from: 0.0,
+        answers: 0.0,
+        reserve: 30.0,
     };
 
     /// The constants every brain plays with.
@@ -450,10 +470,7 @@ pub fn knobs() -> Knobs {
 
 /// Runs `work` with `knobs` on the current thread, then restores the constants it had.
 pub fn with_knobs<T>(knobs: Knobs, work: impl FnOnce() -> T) -> T {
-    let before = KNOBS.with(|cell| cell.replace(knobs));
-    let result = work();
-    KNOBS.with(|cell| cell.set(before));
-    result
+    lent(&KNOBS, knobs, work)
 }
 
 #[cfg(test)]

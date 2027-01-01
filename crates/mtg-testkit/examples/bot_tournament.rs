@@ -25,15 +25,16 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use config::Knobbed;
+use mtg_core::halt::{self, Halt};
 use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
 use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::decision::Answer;
 use mtg_engine::{Decision, Engine, GameResult};
 use mtg_testkit::brain::windows::{Seated, Windows};
-use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Settings, brain};
+use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Settings, brain, given_up};
 use mtg_testkit::brain_decks::{Duel, duel_setup};
-use mtg_testkit::harness::{PlayOptions, play_brains};
+use mtg_testkit::harness::{FailureKind, GameFailure, PlayOptions, play_brains};
 use mtg_testkit::match_stats::{Pairs, Sprt, elo, elo_interval};
 use mtg_testkit::sense::decks::Mode;
 
@@ -55,6 +56,12 @@ mod probe;
 #[allow(dead_code)]
 #[path = "precons/mod.rs"]
 mod precons;
+
+/// An answer that takes longer is given up: a board that doubles with every copy has no end.
+const GIVEN_UP: Duration = Duration::from_secs(20);
+
+/// And a game that lasts longer counts as a draw, for the same reason.
+const GAME: Duration = Duration::from_secs(150);
 
 /// A brain that times its answers.
 struct Timed {
@@ -142,18 +149,32 @@ impl SeatBrain for Traced {
     fn set_budget(&mut self, share: f64) {
         self.inner.set_budget(share);
     }
+
+    fn holds_priority(&self) -> bool {
+        self.inner.holds_priority()
+    }
 }
 
 impl SeatBrain for Timed {
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
         let start = Instant::now();
-        let answer = self.inner.choose(decision, table);
+        // As at a live table an answer that is not there in time is given up.
+        let halt = Halt::at(start + GIVEN_UP);
+        let answer = halt::caught(|| halt::until(halt, || self.inner.choose(decision, table)));
+        let answer = answer.unwrap_or_else(|| {
+            println!("an answer is given up after {GIVEN_UP:?}");
+            given_up(decision)
+        });
         let took = start.elapsed();
         let mut stats = self.stats.lock().unwrap();
         stats.0 += took;
         stats.1 = stats.1.max(took);
         stats.2 += 1;
         answer
+    }
+
+    fn holds_priority(&self) -> bool {
+        self.inner.holds_priority()
     }
 }
 
@@ -411,6 +432,10 @@ impl SeatBrain for Aimed {
         }
         answer
     }
+
+    fn holds_priority(&self) -> bool {
+        self.inner.holds_priority()
+    }
 }
 
 /// Priority judgements of the current brains, those cut short by the budget, and those of them that still played.
@@ -596,7 +621,15 @@ fn main() {
                     };
                     mtg_testkit::brain::deep::reset_tally();
                     mtg_testkit::brain::priority::reset_cuts();
-                    let outcome = play_brains(setup, seed, options, &mut brains);
+                    let halt = Halt::at(Instant::now() + GAME);
+                    let game = || play_brains(setup, seed, options, &mut brains);
+                    let outcome = halt::caught(|| halt::until(halt, game)).unwrap_or_else(|| {
+                        Err(GameFailure {
+                            seed,
+                            kind: FailureKind::Runaway(format!("given up after {GAME:?}")),
+                            events: Vec::new(),
+                        })
+                    });
                     let (searches, overrides) = mtg_testkit::brain::deep::tally();
                     {
                         let (judged, cut, played) = mtg_testkit::brain::priority::cuts();

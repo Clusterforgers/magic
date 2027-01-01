@@ -195,6 +195,8 @@ pub const PACED_WORK: f64 = 1300.0;
 pub enum Horizon {
     /// Until the whole stack has resolved, a counter war included (or, on an empty stack, until priority comes back).
     Settle,
+    /// Until the seat whose turn it is has priority again with something on the stack, or the stack has resolved.
+    Reply,
     /// Until combat is over this turn.
     EndOfCombat,
     /// Until this turn is over, so effects that last until end of turn have ended.
@@ -928,7 +930,9 @@ pub(crate) fn reached(
     }
     let at_priority = matches!(decision.kind, DecisionKind::Priority(_)) && !engine.announcing();
     // The first question after the answer counts too: a pass on an empty stack leaves the table as it stands.
-    let begun = steps > 0 || (horizon == Horizon::Settle && follows(Rule::PassStands));
+    let begun = steps > 0
+        || (horizon == Horizon::Settle && follows(Rule::PassStands))
+        || horizon == Horizon::Reply;
     if !begun || !at_priority {
         return false;
     }
@@ -938,6 +942,7 @@ pub(crate) fn reached(
     let last = |turns: u32| start.turn + turns + later::beyond(state, (start.turn, active, seats));
     match horizon {
         Horizon::Settle => turn != start.turn || stack == 0,
+        Horizon::Reply => turn != start.turn || stack == 0 || decision.player == active,
         Horizon::EndOfCombat => {
             turn != start.turn || (stack == 0 && after_combat(state.turn().step()))
         }

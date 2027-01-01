@@ -8,12 +8,11 @@ use std::time::{Duration, Instant};
 
 use mtg_core::halt::{self, Halt};
 use mtg_core::ids::PlayerId;
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::decision::{Answer, DecisionKind};
 use mtg_engine::format::Commander;
 use mtg_engine::rng::GameRng;
 use mtg_engine::turn::Step;
 use mtg_engine::{Decision, Engine, GameResult, GameSetup};
-use mtg_testkit::bot::RandomBot;
 use mtg_testkit::brain::combo::decks::knowing;
 use mtg_testkit::brain::combo::pilot::Pilot;
 use mtg_testkit::brain::eval::evaluate;
@@ -21,7 +20,7 @@ use mtg_testkit::brain::knobs::Knobs;
 use mtg_testkit::brain::threat::danger;
 use mtg_testkit::brain::windows::{Seated, Windows};
 use mtg_testkit::brain::winner::read;
-use mtg_testkit::brain::{Level, SeatBrain, Seen, Settings, brain};
+use mtg_testkit::brain::{Level, SeatBrain, Seen, Settings, brain, given_up};
 use mtg_testkit::commander_cards::combo_setup;
 use mtg_testkit::harness::{PlayOptions, play_brains};
 use mtg_testkit::pilot_decks::pilot_setup;
@@ -112,6 +111,7 @@ struct Watched {
     inner: Box<dyn SeatBrain>,
     about: Row,
     noted: Arc<Mutex<Noted>>,
+    clock: bool,
 }
 
 impl Watched {
@@ -170,14 +170,16 @@ impl SeatBrain for Watched {
         {
             self.note(engine);
         }
+        if !self.clock {
+            return self.inner.choose(decision, table);
+        }
         let halt = Halt::at(Instant::now() + GIVEN_UP);
         let answer = halt::caught(|| halt::until(halt, || self.inner.choose(decision, table)));
-        answer.unwrap_or_else(|| match &decision.kind {
-            DecisionKind::Priority(_) => Answer::Priority(PriorityAction::Pass),
-            DecisionKind::DeclareAttackers(_) => Answer::DeclareAttackers(Vec::new()),
-            DecisionKind::DeclareBlockers(_) => Answer::DeclareBlockers(Vec::new()),
-            _ => RandomBot::new(7, 1).choose(decision),
-        })
+        answer.unwrap_or_else(|| given_up(decision))
+    }
+
+    fn holds_priority(&self) -> bool {
+        self.inner.holds_priority()
     }
 }
 
@@ -204,6 +206,12 @@ fn seated(deal: &Deal, seed: u64, seat: usize) -> Box<dyn SeatBrain> {
 
 /// The positions of the game of `seed`; none when nobody won it.
 fn game(seed: u64) -> Option<Vec<Row>> {
+    played(seed, true).0
+}
+
+/// [`game`] with a line that tells how it went, the same for two games that went alike. Without a `clock` neither an answer
+/// nor the game is given up, so that it depends on its seed alone.
+fn played(seed: u64, clock: bool) -> (Option<Vec<Row>>, String) {
     let deal = deal(seed);
     let noted = Arc::new(Mutex::new(Noted::default()));
     let about = Row {
@@ -219,6 +227,7 @@ fn game(seed: u64) -> Option<Vec<Row>> {
                 inner: seated(&deal, seed, seat),
                 about: about.clone(),
                 noted: Arc::clone(&noted),
+                clock,
             }) as Box<dyn SeatBrain>
         })
         .collect();
@@ -226,7 +235,7 @@ fn game(seed: u64) -> Option<Vec<Row>> {
         max_answers: 30_000,
         check_invariants: false,
         runaway_fails: true,
-        time_limit: Some(GAME),
+        time_limit: clock.then_some(GAME),
         ..PlayOptions::default()
     };
     let begun = Instant::now();
@@ -239,19 +248,53 @@ fn game(seed: u64) -> Option<Vec<Row>> {
     let outcome = match played {
         Ok(outcome) => outcome,
         Err(failure) => {
-            println!("seed {seed}: no result, {:.80}", failure.kind.to_string());
-            return None;
+            let why = failure.kind.to_string();
+            println!("seed {seed}: no result, {why:.80}");
+            return (None, format!("{why:.80}"));
         }
     };
+    let told = format!(
+        "{:?} in {} turns, {} answers, table {:x}",
+        outcome.result, outcome.turns, outcome.answers, outcome.final_hash
+    );
     let GameResult::Winner(winner) = outcome.result else {
-        return None;
+        return (None, told);
     };
     let mut rows = std::mem::take(&mut noted.lock().unwrap().rows);
     for row in &mut rows {
         row.winner = winner.index() as u8;
         row.turns = outcome.turns;
     }
-    Some(rows)
+    (Some(rows), told)
+}
+
+/// Plays each game of `seeds` twice, on a thread of its own and on one of `threads` that played others before, and names
+/// those that went another way.
+pub fn same(seeds: std::ops::Range<u64>, threads: u64) {
+    let next = AtomicU64::new(seeds.start);
+    let differ = AtomicU64::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| {
+                loop {
+                    let seed = next.fetch_add(1, Ordering::SeqCst);
+                    if seed >= seeds.end {
+                        break;
+                    }
+                    let after = played(seed, false).1;
+                    let alone = std::thread::spawn(move || played(seed, false).1)
+                        .join()
+                        .unwrap();
+                    if after != alone {
+                        differ.fetch_add(1, Ordering::SeqCst);
+                        println!("seed {seed}: {alone} alone, {after} after others");
+                    }
+                }
+            });
+        }
+    });
+    let games = seeds.end - seeds.start;
+    println!("{} of {games} games differ", differ.into_inner());
 }
 
 /// Plays the games of `seeds` on `threads` and writes their positions to `out`, in the order of the seeds.

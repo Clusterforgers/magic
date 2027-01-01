@@ -83,6 +83,10 @@ impl SeatBrain for Pilot {
                 .unwrap_or_else(|| self.inner.choose(decision, table))
         })
     }
+
+    fn holds_priority(&self) -> bool {
+        self.inner.holds_priority()
+    }
 }
 
 /// The combos that win or go on without end and that the cards of `seen`'s seat hold whole, wherever they lie but for

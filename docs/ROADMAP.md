@@ -63,10 +63,10 @@ Round 4
 
 Round 5
 
-- The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h, bc1i, bc1j; about 15 h
+- The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h, bc1i; about 12 h
 - Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
 - Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
-- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1e, bc1f, bc1g; about 17 h
+- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1k, bc1l, bc1m, ai66e, bc1g; about 20 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai63e, ai59b, ai64b; about 8 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i; about 4 h
@@ -112,17 +112,18 @@ Round 5
 - [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts do, 77% against 71% (`examples/foresight.rs` from a3740f0c7, `brain/eval.rs`)
 - [ ] (bc1h) The model of who wins judges the end of a simulation at no loss in duels: it also learns from pairs of positions, one table before and after a play, each played out, so that it tells what a play changes and not only what goes with winning (`Knobs::winner` 2, off now: 46.2 ± 2.8% won; `examples/who_wins`)
 - [ ] (bc1i) Hard and Very Hard aim by the model of who wins (`Knobs::winner_aim` 2) when 200 deals of `combo_pilot` and of pods meet the bar Normal met
-- [ ] (bc1j) A bot game of a seed is the same whatever its thread played before (`who_wins` seed 2030016 differs after others), and no bot declares an attack that leaves out a creature a rule requires (seed 2036083 after others)
 - [ ] (ai64a) The evaluation counts cards playable from a graveyard, 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
 - [ ] (ai62d) The evaluation reads commander damage dealt and taken (`Rule::Danger` of a3740f0c7, unmeasured) and evasion beyond flying and menace in `eval::pressure`
 - [ ] (ai62a) An attack counts on the trick in hand, and on what a trigger kills rather than a flat worth (`brain/clash.rs`; `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill`)
 - [ ] (ai62b) A creature that dies in this combat anyway is sacrificed for a small gain (`sacrifice_what_dies_anyway`)
 - [ ] (bc1d) The seat's own combos win duels on decks that hold them, and `Knobs::combos` is on for that half (rule 122, off now: 123 alone changes next to no game; first to weigh: going off without the seat's own nearness in the evaluation, the pull on tutors and the cards held back; `docs/bots.md`, Known combos)
-- [ ] (bc1e) A bot answers its own spell or ability where its combo needs it: a live table does not ask a seat with its own object on top of the stack (Basalt Monolith with Rings of Brighthearth, Dualcaster Mage with Ghostly Flicker, Reiterate; `brain/windows.rs`, `combo_drill`)
 - [ ] (ai63e) Burn spells in hand count together for a kill, and the mana of a counterspell is spent while no opponent can cast what it would stop (`examples/gap_positions.rs`)
-- [ ] (bc1f) A bot goes round the combos that win in combat or draw its library: exert and extra combats (Combat Celebrant, Aggravated Assault), Sensei's Divining Top engines, Food Chain, Displacer Kitten, Abdel Adrian (`combo_drill`: 26% of the 240 most played end in a win, 19% without the rules; `brain/combo/rounds.rs`)
+- [ ] (bc1k) A bot goes round a combo whose pieces leave the table and come back, as new objects, and one that pays for buyback above its own spell (Dualcaster Mage with Ghostly Flicker, Reiterate; `brain/combo/rounds.rs`, `combo_drill`)
 - [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
-- [ ] (bc1g) A bot stops a pilot's combo measurably often: it keeps the mana for its answer while an opponent's combo lacks one card, and the rules 117 to 121 are on for a level that gains by them (off now: +1.0 ± 1.9 points for Normal; `combo_pilot`, `brain/threat.rs`)
+- [ ] (bc1l) A bot wins with a combo that draws its library: it goes round until what wins lies in hand (Sensei's Divining Top engines, Food Chain, Displacer Kitten, Abdel Adrian), and `combo_drill` lays a library that holds a win (78 of the 240 most played end in a win; `brain/combo/rounds.rs`)
+- [ ] (bc1m) A table with several permanents that double tokens answers in its time: with three Exalted Sunborn and Preston, the Vanisher one step of the engine runs for more than 20 s (`bot_tournament` mode `combos`, `combos=3`, seed 2076034; `mtg-engine`)
+- [ ] (ai66e) Normal draws two cards with The Aetherspark where five loyalty are worth it, or the kept file says that it holds them (`tests/game/unplayed.rs`: it takes the +1 alone at each table; `RATCHET=1`)
+- [ ] (bc1g) A bot stops a pilot's combo measurably often: an answer that fits lies in hand in a quarter of the pilot's wins, half of them with its mana spent, which rule 126 cures without a gain in games won (off now: +0.9 ± 2.2 points for Normal; `combo_pilot` with `ROOM=1`, `brain/combo/stops.rs`)
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
 - [ ] (ai64d) Which creature, Treasure, colour or life pays is compared where it matters (`PayChoice::Auto` in `choices::quick_choice`), with ai63c
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
@@ -177,7 +178,6 @@ Round 5
 - [ ] (ai66a) Hard and Very Hard with the rules for whom to attack (113 to 116) win over 50% and outlast at 50% or more on the full live clock over 200 and 100 fresh pod deals
 - [ ] (ai66b) Normal aims by the chance to win without outlasting fewer opponents (`threat::aim_worth`)
 - [ ] (ai66c) Hard and Very Hard counter the leader's bomb and fly over the leader's giants at every budget (`counter_the_leaders_bomb`, `fly_over_the_leaders_giants`, `remove_the_leaders_threat`)
-- [ ] (ai66d) Normal casts Blustersquall and uses the +1 of Teyo, Geometric Tactician in a pod again with `Rule::Rivals`, which counts a card given to one opponent for more than its own and the loyalty (`tests/game/unplayed.rs`, parts 9 and 69)
 - [ ] (ch3) The site has a KLIPY key for production, whose limit fits an evening of several tables (`docs/chat.md`, GIFs)
 - [ ] (ch4) A guest who signs in takes their favourite GIFs into the account
 - [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part

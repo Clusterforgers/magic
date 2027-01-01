@@ -40,7 +40,7 @@ pub const fn simulation(seat: PlayerId, horizon: Horizon, plays: bool) -> Readin
         seat,
         reads: match horizon {
             _ if !plays => |_, _, _| false,
-            Horizon::Settle => settling_reads,
+            Horizon::Settle | Horizon::Reply => settling_reads,
             _ => rollout_reads,
         },
     }

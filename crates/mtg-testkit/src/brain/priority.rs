@@ -15,12 +15,13 @@ use mtg_engine::{Engine, GameState};
 use super::aim;
 use super::aside;
 use super::combo;
+use super::eval::{life_value, player_standing};
 use super::knobs::{Rule, follows};
 use super::needs::Needs;
 use super::openings::{RITUAL, from_exile, paid_for, permitted};
 use super::rules;
 use super::searches;
-use super::seen::Seen;
+use super::seen::{Body, Seen};
 use super::sim::{Horizon, Search, Settings};
 use super::table::alike;
 use super::threat;
@@ -550,6 +551,39 @@ fn spare(seen: &Seen<'_>, window: Window, play: &PriorityAction) -> bool {
     }
 }
 
+/// Whether `play` is a planeswalker's ability that costs it no loyalty and leaves the seat in `after` with something
+/// more, and no opponent with more of it than the seat: at a table of several a card for the seat and one for a single
+/// opponent is a card ahead of all the others.
+fn brings_as_much(seen: &Seen<'_>, after: &Engine, play: &PriorityAction) -> bool {
+    let PriorityAction::Activate(ability) = play else {
+        return false;
+    };
+    let free = matches!(
+        rules::printed(seen, *ability),
+        Some(Ability::Loyalty {
+            cost: LoyaltyCost::Plus(_) | LoyaltyCost::Zero,
+            ..
+        })
+    );
+    if !free || !follows(Rule::Level) {
+        return false;
+    }
+    let then = Seen::new(after.state(), seen.seat());
+    let (bodies, left) = (seen.bodies(), then.bodies());
+    let gain = |player| {
+        let worth = |seen: &Seen<'_>, bodies: &[Body]| {
+            player_standing(seen, player, bodies) + life_value(seen.life(player))
+        };
+        worth(&then, &left) - worth(seen, &bodies)
+    };
+    let own = gain(seen.seat());
+    own > 0.0
+        && seen
+            .opponents()
+            .into_iter()
+            .all(|player| gain(player) <= own)
+}
+
 /// Whether `ability` takes nothing the turn could still use: a loyalty ability that removes no counters, and after the
 /// combat the equip ability of an Equipment on nothing.
 fn costs_nothing(seen: &Seen<'_>, ability: AbilityRef) -> bool {
@@ -818,12 +852,13 @@ fn judge_plays(
         } else {
             score
         };
+        let level = horizon == Horizon::Settle && brings_as_much(seen, &after, play);
         if follow_ups {
             // The plays that may follow are read off the game it leads to.
             after.read_all();
             scored.push((score, play.clone(), after));
         }
-        let ties = spare(seen, window, play) && score >= baseline.score;
+        let ties = level || spare(seen, window, play) && score >= baseline.score;
         let wins = ties || score > baseline.score + knobs.margin;
         if !wins {
             let gain = led.outcome - baseline.score - knobs.margin;
@@ -833,7 +868,7 @@ fn judge_plays(
         gains.extend(gain.filter(|_| way == Way::Table));
         if wins && best.as_ref().is_none_or(|(held, _)| score > *held) {
             best = Some((score, play.clone()));
-            beyond = (way == Way::Table).then_some(score - led.outcome);
+            beyond = (way == Way::Table && !level).then_some(score - led.outcome);
         }
     }
     let complete = against.complete;
@@ -1267,7 +1302,8 @@ fn first_and_more_rolls(
     gain / rolls
 }
 
-/// Whether `play` casts a sorcery while the seat has a creature to attack with, or uses an ability before combat that
+/// Whether `play` casts a sorcery, or before combat an instant that takes a blocker out of the way, while the seat has a
+/// creature to attack with, or uses an ability before combat that
 /// takes a blocker out of the way, or one that adds a combat: when nothing of it lasts, what it does (a stronger team, another combat, blockers
 /// held off) is for this turn's attack.
 fn strikes(seen: &Seen<'_>, play: &PriorityAction) -> bool {
@@ -1284,10 +1320,15 @@ fn strikes(seen: &Seen<'_>, play: &PriorityAction) -> bool {
     let PriorityAction::CastSpell(id) = play else {
         return false;
     };
-    let sorcery =
-        |card: &mtg_cards::CardDefinition| card.types.contains(&mtg_core::card::CardType::Sorcery);
+    let opens = follows(Rule::Parted) && seen.turn().step() == Step::Main1;
+    let lasts_for_the_attack = |card: &mtg_cards::CardDefinition| {
+        card.types.contains(&mtg_core::card::CardType::Sorcery)
+            || opens
+                && card.types.contains(&mtg_core::card::CardType::Instant)
+                && rules::card_does(card, &rules::clears_the_way)
+    };
     follows(Rule::Strikes)
-        && seen.card(*id).is_some_and(sorcery)
+        && seen.card(*id).is_some_and(lasts_for_the_attack)
         && seen
             .bodies()
             .iter()
@@ -1404,6 +1445,7 @@ pub fn hold_cost(
         .filter(|(cost, _)| *cost <= open && *cost > after)
         .map(|(_, share)| reactive(*share))
         .fold(0.0, f64::max);
+    cost += reserve(seen, *id, &bodies, open, after);
     // A hand that would go past its maximum size at the end of the turn spends rather than discards.
     let crowded = seen.own_hand().len() >= CROWDED_HAND;
     // One answer meets one of the opponents' spells: the more of them there are, the less it is worth not to play.
@@ -1424,6 +1466,30 @@ pub fn hold_cost(
         cost += super::knobs::knobs().tap_out * doubt * lost * share * threat::hold_value(seen);
     }
     cost
+}
+
+/// What the spell `spell` costs because the mana it leaves no longer pays for the instant in hand that meets the combo an
+/// opponent is near ([`Rule::Reserve`]).
+fn reserve(seen: &Seen<'_>, spell: ObjectId, bodies: &[Body], open: u32, after: u32) -> f64 {
+    if !follows(Rule::Reserve) {
+        return 0.0;
+    }
+    let (mut taken, mut left): (f64, f64) = (0.0, 0.0);
+    for id in seen.own_hand().iter().filter(|id| **id != spell) {
+        let cost = seen.mana_value(*id);
+        let answers = |card| combo::decks::read(card).answer;
+        if cost > open || !seen.card(*id).is_some_and(answers) {
+            continue;
+        }
+        let meets = combo::stops::meets(seen, *id, bodies);
+        // One that can still be paid for answers as well.
+        if cost > after {
+            taken = taken.max(meets);
+        } else {
+            left = left.max(meets);
+        }
+    }
+    super::knobs::knobs().reserve * (taken - left).max(0.0)
 }
 
 /// How many of the best plays a lookahead tries a second play after.

@@ -3,7 +3,6 @@
 //! keeping interaction in hand is worth, and how much each player threatens the seat's team.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
 
 use mtg_cards::CardDefinition;
 use mtg_cards::ability::Ability;
@@ -17,6 +16,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::combo;
 use super::eval::{creature_value, looks_ahead, permanent_value};
+use super::kept::{Facts, facts};
 use super::knobs::{Rule, follows};
 use super::rules;
 use super::seen::{Body, Seen};
@@ -59,43 +59,17 @@ pub struct Traits {
 }
 
 thread_local! {
-    /// Traits by card name, read once per thread, without and with [`Rule::Reads`].
-    static TRAITS: RefCell<[HashMap<String, Traits>; 2]> = RefCell::new(Default::default());
-    /// The traits read last, by where the card lies in memory; its name tells whether it is still that one.
-    static NEAR: RefCell<Vec<Option<Kept>>> = RefCell::new(vec![None; READS]);
+    /// The traits of the cards met, read without [`Rule::Reads`].
+    static PLAIN: RefCell<Facts<Traits>> = RefCell::default();
+    /// Those read with it.
+    static TRAITS: RefCell<Facts<Traits>> = RefCell::default();
 }
 
-/// Where a card lies in memory, its name, and its traits.
-type Kept = (usize, Box<str>, Traits);
-
-/// The cards kept in [`NEAR`], a power of two.
-const READS: usize = 4_096;
-
-/// The traits of `card`, read from its rules (and kept by name).
+/// The traits of `card`, read from its rules once.
 pub fn traits(card: &CardDefinition) -> Traits {
     let reads = follows(Rule::Reads);
-    let at = usize::from(reads);
-    let address = std::ptr::from_ref(card) as usize;
-    let slot = (((address >> 4).wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 53) << 1) | at;
-    let near = NEAR.with(|kept| match kept.borrow().get(slot) {
-        Some(Some((held, name, read))) if *held == address && **name == *card.name => Some(*read),
-        _ => None,
-    });
-    if let Some(read) = near {
-        return read;
-    }
-    let found = TRAITS.with(|cache| cache.borrow()[at].get(&card.name).copied());
-    let read = found.unwrap_or_else(|| {
-        let read = read_traits(card, reads);
-        TRAITS.with(|cache| cache.borrow_mut()[at].insert(card.name.clone(), read));
-        read
-    });
-    NEAR.with(|kept| {
-        if let Some(kept) = kept.borrow_mut().get_mut(slot) {
-            *kept = Some((address, card.name.as_str().into(), read));
-        }
-    });
-    read
+    let kept = if reads { &TRAITS } else { &PLAIN };
+    facts(kept, card, |card| read_traits(card, reads))
 }
 
 /// Whether `rule` keeps a spell's caster or their team from harm.

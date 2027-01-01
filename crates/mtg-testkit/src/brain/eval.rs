@@ -9,6 +9,7 @@ use mtg_core::ids::PlayerId;
 use mtg_engine::characteristics::goaded_by;
 
 use super::combo;
+use super::kept::lent;
 use super::knobs::{Rule, follows};
 use super::later;
 use super::seen::{Body, Seen};
@@ -417,12 +418,8 @@ thread_local! {
 /// simulation in which some of them die compares with one in which they live. `ahead` tells whether its brain searches
 /// the game tree ([`looks_ahead`]).
 pub fn facing<T>(seen: &Seen<'_>, ahead: bool, work: impl FnOnce() -> T) -> T {
-    let before = FACED.with(|cell| cell.replace(Some(opposing(seen))));
-    let looked = AHEAD.with(|cell| cell.replace(ahead));
-    let result = work();
-    FACED.with(|cell| cell.set(before));
-    AHEAD.with(|cell| cell.set(looked));
-    result
+    let faced = Some(opposing(seen));
+    lent(&FACED, faced, || lent(&AHEAD, ahead, work))
 }
 
 /// Whether the decision under way is a brain's that searches the game tree; true where none is.

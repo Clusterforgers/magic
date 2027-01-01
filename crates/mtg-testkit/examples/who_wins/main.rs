@@ -1,5 +1,6 @@
 //! The model of who wins (`brain/winner`), made and judged: `cargo run --release -p mtg-testkit --example who_wins --`
 //! - `play <first seed> <games> <threads> <out>` plays bot games of every kind of table (`games.rs`) and writes positions.
+//! - `same <first seed> <games> <threads>` plays each game alone and after others and names those that differ.
 //! - `fit <positions> <weights> [<units> [<passes> [<decay>]]]` fits the model to them and writes its weights.
 //! - `make <threads> <folder>` does both for the weights of the repository, with the positions in a folder outside it.
 //! - `cross <positions> [<units> [<passes> [<decay>]]]` judges models fitted to four fifths of the games on the others.
@@ -69,6 +70,7 @@ fn main() {
             number(3),
             args[4].as_ref(),
         ),
+        Some("same") => games::same(number(1)..number(1) + number(2), number(3)),
         Some("fit") => {
             let rows = rows::rows(args[1].as_ref());
             let model = fitted(&rows.iter().collect::<Vec<_>>(), plan(&args[3..]));

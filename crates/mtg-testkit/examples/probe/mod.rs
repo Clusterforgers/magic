@@ -40,6 +40,10 @@ impl SeatBrain for Probed {
         }
         answer
     }
+
+    fn holds_priority(&self) -> bool {
+        self.inner.holds_priority()
+    }
 }
 
 /// Ends this thread's game, which gave the strong side `points` (0 to 1).

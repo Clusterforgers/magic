@@ -21,6 +21,7 @@ pub mod endgame;
 pub mod eval;
 pub mod fights;
 pub mod haunt;
+mod kept;
 pub mod knobs;
 mod later;
 mod leavings;
@@ -104,6 +105,12 @@ pub trait SeatBrain: Send {
     /// Tells the brain the players whose deck lists the table shows although its rules hide the lists (unchanged precons);
     /// a brain that does not read them ignores it.
     fn set_lists(&mut self, _open: &[PlayerId]) {}
+
+    /// Whether the brain waits to answer its own spell or ability, which no table asks a seat about by itself: it holds
+    /// priority until this ends.
+    fn holds_priority(&self) -> bool {
+        false
+    }
 }
 
 /// The brain of `seat` at `level` in a game seeded with `seed`; `timed` caps each decision by the level's clock (the
@@ -189,6 +196,8 @@ impl SeatBrain for EasyBrain {
 pub struct HeuristicBot {
     seat: PlayerId,
     settings: Settings,
+    /// Those it was made with: [`HeuristicBot::settings`] are quicker ones for a while.
+    level: Settings,
     seed: u64,
     asked: u64,
     random: RandomBot,
@@ -217,6 +226,12 @@ pub struct HeuristicBot {
     script: Script,
     /// The pieces the combo under way is aimed at, until the seat has priority with nothing of it left.
     going: Vec<u16>,
+    /// Whether the plays of its own combo are under way, the last one still to resolve among them.
+    on_its_way: bool,
+    /// The pieces of the combo it wins this turn's combats with; empty while it does not.
+    assault: Vec<u16>,
+    /// Whether it has been asked for an attack this turn.
+    sent: bool,
     /// The players whose deck lists the table shows beside the house rule ([`SeatBrain::set_lists`]).
     lists: Vec<PlayerId>,
     /// The libraries as they lay when the seat last asked what of the lists it knows is unseen.
@@ -258,6 +273,7 @@ impl HeuristicBot {
         HeuristicBot {
             seat,
             settings,
+            level: settings,
             seed,
             asked: 0,
             random: RandomBot::new(seed, stream(seat)),
@@ -274,6 +290,9 @@ impl HeuristicBot {
             no_way: None,
             script: Script::default(),
             going: Vec::new(),
+            on_its_way: false,
+            assault: Vec::new(),
+            sent: false,
             shelves: decks::Shelves::default(),
             lists: Vec::new(),
             begun: 0,
@@ -375,6 +394,7 @@ impl HeuristicBot {
         let idle = matches!(decision.kind, DecisionKind::Priority(_)) && seen.stack().is_empty();
         if idle && self.script.is_over() {
             self.going.clear();
+            self.on_its_way = false;
         }
         let pieces = self.going.clone();
         let mut shelves = std::mem::take(&mut self.shelves);
@@ -417,11 +437,17 @@ impl HeuristicBot {
         if !self.script.is_over() && !seen.stack().is_empty() {
             // What was begun resolves first, unless an opponent answers it.
             let own = |id: &mtg_core::ids::ObjectId| seen.controller(*id) == Some(self.seat);
-            return seen.stack().iter().all(own).then_some(PriorityAction::Pass);
+            if !seen.stack().iter().all(own) {
+                return None;
+            }
+            if !self.script.replies() || self.script.lets_one_go() {
+                return Some(PriorityAction::Pass);
+            }
         }
         if let Some(next) = self.script.pull() {
+            self.on_its_way = true;
             if rounds::plays_now(engine, self.seat, &next) {
-                return Some(next);
+                return Some(next.play);
             }
             self.script = Script::default();
         }
@@ -437,7 +463,8 @@ impl HeuristicBot {
             && let Some(next) = script.pull()
         {
             self.script = script;
-            return Some(next);
+            self.on_its_way = true;
+            return Some(next.play);
         }
         // A win that did not come is not tried for again all turn.
         if self.begun >= COMBO_TRIES {
@@ -449,6 +476,11 @@ impl HeuristicBot {
             return None;
         }
         let Some(mut script) = combo::plan::finish(&mut search, engine, &ways, key) else {
+            if combo::assault::wins(&mut search, engine, &ways.pieces, key) {
+                self.begun += COMBO_TRIES;
+                self.assault = ways.pieces;
+                return self.assail(engine);
+            }
             self.no_way = Some(ways.means);
             self.in_vain += 1;
             self.hopeless.insert(ways.pieces, tried + 1);
@@ -459,7 +491,18 @@ impl HeuristicBot {
         let next = script.pull();
         self.going.clone_from(&script.pieces);
         self.script = script;
-        next
+        self.on_its_way = true;
+        next.map(|next| next.play)
+    }
+
+    /// The seat's play where its combo is another combat after every one ([`combo::assault`]); none while none is under way
+    /// or an opponent's object is to be answered.
+    fn assail(&self, engine: &Engine) -> Option<PriorityAction> {
+        let decision = engine.decision()?;
+        match combo::assault::play(engine, decision, self.seat, &self.assault)? {
+            Answer::Priority(play) => Some(play),
+            _ => None,
+        }
     }
 
     /// Counts a question asked at `engine`, forgets what belonged to an earlier turn, and gives the key of its worlds.
@@ -469,6 +512,9 @@ impl HeuristicBot {
             self.turn = turn;
             self.played.clear();
             self.script = Script::default();
+            self.on_its_way = false;
+            self.assault.clear();
+            self.sent = false;
             self.begun = 0;
             self.in_vain = 0;
         }
@@ -509,6 +555,57 @@ impl HeuristicBot {
         Some(Answer::Priority(play))
     }
 
+    /// What the seat answers to `decision` while its own combo is under way: the attacks of one that adds combats, which
+    /// may begin here, and what the plays of any other ask.
+    fn under_way(&mut self, decision: &Decision, engine: &Engine, key: u64) -> Option<Answer> {
+        let attacks = matches!(decision.kind, DecisionKind::DeclareAttackers(_));
+        // A seat with nothing to cast or use is not asked before its first attack.
+        if attacks && self.assault.is_empty() && !std::mem::replace(&mut self.sent, true) {
+            let settings = Settings {
+                sims: COMBO_SIMS,
+                ..self.settings.quick()
+            };
+            let seen = Seen::new(engine.state(), self.seat);
+            let mut search = Search::new(self.seat, settings, key).capped(clock::cap(self.started));
+            let pieces = if follows(Rule::Assault) {
+                combo::assault::laid(&seen)
+            } else {
+                Vec::new()
+            };
+            if !pieces.is_empty() && combo::assault::wins(&mut search, engine, &pieces, key) {
+                self.assault = pieces;
+            }
+        }
+        if !self.assault.is_empty() {
+            let settings = self.settings.quick();
+            let answer = combo::going::with(&self.assault, || {
+                combo::assault::play(engine, decision, self.seat, &self.assault).or_else(|| {
+                    let asks = !matches!(
+                        decision.kind,
+                        DecisionKind::Priority(_) | DecisionKind::DeclareAttackers(_)
+                    );
+                    let mut search = Search::new(self.seat, settings, key);
+                    asks.then(|| search.quick(engine, decision))
+                })
+            });
+            if let Some(answer) = answer {
+                return Some(answer);
+            }
+        }
+        // A cost or an effect the plays of its combo offer is taken as in the simulation that found them.
+        if self.on_its_way
+            && follows(Rule::Echo)
+            && matches!(
+                decision.kind,
+                DecisionKind::YesNo(_) | DecisionKind::ChooseCosts(_)
+            )
+        {
+            let settings = self.settings.quick();
+            return Some(Search::new(self.seat, settings, key).quick(engine, decision));
+        }
+        None
+    }
+
     /// The answer the heuristics and the searches find for `decision`.
     fn weighed(&mut self, decision: &Decision, engine: &Engine) -> Answer {
         let key = self.asked_at(engine);
@@ -542,6 +639,9 @@ impl HeuristicBot {
             let needed = wanted::rounds(engine.state(), self.seat, options);
             let rounds = self.script.told(needed).clamp(1, options.max);
             return Answer::Loop(LoopAnswer::Repeat(rounds));
+        }
+        if pending && let Some(answer) = self.under_way(decision, engine, key) {
+            return answer;
         }
         if pending && let Some(no) = self.again.ended(engine, decision) {
             return no;
@@ -958,6 +1058,17 @@ impl HeuristicBot {
     }
 }
 
+/// What a seat does whose brain was given up before it answered: it passes, attacks and blocks as little as the rules
+/// allow, and answers anything else by chance.
+pub fn given_up(decision: &Decision) -> Answer {
+    match &decision.kind {
+        DecisionKind::Priority(_) => Answer::Priority(PriorityAction::Pass),
+        DecisionKind::DeclareAttackers(options) => Answer::DeclareAttackers(options.legal_attack()),
+        DecisionKind::DeclareBlockers(options) => Answer::DeclareBlockers(options.legal_blocks()),
+        _ => RandomBot::new(7, 1).choose(decision),
+    }
+}
+
 /// `attack` as far as the engine takes it: a taxed attack loses its last creatures until what is left can be paid for (an
 /// attacker taps before its mana could pay); `declared` makes the answer of it.
 fn taken_attack(
@@ -1021,8 +1132,14 @@ impl SeatBrain for HeuristicBot {
         self.lists = open.to_vec();
     }
 
+    fn holds_priority(&self) -> bool {
+        self.script.replies()
+    }
+
     fn choose(&mut self, decision: &Decision, table: Option<&Engine>) -> Answer {
         self.started = self.next_asked.take().unwrap_or_else(Instant::now);
+        // An answer that was halted may have left the quick ones.
+        self.settings = self.level;
         let answer = match table {
             // A timed brain stops every loop of its search at the decision cap.
             Some(engine) if self.settings.time.is_some() => {

@@ -3,11 +3,13 @@
 //! counts by the chance that the player has it soon: by the copies and tutors of the list that are not seen, or where the
 //! list is not known by public counts alone (cards drawn, tutors played, the colours of the commander).
 
+pub mod assault;
 pub mod decks;
 pub mod going;
 pub mod pilot;
 pub mod plan;
 pub mod rounds;
+pub mod stops;
 pub mod table;
 
 use std::cell::RefCell;

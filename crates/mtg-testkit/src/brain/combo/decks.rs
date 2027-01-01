@@ -13,6 +13,7 @@ use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::zones::Zone;
 
+use super::super::kept::{Facts, facts, lent, lent_ref};
 use super::super::rules;
 use super::super::seen::Seen;
 use super::super::threat::traits;
@@ -63,14 +64,9 @@ thread_local! {
     static DECKS: RefCell<Rc<[Option<Deck>]>> = RefCell::new(Rc::new([]));
     /// Whether a decision with known decks is under way.
     static KNOWING: Cell<bool> = const { Cell::new(false) };
-    /// What the cards met last are to a combo, by where each lies in memory; its name tells whether it is still that one.
-    static NEAR: RefCell<Vec<Option<Kept>>> = RefCell::new(vec![None; READS]);
-    /// The same of every card met, by its name.
-    static READ: RefCell<HashMap<String, Read>> = RefCell::new(HashMap::new());
+    /// What the cards met are to a combo.
+    static READ: RefCell<Facts<Read>> = RefCell::default();
 }
-
-/// The cards kept in [`NEAR`], a power of two.
-const READS: usize = 4_096;
 
 /// What a card is to a combo, whoever has it.
 #[derive(Debug, Clone, Copy)]
@@ -87,9 +83,6 @@ pub struct Read {
     pub hash: u64,
 }
 
-/// Where a card lies in memory, its name, and what it is.
-type Kept = (usize, Box<str>, Read);
-
 /// What the rules of `card` say it is to a combo.
 fn scan(card: &CardDefinition) -> Read {
     Read {
@@ -101,28 +94,9 @@ fn scan(card: &CardDefinition) -> Read {
     }
 }
 
-/// What `card` is to a combo; the evaluation asks it of every permanent, so it is kept beside the card's address.
+/// What `card` is to a combo.
 pub fn read(card: &CardDefinition) -> Read {
-    let address = std::ptr::from_ref(card) as usize;
-    let at = (address >> 4).wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 52;
-    NEAR.with(|kept| {
-        if let Some(Some((held, name, read))) = kept.borrow().get(at)
-            && *held == address
-            && **name == *card.name
-        {
-            return *read;
-        }
-        let known = READ.with(|all| all.borrow().get(&card.name).copied());
-        let read = known.unwrap_or_else(|| {
-            let read = scan(card);
-            READ.with(|all| all.borrow_mut().insert(card.name.clone(), read));
-            read
-        });
-        if let Some(slot) = kept.borrow_mut().get_mut(at) {
-            *slot = Some((address, card.name.as_str().into(), read));
-        }
-        read
-    })
+    facts(&READ, card, scan)
 }
 
 /// Whether `card` turns mana without end into a win.
@@ -256,12 +230,7 @@ pub fn knowing_from<T>(
         .map(mtg_engine::player::Player::id)
         .map(|player| (player == seen.seat() || known(player)).then(|| shelves.deck(seen, player)))
         .collect();
-    let before = DECKS.with(|kept| kept.replace(decks.into()));
-    let knew = KNOWING.with(|cell| cell.replace(true));
-    let result = work();
-    DECKS.with(|kept| kept.replace(before));
-    KNOWING.with(|cell| cell.set(knew));
-    result
+    lent_ref(&DECKS, decks.into(), || lent(&KNOWING, true, work))
 }
 
 /// What the seat knows to be unseen of the deck of `player`, in the hand and the library together; none when it does not

@@ -167,7 +167,7 @@ Every search deals the unseen cards of each player anew from their real hand and
 
 **The seat's own.** With a combo whole and paid for, the seat looks for the plays that win in redealt worlds: its cards in some order, or a few turns of the pieces (casts, abilities, the tapping of what makes mana) after which it has more of something and can do the same again. It goes round until the opponents are dead, or up to 100 times for mana, creatures, cards or life, the engine's shortcut running the rounds where it offers one ([Loops](#loops)). While it goes off its effects aim at its own pieces and it names a card its library does not hold. With 12 mana floating it looks for what to spend it on: a play that wins, a permanent whose ability then kills over and over (Walking Ballista), else the play that hurts most or finds the most cards. The look is bounded by its work, not by the clock: 120 simulations to find a round, three looks in vain a turn and five a game with the same pieces, and fewer rounds where each takes longer than the last.
 
-`combo_drill <level> [combos] [seats] [W|E|all]` lays the most played combos before a bot, on the table or with `HELD=1` in hand, and lists those it does not win with. A live table does not ask a seat with its own spell or ability on top of the stack, so a combo that answers itself (Basalt Monolith with Rings of Brighthearth, Dualcaster Mage) is not played.
+`combo_drill <level> [combos] [seats] [W|E|all]` lays the most played combos before a bot, on the table or with `HELD=1` in hand, and lists those it does not win with. Where no round on an empty stack is found, the seat looks for one in which a play answers its own spell or ability, and holds priority for it; a combo that adds combats is played out by attacks ([Combos that need a reply, and combats](#combos-that-need-a-reply-and-combats)). The drill's table has one creature for a combo that wants something more, no artifacts or hands of the opponents, and a library of lands, so a combo that only draws wins nothing there.
 
 The square of the chance to have one whole soon is the player's peril: a dozen faint chances of a lone card say nothing of who wins. What hangs on a card is the peril it takes along. Each use is a rule that can be left out alone; the knob `Knobs::combos` puts them in play (1 all, 2 those on the combos of others, 3 the seat's own; [Known combos](#known-combos)):
 
@@ -180,6 +180,8 @@ The square of the chance to have one whole soon is the player's peril: a dozen f
 | 121 `Timely` | an instant waits while a card lacks |
 | 122 `Assemble` | the seat finds its missing card, holds what is cast last, and plays the casts, or the round of abilities over and over, that win in two redealt worlds |
 | 123 `Shield` | the seat's own pieces are not given up |
+| 127 `Echo` | the seat answers its own spells and abilities, and takes what its combo offers as the simulation did |
+| 128 `Assault` | a combo that adds combats is played by attacks |
 
 The model of who wins ([below](#the-model-of-who-wins)) reads for every side the chance and the peril of `combo::near`; the best line that is whole and paid for, that lacks a card, that lacks mana and that lies on the table; the copies of the missing card and the tutors the known list still holds (`decks::unseen`); and how likely the others hold an instant answer with the mana open for it. These are apart from the board: a player one card short looks weak in everything else. It is fitted on games with a pilot at the table (`examples/who_wins`), because bots alone seldom carry a combo out and teach that nearness means little.
 
@@ -266,7 +268,7 @@ All programs are examples of `mtg-testkit` (`cargo run --release -p mtg-testkit 
 
 ### Windows
 
-A live table asks a bot, like any seat without stops, at its own main phases, as attackers and blockers are declared and with another seat's object on the stack, and passes for it everywhere else; the head of `mtg_testkit::windows` has the exceptions. Tests in `mtg-server` hold this rule and the table's own together, for Spirits too.
+A bot whose own combo needs a reply to its own spell or ability holds priority for it (`SeatBrain::holds_priority`): at a live table it turns Full Control on before that spell and off after the reply. Else a live table asks a bot, like any seat without stops, at its own main phases, as attackers and blockers are declared and with another seat's object on the stack, and passes for it everywhere else; the head of `mtg_testkit::windows` has the exceptions. Tests in `mtg-server` hold this rule and the table's own together, for Spirits too.
 
 A bot that reads the table (Normal and above) also holds a stop at the end steps of the others (`END_STEP_STOP` of `mtg-server/src/bots.rs`). It thinks at the one before its own turn (`brain::windows::before_its_turn`), with the heuristics alone, and passes at the others. A pass there goes out at once, so the table keeps its pace and shows nothing of the bot's hand; a play waits like any other (`tests/it/bot_end_step.rs`).
 
@@ -333,6 +335,10 @@ Games that measure bots use these windows, because a bot that waits for a moment
 - `... rank <file>...` adds up what each kind costs, a decision counting for all of its sort in the game.
 - `... <mode> normal planted` checks the finder with planted gaps: games without the common-sense rules, decisions the rules answer otherwise, the two answers compared directly, and whether the finder finds a better move where the rules know one. `examples/gap_positions.rs` prints which level makes the better move in hand-made positions.
 - What it cannot see: a move whose use the policy that plays on does not know (a foretold card is never cast from exile), and a gain under about ten games in a hundred.
+
+### The same game again
+
+A bot game depends on its seeds alone, whatever its thread has played before. What a thread keeps of a card (`brain/kept.rs`, `Facts`) is keyed by the card's rules, not by its name, and what a brain lends to its thread (`lent`, `lent_ref`) is given back also where a halted answer unwinds. `who_wins same <first seed> <games> <threads>` plays each game alone and after others and names those that differ; `tests/game/brain_same.rs` does it for a few, after halted games too. An answer that is given up for its time does what the rules require, a forced attack included (`brain::given_up`).
 
 ### Clock tests
 
@@ -561,6 +567,55 @@ Between bots alone, without a pilot and without known lists, both halves togethe
 | The same, from 2015000 | pods, no combos | 51.0 ± 2.0% | 50.2 ± 0.9% | 50 |
 
 Between bots nearness does not foretell the winner: in 90 pods without the rules a player whose peril is the plain chance of 0.6 to 0.75 wins 20% of the games where chance gives 29%. Bots seldom carry a combo out, so answers and attacks spent on one are lost; this is why a pilot sits at the table that measures the defence.
+
+#### Mana kept for an answer
+
+Rule 126 (`Knobs::answers` 1, `Knobs::reserve`): a spell that takes the mana of an instant answer in hand costs more by the share of an opponent's combo which that answer meets (`brain/combo/stops.rs`: a counterspell the card still to be cast, removal a piece on the table it may be aimed at and takes away). Rules 117 to 121 (`combos=2`) spend the answer on the piece that the combo hangs on.
+
+The bar, set before the first game on fresh seeds, for `normal*1:answers=1,reserve=40,combos=2` against `normal*1`. All must hold for the form to go on; no match is made longer:
+
+1. `combo_pilot`, duels, 800 deals from 2072000: the bots win more games against the pilot, with the 95% interval of the paired gain whole above zero.
+2. `bot_tournament` mode `duels` (duel decks and themed Commander decks, no pilot), 200 deals from 2073000: the middle is at least 49%.
+3. The mean answer takes at most 3% longer in the games of 1.
+
+The first condition is not met, so the rules stay off (`Knobs::answers` 0) and the second match is not played: the pilot wins 64.8% instead of 65.6%, a gain of 0.9 ± 2.2 points, with 1.0% less time an answer.
+
+What stands against the pilot as it wins (`ROOM=1`, the share of its 518 and 525 wins; the best seat):
+
+| In the turn the pilot wins | With the rules | Without |
+| --- | --- | --- |
+| No answer in any hand | 38.0% | 36.2% |
+| Never the mana for it | 1.5% | 1.7% |
+| Mana spent, and it meets no piece | 17.8% | 16.8% |
+| Mana spent, and it meets a piece | 7.5% | 15.8% |
+| Mana open, nothing to aim at | 16.8% | 13.1% |
+| Castable at nothing that matters | 3.7% | 3.6% |
+| Castable at a piece, and let pass | 9.1% | 9.0% |
+| One cast in reply | 5.6% | 3.8% |
+
+- Somebody holds an answer in 64% of the pilot's wins, but one that fits lies in hand in about 25%: this is all a better choice can win.
+- The rule halves the wins in which the seat has tapped out with an answer that fits. Few of these games turn: the answer stops one piece, and the pilot wins with another or by its creatures.
+
+#### Combos that need a reply, and combats
+
+Rule 127: where no round of plays on an empty stack wins, the seat looks for one that answers its own spell or ability (`brain/combo/rounds.rs`): Dualcaster Mage above Twinflame, Basalt Monolith tapped again before its untap ability resolves. A table asks no seat with its own object on top of the stack, so the brain holds priority for as long as its next play is such a reply (`SeatBrain::holds_priority`; at a live table the bot turns Full Control on and off again). A cost or an effect its combo offers is taken as in the simulation that found it. Rule 128: a combo that adds combats is played by one simple way, everything attacks and the pieces are used, when a simulation of that way wins this turn (`brain/combo/assault.rs`). Both belong to the seat's own half (`combos=3`).
+
+`combo_drill`, Normal, the 240 most played combos: 78 end in a win with both rules, 66 without them.
+
+The bar for the seat's own half is the one above; the match is `normal*1:combos=3` against `normal*1`, `bot_tournament` mode `combos` with `DUEL=1`, 200 deals from 2077000. It is not met, so the half stays off: 47.8 ± 3.0% won, and an answer takes 52% more time (6.7 against 4.4 ms).
+
+#### Blockers out of the way, and planeswalkers that give to all
+
+Rule 124: before combat an instant that holds a blocker off (Blustersquall) is judged by the attack it opens. Rule 125: a planeswalker's ability that costs no loyalty is used when it brings the seat as much as any opponent (Teyo, Geometric Tactician).
+
+The bar, set before the first game: `normal*1` against `normal*1:sense=123`, which lacks both. They stay on when the middle is at least 49% in each of two matches of `bot_tournament`, `duels` with 400 deals from 2074000 and `cpod` with 150 deals from 2075000. Both meet it, each played in two halves, and an answer takes as long as without them:
+
+| Match | Deals | Won, first half | Won, second half |
+| --- | --- | --- | --- |
+| `duels` | 400 | 50.0 ± 0.0% | 50.0 ± 0.0% |
+| `cpod` | 150 | 50.0 ± 1.8% | 50.0 ± 0.0% |
+
+The two rules decide next to no game: they show in the positions of `tests/game/brain_even.rs` and in the unplayed ratchet.
 
 ### The model of who wins
 

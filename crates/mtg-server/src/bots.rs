@@ -11,7 +11,8 @@ use mtg_engine::Engine;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_protocol::{
-    ClientMessage, DecisionId, ErrorCode, SeatList, ServerMessage, StopSide, TableView,
+    ClientMessage, DecisionId, ErrorCode, FullControlMode, SeatList, ServerMessage, StopSide,
+    TableView,
 };
 use mtg_testkit::brain::windows::before_its_turn;
 use mtg_testkit::brain::{self, Level, SeatBrain};
@@ -226,6 +227,8 @@ pub struct BotBrain {
     pauses: Option<Waits>,
     /// The players whose whole deck list the table shows this seat.
     lists: Vec<PlayerId>,
+    /// Whether it told the table to ask it at every priority; kept over a dropped connection, as the table keeps it.
+    holds: bool,
 }
 
 impl std::fmt::Debug for BotBrain {
@@ -266,6 +269,7 @@ impl BotBrain {
             answers: 0,
             pauses: None,
             lists: Vec::new(),
+            holds: false,
         }
     }
 
@@ -300,6 +304,16 @@ impl BotBrain {
     /// Whether the brain searches the table, so the bot fetches a copy of the engine before it answers.
     pub fn reads_table(&self) -> bool {
         self.level != BotLevel::Easy
+    }
+
+    /// What it tells the table as it begins or stops to wait for an answer to its own spell or ability, where a table asks
+    /// no seat by itself.
+    fn control(&mut self) -> Option<ClientMessage> {
+        let wants = self
+            .brain
+            .as_ref()
+            .is_some_and(|brain| brain.holds_priority());
+        control(wants, &mut self.holds)
     }
 
     /// Notes whose whole deck list the table shows this seat.
@@ -353,6 +367,7 @@ impl BotBrain {
             answers: self.answers,
             pauses: None,
             lists: self.lists.clone(),
+            holds: self.holds,
         };
         let asked_at = std::time::Instant::now();
         let asked = decision.clone();
@@ -632,10 +647,9 @@ async fn play(
                     message = inbox.recv() => message,
                     () = sleep_until(held.due) => {
                         let Some(held) = waiting.take() else { continue };
-                        let answer = answer_to(handle, brain, &held, pace).await;
-                        if send_answer(handle, seat, held.id, answer.clone()).await.is_err() {
+                        let Ok(answer) = reply(handle, seat, brain, &held, pace).await else {
                             return Ended::Over;
-                        }
+                        };
                         waiting = Some(Waiting { due: far_future(), sent: vec![answer], ..held });
                         continue;
                     }
@@ -725,6 +739,18 @@ async fn play(
     }
 }
 
+/// What the bot tells the table as it begins or stops to hold priority over its own spells and abilities: `holds` is what
+/// it told last.
+fn control(wants: bool, holds: &mut bool) -> Option<ClientMessage> {
+    (std::mem::replace(holds, wants) != wants).then_some(ClientMessage::FullControl {
+        mode: if wants {
+            FullControlMode::Held
+        } else {
+            FullControlMode::Off
+        },
+    })
+}
+
 /// The brain's answer to `held`. At a quiet end step it passes unthought unless the seat's own turn is next, and a play
 /// there waits as long as one elsewhere.
 async fn answer_to(
@@ -783,6 +809,23 @@ async fn next_try(handle: &GameHandle, seat: PlayerId, held: &mut Waiting) -> Op
     held.conceded = true;
     handle.send(seat, ClientMessage::Concede).await.ok()?;
     Some(())
+}
+
+/// Sends the brain's answer to `held` and gives it back.
+async fn reply(
+    handle: &GameHandle,
+    seat: PlayerId,
+    brain: &mut BotBrain,
+    held: &Waiting,
+    pace: &BotPace,
+) -> Result<Answer, crate::handle::GameClosed> {
+    let answer = answer_to(handle, brain, held, pace).await;
+    // Before the answer, or the table passes for the bot over its own spell.
+    if let Some(mode) = brain.control() {
+        handle.send(seat, mode).await?;
+    }
+    send_answer(handle, seat, held.id, answer.clone()).await?;
+    Ok(answer)
 }
 
 /// Sends `answer` to decision `id` for `seat`.
@@ -1177,5 +1220,20 @@ mod tests {
         let decision = priority(vec![ObjectId(4)], vec![]);
         bot.think(decision, None, &Thinkers::new(1)).await;
         assert_eq!(*told.lock().unwrap(), [PlayerId(0)]);
+    }
+
+    /// The table is told once as the bot begins to hold priority and once as it stops.
+    #[test]
+    fn a_bot_tells_the_table_when_it_holds_priority() {
+        let mut holds = false;
+        let told: Vec<_> = [false, true, true, false, false, true]
+            .into_iter()
+            .map(|wants| match control(wants, &mut holds) {
+                Some(ClientMessage::FullControl { mode }) => Some(mode),
+                _ => None,
+            })
+            .collect();
+        let (on, off) = (Some(FullControlMode::Held), Some(FullControlMode::Off));
+        assert_eq!(told, [None, on, None, off, None, on]);
     }
 }

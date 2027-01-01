@@ -10,6 +10,7 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_cards::value::CounterKind;
 use mtg_core::house::HouseRules;
+use mtg_engine::decision::PriorityAction;
 use mtg_engine::format::Commander;
 use mtg_engine::rng::GameRng;
 use mtg_engine::turn::Step;
@@ -17,11 +18,15 @@ use mtg_engine::{Engine, GameResult, PresetPermanent};
 use mtg_testkit::Scenario;
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::combo::pilot::Pilot;
-use mtg_testkit::brain::combo::{Near, decks, near, piece, piece_worth, seeks, tutor_worth, worst};
+use mtg_testkit::brain::combo::{
+    Near, decks, near, piece, piece_worth, seeks, stops, tutor_worth, worst,
+};
 use mtg_testkit::brain::knobs::{Knobs, Rule, follows, with_knobs};
+use mtg_testkit::brain::priority::{Window, hold_cost};
 use mtg_testkit::brain::suite::{Theme, cases, run};
-use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Seen, Settings, brain};
-use mtg_testkit::cards::{island, mountain, plains, swamp};
+use mtg_testkit::brain::windows::{Seated, Windows};
+use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Seen, Settings, brain, given_up};
+use mtg_testkit::cards::{forest, island, mountain, plains, swamp};
 use mtg_testkit::commander_cards::{combo_deck, combo_setup, combos_among};
 use mtg_testkit::corpus::card;
 use mtg_testkit::pilot_decks::{pilot_deck, pilot_setup};
@@ -556,6 +561,145 @@ fn endless_mana_finds_its_outlet(
     let engine = laid_table(&["Basalt Monolith", partner], &[outlet]);
     let (won, asked) = turn_of(engine, Level::Normal);
     assert!(won, "{partner} with {outlet}: {asked} answers");
+}
+
+/// Whether Normal, asked as at a live table, wins this turn from `engine` with its own combos in play but for the rule
+/// numbered `without`; the other seat does what the rules require.
+fn wins_live(mut engine: Engine, without: f64) -> bool {
+    let knobs = Knobs {
+        combos: 3.0,
+        without,
+        ..Knobs::TUNED
+    };
+    let mut bot = Seated {
+        inner: brain(Level::Normal, 5, pid(0), false),
+        windows: Windows::Live,
+    };
+    with_knobs(knobs, || {
+        while let Some(decision) = engine.decision().cloned() {
+            if engine.state().turn().number() != 8 {
+                break;
+            }
+            let answer = if decision.player == pid(0) {
+                bot.choose(&decision, Some(&engine))
+            } else {
+                given_up(&decision)
+            };
+            apply_answer(&mut engine, &decision, answer).unwrap();
+        }
+    });
+    matches!(engine.result(), Some(GameResult::Winner(seat)) if seat == pid(0))
+}
+
+/// What an answer in hand meets of a combo that lacks one card: a counterspell the card still to come, removal the piece
+/// on the table it may be aimed at and takes away, and a spell that reaches neither nothing.
+#[rstest]
+#[case::a_counterspell("Counterspell", true)]
+#[case::removal_of_enchantments("Force of Vigor", true)]
+#[case::removal_of_creatures("Murder", false)]
+#[case::damage("Lightning Bolt", false)]
+#[case::no_answer("Harmonize", false)]
+fn an_answer_meets_what_it_can_stop(#[case] answer: &'static str, #[case] meets: bool) {
+    // Two enchantments make the combo: one lies on the table.
+    let engine = held_against(&[BLOOD], answer, 8);
+    let seen = Seen::new(engine.state(), pid(0));
+    let met = playing(|| stops::meets(&seen, seen.own_hand()[0], &seen.bodies()));
+    assert_eq!(met > 0.0, meets, "{answer}: {met}");
+}
+
+/// Damage takes a creature away when it reaches its toughness.
+#[rstest]
+#[case::reaches("Lightning Bolt", "Starscape Cleric", true)]
+#[case::falls_short("Lightning Bolt", "Niv-Mizzet, Parun", false)]
+fn damage_meets_what_it_kills(
+    #[case] answer: &'static str,
+    #[case] piece: &'static str,
+    #[case] meets: bool,
+) {
+    let engine = held_against(&[piece], answer, 8);
+    let seen = Seen::new(engine.state(), pid(0));
+    let met = playing(|| stops::meets(&seen, seen.own_hand()[0], &seen.bodies()));
+    assert_eq!(met > 0.0, meets, "{answer}: {met}");
+}
+
+/// Seat 0 with `answer` in hand against seat 1, who has laid `pieces` and has `lands`.
+fn held_against(pieces: &[&str], answer: &str, lands: usize) -> Engine {
+    let theirs = cards(pieces).into_iter().map(ready);
+    let theirs = theirs.chain((0..lands).map(|_| ready(swamp())));
+    let mut scenario = Scenario::new(2)
+        .at(8, 0, Step::Main1)
+        .battlefield(0, [island(), island(), plains(), swamp()].map(ready))
+        .hand(0, cards(&[answer]))
+        .battlefield(1, theirs);
+    for seat in 0..2 {
+        scenario = scenario.library(seat, (0..40).map(|_| swamp()));
+    }
+    scenario.build().unwrap()
+}
+
+/// A spell that taps the seat out costs more while the answer in hand meets a combo an opponent is near, and costs the
+/// same where nothing of one lies there or the rule is off.
+#[rstest]
+#[case::near_a_combo(&[BLOOD], 2.0, true)]
+#[case::no_combo(&["Grizzly Bears"], 2.0, false)]
+#[case::the_rule_is_off(&[BLOOD], 0.0, false)]
+fn the_mana_of_an_answer_is_kept_near_a_combo(
+    #[case] theirs: &[&str],
+    #[case] answers: f64,
+    #[case] dearer: bool,
+) {
+    let cost = |answers: f64| {
+        let knobs = Knobs {
+            combos: 1.0,
+            answers,
+            ..Knobs::TUNED
+        };
+        let theirs = cards(theirs).into_iter().map(ready);
+        let engine = Scenario::new(2)
+            .at(8, 0, Step::Main1)
+            .battlefield(0, [island(), island(), forest()].map(ready))
+            .hand(0, cards(&["Grizzly Bears", "Counterspell"]))
+            .library(1, (0..40).map(|_| swamp()))
+            .battlefield(1, theirs.chain((0..8).map(|_| ready(swamp()))))
+            .build()
+            .unwrap();
+        let seen = Seen::new(engine.state(), pid(0));
+        let is = |id: &&mtg_core::ids::ObjectId| seen.card(**id).unwrap().name == "Grizzly Bears";
+        let spell = *seen.own_hand().iter().find(is).unwrap();
+        with_knobs(knobs, || {
+            hold_cost(
+                &Settings::NORMAL,
+                &seen,
+                Window::Main,
+                &PriorityAction::CastSpell(spell),
+            )
+        })
+    };
+    assert_eq!(cost(answers) > cost(0.0), dearer);
+}
+
+/// The seat answers its own spell or ability where its combo needs it: a flash creature that copies the spell below it, an
+/// artifact tapped again before the ability that untaps it resolves. A live table asks it there because it holds
+/// priority, and without the rule the cards stay two cards.
+#[rstest]
+#[case::copies_a_spell(&["Grizzly Bears"], &["Dualcaster Mage", "Twinflame"])]
+#[case::copies_another(&["Grizzly Bears"], &["Dualcaster Mage", "Heat Shimmer"])]
+#[case::taps_in_reply(&["Basalt Monolith", "Rings of Brighthearth"], &["Walking Ballista"])]
+fn the_seat_answers_itself(#[case] table: &[&str], #[case] hand: &[&str]) {
+    assert!(wins_live(laid_table(table, hand), 0.0), "{hand:?}");
+    let old = wins_live(laid_table(table, hand), f64::from(Rule::Echo as u8));
+    assert!(!old, "the rule does nothing here");
+}
+
+/// Another combat after every one wins this turn: creatures that are exerted and copied, mana that the damage brings.
+#[rstest]
+#[case::exerted_copies(&["Combat Celebrant", "Kiki-Jiki, Mirror Breaker"])]
+#[case::more_copies(&["Combat Celebrant", "Rionya, Fire Dancer"])]
+#[case::treasures_pay(&["Aggravated Assault", "Ancient Copper Dragon"])]
+fn the_seat_wins_by_combats_without_end(#[case] table: &[&str]) {
+    assert!(wins_live(laid_table(table, &[]), 0.0), "{table:?}");
+    let old = wins_live(laid_table(table, &[]), f64::from(Rule::Assault as u8));
+    assert!(!old, "the rule does nothing here");
 }
 
 /// A storm whose every round takes longer than the one before ends after a few of them: the turn is over in good time.
