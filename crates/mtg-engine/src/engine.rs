@@ -1327,7 +1327,11 @@ impl Engine {
     ) -> Result<(), EngineError> {
         let process = || replace::process(&self.state, events, &journal);
         let playout = self.reading.is_some();
-        match if playout { crate::priority::as_playout(process) } else { process() }? {
+        match if playout {
+            crate::priority::as_playout(process)
+        } else {
+            process()
+        }? {
             Processed::Events(events) => {
                 self.held = None;
                 let events = crate::r304b_lost_priority::r304b_passed_on(&self.state, events);

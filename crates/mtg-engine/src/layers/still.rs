@@ -357,9 +357,7 @@ pub(super) fn patched(state: &GameState, before: Layers, changed: &[ObjectId]) -
             .filter(|object| here(id) && object.kind() != ObjectKind::Ability)
     };
     // A card elsewhere that an effect may reach is held by a whole pass alone.
-    if read.meets(Reads::ELSEWHERE)
-        && changed.iter().any(|id| present(*id).is_none())
-    {
+    if read.meets(Reads::ELSEWHERE) && changed.iter().any(|id| present(*id).is_none()) {
         return None;
     }
     let registered: Vec<&ContinuousEffect> = state
@@ -404,7 +402,7 @@ pub(super) fn patched(state: &GameState, before: Layers, changed: &[ObjectId]) -
 
 /// Whether `made`, a pass over the permanents `changed` and those that reach others, is right where a size counts the
 /// permanents of a type (`read`), which that pass does not see: no permanent came to be one of them or stopped being one,
-/// no such size is that of a changed permanent, and the rest of the pass is as it was.
+/// no changed permanent has such a size or counts for itself, and the rest of the pass is as it was.
 fn counts_stand(
     state: &GameState,
     before: &Layers,
@@ -414,10 +412,12 @@ fn counts_stand(
 ) -> bool {
     let kind = |held: Option<&Held>| held.map(|held| (held.chars.types, held.controller));
     let counted = |held: Option<&Held>| held.is_some_and(|held| read.meets(of_kind(held)));
+    let counting = |id: ObjectId| {
+        let object = state.object(id);
+        object.is_none_or(|object| of_permanent(object).0.meets(Reads::KINDS))
+    };
     let counts = |applied: &Applied| match applied.origin {
-        Grant::Static { source, .. } => state
-            .object(source)
-            .is_none_or(|source| of_permanent(source).0.meets(Reads::KINDS)),
+        Grant::Static { source, .. } => counting(source),
         _ => false,
     };
     let left = before.held.ids().iter();
@@ -428,7 +428,7 @@ fn counts_stand(
             return was == is;
         }
         (kind(was) == kind(is) || !counted(was) && !counted(is))
-            && !is.is_some_and(|held| held.applied.iter().any(counts))
+            && !is.is_some_and(|held| counting(*id) || held.applied.iter().any(counts))
     })
 }
 
@@ -650,7 +650,7 @@ fn of_rules(rules: &Ability) -> Reads {
             ..
         } => condition
             .as_ref()
-            .map_or(Reads::NONE, of_condition)
+            .map_or(Reads::NONE, |held| of_condition_for(affected, held))
             .or(of_ref(affected))
             .or(all(mods.iter().map(of_mod))),
         Ability::Keyword(keyword) => of_keyword(keyword),
@@ -663,6 +663,23 @@ fn of_keyword(keyword: &Keyword) -> Reads {
         .iter()
         .filter(|rules| matches!(***rules, Ability::Static { .. }))
         .map(|rules| of_rules(rules)))
+}
+
+/// What the condition of a static ability reads that changes `affected`: one about the permanent it is attached to reads
+/// that one alone where it changes no other, and a number of permanents its source holds to for itself is a size
+/// ([`of_size`]).
+fn of_condition_for(affected: &Ref, condition: &Condition) -> Reads {
+    match (affected, condition) {
+        (
+            Ref::Attached,
+            Condition::Matches {
+                subject: Ref::Attached,
+                selector,
+            },
+        ) => of_selector(selector),
+        (Ref::This, Condition::Compare { left, right, .. }) => of_size(left).or(of_size(right)),
+        _ => of_condition(condition),
+    }
 }
 
 fn of_condition(condition: &Condition) -> Reads {
@@ -769,7 +786,7 @@ fn of_type(counted: &Wanted) -> Option<Reads> {
             Pred::Type(CardType::Creature) => found = Some(Reads::CREATURES),
             Pred::Type(CardType::Enchantment) => found = Some(Reads::ENCHANTMENTS),
             Pred::Type(CardType::Land) => found = Some(Reads::LANDS),
-            Pred::ControlledBy(Ref::You) | Pred::In(ZoneKind::Battlefield) => {}
+            Pred::ControlledBy(Ref::You) | Pred::Other | Pred::In(ZoneKind::Battlefield) => {}
             _ => return None,
         }
     }

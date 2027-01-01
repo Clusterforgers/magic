@@ -225,6 +225,7 @@ fn replaced(
             clw_at: 0,
             twins: Vec::new(),
             about: Vec::new(),
+            judged: std::cell::RefCell::default(),
         };
         step.departures_in_turn_order();
         step.prime();
@@ -1381,6 +1382,8 @@ struct Pass<'a> {
     twins: Vec<(ObjectId, ObjectId)>,
     /// What the question of the order of effects the step stops at is about (`replace_results`).
     about: Vec<Subject>,
+    /// The last permanent judged as it will be on the battlefield (`mp6_as_entered`): each effect asks it again.
+    judged: std::cell::RefCell<Option<mp6_entering::Judged>>,
 }
 
 impl Pass<'_> {

@@ -229,7 +229,7 @@ pub const WORK: u64 = 20_000_000;
 
 /// The work one simulation of a search may take: one that takes more tells nothing, and the plays beside it are still
 /// judged.
-pub const SIMULATION_WORK: u64 = WORK / 16;
+pub const SIMULATION_WORK: u64 = WORK / 4;
 
 /// The search budget of one decision.
 #[derive(Debug, Clone, Copy, PartialEq)]

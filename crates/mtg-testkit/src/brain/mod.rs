@@ -805,8 +805,7 @@ impl HeuristicBot {
         key: u64,
         pending: bool,
     ) -> Answer {
-        let mut search =
-            Search::new(self.seat, self.settings, key).capped(self.cap);
+        let mut search = Search::new(self.seat, self.settings, key).capped(self.cap);
         let world;
         // Every level: the real table's hidden cards and coming coins are not the seat's to know.
         let engine = if pending && looks_ahead(engine, decision) {
@@ -830,8 +829,7 @@ impl HeuristicBot {
                 self.standing = Some(Answer::Priority(play.clone()));
                 while self.undone(engine, &Answer::Priority(play.clone()), key) {
                     held.push(play);
-                    let mut again =
-                        Search::new(self.seat, self.settings, key).capped(self.cap);
+                    let mut again = Search::new(self.seat, self.settings, key).capped(self.cap);
                     play = priority::plan_priority(&mut again, engine, options, &held);
                 }
                 if play != PriorityAction::Pass {
@@ -1308,6 +1306,10 @@ impl SeatBrain for HeuristicBot {
             self.again.note(engine, decision, &answer);
             if engine.decision() == Some(decision) {
                 self.together.note(engine, self.seat, &answer);
+                // A seat in the middle of its own combo may wait for one of them.
+                if answer == Answer::Priority(PriorityAction::Pass) && self.script.is_over() {
+                    self.together.note_pass(engine, self.seat);
+                }
             }
         }
         self.payable(decision, answer, table)

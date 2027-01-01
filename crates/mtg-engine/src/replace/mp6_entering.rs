@@ -19,7 +19,7 @@ use crate::copies::BecameCopy;
 use crate::error::EngineError;
 use crate::events::Event;
 use crate::fold::apply_event;
-use crate::object::{GameObject, ObjectRef};
+use crate::object::{Chosen, GameObject, ObjectRef};
 use crate::resolve::{Bindings, Scope};
 use crate::state::GameState;
 
@@ -65,6 +65,22 @@ fn cle3_without_chosen_type(after: &mut GameState, object: ObjectId) -> Option<(
         r707_static: None,
     };
     apply_event(after, &Event::BecameCopy(copy)).ok()
+}
+
+/// How a permanent enters: what the state it is judged in hangs on.
+#[derive(PartialEq)]
+struct Way {
+    object: ObjectId,
+    enters: Option<Event>,
+    under: PlayerId,
+    chosen: Option<Chosen>,
+    copy: Option<BecameCopy>,
+}
+
+/// A state with a permanent on the battlefield before it enters ([`Pass::mp6_as_entered`]).
+pub(super) struct Judged {
+    way: Way,
+    after: GameState,
 }
 
 impl Pass<'_> {
@@ -192,18 +208,39 @@ impl Pass<'_> {
         {
             return None;
         }
-        let mut after = self.state.clone();
-        after.mp6_judged = Some(object);
-        if card.permanent().is_none() {
-            let enters = self.slots.iter().find_map(|slot| match &slot.item {
-                Item::One(event)
-                    if entering(self.state, event)
-                        .is_some_and(|(entered, _)| entered == object) =>
-                {
-                    Some(event)
+        let enters = if card.permanent().is_none() {
+            Some(self.slots.iter().find_map(|slot| {
+                match &slot.item {
+                    Item::One(event)
+                        if entering(self.state, event)
+                            .is_some_and(|(entered, _)| entered == object) =>
+                    {
+                        Some(event)
+                    }
+                    _ => None,
                 }
-                _ => None,
-            })?;
+            })?)
+        } else {
+            None
+        };
+        let way = Way {
+            object,
+            enters: enters.cloned(),
+            under,
+            chosen: chosen.clone(),
+            copy: copy.clone(),
+        };
+        if let Some(judged) = self.judged.borrow().as_ref().filter(|last| last.way == way) {
+            return Some(judged.after.twin());
+        }
+        // What was worked out of this state holds on but for what the entering changes. Without that event the permanent
+        // left out of its own devotion is a change made by hand.
+        let mut after = match enters {
+            Some(_) => self.state.twin(),
+            None => self.state.clone(),
+        };
+        after.mp6_judged = Some(object);
+        if let Some(enters) = enters {
             apply_event(&mut after, enters).ok()?;
         }
         if chosen.is_some() || controller_of_object(&after, after.object(object)?) != under {
@@ -218,6 +255,8 @@ impl Pass<'_> {
         if let Some(copy) = copy {
             apply_event(&mut after, &Event::BecameCopy(copy)).ok()?;
         }
+        let kept = after.twin();
+        *self.judged.borrow_mut() = Some(Judged { way, after: kept });
         Some(after)
     }
 }

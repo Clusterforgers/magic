@@ -206,7 +206,11 @@ fn trades_up(blocker: &Body, attacker: &Body, worth: impl Fn(&Body) -> f64) -> b
 /// The attack of a seat that had no time to weigh one: everything it has at an opponent who dies of it although each of
 /// their team's untapped creatures stops the attacker that hits hardest; none when nobody does.
 pub fn swarm(seen: &Seen<'_>, options: &AttackOptions) -> Option<Attack> {
-    let sent: HashSet<ObjectId> = options.attackers.iter().map(|option| option.object).collect();
+    let sent: HashSet<ObjectId> = options
+        .attackers
+        .iter()
+        .map(|option| option.object)
+        .collect();
     let bodies = seen.bodies();
     let mut hits: Vec<i32> = bodies
         .iter()

@@ -4,7 +4,7 @@
 //! spent, hand, creatures and life at the end of each turn of its own, the life it had as its first creature came, and
 //! what it held as it died. `examples/deck_lives/report.py <out.jsonl>...` reads them. The config is a name of `config`; with a
 //! second one after a slash (`normal*1:with=147/normal*1`) each deal is played twice, the first config at two seats and
-//! then at the two others, and the result of the match is printed.
+//! then at the two others, and the result of the match is printed. `WATCH=1` prints each answer as it is given.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -99,11 +99,15 @@ fn stands(state: &GameState, seat: PlayerId) -> Value {
 
 /// Plays the deal of `seed` with `brains` and tells of each seat and who won.
 fn played(seed: u64, mut brains: Vec<Box<dyn SeatBrain>>) -> (Vec<Life>, Option<usize>, u32) {
-    let decks = precons::seats(seed, 4).into_iter().map(precons::precon).collect();
+    let decks = precons::seats(seed, 4)
+        .into_iter()
+        .map(precons::precon)
+        .collect();
     let mut engine = Engine::new(precons::pod(seed, decks)).unwrap();
     let mut lives: Vec<Life> = (0..4).map(|_| Life::default()).collect();
     let mut told = 0;
     let (mut turn, mut active) = (0, PlayerId::from_index(0));
+    let show = std::env::var_os("WATCH").is_some();
     for _ in 0..ANSWERS {
         let Some(decision) = engine.decision().cloned() else {
             break;
@@ -114,7 +118,13 @@ fn played(seed: u64, mut brains: Vec<Box<dyn SeatBrain>>) -> (Vec<Life>, Option<
             let shown = opened(state, &hand(state, decision.player));
             lives[seat].hands.push(shown);
         }
+        let watch = Stopwatch::start();
         let answer = brains[seat].choose(&decision, Some(&engine));
+        let taken = watch.worked();
+        if show {
+            let laid = engine.state().zone(Zone::Battlefield).len();
+            println!("turn {turn} seat {seat} {laid} permanents, {taken:.1?}: {answer:?}");
+        }
         if apply_answer(&mut engine, &decision, answer).is_err() {
             break;
         }

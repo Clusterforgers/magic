@@ -229,9 +229,7 @@ fn played(mut engine: Engine, own: Box<dyn SeatBrain>, seats: usize) -> (bool, u
     (
         won,
         asked,
-        format!(
-            "life {lives:?} permanents {board} mana {floating}, longest thought {longest:.1?}"
-        ),
+        format!("life {lives:?} permanents {board} mana {floating}, longest thought {longest:.1?}"),
     )
 }
 
@@ -258,7 +256,9 @@ fn main() {
         .filter(|combo| {
             let has = |card: &str| {
                 let named = |part: &mtg_testkit::brain::combo::table::Part| {
-                    known.card(part.card).is_some_and(|piece| piece.name.contains(card))
+                    known
+                        .card(part.card)
+                        .is_some_and(|piece| piece.name.contains(card))
                 };
                 combo.parts.iter().any(named)
             };

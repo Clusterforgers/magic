@@ -36,7 +36,9 @@ fn answered(
 ) -> (Vec<Answer>, Duration) {
     let mut engine = Engine::new(throng.setup(LAID).unwrap()).unwrap();
     let seats = engine.state().players().len();
-    let mut brains: Vec<_> = (0..seats).map(|n| brains(PlayerId::from_index(n))).collect();
+    let mut brains: Vec<_> = (0..seats)
+        .map(|n| brains(PlayerId::from_index(n)))
+        .collect();
     let mut given = Vec::new();
     let mut longest = Duration::ZERO;
     while given.len() < answers {
@@ -46,7 +48,7 @@ fn answered(
         let watch = Stopwatch::start();
         let answer = brains[decision.player.index()].choose(&decision, Some(&engine));
         longest = longest.max(watch.worked());
-        engine.apply(decision.player, answer.clone()).unwrap();
+        engine.apply(answer.clone()).unwrap();
         given.push(answer);
     }
     (given, longest)

@@ -27,6 +27,9 @@ const OWN_COUNT: &str = r#"{"Static":{"affected":"This","mods":[{"AddType":"Crea
 const COUNTS: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Count":[{"Type":"Creature"}]},"toughness":0}}]}}"#;
 /// The size of one creature is how many enchantments there are, as an Aura on it may say.
 const WORN: &str = r#"{"Static":{"affected":{"Each":[{"Named":"Fox"}]},"mods":[{"ModifyPT":{"power":{"Count":[{"Type":"Enchantment"},{"ControlledBy":"You"}]},"toughness":{"Times":{"of":{"Count":[{"Type":"Enchantment"}]},"by":2}}}}]}}"#;
+/// A permanent that is larger while there are enough creatures, and one whose bearer is while it is black.
+const ENOUGH: &str = r#"{"Static":{"affected":"This","condition":{"Compare":{"left":{"Count":[{"Type":"Creature"},"Other"]},"op":"Ge","right":5}},"mods":[{"AddKeyword":"Flying"}]}}"#;
+const BEARER: &str = r#"{"Static":{"affected":"Attached","condition":{"Matches":{"subject":"Attached","selector":[{"Color":"Black"}]}},"mods":[{"ModifyPT":{"power":1,"toughness":1}}]}}"#;
 const GRAVES: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Count":[{"In":"Graveyard"}]},"toughness":0}}]}}"#;
 const LIFE: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Creature"}]},"mods":[{"ModifyPT":{"power":{"Life":"You"},"toughness":0}}]}}"#;
 
@@ -201,6 +204,8 @@ fn made_anew(game: &GameState, after: &dyn fmt::Debug) -> bool {
 #[case::a_life_total_for_itself(OWN_LIFE, &[TokenThatReachesOthers])]
 #[case::a_count_of_creatures_for_itself(OWN_COUNT, &[Dies, Bounced, Token, TokenThatReachesOthers])]
 #[case::a_count_of_enchantments_for_one(WORN, &[TokenThatReachesOthers, Enchants, Effect, EffectEnds, SourceLeaves])]
+#[case::enough_creatures_for_itself(ENOUGH, &[Dies, Bounced, Token, TokenThatReachesOthers])]
+#[case::what_its_bearer_is(BEARER, &[TokenThatReachesOthers, SourceLeaves])]
 #[case::a_count_of_creatures(COUNTS, &[Dies, Bounced, Token, TokenThatReachesOthers, Counter, KeywordCounter, Effect, EffectEnds, SourceLeaves])]
 #[case::a_count_of_graveyards(GRAVES, &[Dies, Bounced, Token, TokenThatReachesOthers, Enchants, SourceLeaves])]
 #[case::a_life_total(LIFE, &[TokenThatReachesOthers, LifeLost, LifeGained, SourceLeaves])]
@@ -272,7 +277,8 @@ fn an_effect_that_lasts_with_a_counter_follows_its_permanent(#[case] modificatio
 #[rstest]
 fn events_between_two_readings_add_up(
     #[values(
-        ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, WORN, COUNTS, GRAVES, LIFE
+        ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, WORN, ENOUGH, BEARER, COUNTS, GRAVES,
+        LIFE
     )]
     ability: &str,
     #[values(Dies, Token, Enchants, Counter, Effect, EffectEnds, LifeLost)] first: Happens,
@@ -296,7 +302,8 @@ fn events_between_two_readings_add_up(
 #[rstest]
 fn a_permanent_put_face_down_reads_nothing_afterwards(
     #[values(
-        ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, WORN, COUNTS, GRAVES, LIFE
+        ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, WORN, ENOUGH, BEARER, COUNTS, GRAVES,
+        LIFE
     )]
     ability: &str,
     #[values(true, false)] face_down: bool,
@@ -495,7 +502,7 @@ proptest::proptest! {
         which in 0usize..8,
         made in proptest::collection::vec((0u8..3, proptest::bool::ANY, proptest::bool::ANY), 1..12),
     ) {
-        let rules = [ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, WORN, COUNTS, GRAVES, LIFE];
+        let rules = [ANTHEM, OF_ITSELF, OWN_GRAVES, OWN_LIFE, OWN_COUNT, WORN, ENOUGH, BEARER, COUNTS, GRAVES, LIFE];
         let mut game = table(rules[which]);
         let attack = Event::AttackersDeclared {
             player: ME,

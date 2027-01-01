@@ -56,7 +56,7 @@ Easy plays a land when it can, else a random legal answer that aims nothing at t
 - Every decision ends within 4.5 s of being asked (`clock::DECISION_CAP`).
 - A timed brain runs under a hard stop (`clock::Stop`). The server adds its deadline and a flag it raises when it stops waiting. Every loop checks the stop (`clock::stopped`); the endgame probe has its own stop of 0.4 s. An engine step that runs past the stop is halted inside (`mtg_core::halt`) and its world dropped.
 - On a battlefield of 1,000 permanents or more (`clock::THRONG`) a decision ends within 1.5 s: a turn asks as many questions there as anywhere, and a longer look finds nothing more.
-- An untimed brain has a limit too, counted in work and not in seconds (`halt::spent`, `clock::WORK`): a walk over a board or a pass over the layers counts by its length, so the thought ends at the same place in every run. One simulation may take a sixteenth of it. The dearest decision of a game of 61 turns at a table of four with 100 permanents takes less than half of it.
+- An untimed brain has a limit too, counted in work and not in seconds (`halt::spent`, `clock::WORK`): a walk over a board or a pass over the layers counts by its length, so the thought ends at the same place in every run. One simulation may take a quarter of it. The dearest decision of a game of 61 turns at a table of four with 100 permanents takes less than half of it.
 - A decision cut short answers with the best play found so far, else with what the heuristics said, else with an attack by all where that surely kills an opponent, else with the least the rules ask.
 - A simulation whose one answer brings more than 1,000 permanents is scored where it stands (`Engine::set_reading`).
 - The budget follows importance: up to 3× with lethal in reach, 2.5× over an opposing spell worth answering, 1.5× for combat and big spells, 0.5 to 0.6× for small plays.
@@ -215,7 +215,7 @@ No loop goes on for ever, whether or not the engine sees it (`Again`):
 - A trigger that comes back while the ones before it still wait on the stack (two Black Bolts, Inhuman King that aim at each other) leaves no player priority in between and is aimed elsewhere after three (`circling`, simulations too).
 - Ten attacks of a seat in one turn that take no life, library or permanent from an opponent (`ATTACKS`) are its last: from then on it attacks only with what has to, so combats that bring each other end.
 
-Of twenty or more equal triggers that ask the same yes, option or mode (`brain/together.rs`) the seat thinks over every tenth and answers the others alike, unless it lost life since or has ten cards or fewer left. Targets are chosen one by one.
+Of twenty or more equal triggers that ask the same yes, option or mode (`brain/together.rs`) the seat thinks over every tenth and answers the others alike, unless it lost life since or has ten cards or fewer left. Targets are chosen one by one. A seat that passes while twenty or more equal triggers that aim at nothing wait to resolve (`Engine::equal_on_top`) lets ten of them go, or an eighth of a larger crowd, before it thinks again: sooner when half its life is gone or its hand changed, and not within its own combo.
 
 ### Boss seats
 
@@ -841,6 +841,38 @@ It misses the bar and stays off: the duels give 49.7 ± 0.8%, the pods 49.2 ± 1
 
 Rule 147 (on trial, `with=147`; `Search::quick`): in Normal's simulations the other seats answer what a play asks them (modes, cards, yes or no) by the quick policies, as in Hard's, not at random. The bar, set before the first game, for `normal*1:with=147` against `normal*1`; no match is made longer: `bot_tournament` mode `duels`, 1,200 deals from 2401000, and `cpod`, 60 deals from 2403000; more games won in one of them with the whole 95% interval above 50%, the middle at least 49% in the other, and the mean answer in each at most 3% longer.
 
+| Games | Won | Opponents outlasted | Deals | Mean answer |
+| --- | --- | --- | --- | --- |
+| Duels | 50.6 ± 0.6% (the interval begins at 49.96%) | | 1,200 | 4.3% longer |
+| Pods | 52.5 ± 3.6% | 50.6 ± 1.4% | 60 | 2.0% longer |
+
+It misses the bar twice, by the interval and by the time of an answer, and stays off. The rule changes the result of 58 of the 1,200 duels and wins 36 of those; the two halves of the match, 49.8 ± 0.8% and 51.3 ± 1.0%, differ by more than either interval.
+
+### Where a deck loses
+
+999 pods of 41 Commander precons with `normal*1` in every seat (`deck_lives 'normal*1' 1000 2400000`; `report.py` reads them). Counter Intelligence is not among the 41. A seat wins 25%; Built From Scratch wins 8.2 ± 5.4%. The shares spread by 10.9 points, of which chance alone makes 4.2.
+
+| Mean of a seat | Five that win least (7 to 9%) | Five that win most (40 to 53%) | r over the decks |
+| --- | --- | --- | --- |
+| Hands sent back | 0.32 | 0.30 | -0.13 |
+| Lands in the hand kept | 3.14 | 3.14 | 0.08 |
+| Spells of up to three mana in it | 2.06 | 2.28 | 0.19 |
+| Lands on turn 5, on turn 8 | 4.6, 6.4 | 4.7, 6.8 | 0.32, 0.37 |
+| Mana spent by turn 7 | 25.5 | 25.4 | 0.01 |
+| First creature, round | 3.5 | 2.6 | -0.34 |
+| Life lost before it | 1.6 | 0.5 | -0.38 |
+| Power on the table on turn 6, on turn 10 | 7.1, 12.8 | 11.8, 20.6 | 0.45, 0.52 |
+| Dead by round 8 | 25% | 15% | -0.54 |
+| Cards in hand when it dies, of them too dear for its mana | 4.0, 0.3 | 3.5, 0.2 | -0.02, -0.20 |
+
+The decks that win least are weaker; no fault in how their hands or lands are played shows.
+
+- They keep the same hands, send back as many, and spend the same mana. For that mana they have 60% of the power on the table. Over the decks, power on turn 8 goes with 26% of the spread in games won, the hand (hands sent back, lands, cheap spells) with 7%, lands and mana with 10%.
+- The late first blocker costs one life of 40 more than in the other decks. A seat whose first creature comes in round 4 wins no less than its deck does otherwise (+3.0 ± 2.9 points), one in round 2 no more (-0.7 ± 2.6).
+- Built From Scratch casts as many spells by turn 5 (4.6) as the best decks (4.4) and dies with 2.0 cards in hand, the fewest of the ten. It has 5.0 power on turn 6 and 8.0 on turn 10.
+- A hand of two lands wins 2.9 ± 2.3 points less than its deck's mean, one of three to five 1 to 3 points more, a hand sent back once 0.7 ± 3.0 less. Sending back every hand of two lands (30% of the hands) is so worth at most about 0.7 points in 100 games, for weak and strong decks alike: a match of 1,200 deals can't show it, so no rule for it is tried.
+- The five are picked by the games they are measured in, so chance widens the gap between the groups. How well a bot uses an artifact or a spell that makes no creature is not in these counts: [Overlooked moves](#overlooked-moves) and `bot_gaps` are for that.
+
 ### Terms and fights on trial
 
 Rules 130 to 142 are off (`Knobs::sense` 129); `with=<n>` switches one on.
@@ -909,10 +941,12 @@ A game at a table of four that lasts longer than 150 s is slow in its answers, n
 | Deal | Turns | Answers | Thought, by rotation | Longest thought |
 | --- | --- | --- | --- | --- |
 | 2141184 | 35, 37 | 1,567, 1,679 | 2 s, 3 s | 0.1 s, 0.1 s |
-| 2142171 | 61, 59 | 3,498, 3,182 | 37 s, 16 s | 1.5 s, 0.4 s |
+| 2142171 | 61, 59 | 3,498, 3,182 | 35 s, 16 s | 1.3 s, 0.4 s |
 | 2142096, second rotation | 65 | 3,337 | 31 s | 1.4 s |
 
-The tables hold 50 to 100 permanents, many of them Auras, and a Pearl-Ear, Imperial Advisor. A static ability that gives spells no more than a way to pay does not copy the game for each card in hand ([performance.md](performance.md)); with the copy a single thought there takes up to 9.7 s. The layers try an effect against those alone that touch what it reads ([engine.md](engine.md), Continuous effects); tried against all, a thought takes up to 5.9 s. What is left is the work of trying each play at such a table.
+The tables hold 50 to 100 permanents, many of them Auras, and a Pearl-Ear, Imperial Advisor. A static ability that gives spells no more than a way to pay does not copy the game for each card in hand ([performance.md](performance.md)); with the copy a single thought there takes up to 9.7 s. The layers try an effect against those alone that touch what it reads ([engine.md](engine.md), Continuous effects); tried against all, a thought takes up to 5.9 s. What is left is the work of trying each play at such a table: 55% of it passes over the layers, and nearly half of all the search for which effect applies next (`Pass::next`).
+
+A pod of precons (`deck_lives 'normal*1' 1 2400499 1`) has a player whose creature tokens copy themselves with every land: 33, 65, 129 and 257 triggers that resolve one by one. A bot across the table that passes on each after a thought of 0.6 s needs minutes for one land; with one thought for ten or more of them (`brain/together.rs`) it is asked as often and thinks a sixth as often.
 
 ### Loops at a crowded table
 
