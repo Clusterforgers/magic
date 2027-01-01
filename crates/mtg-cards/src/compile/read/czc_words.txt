@@ -5036,10 +5036,6 @@ each {"Tally":{"event":"Died","who":"EachPlayer","filter":["$rest..",{"Controlle
   <rest single> that died under your control this turn
 ability {"Static":{"affected":"$o","mods":["$rest..",{"AddSubtype":"$s"}]}}
   <o obj> <rest mods o> it's a <s kind> in addition to its other types
-step {"Rule":{"rule":{"MayCast":{"what":"$w","from":"Outside","play":true,"once":true}},"duration":"UntilEndOfTurn"}}
-  you may play <w say fromoutside> this turn
-fromoutside "$w"
-  <w+=Card one> from outside the game
 ability {"CostModifier":{"applies_to":"$a","change":"Increase","mana":"$m","activating":"Any"}}
   <a say whoseabilities> cost <m mana> more to activate unless they're mana abilities
 whoseabilities []
@@ -5171,8 +5167,6 @@ object "$t:target"
   @t {"what":{"Another":{"what":{"Object":"$q"},"earlier":[0,1]}},"bounds":{"min":0,"max":1}}
   = creature
   up to one other target <q single>
-step {"Modal":{"who":"Opponents","modes":[{"effects":"$a"},{"effects":"$b"}]}}
-  an opponent chooses one — • <a steps> . • you <b steps>
 step {"Move":{"what":{"Bound":"$x"},"to":{"R6502BattlefieldAs":{"becomes":"$b","under":"You"}},"as":"$y"}}
   = creature many
   put those cards onto the battlefield under your control<x known> . <b say theybecome>

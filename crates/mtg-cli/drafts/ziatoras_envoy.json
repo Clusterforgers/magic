@@ -7,54 +7,25 @@
       "name": "Ziatora's Envoy",
       "oracle_fingerprint": "cc848c1de057a79a06e12d19fb2724ce",
       "abilities": [
-        {
-          "Keyword": "Trample"
-        },
+        { "Keyword": "Trample" },
         {
           "Triggered": {
-            "when": {
-              "DealsDamage": {
-                "source": [
-                  "This"
-                ],
-                "to": "EachPlayer",
-                "combat": true
-              }
-            },
+            "when": { "DealsDamage": { "source": ["This"], "to": "EachPlayer", "combat": true } },
             "effects": [
-              {
-                "LookAtTop": {
-                  "as": "top"
-                }
-              },
+              { "LookAtTop": { "as": "top" } },
               {
                 "CastFromZone": {
-                  "what": {
-                    "Bound": "top"
-                  },
-                  "play": true,
+                  "what": { "Bound": "top" },
                   "free": true,
+                  "play": true,
                   "at_most": "Triggering",
-                  "otherwise": [
-                    {
-                      "Move": {
-                        "what": {
-                          "Bound": "top"
-                        },
-                        "to": "Hand"
-                      }
-                    }
-                  ]
+                  "otherwise": [{ "Move": { "what": { "Bound": "top" }, "to": "Hand" } }]
                 }
               }
             ]
           }
         },
-        {
-          "Keyword": {
-            "Blitz": "{2}{B}{R}{G}"
-          }
-        }
+        { "Keyword": { "Blitz": "{2}{B}{R}{G}" } }
       ]
     }
   ]

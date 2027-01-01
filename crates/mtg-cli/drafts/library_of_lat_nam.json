@@ -18,42 +18,18 @@
                       "effects": [
                         {
                           "DelayedTrigger": {
-                            "when": {
-                              "StepBegins": {
-                                "step": "Upkeep"
-                              }
-                            },
+                            "when": { "StepBegins": { "step": "Upkeep" } },
                             "later_turn": true,
-                            "effects": [
-                              {
-                                "Draw": {
-                                  "count": 3
-                                }
-                              }
-                            ]
+                            "effects": [{ "Draw": { "count": 3 } }]
                           }
                         }
                       ]
                     },
                     {
                       "effects": [
-                        {
-                          "Search": {
-                            "filter": [],
-                            "as": "found"
-                          }
-                        },
-                        {
-                          "Move": {
-                            "what": {
-                              "Bound": "found"
-                            },
-                            "to": "Hand"
-                          }
-                        },
-                        {
-                          "Shuffle": {}
-                        }
+                        { "Search": { "filter": [], "as": "found" } },
+                        { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
+                        { "Shuffle": {} }
                       ]
                     }
                   ]

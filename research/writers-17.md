@@ -1,14 +1,14 @@
 How many of the cards of this pack are wrong before a blind reading, what they share, and how many a second reader still finds.
 
 ## Order
-As in `writers-16.md`: a reader writes down from Oracle text and rulings alone what must happen in three situations, one of them with something in the way, plays them, and only then opens the rules. `writers-17-blind.tsv` holds the 150 first readings, `writers-17-second.tsv` the second readings of 30 cards drawn at random (seed 17) from the 86 promoted after the first. The plays are in `cl17_readings.play`, those of the shared causes with a near miss in `cl17_rulings.play`.
+As in `writers-16.md`: a reader writes down from Oracle text and rulings alone what must happen in three situations, one of them with something in the way, plays them, and only then opens the rules. `writers-17-blind.tsv` holds the 151 first readings, `writers-17-second.tsv` the second readings of 30 cards drawn at random (seed 17) from the first 86 promoted. The plays are in `cl17_readings.play`, those of the shared causes with a near miss in `cl17_rulings.play`.
 
 ## Rates
 Wilson intervals at 95 %, before any mend.
 
 | reading | cards | wrong |
 |---|---|---|
-| first reader, drafts before promotion | 150 | 20 of 150, 13.3 % (8.8 to 19.7); 2 more unsure |
+| first reader, drafts before promotion | 151 | 20 of 151, 13.2 % (8.7 to 19.6); 2 more unsure |
 | second reader, after promotion | 30 | 1 of 30, 3.3 % (0.6 to 16.7) |
 
 Both shares are those of `writers-16.md`.
@@ -31,4 +31,4 @@ Both shares are those of `writers-16.md`.
 | a modal double-faced card an effect plays offers no land on its back | Ziatora's Envoy and the 18 proven cards that let a card be played as they resolve | open, `clmdbk` |
 
 ## What is left
-Of the 150 drafts read, 68 stay drafts although their rules are right or mended: the words of most stand on no second card, 4 have a clause that is done by hand, and 1 names cards outside the game. `state` in `writers-17-blind.tsv` says which. Of `unproven.txt` 35 cards are left, each read in `unproven-87.tsv` and right.
+Of the 151 cards read, 67 stay drafts although their rules are right or mended: the words of most stand on no second card, 4 have a clause that is done by hand, and 1 names cards outside the game. `state` in `writers-17-blind.tsv` says which. Of `unproven.txt` 35 cards are left, each read in `unproven-87.tsv` and right.

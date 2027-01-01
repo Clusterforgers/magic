@@ -3072,6 +3072,7 @@ impl Writer<'_> {
 
     /// "put a +1/+1 counter on ~", "remove two charge counters from target permanent", "move a
     /// +1/+1 counter from target creature onto ~".
+    #[allow(clippy::too_many_lines)]
     fn counters(&mut self, effect: &Effect) -> Option<String> {
         if let Effect::RemoveCounters { from, .. } = effect
             && let Some(lose) = super::w13b_mill_rad::w13b_loses_all_text(effect, *from != Ref::You)

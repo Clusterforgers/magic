@@ -9715,3 +9715,154 @@ pass
 cast Aethersnatch > stack:Emergency Powers
 settle
 count 0 Grizzly Bears 0
+
+=== Preston Garvey: the Settlement gives any color and his attack untaps what is enchanted under you, whoever owns the Aura
+players 2
+bf 0 Preston Garvey, Minuteman; Forest; Plains !t; Hill Giant !t; Claustrophobia !a1.0; Memnite !t; Bonesplitter !a0.5
+bf 1 Serra Angel !t; Pacifism !a0.3; Island !t; Wild Growth !a1.2
+do
+until Begin
+refuse target Island
+refuse target Hill Giant
+target Forest
+stack 1
+resolve
+count 0 Settlement 1
+attached Settlement to Forest
+is Settlement Green
+is Settlement Enchantment
+is Settlement Aura
+isnt Settlement Creature
+mana Forest for U
+pool 0 U
+tapped Forest
+until Att
+attack Preston Garvey, Minuteman>1
+stack 1
+tapped Forest
+resolve
+untapped Forest
+untapped Hill Giant
+tapped Plains
+tapped Memnite
+tapped Serra Angel
+tapped Island
+tapped Preston Garvey, Minuteman
+=== Preston Garvey: with no target chosen no Settlement is made
+players 2
+bf 0 Preston Garvey, Minuteman; Forest
+bf 1 Island
+do
+until Begin
+target -
+settle
+count 0 Settlement 0
+count 1 Settlement 0
+=== Preston Garvey: with no land of yours nothing is made, an opponent's land is no target
+players 2
+bf 0 Preston Garvey, Minuteman
+bf 1 Island
+do
+until Begin
+settle
+count 0 Settlement 0
+count 1 Settlement 0
+=== Preston Garvey: the target land destroyed in answer, no Settlement is made, not on another land either
+players 2
+bf 0 Preston Garvey, Minuteman; Forest; Plains
+bf 1 Strip Mine
+do
+until Begin
+target Forest
+pass
+act Strip Mine > Forest
+resolve
+zone gy 0 Forest
+resolve
+stack 0
+count 0 Settlement 0
+=== Preston Garvey: the token gone, the land makes its own color alone and is not untapped
+players 2
+bf 0 Preston Garvey, Minuteman; Forest
+bf 1 Plains*2
+hand 1 Disenchant
+do
+until Begin
+target Forest
+resolve
+pass
+cast Disenchant > Settlement
+resolve
+count 0 Settlement 0
+refuse mana Forest for U
+mana Forest
+until Att
+attack Preston Garvey, Minuteman>1
+resolve
+tapped Forest
+=== Preston Garvey: under an opponent's Mind Control the thief gets the Settlement and the untapping, Preston himself too
+players 2
+at 2 1 Main1
+bf 0 Preston Garvey, Minuteman; Forest !t; Wild Growth !a0.1
+bf 1 Mind Control !a0.0; Island
+do
+until Begin
+ask choose-targets 1
+refuse target Forest
+target Island
+resolve
+count 1 Settlement 1
+count 0 Settlement 0
+until 4.Begin
+target -
+resolve
+mana Island for R
+pool 1 R
+pass
+mana Forest@0
+tapped Forest
+until Att
+attack Preston Garvey, Minuteman>0
+tapped Preston Garvey, Minuteman
+resolve
+untapped Preston Garvey, Minuteman
+untapped Island
+tapped Forest
+=== Preston Garvey: nothing on an opponent's turn, and another attacker alone untaps nothing
+players 2
+bf 0 Preston Garvey, Minuteman; Forest; Memnite
+do
+until Begin
+target Forest
+resolve
+mana Forest for B
+until Att
+attack Memnite>1
+stack 0
+tapped Forest
+until 2.Begin
+stack 0
+count 0 Settlement 1
+=== Preston Garvey: with Doubling Season two Settlements are on the one target land
+players 2
+bf 0 Preston Garvey, Minuteman; Forest; Plains; Doubling Season
+do
+until Begin
+target Forest
+resolve
+count 0 Settlement 2
+attached Settlement~1 to Forest
+attached Settlement~2 to Forest
+=== Preston Garvey: a target land that can't be enchanted by other Auras (Consecrate Land) gets no Settlement, but is untapped
+players 2
+bf 0 Preston Garvey, Minuteman; Forest !t; Plains; Consecrate Land !a0.1
+do
+until Begin
+target Forest
+resolve
+count 0 Settlement 0
+noevent TokenCreated
+until Att
+attack Preston Garvey, Minuteman>1
+resolve
+untapped Forest

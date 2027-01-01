@@ -165,39 +165,39 @@ mod tests {
 
     use super::*;
 
-    fn put(on: Value, by: Value) -> Value {
+    fn put(on: &Value, by: &Value) -> Value {
         json!({ "PutCounters": { "on": on, "counter": "+1/+1", "by": by } })
     }
 
-    fn spell(effects: Value) -> Ability {
+    fn spell(effects: &Value) -> Ability {
         ability_of(&json!({ "Spell": { "targets": [{ "what": "Opponent" }], "effects": effects } }))
             .unwrap()
     }
 
-    fn choose(who: Value) -> Value {
+    fn choose(who: &Value) -> Value {
         json!({ "Choose": { "who": who, "from": { "Each": [{ "Type": "Creature" }] }, "as": "it" } })
     }
 
     #[rstest]
-    #[case::who_chose(json!([choose(json!({ "Target": 0 })), put(json!({ "Bound": "it" }), json!({ "Target": 0 }))]), true)]
-    #[case::not_who_chose(json!([choose(json!({ "Target": 0 })), put(json!({ "Bound": "it" }), json!("Opponents"))]), false)]
-    #[case::who_may(json!([{ "May": { "who": { "Target": 0 }, "effects": [put(json!("This"), json!({ "Target": 0 }))] } }]), true)]
-    #[case::not_who_may(json!([{ "May": { "who": { "Target": 0 }, "effects": [put(json!("This"), json!("EachPlayer"))] } }]), false)]
-    #[case::controls(json!([put(json!({ "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }] }), json!({ "Target": 0 }))]), true)]
-    #[case::nobody_named(json!([put(json!("This"), json!({ "Target": 0 }))]), false)]
-    #[case::given_control(json!([{ "Continuous": { "affected": "This", "mods": [{ "SetController": { "Target": 0 } }], "duration": "Forever" } }, put(json!("This"), json!({ "Target": 0 }))]), true)]
-    #[case::each_player(json!([{ "RepeatEach": { "over": "EachPlayer", "as": "p", "effects": [put(json!("This"), json!({ "Bound": "p" }))] } }]), true)]
+    #[case::who_chose(json!([choose(&json!({ "Target": 0 })), put(&json!({ "Bound": "it" }), &json!({ "Target": 0 }))]), true)]
+    #[case::not_who_chose(json!([choose(&json!({ "Target": 0 })), put(&json!({ "Bound": "it" }), &json!("Opponents"))]), false)]
+    #[case::who_may(json!([{ "May": { "who": { "Target": 0 }, "effects": [put(&json!("This"), &json!({ "Target": 0 }))] } }]), true)]
+    #[case::not_who_may(json!([{ "May": { "who": { "Target": 0 }, "effects": [put(&json!("This"), &json!("EachPlayer"))] } }]), false)]
+    #[case::controls(json!([put(&json!({ "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }] }), &json!({ "Target": 0 }))]), true)]
+    #[case::nobody_named(json!([put(&json!("This"), &json!({ "Target": 0 }))]), false)]
+    #[case::given_control(json!([{ "Continuous": { "affected": "This", "mods": [{ "SetController": { "Target": 0 } }], "duration": "Forever" } }, put(&json!("This"), &json!({ "Target": 0 }))]), true)]
+    #[case::each_player(json!([{ "RepeatEach": { "over": "EachPlayer", "as": "p", "effects": [put(&json!("This"), &json!({ "Bound": "p" }))] } }]), true)]
     fn the_player_is_the_one_the_steps_name(#[case] effects: Value, #[case] named: bool) {
         fn one(_: &Ability) -> Vec<String> {
             vec!["written".to_owned()]
         }
-        let said = texts(&spell(effects), one).unwrap();
+        let said = texts(&spell(&effects), one).unwrap();
         assert_eq!(!said.is_empty(), named);
     }
 
     #[test]
     fn an_ability_that_names_nobody_is_left_to_the_writers() {
-        let plain = spell(json!([{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]));
+        let plain = spell(&json!([{ "PutCounters": { "on": "This", "counter": "+1/+1" } }]));
         assert_eq!(texts(&plain, |_| vec![String::new()]), None);
     }
 }

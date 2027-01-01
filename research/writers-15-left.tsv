@@ -399,7 +399,6 @@ not written back: other steps	12445	cait_cage_brawler	1	.	put two +1/+1 counters
 not written back: other steps	12672	helm_of_obedience	1		target opponent mills a card , then repeats this process until a creature card or x cards have been put into their grave			
 not written back: other steps	12714	zuko_conflicted	1	choose	one that hasn't been chosen and you lose 2 life — • draw a card . • put a +1/+1 counter on ~ . • add {r} . • exile ~ , t			
 not written back: other steps	12927	wave_of_vitriol	1		sacrifices all artifacts , enchantments , and nonbasic lands they control . for each land sacrificed this way , its cont			
-not written back: other steps	13089	preston_garvey_minuteman	1	create a green aura enchantment token named settlement attached to up to one target land you control . it has enchant land and " enchanted land has	' {t} : add one mana of any color . ' "			
 not written back: other steps	13514	explosion_of_riches	1	, then	each other player may draw a card . whenever a card is drawn this way , ~ deals 5 damage to target opponent chosen at ra			
 not written back: other steps	13595	scythe_specter	1	.	each player who discarded a card with the greatest mana value among cards discarded this way loses life equal to that ma			
 not written back: other steps	13978	howl_of_the_horde	2	copy that spell	an additional time . you may choose new targets for the copy .			
@@ -1048,4 +1047,3 @@ the reader reads the text otherwise than the draft	99999	tarkir_charm	1		bathe i
 the reader reads the text otherwise than the draft	99999	the_crafter	2	create two colorless	scrap artifact tokens .			
 the reader reads the text otherwise than the draft	99999	the_magic_bandit	2	whenever you cast a spell	or play a land you don't own , copy it .			
 the reader reads the text otherwise than the draft	99999	theros_charm	1		idyllic tutor • revoke existence • reprisal			
-the reader reads the text otherwise than the draft	99999	unnatural_summons	3		if you weren't the starting player , ~ costs {1} less to cast . manifest dread .			

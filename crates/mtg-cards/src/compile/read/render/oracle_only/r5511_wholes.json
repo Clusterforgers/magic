@@ -235,6 +235,7 @@
               "step": "Upkeep"
              }
             },
+            "later_turn": true,
             "effects": [
              {
               "Draw": {}
@@ -277,6 +278,7 @@
               "step": "Upkeep"
              }
             },
+            "later_turn": true,
             "effects": [
              {
               "Draw": {}

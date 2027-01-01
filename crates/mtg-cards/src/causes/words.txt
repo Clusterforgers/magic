@@ -43,7 +43,7 @@ clause_missing | cast this way | In CastFromZone riders P170LeftExileWith
 clause_missing | same name | SharesName Named SameName Name
 comparison | different names | DifferentNames distinct Name
 comparison | different mana values | distinct ManaValue DifferentManaValues
-comparison | power/toughness/value/total less than | Lt Below Le
+comparison | power/toughness/value/total less than | Lt Below Le at_most
 comparison | power/toughness/value/total greater than !or | Gt Lt Number DieResult
 comparison | power/toughness/value/total greater than or equal | Ge Le Gt Lt Number DieResult
 comparison | value _ or less | Le AtMost max Below total within ChooseWithin
