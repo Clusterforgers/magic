@@ -246,7 +246,8 @@ fn main() {
                         let options = PlayOptions {
                             max_answers: 30_000,
                             check_invariants: false,
-                            time_limit: Some(Duration::from_secs(600)),
+                            time_limit: Some(Duration::from_secs(200)),
+                            runaway_fails: true,
                             ..PlayOptions::default()
                         };
                         match play_brains(setup, seed, options, &mut brains) {
