@@ -82,12 +82,26 @@ export const ONCE = [
       {
         name: 'how often, then a creature each time',
         until: TOGETHER,
-        steps: ['hand Explosive Singularity', 'button 3*', ...TAPS, 'player 1', PAY, 'pass'],
+        steps: [
+          'hand Explosive Singularity',
+          'button 3*',
+          ...TAPS,
+          'css [data-slot="player-targets"] button:has-text("Bo")',
+          PAY,
+          'pass',
+        ],
       },
       {
         name: 'the creatures',
         since: TOGETHER,
-        steps: ['hand Explosive Singularity', ...TAPS, 'button Confirm', 'player 1', PAY, 'pass'],
+        steps: [
+          'hand Explosive Singularity',
+          ...TAPS,
+          'button Confirm',
+          'css [data-slot="player-targets"] button:has-text("Bo")',
+          PAY,
+          'pass',
+        ],
       },
     ],
     fewest: { clicks: 6, questions: 3 },

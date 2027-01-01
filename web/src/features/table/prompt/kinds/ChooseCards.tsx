@@ -264,9 +264,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         hi,
       )
     ) : (
-      [cardsProgress(asker, chosen.length, bounds), unpaidWords(counts, chosen.length)]
-        .filter((words) => words !== '')
-        .join(' ')
+      cardsProgress(asker, chosen.length, bounds, unpaidWords(counts, chosen.length))
     )
   const progress =
     (total > 0 && hi > 0 ? ` · ${chosen.length} chosen` : '') +
