@@ -30,6 +30,7 @@ import { hasRoom, linesIn, totalOf } from './deckEdit'
 import type { Draft } from './deckEdit'
 import { useDeckLook } from './deckLook'
 import { handCards, handSentence, previewFromDraft } from './deckSummary'
+import { HeldCards } from './HeldCards'
 import { HandList } from './HandList'
 import { cardsIn, identityOf } from './identity'
 import { LegalitySection } from './LegalitySection'
@@ -37,6 +38,7 @@ import { flyWaiting } from './deckTravel'
 import { LineRow } from './LineRow'
 import type { LineActions } from './LineRow'
 import { LookToggle } from './LookToggle'
+import type { Mend } from './mends'
 import { PictureZone } from './PictureZone'
 import { arrange, checkOf, checksOf, lineKey, outsideLines } from './report'
 import type { SortKey } from './report'
@@ -51,6 +53,8 @@ export interface DeckActions extends LineActions {
   rename: (name: string) => void
   setFormat: (format: string) => void
   save: () => void
+  /** Takes an answer to a legality issue. */
+  mend: (mend: Mend) => void
   /** Saves what is unsaved, then starts a game with the deck, or asks whom to play first (`choose`); `from` takes the focus back. */
   play: (from: HTMLElement, choose: boolean) => void
 }
@@ -77,12 +81,14 @@ interface DeckPaneProps {
   saveError: { message: string; sessionEnded: boolean; deckId: string } | null
   nameRef: Ref<HTMLInputElement>
   actions: DeckActions
-  /** The card whose choice as a commander is being checked, if one is. */
-  judging?: string | null
   /** Sets the card search to look for a commander, partner or Background. */
   onFind?: (kind: FindKind) => void
   /** The fix-mark endpoints; with them a card that is not Verified gets the flag in its row. */
   fixMarks?: FixMarksApi
+  /** The names of the cards the player still held when the last game with the deck ended. */
+  held?: readonly string[]
+  /** The player has looked at them. */
+  onHeldSeen?: () => void
   /** Whether Play starts without asking whom to play. */
   playsAtOnce?: boolean
   /** The deck's game is being made. */
@@ -112,10 +118,11 @@ export function DeckPane({
   saveError,
   nameRef,
   actions,
-  judging = null,
   onFind = () => undefined,
   fixMarks,
   onShowHand = () => undefined,
+  held = [],
+  onHeldSeen = () => undefined,
   playsAtOnce,
   starting,
   className,
@@ -330,7 +337,6 @@ export function DeckPane({
                     lines={commanders}
                     identity={identityOf(cardsIn(commanders, 'commander'))}
                     outside={outsideByLine.size}
-                    judging={judging}
                     checkOf={(line) => checkOf(checks, line)}
                     onRemove={(card) => actions.remove('commander', card.oracle_id)}
                     onPreview={actions.preview}
@@ -342,7 +348,20 @@ export function DeckPane({
                   empty
                 ) : (
                   <>
-                    <LegalitySection issues={report.legality} format={report.format} stale={asSaved} />
+                    <HeldCards
+                      names={held}
+                      draft={draft}
+                      onPreview={actions.preview}
+                      onTakeOut={actions.decrement}
+                      onSeen={onHeldSeen}
+                    />
+                    <LegalitySection
+                      issues={report.legality}
+                      format={report.format}
+                      stale={asSaved}
+                      draft={draft}
+                      onMend={actions.mend}
+                    />
                     {shown.length === 0 ? (
                       <EmptyState icon={ShieldCheckIcon} as="h3" title="No cards with issues">
                         Every card in this deck runs whole. Turn off Issues only to see the whole deck.

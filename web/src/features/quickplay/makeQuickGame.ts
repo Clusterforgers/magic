@@ -1,4 +1,5 @@
 /** Making a quick game on the server and what this tab keeps of it: the dialog and "Play again" share it. */
+import { notePlayedDeck } from '@/features/again/playedDeck'
 import { pickBotPrecons } from '@/features/create/form'
 import { describeApiError } from '@/features/create/apiErrors'
 import { saveInvites } from '@/lib/invites'
@@ -70,6 +71,7 @@ export async function makeQuickGame(
     seats: [{ seat: 0, name, token: seat.token }],
   })
   saveSetup(created.game, { choice, deck, name, botDecks })
+  notePlayedDeck(created.game, deck)
   if (bots) startOnArrival(created.game)
   return { game: created.game, token: seat.token }
 }

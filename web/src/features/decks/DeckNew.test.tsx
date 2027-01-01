@@ -1,9 +1,10 @@
-// Goal: New deck asks for a name and a format, refuses a name the server would refuse before sending anything, saves a deck without cards under the trimmed name and the chosen format and then opens it in the builder, puts the server's reason in the dialog when a save fails, and sends nothing on Cancel or Escape.
+// Goal: New deck asks for a name and a format, refuses a name the server would refuse before sending anything, saves a deck without cards under the trimmed name and the chosen format and then opens it in the builder, puts the server's reason in the dialog when a save fails, sends nothing on Cancel or Escape, and keeps what was typed until a deck is saved.
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { DECK_FORMATS, formatLabel } from './format'
 import { deckError, deckItem } from './fakeDecks'
 import { MAX_DECK_NAME_CHARS } from './rules'
+import { readTyped } from './typedDeck'
 import { listed, renderDecks, requests } from './renderDecks'
 
 const dialog = () => screen.queryByRole('dialog')
@@ -42,14 +43,18 @@ describe('the dialog', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'New deck' })).toHaveFocus())
   })
 
-  it('starts empty each time it is opened', async () => {
+  it('keeps what was typed for the next time, until the deck is saved', async () => {
     const { user } = await openNew()
     await user.type(nameField(), 'Draft')
+    await user.selectOptions(screen.getByLabelText('Format'), 'modern')
     await user.keyboard('{Escape}')
     await waitFor(() => expect(dialog()).toBeNull())
     await user.click(screen.getByRole('button', { name: 'New deck' }))
     await screen.findByRole('dialog', { name: 'New deck' })
-    expect(nameField()).toHaveValue('')
+    expect(nameField()).toHaveValue('Draft')
+    expect(screen.getByLabelText('Format')).toHaveValue('modern')
+    await user.click(createButton())
+    await waitFor(() => expect(readTyped('new')).toBeNull())
   })
 })
 

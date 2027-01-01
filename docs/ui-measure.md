@@ -56,6 +56,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - `flows/sight.mjs`: questions a fresh reader answers at first sight ([Moments](#moments)), played to their end.
 - `flows/reading.mjs`: reading a card without playing or choosing it, and its commands. A card played by mistake is a goal not reached.
 - `flows/late.mjs`: the late game, crowded four-seat boards from the decks of the repository: many equal tokens, eight triggers at one upkeep, a stack of six, an attack with fifteen creatures at three players and the block against it, a board wipe, and one yes or no asked by nine equal triggers.
+- `flows/decks.mjs`: a marked deck mended, a commander chosen, lands counted, a precon made one's own, a closed import taken up again ([The way to a deck](#the-way-to-a-deck)).
 - `flows/screens.mjs`: the pages beside the table. `invited` starts on the invite link of a friend's table, `begun` on one whose game has started, `finished` on the end screen of a game with a friend, `out` in a game that goes on without you, all on the real server.
 - A step names what a player sees (`hand Doom Blade`, `card Hill Giant @1`, `button Confirm`), not a place in the page's code. `button A|B` takes the first of the names that is there, a trailing `*` matches the start of a name, `field L = text` types, `css X << a|b` pastes the lines a and b (one chord).
 - `pick Elf until button Confirm*` presses again while Confirm stays off, for a version whose first press only shows the card. `owed button Confirm payment` is a press only while the app asks for mana: a payment with one way makes itself. `pass`, always last, presses the main button for as long as the goal is not reached, so the passes a version asks for are counted and not assumed.
@@ -262,6 +263,38 @@ node web/bench/faults/pages.mjs --at <web> --pages /,/new,/precons --presses 6 -
 ### Crowded tables
 
 `web/bench/crowded.mjs` asks what a table tells rather than where to press: 20 tables of the development page (`doing=1`, `holds=1`), each with a card looked at (hovered, or tapped on a phone) and one question ("Why is this creature 7/2?", "Whose turn is it, and who may act?"), at three sizes for two running dev servers. It writes the pictures into 12 packets in which no table comes twice, the readers' text of each packet, and `key.json` with what a right answer holds; whoever runs it judges the sentences against that. An older version needs the newer `dev/` scenes copied over its own, so that both show the same tables.
+
+### The way to a deck
+
+`node web/bench/deck-ways.mjs --at <web> --out <dir>` walks seven ways from an idea to a deck in a game on a server with a database and precons: a Commander deck from nothing, a precon changed, a list with faults pasted, a marked deck mended, a deck tuned after a lost game, a stored deck played, and a guest. It counts presses, keys, expert time, words, windows and scrolls, takes a picture at each station and writes what the page said where a player would stop; a way a version does not have ends there ([research/decks.md](../research/decks.md)). `flows/decks.mjs` holds the parts that need no database; its flows list every path, and a version is measured by the best it has.
+
+Expert seconds of these parts against `stage-v238`, three plays at each size:
+
+| Flow | 1400x900 | 1280x720 | 390x844 |
+| --- | --- | --- | --- |
+| `deck-one-leader` | 2.3 → 2.3 | 2.3 → 2.3 | 2.0 → 2.0 |
+| `deck-banned` | 2.7 → 2.4 | 2.7 → 2.7 | 2.4 → 2.3 |
+| `deck-copies` (three presses → one) | 3.5 → 2.3 | 3.1 → 2.7 | 3.1 → 2.3 |
+| `deck-lands` (ten presses → a number typed) | 4.5 → 4.3 | 4.9 → 4.3 | 4.2 → 4.0 |
+| `deck-from-precon` | no way → 4.7 | no way → 4.7 | no way → 4.5 |
+| `deck-paste-closed` (pasted again → still there) | 6.9 → 5.5 | 6.9 → 5.4 | 5.8 → 4.5 |
+
+Over the five flows both versions finish, a flow takes 0.41 s less (0.14 to 0.83) and no more questions or windows; the fall in presses is not proven over so few flows (-2.8, -6 to 0). The price: five boxes more move, since an issue that is mended leaves with its button, and the answers beside the issues add about 20 words to a marked deck.
+
+### Which cards may be played
+
+`web/bench/legal.mjs` draws six full boards of the development page (150 cards at most, three sizes) light and dark, with and without color, with the mark of the page and with a tried one laid over it (`legal.css`: a cyan ring that no card frame or button has, and a tab over the card's top edge). Each of eight fresh readers sees every board once and names the cards the site marks, without knowing that there are two versions; a named point inside a marked card finds it.
+
+| | Mark of the page | Tried |
+| --- | --- | --- |
+| Full size: found | 239 of 244 (98 %, 95 to 99) | 240 of 244 (98 %, 96 to 99) |
+| Full size: named without the mark | 6 of 245 | 1 of 241 |
+| Full size: how sure, 1 to 5 | 3.7 | 4.6 |
+| Half size (`--glance`), eight other readers: found | 191 of 244 (78 %, 73 to 83) | 202 of 244 (83 %, 78 to 87) |
+| Half size, with color | 102 of 122 (84 %) | 106 of 122 (87 %) |
+| Half size, without color | 89 of 122 (73 %) | 96 of 122 (79 %) |
+
+Readers find as many marked cards with both, so the page keeps its mark. They are surer with the tried one and describe it in the same words every time, and the half-size pictures lean its way without proving it: the intervals overlap. Pictures show what is found, not how soon; that takes people.
 
 ### Ranking findings
 

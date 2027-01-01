@@ -1,5 +1,7 @@
 /** The flows on the pages beside the table. `dev` pages are the real pages over made-up data, for what needs an account. */
 
+import { DECKS } from './decks.mjs'
+
 const says = async (page, words) => (await page.getByText(words).filter({ visible: true }).count()) > 0
 const checked = async (page, role, name) => {
   const control = page.getByRole(role, { name }).first()
@@ -53,6 +55,7 @@ const PLAYED_BEFORE = {
 }
 
 export const SCREENS = [
+  ...DECKS,
   // The commonest wishes of an evening (docs/ui-design.md, What people come for)
   {
     id: 'play-last',

@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use mtg_core::halt::{self, Halt};
 use mtg_core::ids::PlayerId;
-use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
+use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_engine::{Decision, Engine, Event};
 use mtg_protocol::{
@@ -50,16 +50,25 @@ const fn may_let_go(decision: &Decision) -> bool {
 }
 
 /// Whether `events` show the table something to follow: more than passes, steps and the course of a resolution, whose
-/// object has been seen on the stack. An event this list does not know shows something.
+/// object has been seen on the stack. A source tapped for mana shows nothing either: what the mana is for follows. An
+/// event this list does not know shows something.
 fn shows(events: &[EventView]) -> bool {
+    let for_mana = events
+        .iter()
+        .any(|event| matches!(event, EventView::Public(Event::ManaAbilityActivated { .. })));
     !events.iter().all(|event| {
         matches!(
+            event,
+            EventView::Public(Event::PermanentTapped { .. }) if for_mana
+        ) || matches!(
             event,
             EventView::Public(
                 Event::PriorityPassed { .. }
                     | Event::PriorityGranted { .. }
                     | Event::StepBegan { .. }
                     | Event::NothingToDo { .. }
+                    | Event::ManaAbilityActivated { .. }
+                    | Event::ManaAdded { .. }
                     | Event::ManaPoolEmptied { .. }
                     | Event::CombatEnded
                     | Event::ResolutionBegan { .. }
@@ -77,6 +86,20 @@ fn lets_go(answer: &Answer) -> bool {
         Answer::DeclareBlockers(blocks) => blocks.is_empty(),
         _ => false,
     }
+}
+
+/// Whether `answer` belongs to a play the table has not seen: mana made by hand for it, or its payment called off.
+const fn begins_a_play(answer: &Answer) -> bool {
+    matches!(
+        answer,
+        Answer::Priority(PriorityAction::ActivateMana(_)) | Answer::PayMana(PayChoice::Cancel)
+    )
+}
+
+/// Whether the last answer to `held` belongs to a play the table has not seen.
+fn has_begun(held: Option<&Waiting>) -> bool {
+    held.and_then(|held| held.sent.last())
+        .is_some_and(begins_a_play)
 }
 
 /// How many answers a bot gives in one turn before it only passes: a loop of free plays cannot hold a turn.
@@ -495,8 +518,10 @@ struct Waiting {
     id: DecisionId,
     decision: Decision,
     due: Instant,
-    /// When an answer that plays something goes out: `due` is as early as one that lets go may.
+    /// When an answer that plays something goes out.
     played_at: Instant,
+    /// The earliest an answer that lets go goes out.
+    let_go_at: Instant,
     /// The answers the bot sent for it so far, the brain's first.
     sent: Vec<Answer>,
     /// Whether the bot conceded after the table refused every answer it tried; the table's clock moves the seat on.
@@ -511,21 +536,26 @@ struct Waiting {
 impl Waiting {
     /// `decision`, answered `delay` after the table last showed something, so the next question of a play nobody
     /// has seen yet (its targets, its modes, its payment) is answered at once. An answer that lets go comes after `pause`
-    /// and a play no sooner; at a quiet end step the bot thinks at once.
+    /// and a play no sooner, unless the play has `begun` unseen ([`begins_a_play`]); at a quiet end step the bot thinks at
+    /// once.
     fn new(
         id: DecisionId,
         decision: Decision,
         shown: Shown,
         delay: Duration,
         pause: Duration,
+        begun: bool,
     ) -> Self {
         let quiet = shown.quiet && matches!(decision.kind, DecisionKind::Priority(_));
         let now = Instant::now();
         let followed = (shown.at + delay).max(now);
+        let window = may_let_go(&decision);
         let due = if quiet {
             now
-        } else if may_let_go(&decision) {
+        } else if window && !begun {
             now + pause
+        } else if window {
+            followed.min(now + pause)
         } else {
             followed
         };
@@ -534,6 +564,7 @@ impl Waiting {
             decision,
             due,
             played_at: followed.max(due),
+            let_go_at: if window && !quiet { now + pause } else { due },
             sent: Vec::new(),
             conceded: false,
             unfinished: 0,
@@ -748,8 +779,8 @@ async fn play(
                 if waiting.as_ref().is_some_and(|held| held.id == id) {
                     continue;
                 }
-                let pause = brain.pause(pace.delay);
-                waiting = Some(Waiting::new(id, decision, shown, pace.delay, pause));
+                let (pause, begun) = (brain.pause(pace.delay), has_begun(waiting.as_ref()));
+                waiting = Some(Waiting::new(id, decision, shown, pace.delay, pause, begun));
             }
             ServerMessage::DeckPictures { decks, .. } => brain.shows(&decks),
             // Asked ahead of its turn, and the round ended before that came.
@@ -860,7 +891,9 @@ async fn answer_to(
     let answer = thought.await;
     if held.quiet && answer != pass {
         sleep(pace.delay).await;
-    } else if !lets_go(&answer) {
+    } else if lets_go(&answer) {
+        sleep_until(held.let_go_at).await;
+    } else {
         sleep_until(held.played_at).await;
     }
     answer
@@ -940,7 +973,7 @@ fn far_future() -> Instant {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: an Easy bot plays a land whenever it can, and every bot after [`TURN_ANSWERS`] answers in one turn only passes until the turn changes, so a loop of free plays cannot hold the table; only a searching bot fetches the table, a stored bot seat reads back with its level (a bare seat as Easy), the thinking slots cap the bots searching at once (half the cores, one per game) and shrink their budgets while others wait, a search past its deadline is stopped and gives its slot back, and every level's clock ends well before the think deadline; a bot lets go after a wait drawn as that of a seat that cannot act is; a bot brain reads the content's Satchel cues and is told the deck lists the table shows whole.
+    //! Goal: an Easy bot plays a land whenever it can, and every bot after [`TURN_ANSWERS`] answers in one turn only passes until the turn changes, so a loop of free plays cannot hold the table; only a searching bot fetches the table, a stored bot seat reads back with its level (a bare seat as Easy), the thinking slots cap the bots searching at once (half the cores, one per game) and shrink their budgets while others wait, a search past its deadline is stopped and gives its slot back, and every level's clock ends well before the think deadline; a bot lets go after a wait drawn as that of a seat that cannot act is, and the mana it makes by hand for a play adds no wait to it; a bot brain reads the content's Satchel cues and is told the deck lists the table shows whole.
     #![allow(clippy::unwrap_used)]
     use mtg_core::ids::ObjectId;
     use mtg_engine::decision::PriorityOptions;
@@ -1025,26 +1058,45 @@ mod tests {
     }
 
     #[rstest]
-    #[case::a_question_right_after_something(bottom(), 0, 800, 800)]
-    #[case::a_question_a_while_after(bottom(), 500, 300, 300)]
-    #[case::the_next_question_of_a_play_nobody_saw(bottom(), 2000, 0, 0)]
-    #[case::a_window_right_after_something(priority(vec![], vec![]), 0, 300, 800)]
-    #[case::a_window_a_while_after(priority(vec![], vec![]), 400, 300, 400)]
-    #[case::a_window_long_after(priority(vec![], vec![]), 2000, 300, 300)]
+    #[case::mana_by_hand(
+        Answer::Priority(PriorityAction::ActivateMana(mtg_engine::mana::ManaSource { object: ObjectId(4), ability: 0 })),
+        true
+    )]
+    #[case::a_payment_called_off(Answer::PayMana(PayChoice::Cancel), true)]
+    #[case::a_payment(Answer::PayMana(PayChoice::Auto), false)]
+    #[case::a_land(Answer::Priority(PriorityAction::PlayLand(ObjectId(4))), false)]
+    #[case::a_pass(Answer::Priority(PriorityAction::Pass), false)]
+    fn mana_and_a_called_off_payment_belong_to_a_play_to_come(
+        #[case] answer: Answer,
+        #[case] begins: bool,
+    ) {
+        assert_eq!(begins_a_play(&answer), begins);
+    }
+
+    #[rstest]
+    #[case::a_question_right_after_something(bottom(), 0, false, [800, 800, 800])]
+    #[case::a_question_a_while_after(bottom(), 500, false, [300, 300, 300])]
+    #[case::the_next_question_of_a_play_nobody_saw(bottom(), 2000, false, [0, 0, 0])]
+    #[case::a_window_right_after_something(priority(vec![], vec![]), 0, false, [300, 800, 300])]
+    #[case::a_window_a_while_after(priority(vec![], vec![]), 400, false, [300, 400, 300])]
+    #[case::a_window_long_after(priority(vec![], vec![]), 2000, false, [300, 300, 300])]
+    #[case::mana_made_right_after_something(priority(vec![], vec![]), 0, true, [300, 800, 300])]
+    #[case::the_next_step_of_a_play_begun_with_mana(priority(vec![], vec![]), 900, true, [0, 0, 300])]
     #[tokio::test(start_paused = true)]
     async fn a_bot_waits_from_what_the_table_showed_last(
         #[case] decision: Decision,
         #[case] ago: u64,
-        #[case] thinks: u64,
-        #[case] plays: u64,
+        #[case] begun: bool,
+        #[case] waits: [u64; 3],
     ) {
         let shown = Shown::new();
         tokio::time::advance(Duration::from_millis(ago)).await;
         let pause = Duration::from_millis(300);
-        let held = Waiting::new(DecisionId(1), decision, shown, BOT_DELAY, pause);
+        let held = Waiting::new(DecisionId(1), decision, shown, BOT_DELAY, pause, begun);
         let after = |at: Instant| at.duration_since(Instant::now());
-        assert_eq!(after(held.due), Duration::from_millis(thinks));
-        assert_eq!(after(held.played_at), Duration::from_millis(plays));
+        // When it thinks, when a play goes out and when a pass does.
+        let found = [held.due, held.played_at, held.let_go_at].map(after);
+        assert_eq!(found, waits.map(Duration::from_millis));
     }
 
     #[rstest]
@@ -1058,9 +1110,37 @@ mod tests {
         vec![Event::PriorityPassed { player: SEAT }, Event::LifeLost { player: SEAT, amount: 2 }],
         true
     )]
-    fn passes_and_steps_show_nothing_to_follow(#[case] events: Vec<Event>, #[case] follow: bool) {
+    #[case::a_land_tapped_for_mana(vec![tapped(), for_mana()], false)]
+    #[case::a_permanent_tapped_for_something_else(vec![tapped()], true)]
+    #[case::mana_that_costs_life(
+        vec![tapped(), for_mana(), Event::LifeLost { player: SEAT, amount: 1 }],
+        true
+    )]
+    fn passes_steps_and_mana_show_nothing_to_follow(
+        #[case] events: Vec<Event>,
+        #[case] follow: bool,
+    ) {
         let told: Vec<_> = events.into_iter().map(EventView::Public).collect();
         assert_eq!(shows(&told), follow);
+    }
+
+    fn tapped() -> Event {
+        Event::PermanentTapped {
+            object: ObjectId(4),
+        }
+    }
+
+    fn for_mana() -> Event {
+        Event::ManaAbilityActivated {
+            player: SEAT,
+            source: mtg_engine::object::ObjectRef {
+                id: ObjectId(4),
+                counter: 0,
+            },
+            tapped: true,
+            r113_spent_from: vec![],
+            r114_made: Default::default(),
+        }
     }
 
     fn bottom() -> Decision {
@@ -1082,7 +1162,7 @@ mod tests {
                 quiet,
                 ..Shown::new()
             };
-            let held = Waiting::new(DecisionId(1), decision, shown, delay, pause);
+            let held = Waiting::new(DecisionId(1), decision, shown, delay, pause, false);
             held.played_at.duration_since(held.due)
         };
         let window = || priority(vec![ObjectId(4)], vec![]);

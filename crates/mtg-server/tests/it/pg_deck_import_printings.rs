@@ -1,4 +1,4 @@
-//! Goal: a pasted list resolves by printing and by the flavor and digital names of printings through the stored index: lines of the real export corpus tie to their cards (a flavor or digital name with no set also to the printing that carries it), a set and number win over a name that is no card, the index follows later imports, and an emptied printings table leaves plain names resolving as before.
+//! Goal: a pasted list resolves by printing and by the flavor and digital names of printings through the stored index: lines of the real export corpus tie to their cards (a flavor or digital name with no set also to the printing that carries it), a set and number win over a name that is no card, the index follows later imports, a set and number nobody printed are named while the card stays, and an emptied printings table leaves plain names resolving as before.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::net;
@@ -141,6 +141,31 @@ async fn lines_of_the_export_corpus_resolve_by_flavor_name_digital_name_and_prin
         let result = import(&server, &ann, &text).await;
         assert_eq!(result["unresolved"], json!([]), "{text}");
         assert_eq!(outcome(&result), (card.to_owned(), printing), "{text}");
+    }
+}
+
+#[sqlx::test(migrations = false)]
+async fn a_printing_the_library_lacks_is_named_and_its_card_stays(pool: PgPool) {
+    let (server, _) = start(&pool).await;
+    let ann = register(server.addr, "ann", PASSWORD).await;
+    let cases = [
+        ("1 Fellwar Stone (SLD) 1040", json!([])),
+        ("1 Fellwar Stone", json!([])),
+        ("1 Fellwar Stone (ZZZ) 1", json!(["Fellwar Stone"])),
+        // Two lines of one card name it once.
+        (
+            "1 Fellwar Stone (ZZZ) 1\n1 Fellwar Stone (ZZZ) 2",
+            json!(["Fellwar Stone"]),
+        ),
+    ];
+    for (text, other) in cases {
+        let result = import(&server, &ann, text).await;
+        assert_eq!(result["other_art"], other, "{text}");
+        assert_eq!(result["unresolved"], json!([]), "{text}");
+        assert_eq!(
+            result["cards"][0]["card"]["name"], "Fellwar Stone",
+            "{text}"
+        );
     }
 }
 

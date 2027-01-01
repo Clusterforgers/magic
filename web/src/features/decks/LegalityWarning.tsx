@@ -10,8 +10,8 @@ interface LegalityWarningProps {
   format: string
   /** The issues, or only their count where the page has no more. */
   issues: readonly Pick<Issue, 'code'>[] | number
-  /** The sentences listed under the title, where there is room; none for a one-line warning. */
-  lines?: readonly { key: string; text: string }[]
+  /** The sentences listed under the title, where there is room; none for a one-line warning. `answers` stand beside a sentence. */
+  lines?: readonly { key: string; text: string; answers?: ReactNode }[]
   /** The issues scroll in three lines of their own beside other things on a wide page, which keep their room. */
   low?: boolean
   /** The `data-slot` the warning carries, for pages that look for it. */
@@ -59,7 +59,12 @@ export function LegalityWarning({
           )}
         >
           {lines.map((line) => (
-            <li key={line.key}>{line.text}</li>
+            <li key={line.key}>
+              {line.text}
+              {line.answers === undefined ? null : (
+                <span className="mt-1 flex flex-wrap gap-1">{line.answers}</span>
+              )}
+            </li>
           ))}
         </ul>
       )}

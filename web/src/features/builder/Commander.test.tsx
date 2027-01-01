@@ -1,4 +1,4 @@
-// Goal: a Commander deck takes its commanders through the deck check, which refuses a card that cannot lead or pair with the reason, and the slot, the search filter, the result rows and the deck lines follow the commanders' colour identity.
+// Goal: a Commander deck takes any card as a commander at once and the legality warning says which cannot lead or pair, with the answers beside it, and the slot, the search filter, the result rows and the deck lines follow the commanders' colour identity.
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { lineOf } from '@/features/decks/fakeDecks'
@@ -14,7 +14,7 @@ import {
   TYMNA,
   WILSON,
 } from './commanderFixture'
-import { asked, deckPane, renderBuilder, searchBox } from './renderBuilder'
+import { asked, copies, deckPane, renderBuilder, searchBox } from './renderBuilder'
 
 const commanderDeck = (commanders: readonly (typeof KRENKO)[] = []) =>
   renderBuilder({
@@ -41,6 +41,7 @@ async function addCommander(app: Rendered, name: string, search: string): Promis
 }
 
 const slot = () => within(deckPane()).getByRole('region', { name: /^Commander/ })
+const legality = () => deckPane().querySelector('[data-slot="legality"]')
 const commanderNames = () =>
   [...slot().querySelectorAll('[data-commander] [data-slot="card-name"]')].map((el) => el.textContent)
 
@@ -60,15 +61,16 @@ describe('choosing a commander', () => {
     expect(screen.getByRole('button', { name: 'Find a Background' })).toBeInTheDocument()
   })
 
-  it('refuses a card that cannot lead the deck and says why, leaving the slot as it was', async () => {
+  it('makes a legendary creature the commander with one press, a button only a deck without one shows', async () => {
     const app = await commanderDeck()
-    await addCommander(app, BEAR.name, 'grizzly')
-    const refusal = await screen.findByRole('alert')
-    expect(refusal).toHaveTextContent('Grizzly Bears cannot be added as a commander')
-    expect(refusal).toHaveTextContent('it is no legendary creature and does not say it can')
-    expect(slot()).toHaveTextContent('No commander yet')
-    await app.user.click(within(refusal).getByRole('button', { name: 'Dismiss' }))
-    expect(screen.queryByRole('alert')).toBeNull()
+    await app.user.type(searchBox(), 'grizzly')
+    await screen.findByRole('button', { name: `Add ${BEAR.name} to main deck` })
+    expect(screen.queryByRole('button', { name: /^Make / })).toBeNull()
+    await app.user.clear(searchBox())
+    await app.user.type(searchBox(), 'krenko')
+    await app.user.click(await screen.findByRole('button', { name: `Make ${KRENKO.name} the commander` }))
+    expect(commanderNames()).toEqual([KRENKO.name])
+    expect(screen.queryByRole('button', { name: /^Make / })).toBeNull()
   })
 
   it.each([
@@ -82,30 +84,43 @@ describe('choosing a commander', () => {
   })
 
   it.each([
-    ['two commanders without Partner', KRENKO, TYMNA, 'tymna', 'cannot be partnered'],
-    [
-      'a Background beside a creature that does not choose one',
-      KRENKO,
-      GIANTS,
-      'raised',
-      'cannot be partnered',
-    ],
-    ['a card that is no commander beside one', TYMNA, BEAR, 'grizzly', 'no legendary creature'],
-  ] as const)('refuses %s', async (_name, first, second, secondText, reason) => {
-    const app = await commanderDeck([first])
-    await addCommander(app, second.name, secondText)
-    expect(await screen.findByRole('alert')).toHaveTextContent(reason)
-    expect(commanderNames()).toEqual([first.name])
+    ['a card that cannot lead', [], BEAR, 'grizzly', 'no legendary creature'],
+    ['two commanders without Partner', [KRENKO], TYMNA, 'tymna', 'cannot be partnered'],
+    ['a Background beside another creature', [KRENKO], GIANTS, 'raised', 'cannot be partnered'],
+    ['a card that is no commander beside one', [TYMNA], BEAR, 'grizzly', 'no legendary creature'],
+    ['a third commander', [TYMNA, THRASIOS], KRENKO, 'krenko', 'has 3'],
+  ] as const)('takes %s at once and warns why it cannot lead', async (_name, first, added, text, reason) => {
+    const app = await commanderDeck(first)
+    await addCommander(app, added.name, text)
+    expect(commanderNames()).toEqual([...first, added].map((card) => card.name).sort())
+    expect(screen.queryByRole('alert')).toBeNull()
+    await waitFor(() => expect(legality()).toHaveTextContent(reason), { timeout: 4000 })
   })
 
-  it('refuses a third commander and a commander it already has', async () => {
-    const app = await commanderDeck([TYMNA, THRASIOS])
-    await addCommander(app, KRENKO.name, 'krenko')
-    expect(await screen.findByRole('alert')).toHaveTextContent('has 3')
-    await app.user.click(screen.getByRole('button', { name: 'Dismiss' }))
+  it('mends two commanders that cannot pair with one press', async () => {
+    const app = await commanderDeck([KRENKO])
     await addCommander(app, TYMNA.name, 'tymna')
-    expect(await screen.findByRole('alert')).toHaveTextContent('already a commander')
-    expect(commanderNames()).toEqual([THRASIOS.name, TYMNA.name].sort())
+    await app.user.click(
+      await screen.findByRole('button', { name: `Lead with ${TYMNA.name}` }, { timeout: 4000 }),
+    )
+    expect(commanderNames()).toEqual([TYMNA.name])
+    expect(copies(KRENKO.name, 'main')).toBe(1)
+  })
+
+  it('takes the filter of the search for a commander off once one is chosen', async () => {
+    const app = await commanderDeck()
+    await app.user.click(screen.getByRole('button', { name: 'Find a commander' }))
+    expect(screen.getByLabelText('Type')).toHaveValue('legendary creature')
+    await app.user.click(await screen.findByRole('button', { name: `Make ${KRENKO.name} the commander` }))
+    expect(screen.getByLabelText('Type')).toHaveValue('')
+    expect(searchBox()).toHaveFocus()
+  })
+
+  it('leaves a card that already leads as it is', async () => {
+    const app = await commanderDeck([TYMNA])
+    await addCommander(app, TYMNA.name, 'tymna')
+    expect(commanderNames()).toEqual([TYMNA.name])
+    expect(slot()).not.toHaveTextContent('×2')
   })
 
   it('removes a commander from the slot', async () => {
@@ -116,13 +131,14 @@ describe('choosing a commander', () => {
     expect(slot()).toHaveTextContent('No commander yet')
   })
 
-  it('moves a card from the deck into the command zone through the same check', async () => {
+  it('moves one copy from the deck into the command zone, whatever the card', async () => {
     const app = await commanderDeck()
     await app.user.click(
       await screen.findByRole('button', { name: 'Move Pikeman to another part of the deck' }),
     )
     await app.user.click(await screen.findByRole('menuitem', { name: 'One to commander' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('no legendary creature')
+    expect(commanderNames()).toEqual([PIKEMAN.name])
+    expect(copies(PIKEMAN.name, 'main')).toBe(2)
   })
 })
 

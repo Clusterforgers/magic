@@ -1,4 +1,5 @@
 import { EllipsisVerticalIcon, HandIcon, MinusIcon, PlusIcon } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -9,9 +10,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Input } from '@/components/ui/input'
 import { BY_HAND_TITLE } from '@/lib/byHand'
 import { cn } from '@/lib/utils'
 import type { CardHit, DeckZone } from '@/protocol/generated'
+import { MAX_DECK_CARDS } from './deckEdit'
 import type { Line } from './deckEdit'
 import { ZONE_THE, ZONE_TO, zonesFor } from './zones'
 
@@ -20,6 +23,8 @@ export interface LineActions {
   increment: (zone: DeckZone, oracleId: string) => void
   decrement: (zone: DeckZone, oracleId: string) => void
   remove: (zone: DeckZone, oracleId: string) => void
+  /** Sets the copies of a line; the deck's limit cuts it back. */
+  setCount: (zone: DeckZone, oracleId: string, count: number) => void
   move: (zone: DeckZone, oracleId: string, to: DeckZone, count?: number) => void
   /** Marks a card "play by hand" (`on`) in every zone, or gives it back to the rules. */
   byHand: (oracleId: string, on: boolean) => void
@@ -52,7 +57,42 @@ function removeOne(button: HTMLElement, remove: () => void): void {
   })
 }
 
-/** The copies of a line with minus and plus; the last copy removed takes the line out. */
+/**
+ * The number of copies as a field: a number typed there stands on Enter or once the field is left, so thirty basic lands
+ * are not thirty presses. An empty field, or anything but a number, leaves the line as it was.
+ */
+function CountField({ line, actions }: { line: Line; actions: LineActions }) {
+  const { zone, card, count } = line
+  const [typed, setTyped] = useState<string | null>(null)
+  const take = (): void => {
+    setTyped(null)
+    if (typed === null || !/^\d+$/.test(typed) || Number(typed) === count) return
+    actions.setCount(zone, card.oracle_id, Number(typed))
+  }
+  return (
+    <Input
+      data-count
+      aria-label={`Copies of ${card.name}`}
+      inputMode="numeric"
+      autoComplete="off"
+      maxLength={String(MAX_DECK_CARDS).length}
+      value={typed ?? count}
+      className="h-7 w-10 px-1 text-center text-sm font-medium tabular-nums pointer-coarse:text-base"
+      onFocus={(event) => event.target.select()}
+      onChange={(event) => setTyped(event.target.value.trim())}
+      onBlur={take}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') take()
+        else if (event.key === 'Escape' && typed !== null) {
+          event.stopPropagation()
+          setTyped(null)
+        }
+      }}
+    />
+  )
+}
+
+/** The copies of a line with minus, the number as a field, and plus; the last copy removed takes the line out. */
 export function Copies({
   line,
   room,
@@ -83,9 +123,7 @@ export function Copies({
       >
         <MinusIcon aria-hidden="true" />
       </Button>
-      <span data-count className="w-8 text-center text-sm font-medium tabular-nums">
-        {count}
-      </span>
+      <CountField line={line} actions={actions} />
       <Button
         type="button"
         variant="ghost"

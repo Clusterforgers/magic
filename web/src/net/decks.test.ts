@@ -126,6 +126,7 @@ describe('the requests', () => {
   it('sends a pasted list to the import endpoint and returns what it read', async () => {
     const read = importResult({
       ignored: [{ name: 'Maybeboard', count: 12 }],
+      other_art: ['Sol Ring'],
       unresolved: [
         {
           name: 'Lightening Bolt',
@@ -316,6 +317,7 @@ describe('answers that do not match the types', () => {
       { ...importResult(), problems: [{ line: 'one', message: 'm' }] },
     ],
     ['an ignored part without a count', { ...importResult(), ignored: [{ name: 'Maybeboard' }] }],
+    ['art that is no name', { ...importResult(), other_art: [7] }],
     ['no ignored list', { ...importResult(), ignored: undefined }],
   ])('refuses an import with %s', async (_what, body) => {
     const { api } = serve(() => jsonResponse(200, body))

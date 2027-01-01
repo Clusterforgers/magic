@@ -22,8 +22,6 @@ interface CommanderSlotProps {
   identity: readonly string[]
   /** How many cards of the deck lie outside that identity, by the deck check. */
   outside: number
-  /** The card whose choice is being checked, if one is. */
-  judging: string | null
   /** What the deck check says of a line. */
   checkOf: (line: Line) => LineCheck
   onRemove: (card: CardHit) => void
@@ -126,15 +124,14 @@ function Tile({
 /**
  * The command zone of a Commander deck as a slot: one commander, or two that can be partnered (Partner, Friends
  * forever, a Doctor's companion with a Time Lord Doctor, or a creature that chooses a Background with its Background),
- * each as a picture, name, type and identity. An empty slot says what may go there and starts the search for it; a
- * choice the deck check refuses never gets here (`commanderCheck.ts`). The identity of the commanders and the number
- * of cards outside it sit under the heading.
+ * each as a picture, name, type and identity. An empty slot says what may go there and starts the search for it. Any
+ * card may be put there: one that cannot lead stands in the legality warning. The identity of the commanders and the
+ * number of cards outside it sit under the heading.
  */
 export function CommanderSlot({
   lines,
   identity,
   outside,
-  judging,
   checkOf,
   onRemove,
   onPreview,
@@ -190,8 +187,7 @@ export function CommanderSlot({
           >
             <p className="text-sm font-medium">No commander yet</p>
             <p className="text-xs text-muted-foreground">
-              A legendary creature, or a card that says it can be your commander. Use the menu beside a card
-              in the search, or find one.
+              A legendary creature, or a card that says it can be your commander.
             </p>
             <div className="flex flex-wrap gap-1">{find('commander', 'Find a commander')}</div>
           </li>
@@ -210,9 +206,6 @@ export function CommanderSlot({
           </li>
         ) : null}
       </ul>
-      <p role="status" className="sr-only">
-        {judging === null ? '' : `Checking ${judging} as a commander…`}
-      </p>
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import { CircleAlertIcon, LayersIcon } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useFitList } from '@/components/appChrome'
 import { EmptyState } from '@/components/EmptyState'
@@ -14,9 +15,13 @@ import type { Api } from '@/net/api'
 import { useAuth } from '@/features/auth/context'
 import { favouritesApi } from '@/net/favourites'
 import type { FavouritesApi } from '@/net/favourites'
+import { describeDeckError } from '@/features/decks/errors'
+import { decksApi } from '@/net/decks'
+import type { DecksApi } from '@/net/decks'
 import { preconsApi } from '@/net/precons'
 import type { PreconsApi } from '@/net/precons'
 import type { PreconListItem } from '@/protocol/generated'
+import { deckOfPrecon } from './ownDeck'
 import { describePreconError, isUnavailable } from './errors'
 import { countLine, filterPrecons, NO_FILTERS, setOptions } from './format'
 import type { Filters } from './format'
@@ -36,6 +41,10 @@ export interface PreconsPageProps {
   games?: Pick<Api, 'createGame' | 'listDecks'>
   /** The account's favourite precons; defaults to the server's. */
   favouritesApi?: FavouritesApi
+  /** The call that stores a precon as the player's own deck; the shared client by default. */
+  decks?: Pick<DecksApi, 'create'>
+  /** The code of a precon to open at once: the way back from signing in, and from a game played with it. */
+  opened?: string
 }
 
 /** A precon whose details are open. */
@@ -45,6 +54,8 @@ interface Details {
   /** False from the moment the dialog is asked to close until it has finished closing. */
   open: boolean
 }
+
+const UNCHANGED = { pending: false, problem: null }
 
 // The shape of the list while it loads: a few rows like the ones that will come.
 function RowsSkeleton() {
@@ -67,6 +78,8 @@ export function PreconsPage({
   api = preconsApi,
   games = sharedApi,
   favouritesApi: favouritesSource = favouritesApi,
+  decks = decksApi,
+  opened,
 }: PreconsPageProps) {
   usePageTitle('Precons')
   useFitList()
@@ -95,8 +108,34 @@ export function PreconsPage({
     [precons, filters, sort, favourites.codes],
   )
 
-  const openDetails = (precon: PreconListItem, opener: HTMLElement | null): void =>
+  const navigate = useNavigate()
+  const [change, setChange] = useState<{ pending: boolean; problem: string | null }>(UNCHANGED)
+  const [asked, setAsked] = useState(opened)
+  const wanted = asked === undefined ? undefined : precons.find((precon) => precon.code === asked)
+  if (wanted !== undefined) {
+    setAsked(undefined)
+    setDetails({ precon: wanted, opener: null, open: true })
+  }
+
+  async function changeCards({ precon }: Details): Promise<void> {
+    if (!signedIn) {
+      await navigate({ to: '/login', search: { next: `/precons?deck=${encodeURIComponent(precon.code)}` } })
+      return
+    }
+    if (change.pending || detail.state.status !== 'ready') return
+    setChange({ pending: true, problem: null })
+    try {
+      const deck = await decks.create(deckOfPrecon(detail.state.view))
+      await navigate({ to: '/decks/$deckId', params: { deckId: deck.id } })
+    } catch (error) {
+      setChange({ pending: false, problem: describeDeckError(error) })
+    }
+  }
+
+  const openDetails = (precon: PreconListItem, opener: HTMLElement | null): void => {
+    setChange(UNCHANGED)
     setDetails({ precon, opener, open: true })
+  }
 
   let body = null
   if (list.state.status === 'loading') {
@@ -222,6 +261,10 @@ export function PreconsPage({
             setDetails((was) => (was === null ? null : { ...was, open: false }))
             play(details.precon, details.opener)
           }}
+          onChange={() => void changeCards(details)}
+          guest={!signedIn}
+          changing={change.pending}
+          changeProblem={change.problem}
         />
       )}
 

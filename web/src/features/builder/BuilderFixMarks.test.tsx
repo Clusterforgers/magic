@@ -5,7 +5,17 @@ import { fixMarksClient } from '@/features/fixmarks/client'
 import type { FixMarksApi } from '@/net/fixMarks'
 import type { FixMarkView } from '@/protocol/generated'
 import { checked } from './checkedDeck'
-import { BOLT, deckLine, deckPane, GROWTH, POOL, renderBuilder, searchBox, searchPane } from './renderBuilder'
+import {
+  BOLT,
+  copies,
+  deckLine,
+  deckPane,
+  GROWTH,
+  POOL,
+  renderBuilder,
+  searchBox,
+  searchPane,
+} from './renderBuilder'
 
 const pane = () => within(deckPane())
 
@@ -117,6 +127,6 @@ describe('the flag on a search hit', () => {
     await user.click(button)
     await waitFor(() => expect(api.mark).toHaveBeenCalledWith('oracle-bolt', null))
     expect(deckPane().querySelectorAll('li[data-line^="main:oracle-bolt"]')).toHaveLength(1)
-    expect(within(deckLine('Lightning Bolt')).getByText('4')).toBeInTheDocument()
+    expect(copies('Lightning Bolt')).toBe(4)
   })
 })

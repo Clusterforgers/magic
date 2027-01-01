@@ -92,8 +92,8 @@ Round 5
 
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
-- [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
-- [ ] (ui94a) A table of Easy bots waits once for a spell: they tap each land by hand, and each tap waits as a play does (`bots.rs`, `shows`; `research/waits.md`)
+- [ ] (ui95a) Who gives up at a table that plays on sees the cards that were still in their hand when they next open the deck (`heldCards`, noted only when the game ends)
+- [ ] (ui95b) The paths of `web/bench/flows/decks.mjs` carry the commit that changed them (`since`, `until`)
 - [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words (`sheet_steps`, the lines `raw`), and an object only noted is named by what it is
 
 ## Bots

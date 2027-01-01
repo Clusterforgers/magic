@@ -22,10 +22,10 @@ interface ImportNotesProps {
 /**
  * What an import left out, in words: the lines no card was found for (with a button for each name that might have been
  * meant, never applied by itself), the lines that were no card entries, and the parts of the list that are not deck cards, such as the
- * maybeboard. Nothing is drawn for a clean list.
+ * maybeboard; and the cards whose set and number are not known, which are in the deck with their usual art. Nothing is drawn for a clean list.
  */
 export function ImportNotes({ result, busy = false, correctedTo }: ImportNotesProps) {
-  const { unresolved, problems, ignored } = result
+  const { unresolved, problems, ignored, other_art: otherArt } = result
   return (
     <>
       {unresolved.length === 0 ? null : (
@@ -107,6 +107,22 @@ export function ImportNotes({ result, busy = false, correctedTo }: ImportNotesPr
                 </li>
               ))}
             </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+      {otherArt.length === 0 ? null : (
+        <Alert role="status" data-note="other-art">
+          <InfoIcon aria-hidden="true" />
+          <AlertTitle>
+            {otherArt.length === 1
+              ? '1 card gets its usual art'
+              : `${otherArt.length} cards get their usual art`}
+          </AlertTitle>
+          <AlertDescription>
+            <p className="max-h-24 overflow-y-auto">
+              {`The set and number in the list are not known for ${otherArt.join('; ')}. `}
+              You can choose another art in the deck.
+            </p>
           </AlertDescription>
         </Alert>
       )}

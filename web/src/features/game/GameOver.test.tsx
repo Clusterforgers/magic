@@ -12,6 +12,7 @@ import { createSession } from '@/play/session'
 import { initialPlayState } from '@/play/store'
 import { winningSeats } from '@/lib/teams'
 import type { GameResult, LossReason, Teams } from '@/protocol/generated'
+import { notePlayedDeck } from '@/features/again/playedDeck'
 import { saveSetup } from '@/features/quickplay/quickPlay'
 import { startAccounts } from '@/test-utils/accountsServer'
 import { clone } from '@/test-utils/batches'
@@ -363,6 +364,30 @@ describe('the ways on', () => {
     expect(screen.queryAllByRole('link', { name: 'Create another game' })).toHaveLength(created)
     fireEvent.click(screen.getByRole('button', { name: /^(Quick game|1 bot)/ }))
     expect(await screen.findByRole('dialog', { name: 'Quick game' })).toBeInTheDocument()
+  })
+})
+
+describe('the way back to the deck', () => {
+  const OWN = '0b8f6a51-3c1d-4f0e-9a58-7d2f5b1c9e42'
+  it.each([
+    ['an own deck, for its account', OWN, true, `/decks/${OWN}`],
+    ['an own deck, for nobody', OWN, false, null],
+    ['a precon', 'precon:mdc', false, '/precons?deck=mdc'],
+    ['a random deck', 'random:precon', true, null],
+    ['a deck of the server', 'mono-green', true, null],
+  ])('leads from %s', async (_, id, signedIn, href) => {
+    notePlayedDeck('over', { id, name: 'Burn' })
+    const auth = createAuthStore({
+      api: startAccounts({}).api,
+      initial: signedIn
+        ? { status: 'signed-in', user: { id: 'u1', username: 'ada', is_admin: false } }
+        : { status: 'signed-out', user: null },
+    })
+    await renderInRouter(
+      <AuthContext.Provider value={auth}>{shown(endedGame({ result: { Winner: 1 } }))}</AuthContext.Provider>,
+    )
+    window.sessionStorage.clear()
+    expect(screen.queryByRole('link', { name: 'Change this deck' })?.getAttribute('href') ?? null).toBe(href)
   })
 })
 

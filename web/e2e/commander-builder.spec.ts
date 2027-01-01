@@ -1,4 +1,4 @@
-// Goal: the deck builder leads a Commander deck with a Partner pair, refuses a third commander that cannot lead with the deck check's reason, and narrows the search to the pair's colour identity, at a wide and a phone window, on the dev route (no server).
+// Goal: the deck builder leads a Commander deck with a Partner pair, takes a third commander that cannot lead and says why in the deck check, whose answer moves it back, and narrows the search to the pair's colour identity, at a wide and a phone window, on the dev route (no server).
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
 
@@ -8,7 +8,7 @@ const SIZES = [
 ]
 
 for (const size of SIZES) {
-  test(`a Partner pair leads, a refused commander says why and the identity filter follows at ${size.width}x${size.height}`, async ({
+  test(`a Partner pair leads, a wrong commander joins with its reason and the identity filter follows at ${size.width}x${size.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(size)
@@ -27,10 +27,16 @@ for (const size of SIZES) {
       .getByRole('menuitem', { name: /commander/i })
       .first()
       .click()
-    const refusal = page.getByRole('alert')
-    await expect(refusal).toContainText('Goblin Guide cannot be added as a commander')
-    await expect(refusal).toContainText('it is no legendary creature and does not say it can')
+    if (size.width < 1024)
+      await page.getByRole('group', { name: 'Show' }).getByRole('button', { name: /^Deck/ }).click()
+    await expect(slot.locator('[data-commander]')).toHaveCount(3)
+    const check = page.locator('[data-slot="legality"]')
+    await expect(check).toContainText('it is no legendary creature and does not say it can')
+    await check.getByRole('button', { name: 'Move Goblin Guide to the main deck' }).click()
+    await expect(slot.locator('[data-commander]')).toHaveCount(2)
 
+    if (size.width < 1024)
+      await page.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Search' }).click()
     // A phone keeps the filters behind their button.
     if (size.width < 640) await page.getByRole('button', { name: 'Filters' }).click()
     const within = page.getByRole('button', { name: /^Within the commander’s colors/ })

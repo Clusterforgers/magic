@@ -1,3 +1,4 @@
+import { notePlayedDeck } from '@/features/again/playedDeck'
 import { useCallback, useRef, useState } from 'react'
 import type { SeatCredential } from '@/net/api'
 import { describeLobbyError, LobbyError } from '@/net/lobbyErrors'
@@ -101,6 +102,7 @@ export function useDeckChoice({ api, game, seat, credential, current, run, stop 
         setPending(null)
         if (outcome.kind === 'busy') return
         if (outcome.kind === 'done') {
+          notePlayedDeck(game, pick)
           setChosen({ id: pick.id, deck: outcome.value, before: current })
           setResult(`Your deck is now ${deckWords(outcome.value)}.`)
           return

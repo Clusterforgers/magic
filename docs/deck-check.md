@@ -75,4 +75,4 @@ Only a deck with no main-deck or command-zone card the database knows is refused
 2. A deck with cards played by hand may be played, with a note to the table as a count ("Bo's deck: 3 cards played by hand"), never names, which would reveal the deck. A card's name, mark and clause appear once it is public.
 3. The sideboard counts toward the state.
 4. A precon is checked as `commander` when it has a commander, else `freeform`. Its state is the report of the moment, kept in an index ([server.md](server.md), Precons). Its warnings are the report's legality, or the engine's check in its format when that is clean. `playable` is false only for a precon with no card the database knows.
-5. A deck never refuses a card: a banned or off-identity card, a wrong size and a card without rules are warnings or cards played by hand. At a Normal table a deck's commanders join its library.
+5. A deck never refuses a card: a banned or off-identity card, a wrong size and a card without rules are warnings or cards played by hand. At a Normal table a deck's commanders join its library. Any card may stand in the command zone; the check says why it cannot lead.
