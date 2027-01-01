@@ -110,7 +110,21 @@ export function partsSentence(subject: string, parts: readonly TargetPart[], cho
     if (!ordered) return words
     return `${place === 0 ? 'First' : 'Then'}: ${words.slice(0, 1).toLowerCase()}${words.slice(1)}`
   })
-  return `${subject}: ${said.join(' ')}`
+  return `${subject}: ${(ordered ? null : oneSentence(said)) ?? said.join(' ')}`
+}
+
+/**
+ * Questions that say the same of each kind in one sentence: "Destroy target artifact, creature, enchantment and land.";
+ * "target" stands before each where a kind is more than a word. Null where they say more than that.
+ */
+export function oneSentence(said: readonly string[]): string | null {
+  const parts = said.map((words) => /^(\D* target )([^.,]+)\.$/u.exec(words))
+  const verb = parts[0]?.[1]
+  if (verb === undefined || parts.length < 2 || parts.some((part) => part?.[1] !== verb)) return null
+  const kinds = parts.map((part) => part?.[2] ?? '')
+  const plain = kinds.every((kind) => !kind.includes(' '))
+  const named = kinds.map((kind, place) => (plain || place === 0 ? kind : `target ${kind}`))
+  return `${verb}${named.slice(0, -1).join(', ')} and ${named.at(-1) ?? ''}.`
 }
 
 /** What a press on `target` does: the words of the part it fills, or that it is taken back. */
