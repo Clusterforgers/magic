@@ -162,6 +162,19 @@ fn kills(attacker: &Body, blocker: &Body) -> bool {
 /// The least share of its worth a creature that dies takes with it, whatever it leaves.
 const LOST_ANYWAY: f64 = 0.2;
 
+/// [`worth_in_fight`] for whoever asks it of every pair of creatures: worked out once for each.
+fn worths_in_fight(seen: &Seen<'_>, bodies: &[Body]) -> impl Fn(&Body) -> f64 {
+    let known: RefCell<HashMap<ObjectId, f64>> = RefCell::default();
+    move |body| {
+        let held = known.borrow().get(&body.id).copied();
+        held.unwrap_or_else(|| {
+            let worth = worth_in_fight(seen, body, bodies);
+            known.borrow_mut().insert(body.id, worth);
+            worth
+        })
+    }
+}
+
 /// What the creature `body` is worth when it may die in a fight: its body, and what it does beyond it.
 pub(super) fn worth_in_fight(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f64 {
     let beyond = if follows(Rule::Keepers) {
@@ -376,16 +389,7 @@ pub fn aims(
         .map(Body::power)
         .sum();
     let all: Vec<Body> = bodies.values().cloned().collect();
-    // Asked for every pair of creatures, worked out once for each.
-    let known: RefCell<HashMap<ObjectId, f64>> = RefCell::default();
-    let worth = |body: &Body| {
-        let held = known.borrow().get(&body.id).copied();
-        held.unwrap_or_else(|| {
-            let worth = worth_in_fight(seen, body, &all);
-            known.borrow_mut().insert(body.id, worth);
-            worth
-        })
-    };
+    let worth = &worths_in_fight(seen, &all);
     let mut found: Vec<Aimed> = Vec::new();
     let mut worths: Vec<f64> = Vec::new();
     let boss = super::spotlight::boss_seat(seen);

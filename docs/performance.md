@@ -261,7 +261,8 @@ Before, Hard at 18,000 permanents does not end a thought in 50 s.
   - A playout is asked its questions without words (`priority::as_playout`), and a person's question of replacement effects leaves out what each choice comes to where working that out takes too long (`replace_results::MOST_WORK`).
   - Of a crowd of equal triggers that resolve one by one a seat thinks over a part (`brain/together.rs`; [bots.md](bots.md), Loops).
   - Above 250,000 pairs of attackers and blockers the sure damage takes each blocker to stop the hardest hitter.
-- Bound: `tests/game/brain_throng.rs` lays 19,800 permanents, where a battlefield holds 20,000, and holds that each level ends its thoughts below the server's deadline, and that a thought without a clock gives the same answers twice.
+- What is left: `mixed` at 19,800 permanents takes 6 GB before a bot thinks, 9 GB in a debug build: the layers note each effect for each permanent it changes (`Held::applied`), and thousands there change all others.
+- Bound: `tests/game/brain_throng.rs` lays 19,800 permanents, where a battlefield holds 20,000 (5,000 for `mixed`), and holds that each level ends its thoughts below the server's deadline, and that a thought without a clock gives the same answers twice.
 
 ## Crowded boards
 

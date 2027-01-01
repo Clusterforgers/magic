@@ -109,6 +109,7 @@ Round 5
 - [ ] (bt1c) A payment compares Treasures, convoking creatures and life beside plain lands (`brain/purse.rs` leaves every payment that takes one to the game)
 - [ ] (bt1d) Normal says why it empties The Aetherspark for two cards at a table of four where the evaluation reads the +1 at 7.7 more, and takes the better one (`unplayed` with `WHY`; `judge_plays` in `brain/priority.rs`)
 - [ ] (bt1i) A thought of Normal at a table of a hundred permanents takes under a second of work: it takes up to 1.3 s, nearly half of it the search for the effect that applies next (`long_games pod normal*1:with=132 normal*1 0 400 2142171`, turn 60; `layers::Pass::next`, `static_footprint`)
+- [ ] (bt1j) A table of 19,800 permanents of which thousands change all others is laid in under 1 GB: it takes 6 GB, one note for each effect and permanent (`Held::applied`, `layers.rs`; `crowd_thought normal mixed 19800`)
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
 - [ ] (ai56) The abilities the unplayed bench never sees used fall below 187 of 889 cards (`examples/unplayed.rs`)

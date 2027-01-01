@@ -138,6 +138,20 @@ fn clw_allowed(state: &GameState, proposed: Vec<Event>) -> Vec<Event> {
     allowed
 }
 
+/// Whether a rule puts something in the place of `event` although no card does.
+fn changed_by_a_rule(state: &GameState, event: &Event) -> bool {
+    let item = Item::One(event.clone());
+    leaves_stack_exiled(state, &item)
+        || returns_by_buyback(state, &item)
+        || exiles_by_adventure(state, &item)
+        || exiles_by_rebound(state, &item)
+        || exiles_by_paradigm(state, &item)
+        || moves_by_a_rule(state, event)
+        || shield_counter::saved_by_shield_counter(state, event)
+        || r401_riders::r401_exiled_instead(state, event)
+        || r6603_transforms::r6603_turns_up_replacement(state, event)
+}
+
 /// `process` once the faces the entering permanents have up are known.
 fn replaced(
     state: &GameState,
@@ -171,18 +185,7 @@ fn replaced(
         && !proposed
             .iter()
             .any(|event| entering(state, event).is_some())
-        && !proposed.iter().any(|event| {
-            let item = Item::One(event.clone());
-            leaves_stack_exiled(state, &item)
-                || returns_by_buyback(state, &item)
-                || exiles_by_adventure(state, &item)
-                || exiles_by_rebound(state, &item)
-                || exiles_by_paradigm(state, &item)
-                || moves_by_a_rule(state, event)
-                || shield_counter::saved_by_shield_counter(state, event)
-                || r401_riders::r401_exiled_instead(state, event)
-                || r6603_transforms::r6603_turns_up_replacement(state, event)
-        })
+        && !proposed.iter().any(|event| changed_by_a_rule(state, event))
     {
         return unreplaced(state, proposed, journal);
     }

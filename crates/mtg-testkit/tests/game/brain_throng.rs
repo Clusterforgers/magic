@@ -28,13 +28,20 @@ const DEADLINE: Duration = Duration::from_secs(5);
 /// The permanents laid, just below the most a battlefield holds.
 const LAID: usize = 19_800;
 
+/// The permanents of the mixed crowd: thousands of them change all others, and the layers note each pair.
+const MIXED: usize = 5_000;
+
 /// The first `answers` answers at the `throng` of `brains`, each taken by the rules, and the longest thought.
 fn answered(
     throng: Throng,
     answers: usize,
     brains: impl Fn(PlayerId) -> Box<dyn SeatBrain>,
 ) -> (Vec<Answer>, Duration) {
-    let mut engine = Engine::new(throng.setup(LAID).unwrap()).unwrap();
+    let laid = match throng {
+        Throng::Mixed => MIXED,
+        _ => LAID,
+    };
+    let mut engine = Engine::new(throng.setup(laid).unwrap()).unwrap();
     let seats = engine.state().players().len();
     let mut brains: Vec<_> = (0..seats)
         .map(|n| brains(PlayerId::from_index(n)))
@@ -60,7 +67,7 @@ fn a_timed_thought_ends_within_its_deadline(
     #[values(Throng::Doubled, Throng::Mixed, Throng::Alike, Throng::Counted)] throng: Throng,
 ) {
     let (given, longest) = answered(throng, 4, |seat| brain(level, 11, seat, true));
-    assert!(!given.is_empty());
+    assert_ne!(given.len(), 0, "nothing was asked");
     assert!(longest < DEADLINE, "{level:?} thought {longest:?}");
 }
 
@@ -100,7 +107,7 @@ fn without_time_all_attack_where_it_surely_kills(
     };
     let attack = swarm(&Seen::new(engine.state(), pid(0)), options);
     assert_eq!(attack.is_some(), goes);
-    for attack in attack {
+    if let Some(attack) = attack {
         assert_eq!(attack.len(), sent);
         let at = AttackTarget::Player(pid(2));
         assert!(attack.iter().all(|(_, target)| *target == at));

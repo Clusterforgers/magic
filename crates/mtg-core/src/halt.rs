@@ -246,7 +246,7 @@ mod tests {
                         spend(step);
                         done += 1;
                     }
-                })
+                });
             });
             assert!(ended.is_none());
             (done, spent() - begun)

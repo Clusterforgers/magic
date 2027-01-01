@@ -15,6 +15,7 @@
 #[allow(dead_code)]
 #[path = "../config/mod.rs"]
 mod config;
+#[allow(dead_code)]
 #[path = "../precons/mod.rs"]
 mod precons;
 
@@ -55,7 +56,7 @@ struct Life {
 }
 
 fn hand(state: &GameState, seat: PlayerId) -> Vec<ObjectId> {
-    state.zone(Zone::Hand(seat)).iter().copied().collect()
+    state.zone(Zone::Hand(seat)).to_vec()
 }
 
 /// The lands of `cards`, and the mana values of the others.

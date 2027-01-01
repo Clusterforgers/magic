@@ -946,7 +946,7 @@ A game at a table of four that lasts longer than 150 s is slow in its answers, n
 
 The tables hold 50 to 100 permanents, many of them Auras, and a Pearl-Ear, Imperial Advisor. A static ability that gives spells no more than a way to pay does not copy the game for each card in hand ([performance.md](performance.md)); with the copy a single thought there takes up to 9.7 s. The layers try an effect against those alone that touch what it reads ([engine.md](engine.md), Continuous effects); tried against all, a thought takes up to 5.9 s. What is left is the work of trying each play at such a table: 55% of it passes over the layers, and nearly half of all the search for which effect applies next (`Pass::next`).
 
-A pod of precons (`deck_lives 'normal*1' 1 2400499 1`) has a player whose creature tokens copy themselves with every land: 33, 65, 129 and 257 triggers that resolve one by one. A bot across the table that passes on each after a thought of 0.6 s needs minutes for one land; with one thought for ten or more of them (`brain/together.rs`) it is asked as often and thinks a sixth as often.
+A pod of precons (`deck_lives 'normal*1' 1 2400499 1`) has a player whose creature tokens copy themselves with every land: 33, 65, 129 and 257 triggers that resolve one by one. A bot across the table that passes on each after a thought of 0.6 s needs minutes for one land, and the game has no end in 24 minutes. With one thought for ten or more of them (`brain/together.rs`) the game ends after 6,105 answers and 273 s, with 2,086 permanents on the table. 136 other pods from 2400000 on are the same turn for turn.
 
 ### Loops at a crowded table
 
