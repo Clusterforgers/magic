@@ -1518,8 +1518,20 @@ const FLOWS = [
     account: {},
     table: WATCHED,
     lead: { until: { kind: 'Priority' } },
-    steps: ['tab Log'],
-    touch: ['button Commands, log, chat and stack*', 'tab Log'],
+    ways: [
+      {
+        name: 'the area named for a seat',
+        until: 'e5eb72b6d5',
+        steps: ['tab Log'],
+        touch: ['button Commands, log, chat and stack*', 'tab Log'],
+      },
+      {
+        name: 'the area named for a watcher',
+        since: 'e5eb72b6d5',
+        steps: ['tab Log'],
+        touch: ['button Log, chat and stack*', 'tab Log'],
+      },
+    ],
     fewest: { clicks: 1, questions: 1 },
     done: async ({ page }) => (await page.getByRole('log').filter({ visible: true }).count()) > 0,
   },
