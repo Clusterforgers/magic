@@ -8,6 +8,11 @@ fn written(json: &str, clause: &str) -> bool {
         .any(|wording| same_text(wording, clause))
 }
 
+/// Whether the checker takes the clause for the rules: as a wording of its own or walked through word by word.
+fn accepted(json: &str, clause: &str) -> bool {
+    written(json, clause) || crate::compile::read::clx_toward::clx_says(&ability(json), clause)
+}
+
 /// "Draw two cards, then sacrifice a permanent."
 const PERILOUS_RESEARCH: &str =
     r#"{"Spell":{"effects":[{"Draw":{"count":2}},{"Sacrifice":{"filter":[]}}]}}"#;
@@ -65,7 +70,7 @@ fn the_steps_after_a_payment_or_a_destruction_are_worded_as_the_cards_do(
     #[case] json: &str,
     #[case] clause: &str,
 ) {
-    assert!(written(json, clause), "{clause}");
+    assert!(accepted(json, clause), "{clause}");
 }
 
 #[rstest]
@@ -93,7 +98,7 @@ fn another_cost_token_object_or_characteristic_does_not_read(
     #[case] json: &str,
     #[case] clause: &str,
 ) {
-    assert!(!written(json, clause), "{clause}");
+    assert!(!accepted(json, clause), "{clause}");
 }
 
 /// "At the beginning of your upkeep, put a +1/+1 counter on each creature you control if you control a creature with power 5 or greater. Then you gain 10 life if ... 10 or greater. Then you win the game if ... 20 or greater."

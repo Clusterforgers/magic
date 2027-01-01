@@ -10863,8 +10863,8 @@ mod tests {
     #[case::an_aura_that_enchants_a_card_in_a_graveyard(r#"{"Keyword":{"Enchant":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#, &["Keyword.Enchant", "Keyword.Enchant.Graveyard"])]
     #[case::an_aura_that_enchants_a_card_in_exile(r#"{"Keyword":{"Enchant":[{"Type":"Creature"},{"In":"Exile"}]}}"#, &["Keyword.Enchant", "Keyword.Enchant.Elsewhere"])]
     #[case::life_for_two_named_players(r#"{"Spell":{"targets":[{"what":"Player"}],"effects":[{"GainLife":{"who":{"Union":["You",{"Target":0}]},"amount":2}}]}}"#, &["Ability.Spell", "Effect.GainLife"])]
-    #[case::mana_of_the_colored_symbols(r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"AddMana":{"mana":{"ClpColoredCostOf":{"Target":0}}}}]}}"#, &["Ability.Spell", "Effect.AddMana"])]
-    #[case::mana_of_the_milled_card(r#"{"Activated":{"cost":[{"Mill":1}],"effects":[{"AddMana":{"mana":{"ClpColoredCostOf":"Paid"}}}]}}"#, &["Ability.Activated", "Cost.Mill", "Effect.AddMana"])]
+    #[case::mana_of_the_colored_symbols(r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"AddMana":{"mana":{"ClpColoredCostOf":{"Target":0}}}}]}}"#, &["Ability.Spell", "Effect.AddMana", "Effect.AddMana.ClpColoredCostOf"])]
+    #[case::mana_of_the_milled_card(r#"{"Activated":{"cost":[{"Mill":1}],"effects":[{"AddMana":{"mana":{"ClpColoredCostOf":"Paid"}}}]}}"#, &["Ability.Activated", "Cost.Mill", "Effect.AddMana", "Effect.AddMana.ClpColoredCostOf"])]
     #[case::a_treasure_like_mana_ability(r#"{"Activated":{"cost":["Tap","SacrificeSelf"],"effects":[{"AddMana":{"mana":{"AnyColor":1}}}]}}"#, &["Ability.Activated", "Cost.SacrificeSelf", "Cost.Tap", "Effect.AddMana"])]
     #[case::sol_ring(r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Colorless","Colorless"]}}}]}}"#, &["Ability.Activated", "Ability.ManaAbility.Complex", "Cost.Tap", "Effect.AddMana"])]
     #[case::mana_for_creature_spells_only(r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"AnyColor":1},"only":[{"Spell":{"types":["Creature"]}}]}}]}}"#, &["Ability.Activated", "Cost.Tap", "Effect.AddMana", "Effect.AddMana.Restricted"])]
@@ -11136,6 +11136,9 @@ mod tests {
             }
             if pattern {
                 expected.insert("Trigger.ZoneChange".to_owned());
+            }
+            if name.starts_with("Cant.") {
+                expected.insert("Rule.Cant".to_owned());
             }
             assert_eq!(used_primitives(&ability), expected, "{json}");
         }

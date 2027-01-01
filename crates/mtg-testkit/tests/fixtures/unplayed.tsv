@@ -3528,7 +3528,7 @@ Spider-Man, Brooklyn Visionary	cast
 Sarkhan, Dragon Ascendant	cast		
 Twilight Drover	cast		
 Imposing Grandeur	cast		
-Svella, Ice Shaper	cast	CastFromZone, Choose, LookAtTop, Move; CreateToken	
+Svella, Ice Shaper	cast	CastFromZone, LookAtTop, Move; CreateToken	
 Aggressive Biomancy	cast		
 Great Intelligence's Plan	cast		
 Aragorn, Hornburg Hero	cast		

@@ -75,7 +75,7 @@ fn r306c_a_changed_whole_is_not_written_as_the_card() {
     };
     let json = |n: u32| {
         format!(
-            r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":[{{"Type":"Land"}},{{"ControlledBy":"You"}}],"to":"Battlefield"}}}},"effects":[{{"PutCounters":{{"on":"This","counter":{{"Other":"quest"}}}}}},{{"If":{{"condition":{c},"then":[{{"Reflexive":{{"targets":[{{"what":{{"Object":[{{"Type":"Creature"}},{{"ControlledBy":"You"}}]}}}}],"effects":[{{"If":{{"condition":{c},"then":[{{"PutCounters":{{"on":{{"Target":0}},"counter":"+1/+1"}}}},{{"Continuous":{{"affected":{{"Target":0}},"mods":[{{"AddKeyword":"Trample"}}],"duration":"UntilEndOfTurn"}}}}]}}}}]}}}}]}}}}]}}}}"#,
+            r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":[{{"Type":"Land"}},{{"ControlledBy":"You"}}],"to":"Battlefield"}}}},"effects":[{{"PutCounters":{{"on":"This","counter":{{"Other":"quest"}}}}}},{{"Reflexive":{{"targets":[{{"what":{{"Object":[{{"Type":"Creature"}},{{"ControlledBy":"You"}}]}}}}],"effects":[{{"PutCounters":{{"on":{{"Target":0}},"counter":"+1/+1"}}}},{{"Continuous":{{"affected":{{"Target":0}},"mods":[{{"AddKeyword":"Trample"}}],"duration":"UntilEndOfTurn"}}}}],"if":{c}}}}}]}}}}"#,
             c = cond(n)
         )
     };

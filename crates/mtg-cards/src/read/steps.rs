@@ -841,8 +841,12 @@ mod tests {
         r#"{"Spell":{"effects":[{"RepeatEach":{"over":"EachPlayer","as":"p","effects":[{"CastFromZone":{"who":{"Bound":"p"},"what":"This","free":true}}]}}]}}"#,
         "for each player (one after another: each finishes before the next begins):"
     )]
-    #[case::things_have_no_turn(
+    #[case::one_deed_for_each_thing(
         r#"{"Spell":{"effects":[{"RepeatEach":{"over":{"Each":[{"Type":"Creature"}]},"as":"c","effects":[{"DealDamage":{"to":{"Bound":"c"},"amount":1}}]}}]}}"#,
+        "for each creature (all choose first, then all of it happens at once):"
+    )]
+    #[case::things_have_no_turn(
+        r#"{"Spell":{"effects":[{"RepeatEach":{"over":{"Each":[{"Type":"Creature"}]},"as":"c","effects":[{"DealDamage":{"to":{"Bound":"c"},"amount":1}},{"Draw":{}}]}}]}}"#,
         "for each creature:"
     )]
     fn a_sheet_says_what_happens_at_the_same_time(#[case] json: &str, #[case] first: &str) {
