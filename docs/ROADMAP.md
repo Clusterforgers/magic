@@ -63,7 +63,7 @@ Round 4
 
 Round 5
 
-- The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h, bc1i, bc1j; about 15 h
+- The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h, bc1i, lp1, bc1j; about 17 h
 - Graveyard, commander damage and evasion (`brain/eval.rs`): ai64a, ai62d; about 5 h
 - Attacks (`brain/clash.rs`): ai62a, ai62b; about 5 h
 - Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1e, bc1f, bc1g; about 17 h
@@ -112,6 +112,7 @@ Round 5
 - [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts do, 77% against 71% (`examples/foresight.rs` from a3740f0c7, `brain/eval.rs`)
 - [ ] (bc1h) The model of who wins judges the end of a simulation at no loss in duels: it also learns from pairs of positions, one table before and after a play, each played out, so that it tells what a play changes and not only what goes with winning (`Knobs::winner` 2, off now: 46.2 ± 2.8% won; `examples/who_wins`)
 - [ ] (bc1i) Hard and Very Hard aim by the model of who wins (`Knobs::winner_aim` 2) when 200 deals of `combo_pilot` and of pods meet the bar Normal met
+- [ ] (lp1) A loop that nobody can end and that wins for nobody ends the game in a draw also where its triggers choose targets (Exquisite Blood with a drain against a player who can't lose, as with Herald of Eternal Dawn), and a bot aims it at another player first (`loops/equal.rs`, `loop_answer.rs`; `combo_pilot` seeds 2081060 and 2081112 never end)
 - [ ] (bc1j) A bot game of a seed is the same whatever its thread played before (`who_wins` seed 2030016 differs after others), and no bot declares an attack that leaves out a creature a rule requires (seed 2036083 after others)
 - [ ] (ai64a) The evaluation counts cards playable from a graveyard, 0 now (`examples/eval_blind.rs`, `brain/eval.rs`)
 - [ ] (ai62d) The evaluation reads commander damage dealt and taken (`Rule::Danger` of a3740f0c7, unmeasured) and evasion beyond flying and menace in `eval::pressure`

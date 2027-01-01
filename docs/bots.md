@@ -616,9 +616,11 @@ What it does to play:
 | Use | Level | Games | Result | Deals | Mean answer |
 | --- | --- | --- | --- | --- | --- |
 | Aim (`winner_aim` 1) | Normal, from 2047000 | against the pilot, which wins 42.2% instead of 62.9% | 20.7 ± 7.0 points fewer | 232 | +1.8% |
+| | Normal, from 2080000, the number of deals fixed before | against the pilot, which wins 54.0% instead of 61.0% | 7.0 ± 6.0 points fewer | 200 | +3.1% |
 | | Normal, from 2043000 | pods | 52.3 ± 3.7% won, 50.3 ± 2.2% outlasted | 247 | |
 | | Normal, from 2046000 | duels | 50% won, no deal changed: there is one to aim at | 187 | |
 | Aim (`winner_aim` 2) | Hard (`hard*0.1`), from 2049000 | against the pilot, which wins 31.0% instead of 52.4% | 21.4 ± 18.3 points fewer | 42 | |
+| | Hard (`hard*0.1`), from 2081000, the number of deals fixed before | against the pilot, which wins 53.0% instead of 59.6% | 6.6 ± 6.9 points fewer | 198 | |
 | Simulations (`winner` 2) | Normal, from 2040000 | duels | 46.2 ± 2.8% won | 250 | +6% |
 | | Normal, from 2042000 | pods | 52.3 ± 12.0% won, 52.8 ± 7.7% outlasted | 22 | |
 | The same, half its share and half the evaluation's | Normal, from 2045000 | duels | 47.7 ± 2.9% won | 174 | |
