@@ -568,6 +568,26 @@ pub(super) fn cost(ctx: &Ctx, item: &CostItem) -> Option<String> {
             }
             text
         }
+        CostItem::Craft {
+            filter,
+            count,
+            least,
+            alike,
+        } => {
+            let mut text = format!(
+                "exile {} from the battlefield or your graveyard",
+                cards(count, filter)
+            );
+            if let Some(least) = least {
+                let _ = write!(text, ", X is at least {least}");
+            }
+            match alike {
+                Some(crate::cost::Alike::R702ShareCardType) => text += ", which share a card type",
+                Some(_) => return None,
+                None => {}
+            }
+            text
+        }
         CostItem::XAtLeast(1) => "X can't be 0".to_owned(),
         CostItem::XAtLeast(least) => format!("X is at least {least}"),
         CostItem::XIs(count) => format!("X is {}", phrase::amount(ctx, count)),
@@ -960,8 +980,18 @@ pub(super) fn quality(ctx: &Ctx, pred: &Pred) -> Option<String> {
             [Pred::This] => "that this permanent is attached to".to_owned(),
             [Pred::Is(of)] => format!("that {} is attached to", phrase::who(ctx, of)),
             [] => "with a permanent attached".to_owned(),
-            _ => return None,
+            _ => format!("with {} attached", phrase::a_selector(ctx, what)),
         },
+        Pred::SameCard(of) => format!("that is the same card as {}", phrase::who(ctx, of)),
+        Pred::SharesTypeOf { with, types } => format!(
+            "that is, like {}, {}",
+            phrase::who(ctx, with),
+            types
+                .iter()
+                .map(|one| generic::words(&format!("{one:?}")))
+                .collect::<Vec<_>>()
+                .join(" or ")
+        ),
         Pred::FromSource(what) => {
             format!("whose source is {}", phrase::a_selector(ctx, what))
         }

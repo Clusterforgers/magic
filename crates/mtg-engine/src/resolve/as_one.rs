@@ -28,6 +28,7 @@ use crate::choose::{
 };
 use crate::decision::{Answer, Decision, DecisionKind};
 use crate::error::{EngineError, IllegalAnswer};
+use crate::events::Event;
 use crate::object::ObjectRef;
 use crate::state::GameState;
 use crate::zones::Zone;
@@ -624,8 +625,12 @@ impl crate::engine::Engine {
         }
         let mut ahead = self.clone();
         let events = ahead.apply(Answer::YesNo(YesNoChoice(true))).ok()?;
-        let quiet =
-            (events.iter()).all(|event| matches!(event, crate::events::Event::ChoiceMade { .. }));
+        let quiet = events.iter().all(|event| match event {
+            Event::ChoiceMade { .. } | Event::OptionTaken { .. } => true,
+            // The step that asked is done; it moved nothing.
+            Event::StepDone { snapshots, .. } => snapshots.is_empty(),
+            _ => false,
+        });
         let next = ahead.decision_owned().filter(|_| quiet)?;
         let DecisionKind::ChooseCards(options) = &next.kind else {
             return None;
@@ -646,10 +651,7 @@ impl crate::engine::Engine {
 
     /// Takes one answer to several questions: each is given in its turn. When the next question is not the one expected
     /// (a replacement effect asks something, a card is gone), the answers left are dropped and the question stands.
-    pub(crate) fn apply_as_one(
-        &mut self,
-        answers: Vec<Answer>,
-    ) -> Result<Vec<crate::events::Event>, EngineError> {
+    pub(crate) fn apply_as_one(&mut self, answers: Vec<Answer>) -> Result<Vec<Event>, EngineError> {
         let asked = self
             .decision_owned()
             .cloned()
