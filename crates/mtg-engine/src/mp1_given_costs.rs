@@ -90,10 +90,12 @@ pub(crate) fn paid_for(card: &CardDefinition, paid: &[usize], keyword: PaidKeywo
         .count()
 }
 
-/// The abilities the given costs `paid` names leave the permanent the spell became: the token of offspring, whose keyword
-/// the giver gave to the spell and not to the permanent.
-pub(crate) fn riders(paid: &[usize]) -> Vec<Ability> {
-    if paid.contains(&number(PaidKeyword::Offspring)) {
+/// The abilities the given costs `paid` names leave the permanent of `card` the spell became: the token of offspring, whose
+/// keyword the giver gave to the spell and not to the permanent. A card that prints offspring has the trigger already, and
+/// that one counts every payment ([`paid_for`]).
+pub(crate) fn riders(card: &CardDefinition, paid: &[usize]) -> Vec<Ability> {
+    let offspring = PaidKeyword::Offspring;
+    if paid.contains(&number(offspring)) && !printed_names(card).contains(&name(offspring)) {
         let offspring = Keyword::Offspring(Cost::default());
         crate::keywords::rules(&offspring).adds_abilities(&offspring)
     } else {
@@ -132,13 +134,24 @@ mod tests {
     }
 
     #[rstest]
-    #[case::offspring(PaidKeyword::Offspring, 1)]
-    #[case::casualty(PaidKeyword::Casualty, 0)]
-    #[case::replicate(PaidKeyword::Replicate, 0)]
+    #[case::offspring(PaidKeyword::Offspring, None, 1)]
+    #[case::beside_a_kicker(PaidKeyword::Offspring, Some(Keyword::Kicker(Cost::default())), 1)]
+    #[case::beside_printed_offspring(
+        PaidKeyword::Offspring,
+        Some(Keyword::Offspring(Cost::default())),
+        0
+    )]
+    #[case::casualty(PaidKeyword::Casualty, None, 0)]
+    #[case::replicate(PaidKeyword::Replicate, None, 0)]
     fn the_permanent_keeps_the_ability_of_given_offspring(
         #[case] keyword: PaidKeyword,
+        #[case] printed: Option<Keyword>,
         #[case] abilities: usize,
     ) {
-        assert_eq!(riders(&[number(keyword)]).len(), abilities);
+        let mut spell = creature("Spell", 1, 1).as_ref().clone();
+        if let Some(printed) = printed {
+            spell = spell.with_rules(Ability::Keyword(printed));
+        }
+        assert_eq!(riders(&spell, &[number(keyword)]).len(), abilities);
     }
 }

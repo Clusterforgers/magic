@@ -1,0 +1,41 @@
+{
+  "oracle_id": "23ea480c-99e3-4cbf-8d24-9ea92230f57b",
+  "name": "Wojek Apothecary",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Wojek Apothecary",
+      "oracle_fingerprint": "882d117069208eb881aa2a6f6487a771",
+      "abilities": [
+        {
+          "Activated": {
+            "cost": ["Tap"],
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
+            "effects": [
+              {
+                "RepeatEach": {
+                  "over": {
+                    "Each": [
+                      { "AnyOf": [{ "Is": { "Target": 0 } }, { "SharesColor": { "Target": 0 } }] },
+                      { "Type": "Creature" }
+                    ]
+                  },
+                  "as": "one",
+                  "effects": [
+                    {
+                      "Shield": {
+                        "when": { "Damage": { "to": { "Bound": "one" } } },
+                        "by": { "PreventUpTo": 1 },
+                        "duration": "UntilEndOfTurn"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

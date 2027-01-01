@@ -575,10 +575,12 @@ fn of_condition(condition: &Condition) -> Reads {
         Condition::Level { of, .. } => of_subject(of),
         Condition::YourTurn | Condition::Step(_) | Condition::ExtraTurn => Reads::TURN,
         Condition::R115MostCommonColor(counted) => of_counted(counted),
-        // How the source was cast is known before it arrives and stays.
-        Condition::IsDay | Condition::IsNight | Condition::CastWith(_) | Condition::Kicked => {
-            Reads::NONE
-        }
+        // How the source was cast and what was chosen as it entered is known before it arrives and stays.
+        Condition::IsDay
+        | Condition::IsNight
+        | Condition::CastWith(_)
+        | Condition::Kicked
+        | Condition::EnteredAs(_) => Reads::NONE,
         _ => Reads::ALL,
     }
 }
@@ -750,7 +752,7 @@ fn of_pred(pred: &Pred) -> Reads {
         Pred::HasAttached(attached) => of_selector(attached).or(Reads::BOARD),
         Pred::AnyOf(any) => all(any.iter().map(of_pred)),
         Pred::Tapped | Pred::Untapped => Reads::TAPPED,
-        Pred::Attacking | Pred::Blocking | Pred::Unblocked => Reads::COMBAT,
+        Pred::Attacking | Pred::AttackingAlone | Pred::Blocking | Pred::Unblocked => Reads::COMBAT,
         Pred::AttackingPlayer(who) => Reads::COMBAT.or(of_ref(who)),
         Pred::Blocks(other) | Pred::BlockedBy(other) => Reads::COMBAT.or(of_subject(other)),
         Pred::In(ZoneKind::Graveyard) => Reads::GRAVES,

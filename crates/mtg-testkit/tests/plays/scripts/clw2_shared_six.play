@@ -1,0 +1,426 @@
+# Goal: cards proven by shared rows about what an enchanted permanent is, what two players trade and what a player chooses, each by its rulings.
+
+=== Overgrown Pest: a land is taken from the five, the rest go below
+players 2
+bf 0 Forest*3
+hand 0 Overgrown Pest
+lib 0 Grizzly Bears; Island; Hill Giant; Storm Crow; Mind Stone; Swamp
+do
+cast Overgrown Pest
+settle
+cards Island
+settle
+zone hand 0 Island
+size lib 0 5
+=== Overgrown Pest: a double-faced creature card may be taken, a creature card with one face may not
+players 2
+bf 0 Forest*3
+hand 0 Overgrown Pest
+lib 0 Grizzly Bears; Delver of Secrets // Insectile Aberration; Hill Giant; Storm Crow; Mind Stone; Swamp
+do
+cast Overgrown Pest
+settle
+refuse cards Grizzly Bears
+cards Delver of Secrets
+settle
+zone hand 0 Delver of Secrets
+size lib 0 5
+=== Overgrown Pest: nothing is taken and all five go below
+players 2
+bf 0 Forest*3
+hand 0 Overgrown Pest
+lib 0 Grizzly Bears; Island; Hill Giant; Storm Crow; Mind Stone; Swamp
+do
+cast Overgrown Pest
+settle
+cards -
+settle
+size hand 0 0
+size lib 0 6
+=== Hint of Insanity: two of a name go, a pair of lands and a single card stay
+players 2
+bf 0 Swamp*3
+hand 0 Hint of Insanity
+hand 1 Hill Giant*2; Forest*2; Grizzly Bears
+do
+cast Hint of Insanity > p1
+settle
+zone gy 1 Hill Giant*2
+zone hand 1 Forest*2; Grizzly Bears
+=== Hint of Insanity: three of a name all go, and a namesake on the battlefield or in a graveyard does not count
+players 2
+bf 0 Swamp*3; Storm Crow
+bf 1 Grizzly Bears
+gy 1 Storm Crow
+hand 0 Hint of Insanity
+hand 1 Hill Giant*3; Grizzly Bears; Storm Crow
+do
+cast Hint of Insanity > p1
+settle
+size hand 1 2
+zone hand 1 Grizzly Bears; Storm Crow
+=== Unnatural Hunger: no other creature, the damage is the creature's power
+players 2
+at 2 1 Untap
+bf 0 Unnatural Hunger !a1.0
+bf 1 Hill Giant; Forest
+lib 1 Forest*3
+do
+until 2.Upkeep
+resolve
+n
+settle
+life 1 17
+life 0 20
+=== Unnatural Hunger: another creature is given up instead, and the enchanted one is no answer
+players 2
+at 2 1 Untap
+bf 0 Unnatural Hunger !a1.0; Storm Crow
+bf 1 Hill Giant; Grizzly Bears
+lib 1 Forest*3
+do
+until 2.Upkeep
+resolve
+y
+settle
+life 1 20
+zone gy 1 Grizzly Bears
+count 1 Hill Giant 1
+count 0 Storm Crow 1
+=== Swift Reconfiguration: the creature is a Vehicle artifact and no creature, and crew 5 makes it one
+players 2
+bf 0 Plains; Serra Angel; Craw Wurm
+hand 0 Swift Reconfiguration
+do
+cast Swift Reconfiguration > Serra Angel
+settle
+is Serra Angel Artifact
+is Serra Angel Vehicle
+is Serra Angel Flying
+isnt Serra Angel Creature
+isnt Serra Angel Angel
+act Serra Angel
+settle
+is Serra Angel Artifact
+is Serra Angel Creature
+is Serra Angel Vehicle
+pt Serra Angel 4/4
+tapped Craw Wurm
+=== Swift Reconfiguration: an attacker of another player stops to attack
+players 2
+at 2 1 Main1
+bf 0 Plains
+bf 1 Hill Giant
+hand 0 Swift Reconfiguration
+do
+until 2.Att
+attack Hill Giant>0
+pass
+cast Swift Reconfiguration > Hill Giant
+settle
+until 2.Main2
+life 0 20
+isnt Hill Giant Creature
+=== Lavabrink Venturer: odd is chosen, a spell of an odd mana value can not aim at it, an even one can
+players 2
+bf 0 Plains*3
+bf 1 Mountain*3; Swamp*3
+hand 0 Lavabrink Venturer
+hand 1 Lightning Bolt; Terminate
+do
+cast Lavabrink Venturer
+settle
+opt odd
+settle
+pass
+cast Lightning Bolt
+refuse target Lavabrink Venturer
+target p0
+settle
+life 0 17
+count 0 Lavabrink Venturer 1
+=== Lavabrink Venturer: even is chosen, an attacker of mana value 2 deals it no damage
+players 2
+at 1 0 Main1
+bf 0 Plains*3
+bf 1 Grizzly Bears
+hand 0 Lavabrink Venturer
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Lavabrink Venturer
+settle
+opt even
+settle
+until 2.Att
+attack Grizzly Bears>0
+pass
+pass
+block Lavabrink Venturer>Grizzly Bears
+until 2.Main2
+count 0 Lavabrink Venturer 1
+damaged Lavabrink Venturer 0
+zone gy 1 Grizzly Bears
+=== Twist Allegiance: both sides change, untapped and with haste, and go back at end of turn
+players 2
+bf 0 Mountain*7; Grizzly Bears !t
+bf 1 Hill Giant !t !s; Serra Angel
+hand 0 Twist Allegiance
+do
+cast Twist Allegiance > p1
+settle
+count 0 Hill Giant 1
+count 0 Serra Angel 1
+count 1 Grizzly Bears 1
+untapped Hill Giant
+untapped Grizzly Bears
+is Hill Giant Haste
+is Grizzly Bears Haste
+is Serra Angel Haste
+until 2.Upkeep
+count 1 Hill Giant 1
+count 0 Grizzly Bears 1
+isnt Hill Giant Haste
+=== Twist Allegiance: with no creature of one's own those of the opponent still come, a third player's stay
+players 3
+bf 0 Mountain*7
+bf 1 Hill Giant
+bf 2 Serra Angel !t
+hand 0 Twist Allegiance
+do
+cast Twist Allegiance > p1
+settle
+count 0 Hill Giant 1
+count 2 Serra Angel 1
+tapped Serra Angel
+isnt Serra Angel Haste
+=== Reins of Power: creatures of both untap and change sides, a third player's do not
+players 3
+bf 0 Island*4; Grizzly Bears !t
+bf 1 Hill Giant !t
+bf 2 Serra Angel !t
+hand 0 Reins of Power
+do
+cast Reins of Power > p1
+settle
+count 0 Hill Giant 1
+count 1 Grizzly Bears 1
+untapped Hill Giant
+untapped Grizzly Bears
+tapped Serra Angel
+is Hill Giant Haste
+is Grizzly Bears Haste
+isnt Serra Angel Haste
+count 2 Serra Angel 1
+=== Reins of Power: with no creature of the target one's own are given all the same
+players 2
+bf 0 Island*4; Grizzly Bears !t
+hand 0 Reins of Power
+do
+cast Reins of Power > p1
+settle
+count 1 Grizzly Bears 1
+untapped Grizzly Bears
+until 2.Upkeep
+count 0 Grizzly Bears 1
+=== Mutable Explorer: a tapped Mutavault comes, which makes mana and a creature of each type later
+players 2
+bf 0 Forest*3
+know Mutavault
+hand 0 Mutable Explorer
+lib 0 Forest*3
+lib 1 Forest*3
+do
+cast Mutable Explorer
+settle
+tapped Mutavault
+is Mutavault Land
+isnt Mutavault Creature
+until 3.Main1
+untapped Mutavault
+act Mutavault
+settle
+settle
+is Mutavault Creature
+is Mutavault Land
+is Mutavault Goblin
+is Mutavault Elf
+pt Mutavault 2/2
+until 4.Upkeep
+isnt Mutavault Creature
+=== Mutable Explorer: a copy of it makes a Mutavault of its own player
+players 2
+bf 0 Island*4
+know Mutavault
+bf 1 Mutable Explorer
+hand 0 Clone
+do
+cast Clone
+settle
+cards Mutable Explorer
+settle
+count 0 Mutavault 1
+count 1 Mutavault 0
+tapped Mutavault
+=== Oath of Lieges: the player behind in lands fetches one
+players 2
+at 2 1 Untap
+bf 0 Oath of Lieges; Forest*3
+bf 1 Island
+lib 1 Hill Giant; Plains; Forest
+do
+until 2.Upkeep
+target p0
+resolve
+y
+settle
+cards Plains
+settle
+count 1 Plains 1
+size lib 1 2
+count 0 Plains 0
+=== Oath of Lieges: nobody has more lands, so it has no target
+players 2
+at 2 1 Untap
+bf 0 Oath of Lieges; Forest
+bf 1 Island
+lib 1 Hill Giant; Plains; Forest
+do
+until 2.Draw
+settle
+count 1 Plains 0
+size lib 1 2
+=== Oath of Lieges: declined, nothing is fetched
+players 2
+at 2 1 Untap
+bf 0 Oath of Lieges; Forest*3
+bf 1 Island
+lib 1 Hill Giant; Plains; Forest
+do
+until 2.Upkeep
+target p0
+resolve
+n
+settle
+count 1 Plains 0
+size lib 1 3
+zone lib 1 Hill Giant; Plains; Forest
+=== Oath of Lieges: on its controller's own upkeep that player is the one who may search
+players 2
+at 2 1 End
+bf 0 Oath of Lieges; Forest
+bf 1 Island*2
+lib 0 Plains; Forest*2
+lib 1 Plains*3
+do
+until 3.Upkeep
+target p1
+resolve
+y
+settle
+cards Plains
+settle
+count 0 Plains 1
+count 1 Plains 0
+=== Unnatural Hunger: the creature dies in answer, its last power is still dealt
+players 2
+at 2 1 Untap
+bf 0 Unnatural Hunger !a1.0; Mountain
+bf 1 Hill Giant; Forest
+hand 0 Lightning Bolt
+lib 1 Forest*3
+do
+until 2.Upkeep
+pass
+cast Lightning Bolt > Hill Giant
+resolve
+zone gy 1 Hill Giant
+resolve
+n
+settle
+life 1 17
+=== Unnatural Hunger: the enchanted creature is stolen, the thief is the one it feeds on
+players 2
+at 1 0 Main1
+bf 0 Mind Control !a1.0; Unnatural Hunger !a1.0
+bf 1 Hill Giant
+lib 0 Forest*3
+lib 1 Forest*3
+do
+until 2.Main1
+life 1 20
+until 3.Upkeep
+resolve
+n
+settle
+life 0 17
+life 1 20
+=== Lavabrink Venturer: what becomes a copy of it made no choice and has no protection
+players 2
+bf 0 Plains*7; Mountain
+bf 1 Hill Giant
+hand 0 Lavabrink Venturer; Mirrorweave; Lightning Bolt
+do
+cast Lavabrink Venturer
+settle
+opt odd
+settle
+cast Mirrorweave > Lavabrink Venturer
+settle
+cast Lightning Bolt
+refuse target Lavabrink Venturer@0
+target Lavabrink Venturer@1
+settle
+zone gy 1 Hill Giant
+=== Swift Reconfiguration: a creature that is an Equipment too loses that, and keeps its abilities
+players 2
+bf 0 Plains; Grizzly Bears; Lion Sash
+hand 0 Swift Reconfiguration
+do
+cast Swift Reconfiguration > Lion Sash
+settle
+is Lion Sash Vehicle
+isnt Lion Sash Equipment
+isnt Lion Sash Creature
+=== Breath of Fury: the creature is given up, the Aura goes on and there is a second combat
+players 2
+at 1 0 Main1
+bf 0 Hill Giant; Breath of Fury !a0.0; Grizzly Bears !t
+do
+until 1.Att
+attack Hill Giant>1
+until 1.Dmg
+settle
+zone gy 0 Hill Giant
+attached Breath of Fury to Grizzly Bears
+untapped Grizzly Bears
+until 1.Att
+attack Grizzly Bears>1
+until 1.Main2
+life 1 15
+=== Breath of Fury: with no other creature there is no second combat and the Aura is gone
+players 2
+at 1 0 Main1
+bf 0 Hill Giant; Breath of Fury !a0.0; Forest !t
+do
+until 1.Att
+attack Hill Giant>1
+until 1.Main2
+life 1 17
+zone gy 0 Hill Giant; Breath of Fury
+=== Breath of Fury: an enchanted creature that can not be sacrificed stays, so there is no second combat
+players 2
+at 1 0 Main1
+bf 0 Hill Giant; Breath of Fury !a0.0; Assault Suit !a0.0; Grizzly Bears !t
+do
+until 1.Att
+attack Hill Giant>1
+until 1.Dmg
+settle
+cards Grizzly Bears
+settle
+attached Breath of Fury to Grizzly Bears
+until 1.Main2
+life 1 15
+count 0 Hill Giant 1
+tapped Grizzly Bears

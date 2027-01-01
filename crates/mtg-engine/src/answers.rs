@@ -40,6 +40,8 @@ pub(crate) enum Outcome {
     BeginForetell(ObjectId),
     /// Start plotting this card from the hand: the payment of its plot cost is decided next.
     BeginPlot(ObjectId),
+    /// Start playing this land as this face: which of several permissions it uses up is decided next.
+    BeginLand(ObjectId, Option<u8>),
     /// Start bringing the companion, which will be this object, into the hand: the payment of {3} is decided next.
     BeginCompanion(ObjectId),
     /// Start turning this face-down permanent face up: the payment of its cost is decided next.

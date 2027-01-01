@@ -4975,7 +4975,7 @@ fn counted_permission(
         .copied()
 }
 
-/// What the permissions are called that the cast of `card` by `player` from `from` may use up, in the order
+/// What the permissions are called that the cast or land play of `card` by `player` from `from` may use up, in the order
 /// `counted_permission` numbers them: the card that gives each, with the card type it is for where it gives several.
 pub(crate) fn clw_permissions(
     state: &GameState,
@@ -5000,7 +5000,11 @@ pub(crate) fn clw_permissions(
             if kinds.is_empty() {
                 name
             } else {
-                format!("{name}, as the {} spell", kinds.join(" "))
+                let ending = match kind {
+                    PlayedAs::Land(_) => "",
+                    _ => " spell",
+                };
+                format!("{name}, as the {}{ending}", kinds.join(" "))
             }
         })
         .collect()
@@ -5179,15 +5183,22 @@ pub(crate) fn permission_spends_as(
 }
 
 /// The riders of the permission `player` plays the land `card` through, from the zone it is in: the first permission that
-/// covers it, one without riders and one that works every time before the others; none for a land in a hand.
+/// covers it, one without riders and one that works every time before the others, or the one its player chose; none for a
+/// land in a hand.
 pub(crate) fn en1_land_riders(
     state: &GameState,
     player: PlayerId,
     card: ObjectId,
+    (face, through): (Option<u8>, Option<u8>),
 ) -> Vec<CastRider> {
     let Some(card) = state.object(card) else {
         return Vec::new();
     };
+    if through.is_some() {
+        let kind = (PlayedAs::Land(face), through);
+        return counted_permission(state, player, card.id(), card.zone(), kind)
+            .map_or_default(|cast| cast.riders.clone());
+    }
     if card.zone() == Zone::Hand(player) {
         return Vec::new();
     }
@@ -6001,6 +6012,7 @@ mod tests {
                 player: ME,
                 object: land,
                 face: None,
+                through: None,
             };
             apply_event(game, &event).unwrap();
         };
@@ -6055,6 +6067,7 @@ mod tests {
             player: ME,
             object: card,
             face: None,
+            through: None,
         };
         apply_event(&mut game, &event).unwrap();
         assert_eq!(game.object(card).unwrap().zone(), Zone::Battlefield);
@@ -6120,6 +6133,7 @@ mod tests {
                 player: ME,
                 object: card,
                 face: None,
+                through: None,
             };
             apply_event(&mut game, &event).unwrap();
             let land = game.object(card).unwrap();

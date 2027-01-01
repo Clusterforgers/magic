@@ -414,7 +414,7 @@ Data rules are in [cards-dsl.md](cards-dsl.md) (Triggers, replacement and layers
 - Of a becomes-the-target event `Triggering` names the object that became the target, a player it names is the controller of the spell or ability that targets, and a counter, copy or change of targets finds that spell or ability (`Scope::r603_parties`).
 - A spell or ability that ends the turn drops the triggers that wait and gives nobody priority (CR 724.1). A spell cast from a graveyard is a card that leaves it for the triggers that watch one leave.
 - The uses of an ability are counted for each copy effect apart (`GameState::rul6_instance`): a permanent that becomes a copy again has its once a turn ability afresh.
-- A spell that several permissions of one use each cover asks which one it is cast through, and only that one is used up (`announce/clw_through.rs`, `Choices::through`).
+- A spell that several permissions of one use each cover asks which one it is cast through, and only that one is used up (`announce/clw_through.rs`, `Choices::through`). A land asks the same before it is played (`announce/clplot_land.rs`, `Event::LandPlayed.through`).
 - A cost modifier judges the spell as it is cast: face down it has no color, type line or power of its card (`announce/modifiers.rs`, CR 601.2f, 708.4).
 - The player who controlled a spell as it began to resolve controls its effects to the end, also once it has moved itself to its owner's zone (`Resolving::controlled_by`).
 - A card that a step moved from the battlefield is matched by who controlled it then (`clw_controlled_it`, CR 608.2h): "if you sacrificed a creature this way".

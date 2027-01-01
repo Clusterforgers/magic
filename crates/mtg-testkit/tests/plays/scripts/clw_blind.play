@@ -1449,6 +1449,26 @@ attached Lightning Greaves to Grizzly Bears
 zone gy 0 Annex; Sol Ring
 pt Grizzly Bears 11/7
 
+=== Mantle of the Ancients: an Equipment that cannot be attached stays in the graveyard, the Aura returns
+players 2
+bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Grizzly Bears
+gy 0 Rancor; Bonesplitter
+hand 0 Mantle of the Ancients; Razor Barrier
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Mantle of the Ancients > Grizzly Bears
+resolve
+target Rancor; Bonesplitter
+cast Razor Barrier > Grizzly Bears
+resolve
+settle
+opt 0
+settle
+attached Rancor to Grizzly Bears
+zone gy 0 Bonesplitter; Razor Barrier
+pt Grizzly Bears 6/4
+
 === Mantle of the Ancients: the Mantle destroyed in response, the cards go to the creature it was on
 players 2
 bf 0 Plains*6; Island*6; Swamp*6; Mountain*6; Forest*6; Grizzly Bears

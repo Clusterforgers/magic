@@ -5924,6 +5924,7 @@ mod tests {
             player: ME,
             object,
             face: None,
+            through: None,
         };
         let Processed::Ask { decision, .. } = process(&game, vec![played], &[]).unwrap() else {
             panic!("the player is asked");
@@ -6105,6 +6106,7 @@ mod tests {
             player: ME,
             object: card,
             face: None,
+            through: None,
         }];
         let result = events(process(&game, batch, &[]));
         // The move, then the counters the effect added and the doubler doubled: four, with nobody asked.

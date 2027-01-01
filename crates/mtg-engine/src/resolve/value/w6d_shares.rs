@@ -3,6 +3,7 @@
 //! permanents attached to it.
 
 use crate::zones::Zone;
+use mtg_cards::definition::Layout;
 use mtg_cards::refs::{Pred, Ref, Selector};
 use mtg_core::card::{CardType, Subtype};
 use mtg_core::color::Color;
@@ -210,7 +211,13 @@ impl Scope<'_> {
         if let Some(ability) = seen.card.filter(|card| card.kind() == ObjectKind::Ability) {
             return crate::r6104_activation_facts::r112_x_in_activation_cost(ability);
         }
-        seen.face_up().is_some_and(|card| card.x_in_cost > 0)
+        // A split card off the stack has the mana costs of both halves (CR 709.4b).
+        seen.face_up().is_some_and(|card| {
+            card.x_in_cost > 0
+                || card.layout == Layout::Split
+                    && seen.zone != Zone::Stack
+                    && card.each_face().any(|half| half.x_in_cost > 0)
+        })
     }
 
     /// Whether the object's mana cost holds a Phyrexian symbol (CR 107.4f); a face-down object has no cost.

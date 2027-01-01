@@ -176,22 +176,6 @@ use super::czb_toward::{Swaps, refused};
         (r#"{"Type":"Artifact"},"#, ""),
     ],
 )]
-#[case::the_player_an_event_names(
-    r#"{"Triggered":{"when":{"DealsDamage":{"source":["This"],"to":"EachPlayer","combat":true}},"effects":[{"LookAtHand":{"of":"Triggering"}},{"Choose":{"from":{"Each":[{"Not":{"Type":"Land"}},{"OwnedBy":"Triggering"},{"In":"Hand"}]},"count":{"min":0,"max":1},"as":"picked"}},{"CastFromZone":{"what":{"Bound":"picked"},"free":true}}]}}"#,
-    "Whenever this creature deals combat damage to a player, look at that player's hand. You may cast a spell from among those cards without paying its mana cost.",
-    &[
-        ("that player's hand", "your hand"),
-        ("combat damage", "damage"),
-        ("You may cast", "Cast"),
-        (" without paying its mana cost", ""),
-    ],
-    &[
-        (r#"{"OwnedBy":"Triggering"}"#, r#"{"OwnedBy":"You"}"#),
-        (r#"{"In":"Hand"}"#, r#"{"In":"Graveyard"}"#),
-        (r#""of":"Triggering""#, r#""of":"You""#),
-        (r#""min":0"#, r#""min":1"#),
-    ],
-)]
 #[case::up_to_as_many_as_were_sacrificed(
     r#"{"Spell":{"effects":[{"SacrificeUpTo":{"filter":[{"Type":"Land"}],"count":{"Count":[{"Type":"Land"},{"ControlledBy":"You"}]},"as":"sacrificed"}},{"Search":{"filter":[{"Type":"Land"}],"count":{"min":0,"max":{"Bound":"sacrificed~moved"}},"as":"found2"}},{"Move":{"what":{"Bound":"found2"},"to":{"Battlefield":{"tapped":true}}}},{"Shuffle":{}}]}}"#,
     "Sacrifice any number of lands. Search your library for up to that many land cards, put them onto the battlefield tapped, then shuffle.",

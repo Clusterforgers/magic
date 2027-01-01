@@ -892,6 +892,8 @@ impl Script<'_> {
                         let value = match name.as_str() {
                             "you" => Some(json!("You")),
                             "this" => Some(json!("This")),
+                            // What a row before named without a name in the rules ("@it"): the cards of a hand.
+                            name if name.starts_with('?') => Some(json!({ "Bound": name })),
                             // "a+=Card": both qualities as one group.
                             name => joined(name, holes),
                         };

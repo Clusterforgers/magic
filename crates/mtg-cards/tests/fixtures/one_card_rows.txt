@@ -1,0 +1,667 @@
+Abaddon the Despoiler: the total amount of life your opponents have lost this turn
+Abyssal Harvester: target <q kind> card from a graveyard that was put there this turn
+Academy Loremaster: spells they cast this turn cost <m mana> more to cast<p known>
+Acorn Catapult: <t known>that permanent 's controller or that player
+Acorn Catapult: that permanent 's controller or that player<t known>
+Adamaro, First to Desire: the number of cards in the hand of the opponent with the most cards in hand
+Aegar, the Freezing Flame: a <a kind> , <b kind> , or spell you controlled dealt damage to it this turn
+Aether Rift: <x known>return it from your graveyard to the battlefield unless any player pays <n fig> life
+Aetherflux Car: put <c ctr> counters equal to four times <n amt> on <o obj>
+Ajani's Aid: prevent all combat damage <g one> of your choice would deal this turn
+Akiri, Fearless Voyager: you may unattach an <e kind> from a <q kind> you control . if you do , tap that <q kind> and it gains <k kw> <d time>
+Alania, Divergent Storm: you cast a spell , if it's the first <a kind> spell , the first <b kind> spell , or the first <c kind> spell other than ~ you've cast this turn
+All-Out Assault: there is an additional combat phase after this phase followed by an additional main phase
+All-Out Assault: you next attack
+Alpha Brawl: each of those creatures deals damage equal to its power to that creature<t known>
+Alpine Houndmaster: you may search your library for a card named <a name> and/or a card named <b name> , reveal them , put them into your hand , then shuffle
+Ambitious Augmenter: put ~ 's counters on that token<b known>
+Amzu, Swarm's Hunger: <x known>put a number of <c ctr> counters on it equal to the greatest <s stat> among those cards
+Ancient Brass Dragon: put any number of target <q kind> cards with total mana value x or less from graveyards onto the battlefield under your control , where x is the result
+Angelic Skirmisher: choose <a kw> , <b kw> , or <c kw> . <g obj> gain that ability <d time>
+Angrath, Minotaur Pirate: <p known>destroy all <g many> . ~ deals damage to that player equal to their total <s stat>
+Anguished Recollection: that don't share a card type with <o obj>
+Anje Falkenrath: you discard a card , if it has <k kind>
+Anowon, the Ruin Thief: 1 damage dealt to them
+Anrakyr the Traveller: you may cast <g+=Spell one> from your hand or graveyard by paying life equal to its mana value rather than paying its mana cost
+Antagonism: one of their opponents was dealt damage this turn
+Anya, Merciless Angel: an opponent 's life total is less than half their starting life total
+Anya, Merciless Angel: opponent whose life total is less than half their starting life total
+April O'Neil, Hacktivist: card type among spells you've cast this turn
+Arcade Gannon: once during each of your turns , you may cast a <a kind> or <b kind> spell from your graveyard with mana value less than or equal to <n amt>
+Arcane Bombardment: copy each card exiled with ~
+Arcane Lighthouse: until end of turn , <g many> lose <a kind> and <b kind> and can't have <a kind> or <b kind>
+Archangel of Wrath: it was kicked twice
+Archmage's Newt: ~ is saddled
+Armored Kincaller: you may reveal a <t kind> card from your hand . if you do or if you control another <t kind> , <e steps>
+Arna Kennerüd, Skycaptain: double the number of each kind of counter on it . then for each nontoken permanent attached to it , create a token that's a copy of that permanent attached to that creature
+Arni Metalbrow: a <q kind> you control attacks or enters attacking
+Ashling the Pilgrim: remove all <c ctr> counters from ~ , and it deals that much damage to <g each> and each player
+Ashling's Prerogative: without mana value of the chosen quality
+Astral Drift: you cycle ~ or cycle another card while ~ is on the battlefield
+Atemsis, All-Seeing: you may reveal your hand . if cards with at least <n n> different mana values are revealed this way , <e steps>
+Aura Barbs: each aura attached to a creature deals <n n> damage to the creature it's attached to
+Autumn Willow: until end of turn , ~ can be the target of spells and abilities controlled by <p who> as though it didn't have shroud
+Avacyn, Guardian Angel: prevent all damage that would be dealt to <t obj> this turn by sources of the color of your choice
+Avalanche of Sector 7: an opponent activates an ability of <rest one> they control
+Avengers Assemble!: you attacked with a <q kind> this turn or a <q kind> entered the battlefield under your control this turn
+Ayara's Oathsworn: it has exactly <n n> <c ctr> counters on it
+Azor's Gateway // Sanctum of the Sun: cards with <n n> or more different mana values are exiled with ~
+Azra Bladeseeker: each player on your team may discard a card , then each player who discarded a card this way draws a card
+Azra Oddsmaker: <t known>whenever that creature deals combat damage to a player this turn
+Ballroom Brawlers: ~ and <t obj> both gain your choice of <a kw> or <b kw> <d time>
+Balthier and Fran: a <q kind> crewed by ~ this turn attacks
+Balthor the Defiled: each player returns all <a kind> and all <b kind> <q kind> cards from their graveyard to the battlefield
+Banshee: half x damage , rounded up , to you
+Banshee: ~ deals half x damage , rounded down , to <t obj>
+Batroc the Leaper: he deals damage equal to his <s stat> to each of up to x targets , where x is the number of times he was kicked
+Bazaar of Wonders: counter it if a card with the same name is in a graveyard or a nontoken permanent with the same name is on the battlefield
+Benevolent Unicorn: a spell would deal damage to a permanent or player
+Bilbo, Thief in the Night: cast an <a kind> , <b kind> , or <c kind> spell from your graveyard
+Bill the Pony: until end of turn , <o obj> assigns combat damage equal to its toughness rather than its power
+Bioplasm: <x known>~ gets +x/+y <d time> , where x is the exiled creature card 's power and y is its toughness
+Bioshift: another target <q kind> with the same controller
+Bladegriff Prototype: destroy target non<q kind> permanent of that player 's choice that one of your opponents controls
+Blex, Vexing Pest // Search for Blex: card you put into your hand this way<k known>
+Blightwing Whelp: the number of poison counters that player has<p known>
+Blood Hypnotist: you sacrifice one or more <t kind> tokens
+Blood Tyrant: 1 life lost this way
+Bloodfire Enforcers: a <a kind> card and a <b kind> card are in your graveyard
+Boltbender: you may choose new targets for any number of other spells and/or abilities
+Bone Dancer: put the top creature card of defending player 's graveyard onto the battlefield under your control
+Boros Battleshaper: <t obj> attacks or blocks this combat if able
+Botanical Brawler: it's the first time +1/+1 counters have been put on that permanent this turn
+Bounty Board: each of its controller 's opponents draws a card and gains <n n> life
+Brainstealer Dragon: a <rest single> an opponent owns enters the battlefield under your control
+Breakthrough: choose <n n> cards in your hand and discard the rest
+Breeches, Brazen Plunderer: exile the top card of each of those opponents ' libraries
+Bronze Cudgels: the number of times this ability has resolved this turn
+Bronze Cudgels: until end of turn , equipped creature gets +x/+0 , where x is <n amt>
+Builder's Bane: the number of <f many> <p who> controlled that were put into a graveyard this way
+Builder's Bane: the number of <s kinds> put into a graveyard this way<x known>
+Builder's Bane: the number of artifacts they controlled that were put into a graveyard this way<p known>
+Burn at the Stake: three times the number of creatures tapped this way
+Caged Sun: a land 's ability causes you to add one or more mana of the chosen color
+Caged Sun: add an additional one mana of that color
+Candlekeep Inspiration: the number of cards you own in exile and in your graveyard that are <a kind> cards , are <b kind> cards , and/or have an adventure
+Candles of Leng: it has the same name as a card in your graveyard<x known>
+Canoptek Wraith: <x known>search your library for up to <n n> basic <q kind> cards which have the same name as the chosen land , put them onto the battlefield tapped , then shuffle
+Canyon Vaulter: that mount or vehicle gains <k kw> until end of turn
+Catacomb Dragon: that creature gets -x/-0 until end of turn , where x is half the creature 's <s stat> , rounded down
+Cathedral Membrane: it blocked this combat
+Cautery Sliver: target player , planeswalker , or <q single>
+Cerise, Slayer of Fear: seek a card with the highest mana value among cards in your library with mana value less than or equal to <n amt>
+Chain Assassination: another <q kind> died this turn
+Chainer, Nightmare Adept: a <rest single> enters , if you didn't cast it from your hand
+Champions of Minas Tirith: they can't attack you this combat<p known>
+Chandra's Phoenix: an opponent is dealt damage by a <c kind> instant or sorcery spell you control or by a <c kind> planeswalker you control
+Chandra, Fire of Kaladesh // Chandra, Roaring Flame: ~ deals <n n> damage to each opponent . each player dealt damage this way gets an emblem with <a quote>
+Chandra, Legacy of Fire: remove a <c ctr> counter from each of any number of <g many>
+Chaos Lord: target opponent gains control of ~ if the number of permanents is even
+Chicken Egg: roll a six-sided die . if you roll a <n fig> , <e steps>
+Chrome Replicator: you control <n n> or more nonland , nontoken permanents with the same name as one another
+Cleansing Meditation: return all cards in your graveyard destroyed this way<x known> to the battlefield
+Cloudstone Curio: return another permanent you control that shares a permanent type with it to its owner 's hand
+Coalborn Entity: target creature token , player , or planeswalker
+Cocoon: sacrifice it , put a <c ctr> counter on enchanted creature , and that creature gains <k kw>
+Codespell Cleric: it was the second spell you cast this turn
+Coffin Queen: ~ becomes untapped or you lose control of ~
+Colfenor, the Last Yew: return up to one other target <q kind> card with lesser <s stat> from your graveyard to your hand
+Come Back Wrong: a creature card is put into a graveyard this way<d known>
+Compelling Deterrence: that player discards a card if <c cond><t known>
+Concussive Bolt: controlled by that player or by that planeswalker 's controller<t known>
+Conjured Currency: target permanent you neither own nor control
+Conjurer's Ban: <d ahead> spells with the chosen name can't be cast
+Contested Game Ball: the attacking player gains control of <o obj> and untaps it
+Corrosive Ooze: destroy all <q kind> attached to that creature at end of combat
+Corruption of Towashi: a permanent you control transforms or a permanent you control enters transformed
+Coveted Falcon: one <p who> gained control of this way<t known>
+Coveted Jewel: one or more creatures an opponent controls attack you and aren't blocked
+Cruel Calculations: the number of cards that were put into target player 's graveyard from their library this turn
+Curse Artifact: ~ deals <n fig> damage to <p who> unless they sacrifice that <q kind>
+Curse of Echoes: each other player may copy that spell and may choose new targets for the copy they control
+Curse of Inertia: that attacking player may tap or untap target permanent of their choice
+Curse of Shaken Faith: <p who> casts a spell other than the first spell they cast each turn or copies a spell
+Curse of the Pierced Heart: ~ deals <n n> damage to <p who> or a planeswalker that player controls
+Cut Short: target planeswalker that was activated this turn or tapped creature
+Cut Short: that was activated this turn
+Cut a Deal: you draw a card for each opponent who drew a card this way
+Cycle of Life: target <q kind> you cast this turn
+Dack Fayden: gain control of those permanents
+Daretti, Ingenious Iconoclast: target <k kind> card in a graveyard or <k kind> on the battlefield
+Dark Dabbling: <t known>also regenerate each other <rest single>
+Dawn Evangel: a <q kind> dies , if an <a kind> you controlled was attached to it
+Dead Man's Chest: exile cards equal to its <s stat> from the top of its owner 's library
+Deadbridge Chant: choose a card at random in your graveyard
+Deadly Brew: you may return another permanent card from your graveyard to your hand<x known>
+Deadly Complication: it become no longer suspected<t known>
+Deathrender: you may put a <q kind> card from your hand onto the battlefield and attach ~ to it
+Defiant Vanguard: at end of combat , destroy it and all creatures it blocked this turn
+Delif's Cube: this turn , when <t obj> attacks and isn't blocked , it assigns no combat damage this turn and you <rest steps>
+Demonic Counsel: search your library for any card , put it into your hand , then shuffle
+Demonic Junker: a <q kind> you controlled was destroyed this way
+Depala, Pilot Exemplar: reveal the top x cards of your library , put all <a kind> and <b kind> cards from among them into your hand , then put the rest on the bottom of your library in a random order
+Dermoplasm: you may put a <q kind> card with a morph ability from your hand onto the battlefield face up . if you do , <e steps>
+Desdemona, Freedom's Edge: that's an <a kind> or that has mana value <n fig> or less
+Desperate Gambit: <x known>the next time that source would deal damage this turn , it deals double that damage instead
+Desperate Gambit: choose a source you control
+Desynchronization: that's not historic
+Diaochan, Artful Beauty: destroy <t obj> of your choice , then destroy target <g single> of an opponent 's choice
+Dire Fleet Ravager: loses a third of their life , rounded up<p known>
+Discerning Financier: choose another player
+Discerning Taste: the greatest <s stat> among creature cards put into your graveyard this way<x known>
+Dismantle: <t known>put that many <a ctr> counters or <b ctr> counters on <g one>
+Dismantle: <t known>that artifact had counters on it
+Divine Intervention: the game is a draw
+Domri, Chaos Bringer: add <a sym> or <b sym> . if that mana is spent on a <t kind> spell , it gains <k kw>
+Donna Noble: ~ or a creature it's paired with is dealt damage
+Doomsday Excruciator: each player exiles all but the bottom <n less> cards of their library face down
+Doubling Chant: you may search your library for a <q single> card with the same name as <x obj>
+Dr. Beverly Crusher: <p who> gaining life
+Dragonhawk, Fate's Tempest: <x known>~ deals <n n> damage to each opponent for each of those cards that are still exiled
+Dragonlord Kolaghan: an opponent casts a <a kind> or <b kind> spell with the same name as a card in their graveyard
+Dragonspark Reactor: it deals damage equal to the number of <c ctr> counters on it to target player and that much damage to up to one target <q kind>
+Drana and Linvala: activate those abilities
+Drannith Magistrate: cast spells from anywhere other than their hands
+Dream Cache: put <n n> cards from your hand both on top of your library or both on the bottom of your library
+Drown in the Loch: with <s stat> less than or equal to the number of cards in its controller 's graveyard
+Dyadrine, Synthesis Amalgam: you may remove a <c ctr> counter from each of two <q kinds> you control . if you do , <e steps>
+Dúnedain Rangers: you don't control a ring-bearer
+Eater of Days: you skip your next two turns
+Ecstatic Beauty: each of those cards that has suspend<x known>
+Elder Brain: exile all cards from that player 's hand , then they draw that many cards
+Electric Seaweed: until end of turn , whenever another <q kind> dies , ~ deals <n n> damage to <w obj>
+Elixir: the number of cards shuffled into your library this way
+Ellywick Tumblestrum: differently named dungeon you've completed
+Elminster: the next <g+=Spell single> you cast this turn costs {x} less to cast , where x is the number of cards looked at while scrying this way
+Elrond, Master of Healing: put a <c ctr> counter on each of up to x target creatures , where x is the number of cards looked at while scrying this way
+Elvish Healer: prevent the next 1 damage that would be dealt to any target this turn . if it's a <c kind> creature , prevent the next 2 damage instead
+End-Blaze Epiphany: choose a card exiled this way<x known>
+Endemic Plague: that share a creature type with the sacrificed creature
+Erg Raiders: it came under your control this turn
+Eriette of the Charmed Apple: that's enchanted by an aura you control
+Erosion: destroy that land unless that player pays <m mana> or <n fig> life
+Etched Slith: you may remove a counter from another target permanent or opponent
+Even the Odds: you control fewer <q kinds> than each opponent
+Evil's Thrall: with greater <s stat> than <t obj>
+Exotic Pets: <x known>for each kind of counter among <g obj> , put a counter of that kind on either of those tokens
+Eye of Doom: each player chooses a <g single> and puts a <c ctr> counter on it
+Face of Divinity: another <t kind> is attached to enchanted creature
+Faces of the Past: tap all untapped <q kinds> that share a creature type with it or untap all tapped <q kinds> that share a creature type with it
+Falkenrath Gorger: <b kind> <a kind> card you own that isn't on the battlefield
+False Cure: that player loses <n n> life for each 1 life they gained
+Fanatic of the Harrowing: you discarded a card this way
+Fangorn, Tree Shepherd: add twice that much <c sym>
+Farideh, Devil's Chosen: any of those results was <n fig> or higher
+Fear of Burning Alive: ~ deals that amount of damage to target <q kind> that player controls
+Feast of the Victorious Dead: distribute that many <c ctr> counters among any number of <q kinds> you control
+Felothar the Steadfast: draw cards equal to the sacrificed creature 's <a stat> , then discard cards equal to its <b stat>
+Fevered Visions: the player is your opponent and has four or more cards in hand<p known>
+Fickle Efreet: flip a coin at end of combat . if you lose the flip , <e steps>
+Finneas, Ace Archer: other <q kind> you control that's a token or a <b name>
+Firemane Commando: they draw a card if none of those creatures attacked you
+Firion, Wild Rose Warrior: ~ 's equip abilities cost <m mana> less to activate
+Flameblade Angel: you may have ~ deal <n n> damage to that source 's controller
+Flowering Lumberknot: it's paired with a creature with <k kw>
+Flowstone Sculpture: put a <k ctr> counter on ~ or ~ gains <a kw> , <b kw> , or <c kw>
+Foraging Wickermaw: becomes that color
+Forget: draws as many cards as they discarded this way<x known><p known>
+Fortune, Loyal Steed: at end of combat , exile it and up to one creature that saddled it this turn , then return those cards to the battlefield under their owner 's control
+Freelance Muscle: the greatest power and/or toughness among <g many>
+Frenzied Geistblaster: there are <n n> or more <a kind> and/or <b kind> cards among cards in your graveyard , hand , and library
+Frontline Heroism: copy that spell . the copy targets that token<b known>
+Galvanoth: you may look at the top card of your library . you may cast it without paying its mana cost if it's an <a kind> or <b kind> spell
+Gandalf, Party Guest: cast an instant or sorcery spell with mana value x or less from your hand without paying its mana cost , where x is <n amt>
+Ghost Ark: each <g single> gains unearth <m mana> until end of turn
+Ghost of Ramirez DePietro: that was discarded or put there from a library this turn
+Ghyrson Starn, Kelermorph: whenever another source you control deals exactly <n fig> damage to a permanent or player , ~ deals <m fig> damage to that permanent or player
+Gilanra, Caller of Wirewood: add <a sym> . when you spend this mana to cast a spell with mana value <n fig> or greater , <e steps>
+Gilt-Leaf Winnower: whose <a stat> and <b stat> aren't equal
+Gixian Recycler: ~ dies or is put into your graveyard from your hand or library
+Glamdring, Foe-hammer // Gleam of Death: put all instant and sorcery cards from among them into your hand
+Glass Asp: unless they pay <c mana> before that step
+Glissa Sunseeker: the amount of unspent mana you have
+Goblin Airbrusher: create a <t kind> token . if it's an art sticker , instead create <n n> <t kind> tokens
+Goblin Psychopath: the next time it would deal combat damage this turn , it deals that damage to you instead
+Goblin Swine-Rider: ~ deals <n n> damage to each attacking creature and each blocking creature
+God-Eternal Rhonas: double the power of each <g single> <d time> . those creatures gain <k kw> <d time>
+Goddric, Cloaked Reveler: as long as <c cond> , ~ is a <t kind> with base power and toughness <p pt h> , <k kw> , and <a quote>
+Gonti, Night Minister: they don't own
+Gorex, the Tombshell: choose a card at random exiled with ~ and put that card into its owner 's hand
+Gray Harbor Merfolk: you control a commander that's a <a kind> or <b kind>
+Greatbow Doyen: that archer deals that much damage to that creature 's controller
+Grenzo, Dungeon Warden: put the bottom card of your library into your graveyard . if it's a <q kind> card with <s stat> less than or equal to ~ 's <s stat> , put it onto the battlefield
+Grim Captain's Call: do the same for <a kind> , <b kind> , and <c kind>
+Grim Reminder: each opponent who cast a spell this turn with the same name as that card<x known>
+Grind // Dust: that have <c ctr> counters on them
+Grisly Sigil: <t known>it was dealt noncombat damage this turn
+Guiding Spirit: if the top card of <p its> graveyard is a <q kind> card , put that card on top of that player 's library
+Gyome, Master Chef: the number of <rest many> you had enter the battlefield under your control this turn
+Hakim, Loreweaver: ~ isn't enchanted
+Harsh Mercy: of a type chosen this way
+Hateful Eidolon: aura you controlled that was attached to it
+Haunted One: it and other creatures you control that share a creature type with it each get <p plus h> and gain <k kw> until end of turn
+Havengul Laboratory // Havengul Mystery: the creature put onto the battlefield with ~ leaves the battlefield
+Heaven Sent: exile ~ and you may cast it this turn
+Hellkite Hatchling: it devoured a creature
+Hiveheart Shaman: that doesn't share a land type with a land you control
+Holistic Wisdom: return <t obj> to your hand if it shares a card type with the card exiled this way
+Holy Avenger: you may put an <a kind> card from your hand onto the battlefield attached to it
+Homura, Human Ascendant // Homura's Essence: return it to the battlefield flipped
+Hooded Horror: defending player controls the most <q kinds> or is tied for the most
+Hope of Ghirapur: target player who was dealt combat damage by ~ this turn
+Hordewing Skaab: you may draw cards equal to the number of opponents dealt damage this way
+Hour of Glory: <t known>its controller reveals their hand and exiles all cards from it with the same name as that creature
+Hunter's Insight: that creature deals combat damage to a player or planeswalker<t known>
+Imodane, the Pyrohammer: an instant or sorcery spell you control that targets only a single creature deals damage to that creature
+Impending Flux: 1 plus the number of spells you've cast from anywhere other than your hand this turn
+Impulsive Maneuvers: the next time that creature would deal combat damage this turn , it deals double that damage instead
+Indulge // Excess: creature you controlled that dealt combat damage to a player this turn
+Infectious Rage: choose a <q kind> at random ~ can enchant
+Into the Fire: each creature , planeswalker , and battle
+Invasion of New Capenna // Holy Frazzle-Cannon: put a <c ctr> counter on that creature and each other creature you control that shares a creature type with it
+Invasion of Pyrulea // Gargantuan Slabhorn: it's a <k kind> or double-faced card<m known>
+Invasion of Ravnica // Guildpact Paragon: that isn't exactly <n n> colors
+Invasion of Tarkir // Defiant Thundermaw: <x known>~ deals x plus <n fig> damage to any other target , where x is the number of cards revealed this way
+Invoke Prejudice: an opponent casts a <q kind> spell that doesn't share a color with a <q kind> you control
+Iroh, Tea Master: permanent you own that your opponents control
+Ironclaw Curse: can't block creatures with <s stat> equal to or greater than the enchanted creature 's <t stat>
+Isamaru and Yoshimaru: another legendary creature or creature with mana value one enters the battlefield under your control
+Ivy, Gleeful Spellthief: copy <s obj> . the copy targets ~
+Jackdaw Savior: return another target <q kind> card with lesser <s stat> from your graveyard to the battlefield
+Jade Seedstones // Jadeheart Attendant: the <s stat> of the exiled card used to craft it
+Jason Bright, Glowing Prophet: a <rest single> dies , if its power was different from its base power
+Jaws, Relentless Predator: a <g single> is sacrificed or destroyed
+Jester's Scepter: <t known>it has the same name as that card
+Jin Sakai, Ghost of Tsushima: no other creatures are attacking that player
+Jinxed Choker: target opponent gains control of ~ and puts a <c ctr> counter on it
+Jon Irenicus, the Exile: your library has more cards in it than target opponent 's library
+Joyful Stormsculptor: ~ deals <n n> damage to each opponent and each battle they protect
+Jurin, Leading the Charge: each <rest single> attacking a player gets +1/+0 until end of turn for each <q kind> that player controls
+Justice: a <c kind> creature or spell deals damage
+Justice: ~ deals that much damage to that creature 's or spell 's controller
+Kadena's Silencer: counter all abilities your opponents control
+Kagha, Shadow Archdruid: a land or cast a permanent spell from among <z say arrived>
+Karai, Future of the Foot: his sneak cost was paid this turn
+Karametra's Blessing: it's an enchanted creature or enchantment creature<t known>
+Karmic Justice: a spell or ability an opponent controls destroys a <rest single> you control
+Kaya, Spirits' Justice: one or more <q kinds> you control and/or <q kind> cards in your graveyard are put into exile
+Kaya, Spirits' Justice: you may choose a <q kind> card from among them . <d time> , <t obj> becomes a copy of it , except it has <k kw>
+Keldon Firebombers: each player sacrifices all <q kinds> they control except for <n n>
+Keldon Twilight: that they controlled since the beginning of the turn
+Kestia, the Cultivator: an enchanted creature or enchantment creature you control attacks
+Kid Loki: that you've put one or more +1/+1 counters on this turn
+Kinzu of the Bleak Coven: you may pay <n fig> life and exile it . if you do , <e steps>
+Kitesail Skirmisher: attacking the same player or planeswalker
+Kitsune Mystic // Autumn-Tail, Kitsune Sage: ~ is enchanted by <n n> or more auras
+Kitsune Palliator: prevent the next <n fig> damage that would be dealt to each <g single> and each player this turn
+Kjeldoran Royal Guard: all combat damage that would be dealt to you by <g many> this turn is dealt to ~ instead
+Kogla and Yidaro: shuffle ~ into your library from your graveyard
+Koma and Toski, Compleated: create a <a pt b> <x kind> <y kind> <z kind> artifact creature token named <n name> with <e quote>
+Krang & Shredder: you may cast a card exiled with ~ without paying its mana cost
+Kusari-Gama: ~ deals that much damage to each other creature defending player controls
+Kutzil, Malamet Exemplar: one or more <rest many> each with power greater than its base power deals combat damage to a player
+Kylox, Visionary Inventor: sacrifice any number of other <q kinds> , then exile the top x cards of your library , where x is their total power
+Laboratory Drudge: you've cast a spell from a graveyard or activated an ability of a card in a graveyard this turn
+Laccolith Rig: the first creature assigns no combat damage this turn
+Land's Edge: if the discarded card was a <k kind> card , ~ deals <n n> damage to <o obj>
+Lavinia, Azorius Renegade: with <s stat> greater than the number of <t kinds> that player controls
+Legate Lanius, Caesar's Ace: sacrifices a tenth of the creatures they control of their choice , rounded up<p known>
+Liability: a <g single> is put into a player 's graveyard from the battlefield
+Lich's Mastery: for each 1 life you lost , exile a permanent you control or a card from your hand or graveyard
+Light-Paws, Emperor's Voice: search your library for an <q kind> card with <s stat> less than or equal to that <q kind> and with a different name than each <q kind> you control , put that card onto the battlefield attached to ~ , then shuffle
+Lightning, Army of One: until your next turn , if a source would deal damage to that player or a permanent that player controls , it deals double that damage instead
+Liliana's Defeat: <t known>her controller
+Liu Bei, Lord of Shu: you control a permanent named <a name> or a permanent named <b name>
+Living Inferno: ~ deals damage equal to its power divided as you choose among any number of target <q many>
+Loki, God of Mischief: a player or permanent becomes the target of an ability you control
+Long Rest: <n n> or more cards were returned to your hand this way<m known>
+Lord Skitter's Blessing: you lose <n n> life and you draw an additional card
+Lord of the Nazgûl: protection from ring-bearers
+Lozhan, Dragons' Legacy: ~ deals damage equal to that spell 's <s stat> to any target that isn't a commander
+Lucy MacLean, Positively Armed: have target player other than its controller create a token that's a copy of it , then <e steps> if an opponent created a token this way
+Ludevic, Necro-Alchemist: a player other than you lost life this turn
+Luminate Primordial: that player gains life equal to its <s stat><t known>
+Mad Dog: ~ didn't attack or come under your control this turn
+Mageta the Lion: destroy all <q kinds> except for ~ . those <q kinds> can't be regenerated
+Magitek Scythe: <t known>that creature gains <k kw> until end of turn and must be blocked this turn if able
+Magitek Scythe: attach it to <t obj> . if you do , <e steps>
+Malcolm, Keen-Eyed Navigator: opponent dealt damage
+Malignus: the highest life total among your opponents
+Malik, Grim Manipulator: you and <p who> each secretly choose a <q kind> that player controls . then those choices are revealed , and that player sacrifices those <q kinds>
+Mana Echoes: you may add an amount of <c sym> equal to <n amt>
+Manabond: put all <r+=Card many> from it onto the battlefield <p hand>
+Mantle of the Ancients: return any number of target <a kind> and/or <b kind> cards from your graveyard to the battlefield attached to enchanted creature
+Mari, the Killing Quill: remove a <c ctr> counter from a card that player owns in exile
+Mask of Intolerance: there are <n n> or more basic land types among lands that player controls
+Mask of the Schemer: it connives x , where x is the amount of damage it dealt to that player
+Master of Winds: have ~ 's base power and toughness become <a pt b> or <c pt d> until end of turn
+Matzalantli, the Great Door // The Core: there are <n n> or more permanent types among cards in your graveyard
+Mausoleum Turnkey: target creature card of an opponent 's choice from your graveyard
+Maximum Carnage: until your next turn , each <g single> attacks each combat if able and attacks a player other than you if able
+Meletis Charlatan: the controller of <t obj> <you say copiesit> . that player <you say newcopy>
+Memory Vampire: any number of target players each mill that many cards
+Memory Vampire: you may cast target non<q kind> card from defending player 's graveyard without paying its mana cost
+Might Makes Right: you control each <q kind> on the battlefield with the greatest <s stat>
+Mila, Crafty Companion // Lukka, Wayward Bonder: an opponent attacks one or more planeswalkers you control
+Mimic Vat: return <o obj> to its owner 's graveyard
+Mindblade Render: your opponents are dealt combat damage , if any of that damage was dealt by a <t kind>
+Mindstorm Crown: you had a card in hand
+Mindstorm Crown: you had no cards in hand at the beginning of this turn
+Minion of Leshrac: ~ deals damage to you this way
+Mirrorwing Dragon: that player copies that spell for each other <q kind> they control that the spell could target . each copy targets a different one of those <q kinds>
+Mist of Stagnation: that player chooses a permanent for each card in their graveyard , then untaps those permanents
+Mizzix's Mastery: target card that's a <a kind> or <b kind> from your graveyard
+Modify Memory: <t known>you control neither creature
+Molten Lavamancer: a source you control deals noncombat damage to one or more of your opponents
+Monoist Circuit-Feeder: until end of turn , <t obj> gets +x/+0 and <u obj> gets -0/-x , where x is <n amt>
+Monoxa, Midway Manager: the roll was <n fig> or higher
+Monsoon: tap all untapped <q kinds> that player controls and ~ deals x damage to the player , where x is the number of <q kinds> tapped this way
+Monument to Perfection: there are <n n> or more lands with different names among the basic , <a kind> , and <b kind> lands you control
+Moon-Circuit Hacker: discard a card unless ~ entered this turn
+Moraug, Fury of Akoum: there's an additional combat phase after this phase . at the beginning of that combat , <e steps>
+Mordenkainen: exchange your hand and library , then shuffle
+Mossbridge Troll: tap any number of untapped creatures you control other than ~ with total power <n fig> or greater
+Mothrider Cavalry: you have no other creature cards in hand or if the only other creature cards in your hand are named <n named>
+Mount Velus Manticore: the number of card types <x done discarded><you say thediscarded> has
+Mourner's Shield: prevent all damage that would be dealt this turn by a source of your choice that shares a color with the exiled card
+Mr. Foxglove: you didn't draw cards this way<x known>
+Multani's Presence: a spell you've cast is countered
+Murderous Spoils: gain control of all <q kinds> that were attached to it<t known>
+Mysterious Stranger: for each graveyard with an <a kind> or <b kind> card in it , exile target <a kind> or <b kind> card from that graveyard
+Myth Unbound: time it's been cast from the command zone this game
+Nael, Avizoa Aeronaut: there are five basic land types among <q many>
+Nafs Asp: that player loses <n n> life at the beginning of their next draw step unless they pay <m mana> before that draw step
+Nahiri, the Unforgiving: until your next turn , <t obj> attacks a player each combat if able
+Namor, Atlantean King: other <q kinds> you control attacking that player
+Namor, Atlantean King: ~ attacks a player who has more life than you
+Nathan Drake, Treasure Hunter: permanents <p who> control but don't own
+Nelly Borca, Impulsive Accuser: you and the controller of those creatures each draw a card
+Nemesis Phoenix: you're attacking <n n> or more opponents
+Nether Spirit: ~ is the only <q kind> card in your graveyard
+Neurok Transmuter: until end of turn , <o obj> becomes <c kind> and isn't an <t kind>
+Nezumi Graverobber // Nighteyes the Desecrator: no cards are in that graveyard<t known>
+Nezumi Shortfang // Stabwhisker the Odious: card fewer than <n n> in <p its> hand
+Nick Fury, Agent of S.H.I.E.L.D.: it's a double-faced card<x known>
+Nick Fury, Spymaster: put a <q kind> card with mana value <n fig> or less from your hand onto the battlefield . it enters tapped and attacking and gains <k kw> <d time>
+Nighthowler: ~ and enchanted creature
+Noetic Scales: return to its owner 's hand each creature that player controls with <s stat> greater than the number of cards in their hand
+Nomad Mythmaker: put <t obj> onto the battlefield under your control attached to a <g single>
+Novice Knight: ~ is enchanted or equipped
+Null Summoner: as long as <c cond> , you may cast the exiled card , and mana of any type can be spent to cast that spell
+Oath of Kaya: an opponent attacks a planeswalker you control with one or more creatures
+Oath of Lim-Dûl: for each 1 life you lost , sacrifice a permanent other than ~ unless you discard a card
+Ob Nixilis, Captive Kingpin: one or more opponents each lose exactly <n fig> life
+Obeka, Brute Chronologist: the player whose turn it is
+Obelisk of Undoing: target permanent you both own and control
+Obsidian Charmaw: that could produce <c sym>
+Old Fat Spider Can't See Me: prevent all damage that would be dealt by <t obj> for as long as ~ remains on the battlefield
+One Ring to Rule Them All: your ring-bearer 's <s stat>
+One with the Kami: enchanted creature or another modified creature you control dies
+Orca, Siege Demon: it deals damage equal to its power divided as you choose among any number of targets
+Orcish Mine: destroy enchanted land and ~ deals <n fig> damage to that land 's controller
+Oriss, Samite Guardian: discard another card named <n named>
+Orochi Soul-Reaver: create a <k kind> token and manifest the top card of that player 's library
+Orvar, the All-Form: create a token that's a copy of one of those permanents
+Orvar, the All-Form: it targets one or more other permanents you control
+Orzhov Advokist: each player may put <n n> <c ctr> counters on a <q kind> they control . if a player does , <q kinds> that player controls can't attack you or planeswalkers you control <d time>
+Outlaw Stitcher: spell you've cast this turn other than the first
+Ozai, the Phoenix King: you have <n n> or more unspent mana
+Pandemonium: that creature 's controller may have it deal damage equal to its <s stat> to any target of their choice
+Pendelhaven Elder: each <a pt b> <q kind> you control gets <x plus y> until end of turn
+Phyrexian Furnace: the bottom card of target player 's graveyard
+Phyrexian Ingester: gets +x/+y , where x is the exiled creature card 's power and y is its toughness
+Phyrexian Processor: the life paid as ~ entered
+Phytotitan: return it to the battlefield tapped under its owner 's control at the beginning of their next upkeep
+Pit Automaton: when you next activate an exhaust ability that isn't a mana ability this turn , copy it . you may choose new targets for the copy
+Plague Reaver: sacrifice each <rest single> you control
+Planewide Celebration: create a <a pt b> <k kind> creature token that's all colors
+Plasma Caster: choose target creature that's blocking equipped creature . flip a coin . if you win the flip , exile the chosen creature . otherwise , ~ deals <n n> damage to it
+Power Sink: <p do tap> all lands with mana abilities <p who> control
+Powerbalance: <x known>you may cast that card without paying its mana cost if the two spells have the same mana value
+Preacher: for as long as ~ remains tapped , gain control of <t obj>
+Precursor Golem: that player copies that spell for each other <t kind> that spell could target . each copy targets a different one of those <t kinds>
+Predator's Gambit: its controller controls no other <q kinds>
+Price of Betrayal: target <a kind> , <b kind> , <c kind> , or opponent
+Price of Glory: it's not that player 's turn
+Primal Amulet // Primal Wellspring: add one mana of any color . when that mana is spent to cast a <a kind> or <b kind> spell , <e steps>
+Primordial Mist: exile a face-down permanent you control face up
+Profane Transfusion: the difference between those players ' life totals<t known><u known>
+Progenitor's Icon: the next spell <q clause> you cast this turn can be cast as though it had flash
+Prosperous Thief: one or more <a kind> or <b kind> creatures you control deal combat damage to a player
+Psychic Possession: enchanted opponent draws a card
+Psychic Transfer: the difference between your life total and target player 's life total is <n fig> or less
+Pure Intentions: a spell or ability an opponent controls causes you to discard cards
+Pure Intentions: return those cards from your graveyard to your hand
+Pyre of Heroes: and has mana value equal to 1 plus that creature 's mana value
+Pyre of Heroes: that shares a creature type with the sacrificed creature
+Pyromancer's Goggles: add <c sym> . when that mana is spent to cast a <k kind> <a kind> or <b kind> spell , <e steps>
+Quarantine Field: for each <c ctr> counter on it , exile up to one target nonland permanent an opponent controls until ~ leaves the battlefield
+Quartzwood Crasher: create an x/x green dinosaur beast creature token with <k kw> , where x is the amount of damage those creatures dealt to that player
+Rain of Riches: that mana from a <t kind> was spent to cast
+Rakdos Augermage: reveal your hand and discard a card of <t its> choice
+Rampaging Geoderm: it's attacking a battle<t known>
+Rampaging Raptor: it deals that much damage to target planeswalker that player controls or battle that player protects
+Raphael, Most Attitude: until end of turn , you may play a card exiled with ~
+Rasaad yn Bashir: double the toughness of each <q kind> you control until end of turn
+Rashmi, Eternities Crafter: reveal the top card of your library . you may cast it without paying its mana cost if it's a spell with lesser <s stat> . if you don't cast it , put it into your hand
+Raul, Trouble Shooter: a spell from among cards in your graveyard <z say milled>
+Raul, Trouble Shooter: that were milled this turn
+Recall: return a card from your graveyard to your hand for each card discarded this way<d known>
+Red Sun's Twilight: for each <d noun> destroyed this way , create a token that's a copy of it
+Reincarnation: return a <q kind> card from its owner 's graveyard to the battlefield under the control of that <q kind> 's owner
+Reins of the Vinesteed: you may return ~ from your graveyard to the battlefield attached to a <q kind> that shares a creature type with that creature
+Rejoin the Fight: each card chosen this way
+Rejoin the Fight: starting with the next opponent in turn order , each opponent chooses <g say unpicked>
+Relentless Rats: other creature on the battlefield named <n named>
+Repulsive Mutation: counter <t obj> unless its controller pays mana equal to <n amt>
+Retraced Image: it has the same name as a permanent
+Reverse Polarity: the damage dealt to you so far this turn by <g many>
+Rift Elemental: remove a <c ctr> counter from a permanent you control or suspended card you own
+Ringsight: that shares a color with a <g single>
+Rise of the Witch-king: you may return another permanent card from your graveyard to the battlefield<x known>
+Ritual of Subdual: colorless mana instead of any other type
+Robot Chicken: put a <a pt b> colorless <k kind> artifact creature token onto the battlefield
+Rock Jockey: ~ was cast this turn
+Rose Noble: you cast a <a kind> spell or <b kind> spell with doctor 's companion
+Rose Room Treasurer: create a <k named> token if this is the first or second time this ability has resolved this turn . otherwise , <e steps>
+Rose Tyler: put a <c ctr> counter on it for each suspended card you own and each other permanent you control with a <c ctr> counter on it
+Rowan Kenrith: during <t its> next turn , each <q kind> that player controls attacks if able
+Roxanne, Starfall Savant: add one mana of any type that artifact token produced
+Rug of Smothering: they lose 1 life for each spell they've cast this turn
+Runecarved Obelisk: seek a card with the highest <s stat> among cards in your library with <s stat> x or less , where x is <n amt>
+Sacred Ground: a spell or ability an opponent controls causes a <q kind> to be put into your graveyard from the battlefield
+Saffi Eriksdotter: when <t obj> is put into your graveyard this turn , return that card to the battlefield
+Sage's Reverie: that's attached to a creature
+Sagrada Familiar: create x <a pt b> stained glass artifact creature tokens that are all colors , where x is the number of colors of that commander
+Sailors' Bane: card you own in exile and in your graveyard that's an <a kind> card , a <b kind> card , or a card that has an adventure
+Saltskitter: exile ~ . return ~ to the battlefield under its owner 's control at the beginning of the next end step
+Sandstalker Moloch: an opponent cast a <a kind> and/or <b kind> spell this turn
+Sanguine Praetor: with the same <s stat> as the sacrificed creature
+Sarkhan the Mad: reveal the top card of your library and put it into your hand . ~ deals damage to himself equal to that card 's <s stat>
+Saw: you may sacrifice a permanent other than that creature or ~
+Scab-Clan Giant: it fights target <rest single> an opponent controls chosen at random
+Scaled Destruction: large creatures
+Scaled Destruction: medium creatures
+Scaled Destruction: small creatures
+Scarlet Witch, Chaotic Avenger: you may cast a <q kind> or noncreature spell from among cards exiled with ~ without paying its mana cost
+Scholarship Sponsor: each player who controls fewer <q kinds> than the player who controls the most <q kinds> searches their library for a number of basic <q kind> cards less than or equal to the difference , puts those cards onto the battlefield tapped , then shuffles
+Scorching Lava: <t known>that creature can't be regenerated this turn and if it would die this turn , exile it instead
+Screaming Nemesis: <p known>they can't gain life for the rest of the game
+Screaming Nemesis: they can't gain life for the rest of the game<p known>
+Scriv, the Obligator: it's attacking one of your opponents
+Sea Troll: ~ blocked or was blocked by <g one> this turn
+Sea Troll: ~ blocked or was blocked by a <g single> this turn
+Seht's Tiger: you gain protection from the color of your choice until end of turn
+Selfless Police Captain: put its <c ctr> counters on target <q kind> you control
+Sentinel's Mark: when ~ enters , if you cast it during your main phase , <e steps>
+Senu, Keen-Eyed Protector: if ~ is exiled , put it onto the battlefield attacking
+Serene Master: exchange its power and the power of <t obj> until end of combat
+Serpentine Curve: one plus the total number of <a kind> and <b kind> cards you own in exile and in your graveyard
+Sevinne, the Chronoclasm: you cast your first <a kind> or <b kind> spell from your graveyard each turn
+Shadow of the Grave: that you cycled or discarded this turn
+Shadow the Hedgehog: each spell you cast has <k kw> if mana from a <t kind> was spent to cast it
+Shadowgrange Archfiend: the greatest <s stat> among creatures sacrificed this way<x known>
+Shauku, Endbringer: there's another creature on the battlefield
+Shaun & Rebecca, Agents: search your graveyard , hand , and library for a card named <n name> and put it onto the battlefield , then shuffle
+Shelob, Dread Weaver: put a <q kind> card exiled with ~ into its owner 's graveyard
+Shiko and Narset, Unified: copy that spell if it targets a permanent or player , and you may choose new targets for the copy . if you don't copy a spell this way , <e steps>
+Shipwreck Sifters: you discard a <q kind> card or a card with <k name>
+Shirei, Shizo's Caretaker: ~ is still on the battlefield
+Shriekwood Devourer: untap up to x <g many> , where x is the greatest <s stat> among those creatures
+Siren Stormtamer: that targets you or <g one> you control
+Sivriss, Nightmare Speaker: for each opponent , you mill a card , then return that card from your graveyard to your hand unless that player pays <n fig> life
+Skanos Dragonheart: the greatest <s stat> among other <q kinds> you control and <q kind> cards in your graveyard
+Skophos Maze-Warden: another <q kind> becomes the target of an ability of a <b kind> you control named <n name>
+Skulking Killer: that opponent controls no other creatures<t known>
+Skullcage: ~ deals <n n> damage to that player unless they have exactly <a n> or exactly <b n> cards in hand
+Skyclave Shade: you may cast it from your graveyard this turn
+Skyclave Shade: ~ is in your graveyard and it's your turn
+Skyship Weatherlight: choose a card at random that was exiled with ~
+Skyship Weatherlight: that was exiled with ~
+Slash the Ranks: except for commanders
+Slime Against Humanity: the total number of cards you own in exile and in your graveyard that are <s kinds> or are named ~
+Slimefoot's Survey: search your library for up to <n n> <q kind> cards that each have a basic land type
+Smoky Lounge // Misty Salon: the number of unlocked doors among <g many>
+Smuggler's Share: create a <k named> token for each opponent who had <n n> or more <q kinds> enter the battlefield under their control this turn
+Smuggler's Share: draw a card for each opponent who drew <n n> or more cards this turn
+Sonic the Hedgehog: a <q kind> you control with <a kw> or <b kw> is dealt damage
+Sophina, Spearsage Deserter: investigate once for each nontoken attacking creature
+Sovereign Okinec Ahau: that creature 's base power
+Sovereigns of Lost Alara: you may search your library for an <q kind> card that could enchant that creature , put it onto the battlefield attached to that creature , then shuffle
+Spectacular Showdown: goad each creature that had a <c ctr> counter put on it this way
+Spell Contortion: time ~ was kicked
+Sphere of Annihilation: exile ~ , all <a kinds> and <b kinds> with <s stat> less than or equal to the number of <c ctr> counters on it , and all <a kind> and <b kind> cards in graveyards with <s stat> less than or equal to the number of <c ctr> counters on it
+Spirit of Resilience: have ~ become a copy of a <a kind> or <b kind> card from among those cards <d time>
+Spirit of Resistance: you control a permanent of each color
+Splinter, Aging Champion: you and another target player each draw a card
+Spoils of the Hunt: mana from a <t name> that was spent to cast ~
+Squall, Gunblade Duelist: any of those creatures have power or toughness equal to the chosen number
+Squandered Resources: add one mana of any type the sacrificed land could produce
+Stangg: create ~ twin , a legendary 3/4 red and green human warrior creature token
+Stardew Valley: another player of your choice may gain control of <t obj>
+Sting, the Glinting Dagger: it's blocking or blocked by a <a kind> or <b kind>
+Stitcher Geralf: the total <s stat> of the cards exiled this way<x known>
+Strength-Testing Hammer: it has the greatest <s stat> or is tied for greatest <s stat> among creatures on the battlefield
+Strongarm Tactics: each player who didn't discard <f+=Card one> this way <s by p><d known>
+Sumala Sentry: a face-down permanent you control is turned face up
+Sumala Sentry: put a <c ctr> counter on it and a <c ctr> counter on ~
+Summon: Leviathan: creature that isn't a <a kind> , <b kind> , <c kind> , <d kind> , or <e kind>
+Superior Numbers: the number of <rest many> you control in excess of the number of <rest many> <p who> controls
+Surge of Brilliance: spell you've cast this turn from anywhere other than your hand
+Surrak, Elusive Hunter: a <q kind> you control or a <q kind> spell you control becomes the target of a spell or ability an opponent controls
+Svella, Ice Shaper: create a colorless snow <t kind> token named <n name> with <e quote>
+Swallow Whole: the creature tapped to pay ~ 's additional cost
+Sword of Fire and Ice and War and Peace: it deals damage to defending player equal to the number of cards in their hand and you gain 1 life for each card in your hand
+Sword of Hours: roll a d<n fig> . if the result is greater than the damage dealt or the result is <n fig> , <e steps>
+Sword of the Squeak: with base power or toughness <n fig>
+Synthetic Destiny: reveal cards from the top of your library until you reveal that many <q kind> cards , put all <q kind> cards revealed this way onto the battlefield , then shuffle the rest of the revealed cards into your library
+Syr Vondam, Sunstar Exemplar: ~ dies or is put into exile while its power is <n n> or greater
+Talara's Bane: that creature card 's <s stat><x known>
+Tale of Katara and Toph: whenever ~ becomes tapped for the first time during each of your turns , <e steps>
+Talion, the Kindly Lord: an opponent casts a spell with <a stat> , <b stat> , or <c stat> equal to the chosen number
+Tamiyo, Field Researcher: either of those creatures deals combat damage<t known>
+Tasha, the Witch Queen: you may cast a spell from among cards in exile with <c ctr> counters on them without paying its mana cost
+Teachings of the Archaics: an opponent has at least <n n> more cards in hand than you
+Teferi's Puzzle Box: that player puts the cards in their hand on the bottom of their library in any order , then draws that many cards
+Teferi, Temporal Archmage: you may activate loyalty abilities of planeswalkers you control on any player 's turn any time you could cast an instant
+Teferi, Temporal Pilgrim: <p known>they shuffle each non<q kind> permanent they control into its owner 's library
+Tellah, Great Sage: sacrifice ~ and it deals that much damage to each opponent
+Temporal Distortion: remove all <c ctr> counters from permanents that player controls
+Temur Elevator: you don't have the city 's blessing
+Tezzeret, Cruel Machinist: put any number of cards from your hand onto the battlefield face down . they're <p pt h> <a kind> <b kinds>
+Thassa's Oracle: x is greater than or equal to the number of cards in your library
+The Aesir Escape Valhalla: return ~ and the exiled card to their owner 's hand
+The Archimandrite: each <a kind> , <b kind> , and <c kind> you control gains <k kw> and gets +x/+0 until end of turn , where x is the amount of life you gained
+The Chain Veil: her loyalty abilities
+The Eleventh Hour: create a token that's a copy of target <q kind> , except it's a legendary <k kind> named <n name>
+The Lady of Otaria: a land you controlled was put into a graveyard from the battlefield this turn
+The Notary Hobbits: create <n n> tokens that are copies of it , except the tokens aren't legendary
+The Raven's Warning: you may put a card you own from outside the game on top of your library
+The Skullspore Nexus: create a green fungus dinosaur creature token with base power and toughness each equal to the total <s stat> of those creatures
+The Super Hero Civil War: gain control of up to <m n> target <g many> with total mana value <n fig> or less for as long as ~ remains on the battlefield
+Thijarian Witness: it was attacking or blocking alone
+Thirsting Axe: equipped creature didn't deal combat damage to a creature this turn
+Thought-Stalker Warlock: <p known>they reveal their hand , you choose a non<q kind> card from it , and they discard that card
+Thousand-Faced Shadow: ~ enters from your hand
+Threefold Signal: spell you cast that's exactly <n n> colors
+Tidal Influence: no permanents named ~ are on the battlefield
+Time Reaper: put <t obj> on the bottom of their library . if you do , <e steps>
+Time Reaper: target face-up card they own in exile
+Tinybones, Trinket Thief: each opponent with no cards in hand
+Toil to Renown: tapped <a kind> , <b kind> , and <c kind> you control
+Tolsimir, Midnight's Light: ~ attacked this combat
+Toluz, Clever Conductor: exile them from your graveyard
+Touch of Moonglove: a creature dealt damage by that creature dies<t known>
+Transforming Flourish: that permanent is destroyed this way
+Traveling Plague: that creature 's controller returns ~ from its owner 's graveyard to the battlefield
+Trench Gorger: ~ has base power and base toughness each equal to the number of cards exiled this way<d known>
+Trial of a Time Lord: the owner of each card exiled with ~ puts that card on the bottom of their library
+Triskaidekaphobia: each player with exactly <n n> life loses the game
+Trouble in Pairs: an opponent attacks you with <n n> or more creatures , draws their second card each turn , or casts their second spell each turn
+Truth or Consequences: each player secretly votes for <a named> or <b named> , then those votes are revealed . you draw cards equal to the number of <a named> votes . then choose an opponent at random . ~ deals <n n> damage to that player for each <b named> vote
+Tui and La, Moon and Ocean: put a <c ctr> counter on them
+Tui and La, Moon and Ocean: ~ become untapped
+Twenty-Toed Toad: you win the game if there are <n n> or more counters on it or you have <n n> or more cards in hand
+Twinferno: when you cast your next <a kind> or <b kind> spell this turn , <e steps>
+Uchuulon: exile up to one target <q kind> card from an opponent 's graveyard . if you do , create a token that's a copy of ~
+Ugin, Eye of the Storms: search your library for any number of colorless non<k kind> cards , exile them , then shuffle
+Ugin, the Ineffable: exile the top card of your library face down and look at it
+Ultra Magnus, Tactician // Ultra Magnus, Armored Carrier: attacking creatures you control gain <k kw> until end of turn . if those creatures have total power <n fig> or greater , <e steps>
+Undercellar Sweep: you or a player you're attacking has the initiative
+Unlikely Alliance: target nonattacking , nonblocking creature
+Unruly Krasis: you may have the base power and toughness of another target <q kind> you control become x/x until end of turn , where x is ~ 's <s stat>
+Urabrask, Heretic Praetor: the next time they would draw a card this turn , instead <e steps>
+Urabrask, Heretic Praetor: they exile the top card of their library
+Urborg: target <q kind> loses <a kw> or <b kw> until end of turn
+Urza's Bauble: look at a card at random in <p who> 's hand
+Urza's Miter: it wasn't sacrificed
+Valakut Exploration: put them into their owner 's graveyard
+Valakut Exploration: there are cards exiled with ~
+Valgavoth, Harrower of Souls: an opponent loses life for the first time during each of their turns
+Valki, God of Lies // Tibalt, Cosmic Impostor: card they revealed this way<x known>
+Vance's Blasting Cannons // Spitfire Bastion: you cast your third spell in a turn
+Vault 13: Dweller's Journey: return <n n> cards exiled with ~ to the battlefield under their owners ' control and put the rest on the bottom of their owners ' libraries
+Venerable Warsinger: you may return target <q kind> card with <s stat> x or less from your graveyard to the battlefield , where x is the amount of damage ~ dealt to that player
+Vengeful Strangler // Strangling Grasp: return it to the battlefield transformed under your control attached to target <a kind> or <b kind> an opponent controls
+Vesuvan Drifter: you may reveal the top card of your library . if you reveal a <q kind> card this way , ~ becomes a copy of that card until end of turn , except it has <k kw>
+Veteran's Voice: target creature other than the creature tapped this way
+Viridian Betrayers: an opponent is poisoned
+Virtue of Loyalty // Ardenvale Fealty: put a <c ctr> counter on each <g single> . untap those creatures
+Vision Quest: put <x obj> onto the battlefield with <n n> additional <c ctr> counters on it
+Vision, Synthezoid Avenger: a player casts a spell , if it isn't that player 's turn
+Vislor Turlough: it's goaded for as long as they control it<p known>
+Vivien on the Hunt: <m known>put any number of <q kind> cards milled this way into your hand
+Volo, Guide to Monsters: you cast a <q kind> spell that doesn't share a creature type with a <q kind> you control or a <q kind> card in your graveyard
+Voracious Bibliophile: you cast a spell with one or more targets
+Vraska the Unseen: until your next turn , whenever a <q kind> deals combat damage to ~ , destroy that <q kind>
+Vraska, the Silencer: return <x say triggered> <y say undermine> . it's <g say treasured> card types
+Vulpine Harvester: its <s stat> is less than or equal to their total power<t known>
+Walk-In Closet // Forgotten Cellar: you may cast spells from your graveyard this turn , and if a card would be put into your graveyard from anywhere this turn , exile it instead
+Wall of Mourning: exile a card from the top of your library face down for each opponent you have
+Wan Shi Tong, Librarian: draw half x cards , rounded down
+Wand of Denial: look at the top card of target player 's library . if it's a nonland card , you may pay <n n> life . if you do , put it into that player 's graveyard
+Wanderwine Farewell: permanent returned to its owner 's hand this way<x known>
+War Historian: it attacked a battle this turn
+Watcher of Hours: you remove a <c ctr> counter from ~ while it's exiled
+Wave of Rats: it dealt combat damage to a player this turn
+Weight of Conscience: tap <n n> untapped <q kinds> you control that share a creature type
+Whispering Specter: poison counter they have<p known>
+Whisperwood Elemental: until end of turn , face-up nontoken <q kinds> you control gain <e quote>
+Wild Endeavor: search your library for a number of basic <q kind> cards equal to the other result , put them onto the battlefield tapped , then shuffle
+Wild Pair: with the same total power and toughness
+Will Kenrith: that player casts<p known>
+Willie Lumpkin, Postman: that player can't attack you or permanents you control during their next turn
+Winter, Misanthropic Guide: as long as there are <n n> or more card types among cards in your graveyard , each opponent 's maximum hand size is equal to <m n> minus the number of those card types
+Witch-king, Bringer of Ruin: with the least <s stat> among creatures they control<p known>
+Wonderscape Sage: that land had a nonbasic land type
+Xathrid Demon: you can't sacrifice a <s noun>
+Xenic Poltergeist: until your next upkeep , target noncreature artifact becomes an artifact creature with power and toughness each equal to its <s stat>
+Xolatoyac, the Smiling Flood: untap each permanent you control with a counter on it
+Zada, Hedron Grinder: copy that spell for each other <q kind> you control that the spell could target . each copy targets a different one of those <q kinds>
+Zealots en-Dal: all nonland permanents you control are <c kind>
+Zenith Flare: the number of cards with a cycling ability in your graveyard
+Zethi, Arcane Blademaster: copy each exiled card you own with a <c ctr> counter on it
+Zinnia, Valley's Voice: gain <k kw> as you cast them
+Zodiark, Umbral God: each player sacrifices half the <rest many> they control of their choice , rounded down
+Zurzoth, Chaos Rider: one or more <q kinds> you control attack one or more players
+Zurzoth, Chaos Rider: you and those players each draw a card , then discard a card at random

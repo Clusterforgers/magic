@@ -1324,6 +1324,14 @@ pub(crate) fn priority_options(state: &GameState, player: PlayerId) -> PriorityO
     }
 }
 
+/// The play of the land as this face, or the question which of several permissions it uses up.
+fn play_land(state: &GameState, player: PlayerId, land: ObjectId, face: Option<u8>) -> Outcome {
+    if crate::announce::clplot_land::asks(state, player, land, face) {
+        return Outcome::BeginLand(land, face);
+    }
+    Outcome::Events(crate::stack::land_played(state, player, land, (face, None)))
+}
+
 /// Validates a priority action and turns it into events (or a cast in progress).
 #[allow(clippy::too_many_lines)]
 pub(crate) fn answer(
@@ -1338,9 +1346,7 @@ pub(crate) fn answer(
             if !options.playable_lands.contains(&object) {
                 return Err(refused_card(options, object, "land"));
             }
-            Ok(Outcome::Events(crate::stack::land_played(
-                state, player, object, None,
-            )))
+            Ok(play_land(state, player, object, None))
         }
         PriorityAction::PlayLandFace(object, face) => {
             let offered = options
@@ -1351,12 +1357,12 @@ pub(crate) fn answer(
                 return Err(IllegalAnswer::NotOffered("land").into());
             }
             // The front face of an adventure or modal double-faced card is the card itself.
-            Ok(Outcome::Events(crate::stack::land_played(
+            Ok(play_land(
                 state,
                 player,
                 object,
                 (face != 0).then_some(face),
-            )))
+            ))
         }
         PriorityAction::CastSpell(object) => {
             if !options.castable.contains(&object) {
@@ -1517,6 +1523,7 @@ mod tests {
                     player,
                     object,
                     face: None,
+                    through: None,
                 },
             )
             .unwrap();

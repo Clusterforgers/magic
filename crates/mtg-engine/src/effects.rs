@@ -593,7 +593,9 @@ fn set_land_types(chars: &mut Characteristics, types: &[Subtype]) {
             chars.subtypes.push(subtype.clone());
         }
     }
-    chars.abilities.clear();
+    if !types.is_empty() {
+        chars.abilities.clear();
+    }
 }
 
 /// `types` without `ty`.

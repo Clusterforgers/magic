@@ -130,6 +130,7 @@ fn played_land(_: &GameState, player: PlayerId, object: ObjectId) -> Vec<Event> 
         player,
         object,
         face: None,
+        through: None,
     }]
 }
 

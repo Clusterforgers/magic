@@ -356,6 +356,11 @@ pub enum Event {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(feature = "ts", ts(optional))]
         face: Option<u8>,
+        /// The permission it was played through among several that are used up (`announce::clplot_land`), none where its
+        /// player had no choice.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(feature = "ts", ts(optional))]
+        through: Option<u8>,
     },
     /// A spell was cast and put on the stack.
     SpellCast {

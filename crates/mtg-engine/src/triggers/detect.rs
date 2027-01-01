@@ -5114,6 +5114,7 @@ mod tests {
             player,
             object: id(&pre, field),
             face: None,
+            through: None,
         };
         let (post, found) = fire(&pre, &[played]);
         assert_eq!(found.len(), expected, "{:?}", who(&post, &found));
@@ -5538,11 +5539,13 @@ mod tests {
                 player: ME,
                 object: id(&pre, "Field"),
                 face: None,
+                through: None,
             },
             Event::LandPlayed {
                 player: FOE,
                 object: id(&pre, "Their Field"),
                 face: None,
+                through: None,
             },
         ];
         let (post, found) = fire(&pre, &lands);
@@ -5742,7 +5745,7 @@ mod tests {
         to: Zone::Graveyard(ME),
         cause: ZoneCause::Moved,
     }], false)]
-    #[case::a_land_played(vec![Event::LandPlayed { player: ME, object: ObjectId(1), face: None }], true)]
+    #[case::a_land_played(vec![Event::LandPlayed { player: ME, object: ObjectId(1), face: None, through: None, }], true)]
     #[case::a_draw(vec![Event::CardDrawn { player: ME, object: ObjectId(1) }], false)]
     #[case::a_spell_cast(vec![Event::SpellCast { player: ME, object: ObjectId(1), choices: Choices::default() }], true)]
     #[case::a_step(vec![Event::StepBegan { step: Step::Upkeep }], false)]

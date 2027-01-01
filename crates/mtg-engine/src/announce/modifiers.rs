@@ -113,7 +113,7 @@ fn increased_and_reduced_cheapest<'a>(
         x: dk27_most_counted(state, player, spell),
         ..Choices::default()
     };
-    let specs = possible_specs(state, spell);
+    let specs = possible_specs_in(state, spell, way);
     let cost = modified(
         state,
         player,
@@ -178,6 +178,18 @@ pub(crate) fn possible_specs(state: &GameState, spell: ObjectId) -> Vec<TargetSp
             .flat_map(|mode| mode.targets.iter().cloned())
             .collect(),
         None => rules.targets().to_vec(),
+    }
+}
+
+/// Every target specification `spell` may announce when it is cast in `way`: the creature a bestowed card enchants
+/// (CR 702.103b) or a mutating spell is put with (CR 702.140a), none for a spell that has no targets that way.
+fn possible_specs_in(state: &GameState, spell: ObjectId, way: Option<CastWay>) -> Vec<TargetSpec> {
+    match way {
+        Some(CastWay::Bestow) => vec![crate::attach::bestow_target()],
+        Some(CastWay::Mutate) => vec![crate::merged::target_spec()],
+        Some(CastWay::Overload) => Vec::new(),
+        Some(way) if way.casts_face_down() => Vec::new(),
+        _ => possible_specs(state, spell),
     }
 }
 

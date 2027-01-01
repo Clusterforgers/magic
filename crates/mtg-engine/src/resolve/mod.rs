@@ -126,6 +126,13 @@ pub(crate) const CARRIED_TRIGGERING: &str = "?triggering";
 /// The bound name a move onto the battlefield keeps the permanents it put there under, once a name that named their
 /// cards follows them: `Ref::Arrived` of that name then still finds them (CR 400.7).
 pub(crate) const R4007_ARRIVED: &str = "?arrived";
+
+/// The name that records that `name` named cards before a move onto the battlefield made it follow them: "that card's mana
+/// value" is the card's own, "that permanent's" (the name the move itself gave) is the permanent's.
+pub(crate) fn named_card(name: &str) -> String {
+    format!("?card {name}")
+}
+
 /// The bound name a move onto the battlefield keeps the ability's own card under, as the permanent it became: `Ref::This`
 /// of the later steps finds it ("return this card to the battlefield, then attach it", CR 400.7j).
 pub(crate) const RK2_ITSELF: &str = "?itself";

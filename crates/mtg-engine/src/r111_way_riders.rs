@@ -1,6 +1,6 @@
 //! The abilities a way of casting gives the permanent its spell becomes when the card does not print that way: a card
-//! given sneak enters tapped (CR 702.190a), a creature spell given blitz has haste and draws when it dies (CR 702.152a). A
-//! card that prints the way prints these riders with it. What happens to a warped, dashed or blitzed permanent at the next
+//! given sneak enters tapped (CR 702.190a), a creature spell given blitz has haste and draws when it dies (CR 702.152a), a
+//! permanent spell given evoke is sacrificed when it enters (CR 702.74a). A card that prints the way prints these riders with it. What happens to a warped, dashed or blitzed permanent at the next
 //! end step is set up by its spell instead (`cle_resolution_riders.rs`).
 
 use std::sync::Arc;
@@ -22,6 +22,10 @@ fn riders(way: CastWay) -> Vec<Ability> {
             .into_iter()
             .filter(|rider| !matches!(rider, Ability::Static { .. }))
             .collect(),
+        CastWay::Evoke => {
+            let evoke = Keyword::Evoke(mtg_cards::cost::Cost::default());
+            crate::keywords::rules(&evoke).adds_abilities(&evoke)
+        }
         _ => Vec::new(),
     }
 }
@@ -37,6 +41,7 @@ fn prints(card: &mtg_cards::CardDefinition, way: CastWay) -> bool {
     crate::ability_reader::printed_rules(card).any(|rules| match &**rules {
         Ability::AltCast { way: own, .. } => *own == way,
         Ability::Keyword(Keyword::Blitz(_)) => way == CastWay::Blitz,
+        Ability::Keyword(Keyword::Evoke(_)) => way == CastWay::Evoke,
         _ => false,
     })
 }
@@ -61,10 +66,14 @@ pub(crate) fn r111_rider_keywords(object: &GameObject) -> Vec<Keyword> {
 }
 
 /// The riders of `way`, then those of the costs paid that were given to the spell (`mp1_given_costs`).
-fn all_riders(way: Option<CastWay>, paid: &[usize]) -> impl Iterator<Item = Ability> {
+fn all_riders(
+    card: &mtg_cards::CardDefinition,
+    way: Option<CastWay>,
+    paid: &[usize],
+) -> impl Iterator<Item = Ability> {
     way.map_or_default(riders)
         .into_iter()
-        .chain(crate::mp1_given_costs::riders(paid))
+        .chain(crate::mp1_given_costs::riders(card, paid))
 }
 
 /// The riders `object` has: those of the way its spell was cast, when its card prints no alternative cost of that way, and
@@ -75,7 +84,7 @@ pub(crate) fn r111_riders(object: &GameObject) -> Vec<(AbilityRef, Arc<Ability>)
         return Vec::new();
     }
     let way = object.cast_way().filter(|way| !prints(object.card(), *way));
-    all_riders(way, object.paid_costs())
+    all_riders(object.card(), way, object.paid_costs())
         .enumerate()
         .map(|(index, body)| (AbilityRef::r111_rider(object.id(), index), Arc::new(body)))
         .collect()
@@ -88,8 +97,14 @@ pub(crate) fn r111_rides(ability: &Ability, holds: impl Fn(&Ability) -> bool) ->
     match ability {
         Ability::AltCast { way, .. } => rides(*way),
         Ability::Static { mods, .. } => mods.iter().any(|modification| {
-            matches!(modification, mtg_cards::modify::Modification::GrantAbility(granted)
-                if matches!(&**granted, Ability::AltCast { way, .. } if rides(*way)))
+            use mtg_cards::modify::Modification::{AddKeyword, GrantAbility};
+            match modification {
+                GrantAbility(granted) => {
+                    matches!(&**granted, Ability::AltCast { way, .. } if rides(*way))
+                }
+                AddKeyword(Keyword::Evoke(_)) => rides(CastWay::Evoke),
+                _ => false,
+            }
         }),
         _ => false,
     }
@@ -150,5 +165,40 @@ pub(crate) fn r111_rider_at(
     index: usize,
 ) -> Option<Arc<Ability>> {
     let way = way.filter(|way| !prints(card, *way));
-    all_riders(way, paid).nth(index).map(Arc::new)
+    all_riders(card, way, paid).nth(index).map(Arc::new)
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: a permanent has the riders of the way its spell was cast when that way was given to it, and a card that prints the way gets them once, from its own text.
+    use mtg_cards::cost::Cost;
+    use rstest::rstest;
+
+    use super::*;
+    use crate::fixtures::creature;
+
+    #[rstest]
+    #[case::evoke_given(Some(CastWay::Evoke), None, 1)]
+    #[case::evoke_beside_another_printed_way(
+        Some(CastWay::Evoke),
+        Some(Keyword::Blitz(Cost::default())),
+        1
+    )]
+    #[case::evoke_printed(Some(CastWay::Evoke), Some(Keyword::Evoke(Cost::default())), 0)]
+    #[case::blitz_given(Some(CastWay::Blitz), None, 1)]
+    #[case::blitz_printed(Some(CastWay::Blitz), Some(Keyword::Blitz(Cost::default())), 0)]
+    #[case::cast_for_its_mana_cost(None, None, 0)]
+    #[case::a_way_without_riders(Some(CastWay::Flashback), None, 0)]
+    fn the_riders_are_those_of_a_way_given(
+        #[case] way: Option<CastWay>,
+        #[case] printed: Option<Keyword>,
+        #[case] riders: usize,
+    ) {
+        let mut card = creature("Spell", 1, 1).as_ref().clone();
+        if let Some(printed) = printed {
+            card = card.with_rules(Ability::Keyword(printed));
+        }
+        let held = (0..4).filter(|index| r111_rider_at(&card, way, &[], *index).is_some());
+        assert_eq!(held.count(), riders);
+    }
 }

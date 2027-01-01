@@ -257,7 +257,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let duration = &marked;
     let anchor = anchor(cx, duration)?;
     let mut made = 0u64;
-    for (player, objects) in clread15_each_alone(duration, l294_turn_holders(cx, duration, &named))
+    let apart = arriving.is_none();
+    for (player, objects) in
+        clread15_each_alone(duration, apart, l294_turn_holders(cx, duration, &named))
     {
         for (modification, open) in &modifications {
             let objects = rul5_can_have(state, &objects, modification);
@@ -289,20 +291,24 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
 
 /// The objects of an effect that follows what lies on each of them (a counter, an Aura, being tapped), one effect each:
 /// "for as long as each of those lands has an awakening counter on it" ends for the land that loses its counter and goes
-/// on for the others (CR 611.2b).
+/// on for the others (CR 611.2b). So does one through "their controllers' next untap steps", a step for each controller, when
+/// it is over the objects named (`apart`).
 fn clread15_each_alone(
     duration: &mtg_cards::modify::Duration,
+    apart: bool,
     held: Vec<(PlayerId, Vec<ObjectRef>)>,
 ) -> Vec<(PlayerId, Vec<ObjectRef>)> {
     use mtg_cards::modify::Duration;
-    if !matches!(
-        duration,
+    let alone = match duration {
         Duration::WhileTapped
-            | Duration::WhileHasCounter(_)
-            | Duration::WhileEnchanted
-            | Duration::R113While(_)
-            | Duration::R6112bWhileAttached(_)
-    ) {
+        | Duration::WhileHasCounter(_)
+        | Duration::WhileEnchanted
+        | Duration::R113While(_)
+        | Duration::R6112bWhileAttached(_) => true,
+        Duration::NextUntapStep => apart,
+        _ => false,
+    };
+    if !alone {
         return held;
     }
     held.into_iter()

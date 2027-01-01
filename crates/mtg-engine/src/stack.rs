@@ -95,16 +95,22 @@ pub(crate) fn land_played(
     state: &GameState,
     player: PlayerId,
     object: ObjectId,
-    face: Option<u8>,
+    (face, through): (Option<u8>, Option<u8>),
 ) -> Vec<Event> {
     let mut events = vec![Event::LandPlayed {
         player,
         object,
         face,
+        through,
     }];
     events.extend(entering_counters(state, object));
-    let ridden =
-        crate::r401_riders::played(&state.with_face(object, face), player, object, &events);
+    let ridden = crate::r401_riders::played(
+        &state.with_face(object, face),
+        player,
+        object,
+        (face, through),
+        &events,
+    );
     events.extend(ridden);
     events
 }

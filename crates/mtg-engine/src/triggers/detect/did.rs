@@ -268,13 +268,14 @@ pub(super) fn did_happened(
             player,
             object,
             face,
+            through,
         } => {
             found.push(did(Action::PlayedLand, Some(*player), Some(*object)));
             found.extend(used_permission(
                 pre,
                 *player,
                 *object,
-                (PlayedAs::Land(*face), None),
+                (PlayedAs::Land(*face), *through),
             ));
         }
         Event::SpellCast {

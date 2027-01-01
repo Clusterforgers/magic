@@ -1,0 +1,953 @@
+# Goal: cards proven by shared rows about zones exchanged, counters forbidden and cards chosen or discarded, each by its rulings.
+
+=== Harness Infinity: hand and graveyard change places and the spell exiles itself
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Harness Infinity; Forest; Grizzly Bears
+gy 0 Island; Divination; Swamp
+do
+cast Harness Infinity
+settle
+zone hand 0 Island; Divination; Swamp
+zone gy 0 Forest; Grizzly Bears
+zone exile Harness Infinity
+
+=== Harness Infinity: with an empty graveyard the hand still goes there, and the other player's cards stay
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Harness Infinity; Forest; Grizzly Bears
+hand 1 Island
+gy 1 Swamp
+do
+cast Harness Infinity
+settle
+size hand 0 0
+zone gy 0 Forest; Grizzly Bears
+zone hand 1 Island
+zone gy 1 Swamp
+
+=== Harness Infinity: under Leyline of the Void the hand is exiled and the graveyard still comes to the hand
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Leyline of the Void
+hand 0 Harness Infinity; Forest
+gy 0 Island
+do
+cast Harness Infinity
+settle
+zone hand 0 Island
+size gy 0 0
+zone exile Harness Infinity; Forest
+
+=== Hedron-Field Purists: at level 1 each source deals 1 less to its player and to each creature that player controls
+bf 0 Hedron-Field Purists !klevel=1; Grizzly Bears; Giant Spider
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Hill Giant
+hand 1 Pyroclasm; Lightning Bolt
+at 2 1 Main1
+do
+pt Hedron-Field Purists 1/4
+cast Pyroclasm
+settle
+damaged Grizzly Bears 1
+damaged Giant Spider 1
+damaged Hill Giant 2
+cast Lightning Bolt > p0
+settle
+life 0 18
+
+=== Hedron-Field Purists: at level 5 it prevents 2, not 3, and without a level nothing
+bf 0 Hedron-Field Purists !klevel=5
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Hedron-Field Purists
+hand 1 Lightning Bolt*2
+at 2 1 Main1
+do
+pt Hedron-Field Purists@0 2/5
+pt Hedron-Field Purists@1 0/3
+cast Lightning Bolt > p0
+settle
+life 0 19
+cast Lightning Bolt > p1
+settle
+life 1 17
+
+=== Hedron-Field Purists: two of them add up
+bf 0 Hedron-Field Purists !klevel=4; Hedron-Field Purists !klevel=7
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Lightning Bolt*2
+at 2 1 Main1
+do
+cast Lightning Bolt > p0
+settle
+life 0 20
+
+=== Morality Shift: graveyard and library change places
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Morality Shift
+gy 0 Forest; Island
+lib 0 Swamp*3; Grizzly Bears
+do
+cast Morality Shift
+settle
+cards Forest; Island
+settle
+zone lib 0 Forest; Island
+zone gy 0 Swamp*3; Grizzly Bears; Morality Shift
+
+=== Morality Shift: an empty graveyard leaves an empty library, and the other player keeps both
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Morality Shift
+lib 0 Swamp*3
+gy 1 Forest
+lib 1 Island*2
+do
+cast Morality Shift
+settle
+size lib 0 0
+zone gy 0 Swamp*3; Morality Shift
+zone gy 1 Forest
+zone lib 1 Island*2
+
+=== Star Athlete: the controller of the target sacrifices it and takes nothing
+bf 0 Star Athlete
+bf 1 Sol Ring; Grizzly Bears !t
+do
+until 1.Att
+attack Star Athlete>1
+target Sol Ring
+resolve
+ask yes-no 1
+y
+count 1 Sol Ring 0
+life 1 20
+
+=== Star Athlete: declined, the controller takes 5, also when that is another player than the one attacked
+players 3
+bf 0 Star Athlete
+bf 2 Sol Ring
+do
+until 1.Att
+attack Star Athlete>1
+target Sol Ring
+resolve
+ask yes-no 2
+n
+count 2 Sol Ring 1
+life 2 15
+life 1 20
+
+=== Star Athlete: with the target gone nobody is dealt damage
+bf 0 Star Athlete
+bf 1 Sol Ring; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Disenchant
+do
+until 1.Att
+attack Star Athlete>1
+target Sol Ring
+pass
+cast Disenchant > Sol Ring
+settle
+until 1.Main2
+count 1 Sol Ring 0
+life 1 17
+
+=== Self-Destruct: the creature deals its power to the other target and to itself
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Hill Giant
+bf 1 Giant Spider
+hand 0 Self-Destruct*2
+do
+cast Self-Destruct > Hill Giant | p1
+settle
+life 1 17
+count 0 Hill Giant 0
+
+=== Self-Destruct: with the other target gone the creature still deals damage to itself
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Giant Spider; Hill Giant
+bf 1 Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Self-Destruct
+hand 1 Unsummon
+do
+cast Self-Destruct > Hill Giant | Grizzly Bears
+pass
+cast Unsummon > Grizzly Bears
+settle
+zone hand 1 Grizzly Bears
+count 0 Hill Giant 0
+
+=== Self-Destruct: with its creature gone nothing is dealt
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Hill Giant
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Self-Destruct
+hand 1 Unsummon
+do
+cast Self-Destruct > Hill Giant | p1
+pass
+cast Unsummon > Hill Giant
+settle
+life 1 20
+
+=== Dark Matter Manipulator: +2/+0 for every seven cards of its player's graveyard, rounded down
+bf 0 Dark Matter Manipulator; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Dark Matter Manipulator
+gy 0 Island*13
+gy 1 Island*14
+hand 0 Divination
+lib 0 Forest*5
+do
+pt Dark Matter Manipulator@0 3/2
+pt Dark Matter Manipulator@1 5/2
+cast Divination
+settle
+pt Dark Matter Manipulator@0 5/2
+
+=== Dark Matter Manipulator: six cards are none, and the mill as it enters counts
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Dark Matter Manipulator
+gy 0 Island*4
+gy 1 Island*9
+lib 0 Swamp*5
+do
+cast Dark Matter Manipulator
+resolve
+pt Dark Matter Manipulator 1/2
+settle
+size gy 0 7
+pt Dark Matter Manipulator 3/2
+
+=== Kindred Denial: the countered spell's mana value decides what is sought
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Kindred Denial
+hand 1 Hill Giant
+lib 0 Forest*3; Grizzly Bears; Giant Spider; Llanowar Elves
+at 2 1 Main1
+do
+cast Hill Giant
+pass
+cast Kindred Denial > Hill Giant
+settle
+zone gy 1 Hill Giant
+zone hand 0 Giant Spider
+
+=== Kindred Denial: of a spell with X the value of X counts, and with no such card nothing is sought
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Kindred Denial*2
+hand 1 Blaze; Grizzly Bears
+lib 0 Forest*3; Giant Spider
+at 2 1 Main1
+do
+cast Blaze
+num 3
+target p0
+pass
+cast Kindred Denial > Blaze
+settle
+life 0 20
+zone hand 0 Kindred Denial; Giant Spider
+cast Grizzly Bears
+pass
+cast Kindred Denial > Grizzly Bears
+settle
+zone hand 0 Giant Spider
+
+=== Fractured Identity: each player but the controller makes a copy, its entering triggers work, and it is exiled
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Elvish Visionary
+hand 0 Fractured Identity
+lib 0 Forest*3
+lib 1 Forest*3
+lib 2 Forest*3
+do
+cast Fractured Identity > Elvish Visionary
+settle
+zone exile Elvish Visionary
+count 0 Elvish Visionary 1
+count 1 Elvish Visionary 0
+count 2 Elvish Visionary 1
+size hand 0 1
+size hand 2 1
+
+=== Fractured Identity: its player's own permanent gives the copies to the others alone, and a token is copied too
+players 3
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Fractured Identity; Raise the Alarm
+do
+cast Raise the Alarm
+settle
+cast Fractured Identity > Soldier
+settle
+count 0 Soldier 1
+count 1 Soldier 1
+count 2 Soldier 1
+pt Soldier@2 1/1
+
+=== Fractured Identity: a stolen permanent is its controller's, so its owner gets a copy; counters are not copied
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Grizzly Bears !p2
+bf 1 Control Magic !a0.25
+hand 0 Fractured Identity
+do
+cast Fractured Identity > Grizzly Bears
+settle
+zone exile Grizzly Bears
+count 0 Grizzly Bears 1
+count 1 Grizzly Bears 0
+pt Grizzly Bears@0 2/2
+
+=== Kellan, the Kid: a spell from the graveyard lets a permanent spell of no greater mana value be cast free
+bf 0 Kellan, the Kid; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+gy 0 Think Twice
+hand 0 Grizzly Bears; Hill Giant; Divination; Forest
+lib 0 Plains*5
+do
+cast Think Twice
+resolve
+ask yes-no 0
+asks Grizzly Bears
+y
+settle
+count 0 Grizzly Bears 1
+count 0 Forest 5
+
+=== Kellan, the Kid: declined, a land comes instead; a spell from the hand does nothing
+bf 0 Kellan, the Kid; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+gy 0 Think Twice
+hand 0 Grizzly Bears; Forest; Llanowar Elves
+lib 0 Plains*5
+do
+cast Llanowar Elves
+settle
+count 0 Forest 5
+cast Think Twice
+resolve
+n
+cards Forest
+settle
+count 0 Forest 6
+count 0 Grizzly Bears 0
+
+=== Ashling, Rekindled // Ashling, Rimebound: entering and turning back each offer a discard for a card, the back makes two mana for big spells
+bf 0 Island*3; Mountain*3
+hand 0 Ashling, Rekindled // Ashling, Rimebound; Forest; Swamp; Divination; Hill Giant
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Ashling, Rekindled
+resolve
+settle
+y
+cards Forest
+settle
+zone gy 0 Forest
+size hand 0 4
+until 3.Main1
+resolve
+y
+resolve
+opt Red
+pool 0 RR
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+taps 0 3
+until 5.Main1
+order
+resolve
+y
+resolve
+y
+cards Swamp
+settle
+zone gy 0 Forest; Swamp
+pool 0 -
+
+=== Neyali, Suns' Vanguard: an attacking token exiles a card, which may be played that turn even with the token gone
+bf 0 Neyali, Suns' Vanguard; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Giant Spider
+hand 0 Raise the Alarm
+lib 0 Forest*8
+lib 1 Forest*8
+do
+cast Raise the Alarm
+settle
+until 3.Att
+attack Soldier>1
+settle
+size exile 1
+until 3.Blk
+block Giant Spider>Soldier
+until 3.Main2
+count 0 Soldier 1
+land exile:Forest
+count 0 Forest 6
+
+=== Neyali, Suns' Vanguard: in a turn without an attacking token the exiled card stays, and a nontoken attacker does not count
+bf 0 Neyali, Suns' Vanguard; Grizzly Bears; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Raise the Alarm
+lib 0 Forest*12
+lib 1 Forest*12
+do
+cast Raise the Alarm
+settle
+until 3.Att
+attack Soldier>1; Soldier>1
+settle
+size exile 1
+until 5.Main1
+refuse land exile:Forest
+until 5.Att
+attack Grizzly Bears>1
+settle
+size exile 1
+until 5.Main2
+refuse land exile:Forest
+
+=== Revel in Silence: opponents can cast no spell and use no loyalty ability this turn, its player can, and it is exiled
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Jace Beleren !l3; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Prodigal Sorcerer
+hand 0 Flamescroll Celebrant // Revel in Silence; Lightning Bolt
+hand 1 Lightning Bolt
+lib 1 Forest*5
+lib 0 Forest*5
+at 2 1 Main1
+do
+pass
+cast Revel in Silence
+settle
+zone exile Flamescroll Celebrant
+until 2.Main1
+refuse cast Lightning Bolt > p0
+refuse act Jace Beleren
+act Prodigal Sorcerer > p0
+settle
+life 0 19
+
+=== Moment of Truth: one card to the hand, one to the graveyard, one to the bottom
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Moment of Truth
+lib 0 Forest; Island; Swamp; Plains*3
+do
+cast Moment of Truth
+resolve
+cards Island
+cards Swamp
+settle
+zone hand 0 Island
+zone gy 0 Swamp; Moment of Truth
+zone lib 0 Forest; Plains*3
+top 0 0 -
+
+=== Moment of Truth: of two cards the second goes to the graveyard
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Moment of Truth
+lib 0 Forest; Island
+do
+cast Moment of Truth
+resolve
+cards Island
+settle
+zone hand 0 Island
+zone gy 0 Forest; Moment of Truth
+size lib 0 0
+
+=== Grand Warlord Radha: three attackers make three mana of red and green that last the turn
+bf 0 Grand Warlord Radha; Grizzly Bears*2; Hill Giant
+hand 0 Lightning Bolt
+do
+until 1.Att
+attack Grand Warlord Radha>1; Grizzly Bears>1; Grizzly Bears>1
+resolve
+opt Red
+opt Green
+opt Red
+pool 0 RRG
+until 1.Main2
+pool 0 RRG
+life 1 13
+cast Lightning Bolt > p1
+settle
+life 1 10
+
+=== Grand Warlord Radha: an attacker that left combat before the trigger resolves still counts
+bf 0 Grand Warlord Radha; Grizzly Bears
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Unsummon
+do
+until 1.Att
+attack Grand Warlord Radha>1; Grizzly Bears>1
+pass
+cast Unsummon > Grizzly Bears
+settle
+opt Green
+opt Green
+pool 0 GG
+
+=== Nebuchadnezzar: of the cards revealed those with the chosen name are discarded, the others stay
+bf 0 Nebuchadnezzar; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Grizzly Bears*2; Forest
+gy 1 Grizzly Bears
+do
+act Nebuchadnezzar
+num 3
+target p1
+resolve
+name Grizzly Bears
+settle
+zone hand 1 Forest
+zone gy 1 Grizzly Bears*3
+
+=== Nebuchadnezzar: one card of two alike is revealed and discarded, and only on its player's turn
+bf 0 Nebuchadnezzar; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Grizzly Bears*2
+do
+act Nebuchadnezzar
+num 1
+target p1
+resolve
+name Grizzly Bears
+settle
+size hand 1 1
+size gy 1 1
+
+=== Nebuchadnezzar: on another player's turn it may not be activated
+bf 0 Nebuchadnezzar; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 1 Grizzly Bears*2
+at 2 1 Main1
+do
+pass
+refuse act Nebuchadnezzar
+
+=== Yuna's Decision: a creature sacrificed draws a card and puts a creature and a land from the hand onto the battlefield
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Llanowar Elves
+hand 0 Yuna's Decision; Hill Giant; Plains
+lib 0 Island*3
+do
+cast Yuna's Decision
+mode 0
+resolve
+cards Hill Giant
+cards Plains
+settle
+zone gy 0 Llanowar Elves; Yuna's Decision
+zone hand 0 Island
+count 0 Hill Giant 1
+count 0 Plains 6
+
+=== Yuna's Decision: without a creature nothing is drawn and nothing put
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Yuna's Decision; Hill Giant; Plains
+lib 0 Island*3
+do
+cast Yuna's Decision
+mode 0
+settle
+zone hand 0 Hill Giant; Plains
+
+=== Suncleanser: the creature loses its counters and gets none while Suncleanser stays
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Grizzly Bears !p2
+hand 0 Suncleanser; Battlegrowth*2; Murder
+do
+cast Suncleanser
+resolve
+mode 0
+target Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+cast Battlegrowth > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+cast Murder > Suncleanser
+settle
+cast Battlegrowth > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+
+=== Suncleanser: the opponent loses all counters and gets no poison, its player still can
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Glistener Elf; Suncleanser
+poison 1 4
+hand 0 Suncleanser
+do
+cast Suncleanser
+resolve
+mode 1
+target p1
+settle
+counters 1 poison 0
+until 1.Att
+attack Glistener Elf>1
+until 1.Main2
+counters 1 poison 0
+life 1 20
+
+=== Rites of Initiation: three cards at random are three power for each creature of its player
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Grizzly Bears; Giant Spider
+bf 1 Hill Giant
+hand 0 Rites of Initiation; Forest*2; Island*2
+do
+cast Rites of Initiation
+resolve
+num 3
+settle
+size hand 0 1
+size gy 0 4
+pt Grizzly Bears 5/2
+pt Giant Spider 5/4
+pt Hill Giant 3/3
+
+=== Rites of Initiation: none discarded gives nothing
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Grizzly Bears
+hand 0 Rites of Initiation; Forest*2
+do
+cast Rites of Initiation
+resolve
+num 0
+settle
+size hand 0 2
+pt Grizzly Bears 2/2
+
+=== Yuna's Decision: the other way returns two permanent cards, and no sorcery
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Yuna's Decision
+gy 0 Forest; Hill Giant; Divination
+do
+cast Yuna's Decision
+mode 1
+target Forest; Hill Giant
+settle
+zone hand 0 Forest; Hill Giant
+
+=== Thunderwave: on a 1 each creature takes 3
+seed 1
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Giant Spider
+bf 1 Giant Spider; Hill Giant
+hand 0 Thunderwave
+do
+cast Thunderwave
+settle
+damaged Giant Spider@0 3
+damaged Giant Spider@1 3
+count 1 Hill Giant 0
+
+=== Thunderwave: on a 13 the chosen creature takes nothing
+seed 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Hill Giant; Giant Spider
+bf 1 Giant Spider; Hill Giant
+hand 0 Thunderwave
+do
+cast Thunderwave
+resolve
+cards Hill Giant@0
+settle
+count 0 Hill Giant 1
+damaged Hill Giant@0 0
+damaged Giant Spider@0 3
+count 1 Hill Giant 0
+
+=== Thunderwave: on a 13 with no creature chosen each takes 3
+seed 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Hill Giant
+bf 1 Hill Giant
+hand 0 Thunderwave
+do
+cast Thunderwave
+resolve
+cards -
+settle
+count 0 Hill Giant 0
+count 1 Hill Giant 0
+
+=== Thunderwave: on a 20 only the opponents' creatures take 6
+seed 5
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Hill Giant
+bf 1 Colossal Dreadmaw
+hand 0 Thunderwave
+do
+cast Thunderwave
+settle
+damaged Hill Giant 0
+count 1 Colossal Dreadmaw 0
+
+=== Cone of Cold: on a 1 the opponents' creatures are tapped and untap in their next untap step
+seed 1
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Hill Giant
+bf 1 Giant Spider
+hand 0 Cone of Cold
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cone of Cold
+settle
+tapped Giant Spider
+untapped Hill Giant
+until 2.Main1
+untapped Giant Spider
+
+=== Cone of Cold: on a 13 they stay tapped through that untap step, a later creature enters untapped
+seed 2
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Giant Spider; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Cone of Cold
+hand 1 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cone of Cold
+settle
+until 2.Main1
+tapped Giant Spider
+cast Hill Giant
+settle
+untapped Hill Giant
+until 4.Main1
+untapped Giant Spider
+
+=== Cone of Cold: on a 20 creatures of the opponents enter tapped too, until its player's next turn
+players 3
+seed 5
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Giant Spider; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Cone of Cold; Grizzly Bears
+hand 1 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Cone of Cold
+settle
+tapped Giant Spider
+cast Grizzly Bears
+settle
+untapped Grizzly Bears
+until 2.Main1
+tapped Giant Spider
+cast Hill Giant
+settle
+tapped Hill Giant
+
+=== Parallel Evolution: each creature token is doubled for its own controller, no nontoken and no other token
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Hill Giant
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Parallel Evolution; Raise the Alarm
+hand 1 Raise the Alarm
+do
+cast Raise the Alarm
+settle
+pass
+cast Raise the Alarm
+settle
+cast Parallel Evolution
+settle
+count 0 Soldier 4
+count 1 Soldier 4
+count 0 Hill Giant 1
+
+=== Parallel Evolution: a token someone else took over is doubled for the one who controls it
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5; Forest*4
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Parallel Evolution; Control Magic
+hand 1 Raise the Alarm
+do
+pass
+cast Raise the Alarm
+settle
+cast Control Magic > Soldier
+settle
+count 0 Soldier 1
+cast Parallel Evolution
+settle
+count 0 Soldier 2
+count 1 Soldier 2
+
+=== Security Bypass: attacking alone it can't be blocked, and its damage makes it connive
+bf 0 Grizzly Bears; Hill Giant; Security Bypass !a0.0
+bf 1 Giant Spider
+hand 0 Divination
+lib 0 Forest*6
+do
+until 1.Att
+attack Grizzly Bears>1
+until 1.Dmg
+resolve
+cards Divination
+settle
+life 1 18
+pt Grizzly Bears 3/3
+
+=== Security Bypass: with another attacker beside it, it may be blocked
+bf 0 Grizzly Bears; Hill Giant; Security Bypass !a0.0
+bf 1 Giant Spider
+do
+until 1.Att
+attack Grizzly Bears>1; Hill Giant>1
+until 1.Blk
+block Giant Spider>Grizzly Bears
+settle
+until 1.Main2
+life 1 17
+
+=== Security Bypass: another creature attacking alone may be blocked
+bf 0 Grizzly Bears; Hill Giant; Security Bypass !a0.0
+bf 1 Giant Spider
+do
+until 1.Att
+attack Hill Giant>1
+until 1.Blk
+block Giant Spider>Hill Giant
+until 1.Main2
+life 1 20
+
+=== Deep-Cavern Bat: a nonland card is exiled and comes back to its owner's hand as the Bat leaves
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Deep-Cavern Bat; Murder
+hand 1 Forest; Hill Giant; Divination
+do
+cast Deep-Cavern Bat
+resolve
+target p1
+resolve
+cards Hill Giant
+settle
+zone exile Hill Giant
+zone hand 1 Forest; Divination
+cast Murder > Deep-Cavern Bat
+settle
+zone hand 1 Forest; Divination; Hill Giant
+size exile 0
+
+=== Deep-Cavern Bat: gone before its ability resolves it exiles nothing
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Deep-Cavern Bat
+hand 1 Hill Giant; Murder
+do
+cast Deep-Cavern Bat
+resolve
+target p1
+pass
+cast Murder > Deep-Cavern Bat
+settle
+zone hand 1 Hill Giant
+size exile 0
+
+=== Deep-Cavern Bat: its player may take nothing
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Deep-Cavern Bat
+hand 1 Hill Giant
+do
+cast Deep-Cavern Bat
+resolve
+target p1
+resolve
+cards -
+settle
+zone hand 1 Hill Giant
+
+=== Paradox Surveyor: a card with X in its cost is taken, the rest go to the bottom
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Paradox Surveyor
+lib 0 Blaze; Hill Giant; Forest; Divination; Island; Swamp
+do
+cast Paradox Surveyor
+resolve
+resolve
+asks card
+cards Blaze
+settle
+zone hand 0 Blaze
+top 0 0 -
+size lib 0 5
+
+=== Paradox Surveyor: a land is taken, a card that is neither may not be
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Paradox Surveyor
+lib 0 Blaze; Hill Giant; Forest; Divination; Giant Spider; Swamp
+do
+cast Paradox Surveyor
+resolve
+resolve
+refuse cards Hill Giant
+refuse cards Swamp
+cards Forest
+settle
+zone hand 0 Forest
+
+=== Paradox Surveyor: nothing need be taken
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Paradox Surveyor
+lib 0 Forest*6
+do
+cast Paradox Surveyor
+resolve
+resolve
+cards -
+settle
+size hand 0 0
+size lib 0 6
+
+=== Impromptu Raid: a creature card comes with haste and is sacrificed at the next end step
+bf 0 Impromptu Raid; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+lib 0 Hill Giant; Forest*4
+do
+act Impromptu Raid
+settle
+count 0 Hill Giant 1
+until 1.Att
+attack Hill Giant>1
+until 1.Main2
+life 1 17
+until 2.Main1
+count 0 Hill Giant 0
+zone gy 0 Hill Giant
+
+=== Impromptu Raid: another card goes to the graveyard, nothing enters
+bf 0 Impromptu Raid; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+lib 0 Divination; Hill Giant; Forest*4
+do
+act Impromptu Raid
+settle
+zone gy 0 Divination
+count 0 Hill Giant 0
+size lib 0 5
+
+=== Impromptu Raid: with no library nothing happens
+bf 0 Impromptu Raid; Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+lib 0 -
+do
+act Impromptu Raid
+settle
+size gy 0 0
+
+=== Revel in Silence: its own player may still cast spells this turn, and opponents may again the turn after
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+bf 1 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Flamescroll Celebrant // Revel in Silence; Lightning Bolt
+hand 1 Lightning Bolt
+lib 1 Forest*5
+lib 0 Forest*5
+do
+cast Revel in Silence
+settle
+cast Lightning Bolt > p1
+pass
+refuse cast Lightning Bolt > p0
+settle
+life 1 17
+until 2.Main1
+cast Lightning Bolt > p0
+settle
+life 0 17
+
+=== Ashling, Rekindled: nobody has to discard or pay, she stays as she is
+bf 0 Plains*5; Island*5; Swamp*5; Mountain*5; Forest*5
+hand 0 Ashling, Rekindled // Ashling, Rimebound; Divination
+do
+cast Ashling, Rekindled
+resolve
+resolve
+n
+settle
+zone hand 0 Divination
+count 0 Ashling, Rekindled 1
+until 3.Main1
+resolve
+n
+settle
+count 0 Ashling, Rekindled 1

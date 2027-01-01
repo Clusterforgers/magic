@@ -274,19 +274,6 @@ use super::czb_toward::{Swaps, refused};
         (r#""ReturnToHand""#, r#""Sacrifice""#),
     ],
 )]
-#[case::endures_by_counters(
-    r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"You"},{"Not":"Token"},"Other"],"to":"Battlefield"}},"effects":[{"If":{"condition":{"Compare":{"left":{"AnyCounters":"This"},"op":"Ge","right":1}},"then":[{"If":{"condition":{"Compare":{"left":{"Count":[{"Is":"Triggering"},{"In":"Battlefield"}]},"op":"Ge","right":1}},"then":[{"Either":{"first":[{"PutCounters":{"on":"Triggering","counter":"+1/+1","count":{"AnyCounters":"This"}}}],"second":[{"CreateToken":{"token":{"Sized":{"size":{"AnyCounters":"This"},"token":{"name":"Spirit","colors":["White"],"types":["Creature"],"subtypes":["Spirit"]}}}}}]}}],"otherwise":[{"CreateToken":{"token":{"Sized":{"size":{"AnyCounters":"This"},"token":{"name":"Spirit","colors":["White"],"types":["Creature"],"subtypes":["Spirit"]}}}}}]}}]}}]}}"#,
-    "Whenever another nontoken creature you control enters, it endures X, where X is the number of counters on this creature.",
-    &[
-        ("nontoken creature", "creature"),
-        ("counters on this creature", "+1/+1 counters on this creature"),
-        ("endures X", "endures 1"),
-    ],
-    &[
-        (r#"{"Not":"Token"},"#, ""),
-        (r#""colors":["White"]"#, r#""colors":["Black"]"#),
-    ],
-)]
 fn a_shared_wording_says_its_own_data_alone(
     #[case] data: &str,
     #[case] clause: &str,

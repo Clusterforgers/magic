@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 use super::clx_names::{plain, you};
 use super::clx_steps::list;
-use super::clx_text::Place;
+use super::clx_text::{Place, Said};
 use super::clx_toward::Script;
 
 impl Script<'_> {
@@ -114,12 +114,13 @@ impl Script<'_> {
         found
     }
 
-    /// "You may have ~ enter as a copy of any creature on the battlefield, except it has haste".
+    /// "You may have ~ enter as a copy of any creature on the battlefield, except it has haste", "... of any creature on
+    /// the battlefield with mana value 3 or less", "... of any creature card in a graveyard. When you do, exile that card".
     pub(super) fn enters_as_a_copy(&self, body: &Value, place: &Place) -> Vec<Place> {
         let mut found = Vec::new();
         let copy = body.get("by").and_then(|by| by.get("AsCopy"));
         let Some(copy) = copy.filter(|copy| {
-            Self::fields(copy, &["of", "except"]).is_some()
+            Self::fields(copy, &["of", "except", "r707_when_you_do"]).is_some()
                 && Self::fields(body, &["when", "by"]).is_some()
                 && body["when"] == json!({ "Enters": { "what": ["This"] } })
         }) else {
@@ -132,14 +133,47 @@ impl Script<'_> {
             let Some(on) = self.lit(place, &words) else {
                 continue;
             };
+            let mut chosen = Vec::new();
             for (on, _) in self.group(of, false, &on) {
                 let here = self.lit(&on, "on the battlefield").filter(|_| !zoned);
-                for on in here.into_iter().chain([on]) {
-                    found.extend(self.excepted(list(copy, "except"), &on));
+                chosen.extend(here.into_iter().chain([on]));
+            }
+            // A quality said after the place.
+            for at in (0..of.len()).filter(|_| !zoned && of.len() > 1) {
+                let mut others = of.to_vec();
+                let quality = others.remove(at);
+                for (on, _) in self.group(&others, false, &on) {
+                    if let Some(on) = self.lit(&on, "on the battlefield") {
+                        chosen.extend(self.clause(&quality, false, &on));
+                    }
+                }
+            }
+            for on in chosen {
+                for on in self.excepted(list(copy, "except"), &on) {
+                    found.extend(self.once_copied(list(copy, "r707_when_you_do"), zoned, &on));
                 }
             }
         }
         found
+    }
+
+    /// The places after what happens once a permanent entered as a copy, the place itself when nothing does.
+    fn once_copied(&self, steps: &[Value], card: bool, place: &Place) -> Vec<Place> {
+        if steps.is_empty() {
+            return vec![place.clone()];
+        }
+        let Some(on) = self.lit(place, ". when you do ,") else {
+            return Vec::new();
+        };
+        let noun = if card { "card" } else { "creature" };
+        let on = on.saying(Said {
+            now: vec![json!({ "Bound": "copied" })],
+            was: Vec::new(),
+            nouns: vec![noun.to_owned()],
+            many: false,
+            player: false,
+        });
+        self.inside(steps, &on)
     }
 
     /// The places after a step that creates tokens that are copies.

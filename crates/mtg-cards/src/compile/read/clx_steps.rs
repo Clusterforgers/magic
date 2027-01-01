@@ -2641,14 +2641,20 @@ impl Script<'_> {
                 } else {
                     "to the battlefield"
                 };
-                let (Some(on), Some(fields)) =
-                    (self.lit(place, head), Self::fields(body, &["to", "under"]))
-                else {
+                let (Some(on), Some(fields)) = (
+                    self.lit(place, head),
+                    Self::fields(body, &["to", "under", "or_stays"]),
+                ) else {
                     return Vec::new();
                 };
                 let Some(host) = fields.get("to") else {
                     return Vec::new();
                 };
+                // To what an Aura enchants only what can be attached goes; to any other host an Equipment comes unattached.
+                let stays = fields.get("or_stays") == Some(&json!(true));
+                if stays != (*host == "Attached") {
+                    return Vec::new();
+                }
                 let under = fields.get("under").cloned();
                 let mine = match &under {
                     Some(under) => under == doer,

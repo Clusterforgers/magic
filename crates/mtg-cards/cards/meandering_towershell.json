@@ -1,0 +1,43 @@
+{
+  "oracle_id": "45154dc6-ff0a-4e99-8528-689757d1778e",
+  "name": "Meandering Towershell",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Meandering Towershell",
+      "oracle_fingerprint": "062262a0a98e76c7c47f488f26595f69",
+      "abilities": [
+        { "Keyword": { "Landwalk": [{ "Subtype": "Island" }] } },
+        {
+          "Triggered": {
+            "when": { "Attacks": { "what": ["This"] } },
+            "effects": [
+              { "Exile": { "what": "This", "as": "towershell" } },
+              { "Bind": { "what": "You", "as": "next" } },
+              { "Let": { "as": "turn", "amount": "TurnNumber" } },
+              {
+                "DelayedTrigger": {
+                  "when": { "StepBegins": { "step": "DeclareAttackers", "whose": "You" } },
+                  "until": { "R6700UntilEndOfTheirNextTurn": { "Bound": "next" } },
+                  "effects": [
+                    {
+                      "Move": {
+                        "what": { "Bound": "towershell" },
+                        "to": { "Battlefield": { "tapped": true, "under": "You" } },
+                        "as": "returned"
+                      }
+                    },
+                    { "JoinAttack": { "what": { "Bound": "returned" } } }
+                  ],
+                  "intervening_if": {
+                    "Compare": { "left": "TurnNumber", "op": "Gt", "right": { "Bound": "turn" } }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

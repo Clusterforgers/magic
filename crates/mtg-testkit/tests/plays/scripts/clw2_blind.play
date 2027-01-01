@@ -1,0 +1,287 @@
+# Goal: what a blind reading of proven cards found stays mended: each play is a case in which one played wrong.
+
+=== Zinnia, Valley's Voice: printed and given offspring both paid make one token each
+players 2
+bf 0 Zinnia, Valley's Voice; Plains*9
+hand 0 Flowerfoot Swordmaster
+do
+cast Flowerfoot Swordmaster
+costs 0,1
+settle
+count 0 Flowerfoot Swordmaster 3
+pt Zinnia, Valley's Voice 4/3
+
+=== Zinnia, Valley's Voice: only the given offspring paid makes one token
+players 2
+bf 0 Zinnia, Valley's Voice; Plains*9
+hand 0 Flowerfoot Swordmaster
+do
+cast Flowerfoot Swordmaster
+costs 1
+settle
+count 0 Flowerfoot Swordmaster 2
+
+=== Delif's Cone: the life is the power as the trigger resolves
+players 2
+bf 0 Delif's Cone; Serra Angel; Forest*2
+hand 0 Giant Growth
+do
+act Delif's Cone > Serra Angel
+settle
+until Att
+attack Serra Angel>1
+until Blk
+cast Giant Growth > Serra Angel
+settle
+y
+settle
+life 0 27
+until Main2
+life 1 20
+
+=== Delif's Cone: the creature gone, the life is the power it last had
+players 2
+bf 0 Delif's Cone; Serra Angel; Forest*2
+bf 1 Mountain; Plains
+hand 0 Giant Growth
+hand 1 Swords to Plowshares
+do
+act Delif's Cone > Serra Angel
+settle
+until Att
+attack Serra Angel>1
+until Blk
+cast Giant Growth > Serra Angel
+resolve
+pass
+cast Swords to Plowshares > Serra Angel
+resolve
+life 0 27
+settle
+y
+settle
+life 0 34
+
+=== Meandering Towershell: back once, a second combat of that turn triggers nothing
+players 2
+bf 0 Meandering Towershell; Mountain*5; Aggravated Assault
+bf 1 Jace Beleren; Island; Memnite
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Meandering Towershell>1
+settle
+until 3.Att
+settle
+opt Jace
+settle
+attacking Meandering Towershell>Jace Beleren
+until Main2
+act Aggravated Assault
+settle
+until Att
+stack 0
+
+=== Meandering Towershell: a second combat in the turn it left triggers nothing
+players 2
+bf 0 Meandering Towershell; Mountain*5; Aggravated Assault; Serra Angel
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Meandering Towershell>1
+settle
+until Main2
+act Aggravated Assault
+settle
+until Att
+attack Serra Angel>1
+stack 0
+
+=== Vivien's Invocation: the creature exiled instead of entering deals nothing
+players 2
+bf 0 Forest*9; Containment Priest
+bf 1 Hill Giant
+hand 0 Vivien's Invocation
+lib 0 Shivan Dragon; Forest*9
+do
+cast Vivien's Invocation
+settle
+cards Shivan Dragon
+ask priority 0
+count 1 Hill Giant 1
+
+=== Shadow Kin: a card milled into exile is exiled again and copied
+players 2
+bf 0 Shadow Kin; Leyline of the Void
+lib 0 Forest*12
+lib 1 Forest; Serra Angel; Forest*12
+do
+until 3.Upkeep
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+
+=== Shadow Kin: Rest in Peace exiles the milled cards, one is copied
+players 2
+bf 0 Shadow Kin
+bf 1 Rest in Peace
+lib 0 Forest*12
+lib 1 Forest; Serra Angel; Forest*12
+do
+until 3.Upkeep
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+
+=== Jhoira, Weatherlight Corsair: an artifact that enters as a copy costs the copy's mana value
+players 2
+bf 0 Jhoira, Weatherlight Corsair; Memnite
+lib 1 Shock; Phyrexian Metamorph; Forest
+do
+until Att
+attack Jhoira, Weatherlight Corsair>1
+target p1
+settle
+cards Memnite
+settle
+life 0 20
+
+=== Jhoira, Weatherlight Corsair: a copy of a dearer creature costs more
+players 2
+bf 0 Jhoira, Weatherlight Corsair; Serra Angel
+lib 1 Phyrexian Metamorph; Forest
+do
+until Att
+attack Jhoira, Weatherlight Corsair>1
+target p1
+settle
+cards Serra Angel
+settle
+life 0 15
+
+=== Spinal Embrace: the life is the toughness the creature last had
+players 2
+bf 0 Island*6; Swamp*6; Forest; Memnite
+bf 1 Serra Angel
+hand 0 Spinal Embrace; Giant Growth
+do
+until Att
+attack Memnite>1
+cast Spinal Embrace > Serra Angel
+settle
+cast Giant Growth > Serra Angel
+settle
+until End
+settle
+life 0 27
+zone gy 1 Serra Angel
+
+=== Strong Back: a bestow card is offered at the cost reduced for the creature it will enchant
+players 2
+bf 0 Plains*2; Grizzly Bears; Strong Back !a0.2
+hand 0 Eidolon of Countless Battles
+do
+can cast Eidolon of Countless Battles
+
+=== Strong Back: the mana floating pays for the reduced bestow cost
+players 2
+bf 0 Plains*2; Grizzly Bears; Strong Back !a0.2
+hand 0 Eidolon of Countless Battles
+do
+mana Plains
+mana Plains
+can cast Eidolon of Countless Battles
+
+=== Killian, Ink Duelist: a mutating spell is offered at the cost reduced for the creature it is put with
+players 2
+bf 0 Forest*2; Grizzly Bears; Killian, Ink Duelist
+hand 0 Gemrazer
+do
+can cast Gemrazer
+
+=== Lithoform Blight: Urborg without land types and abilities still makes the other lands Swamps
+players 2
+bf 0 Urborg, Tomb of Yawgmoth; Island; Lithoform Blight !a0.0
+do
+is Island Swamp
+
+=== Zada, Hedron Grinder: the copy of a divided spell deals the whole amount to its one target
+players 2
+bf 0 Mountain*6; Zada, Hedron Grinder; Grizzly Bears
+bf 1 Hill Giant; Serra Angel
+hand 0 Forked Bolt
+do
+cast Forked Bolt
+target Zada, Hedron Grinder
+settle
+zone gy 0 Forked Bolt; Grizzly Bears
+
+=== Overgrown Pest: a meld card is double-faced
+players 2
+bf 0 Forest*3
+hand 0 Overgrown Pest
+lib 0 Gisela, the Broken Blade; Shock*4
+do
+cast Overgrown Pest
+settle
+cards Gisela, the Broken Blade
+settle
+size hand 0 1
+
+=== Paradox Surveyor: a split card has the {X} of either half
+players 2
+bf 0 Forest*3; Island*3
+hand 0 Paradox Surveyor
+lib 0 Expansion // Explosion; Shock*4
+do
+cast Paradox Surveyor
+settle
+cards Expansion // Explosion
+settle
+size hand 0 1
+
+=== Sudden Storm: each creature misses the next untap step of its own controller
+players 3
+bf 0 Island*5
+bf 1 Hill Giant
+bf 2 Serra Angel
+hand 0 Sudden Storm
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Sudden Storm > Hill Giant; Serra Angel
+settle
+scry -
+settle
+until 2.Main1
+tapped Hill Giant
+until 3.Main1
+tapped Serra Angel
+until 5.Main1
+untapped Hill Giant
+until 6.Main1
+untapped Serra Angel
+
+=== Cone of Cold: a token enters tapped too
+seed 5
+players 2
+bf 0 Island*4
+bf 1 Plains*2; Forest*2
+hand 1 Raise the Alarm; Grizzly Bears
+hand 0 Cone of Cold
+do
+cast Cone of Cold
+settle
+until 2.Main1
+cast Grizzly Bears
+settle
+tapped Grizzly Bears
+cast Raise the Alarm
+settle
+tapped Soldier~1
+tapped Soldier~2

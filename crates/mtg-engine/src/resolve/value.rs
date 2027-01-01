@@ -431,14 +431,14 @@ fn on_the_stack(pred: &Pred) -> bool {
     }
 }
 
-/// Whether `seen` is a double-faced card or token, whatever it copies (CR 712.1, 707.8a), and with `back` one on the
+/// Whether `seen` is a double-faced card or token, a meld card included, whatever it copies (CR 712.1, 707.8a), and with `back` one on the
 /// battlefield with its back face up (CR 701.27h): a merged permanent is neither (CR 731.2i), and a face-down object shows
 /// no faces.
 fn double_faced(seen: &Seen<'_>, back: bool) -> bool {
     seen.card.is_some_and(|card| {
         card.kind != ObjectKind::Ability
             && card.face_down.is_none()
-            && card.def.turns_over()
+            && (card.def.turns_over() || !back && card.def.meld.card)
             && card.merged().is_none()
             && (!back || matches!(seen.counters, Counted::Live(held) if held.face.is_some()))
     })
@@ -2871,8 +2871,16 @@ impl<'a> Scope<'a> {
     }
 
     /// The mana value of the card a step of this resolution put onto the battlefield, as it was where it came from: "that
-    /// card's mana value" of a card that entered as a copy is its own (the Reanimate ruling).
-    fn value_of_the_card(&self, object: ObjectRef) -> Option<u32> {
+    /// card's mana value" of a card that entered as a copy is its own (the Reanimate ruling). A name the move itself gave is
+    /// the permanent's, whose value is that of the copy.
+    fn value_of_the_card(&self, of: &Ref, object: ObjectRef) -> Option<u32> {
+        if let Ref::Bound(name) = of
+            && !self
+                .bindings
+                .contains_key(&crate::resolve::named_card(name))
+        {
+            return None;
+        }
         let arrived = self.bindings.get(crate::resolve::R4007_ARRIVED)?;
         let card = self
             .state
@@ -2881,6 +2889,16 @@ impl<'a> Scope<'a> {
         arrived
             .contains(&Target::Object(object))
             .then(|| card.def.mana_value())
+    }
+
+    /// The objects a stat is read of: also the target of the ability that set up this delayed trigger once it has left,
+    /// as it last was (CR 608.2h).
+    fn stat_of(&self, of: &Ref) -> Result<Vec<ObjectRef>, ResolveError> {
+        let mut found = self.objects(of)?;
+        if found.is_empty() {
+            found.extend(self.clp_carried_target(of));
+        }
+        Ok(found)
     }
 
     /// The reference to read an object a step moved (an `as` name binds it as the object it became) by: the object as it
@@ -3753,11 +3771,11 @@ impl<'a> Scope<'a> {
                 .max()
                 .unwrap_or(0),
             Amount::Stat { of, stat } => self
-                .objects(of)?
+                .stat_of(of)?
                 .iter()
                 .filter_map(|object| {
                     if *stat == StatKind::ManaValue
-                        && let Some(value) = self.value_of_the_card(*object)
+                        && let Some(value) = self.value_of_the_card(of, *object)
                     {
                         return Some(i64::from(value));
                     }
@@ -4231,7 +4249,7 @@ impl<'a> Scope<'a> {
     }
 
     /// The number a `Let` of the resolving spell or ability fixed under the name, read only by the scope of that spell or
-    /// ability; zero before it ran.
+    /// ability, or a delayed trigger took along from the one that set it up; zero before it ran.
     fn kept_number(&self, name: &str) -> i64 {
         if let Some(moved) = name.strip_suffix("~died") {
             return self.died_among(moved);
@@ -4244,7 +4262,17 @@ impl<'a> Scope<'a> {
                     .find(|(kept, _)| kept == name)
                     .map(|(_, value)| *value)
             })
+            .or_else(|| self.carried_number(name))
             .unwrap_or(0)
+    }
+
+    /// The number a delayed trigger carries under the name (`~let:<number>:<name>`), read while it waits: no run has taken
+    /// it up yet as its "if" is judged (CR 603.4).
+    fn carried_number(&self, name: &str) -> Option<i64> {
+        self.bindings.keys().find_map(|bound| {
+            let (value, kept) = bound.strip_prefix(super::LET)?.split_once(':')?;
+            (kept == name).then(|| value.parse().ok())?
+        })
     }
 
     /// How many of the objects bound to the name were put into a graveyard from the battlefield this turn ("dies this way"),

@@ -25,6 +25,8 @@ const LATTICE: &str =
     r#"{"Static":{"affected":{"Each":[{"Type":"Land"}]},"mods":[{"AddType":"Artifact"}]}}"#;
 const UNLAND: &str =
     r#"{"Static":{"affected":{"Each":[{"Type":"Land"}]},"mods":[{"SetTypes":["Artifact"]}]}}"#;
+/// Each land loses all land types and abilities (Alpine Moon): no type is set, so the abilities go in layer 6.
+const BLIGHT: &str = r#"{"Static":{"affected":{"Each":[{"Type":"Land"}]},"mods":[{"SetLandTypes":[]},"LoseAbilities"]}}"#;
 const HUMILITY: &str =
     r#"{"Static":{"affected":{"Each":[{"Type":"Land"}]},"mods":["LoseAbilities"]}}"#;
 const SOL_RING: &str = r#"{"Activated":{"cost":["Tap"],"effects":[{"AddMana":{"mana":{"Fixed":["Colorless","Colorless"]}}}]}}"#;
@@ -75,6 +77,7 @@ fn effect_called(name: &str) -> Arc<CardDefinition> {
         "Lattice" => card(CardType::Artifact, LATTICE),
         "Unland" => card(CardType::Enchantment, UNLAND),
         "Humility" => card(CardType::Enchantment, HUMILITY),
+        "Blight" => card(CardType::Enchantment, BLIGHT),
         other => panic!("no permanent called {other}"),
     })
 }
@@ -155,6 +158,9 @@ fn making_mana(game: &GameState, name: &str) -> usize {
 #[case::land_of_no_type_under_blood_moon("Minamo", &["Blood Moon"], &[Red], &["Mountain"])]
 #[case::land_of_no_ability("Strip Mine", &["Urborg"], &[Black], &["Swamp"])]
 #[case::land_of_no_ability_under_blood_moon("Strip Mine", &["Blood Moon"], &[Red], &["Mountain"])]
+#[case::no_land_type("Volcanic Island", &["Blight"], &[], &[])]
+#[case::a_type_given_by_a_land_that_loses_its_abilities_later("Forest", &["Blight", "Urborg"], &[], &["Swamp"])]
+#[case::a_type_given_before_the_types_are_lost("Forest", &["Urborg", "Blight"], &[], &[])]
 #[case::a_later_layer_takes_the_ability("Volcanic Island", &["Urborg", "Humility"], &[], &["Island", "Mountain", "Swamp"])]
 #[case::a_later_layer_takes_the_set_one("Volcanic Island", &["Humility", "Blood Moon"], &[], &["Mountain"])]
 fn a_land_has_the_mana_of_the_basic_types_it_has_once_the_type_layer_is_through(

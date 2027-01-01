@@ -2135,6 +2135,7 @@ mod tests {
             player: OWNER,
             object: t.hand,
             face: None,
+            through: None,
         };
         apply_event(&mut t.state, &played).unwrap();
         let event = Event::AbilityTriggered(Box::new(in_hand));

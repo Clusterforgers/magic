@@ -479,7 +479,7 @@ fn land_played(
     state: &mut GameState,
     player: PlayerId,
     object: ObjectId,
-    face: Option<u8>,
+    (face, through): (Option<u8>, Option<u8>),
 ) -> Result<(), EngineError> {
     // A permission opens the hands, graveyards and libraries of other players too.
     let from = state
@@ -499,7 +499,7 @@ fn land_played(
     if from != Zone::Hand(player) {
         state.tally(player, Tally::R5522PlayedNotFromHand);
     }
-    note_permission_used(state, player, object, from, (PlayedAs::Land(face), None));
+    note_permission_used(state, player, object, from, (PlayedAs::Land(face), through));
     move_object(state, object, Zone::Battlefield, Placement::Top)?;
     set_controller(state, object, player);
     if let Some(permanent) = state
@@ -830,7 +830,8 @@ pub(super) fn apply(state: &mut GameState, event: &Event) -> Result<(), EngineEr
             player,
             object,
             face,
-        } => land_played(state, *player, *object, *face)?,
+            through,
+        } => land_played(state, *player, *object, (*face, *through))?,
         Event::SpellCast {
             player,
             object,

@@ -1219,6 +1219,7 @@ impl Engine {
             Outcome::R114BeginPayToDo(object, id) => {
                 self.special(player, object, Special::R114PayToDo(id))
             }
+            Outcome::BeginLand(land, face) => self.special(player, land, Special::PlayLand(face)),
             Outcome::BeginIgnore(object) => self.special(player, object, Special::IgnoreEffect),
             Outcome::BeginPrepared(permanent) => {
                 let (event, copy) = prepared::copy_of(&self.state, player, permanent)

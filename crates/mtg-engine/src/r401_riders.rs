@@ -75,6 +75,7 @@ pub(crate) fn played(
     state: &GameState,
     player: PlayerId,
     land: ObjectId,
+    (face, through): (Option<u8>, Option<u8>),
     before: &[Event],
 ) -> Vec<Event> {
     let Some(card) = state.object(land) else {
@@ -85,7 +86,10 @@ pub(crate) fn played(
         player,
         land,
         card.zone(),
-        (crate::rules::PlayedAs::Spell(None), None),
+        match through {
+            Some(_) => (crate::rules::PlayedAs::Land(face), through),
+            None => (crate::rules::PlayedAs::Spell(None), None),
+        },
     );
     given(state, card.reference(), player, &riders, before)
 }

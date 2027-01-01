@@ -89,6 +89,16 @@ fn attached_move(
     mover: &str,
     host: &str,
 ) -> (Vec<Event>, Vec<(String, Vec<Target>)>) {
+    attached_or_left(game, mover, host, false)
+}
+
+/// `attached_move`, for a move that leaves behind whatever may not be attached when `or_stays`.
+fn attached_or_left(
+    game: &GameState,
+    mover: &str,
+    host: &str,
+    or_stays: bool,
+) -> (Vec<Event>, Vec<(String, Vec<Target>)>) {
     let source = game.object(id(game, "Bear")).unwrap();
     let mut resolving = Resolving::begin(source.id());
     let reference = |name: &str| Target::Object(game.object(id(game, name)).unwrap().reference());
@@ -110,9 +120,10 @@ fn attached_move(
         },
         resolving: &resolving,
     };
-    let effect: Effect = serde_json::from_str(
-        r#"{"Move":{"what":{"Bound":"a"},"to":{"BattlefieldAttached":{"to":{"Bound":"h"}}}}}"#,
-    )
+    let effect: Effect = serde_json::from_value(serde_json::json!({ "Move": {
+        "what": { "Bound": "a" },
+        "to": { "BattlefieldAttached": { "to": { "Bound": "h" }, "or_stays": or_stays } },
+    }}))
     .unwrap();
     let Ok(Run::Done {
         events,
@@ -165,6 +176,31 @@ fn a_card_enters_attached_when_the_host_may_hold_it(
     );
 }
 
+#[rstest]
+#[case::an_aura_on_a_creature("Halo", "Bear", true)]
+#[case::an_aura_on_a_land_it_cannot_enchant("Halo", "Forest", false)]
+#[case::an_equipment_on_a_creature("Blade", "Bear", true)]
+#[case::an_equipment_on_a_land("Blade", "Forest", false)]
+#[case::an_equipment_with_the_host_gone("Blade", "", false)]
+#[case::a_fortification_on_a_land("Crusher", "Forest", true)]
+#[case::a_fortification_on_a_creature("Crusher", "Bear", false)]
+fn a_card_that_may_stay_enters_only_attached(
+    #[case] mover: &str,
+    #[case] host: &str,
+    #[case] enters: bool,
+) {
+    let game = game();
+    let (events, _) = attached_or_left(&game, mover, host, true);
+    let of_mover = |object: &ObjectId| *object == id(&game, mover);
+    let entered = events
+        .iter()
+        .any(|event| matches!(event, Event::ZoneChanged { object, .. } if of_mover(object)));
+    let attached = events
+        .iter()
+        .any(|event| matches!(event, Event::Attached { object, .. } if of_mover(object)));
+    assert_eq!((entered, attached), (enters, enters), "{mover} on {host}");
+}
+
 #[test]
 fn the_attachment_follows_its_card_into_the_batch() {
     let game = game();
@@ -186,9 +222,10 @@ fn the_attachment_follows_its_card_into_the_batch() {
 fn a_name_is_bound_again_to_the_permanent_that_arrived() {
     let game = game();
     let (_, bound) = attached_move(&game, "Halo", "Bear");
-    let [(name, targets), (kept, arrivals)] = bound.as_slice() else {
-        panic!("one name is bound again and the arrival kept: {bound:?}");
+    let [(name, targets), (kept, arrivals), (card, _)] = bound.as_slice() else {
+        panic!("one name is bound again, the arrival and the card kept: {bound:?}");
     };
+    assert_eq!(*card, crate::resolve::named_card("a"));
     assert_eq!(kept, crate::resolve::R4007_ARRIVED);
     assert_eq!(arrivals, targets);
     assert_eq!(name, "a");

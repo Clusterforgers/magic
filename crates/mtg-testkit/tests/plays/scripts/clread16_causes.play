@@ -498,7 +498,7 @@ lib 1 Forest*8
 do
 until 5.Upkeep
 settle
-y
+cards Hill Giant
 settle
 count 0 Hill Giant 1
 === Moment of Truth: one card each to the hand, the graveyard and the bottom

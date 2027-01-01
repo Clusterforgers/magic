@@ -23,7 +23,7 @@ pub(crate) struct Sole {
 }
 
 impl Sole {
-    /// The choices of a copy whose one target is `to` instead.
+    /// The choices of a copy whose one target is `to` instead, with the share of a division it had (CR 707.10).
     pub(crate) fn retargeted(&self, original: &Choices, to: Target) -> Choices {
         let mut choices = original.clone();
         choices.forget_cost_picks();
@@ -32,6 +32,11 @@ impl Sole {
                 if *slot == self.only {
                     *slot = to;
                 }
+            }
+        }
+        for (target, _) in &mut choices.division {
+            if *target == self.only {
+                *target = to;
             }
         }
         choices

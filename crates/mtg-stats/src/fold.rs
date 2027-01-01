@@ -322,6 +322,7 @@ impl<'a> Fold<'a> {
                 player,
                 object,
                 face,
+                ..
             } => {
                 self.add(*player, StatKey::LandsPlayed, 1);
                 if let Some(seat) = self.players.get_mut(player.index()) {

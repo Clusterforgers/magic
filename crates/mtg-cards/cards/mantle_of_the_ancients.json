@@ -27,7 +27,7 @@
               {
                 "Move": {
                   "what": { "Target": 0 },
-                  "to": { "BattlefieldAttached": { "to": "Attached" } }
+                  "to": { "BattlefieldAttached": { "to": "Attached", "or_stays": true } }
                 }
               }
             ]

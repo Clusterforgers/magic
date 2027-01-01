@@ -318,7 +318,12 @@ object: ObjectId,
 /**
  * The face of a card with several faces it was played as (the back face of a modal double-faced card).
  */
-face?: number, } } | { "SpellCast": { 
+face?: number, 
+/**
+ * The permission it was played through among several that are used up (`announce::clplot_land`), none where its
+ * player had no choice.
+ */
+through?: number, } } | { "SpellCast": { 
 /**
  * The caster.
  */

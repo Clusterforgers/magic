@@ -21,11 +21,12 @@ use mtg_engine::decision::{
 };
 use mtg_engine::loops::LoopAnswer;
 use mtg_engine::mana::Payment;
+use mtg_engine::object::GameObject;
 use mtg_engine::resolve::{AskedPart, asked_at, stack_rules};
 use mtg_engine::state::GameState;
 use mtg_engine::{Decision, Engine};
 
-use super::{Scribe, seat};
+use super::{Scribe, place, seat};
 
 impl Scribe {
     /// Writes what a seat is asked and answers; a pass says nothing, a play is told by its events.
@@ -818,9 +819,12 @@ impl Scribe {
                 .inactive
                 .iter()
                 .map(|held| {
+                    // A card of the same name may lie where the ability does work.
+                    let zone = state.object(held.ability.object).map(GameObject::zone);
                     format!(
-                        "{} ({})",
+                        "{}{} ({})",
                         self.uses(std::iter::once(&held.ability)),
+                        zone.map_or_else(String::new, |zone| format!(" on the {}", place(zone))),
                         self.why_of(held.ability.object, held.reason, held.why.as_ref())
                     )
                 })

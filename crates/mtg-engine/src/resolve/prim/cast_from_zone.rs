@@ -128,7 +128,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             };
             if *play && is_land(card) {
                 return Ok(Run::Done {
-                    events: crate::stack::land_played(cx.state(), player, card.id(), None),
+                    events: crate::stack::land_played(cx.state(), player, card.id(), (None, None)),
                     bound: vec![performed(cx, true)],
                     snapshots: Vec::new(),
                     next: Next::Sibling,
@@ -201,7 +201,7 @@ fn one_of_several(
                 .ok_or_else(|| unexpected("a card that is gone"))?;
             if *play && is_land(card) {
                 return Ok(Some(Run::Done {
-                    events: crate::stack::land_played(cx.state(), player, *id, None),
+                    events: crate::stack::land_played(cx.state(), player, *id, (None, None)),
                     bound: vec![performed(cx, true)],
                     snapshots: Vec::new(),
                     next: Next::Sibling,

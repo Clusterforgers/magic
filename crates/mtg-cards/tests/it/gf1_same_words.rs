@@ -114,6 +114,10 @@ const SAME: &[(&str, &str)] = &[
         "~'s power is equal to the number of",
         "the toughness is on the card, not in the words",
     ),
+    (
+        "when ~ dies, turn the exiled card face up. if it's a creature card, put it onto the battlefield",
+        "one card alone is exiled with ~, and it is the one kept in mind",
+    ),
 ];
 
 #[test]

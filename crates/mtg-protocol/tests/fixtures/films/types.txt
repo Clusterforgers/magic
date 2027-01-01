@@ -2810,3 +2810,4 @@ Zone|Stack
 + Event|PilesReopened.player: PlayerId # a new variant: no older page holds one
 + Event|PilesReopened.stand: number # a new variant: no older page holds one
 + ReplayMoment.others?: boolean # optional: older pages leave it out
++ Event|LandPlayed.through?: number # optional: older pages leave it out

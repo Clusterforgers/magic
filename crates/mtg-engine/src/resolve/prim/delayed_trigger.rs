@@ -348,8 +348,9 @@ fn rename_targets(tree: &mut serde_json::Value, named: &mut Vec<u8>) {
     }
 }
 
-/// The delayed effects with every stat of a target of this resolution read now (CR 608.2h): the delayed ability has no
-/// targets of its own, and "that spell's mana value" is the last known value of a spell this resolution countered.
+/// The delayed effects with every stat of a target of this resolution that is no permanent read now (CR 608.2h): the
+/// delayed ability has no targets of its own, and "that spell's mana value" is the last known value of a spell this
+/// resolution countered. A permanent is read as the delayed ability resolves, as it is then or as it last was.
 fn fixed_target_stats(cx: &Cx<'_>, effects: &[Effect]) -> Result<Vec<Effect>, ResolveError> {
     let bad = |error: serde_json::Error| ResolveError::Invalid(format!("delayed effects: {error}"));
     let mut tree = serde_json::to_value(effects).map_err(bad)?;
@@ -364,6 +365,18 @@ fn fix_stats(cx: &Cx<'_>, tree: &mut serde_json::Value) -> Result<(), ResolveErr
         .and_then(|stat| stat.get("of"))
         .is_some_and(|of| of.get("Target").is_some());
     if is_target_stat {
+        let of = tree["Stat"]["of"]["Target"]
+            .as_u64()
+            .and_then(|index| u8::try_from(index).ok());
+        if let Some(index) = of
+            && cx
+                .scope
+                .live_objects(&Ref::Target(index))?
+                .iter()
+                .any(|object| object.zone() == crate::zones::Zone::Battlefield)
+        {
+            return Ok(());
+        }
         let amount: Amount = serde_json::from_value(tree.clone())
             .map_err(|error| ResolveError::Invalid(format!("delayed stat: {error}")))?;
         *tree = serde_json::Value::from(cx.scope.amount(&amount)?);
