@@ -25,11 +25,11 @@ const BOSS_ATTACK = '/dev/table?seats=4&boss=1&prompt=attack&turn=you&step=decla
 const FEEDBACK = 'e3fa215da'
 const FEEDBACK_PLANNED = 'e3fa215da'
 /** The commit from which a guest's browser keeps their seat. */
-const KEPT_SEATS = '4976e4d47'
+const KEPT_SEATS = '3a697d3e4'
 /** The commit from which an invite link names its game and says at once that it began. */
-const NAMED_GAME = '8dc34e9c6'
+const NAMED_GAME = '3a697d3e4'
 /** The commit from which the host gives an open seat to a bot. */
-const BOT_FOR_SEAT = '1aa124a20'
+const BOT_FOR_SEAT = '3a697d3e4'
 /** The commit from which a player sees who watches and hides their hand from them. */
 const WATCHED_BY = '74907b6fc'
 
