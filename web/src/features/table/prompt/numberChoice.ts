@@ -86,3 +86,9 @@ export function numberWords(text: string, n: number): string {
     return n === 1 ? 'Once' : n === 0 ? 'Not at all' : `${n} times`
   return `Choose ${n}`
 }
+
+/** Why `n` cards are no answer to a cost that counts them: the rest of it could not be paid. Empty where they are one. */
+export function unpaidWords(counts: NumberOptions | undefined, n: number): string {
+  if (counts === undefined || n === 0 || isAllowed(counts, n)) return ''
+  return n < counts.min ? 'With fewer the rest of the cost cannot be paid.' : `${n} cannot be paid.`
+}

@@ -1,6 +1,7 @@
 //! Goal: the question about each of several cards tells the player asked how many belong together, which card each
 //! is about and how many yeses can be paid for; a question asked with the one its answer leads to says which, and a
-//! search the two places in the words of the card; a question that stands alone says nothing of it.
+//! search the two places in the words of the card; a question that stands alone says nothing of it. The targets of several kinds are sent each with its own question, where
+//! a page that does not know them still reads the first.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -108,6 +109,7 @@ fn a_question_says_what_its_answer_leads_to(
         Then::Targets(_) => 't',
         Then::Split(_) => 's',
         Then::Cards(_) => 'c',
+        Then::Others(_) => 'o',
     };
     assert_eq!(
         (led, view.places.as_slice()),
@@ -116,4 +118,45 @@ fn a_question_says_what_its_answer_leads_to(
             &*places.iter().map(|p| (*p).to_owned()).collect::<Vec<_>>()
         )
     );
+}
+
+#[rstest]
+#[case::four_kinds("Decimate", &["Destroy target creature.", "Destroy target enchantment.", "Destroy target land."])]
+#[case::two_kinds("Plague Spores", &["Destroy target land."])]
+#[case::one_kind("Doom Blade", &[])]
+fn targets_asked_for_together_each_have_their_question(
+    #[case] name: &str,
+    #[case] questions: &[&str],
+) {
+    let lands = ["Forest", "Mountain", "Swamp"].map(|land| (0..4).map(move |_| land));
+    let kinds = ["Sol Ring", "Pacifism", "Grizzly Bears", "Grizzly Bears"];
+    let mut engine = Scenario::new(2)
+        .at(2, 0, Step::Main1)
+        .hand(0, [card(name).unwrap()])
+        .battlefield(
+            0,
+            (lands.into_iter().flatten().chain(kinds)).map(|name| ready(card(name).unwrap())),
+        )
+        .library(0, (0..9).map(|_| forest()))
+        .library(1, (0..9).map(|_| forest()))
+        .build()
+        .unwrap();
+    let mut bot = RandomBot::new(3, 0).favouring(name);
+    let decision = loop {
+        let decision = engine.decision().unwrap().clone();
+        if matches!(decision.kind, DecisionKind::ChooseTargets(_)) {
+            break decision;
+        }
+        let answer = bot.choose_in(&decision, engine.state());
+        engine.apply(answer).unwrap();
+    };
+    let view = AskingView::in_game(&engine, decision.player, &decision).unwrap();
+    let asked: Vec<_> = (view.later.iter())
+        .map(|one| one.question.as_deref().unwrap_or_default())
+        .collect();
+    assert_eq!(asked, questions);
+    let sent = serde_json::to_value(&view).unwrap();
+    assert_eq!(sent.get("later").is_some(), !questions.is_empty());
+    assert_eq!(sent.get("as_one"), None, "an older page reads none of it");
+    assert_eq!(serde_json::from_value::<AskingView>(sent).unwrap(), view);
 }

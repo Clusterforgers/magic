@@ -3,6 +3,7 @@ import type { AnnouncedStep } from "./AnnouncedStep";
 import type { AsOne } from "./AsOne";
 import type { AskingCause } from "./AskingCause";
 import type { CardIdentity } from "./CardIdentity";
+import type { LaterView } from "./LaterView";
 import type { ObjectId } from "./ObjectId";
 import type { PileView } from "./PileView";
 import type { RunView } from "./RunView";
@@ -88,6 +89,7 @@ run?: RunView,
  * question that stands alone.
  */
 as_one?: AsOne, 
+later?: Array<LaterView>, 
 /**
  * Where the cards of a search go when they are parted with it (`Then::Split`): the place of the cards picked out
  * and that of the others ("onto the battlefield tapped", "into your hand").

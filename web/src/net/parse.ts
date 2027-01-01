@@ -50,6 +50,7 @@ import type {
   TakeBackOffer,
   TakeBackOutcome,
   TakeBackRefusal,
+  LaterView,
   ListCard,
   PictureCard,
   RevealedDeck,
@@ -618,6 +619,20 @@ const isAsOne = (value: unknown): value is AsOne =>
   (value.cards === undefined || isIdList(value.cards)) &&
   (value.most_yes === undefined || isCount(value.most_yes)) &&
   (value.then === undefined || isThen(value.then))
+
+/** Whether `value` is the targets asked for with those of the question (`AskingView.later`). */
+function isLater(value: unknown): value is LaterView {
+  if (!isRecord(value) || !isRecord(value.options)) return false
+  const { min, max, legal } = value.options
+  return (
+    isCount(min) &&
+    isCount(max) &&
+    Array.isArray(legal) &&
+    (value.apart === undefined || isIdList(value.apart)) &&
+    (value.question === undefined || isText(value.question))
+  )
+}
+
 /** Whether `value` is a target and its share. */
 function isShare(value: unknown): value is [Target, number] {
   return Array.isArray(value) && value.length === 2 && isRecord(value[0]) && isCount(value[1])
@@ -667,7 +682,7 @@ function isAnnouncedStep(value: unknown): value is AnnouncedStep {
 /** What asks a decision: ids are whole numbers, words are text, the clause is a pair, a run has entries. */
 function isAsking(value: unknown): value is AskingView {
   if (!isRecord(value)) return false
-  const { clause, cause, run, steps, as_one, places, same } = value
+  const { clause, cause, run, steps, as_one, later, places, same } = value
   return (
     [value.stack, value.source, value.ability].every((id) => id === undefined || isCount(id)) &&
     [value.name, value.text].every((words) => words === undefined || isText(words)) &&
@@ -678,6 +693,7 @@ function isAsking(value: unknown): value is AskingView {
     (steps === undefined || isListOf(steps, isAnnouncedStep)) &&
     (places === undefined || isListOf(places, isText)) &&
     (as_one === undefined || isAsOne(as_one)) &&
+    (later === undefined || isListOf(later, isLater)) &&
     (same === undefined || isCount(same))
   )
 }

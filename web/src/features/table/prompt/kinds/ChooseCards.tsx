@@ -22,7 +22,7 @@ import { kindsOf, standTogether, withoutKind } from '../cardKinds'
 import { askerWords } from '../choiceText'
 import { equalCards, equalNames } from '../equalCards'
 import { awayOf, inLibrary } from '../lookText'
-import { xLeftAt, xLeftWords } from '../numberChoice'
+import { isAllowed, unpaidWords, xLeftAt, xLeftWords } from '../numberChoice'
 import { markCards, useCardMarks, useCardNotes } from '../marks'
 import type { CardNotes } from '../marks'
 import { clashWarning, TARGETED_BADGE } from '../costTarget'
@@ -203,7 +203,9 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   const parting = useMemo(() => partingOf(asking), [asking])
 
   const isLegal = (ids: readonly ObjectId[]): boolean =>
-    countFits(ids.length, bounds) && fitsCardsTotal(from, cardsTotal, ids)
+    countFits(ids.length, bounds) &&
+    (counts === undefined || isAllowed(counts, ids.length)) &&
+    fitsCardsTotal(from, cardsTotal, ids)
   const legal = isLegal(chosen)
   const notes = useMemo<CardNotes>(
     () => new Map(targeted.map((id) => [id, { label: TARGETED_BADGE, words: TARGETED_BADGE }] as const)),
@@ -253,7 +255,9 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         hi,
       )
     ) : (
-      cardsProgress(asker, chosen.length, bounds)
+      [cardsProgress(asker, chosen.length, bounds), unpaidWords(counts, chosen.length)]
+        .filter((words) => words !== '')
+        .join(' ')
     )
   const progress =
     (total > 0 && hi > 0 ? ` · ${chosen.length} chosen` : '') +

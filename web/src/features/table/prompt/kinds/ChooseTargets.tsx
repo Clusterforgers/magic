@@ -58,6 +58,8 @@ import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
 import { PlayerFace } from '../PlayerFace'
 import { TargetSeat } from '../TargetSeat'
+import { targetParts } from '../targetParts'
+import { TargetParts } from './TargetParts'
 import { QuickSelect } from '../QuickSelect'
 import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
@@ -78,7 +80,7 @@ const NO_IDS: readonly ObjectId[] = []
 const NONE_BARRED: readonly BarredTarget[] = []
 
 /**
- * ChooseTargets: the legal objects on the table are marked and a click, Enter or Space on one chooses it (again, takes
+ * One kind of target: the legal objects on the table are marked and a click, Enter or Space on one chooses it (again, takes
  * it back); every legal target is also offered under the sentence: a player as a button, an object as its card
  * picture (`CardChoices`), because a permanent may sit in a group, a graveyard, exile or the stack, where the table
  * draws no card to press. The chosen targets are listed with a button each to
@@ -92,7 +94,7 @@ const NONE_BARRED: readonly BarredTarget[] = []
  * sentence says the X and the total cost they make. A target that would leave a later one nothing to take (`barred`) is
  * dimmed on the table, says what is missing at its foot and when pressed, and the sentence names it.
  */
-export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options }) => {
+const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
   const { answer, asking, counts, id: decisionId } = usePrompt()
   const own = useOwnCardIds()
   const seatName = useSeatNamer()
@@ -664,4 +666,11 @@ export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options 
       ) : null}
     </PromptLayout>
   )
+}
+
+/** ChooseTargets: one kind of target, or every kind the spell or ability asks for in one question (`TargetParts`). */
+export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options }) => {
+  const { asking } = usePrompt()
+  const parts = useMemo(() => targetParts(options, asking), [options, asking])
+  return parts === null ? <OneSpecification options={options} /> : <TargetParts parts={parts} />
 }

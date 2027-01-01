@@ -276,6 +276,8 @@ export type { JoinTournament } from "./JoinTournament";
 export type { Joined } from "./Joined";
 export type { Kept } from "./Kept";
 export type { LastingView } from "./LastingView";
+export type { LaterTargets } from "./LaterTargets";
+export type { LaterView } from "./LaterView";
 export type { LaterArrivals } from "./LaterArrivals";
 export type { Layer } from "./Layer";
 export type { LeftToTable } from "./LeftToTable";

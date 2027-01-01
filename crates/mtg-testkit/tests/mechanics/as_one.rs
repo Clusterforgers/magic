@@ -1,4 +1,4 @@
-//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, the targets X counts after the X of CR 601.2b, the cards that pay a cost any number of times, the places of the cards a search finds); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
+//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, the targets X counts after the X of CR 601.2b, the cards that pay a cost any number of times, the places of the cards a search finds, the targets of several kinds of CR 601.2c); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -98,6 +98,10 @@ fn table(name: &str, seed: u64) -> Engine {
             .flat_map(|land| std::iter::repeat_n(*land, 4))
             .map(|land| ready(card(land).unwrap())),
     );
+    if name == "Decimate" {
+        // One more of each kind it destroys.
+        mine.extend(["Sol Ring", "Pacifism"].map(|kind| ready(card(kind).unwrap())));
+    }
     if lies {
         mine.push(ready(Arc::clone(&asking)));
     }
@@ -189,7 +193,8 @@ fn leading_to(then: &Then, kind: &DecisionKind, picks: &mut Picks<'_>) -> Vec<An
             answers
         }
         (Then::Cards(options), DecisionKind::ChooseNumber(_)) => {
-            let times = picks.below(options.max as usize + 1);
+            let least = options.min as usize;
+            let times = least + picks.below(options.max as usize - least + 1);
             let mut answers = vec![number(u32::try_from(times).unwrap())];
             if times > 0 {
                 let cards = some_of(&options.from, times, picks);
@@ -206,6 +211,24 @@ fn leading_to(then: &Then, kind: &DecisionKind, picks: &mut Picks<'_>) -> Vec<An
                 answers.push(Answer::ChooseCards(CardsChoice(kept)));
             }
             answers
+        }
+        (Then::Others(later), DecisionKind::ChooseTargets(options)) => {
+            let mut taken: Vec<Vec<Target>> = Vec::new();
+            let all = std::iter::once((options, &[][..]))
+                .chain(later.iter().map(|one| (&one.options, one.apart.as_slice())));
+            for (options, apart) in all {
+                let open: Vec<Target> = (options.legal.iter().copied())
+                    .filter(|target| !apart.iter().any(|at| taken[*at as usize].contains(target)))
+                    .collect();
+                let least = options.min as usize;
+                let most = (options.max as usize).min(open.len());
+                let count = least + picks.below(most.saturating_sub(least) + 1);
+                taken.push(some_of(&open, count.min(open.len()), picks));
+            }
+            taken
+                .into_iter()
+                .map(|targets| Answer::ChooseTargets(TargetChoice::Targets(targets)))
+                .collect()
         }
         (then, kind) => panic!("{} does not lead to {then:?}", kind.name()),
     }
@@ -310,8 +333,10 @@ fn play_both_ways(name: &str, seed: u64, bytes: &[u8]) -> usize {
             break;
         };
         let together = match &decision.kind {
-            DecisionKind::ChooseTargets(options) => shared(options, &mut picks)
-                .map(|shares| Answer::ChooseTargets(TargetChoice::Shares(shares))),
+            DecisionKind::ChooseTargets(options) if options.divide.is_some() => {
+                shared(options, &mut picks)
+                    .map(|shares| Answer::ChooseTargets(TargetChoice::Shares(shares)))
+            }
             kind => at_once
                 .as_one()
                 .map(|run| Answer::AsOne(answers_of(&run, kind, &mut picks))),
@@ -371,6 +396,11 @@ fn play_both_ways(name: &str, seed: u64, bytes: &[u8]) -> usize {
 #[case::the_cards_a_cost_exiles_before_a_target("March of Wretched Sorrow")]
 #[case::a_search_with_two_places("Cultivate")]
 #[case::another_search_with_two_places("Peregrination")]
+#[case::four_kinds_of_targets("Decimate")]
+#[case::two_kinds_of_targets("Plague Spores")]
+#[case::another_target("Consume Strength")]
+#[case::three_targets_that_may_be_one("Seeds of Strength")]
+#[case::mine_and_theirs("Prey Upon")]
 fn one_answer_is_the_single_answers(#[case] name: &str) {
     let merged: usize = (0..12u64)
         .map(|seed| {
@@ -385,7 +415,7 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(24))]
     #[test]
     fn any_answer_at_once_reaches_the_states_of_the_single_ones(
-        which in 0usize..16,
+        which in 0usize..20,
         seed in 0u64..1_000,
         bytes in proptest::collection::vec(any::<u8>(), 1..24),
     ) {
@@ -393,7 +423,8 @@ proptest! {
             "Forked Bolt", "Fury", "Verdurous Gearhulk", "Magma Opus", "Culling Ritual",
             "Any Combination", "Sylvan Library", "Pay or Sacrifice", "May Tap", "Top or Bottom",
             "Minds Aglow", "Curse of the Swine", "Cultivate", "Plumb the Forbidden",
-            "Explosive Singularity", "March of Swirling Mist",
+            "Explosive Singularity", "March of Swirling Mist", "Decimate", "Consume Strength",
+            "Seeds of Strength", "Prey Upon",
         ][which];
         play_both_ways(name, seed, &bytes);
     }
@@ -574,6 +605,19 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
             vec![cards(&options.from[..2]), cards(&options.from[2..3])],
             vec![cards(&options.from[..2]), cards(&[])],
         ],
+        (Then::Others(later), DecisionKind::ChooseTargets(options)) => {
+            let (own, next) = (options.legal[0], &later[0].options.legal);
+            let other = *next.iter().find(|target| **target != own).unwrap();
+            vec![
+                // The second names what "another" shuts out, nobody, too many, or nothing it may take.
+                vec![targets(&[own]), targets(&[own])],
+                vec![targets(&[own]), targets(&[])],
+                vec![targets(&[own]), targets(&[other; 2])],
+                vec![targets(&[own]), targets(&[Target::Player(pid(0))])],
+                vec![targets(&[own]), yes(true)],
+                vec![targets(&[own]), targets(&[other]), targets(&[other])],
+            ]
+        }
         (then, _) => panic!("{name} leads to {then:?}"),
     }
 }
@@ -583,6 +627,7 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
 #[case("Curse of the Swine")]
 #[case("Plumb the Forbidden")]
 #[case("Cultivate")]
+#[case("Consume Strength")]
 fn a_second_answer_that_does_not_follow_from_the_first_changes_nothing(#[case] name: &str) {
     let mut engine = at_question(name, |engine| engine.as_one().is_some());
     let (hash, log) = (engine.state_hash(), engine.events().len());
@@ -666,6 +711,97 @@ fn x_is_announced_before_the_targets_it_counts_and_each_can_be_asked_again() {
         engine.as_one().is_some(),
         "X and its targets are asked again"
     );
+}
+
+/// Each kind of target offers what it offers alone, in the order of the card, and says which it must differ from; a
+/// target that hangs on an earlier one is asked for after it.
+#[rstest]
+#[case::four_kinds("Decimate", Some(&[&[], &[], &[]]))]
+#[case::another("Consume Strength", Some(&[&[0]]))]
+#[case::the_same_may_be_named_again("Seeds of Strength", Some(&[&[], &[]]))]
+#[case::one_kind("Forked Bolt", None)]
+fn targets_that_hang_on_no_other_are_offered_together(
+    #[case] name: &str,
+    #[case] apart: Option<&[&[u32]]>,
+) {
+    let mut engine = at_question(name, |engine| {
+        matches!(
+            engine.decision().map(|d| &d.kind),
+            Some(DecisionKind::ChooseTargets(_))
+        )
+    });
+    let later = match engine.as_one().and_then(|run| run.then.map(|then| *then)) {
+        Some(Then::Others(later)) => Some(later),
+        None => None,
+        then => panic!("{then:?}"),
+    };
+    let places = later.as_ref().map(|later| {
+        later
+            .iter()
+            .map(|one| one.apart.as_slice())
+            .collect::<Vec<_>>()
+    });
+    assert_eq!(places.as_deref(), apart);
+    // Asked one after the other each question is the one shown before, less what it must differ from.
+    let mut chosen: Vec<Target> = Vec::new();
+    for one in later.unwrap_or_default() {
+        let DecisionKind::ChooseTargets(now) = engine.decision().unwrap().kind.clone() else {
+            panic!("a target is asked");
+        };
+        chosen.push(now.legal[0]);
+        engine
+            .apply(Answer::ChooseTargets(TargetChoice::Targets(vec![
+                now.legal[0],
+            ])))
+            .unwrap();
+        let DecisionKind::ChooseTargets(next) = &engine.decision().unwrap().kind else {
+            panic!("the next target is asked");
+        };
+        let open: Vec<Target> = (one.options.legal.iter().copied())
+            .filter(|target| !one.apart.iter().any(|at| chosen[*at as usize] == *target))
+            .collect();
+        assert_eq!(next.legal, open);
+        assert_eq!((next.min, next.max), (one.options.min, one.options.max));
+    }
+}
+
+/// The creatures a cost must tap at the least for the rest to be paid are asked for with their number.
+#[rstest]
+#[case(10, 3, None)]
+#[case(4, 8, Some((6, 8, "Tap 6 or more untapped creatures you control.")))]
+#[case(9, 3, Some((1, 3, "Tap one or more untapped creatures you control.")))]
+fn a_cost_that_needs_some_cards_says_how_many(
+    #[case] lands: usize,
+    #[case] bears: usize,
+    #[case] asked: Option<(u32, u32, &str)>,
+) {
+    let name = "Explosive Singularity";
+    let mut engine = Scenario::new(2)
+        .at(2, 0, Step::Main1)
+        .hand(0, [card(name).unwrap()])
+        .battlefield(
+            0,
+            (0..lands)
+                .map(|_| ready(card("Mountain").unwrap()))
+                .chain((0..bears).map(|_| ready(card("Grizzly Bears").unwrap()))),
+        )
+        .library(0, [forest()])
+        .library(1, [forest()])
+        .build()
+        .unwrap();
+    let mut bot = RandomBot::new(3, 0).favouring(name);
+    while engine.as_one().is_none() {
+        let decision = engine.decision().unwrap().clone();
+        let answer = bot.choose_in(&decision, engine.state());
+        engine.apply(answer).unwrap();
+    }
+    let Some(Then::Cards(options)) = engine.as_one().and_then(|run| run.then.map(|then| *then))
+    else {
+        panic!("the cards come with the number");
+    };
+    let most = u32::try_from(bears).unwrap();
+    let expected = asked.unwrap_or((0, most, "Tap any number of untapped creatures you control."));
+    assert_eq!((options.min, options.max, options.text.as_str()), expected);
 }
 
 /// The spell `name` with the mana for an X of `most`, at the question for X; the creatures of the other seat are its

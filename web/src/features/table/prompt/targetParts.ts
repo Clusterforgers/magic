@@ -5,7 +5,7 @@
  */
 import type { Answer, AskingView, Target, TargetOptions } from '@/protocol/generated'
 import { answersWhenFull } from './home'
-import { sameTarget } from './targetText'
+import { sameTarget, targetsSentence } from './targetText'
 
 /** One kind of target asked for. */
 export interface TargetPart {
@@ -82,9 +82,27 @@ export const partsAnswer = (chosen: Chosen): Answer => ({
   AsOne: chosen.map((targets) => ({ ChooseTargets: { Targets: [...targets] } })),
 })
 
+/** What a part asks for, in the words the question for it alone has; `chosen` are its targets so far. */
+function partWords({ options, question }: TargetPart, chosen: number): string {
+  const { min, max, wording } = options
+  const words = targetsSentence({ subject: '', wording: wording ?? '', question, min, max, chosen: 0 }).slice(
+    2,
+  )
+  const whole = `${words.slice(0, 1).toUpperCase()}${words.slice(1)}`
+  return chosen === 0 ? whole : `${whole.replace(/\.$/u, '')} (${chosen} chosen).`
+}
+
 /** What is still asked: the words of every part that has room, in their order. */
 export function partsSentence(subject: string, parts: readonly TargetPart[], chosen: Chosen): string {
-  const open = parts.filter((part, at) => isOpen(part, chosen[at] ?? []))
-  const words = open.map(({ question, options }) => question ?? `Choose ${options.wording ?? 'a target'}.`)
-  return `${subject}: ${words.length === 0 ? 'every target is chosen.' : words.join(' ')}`
+  const open = parts.flatMap((part, at) => {
+    const own = chosen[at] ?? []
+    return isOpen(part, own) ? [partWords(part, own.length)] : []
+  })
+  return `${subject}: ${open.length === 0 ? 'every target is chosen.' : open.join(' ')}`
+}
+
+/** What a press on `target` does: the words of the part it fills, or that it is taken back. */
+export function partTip(parts: readonly TargetPart[], chosen: Chosen, target: Target): string {
+  const part = parts[partFor(parts, chosen, target) ?? -1]
+  return part === undefined ? 'Press to take it back' : `Press to target · ${partWords(part, 0)}`
 }
