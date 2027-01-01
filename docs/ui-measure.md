@@ -29,15 +29,15 @@ How fast the pages load and answer is measured by `web/bench/speed.mjs` ([perfor
 
 Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-handler`: it reserves address space for every WebAssembly memory. A single play varies by a few words; `--repeats 5 --only <flow>` tells whether a flow the whole set calls worse is.
 
-| Option             | Does                                                                      |
-| ------------------ | ------------------------------------------------------------------------- |
-| `--out <dir>`      | where the report goes (default `web/bench/out/<a>-<b>`, not committed)    |
-| `--only <ids>`     | these flows only; the report says it is partial                           |
-| `--flows <file>`   | flows from another file (the holdout)                                     |
-| `--patch-b <file>` | builds B with a patch over its ref (the control that is worse on purpose) |
-| `--repeats <n>`    | plays of each flow at each size on each version (default 1)               |
-| `MTG_BENCH_SIZES`  | the sizes played, `1400x900,390x844,844x390`, in place of those of the flow  |
-| `--no-pictures`    | takes no pictures of the starts, which the readers need                   |
+| Option             | Does                                                                        |
+| ------------------ | --------------------------------------------------------------------------- |
+| `--out <dir>`      | where the report goes (default `web/bench/out/<a>-<b>`, not committed)      |
+| `--only <ids>`     | these flows only; the report says it is partial                             |
+| `--flows <file>`   | flows from another file (the holdout)                                       |
+| `--patch-b <file>` | builds B with a patch over its ref (the control that is worse on purpose)   |
+| `--repeats <n>`    | plays of each flow at each size on each version (default 1)                 |
+| `MTG_BENCH_SIZES`  | the sizes played, `1400x900,390x844,844x390`, in place of those of the flow |
+| `--no-pictures`    | takes no pictures of the starts, which the readers need                     |
 
 - A run over every flow takes about fifteen minutes for two versions on four cores, builds apart.
 - A version is a commit. Its web is built as it ships and once more with the development pages; its server is `cargo build --example bench_table`. Builds are kept by content in `~/.cache/magic-bench` (`MTG_BENCH_CACHE`), so versions with the same crates share one server and a second run builds nothing.

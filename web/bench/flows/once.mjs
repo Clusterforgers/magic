@@ -10,6 +10,8 @@ export const CHOSEN_IS_YES = '89eae595b'
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
 const KINDS = ['Priority', 'ChooseTargets', 'PayMana']
+const BO =
+  'css [data-slot="player-targets"] button:has-text("Bo"), [data-slot="player-answers"] button:has-text("Bo")'
 const TAPS = ['Grizzly Bears', 'Silvercoat Lion', 'Hill Giant'].map((name) => `card ${name} @0`)
 
 export const ONCE = [
@@ -82,26 +84,12 @@ export const ONCE = [
       {
         name: 'how often, then a creature each time',
         until: TOGETHER,
-        steps: [
-          'hand Explosive Singularity',
-          'button 3*',
-          ...TAPS,
-          'css [data-slot="player-targets"] button:has-text("Bo")',
-          PAY,
-          'pass',
-        ],
+        steps: ['hand Explosive Singularity', 'button 3*', ...TAPS, BO, PAY, 'pass'],
       },
       {
         name: 'the creatures',
         since: TOGETHER,
-        steps: [
-          'hand Explosive Singularity',
-          ...TAPS,
-          'button Confirm',
-          'css [data-slot="player-targets"] button:has-text("Bo")',
-          PAY,
-          'pass',
-        ],
+        steps: ['hand Explosive Singularity', ...TAPS, 'button Confirm', BO, PAY, 'pass'],
       },
     ],
     fewest: { clicks: 6, questions: 3 },
