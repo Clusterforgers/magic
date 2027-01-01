@@ -1364,6 +1364,19 @@ type Swaps<'a> = &'a [(&'a str, &'a str)];
         (r#""toughness":1"#, r#""toughness":2"#),
     ],
 )]
+#[case::who_puts_the_counter(
+    r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep"}},"targets":[{"what":{"ChosenBy":{"who":"Triggering","what":{"Object":[{"Type":"Creature"}]}}}}],"effects":[{"May":{"who":"Triggering","effects":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1","by":"Triggering"}}]}}]}}"#,
+    "At the beginning of each player's upkeep, that player may put a +1/+1 counter on target creature of their choice.",
+    &[
+        ("that player may", "you may"),
+        ("+1/+1", "-1/-1"),
+        ("each player's upkeep", "each player's end step"),
+    ],
+    &[
+        (r#""by":"Triggering""#, r#""by":"Opponents""#),
+        (r#""by":"Triggering""#, r#""by":"You""#),
+    ],
+)]
 #[case::any_other_target(
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}},{"what":{"Another":{"what":"AnyTarget","earlier":[0]}}}],"effects":[{"DealDamage":{"source":{"Target":0},"to":{"Target":1},"amount":{"Stat":{"of":{"Target":0},"stat":"Power"}}}}]}}"#,
     "Target creature you control deals damage equal to its power to any other target.",

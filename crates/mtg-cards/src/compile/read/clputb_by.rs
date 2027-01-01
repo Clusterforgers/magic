@@ -14,17 +14,39 @@ pub(super) fn texts(
     ability: &Ability,
     written: fn(&Ability) -> Vec<String>,
 ) -> Option<Vec<String>> {
-    let json = serde_json::to_string(ability).ok()?;
-    if !json.contains("\"PutCounters\"") || !json.contains("\"by\"") {
-        return None;
+    match plain(ability) {
+        Putter::Unsaid => None,
+        Putter::Another => Some(Vec::new()),
+        Putter::Named(plain) => Some(written(&plain)),
     }
-    let mut value = value_of(ability)?;
-    let mut names = Names::default();
-    let found = names.walk(&mut value);
-    (found != Found::Nothing).then(|| match (found, ability_of(&value)) {
-        (Found::Named, Ok(plain)) => written(&plain),
-        _ => Vec::new(),
-    })
+}
+
+/// Who an ability says puts its counters.
+pub(super) enum Putter {
+    /// No step says who.
+    Unsaid,
+    /// A player no step names.
+    Another,
+    /// The player the steps name: the ability without the field.
+    Named(Box<Ability>),
+}
+
+/// Who puts the counters of an ability, held against the players its steps name.
+pub(super) fn plain(ability: &Ability) -> Putter {
+    let Some(mut value) = value_of(ability) else {
+        return Putter::Unsaid;
+    };
+    let json = value.to_string();
+    if !json.contains("\"PutCounters\"") || !json.contains("\"by\"") {
+        return Putter::Unsaid;
+    }
+    match Names::default().walk(&mut value) {
+        Found::Nothing => Putter::Unsaid,
+        Found::Named => {
+            ability_of(&value).map_or(Putter::Another, |plain| Putter::Named(Box::new(plain)))
+        }
+        Found::Other => Putter::Another,
+    }
 }
 
 /// What a walk found.
