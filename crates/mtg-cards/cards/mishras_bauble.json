@@ -9,37 +9,15 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [
-              "Tap",
-              "SacrificeSelf"
-            ],
-            "targets": [
-              {
-                "what": "Player"
-              }
-            ],
+            "cost": ["Tap", "SacrificeSelf"],
+            "targets": [{ "what": "Player" }],
             "effects": [
-              {
-                "LookAtTop": {
-                  "who": {
-                    "Target": 0
-                  },
-                  "as": "top"
-                }
-              },
+              { "LookAtTop": { "who": { "Target": 0 }, "as": "top" } },
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "StepBegins": {
-                      "step": "Upkeep"
-                    }
-                  },
+                  "when": { "StepBegins": { "step": "Upkeep" } },
                   "later_turn": true,
-                  "effects": [
-                    {
-                      "Draw": {}
-                    }
-                  ]
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]

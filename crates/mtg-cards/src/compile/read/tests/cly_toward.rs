@@ -1240,7 +1240,7 @@ fn a_pronoun_waits_for_its_object(#[case] clause: &str, #[case] of: &str) {
 )]
 #[case::your_turn(r#""YourTurn""#, " during your turn,", ", if it's your turn,")]
 #[case::your_main_phase(
-    r#"{"All":[{"CountOf":{"subject":"This","selector":[{"WasCast":{"by":"You"}}],"op":"Ge","right":1}},{"Any":[{"Step":"Main1"},{"Step":"Main2"}]},"YourTurn"]}"#,
+    r#"{"All":["YourTurn",{"Any":[{"Step":"Main1"},{"Step":"Main2"}]}]}"#,
     " during your main phase,",
     ", if it's your main phase,"
 )]

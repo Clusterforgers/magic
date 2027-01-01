@@ -9,17 +9,7 @@
       "abilities": [
         {
           "AdditionalCost": {
-            "cost": [
-              {
-                "Sacrifice": {
-                  "filter": [
-                    {
-                      "Type": "Land"
-                    }
-                  ]
-                }
-              }
-            ],
+            "cost": [{ "Sacrifice": { "filter": [{ "Type": "Land" }] } }],
             "required": true
           }
         },
@@ -28,43 +18,17 @@
             "effects": [
               {
                 "Search": {
-                  "filter": [
-                    {
-                      "Type": "Land"
-                    },
-                    {
-                      "Supertype": "Basic"
-                    }
-                  ],
+                  "filter": [{ "Type": "Land" }, { "Supertype": "Basic" }],
                   "as": "found"
                 }
               },
-              {
-                "Move": {
-                  "what": {
-                    "Bound": "found"
-                  },
-                  "to": {
-                    "Battlefield": {}
-                  }
-                }
-              },
-              {
-                "Shuffle": {}
-              },
+              { "Move": { "what": { "Bound": "found" }, "to": { "Battlefield": {} } } },
+              { "Shuffle": {} },
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "StepBegins": {
-                      "step": "Upkeep"
-                    }
-                  },
+                  "when": { "StepBegins": { "step": "Upkeep" } },
                   "later_turn": true,
-                  "effects": [
-                    {
-                      "Draw": {}
-                    }
-                  ]
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]

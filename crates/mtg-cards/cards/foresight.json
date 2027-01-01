@@ -10,39 +10,14 @@
         {
           "Spell": {
             "effects": [
-              {
-                "Search": {
-                  "filter": [],
-                  "count": {
-                    "min": 3,
-                    "max": 3
-                  },
-                  "as": "found"
-                }
-              },
-              {
-                "Exile": {
-                  "what": {
-                    "Bound": "found"
-                  }
-                }
-              },
-              {
-                "Shuffle": {}
-              },
+              { "Search": { "filter": [], "count": { "min": 3, "max": 3 }, "as": "found" } },
+              { "Exile": { "what": { "Bound": "found" } } },
+              { "Shuffle": {} },
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "StepBegins": {
-                      "step": "Upkeep"
-                    }
-                  },
+                  "when": { "StepBegins": { "step": "Upkeep" } },
                   "later_turn": true,
-                  "effects": [
-                    {
-                      "Draw": {}
-                    }
-                  ]
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]

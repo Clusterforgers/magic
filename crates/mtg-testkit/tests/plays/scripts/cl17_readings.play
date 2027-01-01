@@ -7877,6 +7877,8 @@ do
 cast Seeds of Strength > Grizzly Bears | Grizzly Bears | Grizzly Bears
 pass
 cast Muck Drubb
+resolve
+target stack:Seeds of Strength
 settle
 pt Muck Drubb 6/6
 pt Grizzly Bears 2/2
@@ -9697,3 +9699,19 @@ resolve
 cards Grizzly Bears
 settle
 count 0 Grizzly Bears 1
+
+=== Emergency Powers: taken over by another player it was not cast by its controller, so nothing enters
+players 2
+bf 0 Island*6
+hand 0 Aethersnatch
+bf 1 Plains*4; Island*5
+hand 1 Emergency Powers
+lib 0 Grizzly Bears*8
+lib 1 Forest*9
+do
+pass
+cast Emergency Powers
+pass
+cast Aethersnatch > stack:Emergency Powers
+settle
+count 0 Grizzly Bears 0

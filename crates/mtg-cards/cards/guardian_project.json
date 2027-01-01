@@ -42,49 +42,43 @@
                 "to": "Battlefield"
               }
             },
-            "effects": [
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "CountOf": {
-                          "of": "Triggering",
-                          "filter": [
-                            {
-                              "Not": {
-                                "SharesName": {
-                                  "Each": [
-                                    { "In": "Graveyard" },
-                                    { "Type": "Creature" },
-                                    { "OwnedBy": "You" }
-                                  ]
-                                }
-                              }
-                            },
-                            {
-                              "Not": {
-                                "SharesName": {
-                                  "Each": [
-                                    { "In": "Battlefield" },
-                                    { "Type": "Creature" },
-                                    { "ControlledBy": "You" },
-                                    { "Not": { "Is": "Candidate" } }
-                                  ]
-                                }
-                              }
-                            }
-                          ]
+            "if": {
+              "Compare": {
+                "left": {
+                  "CountOf": {
+                    "of": "Triggering",
+                    "filter": [
+                      {
+                        "Not": {
+                          "SharesName": {
+                            "Each": [
+                              { "In": "Graveyard" },
+                              { "Type": "Creature" },
+                              { "OwnedBy": "You" }
+                            ]
+                          }
                         }
                       },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Draw": {} }]
-                }
+                      {
+                        "Not": {
+                          "SharesName": {
+                            "Each": [
+                              { "In": "Battlefield" },
+                              { "Type": "Creature" },
+                              { "ControlledBy": "You" },
+                              { "Not": { "Is": "Candidate" } }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "op": "Ge",
+                "right": 1
               }
-            ]
+            },
+            "effects": [{ "Draw": {} }]
           }
         }
       ]

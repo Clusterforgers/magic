@@ -9,28 +9,13 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "StepBegins": {
-                      "step": "Upkeep"
-                    }
-                  },
+                  "when": { "StepBegins": { "step": "Upkeep" } },
                   "later_turn": true,
-                  "effects": [
-                    {
-                      "Draw": {}
-                    }
-                  ]
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]

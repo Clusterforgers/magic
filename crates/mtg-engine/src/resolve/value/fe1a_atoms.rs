@@ -316,11 +316,20 @@ impl Scope<'_> {
         reference: ObjectRef,
         seen: &Seen<'_>,
     ) -> Result<bool, ResolveError> {
-        let Some(card) = Self::fe1a_cast_object(seen) else {
+        // A spell that moved itself as it resolves ("Exile ~. If you cast this spell ...") was cast all the same.
+        let moved = seen.card.filter(|card| {
+            reference.id == self.source.id
+                && reference.counter == card.counter()
+                && self.moved_itself(card)
+        });
+        let Some(card) = moved.or_else(|| Self::fe1a_cast_object(seen)) else {
             return Ok(false);
         };
         // A spell still being announced has not left the zone it is cast from.
         let record = match (self.snapshot_of(reference), self.casting) {
+            _ if moved.is_some() => (self.snapshots.iter().rev())
+                .find(|left| left.id == reference.id && left.zone == Zone::Stack)
+                .and_then(|left| left.cast.map(|cast| (cast.from, cast.by))),
             (Some(shot), _) => shot.cast.map(|cast| (cast.from, cast.by)),
             (None, Some((cast, caster))) if cast == card.id() => {
                 Some((zone_kind(card.zone()), caster))

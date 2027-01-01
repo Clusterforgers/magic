@@ -5262,6 +5262,15 @@ impl<'a> Scope<'a> {
         }
     }
 
+    /// Whether the object is the spell that is resolving and has moved itself off the stack.
+    fn moved_itself(&self, source: &GameObject) -> bool {
+        !matches!(source.zone(), Zone::Stack | Zone::Battlefield)
+            && self
+                .state
+                .resolving()
+                .is_some_and(|resolving| resolving.object == source.id())
+    }
+
     /// The source while it still tells how it was cast, else what was kept of that as it left: a spell that moved itself
     /// ("Exile ~. Addendum — If you cast this spell during your main phase") is a card that was never cast (CR 400.7,
     /// 608.2h).
@@ -5270,15 +5279,8 @@ impl<'a> Scope<'a> {
             .state
             .object(self.source.id)
             .filter(|source| source.counter() == self.source.counter);
-        let moved_itself = here.is_some_and(|source| {
-            !matches!(source.zone(), Zone::Stack | Zone::Battlefield)
-                && self
-                    .state
-                    .resolving()
-                    .is_some_and(|resolving| resolving.object == source.id())
-        });
         match here {
-            Some(_) if moved_itself => Err(self
+            Some(source) if self.moved_itself(source) => Err(self
                 .snapshots
                 .iter()
                 .rev()

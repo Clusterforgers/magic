@@ -681,7 +681,10 @@ fn produced_wordings(texts: &mut Vec<String>) {
 pub fn written_variants(ability: &Ability) -> Vec<String> {
     let mut texts = super::written_memo::whole(ability, |ability| {
         super::table_work::anew(ability, |ability| {
-            if let Some(texts) = super::clputb_by::texts(ability, written_variants) {
+            if let Some(mut texts) = super::clputb_by::texts(ability, written_variants) {
+                // A stored wording says for itself who puts them.
+                super::nc1_wholes::nc1_add_wholes(ability, &mut texts);
+                super::cle_wholes::cle_add_wholes(ability, &mut texts);
                 return texts;
             }
             if let Some(texts) = super::ce6_doubling::ce6_texts(ability, written_variants) {

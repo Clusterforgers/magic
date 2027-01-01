@@ -12,29 +12,14 @@
             "effects": [
               {
                 "Choose": {
-                  "from": {
-                    "Each": [
-                      {
-                        "In": "Hand"
-                      },
-                      {
-                        "OwnedBy": "You"
-                      }
-                    ]
-                  },
+                  "from": { "Each": [{ "In": "Hand" }, { "OwnedBy": "You" }] },
                   "as": "picked"
                 }
               },
               {
                 "Move": {
-                  "what": {
-                    "Bound": "picked"
-                  },
-                  "to": {
-                    "Library": {
-                      "place": "Shuffled"
-                    }
-                  },
+                  "what": { "Bound": "picked" },
+                  "to": { "Library": { "place": "Shuffled" } },
                   "as": "moved2"
                 }
               },
@@ -42,9 +27,7 @@
                 "If": {
                   "condition": {
                     "CountOf": {
-                      "subject": {
-                        "Bound": "moved2"
-                      },
+                      "subject": { "Bound": "moved2" },
                       "selector": [],
                       "op": "Ge",
                       "right": 1
@@ -53,19 +36,9 @@
                   "then": [
                     {
                       "DelayedTrigger": {
-                        "when": {
-                          "StepBegins": {
-                            "step": "Upkeep"
-                          }
-                        },
+                        "when": { "StepBegins": { "step": "Upkeep" } },
                         "later_turn": true,
-                        "effects": [
-                          {
-                            "Draw": {
-                              "count": 2
-                            }
-                          }
-                        ]
+                        "effects": [{ "Draw": { "count": 2 } }]
                       }
                     }
                   ]

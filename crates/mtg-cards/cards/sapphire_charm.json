@@ -14,64 +14,25 @@
                 "Modal": {
                   "modes": [
                     {
-                      "targets": [
-                        {
-                          "what": "Player"
-                        }
-                      ],
+                      "targets": [{ "what": "Player" }],
                       "effects": [
-                        {
-                          "Bind": {
-                            "what": {
-                              "Target": 0
-                            },
-                            "as": "target"
-                          }
-                        },
+                        { "Bind": { "what": { "Target": 0 }, "as": "target" } },
                         {
                           "DelayedTrigger": {
-                            "when": {
-                              "StepBegins": {
-                                "step": "Upkeep"
-                              }
-                            },
+                            "when": { "StepBegins": { "step": "Upkeep" } },
                             "later_turn": true,
-                            "effects": [
-                              {
-                                "Draw": {
-                                  "who": {
-                                    "Bound": "target"
-                                  }
-                                }
-                              }
-                            ]
+                            "effects": [{ "Draw": { "who": { "Bound": "target" } } }]
                           }
                         }
                       ]
                     },
                     {
-                      "targets": [
-                        {
-                          "what": {
-                            "Object": [
-                              {
-                                "Type": "Creature"
-                              }
-                            ]
-                          }
-                        }
-                      ],
+                      "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
                       "effects": [
                         {
                           "Continuous": {
-                            "affected": {
-                              "Target": 0
-                            },
-                            "mods": [
-                              {
-                                "AddKeyword": "Flying"
-                              }
-                            ],
+                            "affected": { "Target": 0 },
+                            "mods": [{ "AddKeyword": "Flying" }],
                             "duration": "UntilEndOfTurn"
                           }
                         }
@@ -81,26 +42,11 @@
                       "targets": [
                         {
                           "what": {
-                            "Object": [
-                              {
-                                "Type": "Creature"
-                              },
-                              {
-                                "ControlledBy": "Opponents"
-                              }
-                            ]
+                            "Object": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }]
                           }
                         }
                       ],
-                      "effects": [
-                        {
-                          "PhaseOut": {
-                            "what": {
-                              "Target": 0
-                            }
-                          }
-                        }
-                      ]
+                      "effects": [{ "PhaseOut": { "what": { "Target": 0 } } }]
                     }
                   ]
                 }

@@ -9,46 +9,22 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "Attacks": {
-                "what": [
-                  "This"
-                ]
-              }
-            },
+            "when": { "Attacks": { "what": ["This"] } },
             "effects": [
               {
                 "RepeatEach": {
-                  "over": {
-                    "Union": [
-                      "You",
-                      "Defending"
-                    ]
-                  },
+                  "over": { "Union": ["You", "Defending"] },
                   "as": "player",
                   "effects": [
                     {
                       "OneOf": {
-                        "who": {
-                          "Bound": "player"
-                        },
+                        "who": { "Bound": "player" },
                         "options": [
-                          [
-                            {
-                              "Discard": {
-                                "who": {
-                                  "Bound": "player"
-                                },
-                                "as": "gone"
-                              }
-                            }
-                          ],
+                          [{ "Discard": { "who": { "Bound": "player" }, "as": "gone" } }],
                           [
                             {
                               "Sacrifice": {
-                                "who": {
-                                  "Bound": "player"
-                                },
+                                "who": { "Bound": "player" },
                                 "filter": [],
                                 "as": "gone"
                               }
@@ -59,9 +35,7 @@
                     },
                     {
                       "Bind": {
-                        "what": {
-                          "Bound": "gone"
-                        },
+                        "what": { "Arrived": { "of": { "Bound": "gone" }, "zone": "Graveyard" } },
                         "as": "all",
                         "adds": true
                       }
@@ -73,22 +47,8 @@
                 "Draw": {
                   "count": {
                     "CountOf": {
-                      "of": {
-                        "Arrived": {
-                          "of": {
-                            "Bound": "all"
-                          },
-                          "zone": "Graveyard"
-                        }
-                      },
-                      "filter": [
-                        {
-                          "Type": "Land"
-                        },
-                        {
-                          "Not": "Token"
-                        }
-                      ]
+                      "of": { "Bound": "all" },
+                      "filter": [{ "Type": "Land" }, { "Not": "Token" }]
                     }
                   }
                 }
@@ -96,11 +56,7 @@
             ]
           }
         },
-        {
-          "Keyword": {
-            "Encore": "{6}{B}{B}"
-          }
-        }
+        { "Keyword": { "Encore": "{6}{B}{B}" } }
       ]
     }
   ]

@@ -4781,7 +4781,7 @@ step [{"Continuous":{"affected":"$a:target","mods":[{"AddKeyword":"$k"}],"durati
   ?b {"what":{"Another":{"what":{"Object":[{"Type":"Creature"}]},"earlier":[0]}},"bounds":{"min":0,"max":1}}
   ?c {"what":{"Another":{"what":{"Object":[{"Type":"Creature"}]},"earlier":[0,1]}},"bounds":{"min":0,"max":1}}
   those creatures gain <k kw> <d time>
-ability {"Triggered":{"when":{"ZoneChange":{"what":["$q..",{"Not":{"SharesName":{"Each":"$g"}}},{"Not":{"SharesName":{"Each":"$h"}}}],"to":"Battlefield"}},"effects":[{"If":{"condition":{"Compare":{"left":{"CountOf":{"of":"Triggering","filter":[{"Not":{"SharesName":{"Each":"$g"}}},{"Not":{"SharesName":{"Each":"$h"}}}]}},"op":"Ge","right":1}},"then":"$e"}}]}}
+ability {"Triggered":{"when":{"ZoneChange":{"what":["$q..",{"Not":{"SharesName":{"Each":"$g"}}},{"Not":{"SharesName":{"Each":"$h"}}}],"to":"Battlefield"}},"if":{"Compare":{"left":{"CountOf":{"of":"Triggering","filter":[{"Not":{"SharesName":{"Each":"$g"}}},{"Not":{"SharesName":{"Each":"$h"}}}]}},"op":"Ge","right":1}},"effects":"$e"}}
   @it ["Triggering"]
   = creature
   whenever <q one> enters , if it <h+g say unlike> , <e steps>
@@ -4897,7 +4897,7 @@ step {"PutCounters":{"on":"$t:target","counter":"+1/+1"}}
   @t {"what":{"Object":[{"Type":"Creature"},"Other"]},"bounds":{"min":0,"max":"$n:num"}}
   support <n fig>
 step {"RepeatEach":{"over":{"Each":"$g"},"as":"$d","effects":[{"DealDamage":{"source":{"Bound":"$d"},"to":"$t:target","amount":{"Stat":{"of":{"Bound":"$d"},"stat":"Power"}}}}]}}
-  choose <t obj> . each <g single> deals damage equal to its power to <t obj>
+  choose <t obj> . each <g single> deals damage equal to its power to that creature<t known>
 amount {"CleDied":"$f"}
   the number of <f say gone>
 gone "$f"

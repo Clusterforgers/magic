@@ -165,6 +165,12 @@ cast Radiate > stack:Lightning Bolt
 settle
 cards Grizzly Bears; Hill Giant
 settle
+opt 0
+settle
+opt 0
+settle
+opt 0
+settle
 life 0 17
 life 1 17
 life 2 17

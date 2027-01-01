@@ -9,50 +9,21 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [
-              {
-                "what": {
-                  "Object": [
-                    {
-                      "Type": "Land"
-                    }
-                  ]
-                }
-              }
-            ],
+            "targets": [{ "what": { "Object": [{ "Type": "Land" }] } }],
             "effects": [
-              {
-                "ChooseValue": {
-                  "kind": "BasicLandType",
-                  "as": "chosen"
-                }
-              },
+              { "ChooseValue": { "kind": "BasicLandType", "as": "chosen" } },
               {
                 "Continuous": {
-                  "affected": {
-                    "Target": 0
-                  },
-                  "mods": [
-                    {
-                      "SetLandTypesChosen": "chosen"
-                    }
-                  ],
+                  "affected": { "Target": 0 },
+                  "mods": [{ "SetLandTypesChosen": "chosen" }],
                   "duration": "UntilEndOfTurn"
                 }
               },
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "StepBegins": {
-                      "step": "Upkeep"
-                    }
-                  },
+                  "when": { "StepBegins": { "step": "Upkeep" } },
                   "later_turn": true,
-                  "effects": [
-                    {
-                      "Draw": {}
-                    }
-                  ]
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]

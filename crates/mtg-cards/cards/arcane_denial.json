@@ -9,64 +9,26 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [
-              {
-                "what": {
-                  "Object": [
-                    "Spell"
-                  ]
-                }
-              }
-            ],
+            "targets": [{ "what": { "Object": ["Spell"] } }],
             "effects": [
-              {
-                "Counter": {
-                  "what": {
-                    "Target": 0
-                  }
-                }
-              },
-              {
-                "Bind": {
-                  "what": {
-                    "ControllerOf": {
-                      "Target": 0
-                    }
-                  },
-                  "as": "controller"
-                }
-              },
+              { "Counter": { "what": { "Target": 0 } } },
+              { "Bind": { "what": { "ControllerOf": { "Target": 0 } }, "as": "controller" } },
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "StepBegins": {
-                      "step": "Upkeep"
-                    }
-                  },
+                  "when": { "StepBegins": { "step": "Upkeep" } },
                   "later_turn": true,
                   "effects": [
                     {
                       "ChooseValue": {
-                        "who": {
-                          "Bound": "controller"
-                        },
-                        "kind": {
-                          "Number": [
-                            0,
-                            2
-                          ]
-                        },
+                        "who": { "Bound": "controller" },
+                        "kind": { "Number": [0, 2] },
                         "as": "number2"
                       }
                     },
                     {
                       "Draw": {
-                        "who": {
-                          "Bound": "controller"
-                        },
-                        "count": {
-                          "ChosenAs": "number2"
-                        }
+                        "who": { "Bound": "controller" },
+                        "count": { "ChosenAs": "number2" }
                       }
                     }
                   ]
@@ -74,17 +36,9 @@
               },
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "StepBegins": {
-                      "step": "Upkeep"
-                    }
-                  },
+                  "when": { "StepBegins": { "step": "Upkeep" } },
                   "later_turn": true,
-                  "effects": [
-                    {
-                      "Draw": {}
-                    }
-                  ]
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]

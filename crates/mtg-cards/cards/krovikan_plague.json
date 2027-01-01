@@ -10,44 +10,21 @@
         {
           "Keyword": {
             "Enchant": [
-              {
-                "Type": "Creature"
-              },
-              {
-                "Not": {
-                  "Subtype": "Wall"
-                }
-              },
-              {
-                "ControlledBy": "You"
-              }
+              { "Type": "Creature" },
+              { "Not": { "Subtype": "Wall" } },
+              { "ControlledBy": "You" }
             ]
           }
         },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "StepBegins": {
-                      "step": "Upkeep"
-                    }
-                  },
+                  "when": { "StepBegins": { "step": "Upkeep" } },
                   "later_turn": true,
-                  "effects": [
-                    {
-                      "Draw": {}
-                    }
-                  ]
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]
@@ -56,49 +33,13 @@
         {
           "Activated": {
             "cost": [
-              {
-                "TapPermanents": {
-                  "filter": [
-                    {
-                      "Type": "Creature"
-                    },
-                    {
-                      "Is": "Attached"
-                    }
-                  ]
-                }
-              }
+              { "TapPermanents": { "filter": [{ "Type": "Creature" }, { "Is": "Attached" }] } }
             ],
-            "condition": {
-              "Matches": {
-                "subject": "Attached",
-                "selector": [
-                  "Untapped"
-                ]
-              }
-            },
-            "targets": [
-              {
-                "what": "AnyTarget"
-              }
-            ],
+            "condition": { "Matches": { "subject": "Attached", "selector": ["Untapped"] } },
+            "targets": [{ "what": "AnyTarget" }],
             "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": 1
-                }
-              },
-              {
-                "PutCounters": {
-                  "on": "Attached",
-                  "counter": {
-                    "Other": "-0/-1"
-                  }
-                }
-              }
+              { "DealDamage": { "to": { "Target": 0 }, "amount": 1 } },
+              { "PutCounters": { "on": "Attached", "counter": { "Other": "-0/-1" } } }
             ]
           }
         }

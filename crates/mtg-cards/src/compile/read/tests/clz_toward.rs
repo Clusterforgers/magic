@@ -1364,6 +1364,19 @@ type Swaps<'a> = &'a [(&'a str, &'a str)];
         (r#""toughness":1"#, r#""toughness":2"#),
     ],
 )]
+#[case::prevented_from_spells(
+    r#"{"Replacement":{"when":{"Damage":{"source":["Spell",{"AnyOf":[{"Type":"Instant"},{"Type":"Sorcery"}]}]}},"by":"Prevent"}}"#,
+    "Prevent all damage that would be dealt by instant and sorcery spells.",
+    &[
+        ("all damage", "all combat damage"),
+        ("instant and sorcery spells", "instant spells"),
+        ("dealt by", "dealt to you by"),
+    ],
+    &[
+        (r#""Spell","#, ""),
+        (r#"{"Type":"Sorcery"}"#, r#"{"Type":"Creature"}"#),
+    ],
+)]
 #[case::any_other_target(
     r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"You"}]}},{"what":{"Another":{"what":"AnyTarget","earlier":[0]}}}],"effects":[{"DealDamage":{"source":{"Target":0},"to":{"Target":1},"amount":{"Stat":{"of":{"Target":0},"stat":"Power"}}}}]}}"#,
     "Target creature you control deals damage equal to its power to any other target.",

@@ -9,48 +9,20 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [
-              {
-                "what": {
-                  "Object": [
-                    "Spell"
-                  ]
-                }
-              }
-            ],
+            "targets": [{ "what": { "Object": ["Spell"] } }],
             "effects": [
               {
                 "Pay": {
-                  "who": {
-                    "ControllerOf": {
-                      "Target": 0
-                    }
-                  },
+                  "who": { "ControllerOf": { "Target": 0 } },
                   "cost": "{1}",
-                  "unpaid": [
-                    {
-                      "Counter": {
-                        "what": {
-                          "Target": 0
-                        }
-                      }
-                    }
-                  ]
+                  "unpaid": [{ "Counter": { "what": { "Target": 0 } } }]
                 }
               },
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "StepBegins": {
-                      "step": "Upkeep"
-                    }
-                  },
+                  "when": { "StepBegins": { "step": "Upkeep" } },
                   "later_turn": true,
-                  "effects": [
-                    {
-                      "Draw": {}
-                    }
-                  ]
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]

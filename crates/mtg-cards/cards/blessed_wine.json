@@ -10,24 +10,12 @@
         {
           "Spell": {
             "effects": [
-              {
-                "GainLife": {
-                  "amount": 1
-                }
-              },
+              { "GainLife": { "amount": 1 } },
               {
                 "DelayedTrigger": {
-                  "when": {
-                    "StepBegins": {
-                      "step": "Upkeep"
-                    }
-                  },
+                  "when": { "StepBegins": { "step": "Upkeep" } },
                   "later_turn": true,
-                  "effects": [
-                    {
-                      "Draw": {}
-                    }
-                  ]
+                  "effects": [{ "Draw": {} }]
                 }
               }
             ]
