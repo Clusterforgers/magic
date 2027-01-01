@@ -63,7 +63,6 @@ Round 4
 
 Round 5
 
-- The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h; about 8 h
 - Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1k, bc1l, bc1g; about 17 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai59b, ai64b; about 5 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
@@ -100,10 +99,11 @@ Round 5
 ## Bots
 
 - [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts do, 77% against 71% (`examples/foresight.rs` from a3740f0c7, `brain/eval.rs`)
-- [ ] (bc1h) The model of who wins judges the end of a simulation at no loss in duels: it also learns from pairs of positions, one table before and after a play, each played out, so that it tells what a play changes and not only what goes with winning (`Knobs::winner` 2, off now: 46.2 ± 2.8% won; `examples/who_wins`)
 - [ ] (bt1a) Rule 137 (`Tricks`, an attack counts on the pump spell in hand) is measured on decks with six pump spells or more, the length of the match fixed beforehand, and goes on for a level or is deleted (`docs/bots.md`, Terms and fights on trial)
+- [ ] (bc1p) Normal keeps home the attackers that lose it games: in 5 of 120 close attacks in duels fewer attackers or none win 17 to 38 games of a hundred more (`pairs table`, deals 2200120, 2202115, 2202126, 2202128, 2204112; `brain/clash.rs`, `docs/bots.md`, What a play changes)
 - [ ] (bc1d) The seat's own combos win duels on decks that hold them, and `Knobs::combos` is on for that half (rule 122, off now: 123 alone changes next to no game; first to weigh: going off without the seat's own nearness in the evaluation, the pull on tutors and the cards held back; `docs/bots.md`, Known combos)
 - [ ] (bt1b) Rules 130 to 136 and 138 to 142 are measured on precons with the cards they are for swapped into each deck, as `WALKERS=<n>` does (exert, flashback, attack triggers that kill, two burn spells, lands held down, effects that end for a payment); one that gains nothing there is deleted, 131 first, which loses at tables of four
+- [ ] (bc1q) What a play changes at a table of four is measured and learned on a large machine: 1,000 close decisions by Normal's games in place of 80 by the quick policy (`pairs play pod`, `docs/bots.md`, What a play changes)
 - [ ] (bc1k) A bot goes round a combo whose pieces leave the table and come back, as new objects, and one that pays for buyback above its own spell (Dualcaster Mage with Ghostly Flicker, Reiterate; `brain/combo/rounds.rs`, `combo_drill`)
 - [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
 - [ ] (bc1l) A bot wins with a combo that draws its library: it goes round until what wins lies in hand (Sensei's Divining Top engines, Food Chain, Displacer Kitten, Abdel Adrian), and `combo_drill` lays a library that holds a win (78 of the 240 most played end in a win; `brain/combo/rounds.rs`)
@@ -111,7 +111,7 @@ Round 5
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
 - [ ] (bt1c) A payment compares Treasures, convoking creatures and life beside plain lands (`brain/purse.rs` leaves every payment that takes one to the game)
 - [ ] (bt1d) Normal says why it empties The Aetherspark for two cards at a table of four where the evaluation reads the +1 at 7.7 more, and takes the better one (`unplayed` with `WHY`; `judge_plays` in `brain/priority.rs`)
-- [ ] (bt1e) Five games of Normal at tables of four that are given up after 150 s have a cause, in the rule on trial or without it (`bot_tournament`, seeds 2142061, 2142096, 2142171 and 2141184 of `tables`, 2160547 of `giant`)
+- [ ] (bt1f) A thought of Normal at a table of a hundred permanents takes under a second of work: it takes up to 6 s, one pass over the layers after each event of each play tried (`long_games pod normal*1:with=132 normal*1 0 400 2142171`, turn 60; `layers::Pass::static_footprint`)
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
 - [ ] (ai56) The abilities the unplayed bench never sees used fall below 187 of 889 cards (`examples/unplayed.rs`)

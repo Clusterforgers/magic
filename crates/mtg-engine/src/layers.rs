@@ -1676,9 +1676,37 @@ fn zones_reached(rules: &Ability) -> Vec<ZoneKind> {
     zones
 }
 
-/// Whether a static ability of the game changes spells on the stack.
+/// Whether a static ability of the game changes what spells on the stack are. One that only gives them ways to pay
+/// ("enchantment spells you cast have affinity for Auras") leaves types, colors and names alone; those keywords are read
+/// apart (`spell_keywords`).
 pub(crate) fn changes_spells(state: &GameState) -> bool {
-    outside_zones(state, &statics_elsewhere(state)).contains(&ZoneKind::Stack)
+    let changes = |rules: &Ability| {
+        let Ability::Static { mods, .. } = rules else {
+            return false;
+        };
+        let ways_to_pay = mods.iter().all(|change| {
+            use mtg_cards::keyword::Keyword;
+            matches!(
+                change,
+                Wanted::AddKeyword(
+                    Keyword::Affinity(_) | Keyword::Convoke | Keyword::Delve | Keyword::Improvise
+                )
+            )
+        });
+        !ways_to_pay && zones_reached(rules).contains(&ZoneKind::Stack)
+    };
+    let here = state
+        .zone(Zone::Battlefield)
+        .iter()
+        .filter_map(|id| state.object(*id));
+    here.filter(|object| {
+        object.kind() != ObjectKind::Ability && definition_has_static(object.card())
+    })
+    .flat_map(printed)
+    .any(|(_, rules)| changes(rules))
+        || statics_elsewhere(state)
+            .iter()
+            .any(|(_, _, held)| changes(&held.body))
 }
 
 /// Whether an effect names a card outside the battlefield, which the pass then holds ([`hold_named`]).

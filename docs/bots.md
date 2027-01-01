@@ -265,6 +265,8 @@ All programs are examples of `mtg-testkit` (`cargo run --release -p mtg-testkit 
 | Does more search, or another search, pick better? | `search_bench` |
 | What does the evaluation not see? | `eval_blind` |
 | Who wins from a position, and does the model tell better than the evaluation? | `who_wins` |
+| Where is another play close to the bot's the better one, and can a model of pairs tell? | `pairs` |
+| Where does the time of a long game go? | `long_games` |
 
 ### Levels by name
 
@@ -701,6 +703,54 @@ What it does to play:
 - **Simulations** stay off: play in duels is worse, and an answer takes 6% longer. In the suite the seat spends counterspells, removal and wipes on small creatures (183 of 209 cases, 191 without). In the games the model learns from, answers still in hand go with games lost, for a seat that cannot use them loses: the model reads what goes with winning, not what a play changes. With the evaluation's worth of the answers in hand added, 186 cases and even play in too few deals to tell.
 - **Playouts** stay off for Hard and Very Hard: too little to tell. At `hard*0.3` a search makes three rollouts, and the suite falls from 187 to 182 cases.
 
+### What a play changes
+
+`pairs` takes decisions from whole games of Normal in which another answer lies within 12 points of the evaluation of the bot's own, at most three others, and plays each to the end of the game in the same redealt worlds. In 16 worlds of the quick policy the other answer that wins most is picked; that one and the bot's own are then played in 24 fresh worlds by Normal at every seat. What the fresh worlds say is free of the luck of the pick.
+
+The model is linear: 212 numbers of the table an answer leads to (the 64 reads of `brain/winner` for the seat, for its opponents and for the likeliest winner among them, and the terms of the evaluation with its own word) less those of the table the bot's answer leads to. It is fitted by ridge regression to the difference in games won (`examples/pairs/fit.rs`), on deals from 2220000 to 2229999 played out by the quick policy. What it reads and its pull to zero are picked on the learning games alone, over five parts of them split by game, before a judged game is read. The model that is judged reads the 20 numbers of the evaluation alone, at every kind of question, with a pull of 0.1: over those parts it does as well as all 212 and costs no time at play, for the evaluation works them out as it is.
+
+The bar for the model, set before the first judged game is read. It is judged on two sets it never sees: the deals from 2230000, played out by the quick policy, which are many, and those from 2200100 to 2205999, whose fresh worlds Normal plays. On the first:
+
+1. of the pairs whose games differ by two standard errors it names the better one more often than the evaluation does, with the whole 95% interval over games;
+2. its pick wins more games a decision than the bot's answer, with the whole interval.
+
+On the second the middles of both lie above zero too.
+
+A model that meets all of it goes on to matches, beside the evaluation, with the bar for play of [the model of who wins](#the-model-of-who-wins): 1,000 deals of duels from 2240000, 200 of `tables` from 2244000, none made longer.
+
+The model does not meet the bar, so it plays no match, and neither its weights nor a knob is in the bots. 2,275 decisions of 424 games teach it.
+
+| Judged on | Decisions | Clear pairs | The model names the better | The evaluation | Difference | Points a decision over the bot |
+| --- | --- | --- | --- | --- | --- | --- |
+| The quick policy's games, 283 | 1,558 | 129 | 81.4 ± 7.7% | 72.9 ± 9.2% | +8.5 ± 8.9 | +0.1 ± 0.2 |
+| main phase | 525 | 27 | 63.0 ± 20.2% | 59.3 ± 23.3% | +3.7 ± 16.0 | 0.0 ± 0.4 |
+| attacks | 482 | 68 | 83.8 ± 11.0% | 79.4 ± 12.0% | +4.4 ± 16.0 | +0.2 ± 0.4 |
+| Normal's games, 69 | 375 | 19 | 68.4 ± 18.6% | 68.4 ± 18.6% | 0.0 ± 0.0 | 0.0 ± 0.4 |
+
+- With all 212 numbers it does worse on the same games: +3.1 ± 8.6 and −0.1 ± 0.2.
+- What fails is the gain, not the naming alone: it changes 14% of the answers, and the games say they are worth the same. A gain of 0.2 points a decision or less is not told apart from none by this many games.
+
+How much there is to gain, in duels by Normal's games. "Clearly" is 1.96 standard errors in the fresh worlds, where chance alone gives up to 2.5% on each side.
+
+| Question | Decisions | The other answer clearly better | clearly worse | Points a decision from taking the other when it was ahead in the first worlds |
+| --- | --- | --- | --- | --- |
+| Whom and with what to attack | 120 | 4.2%, by 22 points | 2.5% | 0.8 ± 0.9 |
+| What to block | 25 | 0 | 0 | 0.2 ± 0.3 |
+| Main phase: which of two plays | 35 | 5.7%, by 46 points | 0 | 0.6 ± 2.1 |
+| Main phase: holds, could play | 46 | 0 | 2.2% | 0.5 ± 0.5 |
+| Main phase: plays, could hold | 42 | 0 | 4.8% | 0.0 ± 0.0 |
+| Replies, combat and end steps | 69 | 0 | 4.3% | -0.4 ± 0.9 |
+| What to target | 38 | 0 | 10.5% | 0.0 ± 0.0 |
+| All close answers | 375 | 1.9%, by 29 points | 3.5% | 0.3 ± 0.4 |
+| Answers the evaluation reads as further apart (`DEAR=1`) | 90 | 1.1%, by 25 points | 21.1% | 0.6 ± 0.7 |
+| Close answers at tables of four, by the quick policy | 80 | 1.2%, by 21 points | 5.0% | 0.4 ± 1.1 |
+
+- There is little to gain from a better choice between close answers: two of them end a game differently in 8% of the worlds, and in two decisions of five not one of 24 worlds changes.
+- Where the evaluation reads answers as far apart it is right: the other is clearly worse in a fifth of them and clearly better in one of 90.
+- Seven answers in duels are clearly not the best. In five Normal attacks where fewer attackers or none win 17 to 38 games of a hundred more; in two it uses an ability of an artifact where a creature or planeswalker in hand wins 29 and 62 more. `pairs table` names the deals.
+
+The games are made again with `pairs play`: `duel 2220000 285` and `duel 2221000 139` (learning, `QUICK=1`, `16 0` worlds), `duel 2230000 134` and `duel 2232000 149` (judged, the same), `duel 2200100 25`, `duel 2202100 29` and `duel 2204100 15` (`QUICK=1`, `16 24`), `duel 2206000 54` (`DEAR=1 QUICK=1`, `16 24`) and `pod 2212000 17` (`QUICK=all`, `12 24`); then `READS=terms pairs test all 0.1 <learnt,...> <judged>...`.
+
 ### Terms and fights on trial
 
 Rules 130 to 142 are off (`Knobs::sense` 129); `with=<n>` switches one on.
@@ -761,6 +811,18 @@ Rules 73 and 74 against the same bots without them (`pack=5`): the same strength
 - Where the two block differently, both played out in redealt worlds, arithmetic is worth 1.6 ± 0.8 points of a hundred more (667 declarations of 120 fresh games): nothing up to 9 pairs of attacker and blocker, 7.9 ± 3.7 for 10 to 29 pairs, 14.0 ± 9.1 for 30 and more.
 - A quick declaration on a playout board costs 251 M instructions instead of 3,533 M (big board), 106 M instead of 1,077 M (tokens) and 23 M either way (mana rocks).
 - Engine answers a second in a playout (`board_cost all 400`, median of 11 runs): big board 6,780, tokens 8,511, mana rocks 6,240, early 36,000 ([performance.md](performance.md), Playouts).
+
+### Long games
+
+A game at a table of four that lasts longer than 150 s is slow in its answers, not endless: every game below comes to its end (`long_games pod`, each config at the seats of both rotations).
+
+| Deal | Turns | Answers | Thought, by rotation | Longest thought |
+| --- | --- | --- | --- | --- |
+| 2141184 | 53, 57 | 2,600, 2,757 | 20 s, 37 s | 0.7 s, 2.2 s |
+| 2142171 | 61, 59 | 3,498, 3,182 | 113 s, 29 s | 5.9 s, 0.9 s |
+| 2142096, second rotation | 65 | 3,337 | 57 s | 3.2 s |
+
+The tables hold 50 to 100 permanents, many of them Auras, and a Pearl-Ear, Imperial Advisor. A static ability that gives spells no more than a way to pay does not copy the game for each card in hand ([performance.md](performance.md)); with the copy a single thought there takes up to 9.7 s. What is left is the work of trying each play at such a table.
 
 ### Loops at a crowded table
 
