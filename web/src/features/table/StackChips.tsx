@@ -160,7 +160,7 @@ const Chip = memo(function Chip({
             // Words that start at all have room for a readable start; a shorter line stays whole.
             className={cn(
               'shrink-[400] truncate font-normal',
-              says.length > SHORT_AIM ? 'min-w-16' : 'min-w-0',
+              says.length > SHORT_AIM ? 'min-w-7' : 'min-w-0',
             )}
           >
             <SymbolText text={says} />
