@@ -95,7 +95,7 @@ pub struct Snapshot {
         ts(as = "Option<Vec<mtg_core::mana::ManaType>>", optional)
     )]
     pub spent: Vec<ManaType>,
-    /// The sources of that mana, shared by the copies of the snapshot.
+    /// The sources of that mana.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     #[cfg_attr(
         feature = "ts",
