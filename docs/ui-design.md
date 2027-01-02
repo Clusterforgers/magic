@@ -211,7 +211,7 @@ A whole sequence stays under 1.7 s; `--fx-slow` stretches all of them. Under red
 
 ### The stack
 
-- While priority goes round the table nothing in the strip moves: over a stack a wide strip keeps the room of the waiting line and of the ticker (`SharedStrip`), and the button that enlarges a board stands before the signs that come and go on a pod.
+- While priority goes round the table nothing in the strip moves: over a stack a wide strip keeps the room of the waiting line and leaves out the ticker, which the top chip and the log say too (`SharedStrip`), and the button that enlarges a board stands before the signs that come and go on a pod.
 - Stack chips carry the spell's picture (an ability its icon); the top chip adds a targets line ("→ Hill Giant, Bo", at most 3 names) and its controller's dot; a screen reader hears ", targeting Hill Giant and Bo".
 - The top chip of an ability says after the name what it does (`abilitySays`): the effect alone, without what triggers it, its cost, reminders or an ability word. The words take the line's room: beside them the strip leaves out who has priority and what just happened, which only say the name again. The name is cut only when the words need its room.
 - A phone's strip, upright or on its side, has the room for who and at whom alone. Where more than two play, its top chip names the controller ("Dee:", "You:") and the player of each target ("→ Cy's Hill Giant, you +1", at most 2 named), for a dot and an arrow do not name a player who is off the screen.

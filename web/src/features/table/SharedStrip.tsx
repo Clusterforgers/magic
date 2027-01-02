@@ -281,15 +281,9 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
             />
           </div>
           <div
-            // A phone's strip has room for one of the two: beside a spell on the stack the ticker only says it again.
-            // An ability that says what it does needs the room at every size.
-            // Over a stack a wide strip keeps its place while it is silent, so its words push no chip aside: from the width
-            // that holds it beside the status and the least room of a folded stack.
-            className={cn(
-              '@min-[56.75rem]/strip:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:min-w-53',
-              'max-w-[40%] min-w-0 shrink-0 in-[[data-slot=strip-row]:has([data-slot=recap])]:hidden in-[[data-slot=strip-row]:has([data-slot=chip-says])]:hidden max-sm:max-w-[65%]',
-              small && 'in-[[data-slot=strip-row]:has([data-slot=strip-stack]>*)]:hidden',
-            )}
+            // Beside a stack the ticker only says what the top chip and the log say, and its words would push the chips
+            // aside with every batch.
+            className="max-w-[40%] min-w-0 shrink-0 in-[[data-slot=strip-row]:has([data-slot=recap])]:hidden in-[[data-slot=strip-row]:has([data-slot=strip-stack]>*)]:hidden max-sm:max-w-[65%]"
           >
             <TurnTicker />
           </div>

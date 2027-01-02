@@ -167,6 +167,16 @@ for (const [width, height] of [
     }
   })
 
+test('on a desk the top of a short stack has its whole name beside the status', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 })
+  await page.goto(`${DEV_WEB_URL}/dev/table?seats=2&prompt=order`)
+  const top = page.locator('[data-slot="stack-chips"] [data-stack-chip]').first()
+  await expect(top).toBeInViewport()
+  await page.waitForTimeout(700)
+  const cut = await top.locator(':scope > .truncate:not([data-slot])').evaluate(cutOf)
+  expect(cut).toBeLessThanOrEqual(1)
+})
+
 for (const names of ['', '&names=long'])
   test(`over a stack the wait goes round the table without moving a chip on a desk${names}`, async ({
     page,
