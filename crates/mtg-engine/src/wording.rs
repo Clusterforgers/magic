@@ -1988,8 +1988,7 @@ pub(crate) fn r5500_scry_more_first(wanted: usize, added: usize) -> String {
 }
 
 /// What a proliferate asks about the permanents with counters.
-pub(crate) const PROLIFERATE: &str =
-    "Proliferate: choose any number of permanents; each gets one more of every kind of counter it has.";
+pub(crate) const PROLIFERATE: &str = "Proliferate: choose any number of permanents; each gets one more of every kind of counter it has.";
 
 /// What a time travel asks first: the suspended cards and permanents with time counters to give one more.
 pub(crate) const C8_TIME_ADD: &str = "Time travel: choose any number to add a time counter to.";
