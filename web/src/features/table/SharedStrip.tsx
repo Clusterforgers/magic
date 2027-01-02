@@ -202,7 +202,7 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
             data-slot="strip-stack"
             // A stack that can fold keeps room for the top chip and "+N more" ("+N" on a phone) whole, folded or not, so
             // folding never changes the room the chips are measured in; the status line truncates first.
-            className="flex min-w-0 shrink-[4] items-center overflow-hidden pointer-coarse:overflow-x-clip pointer-coarse:overflow-y-visible flex-1 in-[[data-slot=strip-row]:has([data-slot=opening-status])]:flex-none has-data-[can-fold]:min-w-28 sm:has-data-[slot=stack-chips]:min-w-64 sm:has-data-[can-fold]:min-w-64 sm:@min-[50rem]/strip:has-data-[can-fold]:min-w-96 sm:has-data-[slot=chip-says]:min-w-[min(26rem,60%)] max-sm:[&_[data-slot=stack-more-word]]:sr-only"
+            className="flex min-w-0 shrink-[4] items-center overflow-hidden pointer-coarse:overflow-x-clip pointer-coarse:overflow-y-visible flex-1 sm:in-[[data-slot=strip-row]:has([data-slot=opening-status])]:flex-none has-data-[can-fold]:min-w-28 sm:has-data-[slot=stack-chips]:min-w-64 sm:has-data-[can-fold]:min-w-64 sm:@min-[50rem]/strip:has-data-[can-fold]:min-w-96 sm:has-data-[slot=chip-says]:min-w-[min(26rem,60%)] max-sm:[&_[data-slot=stack-more-word]]:sr-only"
           >
             <StackChips />
             {phone ? null : <StripRecap small={small} />}
