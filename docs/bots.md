@@ -1058,6 +1058,20 @@ The bars, set before the first game. Every match plays each deal both ways from 
 - Compared, Normal leaves alone most kills of one opponent after which the others could kill the seat (11 of 14 on 200 random boards of four seats, 2 on those of three), which it makes without the comparison. A kill they cannot answer it always makes (`brain_sense`, `no_attack_misses_a_kill_or_throws_creatures_away`). It also keeps a lone flyer home from three boards that could kill it together (`a_crowded_table_does_not_hold_the_flyer`) and does not send both its creatures at the one player without any (`walls_elsewhere_do_not_stop_an_attack`): the evaluation charges the next attack of every opponent in full. The two mends change the first two and win nothing. In the suite Normal scores 190 of 209, the former one 192.
 - A boss and the heroes play in two teams, so a boss fight has one opposing team and Normal plays it as before; a test holds that in place of a match (`fights_are_compared_where_more_than_two_seats_fight`).
 
+What an answer of Normal takes on the same questions (`LEVEL=normal TIMES=5 thought_cost`, with `COMBAT=0 WITHOUT=156` for the former bot; instructions by `callgrind` over 1,600 decisions, less `--setup`):
+
+| | Former | Every attack played on | Now |
+| --- | --- | --- | --- |
+| mean, 9,600 decisions of 24 pods from 2590000 | 0.39 ms | 0.43 ms | 0.43 ms |
+| longest of them | 41 ms | 42 ms | 42 ms |
+| mean, 4,800 decisions of 12 pods from 2840000 | 0.42 ms | 0.42 ms | 0.40 ms |
+| longest of them | 57 ms | 56 ms | 55 ms |
+| answers applied, 9,600 decisions | 30,980 | 38,182 | 36,093 |
+| instructions, 1,600 decisions | 2,075 M | 2,552 M (+23%) | 2,396 M (+15.5%) |
+
+- Attacks of one shape played once, and a single choice not played at all, give the same answers on all 14,400 decisions. Five sixths of what is left are attacks played on to the end of combat; the forecast of blocks is a small part of it.
+- The milliseconds are of a busy machine and differ by a tenth from run to run, the instructions do not. The 15.5% is more than the 8.3% saved elsewhere.
+
 How the three other bots treat one seat of a pod, 20 deals each, an even share being 1 (`aim_watch guest`):
 
 | | The seat attacks nobody, now | Former | Difference | The seat leads on the board, now | Former | Difference |
