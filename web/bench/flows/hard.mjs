@@ -8,6 +8,10 @@ import { duel, gone, last, on } from './told.mjs'
 const PAY = 'owed button Confirm payment'
 /** The order of cards put back is a question of its own. */
 const ORDER = 'button Confirm order*'
+/** Cards put back lie in the order of the presses. */
+const ORDERED_BY_PRESS = 'c4688873f'
+/** The rest of looked-at cards goes to the bottom as it lies, unless the player orders it. */
+const REST_AS_IT_LIES = '9ca613433'
 const CAST = /land|cast|play|main|use/i
 const rich = {
   hand: ['Forest*3'],
@@ -31,7 +35,18 @@ export const HARD = [
     weight: 2,
     kinds: ['Priority', 'PayMana', 'ChooseCards', 'OrderCards'],
     table: duel({ hand: ['Brainstorm', 'Hill Giant', 'Forest'], battlefield: ['Island'], library: top }),
-    steps: ['hand Brainstorm', PAY, 'hand Forest', 'hand Hill Giant', 'button Confirm*', ORDER],
+    ways: [
+      {
+        name: 'the cards, then their order',
+        until: ORDERED_BY_PRESS,
+        steps: ['hand Brainstorm', PAY, 'hand Forest', 'hand Hill Giant', 'button Confirm*', ORDER],
+      },
+      {
+        name: 'the cards in their order',
+        since: ORDERED_BY_PRESS,
+        steps: ['hand Brainstorm', PAY, 'hand Forest', 'hand Hill Giant', 'button Confirm*'],
+      },
+    ],
     fewest: { clicks: 4, questions: 2 },
     done: ({ view, answers }) =>
       inYard(view, 'Brainstorm') && !held(view, 'Hill Giant') && last(answers, 'OrderCards')?.length === 2,
@@ -43,9 +58,20 @@ export const HARD = [
     weight: 2,
     kinds: ['Priority', 'PayMana', 'ChooseCards', 'OrderCards'],
     table: duel({ hand: ['Stock Up'], battlefield: ['Island*3'], library: top }),
-    steps: ['hand Stock Up', PAY, 'pick Serra Angel', 'pick Opt', 'button Confirm*', ORDER],
+    ways: [
+      {
+        name: 'the order of the rest asked each time',
+        until: REST_AS_IT_LIES,
+        steps: ['hand Stock Up', PAY, 'pick Serra Angel', 'pick Opt', 'button Confirm*', ORDER],
+      },
+      {
+        name: 'the rest as it lies',
+        since: REST_AS_IT_LIES,
+        steps: ['hand Stock Up', PAY, 'pick Serra Angel', 'pick Opt', 'button Confirm*'],
+      },
+    ],
     fewest: { clicks: 4, questions: 2 },
-    done: ({ view }) => held(view, 'Serra Angel') && held(view, 'Opt') && inYard(view, 'Stock Up'),
+    done: ({ view, answers }) => inYard(view, 'Stock Up') && last(answers, 'OrderCards')?.length === 3,
   },
   {
     id: 'modes-with-targets',
