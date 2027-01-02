@@ -37,8 +37,8 @@ Wilson intervals at 95 %, before any mend.
 | a yes or no asked without words | Magar of the Magic Strings, Noble Heritage | mended; a test reads the words of every offer of every card and draft |
 
 ## What is left
-The 220 drafts read and right (150 here, 70 of `writers-17-blind.tsv`): 4 are proven with their words, the words of most others stand on no second card; `state` in the tables says which. Barrin's Spite and Retribution let their controller choose, of two targets, one that can't be sacrificed.
+The 220 drafts read and right (150 here, 70 of `writers-17-blind.tsv`): 2 are proven with their words (Gyruda, Library of Lat-Nam), the words of most others stand on no second card; `state` in the tables says which. Barrin's Spite and Retribution let their controller choose, of two targets, one that can't be sacrificed.
 
 `unproven.txt` holds 27 cards: the 35 of `unproven-87.tsv`, all read and right, less the 8 whose clauses read back. Of these 8, 5 had their words all along and were held back by a guard of the checker (words in quotes, a card returned "from your graveyard", a title with the card's own name, a row "3 — ..." of a die roll). Each clause of the 27 is printed by its card alone, in whole or in its core.
 
-`one_card_rows.txt` holds 638 rows: with the 568 whose first wording stands on one card cut together, one card alone still reads; its row is gone, and so is the row of Bioshift, whose words Simic Guildmage shares.
+`one_card_rows.txt` holds 638 rows: with the 568 whose first wording stands on one card cut together, one card alone still reads; its row is gone.

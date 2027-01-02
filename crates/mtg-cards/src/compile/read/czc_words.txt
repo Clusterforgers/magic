@@ -5225,12 +5225,8 @@ sought {"filter":"$f","count":{"min":0,"max":"$n:num"},"reveal":true,"as":"$x"}
   up to <n n> <f+=Card many>
 step [{"Choose":{"from":{"Each":[{"Is":"$x:bound"},"$rest.."]},"as":"$y"}},{"Move":{"what":{"Bound":"$y"},"to":{"Battlefield":{"under":"You"}}}}]
   put [a|an] <rest+=Card single> from among the milled cards onto the battlefield[| under your control]<x known>
-step [{"Choose":{"from":{"Each":[{"Not":{"HasAttached":[{"Is":"$t:target"}]}},{"ControlledBy":{"ControllerOf":{"Each":[{"HasAttached":[{"Is":"$t"}]}]}}},{"EnchantableBy":"$t"}]},"as":"$x"}},{"Attach":{"what":"$t","to":{"Bound":"$x"}}}]
-  attach <t obj> to another permanent with the same controller
 clause {"Compare":{"stat":"$s","op":"Gt","to":{"Stat":{"of":"This","stat":"$s"}}}}
   with greater <s stat>
-mod {"AddKeyword":{"Protection":[{"SharesColor":"$t:target"}]}}
-  gain protection from each of that creature 's colors<t known>
 ability {"CastOnly":{"condition":{"All":["YourTurn",{"Step":"$s"}]}}}
   cast ~ only during your <s say castingstep>
 castingstep "End"
