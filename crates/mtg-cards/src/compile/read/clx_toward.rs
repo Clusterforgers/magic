@@ -427,9 +427,7 @@ pub fn clx_walk(ability: &Ability, clause: &str) -> (bool, Reach) {
         return (false, Reach::default());
     }
     let (said, reach) = walk(ability, clause);
-    if !said
-        && let Some(as_controller) = super::cl20_that_player::as_controller(ability, clause)
-    {
+    if !said && let Some(as_controller) = super::cl20_that_player::as_controller(ability, clause) {
         let (said, other) = walk(&as_controller, clause);
         if said || other.far > reach.far {
             return (said, other);

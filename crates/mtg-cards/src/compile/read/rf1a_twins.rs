@@ -103,7 +103,8 @@ pub(super) fn keep(ability: &Ability, texts: &mut Vec<String>) {
         if texts.iter().any(|text| (twin.words)(text))
             && serde_json::to_string(ability).is_ok_and(|json| json.contains(twin.plain))
         {
-            let by_players = (texts.iter()).filter_map(|text| super::e16c_attacks::by_a_player(text));
+            let by_players =
+                (texts.iter()).filter_map(|text| super::e16c_attacks::by_a_player(text));
             let by_players: Vec<String> = by_players.collect();
             texts.retain(|text| !(twin.words)(text));
             texts.extend(by_players);

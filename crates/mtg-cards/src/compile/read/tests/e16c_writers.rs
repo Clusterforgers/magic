@@ -27,7 +27,7 @@ fn at(what: &str, player: &str, at_least: u32, effect: &str) -> String {
 }
 
 /// The same attack with the attackers of a team as one event.
-fn as_one(json: String) -> String {
+fn as_one(json: &str) -> String {
     json.replace(
         r#""GroupAttacksAt":{"#,
         r#""GroupAttacksAt":{"as_one":true,"#,
@@ -43,7 +43,7 @@ const LIGHTBRINGER: &str = "Whenever you attack a player, create a 1/1 white Gli
 )]
 #[case::that_player(at(YOURS, "EachPlayer", 1, GLIMMER), LIGHTBRINGER)]
 #[case::creatures_attack_you(
-    as_one(at(ANY, "You", 1, DRAW)),
+    as_one(&at(ANY, "You", 1, DRAW)),
     "Whenever one or more creatures attack you, draw a card."
 )]
 #[case::a_player_attacks_you(
@@ -55,7 +55,7 @@ const LIGHTBRINGER: &str = "Whenever you attack a player, create a 1/1 white Gli
     "Whenever an opponent attacks you, draw a card."
 )]
 #[case::one_of_your_opponents(
-    as_one(at(ANY, "Opponents", 1, DRAW)),
+    as_one(&at(ANY, "Opponents", 1, DRAW)),
     "Whenever one or more creatures attack one of your opponents, draw a card."
 )]
 #[case::warriors(
@@ -75,7 +75,7 @@ const LIGHTBRINGER: &str = "Whenever you attack a player, create a 1/1 white Gli
     "Whenever you attack a player with one or more equipped creatures, draw a card."
 )]
 #[case::those_creatures(
-    as_one(at(ANY, "You", 1, WEAKER)),
+    as_one(&at(ANY, "You", 1, WEAKER)),
     "Whenever one or more creatures attack you, those creatures get -1/-0 until end of turn."
 )]
 #[case::non_toys(

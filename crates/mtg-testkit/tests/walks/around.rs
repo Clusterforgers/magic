@@ -70,7 +70,13 @@ fn stolen(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         let object = state.object(**id);
         object.is_some_and(|one| one.own_card().name == card.name)
     };
-    if state.zone(Zone::Battlefield).iter().filter(named_so).count() > 1 {
+    if state
+        .zone(Zone::Battlefield)
+        .iter()
+        .filter(named_so)
+        .count()
+        > 1
+    {
         return None;
     }
     let there = named(&b, &card.name)?;
@@ -136,7 +142,14 @@ fn hexproof(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
 }
 
 /// Keywords that target a player though the text may not say so without its reminder.
-const AIMING: &[&str] = &["afflict", "extort", "haunt", "tribute", "provoke"];
+const AIMING: &[&str] = &[
+    "afflict",
+    "extort",
+    "haunt",
+    "partner with",
+    "tribute",
+    "provoke",
+];
 
 /// A spell that costs one more, and one that costs what is printed: only the mana spent tells them apart (CR 118.8a, 202.3).
 fn costlier(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {

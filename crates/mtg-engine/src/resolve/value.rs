@@ -3425,10 +3425,7 @@ impl<'a> Scope<'a> {
                     || state.damaged_by_departed(reference, *source)
                     || state.clread24_damaged_before_it_died(reference, *source)
             }),
-            Pred::DamagedThisWay => self
-                .damaged_this_way()
-                .iter()
-                .any(|hit| *hit == Target::Object(reference)),
+            Pred::DamagedThisWay => self.damaged_this_way().contains(&Target::Object(reference)),
             Pred::SameCard(named) => self.objects(named)?.into_iter().any(|card| {
                 // It is where it was named, or one move on from there (it died, it was cast): one that moved elsewhere first
                 // is another (CR 400.7).

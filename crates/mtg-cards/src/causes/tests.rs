@@ -720,7 +720,7 @@ fn cl20_enters_untapped_is_the_event(#[case] rules: Value, #[case] findings: usi
 #[case::all_that_attack("Whenever you attack with three or more creatures, attacking creatures gain trample until end of turn.", json!({"affected": {"Each": ["Attacking"]}}), 0)]
 fn cl20_those_who_were_declared(#[case] text: &str, #[case] rules: Value, #[case] findings: usize) {
     let found = words::check(&Text::of(&printed(text)), &Facts::of(&rules));
-    let asked = (found.iter())
-        .filter(|one| one.contains(", those creatures`") || one.contains(", they`"));
+    let asked =
+        (found.iter()).filter(|one| one.contains(", those creatures`") || one.contains(", they`"));
     assert_eq!(asked.count(), findings, "{found:?}");
 }
