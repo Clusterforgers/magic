@@ -30,6 +30,7 @@ pub(super) fn c5_gl_add(ability: &Ability, texts: &mut Vec<String>) {
             repeat: false,
             at_random: false,
             different_players: false,
+            none_or_most: false,
             once_each_turn: false,
             once_ever: false,
             all_if: None,

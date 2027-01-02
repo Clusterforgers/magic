@@ -484,7 +484,12 @@ fn first_modes(options: &ModeOptions) -> Option<ModeChoice> {
         return Some(ModeChoice::Cancel);
     }
     let first = options.modes.first()?;
-    let wanted = usize::try_from(options.min.max(1)).unwrap_or(1);
+    let least = if options.none_or_most {
+        options.max
+    } else {
+        options.min.max(1)
+    };
+    let wanted = usize::try_from(least).unwrap_or(1);
     if !options.cheapest.is_empty() {
         return Some(ModeChoice::Modes(
             options.cheapest.iter().copied().take(wanted).collect(),
@@ -1115,6 +1120,7 @@ mod tests {
             min,
             max,
             repeat,
+            none_or_most: false,
             can_cancel,
             cheapest: Vec::new(),
             barred: Vec::new(),

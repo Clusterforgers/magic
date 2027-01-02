@@ -18,26 +18,57 @@
               { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
                 "RepeatEach": {
-                  "over": { "Bound": "exiled" },
-                  "as": "c",
+                  "over": "EachPlayer",
+                  "as": "player",
                   "effects": [
                     {
-                      "Search": {
-                        "who": { "ControllerOf": { "Departed": { "Bound": "c" } } },
-                        "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
-                        "as": "land"
+                      "If": {
+                        "condition": {
+                          "CountOf": {
+                            "subject": { "Bound": "exiled" },
+                            "selector": [{ "ControlledBy": { "Bound": "player" } }],
+                            "op": "Ge",
+                            "right": 1
+                          }
+                        },
+                        "then": [
+                          {
+                            "Search": {
+                              "who": { "Bound": "player" },
+                              "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
+                              "count": {
+                                "min": 0,
+                                "max": {
+                                  "CountOf": {
+                                    "of": { "Bound": "exiled" },
+                                    "filter": [{ "ControlledBy": { "Bound": "player" } }]
+                                  }
+                                }
+                              },
+                              "as": "found"
+                            }
+                          },
+                          { "Bind": { "what": { "Bound": "found" }, "as": "lands", "adds": true } },
+                          {
+                            "Bind": {
+                              "what": { "Bound": "player" },
+                              "as": "searchers",
+                              "adds": true
+                            }
+                          }
+                        ]
                       }
-                    },
-                    {
-                      "Move": {
-                        "what": { "Bound": "land" },
-                        "to": { "Battlefield": { "tapped": true } }
-                      }
-                    },
-                    { "Shuffle": { "who": { "ControllerOf": { "Departed": { "Bound": "c" } } } } }
+                    }
                   ]
                 }
-              }
+              },
+              {
+                "Move": {
+                  "what": { "Bound": "lands" },
+                  "to": { "Battlefield": { "tapped": true } }
+                }
+              },
+              { "Shuffle": { "who": { "Bound": "searchers" } } }
             ]
           }
         },

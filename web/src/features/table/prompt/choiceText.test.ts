@@ -151,6 +151,18 @@ describe('how many modes', () => {
   })
 })
 
+describe('a choice of none or the most modes', () => {
+  it.each([
+    [0, 2, 'Shadrix: choose two modes, or none.'],
+    [1, 2, 'Shadrix: 1 of 2 modes chosen. Choose 1 more, or take it back.'],
+    [2, 2, 'Shadrix: 2 modes chosen. Confirm the modes, or take one back.'],
+  ])('%i of %i reads "%s"', (chosen, max, sentence) => {
+    expect(modesSentence({ asker: 'Shadrix', min: 0, max, repeat: false, chosen, noneOrMost: true })).toBe(
+      sentence,
+    )
+  })
+})
+
 describe('pressing a mode', () => {
   it.each([
     ['chooses a mode', [], 4, { max: 2, repeat: false }, [4]],

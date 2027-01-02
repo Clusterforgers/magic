@@ -26,12 +26,16 @@ pub(crate) struct UntapLimit {
 }
 
 impl UntapLimit {
-    /// Whether the limit counts the permanent `id`.
+    /// Whether the limit counts the permanent `id`: one of a player whose untap step it is, for "during their untap
+    /// steps" holds back nothing of a player who untaps in another's.
     fn picks(&self, state: &GameState, id: ObjectId) -> bool {
         state.object(id).is_some_and(|object| {
-            Scope::announcing(state, self.controller, self.source)
-                .selects(&self.what, object.reference())
-                .unwrap_or(false)
+            let theirs = crate::characteristics::controller_of(state, id)
+                .is_some_and(|player| state.is_active(player));
+            theirs
+                && Scope::announcing(state, self.controller, self.source)
+                    .selects(&self.what, object.reference())
+                    .unwrap_or(false)
         })
     }
 

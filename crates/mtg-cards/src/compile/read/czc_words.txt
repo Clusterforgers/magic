@@ -1138,7 +1138,7 @@ step {"DealDamage":{"to":"$w","amount":{"DieResult":"Only"}}}
 cond {"Compare":{"left":{"Count":[{"OwnedBy":"You"},{"In":"Library"}]},"op":"Gt","right":{"Count":[{"OwnedBy":"$t:target"},{"In":"Library"}]}}}
   @t {"what":"Opponent"}
   your library has more cards in it than target opponent 's library
-cond {"Not":{"Matches":{"subject":"Triggering","selector":[{"ControlledBy":"ActivePlayer"}]}}}
+cond {"Matches":{"subject":"Triggering","selector":[{"ControlledBy":{"PlayersWhere":{"who":"EachPlayer","test":{"Not":"YourTurn"}}}}]}}
   it's not that player 's turn
 cond {"Compare":{"left":{"Difference":[{"Life":"You"},{"Life":"$t:target"}]},"op":"Le","right":"$n:num"}}
   @t {"what":"Player"}

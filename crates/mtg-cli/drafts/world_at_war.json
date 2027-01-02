@@ -10,56 +10,14 @@
         {
           "Spell": {
             "effects": [
+              { "AddPhase": { "phases": ["Combat", "Main"], "after_second_main": true } },
               {
-                "If": {
-                  "condition": { "All": [{ "Step": "Main2" }, "FirstStep"] },
-                  "then": [
-                    { "AddPhase": { "phases": ["Combat", "Main"] } },
+                "DelayedTrigger": {
+                  "when": { "R110ThatCombatBegins": 0 },
+                  "this_turn": true,
+                  "effects": [
                     {
-                      "DelayedTrigger": {
-                        "when": { "R110ThatCombatBegins": 0 },
-                        "this_turn": true,
-                        "effects": [
-                          {
-                            "Untap": {
-                              "what": { "Each": [{ "Type": "Creature" }, "AttackedThisTurn"] }
-                            }
-                          }
-                        ]
-                      }
-                    }
-                  ],
-                  "otherwise": [
-                    {
-                      "If": {
-                        "condition": { "Not": { "Step": "Main2" } },
-                        "then": [
-                          {
-                            "DelayedTrigger": {
-                              "when": { "StepBegins": { "step": "Main2" } },
-                              "this_turn": true,
-                              "effects": [
-                                { "AddPhase": { "phases": ["Combat", "Main"] } },
-                                {
-                                  "DelayedTrigger": {
-                                    "when": { "R110ThatCombatBegins": 0 },
-                                    "this_turn": true,
-                                    "effects": [
-                                      {
-                                        "Untap": {
-                                          "what": {
-                                            "Each": [{ "Type": "Creature" }, "AttackedThisTurn"]
-                                          }
-                                        }
-                                      }
-                                    ]
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
+                      "Untap": { "what": { "Each": [{ "Type": "Creature" }, "AttackedThisTurn"] } }
                     }
                   ]
                 }

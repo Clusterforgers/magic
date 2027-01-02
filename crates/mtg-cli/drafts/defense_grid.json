@@ -9,7 +9,14 @@
       "abilities": [
         {
           "CostModifier": {
-            "applies_to": ["Spell", { "Not": { "ControlledBy": "ActivePlayer" } }],
+            "applies_to": [
+              "Spell",
+              {
+                "ControlledBy": {
+                  "PlayersWhere": { "who": "EachPlayer", "test": { "Not": "YourTurn" } }
+                }
+              }
+            ],
             "change": "Increase",
             "mana": "{3}"
           }

@@ -3,7 +3,7 @@ players 2
 bf 0 Shadrix Silverquill
 do
 until Begin
-mode 1
+mode 0,2
 target p0
 target p1
 settle

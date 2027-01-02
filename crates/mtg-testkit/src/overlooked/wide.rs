@@ -446,6 +446,7 @@ fn modes(options: &ModeOptions) -> Vec<Answer> {
         let twice = |index: &usize| vec![*index; options.max.min(3) as usize];
         sets.extend(offered.iter().map(twice));
     }
+    sets.retain(|set| !options.none_or_most || set.is_empty() || set.len() == options.max as usize);
     sets.into_iter()
         .map(|set| Answer::ChooseMode(ModeChoice::Modes(set)))
         .collect()

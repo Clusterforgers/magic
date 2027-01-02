@@ -92,10 +92,7 @@ do
 cast Winds of Abandon
 opt Overload
 settle
-cards Forest
-settle
-cards Forest
-settle
+cards Forest; Forest
 cards Island
 settle
 count 1 Forest 2

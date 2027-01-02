@@ -53,7 +53,8 @@
                           { "Type": "Land" },
                           { "Type": "Planeswalker" }
                         ]
-                      }
+                      },
+                      "CanBeSacrificed"
                     ]
                   },
                   "as": "given",

@@ -56,6 +56,10 @@ pub struct ModeOptions {
     pub max: u32,
     /// The same mode may be chosen more than once.
     pub repeat: bool,
+    /// None or the most are chosen and no number between ("you may choose two").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(optional, as = "Option<bool>"))]
+    pub none_or_most: bool,
     /// Whether the cast or activation may still be backed out of: nothing is logged until it is paid for. A triggered
     /// ability that chooses its modes as it goes on the stack cannot (CR 603.3c).
     pub can_cancel: bool,
@@ -162,6 +166,8 @@ pub(crate) fn answer(
         .fold(0u32, u32::saturating_add);
     let wanted = if count < options.min {
         Some(options.min)
+    } else if options.none_or_most && count > 0 && count < options.max {
+        Some(options.max)
     } else if count > options.max {
         Some(options.max)
     } else {
@@ -192,6 +198,8 @@ pub(crate) struct Modal<'a> {
     pub(crate) at_random: bool,
     /// A player a mode chosen earlier targets is not offered to the later ones.
     pub(crate) different_players: bool,
+    /// None or the most are chosen, no number between.
+    pub(crate) none_or_most: bool,
     /// Which modes this ability chose before are not offered.
     pub(crate) once: C11dOnce,
     /// Every mode may be chosen when this holds as the ability is announced.
@@ -243,6 +251,7 @@ pub(crate) fn modal_of(rules: &Ability) -> Option<Modal<'_>> {
                 modes,
                 at_random,
                 different_players,
+                none_or_most,
                 once_each_turn,
                 once_ever,
                 all_if,
@@ -257,6 +266,7 @@ pub(crate) fn modal_of(rules: &Ability) -> Option<Modal<'_>> {
             modes,
             at_random: *at_random,
             different_players: *different_players,
+            none_or_most: *none_or_most,
             once: C11dOnce::c11d_of(*once_each_turn, *once_ever),
             all_if: all_if.as_ref(),
             mode_costs,
@@ -470,7 +480,14 @@ pub(crate) fn announced_mode_options(
     } else {
         wanted.min(available)
     };
+    // With too few modes for the most, "you may choose two" leaves only none.
+    let max = if modal.none_or_most && max < wanted {
+        0
+    } else {
+        max
+    };
     Some(ModeOptions {
+        none_or_most: modal.none_or_most,
         source,
         modes,
         min,
@@ -623,6 +640,7 @@ mod tests {
             min,
             max,
             repeat,
+            none_or_most: false,
             can_cancel,
             cheapest: Vec::new(),
             barred: Vec::new(),

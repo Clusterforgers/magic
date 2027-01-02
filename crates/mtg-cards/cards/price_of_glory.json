@@ -11,11 +11,15 @@
           "Triggered": {
             "when": { "TappedForMana": { "what": [{ "Type": "Land" }] } },
             "if": {
-              "Not": {
-                "Matches": {
-                  "subject": "Triggering",
-                  "selector": [{ "ControlledBy": "ActivePlayer" }]
-                }
+              "Matches": {
+                "subject": "Triggering",
+                "selector": [
+                  {
+                    "ControlledBy": {
+                      "PlayersWhere": { "who": "EachPlayer", "test": { "Not": "YourTurn" } }
+                    }
+                  }
+                ]
               }
             },
             "effects": [{ "Destroy": { "what": "Triggering" } }]

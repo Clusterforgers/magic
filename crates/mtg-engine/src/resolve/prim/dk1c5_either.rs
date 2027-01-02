@@ -2,12 +2,14 @@
 
 use mtg_cards::effect::Effect;
 
+use super::one_of::possible;
 use super::w2d_villainous::choose_between;
 use super::wrong_effect;
-use crate::resolve::{Cx, ResolveError, Run};
+use crate::resolve::{Cx, Next, ResolveError, Run};
 
 /// The controller chooses one of the two lists, a public choice labelled with the words of its effects, and the step
-/// goes into it; a controller who has left the game chooses nothing.
+/// goes into it; a controller who has left the game chooses nothing. An option they can't carry out is not offered
+/// while the other can be (CR 608.2d), which is then taken unasked.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let Effect::Either { first, second } = effect else {
         return Err(wrong_effect("Either"));
@@ -15,6 +17,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     let player = cx.scope.controller;
     if !cx.state().is_alive(player) {
         return Ok(Run::events(Vec::new()));
+    }
+    let ways = (possible(cx, first)?, possible(cx, second)?);
+    if ways.0 != ways.1 {
+        return Ok(Run::Done {
+            events: Vec::new(),
+            bound: Vec::new(),
+            snapshots: Vec::new(),
+            next: Next::Enter(usize::from(ways.1)),
+        });
     }
     choose_between(cx, player, first, second, "Choose one.")
 }

@@ -604,9 +604,12 @@ fn fitting_modes(seen: &Seen<'_>, options: &ModeOptions) -> Decision {
     let fit = questions::fitting(seen, options);
     let mut fitting = options.clone();
     fitting.modes.retain(|mode| fit.contains(&mode.index));
-    fitting.max = fitting
-        .max
-        .min(u32::try_from(fit.len()).unwrap_or(u32::MAX));
+    let fits = u32::try_from(fit.len()).unwrap_or(u32::MAX);
+    fitting.max = if fitting.none_or_most && fits < fitting.max {
+        0
+    } else {
+        fitting.max.min(fits)
+    };
     Decision {
         player: seen.seat(),
         kind: DecisionKind::ChooseMode(fitting),
@@ -749,7 +752,9 @@ fn mode_sets(engine: &Engine, decision: &Decision, options: &ModeOptions) -> Vec
             let chosen = chosen.filter(|(at, _)| set & (1 << at) != 0);
             chosen.map(|(_, mode)| *mode).collect()
         })
-        .filter(|set: &Vec<usize>| (least..=most).contains(&set.len()))
+        .filter(|set: &Vec<usize>| {
+            (least..=most).contains(&set.len()) && (!options.none_or_most || set.len() == most)
+        })
         .collect();
     sets.sort_by_key(|set| std::cmp::Reverse(set.len()));
     if costed {

@@ -1750,6 +1750,7 @@ fn alternatives_anew(targets: &[TargetSpec], effects: &[Effect]) -> Vec<Vec<Stri
             modes,
             at_random,
             different_players: false,
+            none_or_most: false,
             once_each_turn,
             once_ever,
             all_if,

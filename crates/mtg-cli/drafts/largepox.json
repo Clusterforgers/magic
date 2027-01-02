@@ -27,7 +27,8 @@
                           { "Type": "Planeswalker" },
                           { "Type": "Kindred" }
                         ]
-                      }
+                      },
+                      "CanBeSacrificed"
                     ]
                   },
                   "as": "given",

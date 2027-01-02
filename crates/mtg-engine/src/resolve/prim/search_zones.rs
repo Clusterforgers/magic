@@ -89,7 +89,7 @@ fn library_costs(state: &GameState, player: PlayerId) -> bool {
 /// can't be searched is not among them), or chooses which of them where a search of their library could cost them
 /// something ([`library_costs`]), searches those zones for the cards that match the filter and
 /// chooses between `count.min` and `count.max` of them among all of those zones; a library or a hand does not have to
-/// give up what it holds (CR 701.23b), so the fewest is then 0. Each zone searched is one `CardsFound` for the
+/// give up cards of a stated quality (CR 701.23b), so the fewest is then 0, and `count.min` in a search for any cards. Each zone searched is one `CardsFound` for the
 /// searcher, also when it held nothing that matches, and the cards found are bound to the name. A player who has just
 /// one zone to search is not asked which. Nothing matching is no question. The zones of the player `of` names are all
 /// searched, with no choice among them ("your library and graveyard" names the searcher).
@@ -183,7 +183,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         let hidden = searched
             .iter()
             .any(|kind| matches!(kind, ZoneKind::Library | ZoneKind::Hand));
-        let fewest = if hidden { 0 } else { required };
+        // Only cards of a stated quality may stay hidden (CR 701.23b): "for five cards" finds five.
+        let fewest = if hidden && !filter.is_empty() {
+            0
+        } else {
+            required
+        };
         let offered = if *distinct {
             crate::choose::names_among(state, &matches)
         } else {

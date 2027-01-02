@@ -228,7 +228,7 @@ players 4
 bf 0 Shadrix Silverquill
 do
 until Begin
-mode 0
+mode 0,1
 target p0 | p2
 settle
 count 0 Inkling 1

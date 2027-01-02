@@ -53,14 +53,19 @@ pub(crate) fn r286_joins(
                     continue;
                 }
                 CombatQuirk::AttackWithAll if attack => {
+                    // The others attack only as far as they are able: no more than may attack together (CR 508.1d).
+                    let room = crate::rules::attack_limit(state).map(|most| most.saturating_sub(1));
                     let among: Vec<ObjectId> = free
                         .iter()
                         .copied()
-                        .filter(|other| other != object)
+                        .filter(|other| other != object && !only_alone(state, *other))
                         .collect();
                     rules.push(JoinRule {
                         object: *object,
-                        at_least: u32::try_from(among.len()).unwrap_or(u32::MAX),
+                        at_least: u32::try_from(
+                            room.map_or(among.len(), |room| room.min(among.len())),
+                        )
+                        .unwrap_or(u32::MAX),
                         among,
                         alone: false,
                     });
@@ -89,6 +94,11 @@ pub(crate) fn r286_joins(
         }
     }
     rules
+}
+
+/// Whether the creature can attack only alone, so it is not able to attack beside another.
+fn only_alone(state: &GameState, object: ObjectId) -> bool {
+    (state.rules().quirks.of(object).iter()).any(|quirk| matches!(quirk, CombatQuirk::AttackAlone))
 }
 
 /// Whether a join rule binds the creature, so no requirement forces it to take part alone (CR 508.1d).

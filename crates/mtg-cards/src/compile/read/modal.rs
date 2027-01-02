@@ -63,6 +63,7 @@ pub fn modal(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             repeat,
             at_random,
             different_players: false,
+            none_or_most: false,
             once_each_turn,
             once_ever,
             all_if,

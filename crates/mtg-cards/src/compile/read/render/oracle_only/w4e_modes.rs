@@ -33,6 +33,7 @@ pub(super) fn wordings(ability: &Ability) -> Vec<String> {
             repeat,
             at_random: false,
             different_players: false,
+            none_or_most: false,
             once_each_turn: false,
             once_ever: false,
             all_if,

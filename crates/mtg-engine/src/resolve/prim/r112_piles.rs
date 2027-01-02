@@ -2,6 +2,7 @@
 //! separator may be chosen at random or by another player (Whims of the Fates, The Celestial Toymaker, Raging River).
 
 use mtg_cards::effect::{Effect, R112PilePick};
+use mtg_cards::refs::{Pred, Ref};
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::wrong_effect;
@@ -249,11 +250,24 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
 }
 
 /// The selector with each `Is` of a bound name written as the objects the name holds now (CR 611.2c): a pile named in
-/// "can't be blocked except by creatures in a pile" stays the pile it was as the effect began.
+/// "can't be blocked except by creatures in a pile" stays the pile it was as the effect began. A player only the resolution
+/// can name ("creatures the chosen player controls") is written as that player's seat, whoever controls what later.
 pub(crate) fn r112_fix_bound(
     scope: &crate::resolve::Scope<'_>,
     selector: &mtg_cards::refs::Selector,
 ) -> mtg_cards::refs::Selector {
+    fn seated(
+        scope: &crate::resolve::Scope<'_>,
+        fields: &serde_json::Map<String, serde_json::Value>,
+    ) -> Option<serde_json::Value> {
+        use crate::later_arrivals::{of_players, written_players};
+        let (fact, who): (fn(Ref) -> Pred, _) = fields
+            .get("ControlledBy")
+            .map(|who| (Pred::ControlledBy as fn(Ref) -> Pred, who))
+            .or_else(|| fields.get("OwnedBy").map(|who| (Pred::OwnedBy as _, who)))?;
+        let who: Ref = serde_json::from_value(who.clone()).ok()?;
+        serde_json::to_value(of_players(written_players(scope, &who)?, fact)).ok()
+    }
     fn fix(scope: &crate::resolve::Scope<'_>, value: &mut serde_json::Value) {
         match value {
             serde_json::Value::Object(fields) => {
@@ -271,6 +285,12 @@ pub(crate) fn r112_fix_bound(
                         .map(|object| serde_json::json!({ "Is": { "R111Object": object.id } }))
                         .collect();
                     *value = serde_json::json!({ "AnyOf": each });
+                    return;
+                }
+                if fields.len() == 1
+                    && let Some(seated) = seated(scope, fields)
+                {
+                    *value = seated;
                     return;
                 }
                 for inner in fields.values_mut() {

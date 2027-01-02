@@ -949,7 +949,7 @@ bf 0 Shadrix Silverquill; Memnite
 lib 1 Forest*3
 do
 until 1.Begin
-mode 0
+mode 0,1
 target p0
 target p1
 settle

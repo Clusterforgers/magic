@@ -53,6 +53,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             steps: vec![step; count],
             lone: true,
             r110_after_first_combat: false,
+            after_second_main: false,
         }]));
     }
     Ok(Run::events(vec![Event::StepAdded { step }; count]))

@@ -2278,6 +2278,10 @@ pub enum Effect {
         /// They come "after this main phase": nothing is added outside a main phase, whoever's turn it is.
         #[serde(default, skip_serializing_if = "is_false")]
         ce7_after_main: bool,
+        /// They come after the second main phase of the turn, from any phase before its end ("After the second main phase
+        /// this turn, there's an additional combat phase followed by an additional main phase"); nothing once it has ended.
+        #[serde(default, skip_serializing_if = "is_false")]
+        after_second_main: bool,
     },
     /// A step is added right after the current step, before any step added earlier ("you get an additional upkeep step
     /// after this step", "there is an additional end step after this step"); nothing is added before the first turn.
@@ -3133,6 +3137,9 @@ pub enum Effect {
         /// mode chosen earlier targets is not offered to the later ones.
         #[serde(default, skip_serializing_if = "is_false")]
         different_players: bool,
+        /// None or the most are chosen and no number between ("you may choose two"): the fewest of `choose` is 0.
+        #[serde(default, skip_serializing_if = "is_false")]
+        none_or_most: bool,
         /// A mode this ability chose earlier in the turn is not offered ('choose one that hasn't been chosen this
         /// turn'); a spell has no earlier choice to keep.
         #[serde(default, skip_serializing_if = "is_false")]

@@ -2815,3 +2815,4 @@ Zone|Stack
 + CardsFound.goes_on?: boolean # optional: older pages leave it out
 + ContinuousEffect.face_down?: boolean # optional: older pages leave it out
 + DelayedCreated.later_turn?: boolean # optional: older pages leave it out
++ Event|PhasesAdded.after_second_main?: boolean # optional: older pages leave it out

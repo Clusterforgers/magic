@@ -15,13 +15,12 @@
             "effects": [
               {
                 "Modal": {
-                  "choose": { "min": 0, "max": 1 },
+                  "choose": { "min": 0, "max": 2 },
+                  "different_players": true,
+                  "none_or_most": true,
                   "modes": [
                     {
-                      "targets": [
-                        { "what": "Player" },
-                        { "what": { "Another": { "what": "Player", "earlier": [0] } } }
-                      ],
+                      "targets": [{ "what": "Player" }],
                       "effects": [
                         {
                           "CreateToken": {
@@ -37,60 +36,27 @@
                                 "abilities": [{ "Keyword": "Flying" }]
                               }
                             }
-                          }
-                        },
-                        { "Draw": { "who": { "Target": 1 } } },
-                        { "LoseLife": { "who": { "Target": 1 }, "amount": 1 } }
-                      ]
-                    },
-                    {
-                      "targets": [
-                        { "what": "Player" },
-                        { "what": { "Another": { "what": "Player", "earlier": [0] } } }
-                      ],
-                      "effects": [
-                        {
-                          "CreateToken": {
-                            "who": { "Target": 0 },
-                            "token": {
-                              "Custom": {
-                                "name": "Inkling",
-                                "colors": ["White", "Black"],
-                                "types": ["Creature"],
-                                "subtypes": ["Inkling"],
-                                "power": 2,
-                                "toughness": 1,
-                                "abilities": [{ "Keyword": "Flying" }]
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "PutCounters": {
-                            "on": {
-                              "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 1 } }]
-                            },
-                            "counter": "+1/+1",
-                            "by": { "Target": 1 }
                           }
                         }
                       ]
                     },
                     {
-                      "targets": [
-                        { "what": "Player" },
-                        { "what": { "Another": { "what": "Player", "earlier": [0] } } }
-                      ],
+                      "targets": [{ "what": "Player" }],
                       "effects": [
                         { "Draw": { "who": { "Target": 0 } } },
-                        { "LoseLife": { "who": { "Target": 0 }, "amount": 1 } },
+                        { "LoseLife": { "who": { "Target": 0 }, "amount": 1 } }
+                      ]
+                    },
+                    {
+                      "targets": [{ "what": "Player" }],
+                      "effects": [
                         {
                           "PutCounters": {
                             "on": {
-                              "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 1 } }]
+                              "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Target": 0 } }]
                             },
                             "counter": "+1/+1",
-                            "by": { "Target": 1 }
+                            "by": { "Target": 0 }
                           }
                         }
                       ]

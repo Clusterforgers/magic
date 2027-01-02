@@ -151,10 +151,25 @@ export interface ModesAsked {
   chosen: number
   /** The modes are counted in pawprints ("Choose up to five {P} worth of modes"). */
   pawprints?: boolean
+  /** None or the most are chosen and no number between ("you may choose two"). */
+  noneOrMost?: boolean
 }
 
 /** The live sentence of the mode prompt: the question at first, then what is chosen and what is left to do. */
-export function modesSentence({ asker, min, max, repeat, offered, chosen, pawprints }: ModesAsked): string {
+export function modesSentence({
+  asker,
+  min,
+  max,
+  repeat,
+  offered,
+  chosen,
+  pawprints,
+  noneOrMost,
+}: ModesAsked): string {
+  if (noneOrMost === true && chosen < max) {
+    if (chosen === 0) return `${asker}: choose ${modeBounds(max, max)}, or none.`
+    return `${asker}: ${chosen} of ${countOf(max, 'mode')} chosen. Choose ${max - chosen} more, or take it back.`
+  }
   if (pawprints) {
     const worth = `${numberWord(max)} {P} worth of modes`
     if (chosen === 0) return `${asker}: choose up to ${worth}, a mode more than once if you like, or none.`

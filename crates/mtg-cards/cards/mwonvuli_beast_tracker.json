@@ -18,7 +18,7 @@
                     {
                       "AnyOf": [
                         { "HasKeyword": "Deathtouch" },
-                        { "HasKeyword": "Hexproof" },
+                        { "HasKeywordNamed": "Hexproof" },
                         { "HasKeyword": "Reach" },
                         { "HasKeyword": "Trample" }
                       ]

@@ -685,9 +685,12 @@ fn apply_turn(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             steps,
             lone,
             r110_after_first_combat,
+            after_second_main,
         } => {
             if *r110_after_first_combat {
                 crate::r110_after_first_combat::r110_add_after_first_combat(state, steps);
+            } else if *after_second_main {
+                crate::r110_after_first_combat::add_after_second_main(state, steps);
             } else {
                 add_phases(state, steps, *lone)?;
             }
