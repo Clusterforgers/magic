@@ -99,6 +99,16 @@ describe('judgeShares', () => {
   })
 })
 
+describe('judgeShares of an amount that may be given out in part', () => {
+  it.each<[string, number, number[], boolean, number, string]>([
+    ['all of it', 3, [2, 1], true, 0, 'All 3 given out.'],
+    ['part of it', 5, [2, 1], true, 2, '2 not given out.'],
+    ['too many', 3, [2, 2], false, -1, '1 too many.'],
+  ])('%s', (_what, total, shares, legal, left, status) => {
+    expect(judgeShares(total, shares, true)).toEqual({ legal, left, status })
+  })
+})
+
 describe('the sentence and the answer', () => {
   it.each([
     [

@@ -31,7 +31,11 @@
                     "Cant": {
                       "who": "Opponents",
                       "action": {
-                        "Cast": { "filter": [{ "Not": { "WasCast": { "from": "Hand" } } }] }
+                        "Cast": {
+                          "filter": [
+                            { "Not": { "WasCast": { "by": "EachPlayer", "from": "Hand" } } }
+                          ]
+                        }
                       }
                     }
                   },

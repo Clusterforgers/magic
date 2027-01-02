@@ -21,6 +21,8 @@ mtg-testkit::walks !ways::every_way_moves
 mtg-testkit::walks !wards::a_ward_that
 mtg-testkit::walks !mana_costs::a_cost
 mtg-testkit::walks !floated::a_hand_floats
+mtg-testkit::walks !spared::a_choice
+mtg-testkit::walks !gone::a_permanent_gone
 
 mtg-testkit::game house_commander::
 mtg-testkit::game house_rules::

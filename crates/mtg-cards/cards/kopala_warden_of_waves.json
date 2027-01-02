@@ -20,10 +20,11 @@
         },
         {
           "CostModifier": {
-            "applies_to": [{ "ControlledBy": "Opponents" }],
+            "applies_to": [],
             "change": "Increase",
             "mana": "{2}",
             "activating": "Any",
+            "by": "Opponents",
             "targeting": [{ "Subtype": "Merfolk" }, { "ControlledBy": "You" }]
           }
         }

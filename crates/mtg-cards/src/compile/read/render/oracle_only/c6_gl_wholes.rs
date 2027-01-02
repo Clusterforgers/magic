@@ -68,7 +68,7 @@ const C6_GL_WHOLES: [(&str, &str); 22] = [
         "{X}{G}: Until end of turn, this land becomes an X/X green Hydra creature. It's still a land. X can't be 0.",
     ),
     (
-        r#"{"Triggered":{"when":{"StepBegins":{"step":"End"}},"if":{"Compare":{"left":{"Tallied":{"who":"You","what":"LifeGainedTotal"}},"op":"Ge","right":1}},"targets":[{"what":{"Object":["Other",{"Type":"Creature"}]},"bounds":{"min":0,"max":{"Tallied":{"who":"You","what":"LifeGainedTotal"}}},"divide":{"Tallied":{"who":"You","what":"LifeGainedTotal"}}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1","count":"Divided"}}]}}"#,
+        r#"{"Triggered":{"when":{"StepBegins":{"step":"End"}},"if":{"Compare":{"left":{"Tallied":{"who":"You","what":"LifeGainedTotal"}},"op":"Ge","right":1}},"targets":[{"what":{"Object":["Other",{"Type":"Creature"}]},"bounds":{"min":0,"max":{"Tallied":{"who":"You","what":"LifeGainedTotal"}}},"divide":{"DividedUpTo":{"Tallied":{"who":"You","what":"LifeGainedTotal"}}}}],"effects":[{"PutCounters":{"on":{"Target":0},"counter":"+1/+1","count":"Divided"}}]}}"#,
         "At the beginning of each end step, if you gained life this turn, distribute up to that many +1/+1 counters among any number of other target creatures.",
     ),
     (

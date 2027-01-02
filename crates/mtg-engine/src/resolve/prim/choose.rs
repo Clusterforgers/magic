@@ -43,10 +43,11 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         .collect();
     let (mut candidates, mut own) = candidates_of(cx, from, &choosers)?;
     super::clw_still_there::keep(cx, (from, bind), &mut candidates, &mut own)?;
+    // What can't be chosen is still one of the others.
+    let everything = rest_as.is_some().then(|| candidates.clone());
     super::clw_still_there::keep_sacrificeable(
         cx,
-        (who, bind, rest_as.is_some()),
-        &choosers,
+        (bind, rest_as.is_some()),
         &mut candidates,
         &mut own,
     );
@@ -82,7 +83,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         && differ.is_none()
         && let Some(taken) = super::ce9_alike::taken(cx, from, &candidates, min)
     {
-        return Ok(settled(bind, rest_as.as_deref(), candidates, taken));
+        return Ok(settled(
+            bind,
+            rest_as.as_deref(),
+            everything.unwrap_or(candidates),
+            taken,
+        ));
     }
     let players: Vec<PlayerId> = candidates.iter().filter_map(|t| t.player()).collect();
     let objects: Vec<_> = candidates.iter().filter_map(|t| t.object()).collect();
@@ -169,7 +175,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             "a choice is among players or among objects, not both".into(),
         ));
     };
-    Ok(settled(bind, rest_as.as_deref(), candidates, chosen))
+    Ok(settled(
+        bind,
+        rest_as.as_deref(),
+        everything.unwrap_or(candidates),
+        chosen,
+    ))
 }
 
 /// Asks each of `choosers` for one of the `players`, whom `from` names.

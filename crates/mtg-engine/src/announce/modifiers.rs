@@ -438,6 +438,7 @@ fn cost_modifier(
             per: per.clone(),
             condition: None,
             activating: None,
+            by: None,
             least: 0,
             life: 0,
         }),
@@ -493,6 +494,7 @@ fn next_spell_costs(state: &GameState, spell: ObjectId, caster: PlayerId) -> Vec
                     per: per.clone(),
                     condition: None,
                     activating: None,
+                    by: None,
                     least: 0,
                     life: 0,
                 }),
@@ -810,6 +812,7 @@ fn each_change(
             per,
             condition,
             activating: None,
+            by: None,
             least,
             life: each,
         } = &*modifier.ability

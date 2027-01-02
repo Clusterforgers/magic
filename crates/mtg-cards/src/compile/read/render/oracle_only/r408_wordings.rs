@@ -54,6 +54,7 @@ fn flashback(ability: &Ability) -> Option<String> {
         per,
         condition: None,
         activating: None,
+        by: None,
         targeting: None,
         least: 0,
         life: 0,

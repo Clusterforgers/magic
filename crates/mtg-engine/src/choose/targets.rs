@@ -427,10 +427,14 @@ impl TargetOptions {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct SharedAmount {
-    /// The amount; all of it is given out.
+    /// The amount; all of it is given out, unless `up_to`.
     pub total: u32,
     /// What is divided in the words of a card ("Divide 3 damage among the targets.").
     pub text: String,
+    /// Whether less than the whole amount may be given out ("distribute up to three +1/+1 counters").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub up_to: bool,
     /// The least share that destroys each legal target, in the order of `legal`, with what it is now; `None` for a player
     /// and one that a share of this size cannot destroy. Empty when no damage is divided.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -903,7 +907,7 @@ fn can_be_met(
     if !plain(spec) {
         return None;
     }
-    let fixed = |amount: &Amount| match amount {
+    let fixed = |amount: &Amount| match most_divided(amount) {
         Amount::Fixed(n) => u32::try_from(*n).unwrap_or(0),
         _ => u32::MAX,
     };
@@ -1040,7 +1044,7 @@ pub(crate) fn options_for(
         Some(amount) => amount_of(amount)?,
     };
     // Every target of a divided amount gets at least one (CR 601.2d), so there are never more targets than the amount.
-    let max = match &spec.divide {
+    let max = match spec.divide.as_ref().map(most_divided) {
         Some(Amount::Fixed(n)) => max.min(u32::try_from(*n).unwrap_or(0)),
         _ => max,
     };
@@ -1505,12 +1509,11 @@ pub(crate) fn answer(
         TargetChoice::Remove => return Err(IllegalAnswer::NotOffered("remove").into()),
         TargetChoice::Targets(targets) => (targets, None),
         TargetChoice::Shares(shares) if announcing => {
-            let total = options
+            let amount = options
                 .divide
                 .as_ref()
-                .ok_or(IllegalAnswer::NotOffered("shares"))?
-                .total;
-            check_shares(&shares, total)?;
+                .ok_or(IllegalAnswer::NotOffered("shares"))?;
+            check_shares(&shares, amount)?;
             (
                 shares.iter().map(|(target, _)| *target).collect(),
                 Some(shares),
@@ -1557,17 +1560,27 @@ pub(crate) fn answer(
     }]))
 }
 
-/// Checks that every target gets at least one and the shares add up to the whole amount; no target shares nothing.
-fn check_shares(shares: &[(Target, u32)], total: u32) -> Result<(), IllegalAnswer> {
+/// The amount itself, or the most of one that may be divided in part.
+fn most_divided(amount: &Amount) -> &Amount {
+    match amount {
+        Amount::DividedUpTo(most) => most,
+        all => all,
+    }
+}
+
+/// Checks that every target gets at least one and the shares add up to the whole amount, or to less where that is
+/// allowed; no target shares nothing.
+fn check_shares(shares: &[(Target, u32)], amount: &SharedAmount) -> Result<(), IllegalAnswer> {
     if shares.iter().any(|(_, share)| *share == 0) {
         return Err(IllegalAnswer::NotOffered("share of nothing"));
     }
     let got = shares
         .iter()
         .fold(0u32, |sum, (_, share)| sum.saturating_add(*share));
-    if got != total && !shares.is_empty() {
+    let fits = got == amount.total || (amount.up_to && got < amount.total);
+    if !fits && !shares.is_empty() {
         return Err(IllegalAnswer::WrongTotal {
-            expected: total,
+            expected: amount.total,
             got,
         });
     }

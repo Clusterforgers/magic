@@ -103,7 +103,7 @@ const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
   // Targets that share an amount take their shares with the press (`shares.ts`); a single one takes it all.
   const divide = max > 1 ? (options.divide ?? undefined) : undefined
   const rule = useMemo<ShareRule>(
-    () => ({ total: divide?.total ?? Number.POSITIVE_INFINITY, min, max }),
+    () => ({ total: divide?.total ?? Number.POSITIVE_INFINITY, min, max, upTo: divide?.up_to === true }),
     [divide, min, max],
   )
   const noun = divide === undefined ? '' : sharedNoun(divide)
@@ -315,7 +315,7 @@ const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
     // wait for Confirm.
     if (divide !== undefined && options.can_cancel === true && (has(target) || fits(target, chosen))) {
       const next = pressedShare(picked, target, rule)
-      if (givenOf(next) > givenOf(picked) && sharesFit(next, rule)) {
+      if (givenOf(next) > givenOf(picked) && givenOf(next) === rule.total && sharesFit(next, rule)) {
         send(next)
         return
       }

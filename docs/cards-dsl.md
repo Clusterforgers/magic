@@ -147,6 +147,10 @@ One printed clause can be two abilities: an additional cost paid any number of t
 ### Nodes that mislead
 
 - `CastFrom` holds for a spell alone; the checker refuses it in the "if" of a trigger on the card's own entry. `WasCast` asks a permanent how it was cast ("When ~ enters, if you cast it from your hand"). Both read "your hand" as the hand of the player who cast it.
+- `CostModifier` for abilities names who activates in `by`; its `applies_to` holds for the source, which another player may control (CR 602.2a). `WasCast` with `by` asks whose hand or graveyard the spell came from.
+- A condition of a cost's `Changed` may read the targets, which are announced before the cost is set (CR 601.2c, 601.2f).
+- `divide` gives out the whole amount; `DividedUpTo` lets the player give less, with at least one for each target.
+- A move to `Outside` is a permanent that leaves the game with its owner; a trigger on leaving "without dying" lists it beside the hand, library, exile and command zone.
 - `Matches` judges a card as it left. An intervening "if this card is in your graveyard" of an ability that does more than return the card is a `Compare` of the `Count` of `This` with `In: Graveyard`.
 - "The {1}{B} cost was paid" is a `CastWith` of `Alternative` and goes with an `AltCast`, never with a `MayCast` that is free. `Condition::Kicked` counts kickers alone; replicate, squad, casualty, conspire and offspring have `Amount::KeywordPaid`.
 - A `MayCast` that is `free` or has a `rather` cost names its zone (`from`), its cards (`only`) or is `any_cast`; the checker refuses one with none of the three. `once` is one use each turn; `limit` is a number of cards for as long as the permission lasts, and each resolution counts its own uses.
@@ -336,6 +340,7 @@ Errors name the file and the path inside it; all are collected.
 | `causes/words.rs` | Words of the text that nothing in the rules answers. Each line of `words.txt` is `cause \| words \| names that answer them`; `a/b` is either word, `!a/b` neither of them next, `_` any word, `*` any words of the sentence, `each:` asks for an answer for each time the words are said, `Key=value` and `Parent>Key` narrow an answer. |
 | `causes/vocabulary.rs` | Subtypes, keywords, colors, counters, costs and numbers that only the text or only the rules have. |
 | `causes/timing.rs` | When, how often, for whom and for how long an ability works: "your upkeep", "if" right after the event, the step an event happened in, "once each turn", "until end of turn, whenever", one trigger for one event, cards that enter together. |
+| `causes/reach.rs` | What the words say an effect reaches and the rules do not: who activates, whose hand, a permanent that leaves the game, this combat, "up to" an amount, the number really removed, an empty pile, the same objects asked for twice. |
 | `causes/shape.rs` | Rules that are wrong whatever the card says: what is asked of an object after it moved, a limit asked after the choice, counters put on after a card entered, a target whose controller only its group names, a rest that holds one kind of the cards looked at, a target card in a graveyard looked for on the battlefield, the giver of an ability asked for its controller after it is sacrificed. |
 
 - A new primitive that answers words of the table adds its name to their line. A new cause adds a line, or a shape with a wrong and a right case in `causes/tests.rs`.

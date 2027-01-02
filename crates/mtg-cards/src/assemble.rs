@@ -1171,8 +1171,9 @@ struct TypeLine {
 enum Stat {
     Absent,
     Number(i64),
-    /// Not a number: `*`, `1+*`, `X`.
-    Variable,
+    /// Not a number: `*` or `X`, and with a part that is one (`1+*`) that part, all there is of it once no ability says
+    /// the rest (CR 208.2).
+    Variable(Option<i64>),
 }
 
 fn read_stat(text: Option<&str>) -> Stat {
@@ -1182,8 +1183,13 @@ fn read_stat(text: Option<&str>) -> Stat {
         Some(text) => text
             .replace('\u{2212}', "-")
             .parse()
-            .map_or(Stat::Variable, Stat::Number),
+            .map_or_else(|_| Stat::Variable(part_of(text)), Stat::Number),
     }
+}
+
+/// The number in front of the star of `1+*`.
+fn part_of(text: &str) -> Option<i64> {
+    text.strip_suffix("+*")?.parse().ok()
 }
 
 fn supertype_of(word: &str) -> Option<Supertype> {
@@ -1299,9 +1305,9 @@ fn read_face(face: &PrintedFace) -> Read {
         match read_stat(text) {
             Stat::Absent => None,
             Stat::Number(value) => Some(value),
-            Stat::Variable => {
+            Stat::Variable(part) => {
                 variable.push(name);
-                None
+                part
             }
         }
     };
@@ -1494,13 +1500,14 @@ mod tests {
     #[case::negative(Some("-1"), "-1")]
     #[case::unicode_minus(Some("\u{2212}2"), "-2")]
     #[case::star(Some("*"), "variable")]
-    #[case::star_plus(Some("1+*"), "variable")]
+    #[case::star_plus(Some("1+*"), "variable from 1")]
     #[case::x(Some("X"), "variable")]
     fn stats_are_numbers_or_variable(#[case] text: Option<&str>, #[case] expected: &str) {
         let shown = match read_stat(text) {
             Stat::Absent => "absent".to_owned(),
             Stat::Number(n) => n.to_string(),
-            Stat::Variable => "variable".to_owned(),
+            Stat::Variable(None) => "variable".to_owned(),
+            Stat::Variable(Some(part)) => format!("variable from {part}"),
         };
         assert_eq!(shown, expected);
     }
@@ -2386,8 +2393,8 @@ mod tests {
                 } else {
                     prop_assert_eq!(assembled.definition.mana_cost, None);
                 }
-                prop_assert_eq!(assembled.definition.power, power.and_then(|p| p.parse().ok()));
-                prop_assert_eq!(assembled.definition.toughness, toughness.and_then(|t| t.parse().ok()));
+                prop_assert_eq!(assembled.definition.power, power.and_then(|p| p.trim_end_matches("+*").parse().ok()));
+                prop_assert_eq!(assembled.definition.toughness, toughness.and_then(|t| t.trim_end_matches("+*").parse().ok()));
             }
 
             #[test]

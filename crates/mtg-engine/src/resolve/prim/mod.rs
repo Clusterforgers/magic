@@ -27,6 +27,7 @@ mod choose_at_random;
 mod choose_secretly;
 mod choose_value;
 mod chooser_words;
+mod cl19_investigate;
 mod cle3_divide_damage;
 mod cle_maker;
 mod cle_put_back;
@@ -453,7 +454,7 @@ fn dispatch(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Effect::AddPhase { .. } => add_phase::run(cx, effect),
         Effect::AddStep { .. } => r306_add_step::run(cx, effect),
         Effect::WinGame { .. } => win_game::run(cx, effect),
-        Effect::CreateToken { .. } => create_token::run(cx, effect),
+        Effect::CreateToken { .. } => cl19_investigate::run(cx, effect),
         Effect::R6602CreateAttached { .. } => r6602_create_attached::run(cx, effect),
         Effect::Continuous { .. } => continuous::run(cx, effect),
         Effect::ExchangeControl { .. } => w6e_exchange::run(cx, effect),

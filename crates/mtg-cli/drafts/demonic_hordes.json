@@ -27,7 +27,9 @@
                     {
                       "Choose": {
                         "who": { "Bound": "player" },
-                        "from": { "Each": [{ "Type": "Land" }, { "ControlledBy": "You" }] },
+                        "from": {
+                          "Each": [{ "Type": "Land" }, { "ControlledBy": "You" }, "CanBeSacrificed"]
+                        },
                         "as": "card2"
                       }
                     },

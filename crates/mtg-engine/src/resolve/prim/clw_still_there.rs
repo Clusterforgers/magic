@@ -3,9 +3,9 @@
 
 use mtg_cards::effect::Effect;
 use mtg_cards::refs::{Pred, Ref};
-use mtg_core::ids::PlayerId;
 
 use super::ce7_hosts::steps_after;
+use crate::characteristics::controller_of;
 use crate::choose::Target;
 use crate::resolve::{Cx, ResolveError};
 
@@ -39,35 +39,43 @@ pub(super) fn keep(
     Ok(())
 }
 
-/// Leaves out of the candidates of a choice bound to `bind`, which the next step has the same players sacrifice, what
-/// those players cannot sacrifice: nobody is asked for a permanent the sacrifice would pass over (CR 101.2, 608.2d).
-/// A choice that names the rest too is made all the same, as another step reads it.
+/// Leaves out of the candidates of a choice bound to `bind`, which the next step sacrifices, what its controller cannot
+/// sacrifice, whoever chooses: nobody is asked for a permanent the sacrifice would pass over (CR 101.2, 608.2d). A step
+/// that only reveals the choice is passed over. Of a choice that names the rest too ("sacrifices one of them, return the
+/// other") nothing is left out when nothing can be sacrificed, as the other one is still returned.
 pub(super) fn keep_sacrificeable(
     cx: &Cx<'_>,
-    (who, bind, rest): (&Ref, &str, bool),
-    choosers: &[PlayerId],
+    (bind, rest): (&str, bool),
     all: &mut Vec<Target>,
     own: &mut [Vec<Target>],
 ) {
-    let sacrificed = |later: &[Effect]| match later.first()? {
-        Effect::Sacrifice {
-            who: by, filter, ..
-        } => (by == who
-            && matches!(filter.0.as_slice(), [Pred::Is(Ref::Bound(name))] if name == bind))
-        .then_some(()),
+    let sacrificed = |later: &[Effect]| match later
+        .iter()
+        .find(|step| !matches!(step, Effect::Reveal { .. }))?
+    {
+        Effect::Sacrifice { filter, .. } => {
+            matches!(filter.0.as_slice(), [Pred::Is(Ref::Bound(name))] if name == bind)
+                .then_some(())
+        }
         _ => None,
     };
-    if rest || steps_after(cx, sacrificed).is_none() {
+    if steps_after(cx, sacrificed).is_none() {
         return;
     }
     let state = cx.state();
-    let can = |player: PlayerId, target: &Target| {
-        !crate::rules::ep24_spared_sacrifice(state, player, cx.controller())
-            && (target.object())
-                .is_none_or(|one| crate::prohibit::may_sacrifice(state, player, one.id))
+    let can = |target: &Target| {
+        target.object().is_none_or(|one| {
+            controller_of(state, one.id).is_none_or(|player| {
+                !crate::rules::ep24_spared_sacrifice(state, player, cx.controller())
+                    && crate::prohibit::may_sacrifice(state, player, one.id)
+            })
+        })
     };
-    for (player, mine) in choosers.iter().zip(own.iter_mut()) {
-        mine.retain(|target| can(*player, target));
+    if rest && !all.iter().any(can) {
+        return;
     }
-    all.retain(|target| choosers.iter().any(|player| can(*player, target)));
+    for mine in own {
+        mine.retain(can);
+    }
+    all.retain(can);
 }

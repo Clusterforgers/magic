@@ -205,9 +205,10 @@ fn step(word: &str) -> Outcome<Step> {
     })
 }
 
+/// A kind of counter by its name, `_` for a space in it.
 fn counter(word: &str) -> CounterKind {
     serde_json::from_value(serde_json::Value::String(word.to_owned()))
-        .unwrap_or_else(|_| CounterKind::Other(word.to_owned()))
+        .unwrap_or_else(|_| CounterKind::Other(word.replace('_', " ")))
 }
 
 /// Adds `text` to `out`.

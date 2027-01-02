@@ -68,15 +68,16 @@ export function judgeAims(total: number, shares: readonly number[]): Division {
   return { legal: true, left: 0, status: `All ${total} attack.` }
 }
 
-/** Whether `shares` is a split the engine takes, and what is left to give or why there is none. */
-export function judgeShares(total: number, shares: readonly number[]): Division {
+/** Whether `shares` is a split the engine takes (one of less than `total` where it is "up to" it), and what is left to give or why there is none. */
+export function judgeShares(total: number, shares: readonly number[], upTo = false): Division {
   const count = shares.length
   const left = total - sum(shares)
   if (count === 0) return { legal: false, left, status: 'There is nothing to divide among.' }
   if (total < count * MIN_SHARE) {
     return { legal: false, left, status: `There is not enough to give each target ${MIN_SHARE}.` }
   }
-  if (left > 0) return { legal: false, left, status: `${left} left to give.` }
+  if (left > 0)
+    return { legal: upTo, left, status: upTo ? `${left} not given out.` : `${left} left to give.` }
   if (left < 0) return { legal: false, left, status: `${-left} too many.` }
   return { legal: true, left: 0, status: `All ${total} given out.` }
 }

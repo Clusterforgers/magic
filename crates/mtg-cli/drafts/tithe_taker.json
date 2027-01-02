@@ -18,11 +18,12 @@
         { "Keyword": { "Afterlife": 1 } },
         {
           "CostModifier": {
-            "applies_to": [{ "ControlledBy": "Opponents" }],
+            "applies_to": [],
             "change": "Increase",
             "mana": "{1}",
             "condition": "YourTurn",
-            "activating": "Any"
+            "activating": "Any",
+            "by": "Opponents"
           }
         }
       ]

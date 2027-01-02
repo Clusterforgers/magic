@@ -144,7 +144,7 @@ fn mana(#[case] json: &str, #[case] clause: &str, #[case] reads: bool) {
 fn kopala(kind: &str, who: &str, change: &str) -> String {
     if kind == ABILITIES {
         return format!(
-            r#"{{"CostModifier":{{"applies_to":[{{"ControlledBy":"{who}"}}],"change":"{change}","mana":"{{2}}","activating":"Any","targeting":[{{"Subtype":"Merfolk"}},{{"ControlledBy":"You"}}]}}}}"#
+            r#"{{"CostModifier":{{"applies_to":[],"change":"{change}","mana":"{{2}}","activating":"Any","targeting":[{{"Subtype":"Merfolk"}},{{"ControlledBy":"You"}}],"by":"{who}"}}}}"#
         );
     }
     format!(

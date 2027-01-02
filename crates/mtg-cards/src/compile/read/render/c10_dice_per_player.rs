@@ -1,9 +1,11 @@
 //! A target for each opponent: the ability is written with the target of one opponent ("up to one target artifact an
 //! opponent controls"), then that player is named in the phrase and "for each opponent," opens the clause: "For each
-//! opponent, destroy up to one target artifact or enchantment that player controls."
+//! opponent, destroy up to one target artifact or enchantment that player controls." "You may" there is a choice for each
+//! opponent, so the steps choose any number of the targets and never ask once for all (CR 608.2d).
 
 use super::variants;
 use crate::ability::Ability;
+use crate::effect::Effect;
 use crate::refs::{Ref, Targetable};
 use crate::seek::Seek as _;
 
@@ -34,6 +36,9 @@ pub(super) fn c10_dice_variants(ability: &Ability) -> Option<Vec<String>> {
             found += 1;
         }
     }
+    if found == 1 && !may_each(&mut stand) {
+        return Some(Vec::new());
+    }
     (found == 1).then(|| {
         variants(&stand)
             .iter()
@@ -41,6 +46,44 @@ pub(super) fn c10_dice_variants(ability: &Ability) -> Option<Vec<String>> {
             .map(|text| super::w6e_control::w6e_plural(&text))
             .collect()
     })
+}
+
+/// Turns a choice of any number of the targets that the next steps act on into the "you may" it stands for; `false` for
+/// steps that ask once for all of them, which no card says so.
+fn may_each(ability: &mut Ability) -> bool {
+    let (Ability::Spell { effects, .. }
+    | Ability::Activated { effects, .. }
+    | Ability::Triggered { effects, .. }
+    | Ability::Loyalty { effects, .. }) = ability
+    else {
+        return true;
+    };
+    let (name, rest) = match effects.as_slice() {
+        [Effect::May { .. }, ..] => return false,
+        [
+            Effect::Choose {
+                who: Ref::You,
+                from: Ref::Target(0),
+                count,
+                bind,
+                rest_as: None,
+                differ: None,
+            },
+            rest @ ..,
+        ] if count.fixed_min() == Some(0) && count.max.is_none() && !rest.is_empty() => {
+            (bind, rest)
+        }
+        _ => return true,
+    };
+    let taken = serde_json::to_string(&Ref::Bound(name.clone()));
+    let (Ok(steps), Ok(taken)) = (serde_json::to_string(rest), taken) else {
+        return true;
+    };
+    let steps = steps.replace(&taken, r#"{"Target":0}"#);
+    if let Ok(may) = serde_json::from_str(&format!(r#"{{"May":{{"effects":{steps}}}}}"#)) {
+        *effects = vec![may];
+    }
+    true
 }
 
 /// The wording with the opponent of the target named as the player of the pass and "for each opponent," before the

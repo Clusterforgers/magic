@@ -1227,9 +1227,10 @@ impl<'a> Scope<'a> {
         Ok(i64::try_from(count).unwrap_or(i64::MAX))
     }
 
-    /// The events of the kind this turn that count for the players `who` names and whose object the filter selects.
+    /// The events of the kind this turn that count for the players `who` names, those who left the game since with them
+    /// ([`Scope::ce6_counted`]), and whose object the filter selects.
     fn logged(&self, event: TallyEvent, who: &Ref, filter: &Selector) -> Result<i64, ResolveError> {
-        self.logged_for(event, &self.players(who)?, filter)
+        self.logged_for(event, &self.ce6_counted(who)?, filter)
     }
 
     /// Whether a card in a graveyard counts as a card named `name` for the resolving spell: it says so for effects of
@@ -2140,14 +2141,20 @@ impl<'a> Scope<'a> {
 
     /// The players among the subjects of the triggering event (`Ref::TriggeringPlayer`).
     fn triggering_players(&self) -> Result<Vec<Target>, ResolveError> {
-        self.cause
+        let own: Vec<Target> = self
+            .cause
             .map(|cause| {
                 (cause.subjects.iter())
                     .filter(|subject| matches!(subject, Target::Player(_)))
                     .copied()
                     .collect()
             })
-            .ok_or_else(|| ResolveError::Invalid("there is no triggering event".into()))
+            .ok_or_else(|| ResolveError::Invalid("there is no triggering event".into()))?;
+        let carried = self.bindings.get(crate::resolve::CARRIED_PLAYER);
+        Ok(match carried {
+            Some(carried) if own.is_empty() => carried.clone(),
+            _ => own,
+        })
     }
 
     /// Every player and object any of the references names, each once, in the order the references give them.
@@ -2892,12 +2899,39 @@ impl<'a> Scope<'a> {
         let mut count = 0;
         for object in self.objects(subject)? {
             // An object that is gone (a token that left) is judged as it was; one that is there, as it is.
-            let judged = self.r117_judged(object);
+            let judged = match subject {
+                Ref::Bound(_) => self.cl19_sacrificed(object, selector),
+                _ => None,
+            }
+            .unwrap_or_else(|| self.r117_judged(object));
             if self.selects(selector, judged)? {
                 count += 1;
             }
         }
         Ok(count)
+    }
+
+    /// A permanent a step of this resolution took off the battlefield, as it was there: "if you sacrificed a Zombie this
+    /// way" asks what it was, not what the card in the graveyard is (CR 608.2h). None for anything else, and for a selector
+    /// that asks where the card is now or which one it is.
+    fn cl19_sacrificed(&self, object: ObjectRef, selector: &Selector) -> Option<ObjectRef> {
+        fn asks_where(pred: &Pred) -> bool {
+            match pred {
+                Pred::In(_) | Pred::Is(_) | Pred::SameCard(_) => true,
+                Pred::Not(inner) => asks_where(inner),
+                _ => false,
+            }
+        }
+        if selector.0.iter().any(asks_where) {
+            return None;
+        }
+        let before = object.counter.checked_sub(1)?;
+        self.departed
+            .iter()
+            .find(|shot| {
+                shot.id == object.id && shot.counter == before && shot.zone == Zone::Battlefield
+            })
+            .map(Snapshot::reference)
     }
 
     /// The reference an object a step named is judged by: itself while it is there, else as it was when it left, else
@@ -3375,7 +3409,10 @@ impl<'a> Scope<'a> {
                     || state.clread24_damaged_before_it_died(reference, *source)
             }),
             Pred::SameCard(named) => self.objects(named)?.into_iter().any(|card| {
-                card.id == reference.id
+                // A spell was cast from where the card was named: one that moved elsewhere first is another (CR 400.7).
+                let cast_from_there =
+                    seen.zone != Zone::Stack || reference.counter <= card.counter.saturating_add(1);
+                (card.id == reference.id && cast_from_there)
                     || self
                         .apart_of(card)
                         .iter()
@@ -3778,6 +3815,7 @@ impl<'a> Scope<'a> {
                 of,
                 stat: StatKind::R6500StationValue,
             } => self.r6500_station_value(of)?,
+            Amount::DividedUpTo(inner) => self.amount(inner)?,
             Amount::R374AtMost(inner, most) => self.r374_at_most(inner, *most)?,
             Amount::R113NotedWords { on } => match self.objects(on)?.first() {
                 Some(source) => {
@@ -5031,11 +5069,12 @@ impl<'a> Scope<'a> {
         if stat == StatKind::Name {
             let mut names = BTreeSet::new();
             for object in self.ce6_measured_openly(of)? {
-                // A face-down card has no name.
-                if let Some(name) = self.seen(object).as_ref().and_then(Self::card_name) {
-                    names.insert(name);
+                // A face-down card has no name, and a Room with both doors unlocked has two (CR 709.4a).
+                if let Some(seen) = self.seen(object) {
+                    names.extend(w6d_shares::rul6_names(&seen));
                 }
             }
+            names.remove("");
             return Ok(i64::try_from(names.len()).unwrap_or(i64::MAX));
         }
         let values: BTreeSet<i64> = if stat == StatKind::BasicLandTypes {

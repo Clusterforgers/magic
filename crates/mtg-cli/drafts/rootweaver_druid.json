@@ -12,47 +12,57 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
-                "RepeatEach": {
-                  "over": "Opponents",
-                  "as": "p",
+                "RepeatWhile": {
+                  "condition": { "Compare": { "left": 1, "op": "Ge", "right": 1 } },
                   "effects": [
                     {
-                      "May": {
-                        "who": { "Bound": "p" },
+                      "RepeatEach": {
+                        "over": "Opponents",
+                        "as": "p",
                         "effects": [
                           {
-                            "Search": {
+                            "May": {
                               "who": { "Bound": "p" },
-                              "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
-                              "count": { "min": 0, "max": 3 },
-                              "as": "lands"
+                              "effects": [
+                                {
+                                  "Search": {
+                                    "who": { "Bound": "p" },
+                                    "filter": [{ "Supertype": "Basic" }, { "Type": "Land" }],
+                                    "count": { "min": 0, "max": 3 },
+                                    "as": "lands"
+                                  }
+                                },
+                                {
+                                  "Choose": {
+                                    "who": { "Bound": "p" },
+                                    "from": { "Bound": "lands" },
+                                    "as": "yours",
+                                    "rest_as": "theirs"
+                                  }
+                                },
+                                {
+                                  "Move": {
+                                    "what": { "Bound": "yours" },
+                                    "to": { "Battlefield": { "tapped": true, "under": "You" } }
+                                  }
+                                },
+                                {
+                                  "Move": {
+                                    "what": { "Bound": "theirs" },
+                                    "to": {
+                                      "Battlefield": { "tapped": true, "under": { "Bound": "p" } }
+                                    }
+                                  }
+                                },
+                                { "Shuffle": { "who": { "Bound": "p" } } }
+                              ]
                             }
-                          },
-                          {
-                            "Choose": {
-                              "who": { "Bound": "p" },
-                              "from": { "Bound": "lands" },
-                              "as": "yours",
-                              "rest_as": "theirs"
-                            }
-                          },
-                          {
-                            "Move": {
-                              "what": { "Bound": "yours" },
-                              "to": { "Battlefield": { "tapped": true, "under": "You" } }
-                            }
-                          },
-                          {
-                            "Move": {
-                              "what": { "Bound": "theirs" },
-                              "to": { "Battlefield": { "tapped": true, "under": { "Bound": "p" } } }
-                            }
-                          },
-                          { "Shuffle": { "who": { "Bound": "p" } } }
+                          }
                         ]
                       }
                     }
-                  ]
+                  ],
+                  "most": 1
                 }
               }
             ]

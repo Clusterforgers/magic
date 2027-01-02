@@ -37,6 +37,7 @@ pub(crate) fn reduction(kind: &Selector) -> Ability {
         per: Amount::Count(Selector(counted)),
         condition: None,
         activating: None,
+        by: None,
         least: 0,
         life: 0,
     }

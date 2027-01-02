@@ -16,6 +16,7 @@ fn add_equip(ability: &Ability, texts: &mut Vec<String>) {
         per,
         condition: None,
         activating: Some(crate::ability::ActivationKind::Equip),
+        by: None,
         least: 0,
         life: 0,
     } = ability
@@ -50,6 +51,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
         per,
         condition: None,
         activating: None,
+        by: None,
         least: 0,
         life,
     } = ability

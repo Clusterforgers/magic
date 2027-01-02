@@ -210,3 +210,17 @@ the cards a player looks at are shown to the controller of the spell instead	CR 
 an ability on the stack is read from the card and not from the text its source has now	CR 113.7a, 612.1	swirl_the_mists whim_of_volrath	13	engine: `text_change::clj4b_as_changed`; plays of `clj4b_judged_games.play`
 an ability that looks back at a graveyard sees its own source leave it	CR 603.6, 603.10	spirit_of_resilience	32	engine: `triggers/clj4b_left_graveyard.rs`
 a step names a card that an earlier step of the same effect moved, and does nothing with it	CR 400.7j, 608.2h	soulherder blex_vexing_pest_search_for_blex yunas_whistle coin_of_fate espers_to_magicite	6	smoke gate: `idle_steps` names a step that was handed something and never did anything
+who activates an ability is taken for who controls its source	CR 602.2a	zirda_the_dawnwaker tithe_taker kopala_warden_of_waves professor_hojo	4	validator (causes::reach)
+a permanent that leaves the game with its owner is not seen to leave	CR 603.6c, 800.4a	aang_airbending_master dour_port_mage three_tree_scribe	6	validator (causes::reach), walk `gone`
+a spell cast from another player's hand counts as cast from its caster's	CR 601.2	drannith_magistrate prairie_dog see_the_truth	4	validator (causes::reach)
+"up to" an amount is divided as the whole amount	CR 601.2d	lathiel_the_bounteous_dawn	1	validator (causes::reach)
+what must happen this combat is asked in a later one of the turn	CR 508.1d, 511.3	legion_warboss	1	validator (causes::reach)
+the same objects are asked for by power, toughness or keyword after the first step changed them	CR 608.2c, 608.2h	mob_rule thundermaw_hellkite	2	validator (causes::reach)
+a number worked out before counters are removed is read as the number removed	CR 608.2c, 608.2h	lily_bowen_raging_grandma	1	validator (causes::reach)
+the distance to a number stands for what is left up to it	CR 107.1b	truce temporary_truce clockwork_beast clockwork_avian clockwork_steed clockwork_swarm	6	validator (causes::reach)
+an empty pile can't be chosen	CR 700.3	jace_architect_of_thought	1	validator (causes::reach)
+a card replaced into the command zone counts as put into the hand	CR 903.9b	demonlord_belzenlok	1	validator (causes::reach)
+one yes or no stands for a choice for each player	CR 608.2d	sepulchral_primordial	1	validator (causes::shape)
+a permanent that names itself is asked for its type as it dies	CR 700.4, 201.5	rivaz_of_the_claw	1	validator (causes::shape)
+a permanent that can't be sacrificed is offered where one is chosen to be	CR 701.21a, 608.2d	barrins_spite retribution make_an_example	3	validator (causes::shape), walk `spared`
+each player's offer is carried out before the next player decides	CR 101.4	disorienting_choice whirlwind_denial	2	engine: `at_once`

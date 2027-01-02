@@ -30,21 +30,15 @@
                   "then": [{ "MultiplyCounters": { "on": "This", "counter": "+1/+1" } }],
                   "otherwise": [
                     {
-                      "Let": {
-                        "as": "removed",
-                        "amount": {
-                          "Difference": [{ "Counters": { "on": "This", "counter": "+1/+1" } }, 1]
-                        }
-                      }
-                    },
-                    {
                       "RemoveCounters": {
                         "from": "This",
                         "counter": "+1/+1",
-                        "count": { "Bound": "removed" }
+                        "count": {
+                          "Sum": [{ "Counters": { "on": "This", "counter": "+1/+1" } }, -1]
+                        }
                       }
                     },
-                    { "GainLife": { "amount": { "Bound": "removed" } } }
+                    { "GainLife": { "amount": { "R110RemovedThisWay": "+1/+1" } } }
                   ]
                 }
               }

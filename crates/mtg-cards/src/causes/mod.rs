@@ -1,10 +1,11 @@
 //! Every fault found once by a reader, as a check over all cards: the words of a face held against its rules
 //! (`words`, `vocabulary`), when and how often its abilities work (`timing`), and the shapes of rules that are wrong
-//! whatever the card says (`shape`).
+//! whatever the card says (`shape`) or that reach another number of things than it says (`reach`).
 
 mod exceptions;
 mod facts;
 mod putters;
+mod reach;
 mod shape;
 mod text;
 mod timing;
@@ -41,6 +42,7 @@ fn every_finding(face: &Face, shown: &PrintedFace) -> Vec<String> {
     vocabulary::check(&text, &facts, &mut found);
     putters::check(&text, &facts, &mut found);
     shape::check(&text, &rules, &mut found);
+    reach::check(&text, &rules, &mut found);
     timing::check(&text, &rules, &mut found);
     found
 }

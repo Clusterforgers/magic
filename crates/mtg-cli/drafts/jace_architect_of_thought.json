@@ -40,39 +40,19 @@
               { "Reveal": { "what": { "Bound": "top" } } },
               { "Choose": { "from": "Opponents", "as": "separator" } },
               {
-                "Choose": {
+                "SeparatePiles": {
                   "who": { "Bound": "separator" },
-                  "from": { "Each": [{ "In": "Library" }, { "Is": { "Bound": "top" } }] },
-                  "count": { "min": 0, "max": null },
+                  "what": { "Bound": "top" },
+                  "chooser": "You",
                   "as": "pile",
                   "rest_as": "other"
                 }
               },
+              { "Move": { "what": { "Bound": "pile" }, "to": "Hand" } },
               {
-                "May": {
-                  "effects": [
-                    { "Move": { "what": { "Bound": "pile" }, "to": "Hand" } },
-                    {
-                      "Move": {
-                        "what": { "Bound": "other" },
-                        "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": { "Not": "Performed" },
-                  "then": [
-                    { "Move": { "what": { "Bound": "other" }, "to": "Hand" } },
-                    {
-                      "Move": {
-                        "what": { "Bound": "pile" },
-                        "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
-                      }
-                    }
-                  ]
+                "Move": {
+                  "what": { "Bound": "other" },
+                  "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
                 }
               }
             ]

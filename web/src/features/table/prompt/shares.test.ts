@@ -29,6 +29,30 @@ const press = (targets: readonly Target[], by: ShareRule): Shares =>
   targets.reduce<Shares>((shares, target) => pressedShare(shares, target, by), [])
 const amounts = (shares: Shares): number[] => shares.map(([, share]) => share)
 
+describe('an amount given out in part ("distribute up to that many")', () => {
+  const upTo = (total: number, min = 1, max = 3): ShareRule => ({ ...rule(total, min, max), upTo: true })
+  it.each<[string, Target[], ShareRule, boolean]>([
+    ['part of it', [A], upTo(3), true],
+    ['all of it', [A, B, B], upTo(3), true],
+    ['too few targets', [A], upTo(3, 2), false],
+    ['part of an amount that is given whole', [A], rule(3), false],
+  ])('%s', (_, targets, by, fit) => {
+    expect(sharesFit(press(targets, by), by)).toBe(fit)
+  })
+
+  it('says so', () => {
+    const say = (shares: Shares): string =>
+      sharesSentence('Lathiel', 'other creatures', '+1/+1 counters', shares, upTo(3))
+    expect(say([])).toBe('Lathiel: Divide up to 3 +1/+1 counters among other creatures. Each press gives 1.')
+    expect(say([[A, 1]])).toBe(
+      'Lathiel: 2 of 3 +1/+1 counters left. Press a target again to give it more, or Confirm.',
+    )
+    expect(
+      sharedNoun({ total: 3, up_to: true, text: 'Divide up to 3 +1/+1 counters among the targets.' }),
+    ).toBe('+1/+1 counters')
+  })
+})
+
 describe('pressing targets', () => {
   it.each<[string, Target[], ShareRule, number[]]>([
     ['a first press takes one', [A], rule(3), [1]],

@@ -23,7 +23,7 @@
                   "condition": {
                     "CountOf": {
                       "subject": { "Bound": "sacrificed" },
-                      "selector": [{ "Subtype": "Zombie" }],
+                      "selector": [],
                       "op": "Ge",
                       "right": 1
                     }

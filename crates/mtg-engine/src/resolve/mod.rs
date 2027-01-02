@@ -123,6 +123,9 @@ pub(crate) fn moved_count(name: &str, moved: usize) -> String {
 
 /// The bound name a delayed trigger keeps the objects its creating ability called `Triggering` under (CR 603.7c).
 pub(crate) const CARRIED_TRIGGERING: &str = "?triggering";
+
+/// The binding of the players `Ref::TriggeringPlayer` named in the ability that set up this delayed or reflexive one.
+pub(crate) const CARRIED_PLAYER: &str = "?triggering_player";
 /// The bound name a move onto the battlefield keeps the permanents it put there under, once a name that named their
 /// cards follows them: `Ref::Arrived` of that name then still finds them (CR 400.7).
 pub(crate) const R4007_ARRIVED: &str = "?arrived";

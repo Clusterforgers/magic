@@ -18,7 +18,7 @@ use mtg_testkit::RandomBot;
 use mtg_testkit::bot::{apply_answer, w11a_declaration};
 use mtg_testkit::once::{Followed, Once};
 
-use crate::boards::busy_table;
+use crate::boards::{bound_table, busy_table};
 
 /// Answers one card's whole script may take.
 const SCRIPT_ANSWERS: usize = 900;
@@ -62,6 +62,13 @@ struct Walk<'a> {
     least: BTreeMap<Step, BTreeSet<String>>,
     left: usize,
     once: Option<Once>,
+    asked: Option<Asked>,
+}
+
+/// What a walk asks of every question of a game, and what it found.
+struct Asked {
+    look: fn(&Engine) -> Option<String>,
+    found: BTreeSet<String>,
 }
 
 /// The step `engine` is in when it asks something no player's priority came before: a question of the step's own.
@@ -104,6 +111,9 @@ impl Walk<'_> {
         }
         if let Some(once) = &mut self.once {
             once.look(&self.engine);
+        }
+        if let Some(asked) = &mut self.asked {
+            asked.found.extend((asked.look)(&self.engine));
         }
         if matches!(
             self.engine.decision().map(|asked| &asked.kind),
@@ -233,6 +243,10 @@ impl Walk<'_> {
                     least: BTreeMap::new(),
                     left: 40,
                     once: self.once.as_ref().map(|_| Once::default()),
+                    asked: self.asked.as_ref().map(|asked| Asked {
+                        look: asked.look,
+                        found: BTreeSet::new(),
+                    }),
                 };
                 if copy.engine.apply(Answer::Priority(action.clone())).is_ok() {
                     while copy.seen.is_empty() && copy.step() {}
@@ -240,6 +254,17 @@ impl Walk<'_> {
                 if let (Some(once), Some(copied)) = (&mut self.once, &mut copy.once) {
                     copied.end();
                     once.followed.append(&mut copied.followed);
+                }
+                if let (Some(asked), Some(copied)) = (&mut self.asked, &mut copy.asked) {
+                    // The ability resolves too, once what it costs is paid.
+                    while !copy_is_done(&copy.engine) && copy.left > 0 {
+                        copied.found.extend((copied.look)(&copy.engine));
+                        copy.left -= 1;
+                        if answer(&mut copy.engine, &mut copy.bot).is_none() {
+                            break;
+                        }
+                    }
+                    asked.found.append(&mut copied.found);
                 }
                 if !copy.seen.is_empty() {
                     self.found.append(&mut copy.found);
@@ -301,6 +326,36 @@ impl Walk<'_> {
         }
         true
     }
+}
+
+/// Whether nothing waits on the stack and nothing resolves.
+fn copy_is_done(engine: &Engine) -> bool {
+    engine.state().stack().is_empty() && engine.state().resolving().is_none()
+}
+
+/// What `look` says of the questions of the two games of `card` on the board with permanents that can't be sacrificed.
+pub fn asked_of_bound(
+    card: &Arc<CardDefinition>,
+    look: fn(&Engine) -> Option<String>,
+) -> BTreeSet<String> {
+    let check = Check {
+        on: |_, _| None,
+        wrong: |_, _| None,
+    };
+    let mut found = BTreeSet::new();
+    for cast in [false, true] {
+        let Ok(engine) = bound_table(card, cast) else {
+            continue;
+        };
+        let mut walk = begun(card, engine, check, BTreeMap::new());
+        walk.asked = Some(Asked {
+            look,
+            found: BTreeSet::new(),
+        });
+        walk.play(card, cast);
+        found.extend(walk.asked.into_iter().flat_map(|asked| asked.found));
+    }
+    found
 }
 
 /// What `check` finds wrong with `card`, by ability: the card in play through a busy turn and the next, then cast.
@@ -366,33 +421,52 @@ fn script(
     found: BTreeMap<String, String>,
     count: bool,
 ) -> Option<Walk<'_>> {
-    let mut walk = Walk {
+    let mut walk = begun(card, busy_table(card, cast).ok()?, check, found);
+    walk.once = count.then(Once::default);
+    walk.play(card, cast);
+    Some(walk)
+}
+
+/// A game of `card` before its script.
+fn begun(
+    card: &Arc<CardDefinition>,
+    engine: Engine,
+    check: Check,
+    found: BTreeMap<String, String>,
+) -> Walk<'_> {
+    Walk {
         name: card.name.as_str(),
-        engine: busy_table(card, cast).ok()?,
+        engine,
         bot: RandomBot::new(17, 1),
         check,
         found,
         seen: BTreeMap::new(),
         least: BTreeMap::new(),
         left: SCRIPT_ANSWERS,
-        once: count.then(Once::default),
-    };
-    if cast {
-        // The first card of the hand is the one walked.
-        let hand = walk.engine.state().zone(Zone::Hand(PlayerId(0)));
-        if let Some(own) = hand.first().copied() {
-            walk.act(&if card.is_type(CardType::Land) {
-                PriorityAction::PlayLand(own)
-            } else {
-                PriorityAction::CastSpell(own)
-            });
-        }
-    } else {
-        let _ = walk.busy()
-            && walk.until(6, Step::BeginCombat)
-            && walk.until(6, Step::End)
-            && walk.until(7, Step::Main1)
-            && walk.until(8, Step::Main1);
+        once: None,
+        asked: None,
     }
-    Some(walk)
+}
+
+impl Walk<'_> {
+    /// The whole script: `card` is cast from the hand, or is in play through a busy turn and the next.
+    fn play(&mut self, card: &CardDefinition, cast: bool) {
+        if cast {
+            // The first card of the hand is the one walked.
+            let hand = self.engine.state().zone(Zone::Hand(PlayerId(0)));
+            if let Some(own) = hand.first().copied() {
+                self.act(&if card.is_type(CardType::Land) {
+                    PriorityAction::PlayLand(own)
+                } else {
+                    PriorityAction::CastSpell(own)
+                });
+            }
+        } else {
+            let _ = self.busy()
+                && self.until(6, Step::BeginCombat)
+                && self.until(6, Step::End)
+                && self.until(7, Step::Main1)
+                && self.until(8, Step::Main1);
+        }
+    }
 }

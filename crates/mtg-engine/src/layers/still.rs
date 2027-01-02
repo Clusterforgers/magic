@@ -730,7 +730,7 @@ fn of_amount(amount: &Amount) -> Reads {
         Amount::LowestHand(who) => Reads::CARDS.or(of_ref(who)),
         Amount::Counters { on, .. } | Amount::AnyCounters(on) => of_subject(on),
         Amount::Sum(parts) => all(parts.iter().map(of_amount)),
-        Amount::Times { of, .. } | Amount::Half { of, .. } | Amount::R374AtMost(of, _) => {
+        Amount::Times { of, .. } | Amount::Half { of, .. } | Amount::R374AtMost(of, _) | Amount::DividedUpTo(of) => {
             of_amount(of)
         }
         Amount::Quotient { of, by, .. } => of_amount(of).or(of_amount(by)),

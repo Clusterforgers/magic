@@ -272,10 +272,19 @@ impl<'a> Chain<'a> {
     }
 }
 
-/// Whether the legal targets hold another choice than the ones `kept`.
-fn has_other(legal: &[Target], kept: &[Target]) -> bool {
+/// Whether the legal targets hold another choice than the ones `kept`: other targets, or the same ones with their
+/// unequal shares of a divided amount changed round (CR 707.10c, 115.7d).
+fn has_other(legal: &[Target], kept: &[Target], division: &[(Target, u32)]) -> bool {
+    let mut shares = division
+        .iter()
+        .filter(|(target, _)| kept.contains(target))
+        .map(|(_, share)| share);
+    let unequal = shares
+        .next()
+        .is_some_and(|first| shares.any(|share| share != first));
     legal.len() > kept.len()
-        || (legal.len() == kept.len() && !kept.iter().all(|target| legal.contains(target)))
+        || (legal.len() == kept.len()
+            && (unequal || !kept.iter().all(|target| legal.contains(target))))
 }
 
 /// The targets of `original` that `way` lets change, each with its position, wording and legal new targets. The first
@@ -330,7 +339,7 @@ fn changeable_targets(
             }
             continue;
         }
-        if has_other(&legal, kept) {
+        if has_other(&legal, kept, &original.choices.division) {
             changeable.push((at, wording::spec(spec), legal));
         }
     }
@@ -395,7 +404,7 @@ pub(super) fn ask(
             _ if !may => continue,
             _ => chain.legal(at, &copy),
         };
-        if settled && !has_other(&legal, kept) {
+        if settled && !has_other(&legal, kept, &original.choices.division) {
             continue;
         }
         if may && kept.len() == 1 {

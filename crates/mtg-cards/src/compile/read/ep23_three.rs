@@ -52,6 +52,7 @@ fn sacrificed_before(ability: &Ability) -> Option<(u32, String)> {
         condition: None,
         targeting: None,
         activating: None,
+        by: None,
         least: 0,
         life: 0,
     } = ability

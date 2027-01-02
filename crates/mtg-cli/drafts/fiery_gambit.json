@@ -43,8 +43,30 @@
                                     ],
                                     "second": [
                                       {
-                                        "FlipCoin": {
-                                          "win": [
+                                        "RepeatWhile": {
+                                          "condition": {
+                                            "Compare": {
+                                              "left": { "Bound": "won" },
+                                              "op": "Eq",
+                                              "right": 1
+                                            }
+                                          },
+                                          "effects": [{ "FlipCoin": { "won_as": "won" } }],
+                                          "most": 100,
+                                          "at_least_once": true,
+                                          "ask": "You"
+                                        }
+                                      },
+                                      {
+                                        "If": {
+                                          "condition": {
+                                            "Compare": {
+                                              "left": { "Bound": "won" },
+                                              "op": "Eq",
+                                              "right": 1
+                                            }
+                                          },
+                                          "then": [
                                             {
                                               "DealDamage": {
                                                 "source": "This",

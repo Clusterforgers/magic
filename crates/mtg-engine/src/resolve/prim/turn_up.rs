@@ -6,7 +6,7 @@ use mtg_cards::modify::Modification;
 use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::wrong_effect;
-use crate::characteristics::controller_of_object;
+use crate::characteristics::{cant_be_turned_face_up, controller_of_object};
 use crate::choose::{Choice, Picked, Selection, pick_selections};
 use crate::decision::Decision;
 use crate::events::Event;
@@ -31,6 +31,8 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 && object
                     .face_down()
                     .is_some_and(FaceDown::shows_characteristics)
+                // "Can't be turned face up" holds against an effect too (CR 101.2).
+                && !cant_be_turned_face_up(state, object.id())
                 // A face-down instant or sorcery card is revealed and stays face down.
                 && !crate::r6008_face_down::stays_face_down(state, object.id())
         })

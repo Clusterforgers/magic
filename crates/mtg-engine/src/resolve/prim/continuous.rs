@@ -185,7 +185,7 @@ fn rul5_can_have(
     let locked = |object: &ObjectRef| {
         state.layers().get(object.id).is_some_and(|held| {
             held.applied.iter().any(|applied| {
-                matches!(&applied.modification, Modification::LockKeyword(keyword) if keyword == given)
+                matches!(&applied.modification, Modification::LockKeyword(keyword) if crate::keywords::goes_with(keyword, given))
             })
         })
     };
@@ -551,7 +551,12 @@ fn borrowed(
         let Some(object) = scope.state.object(donor.id) else {
             continue;
         };
-        match scope.layered.map(|view| view.get(donor.id)) {
+        // "That card's abilities" of a card cast face down are the ones it had where it was cast from.
+        let cast_face_down = *from == Ref::Triggering
+            && object.zone() == Zone::Stack
+            && object.face_down().is_some();
+        let held = scope.layered.map(|view| view.get(donor.id));
+        match if cast_face_down { Some(None) } else { held } {
             Some(Some(held)) => {
                 let abilities: Vec<_> = held
                     .abilities
@@ -567,7 +572,12 @@ fn borrowed(
                 ));
             }
             Some(None) => {
-                for (index, body) in crate::ability_reader::lendable(object.card()) {
+                let card = if cast_face_down {
+                    &object.def
+                } else {
+                    object.card()
+                };
+                for (index, body) in crate::ability_reader::lendable(card) {
                     if lend.gives(&body) {
                         found.push(Borrowed {
                             donor: donor.id,

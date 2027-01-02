@@ -364,11 +364,16 @@ impl Held {
         }
     }
 
+    /// Whether an effect keeps the object from having the keyword.
+    fn cl19_locks(&self, keyword: &Keyword) -> bool {
+        (self.locked.iter()).any(|locked| crate::keywords::goes_with(locked, keyword))
+    }
+
     /// Gives back the keywords of the keyword counters put on after the effect with the timestamp `stamp` that `named`
     /// selects, with the abilities they add.
     fn keep_newer_counter_keywords(&mut self, stamp: u64, named: impl Fn(&Keyword) -> bool) {
         for (keyword, since, count) in self.counter_keywords.clone() {
-            if since > stamp && named(&keyword) && !self.locked.contains(&keyword) {
+            if since > stamp && named(&keyword) && !self.cl19_locks(&keyword) {
                 self.mp6_counter_keyword(&keyword, since, count);
             }
         }
@@ -509,7 +514,7 @@ impl Held {
                     read = crate::keywords::r116_beam_me_up::r116_fix_granter(read, source);
                 }
                 let keyword = &read;
-                if self.locked.contains(keyword) {
+                if self.cl19_locks(keyword) {
                     return;
                 }
                 if !self.keywords.contains(keyword) || keyword.adds_up() {
@@ -547,12 +552,13 @@ impl Held {
                 {
                     self.locked.push(keyword.clone());
                 }
-                self.keywords.retain(|held| held != keyword);
+                let lost = |held: &Keyword| crate::keywords::goes_with(keyword, held);
+                self.keywords.retain(|held| !lost(held));
                 self.abilities.retain(|held| {
-                    held.keyword.as_ref() != Some(keyword)
-                        && !matches!(&*held.body, Ability::Keyword(named) if named == keyword)
+                    !held.keyword.as_ref().is_some_and(lost)
+                        && !matches!(&*held.body, Ability::Keyword(named) if lost(named))
                 });
-                self.keep_newer_counter_keywords(stamp, |held| held == keyword);
+                self.keep_newer_counter_keywords(stamp, lost);
             }
             Modification::RemoveKeywordKind(kind) => {
                 let kind = *kind;
@@ -2711,7 +2717,8 @@ impl<'a> Pass<'a> {
             }
             Modification::RemoveKeyword(keyword) | Modification::LockKeyword(keyword) => {
                 if let Some(held) = self.players.get_mut(&player) {
-                    held.keywords.retain(|kept| kept != keyword);
+                    held.keywords
+                        .retain(|kept| !crate::keywords::goes_with(keyword, kept));
                 }
             }
             Modification::RemoveKeywordKind(kind) => {

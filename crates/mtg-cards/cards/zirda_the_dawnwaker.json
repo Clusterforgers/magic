@@ -30,10 +30,11 @@
         },
         {
           "CostModifier": {
-            "applies_to": [{ "ControlledBy": "You" }],
+            "applies_to": [],
             "change": "Reduce",
             "mana": "{2}",
             "activating": "Any",
+            "by": "You",
             "least": 1
           }
         },

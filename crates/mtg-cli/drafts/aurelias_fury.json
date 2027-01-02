@@ -16,9 +16,14 @@
                 "Tap": {
                   "what": {
                     "Each": [
-                      { "Is": { "Target": 0 } },
                       { "Type": "Creature" },
-                      { "DamagedBy": "This" }
+                      {
+                        "Test": {
+                          "left": { "Ce6DealtThisWayTo": "Candidate" },
+                          "op": "Gt",
+                          "right": 0
+                        }
+                      }
                     ]
                   }
                 }
@@ -29,10 +34,10 @@
                     "Cant": {
                       "who": {
                         "PlayersWhere": {
-                          "who": { "Target": 0 },
+                          "who": "EachPlayer",
                           "test": {
                             "Compare": {
-                              "left": { "DamageDealtByTo": { "by": "This", "to": "You" } },
+                              "left": { "Ce6DealtThisWayTo": "You" },
                               "op": "Gt",
                               "right": 0
                             }

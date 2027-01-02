@@ -59,6 +59,7 @@ impl Alike {
         let total = u32::try_from(self.tokens.len()).unwrap_or(u32::MAX);
         let shown = self.shown.shown();
         DivideOptions {
+            up_to: false,
             source,
             total,
             among: self.targets.iter().map(|at| at.named(state)).collect(),

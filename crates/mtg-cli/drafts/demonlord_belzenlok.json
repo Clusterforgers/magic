@@ -29,8 +29,8 @@
                         "exiled_as": "exiled"
                       }
                     },
-                    { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
-                    { "Bind": { "what": { "Bound": "found" }, "as": "put", "adds": true } }
+                    { "Move": { "what": { "Bound": "found" }, "to": "Hand", "as": "in_hand" } },
+                    { "Bind": { "what": { "Bound": "in_hand" }, "as": "put", "adds": true } }
                   ],
                   "most": 100,
                   "at_least_once": true
@@ -40,7 +40,9 @@
                 "DealDamage": {
                   "source": "This",
                   "to": "You",
-                  "amount": { "CountOf": { "of": { "Bound": "put" }, "filter": [] } }
+                  "amount": {
+                    "CountOf": { "of": { "Bound": "put" }, "filter": [{ "In": "Hand" }] }
+                  }
                 }
               }
             ]

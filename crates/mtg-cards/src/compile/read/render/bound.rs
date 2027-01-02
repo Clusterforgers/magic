@@ -85,7 +85,7 @@ impl Writer<'_> {
                 match rest.first() {
                     Some(Effect::Rule {
                         rule: GameRule::MustAttack(who),
-                        duration: Duration::UntilEndOfTurn,
+                        duration: Duration::UntilEndOfCombat,
                     }) if *who == tokens() => {
                         let verb = if one { "attacks" } else { "attack" };
                         Some((format!("{text} and {verb} this combat if able"), 2))

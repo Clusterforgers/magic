@@ -77,7 +77,7 @@ export const DivideAmountPrompt: PromptComponent<'DivideAmount'> = ({ options })
   const [edited, setEdited] = useState<readonly number[] | null>(null)
   const even = evenShares(total, among.length, aims ? 0 : undefined)
   const shares = edited !== null && edited.length === among.length ? edited : even
-  const verdict = aims ? judgeAims(total, shares) : judgeShares(total, shares)
+  const verdict = aims ? judgeAims(total, shares) : judgeShares(total, shares, options.up_to === true)
 
   const marks = useMemo(
     () =>

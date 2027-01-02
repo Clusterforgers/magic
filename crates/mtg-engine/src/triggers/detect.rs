@@ -2116,12 +2116,13 @@ fn matching(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>) ->
                 && scope.selects(what, reference).ok()?)
             .then(|| cause(state, vec![Target::Object(reference)]))
         }
-        // A permanent that leaves the game with its owner leaves the battlefield and enters no zone (CR 603.6c).
+        // A permanent that leaves the game with its owner leaves the battlefield and enters no zone (CR 603.6c): a pattern
+        // names that as the move out of the game.
         (
             TriggerPattern::ZoneChange {
                 what,
                 from: Some(ZoneKind::Battlefield),
-                to: None,
+                to: None | Some(ZoneKind::Outside),
             },
             Happened::Clj2LeftGame { object: gone },
         ) => {

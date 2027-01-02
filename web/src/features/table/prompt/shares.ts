@@ -14,6 +14,8 @@ export interface ShareRule {
   total: number
   min: number
   max: number
+  /** Less than the amount may be given out ("distribute up to that many"). */
+  upTo?: boolean
 }
 
 /** What is given out so far. */
@@ -33,10 +35,11 @@ export function joins(shares: Shares, rule: ShareRule): boolean {
   return shares.length < rule.max && givenOf(shares) < rule.total
 }
 
-/** Whether the shares can be sent: enough targets, and all of the amount given out. */
-export function sharesFit(shares: Shares, { total, min, max }: ShareRule): boolean {
+/** Whether the shares can be sent: enough targets, and all of the amount given out unless less will do. */
+export function sharesFit(shares: Shares, { total, min, max, upTo = false }: ShareRule): boolean {
   if (shares.length === 0) return min === 0
-  return shares.length >= min && shares.length <= max && givenOf(shares) === total
+  const given = givenOf(shares)
+  return shares.length >= min && shares.length <= max && (upTo ? given <= total : given === total)
 }
 
 /** `shares` with the share of `target` set to `wanted`, held to what is left; zero takes the target back. */
@@ -105,7 +108,7 @@ export function restWords(
 
 /** What is divided: "damage" or "+1/+1 counters", from the engine's words. */
 export function sharedNoun(divide: SharedAmount): string {
-  return /^Divide \d+ (.+?) among /u.exec(divide.text)?.[1] ?? 'points'
+  return /^Divide (?:up to )?\d+ (.+?) among /u.exec(divide.text)?.[1] ?? 'points'
 }
 
 /** The least share that destroys `target`, or undefined. */
@@ -143,14 +146,16 @@ export function sharesSentence(
   const left = rule.total - givenOf(shares)
   if (shares.length === 0) {
     const among = wording === '' ? 'the targets' : wording
-    return `${subject}: Divide ${rule.total} ${noun} among ${among}. Each press gives 1.`
+    return `${subject}: Divide ${rule.upTo === true ? 'up to ' : ''}${rule.total} ${noun} among ${among}. Each press gives 1.`
   }
   if (left > 0) {
     const missing = rule.min - shares.length
     const more =
       missing > 0
         ? `Choose ${missing} more ${missing === 1 ? 'target' : 'targets'}.`
-        : 'Press a target again to give it more.'
+        : rule.upTo === true
+          ? 'Press a target again to give it more, or Confirm.'
+          : 'Press a target again to give it more.'
     return `${subject}: ${left} of ${rule.total} ${noun} left. ${more}`
   }
   return `${subject}: All ${rule.total} ${noun} given out. Confirm, or press a target to take it back.`

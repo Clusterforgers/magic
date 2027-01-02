@@ -5,12 +5,13 @@ use std::fmt;
 use serde::de::{self, MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
+use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::mana::ManaType;
 
 use crate::cost::Cost;
 use crate::keyword::Keyword;
-use crate::refs::{Ref, Selector, ZoneKind};
+use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::spend::SpendFilter;
 use crate::trigger::Step;
 
@@ -302,7 +303,7 @@ impl CounterKind {
             "skulk" => Keyword::Skulk,
             "trample" => Keyword::Trample,
             "vigilance" => Keyword::Vigilance,
-            _ => return None,
+            name => return hexproof_from(name.strip_prefix("hexproof from ")?),
         })
     }
 
@@ -331,6 +332,32 @@ impl CounterKind {
             CounterKind::Other(name) => name,
         }
     }
+}
+
+/// The keyword of a counter named for a variant of hexproof, by the quality as cards print it: a counter of each variant
+/// is a kind of its own (rulings of Kathril, Aspect Warper).
+fn hexproof_from(quality: &str) -> Option<Keyword> {
+    let colors = |op, count| Pred::Compare {
+        stat: StatKind::Colors,
+        op,
+        to: Amount::Fixed(count),
+    };
+    let quality = match quality {
+        "white" => Pred::Color(Color::White),
+        "blue" => Pred::Color(Color::Blue),
+        "black" => Pred::Color(Color::Black),
+        "red" => Pred::Color(Color::Red),
+        "green" => Pred::Color(Color::Green),
+        "monocolored" => colors(Cmp::Eq, 1),
+        "multicolored" => colors(Cmp::Ge, 2),
+        "artifacts" => Pred::Type(CardType::Artifact),
+        "creatures" => Pred::Type(CardType::Creature),
+        "enchantments" => Pred::Type(CardType::Enchantment),
+        "instants" => Pred::Type(CardType::Instant),
+        "planeswalkers" => Pred::Type(CardType::Planeswalker),
+        _ => return None,
+    };
+    Some(Keyword::HexproofFrom(Selector(vec![quality])))
 }
 
 /// A counter's signed number written with its sign (`+2`, `-0`).
@@ -1189,6 +1216,9 @@ pub enum Amount {
     Difference(Box<Amount>, Box<Amount>),
     /// The amount, but never more than the number ("to a maximum of 10").
     R374AtMost(Box<Amount>, u32),
+    /// Any number up to the amount, chosen with the shares of a divided amount (`TargetSpec::divide` alone): "distribute up
+    /// to that many counters among".
+    DividedUpTo(Box<Amount>),
     /// The inner amount for the caster as the spell was cast ("for each creature you controlled as you cast this spell"); a
     /// copy that was not cast reads it now.
     CountedAsCast(Box<Amount>),
@@ -1537,6 +1567,9 @@ enum Tagged {
     },
     Difference(Box<Amount>, Box<Amount>),
     R374AtMost(Box<Amount>, u32),
+    /// Any number up to the amount, chosen with the shares of a divided amount (`TargetSpec::divide` alone): "distribute up
+    /// to that many counters among".
+    DividedUpTo(Box<Amount>),
     CountedAsCast(Box<Amount>),
     Ce6Doubling(Box<Amount>),
     Ce6DealtThisWayTo(Ref),
@@ -1818,6 +1851,7 @@ enum TaggedRef<'a> {
     },
     Difference(&'a Amount, &'a Amount),
     R374AtMost(&'a Amount, u32),
+    DividedUpTo(&'a Amount),
     CountedAsCast(&'a Amount),
     Ce6Doubling(&'a Amount),
     Ce6DealtThisWayTo(&'a Ref),
@@ -1989,6 +2023,7 @@ impl From<Tagged> for Amount {
             Tagged::Quotient { of, by, up } => Amount::Quotient { of, by, up },
             Tagged::Difference(left, right) => Amount::Difference(left, right),
             Tagged::R374AtMost(inner, most) => Amount::R374AtMost(inner, most),
+            Tagged::DividedUpTo(inner) => Amount::DividedUpTo(inner),
             Tagged::CountedAsCast(inner) => Amount::CountedAsCast(inner),
             Tagged::Ce6Doubling(inner) => Amount::Ce6Doubling(inner),
             Tagged::Ce6DealtThisWayTo(to) => Amount::Ce6DealtThisWayTo(to),
@@ -2261,6 +2296,7 @@ impl Serialize for Amount {
             Amount::Difference(left, right) => {
                 TaggedRef::Difference(left, right).serialize(serializer)
             }
+            Amount::DividedUpTo(inner) => TaggedRef::DividedUpTo(inner).serialize(serializer),
             Amount::R374AtMost(inner, most) => {
                 TaggedRef::R374AtMost(inner, *most).serialize(serializer)
             }

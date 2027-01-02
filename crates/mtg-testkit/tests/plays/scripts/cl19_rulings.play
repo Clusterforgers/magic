@@ -1,0 +1,293 @@
+# Goal: what the blind readings of proven cards and drafts found wrong plays by the rulings for every card that shares the cause, each with a near miss.
+
+
+=== Barrin's Spite: the creature that can't be sacrificed is not offered, so the other one is sacrificed and it returns
+players 2
+bf 0 Swamp*2; Island*2
+bf 1 Hill Giant; Grizzly Bears; Assault Suit !a1.0
+hand 0 Barrin's Spite
+lib 0 Island*3
+lib 1 Island*3
+do
+cast Barrin's Spite > Hill Giant; Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+zone hand 1 Hill Giant
+
+=== Barrin's Spite near miss: of two that can be sacrificed their controller chooses
+players 2
+bf 0 Swamp*2; Island*2
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Barrin's Spite
+lib 0 Island*3
+lib 1 Island*3
+do
+cast Barrin's Spite > Hill Giant; Grizzly Bears
+settle
+ask choose-cards 1
+cards Hill Giant
+zone gy 1 Hill Giant
+zone hand 1 Grizzly Bears
+
+=== Barrin's Spite where nothing can be sacrificed: one is chosen, the other returns all the same
+players 2
+bf 0 Swamp*2; Island*2
+bf 1 Hill Giant; Grizzly Bears; Sigarda, Host of Herons
+hand 0 Barrin's Spite
+lib 0 Island*3
+lib 1 Island*3
+do
+cast Barrin's Spite > Hill Giant; Grizzly Bears
+settle
+ask choose-cards 1
+cards Hill Giant
+zone gy 1 -
+count 1 Hill Giant 1
+zone hand 1 Grizzly Bears
+
+=== Retribution: the creature that can't be sacrificed gets the counter
+players 2
+bf 0 Mountain*4
+bf 1 Hill Giant; Grizzly Bears; Assault Suit !a1.0
+hand 0 Retribution
+lib 0 Island*3
+lib 1 Island*3
+do
+cast Retribution > Hill Giant; Grizzly Bears
+settle
+zone gy 1 Grizzly Bears
+on Hill Giant -1/-1 1
+
+=== Demonic Hordes: an opponent names a land that can be sacrificed
+players 2
+bf 0 Demonic Hordes; Forest; Island; Living Plane; Assault Suit !a0.1
+lib 0 Island*3
+lib 1 Island*3
+at 1 1 Main2
+do
+until Upkeep
+settle
+n
+tapped Demonic Hordes
+zone gy 0 Island
+count 0 Forest 1
+
+=== Phyrexian Dreadnought: a creature that can't be sacrificed pays nothing of the twelve power
+players 2
+bf 0 Swamp; Colossal Dreadmaw*2; Assault Suit !a0.1
+hand 0 Phyrexian Dreadnought
+lib 0 Island*3
+lib 1 Island*3
+do
+cast Phyrexian Dreadnought
+settle
+ask choose-cards 0
+refuse cards Colossal Dreadmaw~1; Colossal Dreadmaw~2
+cards -
+zone gy 0 Phyrexian Dreadnought
+count 0 Colossal Dreadmaw 2
+
+=== Majestic Myriarch: a creature with hexproof from white hands on hexproof from white and no more
+players 2
+bf 0 Majestic Myriarch; Knight of Malice
+bf 1 Mountain; Plains
+hand 1 Lightning Bolt; Swords to Plowshares
+lib 0 Island*3
+lib 1 Island*3
+do
+until Begin
+settle
+is Majestic Myriarch FirstStrike
+isnt Majestic Myriarch Hexproof
+pass
+refuse cast Swords to Plowshares > Majestic Myriarch
+cast Lightning Bolt > Majestic Myriarch
+settle
+damaged Majestic Myriarch 3
+
+=== Bleeding Effect: a card with hexproof from black in the graveyard hands on hexproof from black and no more
+players 2
+bf 0 Bleeding Effect; Hill Giant
+gy 0 Knight of Grace; Serra Angel
+bf 1 Mountain; Swamp*2
+hand 1 Lightning Bolt; Murder
+lib 0 Island*3
+lib 1 Island*3
+do
+until Begin
+settle
+is Hill Giant Flying
+isnt Hill Giant Hexproof
+pass
+refuse cast Murder > Hill Giant
+cast Lightning Bolt > Hill Giant
+settle
+zone gy 1 Lightning Bolt
+
+=== Kathril, Aspect Warper: a +1/+1 counter for each counter that was put
+players 2
+bf 0 Swamp*2; Forest*2; Plains
+gy 0 White Knight; Serra Angel
+hand 0 Kathril, Aspect Warper
+lib 0 Island*3
+lib 1 Island*3
+do
+cast Kathril, Aspect Warper
+settle
+on Kathril, Aspect Warper flying 1
+on Kathril, Aspect Warper hexproof 0
+on Kathril, Aspect Warper +1/+1 3
+
+=== Kathril, Aspect Warper near miss: where no counter can be put she gets none for it
+players 2
+bf 0 Swamp*2; Forest*2; Plains; Solemnity
+gy 0 Serra Angel
+hand 0 Kathril, Aspect Warper
+lib 0 Island*3
+lib 1 Island*3
+do
+cast Kathril, Aspect Warper
+settle
+pt Kathril, Aspect Warper 3/3
+
+=== Warren Weirding: a Goblin only by Xenograft is a Goblin sacrificed
+players 2
+bf 0 Swamp*2; Island*5; Grizzly Bears
+hand 0 Warren Weirding; Xenograft
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Xenograft
+settle
+opt Goblin
+settle
+cast Warren Weirding > p0
+settle
+count 0 Goblin Rogue 2
+
+=== Warren Weirding near miss: a creature that is no Goblin gives no tokens
+players 2
+bf 0 Swamp*2
+bf 1 Grizzly Bears
+hand 0 Warren Weirding
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Warren Weirding > p1
+settle
+count 1 Goblin Rogue 0
+zone gy 1 Grizzly Bears
+
+=== Deadly Brew: a creature I control and another owns is a permanent I sacrificed
+players 2
+bf 0 Swamp; Forest*3; Control Magic !a1.0
+bf 1 Hill Giant
+gy 0 Serra Angel
+hand 0 Deadly Brew
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Deadly Brew
+settle
+cards Serra Angel
+settle
+zone hand 0 Serra Angel
+zone gy 1 Hill Giant
+
+=== Deadly Brew near miss: who sacrificed nothing returns nothing
+players 2
+bf 0 Swamp; Forest*3
+bf 1 Hill Giant
+gy 0 Serra Angel
+hand 0 Deadly Brew
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Deadly Brew
+settle
+zone gy 0 Serra Angel; Deadly Brew
+zone gy 1 Hill Giant
+
+=== Dour Port-Mage: a creature that leaves the game with its owner left without dying
+players 3
+bf 0 Dour Port-Mage; Control Magic !a1.0
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+do
+concede 1
+settle
+size hand 0 1
+
+=== Dour Port-Mage near miss: a creature that dies draws no card
+players 2
+bf 0 Dour Port-Mage; Grizzly Bears; Mountain
+hand 0 Lightning Bolt
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+size hand 0 0
+
+=== Thundermaw Hellkite: the creatures with flying it hits are the ones it taps
+players 2
+bf 0 Mountain*5
+bf 1 Serra Angel; Hill Giant; Wind Drake
+hand 0 Thundermaw Hellkite
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Thundermaw Hellkite
+settle
+damaged Serra Angel 1
+damaged Hill Giant 0
+damaged Wind Drake 1
+tapped Serra Angel
+tapped Wind Drake
+untapped Hill Giant
+
+=== Halana, Kessig Ranger: the creature killed while her damage waits deals its last power
+players 2
+bf 0 Halana, Kessig Ranger; Forest*4
+bf 1 Serra Angel; Mountain
+hand 0 Grizzly Bears
+hand 1 Lightning Bolt
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Grizzly Bears
+resolve
+resolve
+y
+target Serra Angel
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+damaged Serra Angel 2
+
+=== Truce: who draws none gains four life, who draws two gains none
+players 2
+bf 0 Plains*3
+hand 0 Truce
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Truce
+resolve
+num 0
+num 2
+settle
+life 0 24
+life 1 20
+
+=== Kopala, Warden of Waves: what I activate at my own Merfolk is not taxed
+players 2
+bf 0 Kopala, Warden of Waves; Mountain*3; Spikeshot Goblin
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+do
+act Spikeshot Goblin > Kopala, Warden of Waves
+taps 0 1

@@ -43,7 +43,7 @@
           "Triggered": {
             "when": {
               "SpellCast": {
-                "what": [{ "Not": { "WasCast": { "from": "Hand" } } }],
+                "what": [{ "Not": { "WasCast": { "by": "EachPlayer", "from": "Hand" } } }],
                 "by": "OtherPlayers"
               }
             },

@@ -638,6 +638,12 @@ fn cost_rules(keyword: &Keyword) -> &'static dyn KeywordRules {
     }
 }
 
+/// Whether an effect that takes `lost` from an object, or keeps it from having it, covers the keyword `held`: losing
+/// hexproof is losing every "hexproof from [quality]" too (CR 702.11f).
+pub(crate) fn goes_with(lost: &Keyword, held: &Keyword) -> bool {
+    lost == held || *lost == Keyword::Hexproof && matches!(held, Keyword::HexproofFrom(_))
+}
+
 /// The keywords object `id` has now, in the order they are listed: the one reader of an object's keywords.
 ///
 /// The keyword abilities of the object come first, as `ability_reader` lists them. Layer 6 joins here

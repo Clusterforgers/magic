@@ -1344,6 +1344,7 @@ fn cost_modifier(r: &mut Reader<'_>) -> Option<Ability> {
         per,
         condition,
         activating: None,
+        by: None,
         least: 0,
         life: 0,
     })
@@ -1402,6 +1403,7 @@ fn cost_change_texts(ability: &Ability) -> Vec<String> {
         per,
         condition,
         activating,
+        by: None,
         least: 0,
         life: 0,
     } = ability

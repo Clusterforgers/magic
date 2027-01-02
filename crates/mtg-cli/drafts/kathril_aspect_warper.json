@@ -172,7 +172,13 @@
                           { "Type": "Creature" },
                           { "In": "Graveyard" },
                           { "OwnedBy": "You" },
-                          { "HasKeyword": "Indestructible" }
+                          {
+                            "HasKeyword": {
+                              "HexproofFrom": [
+                                { "Compare": { "stat": "Colors", "op": "Eq", "to": 1 } }
+                              ]
+                            }
+                          }
                         ]
                       },
                       "op": "Gt",
@@ -189,6 +195,236 @@
                     {
                       "PutCounters": {
                         "on": { "Bound": "c6" },
+                        "counter": { "Other": "hexproof from monocolored" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          {
+                            "HasKeyword": {
+                              "HexproofFrom": [
+                                { "Compare": { "stat": "Colors", "op": "Ge", "to": 2 } }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c7"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c7" },
+                        "counter": { "Other": "hexproof from multicolored" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          { "HasKeyword": { "HexproofFrom": [{ "Type": "Artifact" }] } }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c8"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c8" },
+                        "counter": { "Other": "hexproof from artifacts" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          { "HasKeyword": { "HexproofFrom": [{ "Type": "Creature" }] } }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c9"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c9" },
+                        "counter": { "Other": "hexproof from creatures" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          { "HasKeyword": { "HexproofFrom": [{ "Type": "Enchantment" }] } }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c10"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c10" },
+                        "counter": { "Other": "hexproof from enchantments" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          { "HasKeyword": { "HexproofFrom": [{ "Type": "Instant" }] } }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c11"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c11" },
+                        "counter": { "Other": "hexproof from instants" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          { "HasKeyword": { "HexproofFrom": [{ "Type": "Planeswalker" }] } }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c12"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c12" },
+                        "counter": { "Other": "hexproof from planeswalkers" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          { "HasKeyword": "Indestructible" }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c13"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c13" },
                         "counter": { "Other": "indestructible" }
                       }
                     }
@@ -215,11 +451,14 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c7"
+                        "as": "c14"
                       }
                     },
                     {
-                      "PutCounters": { "on": { "Bound": "c7" }, "counter": { "Other": "lifelink" } }
+                      "PutCounters": {
+                        "on": { "Bound": "c14" },
+                        "counter": { "Other": "lifelink" }
+                      }
                     }
                   ]
                 }
@@ -244,10 +483,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c8"
+                        "as": "c15"
                       }
                     },
-                    { "PutCounters": { "on": { "Bound": "c8" }, "counter": { "Other": "menace" } } }
+                    {
+                      "PutCounters": { "on": { "Bound": "c15" }, "counter": { "Other": "menace" } }
+                    }
                   ]
                 }
               },
@@ -271,10 +512,10 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c9"
+                        "as": "c16"
                       }
                     },
-                    { "PutCounters": { "on": { "Bound": "c9" }, "counter": { "Other": "reach" } } }
+                    { "PutCounters": { "on": { "Bound": "c16" }, "counter": { "Other": "reach" } } }
                   ]
                 }
               },
@@ -298,11 +539,11 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c10"
+                        "as": "c17"
                       }
                     },
                     {
-                      "PutCounters": { "on": { "Bound": "c10" }, "counter": { "Other": "trample" } }
+                      "PutCounters": { "on": { "Bound": "c17" }, "counter": { "Other": "trample" } }
                     }
                   ]
                 }
@@ -327,12 +568,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c11"
+                        "as": "c18"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c11" },
+                        "on": { "Bound": "c18" },
                         "counter": { "Other": "vigilance" }
                       }
                     }
@@ -345,226 +586,24 @@
                   "counter": "+1/+1",
                   "count": {
                     "Sum": [
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "Flying" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "FirstStrike" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "DoubleStrike" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "Deathtouch" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "Hexproof" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "Indestructible" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "Lifelink" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "Menace" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "Reach" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "Trample" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      },
-                      {
-                        "When": {
-                          "condition": {
-                            "Compare": {
-                              "left": {
-                                "Count": [
-                                  { "Type": "Creature" },
-                                  { "In": "Graveyard" },
-                                  { "OwnedBy": "You" },
-                                  { "HasKeyword": "Vigilance" }
-                                ]
-                              },
-                              "op": "Gt",
-                              "right": 0
-                            }
-                          },
-                          "then": 1,
-                          "otherwise": 0
-                        }
-                      }
+                      { "R119PutThisWay": { "Other": "flying" } },
+                      { "R119PutThisWay": { "Other": "first strike" } },
+                      { "R119PutThisWay": { "Other": "double strike" } },
+                      { "R119PutThisWay": { "Other": "deathtouch" } },
+                      { "R119PutThisWay": { "Other": "hexproof" } },
+                      { "R119PutThisWay": { "Other": "hexproof from monocolored" } },
+                      { "R119PutThisWay": { "Other": "hexproof from multicolored" } },
+                      { "R119PutThisWay": { "Other": "hexproof from artifacts" } },
+                      { "R119PutThisWay": { "Other": "hexproof from creatures" } },
+                      { "R119PutThisWay": { "Other": "hexproof from enchantments" } },
+                      { "R119PutThisWay": { "Other": "hexproof from instants" } },
+                      { "R119PutThisWay": { "Other": "hexproof from planeswalkers" } },
+                      { "R119PutThisWay": { "Other": "indestructible" } },
+                      { "R119PutThisWay": { "Other": "lifelink" } },
+                      { "R119PutThisWay": { "Other": "menace" } },
+                      { "R119PutThisWay": { "Other": "reach" } },
+                      { "R119PutThisWay": { "Other": "trample" } },
+                      { "R119PutThisWay": { "Other": "vigilance" } }
                     ]
                   }
                 }

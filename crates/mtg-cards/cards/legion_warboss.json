@@ -37,7 +37,7 @@
               {
                 "Rule": {
                   "rule": { "MustAttack": { "Bound": "tokens" } },
-                  "duration": "UntilEndOfTurn"
+                  "duration": "UntilEndOfCombat"
                 }
               }
             ]

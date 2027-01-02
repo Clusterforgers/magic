@@ -22,6 +22,8 @@ pub fn sole_answer(state: &GameState, decision: &Decision) -> Option<Answer> {
                 && need > 0
                 && options.min == options.max
                 && options.legal.len() == need
+                // New targets for a copy or a spell: which of them gets which share is a choice.
+                && (need == 1 || options.triggered)
                 && options.legal.iter().all(|target| in_sight(state, *target));
             // Two or more targets that share an amount leave the shares to the player, unless it is one for each.
             match &options.divide {

@@ -80,6 +80,14 @@ pub(super) fn origin(cx: &Cx<'_>) -> Result<Origin, ResolveError> {
         bindings.retain(|(name, _)| name != crate::resolve::CARRIED_TRIGGERING);
         bindings.push((crate::resolve::CARRIED_TRIGGERING.to_owned(), triggering));
     }
+    // "That player" of the event that began it all, for an event of its own that is about no player.
+    if cx.scope.cause.is_some() {
+        let players = cx.scope.refs(&Ref::TriggeringPlayer)?;
+        bindings.retain(|(name, _)| name != crate::resolve::CARRIED_PLAYER);
+        if !players.is_empty() {
+            bindings.push((crate::resolve::CARRIED_PLAYER.to_owned(), players));
+        }
+    }
     // The card the ability found again after its own event stays found (CR 400.7e): "when this creature dies, return it
     // to the battlefield at the beginning of the next end step". So does one the cost of an activated ability took.
     bindings.retain(|(name, _)| name != CLS2_FOUND);

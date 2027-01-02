@@ -356,6 +356,7 @@ fn mana_life(life: u32) -> crate::ability::Ability {
         per: Amount::Fixed(1),
         condition: None,
         activating: Some(crate::ability::ActivationKind::Mana),
+        by: None,
         targeting: None,
         least: 0,
         life,

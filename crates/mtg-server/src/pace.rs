@@ -1171,6 +1171,7 @@ mod tests {
 
     fn division(total: u32, count: u64, can_cancel: bool) -> DecisionKind {
         DecisionKind::DivideAmount(DivideOptions {
+            up_to: false,
             source: ObjectId(1),
             total,
             among: (0..count).map(|n| Target::Player(PlayerId(n))).collect(),

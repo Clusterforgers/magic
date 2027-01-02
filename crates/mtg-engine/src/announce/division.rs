@@ -2,7 +2,7 @@
 //!
 //! A specification with a `divide` amount asks for the shares with its targets (`TargetOptions::divide`): an answer that
 //! holds both settles the division, and one that names the targets alone has the shares asked once they are chosen. One target gets the whole amount without a
-//! question, none gets nothing, and an amount smaller than the number of targets (each needs at least one) rewinds.
+//! question, unless less than all of it may be given (`Amount::DividedUpTo`), none gets nothing, and an amount smaller than the number of targets (each needs at least one) rewinds.
 
 use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
@@ -31,9 +31,11 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         let among = work.choices.targets.get(at).cloned().unwrap_or_default();
         match among.as_slice() {
             [] => {}
-            [only] => work.choices.division.push((*only, total)),
+            [only] if !up_to(&specs[at]) || total < 2 => {
+                work.choices.division.push((*only, total));
+            }
             many => {
-                if let Some(shares) = chosen_with(work.done, at, many, total) {
+                if let Some(shares) = chosen_with(work.done, at, many, (total, up_to(&specs[at]))) {
                     work.choices.division.extend(shares);
                     work.done.divided += 1;
                     continue;
@@ -45,7 +47,8 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
                     source: ctx.source,
                     total,
                     among: among.clone(),
-                    text: wording(ctx, total),
+                    text: wording(ctx, total, up_to(&specs[at])),
+                    up_to: up_to(&specs[at]),
                     can_cancel: ctx.can_cancel(),
                     aimed: None,
                 })));
@@ -54,6 +57,11 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         work.done.divided += 1;
     }
     None
+}
+
+/// Whether the targets of `spec` may share less than the whole amount: "distribute up to that many counters".
+fn up_to(spec: &TargetSpec) -> bool {
+    matches!(spec.divide, Some(Amount::DividedUpTo(_)))
 }
 
 /// The targets of `shares`, in their order.
@@ -67,13 +75,13 @@ fn chosen_with(
     done: &super::Done,
     at: usize,
     among: &[Target],
-    total: u32,
+    (total, up_to): (u32, bool),
 ) -> Option<Vec<(Target, u32)>> {
     let (_, shares) = done.shares.iter().find(|(of, _)| *of == at)?;
     let sum = shares
         .iter()
         .fold(0u32, |sum, (_, share)| sum.saturating_add(*share));
-    (shared(shares) == among && sum == total).then(|| shares.clone())
+    (shared(shares) == among && (sum == total || (up_to && sum < total))).then(|| shares.clone())
 }
 
 /// What the targets of `spec` share, for the question that asks for them; `None` for a specification that divides
@@ -97,7 +105,8 @@ pub(super) fn offered(
     };
     Some(Box::new(SharedAmount {
         total,
-        text: wording(ctx, total),
+        text: wording(ctx, total, up_to(spec)),
+        up_to: up_to(spec),
         lethal,
     }))
 }
@@ -132,12 +141,13 @@ fn total_of(ctx: &Ctx<'_>, choices: &Choices, divide: &Amount) -> Option<u32> {
 }
 
 /// What is divided, in the words of a card.
-fn wording(ctx: &Ctx<'_>, total: u32) -> String {
+fn wording(ctx: &Ctx<'_>, total: u32, up_to: bool) -> String {
+    let some = if up_to { "up to " } else { "" };
     let damage = damages(ctx, |effect| {
         matches!(effect, Effect::DealDamage { .. } | Effect::Shield { .. })
     });
     if damage {
-        return format!("Divide {total} damage among the targets.");
+        return format!("Divide {some}{total} damage among the targets.");
     }
     let kind = ctx.ability.and_then(|ability| {
         ability.effects().iter().find_map(|effect| match effect {
@@ -152,5 +162,5 @@ fn wording(ctx: &Ctx<'_>, total: u32) -> String {
             crate::wording::some_counters(kind, count)
         },
     );
-    format!("Divide {counters} among the targets.")
+    format!("Divide {some}{counters} among the targets.")
 }

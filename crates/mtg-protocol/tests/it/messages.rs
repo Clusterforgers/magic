@@ -512,6 +512,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             paid: Box::default(),
             mode: None,
             divide: Some(Box::new(SharedAmount {
+                up_to: false,
                 total: 3,
                 text: "Divide 3 damage among the targets.".into(),
                 lethal: vec![None, Some(2)],
@@ -570,6 +571,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             secret: false,
         }),
         DecisionKind::DivideAmount(DivideOptions {
+            up_to: false,
             source: b,
             total: 4,
             among: vec![Target::Player(PlayerId(1)), Target::Player(PlayerId(0))],
@@ -578,6 +580,7 @@ fn pipeline_decision_kinds() -> Vec<DecisionKind> {
             aimed: None,
         }),
         DecisionKind::DivideAmount(DivideOptions {
+            up_to: false,
             source: b,
             total: 200,
             among: vec![Target::Player(PlayerId(1)), Target::Player(PlayerId(0))],

@@ -326,6 +326,40 @@ pub fn busy_table(
     card: &Arc<CardDefinition>,
     cast: bool,
 ) -> Result<mtg_engine::Engine, mtg_testkit::ScenarioError> {
+    busy_scenario(card, cast).build()
+}
+
+/// [`busy_table`] where both players also control a permanent of each type that can't be sacrificed.
+pub fn bound_table(
+    card: &Arc<CardDefinition>,
+    cast: bool,
+) -> Result<mtg_engine::Engine, mtg_testkit::ScenarioError> {
+    let rule = r#"{"Rule":{"rule":{"Cant":{"who":"This","action":"Sacrifice"}}}}"#;
+    let bound = || {
+        [
+            body("Plain Bound Ogre", "{2}{B}", &["Human", "Ogre"], 3),
+            plain("Plain Bound Anvil", "{2}", &[CardType::Artifact], &[]),
+            plain("Plain Bound Oath", "{1}{W}", &[CardType::Enchantment], &[]),
+            plain(
+                "Plain Bound Isle",
+                "",
+                &[CardType::Land],
+                &["Island", "Swamp", "Forest"],
+            ),
+        ]
+        .map(|card| {
+            ready(Arc::new(
+                card.with_rules(serde_json::from_str::<Ability>(rule).unwrap()),
+            ))
+        })
+    };
+    busy_scenario(card, cast)
+        .battlefield(0, bound())
+        .battlefield(1, bound())
+        .build()
+}
+
+fn busy_scenario(card: &Arc<CardDefinition>, cast: bool) -> Scenario {
     let filler = || (0..5).flat_map(|_| cards_of_each_kind());
     let lands = |each: usize| {
         [plains, island, swamp, mountain, forest]
@@ -362,7 +396,6 @@ pub fn busy_table(
         .battlefield(1, artifacts_of(4))
         .battlefield(1, lands(2))
         .at(6, 0, Step::Main1)
-        .build()
 }
 
 /// The board a permission is tried on: creatures, artifacts and graveyards on both sides, the open purse, and in play what

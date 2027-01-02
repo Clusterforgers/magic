@@ -24,6 +24,7 @@ pub(super) fn texts(first: &Ability, second: &Ability) -> Vec<String> {
             condition: None,
             targeting: None,
             activating: None,
+            by: None,
             least: 0,
             life: 0,
         },
