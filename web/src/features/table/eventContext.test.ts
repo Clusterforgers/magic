@@ -1,4 +1,4 @@
-// Goal: the log names what a play aimed at and what did it: a cast and an activation list their targets ("A and B", "A, B and C"), a counter names the spell that counters, an exile, a destroy and a bounce name the resolving spell, and every line stays as it was when the event has nothing more to say.
+// Goal: the log names what a play aimed at and what did it: a cast and an activation list their targets ("A and B", "A, B and C"), a counter names the spell that counters, an exile, a destroy and a bounce name the resolving spell, a refusal to put an explored card into the graveyard names the card that stays on top, and every line stays as it was when the event has nothing more to say.
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
 import type { Event, EventView, Target } from '@/protocol/generated'
@@ -228,5 +228,61 @@ describe('the folded log', () => {
     expect(foldLog(log, names, { seats: [0, 1] }).map((line) => line.text)).toContain(
       'Hill Giant is destroyed by Doom Blade',
     )
+  })
+})
+
+describe('an exploration', () => {
+  const resolves: Event = { ResolutionBegan: { object: 7 } }
+  const done = { StepDone: { position: [], bound: [], snapshots: [] } } as unknown as Event
+  const chose = (...cards: number[]): Event => ({ ChoiceMade: { player: 1, choice: { Cards: cards } } })
+  const explores = (creature: number, card: number, land = false): Event[] => [
+    { Explored: { object: creature, player: 1, land } },
+    { Revealed: { player: 1, cards: [card] } },
+  ]
+  const buried = (card: number): Event =>
+    ({
+      ZoneChanged: {
+        object: card,
+        from: { Library: 1 },
+        to: { Graveyard: 1 },
+        cause: 'Effect',
+      },
+    }) as unknown as Event
+  const stays = (card: string): string => `Bo leaves ${card} on top of the library`
+  const chosen = (events: Event[]): string[] =>
+    lines(events).filter((_, at) => 'ChoiceMade' in Object(events[at]))
+
+  // Every answer of a step comes before the explorations it was about.
+  it.each<[string, Event[], string[]]>([
+    ['one card that stays', [chose(), ...explores(1, 8), done], [stays('Doom Blade')]],
+    [
+      'one that stays and one that goes, in either order',
+      [chose(4), chose(), ...explores(1, 4), buried(4), ...explores(2, 8), done],
+      ['Bo chooses Lightning Bolt for Gravedigger', stays('Doom Blade')],
+    ],
+    [
+      'the same card twice, left by the first and by the second',
+      [chose(), chose(), ...explores(1, 8), ...explores(2, 8), done],
+      [stays('Doom Blade'), stays('Doom Blade')],
+    ],
+    [
+      'the creature that explores first, chosen before',
+      [chose(1), chose(), chose(), ...explores(1, 8), ...explores(2, 8), done],
+      ['Bo chooses Grizzly Bears for Gravedigger', stays('Doom Blade'), stays('Doom Blade')],
+    ],
+    [
+      'a land, which asks nothing, before a card that stays',
+      [chose(), ...explores(1, 3, true), ...explores(2, 8), done],
+      [stays('Doom Blade')],
+    ],
+    // The second creature is still asked about, or the choice was of another kind.
+    ['a choice whose exploration is not there', [chose(), done], ['Bo chooses nothing for Gravedigger']],
+    [
+      'an exploration of a later step',
+      [chose(), done, ...explores(1, 8)],
+      ['Bo chooses nothing for Gravedigger'],
+    ],
+  ])('names the card left on top: %s', (_, events, expected) => {
+    expect(chosen([resolves, ...events])).toEqual(expected)
   })
 })

@@ -66,7 +66,7 @@ export class Findings {
 }
 
 /** A person who presses at once, now and then twice. */
-class Hurried extends Person {
+export class Hurried extends Person {
   constructor(page, table, touch, next, calm) {
     super(page, table, touch)
     this.next = next
@@ -92,7 +92,7 @@ class Hurried extends Person {
 }
 
 /** The table as the page's seat sees it, folded from its own messages. */
-class Fold {
+export class Fold {
   constructor(names) {
     this.names = names
     this.objects = new Map()

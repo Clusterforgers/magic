@@ -1084,6 +1084,8 @@ function describePipeline(event: PipelineEvent, n: EventNames, context?: EventCo
     const coin = context?.coin
     if (coin !== undefined && 'Option' in choice)
       return quiet(`${n.seat(player)} ${coinChoiceWords(coin, choice.Option)}`)
+    if (context?.stays !== undefined)
+      return quiet(`${n.seat(player)} leaves ${n.card(context.stays)} on top of the library`)
     return quiet(`${n.seat(player)} ${describeChoice(choice, n)}${askedWords(choice, context?.resolving, n)}`)
   }
   if ('OptionTaken' in event) {

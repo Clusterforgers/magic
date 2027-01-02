@@ -1,7 +1,14 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
-import type { Answer, AnnouncedStep, BarredTarget, ObjectId, Target } from '@/protocol/generated'
+import type {
+  Answer,
+  AnnouncedStep,
+  BarredTarget,
+  ObjectId,
+  Target,
+  TargetOptions,
+} from '@/protocol/generated'
 import { usePublishDefenders } from '../../combat/defender'
 import { useSeatNamer } from '../../names'
 import { barredTargetWords, withBarredNotes } from '../barredTargets'
@@ -28,6 +35,7 @@ import {
   partsSentence,
   partTip,
   pressedTarget,
+  targetParts,
 } from '../targetParts'
 import type { Chosen, TargetPart } from '../targetParts'
 import { TargetSeat } from '../TargetSeat'
@@ -350,4 +358,11 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
       </PromptLayout>
     </PromptContext.Provider>
   )
+}
+
+/** The targets of every kind a spell or ability asks for, as one question (`targetParts`). */
+export function SeveralKinds({ options }: { options: TargetOptions }) {
+  const { asking } = usePrompt()
+  const parts = useMemo(() => targetParts(options, asking), [options, asking])
+  return parts === null ? null : <TargetParts parts={parts} />
 }

@@ -12,6 +12,8 @@ export interface EventContext {
   paid?: readonly string[]
   /** For an answer by option index: what it answered when a coin flip follows it (the call, then which coin to keep). */
   coin?: CoinAnswer
+  /** For a choice of no card after an exploration: the revealed card, which stays on top of the library (CR 701.44a). */
+  stays?: ObjectId
 }
 
 /** The question of a flip an option answered: the call of the coin or which of two coins to keep (Krark's Thumb). */
@@ -90,6 +92,41 @@ function coinAnswer(events: readonly EventView[], index: number, player: number)
   return at === 0 ? 'call' : at === 1 ? 'keep' : undefined
 }
 
+const named = <N extends string>(event: Event | null, name: N): Extract<Event, Record<N, unknown>> | null =>
+  event !== null && typeof event !== 'string' && name in event
+    ? (event as Extract<Event, Record<N, unknown>>)
+    : null
+
+/**
+ * The card the choice of no card at `index` left on top of a library as a creature explored. Every answer of a step is
+ * in before the explorations it was about, so the nth refusal of the run of answers belongs to the nth revealed card
+ * that did not go to the graveyard; where the two do not pair up, nothing is said.
+ */
+function stayingCard(events: readonly EventView[], index: number): ObjectId | undefined {
+  const at = (place: number): Event | null => {
+    const view = events[place]
+    return view === undefined ? null : publicEvent(view)
+  }
+  let first = index
+  while (named(at(first - 1), 'ChoiceMade') !== null) first -= 1
+  const refusals: number[] = []
+  let place = first
+  for (let made = named(at(place), 'ChoiceMade'); made !== null; made = named(at(++place), 'ChoiceMade')) {
+    const { choice } = made.ChoiceMade
+    if ('Cards' in choice && choice.Cards.length === 0) refusals.push(place)
+  }
+  const stayed: ObjectId[] = []
+  for (; place < events.length && named(at(place), 'StepDone') === null; place += 1) {
+    const event = at(place)
+    const land = named(event, 'Explored')?.Explored.land
+    const shown = land === false ? named(at(place + 1), 'Revealed')?.Revealed.cards[0] : undefined
+    if (shown !== undefined) stayed.push(shown)
+    const gone = named(event, 'ZoneChanged')?.ZoneChanged.object
+    if (gone !== undefined && gone === stayed.at(-1)) stayed.pop()
+  }
+  return stayed.length === refusals.length ? stayed[refusals.indexOf(index)] : undefined
+}
+
 /**
  * The context of every event of `events`, index for index. Pure: it reads only the events, so the same events give the
  * same lines whichever seat reads them.
@@ -123,6 +160,15 @@ export function eventContexts(events: readonly EventView[]): (EventContext | und
     if ('ChoiceMade' in event && 'Option' in event.ChoiceMade.choice) {
       const coin = coinAnswer(events, index, event.ChoiceMade.player)
       if (coin !== undefined) return by === undefined ? { coin } : { resolving: by, coin }
+    }
+    if (
+      by !== undefined &&
+      'ChoiceMade' in event &&
+      'Cards' in event.ChoiceMade.choice &&
+      event.ChoiceMade.choice.Cards.length === 0
+    ) {
+      const stays = stayingCard(events, index)
+      if (stays !== undefined) return { resolving: by, stays }
     }
     return by === undefined ? undefined : { resolving: by }
   })
