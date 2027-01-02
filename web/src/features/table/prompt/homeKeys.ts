@@ -118,7 +118,7 @@ export function nextInRing<T>(ring: readonly T[], current: T, back: boolean): T 
 }
 
 /** Whether the table waits for a press on it (`isBoardChoice`). */
-const boardChoice = (): boolean => document.querySelector('[data-board-choice]') !== null
+export const boardChoice = (): boolean => document.querySelector('[data-board-choice]') !== null
 
 /**
  * Whether a Space at `target` answers: it stands on a card the question already chose. Enter still lets the card go.

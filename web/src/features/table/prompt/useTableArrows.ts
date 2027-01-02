@@ -5,7 +5,8 @@
 import { useEffect } from 'react'
 import { useGame } from '@/features/game/gameContext'
 import type { PlayState } from '@/play/store'
-import { litObjects } from './homeKeys'
+import { boardChoice, litObjects } from './homeKeys'
+import { litStep } from './litArrows'
 import { isFocusFree } from './usePrimaryKey'
 
 const ARROWS: ReadonlySet<string> = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
@@ -71,9 +72,22 @@ export function useLetGo(): void {
   }, [session])
 }
 
-/** Lands on a card of the table at a plain arrow key that nothing else has the keyboard for. */
+/**
+ * Lands on a card of the table at a plain arrow key that nothing else has the keyboard for, and during a board choice goes
+ * from one lit card to the next one that way (`litArrows.ts`).
+ */
 export function useTableArrows(): void {
   useEffect(() => {
+    // Before the row the card stands in, whose arrows stop at every card.
+    const onLit = (event: KeyboardEvent): void => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (!(event.target instanceof HTMLElement) || !boardChoice()) return
+      const to = litStep(litObjects(), event.target, event.key)
+      if (to === null) return
+      event.preventDefault()
+      event.stopPropagation()
+      to.focus()
+    }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       if (!ARROWS.has(event.key) || !isFocusFree(event.target)) return
@@ -85,7 +99,11 @@ export function useTableArrows(): void {
         return
       }
     }
+    document.addEventListener('keydown', onLit, true)
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onLit, true)
+      document.removeEventListener('keydown', onKeyDown)
+    }
   }, [])
 }

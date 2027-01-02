@@ -69,6 +69,22 @@ export function focused(found, answers) {
   const id = found.dataset.objectId
   if (at === found || (id !== undefined && at?.dataset?.objectId === id))
     return { ...kind, on: true, arrow: null }
+  const lit = (one) =>
+    one?.matches?.('[data-area] button:is([data-highlight="legal"], [data-highlight="selected"])') === true
+  if (document.querySelector('[data-board-choice]') !== null && lit(at) && lit(found)) {
+    // During a board choice the arrows go from one lit card to the next (`prompt/litArrows.ts`).
+    const [from, to] = [at.getBoundingClientRect(), found.getBoundingClientRect()]
+    const down = to.top + to.height / 2 - from.top - from.height / 2
+    const way =
+      Math.abs(down) > from.height / 2
+        ? down > 0
+          ? 'ArrowDown'
+          : 'ArrowUp'
+        : to.left > from.left
+          ? 'ArrowRight'
+          : 'ArrowLeft'
+    kind.way = way
+  }
   if (at === null || at === document.body || at.tabIndex < 0 || found.tabIndex >= 0)
     return { ...kind, on: false, arrow: null }
   let group = at.parentElement
