@@ -666,12 +666,11 @@ fn source_kind(ctx: &Ctx, from: &SpendFilter) -> String {
 
 /// What a companion asks of the starting deck (CR 702.139a).
 fn deck_words(ctx: &Ctx, condition: &DeckCondition) -> String {
-    let each = |of: &Selector| match of.0.is_empty() {
-        true => "each card in your starting deck".to_owned(),
-        false => format!(
+    let each = |of: &Selector| {
+        format!(
             "each {} in your starting deck",
             phrase::named_kind(ctx, of, "card", false)
-        ),
+        )
     };
     match condition {
         DeckCondition::Each { of, has } => {
@@ -839,9 +838,12 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> Option<String> {
         } => {
             let one = phrase::the_one(ctx, attackers);
             let alone = one.is_some();
-            let creatures = one.unwrap_or_else(|| match attackers.0.is_empty() {
-                true => "creatures".to_owned(),
-                false => phrase::selectors(ctx, attackers),
+            let creatures = one.unwrap_or_else(|| {
+                if attackers.0.is_empty() {
+                    "creatures".to_owned()
+                } else {
+                    phrase::selectors(ctx, attackers)
+                }
             });
             let (whom, they) = match who {
                 Ref::EachPlayer => ("players".to_owned(), "they control"),
@@ -1084,6 +1086,7 @@ pub(super) fn modification(ctx: &Ctx, change: &Modification) -> Option<String> {
 }
 
 /// A quality of an object, as the words after its noun.
+#[allow(clippy::too_many_lines)] // one arm for each quality
 pub(super) fn quality(ctx: &Ctx, pred: &Pred) -> Option<String> {
     let of = |amount: &Amount| phrase::amount(ctx, amount);
     Some(match pred {

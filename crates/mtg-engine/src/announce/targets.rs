@@ -529,14 +529,12 @@ fn describe(
     options.triggered = ctx.triggered.is_some();
     options.mode = mode_place(ctx, choices, count, index);
     let moved = super::parts::r6012h_moved(ctx, choices);
-    options.paid = Box::new(
-        options
-            .legal
-            .iter()
-            .filter_map(|target| target.object().map(|object| object.id))
-            .filter(|id| moved.contains(id))
-            .collect(),
-    );
+    *options.paid = options
+        .legal
+        .iter()
+        .filter_map(|target| target.object().map(|object| object.id))
+        .filter(|id| moved.contains(id))
+        .collect();
 }
 
 /// The questions for the targets after the one asked now (CR 601.2c), as far as none of them hangs on what is chosen

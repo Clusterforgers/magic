@@ -626,7 +626,7 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
         (Then::Cards(options), DecisionKind::YesNo(_)) => vec![
             vec![yes(false), cards(&options.from[..1])],
             vec![yes(true), cards(&[])],
-            vec![yes(true), cards(&options.from[..options.max as usize + 1])],
+            vec![yes(true), cards(&options.from[..=options.max as usize])],
             vec![yes(true), cards(&[mtg_core::ids::ObjectId(u64::MAX)])],
             vec![yes(true), number(1)],
         ],

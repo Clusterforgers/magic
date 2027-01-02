@@ -535,20 +535,20 @@ fn play(
         let answer = brains[decision.player.index()].choose(&decision, Some(&running.engine));
         let followed = once.followed.len();
         once.look(&running.engine);
-        let mut one = if once_only {
+        let mut told_of = if once_only {
             json!({ "turn": running.engine.state().turn().number(), "kind": decision.kind.name() })
         } else {
             line(&running.engine, &decision, &answer, &stops)
         };
-        one["game"] = json!(format!("{kind}-{seed}"));
+        told_of["game"] = json!(format!("{kind}-{seed}"));
         if let Some(after) = once.followed.get(followed) {
-            one["follows"] = json!({
+            told_of["follows"] = json!({
                 "cause": format!("{:?}", after.cause), "place": after.place, "card": after.after.card,
                 "play": format!("{:?}", after.after.play), "joined": after.joined, "kinds": [after.before.kind, after.after.kind],
                 "words": [after.before.words, after.after.words],
             });
         }
-        told.push(one);
+        told.push(told_of);
         // The stops follow an answer as they do at a table (`GameActor::publish_with`).
         let passed = matches!(answer, Answer::Priority(PriorityAction::Pass));
         let at = stops::place(running.engine.state());

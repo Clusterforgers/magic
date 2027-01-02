@@ -1,4 +1,3 @@
-import { anchor } from '@/features/learn/anchors'
 import { useCallback, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
@@ -304,7 +303,6 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
           />
         ) : ready ? (
           <Button
-            {...anchor('targets.confirm')}
             variant={none ? 'outline' : 'default'}
             className="h-10 min-w-34 px-4"
             onClick={() => send(chosen)}

@@ -191,7 +191,7 @@ fn asked(engine: &Engine, decision: &Decision) -> Asked {
         kind: decision.kind.name(),
         words: words(&decision.kind),
         play,
-        card: source.map(name).unwrap_or_default(),
+        card: source.map_or_else(String::new, name),
         source: source.map(mtg_core::ids::ObjectId::get),
         with,
         joins,
