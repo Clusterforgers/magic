@@ -3,7 +3,7 @@
  * cards that can be used from there first, each with why. The counts keep their place whatever the list holds.
  */
 import { Play, RotateCcw } from 'lucide-react'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import type { CoachMark } from '@/features/learn/anchors'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
@@ -236,7 +236,7 @@ function PileUse({ row, first }: { row: PileRow; first: boolean }) {
  * The cards of a line pod's graveyard and exile that can be used from there, each by its name. The first that can be used
  * now stays in a crowded row: under a full hand it is the one press to that card.
  */
-export function PileUses({
+export const PileUses = memo(function PileUses({
   graveyard,
   exile,
 }: {
@@ -248,7 +248,7 @@ export function PileUses({
   return rows
     .filter((row) => row.now || row.use)
     .map((row) => <PileUse key={row.id} row={row} first={row.id === first} />)
-}
+})
 
 interface PileListProps {
   owner: string

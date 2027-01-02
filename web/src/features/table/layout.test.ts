@@ -13,7 +13,7 @@ import {
   podScale,
   regionSizes,
 } from './layout'
-import type { TableMode } from './layout'
+import type { FocusContext, TableMode } from './layout'
 
 const COUNTS = [...Array.from({ length: 11 }, (_, index) => index + 2), 13, 16, 24, 40, 64]
 const viewersOf = (count: number): number[] => Array.from({ length: count }, (_, viewer) => viewer)
@@ -161,7 +161,7 @@ describe('arrangeSeats in focus mode', () => {
     ['a seat that is not at the table', 40],
     ['a negative seat', -1],
   ])('falls back to the default when asked to focus %s', (_what, focus) => {
-    const context = { active: 4, holder: null, eliminated: [] }
+    const context = { active: 4, acting: null, kept: null, eliminated: [] }
     const plan = arrangeSeats({ seatCount: 6, viewer: 2, mode: 'focus', focus, context })
     expect(plan.focused).toBe(4)
   })
@@ -175,24 +175,19 @@ describe('arrangeSeats in focus mode', () => {
 })
 
 describe('defaultFocus', () => {
-  const none = { active: null, holder: null, eliminated: [] }
+  const none = { active: null, acting: null, kept: null, eliminated: [] }
 
-  it('follows the active player when it is not the viewer', () => {
-    expect(defaultFocus(6, 0, { ...none, active: 3, holder: 5 })).toBe(3)
-  })
-
-  it('follows the priority holder when the viewer is the active player', () => {
-    expect(defaultFocus(6, 0, { ...none, active: 0, holder: 5 })).toBe(5)
-  })
-
-  it('takes the next seat after the viewer when neither is an opponent', () => {
-    expect(defaultFocus(6, 4, { ...none, active: 4, holder: 4 })).toBe(5)
-    expect(defaultFocus(6, 5, { ...none, active: 5, holder: null })).toBe(0)
-    expect(defaultFocus(6, 2)).toBe(3)
-  })
-
-  it('skips eliminated seats when it falls back to the next seat', () => {
-    expect(defaultFocus(6, 0, { ...none, eliminated: [1, 2] })).toBe(3)
+  it.each<[string, number, Partial<FocusContext>, number]>([
+    ['the active player, whoever acts', 0, { active: 3, acting: 5, kept: 2 }, 3],
+    ['the one whose spell is on top in the turn of the viewer', 0, { active: 0, acting: 5, kept: 2 }, 5],
+    ['the one shown until now when only the viewer acts', 0, { active: 0, acting: 0, kept: 2 }, 2],
+    ['the one shown until now when the stack is empty', 0, { active: 0, kept: 4 }, 4],
+    ['the next seat when nobody was shown', 4, { active: 4 }, 5],
+    ['the next seat round the table', 5, { active: 5 }, 0],
+    ['the next seat when the viewer is the one kept', 2, { kept: 2 }, 3],
+    ['the next one left when the one shown has lost', 0, { active: 0, kept: 1, eliminated: [1, 2] }, 3],
+  ])('follows %s', (_what, viewer, context, seat) => {
+    expect(defaultFocus(6, viewer, { ...none, ...context })).toBe(seat)
   })
 
   it('still names a seat when every opponent has lost', () => {
@@ -204,7 +199,7 @@ describe('defaultFocus', () => {
   })
 
   it('keeps the turn in view even when the active player has lost', () => {
-    expect(defaultFocus(5, 0, { active: 2, holder: null, eliminated: [2] })).toBe(2)
+    expect(defaultFocus(5, 0, { ...none, active: 2, eliminated: [2] })).toBe(2)
   })
 })
 

@@ -1,6 +1,4 @@
 import { Crown, Swords } from 'lucide-react'
-import { useMemo } from 'react'
-import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ObjectId, ObjectView, PlayerId, PlayerView } from '@/protocol/generated'
 import {
@@ -15,8 +13,9 @@ import {
 import type { DamageLevel } from './commander'
 import { CHIP, LEVEL_TONE } from './PodParts'
 import type { ChipDensity } from './PodParts'
-import { playerOf } from './selectors'
 import { SymbolText } from './SymbolText'
+import { usePlayer } from './usePlayer'
+import { useOfObjects } from './useStable'
 import { WordsMark } from './WordsMark'
 
 type Objects = Readonly<Record<ObjectId, ObjectView>>
@@ -84,13 +83,12 @@ export function damageChips(player: PlayerView | undefined, objects: Objects): C
     })
 }
 
-/** The tax and damage chips of a seat, worked out again only when its view or the objects change. */
+/** The tax and damage chips of a seat, the same value until one of them reads differently. */
 export function useCommanderChips(seat: PlayerId): { tax: CommanderChip[]; damage: CommanderChip[] } {
-  const player = usePlay((state) => playerOf(state, seat))
-  const objects = usePlay((state) => state.objectsById)
-  return useMemo(
-    () => ({ tax: taxChips(player, objects), damage: damageChips(player, objects) }),
-    [player, objects],
+  const player = usePlayer(seat)
+  return useOfObjects(
+    (objects) => ({ tax: taxChips(player, objects), damage: damageChips(player, objects) }),
+    [player],
   )
 }
 

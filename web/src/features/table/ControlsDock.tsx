@@ -158,6 +158,14 @@ function Dock() {
           <StackNote beside />
         </div>
       ) : null}
+      {/* Before the stops: the stack's chip comes and goes with a question, and the button at the end stays where it is. */}
+      {phone ? (
+        <div
+          ref={homes?.setBarLine}
+          data-slot="bar-stack-slot"
+          className={lineTaken === null ? 'contents' : 'hidden'}
+        />
+      ) : null}
       <div
         data-slot="stops-slot"
         className={cn(
@@ -168,13 +176,6 @@ function Dock() {
       >
         {folded ? null : <StopsDock />}
       </div>
-      {phone ? (
-        <div
-          ref={homes?.setBarLine}
-          data-slot="bar-stack-slot"
-          className={lineTaken === null ? 'contents' : 'hidden'}
-        />
-      ) : null}
     </div>
   )
   const lower = (

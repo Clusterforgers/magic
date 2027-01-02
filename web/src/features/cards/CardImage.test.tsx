@@ -1,5 +1,6 @@
 // Goal: a picture stays hidden behind its text face until it loads, a missing one (error, 404, 502) leaves the text face and never a broken image, state is drawn only over a loaded picture, and the Text-only choice persists per viewer.
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { Profiler } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CardBack, CardImage, RETRY_AFTER_MS, knownStatus, resetImageMemory } from './CardImage'
 import { IMAGE_CHOICE_KEY, imageChoice, resetImageChoice, setImageChoice } from './imageSetting'
@@ -22,6 +23,21 @@ function draw(src: string | null = SRC) {
 }
 
 describe('CardImage', () => {
+  it('draws nothing anew when a picture the page knows loads once more in another place', () => {
+    const first = draw()
+    act(() => void fireEvent.load(screen.getByRole('img', { hidden: true })))
+    first.unmount()
+    let times = 0
+    render(
+      <Profiler id="card" onRender={() => (times += 1)}>
+        <CardImage src={SRC} alt="Grizzly Bears" />
+      </Profiler>,
+    )
+    expect(times).toBe(1)
+    act(() => void fireEvent.load(screen.getByRole('img')))
+    expect(times).toBe(1)
+  })
+
   it.each<['load' | 'error', string, boolean, boolean]>([
     ['load', 'loaded', false, true],
     ['error', 'failed', true, false],

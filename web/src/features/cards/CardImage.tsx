@@ -97,7 +97,8 @@ export function CardImage({
     if (next === 'loaded') loaded.add(src)
     else if (keyOf(src) !== src) missed.add(keyOf(src))
     else failedAt.set(src, Date.now())
-    setSeen({ src, status: next })
+    // A picture known to be loaded says so again in every new `<img>`: nothing on the card changes.
+    if (next !== status) setSeen({ src, status: next })
     if (next !== 'loading') onSettle?.(next)
   }
   return (

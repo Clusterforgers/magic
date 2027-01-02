@@ -3,7 +3,7 @@
  * public list (an unchanged precon, the open-deck house rule) whole by group with their pictures, of a hidden deck only
  * its command zone, and the tokens the listed cards make. Opened from the seat's library chip and the table menu.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -89,7 +89,7 @@ interface LibraryChipProps {
  * A seat's library figure. Where the viewer may look through more of the deck than its pod shows (its own list, a
  * public list, or tokens its commander makes), it is a button that opens the list; else a plain figure.
  */
-export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
+export const LibraryChip = memo(function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
   const list = useSeatList(seat)
   const out = useIsOut(seat)
   const [open, setOpen] = useState(false)
@@ -142,7 +142,7 @@ export function LibraryChip({ seat, owner, count, density }: LibraryChipProps) {
       <DeckListDialog seat={seat} open={open} onOpenChange={setOpen} />
     </>
   )
-}
+})
 
 /**
  * The library of a seat beside its tile in the strip, where the tile is one button and can hold none: a press opens the

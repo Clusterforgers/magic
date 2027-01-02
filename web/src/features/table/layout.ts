@@ -32,8 +32,10 @@ export const GRID_MAX_COLUMNS = 3
 export interface FocusContext {
   /** The seat whose turn it is. */
   active: PlayerId | null
-  /** The seat that holds priority. */
-  holder: PlayerId | null
+  /** The seat whose spell or ability is on top of the stack. */
+  acting: PlayerId | null
+  /** The seat shown until now. */
+  kept: PlayerId | null
   /** Seats that have lost; the fallback skips them. */
   eliminated: readonly PlayerId[]
 }
@@ -74,7 +76,7 @@ export interface SeatInput {
   sides?: BossSides | null
 }
 
-const NO_CONTEXT: FocusContext = { active: null, holder: null, eliminated: [] }
+const NO_CONTEXT: FocusContext = { active: null, acting: null, kept: null, eliminated: [] }
 
 /** Grid mode for up to `GRID_MAX_SEATS` seats, focus mode for more. */
 export function defaultMode(seatCount: number): TableMode {
@@ -93,16 +95,21 @@ export function opponentsOf(seatCount: number, viewer: PlayerId): PlayerId[] {
   return Array.from({ length: seatCount - 1 }, (_, index) => (viewer + 1 + index) % seatCount)
 }
 
-/** The opponent to show large when nobody chose one: the active player, else the priority holder, else the next seat. */
+/**
+ * The opponent to show large when nobody chose one: the active player, else the one whose spell is on top of the stack,
+ * else the one shown until now, else the next seat. Who holds priority moves nothing: it goes round the table with every
+ * spell, and a board that followed it would be another one for each pass.
+ */
 export function defaultFocus(
   seatCount: number,
   viewer: PlayerId,
   context: FocusContext = NO_CONTEXT,
 ): PlayerId | null {
   const opponents = opponentsOf(seatCount, viewer)
-  const { active, holder, eliminated } = context
+  const { active, acting, kept, eliminated } = context
   if (active !== null && opponents.includes(active)) return active
-  if (holder !== null && opponents.includes(holder)) return holder
+  if (acting !== null && opponents.includes(acting)) return acting
+  if (kept !== null && opponents.includes(kept) && !eliminated.includes(kept)) return kept
   return opponents.find((seat) => !eliminated.includes(seat)) ?? opponents[0] ?? null
 }
 

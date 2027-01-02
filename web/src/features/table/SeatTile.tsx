@@ -43,7 +43,7 @@ import { playerCounterChips, poisonFacts } from './playerCounters'
 import { RevealedFigure } from './RevealedChip'
 import { revealedLabel, revealedOf } from './revealed'
 import { useNewCount } from './useLinks'
-import { exileOf, holdsPriority, isActiveSeat, playerOf } from './selectors'
+import { exileOf, holdsPriority, isActiveSeat } from './selectors'
 import { BlessingWord, PlayerEffectChips } from './PlayerEffectChips'
 import { seatEffects } from './playerEffects'
 import { useStable } from './useStable'
@@ -65,6 +65,7 @@ import { waitingMarkText } from './waitingMarkText'
 import { useIsReplay } from './tableOptions'
 import { useZoneChips } from './useZoneChips'
 import { describeLoss } from '@/features/game/outcome'
+import { usePlayer } from './usePlayer'
 import { SeatOut } from './SeatOut'
 
 /** The width of the "+N" at the end of a tile's figures in px (`min-w-7`): it is no button of its own. */
@@ -118,7 +119,7 @@ export const SeatTile = memo(function SeatTile({
   useKeepInView(button, struck === null ? focused : struck === seat)
   const figures = useRef<HTMLSpanElement>(null)
   const { count: more } = useRowFit(figures, 1, TILE_MORE_PX)
-  const player = usePlay((state) => playerOf(state, seat))
+  const player = usePlayer(seat)
   const exile = usePlay((state) => exileOf(state, seat).length)
   const chipped = useZoneChips(seat)
   const flags = usePlay(

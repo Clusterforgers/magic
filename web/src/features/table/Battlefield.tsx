@@ -33,6 +33,7 @@ import {
 import type { RowEntry, SeatLayout } from './rowStacks'
 import type { FitBox } from './fit'
 import { STACKS_BY_DEFAULT, TableOptionsContext } from './tableOptions'
+import { useLaidApart } from './useLaidApart'
 import { useEdgeFade } from './useEdgeFade'
 import { CAME, useLitBelow } from './useLitBelow'
 import { useMarkedIds, usePiles } from './useMarkedIds'
@@ -193,6 +194,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
   const notch = useDockNotch(zone, own && facing === 'near', content)
   const permanents = useMemo(() => idsOfRows(stacks.plain), [stacks])
   const marked = useMarkedIds(permanents)
+  const apart = useLaidApart(marked)
   const piles = usePiles()
   const [opened, setOpened] = useState<ReadonlySet<string>>(NONE)
   // An opponent's lands fold into its pod's lands chip, so its creatures and other permanents get the board's room; the
@@ -239,7 +241,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
         stacks: shown,
         facing,
         opened,
-        marked,
+        marked: apart,
         piles,
         held: { creatures: creatureGhosts, other: otherGhosts, lands: landGhosts },
         least,
@@ -254,7 +256,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
       ? { box: kept, alone: keptFit }
       : { box: covered, alone: coveredFit }
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `notchMoved` and `held` are read when `notch` changes, never a reason to fit again
-  }, [content, notch, shown, facing, opened, marked, piles, creatureGhosts, otherGhosts, landGhosts, least])
+  }, [content, notch, shown, facing, opened, apart, piles, creatureGhosts, otherGhosts, landGhosts, least])
   const aloneWidth = alone.fit?.cardWidth ?? null
   const layout = useMemo(
     () =>
@@ -265,7 +267,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
             stacks: shown,
             facing,
             opened,
-            marked,
+            marked: apart,
             piles,
             held: { creatures: creatureGhosts, other: otherGhosts, lands: landGhosts },
             most,
@@ -281,7 +283,7 @@ export const Battlefield = memo(function Battlefield({ seat, size, facing }: Bat
       shown,
       facing,
       opened,
-      marked,
+      apart,
       piles,
       creatureGhosts,
       otherGhosts,

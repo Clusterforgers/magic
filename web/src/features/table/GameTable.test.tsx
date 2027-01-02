@@ -1,6 +1,7 @@
 // Goal: the table draws every seat at the right place for tables of 2 to 12 with the viewer at the bottom, opens in grid mode up to 4 seats and focus mode from 5, switches between them from the table menu, focuses an opponent from a tile by mouse or keyboard, follows the turn until told otherwise, and draws cards compact from 8 seats.
 import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { indexById } from '@/play/view'
 import { clone, must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import { buildFixture } from './dev/fixture'
@@ -232,17 +233,33 @@ describe('choosing the opponent to focus', () => {
     expect(panels(container)).toEqual([3, 0])
   })
 
-  it('falls back to the priority holder when the viewer is the active player and nobody was chosen', () => {
-    const { container } = renderTable({
+  it('in the own turn shows who answers, keeps that board when the answer is gone, and moves for no pass', () => {
+    const { container, update, store } = renderTable({
       fixture: buildFixture({ seats: 6, permanents: 2, active: 0 }),
       state: (state) => {
         const view = clone(must(state.view))
-        view.priority = { holder: 5, passed: [] }
         view.combat.attackers = []
+        view.stack = { ...view.stack, cards: [] }
         return { ...state, view }
       },
     })
-    expect(panels(container)).toEqual([5, 0])
+    const go = (holder: number, top: number | null): void => {
+      const view = clone(must(store.getState().view))
+      view.priority = { holder, passed: [] }
+      const item = must(view.objects[0])
+      if (top !== null) item.controller = top
+      view.stack = { ...view.stack, cards: top === null ? [] : [item.id] }
+      update(() => ({ view, objectsById: indexById(view.objects) }))
+    }
+    expect(panels(container)).toEqual([1, 0])
+    for (const holder of [1, 2, 3, 4, 5, 0]) {
+      go(holder, 0)
+      expect(panels(container), `${holder} holds priority`).toEqual([1, 0])
+    }
+    go(0, 4)
+    expect(panels(container)).toEqual([4, 0])
+    go(5, null)
+    expect(panels(container)).toEqual([4, 0])
   })
 })
 

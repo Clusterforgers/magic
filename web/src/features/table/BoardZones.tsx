@@ -3,10 +3,11 @@ import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import type { PlayerId } from '@/protocol/generated'
 import { LibraryChip } from './DeckListDialog'
-import { commandCardsOf, exileOf, NO_IDS, playerOf, shownHandOf } from './selectors'
+import { commandCardsOf, exileOf, NO_IDS, shownHandOf } from './selectors'
 import { useZoneChips } from './useZoneChips'
 import { useWatchable } from './watching/useWatching'
 import { WatchFromButton } from './watching/WatchFromButton'
+import { usePlayer } from './usePlayer'
 import { ZoneButton } from './ZoneButton'
 
 /**
@@ -16,7 +17,7 @@ import { ZoneButton } from './ZoneButton'
  * above the board has the counts; it is one button and holds none.
  */
 export function BoardZones({ seat, owner }: { seat: PlayerId; owner: string }) {
-  const player = usePlay((state) => playerOf(state, seat))
+  const player = usePlayer(seat)
   const you = usePlay((state) => state.seat === seat)
   const watchable = useWatchable(seat)
   const graveyardCoach = useSeatAnchor(seat, 'graveyard')

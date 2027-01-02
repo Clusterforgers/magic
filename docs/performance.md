@@ -93,6 +93,10 @@ Rules for moves. Most style time goes to elements that did not change: a `:has()
 
 Bounds, all counted: `bundleBudget.test.ts` (kB and files of each first visit), `renders.test.tsx` (components each question draws at four seats), `beside.test.tsx`, `useRootMark.test.tsx` (no stylesheet looks down the whole table), `phaseCss.test.ts`, `TurnBadge.test.tsx`, `yourTurnCss.test.ts` (paints of the glow), `opening.test.tsx`, `prefetch.test.ts`, `icons.test.ts`, `lastChild.test.ts`.
 
+### Late in a game
+
+`node web/bench/late.mjs --ref <commit> --out <dir>` plays four tables of four seats with 33 permanents each, a person and three bots, at 1400x900 and 390x844 on a processor slowed four times, and counts a minute of play: frames over 50 ms and the style and layout in them, a press to the first change and to the frame that shows it, a question heard to shown, what moves without a press, lists that scroll by themselves, and waits with nothing new to see. `--read <dir>` prints kept runs side by side, `--profile` keeps the functions slow frames spend their time in. Counts, causes and what is mended: [research/late.md](../research/late.md).
+
 ## Deck lists
 
 How fast the deck choosers (lobby, Create game, Delves, the Decks page) get their lists.

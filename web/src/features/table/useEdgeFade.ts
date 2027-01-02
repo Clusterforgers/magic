@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react'
 import type { RefObject } from 'react'
+import { resizeWatch } from '@/lib/resized'
 
 /** Which edges of a scrolling zone hide more: none, the bottom (at the top of the zone), the top, or both. */
 export type Fade = 'none' | 'top' | 'bottom' | 'both'
@@ -45,10 +46,9 @@ export function useEdgeFade(ref: RefObject<HTMLElement | null>): void {
         if (!gone) update()
       })
     }
-    update()
     zone.addEventListener('scroll', update, { passive: true })
     // What the zone holds changes the scroll height without changing the zone's own box.
-    const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
+    const sizes = resizeWatch(update)
     const watchChildren = (): void => {
       sizes?.disconnect()
       sizes?.observe(zone)

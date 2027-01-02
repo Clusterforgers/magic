@@ -43,9 +43,7 @@ const covered = (page: Page) =>
       .querySelector('[data-slot="table-notices"] [data-slot="notice-line"]')
       ?.getBoundingClientRect()
     if (over === undefined) return ['no line']
-    return [
-      ...document.querySelectorAll('[data-region]:not([data-region="bar"]), section[data-seat]'),
-    ]
+    return [...document.querySelectorAll('[data-region]:not([data-region="bar"]), section[data-seat]')]
       .filter((part) => {
         const box = part.getBoundingClientRect()
         return (

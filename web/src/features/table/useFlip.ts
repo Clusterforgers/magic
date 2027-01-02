@@ -1,5 +1,5 @@
 /** FLIP moves of a list's items: an item a redraw puts elsewhere slides there from where it stood. */
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
 
@@ -36,7 +36,7 @@ export function placesIn(root: HTMLElement): Map<string, DOMRect> {
   return places
 }
 
-/** The id of a slide this hook starts, so the next draw can stop it before it measures. */
+/** The name of a slide this hook starts. */
 const FLIP_ID = 'flip'
 
 /**
@@ -45,19 +45,24 @@ const FLIP_ID = 'flip'
  * at once, so nothing waits. The place before is read while the draw renders, not kept from the draw before: the table
  * around a list may settle after the list's own effects ran, and a place kept from then would send a card running from
  * under the pointer at the next draw (a press redraws the card). A move of the list as a whole slides nothing. Under
- * reduced motion the items stand at their new places at once.
+ * reduced motion the items stand at their new places at once. `layout` is all that puts the items where they stand: a
+ * draw that leaves every part of it as it was (a card that turns or is lit) measures nothing.
  */
-export function useFlip(list: RefObject<HTMLElement | null>): void {
+export function useFlip(list: RefObject<HTMLElement | null>, layout: readonly unknown[]): void {
   const reduced = useReducedMotion()
+  const laid = useRef<readonly unknown[] | null>(null)
+  const slides = useRef<Animation[]>([])
   // Read during the render, before this draw changes the DOM: the places on screen now, a running slide included.
   const shown = list.current
-  const before = shown === null || reduced ? null : placesIn(shown)
+  const same = laid.current !== null && layout.every((part, at) => Object.is(part, laid.current?.[at]))
+  const before = shown === null || reduced || same ? null : placesIn(shown)
   useLayoutEffect(() => {
+    laid.current = layout
     const root = list.current
     if (root === null || before === null) return
-    for (const item of root.children) {
-      for (const running of item.getAnimations?.() ?? []) if (running.id === FLIP_ID) running.cancel()
-    }
+    // The slides are kept from their start: to ask each item for its animations would lay the table out once more.
+    for (const slide of slides.current) slide.cancel()
+    slides.current = []
     const now = placesIn(root)
     for (const item of root.children) {
       const key = item.getAttribute('data-flip')
@@ -65,7 +70,9 @@ export function useFlip(list: RefObject<HTMLElement | null>): void {
       const to = key === null ? undefined : now.get(key)
       const frames = from === undefined || to === undefined ? null : flipOf(from, to)
       if (frames !== null && typeof item.animate === 'function') {
-        item.animate(frames, { id: FLIP_ID, duration: FLIP_MS, easing: 'cubic-bezier(0.2, 0, 0, 1)' })
+        slides.current.push(
+          item.animate(frames, { id: FLIP_ID, duration: FLIP_MS, easing: 'cubic-bezier(0.2, 0, 0, 1)' }),
+        )
       }
     }
   })

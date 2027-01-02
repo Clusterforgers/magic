@@ -1,9 +1,10 @@
+import { memo } from 'react'
 import type { ManaPool as ManaPoolValue } from '@/protocol/generated'
 import { ManaPool } from './ManaPool'
 import { useRiderWords } from './useRiderWords'
 
 /** The mana pool of a seat of the game, its riders worded from the permanents that made the mana. */
-export function LiveManaPool({
+export const LiveManaPool = memo(function LiveManaPool({
   pool,
   className,
   lead,
@@ -20,4 +21,4 @@ export function LiveManaPool({
       {...(lead === undefined ? {} : { lead })}
     />
   )
-}
+})
