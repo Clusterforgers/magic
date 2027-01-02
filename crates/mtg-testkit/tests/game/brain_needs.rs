@@ -17,9 +17,11 @@ use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
 use mtg_testkit::Scenario;
 use mtg_testkit::bot::RandomBot;
-use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::knobs::{Knobs, Rule, with_knobs};
 use mtg_testkit::brain::table::alike;
-use mtg_testkit::brain::{Level, Seen, aim, brain, choices, needs, priority, threat};
+use mtg_testkit::brain::{
+    Horizon, Level, Search, Seen, Settings, aim, brain, choices, needs, priority, threat,
+};
 use mtg_testkit::cards::{creature, forest, island, mountain, plains};
 use mtg_testkit::corpus::card;
 use mtg_testkit::driver::Driver;
@@ -993,4 +995,150 @@ fn a_sorcery_for_the_turn_is_cast_for_the_attack_it_makes(
     let after = play(engine, sense, |engine, _| over(engine, 9));
     let spent = names(&after, Zone::Graveyard(pid(0)));
     assert_eq!(spent.contains(&spell.to_owned()), cast);
+}
+
+/// Brainstorm with a hand of `held` spells (name, cost) and `lands` more Islands beside `out` in play: the names put back
+/// with rule 148, sorted.
+#[rstest]
+#[case::the_dearest(4, 1, &[("Two", 2), ("Three", 3), ("Seven", 7), ("Eight", 8)], &["Eight", "Seven"])]
+#[case::not_the_cheapest(3, 2, &[("One", 1), ("Two", 2), ("Six", 6), ("Nine", 9)], &["Nine", "Six"])]
+#[case::spare_lands(7, 4, &[("One", 1), ("Two", 2)], &["Island", "Island"])]
+#[case::never_the_only_land(2, 1, &[("One", 1), ("Five", 5), ("Six", 6)], &["Five", "Six"])]
+#[case::what_it_can_cast_by_its_use(8, 0, &[("One", 1), ("Two", 2), ("Six", 6), ("Seven", 7)], &["One", "Two"])]
+fn cards_that_are_drawn_again_are_those_it_cannot_use_yet(
+    #[case] out: usize,
+    #[case] lands: usize,
+    #[case] held: &[(&str, u32)],
+    #[case] back: &[&str],
+) {
+    let mut hand = vec![card("Brainstorm").unwrap()];
+    hand.extend(
+        held.iter()
+            .map(|(name, cost)| creature(name, *cost, &[], 2, 2)),
+    );
+    hand.extend((0..lands).map(|_| island()));
+    let engine = Scenario::new(2)
+        .at(9, 0, Step::Main2)
+        .hand(0, hand)
+        .library(0, vec![creature("Drawn", 3, &[], 2, 2); 6])
+        .battlefield(0, vec![ready(island()); out])
+        .build()
+        .unwrap();
+    let mut driver = Driver::new(engine).unwrap();
+    driver.begin_cast("Brainstorm").unwrap();
+    let knobs = Knobs::playing(Rule::PutBack, true);
+    loop {
+        let decision = driver.decision().unwrap().clone();
+        let answer = match &decision.kind {
+            DecisionKind::PayMana(_) => Answer::PayMana(PayChoice::Auto),
+            DecisionKind::ChooseCards(options) => {
+                let state = driver.engine().state();
+                let seen = Seen::new(state, pid(0));
+                let picked = with_knobs(knobs, || choices::pick_cards(&seen, options));
+                let name = |id: &ObjectId| state.object(*id).unwrap().card().name.clone();
+                let mut picked: Vec<String> = picked.iter().map(name).collect();
+                picked.sort();
+                assert_eq!(picked, back);
+                return;
+            }
+            _ => Driver::passive_answer(&decision),
+        };
+        driver.answer(answer).unwrap();
+    }
+}
+
+/// Fact or Fiction with `spells` of five mana in the pile and `lands` beside it, for a seat with ten lands: whether it takes
+/// the pile, with rule 150 and without.
+#[rstest]
+#[case::two_spells_before_three_lands(2, 3, true, false)]
+#[case::one_spell_before_four_lands(1, 4, true, false)]
+#[case::more_spells(3, 2, true, true)]
+#[case::no_spell(0, 5, false, false)]
+fn of_two_piles_it_takes_the_one_it_can_use(
+    #[case] spells: usize,
+    #[case] lands: usize,
+    #[case] with: bool,
+    #[case] without: bool,
+) {
+    let mut library = vec![creature("Good", 5, &[], 5, 5); spells];
+    library.extend((0..lands).map(|_| island()));
+    let engine = Scenario::new(2)
+        .at(9, 0, Step::Main2)
+        .hand(0, [card("Fact or Fiction").unwrap()])
+        .library(0, library)
+        .battlefield(0, vec![ready(island()); 10])
+        .build()
+        .unwrap();
+    let mut driver = Driver::new(engine).unwrap();
+    driver.begin_cast("Fact or Fiction").unwrap();
+    loop {
+        let decision = driver.decision().unwrap().clone();
+        let state = driver.engine().state();
+        let answer = match &decision.kind {
+            DecisionKind::PayMana(_) => Answer::PayMana(PayChoice::Auto),
+            DecisionKind::ChooseCards(options) => {
+                let good = |id: &ObjectId| state.object(*id).unwrap().card().name == "Good";
+                let pile = options.from.iter().copied().filter(good).collect();
+                Answer::ChooseCards(CardsChoice(pile))
+            }
+            DecisionKind::YesNo(_) => {
+                let taken = |rule: bool| {
+                    let knobs = Knobs::playing(Rule::Prized, rule);
+                    let mut bot = brain(Level::Normal, 1, pid(0), false);
+                    let answer = with_knobs(knobs, || bot.choose(&decision, Some(driver.engine())));
+                    matches!(answer, Answer::YesNo(yes) if yes.0)
+                };
+                assert_eq!(taken(true), with);
+                assert_eq!(taken(false), without);
+                return;
+            }
+            _ => Driver::passive_answer(&decision),
+        };
+        driver.answer(answer).unwrap();
+    }
+}
+
+/// What drawing three cards is worth to the seat with `top` cards of removal on top of a library of sixteen with four:
+/// with rule 152 always the same.
+#[rstest]
+fn a_draw_is_worth_what_the_library_holds(#[values(true, false)] rule: bool) {
+    let worth = |top: usize| {
+        let kinds = |n: usize, removal: bool| {
+            (0..n).map(move |_| {
+                if removal {
+                    card("Murder").unwrap()
+                } else {
+                    creature("Plain", 9, &[], 2, 2)
+                }
+            })
+        };
+        let library = kinds(top, true)
+            .chain(kinds(3, false))
+            .chain(kinds(4 - top, true))
+            .chain(kinds(9, false));
+        let engine = Scenario::new(2)
+            .at(9, 0, Step::Main2)
+            .hand(0, [card("Harmonize").unwrap(), card("Murder").unwrap()])
+            .hand(1, vec![island(); 3])
+            .library(0, library)
+            .battlefield(0, vec![ready(forest()); 4])
+            .build()
+            .unwrap();
+        let mut driver = Driver::new(engine).unwrap();
+        while driver.decision().unwrap().player != pid(0) {
+            driver.pass().unwrap();
+        }
+        let DecisionKind::Priority(options) = &driver.decision().unwrap().kind else {
+            panic!("no priority");
+        };
+        let cast = Answer::Priority(PriorityAction::CastSpell(options.castable[0]));
+        let knobs = Knobs::playing(Rule::Drawn, rule);
+        with_knobs(knobs, || {
+            let mut search = Search::new(pid(0), Settings::NORMAL, 1);
+            let outcome = search.outcome(driver.engine(), cast, Horizon::Settle);
+            outcome.unwrap().score
+        })
+    };
+    let (none, both) = (worth(0), worth(3));
+    assert_eq!((none - both).abs() < 1e-6, rule, "{none} {both}");
 }

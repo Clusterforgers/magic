@@ -3,7 +3,7 @@
 
 use mtg_cards::ability::Ability;
 use mtg_cards::cost::CostItem;
-use mtg_cards::effect::{Destination, Effect, Produce};
+use mtg_cards::effect::{Destination, Effect, Place, Produce};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::{Pred, Ref};
 use mtg_cards::trigger::ReplaceBy;
@@ -130,6 +130,23 @@ pub fn goes(seen: &Seen<'_>, source: ObjectId) -> Goes {
     Goes::Elsewhere
 }
 
+/// Whether what resolves now puts cards of a hand on top of the library, where they are drawn again (Brainstorm).
+pub fn put_back(seen: &Seen<'_>, source: ObjectId) -> bool {
+    asking(seen, source).flatten().any(|effect| {
+        matches!(
+            effect,
+            Effect::Move {
+                what: Ref::Bound(_),
+                to: Destination::Library {
+                    place: Place::Top,
+                    ..
+                },
+                ..
+            }
+        )
+    })
+}
+
 /// Whether what resolves now untaps the permanents that are chosen (Peregrine Drake).
 pub fn untaps(seen: &Seen<'_>, source: ObjectId) -> bool {
     asking(seen, source).any(|effects| {
@@ -218,6 +235,21 @@ pub struct Needs {
     pub held: usize,
     /// Colours of its cards in hand and commanders that none of its mana sources makes.
     pub lacking: Vec<Color>,
+}
+
+/// What a card of middling use is worth by [`Needs::worth`], and what a point of that is to the evaluation, which counts
+/// every card in hand alike.
+const MIDDLING: f64 = 5.0;
+const POINT: f64 = 0.5;
+
+/// What the cards that came to the seat's hand from `before` to `after` are worth beyond as many middling ones; only those
+/// the seat could see count, so that no answer is told by a card drawn in a simulation.
+pub fn brought(before: &Seen<'_>, after: &Seen<'_>) -> f64 {
+    let (held, needs) = (before.own_hand(), Needs::of(before));
+    let new = after.own_hand().iter().copied();
+    new.filter(|id| !held.contains(id) && before.visible(*id))
+        .map(|id| POINT * (needs.worth(before, id) - MIDDLING))
+        .sum()
 }
 
 impl Needs {
@@ -327,6 +359,33 @@ impl Needs {
         } else {
             self.spell(seen, id) + wins_with(seen, id)
         }
+    }
+
+    /// The `n` cards of `hand` the seat misses least until it draws them again: first those furthest from being cast,
+    /// a land counting by the land drops of the others before it, then the least useful ones.
+    pub fn later(&self, seen: &Seen<'_>, hand: &[ObjectId], n: usize) -> Vec<ObjectId> {
+        let reach = u32::try_from(self.out + self.held.min(1)).unwrap_or(u32::MAX);
+        let mut drops = 0;
+        let mut waits: Vec<(u32, f64, ObjectId)> = hand
+            .iter()
+            .map(|id| {
+                let turns = if is_land(seen, *id) {
+                    drops += 1;
+                    drops - 1
+                } else {
+                    let chars = seen.chars(*id);
+                    let lacks = chars.is_some_and(|chars| {
+                        let mut colors = chars.colors.iter();
+                        colors.any(|color| self.lacking.contains(&color))
+                    });
+                    seen.mana_value(*id).saturating_sub(reach) + if lacks { 2 } else { 0 }
+                };
+                (turns, self.worth(seen, *id), *id)
+            })
+            .collect();
+        waits.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.total_cmp(&b.1)));
+        waits.truncate(n);
+        waits.into_iter().map(|(.., id)| id).collect()
     }
 
     /// The cards of `hand` worth less to the seat than one it has not seen, the worst first.

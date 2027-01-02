@@ -12,7 +12,7 @@ use mtg_engine::{Engine, PresetPermanent};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::clash::better_attack;
 use mtg_testkit::brain::combat::safe_attack;
-use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::knobs::{Knobs, Rule, with_knobs};
 use mtg_testkit::brain::suite::{Theme, cases, run};
 use mtg_testkit::brain::{Level, Seen, brain};
 use mtg_testkit::cards::keyworded;
@@ -307,4 +307,62 @@ fn the_budget_alone_does_not_meet_a_wide_attack() {
     // Without rule 86, and without the arithmetic that needs no budget.
     knobs.sense = 72.0;
     assert!(!meets_all(7, &knobs));
+}
+
+/// The creatures of `sizes`: a power and a toughness, with `t` for trample, `f` for flying and `r` for reach.
+fn army(name: &str, sizes: &str) -> Vec<PresetPermanent> {
+    let of = |(at, text): (usize, &str)| {
+        let (size, marks) = text.split_at(3);
+        let number = |at: usize| i32::from(size.as_bytes()[at] - b'0');
+        let keywords: Vec<Keyword> = marks
+            .chars()
+            .map(|mark| match mark {
+                't' => Keyword::Trample,
+                'f' => Keyword::Flying,
+                _ => Keyword::Reach,
+            })
+            .collect();
+        ready(keyworded(
+            &format!("{name} {at}"),
+            number(0),
+            number(2),
+            &keywords,
+        ))
+    };
+    sizes.split(' ').enumerate().map(of).collect()
+}
+
+/// A whole side sent at a player who can live by blocking and kills with what is left untapped: with rule 151 the
+/// defenders do so, and most stay at home; without it the model stops at the blocks that pay for themselves and reads a
+/// kill. Where nobody can hold enough, half the side or more goes either way.
+#[rstest]
+#[case::the_trampler_is_held_by_the_toughest(
+    "8/4tf 5/5t 5/5t 3/3t 3/2 3/2 3/2 2/1 2/1 2/1 2/2 2/4r 1/1 1/1",
+    "5/5t 5/5t 4/1 3/3t 3/3t 3/3 3/3 3/3 3/2 2/4r 2/2 2/2 1/1 1/1 1/1",
+    12,
+    true
+)]
+#[case::too_few_to_live("3/3 3/3 3/3 3/3 3/3 3/3", "1/1 1/1", 6, false)]
+fn who_can_live_by_blocking_does(
+    #[case] mine: &str,
+    #[case] theirs: &str,
+    #[case] life: i32,
+    #[case] lives: bool,
+    #[values(true, false)] rule: bool,
+) {
+    let engine = Scenario::new(2)
+        .at(9, 0, Step::DeclareAttackers)
+        .battlefield(0, army("Mine", mine))
+        .battlefield(1, army("Theirs", theirs))
+        .life(0, 20)
+        .life(1, life)
+        .build()
+        .unwrap();
+    let options = offered(&engine);
+    let seen = Seen::new(engine.state(), pid(0));
+    let attack = with_knobs(Knobs::playing(Rule::Chumps, rule), || {
+        better_attack(&seen, &options, options.legal_attack(), &[])
+    });
+    let all_out = 2 * attack.len() >= options.attackers.len();
+    assert_eq!(all_out, !(rule && lives), "{attack:?}");
 }

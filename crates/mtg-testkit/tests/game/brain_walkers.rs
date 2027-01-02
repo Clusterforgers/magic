@@ -8,7 +8,7 @@ use mtg_core::house::HouseRules;
 use mtg_core::ids::ObjectId;
 use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::combat::AttackTarget;
-use mtg_engine::decision::{Answer, AttackOptions, DecisionKind};
+use mtg_engine::decision::{Answer, AttackOptions, DecisionKind, PriorityAction};
 use mtg_engine::turn::Step;
 use mtg_engine::{Engine, PresetPermanent};
 use mtg_testkit::bot::apply_answer;
@@ -19,6 +19,7 @@ use mtg_testkit::cards::{creature, forest};
 use mtg_testkit::corpus::card;
 use mtg_testkit::driver::Driver;
 use mtg_testkit::scenario::{protected_by, tapped, with_counters};
+use mtg_testkit::unplayed::{self, Place, Printed, Stand};
 use mtg_testkit::{Scenario, ready};
 use rstest::rstest;
 
@@ -312,4 +313,44 @@ fn a_creature_blocks_for_its_planeswalker(
     };
     let wanted = if at_walker { rule } else { for_the_player };
     assert_eq!(!blocks.is_empty(), wanted);
+}
+
+/// The abilities of a planeswalker that is an Equipment are worth what they leave: only the one that attaches it is
+/// judged by the attack after it, and cards it draws count as what the library holds (rule 152), so loyalty the
+/// evaluation counts for more is not spent for them.
+#[rstest]
+fn loyalty_an_equipment_has_is_not_spent_for_less(
+    #[values(Stand::Even, Stand::Ahead, Stand::Behind, Stand::Pod)] stand: Stand,
+    #[values(5, 6, 8)] loyalty: u32,
+    #[values(1, 2, 3)] seed: u64,
+) {
+    let name = "The Aetherspark";
+    let printed = Printed {
+        name: "Forest".into(),
+        rank: 1,
+        cost: String::new(),
+        value: 0,
+        identity: Vec::new(),
+    };
+    let table = unplayed::table(&printed, stand, Place::Table).unwrap();
+    let table = table.battlefield(0, [walker(name, loyalty)]);
+    let mut driver = Driver::new(table.build().unwrap()).unwrap();
+    let mut bot = brain(Level::Normal, seed, pid(0), false);
+    for _ in 0..40 {
+        let decision = driver.decision().unwrap().clone();
+        if driver.state().turn().step() != Step::Main1 {
+            return;
+        }
+        let answer = if decision.player == pid(0) {
+            bot.choose(&decision, Some(driver.engine()))
+        } else {
+            Driver::passive_answer(&decision)
+        };
+        if let Answer::Priority(PriorityAction::Activate(ability)) = &answer
+            && driver.state().object(ability.object).unwrap().card().name == name
+        {
+            assert_eq!(ability.ability, 1, "the loyalty is spent");
+        }
+        driver.answer(answer).unwrap();
+    }
 }

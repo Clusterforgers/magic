@@ -745,7 +745,7 @@ fn own_land(state: &GameState, player: PlayerId, id: ObjectId) -> bool {
 pub(crate) fn own_options(state: &GameState, player: PlayerId) -> Vec<ManaOption> {
     let mut found: Vec<ManaOption> = Vec::new();
     let mut seen: Vec<alike::Source> = Vec::new();
-    for &id in state.zone(Zone::Battlefield) {
+    for &id in state.acting_permanents() {
         let Some((object, borrowed)) = usable(state, player, id) else {
             continue;
         };

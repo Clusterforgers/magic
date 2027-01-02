@@ -131,7 +131,6 @@ fn burn_in_hand_kills_together(
 /// Each case of the suite a rule on trial is for, and those beside it that stay as they are.
 #[rstest]
 #[case(136, "sacrifice_what_dies_anyway", &[])]
-#[case(137, "attack_with_the_trick_up", &["no_attack_without_the_mana"])]
 #[case(138, "attack_for_the_triggers_that_kill", &["no_attack_for_triggers_that_do_not"])]
 #[case(139, "exert_for_the_second_combat", &[])]
 fn a_rule_makes_the_move_it_is_for(#[case] rule: u32, #[case] makes: &str, #[case] keeps: &[&str]) {

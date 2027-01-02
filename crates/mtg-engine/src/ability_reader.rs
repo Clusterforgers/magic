@@ -872,6 +872,25 @@ pub(crate) fn each_ability_of(
     }
 }
 
+/// Whether the permanent `id` may have an ability to activate, a mana ability or a loyalty ability among them: one that
+/// is printed on it counts also while it is lost.
+pub(crate) fn acts(state: &GameState, id: ObjectId) -> bool {
+    let activated =
+        |rules: &Ability| matches!(rules, Ability::Activated { .. } | Ability::Loyalty { .. });
+    let Some(object) = state.object(id) else {
+        return false;
+    };
+    if object.card().rules.iter().any(|rules| activated(rules))
+        || crate::characteristics::borrowed(state, id)
+            .is_some_and(|chars| !chars.abilities.is_empty())
+    {
+        return true;
+    }
+    let mut acts = false;
+    each_ability_of(state, object, |_, rules| acts |= activated(rules));
+    acts
+}
+
 /// The ability at `index` among those the keyword adds, rebuilt from the keyword alone.
 fn provided_at(keyword: &Keyword, index: usize) -> Option<Arc<Ability>> {
     keywords::rules(keyword)

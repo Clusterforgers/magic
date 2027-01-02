@@ -2,12 +2,14 @@
 //! costs its side that much less.
 
 use mtg_cards::ability::Ability;
-use mtg_cards::effect::Effect;
+use mtg_cards::effect::{Destination, Effect};
 use mtg_cards::keyword::Keyword;
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_cards::value::{Amount, CounterKind, StatKind};
+use mtg_engine::choose::Target;
 use mtg_engine::keywords::keywords_of;
+use mtg_engine::turn::Step;
 
 use super::aim;
 use super::eval::creature_value;
@@ -40,6 +42,65 @@ pub fn leavings(seen: &Seen<'_>, body: &Body) -> f64 {
         rules.map(|rule| left_by(rule, body).max(0.0)).sum()
     });
     kept.sum::<f64>() + rules
+}
+
+/// A card that goes back to its owner's hand, as the evaluation counts one there.
+const HELD: f64 = 2.5;
+
+/// What `body` still gives its side after this turn's end step when a trigger takes it from the battlefield then: nothing
+/// (Ball Lightning, a creature of Sneak Attack) or the card in hand (dash); `None` for a creature that stays.
+pub fn passing(seen: &Seen<'_>, body: &Body) -> Option<f64> {
+    let turn = seen.turn();
+    if turn.step() >= Step::End {
+        return None;
+    }
+    // Whether the trigger comes in this turn and nothing but the step decides it.
+    let comes = |rule: &Ability, controller| {
+        matches!(rule, Ability::Triggered {
+            when: TriggerPattern::StepBegins { step: mtg_cards::trigger::Step::End, whose },
+            intervening_if: None,
+            ..
+        } if *whose == Ref::EachPlayer || *whose == Ref::You && seen.is_active(controller))
+    };
+    let own = seen.card(body.id).into_iter().flat_map(|card| &card.rules);
+    let own = own
+        .filter(|rule| comes(rule, body.controller))
+        .filter_map(|rule| taken(rule.effects(), &|what| *what == Ref::This));
+    let delayed = seen.state().delayed().iter().filter_map(|waiting| {
+        let named = |what: &Ref| match what {
+            Ref::This => waiting.source().id == body.id,
+            Ref::Bound(name) => waiting.bindings().get(name).is_some_and(|bound| {
+                let is = |one: &Target| matches!(one, Target::Object(one) if one.id == body.id);
+                bound.iter().any(is)
+            }),
+            _ => false,
+        };
+        comes(waiting.rules(), waiting.controller())
+            .then(|| taken(waiting.rules().effects(), &named))
+            .flatten()
+    });
+    own.chain(delayed).reduce(f64::min)
+}
+
+/// What is left of the permanent `named` names when one of `effects` takes it from the battlefield.
+fn taken(effects: &[Effect], named: &dyn Fn(&Ref) -> bool) -> Option<f64> {
+    effects.iter().find_map(|effect| match effect {
+        Effect::Sacrifice { filter, .. } => {
+            let it = |pred: &Pred| match pred {
+                Pred::This => named(&Ref::This),
+                Pred::Is(what) => named(what),
+                _ => false,
+            };
+            filter.0.iter().any(it).then_some(0.0)
+        }
+        Effect::Exile { what, .. } => named(what).then_some(0.0),
+        Effect::Move { what, to, .. } if named(what) => match to {
+            Destination::Hand => Some(HELD),
+            Destination::Graveyard | Destination::Library { .. } => Some(0.0),
+            _ => None,
+        },
+        _ => None,
+    })
 }
 
 /// Whether `rule` triggers as `body` itself dies.
@@ -127,6 +188,30 @@ mod tests {
     ) {
         let (left, _) = left(name, counters);
         assert!((left - leaves).abs() < 1e-9, "{name} leaves {left}");
+    }
+
+    #[rstest]
+    #[case::sacrificed("Ball Lightning", Step::DeclareAttackers, Some(0.0))]
+    #[case::before_the_combat("Groundbreaker", Step::Main1, Some(0.0))]
+    #[case::after_its_time("Ball Lightning", Step::End, None)]
+    #[case::back_in_hand("Viashino Sandstalker", Step::DeclareAttackers, Some(HELD))]
+    #[case::shuffled_away("Blitz Hellion", Step::DeclareAttackers, Some(0.0))]
+    #[case::stays("Grizzly Bears", Step::DeclareAttackers, None)]
+    #[case::only_if("Dust Stalker", Step::DeclareAttackers, None)]
+    fn what_leaves_in_the_end_step_is_read(
+        #[case] name: &str,
+        #[case] step: Step,
+        #[case] kept: Option<f64>,
+        #[values(0, 1)] active: usize,
+    ) {
+        let engine = Scenario::new(2)
+            .at(5, active, step)
+            .battlefield(0, [ready(card(name).unwrap())])
+            .build()
+            .unwrap();
+        let seen = Seen::new(engine.state(), PlayerId(0));
+        let body = seen.bodies().into_iter().next().unwrap();
+        assert_eq!(passing(&seen, &body), kept, "{name}");
     }
 
     #[rstest]

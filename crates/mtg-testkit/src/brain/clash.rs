@@ -6,10 +6,8 @@
 use mtg_cards::ability::Ability;
 use mtg_cards::effect::Effect;
 use mtg_cards::keyword::Keyword;
-use mtg_cards::modify::Modification;
 use mtg_cards::refs::Ref;
 use mtg_cards::trigger::TriggerPattern;
-use mtg_cards::value::Amount;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::combat::{AttackTarget, blockers_needed, pair_may_block};
 use mtg_engine::decision::{AttackOptions, BlockOptions};
@@ -44,67 +42,6 @@ const GANG: usize = 3;
 pub(super) const HUGE: i32 = 1_000_000;
 /// What each poison counter is worth, as the evaluation counts it.
 const POISON: f64 = 4.0;
-
-/// What the card and the mana of a trick are worth kept for another fight.
-const TRICK_CARD: f64 = 4.0;
-/// The tricks one attack is weighed with.
-const TRICKS: usize = 2;
-
-/// The pump spells for one creature in the seat's hand that it can cast in combat with its open mana, the biggest first.
-fn tricks(seen: &Seen<'_>) -> Vec<Trick> {
-    if !follows(Rule::Tricks) {
-        return Vec::new();
-    }
-    let open = threat::open_mana(seen, &seen.bodies());
-    let mut found: Vec<Trick> = seen
-        .own_hand()
-        .iter()
-        .filter(|id| seen.mana_value(**id) <= open)
-        .filter_map(|id| {
-            let card = seen.card(*id)?;
-            if !threat::traits(card).fast {
-                return None;
-            }
-            card.rules.iter().find_map(|rule| pump(rule))
-        })
-        .collect();
-    found.sort_by_key(|trick| std::cmp::Reverse(trick.power + trick.toughness));
-    found.truncate(TRICKS);
-    found
-}
-
-/// What the spell `rule` adds to the one creature it targets.
-fn pump(rule: &Ability) -> Option<Trick> {
-    let Ability::Spell {
-        targets, effects, ..
-    } = rule
-    else {
-        return None;
-    };
-    if targets.len() != 1 {
-        return None;
-    }
-    effects.iter().find_map(|effect| {
-        let Effect::Continuous {
-            affected: Ref::Target(0),
-            mods,
-            ..
-        } = effect
-        else {
-            return None;
-        };
-        mods.iter().find_map(|change| match change {
-            Modification::ModifyPT {
-                power: Amount::Fixed(power),
-                toughness: Amount::Fixed(toughness),
-            } if *power >= 0 && *toughness >= 0 => Some(Trick {
-                power: *power,
-                toughness: *toughness,
-            }),
-            _ => None,
-        })
-    })
-}
 
 /// A creature in a fight.
 // Independent facts about one creature.
@@ -474,15 +411,6 @@ struct Clash<'a> {
     teams: Vec<u32>,
     foes: Vec<Foe>,
     guards: Vec<Guard>,
-    /// The pump spells in hand that the open mana pays for, the best first.
-    tricks: Vec<Trick>,
-}
-
-/// A spell that makes a creature bigger for the turn.
-#[derive(Debug, Clone, Copy)]
-struct Trick {
-    power: i32,
-    toughness: i32,
 }
 
 /// Where each attacker goes: a front, or home.
@@ -559,44 +487,15 @@ impl<'a> Clash<'a> {
             teams,
             foes,
             guards,
-            tricks: tricks(seen),
         }
     }
 
-    /// [`Clash::met`], with the trick in hand on the attacker it does most for, for the card it costs.
+    /// What `blocks` (by attacker, the walls on it) come to at `front` for the attackers in `who`.
     fn toll(&self, front: &Front, who: &[usize], blocks: &[Vec<usize>]) -> Toll {
-        let mut best = self.met(front, who, blocks, None);
-        for trick in &self.tricks {
-            for at in who {
-                let mut toll = self.met(front, who, blocks, Some((*at, *trick)));
-                toll.worth -= TRICK_CARD;
-                if toll.worth > best.worth {
-                    best = toll;
-                }
-            }
-        }
-        best
-    }
-
-    /// What `blocks` (by attacker, the walls on it) come to at `front` for the attackers in `who`, one of them under a
-    /// `trick`.
-    fn met(
-        &self,
-        front: &Front,
-        who: &[usize],
-        blocks: &[Vec<usize>],
-        trick: Option<(usize, Trick)>,
-    ) -> Toll {
         let (mut damage, mut poison, mut gained, mut worth) = (0, front.poison, 0, 0.0);
         let mut beheaded = false;
         for (at, walls) in who.iter().zip(blocks) {
-            let bigger = trick.filter(|(on, _)| on == at).map(|(_, trick)| {
-                let mut sent = self.sent[*at].clone();
-                sent.power = (sent.power + trick.power).max(0);
-                sent.toughness += trick.toughness;
-                sent
-            });
-            let sent = bigger.as_ref().unwrap_or(&self.sent[*at]);
+            let sent = &self.sent[*at];
             let through = if walls.is_empty() {
                 sent.hits()
             } else {
@@ -678,7 +577,17 @@ impl<'a> Clash<'a> {
                 }
             }
             let Some((_, place, group)) = best else {
-                return held;
+                return if held.kills && follows(Rule::Chumps) {
+                    let afresh = || {
+                        let blocks = vec![Vec::new(); who.len()];
+                        self.last_stand(front, who, blocks, &vec![true; front.walls.len()])
+                    };
+                    self.last_stand(front, who, blocks, &free)
+                        .or_else(afresh)
+                        .unwrap_or(held)
+                } else {
+                    held
+                };
             };
             for wall in &group {
                 free[*wall] = false;
@@ -686,6 +595,56 @@ impl<'a> Clash<'a> {
             blocks[place] = group;
             held = self.toll(front, who, &blocks);
         }
+    }
+
+    /// What is left of a kill when its defenders put the walls still `free` before the attackers nothing blocks, the
+    /// hardest hitting first, until they live; `None` when that does not save them. Trades use up the walls that hold a
+    /// trampler, so a defence without them may live where one that starts from them does not.
+    fn last_stand(
+        &self,
+        front: &Front,
+        who: &[usize],
+        mut blocks: Vec<Vec<usize>>,
+        free: &[bool],
+    ) -> Option<Toll> {
+        let mut free = free.to_vec();
+        let mut open: Vec<usize> = (0..who.len())
+            .filter(|place| blocks[*place].is_empty())
+            .collect();
+        open.sort_by_key(|place| std::cmp::Reverse(self.sent[who[*place]].hits()));
+        for place in open {
+            let sent = &self.sent[who[place]];
+            let mut able: Vec<usize> = front.able[who[place]]
+                .iter()
+                .copied()
+                .filter(|wall| free[*wall])
+                .collect();
+            if able.len() < sent.needs.max(1) {
+                continue;
+            }
+            // What tramples is held by the toughest, anything else by what is missed least.
+            able.sort_by(|a, b| {
+                let price = |wall: &usize| {
+                    let wall = &front.walls[*wall];
+                    if sent.trample {
+                        -f64::from(sent.needed(wall))
+                    } else {
+                        wall.worth
+                    }
+                };
+                price(a).total_cmp(&price(b))
+            });
+            able.truncate(sent.needs.max(1));
+            for wall in &able {
+                free[*wall] = false;
+            }
+            blocks[place] = able;
+            let toll = self.toll(front, who, &blocks);
+            if !toll.kills {
+                return Some(toll);
+            }
+        }
+        None
     }
 
     /// The attackers of `plan` at front `front`.

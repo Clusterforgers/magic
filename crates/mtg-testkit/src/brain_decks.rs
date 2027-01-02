@@ -33,6 +33,11 @@ pub enum Duel {
     /// Green-white Auras: Rancor, Ethereal Armor, Gryff's Boon and Angelic Destiny for its own creatures, Pacifism,
     /// Arrest and Faith's Fetters for the other side's, and Giant Growth.
     Selesnya,
+    /// The creatures of Gruul with ten pump spells: Giant Growth, Bull's Strength and Stolen Vitality.
+    Tricks,
+    /// The creatures of Gruul with fourteen that leave at the end of the turn: Ball Lightning, Groundbreaker, Arc Runner
+    /// and Viashino Sandstalker.
+    Fleeting,
 }
 
 impl Duel {
@@ -47,6 +52,12 @@ impl Duel {
 
     /// The decks whose games turn on interaction: counters, instant removal and flash.
     pub const INTERACTION: [Duel; 3] = [Duel::Izzet, Duel::Dimir, Duel::Azorius];
+
+    /// The pump spells against themselves, burn and removal.
+    pub const TRICKS: [Duel; 3] = [Duel::Tricks, Duel::Gruul, Duel::Orzhov];
+
+    /// The creatures that leave at the end of the turn against themselves, burn and removal.
+    pub const FLEETING: [Duel; 3] = [Duel::Fleeting, Duel::Gruul, Duel::Orzhov];
 
     /// The decks that hold Auras.
     pub const AURAS: [Duel; 3] = [Duel::Selesnya, Duel::Gruul, Duel::Orzhov];
@@ -409,6 +420,24 @@ const SELESNYA_SPELLS: &[(&str, usize)] = &[
     ("Giant Growth", 3),
 ];
 
+const TRICKS_SPELLS: &[(&str, usize)] = &[
+    ("Llanowar Elves", 4),
+    ("Grizzly Bears", 4),
+    ("Lightning Bolt", 2),
+    ("Giant Growth", 4),
+    ("Bull's Strength", 3),
+    ("Stolen Vitality", 3),
+];
+
+const FLEETING_SPELLS: &[(&str, usize)] = &[
+    ("Llanowar Elves", 4),
+    ("Lightning Bolt", 2),
+    ("Ball Lightning", 4),
+    ("Groundbreaker", 4),
+    ("Arc Runner", 3),
+    ("Viashino Sandstalker", 3),
+];
+
 /// The 60 cards of `duel`, lands first.
 pub fn duel_deck(duel: Duel) -> Result<Vec<Arc<CardDefinition>>, CorpusError> {
     let (colors, lines, spells) = match duel {
@@ -418,6 +447,8 @@ pub fn duel_deck(duel: Duel) -> Result<Vec<Arc<CardDefinition>>, CorpusError> {
         Duel::Dimir => ([Color::Blue, Color::Black], DIMIR, DIMIR_SPELLS),
         Duel::Azorius => ([Color::Blue, Color::White], AZORIUS, AZORIUS_SPELLS),
         Duel::Selesnya => ([Color::Green, Color::White], SELESNYA, SELESNYA_SPELLS),
+        Duel::Tricks => ([Color::Green, Color::Red], GRUUL, TRICKS_SPELLS),
+        Duel::Fleeting => ([Color::Green, Color::Red], GRUUL, FLEETING_SPELLS),
     };
     let mut deck: Vec<Arc<CardDefinition>> = (0..17).map(|i| land(colors[i % 2])).collect();
     for (name, copies) in spells {
@@ -455,7 +486,9 @@ mod tests {
             Duel::Izzet,
             Duel::Dimir,
             Duel::Azorius,
-            Duel::Selesnya
+            Duel::Selesnya,
+            Duel::Tricks,
+            Duel::Fleeting
         )]
         duel: Duel,
     ) {
