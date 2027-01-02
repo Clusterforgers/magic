@@ -8,7 +8,7 @@ use mtg_cards::refs::ZoneKind;
 use mtg_cards::trigger::ReplaceBy;
 use mtg_cards::value::Amount;
 
-use super::{Action, Candidate, Item, Origin, Pass, Slot, Unit};
+use super::{Action, Candidate, Item, Origin, Pass, Slot, Turn, Unit};
 use crate::events::Event;
 use crate::rules::en1_land_riders;
 use crate::state::GameState;
@@ -105,6 +105,7 @@ impl Pass<'_> {
                     action: Action::Replace(by),
                     // An effect of the permission's source, ordered with the others that apply (CR 616.1).
                     is_self: false,
+                    turn: Turn::Any,
                 })
             })
             .collect()
@@ -132,6 +133,7 @@ impl Pass<'_> {
             controller: player,
             action: Action::Replace(ReplaceBy::Tapped),
             is_self: false,
+            turn: Turn::Any,
         })
         .into_iter()
         .collect()

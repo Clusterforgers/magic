@@ -55,11 +55,9 @@
                           { "ChosenWord": { "name": "kind", "word": "land" } },
                           { "ChosenWord": { "name": "guess", "word": "no" } },
                           {
-                            "Not": {
-                              "Matches": {
-                                "subject": { "Bound": "topcard" },
-                                "selector": [{ "Type": "Land" }]
-                              }
+                            "Matches": {
+                              "subject": { "Bound": "topcard" },
+                              "selector": [{ "Not": { "Type": "Land" } }]
                             }
                           }
                         ]
@@ -69,11 +67,9 @@
                           { "ChosenWord": { "name": "kind", "word": "nonland" } },
                           { "ChosenWord": { "name": "guess", "word": "yes" } },
                           {
-                            "Not": {
-                              "Matches": {
-                                "subject": { "Bound": "topcard" },
-                                "selector": [{ "Type": "Land" }]
-                              }
+                            "Matches": {
+                              "subject": { "Bound": "topcard" },
+                              "selector": [{ "Not": { "Type": "Land" } }]
                             }
                           }
                         ]

@@ -532,14 +532,15 @@ fn exiles_by_rebound(state: &GameState, item: &Item) -> bool {
         })
 }
 
-/// Whether the item is the resolution of a card spell with paradigm, which is exiled in place of going to the graveyard.
+/// Whether the item is the resolution of a spell with paradigm, which is exiled in place of going to the graveyard; a copy of
+/// one ceases to exist there, and still is the first spell of its name its controller resolves.
 fn exiles_by_paradigm(state: &GameState, item: &Item) -> bool {
     let Item::One(event @ Event::SpellResolved { object }) = item else {
         return false;
     };
     entering(state, event).is_none()
         && state.object(*object).is_some_and(|spell| {
-            spell.kind() == ObjectKind::Card
+            (spell.kind() == ObjectKind::Card || spell.is_spell_copy())
                 && keywords::keywords_of(state, spell.id())
                     .iter()
                     .any(|keyword| matches!(keyword, mtg_cards::keyword::Keyword::Paradigm))
@@ -1129,14 +1130,17 @@ fn applies_to(by: &ReplaceBy, unit: &Unit) -> bool {
     }
 }
 
-/// The effects one of which applies next: those that change who controls what enters, then those that make it a copy, then
-/// those of its own object (`is_self`), then all (CR 616.1b, 616.1c, 614.15).
+/// The effects one of which applies next: one whose turn is first, and none whose turn is last while another waits, then
+/// those that change who controls what enters, then those that make it a copy, then those of its own
+/// object (`is_self`), then all (CR 616.1b, 616.1c, 614.15).
 fn foremost(candidates: &[Candidate]) -> Vec<&Candidate> {
-    let ranks: [fn(&Candidate) -> bool; 4] = [
+    let ranks: [fn(&Candidate) -> bool; 6] = [
+        |c| c.turn == Turn::First,
         |c| matches!(c.action, Action::Replace(ReplaceBy::UnderChosenOpponent)),
         |c| matches!(c.action, Action::Replace(ReplaceBy::UnderYourControl)),
         |c| matches!(c.action, Action::Replace(ReplaceBy::AsCopy { .. })),
         |c| c.is_self,
+        |c| c.turn != Turn::Last,
     ];
     ranks
         .iter()
@@ -1281,6 +1285,30 @@ struct Candidate {
     controller: PlayerId,
     action: Action,
     is_self: bool,
+    turn: Turn,
+}
+
+/// When an effect applies beside others to the same event, where the rules say so before a player chooses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Turn {
+    /// It replaces the drawing of several cards, which comes before each of the draws (CR 121.2, 121.6).
+    First,
+    Any,
+    /// It changes the life lost to damage, which is known once the damage is (CR 120.4b, 120.4c).
+    Last,
+}
+
+impl Turn {
+    const fn of(when: &ReplaceWhen, unit: &Unit) -> Turn {
+        match (when, unit) {
+            (ReplaceWhen::R6603DrawsSeveral { .. }, _) => Turn::First,
+            (
+                ReplaceWhen::LifeLoss { .. } | ReplaceWhen::R1193LifeReducedTo { .. },
+                Unit::Damage { .. },
+            ) => Turn::Last,
+            _ => Turn::Any,
+        }
+    }
 }
 
 /// How far the step has come.
@@ -1570,6 +1598,22 @@ impl Pass<'_> {
         })
     }
 
+    /// Whether counters put on `target` are put on a player or on a permanent, as it is once the batch has moved it: a card
+    /// put into exile with a counter is no permanent, and no effect that changes counters speaks of one (CR 110.1, 122.1).
+    fn on_permanent(&self, target: Target) -> bool {
+        let Target::Object(named) = target else {
+            return true;
+        };
+        if self.entering_controller(named.id).is_some() {
+            return true;
+        }
+        let leaves = self.slots.iter().any(|slot| {
+            matches!(&slot.item, Item::One(Event::ZoneChanged { object, .. }) if *object == named.id)
+        });
+        let in_play = |object: &GameObject| object.zone() == Zone::Battlefield;
+        !leaves && self.state.object(named.id).is_none_or(in_play)
+    }
+
     fn reference(&self, id: ObjectId) -> Option<ObjectRef> {
         self.state.object(id).map(GameObject::reference)
     }
@@ -1801,6 +1845,9 @@ impl Pass<'_> {
                 if let Some(keyword) = r113_keyword
                     && !r113_resolving_keyword_trigger(self.state, keyword)
                 {
+                    return Ok(false);
+                }
+                if !self.on_permanent(*put) {
                     return Ok(false);
                 }
                 let putting = self.putting(*put);
@@ -2095,6 +2142,7 @@ impl Pass<'_> {
                 controller: source.controller,
                 action,
                 is_self: is_self(when),
+                turn: Turn::of(when, &unit),
             });
             Ok(())
         };
@@ -2216,6 +2264,7 @@ impl Pass<'_> {
             controller: spell.controller(),
             action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Exile)),
             is_self: true,
+            turn: Turn::Any,
         })
     }
 
@@ -2235,6 +2284,7 @@ impl Pass<'_> {
             action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Exile)),
             // The rule is no effect of the spell, so a replacement of the graveyard move (Rest in Peace) is ordered with it (CR 616.1).
             is_self: false,
+            turn: Turn::Any,
         })
     }
 
@@ -2254,6 +2304,7 @@ impl Pass<'_> {
             action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Exile)),
             // "Then exile this spell" is an effect of the spell itself, so it applies before other replacements.
             is_self: true,
+            turn: Turn::Any,
         })
     }
 
@@ -2291,6 +2342,7 @@ impl Pass<'_> {
             }),
             // The rule is no effect of the spell, so a replacement of the graveyard move (Rest in Peace) is ordered with it (CR 616.1).
             is_self: false,
+            turn: Turn::Any,
         })
     }
 
@@ -2338,6 +2390,7 @@ impl Pass<'_> {
                 action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Command)),
                 // The rule is no effect of the commander, so it is ordered with the others (CR 616.1).
                 is_self: false,
+                turn: Turn::Any,
             })
             .collect()
     }
@@ -2357,6 +2410,7 @@ impl Pass<'_> {
             action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Command)),
             // The rule is no effect of the card, so it is ordered with the others (CR 616.1).
             is_self: false,
+            turn: Turn::Any,
         })
     }
 
@@ -2378,6 +2432,7 @@ impl Pass<'_> {
             action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Command)),
             // The rule is no effect of the card, so it is ordered with the others (CR 616.1).
             is_self: false,
+            turn: Turn::Any,
         })
     }
 
@@ -2417,6 +2472,7 @@ impl Pass<'_> {
             action: Action::Replace(action),
             // The rule is no effect of the card, so it is ordered with the others (CR 616.1).
             is_self: false,
+            turn: Turn::Any,
         })
     }
 
@@ -2569,6 +2625,7 @@ impl Pass<'_> {
             action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Hand)),
             // Buyback is a static ability, no part of what the spell does (CR 614.15, 702.27a).
             is_self: false,
+            turn: Turn::Any,
         })
     }
 
@@ -2582,6 +2639,7 @@ impl Pass<'_> {
             controller,
             action: Action::Replace(ReplaceBy::Prevent),
             is_self: false,
+            turn: Turn::Any,
         })
     }
 
@@ -2598,6 +2656,7 @@ impl Pass<'_> {
             controller: shield.controller,
             action: Action::Regenerate,
             is_self: false,
+            turn: Turn::Any,
         })
     }
 
@@ -2647,6 +2706,7 @@ impl Pass<'_> {
                 controller: effect.controller,
                 action: Action::Replace(by),
                 is_self: false,
+                turn: Turn::Any,
             });
         }
         Ok(found)
@@ -2691,6 +2751,7 @@ impl Pass<'_> {
                 controller: effect.controller,
                 action: Action::Replace(rmt5_next_as_instead(by)),
                 is_self: false,
+                turn: Turn::Any,
             });
         }
         Ok(found)
@@ -4242,10 +4303,11 @@ impl Pass<'_> {
         let waiting = self.state.delayed.iter().any(|delayed| {
             delayed.controller == object.controller()
                 && is_paradigm_cast(&delayed.rules)
-                && self
-                    .state
-                    .object(delayed.source.id)
-                    .is_some_and(|source| source.card().name == *name)
+                && match &delayed.kept {
+                    Some(kept) => kept.definition.name == *name,
+                    None => (self.state.object(delayed.source.id))
+                        .is_some_and(|source| source.card().name == *name),
+                }
         });
         if waiting {
             return None;
@@ -4253,6 +4315,14 @@ impl Pass<'_> {
         let mut snapshot = crate::snapshot::snapshot(self.state, spell)?;
         snapshot.counter += 1;
         snapshot.zone = Zone::Exile;
+        // The copy of a spell leaves no card: the trigger keeps what it was.
+        let kept = object.is_spell_copy().then(|| {
+            Box::new(crate::copies::KeptSpell {
+                of: object.reference(),
+                definition: Arc::new(crate::copies::spell_values(object).0),
+                choices: crate::choose::Choices::default(),
+            })
+        });
         Some(Event::DelayedTriggerCreated(Box::new(
             crate::triggers::DelayedCreated {
                 id: crate::triggers::DelayedId(self.state.next_delayed),
@@ -4275,7 +4345,7 @@ impl Pass<'_> {
                 targets: Vec::new(),
                 bindings: Vec::new(),
                 intervening_if: None,
-                kept: None,
+                kept,
                 origin: crate::abilities::AbilitySource::default(),
                 shield: None,
             },
@@ -4308,6 +4378,15 @@ impl Pass<'_> {
             }
             Event::CardDiscarded { .. } => vec![moved(ZoneCause::Discarded)],
             Event::CardDrawn { .. } => vec![moved(ZoneCause::Moved)],
+            // A copy of a spell with paradigm ceases to exist as it resolves, in exile as anywhere (CR 704.5e).
+            resolved @ Event::SpellResolved { .. }
+                if applied.contains(&Origin::Paradigm)
+                    && (self.state.object(object)).is_some_and(GameObject::is_spell_copy) =>
+            {
+                std::iter::once(resolved)
+                    .chain(self.paradigm_cast(object))
+                    .collect()
+            }
             Event::SpellResolved { .. } => {
                 // An Adventure that the Adventure rule exiles is on an adventure; one that another effect exiled is
                 // not (CR 715.4).

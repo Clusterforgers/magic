@@ -3,6 +3,7 @@
 
 mod accepted;
 mod around;
+mod beside;
 mod boards;
 mod crowds;
 mod doubled;

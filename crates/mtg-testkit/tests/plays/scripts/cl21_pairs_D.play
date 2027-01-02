@@ -1,0 +1,2048 @@
+=== Roaming Throne + Elesh Norn, Mother of Machines: an Elf's enter trigger triggers three times
+players 2
+bf 0 Elesh Norn, Mother of Machines; Forest*6
+hand 0 Roaming Throne; Elvish Visionary
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Roaming Throne
+resolve
+opt Elf
+settle
+cast Elvish Visionary
+settle
+size hand 0 3
+
+=== Roaming Throne + Harmonic Prodigy: another Wizard triggers three times, the Prodigy itself twice
+players 2
+bf 0 Harmonic Prodigy; Archmage Emeritus; Mountain*5
+hand 0 Roaming Throne; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Roaming Throne
+resolve
+opt Wizard
+settle
+pt Harmonic Prodigy 1/3
+cast Shock > p1
+settle
+size hand 0 3
+pt Harmonic Prodigy 3/5
+
+=== Veyran, Voice of Duality + Harmonic Prodigy: Wizards trigger three times at a spell, the Prodigy twice
+players 2
+bf 0 Veyran, Voice of Duality; Harmonic Prodigy; Talrand, Sky Summoner; Mountain
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+settle
+count 0 Drake 3
+pt Veyran, Voice of Duality 5/5
+pt Harmonic Prodigy 3/5
+
+=== Veyran, Voice of Duality + Thousand-Year Storm: two copies of the second spell, and Veyran grows at each
+players 2
+bf 0 Veyran, Voice of Duality; Thousand-Year Storm; Mountain*2
+hand 0 Shock*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+settle
+life 1 18
+pt Veyran, Voice of Duality 4/4
+cast Shock > p1
+settle
+n
+settle
+n
+settle
+life 1 12
+pt Veyran, Voice of Duality 10/10
+
+=== Annie Joins Up + Delney, Streetwise Lookout: a legendary creature with power two triggers three times
+players 2
+bf 0 Annie Joins Up; Delney, Streetwise Lookout; Talrand, Sky Summoner; Mountain
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+settle
+count 0 Drake 3
+
+=== Annie Joins Up + Isshin, Two Heavens as One: a legend's attack trigger triggers three times
+players 2
+bf 0 Annie Joins Up; Isshin, Two Heavens as One; Adeline, Resplendent Cathar
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Adeline, Resplendent Cathar>1
+settle
+count 0 Human 3
+
+=== Isshin, Two Heavens as One + Myrel, Shield of Argive: the second trigger counts the Soldier of the first
+players 2
+bf 0 Isshin, Two Heavens as One; Myrel, Shield of Argive
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Myrel, Shield of Argive>1
+settle
+count 0 Soldier 3
+
+=== Ancient Greenwarden + Hushbringer: Dryad Arbor entering triggers nothing, a Forest twice
+players 2
+bf 0 Ancient Greenwarden; Courser of Kruphix; Exploration
+bf 1 Hushbringer
+hand 0 Forest; Dryad Arbor
+lib 0 Island*9
+lib 1 Island*9
+do
+land Forest
+settle
+life 0 22
+land Dryad Arbor
+settle
+count 0 Dryad Arbor 1
+life 0 22
+
+=== Panharmonicon + Hushbringer: an artifact's enter trigger is doubled, a creature's never comes
+players 2
+bf 0 Panharmonicon; Forest*4
+bf 1 Hushbringer
+hand 0 Ichor Wellspring; Elvish Visionary
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Ichor Wellspring
+settle
+size hand 0 3
+cast Elvish Visionary
+settle
+size hand 0 2
+
+=== Drivnod, Carnage Dominus + Hushbringer: a sacrifice still triggers, dying does not
+players 2
+bf 0 Drivnod, Carnage Dominus; Mayhem Devil; Blood Artist; Memnite; Swamp
+bf 1 Hushbringer
+hand 0 Village Rites
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Village Rites
+cards Memnite
+target p1
+settle
+life 1 19
+life 0 20
+
+=== Elesh Norn, Mother of Machines + Darksteel Mutation: without her abilities both sides trigger once
+players 2
+at 2 1 Main1
+bf 0 Elesh Norn, Mother of Machines; Soul Warden
+bf 1 Soul Warden; Plains*2
+hand 1 Memnite*2; Darksteel Mutation
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Memnite
+settle
+life 0 22
+life 1 20
+cast Darksteel Mutation > Elesh Norn, Mother of Machines
+settle
+cast Memnite
+settle
+life 0 23
+life 1 21
+
+=== Delney, Streetwise Lookout + Godhead of Awe: a Titan set to 1/1 triggers twice
+players 2
+bf 0 Delney, Streetwise Lookout; Grave Titan
+bf 1 Godhead of Awe
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Grave Titan>1
+settle
+count 0 Zombie 4
+
+=== Delney, Streetwise Lookout + Godhead of Awe: once the Godhead is gone the Titan triggers once
+players 2
+bf 0 Delney, Streetwise Lookout; Grave Titan; Swamp*3
+bf 1 Godhead of Awe
+hand 0 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Murder > Godhead of Awe
+settle
+until Att
+attack Grave Titan>1
+settle
+count 0 Zombie 2
+
+=== Echoes of Eternity + Twinning Staff: one trigger, two copies
+players 2
+bf 0 Echoes of Eternity; Twinning Staff
+hand 0 Ornithopter
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Ornithopter
+settle
+count 0 Ornithopter 3
+
+=== Echoes of Eternity + Twinning Staff: two Echoes make four triggers with two copies each
+players 2
+bf 0 Echoes of Eternity*2; Twinning Staff
+hand 0 Ornithopter
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Ornithopter
+settle
+count 0 Ornithopter 9
+
+=== Echoes of Eternity + Rings of Brighthearth: two copies of one ability, each paid for
+players 2
+bf 0 Echoes of Eternity; Rings of Brighthearth; Prodigal Sorcerer; Island*5
+lib 0 Island*9
+lib 1 Island*9
+do
+act Prodigal Sorcerer > p1
+resolve
+y
+n
+resolve
+settle
+y
+n
+settle
+life 1 17
+taps 0 4
+
+=== Rings of Brighthearth + Illusionist's Bracers: one free copy and one paid, the copies are not activated
+players 2
+bf 0 Rings of Brighthearth; Prodigal Sorcerer; Illusionist's Bracers !a0.1; Island*6
+lib 0 Island*9
+lib 1 Island*9
+do
+act Prodigal Sorcerer > p1
+settle
+n
+settle
+y
+n
+settle
+life 1 17
+taps 0 2
+
+=== Twinning Staff + Thousand-Year Storm: nothing is added to no copy, one to one
+players 2
+bf 0 Twinning Staff; Thousand-Year Storm; Mountain*2
+hand 0 Shock*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+settle
+life 1 18
+cast Shock > p1
+settle
+n
+n
+settle
+life 1 12
+
+=== Twinning Staff + Ral, Storm Conduit: Ral triggers at the cast and at both copies
+players 2
+bf 0 Twinning Staff; Ral, Storm Conduit !l5; Mountain
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+act Ral, Storm Conduit#2
+settle
+cast Shock > p1
+settle
+target p1
+settle
+n
+n
+settle
+target p1
+target p1
+settle
+life 1 11
+
+=== Krark, the Thumbless + Veyran, Voice of Duality: lost and then won, the card is back and its copy made all the same
+players 2
+seed 5
+bf 0 Krark, the Thumbless; Veyran, Voice of Duality; Mountain
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+settle
+opt 0
+settle
+opt 0
+settle
+n
+settle
+zone hand 0 Shock
+life 1 18
+
+=== Krark, the Thumbless + Veyran, Voice of Duality: won and then lost, the copy resolves and the card is back
+players 2
+seed 2
+bf 0 Krark, the Thumbless; Veyran, Voice of Duality; Mountain
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+settle
+opt 0
+settle
+n
+settle
+opt 0
+settle
+zone hand 0 Shock
+life 1 18
+
+=== Krark, the Thumbless + Twinning Staff: a flip won makes two copies
+players 2
+seed 1
+bf 0 Krark, the Thumbless; Twinning Staff; Mountain
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+settle
+opt 0
+settle
+n
+n
+settle
+life 1 14
+
+=== Bolas's Citadel + Mystic Forge: by the Forge the top card costs mana
+players 2
+bf 0 Bolas's Citadel; Mystic Forge; Forest*2
+lib 0 Sol Ring; Island*9
+lib 1 Island*9
+do
+cast lib:Sol Ring
+opt Cast for {1}
+settle
+count 0 Sol Ring 1
+life 0 20
+taps 0 1
+
+=== Bolas's Citadel + Mystic Forge: by the Citadel the same card costs life
+players 2
+bf 0 Bolas's Citadel; Mystic Forge; Forest*2
+lib 0 Sol Ring; Island*9
+lib 1 Island*9
+do
+cast lib:Sol Ring
+opt Pay 1 life
+settle
+count 0 Sol Ring 1
+life 0 19
+taps 0 0
+
+=== Bolas's Citadel + Trinisphere: one life and three mana
+players 2
+bf 0 Bolas's Citadel; Mountain*4
+bf 1 Trinisphere
+lib 0 Shock; Island*9
+lib 1 Island*9
+do
+cast lib:Shock > p1
+settle
+life 0 19
+life 1 18
+taps 0 3
+
+=== Bolas's Citadel + Trinisphere: without three mana the top card is not cast
+players 2
+bf 0 Bolas's Citadel; Mountain*2
+bf 1 Trinisphere
+lib 0 Shock; Island*9
+lib 1 Island*9
+do
+cannot cast lib:Shock
+
+=== Bolas's Citadel + Rule of Law: one spell a turn, the land between is played all the same
+players 2
+bf 0 Bolas's Citadel
+bf 1 Rule of Law
+hand 0 Memnite
+lib 0 Ornithopter; Forest; Ornithopter; Island*9
+lib 1 Island*9
+do
+cast lib:Ornithopter
+settle
+land lib:Forest
+cannot cast lib:Ornithopter
+cannot cast Memnite
+
+=== Bolas's Citadel + Leyline of Anticipation: a creature from the top in the opponent's turn, a land not
+players 2
+at 2 1 Main1
+bf 0 Bolas's Citadel; Leyline of Anticipation
+lib 0 Grizzly Bears; Forest; Island*9
+lib 1 Island*9
+do
+pass
+cast lib:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+life 0 18
+pass
+cannot land lib:Forest
+
+=== Bolas's Citadel + Void Winnower: an X card from the top is even, from the hand X may make it odd
+players 2
+bf 0 Bolas's Citadel; Forest*3; Island*3
+bf 1 Void Winnower
+hand 0 Hydroid Krasis
+lib 0 Hydroid Krasis; Island*9
+lib 1 Island*9
+do
+cannot cast lib:Hydroid Krasis
+cast hand:Hydroid Krasis
+refuse num 2
+num 1
+settle
+count 0 Hydroid Krasis 1
+pt Hydroid Krasis 1/1
+
+=== Bolas's Citadel + Defense Grid: life and three mana in the opponent's turn
+players 2
+at 2 1 Main1
+bf 0 Bolas's Citadel; Mountain*4; Defense Grid
+lib 0 Shock; Island*9
+lib 1 Island*9
+do
+pass
+cast lib:Shock > p1
+settle
+life 0 19
+life 1 18
+taps 0 3
+
+=== Mystic Forge + Deafening Silence: an artifact creature follows the one noncreature spell, a second Sol Ring does not
+players 2
+bf 0 Mystic Forge; Forest*4
+bf 1 Deafening Silence
+lib 0 Sol Ring; Ornithopter; Sol Ring; Island*9
+lib 1 Island*9
+do
+cast lib:Sol Ring
+settle
+cast lib:Ornithopter
+settle
+count 0 Ornithopter 1
+cannot cast lib:Sol Ring
+
+=== Realmwalker + Grafdigger's Cage: nothing from the library until the Cage is gone
+players 2
+bf 0 Forest*5; Plains*2
+bf 1 Grafdigger's Cage
+hand 0 Realmwalker; Disenchant
+lib 0 Grizzly Bears; Island*9
+lib 1 Island*9
+do
+byhand Forest; Forest; Forest
+cast Realmwalker
+settle
+opt Bear
+settle
+cannot cast lib:Grizzly Bears
+byhand Plains; Plains
+cast Disenchant > Grafdigger's Cage
+settle
+cast lib:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Realmwalker + Leyline of Anticipation: the chosen type from the top in the opponent's turn
+players 2
+bf 0 Forest*5; Leyline of Anticipation
+hand 0 Realmwalker
+lib 0 Grizzly Bears; Elvish Visionary; Island*9
+lib 1 Island*9
+do
+cast Realmwalker
+settle
+opt Bear
+settle
+until 2.Main1
+pass
+cast lib:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+pass
+cannot cast lib:Elvish Visionary
+
+=== Muldrotha, the Gravetide + Underworld Breach: one creature by Muldrotha, the next by escape
+players 2
+bf 0 Muldrotha, the Gravetide; Underworld Breach; Forest*4
+gy 0 Grizzly Bears*2; Shock*3
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Grizzly Bears
+opt Cast for
+settle
+size exile 0
+count 0 Grizzly Bears 1
+cast gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+size exile 3
+zone gy 0 -
+
+=== Muldrotha, the Gravetide + Underworld Breach: with two cards left to exile the second creature stays
+players 2
+bf 0 Muldrotha, the Gravetide; Underworld Breach; Forest*4
+gy 0 Grizzly Bears*2; Shock*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Grizzly Bears
+opt Cast for
+settle
+size exile 0
+count 0 Grizzly Bears 1
+cannot cast gy:Grizzly Bears
+
+=== Six + Underworld Breach: by retrace the land is discarded and nothing exiled
+players 2
+bf 0 Six; Underworld Breach; Forest*2
+hand 0 Island
+gy 0 Grizzly Bears; Shock*3
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Grizzly Bears
+opt etrace
+settle
+count 0 Grizzly Bears 1
+size exile 0
+size hand 0 0
+size gy 0 4
+
+=== Six + Underworld Breach: by escape three are exiled and the land stays
+players 2
+bf 0 Six; Underworld Breach; Forest*2
+hand 0 Island
+gy 0 Grizzly Bears; Shock*3
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Grizzly Bears
+opt scape
+settle
+count 0 Grizzly Bears 1
+size exile 3
+size hand 0 1
+size gy 0 0
+
+=== Underworld Breach + Leyline of the Void: the escaped instant is exiled after it resolved
+players 2
+bf 0 Underworld Breach; Mountain*2
+bf 1 Leyline of the Void
+gy 0 Shock; Island*6
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Shock
+cards Island*3
+target p1
+settle
+life 1 18
+size exile 4
+size gy 0 3
+cannot cast gy:Shock
+
+=== Conduit of Worlds + Muldrotha, the Gravetide: after the Conduit's spell Muldrotha casts nothing, a land is played
+players 2
+bf 0 Conduit of Worlds; Muldrotha, the Gravetide; Forest*3
+gy 0 Grizzly Bears; Ornithopter; Forest
+lib 0 Island*9
+lib 1 Island*9
+do
+can cast gy:Ornithopter
+act Conduit of Worlds > gy:Grizzly Bears
+resolve
+y
+settle
+count 0 Grizzly Bears 1
+cannot cast gy:Ornithopter
+land gy:Forest
+count 0 Forest 4
+
+=== Conduit of Worlds + Muldrotha, the Gravetide: after a spell by Muldrotha the Conduit offers none
+players 2
+bf 0 Conduit of Worlds; Muldrotha, the Gravetide; Forest*3
+gy 0 Grizzly Bears; Ornithopter; Forest
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Ornithopter
+opt artifact
+settle
+count 0 Ornithopter 1
+act Conduit of Worlds > gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+zone gy 0 Grizzly Bears; Forest
+
+=== Muldrotha, the Gravetide + Spark Double: the copy gives a second creature spell and no third
+players 2
+bf 0 Muldrotha, the Gravetide; Island*4; Forest*6
+hand 0 Spark Double
+gy 0 Grizzly Bears*3
+lib 0 Island*9
+lib 1 Island*9
+do
+byhand Island; Island; Island; Island
+cast Spark Double
+resolve
+cards Muldrotha, the Gravetide
+settle
+count 0 Muldrotha, the Gravetide 2
+cast gy:Grizzly Bears
+settle
+cast gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+cannot cast gy:Grizzly Bears
+
+=== Muldrotha, the Gravetide + Azusa, Lost but Seeking: one land from the graveyard, the others from the hand
+players 2
+bf 0 Muldrotha, the Gravetide; Azusa, Lost but Seeking
+hand 0 Island*3
+gy 0 Forest*2
+lib 0 Island*9
+lib 1 Island*9
+do
+land gy:Forest
+cannot land gy:Forest
+land hand:Island
+land hand:Island
+cannot land hand:Island
+
+=== Augur of Autumn + Dryad of the Ilysian Grove: two lands from the top, no third
+players 2
+bf 0 Augur of Autumn; Dryad of the Ilysian Grove
+lib 0 Wastes; Mountain; Plains; Island*9
+lib 1 Island*9
+do
+land lib:Wastes
+is Wastes Swamp
+land lib:Mountain
+cannot land lib:Plains
+
+=== Leyline of Anticipation + Teferi, Time Raveler: the opponent's Teferi wins against the Leyline
+players 2
+at 2 1 Main1
+bf 0 Leyline of Anticipation; Mountain
+bf 1 Teferi, Time Raveler !l4
+hand 0 Ornithopter; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+cannot cast Ornithopter
+cannot cast Shock
+until 3.Main1
+cast Ornithopter
+cannot cast Shock
+settle
+count 0 Ornithopter 1
+can cast Shock
+
+=== Goblin Electromancer + Void Winnower: the mana value and not the price is odd or even
+players 2
+bf 0 Goblin Electromancer; Island*5
+bf 1 Void Winnower
+hand 0 Divination; Inspiration
+lib 0 Island*9
+lib 1 Island*9
+do
+cannot cast Inspiration
+cast Divination
+settle
+taps 0 2
+size hand 0 3
+
+=== Archon of Emeria + Spelunking: the land's controller chooses and it enters untapped
+players 2
+bf 0 Spelunking
+bf 1 Archon of Emeria
+hand 0 Reliquary Tower
+lib 0 Island*9
+lib 1 Island*9
+do
+land Reliquary Tower
+ask choose-replacement 0
+replace 0
+settle
+untapped Reliquary Tower
+
+=== Archon of Emeria + Spelunking: in the other order it enters tapped
+players 2
+bf 0 Spelunking
+bf 1 Archon of Emeria
+hand 0 Reliquary Tower
+lib 0 Island*9
+lib 1 Island*9
+do
+land Reliquary Tower
+ask choose-replacement 0
+replace 1
+settle
+tapped Reliquary Tower
+
+=== Azusa, Lost but Seeking + Spark Double: five lands in a turn
+players 2
+bf 0 Azusa, Lost but Seeking; Island*4
+hand 0 Spark Double; Forest*6
+lib 0 Island*9
+lib 1 Island*9
+do
+land Forest
+cast Spark Double
+resolve
+cards Azusa, Lost but Seeking
+settle
+count 0 Azusa, Lost but Seeking 2
+land Forest
+land Forest
+land Forest
+land Forest
+cannot land Forest
+
+=== Mirror Box + Sakashima of a Thousand Faces: both legends stay when the Box is gone
+players 2
+bf 0 Mirror Box; Azusa, Lost but Seeking; Island*4
+bf 1 Forest*2
+hand 0 Sakashima of a Thousand Faces
+hand 1 Naturalize
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Sakashima of a Thousand Faces
+resolve
+cards Azusa, Lost but Seeking
+settle
+count 0 Azusa, Lost but Seeking 2
+pt Azusa, Lost but Seeking~1 3/4
+pt Azusa, Lost but Seeking~2 3/4
+pass
+cast Naturalize > Mirror Box
+settle
+count 0 Mirror Box 0
+count 0 Azusa, Lost but Seeking 2
+pt Azusa, Lost but Seeking~2 1/2
+
+=== Narset, Parter of Veils + Alhammarret's Archive: the doubled draw is one card, the next none
+players 2
+at 2 1 Main1
+bf 0 Alhammarret's Archive; Island*2
+bf 1 Narset, Parter of Veils !l5
+hand 0 Opt*2
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+cast Opt
+settle
+scry
+settle
+size hand 0 2
+size lib 0 8
+pass
+cast Opt
+settle
+scry
+settle
+size hand 0 1
+size lib 0 8
+
+=== Narset, Parter of Veils + Notion Thief: what Narset forbids the Thief does not take
+players 2
+at 1 0 End
+bf 0 Narset, Parter of Veils !l5; Notion Thief
+bf 1 Island*3
+hand 1 Divination
+lib 0 Forest*9
+lib 1 Island*9
+do
+until 2.Main1
+size hand 1 2
+cast Divination
+settle
+size hand 1 1
+size hand 0 0
+size lib 0 9
+
+=== Narset, Parter of Veils + Notion Thief: with no card drawn yet both draws go to the Thief
+players 2
+at 2 1 Main1
+bf 0 Narset, Parter of Veils !l5; Notion Thief
+bf 1 Island*3
+hand 1 Divination
+lib 0 Forest*9
+lib 1 Island*9
+do
+cast Divination
+settle
+size hand 1 0
+size hand 0 2
+size lib 0 7
+
+=== Abyssal Persecutor + Thassa's Oracle: no win, and none later
+players 2
+bf 0 Abyssal Persecutor; Island*2; Swamp*3
+hand 0 Thassa's Oracle; Murder
+lib 0 Island
+lib 1 Island*9
+do
+byhand Island; Island
+cast Thassa's Oracle
+settle
+cards -
+settle
+over -
+cast Murder > Abyssal Persecutor
+settle
+over -
+
+=== Abyssal Persecutor + Darksteel Mutation: the opponent below zero loses once the Demon has no abilities
+players 2
+life 1 1
+bf 0 Abyssal Persecutor; Plains*2; Mountain
+hand 0 Shock; Darksteel Mutation
+lib 0 Island*9
+lib 1 Island*9
+do
+byhand Mountain
+cast Shock > p1
+settle
+life 1 -1
+over -
+cast Darksteel Mutation > Abyssal Persecutor
+settle
+over 0
+
+=== Opposition Agent + Aven Mindcensor: the Agent's controller looks through four cards, exiles and plays the land
+players 2
+at 2 1 Main1
+bf 0 Opposition Agent; Aven Mindcensor
+bf 1 Forest*2
+hand 1 Rampant Growth
+lib 0 Island*9
+lib 1 Shock; Plains; Shock; Shock; Mountain; Swamp
+do
+cast Rampant Growth
+settle
+ask choose-cards 0
+refuse cards Mountain
+cards Plains
+settle
+zone exile Plains
+count 1 Plains 0
+until 3.Main1
+land exile:Plains
+count 0 Plains 1
+
+=== Opposition Agent + Opposition Agent: the last one steers the search and plays the card
+players 3
+bf 0 Opposition Agent
+bf 1 Forest*2
+bf 2 Swamp*3
+hand 1 Rampant Growth
+hand 2 Opposition Agent
+lib 0 Island*9
+lib 1 Shock; Plains; Island*9
+lib 2 Island*9
+do
+pass
+pass
+cast Opposition Agent
+settle
+until 2.Main1
+cast Rampant Growth
+resolve
+ask choose-cards 2
+cards Plains
+settle
+until 3.Main1
+land exile:Plains
+count 2 Plains 1
+
+=== Trouble in Pairs + Alhammarret's Archive: the doubled draw is the second draw, once
+players 2
+at 2 1 Main1
+bf 0 Trouble in Pairs
+bf 1 Alhammarret's Archive; Island*2
+hand 1 Opt*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Opt
+settle
+scry
+settle
+size hand 1 3
+size hand 0 1
+cast Opt
+settle
+scry
+settle
+size hand 1 4
+size hand 0 2
+
+=== Ancient Greenwarden + Moraug, Fury of Akoum: one land, two more combats
+players 2
+bf 0 Ancient Greenwarden; Moraug, Fury of Akoum
+hand 0 Forest
+lib 0 Island*9
+lib 1 Island*9
+do
+land Forest
+settle
+until Att
+attack Moraug, Fury of Akoum>1
+until EndC
+life 1 13
+until Att
+attack Moraug, Fury of Akoum>1
+until Main2
+life 1 5
+tapped Moraug, Fury of Akoum
+
+=== Alexios, Deimos of Kosmos + Disrupt Decorum: who may not attack the owner must attack the one who goaded
+players 3
+at 3 2 Main1
+bf 0 Alexios, Deimos of Kosmos
+bf 2 Mountain*4
+hand 2 Disrupt Decorum
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Disrupt Decorum
+settle
+until 4.Att
+refuse attack Alexios, Deimos of Kosmos>2
+attack Alexios, Deimos of Kosmos>1
+until 5.Att
+count 1 Alexios, Deimos of Kosmos 1
+refuse attack
+refuse attack Alexios, Deimos of Kosmos>0
+attack Alexios, Deimos of Kosmos>2
+attacking Alexios, Deimos of Kosmos>2
+
+=== Port Razer + Disrupt Decorum: the second combat goes against the one who goaded
+players 3
+at 3 2 Main1
+bf 1 Port Razer
+bf 2 Mountain*4
+hand 2 Disrupt Decorum
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Disrupt Decorum
+settle
+until 5.Att
+refuse attack Port Razer>2
+attack Port Razer>0
+until Dmg
+settle
+life 0 16
+until Att
+refuse attack
+refuse attack Port Razer>0
+attack Port Razer>2
+until Main2
+life 2 16
+
+=== Archangel of Tithes + Ghostly Prison: three for the player, one for the planeswalker
+players 2
+at 2 1 Main1
+bf 0 Archangel of Tithes; Ghostly Prison; Domri Rade !l5
+bf 1 Hill Giant; Grizzly Bears; Mountain*6
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Hill Giant>0; Grizzly Bears>Domri Rade
+pay
+settle
+taps 1 4
+
+=== Archangel of Tithes + Darksteel Mutation: no tax from an Insect
+players 2
+at 2 1 Main1
+bf 0 Archangel of Tithes
+bf 1 Hill Giant; Plains*3
+hand 1 Darksteel Mutation
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Darksteel Mutation > Archangel of Tithes
+settle
+until Att
+attack Hill Giant>0
+settle
+taps 1 2
+until Main2
+life 0 17
+
+=== Propaganda + Copy Enchantment: the copy asks for two more
+players 2
+bf 0 Propaganda; Island*3
+bf 1 Hill Giant; Mountain*5
+hand 0 Copy Enchantment
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Copy Enchantment
+resolve
+cards Propaganda
+settle
+count 0 Propaganda 2
+until 2.Att
+attack Hill Giant>0
+pay
+settle
+taps 1 4
+
+=== Propaganda + Steal Enchantment: it protects the thief and no longer its owner
+players 2
+at 2 1 Main1
+bf 0 Propaganda; Hill Giant; Mountain*3
+bf 1 Grizzly Bears; Island*2
+hand 1 Steal Enchantment
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Steal Enchantment > Propaganda
+settle
+count 1 Propaganda 1
+until Att
+attack Grizzly Bears>0
+until Main2
+life 0 18
+until 3.Att
+attack Hill Giant>1
+pay
+settle
+taps 0 2
+
+=== Propaganda + Nyxbloom Ancient: two Forests pay for three attackers
+players 2
+at 2 1 Main1
+bf 0 Propaganda
+bf 1 Nyxbloom Ancient; Hill Giant; Grizzly Bears; Forest*2
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Nyxbloom Ancient>0; Hill Giant>0; Grizzly Bears>0
+pay
+settle
+taps 1 2
+until Main2
+life 0 10
+
+=== Arcane Lighthouse + Swiftfoot Boots: the Boots give haste and no hexproof this turn
+players 2
+at 2 1 Main1
+bf 0 Arcane Lighthouse; Mountain*3
+bf 1 Grizzly Bears; Hill Giant; Swiftfoot Boots !a1.0; Forest*2
+hand 0 Shock*2
+lib 0 Island*9
+lib 1 Island*9
+do
+is Grizzly Bears Hexproof
+pass
+act Arcane Lighthouse
+settle
+isnt Grizzly Bears Hexproof
+is Grizzly Bears Haste
+act Swiftfoot Boots > Hill Giant
+settle
+isnt Hill Giant Hexproof
+is Hill Giant Haste
+pass
+cast Shock > Hill Giant
+settle
+damaged Hill Giant 2
+until 3.Main1
+is Hill Giant Hexproof
+
+=== Detection Tower + Hexing Squelcher: hexproof is ignored and ward is paid
+players 2
+bf 0 Detection Tower; Mountain*2
+bf 1 Grizzly Bears; Hexing Squelcher; Swiftfoot Boots !a1.0
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+act Detection Tower
+settle
+is Grizzly Bears Hexproof
+cast Shock > Grizzly Bears
+stack 2
+settle
+y
+settle
+life 0 18
+count 1 Grizzly Bears 0
+
+=== Adrix and Nev, Twincasters + Hexing Squelcher: two wards, one unpaid counters the spell
+players 2
+bf 0 Mountain*3
+bf 1 Adrix and Nev, Twincasters; Hexing Squelcher
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > Adrix and Nev, Twincasters
+order
+stack 3
+settle
+y
+settle
+n
+settle
+count 1 Adrix and Nev, Twincasters 1
+zone gy 0 Shock
+
+=== Adrix and Nev, Twincasters + Hexing Squelcher: both wards paid
+players 2
+bf 0 Mountain*3
+bf 1 Adrix and Nev, Twincasters; Hexing Squelcher
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > Adrix and Nev, Twincasters
+settle
+y
+settle
+y
+settle
+life 0 18
+taps 0 3
+count 1 Adrix and Nev, Twincasters 0
+
+=== Adrix and Nev, Twincasters + Hexing Squelcher: the caster's Squelcher, nothing is paid and nothing countered
+players 2
+bf 0 Mountain*3; Hexing Squelcher
+bf 1 Adrix and Nev, Twincasters
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > Adrix and Nev, Twincasters
+settle
+n
+settle
+count 1 Adrix and Nev, Twincasters 0
+taps 0 1
+
+=== Jin-Gitaxias, Core Augur + Necrodominance: the maximum set last is five
+players 2
+bf 0 Swamp*3
+bf 1 Jin-Gitaxias, Core Augur
+hand 0 Necrodominance; Island*8
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Necrodominance
+settle
+until End
+settle
+n
+settle
+until 1.Clean
+cards Island*3
+until 2.Upkeep
+size hand 0 5
+
+=== Jin-Gitaxias, Core Augur + Necrodominance: reduced last it is zero
+players 2
+bf 0 Necrodominance
+bf 1 Island*10
+hand 0 Forest*4
+hand 1 Jin-Gitaxias, Core Augur
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+cast Jin-Gitaxias, Core Augur
+settle
+until End
+settle
+n
+settle
+until 2.Upkeep
+size hand 0 0
+
+=== Jin-Gitaxias, Core Augur + Reliquary Tower: no maximum cannot be reduced
+players 2
+bf 0 Reliquary Tower
+bf 1 Island*10
+hand 0 Forest*8
+hand 1 Jin-Gitaxias, Core Augur
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+cast Jin-Gitaxias, Core Augur
+settle
+until 2.Upkeep
+size hand 0 8
+
+=== Oath of Teferi + The Chain Veil: three loyalty abilities of one planeswalker, no fourth
+players 2
+bf 0 Oath of Teferi; The Chain Veil; Forest*4; Ral, Storm Conduit !l4
+lib 0 Island*9
+lib 1 Island*9
+do
+act Ral, Storm Conduit#1
+settle
+scry
+settle
+act Ral, Storm Conduit#1
+settle
+scry
+settle
+cannot act Ral, Storm Conduit
+act The Chain Veil
+settle
+act Ral, Storm Conduit#1
+settle
+scry
+settle
+on Ral, Storm Conduit loyalty 10
+cannot act Ral, Storm Conduit
+
+=== Valgavoth, Terror Eater + Leyline of the Void: the card's controller chooses, by Valgavoth it is played
+players 2
+bf 0 Valgavoth, Terror Eater; Leyline of the Void; Mountain
+bf 1 Grizzly Bears
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > Grizzly Bears
+resolve
+ask choose-replacement 1
+replace 0
+settle
+cast exile:Grizzly Bears
+settle
+life 0 18
+count 0 Grizzly Bears 1
+
+=== Valgavoth, Terror Eater + Leyline of the Void: by the Leyline it is gone
+players 2
+bf 0 Valgavoth, Terror Eater; Leyline of the Void; Mountain
+bf 1 Grizzly Bears
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > Grizzly Bears
+resolve
+ask choose-replacement 1
+replace 1
+settle
+zone exile Grizzly Bears
+cannot cast exile:Grizzly Bears
+
+=== Bolas's Citadel + Realmwalker: by the Realmwalker the top card is evoked for its mana
+players 2
+bf 0 Bolas's Citadel; Forest*3; Island*3
+hand 0 Realmwalker
+lib 0 Mulldrifter; Island*9
+lib 1 Island*9
+do
+byhand Forest; Forest; Forest
+cast Realmwalker
+settle
+opt Elemental
+settle
+cast lib:Mulldrifter
+opt Evoke
+settle
+life 0 20
+taps 0 6
+size hand 0 2
+zone gy 0 Mulldrifter
+
+=== Bolas's Citadel + Realmwalker: with no mana only the life is offered
+players 2
+bf 0 Bolas's Citadel; Forest*3
+hand 0 Realmwalker
+lib 0 Mulldrifter; Island*9
+lib 1 Island*9
+do
+cast Realmwalker
+settle
+opt Elemental
+settle
+cast lib:Mulldrifter
+settle
+life 0 15
+size hand 0 2
+count 0 Mulldrifter 1
+
+=== Past in Flames + Underworld Breach: by escape the card comes back and has no flashback any more
+players 2
+bf 0 Underworld Breach; Mountain*6
+hand 0 Past in Flames
+gy 0 Shock; Island*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Past in Flames
+settle
+cast gy:Shock
+opt Escape
+target p1
+settle
+life 1 18
+size exile 3
+zone gy 0 Shock
+cannot cast gy:Shock
+
+=== Past in Flames + Underworld Breach: by flashback the card is exiled and the others stay
+players 2
+bf 0 Underworld Breach; Mountain*6
+hand 0 Past in Flames
+gy 0 Shock; Island*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Past in Flames
+settle
+cast gy:Shock
+opt Flashback
+target p1
+settle
+life 1 18
+zone exile Shock
+zone gy 0 Island; Island; Past in Flames
+
+=== Teferi, Time Raveler + Bloodbraid Elf: under the opponent's Teferi the cascade casts nothing
+players 2
+bf 0 Mountain*2; Forest*2
+bf 1 Teferi, Time Raveler !l4
+hand 0 Bloodbraid Elf
+lib 0 Grizzly Bears; Island*9
+lib 1 Island*9
+do
+cast Bloodbraid Elf
+settle
+count 0 Bloodbraid Elf 1
+count 0 Grizzly Bears 0
+size lib 0 10
+
+=== Teferi, Time Raveler + Rift Bolt: the suspended card is not cast and stays exiled
+players 2
+bf 0 Mountain
+bf 1 Teferi, Time Raveler !l4
+hand 0 Rift Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+suspend Rift Bolt
+until 3.Main1
+settle
+life 1 20
+zone exile Rift Bolt
+
+=== Void Winnower + Ancestral Vision: an even card cannot be suspended, an odd one can
+players 2
+bf 0 Island; Mountain
+bf 1 Void Winnower
+hand 0 Ancestral Vision; Rift Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+refuse suspend Ancestral Vision
+suspend Rift Bolt
+until 3.Upkeep
+settle
+y
+target p1
+settle
+life 1 17
+
+=== Yarok, the Desecrated + Spark Double: the second Yarok counts for its own entering
+players 2
+bf 0 Yarok, the Desecrated; Soul Warden; Island*4
+hand 0 Spark Double
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Spark Double
+resolve
+cards Yarok, the Desecrated
+settle
+count 0 Yarok, the Desecrated 2
+life 0 23
+
+=== Drivnod, Carnage Dominus + Blood Artist: dying together every death triggers twice
+players 2
+bf 0 Drivnod, Carnage Dominus; Blood Artist; Memnite; Plains*4
+hand 0 Day of Judgment
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Day of Judgment
+settle
+target p1
+target p1
+target p1
+target p1
+target p1
+target p1
+settle
+life 1 14
+life 0 26
+
+=== Aven Mindcensor + Bribery: only the top four cards of the other's library
+players 2
+bf 0 Island*5
+bf 1 Aven Mindcensor
+hand 0 Bribery
+lib 0 Island*9
+lib 1 Shock; Memnite; Shock; Shock; Serra Angel; Island*5
+do
+cast Bribery > p1
+settle
+ask choose-cards 0
+refuse cards Serra Angel
+cards Memnite
+settle
+count 0 Memnite 1
+
+=== Opposition Agent + Bribery: a search of the other's library is not the Agent's
+players 2
+bf 0 Island*5
+bf 1 Opposition Agent
+hand 0 Bribery
+lib 0 Island*9
+lib 1 Shock; Serra Angel; Island*5
+do
+cast Bribery > p1
+settle
+ask choose-cards 0
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+size exile 0
+
+=== Opposition Agent + Path to Exile: the one who lost the creature says whether, the Agent's controller what
+players 2
+bf 0 Opposition Agent; Plains
+bf 1 Grizzly Bears
+hand 0 Path to Exile
+lib 0 Island*9
+lib 1 Shock; Swamp; Island*5
+do
+cast Path to Exile > Grizzly Bears
+settle
+ask yes-no 1
+y
+settle
+ask choose-cards 0
+cards Swamp
+settle
+count 1 Swamp 0
+zone exile Grizzly Bears; Swamp
+land exile:Swamp
+count 0 Swamp 1
+
+=== Krark, the Thumbless + Thousand-Year Storm: cast again after a lost flip it is copied once
+players 2
+seed 3
+bf 0 Krark, the Thumbless; Thousand-Year Storm; Mountain*2
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+settle
+opt 0
+settle
+zone hand 0 Shock
+life 1 20
+cast Shock > p1
+settle
+n
+settle
+opt 0
+settle
+zone hand 0 Shock
+life 1 18
+
+=== Thousand-Year Storm + Choreographed Sparks: the spell that can't be copied is not
+players 2
+bf 0 Thousand-Year Storm; Mountain*3
+hand 0 Shock; Choreographed Sparks
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+cast Choreographed Sparks
+mode 0
+target stack:Shock
+settle
+n
+settle
+life 1 16
+
+=== Sakashima of a Thousand Faces + Spark Double: a copy of the copy is not legendary
+players 2
+bf 0 Azusa, Lost but Seeking; Island*8
+hand 0 Sakashima of a Thousand Faces; Spark Double; Forest*8
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Spark Double
+resolve
+cards Azusa, Lost but Seeking
+settle
+pt Azusa, Lost but Seeking~2 2/3
+isnt Azusa, Lost but Seeking~2 Legendary
+cast Sakashima of a Thousand Faces
+resolve
+cards Azusa, Lost but Seeking~1
+settle
+count 0 Azusa, Lost but Seeking 3
+isnt Azusa, Lost but Seeking~3 Legendary
+is Azusa, Lost but Seeking~1 Legendary
+land Forest
+land Forest
+land Forest
+land Forest
+land Forest
+land Forest
+land Forest
+cannot land Forest
+
+=== Mystic Forge + Mycosynth Lattice: every card on top is colorless and paid with any mana
+players 2
+bf 0 Mystic Forge; Mountain*2
+bf 1 Mycosynth Lattice
+lib 0 Grizzly Bears; Island*9
+lib 1 Island*9
+do
+cast lib:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+taps 0 2
+
+=== Annie Joins Up + Spark Double: the copy is no legend and triggers once
+players 2
+bf 0 Annie Joins Up; Talrand, Sky Summoner; Island*4; Mountain
+hand 0 Spark Double; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+byhand Island; Island; Island; Island
+cast Spark Double
+resolve
+cards Talrand, Sky Summoner
+settle
+cast Shock > p1
+settle
+count 0 Drake 3
+
+=== Muldrotha, the Gravetide + Grist, the Hunger Tide: cast as the planeswalker, the creature is still open
+players 2
+bf 0 Muldrotha, the Gravetide; Forest*5; Swamp*2
+gy 0 Grist, the Hunger Tide; Grizzly Bears*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Grist, the Hunger Tide
+opt planeswalker
+settle
+count 0 Grist, the Hunger Tide 1
+cast gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Muldrotha, the Gravetide + Grist, the Hunger Tide: cast as the creature, no other creature follows
+players 2
+bf 0 Muldrotha, the Gravetide; Forest*5; Swamp*2
+gy 0 Grist, the Hunger Tide; Grizzly Bears*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Grist, the Hunger Tide
+opt creature
+settle
+count 0 Grist, the Hunger Tide 1
+cannot cast gy:Grizzly Bears
+
+=== Realmwalker + Grist, the Hunger Tide: Grist on top is an Insect creature spell
+players 2
+bf 0 Forest*5; Swamp
+hand 0 Realmwalker
+lib 0 Grist, the Hunger Tide; Island*9
+lib 1 Island*9
+do
+byhand Forest; Forest; Forest
+cast Realmwalker
+settle
+opt Insect
+settle
+cast lib:Grist, the Hunger Tide
+settle
+count 0 Grist, the Hunger Tide 1
+isnt Grist, the Hunger Tide Creature
+on Grist, the Hunger Tide loyalty 3
+
+=== Void Winnower + Bonecrusher Giant // Stomp: the odd creature is cast, the even Adventure is not
+players 2
+bf 0 Mountain*3
+bf 1 Void Winnower
+hand 0 Bonecrusher Giant // Stomp
+lib 0 Island*9
+lib 1 Island*9
+do
+cannot cast Stomp
+refuse cast Stomp
+cast Bonecrusher Giant
+settle
+count 0 Bonecrusher Giant 1
+
+=== Ashaya, Soul of the Wild + Archon of Emeria: a creature that will be a nonbasic land enters tapped
+players 2
+bf 0 Ashaya, Soul of the Wild; Forest*3
+bf 1 Archon of Emeria
+hand 0 Grizzly Bears
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Grizzly Bears
+settle
+is Grizzly Bears Forest
+tapped Grizzly Bears
+
+=== Reliquary Tower + Blood Moon: as a Mountain it sets no limit aside
+players 2
+bf 0 Reliquary Tower
+bf 1 Blood Moon
+hand 0 Forest*9
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Clean
+cards Forest*2
+until 2.Upkeep
+size hand 0 7
+
+=== Underworld Breach + Trinisphere: the escape costs three mana and three cards
+players 2
+bf 0 Underworld Breach; Mountain*4; Trinisphere
+gy 0 Shock; Island*3
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Shock > p1
+settle
+life 1 18
+taps 0 3
+size exile 3
+
+=== Grand Abolisher + Birds of Paradise: the mana ability of a creature is barred too, that of a land not
+players 2
+bf 0 Grand Abolisher
+bf 1 Birds of Paradise; Forest
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+refuse mana Birds of Paradise
+mana Forest
+pool 1 G
+until 2.Main1
+mana Birds of Paradise for U
+pool 1 U
+
+=== Propaganda + Port Razer: the second combat is paid for anew
+players 2
+bf 0 Port Razer; Grizzly Bears; Mountain*7
+bf 1 Propaganda
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Port Razer>1; Grizzly Bears>1
+pay
+taps 0 4
+until Dmg
+settle
+life 1 14
+until Att
+refuse attack Port Razer>1
+attack Grizzly Bears>1
+pay
+taps 0 6
+until Main2
+life 1 12
+
+=== Echoes of Eternity + Mycosynth Lattice: a white creature's trigger and a green spell are colorless
+players 2
+bf 0 Echoes of Eternity; Mycosynth Lattice; Soul Warden; Forest*2
+hand 0 Grizzly Bears
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+life 0 24
+
+=== Echoes of Eternity + Ulamog, the Ceaseless Hunger: the cast trigger comes twice, the copy brings none
+players 2
+bf 0 Echoes of Eternity; Mountain*10
+bf 1 Forest; Swamp; Plains; Wastes; Hill Giant
+hand 0 Ulamog, the Ceaseless Hunger
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Ulamog, the Ceaseless Hunger
+settle
+target Forest; Swamp
+target Plains; Wastes
+settle
+cards Ulamog, the Ceaseless Hunger~1
+settle
+size exile 4
+count 1 Hill Giant 1
+count 0 Ulamog, the Ceaseless Hunger 1
+
+=== Roaming Throne + Maskwood Nexus: any creature is of the chosen type
+players 2
+bf 0 Maskwood Nexus; Soul Warden; Forest*4
+hand 0 Roaming Throne; Memnite
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Roaming Throne
+resolve
+opt Goblin
+settle
+life 0 22
+cast Memnite
+settle
+life 0 24
+
+=== Delney, Streetwise Lookout + Skullclamp: the Equipment's trigger is no creature's
+players 2
+bf 0 Delney, Streetwise Lookout; Blood Artist; Memnite; Skullclamp; Swamp
+lib 0 Island*9
+lib 1 Island*9
+do
+act Skullclamp > Memnite
+settle
+target p1
+target p1
+settle
+size hand 0 2
+life 1 18
+
+=== Elesh Norn, Mother of Machines + Bloodghast: the own Norn does not double a card's ability
+players 2
+bf 0 Elesh Norn, Mother of Machines
+gy 0 Bloodghast
+hand 0 Swamp
+lib 0 Island*9
+lib 1 Island*9
+do
+land Swamp
+stack 1
+settle
+y
+settle
+count 0 Bloodghast 1
+
+=== Veyran, Voice of Duality + Wandering Archaic // Explore the Vastlands: one copy of the opponent's spell, two triggers at it
+players 2
+at 2 1 Main1
+bf 0 Veyran, Voice of Duality; Wandering Archaic // Explore the Vastlands
+bf 1 Mountain
+hand 1 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p0
+stack 2
+settle
+n
+settle
+y
+target p1
+settle
+life 0 18
+life 1 18
+pt Veyran, Voice of Duality 4/4
+
+=== Deafening Silence + Bonecrusher Giant // Stomp: Stomp is the noncreature spell, the Giant follows from exile
+players 2
+bf 0 Mountain*6
+bf 1 Deafening Silence
+hand 0 Bonecrusher Giant // Stomp; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Stomp > p1
+settle
+life 1 18
+cannot cast Shock
+cast exile:Bonecrusher Giant
+settle
+count 0 Bonecrusher Giant 1
+
+=== Hexing Squelcher + Platinum Emperion: no life can be paid for the ward
+players 2
+bf 0 Platinum Emperion; Mountain
+bf 1 Hexing Squelcher; Grizzly Bears
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > Grizzly Bears
+settle
+refuse y
+n
+settle
+life 0 20
+count 1 Grizzly Bears 1
+zone gy 0 Shock
+
+=== Detection Tower + Lightning Greaves: shroud is not hexproof
+players 2
+bf 0 Detection Tower; Mountain*2
+bf 1 Grizzly Bears; Hill Giant; Lightning Greaves !a1.0; Swiftfoot Boots !a1.1
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+act Detection Tower
+settle
+cast Shock
+refuse target Grizzly Bears
+target Hill Giant
+settle
+damaged Hill Giant 2
+
+=== Muldrotha, the Gravetide + Dryad Arbor: played as the land, a creature spell follows
+players 2
+bf 0 Muldrotha, the Gravetide; Forest*2; Exploration
+gy 0 Dryad Arbor; Grizzly Bears; Forest
+lib 0 Island*9
+lib 1 Island*9
+do
+cannot cast gy:Dryad Arbor
+land gy:Dryad Arbor
+cannot land gy:Forest
+cast gy:Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Mirror Gallery + Spark Double: the Gallery gone, one legend goes and the Double stays
+players 2
+bf 0 Mirror Gallery; Azusa, Lost but Seeking*2; Island*4
+bf 1 Forest*2
+hand 0 Spark Double
+hand 1 Naturalize
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Spark Double
+resolve
+cards Azusa, Lost but Seeking~1
+settle
+count 0 Azusa, Lost but Seeking 3
+pass
+cast Naturalize > Mirror Gallery
+settle
+cards Azusa, Lost but Seeking~1
+settle
+count 0 Azusa, Lost but Seeking 2
+zone gy 0 Azusa, Lost but Seeking; Mirror Gallery
+
+=== Opposition Agent + Grafdigger's Cage: the found creature is exiled though it could not enter
+players 2
+at 2 1 Main1
+bf 0 Opposition Agent; Forest*6
+bf 1 Grafdigger's Cage; Forest*6
+hand 1 Green Sun's Zenith
+lib 0 Island*9
+lib 1 Shock; Grizzly Bears; Island*5
+do
+cast Green Sun's Zenith
+num 2
+settle
+ask choose-cards 0
+cards Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+zone exile Grizzly Bears
+
+=== Elesh Norn, Mother of Machines + Koth, Fire of Resistance: the own Norn does not double the emblem
+players 2
+bf 0 Koth, Fire of Resistance !l7; Elesh Norn, Mother of Machines
+hand 0 Mountain
+lib 0 Island*9
+lib 1 Island*9
+do
+act Koth, Fire of Resistance#2
+settle
+land Mountain
+settle
+target p1
+settle
+life 1 16
+
+=== Grand Abolisher + Reassembling Skeleton: a creature card in the graveyard is no creature
+players 2
+bf 0 Grand Abolisher
+bf 1 Swamp*2; Prodigal Sorcerer
+gy 1 Reassembling Skeleton
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+cannot act Prodigal Sorcerer
+act gy:Reassembling Skeleton
+settle
+count 1 Reassembling Skeleton 1
+
+=== Drana and Linvala + Reassembling Skeleton: the ability from the graveyard is not barred
+players 2
+at 2 1 Main1
+bf 0 Drana and Linvala
+bf 1 Swamp*2; Prodigal Sorcerer
+gy 1 Reassembling Skeleton
+lib 0 Island*9
+lib 1 Island*9
+do
+cannot act Prodigal Sorcerer
+act gy:Reassembling Skeleton
+settle
+count 1 Reassembling Skeleton 1
+
+=== Training Grounds + Reassembling Skeleton: a card in the graveyard is not cheaper
+players 2
+bf 0 Training Grounds; Swamp*3
+gy 0 Reassembling Skeleton
+lib 0 Island*9
+lib 1 Island*9
+do
+act gy:Reassembling Skeleton
+settle
+count 0 Reassembling Skeleton 1
+taps 0 2
+
+=== Isshin, Two Heavens as One + Trouble in Pairs: the opponent's attack doubles, his second spell does not
+players 2
+at 2 1 Main1
+bf 0 Isshin, Two Heavens as One; Trouble in Pairs
+bf 1 Hill Giant; Grizzly Bears
+hand 1 Ornithopter; Memnite
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Ornithopter
+settle
+cast Memnite
+settle
+size hand 0 1
+until Att
+attack Hill Giant>0; Grizzly Bears>0
+settle
+size hand 0 3
+
+=== Drivnod, Carnage Dominus + Skullclamp: four cards
+players 2
+bf 0 Drivnod, Carnage Dominus; Memnite; Skullclamp; Swamp
+lib 0 Island*9
+lib 1 Island*9
+do
+act Skullclamp > Memnite
+settle
+size hand 0 4
+
+=== Annie Joins Up + Adrix and Nev, Twincasters: the legend's ward is paid twice
+players 2
+bf 0 Mountain*5
+bf 1 Adrix and Nev, Twincasters; Annie Joins Up
+hand 0 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > Adrix and Nev, Twincasters
+settle
+y
+settle
+y
+settle
+taps 0 5
+count 1 Adrix and Nev, Twincasters 0
+
+=== Annie Joins Up + Ulamog, the Ceaseless Hunger: a spell is no legendary creature
+players 2
+bf 0 Annie Joins Up; Mountain*10
+bf 1 Forest; Swamp; Plains; Wastes; Hill Giant
+hand 0 Ulamog, the Ceaseless Hunger
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Ulamog, the Ceaseless Hunger
+target Forest; Swamp
+settle
+size exile 2
+count 0 Ulamog, the Ceaseless Hunger 1
+
+=== Delney, Streetwise Lookout + Mulldrifter: evoked it draws four
+players 2
+bf 0 Delney, Streetwise Lookout; Island*3
+hand 0 Mulldrifter
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Mulldrifter
+settle
+size hand 0 4
+zone gy 0 Mulldrifter

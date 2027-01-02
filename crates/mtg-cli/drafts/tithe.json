@@ -12,7 +12,6 @@
             "targets": [{ "what": "Opponent" }],
             "effects": [
               { "Search": { "filter": [{ "Subtype": "Plains" }], "reveal": true, "as": "found" } },
-              { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
               {
                 "If": {
                   "condition": {
@@ -38,16 +37,24 @@
                         "effects": [
                           {
                             "Search": {
-                              "filter": [{ "Subtype": "Plains" }],
+                              "filter": [
+                                { "Subtype": "Plains" },
+                                { "Not": { "Is": { "Bound": "found" } } }
+                              ],
                               "reveal": true,
                               "as": "found2"
                             }
-                          },
-                          { "Move": { "what": { "Bound": "found2" }, "to": "Hand" } }
+                          }
                         ]
                       }
                     }
                   ]
+                }
+              },
+              {
+                "Move": {
+                  "what": { "Union": [{ "Bound": "found" }, { "Bound": "found2" }] },
+                  "to": "Hand"
                 }
               },
               { "Shuffle": {} }

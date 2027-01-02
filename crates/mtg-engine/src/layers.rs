@@ -2103,6 +2103,7 @@ impl<'a> Pass<'a> {
         // A set where no effect reads what any writes stays so as effects leave it: the first goes next each time.
         let mut free = Self::independent(&waiting);
         let mut told = Told::default();
+        let mut begun = None;
         while !waiting.is_empty() {
             mtg_core::halt::check();
             // Each effect looks at every object for those it affects.
@@ -2111,9 +2112,14 @@ impl<'a> Pass<'a> {
                 0
             } else {
                 told.seat(&mut waiting);
-                self.next(&waiting, &mut told)
+                // The changes one static ability makes in a layer are one effect: what waited for the first of them waits
+                // for the others too (CR 613.6, 613.8b).
+                let rest =
+                    (waiting.iter()).position(|cand| begun.is_some() && cand.ability == begun);
+                rest.unwrap_or_else(|| self.next(&waiting, &mut told))
             };
             let chosen = waiting.remove(at);
+            begun = chosen.ability;
             let (gives, set) = self.apply(&chosen);
             if !free {
                 told.applied(&chosen, &set, &waiting);

@@ -455,12 +455,17 @@ pub(super) fn did_happened(
         }
         _ => {}
     }
-    found.extend(from_found(fresh, &of));
+    found.extend(from_found(fresh, pre.resolving().is_some(), &of));
     found
 }
 
-/// The actions the batch already found about an event: moves by their cause, keyword actions, tokens and doors.
-fn from_found(fresh: &[Happened], of: &dyn Fn(Action, ObjectId) -> Happened) -> Vec<Happened> {
+/// The actions the batch already found about an event, one `by_effect` of a resolution or not: moves by their cause, keyword
+/// actions, tokens and doors.
+fn from_found(
+    fresh: &[Happened],
+    by_effect: bool,
+    of: &dyn Fn(Action, ObjectId) -> Happened,
+) -> Vec<Happened> {
     let mut found = Vec::new();
     for happened in fresh {
         match happened {
@@ -472,8 +477,8 @@ fn from_found(fresh: &[Happened], of: &dyn Fn(Action, ObjectId) -> Happened) -> 
             } => {
                 // Only the special action exiles a card from a hand as it is foretold (CR 702.143b); a card an effect
                 // makes foretold was not foretold by anyone.
-                let foretelling =
-                    !matches!(cause, ZoneCause::Foretold) || matches!(from, Zone::Hand(_));
+                let foretelling = !matches!(cause, ZoneCause::Foretold)
+                    || (matches!(from, Zone::Hand(_)) && !by_effect);
                 if let Some(action) = moved_action(*cause).filter(|_| foretelling) {
                     found.push(of(action, *object));
                 }

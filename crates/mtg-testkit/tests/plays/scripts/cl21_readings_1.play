@@ -1,0 +1,1947 @@
+# Goal: twenty drafts play as a reader wrote down from Oracle text and rulings alone, before the rules were read.
+
+=== Faerie Slumber Party A: all creatures go home, two Faeries for the one opponent who had any
+players 3
+bf 0 Island*6; Hill Giant
+bf 1 Grizzly Bears*2; Sol Ring
+bf 2 Plains
+hand 0 Faerie Slumber Party
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+do
+cast Faerie Slumber Party
+settle
+zone hand 0 Hill Giant
+zone hand 1 Grizzly Bears; Grizzly Bears
+count 1 Sol Ring 1
+count 0 Faerie 2
+count 1 Faerie 0
+pt Faerie~1 1/1
+is Faerie~1 Flying
+is Faerie~1 Blue
+
+=== Faerie Slumber Party A2: the Faeries block creatures with flying alone
+players 2
+bf 0 Island*6
+bf 1 Mountain*12; Grizzly Bears
+hand 0 Faerie Slumber Party
+hand 1 Lightning Elemental; Chandra's Phoenix
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Faerie Slumber Party
+settle
+count 0 Faerie 2
+until 2.Main1
+cast Lightning Elemental
+settle
+cast Chandra's Phoenix
+settle
+until 2.Att
+attack Lightning Elemental>0; Chandra's Phoenix>0
+until Blk
+refuse block Faerie~1>Lightning Elemental
+block Faerie>Chandra's Phoenix; Faerie>Chandra's Phoenix
+
+=== Faerie Slumber Party B: no opponent had a creature, mine alone goes home and no Faerie comes
+players 2
+bf 0 Island*6; Hill Giant
+bf 1 Sol Ring
+hand 0 Faerie Slumber Party
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Faerie Slumber Party
+settle
+zone hand 0 Hill Giant
+count 0 Faerie 0
+
+=== Faerie Slumber Party C: a stolen creature counts for the opponent who held it, a token counts, Doubling Season doubles
+players 4
+bf 0 Island*6; Hill Giant; Doubling Season
+bf 1 Control Magic !a0.6
+bf 2 Plains*2
+bf 3 Gladecover Scout; Darksteel Myr
+hand 2 Raise the Alarm
+hand 0 Faerie Slumber Party
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+lib 3 Island*5
+do
+pass
+pass
+cast Raise the Alarm
+settle
+count 2 Soldier 2
+cast Faerie Slumber Party
+settle
+zone hand 0 Hill Giant
+zone gy 1 Control Magic
+zone hand 2 -
+count 2 Soldier 0
+zone hand 3 Gladecover Scout; Darksteel Myr
+count 0 Faerie 12
+
+=== Faerie Slumber Party C2: a creature I stole was not the opponent's when it went home
+players 2
+bf 0 Island*6; Control Magic !a1.0
+bf 1 Hill Giant
+hand 0 Faerie Slumber Party
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Faerie Slumber Party
+settle
+zone hand 1 Hill Giant
+count 0 Faerie 0
+
+=== Parker Luck A: each loses the mana value of the other's card, then takes the own card
+players 2
+bf 0 Parker Luck
+lib 0 Hill Giant; Island*5
+lib 1 Grizzly Bears; Island*5
+do
+until 1.End
+target p0 | p1
+settle
+life 0 18
+life 1 16
+zone hand 0 Hill Giant
+zone hand 1 Grizzly Bears
+
+=== Parker Luck A2: not in the opponent's end step
+players 2
+at 2 1 Main1
+bf 0 Parker Luck
+lib 0 Hill Giant; Island*5
+lib 1 Grizzly Bears; Island*5
+do
+until 2.End
+stack 0
+life 0 20
+
+=== Parker Luck B: two opponents, one without a library, a land costs nothing, and it is no draw
+players 3
+bf 0 Parker Luck; Underworld Dreams
+lib 0 Hill Giant; Island*5
+lib 1 Serra Angel; Island*5
+lib 2 -
+do
+until 1.End
+target p1
+refuse target p1
+target p2
+settle
+life 0 20
+life 1 20
+life 2 15
+zone hand 1 Serra Angel
+zone hand 2 -
+alive 2
+
+=== Parker Luck C: one player is out of reach as it resolves: the other reveals and takes the card, nobody loses life
+players 2
+bf 0 Parker Luck
+bf 1 Forest
+hand 1 Veil of Summer
+lib 0 Hill Giant; Island*5
+lib 1 Grizzly Bears; Island*5
+do
+until 1.End
+target p0 | p1
+pass
+cast Veil of Summer
+settle
+life 0 20
+life 1 20
+zone hand 0 Hill Giant
+zone hand 1 -
+size lib 1 6
+
+=== Parker Luck C2: with one player that can be targeted it does nothing
+players 2
+bf 0 Parker Luck
+bf 1 Leyline of Sanctity
+lib 0 Hill Giant; Island*5
+lib 1 Grizzly Bears; Island*5
+do
+until 1.End
+settle
+stack 0
+life 0 20
+life 1 20
+zone hand 0 -
+
+=== Mister Negative A: I had more, lose eight and draw eight
+players 2
+life 1 12
+bf 0 Plains*4; Swamp*3
+hand 0 Mister Negative
+lib 0 Island*12
+lib 1 Island*5
+do
+cast Mister Negative
+settle
+target p1
+settle
+y
+settle
+life 0 12
+life 1 20
+size hand 0 8
+is Mister Negative Vigilance
+is Mister Negative Lifelink
+
+=== Mister Negative B: I had less, gain and draw nothing
+players 2
+life 0 5
+bf 0 Plains*4; Swamp*3
+hand 0 Mister Negative
+lib 0 Island*12
+lib 1 Island*5
+do
+cast Mister Negative
+settle
+target p1
+settle
+y
+settle
+life 0 20
+life 1 5
+size hand 0 0
+
+=== Mister Negative B2: refused, nothing happens
+players 2
+life 1 12
+bf 0 Plains*4; Swamp*3
+hand 0 Mister Negative
+lib 0 Island*12
+lib 1 Island*5
+do
+cast Mister Negative
+settle
+target p1
+settle
+n
+settle
+life 0 20
+life 1 12
+size hand 0 0
+
+=== Mister Negative C: the opponent's gain is doubled, I draw for what I lost
+players 2
+life 1 12
+bf 0 Plains*4; Swamp*3
+bf 1 Rhox Faithmender
+hand 0 Mister Negative
+lib 0 Island*12
+lib 1 Island*5
+do
+cast Mister Negative
+settle
+target p1
+settle
+y
+settle
+life 0 12
+life 1 28
+size hand 0 8
+
+=== Mister Negative C2: an opponent who can't gain life can't exchange with more
+players 2
+life 1 12
+bf 0 Plains*4; Swamp*3; Erebos, God of the Dead
+hand 0 Mister Negative
+lib 0 Island*12
+lib 1 Island*5
+do
+cast Mister Negative
+settle
+target p1
+settle
+settle
+life 0 20
+life 1 12
+size hand 0 0
+
+=== Mister Negative C3: Platinum Emperion: my life total can't change, so there is no exchange
+players 2
+life 1 12
+bf 0 Plains*4; Swamp*3; Platinum Emperion
+hand 0 Mister Negative
+lib 0 Island*12
+lib 1 Island*5
+do
+cast Mister Negative
+settle
+target p1
+settle
+settle
+life 0 20
+life 1 12
+size hand 0 0
+
+=== Black Panther, Wakandan King A: its own entering and another creature's, then the counters move
+players 2
+bf 0 Forest*4; Plains*4
+bf 1 Mountain
+hand 0 Black Panther, Wakandan King; Grizzly Bears
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Black Panther, Wakandan King
+settle
+refuse target Mountain
+target Plains~1
+settle
+cast Grizzly Bears
+settle
+target Plains~1
+settle
+on Plains~1 +1/+1 2
+act Black Panther, Wakandan King
+target Plains~1
+target Grizzly Bears
+settle
+on Plains~1 +1/+1 0
+pt Grizzly Bears 4/4
+life 0 22
+size hand 0 1
+
+=== Black Panther, Wakandan King B: a land without counters gives nothing; an opponent's creature does not trigger it, tokens do
+players 2
+bf 0 Forest*3; Plains*2; Black Panther, Wakandan King
+bf 1 Forest*2; Plains*2
+hand 0 Raise the Alarm
+hand 1 Grizzly Bears
+lib 0 Island*5
+lib 1 Island*5
+do
+act Black Panther, Wakandan King
+target Plains@0~1
+target Black Panther, Wakandan King
+settle
+life 0 20
+size hand 0 1
+until 2.Main1
+cast Grizzly Bears
+settle
+stack 0
+pass
+cast Raise the Alarm
+settle
+target Forest@0~1
+target Forest@0~1
+settle
+on Forest@0~1 +1/+1 2
+
+=== Black Panther, Wakandan King B2: the creature is gone in response: the counters stay on the land
+players 2
+bf 0 Forest*3 !p3; Plains*2; Black Panther, Wakandan King; Grizzly Bears
+bf 1 Mountain
+hand 1 Lightning Bolt
+lib 0 Island*5
+lib 1 Island*5
+do
+act Black Panther, Wakandan King
+target Forest~1
+target Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+on Forest~1 +1/+1 3
+life 0 20
+size hand 0 0
+
+=== Black Panther, Wakandan King C: Solemnity: a counter that can't be put is not moved, no life and no card
+players 2
+bf 0 Forest*3 !p3; Plains*2; Black Panther, Wakandan King; Solemnity
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+do
+act Black Panther, Wakandan King
+target Forest~1
+target Hill Giant
+settle
+on Forest~1 +1/+1 3
+pt Hill Giant 3/3
+life 0 20
+size hand 0 0
+
+=== Black Panther, Wakandan King C2: Dryad Arbor onto itself moves nothing; onto an opponent's creature it does
+players 2
+bf 0 Dryad Arbor !p2; Forest*6; Black Panther, Wakandan King
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+do
+byhand Forest; Forest; Forest
+act Black Panther, Wakandan King
+target Dryad Arbor
+target Dryad Arbor
+settle
+on Dryad Arbor +1/+1 2
+life 0 20
+size hand 0 0
+byhand Forest; Forest; Forest
+act Black Panther, Wakandan King
+target Dryad Arbor
+target Hill Giant
+settle
+on Dryad Arbor +1/+1 0
+pt Hill Giant 5/5
+life 0 22
+size hand 0 1
+
+=== Emissary Green A: one vote each: two Treasures and one counter on each creature
+players 2
+bf 0 Emissary Green; Grizzly Bears
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+do
+until 1.Att
+attack Emissary Green>1
+settle
+ask choose-option 0
+opt profit
+ask choose-option 1
+opt security
+settle
+count 0 Treasure 2
+pt Emissary Green 4/4
+pt Grizzly Bears 3/3
+pt Hill Giant 3/3
+
+=== Emissary Green B: three players all for profit: six Treasures, no counter
+players 3
+bf 0 Emissary Green; Grizzly Bears
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+do
+until 1.Att
+attack Emissary Green>2
+settle
+opt profit
+ask choose-option 1
+opt profit
+ask choose-option 2
+opt profit
+settle
+count 0 Treasure 6
+on Emissary Green +1/+1 0
+
+=== Emissary Green B2: all for security, and Emissary Green killed in response
+players 3
+bf 0 Emissary Green; Grizzly Bears
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+do
+until 1.Att
+attack Emissary Green>2
+pass
+cast Murder > Emissary Green
+settle
+opt security
+opt security
+opt security
+settle
+count 0 Treasure 0
+on Grizzly Bears +1/+1 3
+
+=== Emissary Green C: Tivit's second vote for the same option is another vote
+players 2
+bf 0 Emissary Green; Tivit, Seller of Secrets
+lib 0 Island*5
+lib 1 Island*5
+do
+until 1.Att
+attack Emissary Green>1
+settle
+opt profit
+opt profit
+ask choose-option 1
+opt security
+settle
+count 0 Treasure 4
+on Emissary Green +1/+1 1
+
+=== Emissary Green C2: Tivit gives a second vote, Doubling Season doubles Treasures and counters
+players 2
+bf 0 Emissary Green; Tivit, Seller of Secrets; Doubling Season
+lib 0 Island*5
+lib 1 Island*5
+do
+until 1.Att
+attack Emissary Green>1
+settle
+opt profit
+ask choose-option 0
+opt security
+ask choose-option 1
+opt security
+settle
+count 0 Treasure 4
+on Emissary Green +1/+1 4
+on Tivit, Seller of Secrets +1/+1 4
+
+=== Emissary Green C3: same for security
+players 2
+bf 0 Emissary Green; Tivit, Seller of Secrets
+lib 0 Island*5
+lib 1 Island*5
+do
+until 1.Att
+attack Emissary Green>1
+settle
+opt security
+opt security
+ask choose-option 1
+opt profit
+settle
+count 0 Treasure 2
+on Emissary Green +1/+1 2
+
+=== Urianger Augurelt A: exiled face down, next turn cast for two less, two life
+players 2
+bf 0 Urianger Augurelt; Mountain*4
+lib 0 Hill Giant; Island*9
+lib 1 Island*9
+do
+act Urianger Augurelt#1
+settle
+y
+settle
+size exile 1
+cannot cast Hill Giant
+until 3.Main1
+cannot cast Hill Giant
+act Urianger Augurelt#2
+settle
+cast Hill Giant
+taps 0 2
+settle
+count 0 Hill Giant 1
+life 0 22
+
+=== Urianger Augurelt B: refused it stays on top; a land from exile, colored mana is not reduced, and the next turn nothing
+players 2
+bf 0 Urianger Augurelt; Plains*4
+lib 0 Forest; Savannah Lions; Grizzly Bears; Island*9
+lib 1 Island*9
+do
+act Urianger Augurelt#1
+settle
+n
+settle
+size exile 0
+size lib 0 12
+until 3.Main1
+zone hand 0 Forest
+act Urianger Augurelt#1
+settle
+y
+settle
+size exile 1
+until 5.Main1
+act Urianger Augurelt#2
+settle
+cast Savannah Lions
+taps 0 1
+settle
+life 0 22
+count 0 Savannah Lions 1
+
+=== Urianger Augurelt B2: a land from exile gives two life and is the land of the turn; the permission ends
+players 2
+bf 0 Urianger Augurelt; Plains*4
+hand 0 Plains
+lib 0 Forest; Hill Giant; Island*9
+lib 1 Island*9
+do
+act Urianger Augurelt#1
+settle
+y
+settle
+until 3.Main1
+act Urianger Augurelt#2
+settle
+until 4.Main1
+until 5.Main1
+cannot land Forest
+act Urianger Augurelt#2
+settle
+land Forest
+settle
+life 0 22
+cannot land Plains
+
+=== Urianger Augurelt C2: a foretold card is cast from exile too, for its own price
+players 2
+bf 0 Urianger Augurelt; Island*4
+hand 0 Behold the Multiverse
+lib 0 Island*9
+lib 1 Island*9
+do
+foretell Behold the Multiverse
+settle
+life 0 20
+until 3.Main1
+act Urianger Augurelt#2
+settle
+cast Behold the Multiverse
+taps 0 2
+resolve
+life 0 22
+
+=== Urianger Augurelt C3: a thief plays the cards exiled with it, and gains the life
+players 2
+bf 0 Urianger Augurelt; Island*4
+bf 1 Mountain*5
+hand 1 Act of Treason
+lib 0 Hill Giant; Island*9
+lib 1 Island*9
+do
+act Urianger Augurelt#1
+settle
+y
+settle
+until 2.Main1
+cast Act of Treason > Urianger Augurelt
+settle
+cannot cast Hill Giant
+act Urianger Augurelt#2
+settle
+cast Hill Giant
+settle
+count 1 Hill Giant 1
+life 1 22
+life 0 20
+
+=== Urianger Augurelt C4: under Thalia's tax a card cast this way costs one more and two less
+players 2
+bf 0 Urianger Augurelt; Island*4
+bf 1 Thalia, Guardian of Thraben
+lib 0 Divination; Island*9
+lib 1 Island*9
+do
+act Urianger Augurelt#1
+settle
+y
+settle
+until 3.Main1
+act Urianger Augurelt#2
+settle
+cast Divination
+taps 0 2
+
+=== Spry and Mighty A: three and six, three cards, +3/+3 and trample till end of turn
+players 2
+bf 0 Forest*5; Hill Giant; Colossal Dreadmaw; Grizzly Bears
+hand 0 Spry and Mighty
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Spry and Mighty
+settle
+refuse cards Hill Giant
+refuse cards Hill Giant; Colossal Dreadmaw; Grizzly Bears
+cards Hill Giant; Colossal Dreadmaw
+settle
+size hand 0 3
+pt Hill Giant 6/6
+pt Colossal Dreadmaw 9/9
+is Hill Giant Trample
+pt Grizzly Bears 2/2
+isnt Grizzly Bears Trample
+until 2.Main1
+pt Hill Giant 3/3
+isnt Hill Giant Trample
+
+=== Spry and Mighty B: one creature only, the spell does nothing
+players 2
+bf 0 Forest*5; Hill Giant
+bf 1 Colossal Dreadmaw
+hand 0 Spry and Mighty
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Spry and Mighty
+settle
+size hand 0 0
+pt Hill Giant 3/3
+isnt Hill Giant Trample
+zone gy 0 Spry and Mighty
+
+=== Spry and Mighty B2: equal powers: no card, no size, trample still
+players 2
+bf 0 Forest*5; Hill Giant; Centaur Courser; Grizzly Bears
+hand 0 Spry and Mighty
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Spry and Mighty
+settle
+cards Centaur Courser; Hill Giant
+settle
+size hand 0 0
+pt Hill Giant 3/3
+is Hill Giant Trample
+is Centaur Courser Trample
+
+=== Spry and Mighty C: a power below zero is counted as it is, with an Equipment beside it
+players 2
+bf 0 Forest*5; Char-Rumbler; Grizzly Bears; Bonesplitter !a0.6
+hand 0 Spry and Mighty
+lib 0 Island*9
+lib 1 Island*9
+do
+pt Char-Rumbler -1/3
+pt Grizzly Bears 4/2
+cast Spry and Mighty
+settle
+size hand 0 5
+pt Char-Rumbler 4/8
+pt Grizzly Bears 9/7
+
+=== Master of the Wild Hunt A: a Wolf each upkeep of mine; the Wolves hit, the target's controller divides
+players 2
+bf 0 Master of the Wild Hunt
+bf 1 Hill Giant; Air Elemental
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Main1
+count 0 Wolf 0
+until 3.Main1
+count 0 Wolf 1
+until 4.Main1
+count 0 Wolf 1
+until 5.Main1
+count 0 Wolf 2
+act Master of the Wild Hunt > Air Elemental
+settle
+ask choose-cards 1
+cards Wolf; Wolf
+num 3
+settle
+count 0 Wolf 1
+zone gy 1 Air Elemental
+count 0 Master of the Wild Hunt 1
+
+=== Master of the Wild Hunt B: no Wolf to tap, nothing is dealt
+players 2
+bf 0 Master of the Wild Hunt
+bf 1 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+act Master of the Wild Hunt > Hill Giant
+settle
+damaged Hill Giant 0
+damaged Master of the Wild Hunt 0
+tapped Master of the Wild Hunt
+
+=== Master of the Wild Hunt B2: the target is gone: the Wolves stay untapped
+players 2
+bf 0 Master of the Wild Hunt; Mistform Ultimus
+bf 1 Hill Giant; Island
+hand 1 Unsummon
+lib 0 Island*9
+lib 1 Island*9
+do
+act Master of the Wild Hunt > Hill Giant
+pass
+cast Unsummon > Hill Giant
+settle
+untapped Mistform Ultimus
+damaged Mistform Ultimus 0
+
+=== Master of the Wild Hunt C: a tapped Wolf and an opponent's do nothing and take nothing, Furnace of Rath doubles
+players 2
+bf 0 Master of the Wild Hunt; Mistform Ultimus; Young Wolf !t
+bf 1 Colossal Dreadmaw; Young Wolf; Furnace of Rath
+lib 0 Island*9
+lib 1 Island*9
+do
+act Master of the Wild Hunt > Colossal Dreadmaw
+settle
+settle
+zone gy 1 Colossal Dreadmaw
+zone gy 0 Mistform Ultimus
+damaged Young Wolf@0 0
+damaged Young Wolf@1 0
+untapped Young Wolf@1
+
+=== Tithe A: the opponent has more lands: two Plains cards, a Savannah too, revealed and in hand
+players 2
+bf 0 Plains
+bf 1 Island*2
+hand 0 Tithe
+lib 0 Forest; Plains; Savannah; Island*3
+lib 1 Island*5
+do
+cast Tithe > p1
+settle
+refuse cards Forest
+cards Savannah
+settle
+y
+cards Plains
+settle
+zone hand 0 Plains; Savannah
+size lib 0 4
+
+=== Tithe B: as many lands, one card; none found is allowed
+players 2
+bf 0 Plains*2
+bf 1 Island*2
+hand 0 Tithe*2
+lib 0 Plains*3; Island
+lib 1 Island*5
+do
+cast Tithe > p1
+settle
+cards Plains
+settle
+zone hand 0 Plains; Tithe
+cast Tithe > p1
+settle
+cards -
+settle
+zone hand 0 Plains
+size lib 0 3
+
+=== Tithe B2: lands are counted as it resolves, the target alone is counted
+players 3
+bf 0 Plains*2; Strip Mine
+bf 1 Island*3
+bf 2 Island*6
+hand 0 Tithe
+lib 0 Plains*3; Island
+lib 1 Island*5
+lib 2 Island*5
+do
+cast Tithe > p1
+act Strip Mine#0 > Plains~2
+settle
+cards Plains
+settle
+y
+cards Plains
+settle
+zone hand 0 Plains; Plains
+
+=== Tithe B3: another opponent with more lands does not count
+players 3
+bf 0 Plains*3
+bf 1 Island*3
+bf 2 Island*6
+hand 0 Tithe
+lib 0 Plains*3; Island
+lib 1 Island*5
+lib 2 Island*5
+do
+cast Tithe > p1
+settle
+cards Plains
+settle
+zone hand 0 Plains
+
+=== Tithe C2: an opponent with hexproof is no target, so it can't be cast
+players 2
+bf 0 Plains
+bf 1 Forest*2; Leyline of Sanctity
+hand 0 Tithe
+lib 0 Plains*3
+lib 1 Island*5
+do
+cannot cast Tithe
+
+=== Convert to Slime A: three go, delirium: an Ooze of their mana values
+players 2
+bf 0 Swamp*3; Forest*2
+bf 1 Sol Ring; Hill Giant; Glorious Anthem
+gy 0 Grizzly Bears; Lightning Bolt; Forest; Sol Ring
+hand 0 Convert to Slime
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Convert to Slime > Sol Ring | Hill Giant | Glorious Anthem
+settle
+zone gy 1 Sol Ring; Hill Giant; Glorious Anthem
+count 0 Ooze 1
+pt Ooze 8/8
+is Ooze Green
+
+=== Convert to Slime B: three types are not enough; no target with delirium is an Ooze that dies
+players 2
+bf 0 Swamp*6; Forest*4
+bf 1 Sol Ring
+gy 0 Grizzly Bears; Lightning Bolt; Forest
+hand 0 Convert to Slime*2
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Convert to Slime > Sol Ring
+settle
+count 0 Ooze 0
+cast Convert to Slime
+settle
+count 0 Ooze 0
+event Ooze
+
+=== Convert to Slime B2: my own permanent counts for the types; the indestructible one is not counted for X
+players 2
+bf 0 Swamp*3; Forest*2; Glorious Anthem
+bf 1 Darksteel Myr; Serra Angel
+gy 0 Grizzly Bears; Lightning Bolt; Forest
+hand 0 Convert to Slime
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Convert to Slime > Darksteel Myr | Serra Angel | Glorious Anthem
+settle
+count 1 Darksteel Myr 1
+pt Ooze 8/8
+
+=== Convert to Slime C2: one artifact creature named twice counts once
+players 2
+bf 0 Swamp*3; Forest*2
+bf 1 Steel Overseer; Glorious Anthem; Plains*2
+gy 0 Grizzly Bears; Lightning Bolt; Forest; Sol Ring
+hand 0 Convert to Slime
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Convert to Slime > Steel Overseer | Steel Overseer | -
+settle
+zone gy 1 Steel Overseer
+pt Ooze 2/2
+
+=== Convert to Slime C5: Rest in Peace exiles what was destroyed, it is counted still
+players 2
+bf 0 Swamp*3; Forest*2
+bf 1 Rest in Peace; Hangarback Walker !p1; Colossal Dreadmaw
+gy 0 Grizzly Bears; Lightning Bolt; Forest; Sol Ring
+hand 0 Convert to Slime
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Convert to Slime > Hangarback Walker | Colossal Dreadmaw | Rest in Peace
+settle
+zone exile Rest in Peace; Hangarback Walker; Colossal Dreadmaw
+pt Ooze 8/8
+
+=== Doomsday Confluence B: X zero has no mode
+players 3
+bf 0 Swamp*8
+bf 1 Ornithopter
+hand 0 Doomsday Confluence
+hand 1 Island; Forest; Mountain; Plains
+hand 2 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+do
+cast Doomsday Confluence
+num 0
+settle
+taps 0 1
+zone gy 0 Doomsday Confluence
+
+=== Ethereal Valkyrie A: draw, exile Hill Giant face down, cast it a turn later for two less, the Valkyrie gone
+players 2
+bf 0 Plains*4; Island*2; Mountain*2
+bf 1 Swamp*3
+hand 0 Ethereal Valkyrie; Hill Giant
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Ethereal Valkyrie
+settle
+size hand 0 2
+cards Hill Giant
+settle
+size exile 1
+cannot cast Hill Giant
+zone hand 0 Island
+pass
+cast Murder > Ethereal Valkyrie
+settle
+until 3.Main1
+byhand Plains; Mountain
+cast Hill Giant
+taps 0 2
+settle
+count 0 Hill Giant 1
+
+=== Ethereal Valkyrie B: attacking too; an empty hand exiles the card drawn, a land is never played
+players 2
+bf 0 Ethereal Valkyrie; Island*3
+lib 0 Forest; Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Ethereal Valkyrie>1
+settle
+size hand 0 0
+size exile 1
+until 3.Main1
+cannot land Forest
+cannot cast Forest
+
+=== Ethereal Valkyrie B2: colored mana is not reduced, an instant is cast in the opponent's turn
+players 2
+bf 0 Ethereal Valkyrie; Island*3; Mountain
+bf 1 Savannah Lions
+hand 0 Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Ethereal Valkyrie>1
+settle
+cards Lightning Bolt
+settle
+cannot cast Lightning Bolt
+until 2.Main1
+pass
+cast Lightning Bolt > Savannah Lions
+taps 0 1
+settle
+zone gy 1 Savannah Lions
+zone gy 0 Lightning Bolt
+
+=== Ethereal Valkyrie C: a card with foretell has both costs: its own is paid with a Mountain
+players 2
+bf 0 Ethereal Valkyrie; Island; Mountain
+bf 1 Mountain
+hand 0 Saw It Coming
+hand 1 Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Ethereal Valkyrie>1
+settle
+cards Saw It Coming
+settle
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+cast Saw It Coming > stack:Lightning Bolt
+settle
+life 0 20
+zone gy 0 Saw It Coming
+
+=== Ethereal Valkyrie C1: a card with foretell has both costs: the given one is two blue, with two Islands
+players 2
+bf 0 Ethereal Valkyrie; Island*2
+bf 1 Mountain
+hand 0 Saw It Coming
+hand 1 Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Ethereal Valkyrie>1
+settle
+cards Saw It Coming
+settle
+until 2.Main1
+cast Lightning Bolt > p0
+pass
+cast Saw It Coming > stack:Lightning Bolt
+taps 0 2
+settle
+life 0 20
+zone gy 0 Saw It Coming
+
+=== Ethereal Valkyrie C2: Panharmonicon twice, Thalia adds one to what is cast later
+players 2
+bf 0 Plains*4; Island*4; Panharmonicon
+bf 1 Thalia, Guardian of Thraben
+hand 0 Ethereal Valkyrie; Divination; Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Ethereal Valkyrie
+settle
+cards Divination
+settle
+cards Hill Giant
+settle
+size exile 2
+size hand 0 2
+until 3.Main1
+cast Divination
+taps 0 2
+settle
+size hand 0 5
+
+=== Ethereal Valkyrie C4: a modal card is foretold for the cost of the face that is cast
+players 2
+bf 0 Ethereal Valkyrie; Island*2
+hand 0 Alrund, God of the Cosmos // Hakka, Whispering Raven
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Ethereal Valkyrie>1
+settle
+cards Alrund, God of the Cosmos
+settle
+until 3.Main1
+cast Hakka, Whispering Raven
+taps 0 1
+settle
+count 0 Hakka, Whispering Raven 1
+
+=== Bonecache Overseer A: a Food sacrificed this turn lets it draw for one life; not before, not the next turn
+players 2
+bf 0 Bonecache Overseer; Gingerbrute; Island*4
+lib 0 Island*9
+lib 1 Island*9
+do
+cannot act Bonecache Overseer
+act Gingerbrute#2
+settle
+life 0 23
+act Bonecache Overseer
+settle
+life 0 22
+size hand 0 1
+tapped Bonecache Overseer
+until 3.Main1
+cannot act Bonecache Overseer
+
+=== Bonecache Overseer A2: two cards out of my graveyard are too few, and an opponent's do not count
+players 2
+bf 0 Bonecache Overseer; Tormod's Crypt*3
+gy 1 Hill Giant*4
+lib 0 Island*9
+lib 1 Island*9
+do
+act Tormod's Crypt > p1
+settle
+cannot act Bonecache Overseer
+act Tormod's Crypt > p0
+settle
+zone gy 0 -
+cannot act Bonecache Overseer
+
+=== Bonecache Overseer A3: three cards at once out of my graveyard
+players 2
+bf 0 Tormod's Crypt; Swamp; Bonecache Overseer
+bf 1 Tormod's Crypt
+gy 0 Island*3
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+act Tormod's Crypt > p0
+settle
+act Bonecache Overseer
+settle
+life 0 19
+size hand 0 1
+until 2.Main1
+cannot act Bonecache Overseer
+
+=== Bonecache Overseer B: a Food an opponent sacrificed does not count
+players 2
+bf 0 Bonecache Overseer
+bf 1 Gingerbrute; Island*2
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+act Gingerbrute#2
+settle
+cannot act Bonecache Overseer
+
+=== Bonecache Overseer C: a stolen Food counts for the one who sacrificed it
+players 2
+bf 0 Mountain*3; Swamp; Island*2; Bonecache Overseer
+bf 1 Gingerbrute
+hand 0 Act of Treason
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Act of Treason > Gingerbrute
+settle
+act Gingerbrute#2
+settle
+zone gy 1 Gingerbrute
+act Bonecache Overseer
+settle
+size hand 0 1
+
+=== Bonecache Overseer C2: the Food went before the Overseer entered, and it has haste
+players 2
+bf 0 Swamp; Island*2; Gingerbrute; Concordant Crossroads
+hand 0 Bonecache Overseer
+lib 0 Island*9
+lib 1 Island*9
+do
+act Gingerbrute#2
+settle
+cast Bonecache Overseer
+settle
+act Bonecache Overseer
+settle
+size hand 0 1
+
+=== Trepanation Blade A: three cards to the land, +3/+0 till end of turn
+players 2
+bf 0 Hill Giant; Trepanation Blade !a0.0
+lib 0 Island*9
+lib 1 Lightning Bolt; Grizzly Bears; Island; Mountain*6
+do
+until 1.Att
+attack Hill Giant>1
+settle
+pt Hill Giant 6/3
+zone gy 1 Lightning Bolt; Grizzly Bears; Island
+until 2.Main1
+pt Hill Giant 3/3
+
+=== Trepanation Blade B: no land at all: the whole library, and the planeswalker's controller defends
+players 3
+bf 0 Hill Giant; Trepanation Blade !a0.0
+bf 2 Jace Beleren !l5
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Lightning Bolt*2; Grizzly Bears*2
+do
+until 1.Att
+attack Hill Giant>Jace Beleren
+settle
+pt Hill Giant 7/3
+size lib 2 0
+size gy 2 4
+size lib 1 9
+
+=== Trepanation Blade B2: the Blade is destroyed in response, the attacker still gets it; equip costs two
+players 2
+bf 0 Hill Giant; Trepanation Blade; Plains*2
+bf 1 Forest*2
+hand 1 Naturalize
+lib 0 Island*9
+lib 1 Lightning Bolt; Mountain*6
+do
+act Trepanation Blade > Hill Giant
+taps 0 2
+settle
+attached Trepanation Blade to Hill Giant
+until 1.Att
+attack Hill Giant>1
+pass
+cast Naturalize > Trepanation Blade
+settle
+pt Hill Giant 5/3
+zone gy 1 Lightning Bolt; Mountain; Naturalize
+
+=== Trepanation Blade C: my Blade on an opponent's creature that attacks me: I reveal; Rest in Peace exiles and the bonus stays
+players 2
+at 2 1 Main1
+bf 0 Trepanation Blade !a1.0
+bf 1 Hill Giant; Rest in Peace
+lib 0 Lightning Bolt; Mountain*6
+lib 1 Island*9
+do
+until 2.Att
+attack Hill Giant>0
+settle
+pt Hill Giant 5/3
+zone gy 0 -
+zone exile Lightning Bolt; Mountain
+
+=== Archfiend of Spite A: three damage of a Bolt: three permanents or three life
+players 2
+bf 0 Archfiend of Spite
+bf 1 Mountain*3; Sol Ring
+hand 1 Lightning Bolt*2
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+cast Lightning Bolt > Archfiend of Spite
+settle
+y
+settle
+cards Mountain; Mountain; Sol Ring
+settle
+life 1 20
+zone gy 1 Lightning Bolt; Mountain; Mountain; Sol Ring
+
+=== Archfiend of Spite A2: refused, or too few permanents: the life goes
+players 2
+bf 0 Archfiend of Spite
+bf 1 Mountain*2
+hand 1 Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+cast Lightning Bolt > Archfiend of Spite
+settle
+refuse y
+n
+settle
+life 1 17
+count 1 Mountain 2
+
+=== Archfiend of Spite A3: blocked creature with lethal damage still triggers; my own source does not
+players 2
+bf 0 Archfiend of Spite; Mountain
+bf 1 Colossal Dreadmaw; Forest*7
+hand 0 Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Lightning Bolt > Archfiend of Spite
+settle
+stack 0
+life 0 20
+life 1 20
+until 2.Att
+attack Colossal Dreadmaw>0
+until Blk
+block Archfiend of Spite>Colossal Dreadmaw
+until Dmg
+settle
+ask yes-no 1
+n
+settle
+life 1 14
+zone gy 0 Lightning Bolt; Archfiend of Spite
+
+=== Archfiend of Spite B: discarded for a cost, cast for its madness cost
+players 2
+bf 0 Swamp*5; Mountain*2
+hand 0 Archfiend of Spite; Thrill of Possibility
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Thrill of Possibility
+settle
+y
+settle
+count 0 Archfiend of Spite 1
+size hand 0 2
+
+=== Archfiend of Spite B2: madness refused: into the graveyard
+players 2
+bf 0 Swamp*5; Mountain*2
+hand 0 Archfiend of Spite; Thrill of Possibility
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Thrill of Possibility
+settle
+n
+settle
+zone gy 0 Archfiend of Spite; Thrill of Possibility
+
+=== Archfiend of Spite C: Furnace of Rath: six damage; a Sigarda's controller can sacrifice nothing and loses life
+players 2
+bf 0 Archfiend of Spite !p3; Furnace of Rath
+bf 1 Mountain*9; Sigarda, Host of Herons
+hand 1 Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+cast Lightning Bolt > Archfiend of Spite
+settle
+refuse y
+n
+settle
+life 1 14
+count 1 Mountain 9
+
+=== Archfiend of Spite C2: an attacker it blocks hits it, too few permanents to sacrifice
+players 2
+at 2 1 Main1
+bf 0 Archfiend of Spite
+bf 1 Hill Giant; Centaur Courser; Grizzly Bears
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Att
+attack Hill Giant>0
+until Blk
+block Archfiend of Spite>Hill Giant
+until Dmg
+settle
+ask yes-no 1
+refuse y
+n
+settle
+life 1 17
+
+=== Archfiend of Spite C3: a source that changed hands before the trigger resolves: its controller then pays
+players 3
+bf 0 Archfiend of Spite
+bf 1 Prodigal Sorcerer; Mountain
+bf 2 Island*4; Mountain*3
+hand 2 Ray of Command
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+pass
+act Prodigal Sorcerer > Archfiend of Spite
+resolve
+pass
+pass
+cast Ray of Command > Prodigal Sorcerer
+settle
+ask yes-no 2
+n
+settle
+life 2 19
+life 1 20
+
+=== Spinerock Tyrant A: the copy and the spell have wither, a new target for the copy
+players 2
+bf 0 Spinerock Tyrant; Mountain
+bf 1 Colossal Dreadmaw; Air Elemental
+hand 0 Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Lightning Bolt > Colossal Dreadmaw
+settle
+y
+target Air Elemental
+settle
+on Colossal Dreadmaw -1/-1 3
+on Air Elemental -1/-1 3
+damaged Colossal Dreadmaw 0
+
+=== Spinerock Tyrant B: refused, the spell has no wither; an opponent's spell is not copied
+players 2
+bf 0 Spinerock Tyrant; Mountain
+bf 1 Colossal Dreadmaw; Mountain
+hand 0 Lightning Bolt
+hand 1 Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Lightning Bolt > Colossal Dreadmaw
+settle
+n
+settle
+on Colossal Dreadmaw -1/-1 0
+damaged Colossal Dreadmaw 3
+pass
+cast Lightning Bolt > Spinerock Tyrant
+stack 1
+settle
+damaged Spinerock Tyrant 3
+
+=== Spinerock Tyrant B2: no target and two targets do not trigger, a player is a target
+players 2
+bf 0 Spinerock Tyrant; Mountain*3; Island*3
+bf 1 Colossal Dreadmaw; Air Elemental
+hand 0 Divination; Forked Bolt; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Divination
+stack 1
+settle
+cast Forked Bolt > Colossal Dreadmaw; Air Elemental
+divide Colossal Dreadmaw=1; Air Elemental=1
+stack 1
+settle
+cast Shock > p1
+settle
+y
+n
+settle
+life 1 16
+
+=== Spinerock Tyrant C: the spell is countered in response: the copy is made still, with wither
+players 2
+bf 0 Spinerock Tyrant; Mountain
+bf 1 Colossal Dreadmaw; Island*2
+hand 0 Lightning Bolt
+hand 1 Counterspell
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Lightning Bolt > Colossal Dreadmaw
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+y
+n
+settle
+on Colossal Dreadmaw -1/-1 3
+zone gy 0 Lightning Bolt
+
+=== Spinerock Tyrant C2: the Tyrant dies in response, the copy and both withers stay; a hexproof creature is no new target
+players 2
+bf 0 Spinerock Tyrant; Mountain
+bf 1 Colossal Dreadmaw; Gladecover Scout; Swamp*3
+hand 0 Lightning Bolt
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Lightning Bolt > Colossal Dreadmaw
+pass
+cast Murder > Spinerock Tyrant
+settle
+y
+refuse target Gladecover Scout
+target p1
+settle
+life 1 17
+on Colossal Dreadmaw -1/-1 3
+
+=== Tombstone Stairwell A: Tombspawn for each creature card of each player, gone at the end step
+players 2
+bf 0 Tombstone Stairwell; Swamp*2
+gy 0 Grizzly Bears; Hill Giant; Lightning Bolt
+gy 1 Air Elemental; Dryad Arbor; Island; Serra Angel
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Main1
+count 0 Tombspawn 2
+count 1 Tombspawn 3
+pt Tombspawn@0~1 2/2
+is Tombspawn@0~1 Haste
+is Tombspawn@0~1 Zombie
+is Tombspawn@0~1 Black
+until 2.End
+settle
+count 0 Tombspawn 0
+count 1 Tombspawn 0
+count 0 Tombstone Stairwell 1
+
+=== Tombstone Stairwell B: unpaid in my upkeep; the trigger above made tokens, they go when it leaves
+players 2
+bf 0 Tombstone Stairwell
+gy 0 Grizzly Bears
+gy 1 Air Elemental
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Main1
+count 1 Tombspawn 1
+until 2.Main2
+until 3.Upkeep
+order 0,1
+resolve
+count 0 Tombspawn 1
+count 1 Tombspawn 1
+resolve
+n
+settle
+zone gy 0 Grizzly Bears; Tombstone Stairwell
+count 0 Tombspawn 0
+count 1 Tombspawn 0
+
+=== Tombstone Stairwell B2: destroyed in response to its trigger: nobody gets a Zombie
+players 2
+bf 0 Tombstone Stairwell
+bf 1 Plains*2
+gy 0 Grizzly Bears
+gy 1 Air Elemental
+hand 1 Disenchant
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Upkeep
+cast Disenchant > Tombstone Stairwell
+settle
+count 0 Tombspawn 0
+count 1 Tombspawn 0
+
+=== Tombstone Stairwell B3: destroyed in the main phase: its tokens go then, other Zombies stay
+players 2
+bf 0 Tombstone Stairwell; Gravecrawler
+bf 1 Plains*2
+gy 0 Grizzly Bears
+gy 1 Air Elemental
+hand 1 Disenchant
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Main1
+count 0 Tombspawn 1
+cast Disenchant > Tombstone Stairwell
+settle
+count 0 Tombspawn 0
+count 1 Tombspawn 0
+count 0 Gravecrawler 1
+
+=== Tombstone Stairwell C: Doubling Season on one side, paid with two age counters, a second world enchantment ends it
+players 2
+bf 0 Tombstone Stairwell !kage=1; Swamp*4; Doubling Season
+bf 1 Forest*3
+hand 1 Concordant Crossroads
+gy 0 Grizzly Bears
+gy 1 Air Elemental
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Main1
+count 0 Tombspawn 2
+count 1 Tombspawn 1
+cast Concordant Crossroads
+settle
+count 0 Tombstone Stairwell 0
+count 1 Concordant Crossroads 1
+count 0 Tombspawn 0
+count 1 Tombspawn 0
+
+=== Thorin, Mountain-king A: two Equipment onto one creature, which deals its power then
+players 2
+bf 0 Mountain*4; Hill Giant; Loxodon Warhammer; Bonesplitter
+bf 1 Colossal Dreadmaw; Shuko
+hand 0 Thorin, Mountain-king
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Thorin, Mountain-king
+settle
+refuse target Shuko
+target Loxodon Warhammer; Bonesplitter
+target Hill Giant
+settle
+attached Loxodon Warhammer to Hill Giant
+attached Bonesplitter to Hill Giant
+target Colossal Dreadmaw
+settle
+pt Hill Giant 8/3
+zone gy 1 Colossal Dreadmaw
+life 0 28
+
+=== Thorin, Mountain-king B: no Equipment named: nothing follows; one already there does not become attached
+players 2
+bf 0 Mountain*4; Hill Giant; Bonesplitter !a0.4
+bf 1 Colossal Dreadmaw
+hand 0 Thorin, Mountain-king
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Thorin, Mountain-king
+settle
+target Bonesplitter
+target Hill Giant
+settle
+ask priority 0
+stack 0
+damaged Colossal Dreadmaw 0
+
+=== Thorin, Mountain-king B2: no target at all for the Equipment, and none for the damage
+players 2
+bf 0 Mountain*8; Bonesplitter
+bf 1 Colossal Dreadmaw
+hand 0 Thorin, Mountain-king
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Thorin, Mountain-king
+settle
+target -
+target Thorin, Mountain-king
+settle
+ask priority 0
+damaged Colossal Dreadmaw 0
+
+=== Thorin, Mountain-king B3: attached to Thorin himself, the damage is refused
+players 2
+bf 0 Mountain*4; Bonesplitter
+bf 1 Colossal Dreadmaw
+hand 0 Thorin, Mountain-king
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Thorin, Mountain-king
+settle
+target Bonesplitter
+target Thorin, Mountain-king
+settle
+target -
+settle
+pt Thorin, Mountain-king 5/4
+damaged Colossal Dreadmaw 0
+
+=== Thorin, Mountain-king C: one of two Equipment destroyed in response, the other still counts
+players 2
+bf 0 Mountain*4; Hill Giant; Bonesplitter; Shuko
+bf 1 Colossal Dreadmaw; Forest*2; Gladecover Scout
+hand 0 Thorin, Mountain-king
+hand 1 Naturalize
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Thorin, Mountain-king
+settle
+target Bonesplitter; Shuko
+target Hill Giant
+pass
+cast Naturalize > Bonesplitter
+settle
+attached Shuko to Hill Giant
+refuse target Gladecover Scout
+target Colossal Dreadmaw
+settle
+damaged Colossal Dreadmaw 4
+
+=== Thorin, Mountain-king C2: the creature is killed with the damage trigger on the stack: it deals what it last had
+players 2
+bf 0 Mountain*4; Hill Giant; Bonesplitter
+bf 1 Colossal Dreadmaw; Swamp*3
+hand 0 Thorin, Mountain-king
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Thorin, Mountain-king
+settle
+target Bonesplitter
+target Hill Giant
+settle
+target Colossal Dreadmaw
+pass
+cast Murder > Hill Giant
+settle
+damaged Colossal Dreadmaw 5
+
+=== Thorin, Mountain-king C3: a creature that can't be equipped: nothing becomes attached, no damage
+players 2
+bf 0 Mountain*4; Goblin Brawler; Bonesplitter
+bf 1 Colossal Dreadmaw
+hand 0 Thorin, Mountain-king
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Thorin, Mountain-king
+settle
+target Bonesplitter
+target Goblin Brawler
+settle
+ask priority 0
+stack 0
+attached Bonesplitter to nothing
+
+=== Scrambleverse A: every nonland permanent untaps, lands stay tapped and where they are
+players 2
+bf 0 Mountain*8; Hill Giant !t; Sol Ring !t
+bf 1 Air Elemental !t; Grizzly Bears !t; Forest !t
+hand 0 Scrambleverse
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Scrambleverse
+settle
+untapped Hill Giant
+untapped Sol Ring
+untapped Air Elemental
+untapped Grizzly Bears
+tapped Forest
+count 1 Forest 1
+count 0 Mountain 8
+taps 0 8
+
+=== Scrambleverse B: three players: each permanent is drawn on its own (by the seed), and it lasts
+players 3
+seed 7
+bf 0 Mountain*8; Ornithopter*12
+bf 1 Grizzly Bears*12
+bf 2 Plains
+hand 0 Scrambleverse
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Scrambleverse
+settle
+count 0 Ornithopter 4
+count 1 Ornithopter 2
+count 2 Ornithopter 6
+count 0 Grizzly Bears 4
+count 1 Grizzly Bears 2
+count 2 Grizzly Bears 6
+until 2.Main1
+count 0 Ornithopter 4
+count 2 Grizzly Bears 6
+
+=== Scrambleverse C: Auras and Equipment stay attached, and the draw beats an older Control Magic (by the seed)
+players 2
+seed 5
+bf 0 Mountain*8; Control Magic !a1.0
+bf 1 Hill Giant !t; Glorious Anthem; Loxodon Warhammer !a1.0
+hand 0 Scrambleverse
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Scrambleverse
+settle
+attached Control Magic to Hill Giant
+attached Loxodon Warhammer to Hill Giant
+untapped Hill Giant
+count 0 Control Magic 1
+count 1 Hill Giant 1
+count 1 Loxodon Warhammer 1
+
+=== Master of Predicaments A: a card of mana value five, guessed not greater: cast for nothing
+players 2
+bf 0 Master of Predicaments
+hand 0 Air Elemental; Grizzly Bears
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Master of Predicaments>1
+until Dmg
+settle
+ask choose-cards 0
+cards Air Elemental
+ask choose-option 1
+opt not
+ask yes-no 0
+y
+settle
+life 1 16
+count 0 Air Elemental 1
+count 0 Grizzly Bears 0
+
+=== Master of Predicaments B: mana value four is not greater: guessed greater is wrong; a right guess gives nothing
+players 2
+bf 0 Master of Predicaments; Mountain*9
+hand 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Master of Predicaments>1
+until Dmg
+settle
+ask choose-option 1
+opt 0
+ask yes-no 0
+n
+settle
+zone hand 0 Hill Giant
+until 3.Att
+attack Master of Predicaments>1
+until Dmg
+settle
+cards Hill Giant
+opt not
+settle
+ask priority 0
+zone hand 0 Hill Giant; Island
+count 0 Hill Giant 0
+
+=== Master of Predicaments B2: a land is not played though the guess is wrong
+players 3
+bf 0 Master of Predicaments
+hand 0 Forest
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until 1.Att
+attack Master of Predicaments>2
+until Dmg
+settle
+ask choose-option 2
+opt 0
+settle
+ask priority 0
+zone hand 0 Forest
+
+=== Master of Predicaments B3: with an empty hand nothing is cast, whatever the guess
+players 2
+bf 0 Master of Predicaments
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Master of Predicaments>1
+until Dmg
+settle
+opt 0
+settle
+ask priority 0
+size hand 0 0
+
+=== Master of Predicaments C: an X card has mana value zero and X is zero; Thalia's tax is paid
+players 2
+bf 0 Master of Predicaments; Mountain
+bf 1 Thalia, Guardian of Thraben
+hand 0 Blaze
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Master of Predicaments>1
+until Blk
+until Dmg
+settle
+opt 0
+y
+target p1
+settle
+life 1 16
+taps 0 1
+zone gy 0 Blaze
+
+=== Master of Predicaments C2: a split card is both halves together, either half may be cast
+players 2
+bf 0 Master of Predicaments
+bf 1 Hill Giant
+hand 0 Fire // Ice
+lib 0 Island*9
+lib 1 Island*9
+do
+mv hand:Fire // Ice 4
+until 1.Att
+attack Master of Predicaments>1
+until Dmg
+settle
+opt 0
+y
+opt Ice
+target Hill Giant
+settle
+tapped Hill Giant
+size hand 0 1
+
+=== Master of Predicaments C3: Commit // Memory is ten together, not greater is wrong
+players 2
+bf 0 Master of Predicaments
+bf 1 Hill Giant
+hand 0 Commit // Memory
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Master of Predicaments>1
+until Dmg
+settle
+opt not
+y
+target Hill Giant
+settle
+size lib 1 10
+zone gy 0 Commit // Memory

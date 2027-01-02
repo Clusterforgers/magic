@@ -2,7 +2,7 @@
 //! (CR 903.4) and the types of mana permanents could produce (CR 106.7).
 
 use mtg_cards::AbilityDef;
-use mtg_cards::assemble::{ManaProduced, mana_shape};
+use mtg_cards::assemble::{ManaProduced, ManaShape, mana_shape};
 use mtg_cards::effect::Produce;
 use mtg_cards::refs::Selector;
 use mtg_cards::value::Amount;
@@ -223,7 +223,20 @@ pub(crate) fn paid_types(scope: &Scope<'_>, colorless: bool) -> Vec<ManaType> {
             continue;
         };
         match scope.snapshot_of(paid) {
-            Some(shot) => left_types(state, shot, &mut found),
+            Some(shot) => {
+                let after = |made: Made, several| {
+                    let mut own = Vec::new();
+                    left_types(state, shot, made, &mut own);
+                    let tap = (shot.controller, shot.id);
+                    crate::mana_replace::types_after(state, tap, own, several)
+                };
+                if state.rules().mana.is_empty() {
+                    left_types(state, shot, Made::Any, &mut found);
+                } else {
+                    found.extend(after(Made::One, false));
+                    found.extend(after(Made::Several, true));
+                }
+            }
             None => types_of(state, paid.id, &ManaType::ALL, &mut Vec::new(), &mut found),
         }
     }
@@ -234,22 +247,30 @@ pub(crate) fn paid_types(scope: &Scope<'_>, colorless: bool) -> Vec<ManaType> {
 }
 
 /// Adds the types a permanent that has left could produce: its plain mana abilities as they last were, and those its
-/// card prints unless an effect had set its land types, which takes them away (CR 305.7).
-fn left_types(state: &GameState, shot: &Snapshot, found: &mut Vec<ManaType>) {
-    for AbilityDef::Mana(mana) in &shot.characteristics.abilities {
-        found.push(mana.produces);
+/// card prints unless an effect had set its land types, which takes them away (CR 305.7). Those of abilities that add
+/// `made` mana, before any replacement changes them.
+fn left_types(state: &GameState, shot: &Snapshot, made: Made, found: &mut Vec<ManaType>) {
+    if made != Made::Several {
+        for AbilityDef::Mana(mana) in &shot.characteristics.abilities {
+            found.push(mana.produces);
+        }
     }
     if shot.characteristics.land_types_set {
         return;
     }
-    types_of(state, shot.id, &ManaType::ALL, &mut Vec::new(), found);
+    unreplaced_types_of(
+        state,
+        shot.id,
+        (&ManaType::ALL, made),
+        &mut Vec::new(),
+        found,
+    );
     if let Some(Chosen::Color(color)) = shot.chosen
         && abilities_of(state, shot.id).iter().any(|(_, rules)| {
-            mana_shape(rules).is_some_and(|shape| {
-                matches!(
-                    shape.produces,
-                    ManaProduced::ChosenColor(_) | ManaProduced::OrChosenColor(_)
-                )
+            mana_shape(rules).is_some_and(|shape| match shape.produces {
+                ManaProduced::ChosenColor(count) => made.takes(Some(u64::from(count))),
+                ManaProduced::OrChosenColor(_) => made.takes(Some(1)),
+                _ => false,
             })
         })
     {
@@ -266,31 +287,81 @@ fn types_of(
     found: &mut Vec<ManaType>,
 ) {
     if state.rules().mana.is_empty() {
-        return unreplaced_types_of(state, id, all, visiting, found);
+        return unreplaced_types_of(state, id, (all, Made::Any), visiting, found);
     }
-    // A type left out before the replacements may be what one of them makes another of.
-    let mut own = Vec::new();
-    unreplaced_types_of(state, id, &ManaType::ALL, visiting, &mut own);
-    found.extend(crate::mana_replace::types_after(state, id, own));
+    let Some(object) = state.object(id) else {
+        return;
+    };
+    let tap = (controller_of_object(state, object), id);
+    for (made, several) in [(Made::One, false), (Made::Several, true)] {
+        // A type left out before the replacements may be what one of them makes another of.
+        let mut own = Vec::new();
+        unreplaced_types_of(state, id, (&ManaType::ALL, made), visiting, &mut own);
+        found.extend(crate::mana_replace::types_after(state, tap, own, several));
+    }
 }
 
-/// Whether an ability that adds its mana `amount` times adds none as the game stands; an amount its cost settles (X, what
-/// was sacrificed) is not known before it is paid and counts as some (CR 106.7).
+/// The abilities whose types are asked for, by how much mana each adds: a replacement may change several mana and leave one.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Made {
+    Any,
+    One,
+    Several,
+}
+
+impl Made {
+    /// Whether an ability that adds `count` mana is asked for; one whose amount is not known may add either.
+    fn takes(self, count: Option<u64>) -> bool {
+        match (self, count) {
+            (Made::Any, _) | (_, None) => true,
+            (Made::One, Some(count)) => count <= 1,
+            (Made::Several, Some(count)) => count > 1,
+        }
+    }
+}
+
+/// How much mana an ability adds as the game stands; `None` when its cost settles it.
+fn amount_made(scope: &Scope<'_>, shape: &ManaShape<'_>) -> Option<u64> {
+    let counted = |amount: &Amount| known(scope, amount);
+    let each = match &shape.produces {
+        ManaProduced::Fixed { count, .. }
+        | ManaProduced::ChosenColor(count)
+        | ManaProduced::CommanderIdentity(count) => u64::from(*count),
+        ManaProduced::Mixed(list) => list.len() as u64,
+        ManaProduced::AnyColor(count) | ManaProduced::AnyCombination { count, .. } => {
+            counted(count)?
+        }
+        ManaProduced::OneOf(_) | ManaProduced::OrChosenColor(_) => 1,
+        _ => return None,
+    };
+    Some(each * (counted(shape.times)? + u64::from(shape.extra)))
+}
+
+/// Whether an ability that adds its mana `amount` times adds none as the game stands; an amount its cost settles is not
+/// known before it is paid and counts as some (CR 106.7).
 fn adds_none(scope: &Scope<'_>, amount: &Amount) -> bool {
+    known(scope, amount) == Some(0)
+}
+
+/// An amount of mana as the game stands; `None` for one the cost settles (X, what was sacrificed).
+fn known(scope: &Scope<'_>, amount: &Amount) -> Option<u64> {
     if let Amount::Fixed(fixed) = amount {
-        return *fixed <= 0;
+        return Some(u64::try_from(*fixed).unwrap_or(0));
     }
     let told = serde_json::to_string(amount).unwrap_or_default();
     let settled = ["\"X\"", "Paid", "Bound", "ThisWay"];
-    !settled.iter().any(|word| told.contains(word))
-        && scope.amount(amount).is_ok_and(|amount| amount <= 0)
+    if settled.iter().any(|word| told.contains(word)) {
+        return None;
+    }
+    let amount = scope.amount(amount).ok()?;
+    Some(u64::try_from(amount).unwrap_or(0))
 }
 
-/// Adds to `found` the types the mana abilities of `id` add before any replacement changes them.
+/// Adds to `found` the types the mana abilities of `id` that add `made` mana add before any replacement changes them.
 fn unreplaced_types_of(
     state: &GameState,
     id: ObjectId,
-    all: &[ManaType],
+    (all, made): (&[ManaType], Made),
     visiting: &mut Vec<(ObjectId, usize)>,
     found: &mut Vec<ManaType>,
 ) {
@@ -300,9 +371,11 @@ fn unreplaced_types_of(
     ) else {
         return;
     };
-    for def in &chars.abilities {
-        let AbilityDef::Mana(mana) = def;
-        found.push(mana.produces);
+    if made != Made::Several {
+        for def in &chars.abilities {
+            let AbilityDef::Mana(mana) = def;
+            found.push(mana.produces);
+        }
     }
     let controller = controller_of_object(state, object);
     for (place, (_, rules)) in abilities_of(state, id).into_iter().enumerate() {
@@ -313,6 +386,9 @@ fn unreplaced_types_of(
         let in_play = object.zone() == Zone::Battlefield;
         // An ability that would add no mana now has no type it could produce (CR 106.7).
         if in_play && adds_none(&scope, shape.times) {
+            continue;
+        }
+        if made != Made::Any && !made.takes(amount_made(&scope, &shape)) {
             continue;
         }
         match shape.produces {

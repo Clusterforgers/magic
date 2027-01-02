@@ -1,0 +1,1041 @@
+=== Academy Manufactor + Mondrak, Glory Dominus: one Treasure is two of each of the three
+players 2
+bf 0 Academy Manufactor; Mondrak, Glory Dominus; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+settle
+count 0 Treasure 2
+count 0 Clue 2
+count 0 Food 2
+
+=== Academy Manufactor + Chatterfang, Squirrel General: the order says whether one or three Squirrels come along
+players 2
+bf 0 Academy Manufactor; Chatterfang, Squirrel General; Mountain*2
+hand 0 Strike It Rich*2
+do
+cast Strike It Rich
+resolve
+ask choose-replacement 0
+replace 0
+settle
+count 0 Treasure 1
+count 0 Clue 1
+count 0 Food 1
+count 0 Squirrel 3
+cast Strike It Rich
+resolve
+replace 1
+settle
+count 0 Treasure 2
+count 0 Clue 2
+count 0 Food 2
+count 0 Squirrel 4
+
+=== Academy Manufactor + Jinnie Fay, Jetmir's Second: a Treasure becomes three Cats
+players 2
+bf 0 Academy Manufactor; Jinnie Fay, Jetmir's Second; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+resolve
+ask choose-replacement 0
+replace 0
+y
+opt 0
+settle
+count 0 Treasure 0
+count 0 Clue 0
+count 0 Food 0
+count 0 Cat 3
+
+=== Chatterfang, Squirrel General + Mondrak, Glory Dominus: one Treasure is two Treasures and two Squirrels in either order
+players 2
+bf 0 Chatterfang, Squirrel General; Mondrak, Glory Dominus; Mountain*2
+hand 0 Strike It Rich*2
+do
+cast Strike It Rich
+resolve
+replace 0
+settle
+count 0 Treasure 2
+count 0 Squirrel 2
+cast Strike It Rich
+resolve
+replace 1
+settle
+count 0 Treasure 4
+count 0 Squirrel 4
+
+=== Chatterfang, Squirrel General + Divine Visitation: the Squirrel beside a Treasure is an Angel
+players 2
+bf 0 Chatterfang, Squirrel General; Divine Visitation; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+settle
+count 0 Treasure 1
+count 0 Squirrel 0
+count 0 Angel 1
+
+=== Chatterfang, Squirrel General + Jinnie Fay, Jetmir's Second: the order says whether the Squirrel is a Dog too
+players 2
+bf 0 Chatterfang, Squirrel General; Jinnie Fay, Jetmir's Second; Mountain*2
+hand 0 Strike It Rich*2
+do
+cast Strike It Rich
+resolve
+ask choose-replacement 0
+replace 0
+y
+opt 1
+settle
+count 0 Treasure 0
+count 0 Squirrel 0
+count 0 Dog 2
+cast Strike It Rich
+resolve
+replace 1
+y
+opt 1
+settle
+count 0 Dog 3
+count 0 Squirrel 1
+
+=== Ojer Taq, Deepest Foundation + Divine Visitation: a creature token is three Angels, a Treasure stays one
+players 2
+bf 0 Ojer Taq, Deepest Foundation // Temple of Civilization; Divine Visitation; Mountain; Plains*2
+hand 0 Strike It Rich; Raise the Alarm
+do
+cast Strike It Rich
+settle
+count 0 Treasure 1
+cast Raise the Alarm
+resolve
+replace 0
+settle
+count 0 Angel 6
+count 0 Soldier 0
+
+=== Ojer Taq, Deepest Foundation + Chatterfang, Squirrel General: a Treasure stays one and its Squirrel is three
+players 2
+bf 0 Ojer Taq, Deepest Foundation // Temple of Civilization; Chatterfang, Squirrel General; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+settle
+count 0 Treasure 1
+count 0 Squirrel 3
+
+=== Ojer Taq, Deepest Foundation + Mondrak, Glory Dominus: two Soldiers are twelve and a Treasure is two
+players 2
+bf 0 Ojer Taq, Deepest Foundation // Temple of Civilization; Mondrak, Glory Dominus; Mountain; Plains*2
+hand 0 Strike It Rich; Raise the Alarm
+do
+cast Strike It Rich
+settle
+count 0 Treasure 2
+cast Raise the Alarm
+resolve
+replace 0
+settle
+count 0 Soldier 12
+
+=== Doubling Season + Metallic Mimic: four Goblins with two counters each
+players 2
+bf 0 Doubling Season; Mountain*4
+hand 0 Metallic Mimic; Krenko's Command
+do
+cast Metallic Mimic
+resolve
+opt Goblin
+settle
+cast Krenko's Command
+settle
+count 0 Goblin 4
+pt Goblin 3/3
+pt Goblin~4 3/3
+
+=== Doubling Season + Mondrak, Glory Dominus: one Treasure is four
+players 2
+bf 0 Doubling Season; Mondrak, Glory Dominus; Mountain
+hand 0 Strike It Rich
+do
+cast Strike It Rich
+settle
+count 0 Treasure 4
+
+=== Twinflame Tyrant + Torbran, Thane of Red Fell: the one dealt the damage takes eight or ten
+players 2
+bf 0 Twinflame Tyrant; Torbran, Thane of Red Fell; Mountain*2
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > p1
+resolve
+ask choose-replacement 1
+replace 0
+settle
+life 1 12
+cast Lightning Bolt > p1
+resolve
+replace 1
+settle
+life 1 2
+
+=== Fiery Emancipation + Ojer Axonil, Deepest Might: tripled first, six is not less than four
+players 2
+bf 0 Fiery Emancipation; Ojer Axonil, Deepest Might // Temple of Power; Mountain*2
+hand 0 Shock*2
+do
+cast Shock > p1
+resolve
+ask choose-replacement 1
+replace 0
+settle
+life 1 14
+cast Shock > p1
+resolve
+replace 1
+settle
+life 1 2
+
+=== Solphim, Mayhem Dominus + Ojer Axonil, Deepest Might: doubled first, four is not less than four
+players 2
+bf 0 Solphim, Mayhem Dominus; Ojer Axonil, Deepest Might // Temple of Power; Mountain*2
+hand 0 Shock*2
+do
+cast Shock > p1
+resolve
+ask choose-replacement 1
+replace 0
+settle
+life 1 16
+cast Shock > p1
+resolve
+replace 1
+settle
+life 1 8
+
+=== Twinflame Tyrant + Gisela, Blade of Goldnight: halved first two arrive, doubled first three
+players 2
+bf 0 Twinflame Tyrant; Mountain*2
+bf 1 Gisela, Blade of Goldnight
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > p1
+resolve
+ask choose-replacement 1
+replace 0
+settle
+life 1 17
+cast Lightning Bolt > p1
+resolve
+replace 1
+settle
+life 1 15
+
+=== City on Fire + City on Fire: two of them make a Shock eighteen, on my own creature too
+players 2
+bf 0 City on Fire*2; Mountain*2; Gisela, the Broken Blade; Darksteel Colossus
+hand 0 Shock*2
+do
+cast Shock > p1
+settle
+life 1 2
+cast Shock > Darksteel Colossus
+settle
+damaged Darksteel Colossus 18
+
+=== Twinflame Tyrant + Solphim, Mayhem Dominus: a Bolt deals twelve, an attacker only twice its power
+players 2
+bf 0 Twinflame Tyrant; Solphim, Mayhem Dominus; Hill Giant; Mountain
+hand 0 Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Lightning Bolt > p1
+settle
+life 1 8
+until Att
+attack Hill Giant>1
+until Blk
+until Main2
+life 1 2
+
+=== Fiery Emancipation + Vigor: the one with Vigor has it tripled first for six counters
+players 2
+bf 0 Fiery Emancipation; Mountain*2
+bf 1 Vigor; Grizzly Bears
+hand 0 Shock*2
+do
+cast Shock > Grizzly Bears
+resolve
+ask choose-replacement 1
+replace 0
+settle
+pt Grizzly Bears 8/8
+cast Shock > Grizzly Bears
+resolve
+replace 1
+settle
+pt Grizzly Bears 10/10
+damaged Grizzly Bears 0
+
+=== Vigor + Branching Evolution: three prevented are six counters
+players 2
+bf 0 Mountain
+bf 1 Vigor; Grizzly Bears; Branching Evolution
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 6
+damaged Grizzly Bears 0
+
+=== Vigor + Ozolith, the Shattered Spire: three prevented are four counters, not six
+players 2
+bf 0 Mountain
+bf 1 Vigor; Grizzly Bears; Ozolith, the Shattered Spire
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 4
+
+=== Iroas, God of Victory + Torbran, Thane of Red Fell: a red blocker with Torbran deals the attacker nothing
+players 2
+bf 0 Iroas, God of Victory; Grizzly Bears
+bf 1 Torbran, Thane of Red Fell; Hill Giant; Hurloon Minotaur
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Grizzly Bears>1
+until Blk
+block Hill Giant>Grizzly Bears; Hurloon Minotaur>Grizzly Bears
+until Dmg
+damage Hill Giant=2
+settle
+until Main2
+count 0 Grizzly Bears 1
+damaged Grizzly Bears 0
+
+=== Iroas, God of Victory + Vigor: the attacker's controller has Vigor prevent it
+players 2
+bf 0 Iroas, God of Victory; Vigor; Hill Giant
+bf 1 Hurloon Minotaur; Wall of Omens
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Hill Giant>1
+until Blk
+block Hurloon Minotaur>Hill Giant; Wall of Omens>Hill Giant
+until Dmg
+damage Hurloon Minotaur=3
+ask choose-replacement 0
+replace 1
+settle
+on Hill Giant +1/+1 2
+damaged Hill Giant 0
+
+=== Phyrexian Vindicator + Fiery Emancipation: what it prevents it deals back three times over
+players 2
+bf 0 Mountain
+bf 1 Phyrexian Vindicator; Fiery Emancipation
+hand 0 Shock
+do
+cast Shock > Phyrexian Vindicator
+settle
+target p0
+settle
+life 0 14
+damaged Phyrexian Vindicator 0
+
+=== Phyrexian Vindicator + Torbran, Thane of Red Fell: its controller has Torbran add first and deals five back
+players 2
+bf 0 Torbran, Thane of Red Fell; Mountain*2
+bf 1 Phyrexian Vindicator
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > Phyrexian Vindicator
+resolve
+ask choose-replacement 1
+replace 0
+settle
+target p0
+settle
+life 0 15
+cast Lightning Bolt > Phyrexian Vindicator
+resolve
+replace 1
+settle
+target p0
+settle
+life 0 12
+
+=== Bloodletter of Aclazotz + Tainted Remedy: a gain made a loss is doubled on my turn only
+players 2
+at 2 1 Main1
+bf 0 Bloodletter of Aclazotz; Tainted Remedy
+bf 1 Plains*6
+hand 1 Renewed Faith*2
+life 1 30
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Renewed Faith
+settle
+life 1 24
+until 3.Main1
+pass
+cast Renewed Faith
+settle
+life 1 12
+
+=== Bloodletter of Aclazotz + Twinflame Tyrant: four damage costs eight life, lifelink gains four
+players 2
+bf 0 Bloodletter of Aclazotz; Twinflame Tyrant; Vampire Nighthawk
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Vampire Nighthawk>1
+until Dmg
+replace 0
+until Main2
+life 1 12
+life 0 24
+
+=== Leyline of Hope + Alhammarret's Archive: three life is eight or seven
+players 2
+bf 0 Leyline of Hope; Alhammarret's Archive; Plains*2
+hand 0 Healing Salve*2
+do
+cast Healing Salve
+mode 0
+target p0
+resolve
+ask choose-replacement 0
+replace 0
+settle
+life 0 28
+cast Healing Salve
+mode 0
+target p0
+resolve
+replace 1
+settle
+life 0 35
+
+=== Leyline of Hope + Leyline of Hope: three life from 22 is 27, seven above the start
+players 2
+bf 0 Leyline of Hope*2; Plains; Grizzly Bears
+hand 0 Healing Salve
+life 0 22
+do
+pt Grizzly Bears 2/2
+cast Healing Salve
+mode 0
+target p0
+settle
+life 0 27
+pt Grizzly Bears 6/6
+
+=== Leyline of Hope + Tainted Remedy: the one who gains loses three or four
+players 2
+bf 0 Tainted Remedy
+bf 1 Leyline of Hope; Plains*2
+at 2 1 Main1
+hand 1 Healing Salve*2
+do
+cast Healing Salve
+mode 0
+target p1
+resolve
+ask choose-replacement 1
+replace 0
+settle
+life 1 17
+cast Healing Salve
+mode 0
+target p1
+resolve
+replace 1
+settle
+life 1 13
+
+=== Leyline of Hope + Sulfuric Vortex: no life is not none plus one
+players 2
+bf 0 Sulfuric Vortex; Leyline of Hope; Plains; Ajani's Pridemate
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p0
+settle
+life 0 20
+on Ajani's Pridemate +1/+1 0
+
+=== Sulfuric Vortex + Tainted Remedy: the one who gains may take nothing in place of a loss
+players 2
+bf 0 Tainted Remedy; Sulfuric Vortex
+bf 1 Plains*2
+at 2 1 Main1
+hand 1 Healing Salve*2
+do
+cast Healing Salve
+mode 0
+target p1
+resolve
+ask choose-replacement 1
+replace 0
+settle
+life 1 17
+cast Healing Salve
+mode 0
+target p1
+resolve
+replace 1
+settle
+life 1 17
+
+=== Alhammarret's Archive + Tainted Remedy: the one with the Archive loses three or six
+players 2
+bf 0 Tainted Remedy
+bf 1 Alhammarret's Archive; Plains*2
+at 2 1 Main1
+hand 1 Healing Salve*2
+do
+cast Healing Salve
+mode 0
+target p1
+resolve
+ask choose-replacement 1
+replace 0
+settle
+life 1 17
+cast Healing Salve
+mode 0
+target p1
+resolve
+replace 1
+settle
+life 1 11
+
+=== Notion Thief + Notion Thief: each player has one, and the one who draws draws
+players 2
+bf 0 Notion Thief; Island*3
+bf 1 Notion Thief
+hand 0 Divination
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Divination
+settle
+size hand 0 2
+size hand 1 0
+
+=== Notion Thief + Underrealm Lich: each card of two goes its own way
+players 2
+bf 0 Underrealm Lich; Island*3
+bf 1 Notion Thief
+hand 0 Divination
+lib 0 Forest; Memnite; Swamp; Plains*5
+lib 1 Forest*9
+do
+cast Divination
+resolve
+ask choose-replacement 0
+replace 0
+cards Memnite
+ask choose-replacement 0
+replace 1
+settle
+zone hand 0 Memnite
+size hand 1 1
+size gy 0 3
+
+=== Notion Thief + Narset, Parter of Veils: a stolen card was not drawn, the next is stolen too
+players 2
+bf 0 Notion Thief; Narset, Parter of Veils; Island*4
+hand 0 Inspiration
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Inspiration > p1
+settle
+size hand 0 2
+size hand 1 0
+
+=== Abundance + Teferi's Ageless Insight: one card doubled, each replaced by itself
+players 2
+bf 0 Abundance; Teferi's Ageless Insight; Island
+hand 0 Reach Through Mists
+lib 0 Forest; Swamp; Memnite; Plains; Island*5
+do
+cast Reach Through Mists
+resolve
+ask choose-replacement 0
+replace 1
+opt 1
+opt 2
+settle
+zone hand 0 Forest; Memnite
+noevent CardDrawn
+size hand 0 2
+
+=== Abundance + Narset, Parter of Veils: after a drawn card Abundance has nothing to replace
+players 2
+bf 0 Narset, Parter of Veils; Island*8
+bf 1 Abundance
+hand 0 Inspiration*2
+lib 0 Forest*9
+lib 1 Memnite; Forest; Ornithopter; Swamp*7
+do
+cast Inspiration > p1
+resolve
+opt 1
+opt 1
+settle
+zone hand 1 Forest; Swamp
+cast Inspiration > p1
+resolve
+opt 0
+settle
+ask priority 0
+size hand 1 3
+
+=== Teferi's Ageless Insight + Narset, Parter of Veils: two cards in place of one are still only one
+players 2
+bf 0 Narset, Parter of Veils; Island*4
+bf 1 Teferi's Ageless Insight
+hand 0 Inspiration
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Inspiration > p1
+settle
+size hand 1 1
+size hand 0 0
+
+=== Alms Collector + Notion Thief: both on one side take both cards
+players 2
+bf 0 Alms Collector; Notion Thief; Island*4
+bf 1 Island*3
+at 2 1 Main1
+hand 1 Divination
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Divination
+settle
+size hand 0 2
+size hand 1 0
+
+=== Laboratory Maniac + Teferi's Ageless Insight: one card left and one draw win
+players 2
+bf 0 Laboratory Maniac; Teferi's Ageless Insight; Island
+hand 0 Reach Through Mists
+lib 0 Forest
+lib 1 Forest*9
+do
+cast Reach Through Mists
+settle
+over 0
+
+=== Laboratory Maniac + Underrealm Lich: an empty library, the first draw for the Lich and the second for the game
+players 2
+bf 0 Laboratory Maniac; Underrealm Lich; Island*3
+hand 0 Divination
+lib 0 -
+lib 1 Forest*9
+do
+cast Divination
+resolve
+ask choose-replacement 0
+replace 1
+ask choose-replacement 0
+replace 0
+over 0
+
+=== Branching Evolution + Branching Evolution: one counter is four, an opponent's creature gets one
+players 2
+bf 0 Branching Evolution*2; Grizzly Bears; Forest*2
+bf 1 Hill Giant
+hand 0 Battlegrowth*2
+do
+cast Battlegrowth > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 4
+cast Battlegrowth > Hill Giant
+settle
+on Hill Giant +1/+1 1
+
+=== Branching Evolution + Kami of Whispered Hopes: one counter is four or three, and the Kami taps for its power
+players 2
+bf 0 Branching Evolution; Kami of Whispered Hopes; Forest*2
+hand 0 Battlegrowth*2
+do
+cast Battlegrowth > Kami of Whispered Hopes
+resolve
+ask choose-replacement 0
+replace 0
+settle
+on Kami of Whispered Hopes +1/+1 3
+cast Battlegrowth > Kami of Whispered Hopes
+resolve
+replace 1
+settle
+on Kami of Whispered Hopes +1/+1 7
+mana Kami of Whispered Hopes for G
+pool 0 GGGGGGGG
+
+=== Branching Evolution + Vorinclex, Monstrous Raider: doubled before it is halved one counter is left, halved first none
+players 2
+bf 0 Branching Evolution; Grizzly Bears; Forest*2
+bf 1 Vorinclex, Monstrous Raider
+hand 0 Battlegrowth*2
+do
+cast Battlegrowth > Grizzly Bears
+resolve
+ask choose-replacement 0
+replace 0
+settle
+on Grizzly Bears +1/+1 1
+cast Battlegrowth > Grizzly Bears
+resolve
+replace 1
+settle
+on Grizzly Bears +1/+1 1
+
+=== Metallic Mimic + Branching Evolution: the counter a Bear enters with is two
+players 2
+bf 0 Branching Evolution; Forest*6
+hand 0 Metallic Mimic; Grizzly Bears; Elvish Mystic
+do
+cast Metallic Mimic
+resolve
+opt Bear
+settle
+on Metallic Mimic +1/+1 0
+cast Grizzly Bears
+settle
+on Grizzly Bears +1/+1 2
+cast Elvish Mystic
+settle
+on Elvish Mystic +1/+1 0
+
+=== Metallic Mimic + Solemnity: no counter under Solemnity
+players 2
+bf 0 Solemnity; Forest*4
+hand 0 Metallic Mimic; Grizzly Bears
+do
+cast Metallic Mimic
+resolve
+opt Bear
+settle
+cast Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+
+=== Solemnity + Ozolith, the Shattered Spire: none is not none plus one
+players 2
+bf 0 Ozolith, the Shattered Spire; Grizzly Bears; Forest*2
+bf 1 Solemnity
+do
+act Ozolith, the Shattered Spire > Grizzly Bears
+settle
+on Grizzly Bears +1/+1 0
+
+=== Dauthi Voidwalker + Leyline of the Void: the one who stole it chooses the effect
+players 2
+bf 0 Dauthi Voidwalker; Leyline of the Void; Mountain*3; Swamp
+bf 1 Hill Giant
+hand 0 Act of Treason; Village Rites
+lib 0 Forest*9
+do
+cast Act of Treason > Hill Giant
+settle
+cast Village Rites
+cards Hill Giant
+ask choose-replacement 0
+replace 0
+settle
+on exile:Hill Giant void 1
+
+=== Library of Leng + Leyline of the Void: the one who discards saves the card on the library
+players 2
+bf 0 Leyline of the Void; Swamp*3
+bf 1 Library of Leng
+hand 0 Mind Rot
+hand 1 Memnite; Ornithopter
+lib 1 Forest
+do
+cast Mind Rot > p1
+resolve
+ask choose-replacement 1
+replace 1
+y
+replace 0
+settle
+zone lib 1 Memnite; Forest
+top 1 1 -
+zone exile Ornithopter
+size gy 1 0
+
+=== Library of Leng + Dauthi Voidwalker: one card on the library, the other in exile with a void counter
+players 2
+bf 0 Dauthi Voidwalker; Swamp*3
+bf 1 Library of Leng
+hand 0 Mind Rot
+hand 1 Memnite; Ornithopter
+lib 1 Forest
+do
+cast Mind Rot > p1
+resolve
+ask choose-replacement 1
+replace 1
+y
+replace 0
+settle
+zone lib 1 Memnite; Forest
+zone exile Ornithopter
+on exile:Ornithopter void 1
+
+=== Liesa, Forgotten Archangel + Rest in Peace: a creature exiled did not die and does not come back
+players 2
+bf 0 Liesa, Forgotten Archangel; Grizzly Bears; Mountain
+bf 1 Rest in Peace
+hand 0 Lightning Bolt
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+zone exile Grizzly Bears; Lightning Bolt
+until 2.Main1
+size hand 0 0
+
+=== Liesa, Forgotten Archangel + Liesa, Forgotten Archangel: each one's exiles what the other's would return
+players 2
+bf 0 Liesa, Forgotten Archangel; Grizzly Bears; Mountain*2
+bf 1 Liesa, Forgotten Archangel; Hill Giant
+hand 0 Lightning Bolt*2
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+cast Lightning Bolt > Hill Giant
+settle
+zone exile Grizzly Bears; Hill Giant
+until 2.Main1
+size hand 0 0
+zone hand 1 Forest
+
+=== Liesa, Forgotten Archangel + The Darkness Crystal: the one whose creature dies chooses whether two life are gained
+players 2
+bf 0 Liesa, Forgotten Archangel; The Darkness Crystal; Mountain*2
+bf 1 Grizzly Bears*2
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > Grizzly Bears
+resolve
+ask choose-replacement 1
+replace 0
+settle
+life 0 20
+cast Lightning Bolt > Grizzly Bears
+resolve
+replace 1
+settle
+life 0 22
+
+=== Containment Priest + Dauthi Voidwalker: a creature cast from exile enters
+players 2
+bf 0 Containment Priest; Dauthi Voidwalker; Swamp*4
+bf 1 Hill Giant
+hand 0 Murder; Reanimate
+gy 0 Serra Angel
+do
+cast Murder > Hill Giant
+settle
+act Dauthi Voidwalker
+settle
+cast exile:Hill Giant
+settle
+count 0 Hill Giant 1
+cast Reanimate > gy:Serra Angel
+settle
+count 0 Serra Angel 0
+zone exile Serra Angel
+
+=== Whip of Erebos + Dauthi Voidwalker: the Whip's exile comes without a void counter
+players 2
+bf 0 Whip of Erebos; Swamp*4
+bf 1 Dauthi Voidwalker; Mountain*2
+gy 0 Hill Giant
+hand 1 Lightning Bolt
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+count 0 Hill Giant 1
+pass
+cast Lightning Bolt > Hill Giant
+resolve
+ask choose-replacement 0
+replace 1
+settle
+on exile:Hill Giant void 0
+
+=== Spelunking + Archon of Emeria: the one who plays the land decides the order
+players 2
+bf 0 Spelunking; Exploration
+bf 1 Archon of Emeria
+hand 0 Temple of Silence; Temple of Triumph
+lib 0 Forest*9
+do
+land Temple of Silence
+ask choose-replacement 0
+replace 2
+settle
+scry -
+settle
+tapped Temple of Silence
+land Temple of Triumph
+ask choose-replacement 0
+replace 0
+replace 0
+settle
+untapped Temple of Triumph
+
+=== Archon of Emeria + Blood Moon: a Temple made a Mountain is still nonbasic
+players 2
+bf 0 Archon of Emeria; Blood Moon
+hand 0 Temple of Silence
+hand 1 Temple of Triumph
+lib 0 Forest*9
+lib 1 Forest*9
+do
+land Temple of Silence
+settle
+untapped Temple of Silence
+until 2.Main1
+land Temple of Triumph
+settle
+tapped Temple of Triumph
+ask priority 1
+
+=== Tekuthal, Inquiry Dominus + Vorinclex, Monstrous Raider: one counter proliferated twice and doubled is five
+players 2
+bf 0 Tekuthal, Inquiry Dominus; Vorinclex, Monstrous Raider; Grizzly Bears !p1; Island*3
+hand 0 Steady Progress
+lib 0 Forest*9
+do
+cast Steady Progress
+settle
+cards Grizzly Bears
+settle
+cards Grizzly Bears
+settle
+on Grizzly Bears +1/+1 5
+
+=== Rhythm of the Wild + Branching Evolution: the counter of riot is two
+players 2
+bf 0 Rhythm of the Wild; Branching Evolution; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+resolve
+opt 0
+settle
+on Grizzly Bears +1/+1 2
+isnt Grizzly Bears Haste
+
+=== Rhythm of the Wild + Solemnity: no counter can be put, so haste it is
+players 2
+bf 0 Rhythm of the Wild; Solemnity; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+on Grizzly Bears +1/+1 0
+is Grizzly Bears Haste
+
+=== Arwen, Weaver of Hope + Ozolith, the Shattered Spire: as many as her toughness now and one more
+players 2
+bf 0 Arwen, Weaver of Hope !p1; Ozolith, the Shattered Spire; Forest*2
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+on Grizzly Bears +1/+1 3
+
+=== Giada, Font of Hope + Branching Evolution: an Angel for each Angel before it, doubled
+players 2
+bf 0 Giada, Font of Hope; Branching Evolution; Plains*10
+hand 0 Serra Angel*2
+do
+cast Serra Angel
+settle
+on Serra Angel +1/+1 2
+cast Serra Angel
+settle
+on Serra Angel~2 +1/+1 4
+
+=== Psychosis Crawler + Teferi's Ageless Insight: a doubled draw is two draws for the trigger
+players 2
+bf 0 Psychosis Crawler; Teferi's Ageless Insight; Island
+hand 0 Reach Through Mists; Forest
+lib 0 Forest*9
+do
+cast Reach Through Mists
+settle
+life 1 18
+pt Psychosis Crawler 3/3
+
+=== Anti-Venom, Horrifying Healer + Hardened Scales: three prevented are four counters
+players 2
+bf 0 Mountain
+bf 1 Anti-Venom, Horrifying Healer; Hardened Scales
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Anti-Venom, Horrifying Healer
+settle
+on Anti-Venom, Horrifying Healer +1/+1 4
+damaged Anti-Venom, Horrifying Healer 0
+
+=== Bloodletter of Aclazotz + Torbran, Thane of Red Fell: plus two comes before the loss is doubled
+players 2
+bf 0 Bloodletter of Aclazotz; Torbran, Thane of Red Fell; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+resolve
+replace 0
+settle
+life 1 10
+
+=== Bloodletter of Aclazotz + Gisela, Blade of Goldnight: the half is prevented before the loss is doubled
+players 2
+bf 0 Bloodletter of Aclazotz; Mountain
+bf 1 Gisela, Blade of Goldnight
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p1
+resolve
+settle
+life 1 18
+
+=== Anti-Venom, Horrifying Healer + Solemnity: the damage is prevented though no counter can be put
+players 2
+bf 0 Mountain*2
+bf 1 Anti-Venom, Horrifying Healer; Solemnity
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > Anti-Venom, Horrifying Healer
+settle
+on Anti-Venom, Horrifying Healer +1/+1 0
+damaged Anti-Venom, Horrifying Healer 0
+

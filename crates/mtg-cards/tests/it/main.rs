@@ -13,6 +13,7 @@ mod cl_idle_readings;
 mod clj3_subtypes;
 mod clj3_words;
 mod clj4b_creature_types;
+mod clbeside_together;
 mod clp_own_words;
 mod cls3_drops;
 mod cls3_unsaid;

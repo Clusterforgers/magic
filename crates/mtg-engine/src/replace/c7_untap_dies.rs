@@ -4,7 +4,7 @@
 use mtg_cards::refs::ZoneKind;
 use mtg_cards::trigger::ReplaceBy;
 
-use super::{Action, Candidate, Origin, Pass, Slot, Unit};
+use super::{Action, Candidate, Origin, Pass, Slot, Turn, Unit};
 use crate::object::GameObject;
 use crate::resolve::zone_kind;
 use crate::rules::Rule;
@@ -82,6 +82,7 @@ impl Pass<'_> {
                     }),
                     // What a counterspell makes of the spell it counters is part of the countering (CR 614.15).
                     is_self: *countered,
+                    turn: Turn::Any,
                 })
             })
             .collect()

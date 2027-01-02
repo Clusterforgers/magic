@@ -1,0 +1,1112 @@
+=== Imprisoned in the Moon + Dryad of the Ilysian Grove: the types are still given, the land play and its own colors are not
+players 2
+bf 0 Dryad of the Ilysian Grove; Island*3; Wastes
+hand 0 Imprisoned in the Moon; Forest*2
+lib 0 Island*9
+lib 1 Island*9
+do
+land Forest
+can land Forest
+cast Imprisoned in the Moon > Dryad of the Ilysian Grove
+settle
+isnt Dryad of the Ilysian Grove Creature
+is Dryad of the Ilysian Grove Land
+is Dryad of the Ilysian Grove Forest
+is Wastes Forest
+cannot land Forest
+refuse mana Dryad of the Ilysian Grove for G
+mana Dryad of the Ilysian Grove for C
+mana Wastes for G
+pool 0 GC
+
+=== Imprisoned in the Moon + Urborg, Tomb of Yawgmoth: the other lands stay Swamps
+players 2
+bf 0 Island*3
+bf 1 Urborg, Tomb of Yawgmoth; Wastes
+hand 0 Imprisoned in the Moon
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Imprisoned in the Moon > Urborg, Tomb of Yawgmoth
+settle
+is Wastes Swamp
+is Island~1 Swamp
+until 2.Main1
+refuse mana Urborg, Tomb of Yawgmoth for B
+mana Urborg, Tomb of Yawgmoth for C
+mana Wastes for B
+pool 1 BC
+
+=== Song of the Dryads + Urborg, Tomb of Yawgmoth: a Forest has no ability left and no land is a Swamp
+players 2
+bf 0 Forest*3; Island
+bf 1 Urborg, Tomb of Yawgmoth
+hand 0 Song of the Dryads
+lib 0 Island*9
+lib 1 Island*9
+do
+is Island Swamp
+cast Song of the Dryads > Urborg, Tomb of Yawgmoth
+settle
+isnt Island Swamp
+isnt Urborg, Tomb of Yawgmoth Swamp
+is Urborg, Tomb of Yawgmoth Forest
+refuse mana Island for B
+mana Island for U
+
+=== Darksteel Mutation + Ashaya, Soul of the Wild: her creatures stay Forests, she is a 0/1
+players 2
+bf 0 Ashaya, Soul of the Wild; Grizzly Bears; Plains*2
+hand 0 Darksteel Mutation
+do
+pt Ashaya, Soul of the Wild 4/4
+cast Darksteel Mutation > Ashaya, Soul of the Wild
+settle
+pt Ashaya, Soul of the Wild 0/1
+is Grizzly Bears Forest
+is Grizzly Bears Land
+mana Grizzly Bears for G
+pool 0 G
+
+=== Dress Down + Ashaya, Soul of the Wild: Forests without a mana ability, and Ashaya is only her counters
+players 2
+bf 0 Ashaya, Soul of the Wild !p1; Grizzly Bears; Island*2
+hand 0 Dress Down
+lib 0 Island*9
+do
+cast Dress Down
+settle
+is Grizzly Bears Forest
+refuse mana Grizzly Bears for G
+pt Ashaya, Soul of the Wild 1/1
+
+=== Dress Down + Dryad Arbor: a Forest that can't tap for mana
+players 2
+bf 0 Dryad Arbor*2; Forest; Island*2
+hand 0 Dress Down
+lib 0 Island*9
+do
+mana Dryad Arbor for G
+cast Dress Down
+settle
+is Dryad Arbor~2 Forest
+refuse mana Dryad Arbor for G
+mana Forest for G
+
+=== Blood Moon + Dryad of the Ilysian Grove: the later one decides what a nonbasic land is
+players 2
+bf 0 Dryad of the Ilysian Grove; Reliquary Tower; Mountain*3; Forest*3
+hand 0 Blood Moon; Dryad of the Ilysian Grove
+lib 0 Island*9
+lib 1 Island*9
+do
+is Reliquary Tower Forest
+cast Blood Moon
+settle
+is Reliquary Tower Mountain
+isnt Reliquary Tower Forest
+is Forest~1 Mountain
+cast Dryad of the Ilysian Grove
+settle
+is Reliquary Tower Forest
+is Reliquary Tower Mountain
+until 3.Main1
+refuse mana Reliquary Tower for C
+mana Reliquary Tower for G
+pool 0 G
+
+=== Imprisoned in the Moon + Blood Moon: a Mountain that taps for colorless, in either order
+players 2
+bf 0 Blood Moon; Island*3; Mountain*3; Grizzly Bears; Elvish Visionary
+hand 0 Imprisoned in the Moon; Blood Moon
+lib 0 Island*9
+do
+cast Imprisoned in the Moon > Grizzly Bears
+settle
+is Grizzly Bears Mountain
+refuse mana Grizzly Bears for R
+mana Grizzly Bears for C
+pool 0 C
+cast Blood Moon
+settle
+is Grizzly Bears Mountain
+until 3.Main1
+refuse mana Grizzly Bears for R
+mana Grizzly Bears for C
+
+=== Leyline of the Guildpact + Mycosynth Lattice: the later of the two sets the colors
+players 2
+bf 0 Leyline of the Guildpact; Grizzly Bears; Forest*10
+bf 1 Runeclaw Bear
+hand 0 Mycosynth Lattice; Leyline of the Guildpact
+lib 0 Island*9
+do
+is Grizzly Bears White
+cast Mycosynth Lattice
+settle
+isnt Grizzly Bears White
+isnt Grizzly Bears Green
+cast Leyline of the Guildpact
+settle
+is Grizzly Bears White
+is Mycosynth Lattice Blue
+is Grizzly Bears Artifact
+isnt Runeclaw Bear Green
+isnt Forest~1 Green
+
+=== Leyline of the Guildpact + Torbran, Thane of Red Fell: a green creature is a red source
+players 2
+bf 0 Leyline of the Guildpact; Torbran, Thane of Red Fell; Grizzly Bears
+do
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 16
+
+=== Mycosynth Lattice + Torbran, Thane of Red Fell: nothing is red
+players 2
+bf 0 Mycosynth Lattice; Torbran, Thane of Red Fell; Hill Giant; Mountain
+hand 0 Shock
+do
+cast Shock > p1
+settle
+life 1 18
+until Att
+attack Hill Giant>1
+until Main2
+life 1 15
+
+=== Mycosynth Lattice + Ruby Medallion: a red card is no red spell
+players 2
+bf 0 Mycosynth Lattice; Ruby Medallion; Island*4
+hand 0 Hill Giant
+do
+cast Hill Giant
+settle
+count 0 Hill Giant 1
+taps 0 4
+
+=== Leyline of the Guildpact + Caged Sun: a Bear is white and a Forest taps for two white
+players 2
+bf 0 Leyline of the Guildpact; Grizzly Bears; Forest*8
+bf 1 Savannah Lions
+hand 0 Caged Sun
+do
+cast Caged Sun
+settle
+opt White
+settle
+pt Grizzly Bears 3/3
+pt Savannah Lions 2/1
+mana Forest for W
+pool 0 WW
+mana Forest for G
+pool 0 WWG
+
+=== Imprisoned in the Moon + Nyxbloom Ancient: mana is no longer tripled
+players 2
+bf 0 Nyxbloom Ancient; Forest
+bf 1 Island*3
+hand 1 Imprisoned in the Moon
+lib 0 Island*9
+lib 1 Island*9
+do
+mana Forest
+pool 0 GGG
+until 2.Main1
+cast Imprisoned in the Moon > Nyxbloom Ancient
+settle
+until 3.Main1
+mana Forest
+pool 0 G
+mana Nyxbloom Ancient
+pool 0 GC
+
+=== Corrupted Conscience + Nyxbloom Ancient: the thief's mana is tripled, the owner's is not
+players 2
+bf 0 Island*6
+bf 1 Nyxbloom Ancient; Forest
+hand 0 Corrupted Conscience
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Corrupted Conscience > Nyxbloom Ancient
+settle
+mana Island
+pool 0 UUU
+until 2.Main1
+mana Forest
+pool 1 G
+
+=== Mirage Mirror + Nyxbloom Ancient: a second Ancient makes nine
+players 2
+bf 0 Mirage Mirror; Nyxbloom Ancient; Island*2
+do
+mana Island
+pool 0 UUU
+act Mirage Mirror > Nyxbloom Ancient
+settle
+pool 0 U
+mana Island
+pool 0 UUUUUUUUUU
+
+=== Imprisoned in the Moon + Reflecting Pool: the prisoner lets the Pool make colorless
+players 2
+bf 0 Reflecting Pool; Island*4; Grizzly Bears
+hand 0 Imprisoned in the Moon
+lib 0 Island*9
+lib 1 Island*9
+do
+refuse mana Reflecting Pool for C
+cast Imprisoned in the Moon > Grizzly Bears
+settle
+until 3.Main1
+mana Reflecting Pool for C
+pool 0 C
+
+=== Imprisoned in the Moon + Contamination: a creature made a land makes black mana
+players 2
+bf 0 Grizzly Bears; Imprisoned in the Moon !a0.0; Llanowar Elves
+bf 1 Contamination
+do
+mana Llanowar Elves
+pool 0 G
+mana Grizzly Bears
+pool 0 BG
+
+=== Blood Moon + Virtue of Strength: a Mountain that is not basic makes one mana
+players 2
+bf 0 Blood Moon; Virtue of Strength // Garenbrig Growth; Reliquary Tower; Mountain
+do
+mana Reliquary Tower
+pool 0 R
+mana Mountain
+pool 0 RRRR
+
+=== Darksteel Mutation + Archangel of Tithes: attackers are free
+players 2
+bf 0 Grizzly Bears; Plains*2
+bf 1 Archangel of Tithes
+hand 0 Darksteel Mutation
+do
+cast Darksteel Mutation > Archangel of Tithes
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 18
+taps 0 2
+
+=== Mirage Mirror + Propaganda: the copy made in the other's turn asks two more
+players 2
+bf 0 Grizzly Bears; Forest*5
+bf 1 Propaganda; Mirage Mirror; Island*2
+do
+pass
+act Mirage Mirror > Propaganda
+settle
+count 1 Propaganda 2
+until Att
+attack Grizzly Bears>1
+pay
+taps 0 4
+until Main2
+life 1 18
+
+=== Confiscate + Propaganda: it protects the thief from its owner
+players 2
+bf 0 Grizzly Bears; Island*6
+bf 1 Propaganda; Runeclaw Bear; Forest*3
+hand 0 Confiscate
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Confiscate > Propaganda
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 18
+taps 0 6
+until 2.Att
+attack Runeclaw Bear>0
+pay
+taps 1 2
+until 2.Main2
+life 0 18
+
+=== Darksteel Mutation + Twinflame Tyrant: damage is not doubled
+players 2
+bf 0 Grizzly Bears; Twinflame Tyrant; Mountain*2
+bf 1 Plains*2
+hand 0 Shock*2
+hand 1 Darksteel Mutation
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+settle
+life 1 16
+until 2.Main1
+cast Darksteel Mutation > Twinflame Tyrant
+settle
+until 3.Main1
+cast Shock > p1
+settle
+life 1 14
+
+=== Darksteel Mutation + Notion Thief: the draws are not stolen
+players 2
+bf 0 Island*3; Plains*2
+bf 1 Notion Thief
+hand 0 Darksteel Mutation; Divination
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Darksteel Mutation > Notion Thief
+settle
+cast Divination
+settle
+size hand 0 2
+size hand 1 0
+
+=== Imprisoned in the Moon + Bloodletter of Aclazotz: life loss is not doubled
+players 2
+bf 0 Bloodletter of Aclazotz; Mountain*2; Plains; Island*3
+hand 0 Shock*2; Imprisoned in the Moon
+do
+cast Shock > p1
+settle
+life 1 16
+cast Imprisoned in the Moon > Bloodletter of Aclazotz
+settle
+cast Shock > p1
+settle
+life 1 14
+
+=== Darksteel Mutation + Dauthi Voidwalker: cards go to the graveyard
+players 2
+bf 0 Plains*2; Mountain*2
+bf 1 Dauthi Voidwalker
+hand 0 Shock*2; Darksteel Mutation
+do
+cast Shock > p1
+settle
+zone exile Shock
+cast Darksteel Mutation > Dauthi Voidwalker
+settle
+cast Shock > p1
+settle
+zone gy 0 Shock
+
+=== Dress Down + Thalia, Heretic Cathar: nothing enters tapped
+players 2
+bf 0 Island*3; Forest*2
+bf 1 Thalia, Heretic Cathar
+hand 0 Dress Down; Grizzly Bears; Reliquary Tower
+lib 0 Island*9
+do
+cast Dress Down
+settle
+cast Grizzly Bears
+settle
+untapped Grizzly Bears
+land Reliquary Tower
+untapped Reliquary Tower
+
+=== Darksteel Mutation + Roaming Throne: triggers happen once
+players 2
+bf 0 Forest*8; Plains*2
+hand 0 Roaming Throne; Darksteel Mutation; Elvish Visionary*2
+lib 0 Island*9
+do
+cast Roaming Throne
+settle
+opt Elf
+settle
+cast Elvish Visionary
+settle
+size hand 0 4
+cast Darksteel Mutation > Roaming Throne
+settle
+isnt Roaming Throne Elf
+cast Elvish Visionary
+settle
+size hand 0 3
+
+=== Maskwood Nexus + Harmonic Prodigy: a Wall is a Wizard
+players 2
+bf 0 Harmonic Prodigy; Forest*9; Wastes*4
+hand 0 Maskwood Nexus; Wall of Blossoms*2
+lib 0 Shock*9
+do
+cast Wall of Blossoms
+settle
+size hand 0 3
+cast Maskwood Nexus
+settle
+cast Wall of Blossoms
+settle
+size hand 0 3
+
+=== Maskwood Nexus + Coat of Arms: every creature counts the others of the Nexus
+players 2
+bf 0 Maskwood Nexus; Coat of Arms; Grizzly Bears; Hill Giant
+bf 1 Serra Angel; Llanowar Elves
+do
+pt Grizzly Bears 5/5
+pt Hill Giant 6/6
+pt Serra Angel 6/6
+pt Llanowar Elves 3/3
+
+=== Maskwood Nexus + Herald's Horn: a Bear is a Goblin spell
+players 2
+bf 0 Maskwood Nexus; Forest*4
+hand 0 Herald's Horn; Grizzly Bears
+do
+cast Herald's Horn
+settle
+opt Goblin
+settle
+cast Grizzly Bears
+settle
+taps 0 4
+
+=== Maskwood Nexus + Darksteel Mutation: the later one sets the creature types
+players 2
+bf 0 Maskwood Nexus; Grizzly Bears; Plains*6
+hand 0 Darksteel Mutation; Maskwood Nexus
+do
+is Grizzly Bears Goblin
+cast Darksteel Mutation > Grizzly Bears
+settle
+is Grizzly Bears Insect
+isnt Grizzly Bears Goblin
+isnt Grizzly Bears Bear
+cast Maskwood Nexus
+settle
+is Grizzly Bears Goblin
+is Grizzly Bears Insect
+
+=== Grist, the Hunger Tide + Herald's Horn: a planeswalker card is an Insect creature spell
+players 2
+bf 0 Forest*4; Swamp
+hand 0 Herald's Horn; Grist, the Hunger Tide
+do
+cast Herald's Horn
+settle
+opt Insect
+settle
+cast Grist, the Hunger Tide
+settle
+count 0 Grist, the Hunger Tide 1
+isnt Grist, the Hunger Tide Creature
+isnt Grist, the Hunger Tide Insect
+taps 0 5
+
+=== Dress Down + Phyrexian Metamorph: it enters as itself and dies
+players 2
+bf 0 Dress Down; Island*4
+bf 1 Serra Angel
+hand 0 Phyrexian Metamorph
+lib 0 Island*9
+do
+cast Phyrexian Metamorph
+settle
+zone gy 0 Phyrexian Metamorph
+count 0 Serra Angel 0
+
+=== Dress Down + Cursed Mirror: it does copy, without flying and haste
+players 2
+bf 0 Dress Down; Mountain*3
+bf 1 Serra Angel
+hand 0 Cursed Mirror
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Cursed Mirror
+settle
+cards Serra Angel
+settle
+count 0 Serra Angel 1
+pt Serra Angel@0 4/4
+isnt Serra Angel@0 Flying
+isnt Serra Angel@0 Haste
+until 2.Main1
+count 0 Cursed Mirror 1
+is Serra Angel Flying
+
+=== Insidious Roots + Dress Down: the later one decides whether tokens tap for mana
+players 2
+bf 0 Insidious Roots; Plains*2; Island*2; Swamp; Forest
+hand 0 Raise the Alarm; Dress Down; Insidious Roots
+lib 0 Plains*9
+lib 1 Island*9
+do
+cast Raise the Alarm
+settle
+until 3.Main1
+mana Soldier for W
+pool 0 W
+cast Dress Down
+settle
+refuse mana Soldier for W
+cast Insidious Roots
+settle
+mana Soldier for W
+
+=== Enduring Vitality + Dress Down: the later Vitality has no ability to give
+players 2
+bf 0 Dress Down; Grizzly Bears; Forest*3
+hand 0 Enduring Vitality
+lib 0 Plains*9
+lib 1 Island*9
+do
+cast Enduring Vitality
+settle
+isnt Enduring Vitality Vigilance
+refuse mana Grizzly Bears for W
+until 2.Main1
+until 3.Main1
+count 0 Dress Down 0
+mana Grizzly Bears for W
+pool 0 W
+
+=== Agatha's Soul Cauldron + Dress Down: the later one decides
+players 2
+bf 0 Dress Down; Grizzly Bears; Island*4
+gy 0 Llanowar Elves
+hand 0 Agatha's Soul Cauldron; Dress Down
+lib 0 Plains*9
+lib 1 Island*9
+do
+cast Agatha's Soul Cauldron
+settle
+act Agatha's Soul Cauldron > gy:Llanowar Elves
+settle
+target Grizzly Bears
+settle
+on Grizzly Bears +1/+1 1
+mana Grizzly Bears for G
+pool 0 G
+until End
+settle
+until 3.Main1
+cast Dress Down
+settle
+untapped Grizzly Bears
+refuse mana Grizzly Bears for G
+
+=== Agatha's Soul Cauldron + Spark Double: the counter of the copy gives it the ability
+players 2
+bf 0 Grizzly Bears; Agatha's Soul Cauldron; Serra Angel; Island*4
+gy 0 Walking Ballista
+hand 0 Spark Double
+do
+act Agatha's Soul Cauldron > gy:Walking Ballista
+settle
+target Grizzly Bears
+settle
+cast Spark Double
+settle
+cards Serra Angel
+settle
+pt Serra Angel~2 5/5
+act Serra Angel > p1
+settle
+life 1 19
+pt Serra Angel~2 4/4
+cannot act Serra Angel
+can act Grizzly Bears
+
+=== Mirage Mirror + Darksteel Mutation: the Mirror stays an Insect when the copy ends
+players 2
+bf 0 Mirage Mirror; Plains*6
+bf 1 Serra Angel
+hand 0 Darksteel Mutation
+lib 0 Plains*9
+lib 1 Island*9
+do
+act Mirage Mirror > Serra Angel
+settle
+cast Darksteel Mutation > Serra Angel@0
+settle
+pt Serra Angel@0 0/1
+until 3.Main1
+count 0 Mirage Mirror 1
+is Mirage Mirror Creature
+is Mirage Mirror Insect
+pt Mirage Mirror 0/1
+attached Darksteel Mutation to Mirage Mirror
+cannot act Mirage Mirror
+
+=== Phyrexian Metamorph + Darksteel Mutation: the copy is the printed creature
+players 2
+bf 0 Island*4
+bf 1 Serra Angel; Darksteel Mutation !a1.0
+hand 0 Phyrexian Metamorph
+do
+pt Serra Angel 0/1
+cast Phyrexian Metamorph
+settle
+cards Serra Angel
+settle
+pt Serra Angel@0 4/4
+is Serra Angel@0 Flying
+isnt Serra Angel@0 Insect
+isnt Serra Angel@0 Indestructible
+is Serra Angel@0 Artifact
+
+=== Sakashima of a Thousand Faces + Phyrexian Metamorph: the copy of the copy keeps the legend rule away
+players 2
+bf 0 Isamaru, Hound of Konda; Island*8; Swamp*3
+hand 0 Sakashima of a Thousand Faces; Phyrexian Metamorph; Murder
+do
+cast Sakashima of a Thousand Faces
+settle
+cards Isamaru, Hound of Konda
+settle
+count 0 Isamaru, Hound of Konda 2
+cast Phyrexian Metamorph
+settle
+cards Isamaru, Hound of Konda~2
+settle
+count 0 Isamaru, Hound of Konda 3
+cast Murder > Isamaru, Hound of Konda~2
+settle
+zone gy 0 Murder; Sakashima of a Thousand Faces
+count 0 Isamaru, Hound of Konda 2
+
+=== Spark Double + Kami of Whispered Hopes: two counters, as the copy does not add to its own
+players 2
+bf 0 Kami of Whispered Hopes; Island*4
+hand 0 Spark Double
+do
+cast Spark Double
+settle
+cards Kami of Whispered Hopes
+settle
+on Kami of Whispered Hopes~2 +1/+1 2
+
+=== Spark Double + Morophon, the Boundless: the copy chooses its own type
+players 2
+bf 0 Mountain*9; Island*9
+hand 0 Morophon, the Boundless; Spark Double; Goblin Chieftain
+do
+cast Morophon, the Boundless
+settle
+opt Elf
+settle
+cast Spark Double
+settle
+cards Morophon, the Boundless
+settle
+opt Goblin
+settle
+count 0 Morophon, the Boundless 2
+isnt Morophon, the Boundless~2 Legendary
+pt Morophon, the Boundless~1 7/7
+pt Morophon, the Boundless~2 8/8
+taps 0 11
+cast Goblin Chieftain
+settle
+taps 0 13
+
+=== Corrupted Conscience + Morophon, the Boundless: the thief's Elf costs less
+players 2
+bf 0 Forest*8; Forest
+bf 1 Island*5; Forest
+hand 0 Morophon, the Boundless; Llanowar Elves*2
+hand 1 Corrupted Conscience; Llanowar Elves
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Morophon, the Boundless
+settle
+opt Elf
+settle
+cast Llanowar Elves
+settle
+taps 0 7
+pt Llanowar Elves 2/2
+until 2.Main1
+cast Corrupted Conscience > Morophon, the Boundless
+settle
+cast Llanowar Elves
+settle
+taps 1 5
+pt Llanowar Elves@1 2/2
+pt Llanowar Elves@0 1/1
+until 3.Main1
+cast Llanowar Elves
+settle
+taps 0 1
+
+=== Archetype of Imagination + Wonder: flying from the graveyard is taken and comes back
+players 2
+bf 0 Archetype of Imagination; Grizzly Bears; Swamp*3
+bf 1 Runeclaw Bear; Island; Serra Angel
+gy 1 Wonder
+hand 0 Murder
+do
+is Grizzly Bears Flying
+isnt Runeclaw Bear Flying
+isnt Serra Angel Flying
+cast Murder > Archetype of Imagination
+settle
+isnt Grizzly Bears Flying
+is Runeclaw Bear Flying
+is Serra Angel Flying
+
+=== Starfield of Nyx + Dress Down: Dress Down stays and Propaganda asks nothing
+players 2
+bf 0 Starfield of Nyx; Propaganda; Exploration*2; Island*2
+bf 1 Grizzly Bears
+hand 0 Dress Down
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Dress Down
+settle
+pt Dress Down 2/2
+pt Propaganda 3/3
+isnt Starfield of Nyx Creature
+until 2.Att
+count 0 Dress Down 1
+attack Grizzly Bears>0
+until 2.Main2
+life 0 18
+
+=== Song of the Dryads + Gray Merchant of Asphodel: a colorless Forest still counts for devotion
+players 2
+bf 0 Phyrexian Obliterator; Song of the Dryads !a0.0; Swamp*5
+hand 0 Gray Merchant of Asphodel
+do
+is Phyrexian Obliterator Forest
+isnt Phyrexian Obliterator Black
+cast Gray Merchant of Asphodel
+settle
+life 1 14
+life 0 26
+
+=== Darksteel Mutation + Thassa, Deep-Dwelling: she stays an Insect when the devotion is gone
+players 2
+bf 0 Thassa, Deep-Dwelling; Air Elemental*2; Plains*2; Swamp*3
+hand 0 Darksteel Mutation; Murder
+do
+is Thassa, Deep-Dwelling Creature
+cast Darksteel Mutation > Thassa, Deep-Dwelling
+settle
+cast Murder > Air Elemental~1
+settle
+is Thassa, Deep-Dwelling Creature
+is Thassa, Deep-Dwelling Insect
+isnt Thassa, Deep-Dwelling Enchantment
+pt Thassa, Deep-Dwelling 0/1
+count 0 Darksteel Mutation 1
+
+=== Lignify + About Face: the switch comes last, whatever was added after it
+players 2
+bf 0 Serra Angel !p1; Forest*3; Mountain
+hand 0 Lignify; About Face; Giant Growth
+do
+cast About Face > Serra Angel
+settle
+pt Serra Angel 5/5
+cast Lignify > Serra Angel
+settle
+pt Serra Angel 5/1
+cast Giant Growth > Serra Angel
+settle
+pt Serra Angel 8/4
+
+=== Maha, Its Feathers Night + Lignify: the later one sets the toughness
+players 2
+bf 0 Swamp*5; Forest*2
+bf 1 Serra Angel; Lignify !a1.0; Air Elemental
+hand 0 Maha, Its Feathers Night; Lignify
+do
+pt Serra Angel 0/4
+cast Maha, Its Feathers Night
+settle
+pt Serra Angel 0/1
+pt Air Elemental 4/1
+cast Lignify > Air Elemental
+settle
+pt Air Elemental 0/4
+pt Serra Angel 0/1
+
+=== Kutzil, Malamet Exemplar + Lignify: one power over a base of zero draws
+players 2
+bf 0 Kutzil, Malamet Exemplar; Serra Angel !p1; Lignify !a0.1; Hill Giant
+lib 0 Plains*9
+lib 1 Plains*9
+do
+until Att
+attack Serra Angel>1; Hill Giant>1
+until Main2
+life 1 16
+size hand 0 1
+
+=== Kutzil, Malamet Exemplar + About Face: a switched power is over the base
+players 2
+bf 0 Kutzil, Malamet Exemplar; Giant Spider; Mountain
+hand 0 About Face
+lib 0 Plains*9
+lib 1 Plains*9
+do
+until Att
+attack Giant Spider>1
+cast About Face > Giant Spider
+settle
+until Main2
+life 1 16
+size hand 0 1
+
+=== The Mycosynth Gardens + Blood Moon: the one that is a Sol Ring is no Mountain
+players 2
+bf 0 The Mycosynth Gardens*2; Sol Ring; Mountain*4
+hand 0 Blood Moon
+lib 0 Plains*9
+lib 1 Plains*9
+do
+act The Mycosynth Gardens > Sol Ring
+settle
+count 0 Sol Ring 2
+cast Blood Moon
+settle
+isnt Sol Ring~1 Land
+isnt Sol Ring~2 Land
+is The Mycosynth Gardens Mountain
+until 3.Main1
+mana Sol Ring
+mana Sol Ring
+pool 0 CCCC
+
+=== Shifting Woodland + Yavimaya, Cradle of Growth: untapped with no other Forest, and no Forest as a creature
+players 2
+bf 0 Yavimaya, Cradle of Growth; Wastes*3
+gy 0 Ornithopter; Shock; Divination; Plains
+hand 0 Shifting Woodland
+do
+land Shifting Woodland
+untapped Shifting Woodland
+is Shifting Woodland Forest
+act Shifting Woodland > gy:Ornithopter
+settle
+count 0 Ornithopter 1
+isnt Ornithopter Land
+isnt Ornithopter Forest
+
+=== Ygra, Eater of All + Collector Ouphe: creatures are artifacts and can't tap for mana
+players 2
+bf 0 Ygra, Eater of All; Llanowar Elves; Forest*2; Mountain
+bf 1 Collector Ouphe
+hand 0 Shock
+do
+refuse mana Llanowar Elves for G
+cannot act Llanowar Elves
+cast Shock > Collector Ouphe
+settle
+on Ygra, Eater of All +1/+1 2
+mana Llanowar Elves for G
+pool 0 G
+
+=== Ygra, Eater of All + Enduring Vitality: eaten, it comes back and is no Food
+players 2
+bf 0 Ygra, Eater of All; Enduring Vitality; Forest*3
+do
+act Enduring Vitality
+settle
+life 0 23
+on Ygra, Eater of All +1/+1 2
+count 0 Enduring Vitality 1
+isnt Enduring Vitality Creature
+isnt Enduring Vitality Artifact
+mana Ygra, Eater of All for W
+pool 0 W
+
+=== Confiscate + Fellwar Stone: a stolen land no longer counts
+players 2
+bf 0 Fellwar Stone*2; Island*6
+bf 1 Forest; Island
+hand 0 Confiscate
+do
+mana Fellwar Stone for G
+cast Confiscate > Forest
+settle
+refuse mana Fellwar Stone for G
+mana Fellwar Stone for U
+
+=== Mirage Mirror + Fellwar Stone: the opponent's Mirror as a Swamp counts
+players 2
+bf 0 Fellwar Stone; Swamp
+bf 1 Mirage Mirror; Wastes*2
+do
+refuse mana Fellwar Stone for B
+pass
+act Mirage Mirror > Swamp
+settle
+mana Fellwar Stone for B
+pool 0 B
+
+=== Mycosynth Lattice + Padeem, Consul of Innovation: lands have hexproof
+players 2
+bf 0 Mycosynth Lattice; Padeem, Consul of Innovation; Island
+bf 1 Forest*3
+hand 1 Beast Within
+do
+pass
+cast Beast Within
+refuse target Island
+refuse target Padeem, Consul of Innovation
+target Forest~1
+settle
+count 1 Beast 1
+
+=== Confiscate + Mind Control: taking the Aura takes the creature
+players 2
+bf 0 Serra Angel; Island*6
+bf 1 Mind Control !a0.0
+hand 0 Confiscate
+do
+count 1 Serra Angel 1
+cast Confiscate > Mind Control
+settle
+count 0 Serra Angel 1
+count 0 Mind Control 1
+
+=== Steal Enchantment + Enduring Vitality: the thief's creatures tap for mana
+players 2
+bf 0 Grizzly Bears; Island*2
+bf 1 Enduring Vitality; Runeclaw Bear
+hand 0 Steal Enchantment
+lib 0 Plains*9
+lib 1 Plains*9
+do
+refuse mana Grizzly Bears for W
+cast Steal Enchantment > Enduring Vitality
+settle
+mana Grizzly Bears for W
+pool 0 W
+until 2.Main1
+refuse mana Runeclaw Bear for W
+
+=== Colossus Hammer + Wonder: flying belongs to the later one
+players 2
+bf 0 Grizzly Bears; Colossus Hammer !a0.0; Wonder; Runeclaw Bear; Mountain; Island*8
+hand 0 Shock
+do
+cast Shock > Wonder
+settle
+is Grizzly Bears Flying
+is Runeclaw Bear Flying
+act Colossus Hammer > Runeclaw Bear
+settle
+pt Runeclaw Bear 12/12
+isnt Runeclaw Bear Flying
+is Grizzly Bears Flying
+
+=== Sludge Monster + Maskwood Nexus: a Horror does not mind the slime
+players 2
+bf 0 Sludge Monster; Serra Angel !kslime=1; Plains*4
+bf 1 Air Elemental !kslime=1
+hand 0 Maskwood Nexus
+do
+pt Serra Angel 2/2
+isnt Serra Angel Flying
+cast Maskwood Nexus
+settle
+pt Serra Angel 4/4
+is Serra Angel Flying
+pt Air Elemental 2/2
+isnt Air Elemental Flying
+
+=== Life and Limb + Yavimaya, Cradle of Growth: every land is a Saproling
+players 2
+bf 0 Life and Limb; Island
+bf 1 Mutavault
+hand 0 Yavimaya, Cradle of Growth
+do
+isnt Island Creature
+land Yavimaya, Cradle of Growth
+is Island Saproling
+pt Island 1/1
+is Mutavault Green
+pt Mutavault 1/1
+pt Yavimaya, Cradle of Growth 1/1
+is Yavimaya, Cradle of Growth Forest
+
+=== Dress Down + Willbender: a face-down creature without morph stays face down
+players 2
+bf 0 Island*9
+hand 0 Willbender; Dress Down
+lib 0 Plains*9
+lib 1 Plains*9
+do
+cast Willbender
+opt 1
+settle
+until 3.Main1
+cast Dress Down
+settle
+refuse faceup Willbender
+pt ?Willbender 2/2
+until 5.Main1
+faceup Willbender
+settle
+pt Willbender 1/2
+
+=== Rishkar, Peema Renegade + Kenrith's Transformation: the later one decides whether the Elk taps for mana
+players 2
+bf 0 Grizzly Bears; Kenrith's Transformation !a0.0; Hill Giant; Forest*5
+hand 0 Rishkar, Peema Renegade; Kenrith's Transformation
+lib 0 Plains*9
+do
+cast Rishkar, Peema Renegade
+settle
+target Grizzly Bears; Hill Giant
+settle
+pt Grizzly Bears 4/4
+pt Hill Giant 4/4
+cast Kenrith's Transformation > Hill Giant
+settle
+pt Hill Giant 4/4
+refuse mana Hill Giant for G
+mana Grizzly Bears for G
+
+=== Springheart Nantuko + Darksteel Mutation: the token is the printed creature
+players 2
+bf 0 Serra Angel; Darksteel Mutation !a0.0; Forest*4
+hand 0 Springheart Nantuko; Plains
+do
+cast Springheart Nantuko
+opt 1
+target Serra Angel
+settle
+pt Serra Angel 1/2
+land Plains
+settle
+y
+settle
+count 0 Serra Angel 2
+pt Serra Angel~2 4/4
+is Serra Angel~2 Flying
+
+=== Mirage Mirror + Reflection of Kiki-Jiki: a copy of the back face
+players 2
+bf 0 Mirage Mirror; Island*4; Grizzly Bears; Fable of the Mirror-Breaker // Reflection of Kiki-Jiki !klore=2
+lib 0 Plains*9
+lib 1 Plains*9
+do
+until 3.Main1
+settle
+act Mirage Mirror > Reflection of Kiki-Jiki
+settle
+count 0 Reflection of Kiki-Jiki 2
+pt Reflection of Kiki-Jiki~1 2/2
+mv Reflection of Kiki-Jiki~1 0
+mv Reflection of Kiki-Jiki~2 3
+act Reflection of Kiki-Jiki~1 > Grizzly Bears
+settle
+count 0 Grizzly Bears 2

@@ -4,7 +4,7 @@
 use mtg_cards::trigger::ReplaceBy;
 use mtg_cards::value::CounterKind;
 
-use super::{Action, Candidate, Item, Origin, Pass, Slot, Unit, moving};
+use super::{Action, Candidate, Item, Origin, Pass, Slot, Turn, Unit, moving};
 use crate::combat::DamageTarget;
 use crate::events::{Event, ZoneCause};
 use crate::state::GameState;
@@ -65,6 +65,7 @@ impl Pass<'_> {
             controller: crate::characteristics::controller_of_object(self.state, permanent),
             action: Action::ShieldCounter,
             is_self: false,
+            turn: Turn::Any,
         })
     }
 

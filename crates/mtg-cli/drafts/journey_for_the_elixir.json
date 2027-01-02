@@ -19,17 +19,24 @@
                   "as": "found"
                 }
               },
-              { "Move": { "what": { "Bound": "found" }, "to": "Hand" } },
               {
                 "Search": {
                   "of": "You",
                   "also": ["Graveyard"],
-                  "filter": [{ "Named": "Jiang Yanggu" }],
+                  "filter": [
+                    { "Named": "Jiang Yanggu" },
+                    { "Not": { "Is": { "Bound": "found" } } }
+                  ],
                   "reveal": true,
                   "as": "found2"
                 }
               },
-              { "Move": { "what": { "Bound": "found2" }, "to": "Hand" } },
+              {
+                "Move": {
+                  "what": { "Union": [{ "Bound": "found" }, { "Bound": "found2" }] },
+                  "to": "Hand"
+                }
+              },
               {
                 "If": {
                   "condition": { "Searched": { "zone": "Library" } },

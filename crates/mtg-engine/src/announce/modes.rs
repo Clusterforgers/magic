@@ -36,6 +36,11 @@ fn counts_by_cost(modal: &Modal<'_>) -> bool {
         || modal.choose.max.as_ref().is_some_and(by_cost)
 }
 
+/// Whether how many modes are chosen is the X of the cost ("Choose X. You may choose the same mode more than once.").
+fn counts_by_x(modal: &Modal<'_>) -> bool {
+    matches!(modal.choose.min, Amount::X) || matches!(modal.choose.max, Some(Amount::X))
+}
+
 pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     if work.done.modes {
         return unchosen(ctx, work).then_some(Next::Drop);
@@ -53,6 +58,14 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             work.choices.modes = (0..modal.modes.len()).collect();
             work.done.modes = true;
             return None;
+        }
+        // "Choose X" counts the X that is announced with the modes, so it is asked first (CR 601.2b).
+        if ctx.needs.x.is_some()
+            && !work.done.x
+            && counts_by_x(&modal)
+            && let Some(ask) = super::x::run(ctx, work)
+        {
+            return Some(ask);
         }
         // A trigger that reads the X of the spell its permanent came from knows it before its modes: "choose up to X"
         // (CR 107.3m) reads it.

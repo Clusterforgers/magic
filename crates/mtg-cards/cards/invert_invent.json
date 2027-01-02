@@ -48,8 +48,17 @@
                   "as": "sorcery"
                 }
               },
-              { "Move": { "what": { "Bound": "instant" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "sorcery" }, "to": "Hand" } },
+              {
+                "Move": {
+                  "what": {
+                    "Union": [
+                      { "Bound": "instant" },
+                      { "Bound": "sorcery" }
+                    ]
+                  },
+                  "to": "Hand"
+                }
+              },
               { "Shuffle": {} }
             ]
           }

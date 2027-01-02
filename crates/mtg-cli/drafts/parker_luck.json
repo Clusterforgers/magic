@@ -49,8 +49,17 @@
                   ]
                 }
               },
-              { "Move": { "what": { "Bound": "first" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "second" }, "to": "Hand" } }
+              {
+                "Move": {
+                  "what": {
+                    "Union": [
+                      { "Bound": "first" },
+                      { "Bound": "second" }
+                    ]
+                  },
+                  "to": "Hand"
+                }
+              }
             ]
           }
         }

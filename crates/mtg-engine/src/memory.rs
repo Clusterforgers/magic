@@ -2,13 +2,14 @@
 
 use std::collections::BTreeMap;
 
-use mtg_cards::refs::EXILED_SLOT;
+use mtg_cards::refs::{EXILED_SLOT, Pred};
 use mtg_core::card::CardType;
 use mtg_core::ids::PlayerId;
 use serde::{Deserialize, Serialize};
 
 use crate::events::{Event, ZoneCause};
 use crate::object::ObjectRef;
+use crate::rules::Rule;
 use crate::state::GameState;
 use crate::zones::Zone;
 
@@ -391,6 +392,17 @@ fn waiting(state: &GameState, source: ObjectRef, ending: Waiting) -> bool {
             .iter()
             .any(|delayed| delayed.source == source)
         || r6072_named_by_emblem(state, source)
+        || read_by_a_cost(state, source)
+}
+
+/// Whether the change of a cost the source's resolved ability began reads what the source exiled ("Spells you cast this way
+/// cost {2} less"): it lasts for its duration, wherever the source is (CR 611.2a).
+fn read_by_a_cost(state: &GameState, source: ObjectRef) -> bool {
+    let reads = |rule: &Rule| {
+        matches!(rule, Rule::SpellCost { applies_to, .. }
+            if applies_to.0.iter().any(|pred| matches!(pred, Pred::P170LeftExileWith(_))))
+    };
+    (state.rule_effects.iter()).any(|effect| effect.source == Some(source) && reads(&effect.rule))
 }
 
 /// Whether another ability of `source` than `resolving` is still to resolve: it reads what this one makes the source
@@ -441,12 +453,22 @@ fn forget_if_unwaited(state: &mut GameState, source: ObjectRef, ending: Waiting)
 }
 
 /// The event that makes a permanent source remember what its effect exiled in the `exiled` slot, so `Pred::ExiledWith`
-/// finds it whatever the effect (CR 607.2a); the objects are those the exile events make, as they are in exile.
+/// finds it whatever the effect (CR 607.2a); the objects are those the exile events make, as they are in exile. A source
+/// that has left remembers what its ability exiles as it resolves without it (CR 113.7a): the rest of the ability reads it.
 pub(crate) fn exiled_by(source: ObjectRef, events: &[Event], state: &GameState) -> Option<Event> {
-    let live = state.object(source.id).is_some_and(|object| {
-        object.counter() == source.counter && object.zone() == Zone::Battlefield
-    });
-    live.then(|| clread17_exiled_with(source, events, state))
+    let held = state
+        .object(source.id)
+        .filter(|object| object.counter() == source.counter);
+    let remembers = match held {
+        Some(object) => object.zone() == Zone::Battlefield,
+        None => state
+            .resolving()
+            .and_then(|running| state.object(running.object))
+            .and_then(|object| object.ability())
+            .is_some_and(|ability| ability.source() == source),
+    };
+    remembers
+        .then(|| clread17_exiled_with(source, events, state))
         .flatten()
 }
 

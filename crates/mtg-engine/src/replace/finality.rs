@@ -4,7 +4,7 @@ use mtg_cards::refs::ZoneKind;
 use mtg_cards::trigger::ReplaceBy;
 use mtg_cards::value::CounterKind;
 
-use super::{Action, Candidate, Origin, Pass, Slot, Unit};
+use super::{Action, Candidate, Origin, Pass, Slot, Turn, Unit};
 use crate::zones::Zone;
 
 impl Pass<'_> {
@@ -34,6 +34,7 @@ impl Pass<'_> {
             action: Action::Replace(ReplaceBy::MoveTo(ZoneKind::Exile)),
             // The rule is no effect of the permanent, so a replacement of the graveyard move (Rest in Peace) is ordered with it (CR 616.1).
             is_self: false,
+            turn: Turn::Any,
         })
     }
 }

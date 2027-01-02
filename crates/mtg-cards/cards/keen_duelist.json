@@ -39,8 +39,17 @@
                   "amount": { "Stat": { "of": { "Bound": "mine" }, "stat": "ManaValue" } }
                 }
               },
-              { "Move": { "what": { "Bound": "mine" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "theirs" }, "to": "Hand" } }
+              {
+                "Move": {
+                  "what": {
+                    "Union": [
+                      { "Bound": "mine" },
+                      { "Bound": "theirs" }
+                    ]
+                  },
+                  "to": "Hand"
+                }
+              }
             ]
           }
         }

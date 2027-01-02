@@ -2,7 +2,7 @@
 //! that replace the move of each into a graveyard as it resolves (`Rule::R6503ResolvesInstead`, CR 608.2n, 614.1a), never
 //! the move of a spell that is countered or fizzles.
 
-use super::{Action, Candidate, Origin, Pass, Slot, Unit};
+use super::{Action, Candidate, Origin, Pass, Slot, Turn, Unit};
 use crate::object::GameObject;
 use crate::rules::Rule;
 use crate::zones::Zone;
@@ -42,6 +42,7 @@ impl Pass<'_> {
                     controller: effect.controller,
                     action: Action::Replace(by.clone()),
                     is_self: false,
+                    turn: Turn::Any,
                 })
             })
             .collect()

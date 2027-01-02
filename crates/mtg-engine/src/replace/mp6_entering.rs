@@ -320,6 +320,7 @@ mod tests {
                     controller: PlayerId(0),
                     // Its own, copies aside, whose place in the order does not hang on it.
                     is_self: !matches!(by, ReplaceBy::AsCopy { .. }),
+                    turn: super::Turn::Any,
                     action: Action::Replace(by),
                 }
             })

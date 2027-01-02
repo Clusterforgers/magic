@@ -81,7 +81,17 @@ pub(super) fn r109_token_view(
         matches!(&effect.rule, Rule::Replaces { when, .. }
             if matches!(when, ReplaceWhen::Enters { .. }) || super::clread7_barred::barred(when).is_some())
     });
-    if !from_sources && !own && !by_effect {
+    // What changes the counters put on a permanent changes those a token enters with (CR 614.16).
+    let counted = sources.iter().any(|source| {
+        matches!(
+            &*source.ability,
+            Ability::Replacement {
+                when: ReplaceWhen::CountersPut { .. },
+                ..
+            }
+        )
+    });
+    if !from_sources && !own && !by_effect && !counted {
         return None;
     }
     let mut view = state.clone();

@@ -334,3 +334,40 @@ fn what_a_permanent_could_produce_is_told_after_the_replacements(
     assert_eq!(could("Forest", FOE), theirs);
     assert_eq!(could("Ring", ME), ring);
 }
+
+const SPHERE: &str = r#"{"SeveralToOne":"Colorless"}"#;
+const TWICE: &str = r#"{"Times":2}"#;
+
+/// What a tap adds and the types the permanent could produce are told alike: a replacement of several mana changes a tap for
+/// several, also one that another replacement made several (CR 106.7, 616.1f).
+#[rstest]
+#[case::one_mana_stays(&[SPHERE], 0, vec![vec![G]])]
+#[case::several_are_one_colorless(&[SPHERE], 2, vec![vec![C]])]
+#[case::doubled_first_or_second(&[SPHERE, TWICE], 0, vec![vec![C]])]
+#[case::the_order_of_play_says_nothing(&[TWICE, SPHERE], 0, vec![vec![C]])]
+#[case::several_are_one_and_doubled(&[TWICE, SPHERE], 2, vec![vec![C], vec![C, C]])]
+#[case::twice_alone(&[TWICE], 0, vec![vec![G, G]])]
+fn a_type_that_could_be_produced_goes_by_the_amount(
+    #[case] changes: &[&str],
+    #[case] place: usize,
+    #[case] adds: Vec<Vec<ManaType>>,
+) {
+    let mut field = vec![land(Color::Green), land(Color::Black), sol_ring()];
+    field.extend(
+        changes
+            .iter()
+            .map(|change| replacement("[]", "EachPlayer", change)),
+    );
+    let state = state(vec![vec![], vec![]], vec![field, vec![]]);
+    let tapped = state.zone(crate::zones::Zone::Battlefield)[place];
+    let mut found: Vec<Vec<ManaType>> = options(&state, ME)
+        .iter()
+        .filter(|option| option.source.object == tapped)
+        .map(ManaOption::made)
+        .collect();
+    found.sort_by_key(Vec::len);
+    assert_eq!(found, adds);
+    let mut types: Vec<ManaType> = adds.concat();
+    types.dedup();
+    assert_eq!(crate::mana_kinds::could_produce(&state, tapped), types);
+}

@@ -14,7 +14,7 @@
               {
                 "GrantAbility": {
                   "Replacement": {
-                    "when": { "Draw": {} },
+                    "when": { "Draw": { "first": true } },
                     "by": {
                       "Instead": [
                         { "LookAtTop": { "count": 2, "as": "top" } },
@@ -34,13 +34,6 @@
                         },
                         { "Draw": {} }
                       ]
-                    },
-                    "condition": {
-                      "Compare": {
-                        "left": { "Tallied": { "who": "You", "what": "Drawn" } },
-                        "op": "Eq",
-                        "right": 0
-                      }
                     }
                   }
                 }

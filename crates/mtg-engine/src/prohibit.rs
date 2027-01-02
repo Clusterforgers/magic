@@ -897,6 +897,9 @@ pub(crate) fn filter(state: &GameState, events: Vec<Event>) -> Vec<Event> {
     // counters, attached) goes too: those events name the permanent it would have become (CR 400.7).
     let mut stays = Vec::new();
     let mut stayed: Vec<ObjectId> = Vec::new();
+    // A permanent the batch takes off the battlefield gets its counters as a card, which a prohibition about permanents
+    // does not name ("exile it with a void counter on it").
+    let mut left: Vec<ObjectId> = Vec::new();
     let kept: Vec<Event> = events
         .into_iter()
         .filter(|event| match event {
@@ -913,6 +916,11 @@ pub(crate) fn filter(state: &GameState, events: Vec<Event>) -> Vec<Event> {
             {
                 false
             }
+            Event::CountersChanged(changed)
+                if matches!(changed.on, Target::Object(named) if left.contains(&named.id)) =>
+            {
+                true
+            }
             Event::TokenCreated(token) if ce6_token_barred(state, event) => {
                 stays.push(token.object);
                 false
@@ -928,6 +936,10 @@ pub(crate) fn filter(state: &GameState, events: Vec<Event>) -> Vec<Event> {
                     if let Event::PermanentPhasedOut { object, .. } = event {
                         stayed.push(*object);
                     }
+                } else if let Event::ZoneChanged { object, to, .. } = event
+                    && *to != Zone::Battlefield
+                {
+                    left.push(*object);
                 }
                 !banned
             }

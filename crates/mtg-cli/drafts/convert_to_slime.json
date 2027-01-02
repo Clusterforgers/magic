@@ -19,12 +19,9 @@
             ],
             "effects": [
               {
-                "Together": {
-                  "effects": [
-                    { "Destroy": { "what": { "Target": 0 }, "as": "destroyed_artifact" } },
-                    { "Destroy": { "what": { "Target": 1 }, "as": "destroyed_creature" } },
-                    { "Destroy": { "what": { "Target": 2 }, "as": "destroyed_enchantment" } }
-                  ]
+                "Destroy": {
+                  "what": { "Union": [{ "Target": 0 }, { "Target": 1 }, { "Target": 2 }] },
+                  "as": "destroyed"
                 }
               },
               {
@@ -43,25 +40,7 @@
                           "Sized": {
                             "size": {
                               "Total": {
-                                "of": [
-                                  {
-                                    "AnyOf": [
-                                      { "Is": { "Bound": "destroyed_artifact" } },
-                                      { "Is": { "Bound": "destroyed_creature" } },
-                                      { "Is": { "Bound": "destroyed_enchantment" } }
-                                    ]
-                                  },
-                                  {
-                                    "AnyOf": [
-                                      { "In": "Battlefield" },
-                                      { "In": "Graveyard" },
-                                      { "In": "Exile" },
-                                      { "In": "Hand" },
-                                      { "In": "Library" },
-                                      { "In": "Command" }
-                                    ]
-                                  }
-                                ],
+                                "of": [{ "Is": { "Bound": "destroyed" } }],
                                 "stat": "ManaValue"
                               }
                             },

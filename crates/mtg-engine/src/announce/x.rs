@@ -319,11 +319,17 @@ pub(crate) fn payable(
     id: ObjectId,
     (fixed, way): (bool, Option<CastWay>),
     cost: &ManaCost,
-    pays: impl Fn(&ManaCost) -> bool,
+    pays: impl Fn(&ManaCost, &[u32]) -> bool,
 ) -> bool {
-    paid_for_x(state, player, id, (fixed, way), cost, 0, |total, _| {
-        pays(total)
-    }) == XPaid::Paid
+    paid_for_x(
+        state,
+        player,
+        id,
+        (fixed, way),
+        cost,
+        0,
+        |total, _, more| pays(total, more),
+    ) == XPaid::Paid
 }
 
 /// How a spell's total cost meets its targets that read X ([`paid_for_x`]).
@@ -409,7 +415,7 @@ fn x_barred(state: &GameState, player: PlayerId, id: ObjectId, x: u32) -> bool {
 }
 
 /// [`payable`], telling a total that is short apart from one whose every payable X leaves no target. `pays` is asked with the
-/// X of the total; `from_value` is the mana value up to which more X may open mana that a smaller X may not spend
+/// X of the total and the mana it takes more for symbols paid with life (`clphyr_life`); `from_value` is the mana value up to which more X may open mana that a smaller X may not spend
 /// (`spend::value_thresholds`), 0 without such mana.
 pub(crate) fn paid_for_x(
     state: &GameState,
@@ -418,7 +424,7 @@ pub(crate) fn paid_for_x(
     (fixed, way): (bool, Option<CastWay>),
     cost: &ManaCost,
     from_value: u32,
-    pays: impl Fn(&ManaCost, u32) -> bool,
+    pays: impl Fn(&ManaCost, u32, &[u32]) -> bool,
 ) -> XPaid {
     let mut said = XPaid::Short;
     for total in super::price::floors(state, player, id, cost) {
@@ -439,12 +445,22 @@ fn paid_in_full(
     (fixed, way): (bool, Option<CastWay>),
     cost: &ManaCost,
     from_value: u32,
-    alone: impl Fn(&ManaCost, u32) -> bool,
+    alone: impl Fn(&ManaCost, u32, &[u32]) -> bool,
 ) -> XPaid {
     // A spell with assist may be paid for with the help of another player (CR 702.132a).
-    let pays = |total: &ManaCost, x: u32| {
-        alone(total, x)
-            || super::assist::helped(state, player, id, total).is_some_and(|less| alone(&less, x))
+    let pays = |cost: &ManaCost, x: u32| {
+        let total = cheapest(state, player, id, way, cost);
+        let more = if state.possible.costs {
+            let own = crate::clphyr_life::own(state, player, id, cost);
+            crate::clphyr_life::more(cost, own, |cost| {
+                cheapest(state, player, id, way, &cost).into_owned()
+            })
+        } else {
+            Vec::new()
+        };
+        alone(&total, x, &more)
+            || super::assist::helped(state, player, id, &total)
+                .is_some_and(|less| alone(&less, x, &more))
     };
     let rules = spell_ability(state, id)
         .map(|(_, rules)| rules)
@@ -489,7 +505,7 @@ fn paid_in_full(
         .and_then(|card| crate::price::spell_x_color(card.card()));
     if rules.is_none() && !limited && permitted.is_none() {
         let total = crate::price::with_x(cost.clone(), least.saturating_mul(symbols), color);
-        if pays(&cheapest(state, player, id, way, &total), least) {
+        if pays(&total, least) {
             return XPaid::Paid;
         }
         if symbols == 0 || from_value == 0 {
@@ -505,7 +521,7 @@ fn paid_in_full(
     let (mut barred, mut paid) = (false, None);
     for x in least..=most {
         let total = crate::price::with_x(cost.clone(), x.saturating_mul(symbols), color);
-        if !pays(&cheapest(state, player, id, way, &total), x) {
+        if !pays(&total, x) {
             if value(x) < from_value {
                 continue;
             }

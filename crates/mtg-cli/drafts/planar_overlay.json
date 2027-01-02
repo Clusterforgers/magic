@@ -83,11 +83,20 @@
                     {
                       "Together": {
                         "effects": [
-                          { "Move": { "what": { "Bound": "plains" }, "to": "Hand" } },
-                          { "Move": { "what": { "Bound": "island" }, "to": "Hand" } },
-                          { "Move": { "what": { "Bound": "swamp" }, "to": "Hand" } },
-                          { "Move": { "what": { "Bound": "mountain" }, "to": "Hand" } },
-                          { "Move": { "what": { "Bound": "forest" }, "to": "Hand" } }
+                          {
+                            "Move": {
+                              "what": {
+                                "Union": [
+                                  { "Bound": "plains" },
+                                  { "Bound": "island" },
+                                  { "Bound": "swamp" },
+                                  { "Bound": "mountain" },
+                                  { "Bound": "forest" }
+                                ]
+                              },
+                              "to": "Hand"
+                            }
+                          }
                         ]
                       }
                     }

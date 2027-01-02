@@ -84,8 +84,17 @@
                     },
                     { "Reveal": { "what": { "Bound": "land" } } },
                     { "Reveal": { "what": { "Bound": "spell" } } },
-                    { "Move": { "what": { "Bound": "land" }, "to": "Hand" } },
-                    { "Move": { "what": { "Bound": "spell" }, "to": "Hand" } },
+                    {
+                      "Move": {
+                        "what": {
+                          "Union": [
+                            { "Bound": "land" },
+                            { "Bound": "spell" }
+                          ]
+                        },
+                        "to": "Hand"
+                      }
+                    },
                     {
                       "Move": {
                         "what": { "Bound": "top" },

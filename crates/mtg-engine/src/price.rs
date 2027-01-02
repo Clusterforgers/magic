@@ -238,6 +238,25 @@ pub(crate) fn settled(
 }
 
 impl Price {
+    /// The mana an activation takes more for each number of symbols paid with life (`clphyr_life`), where `total` makes the
+    /// mana of a price with the changes in play.
+    pub(crate) fn clphyr_more(
+        &self,
+        state: &GameState,
+        total: impl Fn(&Price) -> Option<ManaCost>,
+    ) -> Vec<u32> {
+        let Some(mana) = self.mana.as_ref().filter(|_| state.possible.costs) else {
+            return Vec::new();
+        };
+        crate::clphyr_life::more(mana, mana.life_symbols(), |mana| {
+            let price = Price {
+                mana: Some(mana),
+                ..self.clone()
+            };
+            total(&price).unwrap_or(ManaCost::ZERO)
+        })
+    }
+
     /// Whether paying it sacrifices a permanent.
     pub(crate) fn ce6_sacrifices(&self) -> bool {
         fn sacrifices(part: &Part) -> bool {

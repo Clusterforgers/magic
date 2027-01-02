@@ -6,7 +6,7 @@ use mtg_cards::effect::Effect;
 
 use super::wrong_effect;
 use crate::choose::Target;
-use crate::copies::CardCopy;
+use crate::copies::{CardCopy, KeptSpell};
 use crate::events::Event;
 use crate::object::{GameObject, ObjectKind, ObjectRef};
 use crate::resolve::{Cx, Next, ResolveError, Run};
@@ -50,6 +50,28 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     } else {
         cards
     };
+    if cards.is_empty()
+        && let Some(copied) = clparad_kept(cx)
+    {
+        let object = state.next_object();
+        let made = Event::CardCopied(Box::new(CardCopy {
+            object,
+            of: cx.scope.source,
+            owner,
+            definition: Arc::clone(&copied.definition),
+            outside: true,
+        }));
+        let copy = Target::Object(ObjectRef {
+            id: object,
+            counter: 0,
+        });
+        return Ok(Run::Done {
+            events: vec![made],
+            bound: vec![(bind.clone(), vec![copy])],
+            snapshots: Vec::new(),
+            next: Next::Sibling,
+        });
+    }
     let mut events = Vec::with_capacity(cards.len());
     let mut copies = Vec::with_capacity(cards.len());
     for (id, card) in (state.next_object().get()..).zip(cards) {
@@ -73,6 +95,19 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         snapshots: Vec::new(),
         next: Next::Sibling,
     })
+}
+
+/// The copy of a spell that set up the paradigm trigger which resolves, as the trigger keeps it: no card of it lies in exile
+/// (CR 608.2h, 707.10).
+fn clparad_kept<'a>(cx: &Cx<'a>) -> Option<&'a KeptSpell> {
+    let state = cx.scope.state;
+    let ability = state.object(cx.resolving.object())?;
+    let rules = crate::resolve::rules_of(state, ability)?;
+    let waiting = ability.ability()?.delayed()?;
+    let delayed = (state.delayed.iter()).find(|delayed| delayed.id() == waiting)?;
+    delayed
+        .kept()
+        .filter(|_| crate::replace::is_paradigm_cast(&rules))
 }
 
 /// The card of a paradigm spell for the trigger that copies it: it is copied as it was in exile, also once it has left

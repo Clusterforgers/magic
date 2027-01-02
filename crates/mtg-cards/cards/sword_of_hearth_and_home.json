@@ -42,13 +42,12 @@
                   "effects": [
                     {
                       "Move": {
-                        "what": { "Bound": "exiled" },
-                        "to": { "Battlefield": { "under": "You" } }
-                      }
-                    },
-                    {
-                      "Move": {
-                        "what": { "Bound": "land" },
+                        "what": {
+                          "Union": [
+                            { "Bound": "exiled" },
+                            { "Bound": "land" }
+                          ]
+                        },
                         "to": { "Battlefield": { "under": "You" } }
                       }
                     }

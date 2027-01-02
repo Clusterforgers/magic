@@ -21,7 +21,7 @@ use crate::same::{Relation, Table, lands, made, own, walk};
 use crate::twins::{Held, Twins};
 
 /// Whether the text of `card` has one of `words`, each whole.
-fn says(card: &CardDefinition, words: &[&str]) -> bool {
+pub fn says(card: &CardDefinition, words: &[&str]) -> bool {
     let letter = |one: Option<char>| one.is_some_and(char::is_alphanumeric);
     let whole = |text: &str, word: &str| {
         text.match_indices(word).any(|(at, _)| {
@@ -39,7 +39,7 @@ fn leave(rules: &str) -> PresetPermanent {
 }
 
 /// What every relation here lets differ: numbers the engine gives for itself.
-fn held() -> Held {
+pub fn held() -> Held {
     Held {
         effects_apart: true,
         rules_apart: true,

@@ -8,7 +8,7 @@ use mtg_cards::ability::Ability;
 use mtg_cards::trigger::{ReplaceBy, ReplaceWhen};
 use mtg_core::ids::{ObjectId, PlayerId};
 
-use super::{Action, Candidate, Item, Origin, Pass, Slot, moving};
+use super::{Action, Candidate, Item, Origin, Pass, Slot, Turn, moving};
 use crate::choose::{Choice, ReplacementCandidate, ReplacementOptions, Target};
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
@@ -86,6 +86,7 @@ impl Pass<'_> {
                 controller: source.controller,
                 action: Action::Replace(by.clone()),
                 is_self: false,
+                turn: Turn::Any,
             });
         }
         found.sort_by_key(|candidate| candidate.origin);

@@ -19,7 +19,7 @@
           "Rule": {
             "rule": {
               "Cant": {
-                "who": "Opponents",
+                "who": { "Each": [{ "In": "Battlefield" }, { "ControlledBy": "Opponents" }] },
                 "action": { "Trigger": { "ZoneChange": { "what": [], "to": "Battlefield" } } }
               }
             }

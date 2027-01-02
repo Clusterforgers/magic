@@ -1,0 +1,461 @@
+=== Printlifter Ooze C2: Hardened Scales adds one counter to the token
+players 2
+bf 0 Forest*7; Hardened Scales; Hill Giant
+hand 0 Printlifter Ooze
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Printlifter Ooze
+opt face down
+settle
+faceup Printlifter Ooze
+settle
+on Ooze +1/+1 3
+
+=== Printlifter Ooze C3: Doubling Season: two tokens with twice as many
+players 2
+bf 0 Forest*7; Doubling Season; Hill Giant
+hand 0 Printlifter Ooze
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Printlifter Ooze
+opt face down
+settle
+faceup Printlifter Ooze
+settle
+count 0 Ooze 2
+on Ooze~1 +1/+1 4
+on Ooze~2 +1/+1 4
+
+=== Printlifter Ooze C4: both, each token gets one more
+players 2
+bf 0 Forest*7; Parallel Lives; Hardened Scales; Hill Giant
+hand 0 Printlifter Ooze
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Printlifter Ooze
+opt face down
+settle
+faceup Printlifter Ooze
+settle
+count 0 Ooze 2
+on Ooze~1 +1/+1 3
+on Ooze~2 +1/+1 3
+
+=== Panoptic Projektor A: a face-down creature spell costs three less, the first one alone
+players 2
+bf 0 Panoptic Projektor; Forest*3
+hand 0 Exalted Angel; Exalted Angel; Grizzly Bears
+lib 0 Island*9
+lib 1 Island*9
+do
+act Panoptic Projektor
+settle
+cast Grizzly Bears
+settle
+taps 0 2
+cast Exalted Angel
+settle
+taps 0 2
+pt down:Exalted Angel 2/2
+cannot cast Exalted Angel
+
+=== Gollum, Scheming Guide C3: an empty library: the other guess is as wrong, the draw loses the game
+players 2
+bf 0 Gollum, Scheming Guide
+lib 0 -
+lib 1 Island*9
+do
+until 1.Att
+attack Gollum, Scheming Guide>1
+settle
+opt land
+ask choose-option 1
+opt no
+settle
+left 0
+
+=== Lotuslight Dancers C2: the cards go to the graveyard together, Sidisi makes one Zombie
+players 2
+bf 0 Forest*2; Swamp*2; Island; Sidisi, Brood Tyrant
+hand 0 Lotuslight Dancers
+lib 0 Gurmag Angler; Grizzly Bears; Air Elemental; Island*6
+lib 1 Island*9
+do
+cast Lotuslight Dancers
+settle
+cards Gurmag Angler
+cards Grizzly Bears
+cards Air Elemental
+settle
+size gy 0 3
+count 0 Zombie 1
+
+=== Scion of Halaster C3: Uba Mask: the first draw looks at two, the second is not the first though no card was drawn
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+cmd 1 Lily Bowen, Raging Grandma
+bf 0 Scion of Halaster; Plains; Island*3; Uba Mask
+hand 0 Divination
+lib 0 Mountain; Hill Giant; Swamp; Forest; Island*9
+lib 1 Island*9
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+cast Divination
+resolve
+ask choose-replacement 0
+replace 1
+ask choose-cards 0
+cards Hill Giant
+refuse replace 1
+settle
+zone gy 0 Hill Giant; Divination
+zone exile Mountain; Swamp
+
+=== Gollum, Scheming Guide C4: nothing in the library and nonland: the guess of nonland is not right either
+players 2
+bf 0 Gollum, Scheming Guide
+lib 0 -
+lib 1 Island*9
+do
+until 1.Att
+attack Gollum, Scheming Guide>1
+settle
+opt nonland
+opt yes
+settle
+left 0
+
+=== Doubling Season beside tokens of a planeswalker: each enters with twice its loyalty (the cause of Printlifter Ooze C2)
+players 2
+bf 0 Jace, Cunning Castaway !l5; Doubling Season
+lib 0 Island*9
+lib 1 Island*9
+do
+act Jace, Cunning Castaway#2
+settle
+on Jace, Cunning Castaway~1 loyalty 6
+
+=== Hardened Scales beside the copy of Littjara Mirrorlake (the cause of Printlifter Ooze C2)
+players 2
+bf 0 Littjara Mirrorlake; Forest*3; Island*2; Hill Giant; Hardened Scales
+lib 0 Island*9
+lib 1 Island*9
+do
+act Littjara Mirrorlake > Hill Giant
+settle
+on Hill Giant~2 +1/+1 2
+
+=== Urianger Augurelt C: killed in response, its cards may still be played; Thalia adds one
+players 2
+bf 0 Urianger Augurelt; Island*4
+bf 1 Mountain*2; Thalia, Guardian of Thraben
+hand 1 Lightning Bolt
+lib 0 Divination; Island*9
+lib 1 Island*9
+do
+act Urianger Augurelt#1
+settle
+y
+settle
+until 3.Main1
+act Urianger Augurelt#2
+pass
+cast Lightning Bolt > Urianger Augurelt
+settle
+zone gy 0 Urianger Augurelt
+cast Divination
+taps 0 2
+settle
+life 0 20
+size hand 0 3
+
+=== Urianger Augurelt C5: killed after it resolved, the cards still cost two less
+players 2
+bf 0 Urianger Augurelt; Island*4
+bf 1 Mountain*2
+hand 1 Lightning Bolt
+lib 0 Divination; Island*9
+lib 1 Island*9
+do
+act Urianger Augurelt#1
+settle
+y
+settle
+until 3.Main1
+act Urianger Augurelt#2
+settle
+pass
+cast Lightning Bolt > Urianger Augurelt
+settle
+cast Divination
+taps 0 1
+
+=== Tithe C: Aven Mindcensor: the top four alone, for both searches
+players 2
+bf 0 Plains
+bf 1 Island*2; Aven Mindcensor
+hand 0 Tithe
+lib 0 Forest; Plains; Island*2; Plains*3
+lib 1 Island*5
+do
+cast Tithe > p1
+settle
+cards Plains
+settle
+y
+refuse cards Plains
+settle
+size lib 0 6
+
+=== Convert to Slime C: one artifact creature for two targets counts once; a Clone has the copied mana value; Rest in Peace exiles and still they were destroyed
+players 2
+bf 0 Swamp*3; Forest*2; Island*4
+bf 1 Rest in Peace; Colossal Dreadmaw; Hangarback Walker !p1
+gy 0 Grizzly Bears; Lightning Bolt; Forest; Sol Ring
+hand 0 Convert to Slime; Clone
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Clone
+settle
+cards Colossal Dreadmaw
+settle
+cast Convert to Slime > Hangarback Walker | Colossal Dreadmaw@0 | Rest in Peace
+settle
+count 0 Ooze 1
+pt Ooze 8/8
+
+=== Convert to Slime C3: a face-down creature had mana value zero
+players 2
+bf 0 Swamp*3; Forest*2; Mountain*5
+bf 1 Mountain*5
+gy 0 Grizzly Bears; Lightning Bolt; Forest; Sol Ring
+hand 0 Convert to Slime
+hand 1 Snapping Thragg
+lib 0 Island*5
+lib 1 Mountain*5
+do
+until 2.Main1
+cast Snapping Thragg
+opt 1
+settle
+until 3.Main1
+cast Convert to Slime > down:Snapping Thragg
+settle
+zone gy 1 Snapping Thragg
+count 0 Ooze 0
+
+=== Convert to Slime C4: a token copy has the copied mana value
+players 2
+bf 0 Swamp*3; Forest*2; Colossal Dreadmaw
+bf 1 Island*4
+gy 0 Grizzly Bears; Lightning Bolt; Forest; Sol Ring
+hand 0 Convert to Slime
+hand 1 Rite of Replication
+lib 0 Island*5
+lib 1 Mountain*5
+do
+until 2.Main1
+cast Rite of Replication > Colossal Dreadmaw
+settle
+until 3.Main1
+cast Convert to Slime > Colossal Dreadmaw@1
+settle
+pt Ooze 6/6
+
+=== Doomsday Confluence A: X two: each sacrifices a nonartifact creature, then a Dalek
+players 2
+bf 0 Swamp*5; Grizzly Bears
+bf 1 Hill Giant; Air Elemental; Ornithopter
+hand 0 Doomsday Confluence
+hand 1 Island
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Doomsday Confluence
+num 2
+mode 0,1
+settle
+ask choose-cards 1
+refuse cards Ornithopter
+cards Hill Giant
+settle
+zone gy 1 Hill Giant
+zone gy 0 Grizzly Bears; Doomsday Confluence
+count 0 Dalek 1
+pt Dalek 3/3
+is Dalek Menace
+is Dalek Artifact
+is Dalek Black
+size hand 1 1
+
+=== Doomsday Confluence B2: one mode twice, and the sacrifice first although it was named last
+players 3
+bf 0 Swamp*7; Grizzly Bears
+bf 1 Ornithopter
+hand 0 Doomsday Confluence
+hand 1 Island; Forest
+hand 2 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+do
+cast Doomsday Confluence
+num 3
+ask choose-mode 0
+mode 2,2,0
+settle
+cards Island
+settle
+zone gy 0 Doomsday Confluence; Grizzly Bears
+zone hand 1 -
+zone hand 2 -
+count 1 Ornithopter 1
+
+=== Doomsday Confluence C: a copy has the same modes, Doubling Season doubles the Daleks, a teammate keeps the hand
+players 4
+teams teams
+bf 0 Swamp*5; Island*2; Doubling Season
+hand 0 Doomsday Confluence; Twincast
+hand 1 Hill Giant
+hand 2 Hill Giant
+hand 3 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+lib 3 Island*5
+do
+cast Doomsday Confluence
+num 2
+mode 1,2
+cast Twincast > stack:Doomsday Confluence
+settle
+count 0 Dalek 4
+size hand 1 1
+size hand 2 0
+size hand 3 0
+
+=== Ethereal Valkyrie C3: it was not foretold by me: Dream Devourer does not trigger
+players 2
+bf 0 Ethereal Valkyrie; Dream Devourer
+hand 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Att
+attack Ethereal Valkyrie>1
+settle
+cards Hill Giant
+settle
+pt Dream Devourer 0/3
+
+=== Tombstone Stairwell C2: a token that was indestructible at one end step is destroyed at the next
+players 2
+bf 0 Tombstone Stairwell; Swamp*2
+bf 1 Forest*2
+gy 1 Air Elemental
+hand 1 Heroic Intervention
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.End
+cast Heroic Intervention
+settle
+count 1 Tombspawn 1
+until 3.Upkeep
+order 0,1
+resolve
+resolve
+y
+settle
+count 1 Tombspawn 2
+until 3.End
+settle
+count 1 Tombspawn 0
+
+=== Jhoira's Timebug D: Doubling Season doubles no counter on a card in exile, neither suspend's nor the Bug's
+players 2
+bf 0 Jhoira's Timebug; Doubling Season; Island
+hand 0 Ancestral Vision
+lib 0 Forest*9
+lib 1 Island*9
+do
+suspend Ancestral Vision
+on exile:Ancestral Vision time 4
+act Jhoira's Timebug > exile:Ancestral Vision
+settle
+y
+opt Put
+settle
+on exile:Ancestral Vision time 5
+
+=== Wizard's Spellbook D: destroyed in response, it still knows what it exiled
+players 2
+seed 5
+bf 0 Wizard's Spellbook; Island*9
+bf 1 Forest; Mountain
+gy 1 Lightning Bolt
+hand 1 Artifact Mutation
+lib 0 Forest*9
+lib 1 Island*9
+do
+act Wizard's Spellbook > gy:Lightning Bolt
+pass
+cast Artifact Mutation > Wizard's Spellbook
+settle
+event sides: 20, result: 20
+zone exile Lightning Bolt
+y
+target p1
+settle
+life 1 17
+taps 0 0
+
+=== Arcane Bombardment D: destroyed in response, the card its trigger exiles was exiled with it and is copied
+players 2
+bf 0 Arcane Bombardment; Mountain*2
+bf 1 Forest*3
+gy 0 Lightning Bolt
+hand 0 Shock
+hand 1 Broken Wings
+lib 0 Forest*9
+lib 1 Island*9
+do
+cast Shock > p1
+pass
+cast Broken Wings > Arcane Bombardment
+settle
+zone exile Lightning Bolt
+ask choose-cards 0
+cards Lightning Bolt
+target p1
+settle
+life 1 15
+
+=== Wildfire Devils D: killed in response, "that card" is still copied
+players 2
+bf 0 Mountain*8
+bf 1 Swamp*3
+gy 0 Lightning Bolt
+gy 1 Opt
+hand 0 Wildfire Devils
+hand 1 Murder
+lib 0 Forest*9
+lib 1 Island*9
+do
+cast Wildfire Devils
+resolve
+pass
+cast Murder > Wildfire Devils
+settle
+cards Opt
+ask yes-no 0
+y
+settle
+zone exile Opt
+size hand 0 1

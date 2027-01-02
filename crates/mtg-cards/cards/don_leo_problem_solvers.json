@@ -35,13 +35,12 @@
                   "effects": [
                     {
                       "Move": {
-                        "what": { "Bound": "exiled_artifact" },
-                        "to": { "Battlefield": {} }
-                      }
-                    },
-                    {
-                      "Move": {
-                        "what": { "Bound": "exiled_creature" },
+                        "what": {
+                          "Union": [
+                            { "Bound": "exiled_artifact" },
+                            { "Bound": "exiled_creature" }
+                          ]
+                        },
                         "to": { "Battlefield": {} }
                       }
                     }

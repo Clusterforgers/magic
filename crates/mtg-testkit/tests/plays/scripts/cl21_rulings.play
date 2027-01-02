@@ -1,0 +1,190 @@
+=== Hex Parasite + Training Grounds: with life for the symbol one mana is still due
+players 2
+bf 0 Training Grounds; Hex Parasite; Wastes
+bf 1 Walking Ballista !p4
+lib 0 Island*5
+lib 1 Island*5
+do
+act Hex Parasite
+num 2
+target Walking Ballista
+settle
+opt +1/+1 counter
+opt +1/+1 counter
+settle
+life 0 18
+taps 0 1
+on Walking Ballista +1/+1 2
+
+=== Hex Parasite + Training Grounds near miss: without mana only X = 0 is paid with life
+players 2
+bf 0 Training Grounds; Hex Parasite
+bf 1 Walking Ballista !p4
+lib 0 Island*5
+lib 1 Island*5
+do
+act Hex Parasite
+target Walking Ballista
+settle
+life 0 18
+on Walking Ballista +1/+1 4
+
+=== Hex Parasite + Training Grounds: X four is two generic mana and the symbol
+players 2
+bf 0 Training Grounds; Hex Parasite; Wastes*2
+bf 1 Walking Ballista !p4
+lib 0 Island*5
+lib 1 Island*5
+do
+act Hex Parasite
+num 4
+target Walking Ballista
+settle
+opt +1/+1 counter
+opt +1/+1 counter
+opt +1/+1 counter
+opt +1/+1 counter
+settle
+life 0 18
+taps 0 2
+zone gy 1 Walking Ballista
+
+=== Dismember + Trinisphere: two mana and four life are not enough
+players 2
+bf 0 Trinisphere; Wastes*2
+bf 1 Hill Giant
+hand 0 Dismember
+lib 0 Island*5
+lib 1 Island*5
+do
+cannot cast Dismember
+
+=== Dismember + Trinisphere: three mana and four life, the symbols paid with life leave three due
+players 2
+bf 0 Trinisphere; Wastes*3
+bf 1 Hill Giant
+hand 0 Dismember
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Dismember > Hill Giant
+settle
+life 0 16
+taps 0 3
+zone gy 1 Hill Giant
+
+=== Dismember + Trinisphere tapped, near miss: one mana and four life
+players 2
+bf 0 Trinisphere !t; Wastes*3
+bf 1 Hill Giant
+hand 0 Dismember
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Dismember > Hill Giant
+settle
+life 0 16
+taps 0 1
+zone gy 1 Hill Giant
+
+=== Dismember + Trinisphere: with black mana for both symbols the cost is its own three
+players 2
+bf 0 Trinisphere; Swamp*3
+bf 1 Hill Giant
+hand 0 Dismember
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Dismember > Hill Giant
+settle
+life 0 20
+taps 0 3
+
+=== Gitaxian Probe + Trinisphere: paid with life it costs three mana, with blue mana two more
+players 2
+bf 0 Trinisphere; Wastes*3
+hand 0 Gitaxian Probe
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Gitaxian Probe > p1
+settle
+life 0 18
+taps 0 3
+
+=== K'rrik, Son of Yawgmoth + Trinisphere: life for a black symbol is paid after the total is known
+players 2
+bf 0 Trinisphere; K'rrik, Son of Yawgmoth; Wastes*2
+bf 1 Hill Giant
+hand 0 Fatal Push
+lib 0 Island*5
+lib 1 Grizzly Bears*5
+do
+cast Fatal Push > Hill Giant
+settle
+life 0 18
+taps 0 2
+
+=== Twincast + Restoration Seminar: the copy is the first spell of its name its caster resolves
+players 2
+bf 0 Plains*7
+bf 1 Island*2
+gy 0 Hill Giant
+gy 1 Serra Angel; Grizzly Bears
+hand 0 Restoration Seminar
+hand 1 Twincast
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Restoration Seminar > gy:Hill Giant
+pass
+cast Twincast > stack:Restoration Seminar
+resolve
+y
+target gy:Serra Angel
+settle
+count 1 Serra Angel 1
+count 0 Hill Giant 1
+until 2.Main1
+stack 1
+resolve
+y
+target gy:Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+until 3.Main1
+stack 1
+
+=== Twincast + Divination near miss: a copy of a spell without paradigm sets up nothing
+players 2
+bf 0 Island*3
+bf 1 Island*2
+hand 0 Divination
+hand 1 Twincast
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Divination
+pass
+cast Twincast > stack:Divination
+settle
+size hand 1 2
+until 2.Main1
+stack 0
+
+=== Kathril, Aspect Warper: hexproof from artifacts, creatures, enchantments and instants are four counters
+players 2
+bf 0 Swamp*2; Forest*2; Plains
+gy 0 Nevinyrral, Urborg Tyrant; Elenda, Saint of Dusk
+hand 0 Kathril, Aspect Warper
+lib 0 Island*3
+lib 1 Island*3
+do
+cast Kathril, Aspect Warper
+settle
+on Kathril, Aspect Warper lifelink 1
+on Kathril, Aspect Warper hexproof_from_artifacts 1
+on Kathril, Aspect Warper hexproof_from_creatures 1
+on Kathril, Aspect Warper hexproof_from_enchantments 1
+on Kathril, Aspect Warper hexproof_from_instants 1
+on Kathril, Aspect Warper +1/+1 5

@@ -506,6 +506,10 @@ pub(crate) fn activation(
         );
         let spend =
             Spend::for_ability(state, object.id(), price.x > 0).of_ability(state, address, rules);
+        let spend = spend.taking_more(
+            &life_more(state, player, (object, address, rules), &price),
+            mana,
+        );
         let helpers = waterbend_help(state, player, object.id(), &price, &claimed);
         if !can_afford_with(mana, seat.mana(), &sources, helpers.help(), life, &spend) {
             let why = if chosen_only {
@@ -736,19 +740,37 @@ fn rul5_mana_at(
     price: &Price,
     x: u32,
 ) -> ManaCost {
+    let price = price_at(price, x);
+    let source = (object.id(), address, rules);
+    let mana = crate::c11a_less::c11a_mana(state, player, source, &price, None);
+    let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(address));
+    rul5_spent_as(state, player, spend_as, mana.unwrap_or(ManaCost::ZERO))
+}
+
+/// `price` with the X `x` in its mana.
+fn price_at(price: &Price, x: u32) -> Price {
     let mana = price.mana.clone().unwrap_or(ManaCost::ZERO);
-    let price = Price {
+    Price {
         mana: Some(crate::price::with_x(
             mana,
             x.saturating_mul(price.x),
             price.x_color,
         )),
         ..price.at(x)
-    };
+    }
+}
+
+/// The mana the activation of an ability for `price` takes more for symbols paid with life (`clphyr_life`).
+fn life_more(
+    state: &GameState,
+    player: PlayerId,
+    (object, address, rules): (&GameObject, AbilityRef, &Ability),
+    price: &Price,
+) -> Vec<u32> {
     let source = (object.id(), address, rules);
-    let mana = crate::c11a_less::c11a_mana(state, player, source, &price, None);
-    let spend_as = crate::rules::ep24_spend_as(state, player, None, Some(address));
-    rul5_spent_as(state, player, spend_as, mana.unwrap_or(ManaCost::ZERO))
+    price.clphyr_more(state, |price| {
+        crate::c11a_less::c11a_mana(state, player, source, price, None)
+    })
 }
 
 /// `mana` of an ability as `player` may pay it: with mana spent as though of another kind, or with life for a color
@@ -789,7 +811,9 @@ fn can_pay_x(
         seat.life()
             .saturating_sub(i32::try_from(price.life()).unwrap_or(i32::MAX)),
     );
+    let more = life_more(state, player, (object, address, rules), &price_at(price, x));
     let spend = Spend::for_ability(state, object.id(), price.x > 0);
+    let spend = spend.taking_more(&more, &mana);
     let helpers = waterbend_help(state, player, object.id(), price, &claimed.concat());
     can_afford_with(&mana, seat.mana(), &sources, helpers.help(), life, &spend)
 }

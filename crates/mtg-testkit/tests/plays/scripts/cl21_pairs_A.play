@@ -1,0 +1,1098 @@
+=== Trinisphere + Myr Enforcer: affinity takes all seven, the floor is three
+players 2
+bf 0 Trinisphere; Ornithopter*6; Mountain*5
+hand 0 Myr Enforcer
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Myr Enforcer
+taps 0 3
+settle
+count 0 Myr Enforcer 1
+
+=== Trinisphere + Treasure Cruise: delve pays after the floor is read
+players 2
+bf 0 Trinisphere; Island
+gy 0 Memnite*7
+hand 0 Treasure Cruise
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Treasure Cruise
+taps 0 1
+size exile 7
+settle
+size hand 0 3
+
+=== Trinisphere + Fierce Guardianship: the free counterspell costs three
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Trinisphere; Plains*3; Island*3
+bf 1 Mountain*3
+hand 0 Fierce Guardianship
+hand 1 Lightning Bolt
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+taps 0 3
+until 2.Main1
+taps 0 3
+cast Lightning Bolt > p0
+pass
+cast Fierce Guardianship
+opt Cast without
+target stack:Lightning Bolt
+taps 0 6
+settle
+life 0 40
+
+=== Trinisphere + Bolas's Citadel: life and three mana for the card on top
+players 2
+bf 0 Trinisphere; Bolas's Citadel; Wastes*4
+lib 0 Grizzly Bears; Plains*9
+lib 1 Memnite*9
+do
+cast lib:Grizzly Bears
+settle
+life 0 18
+taps 0 3
+count 0 Grizzly Bears 1
+
+=== Trinisphere + As Foretold: nothing is three
+players 2
+bf 0 Trinisphere; As Foretold; Wastes*4
+hand 0 Shock
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cannot cast Shock
+until 3.Main1
+cast Shock > p1
+taps 0 3
+settle
+life 1 18
+
+=== Trinisphere + Morophon, the Boundless: five colors for five colors, then the floor
+players 2
+bf 0 Trinisphere; Fist of Suns; Wastes*7
+hand 0 Morophon, the Boundless; Shivan Dragon
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Morophon, the Boundless
+settle
+opt Dragon
+until 3.Main1
+cast Shivan Dragon
+settle
+taps 0 3
+count 0 Shivan Dragon 1
+
+=== Morophon, the Boundless + Jodah, Archmage Eternal: five colors for five colors is nothing
+players 2
+bf 0 Jodah, Archmage Eternal; Wastes*7
+hand 0 Morophon, the Boundless; Shivan Dragon
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Morophon, the Boundless
+settle
+opt Dragon
+until Begin
+until 2.Main1
+taps 0 7
+until 3.Main1
+cast Shivan Dragon
+settle
+taps 0 0
+count 0 Shivan Dragon 1
+
+=== Trinisphere + Underworld Breach: the escape cost has its floor too
+players 2
+bf 0 Trinisphere; Underworld Breach; Mountain*4
+gy 0 Lightning Bolt; Memnite*3
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast gy:Lightning Bolt > p1
+taps 0 3
+size exile 3
+settle
+life 1 17
+
+=== Trinisphere + Bloodbraid Elf: the cascade is paid for
+players 2
+bf 0 Trinisphere; Mountain*4; Forest*3
+hand 0 Bloodbraid Elf
+lib 0 Lightning Bolt; Plains*9
+lib 1 Memnite*9
+do
+cast Bloodbraid Elf
+taps 0 4
+resolve
+y
+target p1
+taps 0 7
+settle
+life 1 17
+
+=== Trinisphere + Burst Lightning: the kicker is counted before the floor
+players 2
+bf 0 Trinisphere; Mountain*9
+hand 0 Burst Lightning*2
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Burst Lightning
+costs 0
+target p1
+taps 0 5
+settle
+life 1 16
+cast Burst Lightning
+target p1
+taps 0 8
+settle
+life 1 14
+
+=== Trinisphere + Defiler of Vigor: the life cannot pay for a part of the three mana
+players 2
+bf 0 Trinisphere; Defiler of Vigor; Forest*2
+hand 0 Grizzly Bears; Forest
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cannot cast Grizzly Bears
+land Forest
+cast Grizzly Bears
+settle
+taps 0 3
+
+=== Ruby Medallion + Vandalblast: the overload cost is lowered
+players 2
+bf 0 Ruby Medallion; Mountain*6
+bf 1 Ornithopter; Sol Ring
+hand 0 Vandalblast*2
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Vandalblast
+opt Overload
+taps 0 4
+resolve
+count 1 Ornithopter 0
+count 1 Sol Ring 0
+
+=== Ruby Medallion + Burst Lightning: the kicker is lowered where the spell has no generic mana
+players 2
+bf 0 Ruby Medallion*2; Mountain*6
+hand 0 Burst Lightning
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Burst Lightning
+costs 0
+target p1
+taps 0 3
+settle
+life 1 16
+
+=== Urza's Incubator + Mulldrifter: evoked for one blue mana
+players 2
+bf 0 Island*4
+hand 0 Urza's Incubator; Mulldrifter
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Urza's Incubator
+settle
+opt Elemental
+taps 0 3
+cast Mulldrifter
+taps 0 4
+settle
+count 0 Mulldrifter 0
+size hand 0 2
+
+=== Defense Grid + Fierce Guardianship: free, and three more in another's turn
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains; Island*4
+bf 1 Defense Grid; Mountain*3
+hand 0 Fierce Guardianship
+hand 1 Lightning Bolt
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+taps 0 1
+until 2.Main1
+taps 0 1
+cast Lightning Bolt > p0
+taps 1 1
+pass
+cast Fierce Guardianship > stack:Lightning Bolt
+taps 0 4
+settle
+life 0 40
+
+=== Defense Grid + Goblin Electromancer: the increase first, then one off it
+players 2
+bf 0 Goblin Electromancer; Mountain*6
+bf 1 Defense Grid
+hand 0 Shock*2
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Shock > p1
+settle
+taps 0 1
+until 2.Main1
+taps 0 1
+pass
+cast Shock > p1
+taps 0 4
+settle
+life 1 16
+
+=== Morophon, the Boundless + The Ur-Dragon: one of each color and one generic off a Dragon
+players 2
+commander
+cmd 0 The Ur-Dragon
+bf 0 Mountain*7
+hand 0 Morophon, the Boundless; Shivan Dragon
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Morophon, the Boundless
+settle
+opt Dragon
+until 3.Main1
+cast Shivan Dragon
+taps 0 4
+settle
+count 0 Shivan Dragon 1
+
+=== Morophon, the Boundless + Damping Sphere: the tax is generic and stays
+players 2
+bf 0 Damping Sphere; Wastes*7
+hand 0 Morophon, the Boundless; Raging Goblin*3
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Morophon, the Boundless
+settle
+opt Goblin
+until 3.Main1
+cast Raging Goblin
+settle
+taps 0 0
+cast Raging Goblin
+settle
+taps 0 1
+cast Raging Goblin
+settle
+taps 0 3
+
+=== Training Grounds + Zirda, the Dawnwaker: both together stop at one mana
+players 2
+bf 0 Training Grounds; Zirda, the Dawnwaker; Walking Ballista !p1; Wastes*4
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+act Walking Ballista#1
+taps 0 1
+settle
+pt Walking Ballista 2/2
+
+=== Caged Sun + Contamination: black is added, green is not
+players 2
+bf 0 Forest*3; Wastes*12
+bf 1 Contamination; Ornithopter*3
+hand 0 Caged Sun*2
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+byhand Wastes; Wastes; Wastes; Wastes; Wastes; Wastes
+cast Caged Sun
+settle
+opt Green
+settle
+byhand Wastes; Wastes; Wastes; Wastes; Wastes; Wastes
+cast Caged Sun
+settle
+opt Black
+settle
+mana Forest
+pool 0 BB
+
+=== Caged Sun + Mana Reflection: two and one
+players 2
+bf 0 Forest; Wastes*6; Mana Reflection
+hand 0 Caged Sun
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+byhand Wastes; Wastes; Wastes
+cast Caged Sun
+settle
+opt Green
+settle
+mana Forest
+pool 0 GGG
+
+=== Nissa, Who Shakes the World + Yavimaya, Cradle of Growth: a Plains tapped for white is a Forest tapped for mana
+players 2
+bf 0 Nissa, Who Shakes the World !l5; Yavimaya, Cradle of Growth; Plains
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Plains for W
+pool 0 WG
+mana Yavimaya, Cradle of Growth
+pool 0 WGGG
+
+=== Nissa, Who Shakes the World + Badgermole Cub: the animated Forest makes three
+players 2
+bf 0 Nissa, Who Shakes the World !l5; Badgermole Cub; Forest*2
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+act Nissa, Who Shakes the World > Forest~1
+settle
+mana Forest~1
+pool 0 GGG
+mana Forest
+pool 0 GGGGG
+
+=== Nissa, Who Shakes the World + Contamination: black from the land, green from the planeswalker
+players 2
+bf 0 Nissa, Who Shakes the World !l5; Forest
+bf 1 Contamination
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Forest
+pool 0 BG
+
+=== Vorinclex, Voice of Hunger + Damping Sphere: one colorless and one more
+players 2
+bf 0 Vorinclex, Voice of Hunger; Simic Growth Chamber
+bf 1 Damping Sphere
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Simic Growth Chamber
+pool 0 CC
+
+=== Vorinclex, Voice of Hunger + Contamination: the type the land produced is black
+players 2
+bf 0 Vorinclex, Voice of Hunger; Forest
+bf 1 Contamination
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Forest
+pool 0 BB
+
+=== Exotic Orchard + Urborg, Tomb of Yawgmoth: an opponent's Plains could make black
+players 2
+bf 0 Exotic Orchard*2; Urborg, Tomb of Yawgmoth
+bf 1 Plains
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+refuse mana Exotic Orchard for G
+mana Exotic Orchard~1 for W
+mana Exotic Orchard~2 for B
+pool 0 WB
+
+=== Exotic Orchard + Command Tower: the Tower's owner's commander counts
+players 2
+commander
+cmd 0 Llanowar Elves
+cmd 1 Krenko, Mob Boss
+bf 0 Forest; Exotic Orchard
+bf 1 Command Tower
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+refuse mana Exotic Orchard for G
+mana Exotic Orchard for R
+pool 0 R
+
+=== Exotic Orchard + Imprisoned in the Moon: an imprisoned Forest could make no color
+players 2
+bf 0 Exotic Orchard
+bf 1 Forest; Island; Imprisoned in the Moon !a1.0
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+refuse mana Exotic Orchard for G
+refuse mana Exotic Orchard for C
+mana Exotic Orchard for U
+pool 0 U
+
+=== Exotic Orchard + Song of the Dryads: a giant that is a Forest could make green
+players 2
+bf 0 Exotic Orchard
+bf 1 Hill Giant; Song of the Dryads !a1.0
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Exotic Orchard
+pool 0 G
+
+=== Incubation Druid + Nyxbloom Ancient: three times three
+players 2
+bf 0 Incubation Druid !p1; Nyxbloom Ancient; Island
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Incubation Druid
+pool 0 UUUUUUUUU
+
+=== Incubation Druid + Badgermole Cub: the land's type and a green one
+players 2
+bf 0 Incubation Druid !p1; Badgermole Cub; Plains
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Incubation Druid
+pool 0 WWWG
+
+=== Incubation Druid + Contamination: black alone, and three of it
+players 2
+bf 0 Incubation Druid !p1; Forest
+bf 1 Contamination
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+refuse mana Incubation Druid for G
+mana Incubation Druid for B
+pool 0 BBB
+
+=== Celestial Dawn + Contamination: black mana pays no color, not even black
+players 2
+bf 0 Celestial Dawn; Forest*2
+bf 1 Contamination
+hand 0 Savannah Lions; Dark Ritual; Mind Stone
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cannot cast Savannah Lions
+cannot cast Dark Ritual
+cast Mind Stone
+settle
+count 0 Mind Stone 1
+
+=== Celestial Dawn + Pearl Medallion: a red card is white and nothing else
+players 2
+bf 0 Celestial Dawn; Pearl Medallion; Ruby Medallion; Plains*5
+hand 0 Hill Giant
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Hill Giant
+taps 0 3
+settle
+is Hill Giant White
+isnt Hill Giant Red
+
+=== Mycosynth Lattice + Foundry Inspector: spells do not become artifacts
+players 2
+bf 0 Mycosynth Lattice; Foundry Inspector; Wastes*9
+hand 0 Hill Giant; Mind Stone
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Hill Giant
+settle
+taps 0 4
+cast Mind Stone
+settle
+taps 0 5
+
+=== Mycosynth Lattice + Myr Enforcer: lands count for affinity
+players 2
+bf 0 Mycosynth Lattice; Forest*4
+hand 0 Myr Enforcer
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Myr Enforcer
+taps 0 2
+settle
+count 0 Myr Enforcer 1
+
+=== Mycosynth Lattice + Ugin, the Ineffable: a red spell is colorless
+players 2
+bf 0 Mycosynth Lattice; Ugin, the Ineffable !l4; Ruby Medallion; Forest*4
+hand 0 Hill Giant
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Hill Giant
+taps 0 2
+settle
+isnt Hill Giant Red
+
+=== Mycosynth Lattice + Thought-Knot Seer: colorless is no color
+players 2
+bf 0 Mycosynth Lattice; Forest*4; Simic Growth Chamber
+bf 1 Island
+hand 0 Thought-Knot Seer; Wastes
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cannot cast Thought-Knot Seer
+land Wastes
+can cast Thought-Knot Seer
+
+=== Mycosynth Lattice + Painful Truths: green spent as black is green
+players 2
+bf 0 Mycosynth Lattice; Forest*3
+hand 0 Painful Truths
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Painful Truths
+settle
+size hand 0 1
+life 0 19
+
+=== Chromatic Orrery + Radiant Flames: two colors, not three
+players 2
+bf 0 Chromatic Orrery !t; Forest*2; Island
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Radiant Flames
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Radiant Flames
+settle
+count 1 Grizzly Bears 0
+count 1 Hill Giant 1
+
+=== Omnath, Locus of Mana + Leyline Tyrant: green and red stay, blue goes
+players 2
+bf 0 Omnath, Locus of Mana; Leyline Tyrant; Forest; Mountain; Island
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Forest
+mana Mountain
+mana Island
+pt Omnath, Locus of Mana 2/2
+until Begin
+pool 0 RG
+
+=== Omnath, Locus of Mana + Contamination: black mana feeds no Omnath
+players 2
+bf 0 Omnath, Locus of Mana; Forest
+bf 1 Contamination
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Forest
+pool 0 B
+pt Omnath, Locus of Mana 1/1
+until Begin
+pool 0 -
+
+=== Collective Restraint + Dryad of the Ilysian Grove: one land of every type asks five, beside Propaganda seven
+players 2
+bf 0 Hill Giant; Wastes*8
+bf 1 Collective Restraint; Propaganda; Dryad of the Ilysian Grove; Plains
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+until Att
+attack Hill Giant>1
+pay
+taps 0 7
+attacking Hill Giant>1
+
+=== Propaganda + Archangel of Tithes: three for the player, one for the planeswalker
+players 2
+bf 0 Hill Giant; Grizzly Bears; Wastes*6
+bf 1 Propaganda; Archangel of Tithes; Ajani Goldmane !l4
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+until Att
+attack Hill Giant>1; Grizzly Bears>Ajani Goldmane
+pay
+taps 0 4
+
+=== Sphere of Safety + Enchanted Evening: lands are enchantments and count
+players 2
+bf 0 Hill Giant; Wastes*9
+bf 1 Sphere of Safety; Enchanted Evening; Plains*2; Hill Giant
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+until Att
+attack Hill Giant>1
+pay
+taps 0 5
+
+=== As Foretold + Fireball: X is nothing, the second target costs one
+players 2
+bf 0 As Foretold; Wastes*4
+bf 1 Ornithopter; Grizzly Bears
+hand 0 Fireball
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cannot cast Fireball
+until 3.Main1
+cast Fireball
+target Ornithopter; Grizzly Bears; p1
+taps 0 2
+settle
+life 1 20
+count 1 Grizzly Bears 1
+
+=== Omniscience + Terror of the Peaks: the spell is free, the three life are not
+players 2
+bf 0 Omniscience
+bf 1 Terror of the Peaks
+hand 0 Murder; Lightning Bolt
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Lightning Bolt > p1
+settle
+life 0 20
+cast Murder > Terror of the Peaks
+life 0 17
+settle
+count 1 Terror of the Peaks 0
+
+=== Fierce Guardianship + Thalia, Guardian of Thraben: free, and one for Thalia
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 Plains; Island*2
+bf 1 Mountain*3; Thalia, Guardian of Thraben
+hand 0 Fierce Guardianship
+hand 1 Lightning Bolt
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+taps 0 1
+until 2.Main1
+taps 0 1
+cast Lightning Bolt > p0
+taps 1 2
+pass
+cast Fierce Guardianship > stack:Lightning Bolt
+taps 0 2
+settle
+life 0 40
+
+=== Thalia, Guardian of Thraben + Bolas's Citadel: three life and one mana
+players 2
+bf 0 Bolas's Citadel; Wastes*2
+bf 1 Thalia, Guardian of Thraben
+lib 0 Divination; Plains*9
+lib 1 Memnite*9
+do
+cast lib:Divination
+taps 0 1
+life 0 17
+settle
+size hand 0 2
+
+=== Thalia, Guardian of Thraben + Ruby Medallion: one more, two less, and the red mana stays
+players 2
+bf 0 Thalia, Guardian of Thraben; Ruby Medallion*2; Mountain*3
+hand 0 Lightning Bolt
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Lightning Bolt > p1
+taps 0 1
+settle
+life 1 17
+
+=== Damping Sphere + Treasure Cruise: delve pays the Sphere's mana
+players 2
+bf 0 Damping Sphere; Island
+gy 0 Memnite*9
+hand 0 Ornithopter; Treasure Cruise
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Ornithopter
+settle
+cast Treasure Cruise
+taps 0 1
+size exile 8
+settle
+size hand 0 3
+
+=== Forsaken Monument + Damping Sphere: two colors become one colorless, and one is added
+players 2
+bf 0 Forsaken Monument; Simic Growth Chamber
+bf 1 Damping Sphere
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Simic Growth Chamber
+pool 0 CC
+
+=== Forsaken Monument + Contamination: a Wastes that makes black adds nothing
+players 2
+bf 0 Forsaken Monument; Wastes; Sol Ring
+bf 1 Contamination
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Wastes
+pool 0 B
+mana Sol Ring
+pool 0 BCCC
+
+=== Forsaken Monument + Mana Reflection: four and one
+players 2
+bf 0 Forsaken Monument; Mana Reflection; Sol Ring
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Sol Ring
+pool 0 CCCCC
+
+=== Gauntlet of Power + Urborg, Tomb of Yawgmoth: a basic Forest tapped for black, and Urborg, which is not basic
+players 2
+bf 0 Urborg, Tomb of Yawgmoth; Forest*2; Wastes*5
+hand 0 Gauntlet of Power
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+byhand Wastes; Wastes; Wastes; Wastes; Wastes
+cast Gauntlet of Power
+settle
+opt Black
+settle
+mana Forest for B
+pool 0 BB
+mana Urborg, Tomb of Yawgmoth
+pool 0 BBB
+mana Forest for G
+pool 0 BBBG
+
+=== Extraplanar Lens + Vesuva: the copy has the name
+players 2
+bf 0 Forest*2; Wastes*3
+hand 0 Extraplanar Lens; Vesuva
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+byhand Wastes; Wastes; Wastes
+cast Extraplanar Lens
+settle
+target Forest~1
+settle
+y
+settle
+land Vesuva
+cards Forest
+settle
+count 0 Forest 2
+until 3.Main1
+mana Forest~2
+pool 0 GG
+mana Forest~1
+pool 0 GGGG
+
+=== Extraplanar Lens + Blood Moon: the name stays, the type of mana is the Mountain's
+players 2
+bf 0 Simic Growth Chamber*2; Wastes*3
+hand 0 Extraplanar Lens
+bf 1 Blood Moon
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+byhand Simic Growth Chamber; Wastes; Wastes
+cast Extraplanar Lens
+settle
+target Simic Growth Chamber~2
+settle
+y
+settle
+until 3.Main1
+mana Simic Growth Chamber
+pool 0 RR
+
+=== Nyxbloom Ancient + Phyrexian Altar: the Altar is not tapped
+players 2
+bf 0 Nyxbloom Ancient; Phyrexian Altar; Ornithopter
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+act Phyrexian Altar
+cards Ornithopter
+opt Green
+pool 0 G
+
+=== Nyxbloom Ancient + Darksteel Mutation: an Insect triples nothing
+players 2
+bf 0 Nyxbloom Ancient; Forest; Darksteel Mutation !a0.0
+bf 1 Nyxbloom Ancient
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Forest
+pool 0 G
+
+=== Nyxbloom Ancient + Virtue of Strength // Garenbrig Growth: nine from a basic land, three from another
+players 2
+bf 0 Nyxbloom Ancient; Virtue of Strength // Garenbrig Growth; Forest; Yavimaya, Cradle of Growth
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Yavimaya, Cradle of Growth
+pool 0 GGG
+mana Forest
+pool 0 GGGGGGGGGGGG
+
+=== Kinnan, Bonder Prodigy + Badgermole Cub: one from the Elves and one from each
+players 2
+bf 0 Kinnan, Bonder Prodigy; Badgermole Cub; Llanowar Elves; Forest; Sol Ring
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Llanowar Elves
+pool 0 GGG
+mana Forest
+pool 0 GGGG
+mana Sol Ring
+pool 0 GGGGCCC
+
+=== Kinnan, Bonder Prodigy + Nyxbloom Ancient: nine and one
+players 2
+bf 0 Kinnan, Bonder Prodigy; Nyxbloom Ancient; Sol Ring
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Sol Ring
+pool 0 CCCCCCC
+
+=== Reidane, God of the Worthy // Valkmira, Protector's Shield + Fireball: X tells whether the tax falls
+players 2
+bf 0 Mountain*9
+bf 1 Reidane, God of the Worthy // Valkmira, Protector's Shield
+hand 0 Fireball*2
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Fireball
+num 2
+target p1
+taps 0 3
+settle
+cast Fireball
+num 3
+target p1
+taps 0 9
+settle
+life 1 15
+
+=== Urza's Incubator + Maskwood Nexus: your Giant is an Elf, the opponent's is not
+players 2
+bf 0 Maskwood Nexus; Mountain*6
+bf 1 Mountain*5
+hand 0 Urza's Incubator; Hill Giant
+hand 1 Hill Giant
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Urza's Incubator
+settle
+opt Elf
+settle
+taps 0 3
+cast Hill Giant
+settle
+taps 0 5
+until 2.Main1
+cast Hill Giant
+settle
+taps 1 4
+
+=== Ugin, the Ineffable + Exalted Angel: face down it is colorless and costs one
+players 2
+bf 0 Ugin, the Ineffable !l4; Plains*3
+hand 0 Exalted Angel
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Exalted Angel
+taps 0 1
+settle
+pt ?Exalted Angel 2/2
+
+=== Goreclaw, Terror of Qal Sisma + Kenrith's Transformation: an Elk lowers no cost
+players 2
+bf 0 Goreclaw, Terror of Qal Sisma; Kenrith's Transformation !a0.0; Forest*8
+hand 0 Colossal Dreadmaw
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Colossal Dreadmaw
+taps 0 6
+
+=== Morophon, the Boundless + Reaper King: all five halves as colors, and nothing is left
+players 2
+bf 0 Wastes*7
+hand 0 Morophon, the Boundless; Reaper King
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Morophon, the Boundless
+settle
+opt Scarecrow
+settle
+taps 0 7
+cast Reaper King
+settle
+count 0 Reaper King 1
+
+=== As Foretold + Isamaru, Hound of Konda: the tax is paid beside {0}
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+bf 0 As Foretold !kTime=2; Wastes*3; Plains*2
+hand 0 Murder; Swamp
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast cmd:Isamaru, Hound of Konda
+settle
+until 2.Main1
+cast Murder > Isamaru, Hound of Konda
+settle
+y
+until 3.Main1
+taps 0 0
+cast cmd:Isamaru, Hound of Konda
+opt 1
+settle
+taps 0 2
+count 0 Isamaru, Hound of Konda 1
+
+=== Mana Web + Urborg, Tomb of Yawgmoth: every land could make black
+players 2
+bf 0 Mana Web; Urborg, Tomb of Yawgmoth; Forest
+bf 1 Plains; Island*2
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+pass
+mana Plains for W
+settle
+taps 1 3
+taps 0 0
+
+=== Exotic Orchard + Pulse of Llanowar: a basic land could make any color
+players 2
+bf 0 Exotic Orchard*2
+bf 1 Pulse of Llanowar; Forest
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+mana Exotic Orchard for W
+mana Exotic Orchard for U
+pool 0 WU
+
+=== Defiler of Vigor + Celestial Dawn: a white Bear pays no life
+players 2
+bf 0 Defiler of Vigor; Celestial Dawn; Plains
+hand 0 Grizzly Bears; Plains
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cannot cast Grizzly Bears
+land Plains
+cast Grizzly Bears
+taps 0 2
+settle
+life 0 20
+pt Defiler of Vigor 6/6
+
+=== Defiler of Vigor + Defiler of Vigor (second): four life for two green mana
+players 2
+bf 0 Defiler of Vigor*2; Forest
+hand 0 Leatherback Baloth
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Leatherback Baloth
+life 0 16
+taps 0 1
+
+=== Kopala, Warden of Waves + Charix, the Raging Isle: each asks its own two
+players 2
+bf 0 Mountain*8
+bf 1 Kopala, Warden of Waves; Charix, the Raging Isle
+hand 0 Fireball
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Fireball
+num 1
+target Kopala, Warden of Waves; Charix, the Raging Isle
+taps 0 7
+
+=== Terror of the Peaks + Terror of the Peaks (second): six life for a spell that targets both
+players 2
+bf 0 Mountain*3
+bf 1 Terror of the Peaks*2
+hand 0 Fireball
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Fireball
+num 1
+target Terror of the Peaks; Terror of the Peaks
+taps 0 3
+life 0 14
+
+=== Reidane, God of the Worthy // Valkmira, Protector's Shield + Vandalblast: the overload cost is no mana value
+players 2
+bf 0 Mountain*8
+bf 1 Reidane, God of the Worthy // Valkmira, Protector's Shield; Sol Ring; Ornithopter
+hand 0 Vandalblast
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast Vandalblast
+opt Overload
+taps 0 5
+settle
+count 1 Sol Ring 0
+count 1 Ornithopter 0
+
+=== Thalia, Guardian of Thraben + The Great Henge: a power of eight takes the tax off too
+players 2
+bf 0 Colossal Dreadmaw !p2; Forest*2
+bf 1 Thalia, Guardian of Thraben
+hand 0 The Great Henge
+lib 0 Memnite*9
+lib 1 Memnite*9
+do
+cast The Great Henge
+taps 0 2
+settle
+count 0 The Great Henge 1

@@ -71,8 +71,7 @@
                   },
                   "regenerate": false
                 }
-              },
-              { "Forget": { "slot": "tokens" } }
+              }
             ]
           }
         }

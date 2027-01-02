@@ -3774,6 +3774,7 @@ pub(crate) fn spend_next_spells(
     state: &mut GameState,
     player: PlayerId,
     spell: ObjectId,
+    choices: &crate::choose::Choices,
 ) -> (bool, Vec<mtg_cards::trigger::ReplaceBy>) {
     let Some(target) = state.object(spell).map(GameObject::reference) else {
         return (false, Vec::new());
@@ -3787,6 +3788,10 @@ pub(crate) fn spend_next_spells(
             };
             let scope = Scope {
                 casting: Some((spell, player)),
+                cast_targets: Some(crate::resolve::CastTargets {
+                    choices,
+                    judging: None,
+                }),
                 ..Scope::announcing(state, effect.controller, effect.source.unwrap_or(target))
             };
             (effect.controller == player
@@ -4332,6 +4337,13 @@ pub(crate) fn ep24_abilities_as_though_haste(state: &GameState, id: ObjectId) ->
             .selects(&rule.what, object.reference())
             .unwrap_or(false)
     })
+}
+
+/// Whether a rule lets `player` pay 2 life for a colored symbol of some cost.
+pub(crate) fn life_for_symbols(state: &GameState, player: PlayerId) -> bool {
+    let rules = state.rules();
+    rules.life_for_mana.iter().any(|(who, _)| *who == player)
+        || rules.life_for_one.iter().any(|(who, ..)| *who == player)
 }
 
 /// The cost `player` pays for `mana` under the rules that let them pay 2 life rather than mana of a color: each symbol of

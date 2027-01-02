@@ -14,6 +14,7 @@ use crate::any_mana::AnyMana;
 use crate::choose::{
     BarredCost, Choices, CostsOptions, CostsTotal, CostsX, CountersOn, OptionalCost,
 };
+use crate::clphyr_life;
 use crate::help::{self, Offered};
 use crate::mana::{ManaOption, can_afford_with, reserve_energy};
 use crate::mana_ability::keep_counters;
@@ -111,10 +112,22 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         What::Ability(_) => mana,
         _ => x::add(ctx, choices, mana),
     };
-    let mana = modifiers::apply(ctx, choices, mana);
-    let mana = c9_emerge_reduce::c9_emerge_reduce(ctx, choices, mana);
-    let mana = r301_offering_reduce(ctx, choices, mana);
-    let mana = modifiers::raised_to_least(ctx, choices, mana);
+    let changed = |mana: Option<ManaCost>| {
+        let mana = modifiers::apply(ctx, choices, mana);
+        let mana = c9_emerge_reduce::c9_emerge_reduce(ctx, choices, mana);
+        let mana = r301_offering_reduce(ctx, choices, mana);
+        modifiers::raised_to_least(ctx, choices, mana)
+    };
+    let more = match (ctx.what, &mana) {
+        (What::Spell(spell), Some(cost)) if ctx.state.possible.costs => {
+            let own = clphyr_life::own(ctx.state, ctx.player, *spell, cost);
+            clphyr_life::more(cost, own, |cost| {
+                changed(Some(cost)).unwrap_or(ManaCost::ZERO)
+            })
+        }
+        _ => printed.more,
+    };
+    let mana = changed(mana);
     // "Spend only mana of the chosen color to activate this ability" colors the total.
     let mana = match (ctx.what, ctx.ability, mana) {
         (What::Ability(address), Some(Ability::Activated { cost, .. }), Some(mana)) => Some(
@@ -175,6 +188,10 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         Some(any) => mana.map(|mana| any.cost(&mana).into_owned()),
         None => mana,
     };
+    let clphyr_more = match &mana {
+        Some(mana) => clphyr_life::asked_as(more, mana),
+        None => Vec::new(),
+    };
     Some(Total {
         mana,
         sources: printed.sources,
@@ -185,6 +202,7 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
                 What::Spell(spell) if r112_x_one_each(ctx.state, *spell) => choices.x.unwrap_or(0),
                 _ => 0,
             },
+            clphyr_more,
             ..crate::r281_kicked_spend::r281_kicked(
                 ctx.state,
                 ctx.what,
@@ -218,6 +236,8 @@ struct Printed {
     sources: Vec<ManaOption>,
     /// The life the other parts pay.
     life: u32,
+    /// The mana it takes more for symbols paid with life (`clphyr_life`).
+    more: Vec<u32>,
     /// The objects the other parts tap or exile from a graveyard: no source of mana and no helper.
     taken: Vec<ObjectId>,
     /// The permanents the other parts of a spell's cost sacrifice, return or exile, which may help pay first.
@@ -236,6 +256,7 @@ impl Printed {
             mana,
             sources,
             life,
+            more: Vec::new(),
             taken: Vec::new(),
             leaving: Vec::new(),
             waterbend: false,
@@ -340,14 +361,14 @@ fn printed(ctx: &Ctx<'_>, choices: &Choices) -> Option<Printed> {
                 );
                 let picked = split_by_leaving(picks_of(&price), choices.cost_picks()).1;
                 let life = price.life();
-                let mana = crate::c11a_less::c11a_mana(
-                    ctx.state,
-                    ctx.player,
-                    (ability.object, *ability, rules),
-                    &price,
-                    (!choices.targets.is_empty()).then_some(choices),
-                );
-                let mut printed = Printed::new(mana, sources, life);
+                let of_ability = (ability.object, *ability, rules);
+                let announced = (!choices.targets.is_empty()).then_some(choices);
+                let changed = |price: &Price| {
+                    let (state, player) = (ctx.state, ctx.player);
+                    crate::c11a_less::c11a_mana(state, player, of_ability, price, announced)
+                };
+                let mut printed = Printed::new(changed(&price), sources, life);
+                printed.more = price.clphyr_more(ctx.state, changed);
                 if price.has_waterbend() {
                     printed.waterbend = true;
                     printed.helped_most = price.helped_most(Some(x));

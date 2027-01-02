@@ -44,9 +44,18 @@
                   "as": "other"
                 }
               },
-              { "Move": { "what": { "Bound": "creature" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "land" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "other" }, "to": "Hand" } },
+              {
+                "Move": {
+                  "what": {
+                    "Union": [
+                      { "Bound": "creature" },
+                      { "Bound": "land" },
+                      { "Bound": "other" }
+                    ]
+                  },
+                  "to": "Hand"
+                }
+              },
               { "Shuffle": {} }
             ]
           }

@@ -1894,7 +1894,7 @@ pub(crate) fn grantable_as_is(
                     way.alternative,
                 ),
                 cost,
-                |total| {
+                |total, more| {
                     let life =
                         crate::r4707_pay_costs::r4707_phyrexian_life(state, player, seat.life());
                     can_afford_with(
@@ -1903,7 +1903,7 @@ pub(crate) fn grantable_as_is(
                         &sources,
                         help.help(),
                         life,
-                        &spend,
+                        &spend.taking_more(more, total),
                     )
                 },
             )
@@ -2173,8 +2173,9 @@ fn hindrance_noting(
                 ),
                 cost,
                 most,
-                |total, x| {
+                |total, x, more| {
                     let spend = spend_at_x(state, id, &spend, (x, most));
+                    let spend = spend.taking_more(more, total);
                     can_afford_with(&any.cost(total), pool, sources, help.help(), life, &spend)
                 },
             )
@@ -2277,7 +2278,7 @@ pub(crate) fn why_as_is(
                     way.alternative,
                 ),
                 &cost,
-                |total| {
+                |total, _| {
                     asked.borrow_mut().get_or_insert_with(|| total.clone());
                     false
                 },

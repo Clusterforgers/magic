@@ -78,6 +78,11 @@ pub struct Spend {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[cfg_attr(feature = "ts", ts(as = "Option<u32>", optional))]
     pub r112_x_one_each: u32,
+    /// The generic mana the cost takes more for each number of its symbols paid with life, where a limit on the total counts
+    /// only the mana left (`clphyr_life`); empty when it takes no more.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<u32>>", optional))]
+    pub clphyr_more: Vec<u32>,
     /// Whether mana from a snow source pays each colored symbol (`SpendAs::SnowAsAnyColor`, CR 609.4b).
     #[serde(default, skip_serializing_if = "is_false")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
@@ -129,6 +134,17 @@ impl Spend {
     /// A payment for neither a spell nor an ability: only mana without a restriction pays it.
     pub fn other() -> Self {
         Spend::default()
+    }
+
+    /// The payment of the cost `asked`, which takes `more` mana for its symbols paid with life (`clphyr_life`).
+    pub(crate) fn taking_more(&self, more: &[u32], asked: &ManaCost) -> Cow<'_, Spend> {
+        if more.is_empty() {
+            return Cow::Borrowed(self);
+        }
+        Cow::Owned(Spend {
+            clphyr_more: crate::clphyr_life::asked_as(more.to_vec(), asked),
+            ..self.clone()
+        })
     }
 
     /// A payment of a cumulative upkeep cost: mana restricted to it or to other costs pays it.
@@ -195,6 +211,7 @@ impl Spend {
             r111_pays: en1_spell_pays(state, spell, caster),
             r112_way: None,
             r112_x_one_each: 0,
+            clphyr_more: Vec::new(),
             snow_any_color: state.object(spell).is_some_and(|object| {
                 crate::rules::permission_spends_as(state, caster, object, SpendAs::SnowAsAnyColor)
             }),
@@ -277,6 +294,7 @@ impl Spend {
             }),
             r112_way: None,
             r112_x_one_each: 0,
+            clphyr_more: Vec::new(),
             snow_any_color: false,
             ce7_wishes: Vec::new(),
             ce8_reserved: 0,

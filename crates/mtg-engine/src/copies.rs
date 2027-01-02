@@ -338,7 +338,8 @@ pub struct CardCopy {
     /// The copiable values of the card.
     #[cfg_attr(feature = "ts", ts(skip))]
     pub definition: Arc<CardDefinition>,
-    /// The card is named from outside the game (`Effect::CopyNamedCard`): `of` is the source that made the copy.
+    /// The card is named from outside the game (`Effect::CopyNamedCard`) or was a spell that left nothing (a copied spell with
+    /// paradigm): `of` is the source that made the copy.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub outside: bool,

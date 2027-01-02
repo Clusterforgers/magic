@@ -29,9 +29,18 @@
                   "as": "found3"
                 }
               },
-              { "Move": { "what": { "Bound": "found" }, "to": "Graveyard" } },
-              { "Move": { "what": { "Bound": "found2" }, "to": "Graveyard" } },
-              { "Move": { "what": { "Bound": "found3" }, "to": "Graveyard" } },
+              {
+                "Move": {
+                  "what": {
+                    "Union": [
+                      { "Bound": "found" },
+                      { "Bound": "found2" },
+                      { "Bound": "found3" }
+                    ]
+                  },
+                  "to": "Graveyard"
+                }
+              },
               { "Shuffle": {} }
             ]
           }

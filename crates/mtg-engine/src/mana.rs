@@ -1522,11 +1522,12 @@ fn colors_help(help: Help<'_>, spend: &Spend) -> bool {
 
 /// The ways to pay `cost` from which the helpers of `help` pay their part.
 fn before_help(cost: &ManaCost, help: Help<'_>, spend: &Spend) -> Vec<Resolution> {
-    if colors_help(help, spend) {
+    let ways = if colors_help(help, spend) {
         cost.resolutions()
     } else {
         crate::r112_x_colors::r112_resolutions(cost, spend)
-    }
+    };
+    crate::clphyr_life::raised(ways, &spend.clphyr_more)
 }
 
 /// What mana pays of the plain `cost` the helpers leave, in every way `spend` allows.

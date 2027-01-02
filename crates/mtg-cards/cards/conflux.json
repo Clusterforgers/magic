@@ -54,11 +54,20 @@
                   "as": "g"
                 }
               },
-              { "Move": { "what": { "Bound": "w" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "u" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "b" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "r" }, "to": "Hand" } },
-              { "Move": { "what": { "Bound": "g" }, "to": "Hand" } },
+              {
+                "Move": {
+                  "what": {
+                    "Union": [
+                      { "Bound": "w" },
+                      { "Bound": "u" },
+                      { "Bound": "b" },
+                      { "Bound": "r" },
+                      { "Bound": "g" }
+                    ]
+                  },
+                  "to": "Hand"
+                }
+              },
               { "Shuffle": {} }
             ]
           }

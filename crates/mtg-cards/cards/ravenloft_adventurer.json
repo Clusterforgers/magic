@@ -24,8 +24,8 @@
             },
             "by": {
               "Instead": [
-                { "Exile": { "what": "Triggering" } },
-                { "PutCounters": { "on": "Triggering", "counter": { "Other": "hit" } } }
+                { "Exile": { "what": "Triggering", "as": "exiled" } },
+                { "PutCounters": { "on": { "Bound": "exiled" }, "counter": { "Other": "hit" } } }
               ]
             }
           }

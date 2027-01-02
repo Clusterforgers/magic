@@ -26,6 +26,7 @@ mod card_facts;
 mod cast;
 mod circled;
 mod cle_resolution_riders;
+mod clphyr_life;
 mod clw_recalled;
 mod combat_quirks;
 mod commanders;

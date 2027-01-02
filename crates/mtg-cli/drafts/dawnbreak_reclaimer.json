@@ -60,8 +60,17 @@
                     {
                       "Together": {
                         "effects": [
-                          { "Move": { "what": { "Bound": "theirs" }, "to": { "Battlefield": {} } } },
-                          { "Move": { "what": { "Bound": "yours" }, "to": { "Battlefield": {} } } }
+                          {
+                            "Move": {
+                              "what": {
+                                "Union": [
+                                  { "Bound": "theirs" },
+                                  { "Bound": "yours" }
+                                ]
+                              },
+                              "to": { "Battlefield": {} }
+                            }
+                          }
                         ]
                       }
                     }

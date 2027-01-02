@@ -64,9 +64,18 @@
               {
                 "Together": {
                   "effects": [
-                    { "Move": { "what": { "Bound": "one" }, "to": { "Battlefield": {} } } },
-                    { "Move": { "what": { "Bound": "two" }, "to": { "Battlefield": {} } } },
-                    { "Move": { "what": { "Bound": "three" }, "to": { "Battlefield": {} } } }
+                    {
+                      "Move": {
+                        "what": {
+                          "Union": [
+                            { "Bound": "one" },
+                            { "Bound": "two" },
+                            { "Bound": "three" }
+                          ]
+                        },
+                        "to": { "Battlefield": {} }
+                      }
+                    }
                   ]
                 }
               }

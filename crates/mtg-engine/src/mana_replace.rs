@@ -10,7 +10,6 @@ use mtg_cards::modify::ManaChange;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
 
-use crate::characteristics::controller_of_object;
 use crate::mana::ManaOption;
 use crate::mana_tally::Traced;
 use crate::object::GameObject;
@@ -86,10 +85,15 @@ fn applying<'a>(
         .collect()
 }
 
-/// The types of mana a tap of the permanent `id` for `types` could add once the replacements in force have changed
-/// them, in any order its controller could choose (CR 106.7). How much one ability adds is not known here, so a
-/// replacement of several mana alone changes nothing.
-pub(crate) fn types_after(state: &GameState, id: ObjectId, types: Vec<ManaType>) -> Vec<ManaType> {
+/// The types of mana a tap of the permanent `id` by `player` for one mana of each of `types` (several mana of it where
+/// `several` says so) could add once the replacements in force have changed them, in any order the player could choose
+/// (CR 106.7).
+pub(crate) fn types_after(
+    state: &GameState,
+    (player, id): (PlayerId, ObjectId),
+    types: Vec<ManaType>,
+    several: bool,
+) -> Vec<ManaType> {
     let rules = &state.rules().mana;
     if rules.is_empty() || types.is_empty() {
         return types;
@@ -97,7 +101,6 @@ pub(crate) fn types_after(state: &GameState, id: ObjectId, types: Vec<ManaType>)
     let Some(tapped) = state.object(id) else {
         return types;
     };
-    let player = controller_of_object(state, tapped);
     let changes: Vec<ManaChange> = applying(state, player, rules, tapped)
         .iter()
         .map(|rule| rule.change)
@@ -107,13 +110,18 @@ pub(crate) fn types_after(state: &GameState, id: ObjectId, types: Vec<ManaType>)
     for changes in r5511_chosen(&changes) {
         for order in permutations(ordered) {
             for kind in &types {
-                let made = order
-                    .iter()
-                    .copied()
-                    .chain(ordered..changes.len())
-                    .fold(*kind, |kind, at| type_after(kind, changes[at]));
-                if !found.contains(&made) {
-                    found.push(made);
+                let mut made = (*kind, several);
+                in_turn(
+                    &changes,
+                    order.iter().copied().chain(ordered..changes.len()),
+                    |at| {
+                        let waits = waits(changes[at], made.1);
+                        made = type_after(made, changes[at]);
+                        !waits
+                    },
+                );
+                if !found.contains(&made.0) {
+                    found.push(made.0);
                 }
             }
         }
@@ -121,16 +129,38 @@ pub(crate) fn types_after(state: &GameState, id: ObjectId, types: Vec<ManaType>)
     found
 }
 
-/// The type mana of `kind` has after one replacement.
-fn type_after(kind: ManaType, how: ManaChange) -> ManaType {
+/// Whether the replacement `how` has nothing to replace yet: one of several mana where there is `several` of none.
+fn waits(how: ManaChange, several: bool) -> bool {
+    matches!(how, ManaChange::SeveralToOne(_)) && !several
+}
+
+/// Applies `changes` in `order`, each once: `apply` says whether the one at a place had something to replace, and one that
+/// had nothing is tried again after the others, since they may have made what it replaces (CR 616.1f).
+fn in_turn(
+    changes: &[ManaChange],
+    order: impl Iterator<Item = usize>,
+    mut apply: impl FnMut(usize) -> bool,
+) {
+    let late: Vec<usize> = order
+        .filter(|at| *at < changes.len() && !apply(*at))
+        .collect();
+    for at in late {
+        apply(at);
+    }
+}
+
+/// The type one or several mana of `kind` have after one replacement, and whether they are several still.
+fn type_after((kind, several): (ManaType, bool), how: ManaChange) -> (ManaType, bool) {
     match how {
-        ManaChange::OnlyType(to) | ManaChange::One(to) => to,
-        ManaChange::Convert { from, to } if from == kind => to,
+        ManaChange::OnlyType(to) => (to, several),
+        ManaChange::One(to) => (to, false),
+        ManaChange::SeveralToOne(to) if several => (to, false),
+        ManaChange::Convert { from, to } if from == kind => (to, several),
+        ManaChange::Times(times) => (kind, several || times > 1),
         ManaChange::Convert { .. }
         | ManaChange::SeveralToOne(_)
-        | ManaChange::Times(_)
         | ManaChange::OnlyChosenColor
-        | ManaChange::OneChosenColor => kind,
+        | ManaChange::OneChosenColor => (kind, several),
     }
 }
 
@@ -150,11 +180,14 @@ fn orders(state: &GameState, player: PlayerId, rules: &[ManaRule], traced: Trace
         for order in permutations(ordered) {
             let mut next = traced.clone();
             // Replacements past the limit apply last, in the order of the rules.
-            for at in order.into_iter().chain(ordered..changes.len()) {
+            let order = order.into_iter().chain(ordered..changes.len());
+            in_turn(&changes, order, |at| {
+                let waits = waits(changes[at], made(&next.option) > 1);
                 let before = next.option.amount();
                 change(&mut next.option, changes[at]);
                 next.changed(applying[at].source.id, before);
-            }
+                !waits
+            });
             let same = |kept: &Traced| {
                 let (kept, next) = (&kept.option, &next.option);
                 (kept.produces, kept.count, &kept.also) == (next.produces, next.count, &next.also)
@@ -219,6 +252,11 @@ fn permutations(n: usize) -> Vec<Vec<usize>> {
     all
 }
 
+/// How many mana an option adds.
+fn made(option: &ManaOption) -> usize {
+    usize::try_from(option.count).unwrap_or(MOST) + option.also.len()
+}
+
 /// The option after one replacement.
 fn change(option: &mut ManaOption, how: ManaChange) {
     match how {
@@ -227,8 +265,7 @@ fn change(option: &mut ManaOption, how: ManaChange) {
             option.also.iter_mut().for_each(|mana| *mana = kind);
         }
         ManaChange::SeveralToOne(kind) => {
-            let made = usize::try_from(option.count).unwrap_or(MOST) + option.also.len();
-            if made > 1 {
+            if made(option) > 1 {
                 change(option, ManaChange::One(kind));
             }
         }
