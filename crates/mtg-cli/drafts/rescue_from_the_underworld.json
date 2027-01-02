@@ -39,12 +39,7 @@
                         "effects": [
                           {
                             "Move": {
-                              "what": {
-                                "Union": [
-                                  { "Bound": "card" },
-                                  { "Bound": "sacrificed" }
-                                ]
-                              },
+                              "what": { "Union": [{ "Bound": "card" }, { "Bound": "sacrificed" }] },
                               "to": { "Battlefield": { "under": "You" } }
                             }
                           }

@@ -67,11 +67,7 @@
                     {
                       "Move": {
                         "what": {
-                          "Union": [
-                            { "Bound": "one" },
-                            { "Bound": "two" },
-                            { "Bound": "three" }
-                          ]
+                          "Union": [{ "Bound": "one" }, { "Bound": "two" }, { "Bound": "three" }]
                         },
                         "to": { "Battlefield": {} }
                       }

@@ -32,11 +32,7 @@
               {
                 "Move": {
                   "what": {
-                    "Union": [
-                      { "Bound": "found" },
-                      { "Bound": "found2" },
-                      { "Bound": "found3" }
-                    ]
+                    "Union": [{ "Bound": "found" }, { "Bound": "found2" }, { "Bound": "found3" }]
                   },
                   "to": "Graveyard"
                 }

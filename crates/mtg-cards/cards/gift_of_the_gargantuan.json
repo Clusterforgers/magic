@@ -42,12 +42,7 @@
               { "Reveal": { "what": { "Bound": "kept3" } } },
               {
                 "Move": {
-                  "what": {
-                    "Union": [
-                      { "Bound": "kept2" },
-                      { "Bound": "kept3" }
-                    ]
-                  },
+                  "what": { "Union": [{ "Bound": "kept2" }, { "Bound": "kept3" }] },
                   "to": "Hand"
                 }
               },

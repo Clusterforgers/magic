@@ -86,12 +86,7 @@
                     { "Reveal": { "what": { "Bound": "spell" } } },
                     {
                       "Move": {
-                        "what": {
-                          "Union": [
-                            { "Bound": "land" },
-                            { "Bound": "spell" }
-                          ]
-                        },
+                        "what": { "Union": [{ "Bound": "land" }, { "Bound": "spell" }] },
                         "to": "Hand"
                       }
                     },

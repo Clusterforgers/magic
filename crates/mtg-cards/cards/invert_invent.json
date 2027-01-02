@@ -50,12 +50,7 @@
               },
               {
                 "Move": {
-                  "what": {
-                    "Union": [
-                      { "Bound": "instant" },
-                      { "Bound": "sorcery" }
-                    ]
-                  },
+                  "what": { "Union": [{ "Bound": "instant" }, { "Bound": "sorcery" }] },
                   "to": "Hand"
                 }
               },

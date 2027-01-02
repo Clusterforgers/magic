@@ -41,12 +41,7 @@
               },
               {
                 "Move": {
-                  "what": {
-                    "Union": [
-                      { "Bound": "mine" },
-                      { "Bound": "theirs" }
-                    ]
-                  },
+                  "what": { "Union": [{ "Bound": "mine" }, { "Bound": "theirs" }] },
                   "to": "Hand"
                 }
               }

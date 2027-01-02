@@ -36,10 +36,7 @@
                     {
                       "Move": {
                         "what": {
-                          "Union": [
-                            { "Bound": "exiled_artifact" },
-                            { "Bound": "exiled_creature" }
-                          ]
+                          "Union": [{ "Bound": "exiled_artifact" }, { "Bound": "exiled_creature" }]
                         },
                         "to": { "Battlefield": {} }
                       }

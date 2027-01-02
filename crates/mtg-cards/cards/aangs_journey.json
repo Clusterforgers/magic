@@ -34,12 +34,7 @@
                     },
                     {
                       "Move": {
-                        "what": {
-                          "Union": [
-                            { "Bound": "found2" },
-                            { "Bound": "found3" }
-                          ]
-                        },
+                        "what": { "Union": [{ "Bound": "found2" }, { "Bound": "found3" }] },
                         "to": "Hand"
                       }
                     },

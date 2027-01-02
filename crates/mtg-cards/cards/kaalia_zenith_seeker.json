@@ -62,11 +62,7 @@
               {
                 "Move": {
                   "what": {
-                    "Union": [
-                      { "Bound": "kept2" },
-                      { "Bound": "kept3" },
-                      { "Bound": "kept4" }
-                    ]
+                    "Union": [{ "Bound": "kept2" }, { "Bound": "kept3" }, { "Bound": "kept4" }]
                   },
                   "to": "Hand"
                 }

@@ -20,7 +20,17 @@
             "effects": [
               {
                 "Destroy": {
-                  "what": { "Union": [{ "Target": 0 }, { "Target": 1 }, { "Target": 2 }] },
+                  "what": {
+                    "Each": [
+                      {
+                        "AnyOf": [
+                          { "Is": { "Target": 0 } },
+                          { "Is": { "Target": 1 } },
+                          { "Is": { "Target": 2 } }
+                        ]
+                      }
+                    ]
+                  },
                   "as": "destroyed"
                 }
               },

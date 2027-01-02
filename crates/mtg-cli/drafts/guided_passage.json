@@ -47,11 +47,7 @@
               {
                 "Move": {
                   "what": {
-                    "Union": [
-                      { "Bound": "creature" },
-                      { "Bound": "land" },
-                      { "Bound": "other" }
-                    ]
+                    "Union": [{ "Bound": "creature" }, { "Bound": "land" }, { "Bound": "other" }]
                   },
                   "to": "Hand"
                 }
