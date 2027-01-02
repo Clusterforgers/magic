@@ -82,3 +82,4 @@ The walk leaves those texts out by their words now ("before attackers are declar
 ## What is left
 - `clbesd` (`docs/cards-backlog.md`): most parts of the walk `beside` are unplayed.
 - `clunsp`, `clagen`, `clgrell` and `clcells` (`docs/cards-backlog.md`): 137 pairs of mechanisms have no play. Most are pairs that seldom meet (an attack tax beside a changed land type).
+- Unsure: the time of an ability Mirage Mirror copies (CR 613.7a) and when Volatile Stormdrake's hexproof from activated and triggered abilities ends.
