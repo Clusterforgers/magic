@@ -58,13 +58,13 @@ Flows of `web/bench/flows/once.mjs` at 1400x900, 390x844 and 844x390, one questi
 
 | Play (`once.mjs`)                             | Questions in a row | Presses | Seconds, mean of three sizes | New words |
 | --------------------------------------------- | ------------------ | ------- | ---------------------------- | --------- |
-| Two kinds of target, Plague Spores            | 3 → 2              | 3 → 3   | 5.9 → 4.6                    | 62 → 65   |
+| Two kinds of target, Plague Spores            | 3 → 2              | 3 → 3   | 5.9 → 4.6                    | 69 → 73   |
 | A target and another, Consume Strength        | 4 → 3              | 4 → 4   | 8.2 → 6.8                    | 96 → 111  |
-| Four kinds of target, Decimate                | 5 → 2              | 5 → 5   | 10.2 → 6.1                   | 65 → 83   |
-| Three cards for a cost, Explosive Singularity | 6 → 3              | 6 → 6   | 11.9 → 7.9                   | 102 → 139 |
+| Four kinds of target, Decimate                | 5 → 2              | 5 → 5   | 10.2 → 6.1                   | 79 → 91   |
+| Three cards for a cost, Explosive Singularity | 6 → 3              | 6 → 6   | 11.9 → 7.9                   | 99 → 130  |
 | A may with its card, Faerie Impostor          | 3 → 2              | 3 → 2   | 6.2 → 3.9                    | 96 → 93   |
 
-- **Judged by the rule** of [ui-measure.md](../docs/ui-measure.md): questions and time are better, presses and windows no worse, no fault more. The words are the price: 11 more a play on the mean, most on the wide screen. Seconds are the modelled time of an expert, who does not read them.
+- **Judged by the rule** of [ui-measure.md](../docs/ui-measure.md): questions and time are better, presses and windows no worse, no fault more. The words are the price: 12 more a play on the mean, most on the wide screen. Seconds are the modelled time of an expert, who does not read them.
 
-- **Readers**: with one question after another all three took Plague Spores for a spell that cannot destroy the land, since the question named the creature alone; asked as one, all three named both targets. For Faerie Impostor the single question needed two presses and was answered with a certainty of 2 to 3 of 5; the joint one was answered with the press on the card at once. Nobody misread a joint question. Three readers a form show what a screen says, not a share.
+- **Readers**: with one question after another all three took Plague Spores for a spell that cannot destroy the land, since the question named the creature alone; asked as one, all three named both targets, each kind then in a sentence of its own. For Faerie Impostor the single question needed two presses and was answered with a certainty of 2 to 3 of 5; the joint one was answered with the press on the card at once. Nobody misread a joint question. Three readers a form show what a screen says, not a share.
 - **Words**: a joint question says more at its first look, since it names all it asks for. Where one target fits several kinds the sentence says which comes first: "First: target creature gets +2/+2. Then: another target creature gets -2/-2."
