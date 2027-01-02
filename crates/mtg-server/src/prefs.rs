@@ -186,7 +186,10 @@ mod tests {
         UserPrefs {
             default_stops: stops,
             end_turn_by_hand: false,
-            auto_choices: AutoChoices::default(),
+            auto_choices: AutoChoices {
+                pay_settled: true,
+                ..AutoChoices::default()
+            },
             auto_yields: Vec::new(),
             hand_sort: HandSort::default(),
             full_control_held: false,
