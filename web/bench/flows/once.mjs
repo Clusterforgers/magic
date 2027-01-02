@@ -14,7 +14,7 @@ export const WITH_TARGETS = 'de3dde726'
 export const PAID_AND_AIMED = 'de3dde726'
 
 /** The commit from which that holds where a card on the table can be either. */
-export const EITHER = 'e7cb46201'
+export const EITHER = '6c8a31a5e'
 
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
