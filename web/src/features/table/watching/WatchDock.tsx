@@ -49,7 +49,7 @@ function SideButton({ label, words, chosen, onPick, hint, seat, hidden = false }
       {...(hint === undefined ? {} : { 'aria-keyshortcuts': `${hint}` })}
       title={hint === undefined ? words : `${words} (${hint})`}
       onClick={onPick}
-      className="min-w-0 justify-start gap-1.5 px-2 pointer-fine:h-7 [@media(max-height:30rem)]:max-w-40 [@media(max-height:30rem)]:shrink-0"
+      className="min-w-0 justify-start gap-1.5 px-2 pointer-fine:h-7 pointer-fine:gap-1 pointer-fine:px-1.5 [@media(max-height:30rem)]:max-w-40 [@media(max-height:30rem)]:shrink-0"
     >
       {seat === undefined ? null : <SeatDot seat={seat} className={cn(chosen && 'ring-1 ring-current')} />}
       <span className="min-w-0 truncate">{label}</span>

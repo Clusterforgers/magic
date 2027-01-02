@@ -92,6 +92,18 @@ test('a stranger watches a running game to its end, and the finished game replay
     const cut = (names: Element[]): (string | null)[] =>
       names.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent)
     expect(await sides.locator('button .truncate').evaluateAll(cut)).toEqual([])
+    // The account's own name is drawn by chance; one with wide letters has to fit at every run.
+    const wide = await sides
+      .locator('button .truncate')
+      .nth(1)
+      .evaluate((name) => {
+        const own = name.textContent
+        name.textContent = 'ada_gmcu4u'
+        const fits = name.scrollWidth <= name.clientWidth
+        name.textContent = own
+        return fits
+      })
+    expect(wide, 'a name of ten letters, some wide, is read whole').toBe(true)
     // "Table" stands first, then the seats.
     await sides.getByRole('button').nth(2).click()
     await expect(sides.getByRole('button').nth(2)).toHaveAttribute('aria-pressed', 'true')
