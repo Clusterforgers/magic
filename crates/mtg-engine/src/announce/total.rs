@@ -118,15 +118,7 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         let mana = r301_offering_reduce(ctx, choices, mana);
         modifiers::raised_to_least(ctx, choices, mana)
     };
-    let more = match (ctx.what, &mana) {
-        (What::Spell(spell), Some(cost)) if ctx.state.possible.costs => {
-            let own = clphyr_life::own(ctx.state, ctx.player, *spell, cost);
-            clphyr_life::more(cost, own, |cost| {
-                changed(Some(cost)).unwrap_or(ManaCost::ZERO)
-            })
-        }
-        _ => printed.more,
-    };
+    let more = clphyr_of_a_spell(ctx, mana.as_ref(), changed).unwrap_or(printed.more);
     let mana = changed(mana);
     // "Spend only mana of the chosen color to activate this ability" colors the total.
     let mana = match (ctx.what, ctx.ability, mana) {
@@ -216,6 +208,25 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
             )
         },
     })
+}
+
+/// What the cost of a spell, which `changed` makes the total of, takes more where life pays a symbol; `None` for an
+/// ability, and where nothing changes a cost.
+fn clphyr_of_a_spell(
+    ctx: &Ctx<'_>,
+    before: Option<&ManaCost>,
+    changed: impl Fn(Option<ManaCost>) -> Option<ManaCost>,
+) -> Option<Vec<u32>> {
+    let (What::Spell(spell), Some(cost)) = (ctx.what, before) else {
+        return None;
+    };
+    if !ctx.state.possible.costs {
+        return None;
+    }
+    let own = clphyr_life::own(ctx.state, ctx.player, *spell, cost);
+    Some(clphyr_life::more(cost, own, |cost| {
+        changed(Some(cost)).unwrap_or(ManaCost::ZERO)
+    }))
 }
 
 /// Whether the card `spell` pays its X one mana of each of that many colors (`CostItem::R112XOneEachColor`).

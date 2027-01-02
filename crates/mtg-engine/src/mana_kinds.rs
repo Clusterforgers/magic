@@ -357,6 +357,14 @@ fn known(scope: &Scope<'_>, amount: &Amount) -> Option<u64> {
     Some(u64::try_from(amount).unwrap_or(0))
 }
 
+/// The mana of the color chosen as the permanent entered.
+fn chosen_color(object: &crate::object::GameObject) -> Option<ManaType> {
+    match object.permanent().and_then(PermanentState::chosen) {
+        Some(Chosen::Color(color)) => Some(mana_of(*color)),
+        _ => None,
+    }
+}
+
 /// Adds to `found` the types the mana abilities of `id` that add `made` mana add before any replacement changes them.
 fn unreplaced_types_of(
     state: &GameState,
@@ -437,20 +445,10 @@ fn unreplaced_types_of(
                 }
             }
             ManaProduced::AnyCombination { among, .. } => found.extend_from_slice(among),
-            ManaProduced::ChosenColor(_) => {
-                if let Some(Chosen::Color(color)) =
-                    object.permanent().and_then(PermanentState::chosen)
-                {
-                    found.push(mana_of(*color));
-                }
-            }
+            ManaProduced::ChosenColor(_) => found.extend(chosen_color(object)),
             ManaProduced::OrChosenColor(printed) => {
                 found.push(printed);
-                if let Some(Chosen::Color(color)) =
-                    object.permanent().and_then(PermanentState::chosen)
-                {
-                    found.push(mana_of(*color));
-                }
+                found.extend(chosen_color(object));
             }
             ManaProduced::CommanderIdentity(_) => found.extend(identity_types(state, controller)),
             ManaProduced::ProducedBy {

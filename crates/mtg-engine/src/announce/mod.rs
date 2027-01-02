@@ -1166,31 +1166,27 @@ pub(crate) fn announce(state: &GameState, pending: &mut Pending) -> Next {
                 return ctx.rewind();
             }
             Some(Next::Ask(decision)) => {
-                // Entwine is paid before the modes are chosen: the costs it asks are answered as the optional costs.
-                let asks_costs = matches!(
-                    decision.kind,
-                    DecisionKind::ChooseCosts(_) | DecisionKind::ChooseNumber(_)
-                );
-                // Cards for the cost are answered as the parts step, also when the step after the targets asks them.
-                // "Choose X" asks X before the modes.
-                let asks_x = phase == Phase::Modes
-                    && matches!(decision.kind, DecisionKind::ChooseNumber(_))
-                    && modes::asks_x_first(&ctx, work.done.x);
-                work.done.asked = Some(if asks_x {
-                    Phase::X
-                } else if phase == Phase::Modes && asks_costs {
-                    Phase::Optional
-                } else if matches!(decision.kind, DecisionKind::ChooseCards(_)) {
-                    Phase::Parts
-                } else {
-                    phase
-                });
+                work.done.asked = Some(answered_as(&ctx, phase, &decision.kind, work.done.x));
                 return Next::Ask(decision);
             }
             Some(commit) => return commit,
         }
     }
     ctx.rewind()
+}
+
+/// The step that takes the answer to what `phase` asks; `x_settled` says whether X is announced.
+fn answered_as(ctx: &Ctx<'_>, phase: Phase, kind: &DecisionKind, x_settled: bool) -> Phase {
+    let number = matches!(kind, DecisionKind::ChooseNumber(_));
+    match phase {
+        // "Choose X" asks X before the modes.
+        Phase::Modes if number && modes::asks_x_first(ctx, x_settled) => Phase::X,
+        // Entwine is paid before the modes are chosen: the costs it asks are answered as the optional costs.
+        Phase::Modes if number || matches!(kind, DecisionKind::ChooseCosts(_)) => Phase::Optional,
+        // Cards for the cost are answered as the parts step, also when the step after the targets asks them.
+        _ if matches!(kind, DecisionKind::ChooseCards(_)) => Phase::Parts,
+        _ => phase,
+    }
 }
 
 #[cfg(test)]

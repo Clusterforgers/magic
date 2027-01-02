@@ -2,48 +2,48 @@ mechanism	beside	most played cards	beside	rule	plays that hold both	pairs judged
 ability given	ability given	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	613.7	4	0	Enduring Vitality + Ygra, Eater of All
 ability given	ability lost	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	613.7, 613.8	10	4	Insidious Roots + Dress Down
 ability given	attack tax	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Propaganda; Archangel of Tithes; Collective Restraint	613.1f, 508.1d	0	0	
-ability given	colour	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	613.1, 613.6, 613.8	2	0	Kenrith's Transformation + Rishkar, Peema Renegade
-ability given	control	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Corrupted Conscience; Steal Enchantment; Treachery	613.1, 613.6, 613.8	22	1	Steal Enchantment + Enduring Vitality
+ability given	colour	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	613.1, 613.6, 613.8	2	0	Rishkar, Peema Renegade + Kenrith's Transformation
+ability given	control	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Corrupted Conscience; Steal Enchantment; Treachery	613.1, 613.6, 613.8	23	1	Steal Enchantment + Enduring Vitality
 ability given	copy	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Phyrexian Metamorph; Shifting Woodland; Spark Double	613.1, 613.6, 613.8	7	1	Agatha's Soul Cauldron + Spark Double
 ability given	cost down	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Herald's Horn; The Great Henge; Ruby Medallion	613.1f, 601.2f	2	0	Strong Back + Bear Umbra
-ability given	cost up	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Terror of the Peaks; Call the Coppercoats; Defense Grid	613.1f, 601.2f	1	0	Thalia, Guardian of Thraben + Imprisoned in the Moon
+ability given	cost up	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Terror of the Peaks; Call the Coppercoats; Defense Grid	613.1f, 601.2f	1	0	Imprisoned in the Moon + Thalia, Guardian of Thraben
 ability given	could produce	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Exotic Orchard; Fellwar Stone; Incubation Druid	613.1f, 106.7	3	1	Imprisoned in the Moon + Reflecting Pool
 ability given	counters replaced	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	614.16, 613.1	13	1	Doubling Season + Mairsil, the Pretender
-ability given	damage changed	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1, 613.1	1	0	Noble Heritage + Curse of Bloodletting
+ability given	damage changed	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1, 613.1	1	0	Curse of Bloodletting + Noble Heritage
 ability given	damage prevented	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	615.1, 613.1	0	0	
-ability given	draw replaced	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	614.11, 613.1	0	0	
+ability given	draw replaced	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	614.11, 613.1	1	0	Uba Mask + Scion of Halaster
 ability given	enters changed	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	614.12, 616.1	0	0	
 ability given	flash given	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	613.1f, 702.8a, 601.3b	0	0	
-ability given	free or other cost	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	613.1f, 118.9	1	0	Rune of Sustenance + Runeforge Champion
-ability given	keyword given	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	613.7, 613.8	2	0	Kaldra Compleat + Bello, Bard of the Brambles
+ability given	free or other cost	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	613.1f, 118.9	1	0	Runeforge Champion + Rune of Sustenance
+ability given	keyword given	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	613.7, 613.8	2	0	Bello, Bard of the Brambles + Kaldra Compleat
 ability given	land plays	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	613.1f, 305.2	1	0	Dryad of the Ilysian Grove + Imprisoned in the Moon
-ability given	life replaced	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	119.10, 613.1	1	0	Imprisoned in the Moon + Bloodletter of Aclazotz
+ability given	life replaced	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	119.10, 613.1	1	0	Bloodletter of Aclazotz + Imprisoned in the Moon
 ability given	mana replaced	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	106.12b, 613.1	2	1	Imprisoned in the Moon + Contamination
 ability given	mana spent as	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	613.1f, 609.4b	1	0	Mycosynth Lattice + Gourmand's Talent
 ability given	mana trigger	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Forsaken Monument; Caged Sun; Badgermole Cub	613.1f, 605.1b	1	0	Lithoform Blight + Wild Growth
-ability given	play from elsewhere	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Bolas's Citadel; Mystic Forge; Ramunap Excavator	613.1f, 601.3	2	0	Summoner's Grimoire + Courser of Kruphix
-ability given	prohibition	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 613.1f	5	0	Collector Ouphe + Black Mage's Rod
+ability given	play from elsewhere	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Bolas's Citadel; Mystic Forge; Ramunap Excavator	613.1f, 601.3	3	0	Uba Mask + Scion of Halaster
+ability given	prohibition	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 613.1f	5	0	Black Mage's Rod + Collector Ouphe
 ability given	size added	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.1, 613.6, 613.8	4	0	Enduring Vitality + Mirror Box
-ability given	size set	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.1, 613.6, 613.8	10	0	Kenrith's Transformation + Rishkar, Peema Renegade
-ability given	spell copy	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.1f, 707.10	2	0	Twincast + Sorcerer Class
-ability given	tokens replaced	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	14	0	Adrix and Nev, Twincasters + Imprisoned in the Moon
+ability given	size set	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.1, 613.6, 613.8	10	0	Rishkar, Peema Renegade + Kenrith's Transformation
+ability given	spell copy	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.1f, 707.10	2	0	Sorcerer Class + Twincast
+ability given	tokens replaced	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	14	0	Imprisoned in the Moon + Adrix and Nev, Twincasters
 ability given	trigger again	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	613.1f, 603.2d	2	0	Annie Joins Up + Rishkar, Peema Renegade
 ability given	type	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	613.1, 613.6, 613.8	14	2	Imprisoned in the Moon + Blood Moon
 ability given	zone replaced	Enduring Vitality; The Reaver Cleaver; Imprisoned in the Moon	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	2	0	Agent of the Iron Throne + Rest in Peace
 ability lost	ability lost	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	613.7	2	0	Lignify + Witness Protection
 ability lost	attack tax	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Propaganda; Archangel of Tithes; Collective Restraint	613.1f, 508.1d	3	2	Darksteel Mutation + Archangel of Tithes
 ability lost	colour	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	613.1, 613.6, 613.8	5	0	Lignify + Witness Protection
-ability lost	control	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Corrupted Conscience; Steal Enchantment; Treachery	613.1, 613.6, 613.8	4	0	Control Magic + Observed Stasis
+ability lost	control	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Corrupted Conscience; Steal Enchantment; Treachery	613.1, 613.6, 613.8	4	0	Observed Stasis + Control Magic
 ability lost	copy	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Phyrexian Metamorph; Shifting Woodland; Spark Double	613.1, 613.6, 613.8	13	4	Dress Down + Phyrexian Metamorph
 ability lost	cost down	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Herald's Horn; The Great Henge; Ruby Medallion	613.1f, 601.2f	4	1	Goreclaw, Terror of Qal Sisma + Kenrith's Transformation
-ability lost	cost up	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Terror of the Peaks; Call the Coppercoats; Defense Grid	613.1f, 601.2f	1	0	Thalia, Guardian of Thraben + Imprisoned in the Moon
+ability lost	cost up	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Terror of the Peaks; Call the Coppercoats; Defense Grid	613.1f, 601.2f	1	0	Imprisoned in the Moon + Thalia, Guardian of Thraben
 ability lost	could produce	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Exotic Orchard; Fellwar Stone; Incubation Druid	613.1f, 106.7	2	1	Exotic Orchard + Imprisoned in the Moon
 ability lost	counters replaced	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	614.16, 613.1	1	0	Humility + Hardened Scales
 ability lost	damage changed	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1, 613.1	1	1	Darksteel Mutation + Twinflame Tyrant
 ability lost	damage prevented	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	615.1, 613.1	5	0	Vigor + Lignify
 ability lost	draw replaced	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	614.11, 613.1	1	1	Darksteel Mutation + Notion Thief
 ability lost	enters changed	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	614.12, 616.1	1	1	Dress Down + Thalia, Heretic Cathar
-ability lost	flash given	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	613.1f, 702.8a, 601.3b	3	0	Leyline of Anticipation + Yixlid Jailer
+ability lost	flash given	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	613.1f, 702.8a, 601.3b	3	0	Yixlid Jailer + Leyline of Anticipation
 ability lost	free or other cost	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	613.1f, 118.9	0	0	
 ability lost	keyword given	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	613.7, 613.8	13	3	Archetype of Imagination + Wonder
 ability lost	land plays	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	613.1f, 305.2	4	0	Dryad of the Ilysian Grove + Imprisoned in the Moon
@@ -51,12 +51,12 @@ ability lost	life replaced	Darksteel Mutation; Kenrith's Transformation; Impriso
 ability lost	mana replaced	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	106.12b, 613.1	3	2	Nyxbloom Ancient + Darksteel Mutation
 ability lost	mana spent as	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	613.1f, 609.4b	2	0	Agatha's Soul Cauldron + Dress Down
 ability lost	mana trigger	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Forsaken Monument; Caged Sun; Badgermole Cub	613.1f, 605.1b	1	0	Lithoform Blight + Wild Growth
-ability lost	play from elsewhere	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Bolas's Citadel; Mystic Forge; Ramunap Excavator	613.1f, 601.3	3	0	Darksteel Mutation + Courser of Kruphix
+ability lost	play from elsewhere	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Bolas's Citadel; Mystic Forge; Ramunap Excavator	613.1f, 601.3	3	0	Courser of Kruphix + Darksteel Mutation
 ability lost	prohibition	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 613.1f	4	1	Abyssal Persecutor + Darksteel Mutation
-ability lost	size added	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.1, 613.6, 613.8	14	0	Kenrith's Transformation + Coat of Arms
+ability lost	size added	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.1, 613.6, 613.8	14	0	Coat of Arms + Kenrith's Transformation
 ability lost	size set	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.1, 613.6, 613.8	18	0	Lignify + Witness Protection
-ability lost	spell copy	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.1f, 707.10	2	0	Humility + Mirari
-ability lost	tokens replaced	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	1	0	Adrix and Nev, Twincasters + Imprisoned in the Moon
+ability lost	spell copy	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.1f, 707.10	2	0	Mirari + Humility
+ability lost	tokens replaced	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	1	0	Imprisoned in the Moon + Adrix and Nev, Twincasters
 ability lost	trigger again	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	613.1f, 603.2d	2	2	Darksteel Mutation + Roaming Throne
 ability lost	type	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	613.1, 613.6, 613.8	40	7	Imprisoned in the Moon + Dryad of the Ilysian Grove
 ability lost	zone replaced	Darksteel Mutation; Kenrith's Transformation; Imprisoned in the Moon	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	1	1	Darksteel Mutation + Dauthi Voidwalker
@@ -75,58 +75,58 @@ attack tax	enters changed	Propaganda; Archangel of Tithes; Collective Restraint	
 attack tax	flash given	Propaganda; Archangel of Tithes; Collective Restraint	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	508.1d, 702.8a, 601.3b	0	0	
 attack tax	free or other cost	Propaganda; Archangel of Tithes; Collective Restraint	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	508.1d, 118.9	0	0	
 attack tax	keyword given	Propaganda; Archangel of Tithes; Collective Restraint	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	508.1d, 613.1f	0	0	
-attack tax	land plays	Propaganda; Archangel of Tithes; Collective Restraint	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	508.1d, 305.2	3	0	Propaganda + Exploration
+attack tax	land plays	Propaganda; Archangel of Tithes; Collective Restraint	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	508.1d, 305.2	3	0	Exploration + Propaganda
 attack tax	life replaced	Propaganda; Archangel of Tithes; Collective Restraint	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	508.1d, 119.10	0	0	
 attack tax	mana replaced	Propaganda; Archangel of Tithes; Collective Restraint	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	508.1d, 106.12b	1	1	Propaganda + Nyxbloom Ancient
 attack tax	mana spent as	Propaganda; Archangel of Tithes; Collective Restraint	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	508.1d, 609.4b	0	0	
 attack tax	mana trigger	Propaganda; Archangel of Tithes; Collective Restraint	Forsaken Monument; Caged Sun; Badgermole Cub	508.1d, 605.1b	1	0	Ghostly Prison + War's Toll
 attack tax	play from elsewhere	Propaganda; Archangel of Tithes; Collective Restraint	Bolas's Citadel; Mystic Forge; Ramunap Excavator	508.1d, 601.3	1	0	Courser of Kruphix + Ghostly Prison
-attack tax	prohibition	Propaganda; Archangel of Tithes; Collective Restraint	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 508.1d	3	0	Propaganda + Alexios, Deimos of Kosmos
+attack tax	prohibition	Propaganda; Archangel of Tithes; Collective Restraint	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 508.1d	3	0	Alexios, Deimos of Kosmos + Propaganda
 attack tax	size added	Propaganda; Archangel of Tithes; Collective Restraint	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	508.1d, 613.4c	2	0	Archangel of Tithes + Watchdog
-attack tax	size set	Propaganda; Archangel of Tithes; Collective Restraint	Darksteel Mutation; Kenrith's Transformation; Witness Protection	508.1d, 613.4b	4	0	Starfield of Nyx + Propaganda
+attack tax	size set	Propaganda; Archangel of Tithes; Collective Restraint	Darksteel Mutation; Kenrith's Transformation; Witness Protection	508.1d, 613.4b	4	0	Propaganda + Starfield of Nyx
 attack tax	spell copy	Propaganda; Archangel of Tithes; Collective Restraint	Sevinne's Reclamation; Return the Favor; Narset's Reversal	508.1d, 707.10	0	0	
 attack tax	tokens replaced	Propaganda; Archangel of Tithes; Collective Restraint	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	508.1d, 614.16	0	0	
 attack tax	trigger again	Propaganda; Archangel of Tithes; Collective Restraint	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	508.1d, 603.2d	0	0	
 attack tax	type	Propaganda; Archangel of Tithes; Collective Restraint	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	508.1d, 613.1d	8	2	Collective Restraint + Dryad of the Ilysian Grove
 attack tax	zone replaced	Propaganda; Archangel of Tithes; Collective Restraint	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	508.1d, 614.6	0	0	
 colour	colour	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	613.7	1	1	Leyline of the Guildpact + Mycosynth Lattice
-colour	control	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Corrupted Conscience; Steal Enchantment; Treachery	613.1, 613.6, 613.8	1	0	Nim Deathmantle + Mind Control
-colour	copy	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Phyrexian Metamorph; Shifting Woodland; Spark Double	613.1, 613.6, 613.8	7	0	Kenrith's Transformation + Mirage Mirror
+colour	control	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Corrupted Conscience; Steal Enchantment; Treachery	613.1, 613.6, 613.8	1	0	Mind Control + Nim Deathmantle
+colour	copy	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Phyrexian Metamorph; Shifting Woodland; Spark Double	613.1, 613.6, 613.8	7	0	Mirage Mirror + Kenrith's Transformation
 colour	cost down	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Herald's Horn; The Great Henge; Ruby Medallion	613.1e, 601.2f	6	4	Celestial Dawn + Pearl Medallion
-colour	cost up	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Terror of the Peaks; Call the Coppercoats; Defense Grid	613.1e, 601.2f	1	0	Thalia, Guardian of Thraben + Imprisoned in the Moon
-colour	could produce	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Exotic Orchard; Fellwar Stone; Incubation Druid	613.1e, 106.7	3	0	Exotic Orchard + Imprisoned in the Moon
+colour	cost up	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Terror of the Peaks; Call the Coppercoats; Defense Grid	613.1e, 601.2f	1	0	Imprisoned in the Moon + Thalia, Guardian of Thraben
+colour	could produce	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Exotic Orchard; Fellwar Stone; Incubation Druid	613.1e, 106.7	3	0	Imprisoned in the Moon + Exotic Orchard
 colour	counters replaced	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	614.16, 613.1	1	0	Mycosynth Lattice + Winding Constrictor
 colour	damage changed	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1, 613.1	2	2	Leyline of the Guildpact + Torbran, Thane of Red Fell
 colour	damage prevented	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	615.1, 613.1	0	0	
 colour	draw replaced	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	614.11, 613.1	0	0	
 colour	enters changed	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	614.12, 616.1	0	0	
-colour	flash given	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	613.1e, 702.8a, 601.3b	2	0	Gandalf the White + Mycosynth Lattice
+colour	flash given	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	613.1e, 702.8a, 601.3b	2	0	Mycosynth Lattice + Gandalf the White
 colour	free or other cost	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	613.1e, 118.9	0	0	
 colour	keyword given	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	613.1, 613.6, 613.8	2	0	Mycosynth Lattice + Padeem, Consul of Innovation
 colour	land plays	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	613.1e, 305.2	2	0	Dryad of the Ilysian Grove + Imprisoned in the Moon
-colour	life replaced	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	119.10, 613.1	1	0	Imprisoned in the Moon + Bloodletter of Aclazotz
-colour	mana replaced	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	106.12b, 613.1	3	0	Nyxbloom Ancient + Imprisoned in the Moon
-colour	mana spent as	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	613.1e, 609.4b	2	0	Leyline of the Guildpact + Mycosynth Lattice
+colour	life replaced	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	119.10, 613.1	1	0	Bloodletter of Aclazotz + Imprisoned in the Moon
+colour	mana replaced	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	106.12b, 613.1	3	0	Imprisoned in the Moon + Nyxbloom Ancient
+colour	mana spent as	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	613.1e, 609.4b	2	0	Mycosynth Lattice + Leyline of the Guildpact
 colour	mana trigger	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Forsaken Monument; Caged Sun; Badgermole Cub	613.1e, 605.1b	1	1	Leyline of the Guildpact + Caged Sun
 colour	play from elsewhere	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Bolas's Citadel; Mystic Forge; Ramunap Excavator	613.1e, 601.3	2	1	Mystic Forge + Mycosynth Lattice
 colour	prohibition	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 613.1e	2	0	Kenrith's Transformation + Nowhere to Run
-colour	size added	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.1, 613.6, 613.8	6	0	Kenrith's Transformation + Coat of Arms
+colour	size added	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.1, 613.6, 613.8	6	0	Coat of Arms + Kenrith's Transformation
 colour	size set	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.1, 613.6, 613.8	10	0	Lignify + Witness Protection
 colour	spell copy	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.1e, 707.10	1	0	Mycosynth Lattice + Echoes of Eternity
-colour	tokens replaced	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	1	0	Adrix and Nev, Twincasters + Imprisoned in the Moon
+colour	tokens replaced	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	1	0	Imprisoned in the Moon + Adrix and Nev, Twincasters
 colour	trigger again	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	613.1e, 603.2d	2	1	Echoes of Eternity + Mycosynth Lattice
 colour	type	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	613.1, 613.6, 613.8	27	0	Urborg, Tomb of Yawgmoth + Imprisoned in the Moon
-colour	zone replaced	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	1	0	Eye of Nidhogg + Rest in Peace
+colour	zone replaced	Kenrith's Transformation; Imprisoned in the Moon; Leyline of the Guildpact	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	1	0	Rest in Peace + Eye of Nidhogg
 control	control	Corrupted Conscience; Steal Enchantment; Treachery	Corrupted Conscience; Steal Enchantment; Treachery	613.7	6	1	Confiscate + Mind Control
 control	copy	Corrupted Conscience; Steal Enchantment; Treachery	Phyrexian Metamorph; Shifting Woodland; Spark Double	613.1, 613.6, 613.8	14	0	Saw in Half + Mind Control
-control	cost down	Corrupted Conscience; Steal Enchantment; Treachery	Herald's Horn; The Great Henge; Ruby Medallion	613.1b, 601.2f	19	0	Corrupted Conscience + Morophon, the Boundless
+control	cost down	Corrupted Conscience; Steal Enchantment; Treachery	Herald's Horn; The Great Henge; Ruby Medallion	613.1b, 601.2f	19	0	Morophon, the Boundless + Corrupted Conscience
 control	cost up	Corrupted Conscience; Steal Enchantment; Treachery	Terror of the Peaks; Call the Coppercoats; Defense Grid	613.1b, 601.2f	1	0	Icefall Regent + Control Magic
 control	could produce	Corrupted Conscience; Steal Enchantment; Treachery	Exotic Orchard; Fellwar Stone; Incubation Druid	613.1b, 106.7	1	1	Confiscate + Fellwar Stone
-control	counters replaced	Corrupted Conscience; Steal Enchantment; Treachery	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	614.16, 613.1	11	0	Lae'zel, Vlaakith's Champion + Mind Control
-control	damage changed	Corrupted Conscience; Steal Enchantment; Treachery	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1, 613.1	6	0	Control Magic + Twinflame Tyrant
+control	counters replaced	Corrupted Conscience; Steal Enchantment; Treachery	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	614.16, 613.1	12	0	Lae'zel, Vlaakith's Champion + Mind Control
+control	damage changed	Corrupted Conscience; Steal Enchantment; Treachery	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1, 613.1	6	0	Twinflame Tyrant + Control Magic
 control	damage prevented	Corrupted Conscience; Steal Enchantment; Treachery	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	615.1, 613.1	0	0	
-control	draw replaced	Corrupted Conscience; Steal Enchantment; Treachery	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	614.11, 613.1	1	0	Notion Thief + Steal Enchantment
-control	enters changed	Corrupted Conscience; Steal Enchantment; Treachery	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	614.12, 616.1	1	0	Gorma, the Gullet + Mind Control
+control	draw replaced	Corrupted Conscience; Steal Enchantment; Treachery	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	614.11, 613.1	2	0	Notion Thief + Steal Enchantment
+control	enters changed	Corrupted Conscience; Steal Enchantment; Treachery	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	614.12, 616.1	1	0	Mind Control + Gorma, the Gullet
 control	flash given	Corrupted Conscience; Steal Enchantment; Treachery	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	613.1b, 702.8a, 601.3b	22	0	Leyline of Anticipation + Confiscate
 control	free or other cost	Corrupted Conscience; Steal Enchantment; Treachery	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	613.1b, 118.9	0	0	
 control	keyword given	Corrupted Conscience; Steal Enchantment; Treachery	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	613.1, 613.6, 613.8	20	0	Mikaeus, the Unhallowed + Mind Control
@@ -137,24 +137,24 @@ control	mana spent as	Corrupted Conscience; Steal Enchantment; Treachery	Chromat
 control	mana trigger	Corrupted Conscience; Steal Enchantment; Treachery	Forsaken Monument; Caged Sun; Badgermole Cub	613.1b, 605.1b	4	0	Vorinclex, Voice of Hunger + Annex
 control	play from elsewhere	Corrupted Conscience; Steal Enchantment; Treachery	Bolas's Citadel; Mystic Forge; Ramunap Excavator	613.1b, 601.3	7	0	Mind Control + Conspicuous Snoop
 control	prohibition	Corrupted Conscience; Steal Enchantment; Treachery	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 613.1b	9	2	Aven Mindcensor + Bribery
-control	size added	Corrupted Conscience; Steal Enchantment; Treachery	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.1, 613.6, 613.8	21	0	Corrupted Conscience + Morophon, the Boundless
-control	size set	Corrupted Conscience; Steal Enchantment; Treachery	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.1, 613.6, 613.8	4	0	Starfield of Nyx + Mind Control
-control	spell copy	Corrupted Conscience; Steal Enchantment; Treachery	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.1b, 707.10	3	0	Mind Control + Chain of Vapor
-control	tokens replaced	Corrupted Conscience; Steal Enchantment; Treachery	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	9	0	Anointed Procession + Mind Control
+control	size added	Corrupted Conscience; Steal Enchantment; Treachery	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.1, 613.6, 613.8	22	0	Morophon, the Boundless + Corrupted Conscience
+control	size set	Corrupted Conscience; Steal Enchantment; Treachery	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.1, 613.6, 613.8	4	0	Mind Control + Starfield of Nyx
+control	spell copy	Corrupted Conscience; Steal Enchantment; Treachery	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.1b, 707.10	3	0	Chain of Vapor + Mind Control
+control	tokens replaced	Corrupted Conscience; Steal Enchantment; Treachery	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	10	0	Anointed Procession + Mind Control
 control	trigger again	Corrupted Conscience; Steal Enchantment; Treachery	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	613.1b, 603.2d	1	0	Panharmonicon + Control Magic
 control	type	Corrupted Conscience; Steal Enchantment; Treachery	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	613.1, 613.6, 613.8	11	0	Angelic Destiny + Confiscate
 control	zone replaced	Corrupted Conscience; Steal Enchantment; Treachery	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	12	0	Mind Control + Liesa, Forgotten Archangel
-copy	copy	Phyrexian Metamorph; Shifting Woodland; Spark Double	Phyrexian Metamorph; Shifting Woodland; Spark Double	613.7	97	1	Sakashima of a Thousand Faces + Phyrexian Metamorph
+copy	copy	Phyrexian Metamorph; Shifting Woodland; Spark Double	Phyrexian Metamorph; Shifting Woodland; Spark Double	613.7	98	1	Sakashima of a Thousand Faces + Phyrexian Metamorph
 copy	cost down	Phyrexian Metamorph; Shifting Woodland; Spark Double	Herald's Horn; The Great Henge; Ruby Medallion	613.2a, 601.2f	9	0	Spark Double + Morophon, the Boundless
-copy	cost up	Phyrexian Metamorph; Shifting Woodland; Spark Double	Terror of the Peaks; Call the Coppercoats; Defense Grid	613.2a, 601.2f	6	0	Thalia, Guardian of Thraben + Spark Double
+copy	cost up	Phyrexian Metamorph; Shifting Woodland; Spark Double	Terror of the Peaks; Call the Coppercoats; Defense Grid	613.2a, 601.2f	6	0	Spark Double + Thalia, Guardian of Thraben
 copy	could produce	Phyrexian Metamorph; Shifting Woodland; Spark Double	Exotic Orchard; Fellwar Stone; Incubation Druid	613.2a, 106.7	1	1	Mirage Mirror + Fellwar Stone
-copy	counters replaced	Phyrexian Metamorph; Shifting Woodland; Spark Double	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	614.16, 613.1	51	1	Spark Double + Kami of Whispered Hopes
-copy	damage changed	Phyrexian Metamorph; Shifting Woodland; Spark Double	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1, 613.1	2	0	Ojer Axonil, Deepest Might // Temple of Power + Clone
+copy	counters replaced	Phyrexian Metamorph; Shifting Woodland; Spark Double	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	614.16, 613.1	53	1	Spark Double + Kami of Whispered Hopes
+copy	damage changed	Phyrexian Metamorph; Shifting Woodland; Spark Double	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1, 613.1	2	0	Clone + Ojer Axonil, Deepest Might // Temple of Power
 copy	damage prevented	Phyrexian Metamorph; Shifting Woodland; Spark Double	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	615.1, 613.1	5	0	Spark Double + Gideon Blackblade
 copy	draw replaced	Phyrexian Metamorph; Shifting Woodland; Spark Double	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	614.11, 613.1	3	0	Abundance + Wedding Ring
-copy	enters changed	Phyrexian Metamorph; Shifting Woodland; Spark Double	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	614.12, 616.1	17	0	Thalia, Heretic Cathar + Chameleon, Master of Disguise
+copy	enters changed	Phyrexian Metamorph; Shifting Woodland; Spark Double	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	614.12, 616.1	17	0	Chameleon, Master of Disguise + Thalia, Heretic Cathar
 copy	flash given	Phyrexian Metamorph; Shifting Woodland; Spark Double	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	613.2a, 702.8a, 601.3b	13	0	Springheart Nantuko + Leyline of Anticipation
-copy	free or other cost	Phyrexian Metamorph; Shifting Woodland; Spark Double	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	613.2a, 118.9	3	0	Valgavoth, Terror Eater + Valki, God of Lies // Tibalt, Cosmic Impostor
+copy	free or other cost	Phyrexian Metamorph; Shifting Woodland; Spark Double	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	613.2a, 118.9	3	0	Valki, God of Lies // Tibalt, Cosmic Impostor + Valgavoth, Terror Eater
 copy	keyword given	Phyrexian Metamorph; Shifting Woodland; Spark Double	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	613.1, 613.6, 613.8	33	0	Karumonix, the Rat King + Spark Double
 copy	land plays	Phyrexian Metamorph; Shifting Woodland; Spark Double	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	613.2a, 305.2	6	1	Azusa, Lost but Seeking + Spark Double
 copy	life replaced	Phyrexian Metamorph; Shifting Woodland; Spark Double	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	119.10, 613.1	1	0	Rhox Faithmender + Wedding Ring
@@ -163,62 +163,62 @@ copy	mana spent as	Phyrexian Metamorph; Shifting Woodland; Spark Double	Chromati
 copy	mana trigger	Phyrexian Metamorph; Shifting Woodland; Spark Double	Forsaken Monument; Caged Sun; Badgermole Cub	613.2a, 605.1b	2	1	Extraplanar Lens + Vesuva
 copy	play from elsewhere	Phyrexian Metamorph; Shifting Woodland; Spark Double	Bolas's Citadel; Mystic Forge; Ramunap Excavator	613.2a, 601.3	11	1	Muldrotha, the Gravetide + Spark Double
 copy	prohibition	Phyrexian Metamorph; Shifting Woodland; Spark Double	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 613.2a	22	1	Mirror Gallery + Spark Double
-copy	size added	Phyrexian Metamorph; Shifting Woodland; Spark Double	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.1, 613.6, 613.8	90	2	Mirror Box + Sakashima of a Thousand Faces
+copy	size added	Phyrexian Metamorph; Shifting Woodland; Spark Double	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.1, 613.6, 613.8	91	2	Mirror Box + Sakashima of a Thousand Faces
 copy	size set	Phyrexian Metamorph; Shifting Woodland; Spark Double	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.1, 613.6, 613.8	18	0	Darksteel Mutation + Phyrexian Metamorph
 copy	spell copy	Phyrexian Metamorph; Shifting Woodland; Spark Double	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.2a, 707.10	23	0	Caretaker's Talent + Double Major
-copy	tokens replaced	Phyrexian Metamorph; Shifting Woodland; Spark Double	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	58	0	Deepfathom Echo + Adrix and Nev, Twincasters
-copy	trigger again	Phyrexian Metamorph; Shifting Woodland; Spark Double	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	613.2a, 603.2d	12	2	Yarok, the Desecrated + Spark Double
+copy	tokens replaced	Phyrexian Metamorph; Shifting Woodland; Spark Double	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	59	0	Adrix and Nev, Twincasters + Deepfathom Echo
+copy	trigger again	Phyrexian Metamorph; Shifting Woodland; Spark Double	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	613.2a, 603.2d	13	2	Yarok, the Desecrated + Spark Double
 copy	type	Phyrexian Metamorph; Shifting Woodland; Spark Double	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	613.1, 613.6, 613.8	32	3	Mirage Mirror + Blood Moon
-copy	zone replaced	Phyrexian Metamorph; Shifting Woodland; Spark Double	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	24	0	Valgavoth, Terror Eater + Valki, God of Lies // Tibalt, Cosmic Impostor
+copy	zone replaced	Phyrexian Metamorph; Shifting Woodland; Spark Double	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	25	0	Valki, God of Lies // Tibalt, Cosmic Impostor + Valgavoth, Terror Eater
 cost down	cost down	Herald's Horn; The Great Henge; Ruby Medallion	Herald's Horn; The Great Henge; Ruby Medallion	601.2f	2	2	Training Grounds + Zirda, the Dawnwaker
 cost down	cost up	Herald's Horn; The Great Henge; Ruby Medallion	Terror of the Peaks; Call the Coppercoats; Defense Grid	601.2f	23	3	Defense Grid + Goblin Electromancer
 cost down	could produce	Herald's Horn; The Great Henge; Ruby Medallion	Exotic Orchard; Fellwar Stone; Incubation Druid	601.2f, 106.7	0	0	
-cost down	counters replaced	Herald's Horn; The Great Henge; Ruby Medallion	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	601.2f, 614.16	8	0	The Earth Crystal + Kami of Whispered Hopes
+cost down	counters replaced	Herald's Horn; The Great Henge; Ruby Medallion	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	601.2f, 614.16	8	0	Kami of Whispered Hopes + The Earth Crystal
 cost down	damage changed	Herald's Horn; The Great Henge; Ruby Medallion	Twinflame Tyrant; Fiery Emancipation; City on Fire	601.2f, 616.1	10	0	Mjölnir, Hammer of Thor + Goblin Electromancer
-cost down	damage prevented	Herald's Horn; The Great Henge; Ruby Medallion	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	601.2f, 615.1	2	0	Marauding Raptor + Vigor
-cost down	draw replaced	Herald's Horn; The Great Henge; Ruby Medallion	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	601.2f, 614.11	3	0	Jace, Wielder of Mysteries + The Water Crystal
+cost down	damage prevented	Herald's Horn; The Great Henge; Ruby Medallion	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	601.2f, 615.1	2	0	Vigor + Marauding Raptor
+cost down	draw replaced	Herald's Horn; The Great Henge; Ruby Medallion	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	601.2f, 614.11	3	0	The Water Crystal + Jace, Wielder of Mysteries
 cost down	enters changed	Herald's Horn; The Great Henge; Ruby Medallion	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	601.2f, 614.12	0	0	
-cost down	flash given	Herald's Horn; The Great Henge; Ruby Medallion	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	601.2f, 702.8a, 601.3b	4	0	Momo, Friendly Flier + Leyline of Anticipation
+cost down	flash given	Herald's Horn; The Great Henge; Ruby Medallion	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	601.2f, 702.8a, 601.3b	4	0	Leyline of Anticipation + Momo, Friendly Flier
 cost down	free or other cost	Herald's Horn; The Great Henge; Ruby Medallion	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	118.9d, 601.2f	2	2	Ruby Medallion + Vandalblast
 cost down	keyword given	Herald's Horn; The Great Henge; Ruby Medallion	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	601.2f, 613.1f	2	0	March of Swirling Mist + Archetype of Imagination
 cost down	land plays	Herald's Horn; The Great Henge; Ruby Medallion	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	601.2f, 305.2	0	0	
 cost down	life replaced	Herald's Horn; The Great Henge; Ruby Medallion	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	601.2f, 119.10	0	0	
-cost down	mana replaced	Herald's Horn; The Great Henge; Ruby Medallion	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	601.2f, 106.12b	2	0	Morophon, the Boundless + Damping Sphere
+cost down	mana replaced	Herald's Horn; The Great Henge; Ruby Medallion	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	601.2f, 106.12b	2	0	Damping Sphere + Morophon, the Boundless
 cost down	mana spent as	Herald's Horn; The Great Henge; Ruby Medallion	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	601.2f, 609.4b	5	0	Mycosynth Lattice + Ruby Medallion
 cost down	mana trigger	Herald's Horn; The Great Henge; Ruby Medallion	Forsaken Monument; Caged Sun; Badgermole Cub	601.2f, 605.1b	0	0	
 cost down	play from elsewhere	Herald's Horn; The Great Henge; Ruby Medallion	Bolas's Citadel; Mystic Forge; Ramunap Excavator	601.2f, 601.3	0	0	
 cost down	prohibition	Herald's Horn; The Great Henge; Ruby Medallion	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 601.2f	7	2	Goblin Electromancer + Void Winnower
-cost down	size added	Herald's Horn; The Great Henge; Ruby Medallion	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	601.2f, 613.4c	11	0	Adaptive Automaton + Training Grounds
+cost down	size added	Herald's Horn; The Great Henge; Ruby Medallion	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	601.2f, 613.4c	11	0	Training Grounds + Adaptive Automaton
 cost down	size set	Herald's Horn; The Great Henge; Ruby Medallion	Darksteel Mutation; Kenrith's Transformation; Witness Protection	601.2f, 613.4b	4	0	Goreclaw, Terror of Qal Sisma + Kenrith's Transformation
-cost down	spell copy	Herald's Horn; The Great Henge; Ruby Medallion	Sevinne's Reclamation; Return the Favor; Narset's Reversal	601.2f, 707.10	1	0	Lyse Hext + Twincast
+cost down	spell copy	Herald's Horn; The Great Henge; Ruby Medallion	Sevinne's Reclamation; Return the Favor; Narset's Reversal	601.2f, 707.10	1	0	Twincast + Lyse Hext
 cost down	tokens replaced	Herald's Horn; The Great Henge; Ruby Medallion	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	601.2f, 614.16	7	0	Ugin, the Ineffable + Doubling Season
-cost down	trigger again	Herald's Horn; The Great Henge; Ruby Medallion	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	601.2f, 603.2d	4	0	Goreclaw, Terror of Qal Sisma + Isshin, Two Heavens as One
+cost down	trigger again	Herald's Horn; The Great Henge; Ruby Medallion	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	601.2f, 603.2d	4	0	Isshin, Two Heavens as One + Goreclaw, Terror of Qal Sisma
 cost down	type	Herald's Horn; The Great Henge; Ruby Medallion	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	601.2f, 613.1d	20	5	Mycosynth Lattice + Foundry Inspector
-cost down	zone replaced	Herald's Horn; The Great Henge; Ruby Medallion	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	601.2f, 614.6	5	0	The Darkness Crystal + Liesa, Forgotten Archangel
+cost down	zone replaced	Herald's Horn; The Great Henge; Ruby Medallion	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	601.2f, 614.6	5	0	Liesa, Forgotten Archangel + The Darkness Crystal
 cost up	cost up	Terror of the Peaks; Call the Coppercoats; Defense Grid	Terror of the Peaks; Call the Coppercoats; Defense Grid	601.2f	8	2	Kopala, Warden of Waves + Charix, the Raging Isle
 cost up	could produce	Terror of the Peaks; Call the Coppercoats; Defense Grid	Exotic Orchard; Fellwar Stone; Incubation Druid	601.2f, 106.7	6	0	Exotic Orchard + Damping Sphere
-cost up	counters replaced	Terror of the Peaks; Call the Coppercoats; Defense Grid	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	601.2f, 614.16	1	0	Doubling Season + Twinflame
+cost up	counters replaced	Terror of the Peaks; Call the Coppercoats; Defense Grid	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	601.2f, 614.16	1	0	Twinflame + Doubling Season
 cost up	damage changed	Terror of the Peaks; Call the Coppercoats; Defense Grid	Twinflame Tyrant; Fiery Emancipation; City on Fire	601.2f, 616.1	3	0	Trinisphere + Mjölnir, Hammer of Thor
-cost up	damage prevented	Terror of the Peaks; Call the Coppercoats; Defense Grid	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	601.2f, 615.1	1	0	Fireball + Reidane, God of the Worthy // Valkmira, Protector's Shield
+cost up	damage prevented	Terror of the Peaks; Call the Coppercoats; Defense Grid	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	601.2f, 615.1	1	0	Reidane, God of the Worthy // Valkmira, Protector's Shield + Fireball
 cost up	draw replaced	Terror of the Peaks; Call the Coppercoats; Defense Grid	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	601.2f, 614.11	0	0	
-cost up	enters changed	Terror of the Peaks; Call the Coppercoats; Defense Grid	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	601.2f, 614.12	1	0	Fireball + Reidane, God of the Worthy // Valkmira, Protector's Shield
-cost up	flash given	Terror of the Peaks; Call the Coppercoats; Defense Grid	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	601.2f, 702.8a, 601.3b	1	0	Wizards of Thay + Thalia, Guardian of Thraben
-cost up	free or other cost	Terror of the Peaks; Call the Coppercoats; Defense Grid	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	118.9d, 601.2f	17	4	Defense Grid + Fierce Guardianship
+cost up	enters changed	Terror of the Peaks; Call the Coppercoats; Defense Grid	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	601.2f, 614.12	1	0	Reidane, God of the Worthy // Valkmira, Protector's Shield + Fireball
+cost up	flash given	Terror of the Peaks; Call the Coppercoats; Defense Grid	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	601.2f, 702.8a, 601.3b	3	0	Aluren + Trinisphere
+cost up	free or other cost	Terror of the Peaks; Call the Coppercoats; Defense Grid	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	118.9d, 601.2f	19	4	Defense Grid + Fierce Guardianship
 cost up	keyword given	Terror of the Peaks; Call the Coppercoats; Defense Grid	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	601.2f, 613.1f	4	1	Underworld Breach + Trinisphere
 cost up	land plays	Terror of the Peaks; Call the Coppercoats; Defense Grid	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	601.2f, 305.2	0	0	
 cost up	life replaced	Terror of the Peaks; Call the Coppercoats; Defense Grid	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	601.2f, 119.10	0	0	
 cost up	mana replaced	Terror of the Peaks; Call the Coppercoats; Defense Grid	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	601.2f, 106.12b	3	0	Mana Reflection + Damping Sphere
-cost up	mana spent as	Terror of the Peaks; Call the Coppercoats; Defense Grid	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	601.2f, 609.4b	1	0	Defiler of Vigor + Trinisphere
+cost up	mana spent as	Terror of the Peaks; Call the Coppercoats; Defense Grid	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	601.2f, 609.4b	1	0	Trinisphere + Defiler of Vigor
 cost up	mana trigger	Terror of the Peaks; Call the Coppercoats; Defense Grid	Forsaken Monument; Caged Sun; Badgermole Cub	601.2f, 605.1b	3	0	Forsaken Monument + Damping Sphere
 cost up	play from elsewhere	Terror of the Peaks; Call the Coppercoats; Defense Grid	Bolas's Citadel; Mystic Forge; Ramunap Excavator	601.2f, 601.3	12	3	Thalia, Guardian of Thraben + Bolas's Citadel
-cost up	prohibition	Terror of the Peaks; Call the Coppercoats; Defense Grid	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 601.2f	3	0	Thalia, Guardian of Thraben + Rule of Law
+cost up	prohibition	Terror of the Peaks; Call the Coppercoats; Defense Grid	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 601.2f	4	0	Thalia, Guardian of Thraben + Teferi, Time Raveler
 cost up	size added	Terror of the Peaks; Call the Coppercoats; Defense Grid	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	601.2f, 613.4c	5	0	Forsaken Monument + Damping Sphere
 cost up	size set	Terror of the Peaks; Call the Coppercoats; Defense Grid	Darksteel Mutation; Kenrith's Transformation; Witness Protection	601.2f, 613.4b	0	0	
 cost up	spell copy	Terror of the Peaks; Call the Coppercoats; Defense Grid	Sevinne's Reclamation; Return the Favor; Narset's Reversal	601.2f, 707.10	5	0	Terror of the Peaks + Fork
-cost up	tokens replaced	Terror of the Peaks; Call the Coppercoats; Defense Grid	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	601.2f, 614.16	1	0	Doubling Season + Twinflame
-cost up	trigger again	Terror of the Peaks; Call the Coppercoats; Defense Grid	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	601.2f, 603.2d	0	0	
-cost up	type	Terror of the Peaks; Call the Coppercoats; Defense Grid	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	601.2f, 613.1d	1	0	Thalia, Guardian of Thraben + Imprisoned in the Moon
-cost up	zone replaced	Terror of the Peaks; Call the Coppercoats; Defense Grid	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	601.2f, 614.6	6	0	Fireball + Dauthi Voidwalker
+cost up	tokens replaced	Terror of the Peaks; Call the Coppercoats; Defense Grid	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	601.2f, 614.16	1	0	Twinflame + Doubling Season
+cost up	trigger again	Terror of the Peaks; Call the Coppercoats; Defense Grid	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	601.2f, 603.2d	1	0	Thalia, Guardian of Thraben + Panharmonicon
+cost up	type	Terror of the Peaks; Call the Coppercoats; Defense Grid	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	601.2f, 613.1d	1	0	Imprisoned in the Moon + Thalia, Guardian of Thraben
+cost up	zone replaced	Terror of the Peaks; Call the Coppercoats; Defense Grid	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	601.2f, 614.6	6	0	Dauthi Voidwalker + Fireball
 could produce	could produce	Exotic Orchard; Fellwar Stone; Incubation Druid	Exotic Orchard; Fellwar Stone; Incubation Druid	106.7	5	0	Exotic Orchard + Fellwar Stone
 could produce	counters replaced	Exotic Orchard; Fellwar Stone; Incubation Druid	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	106.7, 614.16	0	0	
 could produce	damage changed	Exotic Orchard; Fellwar Stone; Incubation Druid	Twinflame Tyrant; Fiery Emancipation; City on Fire	106.7, 616.1	0	0	
@@ -243,7 +243,7 @@ could produce	trigger again	Exotic Orchard; Fellwar Stone; Incubation Druid	Roam
 could produce	type	Exotic Orchard; Fellwar Stone; Incubation Druid	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	106.7, 613.1d	11	3	Exotic Orchard + Urborg, Tomb of Yawgmoth
 could produce	zone replaced	Exotic Orchard; Fellwar Stone; Incubation Druid	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	106.7, 614.6	0	0	
 counters replaced	counters replaced	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	616.1	28	5	Branching Evolution + Branching Evolution
-counters replaced	damage changed	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1	1	0	Uncivil Unrest + Hardened Scales
+counters replaced	damage changed	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1	1	0	Hardened Scales + Uncivil Unrest
 counters replaced	damage prevented	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	616.1	5	4	Vigor + Branching Evolution
 counters replaced	draw replaced	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	616.1	6	0	Innkeeper's Talent + Jace, Wielder of Mysteries
 counters replaced	enters changed	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	616.1	6	4	Metallic Mimic + Branching Evolution
@@ -256,12 +256,12 @@ counters replaced	mana replaced	Branching Evolution; Kami of Whispered Hopes; Oz
 counters replaced	mana spent as	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	614.16, 609.4b	1	0	Mycosynth Lattice + Winding Constrictor
 counters replaced	mana trigger	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Forsaken Monument; Caged Sun; Badgermole Cub	614.16, 605.1b	1	0	Primal Vigor + Nissa, Who Shakes the World
 counters replaced	play from elsewhere	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Bolas's Citadel; Mystic Forge; Ramunap Excavator	614.16, 601.3	1	2	Vorinclex, Monstrous Raider + Jhoira of the Ghitu
-counters replaced	prohibition	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 614.16	8	0	Vorinclex, Monstrous Raider + Narset, Parter of Veils
+counters replaced	prohibition	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 614.16	9	0	Vorinclex, Monstrous Raider + Narset, Parter of Veils
 counters replaced	size added	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	614.16, 613.1	6	0	Banner of Kinship + Doubling Season
-counters replaced	size set	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Darksteel Mutation; Kenrith's Transformation; Witness Protection	614.16, 613.1	3	0	Doubling Season + Bello, Bard of the Brambles
-counters replaced	spell copy	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Sevinne's Reclamation; Return the Favor; Narset's Reversal	614.16, 707.10	10	0	Rings of Brighthearth + Innkeeper's Talent
-counters replaced	tokens replaced	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	616.1	16	0	Doubling Season + Academy Manufactor
-counters replaced	trigger again	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	614.16, 603.2d	1	0	Doubling Season + Panharmonicon
+counters replaced	size set	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Darksteel Mutation; Kenrith's Transformation; Witness Protection	614.16, 613.1	3	0	Bello, Bard of the Brambles + Doubling Season
+counters replaced	spell copy	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Sevinne's Reclamation; Return the Favor; Narset's Reversal	614.16, 707.10	11	0	Rings of Brighthearth + Innkeeper's Talent
+counters replaced	tokens replaced	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	616.1	18	0	Academy Manufactor + Doubling Season
+counters replaced	trigger again	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	614.16, 603.2d	1	0	Panharmonicon + Doubling Season
 counters replaced	type	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	614.16, 613.1	5	0	Mycosynth Lattice + Winding Constrictor
 counters replaced	zone replaced	Branching Evolution; Kami of Whispered Hopes; Ozolith, the Shattered Spire	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	8	6	Solemnity + Dauthi Voidwalker
 damage changed	damage changed	Twinflame Tyrant; Fiery Emancipation; City on Fire	Twinflame Tyrant; Fiery Emancipation; City on Fire	616.1	20	5	Twinflame Tyrant + Torbran, Thane of Red Fell
@@ -270,11 +270,11 @@ damage changed	draw replaced	Twinflame Tyrant; Fiery Emancipation; City on Fire	
 damage changed	enters changed	Twinflame Tyrant; Fiery Emancipation; City on Fire	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	616.1	0	0	
 damage changed	flash given	Twinflame Tyrant; Fiery Emancipation; City on Fire	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	616.1, 702.8a, 601.3b	2	0	Collective Inferno + Leyline of Anticipation
 damage changed	free or other cost	Twinflame Tyrant; Fiery Emancipation; City on Fire	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	616.1, 118.9	0	0	
-damage changed	keyword given	Twinflame Tyrant; Fiery Emancipation; City on Fire	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	616.1, 613.1	3	0	Iroas, God of Victory + Torbran, Thane of Red Fell
+damage changed	keyword given	Twinflame Tyrant; Fiery Emancipation; City on Fire	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	616.1, 613.1	3	0	Torbran, Thane of Red Fell + Iroas, God of Victory
 damage changed	land plays	Twinflame Tyrant; Fiery Emancipation; City on Fire	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	616.1, 305.2	0	0	
-damage changed	life replaced	Twinflame Tyrant; Fiery Emancipation; City on Fire	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	616.1	3	2	Bloodletter of Aclazotz + Twinflame Tyrant
+damage changed	life replaced	Twinflame Tyrant; Fiery Emancipation; City on Fire	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	616.1	4	2	Bloodletter of Aclazotz + Twinflame Tyrant
 damage changed	mana replaced	Twinflame Tyrant; Fiery Emancipation; City on Fire	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	616.1	0	0	
-damage changed	mana spent as	Twinflame Tyrant; Fiery Emancipation; City on Fire	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	616.1, 609.4b	2	0	Twinflame Tyrant + Electro, Assaulting Battery
+damage changed	mana spent as	Twinflame Tyrant; Fiery Emancipation; City on Fire	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	616.1, 609.4b	2	0	Electro, Assaulting Battery + Twinflame Tyrant
 damage changed	mana trigger	Twinflame Tyrant; Fiery Emancipation; City on Fire	Forsaken Monument; Caged Sun; Badgermole Cub	616.1, 605.1b	0	0	
 damage changed	play from elsewhere	Twinflame Tyrant; Fiery Emancipation; City on Fire	Bolas's Citadel; Mystic Forge; Ramunap Excavator	616.1, 601.3	0	0	
 damage changed	prohibition	Twinflame Tyrant; Fiery Emancipation; City on Fire	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 616.1	16	0	Grafdigger's Cage + Fiery Emancipation
@@ -288,16 +288,16 @@ damage changed	zone replaced	Twinflame Tyrant; Fiery Emancipation; City on Fire	
 damage prevented	damage prevented	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	616.1	1	1	Iroas, God of Victory + Vigor
 damage prevented	draw replaced	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	616.1	0	0	
 damage prevented	enters changed	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	616.1	0	0	
-damage prevented	flash given	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	615.1, 702.8a, 601.3b	1	0	Gideon Blackblade + Leyline of Anticipation
-damage prevented	free or other cost	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	615.1, 118.9	1	0	Glacial Chasm + Omniscience
+damage prevented	flash given	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	615.1, 702.8a, 601.3b	1	0	Leyline of Anticipation + Gideon Blackblade
+damage prevented	free or other cost	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	615.1, 118.9	1	0	Omniscience + Glacial Chasm
 damage prevented	keyword given	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	615.1, 613.1	3	0	Vigor + Iroas, God of Victory
 damage prevented	land plays	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	615.1, 305.2	0	0	
 damage prevented	life replaced	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	616.1	2	1	Bloodletter of Aclazotz + Gisela, Blade of Goldnight
 damage prevented	mana replaced	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	616.1	0	0	
 damage prevented	mana spent as	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	615.1, 609.4b	0	0	
 damage prevented	mana trigger	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Forsaken Monument; Caged Sun; Badgermole Cub	615.1, 605.1b	0	0	
-damage prevented	play from elsewhere	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Bolas's Citadel; Mystic Forge; Ramunap Excavator	615.1, 601.3	1	0	Glacial Chasm + Omniscience
-damage prevented	prohibition	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 615.1	25	0	Solemnity + Vigor
+damage prevented	play from elsewhere	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Bolas's Citadel; Mystic Forge; Ramunap Excavator	615.1, 601.3	1	0	Omniscience + Glacial Chasm
+damage prevented	prohibition	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 615.1	25	0	Vigor + Solemnity
 damage prevented	size added	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	615.1, 613.1	5	0	Vigor + Glorious Anthem
 damage prevented	size set	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Darksteel Mutation; Kenrith's Transformation; Witness Protection	615.1, 613.1	3	0	Vigor + Lignify
 damage prevented	spell copy	Gisela, Blade of Goldnight; Vigor; Iroas, God of Victory	Sevinne's Reclamation; Return the Favor; Narset's Reversal	615.1, 707.10	0	0	
@@ -318,47 +318,47 @@ draw replaced	mana trigger	Laboratory Maniac; Teferi's Ageless Insight; Alhammar
 draw replaced	play from elsewhere	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Bolas's Citadel; Mystic Forge; Ramunap Excavator	614.11, 601.3	0	0	
 draw replaced	prohibition	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 614.11	24	6	Notion Thief + Narset, Parter of Veils
 draw replaced	size added	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	614.11, 613.1	2	0	The Immortal Sun + Notion Thief
-draw replaced	size set	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Darksteel Mutation; Kenrith's Transformation; Witness Protection	614.11, 613.1	1	0	Darksteel Mutation + Notion Thief
+draw replaced	size set	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Darksteel Mutation; Kenrith's Transformation; Witness Protection	614.11, 613.1	1	0	Notion Thief + Darksteel Mutation
 draw replaced	spell copy	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Sevinne's Reclamation; Return the Favor; Narset's Reversal	614.11, 707.10	3	0	Wandering Archaic // Explore the Vastlands + Notion Thief
 draw replaced	tokens replaced	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	616.1	4	0	Jace, Wielder of Mysteries + Doubling Season
 draw replaced	trigger again	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	614.11, 603.2d	2	0	Notion Thief + Harmonic Prodigy
 draw replaced	type	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	614.11, 613.1	3	0	Urborg, Tomb of Yawgmoth + Teferi's Ageless Insight
-draw replaced	zone replaced	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	2	0	Notion Thief + Rest in Peace
+draw replaced	zone replaced	Laboratory Maniac; Teferi's Ageless Insight; Alhammarret's Archive	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	3	0	Notion Thief + Rest in Peace
 enters changed	enters changed	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	616.1	10	1	Spelunking + Archon of Emeria
 enters changed	flash given	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	614.12, 702.8a, 601.3b	1	0	Vampire Socialite + Leyline of Anticipation
 enters changed	free or other cost	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	614.12, 118.9	0	0	
 enters changed	keyword given	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	614.12, 616.1	2	0	Displaced Dinosaurs + Marchesa, the Black Rose
-enters changed	land plays	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	614.12, 305.2	2	0	Spelunking + Exploration
+enters changed	land plays	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	614.12, 305.2	2	0	Exploration + Spelunking
 enters changed	life replaced	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	616.1	0	0	
 enters changed	mana replaced	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	616.1	0	0	
 enters changed	mana spent as	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	614.12, 609.4b	0	0	
-enters changed	mana trigger	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Forsaken Monument; Caged Sun; Badgermole Cub	614.12, 605.1b	2	0	Gauntlet of Power + Coin of Mastery
+enters changed	mana trigger	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Forsaken Monument; Caged Sun; Badgermole Cub	614.12, 605.1b	2	0	Coin of Mastery + Gauntlet of Power
 enters changed	play from elsewhere	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Bolas's Citadel; Mystic Forge; Ramunap Excavator	614.12, 601.3	0	1	Containment Priest + Dauthi Voidwalker
 enters changed	prohibition	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 614.12	5	1	Archon of Emeria + Spelunking
-enters changed	size added	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	614.12, 616.1	3	0	Gauntlet of Power + Coin of Mastery
+enters changed	size added	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	614.12, 616.1	3	0	Coin of Mastery + Gauntlet of Power
 enters changed	size set	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Darksteel Mutation; Kenrith's Transformation; Witness Protection	614.12, 616.1	3	0	Living Plane + Mysterious Pathlighter
-enters changed	spell copy	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Sevinne's Reclamation; Return the Favor; Narset's Reversal	614.12, 707.10	1	0	Double Major + Coin of Mastery
+enters changed	spell copy	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Sevinne's Reclamation; Return the Favor; Narset's Reversal	614.12, 707.10	1	0	Coin of Mastery + Double Major
 enters changed	tokens replaced	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	616.1	2	1	Doubling Season + Metallic Mimic
 enters changed	trigger again	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	614.12, 603.2d	2	0	Roaming Throne + Giada, Font of Hope
 enters changed	type	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	614.12, 616.1	12	3	Shifting Woodland + Yavimaya, Cradle of Growth
-enters changed	zone replaced	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	1	0	Containment Priest + Essence of the Wild
+enters changed	zone replaced	Spelunking; Metallic Mimic; Thalia, Heretic Cathar	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	1	0	Essence of the Wild + Containment Priest
 flash given	flash given	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	702.8a, 601.3b	0	0	
-flash given	free or other cost	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	702.8a, 601.3b, 118.9	4	0	Bolas's Citadel + Leyline of Anticipation
+flash given	free or other cost	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	702.8a, 601.3b, 118.9	4	0	Leyline of Anticipation + Bolas's Citadel
 flash given	keyword given	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	702.8a, 601.3b, 613.1f	1	0	Vedalken Orrery + Depthshaker Titan
-flash given	land plays	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	702.8a, 601.3b, 305.2	2	0	Gandalf the White + Exploration
+flash given	land plays	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	702.8a, 601.3b, 305.2	2	0	Exploration + Gandalf the White
 flash given	life replaced	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	702.8a, 601.3b, 119.10	0	0	
 flash given	mana replaced	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	702.8a, 601.3b, 106.12b	0	0	
-flash given	mana spent as	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	702.8a, 601.3b, 609.4b	1	0	Gandalf the White + Mycosynth Lattice
+flash given	mana spent as	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	702.8a, 601.3b, 609.4b	1	0	Mycosynth Lattice + Gandalf the White
 flash given	mana trigger	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Forsaken Monument; Caged Sun; Badgermole Cub	702.8a, 601.3b, 605.1b	1	0	Gauntlet of Power + Gandalf the White
-flash given	play from elsewhere	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Bolas's Citadel; Mystic Forge; Ramunap Excavator	702.8a, 601.3b, 601.3	10	0	Bolas's Citadel + Leyline of Anticipation
-flash given	prohibition	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 702.8a, 601.3b	2	0	Teferi, Time Raveler + Leyline of Anticipation
+flash given	play from elsewhere	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Bolas's Citadel; Mystic Forge; Ramunap Excavator	702.8a, 601.3b, 601.3	10	0	Leyline of Anticipation + Bolas's Citadel
+flash given	prohibition	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 702.8a, 601.3b	3	0	Leyline of Anticipation + Teferi, Time Raveler
 flash given	size added	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	702.8a, 601.3b, 613.4c	7	0	Gauntlet of Power + Gandalf the White
-flash given	size set	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Darksteel Mutation; Kenrith's Transformation; Witness Protection	702.8a, 601.3b, 613.4b	3	0	Gideon Blackblade + Leyline of Anticipation
-flash given	spell copy	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Sevinne's Reclamation; Return the Favor; Narset's Reversal	702.8a, 601.3b, 707.10	2	0	Leyline of Anticipation + Radiant Performer
+flash given	size set	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Darksteel Mutation; Kenrith's Transformation; Witness Protection	702.8a, 601.3b, 613.4b	3	0	Leyline of Anticipation + Gideon Blackblade
+flash given	spell copy	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Sevinne's Reclamation; Return the Favor; Narset's Reversal	702.8a, 601.3b, 707.10	2	0	Radiant Performer + Leyline of Anticipation
 flash given	tokens replaced	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	702.8a, 601.3b, 614.16	1	0	Wizards of Thay + Doubling Season
-flash given	trigger again	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	702.8a, 601.3b, 603.2d	1	0	Gandalf the White + Panharmonicon
+flash given	trigger again	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	702.8a, 601.3b, 603.2d	1	0	Panharmonicon + Gandalf the White
 flash given	type	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	702.8a, 601.3b, 613.1d	5	0	Urborg, Tomb of Yawgmoth + Gandalf the White
-flash given	zone replaced	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	702.8a, 601.3b, 614.6	1	0	Gandalf the White + Rest in Peace
+flash given	zone replaced	Leyline of Anticipation; Valley Floodcaller; Sigarda's Aid	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	702.8a, 601.3b, 614.6	1	0	Rest in Peace + Gandalf the White
 free or other cost	free or other cost	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	118.9d, 601.2f	0	0	
 free or other cost	keyword given	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	118.9, 613.1f	2	0	Dream Devourer + Charred Foyer // Warped Space
 free or other cost	land plays	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	118.9, 305.2	0	0	
@@ -367,7 +367,7 @@ free or other cost	mana replaced	Bolas's Citadel; Valgavoth, Terror Eater; As Fo
 free or other cost	mana spent as	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	118.9, 609.4b	0	0	
 free or other cost	mana trigger	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Forsaken Monument; Caged Sun; Badgermole Cub	118.9, 605.1b	0	0	
 free or other cost	play from elsewhere	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Bolas's Citadel; Mystic Forge; Ramunap Excavator	118.9, 601.3	9	0	Bolas's Citadel + Mystic Forge
-free or other cost	prohibition	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 118.9	11	0	Void Winnower + Bolas's Citadel
+free or other cost	prohibition	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 118.9	12	0	Bolas's Citadel + Void Winnower
 free or other cost	size added	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	118.9, 613.4c	9	0	Darksteel Monolith + Coat of Arms
 free or other cost	size set	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Darksteel Mutation; Kenrith's Transformation; Witness Protection	118.9, 613.4b	0	0	
 free or other cost	spell copy	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Sevinne's Reclamation; Return the Favor; Narset's Reversal	118.9, 707.10	3	0	Return the Favor + Omniscience
@@ -377,16 +377,16 @@ free or other cost	type	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Ur
 free or other cost	zone replaced	Bolas's Citadel; Valgavoth, Terror Eater; As Foretold	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	118.9, 614.6	3	0	Valgavoth, Terror Eater + Leyline of the Void
 keyword given	keyword given	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	613.7	6	4	Six + Underworld Breach
 keyword given	land plays	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	613.1f, 305.2	0	0	
-keyword given	life replaced	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	119.10, 613.1	1	0	Sulfuric Vortex + Mikaeus, the Unhallowed
+keyword given	life replaced	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	119.10, 613.1	1	0	Mikaeus, the Unhallowed + Sulfuric Vortex
 keyword given	mana replaced	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	106.12b, 613.1	0	0	
 keyword given	mana spent as	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	613.1f, 609.4b	2	0	Mycosynth Lattice + Padeem, Consul of Innovation
-keyword given	mana trigger	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Forsaken Monument; Caged Sun; Badgermole Cub	613.1f, 605.1b	1	0	Badgermole + Badgermole Cub
+keyword given	mana trigger	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Forsaken Monument; Caged Sun; Badgermole Cub	613.1f, 605.1b	1	0	Badgermole Cub + Badgermole
 keyword given	play from elsewhere	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Bolas's Citadel; Mystic Forge; Ramunap Excavator	613.1f, 601.3	6	1	Muldrotha, the Gravetide + Underworld Breach
 keyword given	prohibition	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 613.1f	12	2	Adrix and Nev, Twincasters + Hexing Squelcher
 keyword given	size added	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.1, 613.6, 613.8	20	0	Whip of Erebos + Mirror Box
 keyword given	size set	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.1, 613.6, 613.8	16	0	Unable to Scream + Master of the Pearl Trident
 keyword given	spell copy	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.1f, 707.10	3	0	Rings of Brighthearth + Innkeeper's Talent
-keyword given	tokens replaced	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	11	0	Adrix and Nev, Twincasters + Hexing Squelcher
+keyword given	tokens replaced	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	11	0	Hexing Squelcher + Adrix and Nev, Twincasters
 keyword given	trigger again	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	613.1f, 603.2d	1	1	Annie Joins Up + Adrix and Nev, Twincasters
 keyword given	type	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	613.1, 613.6, 613.8	12	1	Mycosynth Lattice + Padeem, Consul of Innovation
 keyword given	zone replaced	Garruk's Uprising; Rhythm of the Wild; Underworld Breach	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	3	1	Underworld Breach + Leyline of the Void
@@ -396,12 +396,12 @@ land plays	mana replaced	Exploration; Dryad of the Ilysian Grove; Azusa, Lost bu
 land plays	mana spent as	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	305.2, 609.4b	0	0	
 land plays	mana trigger	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Forsaken Monument; Caged Sun; Badgermole Cub	305.2, 605.1b	0	0	
 land plays	play from elsewhere	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Bolas's Citadel; Mystic Forge; Ramunap Excavator	305.2, 601.3	16	2	Muldrotha, the Gravetide + Azusa, Lost but Seeking
-land plays	prohibition	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 305.2	3	0	Archon of Emeria + Exploration
+land plays	prohibition	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 305.2	3	0	Exploration + Archon of Emeria
 land plays	size added	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	305.2, 613.4c	5	0	Moraug, Fury of Akoum + Exploration
-land plays	size set	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Darksteel Mutation; Kenrith's Transformation; Witness Protection	305.2, 613.4b	6	0	Starfield of Nyx + Exploration
+land plays	size set	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Darksteel Mutation; Kenrith's Transformation; Witness Protection	305.2, 613.4b	6	0	Exploration + Starfield of Nyx
 land plays	spell copy	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Sevinne's Reclamation; Return the Favor; Narset's Reversal	305.2, 707.10	0	0	
 land plays	tokens replaced	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	305.2, 614.16	0	0	
-land plays	trigger again	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	305.2, 603.2d	3	0	Ancient Greenwarden + Exploration
+land plays	trigger again	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	305.2, 603.2d	3	0	Exploration + Ancient Greenwarden
 land plays	type	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	305.2, 613.1d	8	0	Dryad of the Ilysian Grove + Imprisoned in the Moon
 land plays	zone replaced	Exploration; Dryad of the Ilysian Grove; Azusa, Lost but Seeking	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	305.2, 614.6	0	0	
 life replaced	life replaced	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	616.1	12	7	Bloodletter of Aclazotz + Tainted Remedy
@@ -409,40 +409,40 @@ life replaced	mana replaced	Bloodletter of Aclazotz; Alhammarret's Archive; Cler
 life replaced	mana spent as	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	119.10, 609.4b	0	0	
 life replaced	mana trigger	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Forsaken Monument; Caged Sun; Badgermole Cub	119.10, 605.1b	0	0	
 life replaced	play from elsewhere	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Bolas's Citadel; Mystic Forge; Ramunap Excavator	119.10, 601.3	1	0	Courser of Kruphix + Ashiok, Wicked Manipulator
-life replaced	prohibition	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 119.10	11	0	Alhammarret's Archive + Trouble in Pairs
-life replaced	size added	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	119.10, 613.1	5	0	Sulfuric Vortex + Mikaeus, the Unhallowed
+life replaced	prohibition	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 119.10	11	0	Trouble in Pairs + Alhammarret's Archive
+life replaced	size added	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	119.10, 613.1	5	0	Mikaeus, the Unhallowed + Sulfuric Vortex
 life replaced	size set	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Darksteel Mutation; Kenrith's Transformation; Witness Protection	119.10, 613.1	0	0	
 life replaced	spell copy	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Sevinne's Reclamation; Return the Favor; Narset's Reversal	119.10, 707.10	0	0	
 life replaced	tokens replaced	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	616.1	0	0	
 life replaced	trigger again	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	119.10, 603.2d	0	0	
-life replaced	type	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	119.10, 613.1	1	0	Imprisoned in the Moon + Bloodletter of Aclazotz
-life replaced	zone replaced	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	2	0	Forbidden Crypt + Lich
+life replaced	type	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	119.10, 613.1	1	0	Bloodletter of Aclazotz + Imprisoned in the Moon
+life replaced	zone replaced	Bloodletter of Aclazotz; Alhammarret's Archive; Cleric Class	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	2	0	Lich + Forbidden Crypt
 mana replaced	mana replaced	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	616.1	5	1	Nyxbloom Ancient + Virtue of Strength // Garenbrig Growth
 mana replaced	mana spent as	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	106.12b, 609.4b	2	1	Celestial Dawn + Contamination
 mana replaced	mana trigger	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Forsaken Monument; Caged Sun; Badgermole Cub	106.12b, 605.1b	15	9	Caged Sun + Contamination
 mana replaced	play from elsewhere	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Bolas's Citadel; Mystic Forge; Ramunap Excavator	106.12b, 601.3	0	0	
 mana replaced	prohibition	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 106.12b	0	0	
-mana replaced	size added	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	106.12b, 613.1	8	0	Forsaken Monument + Mana Reflection
-mana replaced	size set	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Darksteel Mutation; Kenrith's Transformation; Witness Protection	106.12b, 613.1	1	0	Darksteel Mutation + Nyxbloom Ancient
+mana replaced	size added	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	106.12b, 613.1	8	0	Mana Reflection + Forsaken Monument
+mana replaced	size set	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Darksteel Mutation; Kenrith's Transformation; Witness Protection	106.12b, 613.1	1	0	Nyxbloom Ancient + Darksteel Mutation
 mana replaced	spell copy	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Sevinne's Reclamation; Return the Favor; Narset's Reversal	106.12b, 707.10	0	0	
 mana replaced	tokens replaced	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	616.1	0	0	
 mana replaced	trigger again	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	106.12b, 603.2d	0	0	
 mana replaced	type	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	106.12b, 613.1	7	1	Blood Moon + Virtue of Strength // Garenbrig Growth
 mana replaced	zone replaced	Nyxbloom Ancient; Mana Reflection; Virtue of Strength // Garenbrig Growth	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	0	0	
-mana spent as	mana spent as	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	609.4b	3	0	Leyline Tyrant + Omnath, Locus of Mana
+mana spent as	mana spent as	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	609.4b	3	0	Omnath, Locus of Mana + Leyline Tyrant
 mana spent as	mana trigger	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Forsaken Monument; Caged Sun; Badgermole Cub	609.4b, 605.1b	0	0	
 mana spent as	play from elsewhere	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Bolas's Citadel; Mystic Forge; Ramunap Excavator	609.4b, 601.3	2	0	Mycosynth Lattice + Mystic Forge
 mana spent as	prohibition	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 609.4b	1	1	Grand Abolisher + Birds of Paradise
-mana spent as	size added	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	609.4b, 613.4c	2	0	Cemetery Reaper + Agatha's Soul Cauldron
+mana spent as	size added	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	609.4b, 613.4c	2	0	Agatha's Soul Cauldron + Cemetery Reaper
 mana spent as	size set	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Darksteel Mutation; Kenrith's Transformation; Witness Protection	609.4b, 613.4b	6	0	Mycosynth Lattice + March of the Machines
 mana spent as	spell copy	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Sevinne's Reclamation; Return the Favor; Narset's Reversal	609.4b, 707.10	1	0	Mycosynth Lattice + Echoes of Eternity
 mana spent as	tokens replaced	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	609.4b, 614.16	0	0	
 mana spent as	trigger again	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	609.4b, 603.2d	2	0	Mycosynth Lattice + Echoes of Eternity
-mana spent as	type	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	609.4b, 613.1d	10	0	Leyline of the Guildpact + Mycosynth Lattice
+mana spent as	type	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	609.4b, 613.1d	10	0	Mycosynth Lattice + Leyline of the Guildpact
 mana spent as	zone replaced	Chromatic Orrery; Electro, Assaulting Battery; Agatha's Soul Cauldron	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	609.4b, 614.6	0	0	
 mana trigger	mana trigger	Forsaken Monument; Caged Sun; Badgermole Cub	Forsaken Monument; Caged Sun; Badgermole Cub	605.1b	4	2	Nissa, Who Shakes the World + Badgermole Cub
 mana trigger	play from elsewhere	Forsaken Monument; Caged Sun; Badgermole Cub	Bolas's Citadel; Mystic Forge; Ramunap Excavator	605.1b, 601.3	0	0	
-mana trigger	prohibition	Forsaken Monument; Caged Sun; Badgermole Cub	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 605.1b	1	0	Solemnity + Ultima, Origin of Oblivion
+mana trigger	prohibition	Forsaken Monument; Caged Sun; Badgermole Cub	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 605.1b	1	0	Ultima, Origin of Oblivion + Solemnity
 mana trigger	size added	Forsaken Monument; Caged Sun; Badgermole Cub	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	605.1b, 613.4c	1	0	Mirari's Wake + Utopia Sprawl
 mana trigger	size set	Forsaken Monument; Caged Sun; Badgermole Cub	Darksteel Mutation; Kenrith's Transformation; Witness Protection	605.1b, 613.4b	0	0	
 mana trigger	spell copy	Forsaken Monument; Caged Sun; Badgermole Cub	Sevinne's Reclamation; Return the Favor; Narset's Reversal	605.1b, 707.10	0	0	
@@ -453,9 +453,9 @@ mana trigger	zone replaced	Forsaken Monument; Caged Sun; Badgermole Cub	Dauthi V
 play from elsewhere	play from elsewhere	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Bolas's Citadel; Mystic Forge; Ramunap Excavator	601.3	14	5	Bolas's Citadel + Mystic Forge
 play from elsewhere	prohibition	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	101.2, 601.3	23	12	Bolas's Citadel + Rule of Law
 play from elsewhere	size added	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	601.3, 613.4c	8	0	Ancient Greenwarden + Moraug, Fury of Akoum
-play from elsewhere	size set	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Darksteel Mutation; Kenrith's Transformation; Witness Protection	601.3, 613.4b	7	0	Opalescence + Realmwalker
-play from elsewhere	spell copy	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Sevinne's Reclamation; Return the Favor; Narset's Reversal	601.3, 707.10	9	0	Lurrus of the Dream-Den + Mizzix, Replica Rider
-play from elsewhere	tokens replaced	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	601.3, 614.16	2	0	Doubling Season + Their Number Is Legion
+play from elsewhere	size set	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Darksteel Mutation; Kenrith's Transformation; Witness Protection	601.3, 613.4b	7	0	Realmwalker + Opalescence
+play from elsewhere	spell copy	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Sevinne's Reclamation; Return the Favor; Narset's Reversal	601.3, 707.10	9	0	Mizzix, Replica Rider + Lurrus of the Dream-Den
+play from elsewhere	tokens replaced	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	601.3, 614.16	2	0	Their Number Is Legion + Doubling Season
 play from elsewhere	trigger again	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	601.3, 603.2d	3	1	Delney, Streetwise Lookout + Mulldrifter
 play from elsewhere	type	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	601.3, 613.1d	13	3	Muldrotha, the Gravetide + Grist, the Hunger Tide
 play from elsewhere	zone replaced	Bolas's Citadel; Mystic Forge; Ramunap Excavator	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	601.3, 614.6	9	1	Valgavoth, Terror Eater + Leyline of the Void
@@ -463,35 +463,35 @@ prohibition	prohibition	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pa
 prohibition	size added	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	101.2, 613.4c	10	0	Grafdigger's Cage + Magda, Brazen Outlaw
 prohibition	size set	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	Darksteel Mutation; Kenrith's Transformation; Witness Protection	101.2, 613.4b	8	0	Darksteel Mutation + Elesh Norn, Mother of Machines
 prohibition	spell copy	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	Sevinne's Reclamation; Return the Favor; Narset's Reversal	101.2, 707.10	6	1	Thousand-Year Storm + Choreographed Sparks
-prohibition	tokens replaced	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	101.2, 614.16	11	0	Adrix and Nev, Twincasters + Nowhere to Run
+prohibition	tokens replaced	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	101.2, 614.16	11	0	Nowhere to Run + Adrix and Nev, Twincasters
 prohibition	trigger again	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	101.2, 603.2d	9	8	Isshin, Two Heavens as One + Myrel, Shield of Argive
 prohibition	type	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	101.2, 613.1d	16	2	Ygra, Eater of All + Collector Ouphe
 prohibition	zone replaced	Grand Abolisher; Kutzil, Malamet Exemplar; Trouble in Pairs	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	101.2, 614.6	14	4	Opposition Agent + Aven Mindcensor
-size added	size added	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.7	4	0	Goblin Chieftain + Morophon, the Boundless
-size added	size set	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.1, 613.6, 613.8	17	0	Kenrith's Transformation + Coat of Arms
+size added	size added	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	613.7	4	0	Morophon, the Boundless + Goblin Chieftain
+size added	size set	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.1, 613.6, 613.8	17	0	Coat of Arms + Kenrith's Transformation
 size added	spell copy	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.4c, 707.10	13	0	Caretaker's Talent + Double Major
 size added	tokens replaced	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	7	0	Ojer Taq, Deepest Foundation // Temple of Civilization + Mirror Box
-size added	trigger again	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	613.4c, 603.2d	9	2	Ancient Greenwarden + Moraug, Fury of Akoum
+size added	trigger again	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	613.4c, 603.2d	10	2	Ancient Greenwarden + Moraug, Fury of Akoum
 size added	type	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	613.1, 613.6, 613.8	23	1	Maskwood Nexus + Coat of Arms
 size added	zone replaced	Patchwork Banner; Vanquisher's Banner; Banner of Kinship	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	4	0	Rest in Peace + Hofri Ghostforge
 size set	size set	Darksteel Mutation; Kenrith's Transformation; Witness Protection	Darksteel Mutation; Kenrith's Transformation; Witness Protection	613.7	15	1	Maha, Its Feathers Night + Lignify
-size set	spell copy	Darksteel Mutation; Kenrith's Transformation; Witness Protection	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.4b, 707.10	4	0	March of the Machines + Mirari
+size set	spell copy	Darksteel Mutation; Kenrith's Transformation; Witness Protection	Sevinne's Reclamation; Return the Favor; Narset's Reversal	613.4b, 707.10	4	0	Mirari + March of the Machines
 size set	tokens replaced	Darksteel Mutation; Kenrith's Transformation; Witness Protection	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	614.16, 613.1	3	0	March of the Machines + Divine Visitation
 size set	trigger again	Darksteel Mutation; Kenrith's Transformation; Witness Protection	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	613.4b, 603.2d	2	1	Delney, Streetwise Lookout + Godhead of Awe
-size set	type	Darksteel Mutation; Kenrith's Transformation; Witness Protection	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	613.1, 613.6, 613.8	50	0	Darksteel Mutation + Maskwood Nexus
-size set	zone replaced	Darksteel Mutation; Kenrith's Transformation; Witness Protection	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	5	0	Darksteel Mutation + Dauthi Voidwalker
+size set	type	Darksteel Mutation; Kenrith's Transformation; Witness Protection	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	613.1, 613.6, 613.8	50	0	Maskwood Nexus + Darksteel Mutation
+size set	zone replaced	Darksteel Mutation; Kenrith's Transformation; Witness Protection	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	5	0	Dauthi Voidwalker + Darksteel Mutation
 spell copy	spell copy	Sevinne's Reclamation; Return the Favor; Narset's Reversal	Sevinne's Reclamation; Return the Favor; Narset's Reversal	707.10	21	4	Rings of Brighthearth + Illusionist's Bracers
-spell copy	tokens replaced	Sevinne's Reclamation; Return the Favor; Narset's Reversal	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	707.10, 614.16	16	0	Echoes of Eternity + Mondrak, Glory Dominus
+spell copy	tokens replaced	Sevinne's Reclamation; Return the Favor; Narset's Reversal	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	707.10, 614.16	17	0	Echoes of Eternity + Mondrak, Glory Dominus
 spell copy	trigger again	Sevinne's Reclamation; Return the Favor; Narset's Reversal	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	707.10, 603.2d	12	7	Veyran, Voice of Duality + Thousand-Year Storm
 spell copy	type	Sevinne's Reclamation; Return the Favor; Narset's Reversal	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	707.10, 613.1d	4	0	Mycosynth Lattice + Echoes of Eternity
 spell copy	zone replaced	Sevinne's Reclamation; Return the Favor; Narset's Reversal	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	707.10, 614.6	7	0	Double Major + Leyline of the Void
-tokens replaced	tokens replaced	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	616.1	23	10	Academy Manufactor + Mondrak, Glory Dominus
+tokens replaced	tokens replaced	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	616.1	24	10	Academy Manufactor + Mondrak, Glory Dominus
 tokens replaced	trigger again	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	614.16, 603.2d	3	0	Echoes of Eternity + Mondrak, Glory Dominus
-tokens replaced	type	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	614.16, 613.1	6	0	Adrix and Nev, Twincasters + Imprisoned in the Moon
-tokens replaced	zone replaced	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	5	0	Doubling Season + Dauthi Voidwalker
+tokens replaced	type	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	614.16, 613.1	6	0	Imprisoned in the Moon + Adrix and Nev, Twincasters
+tokens replaced	zone replaced	Academy Manufactor; Mondrak, Glory Dominus; Elspeth, Storm Slayer	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	5	0	Dauthi Voidwalker + Doubling Season
 trigger again	trigger again	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	603.2d	11	7	Roaming Throne + Elesh Norn, Mother of Machines
 trigger again	type	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	603.2d, 613.1d	10	2	Maskwood Nexus + Harmonic Prodigy
-trigger again	zone replaced	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	603.2d, 614.6	1	0	Gandalf the White + Rest in Peace
+trigger again	zone replaced	Roaming Throne; Harmonic Prodigy; Ancient Greenwarden	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	603.2d, 614.6	1	0	Rest in Peace + Gandalf the White
 type	type	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	613.7	62	8	Song of the Dryads + Urborg, Tomb of Yawgmoth
-type	zone replaced	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	7	0	Darksteel Mutation + Dauthi Voidwalker
+type	zone replaced	Urborg, Tomb of Yawgmoth; Yavimaya, Cradle of Growth; Dryad of the Ilysian Grove	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	614.6, 613.1	7	0	Dauthi Voidwalker + Darksteel Mutation
 zone replaced	zone replaced	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	Dauthi Voidwalker; The Darkness Crystal; Valgavoth, Terror Eater	616.1	13	7	Dauthi Voidwalker + Leyline of the Void
