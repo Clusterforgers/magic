@@ -453,7 +453,9 @@ fn sends_the_titan(seats: usize, size: i32, compared: bool) -> bool {
     let Answer::DeclareAttackers(attack) = bot.choose(&decision, Some(&table)) else {
         panic!("no attack was asked for");
     };
-    !attack.is_empty()
+    attack.iter().any(|(sent, _)| {
+        (table.state().object(*sent)).is_some_and(|object| object.card().name == "Daemogoth Titan")
+    })
 }
 
 /// An attack that costs a creature is not made where the seat compares its attacks by playing them on.
