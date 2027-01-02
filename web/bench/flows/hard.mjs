@@ -9,9 +9,9 @@ const PAY = 'owed button Confirm payment'
 /** The order of cards put back is a question of its own. */
 const ORDER = 'button Confirm order*'
 /** Cards put back lie in the order of the presses. */
-const ORDERED_BY_PRESS = 'c4688873f'
+const ORDERED_BY_PRESS = '2949a4b5a'
 /** The rest of looked-at cards goes to the bottom as it lies, unless the player orders it. */
-const REST_AS_IT_LIES = '9ca613433'
+const REST_AS_IT_LIES = '2949a4b5a'
 const CAST = /land|cast|play|main|use/i
 const rich = {
   hand: ['Forest*3'],
