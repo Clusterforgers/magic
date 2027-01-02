@@ -137,10 +137,11 @@ fn using_a_source_adds_the_bonus_with_the_tap_and_triggers_nothing() {
     let option = options(&game, ME).remove(0);
     let events = activation(&game, ME, &option, &[]).unwrap();
     let forest = game.zone(Zone::Battlefield)[0];
-    let added = Event::ManaAdded {
+    let doubler = game.zone(Zone::Battlefield)[2];
+    let added = |source| Event::ManaAdded {
         player: ME,
         mana: G,
-        source: Some(forest),
+        source: Some(source),
         only: Vec::new(),
         lasts: mtg_cards::spend::ManaLasts::Step,
     };
@@ -148,8 +149,8 @@ fn using_a_source_adds_the_bonus_with_the_tap_and_triggers_nothing() {
         events,
         [
             Event::PermanentTapped { object: forest },
-            added.clone(),
-            added
+            added(forest),
+            added(doubler)
         ]
     );
     for event in &events {
