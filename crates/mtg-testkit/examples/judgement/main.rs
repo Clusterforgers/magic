@@ -37,7 +37,7 @@ use mtg_engine::{Engine, GameResult, GameSetup};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::combo::{self, decks::knowing};
 use mtg_testkit::brain::eval::{self, Field, Weights, creature_value, facing};
-use mtg_testkit::brain::knobs::{Knobs, with_knobs};
+use mtg_testkit::brain::knobs::{Knobs, Rule, on_trial, with_knobs};
 use mtg_testkit::brain::seen::Body;
 use mtg_testkit::brain::threat::danger;
 use mtg_testkit::brain::windows::{Seated, Windows};
@@ -57,7 +57,10 @@ const PERMANENTS: usize = 800;
 /// The deal of `seed` and the kind of its table.
 fn deal(seed: u64) -> (&'static str, GameSetup) {
     match seed % 5 {
-        3 => ("combo", combo_setup(4, seed, seed % 2 == 0).unwrap()),
+        3 => (
+            "combo",
+            combo_setup(4, seed, seed.is_multiple_of(2)).unwrap(),
+        ),
         4 => {
             let mut rng = GameRng::substream(seed, 9_811);
             let (tuned, printed) = (decks::tuned(), decks::alike());
@@ -256,6 +259,11 @@ fn judge(
                 facing(&seen, ahead, || {
                     let bodies = seen.bodies();
                     let terms = eval::terms(&seen);
+                    let breach = Knobs {
+                        trial: knobs.trial | on_trial(Rule::Breach as u32),
+                        ..knobs
+                    };
+                    let feared = with_knobs(breach, || eval::terms(&seen).threats);
                     let weights = Weights::NORMAL;
                     let field = Field::new(&seen, &bodies);
                     let own = seen.team_of(seat);
@@ -263,7 +271,10 @@ fn judge(
                     // The standings come by team.
                     let mut others = seen.opponents();
                     others.sort_by_key(|foe| seen.team_of(*foe));
-                    for (foe, standing) in others.into_iter().zip(&terms.others) {
+                    let deadly = terms.threats.iter().zip(&feared);
+                    for ((foe, standing), (threat, feared)) in
+                        others.into_iter().zip(&terms.others).zip(deadly)
+                    {
                         let team = seen.team_of(foe);
                         let of = |body: &&Body| body.controller == foe;
                         let power: i32 = (bodies.iter().filter(of))
@@ -273,11 +284,11 @@ fn judge(
                             .map(Body::strength)
                             .sum();
                         foes.push(format!(
-                            "[{},{},{},{},{},{:.1},{:.1},{:.3},{},{},{}]",
+                            "[{},{},{},{},{},{:.1},{:.1},{:.3},{},{},{},{}]",
                             foe.index(),
                             seen.life(foe),
                             field.pressure(team, own),
-                            u8::from(field.pressure(team, own) >= seen.life(seat)),
+                            u8::from(threat.against_lethal),
                             power,
                             danger(&seen, foe, &bodies),
                             standing.score(&weights),
@@ -287,6 +298,7 @@ fn judge(
                                 .filter(|body| body.source)
                                 .count(),
                             field.pressure(own, team),
+                            u8::from(feared.against_lethal),
                         ));
                     }
                     let walls = (bodies.iter())

@@ -1,7 +1,7 @@
 """Reads what `judgement` wrote: how well the evaluation told who would win and who would fall, and what it missed.
 
-python3 report.py <out.jsonl>... prints, over all files together, how often the winner stood best by round, how many seats
-called in danger and called safe fell before their next turn, and the causes of the falls nobody saw coming.
+python3 report.py [--feared] <out.jsonl>... prints, over all files together, how often the winner stood best by round, how many seats
+called in danger and called safe fell before their next turn, and the causes of the falls nobody saw coming. `--feared` takes what rule 158 (`Breach`) calls deadly instead.
 """
 
 import json
@@ -59,6 +59,10 @@ def cause(fall, last):
 
 
 def main():
+    # Where a note says of each opponent whether its next attack is called deadly.
+    feared = "--feared" in sys.argv
+    flag = 11 if feared else 3
+    paths = [path for path in sys.argv[1:] if path != "--feared"]
     best = defaultdict(lambda: [0, 0])
     flagged, safe = [0, 0], [0, 0]
     bands = defaultdict(lambda: [0, 0])
@@ -66,7 +70,7 @@ def main():
     summed = [0, 0]
     combo = Counter()
     count = falls_seen = falls_all = 0
-    for head, notes in games(sys.argv[1:]):
+    for head, notes in games(paths):
         count += 1
         mains = defaultdict(list)
         ends = {}
@@ -83,7 +87,7 @@ def main():
                 if last["turn"] == note["turn"] or last["turn"] != note["since"]:
                     continue
                 falls_all += 1
-                if any(foe[3] for foe in last["foes"]):
+                if any(foe[flag] for foe in last["foes"]):
                     falls_seen += 1
                 else:
                     why = cause(note, last)
@@ -101,7 +105,7 @@ def main():
                 # The turn before which the seat's next one comes.
                 until = turns[at + 1] if at + 1 < len(own) else head["turns"] + 1
                 gone = seat in fell and note["turn"] < fell[seat] < until
-                lethal = any(foe[3] for foe in note["foes"])
+                lethal = any(foe[flag] for foe in note["foes"])
                 tally = flagged if lethal else safe
                 tally[1] += 1
                 tally[0] += gone

@@ -1115,6 +1115,46 @@ The errors of fights found in Normal's games have no mend. In the present games,
 
 `judgement play` writes what the evaluation says of every seat at each first main phase and, at the end of a seat's turn, which opponent's next attack it reads as deadly; `judgement/report.py` compares that with who won and who fell before their next turn. Each seat judges by what its level may know.
 
+How often the seat that stands best at a first main phase wins the game, in 300 pods of Normal from 2900000 and 100 of Hard (`hard*0.1`, 97 of them decided) from 2901000; chance is 25%, 33% and 50%:
+
+| Seats alive | Notes, Normal | By the evaluation | By `threat::danger` | By life alone | Notes, Hard | By the evaluation | By `threat::danger` | By life alone |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4, first third of the game | 4,945 | 24% | 24% | 26% | 1,380 | 23% | 23% | 26% |
+| 4, second third | 4,887 | 29% | 32% | 33% | 1,386 | 27% | 28% | 29% |
+| 4, last third | 2,058 | 43% | 44% | 39% | 633 | 33% | 42% | 43% |
+| 3 | 1,971 | 59% | 59% | 46% | 449 | 46% | 48% | 54% |
+| 2 | 1,262 | 77% | 71% | 65% | 374 | 72% | 71% | 72% |
+
+With four seats alive the evaluation tells next to nothing for a third of the game, and never more than life alone until the last third.
+
+Falls between a seat's own turns, and what the evaluation called the seat at the end of the turn before (deadly: one opponent's next attack kills it):
+
+| | Normal | Hard |
+| --- | --- | --- |
+| Falls | 899 | 291 |
+| of them called deadly before | 412 (46%) | 143 (49%) |
+| Seats called deadly that fell | 412 of 561 (73%) | 143 of 201 (71%) |
+| Seats called safe that fell | 487 of 14,248 (3%) | 148 of 3,922 (4%) |
+| Safe from each opponent, not from all of them together, and fell | 79 of 343 (23%) | 32 of 141 (23%) |
+
+Seats called safe that fell, by the first cause that holds (`report.py`):
+
+| Cause | Normal | Hard |
+| --- | --- | --- |
+| Creatures that were there and should have been blocked, of one opponent | 98 | 24 |
+| The same creatures grown, of one opponent | 82 | 29 |
+| The same two, of several opponents | 76 | 33 |
+| Damage and loss outside combat | 58 | 5 |
+| Creatures that came since | 47 | 18 |
+| A commander's 21 damage | 39 | 7 |
+| A bit of everything | 49 | 21 |
+| Poison, an empty library, other ends | 29 | 1 |
+| A combo of an opponent that was near | 9 | 10 |
+
+- The step at the kill is the largest error: of the seats that faced an attack for 3/4 to all of their life 28% fell, for half to 3/4 15%, for all of it or up to a quarter more 62%, for twice it 84%.
+- It trusts blockers too much. An opponent's whole power beside the seat's life tells falls apart better than the damage that gets past the blockers (0.92 against 0.87 of the area under the curve, on the half of the games the fit had not seen). A third of the stopped power on top calls 56% of Normal's falls deadly with 58% of the calls right, and 58% of Hard's with 66%.
+- A combo of an opponent is near (a chance of at least a quarter to be done next turn, `combo::near`) at the end of 195 of Normal's 14,809 turns; 30 of these seats fell, 15%. Hard, which knows the lists, sees one at 129 of 4,123, and 20 fell. Where the seat that made them fall had one, the evaluation had counted it in 18 of Normal's 899 falls and 15 of Hard's 291. Falls of several seats in one turn outside combat are the likeliest work of a combo: of 20 with Normal 19 came where no combo or a faint one showed, of 10 with Hard 6.
+
 The bars, set before the first game. Every match plays each deal both ways from fresh seeds, and none is made longer.
 
 | Question | Games | Bar |
@@ -1122,7 +1162,16 @@ The bars, set before the first game. Every match plays each deal both ways from 
 | Rule 157 `Deadly`: among several opponents the lethal attacks to come cost half of all the seat has, half of what is left for each more, and never less than 30 | 300 deals of `tables` from 2910000, `normal*1:with=157` against `normal*1` | on when it wins more with the whole 95% interval over 50% and the mean answer takes at most 3% longer |
 | Rule 158 `Breach`: among several opponents the next attack at the seat counts a third of the power its blockers would stop | 300 deals of `tables` from 2911000, `normal*1:with=158` against `normal*1` | the same |
 | Rule 159 `Looming`: among several opponents each attack to come costs the share of all the seat has that seats facing one as hard fell to in the pods from 2900000, from 6% at 3/8 of their life to 84% at twice it | 300 deals of `tables` from 2912000, `normal*1:with=159` against `normal*1` | the same |
+| Rule 159 once more, as the first match (52.7 ± 3.0%) missed its bar by 0.3 points; judged by itself, the first 300 deals not counted in | 300 deals of `tables` from 2913000 | the same, the time on the same questions (`thought_cost`) |
 | The judgement with a rule that met its bar | 300 pods of Normal from 2902000 and 100 of Hard from 2903000 | truer: a larger share of the falls is called deadly before, and at least half of the calls are right |
+
+| Match, `tables` | Deals | Won | Opponents outlasted | Mean answer | On |
+| --- | --- | --- | --- | --- | --- |
+| Rule 157 | 300, in two halves: 52.7 ± 2.6%, 48.8 ± 1.6% | 50.7 ± 1.5% | 49.9 ± 0.9% | 5.0 ms against 5.1 | no |
+| Rule 158 | 300, in two halves: 47.2 ± 4.2%, 47.5 ± 4.3% | 47.3 ± 3.0% | 49.4 ± 1.7% | 4.3 ms against 4.3 | no |
+| Rule 159 | 300 | 52.7 ± 3.0% | 52.9 ± 1.7% | 5.0 ms against 4.7 | no, by 0.3 points |
+
+- Before rule 157 death is the smaller loss from 30 life on: 30 points against more for the attack that leaves a single life. With it no attack a seat lives through costs as much as one that kills it, at any life (`death_costs_more_than_a_single_life_left`). That decides no more games.
 
 ### Blocks by arithmetic
 
