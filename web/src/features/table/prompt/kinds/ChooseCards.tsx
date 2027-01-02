@@ -26,7 +26,7 @@ import { KeyHint } from '../KeyHint'
 import { equalCards, equalNames } from '../equalCards'
 import { awayOf, inLibrary } from '../lookText'
 import { isAllowed, unpaidWords, xLeftAt, xLeftWords } from '../numberChoice'
-import { markCards, useCardMarks, useCardNotes } from '../marks'
+import { markCards, useCardMarks } from '../marks'
 import type { CardNotes } from '../marks'
 import { clashWarning, TARGETED_BADGE } from '../costTarget'
 import type { ClashWarning } from '../costTarget'
@@ -212,7 +212,6 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   }, [from, drawn, byId, home, onPress, badges, inSight])
 
   const inHand = useMemo(() => new Set(listed.length === 0 ? from : NONE), [listed, from])
-  useHandKeys(inHand, press)
 
   const first = useRef<HTMLButtonElement>(null)
   // The answer the clock gives a "you may" is No.
@@ -242,7 +241,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         marked.set(id, { label: pressedWords(ordered, place), words: pressedWords(ordered, place) })
     return marked
   }, [targeted, ordered, chosen])
-  useCardNotes(notes)
+  useHandKeys(inHand, press, notes)
   // The rest of looked-at cards goes as it lies with the main answer; a button beside it asks for their order.
   const restOrder = ordersRest(words, asking?.text ?? '', hi, total)
   const confirm = (ids: readonly ObjectId[], orderRest = false): void => {
