@@ -221,6 +221,7 @@ fn after_combat(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         "each combat",
         "phases",
         "blockers",
+        "after combat",
         // The march is an ability one player activated.
         "activate",
     ];

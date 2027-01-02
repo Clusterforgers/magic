@@ -59,6 +59,11 @@ fn taken_up_again(now: &Decision, then: &Decision) -> bool {
         DecisionKind::ChooseOption(asked) => asked.source,
         DecisionKind::ChooseCards(asked) => asked.source,
         DecisionKind::YesNo(asked) => asked.source,
+        // Two ways a land enters are put in an order first.
+        DecisionKind::ChooseReplacement(asked) => match asked.candidates.first() {
+            Some(first) => first.source,
+            None => return false,
+        },
         _ => return false,
     };
     matches!(&then.kind, DecisionKind::Priority(offered)

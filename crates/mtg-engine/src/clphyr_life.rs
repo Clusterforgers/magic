@@ -102,8 +102,8 @@ mod tests {
     }
 
     /// `less` off the cost, no lower than `least`, and no total under `total`.
-    fn change(mana: ManaCost, less: &str, least: u32, total: u32) -> ManaCost {
-        let cut = floored(&mana, c11a_reduced(&mana, &cost(less)), least);
+    fn change(mana: &ManaCost, less: &str, least: u32, total: u32) -> ManaCost {
+        let cut = floored(mana, c11a_reduced(mana, &cost(less)), least);
         let short = total.saturating_sub(cut.mana_value());
         cut.with(ManaSymbol::Generic(short))
     }
@@ -128,21 +128,24 @@ mod tests {
         #[case] wanted: &[u32],
     ) {
         let before = cost(before);
-        let total = |mana| change(mana, less, least, total);
+        let total = |mana| change(&mana, less, least, total);
         assert_eq!(more(&before, before.life_symbols(), total), wanted);
     }
 
     #[test]
     fn a_symbol_given_after_the_total_adds_nothing() {
         // K'rrik turns the {B} of {1}{B}{B/P} into one more symbol that life pays, after the total is known.
-        let own = more(&cost("{1}{B}{B/P}"), 1, |mana| change(mana, "{0}", 0, 3));
+        let own = more(&cost("{1}{B}{B/P}"), 1, |mana| change(&mana, "{0}", 0, 3));
         assert_eq!(asked_as(own.clone(), &cost("{1}{B/P}{B/P}")), [0, 0, 1]);
         assert_eq!(asked_as(own, &cost("{1}{B}{B/P}")), [0, 1]);
-        assert!(asked_as(Vec::new(), &cost("{B/P}")).is_empty());
+        assert_eq!(asked_as(Vec::new(), &cost("{B/P}")), [0_u32; 0]);
         // A way of casting may carry the symbol K'rrik gave it already.
-        let given = more(&cost("{1}{B/P}{B/P}"), 1, |mana| change(mana, "{0}", 0, 3));
+        let given = more(&cost("{1}{B/P}{B/P}"), 1, |mana| change(&mana, "{0}", 0, 3));
         assert_eq!(asked_as(given, &cost("{1}{B/P}{B/P}")), [0, 0, 1]);
-        assert!(more(&cost("{B/P}"), 0, |mana| change(mana, "{0}", 0, 3)).is_empty());
+        assert_eq!(
+            more(&cost("{B/P}"), 0, |mana| change(&mana, "{0}", 0, 3)),
+            [0_u32; 0]
+        );
     }
 
     #[test]

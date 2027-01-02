@@ -127,13 +127,10 @@ pub(super) fn of(ctx: &Ctx<'_>, choices: &Choices) -> Option<Total> {
         ),
         (_, _, mana) => mana,
     };
-    let spell = match ctx.what {
-        What::Spell(spell) => Some(*spell),
-        _ => None,
-    };
-    let source = match ctx.what {
-        What::Ability(address) => Some(*address),
-        _ => None,
+    let (spell, source) = match ctx.what {
+        What::Spell(spell) => (Some(*spell), None),
+        What::Ability(address) => (None, Some(*address)),
+        _ => (None, None),
     };
     let spend_as = match spell {
         // What pays for a spell is read once what helps pay for it is known.
