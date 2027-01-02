@@ -152,7 +152,7 @@ settle
 opt 1
 cards Craw Wurm
 settle
-y
+opt Pile 1
 settle
 zone hand 0 Craw Wurm
 

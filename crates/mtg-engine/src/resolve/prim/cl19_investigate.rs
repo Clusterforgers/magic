@@ -36,11 +36,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     }
     let mut ran = create_token::run(cx, &once)?;
     if let Run::Done { bound, next, .. } = &mut ran {
+        if cx.resolving.bindings().contains_key(LEFT) {
+            bound.push((format!("{CLEAR}{LEFT}"), Vec::new()));
+        }
         if left > 1 {
             bound.push((LEFT.to_owned(), vec![Target::Player(PlayerId(0)); left - 1]));
             *next = Next::Again;
-        } else {
-            bound.push((format!("{CLEAR}{LEFT}"), Vec::new()));
         }
     }
     Ok(ran)
