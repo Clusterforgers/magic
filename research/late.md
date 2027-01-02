@@ -2,9 +2,9 @@ What makes a long game slow, restless and noisy, what is mended by its cause, an
 
 ## How it is measured
 
-`web/bench/late.mjs` (`docs/performance.md`, Late in a game) opens four boards of thirty permanents and more on the real server and plays them for three minutes each with a scripted person and three bots, at 1400x900 and at 390x844, with the processor slowed four times. Two games run at a time, so the times compare with each other and not with another machine. A move nobody asked for is a part of the page that changes its place or size more than half a second after the last press. The bots' own thinking and the pace of the server are part of the waiting.
+`web/bench/late.mjs` (`docs/performance.md`, Late in a game) opens five boards of thirty permanents and more on the real server and plays them for three minutes each with a scripted person and three bots, at 1400x900 and at 390x844, with the processor slowed four times. Two games run at a time, so the times compare with each other and not with another machine. A move nobody asked for is a part of the page that changes its place or size more than half a second after the last press. The bots' own thinking and the pace of the server are part of the waiting.
 
-Four tables: `precons` (129 permanents), `built` (131 to 135), `copies` (many of one card) and `others` (as `precons` with other decks).
+Five tables: `precons` (129 permanents), `built` (131 to 135), `copies` (many of one card), `others` (as `precons` with other decks) and `tokens` (decks that make tokens of many kinds). The numbers below are of the first four.
 
 ## Before and after
 
@@ -86,4 +86,3 @@ None of the built ones changes a rule, a stop or the pace, and none depends on w
 - The room the strip keeps costs the top chip up to 80 px at 1400x900 with the log open: a long name is cut a few letters sooner, whole in its tooltip and in the Stack tab.
 - Most of a slow frame is one batch drawn at once (`DOMWebSocket.onmessage`).
 - Of the moves left, the Log and Stack tab beside the table follow their newest line, the small words of the strip change with each name, and "Passing for you" changes its place in a phone's dock (36 of 260 moves there).
-- The bench cannot stage a board of many different tokens: the server refuses that position.

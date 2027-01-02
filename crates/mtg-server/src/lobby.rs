@@ -518,13 +518,20 @@ impl<S: EventStore> GameActor<S> {
             self.refuse(trigger, Rejection::new(ErrorCode::Internal, reason));
             return Ok(());
         }
-        let (Ok(engine), Ok(before)) = (
-            Engine::new(GameSetup::clone(&self.setup)),
-            GameState::from_setup(&self.setup),
-        ) else {
-            let reason = "the game could not be started";
-            self.refuse(trigger, Rejection::new(ErrorCode::Internal, reason));
-            return Ok(());
+        let made = Engine::new(GameSetup::clone(&self.setup))
+            .map_err(|error| error.to_string())
+            .and_then(|engine| {
+                let before = GameState::from_setup(&self.setup).map_err(|error| error.to_string());
+                Ok((engine, before?))
+            });
+        let (engine, before) = match made {
+            Ok(made) => made,
+            Err(error) => {
+                tracing::error!(game = %self.id, %error, "a game could not be started");
+                let reason = "the game could not be started";
+                self.refuse(trigger, Rejection::new(ErrorCode::Internal, reason));
+                return Ok(());
+            }
         };
         // The decks the seats chose go into the recipe before the first event is stored, so a log
         // can never be replayed under the decks the game was made with. A recipe that already

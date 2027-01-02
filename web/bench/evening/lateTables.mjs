@@ -51,6 +51,7 @@ export const LATE = [
   { id: 'others', kind: 'commander', from: 4 },
   { id: 'built', kind: 'built', from: 0 },
   { id: 'copies', kind: 'built', from: 2 },
+  { id: 'tokens', kind: 'tokens', from: 0 },
 ]
 
 /** The table of one of `LATE`, as `lib/table.mjs` takes it: the person first, three bots after. */

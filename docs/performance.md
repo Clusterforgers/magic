@@ -95,7 +95,7 @@ Bounds, all counted: `bundleBudget.test.ts` (kB and files of each first visit), 
 
 ### Late in a game
 
-`node web/bench/late.mjs --ref <commit> --out <dir>` plays four tables of four seats with 33 permanents each, a person and three bots, at 1400x900 and 390x844 on a processor slowed four times, and counts a minute of play: frames over 50 ms and the style and layout in them, a press to the first change and to the frame that shows it, a question heard to shown, what moves without a press, lists that scroll by themselves, and waits with nothing new to see. `--read <dir>` prints kept runs side by side, `--profile` keeps the functions slow frames spend their time in. Counts, causes and what is mended: [research/late.md](../research/late.md).
+`node web/bench/late.mjs --ref <commit> --out <dir>` plays five tables of four seats with 33 permanents each, a person and three bots, at 1400x900 and 390x844 on a processor slowed four times, and counts a minute of play: frames over 50 ms and the style and layout in them, a press to the first change and to the frame that shows it, a question heard to shown, what moves without a press, lists that scroll by themselves, and waits with nothing new to see. `--read <dir>` prints kept runs side by side, `--profile` keeps the functions slow frames spend their time in. Counts, causes and what is mended: [research/late.md](../research/late.md).
 
 ## Deck lists
 

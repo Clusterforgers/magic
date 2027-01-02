@@ -130,7 +130,6 @@ Round 5
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 of the 250 kB of script a visit to `/` loads)
 - [ ] (pf6g) Tokens that are copies of different permanents share what they have alike on the wire (`mtg-protocol/src/alike.rs`; the raid board's largest message, `docs/performance.md`, Move views)
 - [ ] (ui100a) A batch late in a game is drawn in under 50 ms at the middle on a processor slowed four times (`web/bench/late.mjs`, `DOMWebSocket.onmessage`): it takes 103 to 107 ms
-- [ ] (ui100c) `web/bench/late.mjs` plays a board of many different tokens: the server refuses the staged position with "the game could not be started", though each board alone starts
 
 ## Cards
 
