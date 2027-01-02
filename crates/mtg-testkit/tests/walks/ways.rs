@@ -225,7 +225,7 @@ fn watches(card: &CardDefinition) -> Vec<Watch> {
 
 /// The marked cards: one that is an artifact, a creature and an enchantment of every color and creature type, a spell, a
 /// land and an artifact alone.
-fn marks() -> Vec<Arc<CardDefinition>> {
+pub fn marks() -> Vec<Arc<CardDefinition>> {
     let named = |name: &str, cost: &str, types: &[CardType]| {
         let mut made = CardDefinition::new(name);
         if !cost.is_empty() {
@@ -348,7 +348,7 @@ fn table(
 }
 
 /// Whether seat 0 is asked what to do with nothing on the stack.
-fn free(engine: &Engine) -> bool {
+pub fn free(engine: &Engine) -> bool {
     engine.state().stack().is_empty()
         && engine.state().resolving().is_none()
         && engine.decision().is_some_and(|asked| {
@@ -357,7 +357,11 @@ fn free(engine: &Engine) -> bool {
 }
 
 /// Answers until `there`.
-fn until(engine: &mut Engine, bot: &mut RandomBot, there: impl Fn(&Engine) -> bool) -> Option<()> {
+pub fn until(
+    engine: &mut Engine,
+    bot: &mut RandomBot,
+    there: impl Fn(&Engine) -> bool,
+) -> Option<()> {
     for _ in 0..MOST_ANSWERS {
         if there(engine) {
             return Some(());
@@ -368,7 +372,7 @@ fn until(engine: &mut Engine, bot: &mut RandomBot, there: impl Fn(&Engine) -> bo
 }
 
 /// The card called `name` that the players brought.
-fn named(engine: &Engine, name: &str) -> Option<ObjectId> {
+pub fn named(engine: &Engine, name: &str) -> Option<ObjectId> {
     engine
         .state()
         .objects()

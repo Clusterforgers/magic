@@ -7,6 +7,7 @@ mod crowds;
 mod doubled;
 mod firsts;
 mod floated;
+mod gone;
 mod happened;
 mod leaves;
 mod logs;

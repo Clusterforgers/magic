@@ -150,3 +150,145 @@ do
 cast Kathril, Aspect Warper
 settle
 pt Kathril, Aspect Warper 3/3
+
+=== Warren Weirding: a Goblin only by Xenograft is a Goblin sacrificed
+players 2
+bf 0 Swamp*2; Island*5; Grizzly Bears
+hand 0 Warren Weirding; Xenograft
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Xenograft
+settle
+opt Goblin
+settle
+cast Warren Weirding > p0
+settle
+count 0 Goblin Rogue 2
+
+=== Warren Weirding near miss: a creature that is no Goblin gives no tokens
+players 2
+bf 0 Swamp*2
+bf 1 Grizzly Bears
+hand 0 Warren Weirding
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Warren Weirding > p1
+settle
+count 1 Goblin Rogue 0
+zone gy 1 Grizzly Bears
+
+=== Deadly Brew: a creature I control and another owns is a permanent I sacrificed
+players 2
+bf 0 Swamp; Forest*3; Control Magic !a1.0
+bf 1 Hill Giant
+gy 0 Serra Angel
+hand 0 Deadly Brew
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Deadly Brew
+settle
+cards Serra Angel
+settle
+zone hand 0 Serra Angel
+zone gy 1 Hill Giant
+
+=== Deadly Brew near miss: who sacrificed nothing returns nothing
+players 2
+bf 0 Swamp; Forest*3
+bf 1 Hill Giant
+gy 0 Serra Angel
+hand 0 Deadly Brew
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Deadly Brew
+settle
+zone gy 0 Serra Angel; Deadly Brew
+zone gy 1 Hill Giant
+
+=== Dour Port-Mage: a creature that leaves the game with its owner left without dying
+players 3
+bf 0 Dour Port-Mage; Control Magic !a1.0
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+do
+concede 1
+settle
+size hand 0 1
+
+=== Dour Port-Mage near miss: a creature that dies draws no card
+players 2
+bf 0 Dour Port-Mage; Grizzly Bears; Mountain
+hand 0 Lightning Bolt
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Lightning Bolt > Grizzly Bears
+settle
+size hand 0 0
+
+=== Thundermaw Hellkite: the creatures with flying it hits are the ones it taps
+players 2
+bf 0 Mountain*5
+bf 1 Serra Angel; Hill Giant; Wind Drake
+hand 0 Thundermaw Hellkite
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Thundermaw Hellkite
+settle
+damaged Serra Angel 1
+damaged Hill Giant 0
+damaged Wind Drake 1
+tapped Serra Angel
+tapped Wind Drake
+untapped Hill Giant
+
+=== Halana, Kessig Ranger: the creature killed while her damage waits deals its last power
+players 2
+bf 0 Halana, Kessig Ranger; Forest*4
+bf 1 Serra Angel; Mountain
+hand 0 Grizzly Bears
+hand 1 Lightning Bolt
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Grizzly Bears
+resolve
+resolve
+y
+target Serra Angel
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+damaged Serra Angel 2
+
+=== Truce: who draws none gains four life, who draws two gains none
+players 2
+bf 0 Plains*3
+hand 0 Truce
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Truce
+resolve
+num 0
+num 2
+settle
+life 0 24
+life 1 20
+
+=== Kopala, Warden of Waves: what I activate at my own Merfolk is not taxed
+players 2
+bf 0 Kopala, Warden of Waves; Mountain*3; Spikeshot Goblin
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+do
+act Spikeshot Goblin > Kopala, Warden of Waves
+taps 0 1
