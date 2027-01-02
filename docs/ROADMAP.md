@@ -129,7 +129,7 @@ Round 5
 - [ ] (pp1) A phone and a laptop of a player are profiled on the live site with real card art, and `docs/performance.md` holds the numbers
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 of the 250 kB of script a visit to `/` loads)
 - [ ] (pf6g) Tokens that are copies of different permanents share what they have alike on the wire (`mtg-protocol/src/alike.rs`; the raid board's largest message, `docs/performance.md`, Move views)
-- [ ] (ui100a) A batch late in a game is drawn in under 50 ms at the middle on a processor slowed four times (`web/bench/late.mjs`, `DOMWebSocket.onmessage`): it takes 103 to 107 ms
+- [ ] (ui100a) A batch late in a game is drawn in under 50 ms at the middle on a processor slowed four times (`web/bench/late.mjs`): it takes 93 to 120 ms, half of it React over many small parts and a sixth layouts forced by sizes read in layout effects (`research/late.md`, What is left)
 
 ## Cards
 

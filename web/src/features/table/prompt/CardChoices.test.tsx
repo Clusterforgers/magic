@@ -96,9 +96,11 @@ describe('targets the table does not draw', () => {
 })
 
 describe('cards chosen from a list', () => {
+  // Cards of the own hand are pressed in the hand; these lie where only a window shows them.
+  const listed = [buried.id, exiled.id]
   const mount = () =>
     renderDecision({
-      ChooseCards: { source, from: hand.slice(0, 4), min: 1, max: 2, text: 'Discard cards.' },
+      ChooseCards: { source, from: listed, min: 1, max: 2, text: 'Exile cards.' },
     })
   const card = (id: ObjectId): HTMLElement =>
     must(
@@ -109,15 +111,15 @@ describe('cards chosen from a list', () => {
 
   it('rest large at the side: the last one chosen, whichever was chosen first', () => {
     mount()
-    fireEvent.click(card(must(hand[0])))
-    expect(shown()).toContain(nameOf(must(hand[0])))
-    fireEvent.click(card(must(hand[1])))
-    expect(shown()).toContain(nameOf(must(hand[1])))
+    fireEvent.click(card(must(listed[0])))
+    expect(shown()).toContain(nameOf(must(listed[0])))
+    fireEvent.click(card(must(listed[1])))
+    expect(shown()).toContain(nameOf(must(listed[1])))
   })
 
   it('give the preview to the card under the pointer and back to the chosen one when it leaves', () => {
     mount()
-    const [first, second] = [must(hand[0]), must(hand[1])]
+    const [first, second] = [must(listed[0]), must(listed[1])]
     fireEvent.click(card(first))
     fireEvent.pointerEnter(card(second), { pointerType: 'mouse' })
     expect(shown()).toContain(nameOf(second))
@@ -128,10 +130,10 @@ describe('cards chosen from a list', () => {
 
   it('go when Escape closes the preview, and when the prompt is answered', () => {
     const { answer } = mount()
-    fireEvent.click(card(must(hand[0])))
+    fireEvent.click(card(must(listed[0])))
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(preview()).toBeNull()
-    fireEvent.click(card(must(hand[0])))
+    fireEvent.click(card(must(listed[0])))
     expect(preview()).toBeNull()
     expect(answer).not.toHaveBeenCalled()
   })

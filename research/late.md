@@ -85,4 +85,7 @@ None of the built ones changes a rule, a stop or the pace, and none depends on w
 
 - The room the strip keeps costs the top chip up to 80 px at 1400x900 with the log open: a long name is cut a few letters sooner, whole in its tooltip and in the Stack tab.
 - Most of a slow frame is one batch drawn at once (`DOMWebSocket.onmessage`).
+  - Of the time in slow frames at 1400x900 (`--profile`, 132 permanents) about 46 % is React: 22 % draws components, 14 % runs their layout effects, 7 % changes the page. The rest is the browser's: style, layout, paint and layers. No component stands out: the largest single function takes 4 %.
+  - Sizes read in layout effects force about a sixth of it: the chips of the stack (`fitOf`), the question's box (`isClamped`), the log that follows its newest line, the places the lines are drawn to (`placesIn`, `measure`).
+  - Two of these reads put off to the frame (the question's box, the log) gain nothing that shows: 10.5 s of slow frames a minute before and after at 1400x900, 9.3 and 8.7 s at 390x844, two minutes of play each. The layout they force is the one the frame needs, so only fewer layouts a batch would help.
 - Of the moves left, the Log and Stack tab beside the table follow their newest line, the small words of the strip change with each name, and "Passing for you" changes its place in a phone's dock (36 of 260 moves there).
