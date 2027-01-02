@@ -13,7 +13,7 @@
             "effects": [
               {
                 "RepeatWhile": {
-                  "condition": { "All": [] },
+                  "condition": { "Compare": { "left": 1, "op": "Ge", "right": 1 } },
                   "effects": [
                     {
                       "RepeatEach": {

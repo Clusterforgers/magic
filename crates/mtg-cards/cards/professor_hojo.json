@@ -31,8 +31,8 @@
               ]
             },
             "activating": "Any",
-            "targeting": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
-            "by": "You"
+            "by": "You",
+            "targeting": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
           }
         },
         {

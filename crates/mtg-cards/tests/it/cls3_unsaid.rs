@@ -169,6 +169,14 @@ const EXCUSED: &[(&str, &str, &str)] = &[
     ("Growth Charm", "OwnedBy: You", "as above"),
     ("Growth Charm", "Type: Land", "as above"),
     (
+        "Kathril, Aspect Warper",
+        "Type: Artifact",
+        "hexproof has a counter for each of its variants (CR 702.11e)",
+    ),
+    ("Kathril, Aspect Warper", "Type: Enchantment", "as above"),
+    ("Kathril, Aspect Warper", "Type: Planeswalker", "as above"),
+    ("Kathril, Aspect Warper", "Type: Instant", "as above"),
+    (
         "Necrologia",
         "YourTurn",
         "the line of the end step stands beside the rule of the cost",

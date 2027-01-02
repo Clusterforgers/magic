@@ -115,7 +115,7 @@ fn gains(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     {
         found.push(Effect::Rule {
             rule: GameRule::MustAttack(tokens()),
-            duration: Duration::UntilEndOfTurn,
+            duration: Duration::UntilEndOfCombat,
         });
     }
     Some(found)

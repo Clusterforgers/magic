@@ -76,7 +76,8 @@ export function judgeShares(total: number, shares: readonly number[], upTo = fal
   if (total < count * MIN_SHARE) {
     return { legal: false, left, status: `There is not enough to give each target ${MIN_SHARE}.` }
   }
-  if (left > 0) return { legal: upTo, left, status: upTo ? `${left} not given out.` : `${left} left to give.` }
+  if (left > 0)
+    return { legal: upTo, left, status: upTo ? `${left} not given out.` : `${left} left to give.` }
   if (left < 0) return { legal: false, left, status: `${-left} too many.` }
   return { legal: true, left: 0, status: `All ${total} given out.` }
 }

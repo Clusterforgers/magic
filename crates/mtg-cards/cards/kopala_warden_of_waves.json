@@ -24,8 +24,8 @@
             "change": "Increase",
             "mana": "{2}",
             "activating": "Any",
-            "targeting": [{ "Subtype": "Merfolk" }, { "ControlledBy": "You" }],
-            "by": "Opponents"
+            "by": "Opponents",
+            "targeting": [{ "Subtype": "Merfolk" }, { "ControlledBy": "You" }]
           }
         }
       ]

@@ -58,7 +58,7 @@ const C6_SZ_BODIES: [(&str, &str); 22] = [
         "add six {R}",
     ),
     (
-        r#"{"effects":[{"DealDamage":{"to":{"Each":[{"Type":"Creature"},{"HasKeyword":"Flying"},{"ControlledBy":"Opponents"}]},"amount":1}},{"Tap":{"what":{"Each":[{"Type":"Creature"},{"HasKeyword":"Flying"},{"ControlledBy":"Opponents"}]}}}]}"#,
+        r#"{"effects":[{"Bind":{"what":{"Each":[{"Type":"Creature"},{"HasKeyword":"Flying"},{"ControlledBy":"Opponents"}]},"as":"struck"}},{"DealDamage":{"to":{"Bound":"struck"},"amount":1}},{"Tap":{"what":{"Bound":"struck"}}}]}"#,
         "it deals 1 damage to each creature with flying your opponents control. Tap those creatures",
     ),
     (

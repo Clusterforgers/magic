@@ -43,67 +43,53 @@
                                     ],
                                     "second": [
                                       {
-                                        "FlipCoin": {
-                                          "win": [
-                                            { "Let": { "as": "lost", "amount": 0 } },
+                                        "RepeatWhile": {
+                                          "condition": {
+                                            "Compare": {
+                                              "left": { "Bound": "won" },
+                                              "op": "Eq",
+                                              "right": 1
+                                            }
+                                          },
+                                          "effects": [{ "FlipCoin": { "won_as": "won" } }],
+                                          "most": 100,
+                                          "at_least_once": true,
+                                          "ask": "You"
+                                        }
+                                      },
+                                      {
+                                        "If": {
+                                          "condition": {
+                                            "Compare": {
+                                              "left": { "Bound": "won" },
+                                              "op": "Eq",
+                                              "right": 1
+                                            }
+                                          },
+                                          "then": [
                                             {
-                                              "RepeatWhile": {
-                                                "condition": {
-                                                  "Compare": {
-                                                    "left": { "Bound": "lost" },
-                                                    "op": "Eq",
-                                                    "right": 0
-                                                  }
-                                                },
-                                                "effects": [
-                                                  {
-                                                    "FlipCoin": {
-                                                      "lose": [
-                                                        { "Let": { "as": "lost", "amount": 1 } }
-                                                      ]
-                                                    }
-                                                  }
-                                                ],
-                                                "most": 100,
-                                                "ask": "You"
+                                              "DealDamage": {
+                                                "source": "This",
+                                                "to": { "Target": 0 },
+                                                "amount": 3
                                               }
                                             },
                                             {
-                                              "If": {
-                                                "condition": {
-                                                  "Compare": {
-                                                    "left": { "Bound": "lost" },
-                                                    "op": "Eq",
-                                                    "right": 0
-                                                  }
-                                                },
-                                                "then": [
-                                                  {
-                                                    "DealDamage": {
-                                                      "source": "This",
-                                                      "to": { "Target": 0 },
-                                                      "amount": 3
-                                                    }
-                                                  },
-                                                  {
-                                                    "DealDamage": {
-                                                      "source": "This",
-                                                      "to": "Opponents",
-                                                      "amount": 6
-                                                    }
-                                                  },
-                                                  { "Draw": { "count": 9 } },
-                                                  {
-                                                    "Untap": {
-                                                      "what": {
-                                                        "Each": [
-                                                          { "Type": "Land" },
-                                                          { "ControlledBy": "You" }
-                                                        ]
-                                                      }
-                                                    }
-                                                  }
-                                                ]
+                                              "DealDamage": {
+                                                "source": "This",
+                                                "to": "Opponents",
+                                                "amount": 6
+                                              }
+                                            },
+                                            { "Draw": { "count": 9 } },
+                                            {
+                                              "Untap": {
+                                                "what": {
+                                                  "Each": [
+                                                    { "Type": "Land" },
+                                                    { "ControlledBy": "You" }
+                                                  ]
+                                                }
                                               }
                                             }
                                           ]

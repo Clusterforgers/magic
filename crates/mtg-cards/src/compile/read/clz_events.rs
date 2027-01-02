@@ -43,7 +43,9 @@ pub(super) fn cast_from(what: &[Value], who: &Value) -> Option<(Vec<Value>, &'st
             return zone.as_str().map(str::to_owned);
         }
         let cast = item.get("WasCast")?;
-        if cast.get("by").is_some_and(|by| by != who) {
+        // The hand of whoever casts it, for any player, is the hand of this one.
+        let own = |by: &Value| by == who || (*by == "EachPlayer" && cast["from"] == "Hand");
+        if cast.get("by").is_some_and(|by| !own(by)) {
             return None;
         }
         cast.get("from")?.as_str().map(str::to_owned)

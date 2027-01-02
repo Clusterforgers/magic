@@ -873,7 +873,7 @@ step {"Move":{"what":"This","to":{"BattlefieldAttached":{"to":"$t:target","trans
   return it to the battlefield transformed under your control attached to target <a kind> or <b kind> an opponent controls
 step [{"ChooseWithin":{"from":{"Each":["$a","$b",{"OwnedBy":"You"},{"In":"Graveyard"}]},"within":{"TotalManaValueAtMost":"$n:num"},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":{"Battlefield":{}}}}]
   return any number of <a kind> <b kind> cards with total mana value <n fig> or less from your graveyard to the battlefield
-step {"RepeatEach":{"over":"EachPlayer","as":"$p","effects":[{"ChooseValue":{"who":{"Bound":"$p"},"kind":{"Number":[0,"$n:num"]},"as":"$k"}},{"Draw":{"who":{"Bound":"$p"},"count":{"ChosenAs":"$k"},"as":"$d"}},{"GainLife":{"who":{"Bound":"$p"},"amount":{"Times":{"by":"$l:num","of":{"Difference":["$n:num",{"Bound":"$d~moved"}]}}}}}]}}
+step {"RepeatEach":{"over":"EachPlayer","as":"$p","effects":[{"ChooseValue":{"who":{"Bound":"$p"},"kind":{"Number":[0,"$n:num"]},"as":"$k"}},{"Draw":{"who":{"Bound":"$p"},"count":{"ChosenAs":"$k"},"as":"$d"}},{"GainLife":{"who":{"Bound":"$p"},"amount":{"Times":{"by":"$l:num","of":{"Sum":["$n:num",{"Times":{"by":-1,"of":{"Bound":"$d~moved"}}}]}}}}}]}}
   each player may draw up to <n n> cards . for each card less than <n n> a player draws this way , that player gains <l n> life
 step [{"Exile":{"what":"$t:target","as":"$x"}},{"CreateToken":{"token":{"CopyOf":{"of":"This"}},"count":{"Bound":"$x~moved"}}}]
   @t {"what":{"Object":["$q",{"OwnedBy":"Opponents"},{"In":"Graveyard"}]},"bounds":{"min":0,"max":1}}
@@ -2865,7 +2865,7 @@ ability {"Rule":{"rule":{"Cant":{"who":"$w:player","action":"$a"}},"condition":{
   as long as <c cond> , <w who> can't <a say act> during your turn
 step {"Rule":{"rule":{"Cant":{"who":"$w","action":"$a"}},"duration":"$d"}}
   <w who> can't <a say act> <d time>
-act {"Cast":{"filter":[{"Not":{"WasCast":{"from":"Hand"}}}]}}
+act {"Cast":{"filter":[{"Not":{"WasCast":{"by":"EachPlayer","from":"Hand"}}}]}}
   cast spells from anywhere other than their hands
 act {"Cast":{"more_than":1}}
   cast more than one spell each turn
@@ -3101,7 +3101,7 @@ named "$k"
   if it has <k name>
 ability {"CostModifier":{"applies_to":"$g","change":"Increase","mana":"$m","per":"$x"}}
   <g say castings> costs <m mana> more to cast <x each>
-ability {"CostModifier":{"applies_to":"$g","change":"Reduce","mana":"$m","activating":"Any","least":1}}
+ability {"CostModifier":{"applies_to":[],"change":"Reduce","mana":"$m","activating":"Any","by":"$g","least":1}}
   <g say abilities> cost <m mana> less to activate . this effect can't reduce the mana in that cost to less than one mana
 ability {"Rule":{"rule":{"MayCast":{"additional":"$a","..":"$w"}}}}
   you may cast <w say castable> by <a say paying> in addition to paying their other costs
@@ -3442,7 +3442,7 @@ would {"ZoneChange":{"what":"$q","from":"Battlefield","to":"Graveyard"}}
   <q one> would be put into a graveyard
 abilities "$g"
   <g say whoseown> that aren't mana abilities
-whoseown [{"ControlledBy":"You"}]
+whoseown "You"
   abilities you activate
 plays {"what":"$w","from":"Exile","play":true}
   play lands and cast spells from among <w say pool>
@@ -4718,7 +4718,7 @@ theirpile "Graveyard"
   their graveyard
 step [{"ExileUntil":{"filter":[{"Not":{"Type":"Land"}},{"Compare":{"stat":"ManaValue","op":"Le","to":{"Stat":{"of":"$t","stat":"ManaValue"}}}}],"as":"found","exiled_as":"exiled"}},{"CastFromZone":{"what":{"Bound":"found"},"free":true,"at_most":{"Stat":{"of":"$t","stat":"ManaValue"}},"otherwise":[{"Move":{"what":{"Bound":"found"},"to":"Hand"}}]}},{"Move":{"what":{"Bound":"exiled"},"to":{"Library":{"place":"Bottom","order":"Random"}}}},{"Performed":{"action":"Discovered","card":{"Bound":"found"},"value":{"Stat":{"of":"$t","stat":"ManaValue"}}}}]
   discover x , where x is that spell 's mana value<t known>
-cond {"Matches":{"subject":"This","selector":[{"WasCast":{}},{"Not":{"WasCast":{"from":"Hand"}}}]}}
+cond {"Matches":{"subject":"This","selector":[{"WasCast":{}},{"Not":{"WasCast":{"by":"You","from":"Hand"}}}]}}
   ~ was cast from anywhere other than your hand
 step [{"Search":{"filter":["$a"],"reveal":true,"as":"$x"}},{"Search":{"filter":["$b",{"Not":{"Is":{"Bound":"$x"}}}],"reveal":true,"as":"$y"}},{"Search":{"filter":["$c",{"Not":{"Is":{"Bound":"$x"}}},{"Not":{"Is":{"Bound":"$y"}}}],"reveal":true,"as":"$z"}},{"Search":{"filter":["$d",{"Not":{"Is":{"Bound":"$x"}}},{"Not":{"Is":{"Bound":"$y"}}},{"Not":{"Is":{"Bound":"$z"}}}],"reveal":true,"as":"$w"}},{"Move":{"what":{"Bound":"$x"},"to":"Hand"}},{"Move":{"what":{"Bound":"$y"},"to":"Hand"}},{"Move":{"what":{"Bound":"$z"},"to":"Hand"}},{"Move":{"what":{"Bound":"$w"},"to":"Hand"}},{"Shuffle":{}}]
   search your library for <a+b+c+d say fourcards> . reveal those cards , put them into your hand , then shuffle

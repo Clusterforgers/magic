@@ -100,8 +100,9 @@ fn capped_shape(effects: &Value) -> Option<(Value, i64)> {
     if *low != json!(0) {
         return None;
     }
-    let cap = high.pointer("/When/otherwise/Difference/0")?.as_i64()?;
-    let room = json!({"Difference": [cap, {"Counters": {"on": "This", "counter": counter}}]});
+    let cap = high.pointer("/When/otherwise/Sum/0")?.as_i64()?;
+    let there = json!({"Counters": {"on": "This", "counter": counter}});
+    let room = json!({"Sum": [cap, {"Times": {"by": -1, "of": there}}]});
     let wanted = json!({"When": {
         "condition": {"Compare": {"left": "X", "op": "Le", "right": room}},
         "then": "X",

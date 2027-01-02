@@ -34,8 +34,8 @@
             "change": "Reduce",
             "mana": "{2}",
             "activating": "Any",
-            "least": 1,
-            "by": "You"
+            "by": "You",
+            "least": 1
           }
         },
         {

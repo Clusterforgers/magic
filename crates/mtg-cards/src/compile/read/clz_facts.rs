@@ -151,10 +151,13 @@ impl Script<'_> {
                 let from = hand.iter().find_map(|from| sans(&rest, from));
                 let from_hand = from.is_some();
                 if let Some(left) = from {
-                    let Some(left) = sans(&left, &json!({ "OwnedBy": "You" })) else {
-                        return found;
+                    // Named by who cast it, the hand is that player's own.
+                    let named = rest.contains(&hand[1]);
+                    rest = match sans(&left, &json!({ "OwnedBy": "You" })) {
+                        Some(left) => left,
+                        None if named => left,
+                        None => return found,
                     };
-                    rest = left;
                 }
                 rest.push(json!("Spell"));
                 let ends: Vec<Place> = if (op, number) == ("Eq", 0) {

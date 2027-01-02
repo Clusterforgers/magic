@@ -68,6 +68,7 @@ pub(super) fn w2d_label(effects: &[Effect], fallback: &str) -> ChoiceOption {
             .or_else(|| super::ce7_chosen_words::plain(effects))
             .or_else(|| super::ce8_option_words::label(effects))
             .or_else(|| each_label(effects))
+            .or_else(|| repeated_label(effects))
             .unwrap_or_else(|| fallback.to_owned())
     } else {
         text
@@ -120,6 +121,18 @@ fn each_label(effects: &[Effect]) -> Option<String> {
     };
     let said: Vec<String> = done.iter().map(words).collect::<Option<_>>()?;
     (!said.is_empty()).then(|| said.join(". "))
+}
+
+/// The words of what is done at least once and then as often as the player likes: "flip a coin".
+fn repeated_label(effects: &[Effect]) -> Option<String> {
+    match effects.first()? {
+        Effect::RepeatWhile {
+            effects,
+            at_least_once: true,
+            ..
+        } => option_words(effects),
+        _ => None,
+    }
 }
 
 /// The question of a "may" before a choice of two effects: both of them, or none when one has no words.

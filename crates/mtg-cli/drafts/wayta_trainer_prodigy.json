@@ -23,7 +23,7 @@
                         "Count": [
                           { "Type": "Creature" },
                           { "ControlledBy": "You" },
-                          { "Is": { "Union": [{ "Target": 0 }, { "Target": 1 }] } }
+                          { "AnyOf": [{ "Is": { "Target": 0 } }, { "Is": { "Target": 1 } }] }
                         ]
                       },
                       "op": "Ge",

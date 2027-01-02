@@ -36,7 +36,12 @@
             "effects": [
               {
                 "Choose": {
-                  "from": { "Union": [{ "Target": 0 }, { "Target": 1 }] },
+                  "from": {
+                    "Each": [
+                      { "AnyOf": [{ "Is": { "Target": 0 } }, { "Is": { "Target": 1 } }] },
+                      { "In": "Graveyard" }
+                    ]
+                  },
                   "as": "first",
                   "rest_as": "second"
                 }
