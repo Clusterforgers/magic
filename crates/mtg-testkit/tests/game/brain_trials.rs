@@ -6,14 +6,17 @@
 use std::sync::Arc;
 
 use mtg_cards::keyword::Keyword;
+use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
+use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::Engine;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::format::Commander;
 use mtg_engine::turn::Step;
 use mtg_testkit::bot::apply_answer;
-use mtg_testkit::brain::eval::pressure;
+use mtg_testkit::brain::eval::{among_several, facing, pressure};
 use mtg_testkit::brain::knobs::{Knobs, Rule, on_trial, with_knobs};
+use mtg_testkit::brain::sim::Search;
 use mtg_testkit::brain::suite::{cases, run};
 use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Seen, Settings, brain};
 use mtg_testkit::cards::{free_creature, island, keyworded, mountain, plains};
@@ -488,4 +491,34 @@ fn mana_is_held_for_what_can_come(
 ) {
     assert!(!casts_the_creature(lands, 5, theirs, 0));
     assert_eq!(casts_the_creature(lands, 5, theirs, 154), theirs < 12);
+}
+
+/// Normal minds its life and compares its fights where several other teams play: not in a duel, not against one other
+/// team, and not for or against a boss.
+#[rstest]
+#[case::a_duel(2, None, false)]
+#[case::three_players(3, None, true)]
+#[case::a_pod(4, None, true)]
+#[case::two_headed_giant(4, Some((TeamMode::TwoHeadedGiant, 2, 2)), false)]
+#[case::two_teams(4, Some((TeamMode::Teams, 2, 2)), false)]
+#[case::three_teams(6, Some((TeamMode::Teams, 3, 2)), true)]
+#[case::a_boss_and_its_heroes(4, Some((TeamMode::SharedTurns, 2, 2)), false)]
+fn fights_are_compared_among_several_teams_alone(
+    #[case] seats: usize,
+    #[case] teams: Option<(TeamMode, u32, u32)>,
+    #[case] several: bool,
+) {
+    let house = HouseRules {
+        teams: teams.map(|(mode, count, size)| Teams::even(mode, count, size)),
+        ..HouseRules::default()
+    };
+    let engine = Scenario::new(seats).house_rules(house).build().unwrap();
+    for seat in 0..seats {
+        let seen = Seen::new(engine.state(), pid(seat));
+        assert_eq!(facing(&seen, false, among_several), several, "seat {seat}");
+        let search = Search::new(pid(seat), Settings::NORMAL, 7);
+        assert_eq!(facing(&seen, false, || search.compares_fights()), several);
+        let hard = Search::new(pid(seat), Settings::HARD, 7);
+        assert!(facing(&seen, true, || hard.compares_fights()));
+    }
 }

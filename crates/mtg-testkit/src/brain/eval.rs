@@ -274,6 +274,8 @@ pub struct Threats {
     pub ours: f64,
     /// Whether that attack is lethal.
     pub ours_lethal: bool,
+    /// What a lethal attack against the seat's team costs more than the weight for one ([`Rule::Brink`]).
+    pub brink: f64,
 }
 
 /// A position's evaluation as raw terms: [`Terms::score`] with [`Weights`] is [`evaluate_with`], so the weights can be
@@ -292,6 +294,22 @@ pub struct Terms {
     pub held: f64,
     /// The next attacks with each opposing team.
     pub threats: Vec<Threats>,
+    /// Whether the attacks of several opposing teams kill the seat's team together, the hardest whole and the others
+    /// half, where none does alone ([`Rule::Encircled`]).
+    pub surrounded: bool,
+}
+
+/// What each point of a lethal attack past the life costs, and the points that count ([`Rule::Brink`]).
+const PAST: (f64, i32) = (1.0, 20);
+
+/// What a lethal attack of `damage` at the seat's `life` costs beyond the flat weight of one.
+fn brink(life: i32, damage: i32) -> f64 {
+    if !follows(Rule::Brink) || damage < life || life < 1 {
+        return 0.0;
+    }
+    let flat = Weights::NORMAL.lethal_against;
+    let nearly = Weights::NORMAL.defend * own_loss(life, life - 1);
+    (nearly - flat).max(0.0) + PAST.0 * f64::from((damage - life).min(PAST.1))
 }
 
 impl Terms {
@@ -335,10 +353,14 @@ impl Terms {
                 scores.iter().sum::<f64>() + w.strongest * strongest
             }
         };
-        let mut balance = 0.0;
+        let mut balance = if self.surrounded {
+            -0.5 * w.lethal_against
+        } else {
+            0.0
+        };
         for (nth, threat) in self.threats.iter().enumerate() {
             balance -= if threat.against_lethal {
-                w.lethal_against
+                w.lethal_against + threat.brink
             } else {
                 w.defend * threat.against
             };
@@ -419,13 +441,15 @@ pub fn terms(seen: &Seen<'_>) -> Terms {
             others.push(terms);
         }
     }
+    let (threats, surrounded) = threats(seen, &bodies);
     Terms {
         decided: None,
         faced: faced(seen),
         own,
         others,
         held: held_interaction(seen, &bodies, 1.0),
-        threats: threats(seen, &bodies),
+        threats,
+        surrounded,
     }
 }
 
@@ -722,7 +746,8 @@ pub fn pressure(seen: &Seen<'_>, bodies: &[Body], attackers: u32, defender: u32)
 
 /// The life the seat's team stands to lose to each opposing team's next attack, and what it threatens them with: the
 /// losses at their life totals, or whether the attack is lethal.
-fn threats(seen: &Seen<'_>, bodies: &[Body]) -> Vec<Threats> {
+/// Then whether several opposing teams kill together though none does alone.
+fn threats(seen: &Seen<'_>, bodies: &[Body]) -> (Vec<Threats>, bool) {
     let own_team = seen.team_of(seen.seat());
     let flat = super::knobs::knobs().archenemy > 0.0 && super::threat::many_opponents(seen);
     let mut teams: Vec<(u32, i32)> = Vec::new();
@@ -737,11 +762,13 @@ fn threats(seen: &Seen<'_>, bodies: &[Body]) -> Vec<Threats> {
         .find(|(team, _)| *team == own_team)
         .map_or(0, |(_, life)| *life);
     let field = Field::new(seen, bodies);
-    teams
+    let mut strikes: Vec<i32> = Vec::new();
+    let threats: Vec<Threats> = teams
         .iter()
         .filter(|(team, _)| *team != own_team)
         .map(|(team, life)| {
             let (against_us, beheaded) = field.strike(*team, own_team);
+            strikes.push(against_us);
             let (ours, beheads) = field.strike(own_team, *team);
             Threats {
                 against: own_loss(own, against_us),
@@ -752,9 +779,17 @@ fn threats(seen: &Seen<'_>, bodies: &[Body]) -> Vec<Threats> {
                     life_loss(*life, ours)
                 },
                 ours_lethal: beheads || ours >= *life,
+                brink: brink(own, against_us),
             }
         })
-        .collect()
+        .collect();
+    let hardest = strikes.iter().copied().max().unwrap_or(0);
+    let rest = strikes.iter().sum::<i32>() - hardest;
+    let surrounded = follows(Rule::Encircled)
+        && strikes.len() > 1
+        && threats.iter().all(|threat| !threat.against_lethal)
+        && hardest + rest / 2 >= own;
+    (threats, surrounded)
 }
 
 #[cfg(test)]

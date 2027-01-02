@@ -1325,6 +1325,10 @@ pub fn plan_blocks(search: &mut Search, engine: &Engine, options: &BlockOptions)
     }
     let candidates = block_candidates(engine, seat, options, budget);
     let fallback = candidates[0].clone();
+    // Nothing to compare: playing the only blocks on would tell nothing.
+    if candidates.len() == 1 {
+        return fallback;
+    }
     let answers = candidates
         .into_iter()
         .map(Answer::DeclareBlockers)
@@ -1606,25 +1610,9 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     candidates.extend(prize_candidates(&seen, options, &all));
     keep_fair(&seen, &mut candidates);
     keep_bound(&seen, options, &mut candidates);
-    let mut tried: Vec<Attack> = Vec::new();
-    let mut best: Option<(f64, Attack)> = None;
-    let mut consider = |search: &mut Search, attack: Attack, best: &mut Option<(f64, Attack)>| {
-        let attack = affordable_attack(options, &attack);
-        let mut key = attack.clone();
-        key.sort_unstable_by_key(|(id, _)| *id);
-        if tried.contains(&key) || !options.accepts(&attack) {
-            return;
-        }
-        tried.push(key);
-        if let Some(outcome) =
-            search.outcome(engine, Answer::DeclareAttackers(attack.clone()), horizon)
-            && best.as_ref().is_none_or(|(held, _)| outcome.score > *held)
-        {
-            *best = Some((outcome.score, attack));
-        }
-    };
+    let mut compared = Compared::new(&seen, engine, options, horizon);
     for attack in candidates {
-        consider(search, attack, &mut best);
+        compared.consider(search, attack);
     }
     // One creature more or less than the best so far, the least valuable first.
     let mut order: Vec<(f64, (ObjectId, AttackTarget))> = all
@@ -1636,7 +1624,7 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
         if !search.can_simulate() {
             break;
         }
-        let Some((_, current)) = best.clone() else {
+        let Some(current) = compared.best().cloned() else {
             break;
         };
         let toggled: Attack = if current.iter().any(|(id, _)| *id == pick.0) {
@@ -1652,12 +1640,91 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
                 .chain(std::iter::once(pick))
                 .collect()
         };
-        consider(search, toggled, &mut best);
+        compared.consider(search, toggled);
     }
-    best.map_or_else(
-        || affordable_attack(options, &safe_attack(&seen, options)),
-        |(_, attack)| attack,
-    )
+    (compared.best().cloned())
+        .unwrap_or_else(|| affordable_attack(options, &safe_attack(&seen, options)))
+}
+
+/// How many creatures of each kind go at whom: attacks of one shape come to the same.
+type AttackShape = Vec<(usize, AttackTarget)>;
+
+/// The attacks a seat has played on so far and the best of them. The first waits until there is a second to compare it
+/// with, and of attacks that send alike creatures at the same players one is played on.
+struct Compared<'a> {
+    engine: &'a Engine,
+    options: &'a AttackOptions,
+    horizon: Horizon,
+    kinds: BTreeMap<ObjectId, usize>,
+    tried: Vec<Attack>,
+    /// What each shape played on took of the budget.
+    shapes: BTreeMap<AttackShape, u32>,
+    waiting: Option<Attack>,
+    best: Option<(f64, Attack)>,
+}
+
+impl<'a> Compared<'a> {
+    fn new(
+        seen: &Seen<'_>,
+        engine: &'a Engine,
+        options: &'a AttackOptions,
+        horizon: Horizon,
+    ) -> Self {
+        Compared {
+            engine,
+            options,
+            horizon,
+            kinds: super::fights::attacker_kinds(seen, options),
+            tried: Vec::new(),
+            shapes: BTreeMap::new(),
+            waiting: None,
+            best: None,
+        }
+    }
+
+    /// The best attack so far, the first one while nothing was compared with it.
+    fn best(&self) -> Option<&Attack> {
+        let best = self.best.as_ref().map(|(_, attack)| attack);
+        self.waiting.as_ref().or(best)
+    }
+
+    /// Plays `attack` on, as far as the seat can pay for it and the rules accept it, unless one like it was.
+    fn consider(&mut self, search: &mut Search, attack: Attack) {
+        let attack = affordable_attack(self.options, &attack);
+        let mut key = attack.clone();
+        key.sort_unstable_by_key(|(id, _)| *id);
+        if self.tried.contains(&key) || !self.options.accepts(&attack) {
+            return;
+        }
+        self.tried.push(key);
+        if self.tried.len() == 1 {
+            self.waiting = Some(attack);
+            return;
+        }
+        if let Some(first) = self.waiting.take() {
+            self.play(search, first);
+        }
+        self.play(search, attack);
+    }
+
+    fn play(&mut self, search: &mut Search, attack: Attack) {
+        let kind = |id: &ObjectId| self.kinds.get(id).copied().unwrap_or(usize::MAX);
+        let mut shape: AttackShape = attack.iter().map(|(id, at)| (kind(id), *at)).collect();
+        shape.sort_unstable();
+        // The budget is charged as if it were played on, so that no other attack is tried for it.
+        if let Some(took) = self.shapes.get(&shape) {
+            search.charge(*took);
+            return;
+        }
+        let left = search.left();
+        let answer = Answer::DeclareAttackers(attack.clone());
+        if let Some(outcome) = search.outcome(self.engine, answer, self.horizon) {
+            self.shapes.insert(shape, left - search.left());
+            if (self.best.as_ref()).is_none_or(|(held, _)| outcome.score > *held) {
+                self.best = Some((outcome.score, attack));
+            }
+        }
+    }
 }
 
 #[cfg(test)]

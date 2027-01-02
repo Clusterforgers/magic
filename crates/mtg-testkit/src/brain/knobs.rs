@@ -435,6 +435,12 @@ pub enum Rule {
     /// A main-phase play that takes cards from the library is judged in a few redealt libraries when it is played on past
     /// the turn ([`super::priority`]).
     Redealt = 157,
+    /// An attack to come that kills costs at least what one that leaves a single life does, and more the further it goes
+    /// past the life ([`super::eval::Threats`]).
+    Brink = 158,
+    /// Attacks of several opponents that kill together before the seat's next turn count as one that kills
+    /// ([`super::eval::Terms::surrounded`]).
+    Encircled = 159,
 }
 }
 
@@ -482,7 +488,7 @@ fn new(rule: Rule) -> bool {
 
 /// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135, 140 to 142, 144, 154 and 157), 2
 /// answers to a play's other questions (60 to 69, 148 and 150), 3 planeswalkers and the evaluation (70 to 79, 125, 130 to
-/// 133, 152, 155 and 156), 4 combat (80 to 89, 112, 124, 136, 138, 139, 149 and 151), 5 blocks by arithmetic (73 and 74), 6 what a play gives up or
+/// 133, 152, 155, 156, 158 and 159), 4 combat (80 to 89, 112, 124, 136, 138, 139, 149 and 151), 5 blocks by arithmetic (73 and 74), 6 what a play gives up or
 /// sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the turn (100, 102 and 105 to
 /// 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121, 126 and 145), 11 the seat's own
 /// (122, 123, 127, 128 and 143); 0 for the rules before them. The last pack is those that are new since the last
@@ -492,7 +498,7 @@ fn pack_of(rule: Rule) -> f64 {
         60..=69 | 148 | 150 => 2.0,
         73 | 74 => 5.0,
         87..=89 | 98 => 6.0,
-        70..=79 | 125 | 130..=133 | 152 | 155 | 156 => 3.0,
+        70..=79 | 125 | 130..=133 | 152 | 155 | 156 | 158 | 159 => 3.0,
         80..=89 | 112 | 124 | 136 | 138 | 139 | 149 | 151 => 4.0,
         101 | 109..=111 => 7.0,
         103 | 104 | 108 => 9.0,
