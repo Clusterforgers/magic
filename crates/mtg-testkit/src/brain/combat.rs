@@ -1610,23 +1610,9 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     candidates.extend(prize_candidates(&seen, options, &all));
     keep_fair(&seen, &mut candidates);
     keep_bound(&seen, options, &mut candidates);
-    let dead = match candidates.first() {
-        Some(chosen) if !super::eval::looks_ahead() && follows(Rule::Finish) => {
-            super::clash::killed(&seen, chosen)
-        }
-        _ => Vec::new(),
-    };
-    let finishes = |attack: &Attack| {
-        dead.is_empty() || {
-            let killed = super::clash::killed(&seen, attack);
-            dead.iter().all(|player| killed.contains(player))
-        }
-    };
     let mut compared = Compared::new(&seen, engine, options, horizon);
     for attack in candidates {
-        if finishes(&attack) {
-            compared.consider(search, attack);
-        }
+        compared.consider(search, attack);
     }
     // One creature more or less than the best so far, the least valuable first.
     let mut order: Vec<(f64, (ObjectId, AttackTarget))> = all
@@ -1654,9 +1640,7 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
                 .chain(std::iter::once(pick))
                 .collect()
         };
-        if finishes(&toggled) {
-            compared.consider(search, toggled);
-        }
+        compared.consider(search, toggled);
     }
     (compared.best().cloned())
         .unwrap_or_else(|| affordable_attack(options, &safe_attack(&seen, options)))

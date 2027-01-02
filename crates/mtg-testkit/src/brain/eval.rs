@@ -335,19 +335,13 @@ impl Terms {
                 scores.iter().sum::<f64>() + w.strongest * strongest
             }
         };
-        let strike = |threat: &Threats| {
-            if threat.against_lethal {
+        let mut balance = 0.0;
+        for (nth, threat) in self.threats.iter().enumerate() {
+            balance -= if threat.against_lethal {
                 w.lethal_against
             } else {
                 w.defend * threat.against
-            }
-        };
-        let mut balance = -self.threats.iter().map(strike).sum::<f64>();
-        if self.faced > 1 && !looks_ahead() && follows(Rule::Shared) {
-            let hardest = self.threats.iter().map(strike).fold(0.0, f64::max);
-            balance = 0.5 * (balance - hardest);
-        }
-        for (nth, threat) in self.threats.iter().enumerate() {
+            };
             let chance = rivals.as_ref().and_then(|(chances, _)| chances.get(nth));
             balance += chance.map_or(1.0, |chance| weight * chance)
                 * if threat.ours_lethal {

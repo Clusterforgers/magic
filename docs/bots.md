@@ -1042,7 +1042,7 @@ The bars, set before the first game. Every match plays each deal both ways from 
 | Two-Headed Giant with the comparison there too (`combat=1,with=156`; 156 counts opposing teams and changes nothing there) | 150 deals of `giant` from 2804000 | on there only when it wins more with the whole interval |
 | `hard*0.1:with=156` against `hard*0.1` | 80 deals of `tables` from 2810000 | on at Hard when it wins more with the whole interval and the mean answer takes at most 3% longer on the same questions |
 | `veryhard*0.05:with=156` against `veryhard*0.05` | 40 deals of `tables` from 2820000 | the same for Very Hard |
-| Rules 157 `Finish` and 158 `Shared` together, `normal*1:with=157,with=158` against `normal*1` | 300 deals of `tables` from 2805000 | on when they win more with the whole interval and the mean answer takes at most 3% longer on the same questions |
+| Two mends of the comparison together: it gives up no kill that blocks cannot stop, and the evaluation counts the hardest next attack of several opponents and half of the others | 300 deals of `tables` from 2805000 | on when they win more with the whole interval and the mean answer takes at most 3% longer on the same questions |
 | A seat played as a person who attacks nobody, and one that leads on the board | 20 pods each from 2830000, with the bots as they are and with the former ones | attacked at most as often beside an even share as by the former bots, within the interval, and out of the game no sooner |
 
 | Match | Deals | Won | Opponents outlasted | On |
@@ -1052,7 +1052,9 @@ The bars, set before the first game. Every match plays each deal both ways from 
 | the same, `giant`, where neither then compared | 30 | 50.0 ± 0.0%, no deal changes | | |
 | Normal with the comparison against Normal without, `giant` | 150 | 54.0 ± 3.1% | | yes |
 | Hard with 156 (`hard*0.1`), `tables` | 80, three games given up after 150 s | 47.8 ± 6.2% | 50.5 ± 3.7% | no |
+| Normal with the two mends of its comparison, `tables` | 300 | 48.5 ± 2.9% | 49.0 ± 1.6% | no, deleted |
 
+- Compared, Normal leaves alone most kills of one opponent after which the others could kill the seat (11 of 14 on 200 random boards of four seats, 2 on those of three), which it makes without the comparison. A kill they cannot answer it always makes (`brain_sense`, `no_attack_misses_a_kill_or_throws_creatures_away`). It also keeps a lone flyer home from three boards that could kill it together (`a_crowded_table_does_not_hold_the_flyer`) and a creature from a player whose walls are another's (`walls_elsewhere_do_not_stop_an_attack`): the evaluation charges the next attack of every opponent in full. The two mends change the first two and win nothing. In the suite Normal scores 190 of 209, the former one 192.
 - A boss and the heroes play in two teams, so a boss fight has one opposing team and Normal plays it as before; a test holds that in place of a match (`fights_are_compared_where_more_than_two_seats_fight`).
 
 How the three other bots treat one seat of a pod, 20 deals each, an even share being 1 (`aim_watch guest`):

@@ -979,7 +979,7 @@ pub fn better_attack(
 }
 
 /// The opponents `attack` kills whatever anybody blocks.
-pub(super) fn killed(seen: &Seen<'_>, attack: &Attack) -> Vec<PlayerId> {
+fn killed(seen: &Seen<'_>, attack: &Attack) -> Vec<PlayerId> {
     let field = seen.bodies();
     let dies = |player: &PlayerId| {
         let sent: Vec<ObjectId> = attack

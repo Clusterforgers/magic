@@ -432,12 +432,6 @@ pub enum Rule {
     Ready = 155,
     /// Among several opponents the seat's own life counts for more: each of them may come for it ([`super::eval::own_life`]).
     Beset = 156,
-    /// Attacks compared by playing them on give up no kill that the chosen one makes whatever anybody blocks
-    /// ([`super::combat::plan_attack`]).
-    Finish = 157,
-    /// Of the next attacks of several opponents the seat faces the hardest and half of the others
-    /// ([`super::eval::Terms::score`]).
-    Shared = 158,
 }
 }
 
@@ -485,7 +479,7 @@ fn new(rule: Rule) -> bool {
 
 /// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135, 140 to 142, 144 and 154), 2
 /// answers to a play's other questions (60 to 69, 148 and 150), 3 planeswalkers and the evaluation (70 to 79, 125, 130 to
-/// 133, 152, 155, 156 and 158), 4 combat (80 to 89, 112, 124, 136, 138, 139, 149, 151 and 157), 5 blocks by arithmetic (73 and 74), 6 what a play gives up or
+/// 133, 152, 155 and 156), 4 combat (80 to 89, 112, 124, 136, 138, 139, 149 and 151), 5 blocks by arithmetic (73 and 74), 6 what a play gives up or
 /// sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the turn (100, 102 and 105 to
 /// 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121, 126 and 145), 11 the seat's own
 /// (122, 123, 127, 128 and 143); 0 for the rules before them. The last pack is those that are new since the last
@@ -495,8 +489,8 @@ fn pack_of(rule: Rule) -> f64 {
         60..=69 | 148 | 150 => 2.0,
         73 | 74 => 5.0,
         87..=89 | 98 => 6.0,
-        70..=79 | 125 | 130..=133 | 152 | 155 | 156 | 158 => 3.0,
-        80..=89 | 112 | 124 | 136 | 138 | 139 | 149 | 151 | 157 => 4.0,
+        70..=79 | 125 | 130..=133 | 152 | 155 | 156 => 3.0,
+        80..=89 | 112 | 124 | 136 | 138 | 139 | 149 | 151 => 4.0,
         101 | 109..=111 => 7.0,
         103 | 104 | 108 => 9.0,
         117..=121 | 126 | 145 => 10.0,
