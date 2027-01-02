@@ -129,9 +129,9 @@ The table is a `100dvh` grid that never scrolls the page: opponents on top, the 
 - Lanes: a board draws lands, creatures and other permanents in lanes; creatures face the middle of the table, lands left, others right, an opponent's board mirrored. Lanes never overlap, an empty lane takes no room, and the command zone, graveyard and exile are in the pod.
 - Fit: the largest card width at which some band shape fits every lane; cards shrink in steps of about 8 %, hold their size until they no longer fit or clearly have room for a larger one, and at the 44 px floor the zone scrolls with an edge fade and a "+N" count. Creatures are the largest cards on a board.
 - A hand that scrolls says at its edge how many cards stand past it ("+2"); a press brings them into view.
-- Stacks: permanents equal in everything a card shows merge with a ×N badge (lands and tokens at once, others under 64 px); a stack opens in place and stays open while a prompt needs a member.
+- Stacks: permanents equal in everything a card shows merge with a ×N badge (lands and tokens at once, others under 64 px); a stack opens in place while a prompt needs a member; one that priority opened stays open until the turn ends, so a pass moves and resizes nothing.
 - Lands fold: on a grid and a phone every board carries a lands chip ("Lands 7"); a desktop grid shows lands, a phone folds them, the menu's "Show lands" turns every board, and a prompt beyond priority that marks a land lays them out.
-- Seats: 2 draws one wide opponent board beside a pod column; 3 and 4 columns of line pods; 5 or more, or a column under 280 px, a tile strip and one focused board that follows the active seat (Focus mode). A pressed board stays until "Follow the turn" on a wide table, and until the next turn begins on a phone, where the acting player would else be out of sight.
+- Seats: 2 draws one wide opponent board beside a pod column; 3 and 4 columns of line pods; 5 or more, or a column under 280 px, a tile strip and one focused board that follows the active seat (Focus mode) and in your own turn shows the opponent whose spell is on top of the stack or who fights, else the one shown last: a pass of priority changes no board. A pressed board stays until "Follow the turn" on a wide table, and until the next turn begins on a phone, where the acting player would else be out of sight.
 - Room between boards: opponent boards shrink before yours; at a grid your creatures keep 60 px first and reach 90 px before the opponents' boards keep their last step of size; no opponent's cards are wider than yours. A row keeps the height its boards draw cards in, and your board takes what the opponents' cannot use.
 - Your pod column also takes the corner the strip leaves beside it, so it is 44 px higher than your board's row and keeps its place while a choice overlay trades the strip and your board.
 - Pods hold still: each row is one line of fixed height (what does not fit whole is counted in a "+N" that lists it), slots stay for what comes and goes, and a pod column's parts follow from its height and the cards in its piles; it fills its column. What it says and what gives way: [ui-seat.md](ui-seat.md).
@@ -156,7 +156,7 @@ Whose turn it is stays on screen. Cues decorate the batch that arrived: none wai
 - The plate's room is kept on every turn and the frame is an outline, so a change of turn moves nothing.
 - Only your own skips are explained ("You had no plays"); another seat's pass never says whether it was automatic, how long it took or who is deciding.
 - The feed is pure over the batch; a leak test requires equal feeds for games that differ in one hidden card ([web.md](web.md), Turn cues).
-- A polite live region announces the banner; the tab title carries "Your turn · ".
+- A polite live region announces the banner, and whom the game waits for once the wait has lasted 1.5 s: priority goes round the table with every spell; the tab title carries "Your turn · ".
 
 ### Phase themes
 
@@ -201,7 +201,7 @@ A move is a picture of the card (a card back where the viewer may not identify i
 | Token               | ms  | Use                                                                          |
 | ------------------- | --- | ---------------------------------------------------------------------------- |
 | `--fx-travel-ms`    | 380 | one leg of a move                                                            |
-| `--fx-spotlight-ms` | 900 | the large spell after another seat's cast; the viewer's own stands 0.6 of it |
+| `--fx-spotlight-ms` | 900 | the large spell after another seat's cast; the viewer's own stands 0.6 of it, and their next question ends it |
 | `--fx-stagger-ms`   | 120 | between the moves of one batch                                               |
 | `--fx-arrow-ms`     | 250 | an arrow draws in                                                            |
 | `--fx-mark-ms`      | 600 | a mark                                                                       |
@@ -211,6 +211,7 @@ A whole sequence stays under 1.7 s; `--fx-slow` stretches all of them. Under red
 
 ### The stack
 
+- While priority goes round the table nothing in the strip moves: over a stack a wide strip keeps the room of the waiting line and leaves out the ticker, which the top chip and the log say too (`SharedStrip`), and the button that enlarges a board stands before the signs that come and go on a pod.
 - Stack chips carry the spell's picture (an ability its icon); the top chip adds a targets line ("→ Hill Giant, Bo", at most 3 names) and its controller's dot; a screen reader hears ", targeting Hill Giant and Bo".
 - The top chip of an ability says after the name what it does (`abilitySays`): the effect alone, without what triggers it, its cost, reminders or an ability word. The words take the line's room: beside them the strip leaves out who has priority and what just happened, which only say the name again. The name is cut only when the words need its room.
 - A phone's strip, upright or on its side, has the room for who and at whom alone. Where more than two play, its top chip names the controller ("Dee:", "You:") and the player of each target ("→ Cy's Hill Giant, you +1", at most 2 named), for a dot and an arrow do not name a player who is off the screen.
@@ -306,18 +307,19 @@ A card or player an effect is about to change wears a forecast badge across its 
 
 #### Keys
 
-| Key             | Does                                                                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Arrows          | with nothing focused, land on the first lit card (the hand's first at priority); then move along its row                                          |
-| A               | moves the focus to the answer: the filled button, else the first mode, player or lit card, and what backs out last                                |
-| Tab             | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice |
-| Enter, Space    | on a lit object chooses it; Enter with nothing focused, and Space on a card already chosen, press the primary answer                              |
-| Escape          | closes a preview, then clears a search, then hides a window, then presses Cancel                                                                  |
-| R               | reads the card under the mouse or the focus, and closes it again                                                                                  |
-| M               | opens the commands of the card being read                                                                                                         |
-| Backspace       | goes back one step of an announcement                                                                                                             |
-| V               | shows the table through a window, and the window again                                                                                            |
-| keys on buttons | press that answer; the players of a target question have 1, 2 and on; a discard numbers the cards of the hand, and Enter confirms                 |
+| Key             | Does                                                                                                                                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arrows          | with nothing focused, land on the first lit card (the hand's first at priority); then move along its row; during a board choice go to the nearest lit object that way, over unlit ones and from board to board |
+| Home, End       | the first and the last card of the row; during a board choice the first and the last lit object of the board                                                                                                   |
+| A               | moves the focus to the answer: the filled button, else the first mode, player or lit card, and what backs out last                                                                                             |
+| Tab             | from the answers through the detail, then the lit objects of the table (opponents, own board, hand); unlit ones are skipped during a board choice                                                              |
+| Enter, Space    | on a lit object chooses it; Enter with nothing focused, and Space on a card already chosen, press the primary answer                                                                                           |
+| Escape          | closes a preview, then clears a search, then hides a window, then presses Cancel                                                                                                                               |
+| R               | reads the card under the mouse or the focus, and closes it again                                                                                                                                               |
+| M               | opens the commands of the card being read                                                                                                                                                                      |
+| Backspace       | goes back one step of an announcement                                                                                                                                                                          |
+| V               | shows the table through a window, and the window again                                                                                                                                                         |
+| keys on buttons | press that answer; the players of a target question have 1, 2 and on; a discard numbers the cards of the hand, and Enter confirms                                                                              |
 
 Focus starts on the answer the clock would give. A card keeps the focus only while the new question takes it (`useLetGo`), so Enter presses the main answer and an arrow lands on what is lit. Every motion of a decision is still under reduced motion.
 

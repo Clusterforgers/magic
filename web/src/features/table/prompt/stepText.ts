@@ -83,6 +83,9 @@ export function stepWords(chose: StepChoice, viewer: PlayerId | null, names: Ste
   )
 }
 
+/** The words of a card that pays, beside one that is aimed at ("→ Hill Giant"). */
+export const payingWords = ({ short, full }: StepWords): StepWords => ({ short: `Pays: ${short}`, full })
+
 /** The words of the chip of a mode the question under it says again: what a press on it does instead. */
 export const OTHER_MODE = 'Choose another mode'
 

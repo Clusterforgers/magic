@@ -6,7 +6,7 @@
  */
 import { useSeatAnchor } from '@/features/learn/seatAnchors'
 import { ChevronDownIcon, ChevronRightIcon, MountainIcon } from 'lucide-react'
-import { useContext } from 'react'
+import { memo, useContext } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
@@ -16,7 +16,7 @@ import { DENSITY } from './PodParts'
 import type { ChipDensity } from './PodParts'
 
 /** The lands chip of a seat's pod; nothing outside a fold or for a seat without lands. */
-export function LandSummary({
+export const LandSummary = memo(function LandSummary({
   seat,
   owner,
   density,
@@ -84,4 +84,4 @@ export function LandSummary({
       <Chevron aria-hidden="true" className={cn('shrink-0', DENSITY[density].icon)} />
     </button>
   )
-}
+})

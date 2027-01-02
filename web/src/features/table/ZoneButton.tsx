@@ -1,5 +1,5 @@
 import type { CoachMark } from '@/features/learn/anchors'
-import { useEffect, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
@@ -146,7 +146,7 @@ function Thumbs({ zone, ids, wide }: { zone: ListedZone; ids: readonly ObjectId[
  * exile with a card the viewer can play or use now (flashback, an ability) wears the ring of a legal card and a play
  * mark, and says how many in its name, and so does a Satchel; the command zone does not, its commanders are cast from the hand dock.
  */
-export function ZoneButton({
+export const ZoneButton = memo(function ZoneButton({
   zone,
   owner,
   ids,
@@ -197,7 +197,7 @@ export function ZoneButton({
       <ZoneDialog zone={zone} owner={owner} ids={ids} marks={marks} open={open} onOpenChange={setOpen} />
     </>
   )
-}
+})
 
 /** The count of a zone inside a control that opens them all, ringed while a card in it can be played or used. */
 export function ZoneFigure({

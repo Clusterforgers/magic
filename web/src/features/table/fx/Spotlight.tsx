@@ -1,6 +1,8 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { usePlay } from '@/features/game/gameContext'
 import { useSeatNamer, useViewerSeat } from '../names'
+import { ownDecision } from '../prompt/ownDecision'
 import { distinctTargets, targetKey } from '../prompt/targetText'
 import type { StackEntry } from '../stackTargets'
 import { targetsLine } from '../stackText'
@@ -30,7 +32,8 @@ function useTargetsLine(spotlight: SpotlightPlan): string {
  * the shared strip: the card at a readable size and under it who casts what and at what. It comes in and goes out in
  * 150 ms each within `--fx-spotlight-ms`; under reduced motion it appears and goes without motion for the same time.
  * A card the viewer cannot identify shows its back. The picture takes no pointer and is gone when the time is up. The
- * viewer's own cast (`own`) stands shorter, in a frame of lower contrast, and says "You cast".
+ * viewer's own cast (`own`) stands shorter, in a frame of lower contrast, and says "You cast"; the viewer's next question
+ * ends it, for it tells them nothing they did not just do.
  */
 export function Spotlight({ spotlight, travel }: { spotlight: SpotlightPlan; travel: Travel }) {
   const root = useRef<HTMLDivElement>(null)
@@ -39,6 +42,12 @@ export function Spotlight({ spotlight, travel }: { spotlight: SpotlightPlan; tra
   const { box, card, look, faceDown, still, own } = spotlight
   // A spectator beside the caster cast nothing.
   const you = useViewerSeat()
+  const asked = usePlay((state) => ownDecision(state)?.id ?? null)
+  const [before] = useState(asked)
+  const over = own && asked !== null && asked !== before
+  useLayoutEffect(() => {
+    if (over) travel.done(spotlight.key)
+  }, [over, spotlight, travel])
   useLayoutEffect(() => {
     const element = root.current
     if (element === null || typeof element.animate !== 'function') {

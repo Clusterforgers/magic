@@ -1,4 +1,5 @@
 /** The marks beside a seat's name for what only one player holds at a time: the monarch's crown and the initiative. */
+import { memo } from 'react'
 import { Crown, Flag } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
@@ -12,7 +13,7 @@ import { WordsMark } from './WordsMark'
 const ICON: Record<CrownFact['key'], LucideIcon> = { monarch: Crown, initiative: Flag }
 
 /** A filled badge per designation `seat` holds, named in words; nothing for a seat that holds none. */
-export function CrownMarks({
+export const CrownMarks = memo(function CrownMarks({
   seat,
   owner,
   plain = false,
@@ -64,4 +65,4 @@ export function CrownMarks({
       </WordsMark>
     )
   })
-}
+})

@@ -128,3 +128,24 @@ test('an empty stack gives its place to the passing line of a question', async (
     .evaluate((slot) => slot.append('Passing until the end of turn'))
   await expect(chip).toBeHidden()
 })
+
+test('what waits below the top of the stack keeps its line in the dock, however long the top item is', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&crowd=1`)
+  const next = page.locator('[data-slot="note-next"]')
+  await expect(next).toBeVisible()
+  const places = await next.evaluate((line) => {
+    const words = line.previousElementSibling
+    if (words === null) throw new Error('no words over the line')
+    return ['Flying.', 'Draw a card. '.repeat(6), 'Draw a card. '.repeat(20)].map((text) => {
+      words.textContent = text
+      const note = line.parentElement?.getBoundingClientRect()
+      const box = line.getBoundingClientRect()
+      return [Math.round(box.top), box.bottom <= (note?.bottom ?? 0) + 1]
+    })
+  })
+  expect(new Set(places.map(String)).size, JSON.stringify(places)).toBe(1)
+  expect(places[0]?.[1]).toBe(true)
+})

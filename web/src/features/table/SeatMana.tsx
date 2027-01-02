@@ -1,4 +1,5 @@
 /** The mana a seat can make now: the number, its kinds, and behind a press where it comes from. */
+import { memo } from 'react'
 import { usePlay } from '@/features/game/gameContext'
 import type { ManaNowView, PlayerId } from '@/protocol/generated'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
@@ -34,7 +35,7 @@ function ManaList({ now }: { now: ManaNowView }) {
  * `plain` draws the same in a control that is pressed itself, such as a tile; `zero` keeps the place of a seat that can
  * make none.
  */
-export function SeatMana({
+export const SeatMana = memo(function SeatMana({
   seat,
   className,
   bare = false,
@@ -114,4 +115,4 @@ export function SeatMana({
       </PopoverContent>
     </Popover>
   )
-}
+})

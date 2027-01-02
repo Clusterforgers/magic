@@ -51,6 +51,8 @@ export const MOMENTS = laterPart('TableMoments')
 export const STOPS_BAR = laterPart('StopsBar')
 /** The notice that spectators see your hand. */
 export const WATCHED_NOTICE = laterPart('WatchedNotice')
+/** The way back a step the whole table agrees to. */
+export const GO_BACK = laterPart('GoBackControl')
 /** The menu of a card's by-hand commands. */
 export const MANUAL_MENU = laterPart('ManualMenuHost')
 /** The band that says a boss's phase has begun. */

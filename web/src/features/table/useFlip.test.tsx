@@ -1,4 +1,4 @@
-/** Goal: a list's item slides only when a draw moves it inside the list, from where it stood on screen just before that draw; a list moved as a whole, one that gives up its padding, or a table that settled after the last draw, slides nothing, so a pressed card never runs from under the pointer. */
+/** Goal: a list's item slides only when a draw moves it inside the list, from where it stood on screen just before that draw; a list moved as a whole, one that gives up its padding, or a table that settled after the last draw, slides nothing, so a pressed card never runs from under the pointer; a draw that changes nothing of the layout measures nothing. */
 import { render } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,9 +11,20 @@ let places: Places = {}
 let animate: ReturnType<typeof vi.fn>
 
 /** Two items in a list; `after` is the layout the draw's DOM changes give, read by the effects after the render. */
-function List({ draw, after, padding = 0 }: { draw: number; after: Places; padding?: number }) {
+function List({
+  draw,
+  after,
+  padding = 0,
+  layout = draw,
+}: {
+  draw: number
+  after: Places
+  padding?: number
+  /** What puts the items where they stand; another one at every draw. */
+  layout?: number
+}) {
   const list = useRef<HTMLUListElement>(null)
-  useFlip(list)
+  useFlip(list, [layout])
   places = after
   return (
     <ul ref={list} data-place="root" data-draw={draw} style={{ padding }}>
@@ -71,5 +82,30 @@ describe('useFlip', () => {
     animate.mockClear()
     rerender(<List draw={1} after={after} />)
     expect(slides()).toEqual(expected)
+  })
+
+  it('stops the slides of the draw before, and only those, without asking an item for its animations', () => {
+    const asked = vi.fn(() => [])
+    Element.prototype.getAnimations = asked
+    const slid = vi.fn()
+    animate.mockImplementation(() => ({ id: 'flip', cancel: slid }))
+    const { rerender } = render(<List draw={0} after={SETTLED} />)
+    rerender(<List draw={1} after={row(464, 110, 0)} />)
+    expect(slid).not.toHaveBeenCalled()
+    rerender(<List draw={2} after={row(464, 110, 0)} />)
+    expect(slid).toHaveBeenCalledTimes(2)
+    rerender(<List draw={3} after={row(464, 110, 0)} />)
+    expect(slid).toHaveBeenCalledTimes(2)
+    expect(asked).not.toHaveBeenCalled()
+  })
+
+  it('measures nothing at a draw that leaves the layout as it was, and slides again at the next one that does not', () => {
+    const { rerender } = render(<List draw={0} layout={0} after={SETTLED} />)
+    const measured = vi.mocked(Element.prototype.getBoundingClientRect)
+    measured.mockClear()
+    rerender(<List draw={1} layout={0} after={SETTLED} />)
+    expect(measured).not.toHaveBeenCalled()
+    rerender(<List draw={2} layout={1} after={row(464, 110, 0)} />)
+    expect(slides()).toHaveLength(2)
   })
 })

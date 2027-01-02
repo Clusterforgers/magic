@@ -319,7 +319,8 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
               first={place === 0}
               times={row.length}
             />
-            <span className="grid gap-0.5">
+            {/* Two buttons of 24 px with one edge between them, and no more of the row's height than its words take. */}
+            <span className="-my-px grid pointer-coarse:my-0 pointer-coarse:gap-0.5">
               {(['up', 'down'] as const).map((way) => {
                 const end = way === 'up' ? place === 0 : place === drawn.length - 1
                 return (
@@ -334,7 +335,7 @@ export const OrderTriggersPrompt: PromptComponent<'OrderTriggers'> = ({ options 
                     onClick={() => {
                       if (!end) move(place, way === 'up' ? -1 : 1)
                     }}
-                    className="grid h-[1.375rem] w-[1.875rem] place-items-center rounded-md border text-xs text-muted-foreground outline-offset-2 outline-primary hover:bg-accent hover:text-foreground focus-visible:outline-2 aria-disabled:pointer-events-none aria-disabled:opacity-30 pointer-coarse:h-8 pointer-coarse:w-11"
+                    className="grid h-6 w-[1.875rem] place-items-center rounded-t-md border text-xs text-muted-foreground outline-offset-2 outline-primary hover:bg-accent hover:text-foreground focus-visible:z-10 focus-visible:outline-2 aria-disabled:pointer-events-none aria-disabled:opacity-30 data-[move=down]:rounded-t-none data-[move=down]:rounded-b-md data-[move=down]:border-t-0 pointer-coarse:h-8 pointer-coarse:w-11 pointer-coarse:rounded-md! pointer-coarse:border-t!"
                   >
                     <span aria-hidden="true">{way === 'up' ? '▲' : '▼'}</span>
                   </button>

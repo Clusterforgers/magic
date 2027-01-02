@@ -17,11 +17,11 @@ import type { HandCommander } from './HandFan'
 import { useSeatNamer } from './names'
 import { HiddenHand } from './watching/HiddenHand'
 import { hidesHand, useWatching } from './watching/useWatching'
-import { playerOf } from './selectors'
 import { useCoarsePointer } from './useCoarsePointer'
 import { useHandOrder } from './useHandOrder'
 import { useContentBox, useStillOnResize } from './useZoneFit'
 import { useOpeningInOverlay } from './prompt/choiceOverlay'
+import { usePlayer } from './usePlayer'
 import { usePickAmong } from './prompt/marks'
 
 /** Room kept round the line, so the focus ring of the first and last card is not cut by the line's scrolling. */
@@ -179,7 +179,7 @@ export const HandDock = memo(function HandDock({
   const yours = usePlay((state) => state.view?.spectator !== true)
   const watching = useWatching()
   const hidden = usePlay((state) => hidesHand(state, seat))
-  const player = usePlay((state) => playerOf(state, seat))
+  const player = usePlayer(seat)
   const objects = usePlay((state) => state.objectsById)
   const cards = player?.hand.cards ?? null
   const { game } = useGame()

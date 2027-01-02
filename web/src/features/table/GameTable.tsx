@@ -108,7 +108,11 @@ const Table = memo(function Table() {
   // A spectator holds no seat, so the table is drawn from the first seat's side, its hand face down; a replay holds the
   // seat it is seen from.
   const viewer = spectator && (seat === null || seat >= seatCount) ? 0 : (seat ?? 0)
-  const followed = usePlay(defaultFocusOf)
+  const lastFollowed = useRef<PlayerId | null>(null)
+  const followed = usePlay((state) => defaultFocusOf(state, lastFollowed.current))
+  useLayoutEffect(() => {
+    lastFollowed.current = followed
+  }, [followed])
   const active = usePlay((state) => (turnLeft(state) ? null : (state.view?.turn.active ?? null)))
   // The hand of the player the viewer controls this turn, else the viewer's own (CR 722).
   const handFrom = usePlay((state) => handSeat(state, viewer))

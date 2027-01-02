@@ -174,8 +174,6 @@ export function CardRow({
 }: CardRowProps) {
   const roving = useRoving(ids, fromRight)
   const list = useRef<HTMLUListElement>(null)
-  // A card a redraw puts elsewhere (a neighbour left, the lane wrapped) slides there instead of jumping.
-  useFlip(list)
   const focusAfter = useRef<ObjectId | null>(null)
   const entryOf = useMemo(() => entriesById(stacks), [stacks])
   const tuckedOf = useMemo(() => tuckedById(stacks), [stacks])
@@ -218,9 +216,29 @@ export function CardRow({
     event.preventDefault()
     toggle(focused)
   }
-  if (ids.length === 0 && ghosts.length === 0) return null
   const shown = behind.size === 0 ? ids : ids.filter((id) => !behind.has(id))
   const items = ghosts.length === 0 ? shown : withGhosts(shown, ghosts)
+  // A card a redraw puts elsewhere (a neighbour left, the lane wrapped) slides there instead of jumping.
+  const places = items
+    .map((item) =>
+      typeof item === 'number' ? `${item}:${tuckedOf.get(item)?.length ?? 0}` : `g${item.token}`,
+    )
+    .join()
+  useFlip(list, [
+    places,
+    size,
+    width,
+    height,
+    gap,
+    fan?.pile,
+    fan?.head,
+    tuck?.lift,
+    tuck?.each,
+    single,
+    fromRight,
+    className,
+  ])
+  if (ids.length === 0 && ghosts.length === 0) return null
   const fit = box !== undefined
   const lifted = fit && tuck !== undefined && tuck.lift > 0 ? tuck : undefined
   const spaced = fit && gap !== undefined

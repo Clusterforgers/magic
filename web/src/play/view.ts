@@ -32,30 +32,18 @@ function shallowSame(a: Record<string, unknown>, b: Record<string, unknown>): bo
   return keys.length === Object.keys(a).length && keys.every((key) => Object.is(a[key], b[key]))
 }
 
-// Each copy starts from `next`, so every field arrives, the optional ones too (commanders, identity, counters); the
-// fields listed after it keep the identity of an unchanged part.
-function sharePlayer(previous: PlayerView, next: PlayerView): PlayerView {
+/** `next` with every part that equals the one before kept as it was, so who reads one part is told of that part alone. */
+function shareParts<T extends object>(previous: T, next: T): T {
   if (sameJson(previous, next)) return previous
-  return {
-    ...next,
-    seat: next.seat,
-    life: next.life,
-    lost: keep(previous.lost, next.lost),
-    mana: keep(previous.mana, next.mana),
-    mulligans: next.mulligans,
-    mulligan: keep(previous.mulligan, next.mulligan),
-    hand: keep(previous.hand, next.hand),
-    library: keep(previous.library, next.library),
-    graveyard: keep(previous.graveyard, next.graveyard),
-    command: keep(previous.command, next.command),
-    bank: next.bank,
-  }
+  const shared = { ...next }
+  for (const key of Object.keys(next) as (keyof T)[]) shared[key] = keep(previous[key], next[key])
+  return shared
 }
 
 function sharePlayers(previous: PlayerView[], next: PlayerView[]): PlayerView[] {
   const shared = next.map((player, index) => {
     const before = previous[index]
-    return before === undefined ? player : sharePlayer(before, player)
+    return before === undefined ? player : shareParts(before, player)
   })
   return sameItems(previous, shared) ? previous : shared
 }
@@ -80,24 +68,6 @@ function shareTable(previous: TableView, next: TableView): TableView {
   }
 }
 
-function shareObject(previous: ObjectView, next: ObjectView): ObjectView {
-  if (sameJson(previous, next)) return previous
-  // Every field of `next`, so an optional one (keywords, identity, activated) is never dropped.
-  return {
-    ...next,
-    zone: keep(previous.zone, next.zone),
-    mana_cost: keep(previous.mana_cost, next.mana_cost),
-    supertypes: keep(previous.supertypes, next.supertypes),
-    types: keep(previous.types, next.types),
-    subtypes: keep(previous.subtypes, next.subtypes),
-    colors: keep(previous.colors, next.colors),
-    power: next.power,
-    toughness: next.toughness,
-    abilities: keep(previous.abilities, next.abilities),
-    permanent: keep(previous.permanent, next.permanent),
-  }
-}
-
 const byId = (a: ObjectView, b: ObjectView): number => a.id - b.id
 
 function isSorted(objects: readonly ObjectView[]): boolean {
@@ -112,7 +82,7 @@ function mergeObjects(previous: ObjectView[], upserts: ObjectView[], gone: Objec
   )
   for (const incoming of upserts) {
     const before = merged.get(incoming.id)
-    merged.set(incoming.id, before === undefined ? incoming : shareObject(before, incoming))
+    merged.set(incoming.id, before === undefined ? incoming : shareParts(before, incoming))
   }
   for (const id of gone) merged.delete(id)
   const objects = [...merged.values()].sort(byId)
@@ -147,7 +117,7 @@ export function fromSnapshot(previous: StateView | null, snapshot: StateView): S
   const before = new Map(previous.objects.map((object): [ObjectId, ObjectView] => [object.id, object]))
   const shared = snapshot.objects.map((object) => {
     const old = before.get(object.id)
-    return old === undefined ? object : shareObject(old, object)
+    return old === undefined ? object : shareParts(old, object)
   })
   const ordered = isSorted(shared) ? shared : shared.sort(byId)
   return rebuild(previous, snapshot, sameItems(previous.objects, ordered) ? previous.objects : ordered)

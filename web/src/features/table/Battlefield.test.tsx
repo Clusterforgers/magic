@@ -174,7 +174,7 @@ describe('a prompt that needs the members of a stack', () => {
     return answer
   }
 
-  it('opens the stack, marks the members it offers and dims the rest, and closes it with the prompt', () => {
+  it('opens the stack, marks the members it offers and dims the rest, and closes it with the turn', () => {
     const table = stacked()
     alike(table, 0, 3)
     const pile = pileOf(table, 0, 3, true)
@@ -195,7 +195,13 @@ describe('a prompt that needs the members of a stack', () => {
     expect(closed).toHaveAttribute('data-highlight', 'dimmed')
     // The player cannot close what the prompt holds open.
     expect(within(row).queryByRole('button', { name: /^Close the stack/ })).toBeNull()
+    // Between two of its questions nothing moves: the stack closes when the next turn begins.
     table.update(() => ({ pending: null }))
+    expect(byId(row, second)).not.toBeNull()
+    table.update(({ view }) => {
+      const now = must(view)
+      return { view: { ...now, turn: { ...now.turn, number: now.turn.number + 1 } } }
+    })
     expect(byId(row, first)).toHaveAttribute('data-stack', String(pile.ids.length))
     expect(byId(row, second)).toBeNull()
   })

@@ -1,3 +1,5 @@
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { cn } from '@/lib/utils'
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactElement } from 'react'
 import { useStore } from 'zustand'
@@ -44,6 +46,9 @@ import { WorkingNotice } from './WorkingNotice'
 import { named, useGameInfo } from './useGameInfo'
 import { useCallNotice } from '@/features/chat/useCallNotice'
 import { useTurnTitle } from './useTurnTitle'
+
+/** A window where the pods begin right under the table's bar: a phone upright or on its side. */
+const PHONE = '(max-width: 639px), (max-height: 560px)'
 
 /** The table options of a tutorial game: its coach, not the table tour, greets the player. */
 const TUTORIAL_TABLE = { tour: false }
@@ -265,6 +270,7 @@ function SeatedGame({
     lookup.missing || connection.kind === 'closed' || state.notice === REMOVED_TEXT,
   )
   const [review, setReview] = useState(false)
+  const phone = useMediaQuery(PHONE, false)
   const over = state.phase === 'over' && state.result !== null
   const ended =
     connection.kind === 'replaced' || connection.kind === 'stopped' || connection.kind === 'closed'
@@ -328,6 +334,8 @@ function SeatedGame({
   // Welcomed before the screen's code is in: still connecting, as far as the player can see.
   const shown: typeof connection =
     screen === null && (over || connection.kind === 'open') ? { kind: 'connecting' } : connection
+  // The table is exactly the window, so a notice over it floats under its top bar instead of pushing it down.
+  const floating = screen !== null && (state.phase === 'playing' || (over && review))
   const connectionNotice =
     shown.kind !== 'open' && (!over || screen === null) ? (
       <ConnectionNotice
@@ -335,6 +343,7 @@ function SeatedGame({
         standalone={screen === null}
         missing={lookup.missing}
         via={token === undefined ? 'session' : 'link'}
+        line={floating && phone}
         onRetry={retry}
       />
     ) : null
@@ -346,8 +355,6 @@ function SeatedGame({
     state.notice !== null && screen !== null && !over ? (
       <ServerNotice message={state.notice} onDismiss={session.dismissNotice} />
     ) : null
-  // The table is exactly the window, so a notice over it floats under its top bar instead of pushing it down.
-  const floating = screen !== null && (state.phase === 'playing' || (over && review))
   return (
     <GameContext value={context}>
       {floating ? (
@@ -355,7 +362,12 @@ function SeatedGame({
           data-slot="table-notices"
           className="pointer-events-none fixed inset-x-0 top-11 z-50 mx-auto grid max-w-page gap-2 px-4 empty:hidden"
         >
-          {connectionNotice === null ? null : <div className="pointer-events-auto">{connectionNotice}</div>}
+          {connectionNotice === null ? null : (
+            // A phone's pods begin right under the bar: there the notice takes the bar's own place.
+            <div className={cn('pointer-events-auto', phone && 'fixed inset-x-0 top-0')}>
+              {connectionNotice}
+            </div>
+          )}
           {workingNotice}
           {serverNotice === null ? null : <div className="pointer-events-auto">{serverNotice}</div>}
         </div>

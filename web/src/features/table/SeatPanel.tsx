@@ -52,7 +52,6 @@ import {
   isActiveSeat,
   isYourTurn,
   NO_IDS,
-  playerOf,
   shownHandOf,
 } from './selectors'
 import { describeMulligan } from './turnText'
@@ -80,6 +79,7 @@ import { BossChip, BossTrack, SpiritMark } from './campaign/CampaignMarks'
 import { useWaitedOn, WaitingMark } from './WaitingMark'
 import { useWatchable } from './watching/useWatching'
 import { WatchFromButton } from './watching/WatchFromButton'
+import { usePlayer } from './usePlayer'
 import { SeatOut, isOut } from './SeatOut'
 
 interface SeatPanelProps {
@@ -217,7 +217,7 @@ export const SeatPanel = memo(function SeatPanel({
   const fallNames = { seat, name: useVoicedNamer() }
   const [unfolded, setUnfolded] = useState(false)
   const folded = fold && oneRow && !unfolded
-  const player = usePlay((state) => playerOf(state, seat))
+  const player = usePlayer(seat)
   const coach = useSeatAnchor(seat, 'pod')
   const graveyardCoach = useSeatAnchor(seat, 'graveyard')
   const manaCoach = useSeatAnchor(seat, 'mana')
@@ -409,6 +409,8 @@ export const SeatPanel = memo(function SeatPanel({
           you
         </span>
       ) : null}
+      {/* Before the signs that come and go with every pass, so the button never leaves the mouse. */}
+      {line ? <ZoomButton seat={seat} owner={owner} /> : null}
       {/* The waiting mark says more than the dot, so a seat wears one of the two. */}
       {showsPriorityDot(flags.active, flags.priority) && !flags.you && (unmarked || waited === null) ? (
         <PriorityDot label={priorityName(owner, flags.yours)} room={signs} />
@@ -418,7 +420,6 @@ export const SeatPanel = memo(function SeatPanel({
       {away ? <AwayMark /> : null}
       {/* Beside the attacks at a seat a column has no room for it and the name; the strip says whom the game waits for. */}
       {unmarked ? null : <WaitingMark seat={seat} room={signs} />}
-      {line ? <ZoomButton seat={seat} owner={owner} /> : null}
     </div>
   )
 

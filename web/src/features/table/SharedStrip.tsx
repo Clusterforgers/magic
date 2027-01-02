@@ -1,4 +1,5 @@
 import { memo, useContext, useRef } from 'react'
+import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { anchor } from '@/features/learn/anchors'
 import { usePlay } from '@/features/game/gameContext'
 import { useAfterDelay } from '@/hooks/useAfterDelay'
@@ -79,6 +80,9 @@ const SAID_SMALL = 'in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:sr-o
  * a moment, and it would wrap to two lines and back.
  */
 const BETWEEN = 'in-[[data-slot=strip-row]:has([data-slot=recap])]:sr-only'
+
+/** A wait is read aloud once it has stood this long, in ms. */
+export const SAID_AFTER_MS = 1500
 
 /** Who has priority over the key to the combat lines: two short lines, together the height of a stack chip. */
 function StripMeta({
@@ -165,6 +169,11 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
       : (status.split(' · ')[0] ?? '')
   const rest = status.slice(lead.length)
   const short = passing ? passingShort(lead) : lead
+  // The seconds somebody is away tick to the eye alone: a reader hears once who it is.
+  const said = useDebouncedValue(
+    mine ? '' : [status, ...(away.length === 0 ? [] : [awayText(untimed(away), name)])].join(' · '),
+    SAID_AFTER_MS,
+  )
   const answered = usePlay((state) => state.answered !== null)
   const between = waiting.kind === 'idle' && (answered || !passing)
   const sheet = useRef<HTMLDivElement>(null)
@@ -211,13 +220,17 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
             data-slot="strip-status"
             // What does not fit beside the status wraps under the strut, which is as high as the strip: a part of this
             // line stands whole or not at all. In a strip cut short by the dock the stack keeps all the room.
-            className="sm:@max-[24rem]/strip:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:hidden flex min-w-0 flex-wrap self-stretch overflow-hidden before:-me-3 before:h-full before:w-0 sm:has-data-[slot=opening-status]:flex-1 items-center gap-x-3 whitespace-nowrap"
+            // Over a stack a wide strip keeps the room of the longest usual line, so a pass to another name moves no chip.
+            className="@min-[50rem]/strip:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:min-w-72 sm:@max-[24rem]/strip:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:hidden flex min-w-0 flex-wrap self-stretch overflow-hidden before:-me-3 before:h-full before:w-0 sm:has-data-[slot=opening-status]:flex-1 items-center gap-x-3 whitespace-nowrap"
           >
+            {/* A pass takes the priority round the table in a second: only a wait that lasts is read aloud. */}
+            <p data-slot="waiting-said" aria-live="polite" aria-atomic="true" className="sr-only">
+              {mine ? '' : said}
+            </p>
             {mine ? null : (
               <p
                 data-slot="waiting-line"
-                aria-live="polite"
-                aria-atomic="true"
+                aria-hidden="true"
                 title={status}
                 // The note that explains why nothing is asked says more than that this seat is passed for, so it stands first.
                 className={cn(
@@ -227,6 +240,8 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
                   // On a phone the dock says it beside the Stops button (`PassingNote`), so the strip keeps its room.
                   passing && 'max-sm:sr-only',
                   between && BETWEEN,
+                  // The line of the opening hands names who still decides.
+                  small && 'in-[[data-slot=strip-status]:has([data-slot=opening-status])]:sr-only',
                   // Over a stack a phone's line is that of the top item, whose and at whom; its dock says whom the game waits for.
                   'max-sm:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:sr-only',
                 )}
@@ -245,9 +260,8 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
                   <span data-slot="away-note" className="max-sm:sr-only">
                     {' · '}
                     <AwayMark className="mr-1" />
-                    {/* A phone says it on the pod alone. The seconds tick away to the eye; the live line speaks only who is away, once. */}
-                    <span aria-hidden="true">{awayText(away, name)}</span>
-                    <span className="sr-only">{awayText(untimed(away), name)}</span>
+                    {/* A phone says it on the pod alone. */}
+                    {awayText(away, name)}
                   </span>
                 )}
               </p>
@@ -267,12 +281,9 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
             />
           </div>
           <div
-            // A phone's strip has room for one of the two: beside a spell on the stack the ticker only says it again.
-            // An ability that says what it does needs the room at every size.
-            className={cn(
-              'max-w-[40%] min-w-0 shrink-0 in-[[data-slot=strip-row]:has([data-slot=recap])]:hidden in-[[data-slot=strip-row]:has([data-slot=chip-says])]:hidden max-sm:max-w-[65%]',
-              small && 'in-[[data-slot=strip-row]:has([data-slot=strip-stack]>*)]:hidden',
-            )}
+            // Beside a stack the ticker only says what the top chip and the log say, and its words would push the chips
+            // aside with every batch.
+            className="max-w-[40%] min-w-0 shrink-0 in-[[data-slot=strip-row]:has([data-slot=recap])]:hidden in-[[data-slot=strip-row]:has([data-slot=strip-stack]>*)]:hidden max-sm:max-w-[65%]"
           >
             <TurnTicker />
           </div>

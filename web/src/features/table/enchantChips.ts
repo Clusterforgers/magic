@@ -1,10 +1,9 @@
 /** The chips of a player's pod and tile for the Auras and Curses attached to that player. Pure. */
-import { useMemo } from 'react'
-import { usePlay } from '@/features/game/gameContext'
 import type { ObjectId, ObjectView, PlayerId } from '@/protocol/generated'
 import { givesWords, itemsOf } from './attachMarks'
 import type { GiveItem } from './attachMarks'
 import { shortName } from './commander'
+import { useOfObjects } from './useStable'
 import { useSeatNamer } from './names'
 
 /** One chip: the Auras of one name that one seat controls on the enchanted player. */
@@ -55,9 +54,8 @@ export function enchantChips(
   })
 }
 
-/** The chips of the Auras and Curses attached to a seat, worked out again only when the objects or names change. */
+/** The chips of the Auras and Curses attached to a seat, the same value until one of them reads differently. */
 export function useEnchantChips(seat: PlayerId): EnchantChip[] {
-  const objects = usePlay((state) => state.objectsById)
   const name = useSeatNamer()
-  return useMemo(() => enchantChips(seat, objects, name), [seat, objects, name])
+  return useOfObjects((objects) => enchantChips(seat, objects, name), [seat, name])
 }

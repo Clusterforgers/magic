@@ -156,7 +156,12 @@ export function StackNote({ beside = false }: { beside?: boolean }) {
         </p>
       )}
       {next === '' ? null : (
-        <p data-slot="note-next" title={next} className="truncate text-muted-foreground">
+        // The lowest line is its own, however many lines the top item takes, so a pass does not move it.
+        <p
+          data-slot="note-next"
+          title={next}
+          className={cn('truncate text-muted-foreground', !beside && cost === '' && 'mt-auto')}
+        >
           Then {next}
         </p>
       )}

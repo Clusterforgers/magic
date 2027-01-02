@@ -157,7 +157,7 @@ const Chip = memo(function Chip({
             data-slot="chip-says"
             aria-hidden="true"
             title={says}
-            className="min-w-0 shrink-[3] truncate font-normal"
+            className="min-w-0 shrink-[400] truncate font-normal"
           >
             <SymbolText text={says} />
           </span>
@@ -187,13 +187,13 @@ const Chip = memo(function Chip({
           <span
             data-slot="chip-targets"
             aria-hidden="true"
-            // What it targets, which its arrow shows too, gives way twice as fast as its name. Where a readable start
+            // What it targets, which its arrow shows too, gives way before its name does. Where a readable start
             // does not fit, its words fall to a second line, which is not seen; a short name stays whole.
             className={cn(
               'flex h-4 min-w-0 flex-wrap overflow-hidden text-xs font-normal',
-              aims.length > SHORT_AIM ? 'shrink-[2]' : 'shrink-0',
+              aims.length > SHORT_AIM ? 'shrink-[400]' : 'shrink-0',
               // Beside the words of an ability, which are cut anyway, a long target keeps its start in view.
-              aims.length > SHORT_AIM && says !== '' && 'min-w-20',
+              aims.length > SHORT_AIM && says !== '' && 'min-w-16',
             )}
           >
             <span className="h-4 w-0" />
@@ -278,7 +278,7 @@ const itemKey = (item: ObjectId | Ghost): string =>
   typeof item === 'number' ? String(item) : `ghost:${item.token}`
 
 /**
- * How many of the `items` drawn as children of `list` fit its width, measured after every layout and resize; all of
+ * How many of the `items` drawn as children of `list` fit its width, measured after every change and resize; all of
  * them where there is no layout (a test). The count depends neither on whether the "+N more" button `more` shows nor
  * on its count, `most` at the widest (`fitOf`); two counts that still measure each other for the same items (a layout
  * this cannot see) settle on the smaller.
@@ -290,17 +290,25 @@ function useFitCount(
   most: number,
 ): number {
   const [fit, setFit] = useState(items.length)
-  const [, remeasure] = useReducer((count: number) => count + 1, 0)
+  const [resized, remeasure] = useReducer((count: number) => count + 1, 0)
   const button = useRef(0)
   const tried = useRef<Burst | null>(null)
   const drawn = Math.min(fit, items.length)
   const key = items.map(itemKey).join(' ')
-  // A chip changes width with its count and marks, so every render measures again. Only a new count is set: setting
-  // the same one still costs the table a second commit.
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- measured after every render, see above
+  const measured = useRef('')
+  // A chip changes width with its words and marks, so a draw that changed any of them measures again; one that did not
+  // (a card changed elsewhere) would lay the whole table out for the same answer. Only a new count is set: setting the
+  // same one still costs the table a second commit.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- looks at what every render drew, see above
   useLayoutEffect(() => {
     const element = list.current
     if (element === null) return
+    const signs = [element, more.current].map(
+      (part) => `${part?.textContent}|${part?.getElementsByTagName('*').length}`,
+    )
+    const drawing = [key, drawn, most, resized, ...signs].join('\n')
+    if (drawing === measured.current) return
+    measured.current = drawing
     const next = settledFit(drawn, fitOf(element, more.current, button, most), burstOf(tried, key))
     if (next !== drawn) setFit(next)
   })

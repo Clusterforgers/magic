@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { EnchantChip as Chip } from './enchantChips'
@@ -50,7 +51,13 @@ function ChipButton({ chip, density }: { chip: Chip; density: ChipDensity }) {
  * several share a name. In a pod each is a button that previews the Aura; in a tile, which is a button itself, each
  * is an image and the tile's spoken name carries the same words.
  */
-export function EnchantChips({ chips, density }: { chips: readonly Chip[]; density: ChipDensity }) {
+export const EnchantChips = memo(function EnchantChips({
+  chips,
+  density,
+}: {
+  chips: readonly Chip[]
+  density: ChipDensity
+}) {
   return chips.map((chip) =>
     density === 'tile' ? (
       <span
@@ -68,4 +75,4 @@ export function EnchantChips({ chips, density }: { chips: readonly Chip[]; densi
       <ChipButton key={chip.key} chip={chip} density={density} />
     ),
   )
-}
+})

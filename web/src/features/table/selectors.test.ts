@@ -236,15 +236,27 @@ describe('seatCountOf and defaultFocusOf', () => {
     expect(seatCountOf({ ...state, view: null, seatCount: null })).toBe(0)
   })
 
-  it('follows the active player, then the priority holder, then the next seat', () => {
+  it('shows the active player, and in your own turn never another board for a pass', () => {
     expect(defaultFocusOf(state)).toBe(1)
     const own = clone(must(state.view))
     own.combat = NO_COMBAT
     own.turn.active = 0
-    own.priority = { holder: 3, passed: [] }
-    expect(defaultFocusOf(withView(own))).toBe(3)
-    own.priority = null
-    expect(defaultFocusOf(withView(own))).toBe(1)
+    own.stack = { ...own.stack, cards: [] }
+    for (const holder of [0, 1, 2, 3]) {
+      own.priority = { holder, passed: [] }
+      expect(defaultFocusOf(withView(own), 2)).toBe(2)
+      expect(defaultFocusOf(withView(own))).toBe(1)
+    }
+  })
+
+  it.each([0, 1, 2, 3])('in your own turn shows whose item is on top of the stack: seat %i', (controller) => {
+    const own = clone(must(state.view))
+    own.combat = NO_COMBAT
+    own.turn.active = 0
+    const top = must(own.objects[0])
+    top.controller = controller
+    own.stack = { ...own.stack, cards: [top.id] }
+    expect(defaultFocusOf(withView(own), 2)).toBe(controller === 0 ? 2 : controller)
   })
 
   it.each<[string, number, number[][], number]>([

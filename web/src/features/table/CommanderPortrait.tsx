@@ -1,5 +1,5 @@
 /** A seat's commander as a small art crop beside its name, so a pod reads as that player at a glance. */
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlay } from '@/features/game/gameContext'
@@ -23,7 +23,7 @@ export function portraitIdentities(
  * pod sets as `--seat-hue`. Decoration: the command zone chip names the commanders. Nothing but the `fallback` is
  * drawn for a seat whose commanders have no picture, or when the picture fails.
  */
-export function CommanderPortrait({
+export const CommanderPortrait = memo(function CommanderPortrait({
   ids,
   className,
   fallback = null,
@@ -58,4 +58,4 @@ export function CommanderPortrait({
       ))}
     </span>
   )
-}
+})

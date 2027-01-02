@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover'
 import type { CoachMark } from '@/features/learn/anchors'
+import { resizeWatch } from '@/lib/resized'
 import { cn } from '@/lib/utils'
 import type { PlayerId } from '@/protocol/generated'
 import { DeckListDialog } from './DeckListDialog'
@@ -97,7 +98,7 @@ export function useRowFit(row: RefObject<HTMLElement | null>, lines = 1, sign?: 
         now.count === found.more && now.worded === worded ? now : { count: found.more, worded },
       )
     }
-    const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null
+    const sizes = resizeWatch(fit)
     const watch = (): void => {
       sizes?.disconnect()
       sizes?.observe(element)

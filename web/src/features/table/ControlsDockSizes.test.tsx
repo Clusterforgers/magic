@@ -8,7 +8,7 @@ import { renderTable } from '@/test-utils/tableHarness'
 
 const DESK = ['stops-button', 'secondary-action', 'more-passing', 'primary-action']
 // A phone's bar adds the Stack chip that opens the stack sheet.
-const PHONE = ['stops-button', 'bar-stack', 'more-passing', 'primary-action']
+const PHONE = ['bar-stack', 'stops-button', 'more-passing', 'primary-action']
 
 /** Window widths with the controls each shows, in the order of reading. */
 const SIZES: ReadonlyArray<[number, number, string[]]> = [

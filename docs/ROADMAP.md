@@ -36,6 +36,7 @@ Rules: structure (how abilities, characteristics, events, costs or views are sha
 - Web: the table with lanes, decision homes, the controls dock, middle bar, card preview inspector, marks for what each card is doing, a player's pod that names what matters in its piles (`docs/ui-seat.md`), legible play, feel, reach gate, lobby, deck builder, precons, review screen, Learn course, player stats with awards on the end screen (`docs/web.md`, `docs/ui-design.md`, `docs/tutorial.md`, `docs/player-stats.md`).
 - Bots: four levels that never stall a game (`docs/bots.md`).
 - Delves: the co-op boss rush with four themes, bosses, relics, rewards, votes, endless descent, leaderboard (`docs/delves.md`).
+- A calm long game: boards, strip and dock stand still while priority goes round, a batch redraws only what it changed, and a wait is read aloud only when it lasts (`research/late.md`).
 - Interface measure: 153 flows played on two versions at three sizes, fresh readers, two controls, the live version's baseline (`docs/ui-measure.md`).
 - Testing and deployment: scenarios, invariants, fuzz, `scripts/check.sh`, two images, the Helm chart, nightly backups, card jobs under 1 GiB, the profile harness (`docs/testing.md`, `docs/deploy.md`, `docs/performance.md`).
 
@@ -93,12 +94,9 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (ui84d) The 807 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what an effect can't do, stored numbers, copies as they enter, delayed triggers
-- [ ] (ui99a) Focus stays near the press after a deck is chosen, a delve goes on or a window of the page closes (`focus lost` in `web/bench/friends.mjs`): after "Choose a deck", Descend and Enter the fight the focus goes to what came in their place, not to the page
-- [ ] (ui99b) A target far down the table is reached in under ten keys (`-keys` runs of `web/bench/asked.mjs`): a target of a question is reached in under ten keys on a full table; some take 15 to 22
-- [ ] (ui99c) On a phone on its side the strip says the opening and the stack whole (`OpeningStatus`, the chips of the stack): who still decides on a hand and the name of the top spell are whole at 844x390
-- [ ] (ui99d) The rules text marks what is still open of a joint question (`DecisionDetail.tsx`, `asker.also`): once a part of a joint question is chosen its clause loses the mark, and the chip of a chosen card says whether it pays or is aimed at
-- [ ] (ui99e) The notice of a lost connection covers no pod on a phone at 390x844 and 844x390: the notice stands where no life total or zone is
-- [ ] (ui99f) The buttons that put triggers in order are 24 px high with a mouse (`OrderTriggers.tsx`): the up and down buttons are at least 24 by 24 px at 1400x900, and the rows keep their height
+- [ ] (ui100b) On a phone "Passing for you" (`PassingNote`) keeps its place in the dock while priority goes round the table
+- [ ] (ui100d) "Stop passing" stands whole above a long question on a phone on its side (`dock-upper`): at 844x390 a yield with a question of five lines cuts it to 64 % (`web/bench/friends.mjs`, `four-dark`)
+- [ ] (ui100e) The count of a tapped pile hangs at most 9 px off the foot of its front card at 1400x900 (`e2e/pile-count.spec.ts`, scene `crowd=1&prompt=priority`): it hangs 12 px off, and two cases of the spec fail
 
 ## Bots
 
@@ -134,6 +132,8 @@ Round 5
 - [ ] (pp1) A phone and a laptop of a player are profiled on the live site with real card art, and `docs/performance.md` holds the numbers
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 of the 250 kB of script a visit to `/` loads)
 - [ ] (pf6g) Tokens that are copies of different permanents share what they have alike on the wire (`mtg-protocol/src/alike.rs`; the raid board's largest message, `docs/performance.md`, Move views)
+- [ ] (ui100a) A batch late in a game is drawn in under 50 ms at the middle on a processor slowed four times (`web/bench/late.mjs`, `DOMWebSocket.onmessage`): it takes 103 to 107 ms
+- [ ] (ui100c) `web/bench/late.mjs` plays a board of many different tokens: the server refuses the staged position with "the game could not be started", though each board alone starts
 
 ## Cards
 

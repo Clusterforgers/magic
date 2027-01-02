@@ -26,7 +26,7 @@ import { costPips } from './cardModel'
 import { Pip } from './ManaPips'
 import { DENSITY } from './PodParts'
 import type { ChipDensity } from './PodParts'
-import { useContext } from 'react'
+import { memo, useContext } from 'react'
 import { BossBarContext } from './campaign/useBossAbilities'
 import { BLESSING_KEY, designationFacts, seatEffects, tileEffects, withoutBossBar } from './playerEffects'
 import type { EffectFacts, EffectIcon, EffectTone } from './playerEffects'
@@ -185,7 +185,7 @@ export function BlessingWord({ player }: { player: PlayerView }) {
 }
 
 /** Every effect on `player` but the city's blessing, which a pod says in its name row (`BlessingMark`); nothing while there is none. */
-export function PlayerEffectChips({
+export const PlayerEffectChips = memo(function PlayerEffectChips({
   owner,
   player,
   density = 'line',
@@ -233,7 +233,7 @@ export function PlayerEffectChips({
       ))}
     </>
   )
-}
+})
 
 interface TileEffectProps {
   effect: EffectFacts

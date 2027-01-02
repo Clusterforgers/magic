@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Backpack, Cog, Crown, FerrisWheel, Hand, Library, Play } from 'lucide-react'
 import type { ComponentPropsWithoutRef, ComponentType, CSSProperties, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
@@ -247,7 +248,13 @@ interface CountChipProps {
 }
 
 /** The number of cards in a zone nobody opens: its mark and the count, named in words ("Hand 7 cards"). */
-export function CountChip({ zone, count, density = 'panel', sign = false, className }: CountChipProps) {
+export const CountChip = memo(function CountChip({
+  zone,
+  count,
+  density = 'panel',
+  sign = false,
+  className,
+}: CountChipProps) {
   const terse = sign || density === 'tile'
   const label = zone === 'library' ? libraryLabel(count) : zoneLabel(zone, count)
   return (
@@ -272,4 +279,4 @@ export function CountChip({ zone, count, density = 'panel', sign = false, classN
       </span>
     </span>
   )
-}
+})

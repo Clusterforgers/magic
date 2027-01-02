@@ -1,4 +1,5 @@
 /** The chips of a seat's pod or tile for the counters on the player: rad, poison, energy, experience and the rest. */
+import { memo } from 'react'
 import { Biohazard, Radiation, Sparkles, Ticket, Zap } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -30,7 +31,7 @@ const ICON: Record<PlayerCounterIcon, LucideIcon> = {
 const HARMFUL: ReadonlySet<PlayerCounterIcon | null> = new Set<PlayerCounterIcon | null>(['poison', 'rad'])
 
 /** One chip per kind of counter on the player, an icon (or a short label) and the count, each named in words; nothing without counters. */
-export function PlayerCounterChips({
+export const PlayerCounterChips = memo(function PlayerCounterChips({
   owner,
   player,
   density = 'line',
@@ -92,4 +93,4 @@ export function PlayerCounterChips({
       })}
     </>
   )
-}
+})

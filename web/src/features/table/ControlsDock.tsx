@@ -1,4 +1,4 @@
-import { WATCHED_NOTICE } from './later'
+import { GO_BACK, WATCHED_NOTICE } from './later'
 import { HoldTip } from './HoldTip'
 import { memo, createContext, useContext, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -20,7 +20,6 @@ import { OverlayPlaceContext } from './prompt/choiceOverlay'
 import { PassingNote } from './PassingNote'
 import { StackNote } from './StackNote'
 import { StopsDock } from './stops/StopsDock'
-import { GoBackControl } from './GoBackControl'
 import { TakeBackControls } from './TakeBackControls'
 import { useEdgeFade } from './useEdgeFade'
 import { YieldIndicator } from './YieldIndicator'
@@ -132,7 +131,7 @@ function Dock() {
           lineTaken === 'takeBack' && 'hidden',
         )}
       >
-        <GoBackControl />
+        <GO_BACK.Part />
       </div>
       <div data-slot="yield-slot" className="max-w-full min-w-0 empty:hidden">
         <YieldIndicator />
@@ -158,6 +157,14 @@ function Dock() {
           <StackNote beside />
         </div>
       ) : null}
+      {/* Before the stops: the stack's chip comes and goes with a question, and the button at the end stays where it is. */}
+      {phone ? (
+        <div
+          ref={homes?.setBarLine}
+          data-slot="bar-stack-slot"
+          className={lineTaken === null ? 'contents' : 'hidden'}
+        />
+      ) : null}
       <div
         data-slot="stops-slot"
         className={cn(
@@ -168,13 +175,6 @@ function Dock() {
       >
         {folded ? null : <StopsDock />}
       </div>
-      {phone ? (
-        <div
-          ref={homes?.setBarLine}
-          data-slot="bar-stack-slot"
-          className={lineTaken === null ? 'contents' : 'hidden'}
-        />
-      ) : null}
     </div>
   )
   const lower = (

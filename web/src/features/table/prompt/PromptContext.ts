@@ -32,6 +32,8 @@ export interface PromptApi {
   asking?: AskingView
   /** The clause of the card the question is about now, where it has moved on from the one it opened with; null for none. */
   clause?: readonly [number, number] | null
+  /** The steps, by their way back, whose card pays for the play; the others of a joint question are aimed at. */
+  paying?: readonly number[]
   /** The options of the X that the targets asked for count, when they are asked in its place. */
   counts?: NumberOptions
   /** The "you may" that the cards asked for stand for: choosing them is its yes, and No is an answer beside them. */

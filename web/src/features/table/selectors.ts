@@ -144,9 +144,9 @@ function combatFocusOf(view: StateView, objects: Objects, seat: PlayerId): Playe
 
 /**
  * The opponent to show large when nobody chose one: the one a combat is fought with, else the one the turn names
- * (`defaultFocus`). A number, so it needs no `useShallow`.
+ * (`defaultFocus`), which may be the one shown until now (`kept`). A number, so it needs no `useShallow`.
  */
-export function defaultFocusOf(state: PlayState): PlayerId | null {
+export function defaultFocusOf(state: PlayState, kept: PlayerId | null = null): PlayerId | null {
   const { view, seat } = state
   if (view === null || seat === null) return null
   const fought = combatFocusOf(view, state.objectsById, seat)
@@ -154,7 +154,8 @@ export function defaultFocusOf(state: PlayState): PlayerId | null {
   const eliminated = view.players.filter((player) => player.lost !== null).map((player) => player.seat)
   return defaultFocus(view.players.length, seat, {
     active: view.turn.active,
-    holder: view.priority?.holder ?? null,
+    acting: state.objectsById[view.stack.cards?.at(-1) ?? -1]?.controller ?? null,
+    kept,
     eliminated,
   })
 }

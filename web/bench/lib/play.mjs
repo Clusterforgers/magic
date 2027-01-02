@@ -393,6 +393,8 @@ export async function press(page, step, spot, size) {
 
 /** How many keys a walk to a target may take before the target counts as out of reach. */
 const FARTHEST = 60
+/** Up to how many keys the arrows lead from lit card to lit card: a version whose arrows stop at every card goes on by Tab. */
+const LIT_KEYS = 12
 /** Where the answers of a question stand: the A key goes there. */
 const ANSWERS = '[data-coach="ask"] *, [data-slot="dock-answers"] *, [data-slot="prompt-actions"] *'
 
@@ -419,7 +421,9 @@ export async function walk(page, locator, target, arrows) {
             ? 'ArrowRight'
             : undefined
     await page.keyboard.press(
-      leap !== undefined && (leap === 'a' || (await freeKeys(page))) ? leap : (at?.arrow ?? 'Tab'),
+      leap !== undefined && (leap === 'a' || (await freeKeys(page)))
+        ? leap
+        : ((keys < LIT_KEYS ? at?.way : undefined) ?? at?.arrow ?? 'Tab'),
     )
   }
   throw new Error(`"${target}" is more than ${FARTHEST} keys away`)
