@@ -44,6 +44,8 @@ fn pick(cx: &Cx<'_>, who: &Ref, options: &[Vec<Effect>]) -> Result<Run, Stop> {
             w2d_option(cx, player, &options[*at], &fallback)
         })
         .collect();
+    let ways: Vec<&[Effect]> = offered.iter().map(|at| options[*at].as_slice()).collect();
+    let labels = super::cl20_apart::told_apart(cx, player, labels, &ways);
     let picked = questions.w9b_option(player, labels, "Choose one.".to_owned())?;
     questions.end()?;
     Ok(Run::Done {

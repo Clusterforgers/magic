@@ -77,9 +77,12 @@ pub(super) fn move_object(
     } else {
         Vec::new()
     };
-    // A permanent that enters takes the next timestamp, which its static abilities carry (CR 613.7).
+    // A permanent that enters takes the next timestamp, which its static abilities carry (CR 613.7a, 613.7d), and so does
+    // a card whose static ability works where it goes: no other card's timestamp is ever asked for.
     let timestamp = state.next_timestamp;
-    if to == Zone::Battlefield {
+    let stamped = to != Zone::Battlefield
+        && (state.objects.get(&id)).is_some_and(|object| object.facts.applies_elsewhere);
+    if to == Zone::Battlefield || stamped {
         state.next_timestamp += 1;
     }
     // Who controlled it as it left, before a move out of play gives it back to its owner.
@@ -116,6 +119,10 @@ pub(super) fn move_object(
     object.exiled_until = None;
     object.exiled_from_hand = None;
     object.exiled_by = None;
+    object.stamp = if stamped { timestamp } else { 0 };
+    if !(from == Zone::Stack && to == Zone::Battlefield) {
+        object.default_controller = None;
+    }
     object.encoded_on = None;
     object.haunting = None;
     object.r707_kept = None;

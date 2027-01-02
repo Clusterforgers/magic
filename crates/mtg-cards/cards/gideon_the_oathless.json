@@ -7,22 +7,56 @@
       "name": "Gideon the Oathless",
       "oracle_fingerprint": "4e9ca0217fbde2070bedef9920c56248",
       "abilities": [
-        { "Keyword": { "Ward": [{ "Discard": {} }] } },
         {
-          "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
-                "to": "Battlefield"
+          "Keyword": {
+            "Ward": [
+              {
+                "Discard": {}
               }
-            },
-            "effects": [{ "DealDamage": { "to": { "ControllerOf": "Triggering" }, "amount": 1 } }]
+            ]
           }
         },
         {
           "Triggered": {
-            "when": { "Did": { "action": "ActivatedLoyalty", "who": "Opponents" } },
-            "effects": [{ "DealDamage": { "to": "TriggeringPlayer", "amount": 1 } }]
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  }
+                ],
+                "to": "Battlefield"
+              }
+            },
+            "effects": [
+              {
+                "DealDamage": {
+                  "to": "TriggeringPlayer",
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Triggered": {
+            "when": {
+              "Did": {
+                "action": "ActivatedLoyalty",
+                "who": "Opponents"
+              }
+            },
+            "effects": [
+              {
+                "DealDamage": {
+                  "to": "TriggeringPlayer",
+                  "amount": 1
+                }
+              }
+            ]
           }
         }
       ]

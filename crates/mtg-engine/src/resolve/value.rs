@@ -2139,7 +2139,8 @@ impl<'a> Scope<'a> {
             .collect()
     }
 
-    /// The players among the subjects of the triggering event (`Ref::TriggeringPlayer`).
+    /// The players among the subjects of the triggering event, else who controlled its objects as it happened
+    /// (`Ref::TriggeringPlayer`).
     fn triggering_players(&self) -> Result<Vec<Target>, ResolveError> {
         let own: Vec<Target> = self
             .cause
@@ -2150,11 +2151,27 @@ impl<'a> Scope<'a> {
                     .collect()
             })
             .ok_or_else(|| ResolveError::Invalid("there is no triggering event".into()))?;
-        let carried = self.bindings.get(crate::resolve::CARRIED_PLAYER);
-        Ok(match carried {
-            Some(carried) if own.is_empty() => carried.clone(),
-            _ => own,
-        })
+        if !own.is_empty() {
+            return Ok(own);
+        }
+        if let Some(carried) = self.bindings.get(crate::resolve::CARRIED_PLAYER) {
+            return Ok(carried.clone());
+        }
+        // "Whenever a creature an opponent controls enters, that player ...": who controlled it then, whoever does now.
+        let mut then: Vec<Target> = Vec::new();
+        if let Some(cause) = self.cause {
+            for shot in &cause.snapshots {
+                let about = Target::Object(ObjectRef {
+                    id: shot.id,
+                    counter: shot.counter,
+                });
+                let player = Target::Player(shot.controller);
+                if cause.subjects.contains(&about) && !then.contains(&player) {
+                    then.push(player);
+                }
+            }
+        }
+        Ok(then)
     }
 
     /// Every player and object any of the references names, each once, in the order the references give them.
@@ -3408,11 +3425,15 @@ impl<'a> Scope<'a> {
                     || state.damaged_by_departed(reference, *source)
                     || state.clread24_damaged_before_it_died(reference, *source)
             }),
+            Pred::DamagedThisWay => self
+                .damaged_this_way()
+                .iter()
+                .any(|hit| *hit == Target::Object(reference)),
             Pred::SameCard(named) => self.objects(named)?.into_iter().any(|card| {
-                // A spell was cast from where the card was named: one that moved elsewhere first is another (CR 400.7).
-                let cast_from_there =
-                    seen.zone != Zone::Stack || reference.counter <= card.counter.saturating_add(1);
-                (card.id == reference.id && cast_from_there)
+                // It is where it was named, or one move on from there (it died, it was cast): one that moved elsewhere first
+                // is another (CR 400.7).
+                let from_there = reference.counter <= card.counter.saturating_add(1);
+                (card.id == reference.id && from_there)
                     || self
                         .apart_of(card)
                         .iter()
@@ -3615,6 +3636,8 @@ impl<'a> Scope<'a> {
         let object = self.state.object(self.source.id);
         let held = match object {
             Some(object) => match object.permanent() {
+                // One that left and came back is another object, with a choice of its own (CR 400.7).
+                Some(_) if object.counter() != self.source.counter => None,
                 Some(permanent) => permanent.chosen(),
                 // A spell reads what its caster chose as an additional cost (`CostItem::R110Choose`).
                 None => object.choices().r110_chosen(),
@@ -5171,6 +5194,21 @@ impl<'a> Scope<'a> {
                 .map(|(_, amount)| i64::from(*amount))
                 .sum()
         }))
+    }
+
+    /// What the resolving spell or ability has dealt damage to so far; for what it set up, what it had dealt damage to then.
+    pub(crate) fn damaged_this_way(&self) -> Vec<Target> {
+        match self.own_run() {
+            Some(resolving) => (resolving.ce6_dealt.iter())
+                .filter(|(_, amount)| *amount > 0)
+                .map(|(hit, _)| *hit)
+                .collect(),
+            None => self
+                .bindings
+                .get(super::DAMAGED_THIS_WAY)
+                .cloned()
+                .unwrap_or_default(),
+        }
     }
 
     /// The stakes of the latest flip of the resolution: 1, doubled for each flip before it.

@@ -709,8 +709,11 @@ fn trigger_pattern() -> impl Strategy<Value = TriggerPattern> {
             once: false
         }),
         selector().prop_map(|what| TriggerPattern::Unblocked { what }),
-        (selector(), 1u32..5)
-            .prop_map(|(what, at_least)| TriggerPattern::GroupAttacks { what, at_least }),
+        (selector(), 1u32..5).prop_map(|(what, at_least)| TriggerPattern::GroupAttacks {
+            what,
+            at_least,
+            as_one: false
+        }),
         (selector(), proptest::option::of(counter()), any::<bool>()).prop_map(
             |(what, counter, each)| {
                 TriggerPattern::CountersPut {

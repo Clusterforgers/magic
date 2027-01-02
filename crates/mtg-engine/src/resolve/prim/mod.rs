@@ -28,6 +28,7 @@ mod choose_secretly;
 mod choose_value;
 mod chooser_words;
 mod cl19_investigate;
+mod cl20_apart;
 mod cle3_divide_damage;
 mod cle_maker;
 mod cle_put_back;

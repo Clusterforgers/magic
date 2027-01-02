@@ -13,7 +13,7 @@
               { "DealDamage": { "to": { "Each": [{ "Type": "Creature" }] }, "amount": 5 } },
               {
                 "Bind": {
-                  "what": { "Each": [{ "Type": "Creature" }, { "DamagedBy": "This" }] },
+                  "what": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] },
                   "as": "dealt"
                 }
               },

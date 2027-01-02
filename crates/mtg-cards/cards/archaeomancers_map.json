@@ -9,18 +9,44 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  "This"
+                ],
+                "to": "Battlefield"
+              }
+            },
             "effects": [
               {
                 "Search": {
-                  "filter": [{ "Supertype": "Basic" }, { "Subtype": "Plains" }],
-                  "count": { "min": 0, "max": 2 },
+                  "filter": [
+                    {
+                      "Supertype": "Basic"
+                    },
+                    {
+                      "Subtype": "Plains"
+                    }
+                  ],
+                  "count": {
+                    "min": 0,
+                    "max": 2
+                  },
                   "reveal": true,
                   "as": "land"
                 }
               },
-              { "Move": { "what": { "Bound": "land" }, "to": "Hand" } },
-              { "Shuffle": {} }
+              {
+                "Move": {
+                  "what": {
+                    "Bound": "land"
+                  },
+                  "to": "Hand"
+                }
+              },
+              {
+                "Shuffle": {}
+              }
             ]
           }
         },
@@ -28,7 +54,14 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [{ "Type": "Land" }, { "ControlledBy": "Opponents" }],
+                "what": [
+                  {
+                    "Type": "Land"
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  }
+                ],
                 "to": "Battlefield"
               }
             },
@@ -36,12 +69,25 @@
               "Compare": {
                 "left": {
                   "Count": [
-                    { "Type": "Land" },
-                    { "ControlledBy": { "ControllerOf": "Triggering" } }
+                    {
+                      "Type": "Land"
+                    },
+                    {
+                      "ControlledBy": "TriggeringPlayer"
+                    }
                   ]
                 },
                 "op": "Gt",
-                "right": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] }
+                "right": {
+                  "Count": [
+                    {
+                      "Type": "Land"
+                    },
+                    {
+                      "ControlledBy": "You"
+                    }
+                  ]
+                }
               }
             },
             "effects": [
@@ -51,12 +97,31 @@
                     {
                       "Choose": {
                         "from": {
-                          "Each": [{ "Type": "Land" }, { "In": "Hand" }, { "OwnedBy": "You" }]
+                          "Each": [
+                            {
+                              "Type": "Land"
+                            },
+                            {
+                              "In": "Hand"
+                            },
+                            {
+                              "OwnedBy": "You"
+                            }
+                          ]
                         },
                         "as": "land"
                       }
                     },
-                    { "Move": { "what": { "Bound": "land" }, "to": { "Battlefield": {} } } }
+                    {
+                      "Move": {
+                        "what": {
+                          "Bound": "land"
+                        },
+                        "to": {
+                          "Battlefield": {}
+                        }
+                      }
+                    }
                   ]
                 }
               }

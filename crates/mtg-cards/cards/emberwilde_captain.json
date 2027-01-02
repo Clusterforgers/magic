@@ -9,25 +9,54 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "effects": [{ "BecomeMonarch": {} }]
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  "This"
+                ],
+                "to": "Battlefield"
+              }
+            },
+            "effects": [
+              {
+                "BecomeMonarch": {}
+              }
+            ]
           }
         },
         {
           "Triggered": {
             "when": {
               "GroupAttacksAt": {
-                "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  }
+                ],
                 "at": "You"
               }
             },
-            "if": { "AtTrigger": { "Monarch": "You" } },
+            "if": {
+              "AtTrigger": {
+                "Monarch": "You"
+              }
+            },
             "effects": [
               {
                 "DealDamage": {
-                  "to": { "ControllerOf": "Triggering" },
+                  "to": "TriggeringPlayer",
                   "amount": {
-                    "Count": [{ "In": "Hand" }, { "OwnedBy": { "ControllerOf": "Triggering" } }]
+                    "Count": [
+                      {
+                        "In": "Hand"
+                      },
+                      {
+                        "OwnedBy": "TriggeringPlayer"
+                      }
+                    ]
                   }
                 }
               }

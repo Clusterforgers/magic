@@ -11,13 +11,29 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [{ "Type": "Land" }, { "ControlledBy": "Opponents" }],
+                "what": [
+                  {
+                    "Type": "Land"
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  }
+                ],
                 "to": "Battlefield"
               }
             },
             "effects": [
-              { "LoseLife": { "who": { "ControllerOf": "Triggering" }, "amount": 2 } },
-              { "GainLife": { "amount": 2 } }
+              {
+                "LoseLife": {
+                  "who": "TriggeringPlayer",
+                  "amount": 2
+                }
+              },
+              {
+                "GainLife": {
+                  "amount": 2
+                }
+              }
             ]
           }
         }

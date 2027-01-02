@@ -1,0 +1,690 @@
+=== Glarb, Calamity's Augur: an X spell from the top is cast with an X that makes its mana value four
+players 2
+bf 0 Glarb, Calamity's Augur; Mountain*6
+lib 0 Fireball; Swamp
+lib 1 Plains*9
+do
+top 0 0 Fireball
+cast lib:Fireball
+refuse num 2
+num 3
+target p1
+settle
+life 1 17
+taps 0 4
+
+=== Glarb, Calamity's Augur: a creature with X from the top
+players 2
+bf 0 Glarb, Calamity's Augur; Mountain*6; Forest; Island
+lib 0 Hydroid Krasis; Swamp*9
+lib 1 Plains*9
+do
+cast lib:Hydroid Krasis
+refuse num 1
+num 2
+settle
+
+=== Treasure Nabber: Springleaf Drum is tapped for mana, the Memnite it taps is not
+players 2
+at 2 1 Main1
+bf 0 Treasure Nabber
+bf 1 Springleaf Drum; Memnite
+lib 0 Island*9
+lib 1 Island*9
+do
+act Springleaf Drum
+opt Blue
+pool 1 U
+settle
+count 0 Springleaf Drum 1
+count 1 Memnite 1
+
+=== Halvar, God of Battle // Sword of the Realms: a creature that came back and died again is another object
+players 2
+at 2 1 Main1
+bf 0 Hill Giant; Plains*4; Swamp*7; Mountain*2
+hand 0 Halvar, God of Battle // Sword of the Realms; Murder; Makeshift Mannequin; Shock*2
+lib 0 Island*9
+lib 1 Island*9
+do
+until 3.Main1
+cast Sword of the Realms
+settle
+act Sword of the Realms > Hill Giant
+settle
+cast Murder > Hill Giant
+resolve
+stack 1
+cast Makeshift Mannequin > gy:Hill Giant
+resolve
+count 0 Hill Giant 1
+cast Shock > Hill Giant
+resolve
+stack 2
+settle
+zone gy 0 Hill Giant; Murder; Makeshift Mannequin; Shock
+
+=== Winter Orb: a land that is a creature is a land, and each teammate untaps one
+players 4
+teams two_headed_giant
+bf 0 Winter Orb
+bf 2 Dryad Arbor !t; Forest !t
+bf 3 Island !t; Swamp !t
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+until End
+until 2.Untap
+cards Forest; Island
+until 2.Main1
+untapped Forest
+untapped Island
+tapped Dryad Arbor
+tapped Swamp
+
+=== Mystic Sanctuary: tapped for mana over its trigger, it still puts the card back
+players 2
+bf 0 Island*3
+gy 0 Divination
+hand 0 Mystic Sanctuary
+lib 0 Forest*9
+lib 1 Island*9
+do
+land Mystic Sanctuary
+target gy:Divination
+stack 1
+mana Mystic Sanctuary
+settle
+y
+settle
+zone gy 0 -
+
+=== Mystic Sanctuary: bounced over its trigger
+players 2
+bf 0 Island*3
+bf 1 Island
+gy 0 Divination
+hand 0 Mystic Sanctuary; Boomerang
+lib 0 Forest*9
+lib 1 Island*9
+do
+land Mystic Sanctuary
+target gy:Divination
+cast Boomerang > Mystic Sanctuary
+resolve
+settle
+y
+settle
+zone gy 0 Boomerang
+
+=== Wonder: it dies after Humility came, its timestamp is the newer one
+players 2
+bf 0 Wonder; Grizzly Bears; Island; Swamp*3; Humility
+hand 0 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+isnt Wonder Flying
+cast Murder > Wonder
+settle
+is Grizzly Bears Flying
+
+=== Commandeer: the thief leaves the game, the artifact that entered under him falls to the one who cast it
+players 3
+bf 0 Island*4
+hand 0 Sol Ring
+bf 1 Island*7
+hand 1 Commandeer
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Sol Ring
+pass
+cast Commandeer > stack:Sol Ring
+settle
+count 1 Sol Ring 1
+concede 1
+count 0 Sol Ring 1
+zone exile -
+
+=== Commandeer: an Aura taken, the thief leaves: the Aura stays with the one who cast it, and so does the creature
+players 3
+bf 0 Island*4
+bf 1 Island*7
+bf 2 Hill Giant
+hand 0 Control Magic
+hand 1 Commandeer
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Control Magic > Hill Giant
+pass
+cast Commandeer > stack:Control Magic
+settle
+count 1 Hill Giant 1
+concede 1
+count 0 Control Magic 1
+count 0 Hill Giant 1
+
+=== Charismatic Conqueror: stolen in response by its opponent, it is he who entered it that may tap it
+players 2
+at 2 1 Main1
+bf 0 Charismatic Conqueror; Island*4
+bf 1 Forest*9; Swamp
+hand 0 Ray of Command
+hand 1 Grizzly Bears
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Grizzly Bears
+resolve
+pass
+cast Ray of Command > Grizzly Bears
+settle
+ask yes-no 1
+y
+settle
+tapped Grizzly Bears
+count 0 Vampire 0
+
+=== Charismatic Conqueror: a third player takes it in response: still the one under whom it entered may tap it
+players 3
+at 2 1 Main1
+bf 0 Charismatic Conqueror
+bf 1 Forest*2
+bf 2 Island*4
+hand 1 Grizzly Bears
+hand 2 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Grizzly Bears
+resolve
+pass
+cast Ray of Command > Grizzly Bears
+settle
+ask yes-no 1
+
+=== Silver Bolt: the Werewolf the damage was sent to is destroyed, the target that kept some of it is not
+players 2
+bf 0 Silver Bolt; Mountain*3
+bf 1 Hill Giant; Tireless Hauler // Dire-Strain Brawler; Plains
+hand 1 Harm's Way
+lib 0 Island*9
+lib 1 Island*9
+do
+act Silver Bolt > Hill Giant
+pass
+cast Harm's Way > Tireless Hauler
+resolve
+cards gy:Silver Bolt
+settle
+damaged Hill Giant 1
+count 1 Tireless Hauler 0
+
+=== Silver Bolt near miss: nobody redirects anything and the Werewolf beside the target lives
+players 2
+bf 0 Silver Bolt; Mountain*3
+bf 1 Hill Giant; Tireless Hauler // Dire-Strain Brawler
+lib 0 Island*9
+lib 1 Island*9
+do
+act Silver Bolt > Hill Giant
+settle
+count 1 Hill Giant 0
+count 1 Tireless Hauler 1
+
+=== Play with Fire: the damage sent from a creature to a player has its caster scry
+players 2
+bf 0 Mountain
+bf 1 Hill Giant; Plains
+hand 0 Play with Fire
+hand 1 Harm's Way
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Play with Fire > Hill Giant
+pass
+cast Harm's Way > p0
+resolve
+cards stack:Play with Fire
+settle
+life 0 18
+ask scry 0
+
+=== Play with Fire near miss: sent from the player to a creature, nobody scries
+players 2
+bf 0 Mountain
+bf 1 Hill Giant; Plains
+hand 0 Play with Fire
+hand 1 Harm's Way
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Play with Fire > p1
+pass
+cast Harm's Way > Hill Giant
+resolve
+cards stack:Play with Fire
+settle
+ask priority 0
+life 1 20
+damaged Hill Giant 2
+
+=== Soulfire Eruption: the order among the targets of one player is the caster's choice
+players 2
+bf 0 Mountain*9
+bf 1 Colossal Dreadmaw; Hill Giant
+hand 0 Soulfire Eruption
+lib 0 Steel Hellkite; Shock; Island*9
+lib 1 Island*9
+do
+cast Soulfire Eruption > Colossal Dreadmaw; Hill Giant
+resolve
+asks Choose which is next
+opt Hill Giant
+settle
+count 1 Hill Giant 0
+damaged Colossal Dreadmaw 1
+
+=== Soulfire Eruption near miss: one target of each player, the turn order alone decides
+players 2
+bf 0 Mountain*9; Colossal Dreadmaw
+bf 1 Hill Giant
+hand 0 Soulfire Eruption
+lib 0 Shock; Steel Hellkite; Island*9
+lib 1 Island*9
+do
+cast Soulfire Eruption > Hill Giant; Colossal Dreadmaw
+settle
+damaged Colossal Dreadmaw 1
+count 1 Hill Giant 0
+
+=== Hostile Negotiations: the two piles are told apart by what lies in them
+players 2
+bf 0 Swamp*4
+hand 0 Hostile Negotiations
+lib 0 Forest; Plains; Mountain; Hill Giant; Grizzly Bears; Murder; Island
+lib 1 Island*9
+do
+cast Hostile Negotiations
+settle
+ask choose-option 0
+opt The second pile
+settle
+ask choose-option 1
+asks Hill Giant, Grizzly Bears, Murder
+asks (the first: 3 cards)
+opt (the second
+settle
+count 0 Hill Giant 0
+zone gy 0 Forest; Plains; Mountain; Hostile Negotiations
+
+=== Painful Quandary: an opponent who cast the spell loses the life, also when another controls it by now
+players 3
+bf 0 Painful Quandary
+bf 1 Island*4
+bf 2 Island*7
+hand 1 Sol Ring
+hand 2 Commandeer
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until 2.Main1
+cast Sol Ring
+pass
+cast Commandeer > stack:Sol Ring
+settle
+ask yes-no 2
+n
+settle
+ask yes-no 1
+n
+settle
+life 1 15
+life 2 15
+
+=== Zo-Zu the Punisher near miss: who controls the land as the ability resolves is dealt the damage
+players 2
+at 2 1 Main1
+bf 0 Zo-Zu the Punisher; Island*9
+hand 1 Forest
+lib 0 Island*9
+lib 1 Island*9
+do
+land Forest
+settle
+life 1 18
+
+=== Anger: it goes to the graveyard after Humility came, and its creatures have haste
+players 2
+bf 0 Anger; Grizzly Bears; Mountain; Swamp*3; Humility
+hand 0 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Murder > Anger
+settle
+is Grizzly Bears Haste
+
+=== Anger near miss: Humility came after it
+players 2
+bf 0 Grizzly Bears; Mountain; Plains*4
+gy 0 Anger
+hand 0 Humility
+lib 0 Island*9
+lib 1 Island*9
+do
+is Grizzly Bears Haste
+cast Humility
+settle
+isnt Grizzly Bears Haste
+
+=== Mystic Sanctuary near miss: tapped as it enters, it puts nothing back
+players 2
+bf 0 Island*2
+gy 0 Divination
+hand 0 Mystic Sanctuary
+lib 0 Island*9
+lib 1 Island*9
+do
+land Mystic Sanctuary
+settle
+stack 0
+zone gy 0 Divination
+
+=== Glarb, Calamity's Augur near miss: too little mana for an X that makes the value four
+players 2
+bf 0 Glarb, Calamity's Augur; Mountain*3
+lib 0 Fireball; Swamp
+lib 1 Plains*9
+do
+cannot cast lib:Fireball
+
+=== Winter Orb near miss: each player alone untaps one land
+players 2
+bf 0 Winter Orb
+bf 1 Forest !t; Island !t
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+until 2.Untap
+cards Forest
+until 2.Main1
+untapped Forest
+tapped Island
+
+=== Champions from Beyond: a creature taken out of combat is one of those eight still
+players 2
+bf 0 Champions from Beyond; Memnite*8; Reconnaissance
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1
+order
+act Reconnaissance > Memnite~1
+resolve
+attacking Memnite~1>no
+settle
+scry -
+settle
+pt Memnite~2 5/5
+pt Memnite~1 5/5
+
+=== Champions from Beyond: a token that enters attacking before the ability resolves is none of those eight
+players 2
+bf 0 Champions from Beyond; Hanweir Garrison; Memnite*7
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Hanweir Garrison>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1
+ask order-triggers 0
+order 1,2,0
+resolve
+count 0 Human 2
+settle
+scry -
+settle
+pt Memnite~1 5/5
+pt Human~1 1/1
+
+=== Champions from Beyond: one of them taken by another player before the ability resolves gets its +4/+4 too
+players 2
+bf 0 Champions from Beyond; Memnite*8
+bf 1 Island*4
+hand 1 Ray of Command
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until Att
+attack Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1; Memnite>1
+order
+pass
+cast Ray of Command > Memnite~1
+resolve
+count 1 Memnite 1
+settle
+scry -
+settle
+pt Memnite@0~1 5/5
+pt Memnite@1 5/5
+
+=== Sower of Discord: blinked with its ability on the stack, the ability keeps the pair of old
+players 3
+bf 0 Swamp*6; Mountain; Plains*2
+hand 0 Sower of Discord; Lightning Bolt; Cloudshift
+do
+cast Sower of Discord
+settle
+opt PlayerId(1)
+opt PlayerId(2)
+settle
+cast Lightning Bolt > p1
+resolve
+stack 1
+cast Cloudshift > Sower of Discord
+resolve
+opt PlayerId(0)
+opt PlayerId(1)
+settle
+life 0 20
+life 1 17
+life 2 17
+
+=== Sower of Discord: Stuffy Doll blinked with its ability on the stack aims at the new choice
+players 3
+bf 0 Plains*8; Mountain
+hand 0 Stuffy Doll; Lightning Bolt; Cloudshift
+do
+cast Stuffy Doll
+settle
+opt PlayerId(1)
+settle
+cast Lightning Bolt > Stuffy Doll
+resolve
+cast Cloudshift > Stuffy Doll
+resolve
+opt PlayerId(2)
+settle
+life 1 17
+life 2 20
+
+=== Cunning Rhetoric: both heads of a team attack me, each loses his top card
+players 4
+teams two_headed_giant
+at 1 2 Main1
+bf 0 Cunning Rhetoric
+bf 2 Hill Giant
+bf 3 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Shock; Island*5
+lib 3 Murder; Island*5
+do
+until Att
+attack Hill Giant>0
+attack Hill Giant>0
+settle
+zone exile Shock; Murder
+
+=== Coin of Mastery: Kinnan's own mana is not from the artifact
+players 2
+bf 0 Coin of Mastery; Kinnan, Bonder Prodigy; Sol Ring; Mountain
+hand 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Hill Giant
+settle
+pt Hill Giant 5/5
+
+=== Coin of Mastery: the mana Gauntlet of Power adds to a Mountain is from an artifact
+players 2
+bf 0 Coin of Mastery; Mountain*9
+hand 0 Gauntlet of Power; Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Gauntlet of Power
+settle
+opt Red
+settle
+cast Hill Giant
+settle
+taps 0 7
+on Hill Giant +1/+1 2
+
+=== Flummoxed Cyclops near miss: one creature of each head are two of your opponents' creatures
+players 4
+teams two_headed_giant
+at 1 2 Main1
+bf 0 Flummoxed Cyclops
+bf 2 Hill Giant
+bf 3 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+lib 3 Island*5
+do
+until Att
+attack Hill Giant>0
+attack Hill Giant>0
+stack 1
+
+=== Chandra's Incinerator: a stolen source that gave its life was mine as it dealt the damage (CR 113.7a, 608.2h)
+players 2
+bf 0 Chandra's Incinerator; Control Magic !a1.0
+bf 1 Mogg Fanatic; Hill Giant !d2
+lib 0 Plains*9
+lib 1 Plains*9
+do
+act Mogg Fanatic > p1
+settle
+target Hill Giant
+settle
+count 1 Hill Giant 0
+
+=== Fellwar Stone: Gaea's Cradle with no creature would add nothing, so it could produce no green (CR 106.7)
+players 2
+bf 0 Fellwar Stone
+bf 1 Gaea's Cradle; Cabal Coffers; Plains
+lib 0 Island*9
+lib 1 Island*9
+do
+refuse mana Fellwar Stone for G
+refuse mana Fellwar Stone for B
+mana Fellwar Stone for W
+pool 0 W
+
+=== Animate Dead: under Grafdigger's Cage the card stays and the Aura, which enchants no graveyard card any more, falls (CR 704.5m)
+players 2
+bf 0 Swamp*2; Grafdigger's Cage
+hand 0 Animate Dead
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Hill Giant
+settle
+zone gy 0 Hill Giant; Animate Dead
+
+=== Animate Dead: Aura Graft cannot move it onto a creature it did not put onto the battlefield (ruling; CR 303.4, 701.3b)
+players 2
+bf 0 Swamp*2; Island*2; Grizzly Bears
+bf 1 Goblin Piker
+hand 0 Animate Dead; Aura Graft
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Hill Giant
+settle
+cast Aura Graft > Animate Dead
+settle
+refuse cards Grizzly Bears
+settle
+attached Animate Dead to Hill Giant
+
+=== Fellwar Stone near miss: a creature makes the Cradle's green one it could produce
+players 2
+bf 0 Fellwar Stone
+bf 1 Gaea's Cradle; Memnite
+lib 0 Island*9
+lib 1 Island*9
+do
+mana Fellwar Stone for G
+pool 0 G
+
+=== Chandra's Incinerator near miss: the source sacrificed was another player's
+players 2
+bf 0 Chandra's Incinerator
+bf 1 Mogg Fanatic; Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+act Mogg Fanatic > p1
+settle
+count 1 Hill Giant 1
+life 1 19
+
+=== Dance of the Dead: it enchants only the creature it returned
+players 2
+bf 0 Swamp*2; Island*2; Grizzly Bears
+hand 0 Dance of the Dead; Aura Graft
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Dance of the Dead > Hill Giant
+settle
+tapped Hill Giant
+cast Aura Graft > Dance of the Dead
+settle
+refuse cards Grizzly Bears
+settle
+attached Dance of the Dead to Hill Giant
+
+=== Animate Dead near miss: its trigger countered, it enchants the card in the graveyard still
+players 2
+bf 0 Swamp*2; Island
+hand 0 Animate Dead; Stifle
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Hill Giant
+resolve
+cast Stifle > stack:ability of Animate Dead
+settle
+count 0 Animate Dead 1
+zone gy 0 Hill Giant; Stifle

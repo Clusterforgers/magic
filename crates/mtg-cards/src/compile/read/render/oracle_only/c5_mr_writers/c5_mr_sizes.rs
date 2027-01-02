@@ -20,9 +20,8 @@ const C5_MR_YOUR_HAND: &str = r#"{"OwnedBy":"You"}"#;
 
 /// The pump of the source when the creature of the event has a subtype, after damage to that creature.
 const C5_MR_DEALT_HEAD: &str = r#"{"DealDamage":{"to":"Triggering","amount":"#;
-const C5_MR_DEALT_IF: &str =
-    r#"{"If":{"condition":{"Matches":{"subject":"Triggering","selector":[{"Subtype":""#;
-const C5_MR_DEALT_PUMP: &str = r#""},{"DamagedBy":"This"}]}},"then":[{"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":"#;
+const C5_MR_DEALT_IF: &str = r#"{"If":{"condition":{"Compare":{"left":{"Count":[{"Subtype":""#;
+const C5_MR_DEALT_PUMP: &str = r#""},"DamagedThisWay"]},"op":"Ge","right":1}},"then":[{"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":"#;
 
 /// Exactly X targets, and the single target the renderers write.
 const C5_MR_X_TARGETS: &str = r#","bounds":{"min":"X","max":"X"}}],"effects":[{"DealDamage""#;

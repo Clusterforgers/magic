@@ -69,6 +69,7 @@ mod chance;
 mod changes;
 mod chapters;
 mod choices;
+mod cl20_that_player;
 mod class;
 mod cle2_keep_if;
 mod cle3_toward;
@@ -1128,6 +1129,7 @@ pub fn clause_with(text: &str, kind: ClauseKind, x_free: bool, own: &Own) -> Opt
         .map(r117_04_affected::r117_04_affected)
         .map(|found| ce6_doubling::ce6_marked(text, found))
         .map(|found| rf1a_twins::marked(text, found))
+        .map(|found| cl20_that_player::read(text, found))
 }
 
 /// The reading of `clause_with` before the object of a group static is named.

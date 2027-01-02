@@ -405,6 +405,10 @@ pub enum TriggerPattern {
     },
     /// At least this many creatures matching the selector are declared as attackers together; it triggers once.
     GroupAttacks {
+        /// The attackers of a whole team count together ("whenever two or more creatures your opponents control attack");
+        /// without it each player who attacks triggers it ("whenever an opponent attacks", CR 508.3d, 805.10a).
+        #[serde(default, skip_serializing_if = "is_false")]
+        as_one: bool,
         /// The attackers.
         what: Selector,
         /// The fewest that make it trigger.
@@ -415,6 +419,10 @@ pub enum TriggerPattern {
     /// or more Dragons you control attack an opponent"): it triggers once for each player attacked, with the attackers of
     /// that player; an attack on a planeswalker is no attack on its controller unless `walkers`.
     GroupAttacksAt {
+        /// The attackers of a whole team count together ("whenever two or more creatures your opponents control attack");
+        /// without it each player who attacks triggers it ("whenever an opponent attacks", CR 508.3d, 805.10a).
+        #[serde(default, skip_serializing_if = "is_false")]
+        as_one: bool,
         /// The attackers.
         what: Selector,
         /// The player attacked.
@@ -2029,9 +2037,12 @@ impl ShieldShape {
 #[must_use]
 pub fn names_objects(what: &Selector) -> bool {
     use crate::refs::Pred;
-    what.0
-        .iter()
-        .any(|pred| matches!(pred, Pred::Is(_) | Pred::SameCard(_) | Pred::DamagedBy(_)))
+    what.0.iter().any(|pred| {
+        matches!(
+            pred,
+            Pred::Is(_) | Pred::SameCard(_) | Pred::DamagedBy(_) | Pred::DamagedThisWay
+        )
+    })
 }
 
 impl TriggerPattern {

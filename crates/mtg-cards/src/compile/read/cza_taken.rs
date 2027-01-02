@@ -123,43 +123,6 @@ impl Script<'_> {
             .collect()
     }
 
-    /// "A Dragon is dealt damage this way", of the one target the step before dealt damage to.
-    pub(super) fn hurt_this_way(&self, condition: &Value, place: &Place) -> Vec<Place> {
-        let count = &condition["CountOf"];
-        let subject = &count["subject"];
-        let sel = list(count, "selector");
-        let by = json!({ "DamagedBy": "This" });
-        let known = place
-            .find(plain(subject), false)
-            .is_some_and(|at| !place.said[at].many);
-        let dealt = self.words[..place.at.min(self.words.len())]
-            .join(" ")
-            .contains(" damage to ");
-        if !known
-            || !dealt
-            || count["op"] != "Ge"
-            || count["right"] != json!(1)
-            || !sel.contains(&by)
-        {
-            return Vec::new();
-        }
-        let rest: Vec<Value> = sel
-            .iter()
-            .filter(|item| **item != by && item.get("Is") != Some(subject))
-            .cloned()
-            .collect();
-        let index = place.find(plain(subject), false);
-        self.one_of(&rest, false, place)
-            .iter()
-            .filter_map(|(on, _)| self.lit(on, "is dealt damage this way"))
-            .filter_map(|on| {
-                let mut said = on;
-                said.said.clone_from(&place.said);
-                index.map(|at| said.again(at))
-            })
-            .collect()
-    }
-
     /// "Put it into your hand or graveyard", "put that card onto the battlefield or into your hand": a choice of two
     /// zones and the move to the one chosen.
     pub(super) fn either_zone(&self, effects: &[Value], place: &Place) -> Vec<(usize, Place)> {

@@ -7,23 +7,43 @@
       "name": "Firemane Commando",
       "oracle_fingerprint": "bfd6e6b1a505564f1ed68685cede5478",
       "abilities": [
-        { "Keyword": "Flying" },
+        {
+          "Keyword": "Flying"
+        },
         {
           "Triggered": {
             "when": {
               "GroupAttacks": {
-                "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "You"
+                  }
+                ],
                 "at_least": 2
               }
             },
-            "effects": [{ "Draw": {} }]
+            "effects": [
+              {
+                "Draw": {}
+              }
+            ]
           }
         },
         {
           "Triggered": {
             "when": {
               "GroupAttacks": {
-                "what": [{ "Type": "Creature" }, { "ControlledBy": "OtherPlayers" }],
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "OtherPlayers"
+                  }
+                ],
                 "at_least": 2
               }
             },
@@ -34,13 +54,25 @@
                     "CountOf": {
                       "subject": "Triggering",
                       "selector": [
-                        { "DidThisTurn": { "event": "Attacked", "to": "You", "combat": true } }
+                        {
+                          "DidThisTurn": {
+                            "event": "Attacked",
+                            "to": "You",
+                            "combat": true
+                          }
+                        }
                       ],
                       "op": "Eq",
                       "right": 0
                     }
                   },
-                  "then": [{ "Draw": { "who": { "ControllerOf": "Triggering" } } }]
+                  "then": [
+                    {
+                      "Draw": {
+                        "who": "TriggeringPlayer"
+                      }
+                    }
+                  ]
                 }
               }
             ]

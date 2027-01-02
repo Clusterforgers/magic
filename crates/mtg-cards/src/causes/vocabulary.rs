@@ -225,6 +225,9 @@ const STATS: &[(&str, &[&str])] = &[
     ),
 ];
 
+/// The five colors.
+const COLORS: [&str; 5] = ["White", "Blue", "Black", "Red", "Green"];
+
 /// Subtypes, keywords, colors, stats and numbers of the rules no word of the text explains.
 fn unexplained(text: &Text, facts: &Facts<'_>, found: &mut Vec<String>) {
     let mut report = |kind: &str, name: &str| {
@@ -263,11 +266,13 @@ fn unexplained(text: &Text, facts: &Facts<'_>, found: &mut Vec<String>) {
             report("stat", stat);
         }
     }
+    // "Hexproof" asked of a card means each variant of it too (CR 702.11e): the five colors, none left out.
+    let every_variant = text.has("hexproof")
+        && COLORS
+            .iter()
+            .all(|color| facts.colors_warded.contains(color));
     for color in facts.words_below(&["Color", "AddColor", "colors", "SetColors"]) {
-        if !elsewhere
-            && ["White", "Blue", "Black", "Red", "Green"].contains(&color)
-            && !names_color(text, color)
-        {
+        if !elsewhere && !every_variant && COLORS.contains(&color) && !names_color(text, color) {
             report("color", color);
         }
     }

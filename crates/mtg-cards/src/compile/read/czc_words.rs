@@ -947,9 +947,10 @@ impl Script<'_> {
             ["cost"] => self.one_cost(value, false, place),
             // All that is paid at once: "pay {b} and 1 life".
             ["costs"] => self.costs_paid(&super::czb_costs::costs(value), place),
-            ["steps"] => value
-                .as_array()
-                .map_or_else(Vec::new, |steps| self.inside(steps, place)),
+            ["steps"] => {
+                let one = std::slice::from_ref(value);
+                self.inside(value.as_array().map_or(one, Vec::as_slice), place)
+            }
             // Steps the player just told of does: "each opponent who can't loses 1 life".
             ["by", who] => in_hole(holes, who).map_or_else(Vec::new, |who| {
                 let one = std::slice::from_ref(value);

@@ -14,7 +14,7 @@
               { "DealDamage": { "to": { "Target": 0 }, "amount": "X" } },
               {
                 "Bind": {
-                  "what": { "Each": [{ "Type": "Creature" }, { "DamagedBy": "This" }] },
+                  "what": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] },
                   "as": "burned"
                 }
               },

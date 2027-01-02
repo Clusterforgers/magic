@@ -7350,6 +7350,7 @@ lib 1 Island*9
 do
 cast Soulfire Eruption > Hill Giant; p1; Jace Beleren
 resolve
+opt PlayerId(1)
 settle
 damaged Hill Giant 1
 life 1 18

@@ -645,6 +645,7 @@ fn rule_mana(
                     also,
                     r120_restricted: Vec::new(),
                     r120_folded: false,
+                    cl20_from: Vec::new(),
                     life,
                     energy,
                     energy_held: if energy > 0 {
@@ -1152,18 +1153,28 @@ fn of_that_color<'a>(then: &'a [Effect], made: &[ManaType]) -> Cow<'a, [Effect]>
 /// mana ability adds to the tap under its own. A payment's copy holds the extra in `also` too (`mana::usable`); it is
 /// added once.
 fn r120_added(player: PlayerId, id: ObjectId, option: &ManaOption) -> Vec<Event> {
-    let added = |mana: ManaType, only: &[mtg_cards::spend::SpendOn]| Event::ManaAdded {
-        player,
-        mana,
-        source: Some(id),
-        only: only.to_vec(),
-        lasts: mtg_cards::spend::ManaLasts::Step,
-    };
-    let mut events: Vec<Event> = option
-        .r120_own_made()
+    let added_by =
+        |id: ObjectId, mana: ManaType, only: &[mtg_cards::spend::SpendOn]| Event::ManaAdded {
+            player,
+            mana,
+            source: Some(id),
+            only: only.to_vec(),
+            lasts: mtg_cards::spend::ManaLasts::Step,
+        };
+    let added = |mana, only: &[mtg_cards::spend::SpendOn]| added_by(id, mana, only);
+    let mut own = option.r120_own_made();
+    let mut bonus = Vec::new();
+    for (from, mana) in option.cl20_from.iter().rev() {
+        if let Some(at) = own.iter().rposition(|held| held == mana) {
+            own.remove(at);
+            bonus.push(added_by(*from, *mana, &option.only));
+        }
+    }
+    let mut events: Vec<Event> = own
         .into_iter()
         .map(|mana| added(mana, &option.only))
         .collect();
+    events.extend(bonus.into_iter().rev());
     for part in &option.r120_restricted {
         events.extend(part.mana.iter().map(|mana| added(*mana, &part.only)));
     }

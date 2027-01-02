@@ -850,6 +850,7 @@ function askedWords(choice: Choice, resolving: ObjectId | undefined, n: EventNam
 /** An option as the log names what a player chose: a colour, a player or the words of the card. */
 function optionWords(option: ChoiceOption, n: EventNames): string {
   if ('Player' in option) return n.seat(option.Player)
+  if ('Object' in option) return n.card(option.Object)
   if ('Color' in option) return option.Color.toLowerCase()
   if ('Label' in option) {
     const label = withSeatNames(option.Label, n.seat)

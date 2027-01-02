@@ -9,14 +9,37 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "effects": [{ "Draw": { "count": 3 } }]
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  "This"
+                ],
+                "to": "Battlefield"
+              }
+            },
+            "effects": [
+              {
+                "Draw": {
+                  "count": 3
+                }
+              }
+            ]
           }
         },
         {
           "Activated": {
-            "cost": ["Tap"],
-            "effects": [{ "AddMana": { "mana": { "AnyColor": 3 } } }]
+            "cost": [
+              "Tap"
+            ],
+            "effects": [
+              {
+                "AddMana": {
+                  "mana": {
+                    "AnyColor": 3
+                  }
+                }
+              }
+            ]
           }
         },
         {
@@ -25,23 +48,42 @@
               "Batch": {
                 "Unblocked": {
                   "what": [
-                    { "Type": "Creature" },
-                    { "ControlledBy": "Opponents" },
-                    { "AttackingPlayer": "You" }
+                    {
+                      "Type": "Creature"
+                    },
+                    {
+                      "ControlledBy": "Opponents"
+                    },
+                    {
+                      "AttackingPlayer": "You"
+                    }
                   ]
                 }
               }
             },
             "effects": [
-              { "Draw": { "who": { "ControllerOf": "Triggering" }, "count": 3 } },
+              {
+                "Draw": {
+                  "who": "TriggeringPlayer",
+                  "count": 3
+                }
+              },
               {
                 "Continuous": {
                   "affected": "This",
-                  "mods": [{ "SetController": { "ControllerOf": "Triggering" } }],
+                  "mods": [
+                    {
+                      "SetController": "TriggeringPlayer"
+                    }
+                  ],
                   "duration": "Forever"
                 }
               },
-              { "Untap": { "what": "This" } }
+              {
+                "Untap": {
+                  "what": "This"
+                }
+              }
             ]
           }
         }

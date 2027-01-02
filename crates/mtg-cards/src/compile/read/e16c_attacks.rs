@@ -159,6 +159,7 @@ pub(super) fn e16c_group_at_text(pattern: &TriggerPattern) -> Option<String> {
         at,
         at_least,
         walkers,
+        ..
     } = pattern
     else {
         return None;

@@ -1423,6 +1423,7 @@ impl<'a> Walker<'a> {
             | Pred::AttackedLastTurn
             | Pred::DealtDamageYet
             | Pred::DealtCombatDamageYet
+            | Pred::DamagedThisWay
             | Pred::NthCastThisTurn(_)
             | Pred::Attacking
             | Pred::AttackingAlone
@@ -4066,6 +4067,7 @@ impl<'a> Walker<'a> {
                 at,
                 at_least,
                 walkers,
+                ..
             } => {
                 if *walkers {
                     self.uses("Trigger", "GroupAttacksAt.Walkers");
@@ -4076,7 +4078,7 @@ impl<'a> Walker<'a> {
                     self.at("at_least", |w| w.problem("at least one creature attacks"));
                 }
             }
-            TriggerPattern::GroupAttacks { what, at_least } => {
+            TriggerPattern::GroupAttacks { what, at_least, .. } => {
                 self.at("what", |w| w.selector(what));
                 if *at_least == 0 {
                     self.at("at_least", |w| w.problem("at least one creature attacks"));

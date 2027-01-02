@@ -7,6 +7,7 @@ import { useSeatNamer } from '../names'
 import { SymbolText } from '../SymbolText'
 import { usePrompt } from './PromptContext'
 import { OTHER_MODE, saidAgain, stepWords } from './stepText'
+import { optionObject } from './choiceText'
 import { isTyping } from './usePromptKeys'
 
 const NO_STEPS: readonly AnnouncedStep[] = []
@@ -17,7 +18,7 @@ function named({ chose }: AnnouncedStep): ObjectId[] {
   if ('Pile' in chose) return chose.Pile.cards
   if ('Targets' in chose) return chose.Targets.flatMap((one) => ('Object' in one ? [one.Object.id] : []))
   if ('Shares' in chose) return chose.Shares.flatMap(([one]) => ('Object' in one ? [one.Object.id] : []))
-  return 'Option' in chose && 'SecretObject' in chose.Option ? [chose.Option.SecretObject] : []
+  return 'Option' in chose ? [optionObject(chose.Option) ?? []].flat() : []
 }
 
 /**

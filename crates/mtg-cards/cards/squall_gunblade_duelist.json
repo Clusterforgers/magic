@@ -7,24 +7,61 @@
       "name": "Squall, Gunblade Duelist",
       "oracle_fingerprint": "d299c8264d91d8b82765048f470853fd",
       "abilities": [
-        { "Keyword": "FirstStrike" },
+        {
+          "Keyword": "FirstStrike"
+        },
         {
           "Replacement": {
-            "when": { "Enters": { "what": ["This"] } },
-            "by": { "Choose": { "Number": { "min": 0, "max": 1000000 } } }
+            "when": {
+              "Enters": {
+                "what": [
+                  "This"
+                ]
+              }
+            },
+            "by": {
+              "Choose": {
+                "Number": {
+                  "min": 0,
+                  "max": 1000000
+                }
+              }
+            }
           }
         },
         {
           "Triggered": {
-            "when": { "GroupAttacksAt": { "what": [{ "Type": "Creature" }], "at": "Opponents" } },
+            "when": {
+              "GroupAttacksAt": {
+                "as_one": true,
+                "what": [
+                  {
+                    "Type": "Creature"
+                  }
+                ],
+                "at": "Opponents"
+              }
+            },
             "if": {
               "CountOf": {
                 "subject": "Triggering",
                 "selector": [
                   {
                     "AnyOf": [
-                      { "Compare": { "stat": "Power", "op": "Eq", "to": "Chosen" } },
-                      { "Compare": { "stat": "Toughness", "op": "Eq", "to": "Chosen" } }
+                      {
+                        "Compare": {
+                          "stat": "Power",
+                          "op": "Eq",
+                          "to": "Chosen"
+                        }
+                      },
+                      {
+                        "Compare": {
+                          "stat": "Toughness",
+                          "op": "Eq",
+                          "to": "Chosen"
+                        }
+                      }
                     ]
                   }
                 ],
@@ -37,7 +74,12 @@
                 "DealDamage": {
                   "source": "This",
                   "to": "Defending",
-                  "amount": { "Stat": { "of": "This", "stat": "Power" } }
+                  "amount": {
+                    "Stat": {
+                      "of": "This",
+                      "stat": "Power"
+                    }
+                  }
                 }
               }
             ]

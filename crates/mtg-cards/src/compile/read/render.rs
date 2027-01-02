@@ -698,12 +698,14 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
             }
             let mut texts = written_of_cards(ability);
             super::cls3_choice_or_mode::add(ability, written_of_cards, &mut texts);
+            super::cl20_that_player::add(ability, written_of_cards, &mut texts);
             super::mp1_spells::keep_cards(ability, &mut texts);
             // A writer asked for a part on its way to the whole takes every wording; what leaves the writers is judged.
             if super::written_memo::outer() {
                 super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
                 super::ce6_doubling::ce6_keep(ability, &mut texts);
                 super::rf1a_twins::keep(ability, &mut texts);
+                super::cl20_that_player::keep(ability, &mut texts);
                 super::cls3_choice_or_mode::keep(ability, &mut texts);
                 super::cls3_after_choice::keep(ability, written_of_cards, &mut texts);
                 super::clifd_held::keep(ability, &mut texts);

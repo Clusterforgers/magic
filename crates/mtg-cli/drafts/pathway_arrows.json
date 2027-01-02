@@ -14,23 +14,51 @@
               {
                 "GrantAbility": {
                   "Activated": {
-                    "cost": [{ "Mana": "{2}" }, "Tap"],
-                    "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
-                    "effects": [
-                      { "DealDamage": { "to": { "Target": 0 }, "amount": 1 } },
+                    "cost": [
                       {
-                        "If": {
-                          "condition": {
-                            "All": [
+                        "Mana": "{2}"
+                      },
+                      "Tap"
+                    ],
+                    "targets": [
+                      {
+                        "what": {
+                          "Object": [
+                            {
+                              "Type": "Creature"
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "effects": [
+                      {
+                        "DealDamage": {
+                          "to": {
+                            "Target": 0
+                          },
+                          "amount": 1
+                        }
+                      },
+                      {
+                        "Bind": {
+                          "what": {
+                            "Each": [
+                              "Colorless",
                               {
-                                "Matches": { "subject": { "Target": 0 }, "selector": ["Colorless"] }
+                                "Type": "Creature"
                               },
-                              {
-                                "Compare": { "left": "DamageDealtThisWay", "op": "Gt", "right": 0 }
-                              }
+                              "DamagedThisWay"
                             ]
                           },
-                          "then": [{ "Tap": { "what": { "Target": 0 } } }]
+                          "as": "hurt"
+                        }
+                      },
+                      {
+                        "Tap": {
+                          "what": {
+                            "Bound": "hurt"
+                          }
                         }
                       }
                     ]
@@ -40,7 +68,11 @@
             ]
           }
         },
-        { "Keyword": { "Equip": "{2}" } }
+        {
+          "Keyword": {
+            "Equip": "{2}"
+          }
+        }
       ]
     }
   ]

@@ -12,20 +12,33 @@
             "when": {
               "GroupAttacks": {
                 "what": [
-                  { "Type": "Creature" },
-                  { "ControlledBy": "Opponents" },
-                  { "AttackingPlayerOrPlaneswalker": "You" }
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  },
+                  {
+                    "AttackingPlayerOrPlaneswalker": "You"
+                  }
                 ]
               }
             },
             "effects": [
-              { "ExileTop": { "who": { "ControllerOf": "Triggering" }, "as": "exiled" } },
+              {
+                "ExileTop": {
+                  "who": "TriggeringPlayer",
+                  "as": "exiled"
+                }
+              },
               {
                 "Rule": {
                   "rule": {
                     "MayCast": {
                       "from": "Exile",
-                      "only": { "Bound": "exiled" },
+                      "only": {
+                        "Bound": "exiled"
+                      },
                       "play": true,
                       "spend_as": "AnyColor"
                     }

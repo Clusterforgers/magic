@@ -10,20 +10,36 @@
         {
           "Triggered": {
             "when": {
-              "SpellCast": { "what": [{ "Not": { "Type": "Creature" } }], "by": "Opponents" }
+              "SpellCast": {
+                "what": [
+                  {
+                    "Not": {
+                      "Type": "Creature"
+                    }
+                  }
+                ],
+                "by": "Opponents"
+              }
             },
             "effects": [
               {
                 "DealDamage": {
                   "source": "This",
-                  "to": { "ControllerOf": "Triggering" },
-                  "amount": { "Stat": { "of": "This", "stat": "Power" } }
+                  "to": "TriggeringPlayer",
+                  "amount": {
+                    "Stat": {
+                      "of": "This",
+                      "stat": "Power"
+                    }
+                  }
                 }
               }
             ]
           }
         },
-        { "Keyword": "Undying" }
+        {
+          "Keyword": "Undying"
+        }
       ]
     }
   ]

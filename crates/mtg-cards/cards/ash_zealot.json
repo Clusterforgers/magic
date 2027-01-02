@@ -7,12 +7,33 @@
       "name": "Ash Zealot",
       "oracle_fingerprint": "add07a64224fbde732ca4dc9e7571b5a",
       "abilities": [
-        { "Keyword": "FirstStrike" },
-        { "Keyword": "Haste" },
+        {
+          "Keyword": "FirstStrike"
+        },
+        {
+          "Keyword": "Haste"
+        },
         {
           "Triggered": {
-            "when": { "SpellCast": { "what": [{ "WasCast": { "from": "Graveyard" } }] } },
-            "effects": [{ "DealDamage": { "to": { "ControllerOf": "Triggering" }, "amount": 3 } }]
+            "when": {
+              "SpellCast": {
+                "what": [
+                  {
+                    "WasCast": {
+                      "from": "Graveyard"
+                    }
+                  }
+                ]
+              }
+            },
+            "effects": [
+              {
+                "DealDamage": {
+                  "to": "TriggeringPlayer",
+                  "amount": 3
+                }
+              }
+            ]
           }
         }
       ]

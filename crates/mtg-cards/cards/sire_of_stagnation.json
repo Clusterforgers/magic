@@ -7,18 +7,37 @@
       "name": "Sire of Stagnation",
       "oracle_fingerprint": "d7b6257112e1e56b427b03841dd9091c",
       "abilities": [
-        { "Keyword": "Devoid" },
+        {
+          "Keyword": "Devoid"
+        },
         {
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [{ "Type": "Land" }, { "ControlledBy": "Opponents" }],
+                "what": [
+                  {
+                    "Type": "Land"
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  }
+                ],
                 "to": "Battlefield"
               }
             },
             "effects": [
-              { "ExileTop": { "who": { "ControllerOf": "Triggering" }, "count": 2, "as": "x" } },
-              { "Draw": { "count": 2 } }
+              {
+                "ExileTop": {
+                  "who": "TriggeringPlayer",
+                  "count": 2,
+                  "as": "x"
+                }
+              },
+              {
+                "Draw": {
+                  "count": 2
+                }
+              }
             ]
           }
         }

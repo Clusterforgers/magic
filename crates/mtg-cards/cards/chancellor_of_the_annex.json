@@ -10,19 +10,34 @@
         {
           "Manual": {
             "reason": "you apply this static ability by hand",
-            "span": { "start": 0, "end": 163 }
+            "span": {
+              "start": 0,
+              "end": 163
+            }
           }
         },
-        { "Keyword": "Flying" },
+        {
+          "Keyword": "Flying"
+        },
         {
           "Triggered": {
-            "when": { "SpellCast": { "by": "Opponents" } },
+            "when": {
+              "SpellCast": {
+                "by": "Opponents"
+              }
+            },
             "effects": [
               {
                 "Pay": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": "TriggeringPlayer",
                   "cost": "{1}",
-                  "unpaid": [{ "Counter": { "what": "Triggering" } }]
+                  "unpaid": [
+                    {
+                      "Counter": {
+                        "what": "Triggering"
+                      }
+                    }
+                  ]
                 }
               }
             ]

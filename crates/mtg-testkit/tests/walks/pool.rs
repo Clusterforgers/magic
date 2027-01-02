@@ -1,6 +1,7 @@
 //! Goal: the cards a walk plays (this is not a test module itself): the corpus and the drafts in one order, cut into
 //! parts, and the way a walk says what it found.
 
+use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -96,4 +97,33 @@ pub fn report(walk: &str, part: usize, walked: usize, found: &[String]) {
         found.len(),
         found.join("\n")
     );
+}
+
+/// The Oracle text of every card and draft in small letters, its faces one after the other.
+pub fn text_of(name: &str) -> &'static str {
+    static TEXTS: OnceLock<HashMap<String, String>> = OnceLock::new();
+    let texts = TEXTS.get_or_init(|| {
+        let folders = [
+            mtg_testkit::corpus::fixture_dir(),
+            drafts().join("fixtures"),
+        ];
+        let files: Vec<PathBuf> = folders
+            .iter()
+            .flat_map(|folder| fs::read_dir(folder).unwrap())
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|kind| kind == "json"))
+            .collect();
+        mtg_cards::cores::par_map(&files, |path| {
+            let record = format!("[{}]", fs::read_to_string(path).unwrap());
+            let record = cards(record.as_bytes()).next().unwrap().unwrap();
+            let lines: Vec<String> = record
+                .faces()
+                .map(|face| face.oracle_text.to_lowercase())
+                .collect();
+            (record.name.clone(), lines.join("\n"))
+        })
+        .into_iter()
+        .collect()
+    });
+    texts.get(name).map_or("", String::as_str)
 }

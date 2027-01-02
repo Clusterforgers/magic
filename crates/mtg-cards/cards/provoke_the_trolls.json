@@ -9,26 +9,48 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [{ "what": "AnyTarget" }],
-            "effects": [
-              { "DealDamage": { "source": "This", "to": { "Target": 0 }, "amount": 3 } },
+            "targets": [
               {
-                "If": {
-                  "condition": {
-                    "Matches": {
-                      "subject": { "Target": 0 },
-                      "selector": [{ "Type": "Creature" }, { "DamagedBy": "This" }]
-                    }
+                "what": "AnyTarget"
+              }
+            ],
+            "effects": [
+              {
+                "DealDamage": {
+                  "source": "This",
+                  "to": {
+                    "Target": 0
                   },
-                  "then": [
+                  "amount": 3
+                }
+              },
+              {
+                "Bind": {
+                  "what": {
+                    "Each": [
+                      {
+                        "Type": "Creature"
+                      },
+                      "DamagedThisWay"
+                    ]
+                  },
+                  "as": "hurt"
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": {
+                    "Bound": "hurt"
+                  },
+                  "mods": [
                     {
-                      "Continuous": {
-                        "affected": { "Target": 0 },
-                        "mods": [{ "ModifyPT": { "power": 5, "toughness": 0 } }],
-                        "duration": "UntilEndOfTurn"
+                      "ModifyPT": {
+                        "power": 5,
+                        "toughness": 0
                       }
                     }
-                  ]
+                  ],
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

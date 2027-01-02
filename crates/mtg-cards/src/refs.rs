@@ -82,7 +82,7 @@ pub enum Ref {
     /// block the blocker, of an attachment its host (`binds`); of a becomes-the-target event, the
     /// object that became the target, as a player the controller of what targets it and on the stack what targets it.
     Triggering,
-    /// The player the trigger event is about, never the object it also holds ("that player" of an activation: damage to it spares the activated permanent).
+    /// The player the trigger event is about, never the object it also holds ("that player" of an activation: damage to it spares the activated permanent); of an event about an object alone, who controlled it as it happened ("a creature an opponent controls enters, that player").
     TriggeringPlayer,
     /// The first of the things the trigger event is about: the object that became a target (the spell or ability that targets it
     /// and its controller follow it among the subjects, and `Dealer` names that spell or ability).
@@ -704,6 +704,9 @@ pub enum Pred {
     NthCastThisTurn(u32),
     /// Was dealt damage this turn by one of the objects the reference names (the object as it is now: one that left and came back is another).
     DamagedBy(Ref),
+    /// Was dealt damage by the spell or ability that resolves ("a creature dealt damage this way"), whoever that was: also
+    /// what the damage was redirected to. A rule, a shield or a trigger the resolution sets up keeps to those objects.
+    DamagedThisWay,
     /// Was the object that did the event this turn ("creature that blocked this turn", "creature that dealt damage to you
     /// this turn", "creature that attacked this combat"): the turn's records of the kind, with the object as the one
     /// that did it (the dealer of damage, the attacker, the blocker, the source of an activated ability, the permanent

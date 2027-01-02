@@ -9,12 +9,28 @@
       "abilities": [
         {
           "Replacement": {
-            "when": { "Enters": { "what": ["This"] } },
+            "when": {
+              "Enters": {
+                "what": [
+                  "This"
+                ]
+              }
+            },
             "by": "Tapped",
             "condition": {
               "Not": {
                 "Compare": {
-                  "left": { "Count": [{ "Type": "Land" }, "Other", { "ControlledBy": "You" }] },
+                  "left": {
+                    "Count": [
+                      {
+                        "Type": "Land"
+                      },
+                      "Other",
+                      {
+                        "ControlledBy": "You"
+                      }
+                    ]
+                  },
                   "op": "Ge",
                   "right": 2
                 }
@@ -24,14 +40,36 @@
         },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "if": { "Matches": { "subject": "This", "selector": ["Untapped"] } },
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  "This",
+                  "Untapped"
+                ],
+                "to": "Battlefield"
+              }
+            },
             "effects": [
               {
                 "Modal": {
                   "modes": [
-                    { "effects": [{ "DealDamage": { "to": "Opponents", "amount": 1 } }] },
-                    { "effects": [{ "Surveil": {} }] }
+                    {
+                      "effects": [
+                        {
+                          "DealDamage": {
+                            "to": "Opponents",
+                            "amount": 1
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "effects": [
+                        {
+                          "Surveil": {}
+                        }
+                      ]
+                    }
                   ]
                 }
               }
@@ -40,8 +78,20 @@
         },
         {
           "Activated": {
-            "cost": ["Tap"],
-            "effects": [{ "AddMana": { "mana": { "Fixed": ["Red"] } } }]
+            "cost": [
+              "Tap"
+            ],
+            "effects": [
+              {
+                "AddMana": {
+                  "mana": {
+                    "Fixed": [
+                      "Red"
+                    ]
+                  }
+                }
+              }
+            ]
           }
         }
       ]

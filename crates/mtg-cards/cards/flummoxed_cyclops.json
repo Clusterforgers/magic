@@ -7,12 +7,22 @@
       "name": "Flummoxed Cyclops",
       "oracle_fingerprint": "600c793224924fcd05bd275faf2761c2",
       "abilities": [
-        { "Keyword": "Reach" },
+        {
+          "Keyword": "Reach"
+        },
         {
           "Triggered": {
             "when": {
               "GroupAttacks": {
-                "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
+                "as_one": true,
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  }
+                ],
                 "at_least": 2
               }
             },
@@ -20,7 +30,9 @@
               {
                 "Continuous": {
                   "affected": "This",
-                  "mods": ["CantBlock"],
+                  "mods": [
+                    "CantBlock"
+                  ],
                   "duration": "UntilEndOfCombat"
                 }
               }

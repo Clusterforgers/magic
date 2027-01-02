@@ -9,12 +9,28 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "GroupAttacks": { "what": [{ "Type": "Creature" }] } },
+            "when": {
+              "GroupAttacks": {
+                "as_one": true,
+                "what": [
+                  {
+                    "Type": "Creature"
+                  }
+                ]
+              }
+            },
             "effects": [
               {
                 "DealDamage": {
                   "to": "Triggering",
-                  "amount": { "Count": [{ "Type": "Creature" }, "Attacking"] }
+                  "amount": {
+                    "Count": [
+                      {
+                        "Type": "Creature"
+                      },
+                      "Attacking"
+                    ]
+                  }
                 }
               }
             ]

@@ -303,6 +303,14 @@ fn expand(
                         // The restriction of the tap's own mana does not go with the mana added (CR 106.6).
                         if shape.only.is_empty() && next.option.only.is_empty() {
                             next.option = with(next.option, &mana);
+                            // An emblem is no source a card reads; its mana stays the tapped permanent's.
+                            if state
+                                .object(trigger.source.id)
+                                .is_some_and(|from| from.zone() == crate::zones::Zone::Battlefield)
+                            {
+                                let from = mana.iter().map(|mana| (trigger.source.id, *mana));
+                                next.option.cl20_from.extend(from);
+                            }
                             next.adds(trigger.source.id, mana);
                         } else {
                             next.option = restricted(next.option, mana, shape.only);

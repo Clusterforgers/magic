@@ -9,14 +9,28 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "SpellCast": { "what": [{ "Type": "Creature" }], "by": "Opponents" } },
+            "when": {
+              "SpellCast": {
+                "what": [
+                  {
+                    "Type": "Creature"
+                  }
+                ],
+                "by": "Opponents"
+              }
+            },
             "effects": [
               {
                 "Pay": {
                   "who": "Triggering",
                   "cost": "{2}",
                   "unpaid": [
-                    { "DealDamage": { "to": { "ControllerOf": "Triggering" }, "amount": 2 } }
+                    {
+                      "DealDamage": {
+                        "to": "TriggeringPlayer",
+                        "amount": 2
+                      }
+                    }
                   ]
                 }
               }

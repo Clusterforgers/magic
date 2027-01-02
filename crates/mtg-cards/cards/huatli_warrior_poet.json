@@ -9,13 +9,22 @@
       "abilities": [
         {
           "Loyalty": {
-            "cost": { "Plus": 2 },
+            "cost": {
+              "Plus": 2
+            },
             "effects": [
               {
                 "GainLife": {
                   "amount": {
                     "Greatest": {
-                      "of": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+                      "of": [
+                        {
+                          "Type": "Creature"
+                        },
+                        {
+                          "ControlledBy": "You"
+                        }
+                      ],
                       "stat": "Power"
                     }
                   }
@@ -33,12 +42,22 @@
                   "token": {
                     "Custom": {
                       "name": "Dinosaur",
-                      "colors": ["Green"],
-                      "types": ["Creature"],
-                      "subtypes": ["Dinosaur"],
+                      "colors": [
+                        "Green"
+                      ],
+                      "types": [
+                        "Creature"
+                      ],
+                      "subtypes": [
+                        "Dinosaur"
+                      ],
                       "power": 3,
                       "toughness": 3,
-                      "abilities": [{ "Keyword": "Trample" }]
+                      "abilities": [
+                        {
+                          "Keyword": "Trample"
+                        }
+                      ]
                     }
                   }
                 }
@@ -51,17 +70,42 @@
             "cost": "MinusX",
             "targets": [
               {
-                "what": { "Object": [{ "Type": "Creature" }] },
-                "bounds": { "min": 0, "max": "X" },
+                "what": {
+                  "Object": [
+                    {
+                      "Type": "Creature"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "min": 0,
+                  "max": "X"
+                },
                 "divide": "X"
               }
             ],
             "effects": [
-              { "DealDamage": { "to": { "Target": 0 }, "amount": "Divided" } },
+              {
+                "DealDamage": {
+                  "to": {
+                    "Target": 0
+                  },
+                  "amount": "Divided"
+                }
+              },
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Is": { "Target": 0 } }, { "DamagedBy": "This" }] },
-                  "mods": ["CantBlock"],
+                  "affected": {
+                    "Each": [
+                      {
+                        "Type": "Creature"
+                      },
+                      "DamagedThisWay"
+                    ]
+                  },
+                  "mods": [
+                    "CantBlock"
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               }

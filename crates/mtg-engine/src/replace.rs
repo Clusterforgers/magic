@@ -5533,9 +5533,10 @@ impl Pass<'_> {
                 ChoiceOption::Player(player) | ChoiceOption::SecretPlayer(player) => {
                     Some(Chosen::Player(player))
                 }
-                ChoiceOption::Secret(_) | ChoiceOption::SecretObject(_) | ChoiceOption::Side(_) => {
-                    None
-                }
+                ChoiceOption::Secret(_)
+                | ChoiceOption::Object(_)
+                | ChoiceOption::SecretObject(_)
+                | ChoiceOption::Side(_) => None,
             }
         })))
     }

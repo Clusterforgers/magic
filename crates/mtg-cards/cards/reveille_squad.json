@@ -9,9 +9,26 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "GroupAttacksAt": { "what": [{ "Type": "Creature" }], "at": "You" } },
+            "when": {
+              "GroupAttacksAt": {
+                "as_one": true,
+                "what": [
+                  {
+                    "Type": "Creature"
+                  }
+                ],
+                "at": "You"
+              }
+            },
             "if": {
-              "CountOf": { "subject": "This", "selector": ["Untapped"], "op": "Ge", "right": 1 }
+              "CountOf": {
+                "subject": "This",
+                "selector": [
+                  "Untapped"
+                ],
+                "op": "Ge",
+                "right": 1
+              }
             },
             "effects": [
               {
@@ -19,7 +36,16 @@
                   "effects": [
                     {
                       "Untap": {
-                        "what": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+                        "what": {
+                          "Each": [
+                            {
+                              "Type": "Creature"
+                            },
+                            {
+                              "ControlledBy": "You"
+                            }
+                          ]
+                        }
                       }
                     }
                   ]

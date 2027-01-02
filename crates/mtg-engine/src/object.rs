@@ -606,6 +606,12 @@ pub struct GameObject {
     /// The controller of the spell or ability that exiled a card, while it lies in exile; left out of the hash, for few
     /// cards ask.
     pub(crate) exiled_by: Option<PlayerId>,
+    /// Who cast a spell, or the spell a permanent was, that another player took over on the stack: its controller again
+    /// once that player has left the game (CR 110.2b, 800.4a); left out of the hash, and cleared as it leaves play.
+    pub(crate) default_controller: Option<PlayerId>,
+    /// The timestamp a card with a static ability that works away from the battlefield got as it entered its zone
+    /// (CR 613.7d), 0 for any other.
+    pub(crate) stamp: u64,
     /// The hand a card waiting in exile came from: it returns to its owner's hand rather than the battlefield
     /// (CR 610.3c); a zone change clears it.
     pub(crate) exiled_from_hand: Option<Zone>,
@@ -699,6 +705,8 @@ impl GameObject {
             exiled_until: None,
             exiled_from_hand: None,
             exiled_by: None,
+            default_controller: None,
+            stamp: 0,
             encoded_on: None,
             haunting: None,
             r707_kept: None,
@@ -748,6 +756,8 @@ impl GameObject {
             exiled_until: None,
             exiled_from_hand: None,
             exiled_by: None,
+            default_controller: None,
+            stamp: 0,
             encoded_on: None,
             haunting: None,
             r707_kept: None,
@@ -1253,6 +1263,8 @@ impl PartialEq for GameObject {
             && self.exiled_until == other.exiled_until
             && self.exiled_from_hand == other.exiled_from_hand
             && self.exiled_by == other.exiled_by
+            && self.default_controller == other.default_controller
+            && self.stamp == other.stamp
             && self.encoded_on == other.encoded_on
             && self.haunting == other.haunting
             && self.r707_kept == other.r707_kept

@@ -9,13 +9,42 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "GroupAttacksAt": { "what": [{ "Type": "Creature" }], "at": "You" } },
-            "targets": [{ "what": { "Object": [{ "Type": "Creature" }, "Attacking"] } }],
+            "when": {
+              "GroupAttacksAt": {
+                "what": [
+                  {
+                    "Type": "Creature"
+                  }
+                ],
+                "at": "You"
+              }
+            },
+            "targets": [
+              {
+                "what": {
+                  "Object": [
+                    {
+                      "Type": "Creature"
+                    },
+                    "Attacking"
+                  ]
+                }
+              }
+            ],
             "effects": [
               {
                 "Continuous": {
-                  "affected": { "Target": 0 },
-                  "mods": [{ "ModifyPT": { "power": -2, "toughness": 0 } }],
+                  "affected": {
+                    "Target": 0
+                  },
+                  "mods": [
+                    {
+                      "ModifyPT": {
+                        "power": -2,
+                        "toughness": 0
+                      }
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               }
@@ -24,10 +53,27 @@
         },
         {
           "Triggered": {
-            "when": { "GroupAttacks": { "what": [{ "Type": "Creature" }] } },
+            "when": {
+              "GroupAttacks": {
+                "what": [
+                  {
+                    "Type": "Creature"
+                  }
+                ]
+              }
+            },
             "if": {
               "Compare": {
-                "left": { "Count": [{ "Type": "Creature" }, { "AttackingPlayer": "You" }] },
+                "left": {
+                  "Count": [
+                    {
+                      "Type": "Creature"
+                    },
+                    {
+                      "AttackingPlayer": "You"
+                    }
+                  ]
+                },
                 "op": "Eq",
                 "right": 0
               }
@@ -35,15 +81,31 @@
             "effects": [
               {
                 "Choose": {
-                  "who": { "ControllerOf": "Triggering" },
-                  "from": { "Each": [{ "Type": "Creature" }, "Attacking"] },
+                  "who": "TriggeringPlayer",
+                  "from": {
+                    "Each": [
+                      {
+                        "Type": "Creature"
+                      },
+                      "Attacking"
+                    ]
+                  },
                   "as": "card"
                 }
               },
               {
                 "Continuous": {
-                  "affected": { "Bound": "card" },
-                  "mods": [{ "ModifyPT": { "power": 2, "toughness": 0 } }],
+                  "affected": {
+                    "Bound": "card"
+                  },
+                  "mods": [
+                    {
+                      "ModifyPT": {
+                        "power": 2,
+                        "toughness": 0
+                      }
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               }

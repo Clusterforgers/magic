@@ -7,14 +7,27 @@
       "name": "Charismatic Conqueror",
       "oracle_fingerprint": "dd9fdd7b21dbeefaaaa25a9163a8e6aa",
       "abilities": [
-        { "Keyword": "Vigilance" },
+        {
+          "Keyword": "Vigilance"
+        },
         {
           "Triggered": {
             "when": {
               "ZoneChange": {
                 "what": [
-                  { "AnyOf": [{ "Type": "Artifact" }, { "Type": "Creature" }] },
-                  { "ControlledBy": "Opponents" },
+                  {
+                    "AnyOf": [
+                      {
+                        "Type": "Artifact"
+                      },
+                      {
+                        "Type": "Creature"
+                      }
+                    ]
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  },
                   "Untapped"
                 ],
                 "to": "Battlefield"
@@ -23,25 +36,43 @@
             "effects": [
               {
                 "May": {
-                  "who": { "ControllerOf": "Triggering" },
-                  "effects": [{ "Tap": { "what": "Triggering" } }]
+                  "who": "TriggeringPlayer",
+                  "effects": [
+                    {
+                      "Tap": {
+                        "what": "Triggering"
+                      }
+                    }
+                  ]
                 }
               },
               {
                 "If": {
-                  "condition": { "Not": "Performed" },
+                  "condition": {
+                    "Not": "Performed"
+                  },
                   "then": [
                     {
                       "CreateToken": {
                         "token": {
                           "Custom": {
                             "name": "Vampire",
-                            "colors": ["White"],
-                            "types": ["Creature"],
-                            "subtypes": ["Vampire"],
+                            "colors": [
+                              "White"
+                            ],
+                            "types": [
+                              "Creature"
+                            ],
+                            "subtypes": [
+                              "Vampire"
+                            ],
                             "power": 1,
                             "toughness": 1,
-                            "abilities": [{ "Keyword": "Lifelink" }]
+                            "abilities": [
+                              {
+                                "Keyword": "Lifelink"
+                              }
+                            ]
                           }
                         }
                       }

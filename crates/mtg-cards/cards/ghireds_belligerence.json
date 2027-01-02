@@ -22,7 +22,7 @@
                 "DelayedTrigger": {
                   "when": {
                     "ZoneChange": {
-                      "what": [{ "Type": "Creature" }, { "DamagedBy": "This" }],
+                      "what": [{ "Type": "Creature" }, "DamagedThisWay"],
                       "from": "Battlefield",
                       "to": "Graveyard"
                     }

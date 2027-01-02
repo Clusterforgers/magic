@@ -286,7 +286,7 @@ use super::czb_toward::{Swaps, refused};
     ],
 )]
 #[case::a_hurt_creature(
-    r#"{"Activated":{"cost":[{"Mana":"{1}{R}"},"Tap",{"Discard":{}}],"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}},{"If":{"condition":{"CountOf":{"subject":{"Target":0},"selector":[{"Type":"Creature"},{"DamagedBy":"This"}],"op":"Ge","right":1}},"then":[{"Rule":{"rule":{"CantBeRegenerated":{"Target":0}},"duration":"UntilEndOfTurn"}}]}}]}}"#,
+    r#"{"Activated":{"cost":[{"Mana":"{1}{R}"},"Tap",{"Discard":{}}],"targets":[{"what":"AnyTarget"}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}},{"Rule":{"rule":{"CantBeRegenerated":{"Each":[{"Type":"Creature"},"DamagedThisWay"]}},"duration":"UntilEndOfTurn"}}]}}"#,
     "{1}{R}, {T}, Discard a card: This creature deals 3 damage to any target. A creature dealt damage this way can't be regenerated this turn.",
     &[
         ("can't be regenerated", "can't block"),
@@ -296,8 +296,8 @@ use super::czb_toward::{Swaps, refused};
         ("dealt damage this way", "destroyed this way"),
     ],
     &[
-        (r#""Ge","right":1"#, r#""Eq","right":0"#),
-        (r#"{"DamagedBy":"This"}"#, r#"{"DamagedBy":"Attached"}"#),
+        (r#""DamagedThisWay""#, r#"{"DamagedBy":"This"}"#),
+        (r#""DamagedThisWay""#, r#""Tapped""#),
         (r#""duration":"UntilEndOfTurn""#, r#""duration":"Forever""#),
     ],
 )]

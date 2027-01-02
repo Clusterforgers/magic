@@ -426,6 +426,7 @@ fn reads_of_pred(pred: &Pred) -> Traits {
         | Pred::AttackedLastTurn
         | Pred::DealtDamageYet
         | Pred::DealtCombatDamageYet
+        | Pred::DamagedThisWay
         | Pred::NthCastThisTurn(_)
         | Pred::Attacking
         | Pred::AttackingAlone

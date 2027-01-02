@@ -24,11 +24,21 @@ pub(super) fn for_each_player(
 ) -> Vec<Cause> {
     let whose = match when {
         TriggerPattern::StepBegins { whose, .. } => whose,
-        TriggerPattern::GroupAttacks { what, at_least }
-        | TriggerPattern::GroupAttacksAt { what, at_least, .. }
-            if scope.state.shares_turns() && of_a_player(what) =>
-        {
+        TriggerPattern::GroupAttacks {
+            what,
+            at_least,
+            as_one: false,
+        }
+        | TriggerPattern::GroupAttacksAt {
+            what,
+            at_least,
+            as_one: false,
+            ..
+        } if scope.state.shares_turns() && of_a_player(what) => {
             return for_each_attacker(causes, *at_least, scope);
+        }
+        TriggerPattern::Clread17GroupAttacksWalker { .. } if scope.state.shares_turns() => {
+            return for_each_attacker(causes, 1, scope);
         }
         _ => return causes,
     };
@@ -54,9 +64,16 @@ pub(super) fn for_each_player(
     std::iter::once(only.clone()).chain(others).collect()
 }
 
-/// Whether the attackers of the pattern are the creatures of whoever attacks ("whenever a player attacks").
+/// Whether the attackers of the pattern are the creatures of whoever attacks ("whenever a player attacks", "whenever an
+/// opponent attacks you"), and no creature or player the ability names.
 fn of_a_player(what: &Selector) -> bool {
-    matches!(what.0.as_slice(), [Pred::Type(CardType::Creature)])
+    what.0.iter().all(|pred| match pred {
+        Pred::Type(CardType::Creature)
+        | Pred::AttackingPlayer(_)
+        | Pred::AttackingPlayerOrPlaneswalker(_) => true,
+        Pred::ControlledBy(by) => matches!(by, Ref::Opponents | Ref::OtherPlayers),
+        _ => false,
+    })
 }
 
 /// The causes of one attack of a team, each split into those of the players whose creatures attacked, of whom each needs
@@ -172,6 +189,8 @@ mod tests {
 
     const A_PLAYER: &str = r#"[{"Type":"Creature"}]"#;
     const CREATURES: &str = r#"[{"Type":"Creature"},"Attacking"]"#;
+    const OPPONENT: &str = r#"[{"Type":"Creature"},{"ControlledBy":"Opponents"},{"AttackingPlayerOrPlaneswalker":"You"}]"#;
+    const AS_ONE: &str = r#"[{"Type":"Creature"}],"as_one":true"#;
 
     #[rstest]
     #[case::each_head(TeamMode::TwoHeadedGiant, A_PLAYER, 1, [2, 1], &[2, 1])]
@@ -179,6 +198,9 @@ mod tests {
     #[case::enough_of_one_head(TeamMode::TwoHeadedGiant, A_PLAYER, 3, [3, 1], &[3])]
     #[case::enough_of_both_together(TeamMode::TwoHeadedGiant, A_PLAYER, 3, [2, 1], &[])]
     #[case::creatures_of_anyone(TeamMode::TwoHeadedGiant, CREATURES, 3, [2, 1], &[3])]
+    #[case::each_opponent(TeamMode::TwoHeadedGiant, OPPONENT, 1, [2, 1], &[2, 1])]
+    #[case::two_of_one_opponent(TeamMode::TwoHeadedGiant, OPPONENT, 2, [2, 1], &[2])]
+    #[case::creatures_of_the_team_together(TeamMode::TwoHeadedGiant, AS_ONE, 3, [2, 1], &[3])]
     #[case::a_player_alone(TeamMode::Teams, A_PLAYER, 1, [2, 0], &[2])]
     fn an_attack_of_a_team_is_one_of_each_of_its_players(
         #[case] mode: TeamMode,

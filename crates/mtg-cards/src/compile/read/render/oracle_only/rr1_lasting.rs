@@ -100,7 +100,7 @@ impl Said<'_> {
             Ref::Each(selector) => {
                 let mut found = Vec::new();
                 // The objects the source dealt damage to as the ability resolved: "creatures dealt damage this way".
-                let damaged = Pred::DamagedBy(Ref::This);
+                let damaged = Pred::DamagedThisWay;
                 if self.dealt && selector.0.contains(&damaged) {
                     let rest = Selector(
                         selector

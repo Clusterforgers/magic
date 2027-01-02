@@ -6,7 +6,14 @@ import { cn } from '@/lib/utils'
 import { usePlay } from '@/features/game/gameContext'
 import { useSeatNamer } from '../../names'
 import { ManaDot } from '../../ManaPool'
-import { askerWords, numberKey, numberKeysWords, optionLabel, optionSentence } from '../choiceText'
+import {
+  askerWords,
+  numberKey,
+  numberKeysWords,
+  optionLabel,
+  optionObject,
+  optionSentence,
+} from '../choiceText'
 import { BarredLine } from '../BarredLine'
 import { withBarred } from '../barredText'
 import { KeyHint } from '../KeyHint'
@@ -45,7 +52,7 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
   const me = usePlay((state) => state.seat)
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   const votedIds = useMemo(
-    () => options.options.flatMap((option) => ('SecretObject' in option ? [option.SecretObject] : [])),
+    () => options.options.flatMap((option) => optionObject(option) ?? []),
     [options.options],
   )
   const voted = useObjects(votedIds)

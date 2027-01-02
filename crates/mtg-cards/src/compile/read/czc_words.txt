@@ -1164,8 +1164,15 @@ cond {"CountOf":{"subject":{"Bound":"$x"},"selector":[{"ControlledBy":"You"}],"o
   <x obj> entered under your control
 cond {"CountOf":{"subject":{"Bound":"$x"},"selector":[{"ControlledBy":"You"},"EnteredThisTurn"],"op":"Ge","right":1}}
   <x obj> entered under your control
-cond {"All":[{"Compare":{"left":{"Players":"$t:target"},"op":"Ge","right":1}},{"Compare":{"left":"DamageDealtThisWay","op":"Gt","right":0}}]}
-  a player is dealt damage this way<t known>
+cond {"Compare":{"left":{"Ce6DealtThisWayTo":"EachPlayer"},"op":"Gt","right":0}}
+  a player is dealt damage this way
+cond {"Compare":{"left":{"Count":["$k..","DamagedThisWay"]},"op":"Ge","right":1}}
+  <k one> is dealt damage this way
+step [{"Bind":{"what":{"PlayersWhere":{"who":"EachPlayer","test":{"Compare":{"left":{"Ce6DealtThisWayTo":"You"},"op":"Gt","right":0}}}},"as":"$x"}},"$e"]
+  = player
+  if a player is dealt damage this way , <e steps>
+step [{"Bind":{"what":{"Each":["$k..","DamagedThisWay"]},"as":"$x"}},"$e"]
+  if <k one as x> is dealt damage this way , <e steps>
 cond {"Compare":{"left":{"CleDied":"$f"},"op":"Ge","right":1}}
   that <f single> is put into a graveyard this way
 amount {"Greatest":{"of":[{"Is":"$x:bound"},{"Type":"Creature"},{"In":"Graveyard"}],"stat":"$s"}}
@@ -1199,8 +1206,6 @@ step {"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"$p"
 step {"LoseLife":{"who":"$p","amount":{"Quotient":{"by":3,"of":{"Life":"$p"},"up":true}}}}
   loses a third of their life , rounded up<p known>
   loses a third of their life<p known>
-object {"Each":[{"Is":"$t:target"},{"DamagedBy":"This"}]}
-  creatures dealt damage this way<t known>
 object "Dealer"
   the blocking creature
 clause {"AnyOf":[{"HasKeywordNamed":"$a"},{"HasKeywordNamed":"$b"}]}
@@ -1254,7 +1259,7 @@ clause {"ExiledWith":"This"}
   that was exiled with ~
 event {"ZoneChange":{"from":"Battlefield","to":"Graveyard","what":[{"Type":"Creature"},{"DamagedBy":"$t:target"}]}}
   a creature dealt damage by that creature dies<t known>
-event {"ZoneChange":{"from":"Battlefield","to":"Graveyard","what":[{"Type":"Creature"},{"DamagedBy":"This"}]}}
+event {"ZoneChange":{"from":"Battlefield","to":"Graveyard","what":[{"Type":"Creature"},"DamagedThisWay"]}}
   a creature dealt damage this way dies
 event {"DealsDamage":{"combat":true,"source":[{"Is":"$t:target"}]}}
   either of those creatures deals combat damage<t known>
@@ -3751,8 +3756,6 @@ clause {"HasCounter":"$c"}
   with one or more <c ctr> counters on it
 step {"ChooseValue":{"kind":{"CardTypeOf":["$a","$b"]},"as":"$x"}}
   choose <a name> or <b name>
-each {"Count":[{"Is":"$t:target"},{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Stack"}]},{"Type":"Creature"},{"DamagedBy":"This"}]}
-  creature dealt damage this way<t known>
 amount {"Counters":{"on":"Affected","counter":"$c"}}
   the number of <c ctr> counters on it
 step {"If":{"condition":"$c","then":[{"CopySpell":{"what":"$o","count":2,"new_targets":true}}],"otherwise":[{"CopySpell":{"what":"$o","new_targets":true}}]}}
@@ -4912,7 +4915,7 @@ step [{"Rule":{"rule":{"PlayersHave":{"who":"You","keyword":"$k"}},"duration":"$
 guarded ["$q","$k"]
   you and <q kinds> you control gain <k kw>
   you and <q kinds> you control gain <k say shielded>
-step [{"Bind":{"what":{"Each":[{"Type":"Creature"},{"DamagedBy":"This"}]},"as":"$x"}},{"Continuous":{"affected":{"Bound":"$x"},"mods":"$m","duration":"$d"}}]
+step [{"Bind":{"what":{"Each":[{"Type":"Creature"},"DamagedThisWay"]},"as":"$x"}},{"Continuous":{"affected":{"Bound":"$x"},"mods":"$m","duration":"$d"}}]
   = creature
   if a creature is dealt damage this way , it <m say change> <d time>
 change [{"RemoveKeyword":"$k"}]

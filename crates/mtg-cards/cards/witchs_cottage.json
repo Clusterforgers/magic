@@ -9,12 +9,28 @@
       "abilities": [
         {
           "Replacement": {
-            "when": { "Enters": { "what": ["This"] } },
+            "when": {
+              "Enters": {
+                "what": [
+                  "This"
+                ]
+              }
+            },
             "by": "Tapped",
             "condition": {
               "Not": {
                 "Compare": {
-                  "left": { "Count": [{ "Subtype": "Swamp" }, "Other", { "ControlledBy": "You" }] },
+                  "left": {
+                    "Count": [
+                      {
+                        "Subtype": "Swamp"
+                      },
+                      "Other",
+                      {
+                        "ControlledBy": "You"
+                      }
+                    ]
+                  },
                   "op": "Ge",
                   "right": 3
                 }
@@ -24,12 +40,29 @@
         },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "if": { "Matches": { "subject": "This", "selector": ["Untapped"] } },
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  "This",
+                  "Untapped"
+                ],
+                "to": "Battlefield"
+              }
+            },
             "targets": [
               {
                 "what": {
-                  "Object": [{ "Type": "Creature" }, { "In": "Graveyard" }, { "OwnedBy": "You" }]
+                  "Object": [
+                    {
+                      "Type": "Creature"
+                    },
+                    {
+                      "In": "Graveyard"
+                    },
+                    {
+                      "OwnedBy": "You"
+                    }
+                  ]
                 }
               }
             ],
@@ -37,7 +70,18 @@
               {
                 "May": {
                   "effects": [
-                    { "Move": { "what": { "Target": 0 }, "to": { "Library": { "place": "Top" } } } }
+                    {
+                      "Move": {
+                        "what": {
+                          "Target": 0
+                        },
+                        "to": {
+                          "Library": {
+                            "place": "Top"
+                          }
+                        }
+                      }
+                    }
                   ]
                 }
               }

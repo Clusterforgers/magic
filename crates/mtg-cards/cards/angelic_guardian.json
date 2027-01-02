@@ -7,19 +7,32 @@
       "name": "Angelic Guardian",
       "oracle_fingerprint": "9980188889e270eeda57b6ecbec64620",
       "abilities": [
-        { "Keyword": "Flying" },
+        {
+          "Keyword": "Flying"
+        },
         {
           "Triggered": {
             "when": {
-              "GroupAttacks": { "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }] }
+              "GroupAttacks": {
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "You"
+                  }
+                ]
+              }
             },
             "effects": [
               {
                 "Continuous": {
-                  "affected": {
-                    "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Attacking"]
-                  },
-                  "mods": [{ "AddKeyword": "Indestructible" }],
+                  "affected": "Triggering",
+                  "mods": [
+                    {
+                      "AddKeyword": "Indestructible"
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               }

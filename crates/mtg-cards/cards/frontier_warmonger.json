@@ -11,7 +11,12 @@
           "Triggered": {
             "when": {
               "GroupAttacksAt": {
-                "what": [{ "Type": "Creature" }],
+                "as_one": true,
+                "what": [
+                  {
+                    "Type": "Creature"
+                  }
+                ],
                 "at": "Opponents",
                 "walkers": true
               }
@@ -20,7 +25,11 @@
               {
                 "Continuous": {
                   "affected": "Triggering",
-                  "mods": [{ "AddKeyword": "Menace" }],
+                  "mods": [
+                    {
+                      "AddKeyword": "Menace"
+                    }
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               }

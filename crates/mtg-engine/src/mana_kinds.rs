@@ -5,6 +5,7 @@ use mtg_cards::AbilityDef;
 use mtg_cards::assemble::{ManaProduced, mana_shape};
 use mtg_cards::effect::Produce;
 use mtg_cards::refs::Selector;
+use mtg_cards::value::Amount;
 use mtg_core::color::Color;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaType;
@@ -273,6 +274,18 @@ fn types_of(
     found.extend(crate::mana_replace::types_after(state, id, own));
 }
 
+/// Whether an ability that adds its mana `amount` times adds none as the game stands; an amount its cost settles (X, what
+/// was sacrificed) is not known before it is paid and counts as some (CR 106.7).
+fn adds_none(scope: &Scope<'_>, amount: &Amount) -> bool {
+    if let Amount::Fixed(fixed) = amount {
+        return *fixed <= 0;
+    }
+    let told = serde_json::to_string(amount).unwrap_or_default();
+    let settled = ["\"X\"", "Paid", "Bound", "ThisWay"];
+    !settled.iter().any(|word| told.contains(word))
+        && scope.amount(amount).is_ok_and(|amount| amount <= 0)
+}
+
 /// Adds to `found` the types the mana abilities of `id` add before any replacement changes them.
 fn unreplaced_types_of(
     state: &GameState,
@@ -296,7 +309,14 @@ fn unreplaced_types_of(
         let Some(shape) = mana_shape(&rules) else {
             continue;
         };
+        let scope = Scope::announcing(state, controller, object.reference());
+        let in_play = object.zone() == Zone::Battlefield;
+        // An ability that would add no mana now has no type it could produce (CR 106.7).
+        if in_play && adds_none(&scope, shape.times) {
+            continue;
+        }
         match shape.produces {
+            ManaProduced::AnyColor(count) if in_play && adds_none(&scope, count) => {}
             ManaProduced::Fixed { mana, .. } => found.push(mana),
             ManaProduced::Mixed(list) | ManaProduced::OneOf(list) => found.extend_from_slice(list),
             ManaProduced::OneOfLists(lists) => found.extend(lists.iter().flatten().copied()),
@@ -305,7 +325,6 @@ fn unreplaced_types_of(
             }
             // What the game holds now: the colours among the permanents, the colours of some devotion.
             ManaProduced::EachColorAmong(among) | ManaProduced::AnyColorAmong(among) => {
-                let scope = Scope::announcing(state, controller, object.reference());
                 found.extend(colors_among(&scope, among));
             }
             // No color was chosen without a draft.
@@ -321,9 +340,15 @@ fn unreplaced_types_of(
                         .filter_map(|list| list.first().copied()),
                 );
             }
-            // Either branch could be added.
-            ManaProduced::Instead { base, instead, .. } => {
-                for produce in [base, instead] {
+            // The branch that holds now; either one of a permanent that has left.
+            ManaProduced::Instead {
+                base,
+                when,
+                instead,
+            } => {
+                let holds = scope.holds(when).ok().filter(|_| in_play);
+                let branches = [(base, Some(true)), (instead, Some(false))];
+                for (produce, _) in branches.iter().filter(|(_, not)| holds != *not) {
                     match produce {
                         Produce::Fixed(list) | Produce::OneOf(list) => {
                             found.extend_from_slice(list);

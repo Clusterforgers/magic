@@ -20,7 +20,7 @@
               {
                 "Rule": {
                   "rule": {
-                    "MustAttack": { "Each": [{ "Type": "Creature" }, { "DamagedBy": "This" }] }
+                    "MustAttack": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] }
                   },
                   "duration": "UntilEndOfTurn"
                 }

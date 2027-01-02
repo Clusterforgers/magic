@@ -48,6 +48,28 @@ pub(crate) fn r281_keeps_priority(state: &GameState, id: ObjectId) -> Option<Pla
     mana_announced(ability.rules()).then(|| object.controller())
 }
 
+/// Whether the mana ability that resolves at once in `state` tapped `source`, its own, as a cost and has added no mana
+/// yet: the mana it adds now is what `source` is tapped for (CR 106.12).
+pub(crate) fn taps_for_it(state: &GameState, source: ObjectId) -> bool {
+    let Some(resolving) = state.resolving().filter(|now| !now.mana_made) else {
+        return false;
+    };
+    let ability = (state.objects.get(&resolving.object)).and_then(|object| object.ability());
+    ability.is_some_and(|ability| {
+        ability.source().id == source
+            && mana_announced(ability.rules())
+            && matches!(ability.rules(), Ability::Activated { cost, .. } if cost.0.contains(&CostItem::Tap))
+    })
+}
+
+/// Whether the events add the first mana of a mana ability that tapped its source and resolves at once: what triggers on
+/// the tap is judged by the state before them ([`taps_for_it`]).
+pub(crate) fn first_mana(state: &GameState, events: &[Event]) -> bool {
+    events.iter().any(|event| {
+        matches!(event, Event::ManaAdded { source: Some(source), .. } if taps_for_it(state, *source))
+    })
+}
+
 /// Ends the events of an activation, mana paid, with the start of its resolution when the ability put on the stack is a
 /// mana ability activated at priority (CR 605.3a).
 pub(crate) fn r281_resolve_at_once(state: &GameState, events: &mut Vec<Event>) {

@@ -9,13 +9,21 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "SpellCast": {} },
+            "when": {
+              "SpellCast": {}
+            },
             "effects": [
               {
                 "Pay": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": "TriggeringPlayer",
                   "cost": "{3}",
-                  "unpaid": [{ "Counter": { "what": "Triggering" } }]
+                  "unpaid": [
+                    {
+                      "Counter": {
+                        "what": "Triggering"
+                      }
+                    }
+                  ]
                 }
               }
             ]

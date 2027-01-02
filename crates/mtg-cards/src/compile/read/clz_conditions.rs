@@ -294,6 +294,13 @@ impl Script<'_> {
                     .collect(),
             );
         }
+        if item == "DamagedThisWay" {
+            return Some(
+                self.lit(place, "dealt damage this way")
+                    .into_iter()
+                    .collect(),
+            );
+        }
         if let Some(by) = item.get("DamagedBy") {
             // "Dealt damage by ~ this turn", "dealt damage this turn by a Spider you controlled".
             let mut found = Vec::new();

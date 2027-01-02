@@ -11,7 +11,14 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  }
+                ],
                 "to": "Battlefield"
               }
             },
@@ -19,7 +26,12 @@
               {
                 "May": {
                   "effects": [
-                    { "LoseLife": { "who": { "ControllerOf": "Triggering" }, "amount": 1 } }
+                    {
+                      "LoseLife": {
+                        "who": "TriggeringPlayer",
+                        "amount": 1
+                      }
+                    }
                   ]
                 }
               }

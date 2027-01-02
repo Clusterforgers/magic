@@ -1090,6 +1090,7 @@ pub(super) fn modification(ctx: &Ctx, change: &Modification) -> Option<String> {
 pub(super) fn quality(ctx: &Ctx, pred: &Pred) -> Option<String> {
     let of = |amount: &Amount| phrase::amount(ctx, amount);
     Some(match pred {
+        Pred::DamagedThisWay => "dealt damage this way".to_owned(),
         Pred::DamagedBy(by) => format!("dealt damage this turn by {}", phrase::who(ctx, by)),
         Pred::WasCast { by, from } => {
             let by = by
@@ -2120,6 +2121,10 @@ mod tests {
     #[case::damaged(
         r#"[{"Type":"Creature"},{"DamagedBy":"This"}]"#,
         "creature dealt damage this turn by this permanent"
+    )]
+    #[case::damaged_this_way(
+        r#"[{"Type":"Creature"},"DamagedThisWay"]"#,
+        "creature dealt damage this way"
     )]
     #[case::shares_none(
         r#"[{"Type":"Creature"},{"Not":{"SharesType":"This"}}]"#,

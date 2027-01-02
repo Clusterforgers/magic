@@ -12,31 +12,41 @@
             "targets": [
               {
                 "what": {
-                  "PerPlayer": { "players": "Opponents", "what": [{ "Type": "Creature" }] }
+                  "PerPlayer": {
+                    "players": "Opponents",
+                    "what": [
+                      {
+                        "Type": "Creature"
+                      }
+                    ]
+                  }
                 },
-                "bounds": { "min": 0, "max": 1 }
+                "bounds": {
+                  "min": 0,
+                  "max": 1
+                }
               }
             ],
             "effects": [
-              { "DealDamage": { "to": { "Target": 0 }, "amount": "X" } },
+              {
+                "DealDamage": {
+                  "to": {
+                    "Target": 0
+                  },
+                  "amount": "X"
+                }
+              },
               {
                 "CreateToken": {
-                  "token": { "Named": "mutagen" },
+                  "token": {
+                    "Named": "mutagen"
+                  },
                   "count": {
                     "Count": [
-                      { "Is": { "Target": 0 } },
                       {
-                        "AnyOf": [
-                          { "In": "Battlefield" },
-                          { "In": "Hand" },
-                          { "In": "Library" },
-                          { "In": "Graveyard" },
-                          { "In": "Exile" },
-                          { "In": "Stack" }
-                        ]
+                        "Type": "Creature"
                       },
-                      { "Type": "Creature" },
-                      { "DamagedBy": "This" }
+                      "DamagedThisWay"
                     ]
                   }
                 }

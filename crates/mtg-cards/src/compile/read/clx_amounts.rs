@@ -407,7 +407,6 @@ impl Script<'_> {
             found.extend(places);
         }
         found.extend(self.told_condition(condition, place));
-        found.extend(self.hurt_this_way(condition, place));
         let frame = json!({ "If": { "condition": condition, "then": [{ "Proliferate": {} }] } });
         found.extend(self.leaf_between(&frame, &["if"], &[",", "proliferate"], place));
         found.extend(self.leaf_between(&frame, &["proliferate", "if"], &[], place));

@@ -15,6 +15,8 @@ pub(super) struct Facts<'a> {
     pub(super) numbers: Vec<(&'a str, i64)>,
     /// A key with the truth value right below it.
     flags: Vec<(&'a str, bool)>,
+    /// The colors a "hexproof from [color]" of the rules names.
+    pub(super) colors_warded: Vec<&'a str>,
 }
 
 /// Whether a key only names something for a later step, or says where the text has it.
@@ -43,6 +45,11 @@ impl<'a> Facts<'a> {
                     }
                     *self.names.entry(key).or_default() += 1;
                     self.pairs.push((parent, key));
+                    if let ("HexproofFrom", "Color", Value::String(color)) =
+                        (parent, key.as_str(), inner)
+                    {
+                        self.colors_warded.push(color);
+                    }
                     self.read(inner, key);
                 }
             }

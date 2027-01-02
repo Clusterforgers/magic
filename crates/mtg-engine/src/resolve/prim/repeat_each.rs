@@ -7,7 +7,9 @@ use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::may::performed_name;
 use super::wrong_effect;
-use crate::choose::{CardsOptions, Choice, Target};
+use crate::choose::{
+    CardsOptions, Choice, ChoiceOption, OptionChooser, Optioned, Target, pick_options,
+};
 use crate::decision::{Decision, DecisionKind};
 use crate::resolve::tree::is_next_pass;
 use crate::resolve::{Bindings, CLEAR, Cx, Next, ResolveError, Run};
@@ -239,6 +241,70 @@ fn in_turn_order(cx: &Cx<'_>, mut items: Vec<Target>) -> Vec<Target> {
     items
 }
 
+/// How many of the items stand in the order of turns where the first does: the player and what that player controls.
+fn alike_in_turn(cx: &Cx<'_>, items: &[Target]) -> usize {
+    let of = |item: &Target| match item {
+        Target::Player(player) => Some(*player),
+        Target::Object(object) => cx.scope.seen(*object).map(|seen| seen.controller),
+    };
+    let Some(first) = items.first().map(of) else {
+        return 0;
+    };
+    items.iter().take_while(|item| of(item) == first).count()
+}
+
+/// Whether the order of the passes shows in what they do: each takes cards off the top of a library and does with what it
+/// found something that depends on the item, beyond whose library it is.
+fn order_shows(effects: &[Effect], bind: &str) -> bool {
+    let takes = effects.iter().any(|effect| {
+        matches!(
+            effect,
+            Effect::ExileTop { .. } | Effect::RevealUntil { .. } | Effect::ExileUntil { .. }
+        )
+    });
+    takes
+        && serde_json::to_value(effects).is_ok_and(|mut value| {
+            without_who(&mut value);
+            names_item(&value, bind)
+        })
+}
+
+/// The rules without the players who do each step.
+fn without_who(value: &mut serde_json::Value) {
+    match value {
+        serde_json::Value::Object(fields) => {
+            fields.remove("who");
+            fields.values_mut().for_each(without_who);
+        }
+        serde_json::Value::Array(items) => items.iter_mut().for_each(without_who),
+        _ => {}
+    }
+}
+
+/// The controller of the spell or ability says which of one player's group the next pass is for (CR 608.2f), with what
+/// the pass before left on top of the library in sight.
+fn next_of(cx: &Cx<'_>, group: &[Target]) -> Result<Optioned, ResolveError> {
+    let options = group
+        .iter()
+        .map(|item| match item {
+            Target::Player(player) => ChoiceOption::Player(*player),
+            Target::Object(object) => ChoiceOption::Object(object.id),
+        })
+        .collect();
+    let player = cx.controller();
+    if !cx.state().is_alive(player) {
+        return Ok(Optioned::Done(vec![(player, 0)]));
+    }
+    pick_options(
+        cx,
+        &[OptionChooser {
+            player,
+            options,
+            text: "Choose which is next.".to_owned(),
+        }],
+    )
+}
+
 /// Begins a pass, at the effect itself: the first time it lists what to repeat for, and at the start of each next pass it
 /// takes the next of those it listed then. The pass binds the name to its item and clears what the body of the passes
 /// before bound, so the body may bind the same names again; with no item left the repeat is done and the resolution goes on.
@@ -273,10 +339,20 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             (card, rest, caster)
         }
         R6082gOrder::Listed => {
-            let Some((first, rest)) = items.split_first() else {
-                return Ok(Run::events(Vec::new()));
+            let group = alike_in_turn(cx, &items);
+            let at = if group > 1 && order_shows(effects, bind) {
+                match next_of(cx, &items[..group])? {
+                    Optioned::Ask(decision) => return Ok(Run::Ask(decision)),
+                    Optioned::Done(taken) => taken.first().map_or(0, |(_, at)| *at),
+                }
+            } else {
+                0
             };
-            (*first, rest.to_vec(), None)
+            let mut rest = items;
+            if at >= rest.len() {
+                return Ok(Run::events(Vec::new()));
+            }
+            (rest.remove(at), rest, None)
         }
     };
     let mut bound = clear_pass(

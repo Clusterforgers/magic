@@ -1635,6 +1635,13 @@ fn about_players_and_permanents(
             {
                 // The rest of the mana of the same tap ("for {C}{C}").
                 made.push(*mana);
+            } else if crate::r281_mana_at_priority::taps_for_it(look.pre, *source) {
+                // The tap paid for a mana ability that asked something first (Springleaf Drum, CR 106.12).
+                found.push(Happened::TappedForMana {
+                    object: *source,
+                    player: *player,
+                    made: vec![*mana],
+                });
             }
         }
         Event::CountersChanged(changed) => match changed.on {
@@ -2004,6 +2011,15 @@ fn counted(state: &GameState, subjects: Vec<Target>, amount: u32) -> Cause {
         event: None,
         ability: None,
     }
+}
+
+/// How the source of the ability that resolves was, when that source dealt damage after it left the battlefield ("sacrifice
+/// this creature: it deals 1 damage"): its last known information is what the damage came from (CR 608.2h, 113.7a).
+fn dealt_as_it_was(state: &GameState, dealer: ObjectId) -> Option<&Snapshot> {
+    let item = state.object(state.resolving()?.object)?;
+    let shot = item.ability()?.snapshot();
+    let gone = (state.object(dealer)).is_none_or(|object| object.counter() != shot.counter);
+    (shot.id == dealer && gone).then_some(shot)
 }
 
 /// What `pattern` finds in `happened`, judged in the state of `scope`, as the cause of the trigger.
@@ -2636,7 +2652,14 @@ fn matching_event(
                 ..
             },
         ) => {
-            let dealer = object(*dealer)?;
+            let left = dealt_as_it_was(state, *dealer);
+            let dealer = match left {
+                Some(shot) => ObjectRef {
+                    id: shot.id,
+                    counter: shot.counter,
+                },
+                None => object(*dealer)?,
+            };
             let recipient = match hit {
                 DamageTarget::Player(player) => Target::Player(*player),
                 DamageTarget::Object(hit) => Target::Object(object(*hit)?),
@@ -2655,18 +2678,26 @@ fn matching_event(
                     scope.refs(to).is_ok_and(|named| named.contains(&recipient))
                 }
             });
-            (combat.is_none_or(|wanted| wanted == *was) && named && picks(source, dealer)?).then(
-                || {
-                    let mut cause = counted(state, vec![recipient], *amount);
-                    // The source as it dealt the damage, so "that source's controller" is known once a spell that dealt
-                    // it has left the stack (CR 608.2h).
-                    cause.snapshots.extend(snapshot(state, dealer.id));
-                    Cause {
-                        source: Some(dealer),
-                        ..cause
-                    }
-                },
-            )
+            let fits = match left {
+                Some(shot) => {
+                    let mut then = scope.clone();
+                    then.snapshots.push(shot);
+                    then.selects(source, dealer).ok()?
+                }
+                None => picks(source, dealer)?,
+            };
+            (combat.is_none_or(|wanted| wanted == *was) && named && fits).then(|| {
+                let mut cause = counted(state, vec![recipient], *amount);
+                // The source as it dealt the damage, so "that source's controller" is known once a spell that dealt
+                // it has left the stack (CR 608.2h).
+                cause
+                    .snapshots
+                    .extend(left.cloned().or_else(|| snapshot(state, dealer.id)));
+                Cause {
+                    source: Some(dealer),
+                    ..cause
+                }
+            })
         }
         (
             TriggerPattern::DealsToughnessDamage { source, combat },
@@ -3141,7 +3172,7 @@ fn matching_permanents(
             picks(what, attacker)?.then(|| cause(state, vec![Target::Object(attacker)]))
         }
         (
-            TriggerPattern::GroupAttacks { what, at_least },
+            TriggerPattern::GroupAttacks { what, at_least, .. },
             Happened::AttackedTogether { attackers },
         ) => {
             let mut picked = Vec::new();
@@ -3187,6 +3218,7 @@ fn matching_permanents(
                 at,
                 at_least,
                 walkers: false,
+                ..
             },
             Happened::AttackedTogetherAt {
                 attackers,
@@ -3199,6 +3231,7 @@ fn matching_permanents(
                 at,
                 at_least,
                 walkers: true,
+                ..
             },
             Happened::R5502AttackedAtOrWalkers {
                 attackers,

@@ -11,18 +11,15 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }],
-                "to": "Battlefield"
-              }
-            },
-            "effects": [{ "May": { "effects": [{ "GainLife": { "amount": 1 } }] } }]
-          }
-        },
-        {
-          "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  "Other",
+                  {
+                    "ControlledBy": "You"
+                  }
+                ],
                 "to": "Battlefield"
               }
             },
@@ -30,7 +27,42 @@
               {
                 "May": {
                   "effects": [
-                    { "LoseLife": { "who": { "ControllerOf": "Triggering" }, "amount": 1 } }
+                    {
+                      "GainLife": {
+                        "amount": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Triggered": {
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  {
+                    "Type": "Creature"
+                  },
+                  {
+                    "ControlledBy": "Opponents"
+                  }
+                ],
+                "to": "Battlefield"
+              }
+            },
+            "effects": [
+              {
+                "May": {
+                  "effects": [
+                    {
+                      "LoseLife": {
+                        "who": "TriggeringPlayer",
+                        "amount": 1
+                      }
+                    }
                   ]
                 }
               }

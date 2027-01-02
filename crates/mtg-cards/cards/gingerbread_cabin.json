@@ -9,12 +9,28 @@
       "abilities": [
         {
           "Replacement": {
-            "when": { "Enters": { "what": ["This"] } },
+            "when": {
+              "Enters": {
+                "what": [
+                  "This"
+                ]
+              }
+            },
             "by": "Tapped",
             "condition": {
               "Not": {
                 "Compare": {
-                  "left": { "Count": [{ "Subtype": "Forest" }, "Other", { "ControlledBy": "You" }] },
+                  "left": {
+                    "Count": [
+                      {
+                        "Subtype": "Forest"
+                      },
+                      "Other",
+                      {
+                        "ControlledBy": "You"
+                      }
+                    ]
+                  },
                   "op": "Ge",
                   "right": 3
                 }
@@ -24,9 +40,24 @@
         },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "if": { "Matches": { "subject": "This", "selector": ["Untapped"] } },
-            "effects": [{ "CreateToken": { "token": { "Named": "food" } } }]
+            "when": {
+              "ZoneChange": {
+                "what": [
+                  "This",
+                  "Untapped"
+                ],
+                "to": "Battlefield"
+              }
+            },
+            "effects": [
+              {
+                "CreateToken": {
+                  "token": {
+                    "Named": "food"
+                  }
+                }
+              }
+            ]
           }
         }
       ]

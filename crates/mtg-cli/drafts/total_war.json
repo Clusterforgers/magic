@@ -9,18 +9,38 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "GroupAttacks": { "what": [{ "Type": "Creature" }] } },
+            "when": {
+              "GroupAttacks": {
+                "what": [
+                  {
+                    "Type": "Creature"
+                  }
+                ]
+              }
+            },
             "effects": [
               {
                 "Destroy": {
                   "what": {
                     "Each": [
-                      { "Type": "Creature" },
+                      {
+                        "Type": "Creature"
+                      },
                       "Untapped",
-                      { "Not": { "Subtype": "Wall" } },
-                      { "ControlledBy": { "ControllerOf": "Triggering" } },
-                      { "Not": "AttackedThisTurn" },
-                      { "Not": "Clread21NewToController" }
+                      {
+                        "Not": {
+                          "Subtype": "Wall"
+                        }
+                      },
+                      {
+                        "ControlledBy": "TriggeringPlayer"
+                      },
+                      {
+                        "Not": "AttackedThisTurn"
+                      },
+                      {
+                        "Not": "Clread21NewToController"
+                      }
                     ]
                   }
                 }

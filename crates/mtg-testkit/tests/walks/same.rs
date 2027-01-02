@@ -22,20 +22,20 @@ use crate::twins::{Held, Twins};
 
 /// What a seat begins with.
 #[derive(Clone, Default)]
-struct Seat {
-    hand: Vec<Arc<CardDefinition>>,
-    library: Vec<Arc<CardDefinition>>,
-    graveyard: Vec<Arc<CardDefinition>>,
-    field: Vec<PresetPermanent>,
+pub struct Seat {
+    pub hand: Vec<Arc<CardDefinition>>,
+    pub library: Vec<Arc<CardDefinition>>,
+    pub graveyard: Vec<Arc<CardDefinition>>,
+    pub field: Vec<PresetPermanent>,
 }
 
 /// A table both games are made from.
 #[derive(Clone)]
-struct Table {
-    seats: Vec<Seat>,
+pub struct Table {
+    pub seats: Vec<Seat>,
 }
 
-fn lands(each: usize) -> Vec<PresetPermanent> {
+pub fn lands(each: usize) -> Vec<PresetPermanent> {
     [plains, island, swamp, mountain, forest]
         .into_iter()
         .flat_map(|land| (0..each).map(move |_| ready(land())))
@@ -43,7 +43,7 @@ fn lands(each: usize) -> Vec<PresetPermanent> {
 }
 
 /// `card` as a permanent of seat 0, an Aura on the creature at place 0 of it.
-fn own(card: &Arc<CardDefinition>) -> PresetPermanent {
+pub fn own(card: &Arc<CardDefinition>) -> PresetPermanent {
     let aura = card.subtypes.iter().any(|subtype| subtype.0 == "Aura");
     let own = ready(Arc::clone(card));
     if aura { attached_to(own, 0, 0) } else { own }
@@ -51,7 +51,7 @@ fn own(card: &Arc<CardDefinition>) -> PresetPermanent {
 
 impl Table {
     /// `seats` seats with creatures, artifacts, graveyards and lands.
-    fn new(seats: usize) -> Table {
+    pub fn new(seats: usize) -> Table {
         let filler = || (0..4).flat_map(|_| cards_of_each_kind()).collect();
         let seat = |at: usize| Seat {
             hand: cards_of_each_kind()
@@ -72,7 +72,7 @@ impl Table {
     }
 
     /// The table with `card` in play for seat 0, or first in its hand.
-    fn with(seats: usize, card: &Arc<CardDefinition>, cast: bool) -> Table {
+    pub fn with(seats: usize, card: &Arc<CardDefinition>, cast: bool) -> Table {
         let mut table = Table::new(seats);
         if cast || !is_permanent(card) {
             table.seats[0].hand.insert(0, Arc::clone(card));
@@ -83,7 +83,7 @@ impl Table {
     }
 
     /// The game of the table with every seat `turned` places further round.
-    fn deal(&self, turned: usize) -> Option<Engine> {
+    pub fn deal(&self, turned: usize) -> Option<Engine> {
         let seats = self.seats.len();
         let mut scenario = Scenario::new(seats).seed(3).at(6, turned, Step::Main1);
         for (at, seat) in self.seats.iter().enumerate() {
@@ -107,10 +107,10 @@ impl Table {
 }
 
 /// A relation: the two games of a card (in play, or cast), and how they are played on.
-type Relation = fn(&Arc<CardDefinition>, bool) -> Option<Twins>;
+pub type Relation = fn(&Arc<CardDefinition>, bool) -> Option<Twins>;
 
 /// A synthetic card with these abilities, in the words of the rules files.
-fn made(name: &str, types: &[CardType], rules: &str) -> Arc<CardDefinition> {
+pub fn made(name: &str, types: &[CardType], rules: &str) -> Arc<CardDefinition> {
     let mut card = plain(name, "", types, &[]);
     for rule in serde_json::from_str::<Vec<Ability>>(rules).unwrap() {
         card = card.with_rules(rule);
@@ -194,7 +194,7 @@ fn needless(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
 }
 
 /// Whether the rules of `card` name one of `words`, as a whole word.
-fn speaks_of(card: &CardDefinition, words: &[&str]) -> bool {
+pub fn speaks_of(card: &CardDefinition, words: &[&str]) -> bool {
     let text = format!("{:?} {:?}", card.rules, card.faces);
     text.split(|letter: char| !letter.is_alphanumeric())
         .any(|one| words.contains(&one))
@@ -351,7 +351,7 @@ impl Drop for Playing<'_> {
 }
 
 /// What a relation finds in the cards of one part.
-fn walk(name: &str, at: usize, relation: Relation) {
+pub fn walk(name: &str, at: usize, relation: Relation) {
     assert!(at < PARTS);
     let cards = part(at);
     let (mut games, mut answers) = (0, 0);

@@ -9,18 +9,45 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
-            "effects": [{ "FlipCoin": { "lose": [{ "Sacrifice": { "filter": ["This"] } }] } }]
+            "when": {
+              "StepBegins": {
+                "step": "Upkeep",
+                "whose": "You"
+              }
+            },
+            "effects": [
+              {
+                "FlipCoin": {
+                  "lose": [
+                    {
+                      "Sacrifice": {
+                        "filter": [
+                          "This"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         {
           "Triggered": {
-            "when": { "SpellCast": {} },
+            "when": {
+              "SpellCast": {}
+            },
             "effects": [
               {
                 "FlipCoin": {
-                  "who": { "ControllerOf": "Triggering" },
-                  "lose": [{ "Counter": { "what": "Triggering" } }]
+                  "who": "TriggeringPlayer",
+                  "lose": [
+                    {
+                      "Counter": {
+                        "what": "Triggering"
+                      }
+                    }
+                  ]
                 }
               }
             ]
