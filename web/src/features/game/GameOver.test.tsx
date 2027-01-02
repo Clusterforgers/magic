@@ -433,6 +433,15 @@ describe('the fit', () => {
     unmount()
   })
 
+  it.each([
+    [2, 'max-sm:shrink-0'],
+    [4, 'max-sm:shrink-0'],
+    [6, 'max-sm:min-h-58'],
+  ])('leaves the seats of a phone their height at a table of %i: %s', async (seats, holds) => {
+    await renderInRouter(shown(endedGame({ result: { Winner: 0 }, seats })))
+    expect(screen.getByRole('list', { name: 'How each seat finished' })).toHaveClass(holds)
+  })
+
   it('scrolls the list of seats inside itself, so the headline and the buttons stay in the window', async () => {
     const lost = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [i + 1, 'ZeroLife'])) as Record<
       number,

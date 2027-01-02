@@ -66,7 +66,7 @@ export class Findings {
 }
 
 /** A person who presses at once, now and then twice. */
-class Hurried extends Person {
+export class Hurried extends Person {
   constructor(page, table, touch, next, calm) {
     super(page, table, touch)
     this.next = next
@@ -92,7 +92,7 @@ class Hurried extends Person {
 }
 
 /** The table as the page's seat sees it, folded from its own messages. */
-class Fold {
+export class Fold {
   constructor(names) {
     this.names = names
     this.objects = new Map()
@@ -106,11 +106,14 @@ class Fold {
   }
 
   take(view) {
+    this.viewer = view.viewer
     this.turn = view.turn
     this.combat = view.combat
     this.players = view.players
     this.stack = view.stack.count
     this.stage = view.stage
+    // A seat the server passes for hears no more of its question.
+    if (this.asked?.kind === 'Priority' && view.priority?.holder !== view.viewer) this.asked = null
   }
 
   hear(message) {

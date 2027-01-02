@@ -141,6 +141,17 @@
     grid-area: clock;
     align-self: center;
   }
+  /* Beside the asking chip, Stops and the Stack chip a phone's line holds the seconds alone; the title says the rest. */
+  &[data-home='bar']:has(> [data-slot='prompt-asker'])
+    > [data-slot='response-clock']
+    [data-slot='clock-does'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   &[data-home='dock'] > [data-slot='prompt-sentence'],
   &[data-home='bar'] > [data-slot='prompt-sentence'] {
     grid-area: question;
@@ -189,6 +200,17 @@
     grid-template-areas: 'chip clock stops stack';
     & > [data-slot='combat-bar'] {
       grid-row: 1;
+    }
+  }
+  /* On a clock its words have a line of their own over the question: under it they lay behind the combat total. */
+  &[data-home='bar']:has(> [data-slot='combat-bar']):has(> [data-slot='response-clock']) {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'clock clock clock clock'
+      'chip chip stops stack';
+    row-gap: 0;
+    & > [data-slot='combat-bar'] {
+      grid-row: 2;
     }
   }
   &[data-home='bar'] > [data-slot='bar-stack'] {

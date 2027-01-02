@@ -390,6 +390,19 @@ function useDelve(client: DelvesApi, id: string) {
   return { view, content, error, busy, act }
 }
 
+/** The name of where a run stands: the same for every fight, room or map. */
+const stageOf = (status: DelveView['run']['status']): string =>
+  typeof status === 'string' ? status : (Object.keys(status)[0] ?? '')
+
+/** Shows the top of the page when the run goes on to another stage, which others may have brought about. */
+function useTopOfStage(stage: string | null): void {
+  const before = useRef(stage)
+  useEffect(() => {
+    if (before.current !== null && before.current !== stage) window.scrollTo(0, 0)
+    before.current = stage
+  }, [stage])
+}
+
 /** The run page; `/delves/$delveId` renders it with the id of its path. */
 export function DelvePage({
   id,
@@ -418,6 +431,7 @@ export function DelvePage({
       live = false
     }
   }, [loadDecks])
+  useTopOfStage(view === null ? null : stageOf(view.run.status))
   if (view === null || content === null) {
     if (error !== null) {
       return (

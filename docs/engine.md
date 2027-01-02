@@ -146,7 +146,7 @@ Seat rules for Delves fights ([delves.md](delves.md)), set in `PlayerSetup`:
 - A half-finished cast lives outside the state; backing out (`Answer::Undo`, or `Cancel` where `can_cancel`) drops it with no event ([The way back](#the-way-back), [Take-backs](#take-backs)).
 - The log is shared by the copies of an engine (`engine/log.rs`): a copy holds only the events it adds, so looking ahead late in a long game costs what is played and not what was.
 - Answers are validated before any mutation. A fold failure rolls back by replay; `checkpoint`/`restore` let the server undo a step it failed to persist.
-- `concede` is legal any time (CR 104.3a): `PlayerLost { Conceded }` and normal elimination.
+- `concede` is legal any time (CR 104.3a): `PlayerLost { Conceded }`, for a teammate who shares the life total too (CR 810.8a), and normal elimination. The last player or team left wins at once, in the middle of a resolution too (CR 104.2a).
 - A turn whose active player left goes on without one (CR 800.4): `active_player` is `None`, untap, draw, attacks and discard are skipped, priority starts with the next player (`active_or_next`); `TurnView.active_left` shows it.
 - An ended duration stops applying at once; the later `EffectExpired` only prunes.
 

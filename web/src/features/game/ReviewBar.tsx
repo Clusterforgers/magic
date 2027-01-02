@@ -31,7 +31,7 @@ export function ReviewBar({ onResult, api = sharedApi }: { onResult: () => void;
     >
       <span className="font-medium">{headline}</span>
       <span className="text-muted-foreground">Final table, read only</span>
-      <span className="ml-auto flex flex-wrap justify-end gap-1">
+      <span className="ml-auto flex max-w-full min-w-0 flex-wrap justify-end gap-1">
         {offer === null ? null : <AgainLink offer={offer} size="sm" />}
         <Button size="sm" data-slot="review-close" onClick={onResult}>
           Show result

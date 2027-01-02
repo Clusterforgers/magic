@@ -23,6 +23,8 @@ for (const { width, height, touch } of SIZES)
     await page.goto(`${DEV_WEB_URL}/dev/replay?game=long&step=20`)
     const marks = page.locator('[data-slot="replay-mark"]')
     await expect(marks).toHaveCount(7)
+    // A name too long for the seat's select ends in an ellipsis, not in half a letter.
+    await expect(page.locator('select[data-slot="replay-seat"]')).toHaveCSS('text-overflow', 'ellipsis')
 
     const boxes = () =>
       page.evaluate(() => {

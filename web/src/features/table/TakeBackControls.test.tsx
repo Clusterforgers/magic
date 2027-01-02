@@ -145,11 +145,7 @@ const NOTICES: [string, TakeBackNotice, string][] = [
     { offer: shock, outcome: { type: 'TimedOut', by: 2 } },
     'No answer from Cy: casting Shock stays.',
   ],
-  [
-    'Withdrawn',
-    { offer: shock, outcome: { type: 'Withdrawn' } },
-    'Withdrawn: the request to take back casting Shock no longer applies.',
-  ],
+  ['Withdrawn', { offer: shock, outcome: { type: 'Withdrawn' } }, 'Withdrawn: casting Shock stays.'],
   ...(
     [
       ['Off', 'Take-backs are off in this game.'],

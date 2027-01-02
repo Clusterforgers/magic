@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ApiError } from '@/net/api'
 import type { Api } from '@/net/api'
 import type { Timers } from '@/net/timers'
-import type { GameInfo } from '@/protocol/generated'
+import type { GameInfo, LobbySeat } from '@/protocol/generated'
 
 /** How often the lobby asks who is there, in milliseconds. */
 export const LOBBY_POLL_MS = 3000
@@ -62,7 +62,21 @@ export function useGameInfo(api: Api, game: string, { poll, timers }: Options): 
   return lookup
 }
 
+/** What `named` needs of a seat of the waiting room. */
+type RosterSeat = Pick<LobbySeat, 'seat' | 'name'>
+
+/** `lookup` with the names of `roster` at the seats it knows none for: who sat down after the last look has one too. */
+export function named(lookup: GameLookup, roster: readonly RosterSeat[]): GameLookup {
+  const game = lookup.game
+  if (game === null || game.seats.every(({ name }) => name !== '')) return lookup
+  const names = new Map(roster.map(({ seat, name }) => [seat, name]))
+  const seats = game.seats.map((entry) =>
+    entry.name === '' ? { ...entry, name: names.get(entry.seat) ?? '' } : entry,
+  )
+  return { ...lookup, game: { ...game, seats } }
+}
+
 /** The name `lookup` has for `seat`, or "Seat N" while the lookup has none. */
 export function seatName(lookup: GameLookup, seat: number): string {
-  return lookup.game?.seats.find((entry) => entry.seat === seat)?.name ?? `Seat ${seat + 1}`
+  return lookup.game?.seats.find((entry) => entry.seat === seat)?.name || `Seat ${seat + 1}`
 }

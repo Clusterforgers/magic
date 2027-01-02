@@ -46,6 +46,8 @@ export interface Move {
   readonly order: number
   /** What a spell or ability on its way to the stack targets. */
   readonly targets: readonly Target[]
+  /** The names of the targeted objects as a cast found them, for one that is gone when the batch ends. */
+  readonly aims?: Readonly<Record<ObjectId, string>>
   /** It stands large over the shared strip in full time before it lands (the viewer's own cast stands shorter: `planSpotlight`). */
   readonly spotlight: boolean
 }
@@ -110,6 +112,15 @@ export function deriveMoves(before: Moment, after: Moment, events: readonly Even
   const zoneOf = (id: ObjectId): Zone | undefined => zones.get(id) ?? before.objectsById[id]?.zone
   const lookOf = (id: ObjectId): ObjectView | null => after.objectsById[id] ?? before.objectsById[id] ?? null
   const seatOf = (id: ObjectId, fallback: PlayerId): PlayerId => lookOf(id)?.controller ?? fallback
+  const namesOf = (targets: readonly Target[]): Record<ObjectId, string> => {
+    const names: Record<ObjectId, string> = {}
+    for (const aimed of targets) {
+      if (!('Object' in aimed)) continue
+      const name = (before.objectsById[aimed.Object.id] ?? after.objectsById[aimed.Object.id])?.name ?? ''
+      if (name !== '') names[aimed.Object.id] = name
+    }
+    return names
+  }
   const resolving: ObjectId[] = []
   const by = (): { by?: ObjectId } => {
     const top = resolving.at(-1)
@@ -166,6 +177,7 @@ export function deriveMoves(before: Moment, after: Moment, events: readonly Even
         from: placeOf(zoneOf(object) ?? { Hand: player }, player, object),
         to: { stack: true, object },
         targets: flat(targets),
+        aims: namesOf(flat(targets)),
         spotlight: player !== viewer || resolvesHere.has(object),
       })
       target(flat(targets), object)

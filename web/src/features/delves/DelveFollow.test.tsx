@@ -1,6 +1,6 @@
-// Goal: the run page follows the run over its socket: each frame shows another member's vote or a new room at once with no timer; a frame or a read that predates a vote just sent never undoes it; a lost socket reads the run once in its place and a frame takes a failed read's error back; leaving the page stops following; without a socket the page reads once.
+// Goal: the run page follows the run over its socket: each frame shows another member's vote or a new room at once with no timer; a frame or a read that predates a vote just sent never undoes it; a lost socket reads the run once in its place and a frame takes a failed read's error back; leaving the page stops following; without a socket the page reads once; a new stage opens at the top of the page.
 import { act, fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { DelveFollowHandlers, DelvesApi } from '@/net/delves'
 import { DelveError } from '@/net/delves'
 import type { DelveView, Run } from '@/protocol/generated'
@@ -61,6 +61,19 @@ describe('the run page follows the run', () => {
     expect(event).toHaveTextContent('1 vote · Bo')
     expect(reads).toBe(0)
     expect(live.counts()).toEqual({ follows: 1, stops: 0 })
+  })
+
+  it('opens the next stage at the top of the page, and moves nothing within one', async () => {
+    const live = followed(fakeDelves(map({})))
+    await page(live.client)
+    await live.push(map({}))
+    await screen.findByRole('region', { name: 'Vote for the next room' })
+    const scrolls = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    await live.push(map({ 1: 2 }))
+    expect(scrolls).not.toHaveBeenCalled()
+    await live.push(delveView({}, { status: 'FloorCleared', heroes: [ana, bo, bot] }))
+    expect(scrolls.mock.calls).toEqual([[0, 0]])
+    scrolls.mockRestore()
   })
 
   it('keeps a vote just sent over a frame and a read that predate it', async () => {

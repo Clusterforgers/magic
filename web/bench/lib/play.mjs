@@ -403,7 +403,7 @@ const freeKeys = (page) => page.evaluate(() => [null, document.body].includes(do
  * the version has it (`arrows`), Tab from place to place, the arrows inside a group that is one stop (the hand, a row
  * of cards). Answers how many keys it took.
  */
-async function walk(page, locator, target, arrows) {
+export async function walk(page, locator, target, arrows) {
   for (let keys = 0; keys < FARTHEST; keys += 1) {
     const at = await locator.evaluate(focused, ANSWERS).catch(() => null)
     if (at?.on === true) {

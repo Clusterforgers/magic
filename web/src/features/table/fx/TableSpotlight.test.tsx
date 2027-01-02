@@ -170,6 +170,37 @@ describe('the spotlight of a cast', () => {
     expect(spotlight(container)?.parentElement?.getAttribute('aria-hidden')).toBe('true')
   })
 
+  it.each([
+    ['the viewer’s own cast', ME, /^You cast/],
+    ['another seat’s cast', FOE, /^(?!You).* casts/],
+  ])('names %s that is over in the batch, and the target it took off the table', (_, player, says) => {
+    const { container, send } = mount()
+    const object = player === ME ? MY_HAND_CARD : SPELL
+    send(
+      (draft) => {
+        if (player === FOE) foeCasts()(draft)
+        draft.edit(object, (spell) => {
+          spell.zone = { Graveyard: player }
+          spell.permanent = null
+        })
+        draft.leave(MY_BEAR)
+      },
+      [
+        ...pub({
+          SpellCast: {
+            player,
+            object,
+            choices: { targets: [[{ Object: { id: MY_BEAR, counter: 0 } }]] },
+          },
+        }),
+        ...pub({ ResolutionEnded: { object, outcome: 'Resolved' } }),
+      ],
+    )
+    const caption = spotlight(container)?.querySelector('[data-slot="fx-spotlight-caption"]')?.textContent
+    expect(caption).toMatch(says)
+    expect(caption).toMatch(/→ (?!a card).+/)
+  })
+
   it('leaves another seat’s spotlight without the own mark', () => {
     const { container, send } = mount()
     send(foeCasts(), foeCast)

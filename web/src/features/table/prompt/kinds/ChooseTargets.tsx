@@ -58,8 +58,7 @@ import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
 import { PlayerFace } from '../PlayerFace'
 import { TargetSeat } from '../TargetSeat'
-import { targetParts } from '../targetParts'
-import { TargetParts } from './TargetParts'
+import { laterPart } from '../../later'
 import { QuickSelect } from '../QuickSelect'
 import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
@@ -668,9 +667,15 @@ const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
   )
 }
 
-/** ChooseTargets: one kind of target, or every kind the spell or ability asks for in one question (`TargetParts`). */
+/** The question of several kinds of target, which few cards ask: it loads right behind the table. */
+const SEVERAL_KINDS = laterPart('SeveralKinds')
+
+/** ChooseTargets: one kind of target, or every kind the spell or ability asks for in one question (`SeveralKinds`). */
 export const ChooseTargetsPrompt: PromptComponent<'ChooseTargets'> = ({ options }) => {
   const { asking } = usePrompt()
-  const parts = useMemo(() => targetParts(options, asking), [options, asking])
-  return parts === null ? <OneSpecification options={options} /> : <TargetParts parts={parts} />
+  return (asking?.later ?? []).length === 0 ? (
+    <OneSpecification options={options} />
+  ) : (
+    <SEVERAL_KINDS.Part options={options} />
+  )
 }

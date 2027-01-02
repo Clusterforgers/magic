@@ -20,7 +20,8 @@ function useTargetsLine(spotlight: SpotlightPlan): string {
       controller: spotlight.caster,
       targets: targets.map((target) => ({ key: targetKey(target), target, gone: false, onStack: false })),
     }
-    return targetsLine(entry, names)
+    // A spell that has resolved already may have taken its target off the table: the move still knows its name.
+    return targetsLine(entry, { ...names, card: (id) => spotlight.aims[id] ?? names.card(id) })
   }, [spotlight, names])
 }
 
@@ -67,7 +68,7 @@ export function Spotlight({ spotlight, travel }: { spotlight: SpotlightPlan; tra
       />
       <div data-slot="fx-spotlight-caption" className="fx-spotlight-caption">
         <p className="truncate text-xs text-muted-foreground">
-          {own && you !== null ? 'You cast' : `${seat(spotlight.caster)} casts`}
+          {you === spotlight.caster ? 'You cast' : `${seat(spotlight.caster)} casts`}
         </p>
         <p className="truncate text-sm font-semibold">{name}</p>
         {aims === '' ? null : <p className="truncate text-xs">→ {aims}</p>}

@@ -21,7 +21,7 @@ fn names(options: &TargetOptions, card: ObjectId) -> bool {
 
 /// What follows an answer at once.
 enum Following {
-    /// One target.
+    /// One target, which may be a card the payment takes.
     Target(TargetOptions),
     /// Nothing but the payment.
     Payment,
@@ -62,10 +62,14 @@ impl Pending {
         let mut found = Vec::new();
         for (choice, answered) in choices {
             match self.targets_next(state, answered) {
-                Following::Target(options) => found.push(ChoiceTargets { choice, options }),
+                Following::Target(options)
+                    if options.paid.iter().all(|card| !names(&options, *card)) =>
+                {
+                    found.push(ChoiceTargets { choice, options });
+                }
                 Following::Payment => {}
                 // A target pressed could belong to this choice as well, and the table could not say so.
-                Following::Other => return Vec::new(),
+                Following::Target(_) | Following::Other => return Vec::new(),
             }
         }
         found
@@ -90,7 +94,6 @@ impl Pending {
         let alone = decision.player == self.player
             && options.min == 1
             && options.max == 1
-            && options.paid.iter().all(|card| !names(&options, *card))
             && options.divide.is_none()
             && options.together.is_none()
             && options.total.is_none()
@@ -103,8 +106,8 @@ impl Pending {
         }
     }
 
-    /// The target that follows the one card a cost takes (`options`), where no card may be both and the target is the same
-    /// whichever card pays, so that a press can mean only one of the two.
+    /// The target that follows the one card a cost takes (`options`), where the target is the same whichever card pays.
+    /// A card may be both: it pays first, and `paid` then names every card that would be gone as its own target.
     pub(crate) fn target_after_card(
         &self,
         state: &GameState,
@@ -118,20 +121,23 @@ impl Pending {
             return None;
         }
         let mut found: Option<TargetOptions> = None;
+        let mut gone = Vec::new();
         for card in &options.from {
             let Following::Target(mut next) =
                 self.targets_next(state, Answered::Cards(vec![*card]))
             else {
                 return None;
             };
-            // What the card paid with says of the targets is that it is one of them, and it is none here.
-            next.paid = Box::default();
+            gone.append(&mut next.paid);
             if found.as_ref().is_some_and(|other| *other != next) {
                 return None;
             }
             found = Some(next);
         }
-        let may_pay = |target: &Target| matches!(target, Target::Object(object) if options.from.contains(&object.id));
-        found.filter(|next| !next.legal.iter().any(may_pay))
+        found.map(|mut next| {
+            gone.retain(|card| names(&next, *card));
+            next.paid = gone.into();
+            next
+        })
     }
 }

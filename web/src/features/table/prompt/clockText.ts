@@ -104,10 +104,11 @@ const AT_ZERO: Partial<Record<ClockKind, { countdown: string; announced: string 
   ChooseCostsCancel: { countdown: 'Cancelling for you', announced: 'cancels for you' },
 }
 
+/** What the server does at zero, as the countdown puts it: "Passing for you". */
+export const atZero = (kind: ClockKind): string => AT_ZERO[kind]?.countdown ?? 'The game goes on without you'
+
 /** The countdown in plain words: "Passing for you in 7 s". */
-export function clockText(kind: ClockKind, seconds: number): string {
-  return `${AT_ZERO[kind]?.countdown ?? 'The game goes on without you'} in ${seconds} s`
-}
+export const clockText = (kind: ClockKind, seconds: number): string => `${atZero(kind)} in ${seconds} s`
 
 /** What a screen reader hears once when the clock starts: "You have 10 seconds; after that the game passes for you." */
 export function clockAnnouncement(kind: ClockKind, seconds: number): string {

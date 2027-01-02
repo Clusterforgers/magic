@@ -3,8 +3,9 @@
  * the question asked and the `later` ones the server sends with it. A press gives its target to the first part that is
  * open and takes it, so the parts are filled in any order the player likes. Pure.
  */
-import type { Answer, AskingView, CardsOptions, Target, TargetOptions } from '@/protocol/generated'
+import type { Answer, AskingView, CardsOptions, ObjectId, Target, TargetOptions } from '@/protocol/generated'
 import { answersWhenFull } from './home'
+import { PAYS_COST_BADGE } from './costTarget'
 import { sameTarget, targetsSentence } from './targetText'
 
 /** One kind of target asked for. */
@@ -14,6 +15,8 @@ export interface TargetPart {
   apart: readonly number[]
   /** What it is for, in the card's words. */
   question?: string | undefined
+  /** Its words in the text of the card that asks, as `AskingView::clause` has them. */
+  clause?: readonly [number, number] | undefined
   /** It takes the card that pays a cost, not a target. */
   pays?: boolean
 }
@@ -26,20 +29,28 @@ export function targetParts(options: TargetOptions, asking: AskingView | undefin
   const later = asking?.later ?? []
   if (later.length === 0) return null
   return [
-    { options, apart: [], question: asking?.question },
-    ...later.map((one) => ({ options: one.options, apart: one.apart ?? [], question: one.question })),
+    { options, apart: [], question: asking?.question, clause: asking?.clause },
+    ...later.map((one) => ({
+      options: one.options,
+      apart: one.apart ?? [],
+      question: one.question,
+      clause: one.clause,
+    })),
   ]
 }
 
 /**
  * The card a cost takes and the target that follows it as one question ("Sacrifice an artifact: it deals 2 damage to
- * target player"), or null where the server asks for them apart. It joins them where no card can be both.
+ * target player"), or null where the server asks for them apart. A card that can be both pays first.
  */
 export function costParts(options: CardsOptions, asking: AskingView | undefined): TargetPart[] | null {
   const then = asking?.as_one?.then
   if (then === undefined || !('Target' in then)) return null
   const { source, from, min, max, can_cancel } = options
-  const legal = from.map((id): Target => ({ Object: { id, counter: 0 } }))
+  const aimed = new Map(
+    then.Target.legal.flatMap((target) => ('Object' in target ? [[target.Object.id, target] as const] : [])),
+  )
+  const legal = from.map((id): Target => aimed.get(id) ?? { Object: { id, counter: 0 } })
   const text = asking?.question ?? options.text ?? ''
   return [
     {
@@ -64,6 +75,12 @@ function takes(parts: readonly TargetPart[], chosen: Chosen, at: number, target:
   const own = chosen[at] ?? []
   if (part === undefined || !isOpen(part, own) || holds(own, target) || !holds(part.options.legal, target))
     return false
+  // The card that pays is gone by then: a press on it takes it back, unless only cards that could pay can be the target.
+  const payer = parts.findIndex(({ pays }, place) => pays === true && place !== at)
+  if (payer !== -1 && holds(chosen[payer] ?? [], target)) {
+    const payers = parts[payer]?.options.legal ?? []
+    if (part.options.legal.some((one) => !holds(payers, one))) return false
+  }
   // "Another target" holds both ways: a later part may be filled before the one it must differ from.
   return !parts.some(
     (other, place) =>
@@ -93,6 +110,10 @@ export const withoutTarget = (chosen: Chosen, at: number, target: Target): Chose
 export const partsReady = (parts: readonly TargetPart[], chosen: Chosen): boolean =>
   parts.every((part, at) => (chosen[at]?.length ?? 0) >= part.options.min)
 
+/** The clause of the first part that has room: what a quote of the card marks; null where the card has none for it. */
+export const partsClause = (parts: readonly TargetPart[], chosen: Chosen): TargetPart['clause'] | null =>
+  parts.find((part, at) => isOpen(part, chosen[at] ?? []))?.clause ?? null
+
 /** Whether the last press leaves nothing to choose, so that it answers as it does for one target. */
 export const partsFull = (parts: readonly TargetPart[], chosen: Chosen): boolean =>
   parts.every(({ options }, at) => {
@@ -120,6 +141,39 @@ function partWords({ options, question }: TargetPart, chosen: number): string {
   return chosen === 0 ? `${bare}.` : `${bare} (${chosen} chosen).`
 }
 
+/** Whether the first of `parts` shares a target with a later one: a press on it goes to the first. */
+const overlap = ([first, ...rest]: readonly TargetPart[]): boolean =>
+  first !== undefined &&
+  rest.some(({ options }) => first.options.legal.some((target) => holds(options.legal, target)))
+
+/** What a card is for where one part takes the card that pays: what it is chosen as, else what a press on it does now. */
+export function partRoles(parts: readonly TargetPart[], chosen: Chosen): Map<ObjectId, string> {
+  const objects = new Map(
+    parts.flatMap(({ options }) =>
+      options.legal.flatMap((target) => ('Object' in target ? [[target.Object.id, target] as const] : [])),
+    ),
+  )
+  return new Map(
+    [...objects].flatMap(([id, target]) => {
+      const held = chosen.findIndex((own) => holds(own, target))
+      const at = partFor(parts, chosen, target) ?? (held === -1 ? undefined : held)
+      return at === undefined ? [] : [[id, parts[at]?.pays === true ? PAYS_COST_BADGE : 'Target'] as const]
+    }),
+  )
+}
+
+/** The cards chosen that a cost takes away and a target names too. */
+export function paidTargets(parts: readonly TargetPart[], chosen: Chosen): Target[] {
+  const given = parts.flatMap(({ pays }, at) => (pays === true ? (chosen[at] ?? []) : []))
+  return parts.flatMap(({ options, pays }, at) =>
+    pays === true
+      ? []
+      : (chosen[at] ?? []).filter(
+          (target) => 'Object' in target && holds(given, target) && options.paid?.includes(target.Object.id),
+        ),
+  )
+}
+
 /**
  * What is still asked: the words of every part that has room, in their order. Where one target fits several of them the
  * first open one gets it, so the sentence says which comes first: "First: target creature gets +2/+2. Then: another
@@ -136,10 +190,12 @@ export function partsSentence(subject: string, parts: readonly TargetPart[], cho
     const [cost = '', ...rest] = open.map(({ words }) => words)
     const all = /\btarget\b/u.test(cost) ? [cost] : [cost, ...rest]
     const words = all.join(' ')
-    return `${subject}: Choose both, in either order: ${words.slice(0, 1).toLowerCase()}${words.slice(1)}`
+    const lead = overlap(open.map(({ part }) => part))
+      ? 'Press the card that pays, then the target'
+      : 'Choose both, in either order'
+    return `${subject}: ${lead}: ${words.slice(0, 1).toLowerCase()}${words.slice(1)}`
   }
-  const first = open[0]?.part.options.legal ?? []
-  const ordered = open.slice(1).some(({ part }) => first.some((target) => holds(part.options.legal, target)))
+  const ordered = overlap(open.map(({ part }) => part))
   const said = open.map(({ words }, place) => {
     if (!ordered) return words
     return `${place === 0 ? 'First' : 'Then'}: ${words.slice(0, 1).toLowerCase()}${words.slice(1)}`

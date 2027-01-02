@@ -78,11 +78,11 @@ export function OpeningStatus({ floating = false }: { floating?: boolean } = {})
         ))}
         {advise && floating ? (
           <li className="shrink-0">
-            <TeamConsult phone={false} />
+            <TeamConsult hung={false} />
           </li>
         ) : null}
       </ul>
-      {advise && !floating ? <TeamConsult phone={false} /> : null}
+      {advise && !floating ? <TeamConsult hung={false} /> : null}
     </section>
   )
 }

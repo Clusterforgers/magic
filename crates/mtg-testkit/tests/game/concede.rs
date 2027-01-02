@@ -4,11 +4,14 @@
 use crate::common;
 
 use common::pid;
+use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
+use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::player::{LossReason, PlayerStatus};
 use mtg_engine::state::Stage;
 use mtg_engine::turn::Step;
 use mtg_engine::{Engine, EngineError, Event, GameResult, GameSetup, replay};
+use mtg_testkit::choice_cards::choice_fuzz_setup;
 use mtg_testkit::{InvariantChecker, RandomBot, fuzz_setup};
 use proptest::prelude::*;
 use rstest::rstest;
@@ -37,7 +40,11 @@ enum Who {
 
 impl Game {
     fn new(players: usize, seed: u64) -> Game {
-        let setup = fuzz_setup(players, seed);
+        Game::of(fuzz_setup(players, seed), seed)
+    }
+
+    fn of(setup: GameSetup, seed: u64) -> Game {
+        let players = setup.players.len();
         let engine = Engine::new(setup.clone()).expect("fuzz setups are valid");
         let bots = (0u64..)
             .take(players)
@@ -250,6 +257,53 @@ fn conceding_at_any_point_keeps_the_game_consistent(
         Some(GameResult::Winner(conceder)),
         "the conceder cannot win"
     );
+}
+
+/// A Two-Headed Giant team loses as one (CR 810.8a) and the team left wins at once (CR 104.2a): the concession of either
+/// mate ends the game wherever it stands, in the middle of a resolution too.
+#[rstest]
+#[case::two_headed_giant(TeamMode::TwoHeadedGiant, true)]
+#[case::teams_of_their_own_turns(TeamMode::Teams, false)]
+fn a_concession_takes_the_mate_who_shares_the_life(
+    #[case] mode: TeamMode,
+    #[case] together: bool,
+    #[values(0, 2)] first: usize,
+) {
+    let (leaving, other) = (pid(first), u32::from(first == 0));
+    let mut resolving = 0;
+    for seed in 11..15 {
+        let setup = choice_fuzz_setup(4, seed).with_house_rules(HouseRules {
+            teams: Some(Teams::even(mode, 2, 2)),
+            ..HouseRules::default()
+        });
+        let mut game = Game::of(setup.clone(), seed);
+        for answers in 0..1500 {
+            let within = game.engine.state().resolving().is_some();
+            if !game.engine.state().is_alive(leaving) || game.engine.decision().is_none() {
+                break;
+            }
+            if answers % 97 == 0 || (within && resolving < 12) {
+                resolving += usize::from(within);
+                let mut engine =
+                    Engine::resume(setup.clone(), game.engine.events().to_vec()).unwrap();
+                let before = engine.state().alive_players().count();
+                let events = engine.concede(leaving).unwrap();
+                if together {
+                    assert!(matches!(events.last(), Some(Event::GameEnded { .. })));
+                    assert!(engine.decision().is_none());
+                    assert_eq!(engine.result(), Some(GameResult::Team(other)));
+                } else {
+                    assert_eq!(engine.state().alive_players().count(), before - 1);
+                }
+                let replayed = replay(&setup, engine.events()).unwrap();
+                assert_eq!(replayed.state_hash(), engine.state_hash());
+            }
+            if !game.step() {
+                break;
+            }
+        }
+    }
+    assert!(resolving > 0, "no concession came in a resolution");
 }
 
 #[rstest]

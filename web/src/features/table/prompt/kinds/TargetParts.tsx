@@ -1,7 +1,14 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
-import type { Answer, AnnouncedStep, BarredTarget, ObjectId, Target } from '@/protocol/generated'
+import type {
+  Answer,
+  AnnouncedStep,
+  BarredTarget,
+  ObjectId,
+  Target,
+  TargetOptions,
+} from '@/protocol/generated'
 import { usePublishDefenders } from '../../combat/defender'
 import { useSeatNamer } from '../../names'
 import { barredTargetWords, withBarredNotes } from '../barredTargets'
@@ -10,6 +17,7 @@ import { NUMBER_KEYS, numberKey } from '../choiceText'
 import { CostTargetAnswers, CostTargetText } from '../CostTargetWarning'
 import { clashWarning, PAYS_COST_BADGE } from '../costTarget'
 import type { ClashWarning } from '../costTarget'
+import { publishBadges } from '../detail/boardBadges'
 import { useDrawnCards, useAllInSight } from '../drawnCards'
 import { equalCards, equalNames } from '../equalCards'
 import { windowCards } from '../home'
@@ -23,11 +31,15 @@ import { PromptLayout } from '../PromptLayout'
 import {
   partFor,
   partsAnswer,
+  partsClause,
   partsFull,
   partsReady,
   partsSentence,
+  partRoles,
   partTip,
+  paidTargets,
   pressedTarget,
+  targetParts,
 } from '../targetParts'
 import type { Chosen, TargetPart } from '../targetParts'
 import { TargetSeat } from '../TargetSeat'
@@ -105,12 +117,13 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
   )
   const badges = useMemo(
     () =>
-      new Map([
-        ...costIds.map((id) => [id, PAYS_COST_BADGE] as const),
-        ...paid.map((id) => [id, PAYS_COST_BADGE] as const),
-        ...again.map((id) => [id, AGAIN_BADGE] as const),
-      ]),
-    [costIds, paid, again],
+      costIds.length > 0
+        ? partRoles(parts, chosen)
+        : new Map([
+            ...paid.map((id) => [id, PAYS_COST_BADGE] as const),
+            ...again.map((id) => [id, AGAIN_BADGE] as const),
+          ]),
+    [parts, chosen, costIds, paid, again],
   )
   const cardLabels = useMemo(() => {
     const names = equalNames(equalCards(objectIds, byId, badges), (id) => byId.get(id)?.name ?? 'an object')
@@ -134,9 +147,9 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     () =>
       withBarredNotes(
         new Map(
-          // Every card that can pay with a badge would lose its name under it on a phone; the question says what pays.
+          // A label on every card that can pay would hide its name on a phone: its foot says it (`publishBadges`).
           [...badges].map(
-            ([id, words]) => [id, costIds.includes(id) ? { words } : { label: words, words }] as const,
+            ([id, words]) => [id, costIds.length > 0 ? { words } : { label: words, words }] as const,
           ),
         ),
         barred,
@@ -145,17 +158,27 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
   )
   const say = useCallback((target: Target) => partTip(parts, chosen, target), [parts, chosen])
   useTargetTips(decisionId, legal, notes, say)
+  useEffect(() => {
+    if (costIds.length === 0) return
+    publishBadges(
+      [...badges].flatMap(([id, words]) =>
+        words === PAYS_COST_BADGE ? [{ id, label: 'pays', tone: 'pays' as const }] : [],
+      ),
+    )
+    return () => publishBadges([])
+  }, [badges, costIds])
 
   const change = (next: Chosen): void => {
     setPending(null)
     setChosen(next)
   }
   const send = (next: Chosen): void => {
-    const targets = next.flat()
+    const joint = parts.some(({ pays }) => pays === true)
+    const targets = next.filter((_, at) => parts[at]?.pays !== true).flat()
     const ids = idsOf(targets)
     const warning = clashWarning({
       chosen: ids,
-      clashing: paid,
+      clashing: joint ? idsOf(paidTargets(parts, next)) : paid,
       source: source?.name,
       objects: (id) => byId.get(id),
       all: ids.length === targets.length && ids.every((id) => paid.includes(id)),
@@ -262,6 +285,7 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     )
     return {
       ...prompt,
+      ...(here.length === 0 ? {} : { clause: partsClause(parts, chosen) }),
       asking: { ...asking, steps: [...(asking?.steps ?? []), ...here] },
       answer: (given: Answer): boolean => {
         if (typeof given !== 'object' || !('Back' in given) || given.Back < LOCAL_BACK)
@@ -350,4 +374,11 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
       </PromptLayout>
     </PromptContext.Provider>
   )
+}
+
+/** The targets of every kind a spell or ability asks for, as one question (`targetParts`). */
+export function SeveralKinds({ options }: { options: TargetOptions }) {
+  const { asking } = usePrompt()
+  const parts = useMemo(() => targetParts(options, asking), [options, asking])
+  return parts === null ? null : <TargetParts parts={parts} />
 }
