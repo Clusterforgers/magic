@@ -4851,7 +4851,7 @@ Trumpeting Gnarr	cast
 Vito, Fanatic of Aclazotz	cast		
 Crystal Chimes	cast		Move
 Mabel, Heir to Cragflame	cast		
-Niko, Light of Hope	cast	BecomeCopy, DelayedTrigger, Exile, Move	
+Niko, Light of Hope	cast		BecomeCopy, DelayedTrigger, Exile, Move
 Yidris, Maelstrom Wielder	cast		
 Stun	cast		
 Redirect	cast		
