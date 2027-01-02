@@ -1,13 +1,14 @@
 // Goal: the shared strip between the boards is one status line of fixed height in every prompt and between prompts: the stack chips, the line that says what the game waits for, who has priority and the ticker; it holds no question, clock or answer, which stand in the decision's home; on a phone the strip is a lower line, drawn as a line in the phase's colour while it has nothing to show.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { act, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import type { PlayState } from '@/play/store'
 import type { ObjectView } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { renderTable } from '@/test-utils/tableHarness'
 import type { Viewport } from './layout'
+import { SAID_AFTER_MS } from './SharedStrip'
 
 const strip = (): HTMLElement => screen.getByRole('region', { name: 'Turn and priority' })
 const sheet = (): HTMLElement => must(strip().querySelector<HTMLElement>('[data-slot="shared-sheet"]'))
@@ -94,18 +95,33 @@ describe('what it says', () => {
     expect(quiet).toHaveTextContent('to declare attackers')
   })
 
-  it('holds the line that says who the game waits for, as a polite live region, once the seat has answered', () => {
-    renderTable({
-      seats: 4,
-      state: (state) => ({
-        ...state,
-        pending: null,
-        view: { ...must(state.view), priority: { holder: 1, passed: [] } },
-      }),
-    })
-    const line = must(strip().querySelector<HTMLElement>('[data-slot="waiting-line"]'))
-    expect(line).toHaveAttribute('aria-live', 'polite')
-    expect(line).toHaveTextContent(/^Waiting for /)
+  it('shows at once who the game waits for, and reads it aloud only when the wait lasts', () => {
+    vi.useFakeTimers()
+    try {
+      const { update } = renderTable({ seats: 4 })
+      const waitFor = (holder: number | null): void =>
+        update((state) => ({
+          pending: null,
+          view: { ...must(state.view), priority: holder === null ? null : { holder, passed: [] } },
+        }))
+      const text = (slot: string): string =>
+        must(strip().querySelector<HTMLElement>(`[data-slot="${slot}"]`)).textContent
+      const live = must(strip().querySelector('[data-slot="waiting-said"]'))
+      expect(live).toHaveAttribute('aria-live', 'polite')
+      const heard = new Set<string>()
+      expect(live).toBeEmptyDOMElement()
+      for (const holder of [1, 2, 3, 1, 2, 3]) {
+        waitFor(holder)
+        expect(text('waiting-line')).toMatch(/^Waiting for /)
+        act(() => void vi.advanceTimersByTime(SAID_AFTER_MS - 1))
+        heard.add(text('waiting-said'))
+      }
+      expect([...heard]).toEqual([''])
+      act(() => void vi.advanceTimersByTime(1))
+      expect(text('waiting-said')).toBe(text('waiting-line'))
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it.each([[[]], [[1]]])(

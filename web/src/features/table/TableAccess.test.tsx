@@ -136,7 +136,7 @@ describe('turn badge and decision line', () => {
   })
 
   it.each([
-    ['the waiting line', false, '[data-slot="waiting-line"]', /^Passing for you|^No stop at/],
+    ['the waiting line', false, '[data-slot="waiting-said"]', /^Passing for you|^No stop at/],
     ['the prompt text', true, '[aria-live]', /let it resolve\.$/],
   ] as const)('announces %s politely', (_what, decides, slot, words) => {
     renderTable({

@@ -156,7 +156,7 @@ Whose turn it is stays on screen. Cues decorate the batch that arrived: none wai
 - The plate's room is kept on every turn and the frame is an outline, so a change of turn moves nothing.
 - Only your own skips are explained ("You had no plays"); another seat's pass never says whether it was automatic, how long it took or who is deciding.
 - The feed is pure over the batch; a leak test requires equal feeds for games that differ in one hidden card ([web.md](web.md), Turn cues).
-- A polite live region announces the banner; the tab title carries "Your turn · ".
+- A polite live region announces the banner, and whom the game waits for once the wait has lasted 1.5 s: priority goes round the table with every spell; the tab title carries "Your turn · ".
 
 ### Phase themes
 

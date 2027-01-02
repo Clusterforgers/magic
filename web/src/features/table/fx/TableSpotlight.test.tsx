@@ -1,9 +1,9 @@
-// Goal: on the real table a spell cast by another seat stands large over the shared strip (its card, who casts what and at what) after its first leg, for the spotlight time, over a layer nobody can reach, and the viewer's own cast stands there too for 0.6 of that time in a lower-contrast frame without ever holding back the viewer's next answer; it is a still card under reduced motion, a newer batch replaces it, and a card the viewer cannot identify shows its back; marks show on the card a resolution touched and go on their own, and a death a resolving spell causes draws an arrow from the spell to the card.
+// Goal: on the real table a spell cast by another seat stands large over the shared strip (its card, who casts what and at what) after its first leg, for the spotlight time, over a layer nobody can reach, and the viewer's own cast stands there too for 0.6 of that time in a lower-contrast frame without ever holding back the viewer's next answer or outlasting the question before it; it is a still card under reduced motion, a newer batch replaces it, and a card the viewer cannot identify shows its back; marks show on the card a resolution touched and go on their own, and a death a resolving spell causes draws an arrow from the spell to the card.
 import { act, fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyBatchToStore } from '@/features/table/dev/applyBatch'
 import type { TableOptions } from '@/features/table/tableOptions'
-import type { Answer, EventView } from '@/protocol/generated'
+import type { Answer, EventView, PriorityOptions } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { fakeAnimate, setBox } from '@/test-utils/fxDom'
 import type { TestBox } from '@/test-utils/fxDom'
@@ -90,6 +90,15 @@ function mount(options: TableOptions = { effects: true }, answer?: (answer: Answ
   return { ...table, send }
 }
 
+/** A question that offers nothing. */
+const NO_PRIORITY: PriorityOptions = {
+  playable_lands: [],
+  castable: [],
+  mana_abilities: [],
+  can_act: false,
+  can_pass: true,
+}
+
 const SPELL = 99
 
 /** Another seat casts a copy of its creature spell from its hand and leaves it on the stack. */
@@ -168,6 +177,20 @@ describe('the spotlight of a cast', () => {
       fill: 'both',
     })
     expect(spotlight(container)?.parentElement?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it.each([
+    ['ends the viewer’s own cast', myCast, mineCast, true],
+    ['leaves another seat’s, which it is about', foeCasts(), foeCast, false],
+  ])('the next question %s', (_, edit, events, ends) => {
+    const { container, send, store } = mount()
+    send(edit, events)
+    expect(spotlight(container)).not.toBeNull()
+    act(() => {
+      const kind = { Priority: NO_PRIORITY }
+      store.setState({ pending: { id: 901, decision: { player: ME, kind } } })
+    })
+    expect(spotlight(container) === null).toBe(ends)
   })
 
   it.each([
