@@ -458,19 +458,20 @@ fn sends_the_titan(seats: usize, size: i32, compared: bool) -> bool {
     })
 }
 
-/// An attack that costs a creature is not made where the seat compares its attacks by playing them on.
+/// Where the seat compares its attacks by playing them on, an attack that costs a creature of size `from` and more is not
+/// made; in a duel a 1/1 is worth the attack.
 #[rstest]
-#[case::a_duel_that_compares_nothing(2, false, true)]
-#[case::a_duel(2, true, false)]
-#[case::a_table_that_compares_nothing(4, false, true)]
-#[case::a_table(4, true, false)]
+#[case::a_duel_that_compares_nothing(2, false, 99)]
+#[case::a_duel(2, true, 3)]
+#[case::a_table_that_compares_nothing(4, false, 99)]
+#[case::a_table(4, true, 1)]
 fn a_costly_attack_stays_home(
     #[case] seats: usize,
     #[case] compared: bool,
-    #[case] attacks: bool,
+    #[case] from: i32,
     #[values(1, 3, 5, 8, 12)] size: i32,
 ) {
-    assert_eq!(sends_the_titan(seats, size, compared), attacks);
+    assert_eq!(sends_the_titan(seats, size, compared), size < from);
 }
 
 /// Rule 154 holds mana for an answer only against an opponent with the mana for a spell worth it.
