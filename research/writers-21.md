@@ -58,7 +58,7 @@ The other 47 are right. Each has a sentence no second card of the library or the
 | a combat that came before (`after_combat`) | 19,521 | 3: Glyph of Reincarnation, Master Warcraft, Concussive Bolt |
 | a player who left the game (`departed`) | 19,521 | 1: Veiled Crocodile |
 
-The walk leaves those texts out by their words now ("before attackers are declared", "after combat", "no cards in hand", "five lands", "rebound"), and a seat nobody has reads the same in both games (Concussive Bolt: "that planeswalker's controller", said of a player).
+The walk leaves those texts out by their words now ("before attackers", "after combat", "no cards in hand", "five lands", "rebound"), and a seat nobody has reads the same in both games (Concussive Bolt: "that planeswalker's controller", said of a player).
 
 `beside` (`docs/testing.md`, Card walks) is new. It puts beside every card two rules that undo each other and plays the same game without them, since most pairs that went wrong are a card and a change of what it reads:
 
@@ -82,4 +82,3 @@ The walk leaves those texts out by their words now ("before attackers are declar
 ## What is left
 - `clbesd` (`docs/cards-backlog.md`): most parts of the walk `beside` are unplayed.
 - `clunsp`, `clagen`, `clgrell` and `clcells` (`docs/cards-backlog.md`): 137 pairs of mechanisms have no play. Most are pairs that seldom meet (an attack tax beside a changed land type).
-- Unsure: the time of an ability Mirage Mirror copies (CR 613.7a) and when Volatile Stormdrake's hexproof from activated and triggered abilities ends.

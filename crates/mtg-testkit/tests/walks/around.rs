@@ -225,7 +225,9 @@ fn after_combat(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         "phases",
         "blockers",
         "after combat",
-        "before attackers are declared",
+        "before attackers",
+        // Two words for the same player where a player is the target.
+        "planeswalker's controller",
         // The march is an ability one player activated.
         "activate",
     ];
