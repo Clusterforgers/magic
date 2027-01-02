@@ -227,7 +227,7 @@ Of twenty or more equal triggers that ask the same yes, option or mode (`brain/t
 Rules against plays no person would make are numbered in `knobs::Rule`, each with a line on what it does. A new rule takes a new number there and is read with `follows(Rule::Name)`. Tools switch them by settings (`examples/config`):
 
 - `sense=<n>` plays only those up to `n`; `without=<n>` leaves one out, so one rule is weighed among all the others; `only=<n>` plays one past 79 alone beside those before; `pack=<n>` leaves a group out whole (`knobs::pack_of`).
-- `with=<n>` switches one on that is off, beside all the others, and may be given several times (`normal*1:with=136,with=137`).
+- `with=<n>` switches one on that is off, beside all the others, and may be given several times (`normal*1:with=136,with=138`).
 - A number that names no rule is refused.
 
 A rule stays when neither the games won nor the opponents outlasted lie below even with their whole 95% interval and the lower end of the opponents outlasted is above 48%. It is a gain when a share lies above even with its whole interval.
@@ -873,9 +873,28 @@ The decks that win least are weaker; no fault in how their hands or lands are pl
 - A hand of two lands wins 2.9 ± 2.3 points less than its deck's mean, one of three to five 1 to 3 points more, a hand sent back once 0.7 ± 3.0 less. Sending back every hand of two lands (30% of the hands) is so worth at most about 0.7 points in 100 games, for weak and strong decks alike: a match of 1,200 deals can't show it, so no rule for it is tried.
 - The five are picked by the games they are measured in, so chance widens the gap between the groups. How well a bot uses an artifact or a spell that makes no creature is not in these counts: [Overlooked moves](#overlooked-moves) and `bot_gaps` are for that.
 
+### What a payment gives up
+
+`examples/pay_watch.rs` counts every payment of whole games of Normal: what it takes beside plain mana, whether the spell could be paid without that, and what it cost (a turn that ends one mana short of a card in hand, an attack the tapped creature could have blocked, a second spell not cast). 300 duels from 2510200, 30 pods of the printed lists from 2510600 and 60 mixed pods from 2510800, 13,029 payments:
+
+| The payment takes | Payments | It cost something | Could be paid without | Both |
+| --- | --- | --- | --- | --- |
+| a source that is sacrificed (Treasure) | 63 | 34 | 0 | 0 |
+| a creature or an artifact that helps (convoke, improvise) | 5 | 0 | 0 | 0 |
+| life | 31 | 0 | 0 | 0 |
+| a creature tapped for its mana | 271 | 29 | 3 | 0 |
+
+| Another way leaves a second card castable that is not cast that turn | Payments |
+| --- | --- |
+| more help in place of a land | 4 |
+| life in place of mana | 2 |
+| other plain sources (rule 140) | 47 |
+
+The engine pays with plain mana first and takes the rest only where nothing else pays, so a comparison of Treasures, convoking creatures and life would change 6 payments of 13,029. There is none. Rule 140, which picks among plain sources, covers what is left and is even over 1,000 duels ([Terms and fights on trial](#terms-and-fights-on-trial)). The fixtures hold few convoke cards and Treasures; real precons need the card download.
+
 ### Terms and fights on trial
 
-Rules 130 to 142 are off (`Knobs::sense` 129); `with=<n>` switches one on.
+Rules 130 to 136 and 138 to 142 are off (`Knobs::sense` 129); `with=<n>` switches one on.
 
 | Rule | What it does |
 | --- | --- |
@@ -886,7 +905,6 @@ Rules 130 to 142 are off (`Knobs::sense` 129); `with=<n>` switches one on.
 | 134 `Volley` (`brain/volley.rs`) | burn in hand is added up for a kill, proven on a copy |
 | 135 `Unneeded` | the mana of a counterspell counts a quarter while no opponent holds a card or a commander |
 | 136 `Doomed` | a creature that dies in this combat costs next to nothing to sacrifice |
-| 137 `Tricks` | an attack is weighed with the pump spell in hand on the creature it does most for |
 | 138 `Onset` (`brain/charge.rs`) | the triggers of attacking are played on a copy; an attack whose triggers kill goes ahead |
 | 139 `Effort` (`brain/charge.rs`) | exert and enlist, where the turn ends better for it |
 | 140 `Purse` (`brain/purse.rs`) | of payments that tap as many plain sources, one that leaves the colours of the hand |
@@ -904,20 +922,65 @@ The bar, set before the first game, is that of [the model of who wins](#the-mode
 | 134 `Volley` | 50.0 ± 0.0% | not played | not played | +0.2% |
 | 135 `Unneeded` | 49.9 ± 0.1% | not played | not played | -0.3% |
 | 136 `Doomed` | 50.0 ± 0.1% | not played | not played | +0.6% |
-| 137 `Tricks` | 50.4 ± 0.5% | 50.0 ± 1.0% | 50.0 ± 0.0% | -3.1% |
 | 138 `Onset` | 49.9 ± 0.1% | not played | not played | +0.3% |
 | 139 `Effort` | 50.0 ± 0.0% | not played | not played | -0.4% |
 | 140 `Purse` | 50.0 ± 0.2% | not played | not played | -0.1% |
-| 136 to 139 together, 2000 deals of duels | 49.9 ± 0.4% | 49.5 ± 1.5% | 50.0 ± 2.3% | +0.3% |
+| 136 to 139 together (137 is [deleted](#errors-found-in-its-own-games)), 2000 deals of duels | 49.9 ± 0.4% | 49.5 ± 1.5% | 50.0 ± 2.3% | +0.3% |
 
 None meets the bar, so none is on at any level. "Not played" is a match that is open, not an even one. What the matches say:
 
-- The rules decide next to no deal. Of 1000 deals of duels the result changes with the rule in 0 (133, 134), 2 (136, 138), 3 (131), 7 (130), 15 (132) and 29 (137), of which 137 wins 19. Of 200 tables 130 changes 9 (4 won) and 137 changes 4 (2 won).
+- The rules decide next to no deal. Of 1000 deals of duels the result changes with the rule in 0 (133, 134), 2 (136, 138), 3 (131), 7 (130) and 15 (132). Of 200 tables 130 changes 9 (4 won).
 - The duel decks and themed decks hold few of the cards the rules are for. Rules 141 and 142 have no match, and the real precons are not measured (they need the card download).
-- Rules 136 to 139 together, a second look at 137 in other company, score even over 2000 further deals: the lead of 137 alone does not repeat.
-- Each of 136 to 139 makes the position of the suite it is for (`sacrifice_what_dies_anyway`, `attack_with_the_trick_up`, `attack_for_the_triggers_that_kill`, `exert_for_the_second_combat`) and loses none: 193 of 209 each, 196 with all rules, 192 without. Rule 134 kills with two and three Lightning Bolts where no level does (`gap_positions`). `tests/game/brain_trials.rs` holds the positions of each rule.
-- 131 costs games at a table of four: its seats outlast the others in 48.7 ± 0.9%. In Two-Headed Giant the middle of 130 and of 131 is under 49% with the interval across even; 132 and 137 change no deal there.
+- Each of 136, 138 and 139 makes the position of the suite it is for (`sacrifice_what_dies_anyway`, `attack_for_the_triggers_that_kill`, `exert_for_the_second_combat`) and loses none: 193 of 209 each, 196 with all rules, 192 without. Rule 134 kills with two and three Lightning Bolts where no level does (`gap_positions`). `tests/game/brain_trials.rs` holds the positions of each rule.
+- 131 costs games at a table of four: its seats outlast the others in 48.7 ± 0.9%. In Two-Headed Giant the middle of 130 and of 131 is under 49% with the interval across even; 132 changes no deal there.
 - The evaluation: `eval_blind 130 131 132 133` gives four flashback cards in a graveyard 3.1 instead of 0, a 3/3 with fear 0.27 more. `foresight` on 180 positions of duels: the log loss changes by −0.0007 ± 0.0010 with 130, 0 with 131, −0.0005 ± 0.0033 with 132, +0.0001 ± 0.0004 with 133 and −0.0010 ± 0.0032 with all four; and on 42 positions of Commander tables by 0 with 130 and 131, −0.0012 ± 0.0025 with 132, +0.0001 ± 0.0002 with 133 and −0.0026 ± 0.0047 with all four: no term shows a gain.
+
+### Errors found in its own games
+
+`bot_gaps` over 100 duels from 2500100 and 15 pods from 2510000 (1,157 decisions of Normal, 36 with a better move). "Quick" and "Normal" are games won more of a hundred when the quick policy or Normal plays on from there, over 96 worlds each; `duel normal show <seed> <nth>` shows the position, `pod` for the last. A cause is A in no list, B judged lower, C cut by a rule or a level.
+
+| Move | Position | Quick | Normal | Cause |
+| --- | --- | --- | --- | --- |
+| attacks with one creature, not with all fourteen | 2500125 222 | +95 ± 4 | +66 ± 10 | A: the model of the blocks stops where no block pays for itself and reads a kill (151) |
+| puts back the cards it cannot cast, not the cheap ones | 2500123 83, 2500116 22 | +18 ± 9, +15 ± 10 | +26 ± 9, +9 ± 10 | A: a card on top of the library is judged as lost (148) |
+| takes the pile of spells, not that with more cards | 2500104 90 | +22 ± 9 | +21 ± 8 | B: cards in hand count alike (150) |
+| attacks with a 6/5 while the blockers are small or tapped | 2500160 83 | +16 ± 9 | +20 ± 9 | C: Normal compares no attacks by playing them on |
+| blocks no Groundbreaker that is sacrificed at the end of the turn | 2500106 31 | +22 ± 8 | +18 ± 9 | C: the attacker counts as if it stayed (149) |
+| bolts the untapped one of two equal creatures before the attack | 2500161 31 | +10 ± 7 | +15 ± 8 | B: both are worth the same as the stack settles |
+| casts Giant Growth on a 4/2 with Rancor before the attack | 2500185 75 | +49 ± 10 | +15 ± 10 | C: a trick waits for combat |
+| casts a creature with both lands, not keeping them for a Counterspell | 2500164 31 | +18 ± 9 | +11 ± 9 | C: the mana held for the answer costs more |
+| holds a land before combat | 2500100 58 | +20 ± 9 | +10 ± 9 | B: the seventh land counts on the table, not in the hand |
+| casts a wipe before its land | 2510004 131 (pod) | +32 ± 9 | not played on | C: a land goes first |
+
+Of the 28 in duels ten hold in Normal's games, the tenth an Opt not cast in a combat window that counts as idle (2500104 172); the other kinds are even there or worse (a Prospector's sacrifices in combat -12 ± 8, no card of an opponent's library -39 ± 11), so they are faults of the quick policy.
+
+Rules 148 to 152 each mend one error that `bot_gaps` or `unplayed` finds in games of Normal.
+
+| Rule | What it does |
+| --- | --- |
+| 148 `PutBack` (`brain/needs.rs`) | cards of the hand that go on top of the library are those the seat cannot use yet, as it draws them again |
+| 149 `Passing` (`brain/leavings.rs`) | a creature that leaves in this turn's end step is worth next to nothing in a fight |
+| 150 `Prized` (`brain/needs.rs`) | of two piles it has seen, the seat takes the one it can use, not the one with more cards |
+| 151 `Chumps` (`brain/clash.rs`) | the defenders an attack is weighed against block to live, also where no block pays for itself |
+| 152 `Drawn` (`brain/threat.rs`) | a card a simulation draws unseen counts as what the library holds on average, not as the one that came |
+
+The bar, set before the first game: `normal*1:with=<n>` against `normal*1`, each deal both ways, on decks that hold the cards the rule is for, no match made longer. A plain error is mended when the match does not show that the mend loses games: the middle at least 49% and the 95% interval not wholly under even, in duels and for the five together in pods (60 deals of `cpod` from 2523000), and the mean answer takes at most 3% longer. 148 plays 600 deals of `DECKS=putback` from 2520000, 149 600 of `DECKS=fleeting` from 2530000, 150 600 of `DECKS=putback` from 2535000, 151 600 of `1v1` from 2550000 and 152 600 of `duels` from 2560000.
+
+| Rule | Deals | Won | Answer time |
+| --- | --- | --- | --- |
+| 148 `PutBack`, `putback` | 600 | 50.3 ± 0.5% | +1% |
+| 149 `Passing`, `fleeting` | 600 | 59.3 ± 1.6% | -2% |
+| 150 `Prized`, `putback` | 600 | 50.0 ± 0.0%, no deal changes | +1% |
+| 151 `Chumps`, the creature mirrors | 600 | 53.1 ± 1.1% | -7% |
+| 152 `Drawn`, `duels` | 600 | 49.9 ± 0.7% | +0.1% |
+| the five together, `cpod` | 60 | 53.3 ± 5.1%, opponents outlasted 51.5 ± 2.7% | +8% |
+
+- All five meet the bar and play at every level with the rules up to 129 (`knobs::ACCEPTED`); `without=<n>` leaves one out.
+- The two bots of a match answer other questions, so the time of a match also tells how long and how full its games are. Asked the same questions (`LEVEL=normal WITHOUT=<n> thought_cost`, 9,600 decisions of 24 pods from 2590000), a bot with 152 applies 0.1% more answers than without it and with each of the others the same number; in instructions 152 costs 0.4% and each of the others at most 0.2% (2,400 decisions). The 8% in pods are of the games.
+- 151 is the largest: with as many creatures on both sides the model of the blocks reads an attack by everybody as a kill, and the attackers lie tapped when the defender strikes back.
+- 152 is why Normal empties The Aetherspark for two cards where the evaluation reads the +1 higher: the draw is played once, a Murder among the two cards counts 7 points as an answer held, and the best of several plays is the one that drew it. Every play that draws is judged so, not only planeswalkers. An ability of an Equipment that does not attach it is no longer judged by the attack either (`moves_equipment`).
+- 152 also ends casts that luck alone decided: Frantic Search, Cut a Deal, Secret Rendezvous, Burning Inquiry and seven more spells that draw score under nothing at every table of the bench with the rule and without it, and were cast where the cards drawn in the simulation were good ones (`tests/fixtures/unplayed.tsv`). Hard still empties The Aetherspark at two tables: `best_sequence` keeps the run that drew well.
+- Rule 137, an attack counting on the pump spell in hand, is a matter of judgement with a bar of its own: 1,000 deals of `DECKS=tricks` (ten pump spells) from 2540000, on when it wins more with the whole interval and the mean answer takes at most 3% longer. It scores 50.5 ± 1.4% and an answer takes 42% longer, so it is deleted.
 
 ### Blocks by arithmetic
 
@@ -940,11 +1003,12 @@ A game at a table of four that lasts longer than 150 s is slow in its answers, n
 
 | Deal | Turns | Answers | Thought, by rotation | Longest thought |
 | --- | --- | --- | --- | --- |
-| 2141184 | 35, 37 | 1,567, 1,679 | 2 s, 3 s | 0.1 s, 0.1 s |
-| 2142171 | 61, 59 | 3,498, 3,182 | 35 s, 16 s | 1.3 s, 0.4 s |
-| 2142096, second rotation | 65 | 3,337 | 31 s | 1.4 s |
+| 2141184 | 35, 40 | 1,574, 1,759 | 2 s, 2 s | 0.1 s, 0.1 s |
+| 2142171 | 48, 48 | 2,255, 2,255 | 2 s, 2 s | 0.1 s, 0.1 s |
+| 2142096 | 53, 63 | 2,520, 3,245 | 2 s, 12 s | 0.1 s, 0.3 s |
+| 2142171 without the rules 148 to 152 | 61 | 3,498 | 24 s | 0.9 s |
 
-The tables hold 50 to 100 permanents, many of them Auras, and a Pearl-Ear, Imperial Advisor. A static ability that gives spells no more than a way to pay does not copy the game for each card in hand ([performance.md](performance.md)); with the copy a single thought there takes up to 9.7 s. The layers try an effect against those alone that touch what it reads ([engine.md](engine.md), Continuous effects); tried against all, a thought takes up to 5.9 s. What is left is the work of trying each play at such a table: 55% of it passes over the layers, and nearly half of all the search for which effect applies next (`Pass::next`).
+The tables hold 50 to 100 permanents, many of them Auras, and a Pearl-Ear, Imperial Advisor. A static ability that gives spells no more than a way to pay does not copy the game for each card in hand ([performance.md](performance.md)); with the copy a single thought there takes up to 9.7 s. The layers try an effect against those alone that touch what it reads ([engine.md](engine.md), Continuous effects); tried against all, a thought takes up to 5.9 s. What an effect was found to do stands for the next round of its layer (`layers::Told`); asked afresh, the longest thought of the last row takes 0.95 s, not 0.87 s. What is left is the work of trying each play at such a table.
 
 A pod of precons (`deck_lives 'normal*1' 1 2400499 1`) has a player whose creature tokens copy themselves with every land: 33, 65, 129 and 257 triggers that resolve one by one. A bot across the table that passes on each after a thought of 0.6 s needs minutes for one land, and the game has no end in 24 minutes. With one thought for ten or more of them (`brain/together.rs`) the game ends after 6,105 answers and 273 s, with 2,086 permanents on the table. 136 other pods from 2400000 on are the same turn for turn.
 

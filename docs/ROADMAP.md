@@ -66,7 +66,7 @@ Round 5
 - Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1r; about 9 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai64b; about 3 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
-- Combat among tokens (`forecast.rs`): pf4i, bc1n; about 6 h
+- Combat among tokens (`forecast.rs`): pf4i, bc1o; about 6 h
 - Writers in stages (`mtg-cards/src/compile/read`, one agent alone in that crate, four sessions): pf3; about 16 h
 
 ## Checks and builds
@@ -98,18 +98,18 @@ Round 5
 ## Bots
 
 - [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts do, 77% against 71% (`examples/foresight.rs` from a3740f0c7, `brain/eval.rs`)
-- [ ] (bt1a) Rule 137 (`Tricks`, an attack counts on the pump spell in hand) is measured on decks with six pump spells or more, the length of the match fixed beforehand, and goes on for a level or is deleted (`docs/bots.md`, Terms and fights on trial)
 - [ ] (bc1d) The seat's own combos win duels on decks that hold them, and `Knobs::combos` is on for that half (rule 122, off now: 123 alone changes next to no game; first to weigh: going off without the seat's own nearness in the evaluation, the pull on tutors and the cards held back; `docs/bots.md`, Known combos)
 - [ ] (bt1b) Rules 130 to 136 and 138 to 142 are measured on precons with the cards they are for swapped into each deck, as `WALKERS=<n>` does (exert, flashback, attack triggers that kill, two burn spells, lands held down, effects that end for a payment); one that gains nothing there is deleted, 131 first, which loses at tables of four
 - [ ] (bc1q) What a play changes at a table of four is measured and learned on a large machine: 1,000 close decisions by Normal's games in place of 80 by the quick policy (`pairs play pod`, `docs/bots.md`, What a play changes)
 - [ ] (bc1r) A bot finishes the known combos it still loses in `combo_drill` (793 of 2,734 won with `normal*1:combos=3`): six that it won without rule 143 (Felidar Guardian with Saheeli Rai stops after two rounds, Retraction Helix with Valley Floodcaller), Underworld Breach with a wheel or Brain Freeze, Displacer Kitten with Teferi, bounce lands with Hullbreaker Horror or Kodama, Dualcaster Mage with Snap, Smothering Tithe with wheels (`brain/combo/rounds.rs`)
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
-- [ ] (bt1c) A payment compares Treasures, convoking creatures and life beside plain lands (`brain/purse.rs` leaves every payment that takes one to the game)
-- [ ] (bt1d) Normal says why it empties The Aetherspark for two cards at a table of four where the evaluation reads the +1 at 7.7 more, and takes the better one (`unplayed` with `WHY`; `judge_plays` in `brain/priority.rs`)
-- [ ] (bt1i) A thought of Normal at a table of a hundred permanents takes under a second of work: it takes up to 1.3 s, nearly half of it the search for the effect that applies next (`long_games pod normal*1:with=132 normal*1 0 400 2142171`, turn 60; `layers::Pass::next`, `static_footprint`)
 - [ ] (bt1j) A table of 19,800 permanents of which thousands change all others is laid in under 1 GB: it takes 6 GB, one note for each effect and permanent (`Held::applied`, `layers.rs`; `crowd_thought normal mixed 19800`)
 - [ ] (ai59g) Counter Intelligence (EOC) is read turn by turn as the 41 other precons are, where the card download holds it (`examples/deck_lives`, `docs/bots.md`, Where a deck loses)
+- [ ] (bt1k) Hard judges a line of plays with a draw in it by what the library holds, as Normal does (rule 152), and keeps the loyalty of The Aetherspark (`best_sequence`; `unplayed 5000 'hard*1'` with `WHY`, turns 11 and 13)
+- [ ] (bt1l) The moves of Normal that `bot_gaps` finds overlooked and no rule mends (an attack into small blockers 2500160 83, a pump spell before combat 2500185 75, a bolt on the untapped creature 2500161 31, a creature in place of a held Counterspell 2500164 31, a land held 2500100 58) each have a cause in the code and a rule measured with a bar (`docs/bots.md`, Errors found in its own games)
+- [ ] (bt1m) The moves `bot_gaps` finds overlooked in 15 pods from 2510000 are played on by Normal (`duel` has it, 18 of 28 fall there), first the wipe that comes before the land (2510004 131)
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
+- [ ] (bt1n) Spells that draw for everybody or for a cost (Cut a Deal, Secret Rendezvous, Words of Wisdom, Frantic Search) are cast by Normal where playing on shows that they win games, or are shown to be right in hand (`unplayed`, `docs/bots.md`, Errors found in its own games)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
 - [ ] (ai56) The abilities the unplayed bench never sees used fall below 187 of 889 cards (`examples/unplayed.rs`)
 - [ ] (ai36a) The levels of the bots are as far apart as the owner wants: Hard beats Normal by 61.6 ± 3.8 % and Very Hard Hard by 48 ± 7 % in duels now
@@ -120,7 +120,7 @@ Round 5
 - [ ] (rt1n) What lands could produce is worked out once per state, so a four-seat game with 16 Exotic Orchards answers in about 0.1 ms and not 40 (`mana_kinds.rs`)
 - [ ] (pc2b) `GET /api/precons` answers from the held index at once while a new one is built, and precon deck checks and seat decks use the kept judgements
 - [ ] (pf4i) The forecast of blocks counts a combat without triggers or replacement effects by its sums alone (a third of a playout on token boards, `docs/performance.md`, Playouts)
-- [ ] (bc1n) One trigger of each of 3,000 tokens is over in a second: each of the 9,000 answers still goes once over the board for what the player with priority may do (5.1 s; `crowd_cost triggers 3000`; `mtg-engine`)
+- [ ] (bc1o) One trigger of each of 3,000 tokens is over in a second: it takes 4.1 s, what is left are the trigger and the layers of each answer, no longer what the player may do (`crowd_cost triggers 3000`; `mtg-engine`)
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold): no late writer misses a fold, and an ability's words hang on the ability alone
 - [ ] (pf4a) An event runs no whole pass over the layers while an effect counts or picks by other permanents: each effect keeps its set and amount until an event writes what it reads (6 to 8% of a playout on big boards, `docs/performance.md`, Playouts)
 - [ ] (pf4e) The set of a static ability that names cards in several zones is kept for the pass like one of permanents (`layers/counts.rs`; four fifths of a pass on the copies board)
