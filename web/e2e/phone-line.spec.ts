@@ -116,3 +116,15 @@ test('a phone on its side has what the stack does or the watchers, never one ove
   await page.locator('[data-region="controls"] [data-slot="stack-note"]').waitFor()
   await expect(page.locator('[data-slot="watched-notice"]')).toBeHidden()
 })
+
+test('an empty stack gives its place to the passing line of a question', async ({ page }) => {
+  await page.goto('/dev/table?seats=2&turn=you&prompt=priority-main')
+  const chip = page.locator('[data-slot="bar-stack"]')
+  await expect(chip).toHaveText('Stack 0')
+  await expect(chip).toBeVisible()
+  // The server passes for a seat and asks it again: the line stands beside the question.
+  await page
+    .locator('[data-slot="yield-slot"]')
+    .evaluate((slot) => slot.append('Passing until the end of turn'))
+  await expect(chip).toBeHidden()
+})

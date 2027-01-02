@@ -420,7 +420,12 @@ function BarStack({
       type="button"
       data-slot="bar-stack"
       onClick={onOpen}
-      className="relative inline-flex hit-area h-8 items-center gap-1 rounded-md border px-2 text-xs font-medium text-muted-foreground outline-primary focus-visible:outline-2 pointer-coarse:h-11"
+      className={cn(
+        'relative inline-flex hit-area h-8 items-center gap-1 rounded-md border px-2 text-xs font-medium text-muted-foreground outline-primary focus-visible:outline-2 pointer-coarse:h-11',
+        // An empty stack gives its place to the passing line and to a notice, which would push it to a second line.
+        count === 0 &&
+          'in-[[data-slot=dock-upper]:has([data-slot=yield-slot]:not(:empty),[data-slot=take-back-slot]_[role=status])]:hidden',
+      )}
     >
       Stack {count}
       <ChevronUp aria-hidden="true" className="size-3.5" />

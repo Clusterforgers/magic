@@ -153,7 +153,7 @@ export function SeatSelect({ names, own, value, onSeat, short = false, className
   return (
     <NativeSelect
       size="sm"
-      className={cn('min-w-0 text-ellipsis', className)}
+      className={cn('min-w-0', className)}
       aria-label="Seen from"
       data-slot="replay-seat"
       value={String(value)}
