@@ -48,7 +48,17 @@ Near to the pairs, the floor of a cost counts only what is left to pay with mana
 The other 47 are right. Each has a sentence no second card of the library or the drafts prints, so none is promoted: `writers-21-blind.tsv` says so for each.
 
 ## The walks
-AROUND_TABLE
+`around` played whole, all 240 parts, after every change here. No card was wrong: each of the six findings is a situation the walk makes for both games and the text rightly tells apart, or a slip of the walk.
+
+| situation | cards | findings |
+|---|---|---|
+| a permanent another player owns (`stolen`) | 19,521 | 0 |
+| an opponent with hexproof (`hexproof`) | 19,521 | 0 |
+| a spell that costs one more (`costlier`) | 19,521 | 2: Limited Resources, It's Clobberin' Time! |
+| a combat that came before (`after_combat`) | 19,521 | 3: Glyph of Reincarnation, Master Warcraft, Concussive Bolt |
+| a player who left the game (`departed`) | 19,521 | 1: Veiled Crocodile |
+
+The walk leaves those texts out by their words now ("before attackers are declared", "after combat", "no cards in hand", "five lands", "rebound"), and a seat nobody has reads the same in both games (Concussive Bolt: "that planeswalker's controller", said of a player).
 
 `beside` (`docs/testing.md`, Card walks) is new. It puts beside every card two rules that undo each other and plays the same game without them, since most pairs that went wrong are a card and a change of what it reads:
 

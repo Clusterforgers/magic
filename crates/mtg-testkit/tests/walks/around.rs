@@ -170,6 +170,8 @@ fn costlier(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         "delve",
         "multikicker",
         "expend",
+        // What is cast without paying its mana cost pays what was added (CR 118.9d).
+        "rebound",
         // One more land is tapped for it.
         "five lands",
         "taps",
