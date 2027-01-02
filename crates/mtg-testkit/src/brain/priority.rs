@@ -825,8 +825,6 @@ fn judge_plays(
     let mut beyond: Option<f64> = None;
     let mut scored: Vec<(f64, PriorityAction, Box<Engine>)> = Vec::new();
     let mut gains: Vec<aside::Gain> = Vec::new();
-    // The tables with other libraries and what the pass leads to in each, dealt once a play draws.
-    let mut worlds: Vec<(Box<Engine>, f64)> = Vec::new();
     for play in plays {
         if !search.can_simulate() {
             against.complete = false;
@@ -863,28 +861,8 @@ fn judge_plays(
         } else {
             score
         };
-        let drew = horizon == Horizon::NextTurn
-            && follows(Rule::Redealt)
-            && took_cards(engine, &after, search.seat());
-        // Only what would be played is worth a second look.
-        let score = if drew && (better || follow_ups) && score > baseline.score + knobs.margin {
-            let gain = score - baseline.score;
-            baseline.score
-                + over_libraries(
-                    search,
-                    engine,
-                    play,
-                    horizon,
-                    &mut worlds,
-                    gain,
-                    score - led.outcome,
-                )
-        } else {
-            score
-        };
         let level = horizon == Horizon::Settle && brings_as_much(seen, &after, play);
-        // What follows a lucky draw is luck too: no second play is looked for behind it.
-        if follow_ups && !drew {
+        if follow_ups {
             // The plays that may follow are read off the game it leads to.
             after.read_all();
             scored.push((score, play.clone(), after));
@@ -912,50 +890,6 @@ fn judge_plays(
     };
     let how = (window, horizon, follow_ups);
     settled(search, engine, seen, how, baseline, stands, weighed)
-}
-
-/// The libraries dealt anew for a play that draws ([`over_libraries`]).
-const LIBRARIES: u64 = 3;
-
-/// The substream of their deals.
-const DEALS: u64 = 0x0157_DEA1;
-
-/// Whether `seat` has fewer cards in its library in `after`.
-fn took_cards(engine: &Engine, after: &Engine, seat: mtg_core::ids::PlayerId) -> bool {
-    let left = |engine: &Engine| engine.state().zone(Zone::Library(seat)).len();
-    left(after) < left(engine)
-}
-
-/// What `play` gains over the pass on average over the library as it was dealt, where it gains `gain`, and
-/// [`LIBRARIES`] more in `worlds`; `beyond` is what it is worth beside its outcome.
-fn over_libraries(
-    search: &mut Search,
-    engine: &Engine,
-    play: &PriorityAction,
-    horizon: Horizon,
-    worlds: &mut Vec<(Box<Engine>, f64)>,
-    gain: f64,
-    beyond: f64,
-) -> f64 {
-    if worlds.is_empty() {
-        for deal in 0..LIBRARIES {
-            let mut world = Box::new(engine.clone());
-            let turn = u64::from(engine.state().turn().number());
-            world.redeal(search.seat(), DEALS ^ deal ^ (turn << 8));
-            let pass = Answer::Priority(PriorityAction::Pass);
-            if let Some(passed) = search.outcome(&world, pass, horizon) {
-                worlds.push((world, passed.score));
-            }
-        }
-    }
-    let (mut all, mut met) = (gain, 1.0);
-    for (world, passed) in worlds.iter() {
-        if let Some(played) = search.outcome(world, Answer::Priority(play.clone()), horizon) {
-            all += played.score + beyond - passed;
-            met += 1.0;
-        }
-    }
-    all / met
 }
 
 /// What the plays of one question are judged against, and what they share.
