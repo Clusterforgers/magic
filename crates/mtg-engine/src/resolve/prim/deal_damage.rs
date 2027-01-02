@@ -1,12 +1,15 @@
 //! `Effect::DealDamage`: a source deals damage to players, creatures, planeswalkers and battles (CR 120).
 
 use mtg_cards::effect::Effect;
+use mtg_cards::refs::Ref;
+use mtg_core::card::CardType;
 
 use super::wrong_effect;
 use crate::choose::Target;
 use crate::combat::DamageTarget;
 use crate::damage::{self, Dealer};
 use crate::events::Event;
+use crate::object::ObjectRef;
 use crate::resolve::{Cx, LET, Next, ResolveError, Run, excess_names};
 
 /// The source deals each recipient still there to take it its amount; damage of nothing is no event.
@@ -48,6 +51,14 @@ fn ce8_joins(one: &Effect, other: &Effect) -> bool {
         Effect::DealDamage { source: a, to: first, excess: None, .. },
         Effect::DealDamage { source: b, to: second, excess: None, .. },
     ) if a == b && first != second)
+}
+
+/// Whether the recipient is the battle a creature attacks: every card that deals damage to what its creature attacks
+/// names "the player or planeswalker it's attacking", so a battle takes none.
+fn attacked_battle(cx: &Cx<'_>, to: &Ref, recipient: ObjectRef) -> bool {
+    *to == Ref::Against
+        && crate::characteristics::borrowed(cx.state(), recipient.id)
+            .is_some_and(|seen| seen.types.contains(CardType::Battle))
 }
 
 /// The damage one step deals and what it binds.
@@ -98,7 +109,9 @@ fn dealt(
         }
         let target = match recipient {
             Target::Player(player) if cx.state().is_alive(player) => DamageTarget::Player(player),
-            Target::Object(object) if cx.scope.can_be_dealt_damage(object) => {
+            Target::Object(object)
+                if cx.scope.can_be_dealt_damage(object) && !attacked_battle(cx, to, object) =>
+            {
                 DamageTarget::Object(object.id)
             }
             _ => continue,

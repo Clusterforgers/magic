@@ -23,7 +23,8 @@
               {
                 "Move": {
                   "what": { "Bound": "lands" },
-                  "to": { "Battlefield": { "tapped": true } }
+                  "to": { "Battlefield": { "tapped": true } },
+                  "as": "put"
                 }
               },
               {
@@ -41,12 +42,7 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "lands" },
-                      "selector": [],
-                      "op": "Lt",
-                      "right": 2
-                    }
+                    "Compare": { "left": { "Bound": "put~moved" }, "op": "Lt", "right": 2 }
                   },
                   "then": [{ "Proliferate": {} }]
                 }
@@ -54,12 +50,7 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "lands" },
-                      "selector": [],
-                      "op": "Lt",
-                      "right": 1
-                    }
+                    "Compare": { "left": { "Bound": "put~moved" }, "op": "Lt", "right": 1 }
                   },
                   "then": [{ "Proliferate": {} }]
                 }

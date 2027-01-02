@@ -1115,8 +1115,6 @@ act Eladamri, Korvecdal
 pass
 cast Lightning Bolt > Eladamri, Korvecdal
 settle
-opt 1
-settle
 count 0 Eladamri, Korvecdal 0
 count 0 Craw Wurm 1
 

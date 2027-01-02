@@ -108,7 +108,7 @@
                     "Each": [
                       { "In": "Library" },
                       { "Is": { "Bound": "top" } },
-                      { "HasKeyword": "Hexproof" },
+                      { "HasKeywordNamed": "Hexproof" },
                       {
                         "Not": {
                           "AnyOf": [

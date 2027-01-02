@@ -55,9 +55,20 @@ fn pick(cx: &Cx<'_>, who: &Ref, options: &[Vec<Effect>]) -> Result<Run, Stop> {
 }
 
 /// Whether an option does anything: one whose every effect is a discard by players with no cards in hand or a
-/// sacrifice by players who control nothing it takes is impossible; any other effect is possible.
-fn possible(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveError> {
+/// sacrifice by players who control nothing it takes is impossible, and so is one that begins with a choice of objects
+/// the controller must make among none ("reveal a card from your hand" with no cards in hand); any other effect is
+/// possible.
+pub(super) fn possible(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveError> {
     let state = cx.state();
+    if let Some(Effect::Choose {
+        who, from, count, ..
+    }) = effects.first()
+        && who.is_you()
+        && count.fixed_min().is_some_and(|least| least > 0)
+        && cx.scope.refs(from).is_ok_and(|found| found.is_empty())
+    {
+        return Ok(false);
+    }
     for effect in effects {
         let doers = match effect {
             Effect::Discard { who, .. } => cx

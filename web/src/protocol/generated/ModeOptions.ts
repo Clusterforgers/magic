@@ -29,6 +29,10 @@ max: number,
  */
 repeat: boolean, 
 /**
+ * None or the most are chosen and no number between ("you may choose two").
+ */
+none_or_most?: boolean, 
+/**
  * Whether the cast or activation may still be backed out of: nothing is logged until it is paid for. A triggered
  * ability that chooses its modes as it goes on the stack cannot (CR 603.3c).
  */

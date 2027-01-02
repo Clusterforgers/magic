@@ -894,7 +894,10 @@ pub(crate) fn lower(scope: &Scope<'_>, wanted: &Wanted) -> Result<Modification, 
             source: scope.source,
         },
         Wanted::CanBlockOnly(only) => Modification::CanBlockOnly {
-            only: super::mp5_chosen_keyword::written_in(scope, only.clone()),
+            only: super::mp5_chosen_keyword::written_in(
+                scope,
+                super::r112_piles::r112_fix_bound(scope, only),
+            ),
             controller: scope.controller,
             source: scope.source,
         },

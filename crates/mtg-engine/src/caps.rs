@@ -1002,6 +1002,7 @@ const RUNS: &[&str] = &[
     "Effect.Modal.ExtraModeCost",
     "Effect.Modal.Pawprints",
     "Effect.Modal.DifferentPlayers",
+    "Effect.Modal.NoneOrMost",
     "Effect.Planechase",
     "Effect.VillainousChoice",
     "Effect.Either",
@@ -1960,6 +1961,7 @@ mod tests {
     #[case::modes_at_random("Effect.Modal.AtRandom", true)]
     #[case::modes_not_chosen_twice_in_a_turn("Effect.Modal.OnceEachTurn", true)]
     #[case::e14c_modes_target_different_players("Effect.Modal.DifferentPlayers", true)]
+    #[case::none_or_the_most_modes("Effect.Modal.NoneOrMost", true)]
     #[case::modes_not_chosen_twice_ever("Effect.Modal.OnceEver", true)]
     #[case::modes_with_costs("Effect.Modal.ModeCosts", true)]
     #[case::modes_with_an_extra_cost("Effect.Modal.ExtraModeCost", true)]

@@ -6,6 +6,7 @@ use mtg_cards::value::CastWay;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 
+use super::clmdbk_sides;
 use super::cls2_rather_named::counted_names;
 use super::may::performed_name;
 use super::mp1_spell_limit::{Limit, faces_within};
@@ -46,7 +47,8 @@ fn named_cards<'a>(cx: &Cx<'a>, what: &Ref) -> Result<Vec<&'a GameObject>, Resol
 /// (`repeat_each`, CR 608.2g) is not asked about again: it stands as said, like a cast "if able".
 ///
 /// An effect that plays the card (`play`) puts a land onto the battlefield as a land play, but only while the player
-/// could: on their turn and with a land play left, in any phase and whatever is on the stack. Any other card is cast.
+/// could: on their turn and with a land play left, in any phase and whatever is on the stack. Any other card is cast, and
+/// one with a land among its faces is played as the side its player picks (`clmdbk_sides`).
 ///
 /// A step with k questions runs k + 1 times. The journal holds the yes or no to the first question and, after a yes, the
 /// answer the announcement logs along with the events of the cast: a yes when the spell was cast and a no when it could not
@@ -73,6 +75,9 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
     else {
         return Ok(c11b_cast_done(cx, effect, false));
     };
+    if let Some(run) = played_side(cx, effect, player)? {
+        return Ok(run);
+    }
     if let Some(run) = one_of_several(cx, effect, player)? {
         return Ok(run);
     }
@@ -98,10 +103,15 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                     let alternative = granted
                         .as_ref()
                         .and_then(|granted| cost_named(state, player, card, granted));
-                    let name = granted.as_ref().map_or_else(
-                        || card.card().name.clone(),
-                        |granted| only_name(state, player, card, granted),
-                    );
+                    let sides = clmdbk_sides::has_land_side(state, effect, card)
+                        .then(|| clmdbk_sides::name(cx, effect, player, card).ok())
+                        .flatten();
+                    let name = sides.unwrap_or_else(|| {
+                        granted.as_ref().map_or_else(
+                            || card.card().name.clone(),
+                            |granted| only_name(state, player, card, granted),
+                        )
+                    });
                     Run::Ask(question(
                         player,
                         name.as_str(),
@@ -143,6 +153,56 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
         _ => Err(unexpected("an answer that was not asked")),
     }
+}
+
+/// The play of a card with a land among its faces once its player said yes to it or picked it: which side is asked where
+/// several can be played (`clmdbk_sides`). `None` for any other card and before that answer.
+fn played_side(
+    cx: &Cx<'_>,
+    effect: &Effect,
+    player: PlayerId,
+) -> Result<Option<Run>, ResolveError> {
+    let Effect::CastFromZone {
+        what,
+        play: true,
+        must,
+        ..
+    } = effect
+    else {
+        return Ok(None);
+    };
+    let first = || -> Result<Option<&GameObject>, ResolveError> {
+        Ok(named_cards(cx, what)?
+            .into_iter()
+            .find(|card| r6082g_offered(cx, player, effect, card)))
+    };
+    let journal = cx.journal();
+    let (picked, rest) = if *must || super::repeat_each::r6082g_picked(cx) {
+        (None, journal)
+    } else {
+        match journal.split_first() {
+            Some(((_, Choice::YesNo(true)), rest)) => (None, rest),
+            Some(((_, Choice::Cards(cards)), rest)) if !cards.is_empty() => {
+                (cards.first().copied(), rest)
+            }
+            _ => return Ok(None),
+        }
+    };
+    let side = match rest {
+        [] => None,
+        [(_, side @ Choice::Option(_))] => Some(side),
+        [(_, Choice::Option(_)), (_, Choice::YesNo(cast))] => {
+            return Ok(Some(c11b_cast_done(cx, effect, *cast)));
+        }
+        _ => return Ok(None),
+    };
+    let card = match picked {
+        Some(id) => cx.state().object(id),
+        None => first()?,
+    };
+    card.filter(|card| clmdbk_sides::has_land_side(cx.state(), effect, card))
+        .map(|card| clmdbk_sides::play(cx, effect, player, card.id(), side))
+        .transpose()
 }
 
 /// The cast of one spell from among several cards ("you may cast a spell from your hand"): the player picks one of the
@@ -219,7 +279,7 @@ fn one_of_several(
 }
 
 /// What the effect grants for `card`: how it is paid for and the faces it may be cast as. `None` for another effect.
-fn granted(
+pub(super) fn granted(
     cx: &Cx<'_>,
     effect: &Effect,
     card: &GameObject,
@@ -315,6 +375,9 @@ pub(super) fn r6082g_offered(
         return false;
     };
     let state = cx.state();
+    if clmdbk_sides::has_land_side(state, effect, card) {
+        return clmdbk_sides::any_open(cx, effect, player, card);
+    }
     if *play && is_land(card) {
         return card.zone() != crate::zones::Zone::Battlefield
             && may_play_land_while_resolving(state, player)
@@ -348,7 +411,7 @@ fn is_land(card: &GameObject) -> bool {
 
 /// Whether the card was cast or played, bound under the name a following "if you do" reads (`may::performed_name`): the
 /// controller when it was, nothing when it was not.
-fn performed(cx: &Cx<'_>, did: bool) -> (String, Vec<Target>) {
+pub(super) fn performed(cx: &Cx<'_>, did: bool) -> (String, Vec<Target>) {
     let who = if did {
         vec![Target::Player(cx.scope.controller)]
     } else {

@@ -1,8 +1,9 @@
 //! Goal: the record a judge reads (`examples/judge_record`) says everything that happens: whole games of fixed seeds
 //! between every family of decks leave no event, ability or question without words and no mark of code in the text; the
 //! triggers no line of a card words are told by their keyword; an optional effect is told by its clause; a mana ability
-//! is never told as on the stack; and a folder of plain lists plays as built decks do, with what the engine does not
-//! play and what has no record named in the head.
+//! is never told as on the stack; a folder of plain lists plays as built decks do, with what the engine does not play
+//! and what has no record named in the head; and what changed an amount of damage, what made an ability trigger again and
+//! what a missing target has to be are named.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 // The test plays frozen tables, so the example's own picks stay unused here.
@@ -463,4 +464,72 @@ fn decks_people_built_stay_outside_the_repository() {
     assert!(!lists::in_repository(
         &std::env::temp_dir().join("a folder/yet to be made")
     ));
+}
+
+/// What the scribe writes when `cards` stand on the first seat's board, `theirs` on the other's, and the first seat casts
+/// `spell` with its first legal answers.
+fn told_beside(cards: &[&str], theirs: &[&str], spell: &str) -> String {
+    let lands = [plains(), island(), swamp(), mountain(), forest()];
+    let on = |names: &[&str]| -> Vec<_> {
+        (names.iter())
+            .map(|name| ready(card(name).unwrap()))
+            .collect()
+    };
+    let mut engine = Scenario::new(2)
+        .hand(0, [card(spell).unwrap()])
+        .battlefield(0, lands.iter().cycle().take(10).cloned().map(ready))
+        .battlefield(0, on(cards))
+        .battlefield(1, on(theirs))
+        .library(0, (0..12).map(|_| forest()))
+        .library(1, (0..12).map(|_| forest()))
+        .build()
+        .unwrap();
+    let mut brains: Vec<_> = (0..2)
+        .map(|seat| brain(Level::Normal, 1, PlayerId::from_index(seat), false))
+        .collect();
+    let mut scribe = Scribe::new(String::new());
+    while let Some(decision) = engine.decision().cloned() {
+        if engine.state().turn().number() > 2 {
+            break;
+        }
+        let answer = brains[decision.player.index()].choose(&decision, Some(&engine));
+        scribe.decision(&engine, &decision, &answer);
+        let events = engine.apply(answer).unwrap();
+        scribe.events(&engine, &events);
+    }
+    scribe.finish("").0
+}
+
+#[rstest]
+#[case::doubled(&["Furnace of Rath"], &[], "Lightning Bolt", &["deals 6 damage", "(3 before Furnace of Rath"], &[])]
+#[case::tripled(&["Fiery Emancipation"], &[], "Lightning Bolt", &["deals 9 damage", "(3 before Fiery Emancipation"], &[])]
+#[case::more(&["Torbran, Thane of Red Fell"], &[], "Lightning Bolt", &["(3 before Torbran"], &[])]
+#[case::not_theirs(&[], &["Fiery Emancipation", "Grizzly Bears"], "Lightning Bolt", &["deals 3 damage"], &["before Fiery"])]
+#[case::no_effect(&[], &["Grizzly Bears"], "Lightning Bolt", &["deals 3 damage"], &["before"])]
+#[case::triggers_again(&["Yarok, the Desecrated"], &[], "Gray Merchant of Asphodel", &["(once more, by Yarok"], &[])]
+#[case::twice_more(
+    &["Yarok, the Desecrated", "Panharmonicon"],
+    &[],
+    "Gray Merchant of Asphodel",
+    &["(once more, by "],
+    &[]
+)]
+#[case::not_for_them(&[], &["Yarok, the Desecrated"], "Gray Merchant of Asphodel", &["TRIGGERS: Gray"], &["once more"])]
+#[case::nothing_to_aim_at(&[], &[], "Ravenous Chupacabra", &["nothing is a legal “target creature an opponent controls”"], &[])]
+#[case::something_to_aim_at(&[], &["Grizzly Bears"], "Ravenous Chupacabra", &["targets [Grizzly Bears"], &["nothing is a legal"])]
+#[case::a_spell_without_target(&[], &[], "Needle Drop", &["was dealt damage this turn"], &[])]
+fn what_stands_behind_a_number_a_trigger_and_a_missing_target_is_told(
+    #[case] cards: &[&str],
+    #[case] theirs: &[&str],
+    #[case] spell: &str,
+    #[case] words: &[&str],
+    #[case] never: &[&str],
+) {
+    let protocol = told_beside(cards, theirs, spell);
+    for words in words {
+        assert!(protocol.contains(words), "{words}\n{protocol}");
+    }
+    for words in never {
+        assert!(!protocol.contains(words), "{words}\n{protocol}");
+    }
 }

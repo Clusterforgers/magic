@@ -103,7 +103,7 @@
                         "left": {
                           "CountOf": {
                             "of": { "Bound": "d" },
-                            "filter": [{ "HasKeyword": "Hexproof" }]
+                            "filter": [{ "HasKeywordNamed": "Hexproof" }]
                           }
                         },
                         "op": "Ge",

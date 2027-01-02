@@ -164,7 +164,12 @@ fn with_targets(
     let every: Vec<usize> = options.modes.iter().map(|mode| mode.index).collect();
     let counted = modal.pawprints.is_empty();
     let fewest = if counted {
-        usize::try_from(options.min.max(1)).unwrap_or(usize::MAX)
+        let least = if options.none_or_most {
+            options.max
+        } else {
+            options.min
+        };
+        usize::try_from(least.max(1)).unwrap_or(usize::MAX)
     } else {
         1
     };
@@ -209,7 +214,9 @@ fn with_targets(
     }));
     options.barred.sort_by_key(|mode| mode.index);
     let available = u32::try_from(options.modes.len()).unwrap_or(u32::MAX);
-    if !options.repeat {
+    if options.none_or_most && options.max > available {
+        options.max = 0;
+    } else if !options.repeat {
         options.max = options.max.min(available);
     }
     options.min <= options.max && (options.min == 0 || available > 0)

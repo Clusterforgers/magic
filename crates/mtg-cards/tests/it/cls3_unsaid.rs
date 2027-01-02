@@ -83,7 +83,7 @@ const WORDS: &[Said] = &[
     // The turn of the player the text speaks of: "if it's not their turn", "only during an opponent's upkeep".
     alone(
         "YourTurn",
-        "your|you|their turn|their own turn|their draw step|of their turns|player's turn|opponent's turn|\
+        "your|you|their turn|their own turn|their draw step|of their turns|player's turn|opponent's turn|controller's turn|\
          opponent's upkeep",
     ),
     pair(

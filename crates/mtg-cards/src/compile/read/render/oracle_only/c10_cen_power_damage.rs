@@ -59,7 +59,7 @@ fn c10_cen_recipients(ability: &Ability, to: &Value) -> Vec<String> {
     if to == &json!({"ControllerOf": "Triggering"}) {
         return vec!["that player".to_owned()];
     }
-    if to == "Attacked" {
+    if to == "Against" {
         return vec!["the player or planeswalker it's attacking".to_owned()];
     }
     let Ok(plain) =

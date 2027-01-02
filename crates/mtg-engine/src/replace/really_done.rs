@@ -10,12 +10,26 @@ use crate::events::{Event, ZoneCause};
 use crate::object::ObjectRef;
 use crate::resolve::moved_count;
 use crate::state::GameState;
+use crate::zones::Zone;
 
 /// Whether `events` move the object from one zone to another.
 fn moves(events: &[Event], object: ObjectId) -> bool {
     events
         .iter()
         .any(|event| matches!(event, Event::ZoneChanged { object: moved, .. } if *moved == object))
+}
+
+/// Whether the object was to be put onto the battlefield and goes somewhere else instead, which puts nothing there.
+fn kept_off(proposed: &[Event], events: &[Event], object: ObjectId) -> bool {
+    let enters = |events: &[Event]| {
+        events.iter().find_map(|event| match event {
+            Event::ZoneChanged {
+                object: moved, to, ..
+            } if *moved == object => Some(*to == Zone::Battlefield),
+            _ => None,
+        })
+    };
+    enters(proposed) == Some(true) && enters(events) == Some(false)
 }
 
 /// The Aura destroyed in place of `object`, as it is after `events`: one `proposed` does not move.
@@ -54,7 +68,9 @@ fn named_before<'a>(state: &'a GameState, name: &str) -> Option<&'a Vec<Target>>
 
 /// Takes the objects the steps of the batch `proposed` meant to move that stay where they are in `events`, the batch after
 /// the replacement effects, off the names and numbers of what was moved. A name this resolution gave before ("exile it,
-/// then return it") goes on naming them where they lie.
+/// then return it") goes on naming them where they lie. A card that goes elsewhere instead of onto the battlefield was not
+/// put onto it ("if you put fewer than two lands onto the battlefield this way"): the name holds it where it went, and the
+/// number leaves it out.
 pub(super) fn corrected(state: &GameState, proposed: &[Event], events: &mut [Event]) {
     let stays: Vec<ObjectId> = proposed
         .iter()
@@ -63,7 +79,16 @@ pub(super) fn corrected(state: &GameState, proposed: &[Event], events: &mut [Eve
             _ => None,
         })
         .collect();
-    if stays.is_empty() {
+    let missed: Vec<ObjectId> = proposed
+        .iter()
+        .filter_map(|event| match event {
+            Event::ZoneChanged { object, .. } if kept_off(proposed, events, *object) => {
+                Some(*object)
+            }
+            _ => None,
+        })
+        .collect();
+    if stays.is_empty() && missed.is_empty() {
         return;
     }
     let auras: Vec<(ObjectId, ObjectRef)> = stays
@@ -82,10 +107,15 @@ pub(super) fn corrected(state: &GameState, proposed: &[Event], events: &mut [Eve
                 let Some(object) = one.object() else {
                     return true;
                 };
-                let moved = stays.contains(&object.id)
-                    && state
-                        .object(object.id)
-                        .is_some_and(|live| live.counter() + 1 == object.counter);
+                let renewed = state
+                    .object(object.id)
+                    .is_some_and(|live| live.counter() + 1 == object.counter);
+                if renewed && missed.contains(&object.id) {
+                    // It is still the card the step names ("you lose life equal to its mana value"), and only not counted.
+                    stayed += 1;
+                    return true;
+                }
+                let moved = stays.contains(&object.id) && renewed;
                 if !moved {
                     return true;
                 }
@@ -127,7 +157,6 @@ mod tests {
 
     use super::*;
     use crate::fixtures::{creature, state};
-    use crate::zones::Zone;
 
     const ME: PlayerId = PlayerId(0);
 
@@ -181,5 +210,42 @@ mod tests {
         let mut events = batch(done(&all));
         corrected(&game, &proposed, &mut events);
         assert_eq!(events, batch(done(&rest)));
+    }
+
+    /// Cards put onto the battlefield, of which some go to exile instead: only those that arrive were put there, and a step
+    /// that meant to move them elsewhere moved them all the same.
+    #[rstest]
+    #[case::onto_the_battlefield(Zone::Battlefield, 1)]
+    #[case::into_the_hand(Zone::Hand(ME), 2)]
+    fn a_card_kept_off_the_battlefield_was_not_put_there(#[case] to: Zone, #[case] put: usize) {
+        let two = vec![creature("Bear", 2, 2), creature("Ogre", 3, 3)];
+        let game = state(vec![two, vec![]], vec![vec![], vec![]]);
+        let all = game.zone(Zone::Hand(ME)).to_vec();
+        let moved = |id: ObjectId, to: Zone| Event::ZoneChanged {
+            object: id,
+            from: Zone::Hand(ME),
+            to,
+            cause: ZoneCause::Moved,
+        };
+        let named = |put: usize| {
+            let named = all.iter().map(|id| {
+                let counter = game.object(*id).unwrap().counter() + 1;
+                Target::Object(ObjectRef { id: *id, counter })
+            });
+            Event::StepDone {
+                position: vec![1],
+                bound: vec![
+                    ("d".to_owned(), named.collect()),
+                    (moved_count("d", put), Vec::new()),
+                ],
+                snapshots: Vec::new(),
+                amounts: Vec::new(),
+                branch: None,
+            }
+        };
+        let proposed = [moved(all[0], to), moved(all[1], to), named(2)];
+        let mut events = vec![moved(all[0], to), moved(all[1], Zone::Exile), named(2)];
+        corrected(&game, &proposed, &mut events);
+        assert_eq!(events[2], named(put));
     }
 }

@@ -99,6 +99,7 @@ mod monarch_view;
 mod morph_view;
 mod mutate_view;
 mod ninjutsu_hidden;
+mod no_silent_question;
 mod noncreature_sickness;
 mod paid_cost_hidden;
 mod paired_games;

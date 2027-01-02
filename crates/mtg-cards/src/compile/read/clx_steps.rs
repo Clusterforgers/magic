@@ -1000,7 +1000,22 @@ impl Script<'_> {
             "all_if",
             "different_players",
             "mode_costs",
+            "who",
         ];
+        // "An opponent chooses one": that opponent is "that player" in every mode.
+        let others = match body.get("who") {
+            None => false,
+            Some(who) if who == "Opponents" && Self::fields(body, &["modes", "who"]).is_some() => {
+                true
+            }
+            Some(_) => return Vec::new(),
+        };
+        let chooser = || someone(&json!("ModesChooser"), "opponent", false);
+        let place = &if others {
+            place.clone().saying(chooser())
+        } else {
+            place.clone()
+        };
         let priced = super::czh_modes::priced_marks(body);
         if Self::fields(body, &known).is_none()
             || (body.get("mode_costs").is_some() && priced.is_none())
@@ -1016,11 +1031,13 @@ impl Script<'_> {
         frame["modes"] = plain.collect();
         let mut ends: Vec<Place> = match &priced {
             Some((header, _)) => self.lit(place, header).into_iter().collect(),
+            None if others => Vec::new(),
             None => self.more_modes(body, place),
         };
         let apart = frame.get("different_players") == Some(&json!(true));
         if let Some(fields) = frame.as_object_mut() {
             fields.remove("different_players");
+            fields.remove("who");
         }
         // Each mode has one player to aim at when they must be different ones.
         let aimed = |at: &str| {
@@ -1043,13 +1060,9 @@ impl Script<'_> {
         };
         for words in headers.iter() {
             let head = words.iter().position(|word| word == "•").unwrap_or(0);
-            let mut said = words[..head].join(" ");
-            if apart {
-                let Some(plain) = said.strip_suffix("—") else {
-                    continue;
-                };
-                said = format!("{plain}. each mode must target a different player .");
-            }
+            let Some(said) = modal_header(&words[..head].join(" "), others, apart) else {
+                continue;
+            };
             if let Some(on) = self.lit(place, &said).filter(|_| head > 0)
                 && !ends.iter().any(|known| known.at == on.at)
             {
@@ -2854,4 +2867,17 @@ enum Part {
     Attached(Value),
     /// "With a +1/+1 counter on it".
     Counters(Value),
+}
+
+/// The header of a choice of modes an opponent makes (`others`), or whose modes aim at different players (`apart`).
+fn modal_header(said: &str, others: bool, apart: bool) -> Option<String> {
+    let mut said = said.to_owned();
+    if others {
+        said = format!("an opponent chooses {}", said.strip_prefix("choose ")?);
+    }
+    if apart {
+        let plain = said.strip_suffix("—")?;
+        said = format!("{plain}. each mode must target a different player .");
+    }
+    Some(said)
 }

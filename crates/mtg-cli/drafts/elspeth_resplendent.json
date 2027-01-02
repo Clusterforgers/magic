@@ -14,12 +14,15 @@
               { "what": { "Object": [{ "Type": "Creature" }] }, "bounds": { "min": 0, "max": 1 } }
             ],
             "effects": [
-              { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } },
               {
                 "OneOf": {
                   "options": [
-                    [{ "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "flying" } } }],
                     [
+                      { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } },
+                      { "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "flying" } } }
+                    ],
+                    [
+                      { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } },
                       {
                         "PutCounters": {
                           "on": { "Target": 0 },
@@ -28,11 +31,13 @@
                       }
                     ],
                     [
+                      { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } },
                       {
                         "PutCounters": { "on": { "Target": 0 }, "counter": { "Other": "lifelink" } }
                       }
                     ],
                     [
+                      { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } },
                       {
                         "PutCounters": {
                           "on": { "Target": 0 },

@@ -1223,11 +1223,14 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
             ],
             1..4
         )
-        .prop_flat_map(|phases| (Just(phases), any::<bool>()))
-        .prop_map(|(phases, ce7_after_main)| Effect::AddPhase {
-            phases,
-            ce7_after_main
-        }),
+        .prop_flat_map(|phases| (Just(phases), any::<bool>(), any::<bool>()))
+        .prop_map(
+            |(phases, ce7_after_main, after_second_main)| Effect::AddPhase {
+                phases,
+                ce7_after_main,
+                after_second_main
+            }
+        ),
         (who(), token_ref(), amount(), any::<bool>(), any::<bool>()).prop_map(
             |(who, token, count, tapped, attacking)| Effect::CreateToken {
                 who,
@@ -1356,6 +1359,7 @@ fn effect() -> impl Strategy<Value = Effect> {
                     repeat,
                     at_random: false,
                     different_players: false,
+                    none_or_most: false,
                     once_each_turn: false,
                     once_ever: false,
                     all_if: None,

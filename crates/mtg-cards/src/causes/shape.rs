@@ -363,6 +363,29 @@ fn keeps_only_the_turned(first: &Value, second: &Value) -> bool {
             .is_some_and(|mods| has(mods, "DoesntUntap"))
 }
 
+/// A permanent chosen to be sacrificed right after, where one that can't be sacrificed could be chosen.
+fn chosen_to_be_sacrificed(first: &Value, second: &Value) -> bool {
+    let Some(choice) = first.get("Choose") else {
+        return false;
+    };
+    let Some(named) = choice.get("as").and_then(Value::as_str).map(bound) else {
+        return false;
+    };
+    let given = second.pointer("/Sacrifice/what") == Some(&named)
+        || second.pointer("/Sacrifice/filter") == Some(&serde_json::json!([{ "Is": named }]));
+    // Of two targets one is chosen and the other kept: what can't be sacrificed still counts as the other.
+    given
+        && choice.get("rest_as").is_none()
+        && !choice
+            .get("from")
+            .is_some_and(|from| has(from, "CanBeSacrificed") || has(from, "This"))
+}
+
+/// What the active player doesn't control, for "if it isn't that player's turn": a team shares its turn.
+fn not_the_active_players(key: &str, value: &Value) -> bool {
+    key == "Not" && *value == serde_json::json!({ "ControlledBy": "ActivePlayer" })
+}
+
 /// The shapes that are wrong by themselves.
 fn alone(rules: &Value, found: &mut Vec<String>) {
     let mut report = |wrong: bool, message: &str| {
@@ -449,6 +472,14 @@ fn too_many_or_too_few(text: &Text, rules: &Value, found: &mut Vec<String>) {
                     && value.pointer("/count/min") == Some(&serde_json::json!(0))
             }),
         "a search for a number of cards of any kind may find fewer: it finds as many as it can (CR 701.23d)",
+    );
+    report(
+        in_a_row(rules, chosen_to_be_sacrificed),
+        "a permanent that can't be sacrificed may be chosen for it (CR 701.21a): `CanBeSacrificed`",
+    );
+    report(
+        text.says("turn") && any(rules, not_the_active_players),
+        "a teammate of the active player has the turn too (CR 805.4): `PlayersWhere` with `Not` `YourTurn`",
     );
     report(
         !text.says("tapped this way") && in_a_row(rules, keeps_only_the_turned),

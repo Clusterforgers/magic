@@ -47,6 +47,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
   ].sort((one, other) => one.mode.index - other.mode.index)
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   // One mode, or up to one, answers with its press; none has a button of its own.
+  const noneOrMost = options.none_or_most === true
   const single = max === 1 && !modes.some((mode) => mode.weight !== undefined)
   // The indices of the chosen modes in the order they were chosen.
   const [chosen, setChosen] = useState<readonly number[]>([])
@@ -88,6 +89,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
     offered: lines.length,
     chosen: spent,
     pawprints,
+    noneOrMost,
   })
   // Modes that cost: what the spell costs with those chosen so far, as the server worked it out.
   const whole = options.totals?.find(
@@ -183,7 +185,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
       {single || (lastPickAnswers(options) && !pawprints) ? null : (
         <Button
           className="h-9 px-4"
-          disabled={chosen.length < min}
+          disabled={chosen.length < min || (noneOrMost && chosen.length > 0 && chosen.length < max)}
           onClick={() => void answer({ ChooseMode: { Modes: modesAnswer(chosen) } })}
         >
           {chosen.length === 0 && min === 0 ? 'Choose none' : 'Confirm modes'}

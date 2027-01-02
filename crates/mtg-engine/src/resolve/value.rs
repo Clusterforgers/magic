@@ -15,6 +15,7 @@ use mtg_cards::modify::GameRule;
 use mtg_cards::refs::{
     AbilityKind, HeldAbility, Pred, Ref, Selector, TargetSpec, Targetable, ZoneKind,
 };
+use mtg_cards::trigger::TriggerPattern;
 use mtg_cards::value::{
     Amount, CastWay, Condition, CounterKind, DayNight, DieResult, StatKind, TallyEvent, TurnTally,
 };
@@ -2100,7 +2101,10 @@ impl<'a> Scope<'a> {
             Ref::PlayersWhere { who, test } => self.players_where(who, test)?,
             Ref::Seated { of, side, opponent } => self.r376_seated(of, *side, *opponent)?,
             Ref::R6602FromYou => self.r6602_from_you(),
-            Ref::ControllerOf(inner) => self.seats_of(inner, |seen| seen.controller)?,
+            Ref::ControllerOf(inner) => match self.attacking_player(inner) {
+                Some(player) => vec![Target::Player(player)],
+                None => self.seats_of(inner, |seen| seen.controller)?,
+            },
             Ref::OpponentsOf(inner) => self.r5523_opponents_of(inner)?,
             Ref::OwnerOf(inner) => self.seats_of(inner, |seen| seen.owner)?,
             Ref::OrController(inner) => self.players_or_controllers(inner)?,
@@ -2380,6 +2384,28 @@ impl<'a> Scope<'a> {
             }
         }
         Ok(seats)
+    }
+
+    /// The player who attacked, when `inner` is what a player attacked with together ("whenever a player attacks, the
+    /// attacking player draws a card"): whoever controlled those creatures as they were declared, also once one of them
+    /// has changed sides (CR 506.2). The controller of a creature that attacks is read as it is.
+    fn attacking_player(&self, inner: &Ref) -> Option<PlayerId> {
+        if *inner != Ref::Triggering {
+            return None;
+        }
+        let run = self.own_run()?;
+        let rules = self.state.object(run.object)?.ability()?.rules();
+        let Ability::Triggered { when, .. } = rules else {
+            return None;
+        };
+        matches!(
+            when,
+            TriggerPattern::GroupAttacks { .. }
+                | TriggerPattern::GroupAttacksAt { .. }
+                | TriggerPattern::Clread17GroupAttacksWalker { .. }
+        )
+        .then(|| self.cause?.snapshots.first().map(|shot| shot.controller))
+        .flatten()
     }
 
     /// What the source is attached to: its host now, or, once the source has left (an Aura sacrificed to pay for its

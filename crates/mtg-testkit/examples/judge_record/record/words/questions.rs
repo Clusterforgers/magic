@@ -721,6 +721,11 @@ impl Scribe {
                 || self.why(reason, why),
                 |line| format!("its own condition is not met: “{line}”"),
             ),
+            _ if reason == Unplayable::Targets => {
+                let words = self.why(reason, why);
+                (self.line_with(id, &["target", "enchant "]))
+                    .map_or_else(|| words.clone(), |line| format!("{words} for “{line}”"))
+            }
             _ => self.why(reason, why),
         }
     }

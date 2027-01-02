@@ -2131,6 +2131,24 @@ pub(crate) fn may_whole(effects: &[Effect]) -> String {
             format!("Reveal the top {count} cards of your library?")
         };
     }
+    // A noted card is copied and the copy cast.
+    if let [
+        Effect::R6008CopyNoted {
+            who: Ref::You,
+            bind,
+        },
+        Effect::CastFromZone {
+            what: Ref::Bound(copy),
+            free: true,
+            play: false,
+            ..
+        },
+    ] = effects
+        && copy == bind
+    {
+        return "Create a copy of the noted card and cast it without paying its mana cost?"
+            .to_owned();
+    }
     // Partner with: the named card is put from the asked player's library into their hand.
     if let [
         Effect::Search {
@@ -2305,7 +2323,7 @@ fn chosen_step(effects: &[Effect]) -> Option<String> {
         }
         [
             Effect::Choose {
-                who: Ref::You,
+                who,
                 from: Ref::Each(from),
                 bind,
                 ..
@@ -2314,13 +2332,19 @@ fn chosen_step(effects: &[Effect]) -> Option<String> {
                 on: Ref::Bound(on),
                 counter,
                 count: Amount::Fixed(count),
-                by: None,
+                by,
             },
-        ] if on == bind => {
+        ] if on == bind && by.as_ref().is_none_or(|by| by == who) => {
+            // Each of several players is asked about their own: "you" is whoever reads the question.
+            let own = |pred: &Pred| match pred {
+                Pred::ControlledBy(whose) if whose == who => Pred::ControlledBy(Ref::You),
+                other => other.clone(),
+            };
+            let from = Selector(from.0.iter().map(own).collect());
             format!(
                 "Put {} on {}?",
                 some_counters(counter, *count),
-                subject(from)
+                subject(&from)
             )
         }
         _ => return None,
@@ -3343,6 +3367,14 @@ mod tests {
     #[case::seen_in_play(
         r#"[{"Move":{"what":{"Bound":"top"},"to":{"Battlefield":{"tapped":true}}}}]"#,
         "Put that card onto the battlefield tapped?"
+    )]
+    #[case::each_player_on_their_own(
+        r#"[{"Choose":{"who":{"Bound":"p"},"from":{"Each":[{"Type":"Creature"},{"ControlledBy":{"Bound":"p"}}]},"as":"c"}},{"PutCounters":{"on":{"Bound":"c"},"counter":"+1/+1","count":2,"by":{"Bound":"p"}}}]"#,
+        "Put 2 +1/+1 counters on a creature you control?"
+    )]
+    #[case::a_noted_card_copied_and_cast(
+        r#"[{"R6008CopyNoted":{"as":"copy"}},{"CastFromZone":{"what":{"Bound":"copy"},"free":true}}]"#,
+        "Create a copy of the noted card and cast it without paying its mana cost?"
     )]
     #[case::another_card_says_nothing(
         r#"[{"Move":{"what":{"Bound":"pile"},"to":"Graveyard"}}]"#,

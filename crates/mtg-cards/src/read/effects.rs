@@ -1108,6 +1108,7 @@ fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
             repeat,
             at_random,
             different_players,
+            none_or_most,
             once_each_turn,
             once_ever,
             all_if,
@@ -1122,6 +1123,7 @@ fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool {
             for (holds, words) in [
                 (*repeat, ", a mode may repeat"),
                 (*at_random, ", at random"),
+                (*none_or_most, ", none or the most"),
                 (*different_players, ", each targets a different player"),
                 (*once_each_turn, ", none chosen before this turn"),
                 (*once_ever, ", none chosen before"),

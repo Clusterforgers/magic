@@ -227,7 +227,7 @@ pub(super) fn faces_barred(
 }
 
 /// A face as the question of the face names it: its name and its cost.
-pub(super) fn face_label(state: &GameState, card: ObjectId, face: Option<u8>) -> ChoiceOption {
+pub(crate) fn face_label(state: &GameState, card: ObjectId, face: Option<u8>) -> ChoiceOption {
     let (name, cost) = faces::describe(state, card, face);
     ChoiceOption::Label(match cost {
         Some(cost) => format!("{name} {cost}"),

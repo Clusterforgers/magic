@@ -252,6 +252,7 @@ pub(super) fn mo1_read_costs(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         repeat: false,
         at_random: false,
         different_players: false,
+        none_or_most: false,
         once_each_turn: false,
         once_ever: false,
         all_if: None,

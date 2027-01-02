@@ -143,7 +143,8 @@ lib 1 Forest*3
 do
 until Begin
 ask choose-mode 0
-mode 0
+refuse mode 0
+mode 0,1
 target p0
 refuse target p0
 ask choose-targets 0

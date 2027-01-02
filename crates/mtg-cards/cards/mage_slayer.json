@@ -14,7 +14,7 @@
               {
                 "DealDamage": {
                   "source": "Triggering",
-                  "to": "Attacked",
+                  "to": "Against",
                   "amount": { "Stat": { "of": "Triggering", "stat": "Power" } }
                 }
               }

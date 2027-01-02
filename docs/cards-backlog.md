@@ -5,7 +5,6 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 ## Proof and tools
 
 - [ ] (clunp) Every clause of a proven card reads back: `unproven.txt` is empty
-- [ ] (clj3k) The judged record says which effect doubled damage or added a trigger, and which rule of a target nothing met
 - [ ] (clsm3) Four-seat smoke games of Exotic Orchard and Flash Photography end in their time: a turn costs seconds of offers and payments
 - [ ] (czh6) Of the 53 drafts left among the 3,000 most played cards 51 wait for a player's reading, as no other card prints their words, and 2 for a writer (`needs` in `research/writers-15-left.tsv`: Shadrix Silverquill and Struggle for Project Purity); all are played and right
 - [ ] (czg1) No row of `czc_words.txt` stands on one card's words alone: `one_card_rows.txt` is empty
@@ -13,9 +12,7 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 ## Rules of single cards
 
-- [ ] (clride) A creature put onto the battlefield blocking was never declared as a blocker: an attacker it blocks gains nothing from "creatures that were blocked by a creature declared this combat"
-- [ ] (clprev) "At the beginning of the next end step" counted from damage prevented triggers at the first end step after the spell, also when the damage is prevented in that step
-- [ ] (clmdbk) An effect that lets a player play a card as it resolves offers the land on the back of a modal double-faced card too
+- [ ] (clhexv) A creature that gets "hexproof" from a creature or card with "hexproof from white" gets hexproof from white and no more
 - [ ] (r2da-c-e4) Mad Wizard's Lair: "draw three cards and reveal them. You may cast one of them without paying its mana cost" with the drawn cards bound, so Dungeon of the Mad Mage is offered
 - [ ] (clx9) Vengeance (the back of Hela, Mistress of Darkness, a card of April 2027) plays by its rules once they are published: now it is cast from the graveyard only and exiled, as its reminder text says
 - [ ] (fe1u) The manual panel (`manual.rs`) obeying `Cant` beyond drawing and life changes (the other manual actions bypass prohibitions); `prohibit.rs`, `manual.rs`

@@ -237,8 +237,6 @@ cast Reverberate > stack:World at War
 settle
 size exile 1
 until Main2
-order 0,1
-settle
 until 3.Upkeep
 stack 1
 === World at War 11: cast in the third main phase it makes no more phases
@@ -271,8 +269,6 @@ settle
 until Att
 attack Hill Giant>1
 until Main2
-order 0,1
-settle
 until Att
 attack Hill Giant>1
 until Main2

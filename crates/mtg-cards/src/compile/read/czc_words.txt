@@ -136,8 +136,6 @@ clauses {"SharesName":{"Each":"$g"}}
   with the same name as a <g single>
 step {"May":{"effects":[{"CastFromZone":{"what":{"Each":[{"OwnedBy":"You"},{"ExiledWith":"This"},{"In":"Exile"}]},"spell":"$s"}}]}}
   you may cast <s+=Spell one> from among cards you own exiled with ~
-clause {"DidThisTurn":{"event":"Activated"}}
-  that was activated this turn
 step {"DealDamage":{"to":{"Union":["Opponents",{"Each":[{"Type":"Battle"},{"ProtectedBy":"Opponents"}]}]},"amount":"$n"}}
   [~|it] deals <n n> damage to each opponent and each battle they protect
 object "$t:target"
@@ -992,8 +990,12 @@ step {"CreateToken":{"token":{"Custom":{"name":"$n","colors":["$c"],"supertypes"
   create <n name> , a legendary <a pt b> <c kind> <x kind> <y kind> creature token with <k kw> and " whenever <n name> attacks , <e steps> "
 step {"Continuous":{"affected":"This","mods":[{"ModifyPT":{"power":{"Times":{"by":-1,"of":{"Times":{"by":"$n:num","of":{"Sum":[{"Count":["$q",{"Blocks":"This"}]},-1]}}}}},"toughness":{"Times":{"by":-1,"of":{"Sum":[{"Count":["$q",{"Blocks":"This"}]},-1]}}}}}],"duration":"UntilEndOfTurn"}}
   it gets -<n fig>/-1 until end of turn for each <q kind> blocking it beyond the first
-clause {"AnyOf":[{"HasKeyword":"$a"},{"HasKeyword":"$b"},{"HasKeyword":"$c"},{"HasKeyword":"$d"}]}
-  with <a kw> , <b kw> , <c kw> , or <d kw>
+clause {"AnyOf":["$a","$b","$c","$d"]}
+  with <a say haskw> , <b say haskw> , <c say haskw> , or <d say haskw>
+haskw {"HasKeyword":"$k"}
+  <k kw>
+haskw {"HasKeywordNamed":"Hexproof"}
+  hexproof
 step {"CreateToken":{"token":{"Custom":{"name":"$k","colors":["$c"],"types":["Creature"],"subtypes":["$k"],"power":"$a:num","toughness":"$b:num","abilities":[{"Rule":{"rule":{"Combat":{"who":"This","quirk":"CantAttackAlone"}}}},{"Rule":{"rule":{"Combat":{"who":"This","quirk":"CantBlockAlone"}}}}]}}}}
   create a <a pt b> <c kind> <k kind> creature token with " ~ can't attack or block alone "
 event {"ZoneChange":{"what":[{"AnyOf":["This",{"Not":{"AnyOf":[{"Not":{"Type":"Creature"}},{"Not":"Other"},{"Not":"$q"},{"Not":{"ControlledBy":"You"}}]}}]}],"to":"Battlefield"}}
@@ -1138,7 +1140,7 @@ step {"DealDamage":{"to":"$w","amount":{"DieResult":"Only"}}}
 cond {"Compare":{"left":{"Count":[{"OwnedBy":"You"},{"In":"Library"}]},"op":"Gt","right":{"Count":[{"OwnedBy":"$t:target"},{"In":"Library"}]}}}
   @t {"what":"Opponent"}
   your library has more cards in it than target opponent 's library
-cond {"Not":{"Matches":{"subject":"Triggering","selector":[{"ControlledBy":"ActivePlayer"}]}}}
+cond {"Matches":{"subject":"Triggering","selector":[{"ControlledBy":{"PlayersWhere":{"who":"EachPlayer","test":{"Not":"YourTurn"}}}}]}}
   it's not that player 's turn
 cond {"Compare":{"left":{"Difference":[{"Life":"You"},{"Life":"$t:target"}]},"op":"Le","right":"$n:num"}}
   @t {"what":"Player"}
@@ -5221,3 +5223,15 @@ ability {"Spell":{"effects":[{"If":{"condition":"$c","then":[{"Search":"$a"},{"M
   search your library for <b say sought> . if <c cond> , instead search your library for <a say sought> . reveal those cards , put them into your hand , then shuffle
 sought {"filter":"$f","count":{"min":0,"max":"$n:num"},"reveal":true,"as":"$x"}
   up to <n n> <f+=Card many>
+step [{"Choose":{"from":{"Each":[{"Is":"$x:bound"},"$rest.."]},"as":"$y"}},{"Move":{"what":{"Bound":"$y"},"to":{"Battlefield":{"under":"You"}}}}]
+  put [a|an] <rest+=Card single> from among the milled cards onto the battlefield[| under your control]<x known>
+clause {"Compare":{"stat":"$s","op":"Gt","to":{"Stat":{"of":"This","stat":"$s"}}}}
+  with greater <s stat>
+ability {"CastOnly":{"condition":{"All":["YourTurn",{"Step":"$s"}]}}}
+  cast ~ only during your <s say castingstep>
+castingstep "End"
+  end step
+castingstep "DeclareAttackers"
+  declare attackers step
+cond {"Compare":{"left":{"Stat":{"of":"This","stat":"$s"}},"op":"Lt","right":{"Stat":{"of":"Triggering","stat":"$s"}}}}
+  that creature 's <s stat> is greater than ~ 's

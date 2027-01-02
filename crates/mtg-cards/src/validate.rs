@@ -7235,6 +7235,7 @@ impl Walker<'_> {
                 repeat,
                 at_random,
                 different_players,
+                none_or_most,
                 once_each_turn,
                 once_ever,
                 all_if,
@@ -7244,6 +7245,12 @@ impl Walker<'_> {
             } => {
                 w.modal(choose, modes, *repeat, only_effect);
                 w.r302_pawprints(pawprints, choose, modes.len());
+                if *none_or_most {
+                    w.uses("Effect", "Modal.NoneOrMost");
+                    if choose.fixed_min() != Some(0) || choose.max.is_none() || *repeat {
+                        w.problem("none or the most is a choice of up to a number of modes, each once");
+                    }
+                }
                 if *different_players {
                     w.uses("Effect", "Modal.DifferentPlayers");
                     if *repeat {

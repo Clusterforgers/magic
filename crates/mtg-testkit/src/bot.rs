@@ -1431,7 +1431,10 @@ impl RandomBot {
     fn modes(&mut self, options: &mtg_engine::choose::ModeOptions) -> Answer {
         let offered: Vec<usize> = options.modes.iter().map(|mode| mode.index).collect();
         let spread = usize::try_from(options.max.saturating_sub(options.min)).unwrap_or(0) + 1;
-        let wanted = options.min as usize + self.rng.index(spread);
+        let mut wanted = options.min as usize + self.rng.index(spread);
+        if options.none_or_most && wanted > 0 {
+            wanted = options.max as usize;
+        }
         let chosen = if offered.is_empty() {
             Vec::new()
         } else if !options.cheapest.is_empty() {

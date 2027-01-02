@@ -244,6 +244,8 @@ State is the fold of events; the engine is a pure function from state to `Progre
 | Who puts counters | `PutCounters.by` names the player whose effect puts them when that is not who resolves the ability ("each player puts a counter on ..."), which decides what doubles or halves them (CR 122.6). |
 | Differing qualities | `Search.differ` takes cards of different values of a stat, beside `distinct` for names; `AllOrNone` finds exactly the number asked for or none ("exactly two cards"). `Choose.differ` with `CardTypesAtLeast` or `TotalPowerAtLeast` takes a set that reaches it or none; when no set does, nothing is asked. `Choose` with `OneOfEachType` names one permanent for each of several card types ("an artifact, a creature and a land"), each standing for one type; how many are taken follows from the types. `PutCountersOf` with `PerKind::Cle2OnOneOfThem` puts each kind on one of the named objects, chosen for each kind. |
 | Choice on resolution | "Your choice of A or B" and "A or B" are `OneOf`, chosen as the ability resolves; `Modal` is for texts that say "Choose one" with bullets, and the checker holds each to its own words (`cls3_choice_or_mode.rs`). |
+| None or all modes | "Choose two. Each mode must target a different player" that may be left out whole is a `Modal` with `min` 0 and `none_or_most`: none or as many as `max`, never one. |
+| Phases later in the turn | `AddPhase` with `after_second_main` puts the phases behind the second main phase as it resolves; what is done in them waits for `R110ThatCombatBegins`. |
 | Artifact types | `Cle2SetArtifactTypes` replaces the artifact types of an object and no other subtype (CR 205.1a). |
 
 ### Decisions the effects need

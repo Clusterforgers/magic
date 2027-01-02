@@ -188,6 +188,7 @@ mod tests {
             min,
             max,
             repeat,
+            none_or_most: false,
             can_cancel,
             cheapest: Vec::new(),
             barred: Vec::new(),

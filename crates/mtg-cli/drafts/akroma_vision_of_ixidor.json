@@ -92,7 +92,7 @@
                       { "Type": "Creature" },
                       "Other",
                       { "ControlledBy": "You" },
-                      { "HasKeyword": "Hexproof" }
+                      { "HasKeywordNamed": "Hexproof" }
                     ]
                   },
                   "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }],
@@ -204,7 +204,7 @@
                       { "Type": "Creature" },
                       "Other",
                       { "ControlledBy": "You" },
-                      { "HasKeyword": "Partner" }
+                      { "HasKeywordNamed": "Partner" }
                     ]
                   },
                   "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }],

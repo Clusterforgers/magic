@@ -118,6 +118,7 @@ pub fn charm(name: &str, min: u32, max: u32, repeat: bool) -> Arc<CardDefinition
             repeat,
             at_random: false,
             different_players: false,
+            none_or_most: false,
             once_each_turn: false,
             once_ever: false,
             all_if: None,

@@ -1,0 +1,202 @@
+# Goal: what the blind readings of this pack found wrong plays by the rulings for every card that shares the cause, each with a near miss.
+
+
+=== Ride Down: a Saproling put onto the battlefield blocking never blocked, so nothing gains trample
+players 2
+bf 0 Hill Giant; Mountain; Plains
+bf 1 Forest*3
+hand 0 Ride Down
+hand 1 Flash Foliage
+lib 1 Island*3
+do
+until Att
+attack Hill Giant>1
+until Blk
+pass
+cast Flash Foliage > Hill Giant
+settle
+count 1 Saproling 1
+cast Ride Down > Saproling
+settle
+count 1 Saproling 0
+event Destroyed
+until Main2
+life 1 20
+
+=== Ride Down near miss: beside a declared blocker the attacker tramples past nothing, the other attacker not
+players 2
+bf 0 Hill Giant; Gray Ogre; Mountain; Plains
+bf 1 Grizzly Bears; Forest*3
+hand 0 Ride Down
+lib 1 Island*3
+do
+until Att
+attack Hill Giant>1; Gray Ogre>1
+until Blk
+block Grizzly Bears>Hill Giant
+cast Ride Down > Grizzly Bears
+settle
+is Hill Giant Trample
+isnt Gray Ogre Trample
+until Main2
+life 1 15
+
+=== Sacred Boon: the trigger comes at the first end step, and damage prevented in it still counts
+players 2
+bf 0 Grizzly Bears; Plains*2
+bf 1 Mountain*2
+hand 0 Sacred Boon
+hand 1 Lightning Bolt
+lib 0 Island*4
+lib 1 Island*4
+do
+cast Sacred Boon > Grizzly Bears
+settle
+until End
+stack 1
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+on Grizzly Bears +0/+1 3
+pt Grizzly Bears 2/5
+
+=== Sacred Boon: damage prevented after the trigger is gone gives no counter, now or later
+players 2
+bf 0 Grizzly Bears; Plains*2
+bf 1 Mountain*2
+hand 0 Sacred Boon
+hand 1 Lightning Bolt
+lib 0 Island*4
+lib 1 Island*4
+do
+cast Sacred Boon > Grizzly Bears
+settle
+until End
+settle
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+on Grizzly Bears +0/+1 0
+count 0 Grizzly Bears 1
+until Upkeep
+until End
+settle
+on Grizzly Bears +0/+1 0
+
+=== Sacred Boon: what two sources lost is added up, and two spells count each their own
+players 2
+bf 0 Grizzly Bears; Plains*4
+bf 1 Mountain*4
+hand 0 Sacred Boon*2
+hand 1 Shock*2
+lib 0 Island*4
+lib 1 Island*4
+do
+cast Sacred Boon > Grizzly Bears
+settle
+pass
+cast Shock > Grizzly Bears
+settle
+cast Sacred Boon > Grizzly Bears
+settle
+until End
+order
+stack 2
+settle
+on Grizzly Bears +0/+1 2
+
+=== Djinn of Wishes: the side of a card with two lands is asked, and the one chosen is the land of the turn
+players 2
+bf 0 Djinn of Wishes !kwish=3; Island*8
+hand 0 Forest
+lib 0 Hengegate Pathway // Mistgate Pathway; Island*3
+do
+act Djinn of Wishes
+settle
+y
+opt Mistgate
+settle
+count 0 Mistgate Pathway 1
+cannot hand:Forest
+
+=== Djinn of Wishes: a card with a spell in front and a land behind is played as either, in the own main phase
+players 2
+bf 0 Djinn of Wishes !kwish=3; Island*8
+lib 0 Turntimber Symbiosis // Turntimber, Serpentine Wood; Island*3
+do
+act Djinn of Wishes
+settle
+y
+opt Serpentine
+y
+settle
+life 0 17
+count 0 Turntimber, Serpentine Wood 1
+
+=== Djinn of Wishes near miss: once the land of the turn is played only the spell is left, and no side is asked
+players 2
+bf 0 Djinn of Wishes !kwish=3; Island*8
+hand 0 Forest
+lib 0 Turntimber Symbiosis // Turntimber, Serpentine Wood; Island*9
+do
+land hand:Forest
+act Djinn of Wishes
+settle
+ask yes-no 0
+y
+stack 1
+settle
+
+=== Djinn of Wishes near miss: in another's turn a card with two lands is exiled unplayed
+players 2
+at 2 1 Main1
+bf 0 Djinn of Wishes !kwish=3; Island*8
+lib 0 Hengegate Pathway // Mistgate Pathway; Island*3
+do
+pass
+act Djinn of Wishes
+settle
+count 0 Hengegate Pathway 0
+size exile 1
+
+=== Mage Slayer: the damage goes to the planeswalker attacked, not to its controller
+players 2
+bf 0 Hill Giant; Mage Slayer !a0.0
+bf 1 Garruk, Cursed Huntsman !l5
+do
+until Att
+attack Hill Giant>Garruk, Cursed Huntsman
+settle
+life 1 20
+on Garruk, Cursed Huntsman loyalty 2
+
+=== Mage Slayer: of two players attacked only the one the equipped creature attacks is dealt damage
+players 3
+bf 0 Hill Giant; Gray Ogre; Mage Slayer !a0.0
+do
+until Att
+attack Hill Giant>1; Gray Ogre>2
+settle
+life 1 17
+life 2 20
+
+=== Hellrider: each attacking creature deals its own damage to the player it attacks
+players 2
+bf 0 Hellrider; Grizzly Bears
+do
+until Att
+attack Hellrider>1; Grizzly Bears>1
+settle
+life 1 18
+
+=== Unexpected Fangs: both counters are one event, so one trigger sees the two
+players 2
+bf 0 Grizzly Bears; Swamp*2; All Will Be One
+hand 0 Unexpected Fangs
+do
+cast Unexpected Fangs > Grizzly Bears
+resolve
+target p1
+stack 1
+settle
+life 1 18

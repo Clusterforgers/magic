@@ -230,7 +230,12 @@ lone?: boolean,
  * The phases come after the first combat phase of the turn, which is still to begin or under way, instead of
  * after the current phase ("After the first combat phase this turn, there's an additional combat phase").
  */
-r110_after_first_combat?: boolean, } } | { "StepAdded": { 
+r110_after_first_combat?: boolean, 
+/**
+ * The phases come after the second main phase of the turn, which is still to begin or under way, instead of after
+ * the current phase.
+ */
+after_second_main?: boolean, } } | { "StepAdded": { 
 /**
  * The step added.
  */

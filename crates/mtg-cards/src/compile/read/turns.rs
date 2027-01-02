@@ -117,6 +117,7 @@ pub fn added_phases(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
     Some(vec![Effect::AddPhase {
         phases: list,
         ce7_after_main,
+        after_second_main: false,
     }])
 }
 
@@ -187,6 +188,7 @@ pub fn effect_text(effect: &Effect, subject: Option<&str>) -> Option<String> {
         Effect::AddPhase {
             phases,
             ce7_after_main,
+            after_second_main: false,
         } => phases_text(phases, *ce7_after_main),
         _ => None,
     }

@@ -536,8 +536,13 @@ impl Scope<'_> {
     }
 }
 
-/// Whether the keyword goes by the name: Scryfall's spelling, or a macro keyword's own name (`Modular`).
+/// Whether the keyword goes by the name: Scryfall's spelling, or a macro keyword's own name (`Modular`). A variant counts
+/// as its keyword: hexproof from a quality is hexproof (CR 702.11), and "partner with" is partner (CR 702.124).
 fn named_keyword(keyword: &Keyword, name: &str) -> bool {
     keyword.name() == name
+        || matches!(
+            (keyword, name),
+            (Keyword::HexproofFrom(_), "Hexproof") | (Keyword::PartnerWith(_), "Partner")
+        )
         || matches!(keyword, Keyword::Macro { .. }) && keyword.shown_name() == name
 }

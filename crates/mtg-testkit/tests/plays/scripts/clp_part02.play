@@ -638,7 +638,7 @@ bf 1 Serra Angel
 lib 1 Forest*3
 do
 until Begin
-mode 2
+mode 1,2
 target p1
 target p0
 settle
@@ -655,7 +655,7 @@ lib 1 Forest*4
 lib 2 Forest*4
 do
 until Begin
-mode 1
+mode 0,2
 target p2
 target p1
 settle
@@ -673,7 +673,7 @@ bf 1 Plains
 hand 1 Blossoming Calm
 do
 until Begin
-mode 0
+mode 0,1
 target p0
 target p1
 pass

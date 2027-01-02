@@ -452,7 +452,8 @@
          },
          {
           "ControlledBy": "Chooser"
-         }
+         },
+         "CanBeSacrificed"
         ]
        },
        "count": {

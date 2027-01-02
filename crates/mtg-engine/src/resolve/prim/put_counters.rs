@@ -16,7 +16,30 @@ use crate::zones::Zone;
 /// another zone, a player who has left and a name that repeats are passed over; a count of nothing is no event. A
 /// divided count gives each holder its own share or an even part of the whole (`Scope::amounts_for`); a target that is
 /// not legal at resolution has none.
+///
+/// Steps that stand side by side and put counters of two kinds on the same holder are one instruction of the card ("put a
+/// +1/+1 counter and a lifelink counter on it") and one event: the first puts them all.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
+    let Some(joined) = crate::resolve::ce8_joined(cx.state(), cx.resolving, effect, joins) else {
+        return Ok(Run::events(Vec::new()));
+    };
+    let mut events = put(cx, effect)?;
+    for next in &joined {
+        events.extend(put(cx, next)?);
+    }
+    Ok(Run::events(events))
+}
+
+/// Whether the two steps put counters of different kinds on the same holder at the same time.
+fn joins(one: &Effect, other: &Effect) -> bool {
+    matches!((one, other), (
+        Effect::PutCounters { on: a, counter: first, by: whose, .. },
+        Effect::PutCounters { on: b, counter: second, by: theirs, .. },
+    ) if a == b && whose == theirs && first != second)
+}
+
+/// The counters one step puts.
+fn put(cx: &Cx<'_>, effect: &Effect) -> Result<Vec<Event>, ResolveError> {
     let Effect::PutCounters {
         on,
         counter,
@@ -45,7 +68,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         }
     }
     put_by(cx, by.as_ref(), &mut events)?;
-    Ok(Run::events(events))
+    Ok(events)
 }
 
 /// Names the player who puts the counters of `events`, when that is another than the controller of the effect ("they

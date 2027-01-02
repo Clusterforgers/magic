@@ -1237,9 +1237,7 @@ settle
 cast Winds of Abandon
 opt Overload
 settle
-cards Island
-settle
-cards Island
+cards Island; Island
 settle
 count 1 Soldier 0
 count 1 Island 2
