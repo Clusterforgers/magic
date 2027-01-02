@@ -519,7 +519,10 @@ impl Search {
         depth: u8,
     ) -> Option<(Outcome, Box<Engine>)> {
         let mut offers = Offers::default();
-        for step in 0..SIM_STEPS {
+        // Seats with plays of their own may make them whenever they are asked.
+        let all_pass = !self.settings.lookahead && !self.settings.fair;
+        let mut step = 0;
+        while step < SIM_STEPS {
             let Some(decision) = engine.decision().cloned() else {
                 break;
             };
@@ -530,6 +533,14 @@ impl Search {
             if step > 0 && self.late() {
                 break;
             }
+            if all_pass && matches!(decision.kind, DecisionKind::Priority(_)) {
+                let passed = engine.pass_round().ok()?;
+                if passed > 0 {
+                    step += passed;
+                    continue;
+                }
+            }
+            step += 1;
             if self.branches(&engine, &decision, depth) {
                 return self.branch(&engine, &decision, start, horizon, depth);
             }

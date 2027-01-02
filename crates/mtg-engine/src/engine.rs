@@ -6,6 +6,7 @@ mod give_up;
 mod log;
 mod loop_run;
 mod maze_run;
+mod pass_round;
 mod preview_targets;
 pub(crate) mod reading;
 mod resting;

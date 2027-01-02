@@ -270,6 +270,8 @@ pub struct Threats {
     pub against: f64,
     /// Whether that attack is lethal.
     pub against_lethal: bool,
+    /// Its damage beside the life of the seat's team, 1 and more where it is lethal.
+    pub against_share: f64,
     /// What the life the opposing team stands to lose is worth, unless lethal.
     pub ours: f64,
     /// Whether that attack is lethal.
@@ -335,9 +337,13 @@ impl Terms {
                 scores.iter().sum::<f64>() + w.strongest * strongest
             }
         };
-        let mut balance = 0.0;
+        let own = self.own.score(w);
+        let fallen = self.fallen(own, w);
+        let mut balance = -fallen.unwrap_or(0.0);
         for (nth, threat) in self.threats.iter().enumerate() {
-            balance -= if threat.against_lethal {
+            balance -= if fallen.is_some() && (threat.against_lethal || follows(Rule::Looming)) {
+                0.0
+            } else if threat.against_lethal {
                 w.lethal_against
             } else {
                 w.defend * threat.against
@@ -350,8 +356,58 @@ impl Terms {
                     w.press * threat.ours
                 };
         }
-        self.own.score(w) + w.held * self.held - others + balance
+        own + w.held * self.held - others + balance
     }
+
+    /// What the attacks to come cost together where the seat stands to lose all its team has, worth `own`: a share of it
+    /// for each, and of what the others leave. By [`Rule::Deadly`] only lethal ones count, for the share
+    /// [`Weights::defend`]; by [`Rule::Looming`] each for how often a seat falls to its like ([`falls`]), or for the life
+    /// it takes. None where each counts for itself.
+    fn fallen(&self, own: f64, w: &Weights) -> Option<f64> {
+        let looming = follows(Rule::Looming);
+        if self.faced < 2 || !(looming || follows(Rule::Deadly)) {
+            return None;
+        }
+        let own = own.max(w.lethal_against / w.defend);
+        let share = |threat: &Threats| match (looming, threat.against_lethal) {
+            (true, true) => falls(threat.against_share),
+            (true, false) => falls(threat.against_share).max(w.defend * threat.against / own),
+            (false, true) => w.defend,
+            (false, false) => 0.0,
+        };
+        let kept: f64 = self
+            .threats
+            .iter()
+            .map(|threat| 1.0 - share(threat))
+            .product();
+        Some(own * (1.0 - kept))
+    }
+}
+
+/// How many of a hundred seats fell before their next turn whose hardest attack to come stood so beside their life: those
+/// of 300 pods of Normal (`docs/bots.md`, Judgement of a table).
+const FALLS: [(f64, f64); 7] = [
+    (0.0, 0.0),
+    (0.375, 6.0),
+    (0.625, 15.0),
+    (0.875, 28.0),
+    (1.0, 50.0),
+    (1.125, 62.0),
+    (2.0, 84.0),
+];
+
+/// The share of seats that fall to an attack whose damage is `share` of their life, a line between the bands of [`FALLS`].
+fn falls(share: f64) -> f64 {
+    let after = FALLS.iter().position(|(at, _)| *at >= share);
+    let hundred = match after {
+        Some(0) => 0.0,
+        Some(nth) => {
+            let ((from, low), (to, high)) = (FALLS[nth - 1], FALLS[nth]);
+            low + (high - low) * (share - from) / (to - from)
+        }
+        None => FALLS[FALLS.len() - 1].1,
+    };
+    hundred / 100.0
 }
 
 /// The position as `seen`'s seat reads it, from its team's side: its team's standing (engines and combo pieces counted
@@ -656,12 +712,11 @@ impl<'b> Field<'b> {
     /// or reach, a menace attacker only by two. A team whose turn it is now blocks with its untapped creatures only (its
     /// attackers stay tapped through the other team's turn); otherwise its creatures untap first.
     pub fn pressure(&self, attackers: u32, defender: u32) -> i32 {
-        self.strike(attackers, defender).0
+        self.strike(attackers, defender).through
     }
 
-    /// [`Field::pressure`], and whether a commander among the attackers gets through for the rest of the damage that
-    /// wins the game.
-    fn strike(&self, attackers: u32, defender: u32) -> (i32, bool) {
+    /// [`Field::pressure`], with what the blockers stop and whether a commander gets through to win.
+    fn strike(&self, attackers: u32, defender: u32) -> Strike {
         // A creature goaded by the defender attacks another player if there is one.
         let mut others = self.alive.iter();
         let elsewhere = others.any(|team| ![attackers, defender].contains(team));
@@ -669,7 +724,7 @@ impl<'b> Field<'b> {
             attacker.team == attackers && !(elsewhere && attacker.goaded_by.contains(&defender))
         });
         let Some(first) = attacking.next() else {
-            return (0, false);
+            return Strike::default();
         };
         let now = self.teams.iter().find(|(team, _)| *team == defender);
         let now = now.is_some_and(|(_, active)| *active);
@@ -681,7 +736,7 @@ impl<'b> Field<'b> {
             .filter(|(team, body)| *team == defender && !(now && body.tapped))
             .map(|(_, body)| *body)
             .collect();
-        let (mut through, mut beheaded) = (0, false);
+        let mut strike = Strike::default();
         for attacker in std::iter::once(first).chain(attacking) {
             let body = attacker.body;
             let needs = if self.evasion {
@@ -717,11 +772,38 @@ impl<'b> Field<'b> {
                     0
                 }
             };
-            through += hit;
+            strike.through += hit;
+            strike.stopped += (body.strength() * strikes - hit).max(0);
             let left = attacker.finishes.iter().find(|(team, _)| *team == defender);
-            beheaded |= left.is_some_and(|(_, left)| hit >= *left);
+            strike.beheads |= left.is_some_and(|(_, left)| hit >= *left);
         }
-        (through, beheaded)
+        strike
+    }
+}
+
+/// The next attack of one team at another.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct Strike {
+    /// The damage that gets through.
+    through: i32,
+    /// The damage blockers stop.
+    stopped: i32,
+    /// Whether a commander gets through for the rest of the damage that wins the game.
+    beheads: bool,
+}
+
+/// How many points of power stopped by blockers count as one that gets through ([`Rule::Breach`]): blockers fall or
+/// turn to attack and attackers grow before the attack comes, which a third tells best over the turns of whole games.
+const STOPPED: i32 = 3;
+
+impl Strike {
+    /// The damage a seat reckons with from this attack at it.
+    fn feared(self) -> i32 {
+        if among_several() && follows(Rule::Breach) {
+            self.through + self.stopped / STOPPED
+        } else {
+            self.through
+        }
     }
 }
 
@@ -751,11 +833,20 @@ fn threats(seen: &Seen<'_>, bodies: &[Body]) -> Vec<Threats> {
         .iter()
         .filter(|(team, _)| *team != own_team)
         .map(|(team, life)| {
-            let (against_us, beheaded) = field.strike(*team, own_team);
-            let (ours, beheads) = field.strike(own_team, *team);
+            let theirs = field.strike(*team, own_team);
+            let against_us = theirs.feared();
+            let Strike {
+                through: ours,
+                beheads,
+                ..
+            } = field.strike(own_team, *team);
             Threats {
                 against: own_loss(own, against_us),
-                against_lethal: beheaded || against_us >= own,
+                against_lethal: theirs.beheads || against_us >= own,
+                against_share: {
+                    let share = f64::from(against_us) / f64::from(own.max(1));
+                    share.max(if theirs.beheads { 1.0 } else { 0.0 })
+                },
                 ours: if flat {
                     flat_life_value(*life) - flat_life_value(*life - ours)
                 } else {

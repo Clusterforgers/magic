@@ -14,7 +14,7 @@ use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::format::Commander;
 use mtg_engine::turn::Step;
 use mtg_testkit::bot::apply_answer;
-use mtg_testkit::brain::eval::{among_several, facing, pressure};
+use mtg_testkit::brain::eval::{self, Weights, among_several, facing, pressure};
 use mtg_testkit::brain::knobs::{Knobs, Rule, on_trial, with_knobs};
 use mtg_testkit::brain::sim::Search;
 use mtg_testkit::brain::suite::{cases, run};
@@ -523,4 +523,76 @@ fn fights_are_compared_where_more_than_two_seats_fight(
         let hard = Search::new(pid(seat), Settings::HARD, 7);
         assert!(facing(&seen, true, || hard.compares_fights()));
     }
+}
+
+/// What the attacks to come cost seat 0 at `life`, one of `seats`, in its evaluation with `rule`: each of the other seats
+/// in `raiders` has a creature of `power`, and seat 0 a wall for the first of them or none.
+fn costs(seats: usize, life: i32, raiders: usize, power: i32, wall: bool, rule: u32) -> f64 {
+    let mut table = Scenario::new(seats).at(5, 0, Step::Main1).life(0, life);
+    if wall {
+        table = table.battlefield(0, vec![ready(free_creature("Wall", 0, 50))]);
+    }
+    for seat in 1..=raiders {
+        table = table.battlefield(seat, vec![ready(free_creature("Raider", power, 5))]);
+    }
+    let engine = table.build().unwrap();
+    let seen = Seen::new(engine.state(), pid(0));
+    trying(rule, || {
+        facing(&seen, false, || {
+            let mut terms = eval::terms(&seen);
+            let threatened = terms.score(&Weights::NORMAL);
+            terms.threats.clear();
+            terms.score(&Weights::NORMAL) - threatened
+        })
+    })
+}
+
+/// By rule 157 no attack a seat lives through costs as much as one that kills it, at any life; without it the attack that
+/// leaves one life costs more at a high one. A duel is read as before.
+#[rstest]
+fn death_costs_more_than_a_single_life_left(#[values(2, 5, 12, 20, 30, 37, 40)] life: i32) {
+    let killed_by = |seats, rule| costs(seats, life, 1, life, false, rule);
+    let left_one = |seats, rule| costs(seats, life, 1, life - 1, false, rule);
+    for seats in [3, 4] {
+        assert!(killed_by(seats, 157) > left_one(seats, 157), "{seats}");
+        assert_eq!(killed_by(seats, 0) < left_one(seats, 0), life >= 30);
+    }
+    assert!((killed_by(2, 157) - killed_by(2, 0)).abs() < 1e-9);
+}
+
+/// By rule 157 each further deadly attack costs less than the one before, and all of them less than the seat has.
+#[test]
+fn a_seat_dies_once() {
+    let [one, two, three] = [1, 2, 3].map(|raiders| costs(4, 20, raiders, 30, false, 157));
+    assert!(one > two - one && two - one > three - two && three > two);
+    assert!((three - one * 1.75).abs() < 1e-9, "{one} {three}");
+}
+
+/// By rule 158 a third of the power a wall stops counts among several opponents, and nothing of it in a duel.
+#[rstest]
+fn a_wall_is_not_trusted_whole(
+    #[values(2, 3, 4)] seats: usize,
+    #[values(1, 2, 3, 7, 12, 30)] power: i32,
+) {
+    let (plain, feared) = (
+        costs(seats, 20, 1, power, true, 0),
+        costs(seats, 20, 1, power, true, 158),
+    );
+    assert!(plain.abs() < 1e-9, "{plain}");
+    let open = costs(seats, 20, 1, power / 3, false, 0);
+    let counted = if seats > 2 { open } else { 0.0 };
+    assert!((feared - counted).abs() < 1e-9, "{feared} {counted}");
+}
+
+/// By rule 159 a harder attack never costs less, a faint one no more than the life it takes, and one a seat just lives
+/// through at least four fifths of what one that just kills it does.
+#[rstest]
+fn danger_grows_with_the_attack(#[values(3, 4)] seats: usize, #[values(20, 30, 40)] life: i32) {
+    let cost = |power| costs(seats, life, 1, power, false, 159);
+    let all: Vec<f64> = (0..=3 * life).map(cost).collect();
+    assert!(all.is_sorted_by(|a, b| *a <= b + 1e-9), "{all:?}");
+    let at = |power: i32| all[usize::try_from(power).unwrap()];
+    assert!(at(life) - at(life - 1) < 0.2 * at(life), "{all:?}");
+    assert!((at(1) - costs(seats, life, 1, 1, false, 0)).abs() < 0.5);
+    assert!(at(2 * life) > 1.5 * at(life) && at(3 * life) - at(2 * life) < 1e-9);
 }
