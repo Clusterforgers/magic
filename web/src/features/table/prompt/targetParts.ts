@@ -39,6 +39,13 @@ export function targetParts(options: TargetOptions, asking: AskingView | undefin
   ]
 }
 
+/** Where `text` says `words`; undefined where it does not, or more than once. */
+function wordsIn(text: string | undefined, words: string | undefined): [number, number] | undefined {
+  if (text === undefined || words === undefined || words === '') return undefined
+  const at = text.indexOf(words)
+  return at === -1 || text.includes(words, at + 1) ? undefined : [at, at + words.length]
+}
+
 /**
  * The card a cost takes and the target that follows it as one question ("Sacrifice an artifact: it deals 2 damage to
  * target player"), or null where the server asks for them apart. A card that can be both pays first.
@@ -57,9 +64,10 @@ export function costParts(options: CardsOptions, asking: AskingView | undefined)
       options: { source, spec: 0, legal, min, max, can_cancel: can_cancel ?? false },
       apart: [],
       question: text,
+      clause: asking?.clause,
       pays: true,
     },
-    { options: then.Target, apart: [] },
+    { options: then.Target, apart: [], clause: wordsIn(asking?.text, then.Target.wording) },
   ]
 }
 
@@ -113,6 +121,12 @@ export const partsReady = (parts: readonly TargetPart[], chosen: Chosen): boolea
 /** The clause of the first part that has room: what a quote of the card marks; null where the card has none for it. */
 export const partsClause = (parts: readonly TargetPart[], chosen: Chosen): TargetPart['clause'] | null =>
   parts.find((part, at) => isOpen(part, chosen[at] ?? []))?.clause ?? null
+
+/** The clauses of every part that has room: what the card's words mark. */
+export const openClauses = (parts: readonly TargetPart[], chosen: Chosen): (readonly [number, number])[] =>
+  parts.flatMap((part, at) =>
+    isOpen(part, chosen[at] ?? []) && part.clause !== undefined ? [part.clause] : [],
+  )
 
 /** Whether the last press leaves nothing to choose, so that it answers as it does for one target. */
 export const partsFull = (parts: readonly TargetPart[], chosen: Chosen): boolean =>

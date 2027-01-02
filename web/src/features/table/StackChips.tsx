@@ -157,7 +157,7 @@ const Chip = memo(function Chip({
             data-slot="chip-says"
             aria-hidden="true"
             title={says}
-            className="min-w-0 shrink-[3] truncate font-normal"
+            className="min-w-0 shrink-[400] truncate font-normal"
           >
             <SymbolText text={says} />
           </span>
@@ -187,13 +187,13 @@ const Chip = memo(function Chip({
           <span
             data-slot="chip-targets"
             aria-hidden="true"
-            // What it targets, which its arrow shows too, gives way twice as fast as its name. Where a readable start
+            // What it targets, which its arrow shows too, gives way before its name does. Where a readable start
             // does not fit, its words fall to a second line, which is not seen; a short name stays whole.
             className={cn(
               'flex h-4 min-w-0 flex-wrap overflow-hidden text-xs font-normal',
-              aims.length > SHORT_AIM ? 'shrink-[2]' : 'shrink-0',
+              aims.length > SHORT_AIM ? 'shrink-[400]' : 'shrink-0',
               // Beside the words of an ability, which are cut anyway, a long target keeps its start in view.
-              aims.length > SHORT_AIM && says !== '' && 'min-w-20',
+              aims.length > SHORT_AIM && says !== '' && 'min-w-16',
             )}
           >
             <span className="h-4 w-0" />

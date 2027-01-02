@@ -13,6 +13,7 @@ import { ArtDisc, ASK_CARD } from './AskerChip'
 import { shownWords, askKicker, kindKey, markedPieces, runRowWords } from './asking'
 import type { Asker } from './asking'
 import { lightHandlers } from './boardBadges'
+import { useMarkedClauses } from './openClauses'
 import { outcomeOf } from './runMemory'
 import { HomeSlotsContext } from '../useDecisionHome'
 import { useAsker } from './useAsker'
@@ -28,17 +29,17 @@ export function Kicker({ lead, rest }: { lead: string; rest?: string }) {
   )
 }
 
-/** Rules text with the asked clause marked, and those asked with it in one question (`also`). */
+/** Rules text with the asked clause marked, and those asked with it in one question (`also`) as long as they are open. */
 export function MarkedRules({
   text,
   clause,
-  also = [],
+  also,
 }: {
   text: string
   clause: readonly [number, number] | undefined
   also?: Asker['also']
 }) {
-  const pieces = markedPieces(text, clause === undefined ? [] : [clause, ...also])
+  const pieces = markedPieces(text, useMarkedClauses(clause, also))
   return (
     <p
       data-slot="detail-rules"

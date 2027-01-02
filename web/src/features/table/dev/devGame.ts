@@ -451,6 +451,13 @@ export function withBareBoards(moment: Fixture): Fixture {
       ...moment.view,
       objects: moment.view.objects.filter((object) => !gone.has(object.id)),
       battlefield: { count: 0, cards: [] },
+      // Nothing is cast before the hands are kept.
+      ...(moment.view.stage === 'Mulligan'
+        ? {
+            stack: { ...moment.view.stack, count: 0, cards: [] },
+            turn: { ...moment.view.turn, step: 'Untap' as const },
+          }
+        : {}),
       combat: { attackers: [], attackers_declared: false, blockers_declared: [] },
     },
   }

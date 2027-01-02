@@ -6,7 +6,7 @@ import type { ObjectId, AnnouncedStep } from '@/protocol/generated'
 import { useSeatNamer } from '../names'
 import { SymbolText } from '../SymbolText'
 import { usePrompt } from './PromptContext'
-import { OTHER_MODE, saidAgain, stepWords } from './stepText'
+import { OTHER_MODE, payingWords, saidAgain, stepWords } from './stepText'
 import { isTyping } from './usePromptKeys'
 
 const NO_STEPS: readonly AnnouncedStep[] = []
@@ -28,7 +28,7 @@ function named({ chose }: AnnouncedStep): ObjectId[] {
  * alone, or not at all where there is none. `children` stand after the last chip.
  */
 export function StepChips({ asked = '', children }: { asked?: string; children?: ReactNode }) {
-  const { asking, answer } = usePrompt()
+  const { asking, answer, paying } = usePrompt()
   const steps = asking?.steps ?? NO_STEPS
   const seatName = useSeatNamer()
   const me = usePlay((state) => state.seat)
@@ -57,7 +57,8 @@ export function StepChips({ asked = '', children }: { asked?: string; children?:
   return (
     <ol ref={row} data-slot="prompt-steps" aria-label="Chosen so far" className="step-chips">
       {steps.map(({ back, chose }, index) => {
-        const words = stepWords(chose, me, { seat: seatName, object })
+        const said = stepWords(chose, me, { seat: seatName, object })
+        const words = back !== undefined && paying?.includes(back) === true ? payingWords(said) : said
         const again = 'Modes' in chose && saidAgain(words.full, asked)
         if (again && back === undefined) return null
         const pill = (

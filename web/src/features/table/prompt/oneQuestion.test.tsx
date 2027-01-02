@@ -1,6 +1,7 @@
 /** Goal: what belongs together is one question in the prompts: targets take their shares with the press, wear them on the table and are sent with them in one answer; several mana are answered with one press for one colour or as a mix; the same question about each of several cards is one prompt that sends an answer for each and never more yeses than can be paid for; a yes that leads to a number is asked with it, targets that X counts say the X, a search with two places says where each card goes, cards a yes leads to are chosen beside its No, targets of several kinds are chosen in any order and sent in the order they are announced, a card that two kinds may take is lit for both, the card that pays and the target after it too; and equal cards stand once with their count, are taken one by one and put back one by one. */
 import { renderHook, screen, within } from '@testing-library/react'
 import { useBoardBadges } from './detail/boardBadges'
+import { useMarkedClauses } from './detail/openClauses'
 import { describe, expect, it } from 'vitest'
 import type { LaterView, ObjectId, Target, TargetOptions, Then } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
@@ -203,6 +204,68 @@ describe('targets of several kinds', () => {
     await user.click(card(foeA))
     await user.click(button('Confirm targets'))
     expect(answer.mock.calls).toEqual([[{ AsOne: [targets(object(foeA)), targets()] }]])
+  })
+})
+
+/** What the card's words mark now, for a card that asks about `clause` and the `also` beside it. */
+const marked = (clause: [number, number], also: [number, number][] = []) =>
+  renderHook(() => useMarkedClauses(clause, also)).result.current
+
+describe('the marks in the words of the card that asks', () => {
+  const mine = creaturesOf(fixture, 0)
+  const own = must(mine[1])
+  const KILL: [number, number] = [0, 24]
+  const GROW: [number, number] = [25, 80]
+  const chips = (): string[] =>
+    [...document.querySelectorAll('[data-slot="prompt-step"]')].map((one) => one.textContent ?? '')
+
+  it.each([
+    ['the first kind', () => foeA, [GROW]],
+    ['the later kind', () => own, [KILL]],
+  ])('leave the clause of %s once it is chosen and come back with it', async (_kind, pressed, left) => {
+    const of = (id: ObjectId): TargetOptions =>
+      ({ source, spec: 0, min: 1, max: 1, can_cancel: true, legal: [object(id)] }) as TargetOptions
+    const { user, card, unmount } = renderDecision(
+      { ChooseTargets: of(foeA) },
+      { asking: { clause: KILL, later: [{ options: of(own), clause: GROW }] } },
+    )
+    expect(marked(KILL, [GROW])).toEqual([KILL, GROW])
+    await user.click(card(pressed()))
+    expect(marked(KILL, [GROW])).toEqual(left)
+    expect(chips()).toEqual([expect.stringMatching(/^→ /u)])
+    await user.click(must(document.querySelector('[data-slot="prompt-step"]')))
+    expect(marked(KILL, [GROW])).toEqual([KILL, GROW])
+    // The next question marks its own.
+    unmount()
+    expect(marked(GROW)).toEqual([GROW])
+  })
+
+  it.each([
+    ['pays', () => own, 'target creature', /^Pays: /u],
+    ['is aimed at', () => foeA, 'Sacrifice a creature', /^→ /u],
+  ])('name what is open beside a card that %s, and its chip says so', async (_what, pressed, open, chip) => {
+    const text = 'Sacrifice a creature: It deals 1 damage to target creature.'
+    const cost: [number, number] = [0, 'Sacrifice a creature'.length]
+    const then: Then = {
+      Target: {
+        source,
+        spec: 0,
+        min: 1,
+        max: 1,
+        can_cancel: true,
+        wording: 'target creature',
+        legal: [object(foeA)],
+      },
+    }
+    const { user, card } = renderDecision(
+      {
+        ChooseCards: { source, from: [own], min: 1, max: 1, text: 'Sacrifice a creature.', can_cancel: true },
+      },
+      { asking: { text, clause: cost, as_one: { times: 1, then } } },
+    )
+    await user.click(card(pressed()))
+    expect(marked(cost).map(([from, to]) => text.slice(from, to))).toEqual([open])
+    expect(chips()).toEqual([expect.stringMatching(chip)])
   })
 })
 

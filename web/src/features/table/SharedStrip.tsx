@@ -227,6 +227,8 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
                   // On a phone the dock says it beside the Stops button (`PassingNote`), so the strip keeps its room.
                   passing && 'max-sm:sr-only',
                   between && BETWEEN,
+                  // The line of the opening hands names who still decides.
+                  small && 'in-[[data-slot=strip-status]:has([data-slot=opening-status])]:sr-only',
                   // Over a stack a phone's line is that of the top item, whose and at whom; its dock says whom the game waits for.
                   'max-sm:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:sr-only',
                 )}

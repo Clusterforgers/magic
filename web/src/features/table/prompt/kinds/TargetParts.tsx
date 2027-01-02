@@ -18,6 +18,7 @@ import { CostTargetAnswers, CostTargetText } from '../CostTargetWarning'
 import { clashWarning, PAYS_COST_BADGE } from '../costTarget'
 import type { ClashWarning } from '../costTarget'
 import { publishBadges } from '../detail/boardBadges'
+import { useOpenClauses } from '../detail/openClauses'
 import { useDrawnCards, useAllInSight } from '../drawnCards'
 import { equalCards, equalNames } from '../equalCards'
 import { windowCards } from '../home'
@@ -29,6 +30,7 @@ import { PlayerFace } from '../PlayerFace'
 import { PromptContext, usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
 import {
+  openClauses,
   partFor,
   partsAnswer,
   partsClause,
@@ -168,6 +170,8 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     return () => publishBadges([])
   }, [badges, costIds])
 
+  useOpenClauses(useMemo(() => openClauses(parts, chosen), [parts, chosen]))
+
   const change = (next: Chosen): void => {
     setPending(null)
     setChosen(next)
@@ -286,6 +290,7 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     return {
       ...prompt,
       ...(here.length === 0 ? {} : { clause: partsClause(parts, chosen) }),
+      paying: parts.flatMap(({ pays }, at) => (pays === true ? [LOCAL_BACK + at] : [])),
       asking: { ...asking, steps: [...(asking?.steps ?? []), ...here] },
       answer: (given: Answer): boolean => {
         if (typeof given !== 'object' || !('Back' in given) || given.Back < LOCAL_BACK)

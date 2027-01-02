@@ -254,6 +254,23 @@ export function describeOpening(
 }
 
 /**
+ * What every seat does in the opening hands as one line: seats that do the same are named together ("Bo, Cy: deciding"),
+ * and those that are not `done` come first.
+ */
+export function openingLine(seats: readonly { name: string; says: string; kind: string }[]): string {
+  const groups = new Map<string, { names: string[]; done: boolean }>()
+  for (const { name, says, kind } of seats) {
+    const group = groups.get(says)
+    if (group === undefined) groups.set(says, { names: [name], done: kind === 'done' })
+    else group.names.push(name)
+  }
+  return [...groups]
+    .sort(([, a], [, b]) => Number(a.done) - Number(b.done))
+    .map(([says, { names }]) => `${names.join(', ')}: ${says}`)
+    .join('   ')
+}
+
+/**
  * What the game is waiting for: this seat's own decision, other seats (with what they decide when the server said
  * and it is the same for each), or nothing in particular.
  */

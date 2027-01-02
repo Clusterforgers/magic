@@ -180,14 +180,23 @@ describe('the opening hands list', () => {
     opening(4, (seat) => [seat === 2 ? 'Mulliganing' : seat === 3 ? 'Deciding' : 'Kept', 0])
     const line = must(list().querySelector<HTMLElement>('p[aria-hidden="true"]'))
     const seats = (line.textContent ?? '').split(/\s{2,}/)
-    expect(seats).toHaveLength(4)
+    // Two seats that do the same are named together.
+    expect(seats).toHaveLength(3)
     expect(seats.slice(0, 2).map((seat) => seat.replace(/^.*: /, ''))).toEqual([
       'taking a mulligan',
       'deciding',
     ])
-    expect(seats.slice(2).every((seat) => seat.endsWith(': kept'))).toBe(true)
+    expect(seats[2]).toBe('You, Bo: kept')
     expect(line).toHaveClass('truncate')
     expect(line).toHaveAttribute('title', line.textContent)
+  })
+
+  it('takes two lines of the strip of a phone on its side, without the mulligans each pod counts', () => {
+    const small = { options: { viewport: { width: 844, height: 390 } } }
+    opening(4, (seat) => (seat === 1 ? ['Kept', 1] : ['Deciding', seat]), small)
+    const line = must(document.querySelector<HTMLElement>('[data-slot="opening-line"]'))
+    expect(line.textContent).toBe('You, Cy, Dee: deciding   Bo: kept')
+    expect(line).toHaveClass('line-clamp-2')
   })
 
   it('prints a name as plain text, long or not', () => {
