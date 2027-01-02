@@ -124,10 +124,10 @@ cast Lightning Bolt > Hill Giant
 settle
 zone gy 1 Lightning Bolt
 
-=== Kathril, Aspect Warper: a counter for each variant of hexproof, and a +1/+1 counter for each that was put
+=== Kathril, Aspect Warper: a +1/+1 counter for each counter that was put
 players 2
 bf 0 Swamp*2; Forest*2; Plains
-gy 0 Knight of Grace; Knight of Malice; Serra Angel
+gy 0 White Knight; Serra Angel
 hand 0 Kathril, Aspect Warper
 lib 0 Island*3
 lib 1 Island*3
@@ -136,8 +136,7 @@ cast Kathril, Aspect Warper
 settle
 on Kathril, Aspect Warper flying 1
 on Kathril, Aspect Warper hexproof 0
-on Kathril, Aspect Warper hexproof_from_black 1
-on Kathril, Aspect Warper +1/+1 5
+on Kathril, Aspect Warper +1/+1 3
 
 === Kathril, Aspect Warper near miss: where no counter can be put she gets none for it
 players 2

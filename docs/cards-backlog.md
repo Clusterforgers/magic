@@ -16,6 +16,7 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 - [ ] (clshare) The question for new targets of a divided spell or ability says which target gets which share
 - [ ] (clredir) "Dealt damage this way" holds for whoever was dealt the damage, also when it was redirected away from the target (Harm's Way, Pariah), in the 9 proven cards that ask the target
 - [ ] (clpiles) The two piles of Hostile Negotiations are offered under two different labels
+- [ ] (clhexv2) Kathril, Aspect Warper puts a counter for "hexproof from [color]" found in the graveyard too (CR 702.11e); the checker reads those colors as words the text does not name
 - [ ] (r2da-c-e4) Mad Wizard's Lair: "draw three cards and reveal them. You may cast one of them without paying its mana cost" with the drawn cards bound, so Dungeon of the Mad Mage is offered
 - [ ] (clx9) Vengeance (the back of Hela, Mistress of Darkness, a card of April 2027) plays by its rules once they are published: now it is cast from the graveyard only and exiled, as its reminder text says
 - [ ] (fe1u) The manual panel (`manual.rs`) obeying `Cant` beyond drawing and life changes (the other manual actions bypass prohibitions); `prohibit.rs`, `manual.rs`
