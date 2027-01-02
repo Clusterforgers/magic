@@ -22,8 +22,9 @@ pub(super) fn note(scope: &Scope<'_>, noted: &RefCell<Vec<Counted>>, amount: &Am
     if !varies(amount) || reads_hidden(amount) {
         return;
     }
-    let Some(reason) =
-        mtg_cards::read::amount_words(amount).and_then(|words| table_words(scope, &words))
+    let Some(reason) = mtg_cards::read::amount_words(amount)
+        .filter(|words| !is_bare_name(amount, words))
+        .and_then(|words| table_words(scope, &words))
     else {
         return;
     };
@@ -110,6 +111,15 @@ fn varies(amount: &Amount) -> bool {
         amount,
         Amount::Fixed(_) | Amount::Divided | Amount::EvenShare(_) | Amount::Drafted(_)
     )
+}
+
+/// Whether `words` are only the name the card format gives the amount ("cascade lands"), which tells a player nothing.
+fn is_bare_name(amount: &Amount, words: &str) -> bool {
+    let Ok(serde_json::Value::String(name)) = serde_json::to_value(amount) else {
+        return false;
+    };
+    let said: String = words.split_whitespace().collect();
+    !matches!(amount, Amount::X) && name.to_lowercase().ends_with(&said.to_lowercase())
 }
 
 /// Whether the amount looks into a hand or a library, whose count of a kind of card is no one else's to read.

@@ -1,4 +1,4 @@
-//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, which cards a may takes, the targets X counts after the X of CR 601.2b, the cards that pay a cost any number of times, the places of the cards a search finds, the targets of several kinds of CR 601.2c); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
+//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, which cards a may takes, the targets X counts after the X of CR 601.2b, the cards that pay a cost any number of times, the places of the cards a search finds, the targets of several kinds of CR 601.2c, the target of a mode or a way to cast, the card a cost takes and a target no such card can be); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -10,8 +10,8 @@ use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::mana::ManaCost;
 use mtg_engine::choose::{
-    CardsChoice, CostsChoice, DivideChoice, NumberChoice, OptionChoice, Target, TargetChoice,
-    TargetOptions, YesNoChoice,
+    CardsChoice, CostsChoice, DivideChoice, ModeChoice, NumberChoice, OptionChoice, Target,
+    TargetChoice, TargetOptions, YesNoChoice,
 };
 use mtg_engine::decision::DecisionKind;
 use mtg_engine::error::IllegalAnswer;
@@ -45,6 +45,21 @@ fn for_each(name: &str, effects: &str) -> Arc<CardDefinition> {
         &format!(
             r#"[{{"RepeatEach":{{"over":{{"Each":[{{"Type":"Creature"}},{{"ControlledBy":"You"}}]}},"as":"each","effects":{effects}}}}}]"#
         ),
+    )
+}
+
+/// A free sorcery that destroys a target `what` for the additional cost `cost`.
+fn costing(name: &str, cost: &str, what: &str) -> Arc<CardDefinition> {
+    let extra = format!(r#"{{"AdditionalCost":{{"cost":{cost},"required":true}}}}"#);
+    let ability = format!(
+        r#"{{"Spell":{{"targets":[{{"what":{{"Object":{what}}},"bounds":{{"min":1,"max":1}}}}],"effects":[{{"Destroy":{{"what":{{"Target":0}}}}}}]}}}}"#
+    );
+    Arc::new(
+        CardDefinition::new(name)
+            .with_type(CardType::Sorcery)
+            .with_mana_cost(ManaCost::parse("{0}").unwrap())
+            .with_rules(serde_json::from_str(&extra).unwrap())
+            .with_rules(serde_json::from_str(&ability).unwrap()),
     )
 }
 
@@ -92,6 +107,21 @@ fn asking_card(name: &str) -> Arc<CardDefinition> {
             name,
             r#"[{"May":{"effects":[{"Tap":{"what":{"Bound":"each"}}}]}},{"LoseLife":{"amount":1}}]"#,
         ),
+        "Discard to Destroy" => costing(
+            name,
+            r#"[{"Discard":{"filter":[],"count":1}}]"#,
+            r#"[{"Type":"Creature"}]"#,
+        ),
+        "Sacrifice to Destroy" => costing(
+            name,
+            r#"[{"Sacrifice":{"filter":[{"Type":"Creature"}]}}]"#,
+            r#"[{"Type":"Creature"},{"ControlledBy":"Opponents"}]"#,
+        ),
+        "Sacrifice to Destroy Any" => costing(
+            name,
+            r#"[{"Sacrifice":{"filter":[{"Type":"Creature"}]}}]"#,
+            r#"[{"Type":"Creature"}]"#,
+        ),
         printed => card(printed).unwrap(),
     }
 }
@@ -132,6 +162,9 @@ fn table(name: &str, seed: u64) -> Engine {
             (0..3).map(|at| creature(&format!("Spare {at}"), 9, &[*color], 1, 1))
         }),
     );
+    if name == "Discard to Destroy" {
+        hand.extend((0..3).map(|at| free_creature(&format!("Spare {at}"), 1, 1)));
+    }
     Scenario::new(2)
         .seed(seed)
         .at(2, 0, if lies { Step::Upkeep } else { Step::Main1 })
@@ -256,6 +289,18 @@ fn leading_to(then: &Then, kind: &DecisionKind, picks: &mut Picks<'_>) -> Vec<An
                 .into_iter()
                 .map(|targets| Answer::ChooseTargets(TargetChoice::Targets(targets)))
                 .collect()
+        }
+        (Then::Target(target), DecisionKind::ChooseCards(options)) => vec![
+            Answer::ChooseCards(CardsChoice(some_of(&options.from, 1, picks))),
+            Answer::ChooseTargets(TargetChoice::Targets(some_of(&target.legal, 1, picks))),
+        ],
+        (Then::Choices(all), _) => {
+            let one = &all[picks.below(all.len())];
+            let target = one.options.legal[picks.below(one.options.legal.len())];
+            vec![
+                one.choice.clone(),
+                Answer::ChooseTargets(TargetChoice::Targets(vec![target])),
+            ]
         }
         (then, kind) => panic!("{} does not lead to {then:?}", kind.name()),
     }
@@ -430,6 +475,10 @@ fn play_both_ways(name: &str, seed: u64, bytes: &[u8]) -> usize {
 #[case::mine_and_theirs("Prey Upon")]
 #[case::a_may_with_its_card("May Sacrifice")]
 #[case::a_price_of_cards("Two or Life")]
+#[case::a_mode_with_its_target("Izzet Charm")]
+#[case::a_way_to_cast_with_its_target("Cyclonic Rift")]
+#[case::a_discarded_card_with_the_target("Discard to Destroy")]
+#[case::a_sacrifice_with_the_target("Sacrifice to Destroy")]
 fn one_answer_is_the_single_answers(#[case] name: &str) {
     let merged: usize = (0..12u64)
         .map(|seed| {
@@ -444,7 +493,7 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(24))]
     #[test]
     fn any_answer_at_once_reaches_the_states_of_the_single_ones(
-        which in 0usize..22,
+        which in 0usize..28,
         seed in 0u64..1_000,
         bytes in proptest::collection::vec(any::<u8>(), 1..24),
     ) {
@@ -454,6 +503,8 @@ proptest! {
             "Minds Aglow", "Curse of the Swine", "Cultivate", "Plumb the Forbidden",
             "Explosive Singularity", "March of Swirling Mist", "Decimate", "Consume Strength",
             "Seeds of Strength", "Prey Upon", "May Sacrifice", "Two or Life",
+            "Izzet Charm", "Burst Lightning", "Into the Roil", "Cyclonic Rift",
+            "Discard to Destroy", "Sacrifice to Destroy",
         ][which];
         play_both_ways(name, seed, &bytes);
     }
@@ -498,6 +549,34 @@ fn a_choice_with_something_in_between_stands_alone(#[case] name: &str) {
         "{refused:?}"
     );
     assert_eq!(engine.state_hash(), hash);
+}
+
+/// Where a card the cost takes could be the target too, a press could mean either, so the two are asked apart.
+#[test]
+fn a_cost_whose_cards_may_be_the_target_stands_alone() {
+    let pays = |engine: &Engine| {
+        matches!(
+            engine.decision().map(|asked| &asked.kind),
+            Some(DecisionKind::ChooseCards(_))
+        )
+    };
+    assert_eq!(at_question("Sacrifice to Destroy Any", pays).as_one(), None);
+    let together = at_question("Sacrifice to Destroy", pays).as_one().unwrap();
+    assert!(matches!(together.then.as_deref(), Some(Then::Target(_))));
+}
+
+/// With a kicker and without it the same targets are there, so a press on one would say nothing of the cost.
+#[rstest]
+#[case("Burst Lightning")]
+#[case("Into the Roil")]
+fn an_optional_cost_stands_alone(#[case] name: &str) {
+    let engine = at_question(name, |engine| {
+        matches!(
+            engine.decision().map(|asked| &asked.kind),
+            Some(DecisionKind::ChooseCosts(_))
+        )
+    });
+    assert_eq!(engine.as_one(), None);
 }
 
 #[test]
@@ -655,6 +734,44 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
                 vec![targets(&[own]), targets(&[other]), targets(&[other])],
             ]
         }
+        (Then::Choices(all), _) => {
+            let (choice, own) = (all[0].choice.clone(), all[0].options.legal[0]);
+            vec![
+                vec![choice.clone(), targets(&[])],
+                vec![choice.clone(), targets(&[own; 2])],
+                vec![
+                    choice.clone(),
+                    targets(&[Target::Object(mtg_engine::object::ObjectRef {
+                        id: mtg_core::ids::ObjectId(u64::MAX),
+                        counter: 0,
+                    })]),
+                ],
+                vec![choice.clone(), yes(true)],
+                // A choice that is not offered, and one of another question.
+                vec![
+                    Answer::ChooseMode(ModeChoice::Modes(vec![9])),
+                    targets(&[own]),
+                ],
+                vec![number(1), targets(&[own])],
+                vec![choice, targets(&[own]), targets(&[own])],
+            ]
+        }
+        (Then::Target(target), DecisionKind::ChooseCards(options)) => {
+            let (pays, aimed) = (options.from[0], target.legal[0]);
+            let Target::Object(at) = aimed else {
+                panic!("a creature");
+            };
+            vec![
+                // The target first, the target as the payment, nothing for one of the two, and one too many.
+                vec![targets(&[aimed]), cards(&[pays])],
+                vec![cards(&[at.id]), targets(&[aimed])],
+                vec![cards(&[pays]), targets(&[])],
+                vec![cards(&[]), targets(&[aimed])],
+                vec![cards(&options.from[..2]), targets(&[aimed])],
+                vec![cards(&[pays]), targets(&[aimed]), targets(&[aimed])],
+                vec![cards(&[pays]), yes(true)],
+            ]
+        }
         (then, _) => panic!("{name} leads to {then:?}"),
     }
 }
@@ -667,6 +784,10 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
 #[case("Consume Strength")]
 #[case("May Sacrifice")]
 #[case("Two or Life")]
+#[case("Izzet Charm")]
+#[case("Cyclonic Rift")]
+#[case("Discard to Destroy")]
+#[case("Sacrifice to Destroy")]
 fn a_second_answer_that_does_not_follow_from_the_first_changes_nothing(#[case] name: &str) {
     let mut engine = at_question(name, |engine| engine.as_one().is_some());
     let (hash, log) = (engine.state_hash(), engine.events().len());

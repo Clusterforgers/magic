@@ -454,6 +454,14 @@ impl Running {
         if let Some(answer) = self.auto_answer(decision, stops) {
             return (Verdict::Pass, Some(answer));
         }
+        if self.pays_settled(decision, stops) {
+            let verdict = if self.pace.dwell.is_off() {
+                Verdict::Pass
+            } else {
+                Verdict::Dwell
+            };
+            return (verdict, Some(proposed()));
+        }
         // A yield to the ability on top passes at once, whatever the seat holds: the pace shows the choice alone.
         if auto_yields::passes_for(decision, stops, self.engine.state())
             || stack_stops::passes_for(decision, stops, self.engine.state())
@@ -507,6 +515,19 @@ impl Running {
         }
         let best = self.engine.best_payment()?;
         Some(Answer::PayMana(PayChoice::Manual(best)))
+    }
+
+    /// Whether the seat lets the table make the payment asked, since no other leaves it more of what it holds
+    /// ([`AutoChoices::pay_settled`]). Unlike [`pays_without_loss`](Self::pays_without_loss) this reads the hand, so the
+    /// table waits a dwell first: a payment made at once would tell the others that the seat holds nothing for the mana.
+    fn pays_settled(&self, decision: &Decision, stops: &Stops) -> bool {
+        let seat = decision.player;
+        let choices = stops.auto_choices(seat);
+        choices.pay_settled
+            && !choices.show_payment
+            && stops.full_control(seat) == FullControlMode::Off
+            && matches!(decision.kind, mtg_engine::DecisionKind::PayMana(_))
+            && self.engine.payment_stakes().is_some_and(|at| at.settled)
     }
 
     /// The answer the table gives for `decision` when its seat is out of Full Control, which asks every question: the
@@ -621,7 +642,7 @@ impl Running {
             }
         }
         // Drawn for a seat that is asked too, so no draw tells what the seat could do.
-        let wait = if priority {
+        let wait = if priority || dwell {
             self.waits.wait(decision.player)
         } else {
             Duration::ZERO
@@ -943,7 +964,14 @@ impl Running {
     pub(crate) fn fall_back(&mut self) -> Result<Step, Rejection> {
         let pending = self.expiring();
         let Some((id, seat, answer)) = pending.and_then(|p| {
-            pace::fallback(&p.decision).map(|answer| (p.id, p.decision.player, answer))
+            // A payment is held back only where the table makes it: it goes on, where a clock that ran out takes it back.
+            let pays = p.hidden && matches!(p.decision.kind, mtg_engine::DecisionKind::PayMana(_));
+            let answer = if pays {
+                Some(proposed())
+            } else {
+                pace::fallback(&p.decision)
+            };
+            answer.map(|answer| (p.id, p.decision.player, answer))
         }) else {
             return Err(Rejection::new(
                 ErrorCode::StaleDecision,
@@ -1105,6 +1133,11 @@ impl Running {
             cut: cut.is_some(),
         })
     }
+}
+
+/// The payment the game proposes, as an answer.
+fn proposed() -> Answer {
+    Answer::PayMana(mtg_engine::decision::PayChoice::Auto)
 }
 
 #[cfg(test)]

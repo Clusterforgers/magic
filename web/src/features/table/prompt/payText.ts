@@ -204,9 +204,9 @@ export function proposalNote(
   return `Pays ${parts.length === 0 ? 'nothing' : andList(parts)}.${otherUses(whole, nameOf, isCreature)}`
 }
 
-/** What a proposed payment uses that has another use, said in words: a permanent given up, a creature or a land with an ability tapped. */
-function otherUses(
-  whole: Whole,
+/** What a payment uses that has another use, said in words after a space: a permanent given up, a creature or a land with an ability tapped; empty for none. */
+export function otherUses(
+  whole: Pick<Whole, 'spends'>,
   nameOf: (id: ObjectId) => string,
   isCreature: (id: ObjectId) => boolean,
 ): string {

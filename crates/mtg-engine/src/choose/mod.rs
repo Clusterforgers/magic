@@ -53,8 +53,8 @@ pub use replacement::{ReplacementCandidate, ReplacementChoice, ReplacementOption
 pub use scry::{ScryChoice, ScryOptions};
 pub use sole::sole_answer;
 pub use targets::{
-    BarredTarget, Ce7Fewer, Ce8Tax, LaterTargets, SharedAmount, TargetChoice, TargetOptions,
-    is_legal, legal_targets, spec_words,
+    BarredTarget, Ce7Fewer, Ce8Tax, ChoiceTargets, LaterTargets, SharedAmount, TargetChoice,
+    TargetOptions, is_legal, legal_targets, spec_words,
 };
 pub use triggers::{TriggerEntry, TriggersChoice, TriggersOptions};
 pub use yes_no::{YesNoChoice, YesNoOptions};

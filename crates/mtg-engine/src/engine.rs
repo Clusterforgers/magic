@@ -331,6 +331,21 @@ impl Engine {
         }
     }
 
+    /// What the payment of an announced spell or ability puts at stake for its payer (`mana_stakes.rs`), who alone may be
+    /// told; `None` where no payment is asked or its ways are too many to compare.
+    pub fn payment_stakes(&self) -> Option<crate::mana_stakes::Stakes> {
+        self.announcement()?;
+        let decision = self.decision.as_ref()?;
+        match &decision.kind {
+            crate::decision::DecisionKind::PayMana(options)
+                if !options.attack && !options.block =>
+            {
+                crate::mana_stakes::stakes(&self.state, decision.player, options)
+            }
+            _ => None,
+        }
+    }
+
     /// The pending decision; `None` once the game is over.
     pub fn decision(&self) -> Option<&Decision> {
         self.shown.as_ref()
@@ -365,6 +380,23 @@ impl Engine {
         match &decision.kind {
             crate::decision::DecisionKind::ChooseTargets(options) => {
                 Some(pending.targets_after(&self.state, options)).filter(|later| !later.is_empty())
+            }
+            _ => None,
+        }
+    }
+
+    /// The targets each choice the pending decision offers leads to at once (`Pending::targets_of_choices`).
+    pub(crate) fn targets_of_choices(&self) -> Option<Vec<crate::choose::ChoiceTargets>> {
+        let (pending, decision) = self.being_announced()?;
+        Some(pending.targets_of_choices(&self.state, &decision.kind)).filter(|all| !all.is_empty())
+    }
+
+    /// The target that follows the card the pending decision asks for to pay a cost (`Pending::target_after_card`).
+    pub(crate) fn target_after_card(&self) -> Option<crate::choose::TargetOptions> {
+        let (pending, decision) = self.being_announced()?;
+        match &decision.kind {
+            crate::decision::DecisionKind::ChooseCards(options) => {
+                pending.target_after_card(&self.state, options)
             }
             _ => None,
         }

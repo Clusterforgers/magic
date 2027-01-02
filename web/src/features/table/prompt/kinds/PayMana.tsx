@@ -2,8 +2,9 @@ import { anchor } from '@/features/learn/anchors'
 import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { useGame, usePlay } from '@/features/game/gameContext'
-import type { AbilityRef, ManaOption, ManaType, ObjectId } from '@/protocol/generated'
+import type { AbilityRef, AtStake, ManaOption, ManaType, ObjectId } from '@/protocol/generated'
 import { SymbolText } from '../../SymbolText'
 import { abilityKey, abilityLine, keywordDoing, spoken } from '../activations'
 import { LIFE_PER_SYMBOL, manaWords } from '../../manaSymbols'
@@ -17,6 +18,7 @@ import {
   costReasons,
   LAST_LIFE_ASKED,
   leftOverWords,
+  otherUses,
   payText,
   proposalNote,
   spendWords,
@@ -43,7 +45,8 @@ import type { RestrictedEntry } from '../PaymentSummary'
 import { offersOf } from '../offers'
 import { lastTapOf, swapOptions, takenInstead, withSwap } from '../paySwap'
 import { usesWords } from '../spendRules'
-import { insteadOf, NONE_PICKED, payableOf, payOpening, tapped } from '../payOpening'
+import { judged, stakeWords } from '../stakes'
+import { countedOptions, insteadOf, NONE_PICKED, payableOf, payOpening, tapped } from '../payOpening'
 import { useCarryOver } from '../carryOver'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
@@ -63,6 +66,9 @@ interface Chosen {
   note: string
 }
 
+/** One list for every payment that puts nothing at stake. */
+const NOTHING_AT_STAKE: readonly AtStake[] = []
+
 /** Why "Pay for me" is off: the game found no payment (or only one that takes the last life). */
 export const AUTO_REASON = 'The game finds no way to pay this cost with what you have.'
 
@@ -79,8 +85,10 @@ export const AUTO_REASON = 'The game finds no way to pay this cost with what you
  * ability that does more than add mana (Vexing Puzzlebox's roll, `options.announced`) is a button and a legal card:
  * it is activated at once and the payment is asked again with its mana floating.
  */
-export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
-  const { answer, selection } = usePrompt()
+export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options: given }) => {
+  const options = countedOptions(given)
+  const { answer, asking, selection } = usePrompt()
+  const atStake = asking?.at_stake ?? NOTHING_AT_STAKE
   const { session } = useGame()
   const { spell, cost, pool } = options
   const announced = useMemo(() => options.announced ?? [], [options.announced])
@@ -92,6 +100,7 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
       spell,
       ...byPermanent.keys(),
       ...announced.map((ref) => ref.object),
+      ...atStake.map((one) => one.object),
       ...pieces.flatMap((one) =>
         one.kind === 'convoke'
           ? [one.creature]
@@ -102,7 +111,7 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
               : [],
       ),
     ],
-    [spell, byPermanent, pieces, announced],
+    [spell, byPermanent, pieces, announced, atStake],
   )
   const names = usePlay(useShallow((state) => named.map((id) => state.objectsById[id]?.name)))
   const nameOf = (id: ObjectId): string =>
@@ -389,6 +398,14 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
   const hasLife = lifeSwitches.length > 0
   // What a source gives beyond the cost stays in the pool: said before the Confirm that taps it.
   const left = covered ? leftOverWords(leftOver(cost, spends, life)) : ''
+  // What is at stake: what the payment as it stands leaves no mana for of what the player holds, and what it uses up.
+  const stake = useMemo(
+    () => (covered ? judged(atStake, options.sources, spends) : []),
+    [covered, atStake, options.sources, spends],
+  )
+  const stakeSaid = stakeWords(stake, nameOf)
+  const loses = stake.some((one) => !one.kept)
+  const uses = covered ? otherUses({ spends }, nameOf, isCreature).trim() : ''
   const text = payText({
     spell: nameOf(spell),
     ability: isAbility ? (keyword ?? 'an ability') : undefined,
@@ -401,7 +418,7 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
     cancel: options.can_cancel,
     attack: options.attack === true,
     block: options.block === true,
-    note: [note, left].filter((part) => part !== '').join(' '),
+    note: [note, stakeSaid, left].filter((part) => part !== '').join(' '),
     life: hasLife ? { paid: paidLife, after: options.life - paidLife, may: lifeCanPay } : undefined,
   })
   const nothingChosen = spends.length === 0 && life.length === 0
@@ -414,7 +431,7 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
         ? LAST_LIFE_ASKED
         : askedText(options.asked, nameOf)
   const slots = paySlots(cost, spends, life)
-  // A phone's bar holds the chip and the meter, so its sheet does not draw the cost again.
+  // The cost is drawn once: a phone's bar holds the chip and the meter, a panel the circles of its column.
   const home = useDecisionHome().home
   const inBar = home === 'bar'
   // The dock draws no column (its sources are pressed on the board): each announced ability is a button by the meter.
@@ -439,21 +456,32 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
           )
         })
       : null
-  // The dock draws no column either to say why the cost is another and what stays in the pool: the meter's line does.
-  const aside = home === 'dock' ? [left, why].filter((part) => part !== '').join(' ') : ''
+  // The dock draws no column either to say what is at stake, what stays in the pool and why the cost is another: the
+  // meter's line does. A phone's bar says there what its folded sheet would hide of the choice.
+  const asides = home === 'dock' ? [stakeSaid, uses, left, why] : inBar ? [stakeSaid, uses] : []
+  const aside = asides.filter((part) => part !== '').join(' ')
   return (
     <PromptLayout
       text={text}
       quiet
       doing={doing}
       meter={
-        dockActivate === null && aside === '' ? (
+        home === 'panel' ? null : dockActivate === null && aside === '' ? (
           <PayMeter slots={slots} />
         ) : (
           <>
             <PayMeter slots={slots} />
             {aside === '' ? null : (
-              <span data-slot="pay-aside" title={spoken(aside)} className="min-w-0 flex-1 truncate text-xs">
+              <span
+                data-slot="pay-aside"
+                title={spoken(aside)}
+                // A phone has no tip to read the rest of a cut line in, so it takes a second line.
+                className={cn(
+                  'min-w-0 flex-1 text-xs leading-tight',
+                  inBar ? 'line-clamp-2' : 'truncate',
+                  loses && 'font-medium text-foreground',
+                )}
+              >
                 <SymbolText text={aside} />
               </span>
             )}
@@ -463,13 +491,13 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
       }
       choices={
         <PayColumn
-          name={keyword === undefined ? nameOf(spell) : `${keyword} of ${nameOf(spell)}`}
           track={!inBar}
           slots={slots}
           spends={spends}
           covered={covered}
           note={note}
           left={left}
+          stake={inBar ? '' : stakeSaid}
           why={why}
           nameOf={nameOf}
           sources={byPermanent}

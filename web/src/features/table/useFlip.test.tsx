@@ -1,4 +1,4 @@
-/** Goal: a list's item slides only when a draw moves it inside the list, from where it stood on screen just before that draw; a list moved as a whole, or a table that settled after the last draw, slides nothing, so a pressed card never runs from under the pointer. */
+/** Goal: a list's item slides only when a draw moves it inside the list, from where it stood on screen just before that draw; a list moved as a whole, one that gives up its padding, or a table that settled after the last draw, slides nothing, so a pressed card never runs from under the pointer. */
 import { render } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,12 +11,12 @@ let places: Places = {}
 let animate: ReturnType<typeof vi.fn>
 
 /** Two items in a list; `after` is the layout the draw's DOM changes give, read by the effects after the render. */
-function List({ draw, after }: { draw: number; after: Places }) {
+function List({ draw, after, padding = 0 }: { draw: number; after: Places; padding?: number }) {
   const list = useRef<HTMLUListElement>(null)
   useFlip(list)
   places = after
   return (
-    <ul ref={list} data-place="root" data-draw={draw}>
+    <ul ref={list} data-place="root" data-draw={draw} style={{ padding }}>
       {['a', 'b'].map((key) => (
         <li key={key} data-flip={key} data-place={key} />
       ))}
@@ -55,6 +55,21 @@ describe('useFlip', () => {
     places = SETTLED
     animate.mockClear()
     rerender(<List draw={2} after={after} />)
+    expect(slides()).toEqual(expected)
+  })
+
+  it.each<[string, Places, unknown[]]>([
+    ['every item stands where the padding was', row(464), []],
+    [
+      'the items swap in the same draw',
+      row(464, 110, 0),
+      ['translate(-110px, 0px)', 'translate(110px, 0px)'],
+    ],
+  ])('a fitted list gives up its padding: %s', (_, after, expected) => {
+    const padded: Places = { root: { x: 0, y: 464 }, a: { x: 4, y: 468 }, b: { x: 114, y: 468 } }
+    const { rerender } = render(<List draw={0} after={padded} padding={4} />)
+    animate.mockClear()
+    rerender(<List draw={1} after={after} />)
     expect(slides()).toEqual(expected)
   })
 })

@@ -1,7 +1,14 @@
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Viewport } from '../layout'
-import { ChoiceOverlayContext, OverlayPlaceContext, guessRoom, roomOf } from './choiceOverlay'
+import {
+  ChoiceOverlayContext,
+  NO_INSET,
+  OverlayPlaceContext,
+  dockInset,
+  guessRoom,
+  roomOf,
+} from './choiceOverlay'
 
 /**
  * Holds the overlay's state for the table under it: its element, who holds it open and its room. It stands under the
@@ -27,6 +34,7 @@ export function ChoiceOverlayProvider({
   const [host, setHost] = useState<HTMLElement | null>(null)
   const [holders, setHolders] = useState(0)
   const [measured, setMeasured] = useState<{ width: number; height: number } | null>(null)
+  const [inset, setInset] = useState(NO_INSET)
   const claim = useCallback(() => {
     setHolders((count) => count + 1)
     return () => setHolders((count) => count - 1)
@@ -35,15 +43,24 @@ export function ChoiceOverlayProvider({
   // The element is hidden while closed and has no size then; it is followed while open.
   useLayoutEffect(() => {
     if (host === null || !open) return
-    const measure = (): void =>
+    const dock = host.parentElement?.querySelector('[data-slot="dock-body"]') ?? null
+    const measure = (): void => {
       setMeasured((before) => {
         const next = roomOf(host)
         return before?.width === next?.width && before?.height === next?.height ? before : next
       })
+      setInset((before) => {
+        const next =
+          dock === null ? NO_INSET : dockInset(host.getBoundingClientRect(), dock.getBoundingClientRect())
+        return before.right === next.right && before.bottom === next.bottom ? before : next
+      })
+    }
     measure()
     if (typeof ResizeObserver !== 'function') return
     const observer = new ResizeObserver(measure)
     observer.observe(host)
+    // The dock grows with the words and buttons of the question, over the corner of the window.
+    if (dock !== null) observer.observe(dock)
     return () => observer.disconnect()
   }, [host, open])
   const room = useMemo(
@@ -51,8 +68,8 @@ export function ChoiceOverlayProvider({
     [measured, viewport, small],
   )
   const value = useMemo(
-    () => ({ host, phone, every, room, claim, open, opening: opening && !phone, attach: setHost }),
-    [host, phone, every, room, claim, open, opening],
+    () => ({ host, phone, every, room, inset, claim, open, opening: opening && !phone, attach: setHost }),
+    [host, phone, every, room, inset, claim, open, opening],
   )
   const floating = opening && !phone && open
   const place = useMemo(() => ({ phone, floats: opening && !phone, floating }), [phone, opening, floating])

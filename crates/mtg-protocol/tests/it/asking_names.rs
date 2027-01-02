@@ -19,8 +19,11 @@ fn on_entering(effect: &str) -> String {
     )
 }
 
-/// A Herald with `rule`: the rules text of a card, or one ability as JSON.
+/// A Herald with `rule`: the rules text of a card, one ability as JSON, or the name of a real card in its place.
 fn herald(rule: &str) -> Arc<CardDefinition> {
+    if let Ok(real) = mtg_testkit::corpus::card(rule) {
+        return real;
+    }
     if rule.starts_with('{') {
         let plain = card("Herald", "Creature — Bird", "Flying");
         return Arc::new(
@@ -89,6 +92,11 @@ fn heal() -> Arc<CardDefinition> {
     "Whenever you gain life, you may put that many +1/+1 counters on Herald.",
     heal(),
     "Put 3 +1/+1 counters on Herald?"
+)]
+#[case::a_number_of_the_cause(
+    "Pantlaza, Sun-Favored",
+    card("Hatchling", "Creature \u{2014} Dinosaur", "Flying"),
+    "Discover 2?"
 )]
 #[case::the_card_looked_at(
     r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},"Other"],"to":"Battlefield"}},"effects":[{"LookAtTop":{"as":"top"}},{"May":{"effects":[{"Move":{"what":{"Bound":"top"},"to":{"Battlefield":{"tapped":true}}}}]}}]}}"#,

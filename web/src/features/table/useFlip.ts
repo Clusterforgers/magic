@@ -18,17 +18,20 @@ export function flipOf(from: DOMRect, to: DOMRect): Keyframe[] | null {
 
 /**
  * Where each child of `root` named by `data-flip` stands inside the list's content (its scroll included), so a move of
- * the whole list (the page around it laid out afresh for a frame, a band that grows) is no move of its items.
+ * the whole list (the page around it laid out afresh for a frame, a band that grows) is no move of its items. Its
+ * padding is taken off too: a row gives it up once it is fitted, which moves every card alike.
  */
 export function placesIn(root: HTMLElement): Map<string, DOMRect> {
   const origin = root.getBoundingClientRect()
+  const { paddingLeft, paddingTop } = getComputedStyle(root)
+  const x = origin.left + (Number.parseFloat(paddingLeft) || 0) - root.scrollLeft
+  const y = origin.top + (Number.parseFloat(paddingTop) || 0) - root.scrollTop
   const places = new Map<string, DOMRect>()
   for (const item of root.children) {
     const key = item.getAttribute('data-flip')
     if (key === null) continue
     const box = item.getBoundingClientRect()
-    const left = box.left - origin.left + root.scrollLeft
-    places.set(key, new DOMRect(left, box.top - origin.top + root.scrollTop, box.width, box.height))
+    places.set(key, new DOMRect(box.left - x, box.top - y, box.width, box.height))
   }
   return places
 }

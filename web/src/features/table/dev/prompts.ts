@@ -595,6 +595,26 @@ const payLowLife: DevPrompt = (fixture) => {
   return { id, decision: { ...decision, kind: { PayMana: withProposal(low) } } }
 }
 
+/** One generic mana with no mana floating and Doom Blade in hand: the swamp pays it too, and then no black is left for the Blade. */
+const payStakes: DevPrompt = (fixture) => {
+  const { id, decision } = pay(fixture)
+  if (!('PayMana' in decision.kind)) return { id, decision }
+  const options: PayOptions = {
+    ...decision.kind.PayMana,
+    cost: [{ Generic: 1 }],
+    pool: { counts: [0, 0, 0, 0, 0, 0] },
+  }
+  const { view } = fixture
+  const hand = view.players[view.viewer]?.hand.cards ?? []
+  const blade = view.objects.find((object) => hand.includes(object.id) && object.name === 'Doom Blade')
+  const at_stake = blade === undefined ? [] : [{ object: blade.id, costs: [blade.mana_cost ?? []] }]
+  return {
+    id,
+    decision: { ...decision, kind: { PayMana: withProposal(options) } },
+    asking: { source: options.spell, at_stake },
+  }
+}
+
 /** The same payment when the cast may not be backed out of: no Undo button, and the sentence does not mention it. */
 const payLocked: DevPrompt = (fixture) => {
   const { id, decision } = pay(fixture)
@@ -696,6 +716,7 @@ export const DEV_PROMPTS: Record<string, DevPrompt> = {
   pay,
   'pay-short': payShort,
   'pay-locked': payLocked,
+  'pay-stakes': payStakes,
   'pay-hybrid': payHybrid,
   'pay-low-life': payLowLife,
   'pay-announced': payAnnounced,

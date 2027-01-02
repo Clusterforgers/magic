@@ -9,7 +9,13 @@ import { GameTable } from '../GameTable'
 import { TableOptionsContext } from '../tableOptions'
 import { fixtureGame } from '../dev/devGame'
 import { must } from '@/test-utils/batches'
-import { OPENING_ROOM_LEAST_PX, OWN_POD_REACH_PX, openingPlace, wantsOverlay } from './choiceOverlay'
+import {
+  OPENING_ROOM_LEAST_PX,
+  OWN_POD_REACH_PX,
+  dockInset,
+  openingPlace,
+  wantsOverlay,
+} from './choiceOverlay'
 import { OPENING_CARD_LEAST_PX, OPENING_PANEL_PAD_PX } from './openingCard'
 import { FILTER_FROM } from './cardsText'
 
@@ -50,6 +56,41 @@ describe('wantsOverlay', () => {
     [40, false, true],
   ])('a choice of %i cards on a phone (%s) takes the overlay: %s', (count, phone, wants) => {
     expect(wantsOverlay(count, phone)).toBe(wants)
+  })
+})
+
+describe('dockInset', () => {
+  const host = { left: 0, right: 844, top: 32, bottom: 248 }
+  it.each([
+    ['one grown far over the window in the corner', { left: 556, right: 844, top: 180, bottom: 390 }, 288, 0],
+    ['one grown a little over it', { left: 556, right: 844, top: 226, bottom: 390 }, 0, 22],
+    ['one that ends under it', { left: 556, right: 844, top: 288, bottom: 390 }, 0, 0],
+    ['one that ends at its edge', { left: 556, right: 844, top: 248, bottom: 390 }, 0, 0],
+    ['one as wide as the table', { left: 0, right: 844, top: 180, bottom: 390 }, 0, 0],
+    ['one that leaves no room for a row of cards', { left: 300, right: 844, top: 180, bottom: 390 }, 0, 0],
+  ])(
+    'leaves a dock free only where it covers the window, over it where a row of cards fits: %s',
+    (_words, dock, right, bottom) => {
+      expect(dockInset(host, dock)).toEqual({ right, bottom })
+    },
+  )
+
+  it('moves the window off the dock on a phone on its side', () => {
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const slot = this.dataset['slot']
+      if (slot === 'choice-host') return new DOMRect(0, 32, 844, 216)
+      if (slot === 'dock-body') return new DOMRect(556, 180, 288, 210)
+      return new DOMRect()
+    })
+    try {
+      const { host: shown } = table('targets-many', { width: 844, height: 390 })
+      expect(shown.hidden).toBe(false)
+      expect(shown.style.paddingRight).toBe('296px')
+    } finally {
+      spy.mockRestore()
+    }
   })
 })
 

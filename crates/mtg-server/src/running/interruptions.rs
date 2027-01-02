@@ -6,7 +6,8 @@
 //! for it. `STOPS_ANSWERABLE=1` gives every seat the `Answerable` stack stops; `responds` marks, with either, whether
 //! they would ask there. Every seat holds the stops of a new account; `STOPS_SKIP_IDLE=1` gives every seat "Skip stops with
 //! nothing new to do", and `skips` marks, with either, the stops it takes away. `follows` tells of a question that comes
-//! right after another with nothing learnt in between (`mtg_testkit::once`); `STOPS_ONCE=1` writes that alone, which is quick.
+//! right after another with nothing learnt in between (`mtg_testkit::once`); `STOPS_ONCE=1` writes that alone, which is quick,
+//! with what each payment puts at stake (`paying`, `research/paying.md`).
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -340,6 +341,39 @@ fn leaves(engine: &Engine, decision: &Decision, given: &Answer) -> Value {
     })
 }
 
+/// How a payment is asked of its player: whether the table makes it by itself, what the proposed one takes beside plain
+/// mana and what the ways to pay differ in (`mana_stakes.rs`).
+fn paying(engine: &Engine, decision: &Decision) -> Value {
+    let DecisionKind::PayMana(options) = &decision.kind else {
+        return Value::Null;
+    };
+    let state = engine.state();
+    let stakes = engine.payment_stakes().map(|found| {
+        let wants: Vec<_> = (found.wants.iter())
+            .map(|(one, kept)| json!([name(state, one.object), one.ability, kept]))
+            .collect();
+        json!({
+            "wants": wants, "plain": found.plain, "others_give": found.others_give,
+            "settled": found.settled, "equal": found.equal,
+        })
+    });
+    let proposal = options.proposal.as_deref();
+    let taps = |test: fn(&mtg_engine::mana::ManaOption) -> bool| {
+        proposal.is_some_and(|it| {
+            (options.sources.iter()).any(|one| it.taps.contains(&one.source) && test(one))
+        })
+    };
+    json!({
+        "pays": format!("{:?}", mtg_testkit::once::Pays::of(engine)), "one_way": engine.pays_one_way(), "best": engine.best_payment().is_some(),
+        "announced": engine.announcement().is_some(), "cost": options.cost.to_string(),
+        "stakes": stakes, "asked": options.asked.as_ref().map(|why| format!("{why:?}")),
+        "help": !options.help().is_empty(), "pool": !options.pool.is_empty(),
+        "used": taps(|one| one.other_use), "gone": taps(mtg_engine::mana::ManaOption::gives_up),
+        "life": proposal.is_some_and(|it| it.life > 0),
+        "restricted": options.sources.iter().any(|one| !one.only.is_empty()),
+    })
+}
+
 /// The name of an object, as the log tells it.
 fn name(state: &GameState, id: mtg_core::ids::ObjectId) -> String {
     state
@@ -536,7 +570,10 @@ fn play(
         let followed = once.followed.len();
         once.look(&running.engine);
         let mut told_of = if once_only {
-            json!({ "turn": running.engine.state().turn().number(), "kind": decision.kind.name() })
+            json!({
+                "turn": running.engine.state().turn().number(), "kind": decision.kind.name(),
+                "paying": paying(&running.engine, &decision),
+            })
         } else {
             line(&running.engine, &decision, &answer, &stops)
         };

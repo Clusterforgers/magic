@@ -1,5 +1,5 @@
 //! Goal: a step that works out a variable amount notes its value and what it counts on its `StepDone`, the stack
-//! previews the same before it resolves, and a printed number or a hidden zone is never noted; an `If` on how the
+//! previews the same before it resolves, and a printed number, a hidden zone or an amount without words is never noted; an `If` on how the
 //! spell was cast says what it judged on its `StepDone.branch`, and a cast says the optional costs it paid.
 
 use std::sync::Arc;
@@ -251,9 +251,11 @@ fn damage_dealt_this_turn_is_noted_as_it_was_dealt() {
 }
 
 #[rstest]
+#[case::the_format_s_own_name(Amount::R122CascadeLands)]
+#[case::another_name(Amount::StickerVowels)]
 #[case::a_printed_number(Amount::Fixed(3))]
 #[case::a_count_of_a_hand(serde_json::from_str(CARDS_IN_YOUR_HAND).unwrap())]
-fn a_printed_number_or_a_hidden_zone_is_not_noted(#[case] amount: Amount) {
+fn a_printed_number_a_hidden_zone_or_a_bare_name_is_not_noted(#[case] amount: Amount) {
     let game = on_stack(&amount, vec![], vec![], 0);
     assert_eq!(resolved(&game), []);
     assert_eq!(amounts_ahead(&game, *game.stack().last().unwrap()), []);

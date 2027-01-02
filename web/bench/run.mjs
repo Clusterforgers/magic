@@ -50,7 +50,7 @@ async function flowsToPlay() {
       ? ['flows/table.mjs', 'flows/screens.mjs'].map((file) => path.join(HERE, file))
       : [path.resolve(options.flows)]
   const all = (await Promise.all(files.map((file) => import(file)))).flatMap(
-    (module) => Object.values(module)[0],
+    (module) => Object.values(module).find(Array.isArray) ?? [],
   )
   const only = options.only?.split(',')
   return only === undefined ? all : all.filter((flow) => only.includes(flow.id))

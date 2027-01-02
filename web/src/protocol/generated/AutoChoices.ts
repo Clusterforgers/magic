@@ -41,6 +41,12 @@ auto_pay_all?: boolean,
  */
 show_payment?: boolean, 
 /**
+ * "Pay for me when nothing I hold needs the mana": a payment of plain mana that leaves the seat able to pay for all it
+ * holds that any other payment would is made for it, out of Full Control. It reads the seat's hand, so the payment is
+ * made after the wait that hides an empty hand, never at once; left out (false) when off.
+ */
+pay_settled?: boolean, 
+/**
  * "Skip stops with nothing new to do": a lasting stop asks only a seat that can act, and the seat's own second main
  * phase is passed for while nothing happened since its first and nobody had an attack to choose. A one-turn stop
  * asks as ever; left out (false) when off.

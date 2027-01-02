@@ -111,11 +111,33 @@ export interface PayOpening extends PayBase {
   activatable: readonly ObjectId[]
 }
 
+const counted = new WeakMap<PayManaOptions, PayManaOptions>()
+
+/**
+ * `options` with each source as this payment counts it (`ManaOption::r120_for`): mana a trigger adds to the tap
+ * (Overflowing Mana, Snowfall) is the tap's own where it may be spent here, and left out where it may not.
+ */
+export function countedOptions(options: PayManaOptions): PayManaOptions {
+  if (options.sources.every(({ r120_restricted }) => r120_restricted === undefined)) return options
+  const known = counted.get(options)
+  if (known !== undefined) return known
+  const sources = options.sources.map(({ r120_restricted, ...option }): ManaOption => {
+    const more = (r120_restricted ?? [])
+      .filter(({ only }) => spendAllows(options.spend, only))
+      .flatMap(({ mana }) => mana)
+    return more.length === 0 ? option : { ...option, also: [...(option.also ?? []), ...more] }
+  })
+  const result = { ...options, sources }
+  counted.set(options, result)
+  return result
+}
+
 // Worked out once for a decision: its marks ask first, then its prompt.
 const openings = new WeakMap<PayManaOptions, PayOpening>()
 
 /** What the payment of `options` opens with: the game's payment laid out where there is one. */
-export function payOpening(options: PayManaOptions): PayOpening {
+export function payOpening(given: PayManaOptions): PayOpening {
+  const options = countedOptions(given)
   const known = openings.get(options)
   if (known !== undefined) return known
   const base = baseOf(options)

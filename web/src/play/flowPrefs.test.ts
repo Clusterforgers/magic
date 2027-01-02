@@ -34,6 +34,7 @@ const OFF = {
   auto_pay: false,
   auto_pay_all: false,
   show_payment: false,
+  pay_settled: false,
   skip_idle: false,
 }
 const BOTH = {
@@ -44,6 +45,7 @@ const BOTH = {
   auto_pay: true,
   auto_pay_all: true,
   show_payment: true,
+  pay_settled: true,
   skip_idle: true,
 }
 
@@ -312,6 +314,7 @@ describe('every auto choice', () => {
     'auto_pay',
     'auto_pay_all',
     'show_payment',
+    'pay_settled',
     'skip_idle',
   ] as const
 

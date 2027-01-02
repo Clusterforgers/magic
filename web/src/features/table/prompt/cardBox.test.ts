@@ -70,6 +70,35 @@ describe('the place of the box', () => {
     expect(boxPlace(rect(600, 760, 100, 140), size, view, [pass])).toEqual({ left: 348, top: 552 })
     expect(boxPlace(rect(300, 450, 100, 140), size, view).left).toBe(408)
   })
+
+  it.each([
+    [
+      'a phone on its side',
+      { width: 844, height: 390 },
+      rect(245, 292, 67, 92),
+      { width: 352, height: 245 },
+      70,
+    ],
+    [
+      'a small window',
+      { width: 1024, height: 600 },
+      rect(480, 480, 90, 120),
+      { width: 352, height: 245 },
+      90,
+    ],
+  ])('keeps off a card that answers as well, wherever it stands, on %s', (_name, view, card, size, width) => {
+    for (let x = 8; x <= view.width - width - 8; x += 31) {
+      for (const top of [60, 120, 200]) {
+        const target = rect(x, top, width, width)
+        const { left, top: at } = boxPlace(card, size, view, [], [target])
+        const box = rect(left, at, size.width, size.height)
+        expect([x, top, overlaps(box, target)]).toEqual([x, top, false])
+        expect(
+          box.left >= 8 && box.right <= view.width - 8 && box.top >= 8 && box.bottom <= view.height - 8,
+        ).toBe(true)
+      }
+    }
+  })
 })
 
 describe('restingRect', () => {

@@ -1,13 +1,13 @@
 import { useRef } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { cardElement } from './cardBox'
+import { cardElement, markedCards } from './cardBox'
 import { isRepeatPress, useCarryOver } from './carryOver'
 import { useBoxAt } from './useBoxAt'
 import type { ObjectId } from '@/protocol/generated'
 
 /**
- * The box at a card on the table (`useBoxAt`): it lies over the boards and moves nothing. The second press of a double click that opened its question answers nothing.
+ * The box at a card on the table (`useBoxAt`): it lies over the boards and moves nothing, off the cards a press on which answers it too. The second press of a double click that opened its question answers nothing.
  */
 export function CardBox({
   card,
@@ -20,7 +20,7 @@ export function CardBox({
 }) {
   const box = useRef<HTMLDivElement>(null)
   const early = useCarryOver(session)
-  useBoxAt(box, () => cardElement(card), card)
+  useBoxAt(box, () => cardElement(card), card, markedCards)
   const guard = (event: MouseEvent): void => {
     if (!early || !isRepeatPress(event)) return
     event.preventDefault()

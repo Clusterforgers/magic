@@ -93,8 +93,9 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (ui84d) The 807 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what an effect can't do, stored numbers, copies as they enter, delayed triggers
-- [ ] (uk5a) The cards that pay for an ability and its targets are one question where a card on the table can stand for only one of the two (`research/once.md`, What stays apart): a press that could mean either asks for a sign of its own first
-- [ ] (uk5b) The mode, the kicker or the way a spell is cast in and its targets are one question, with the targets of every choice marked and a press that fixes the choice where it can mean only one (`research/once.md`, What stays apart)
+- [ ] (ui98a) A card on the table that can pay for an ability or be its target is asked with the target in one question: a press on it asks for a sign of its own first, and the cards that pay look different from those aimed at without hiding a name (`research/once.md`, What stays apart)
+- [ ] (ui98b) The log says what a declined choice of cards was about: "chooses nothing for Hakbal of the Surging Soul" stands for an explored card that stays on top (`ChoiceMade` with no cards, `web/src/features/table/eventText.ts`)
+- [ ] (ui98c) The question for targets of several kinds (`prompt/kinds/TargetParts.tsx`) loads right behind the table and not with it, so that the table's own chunk is under 215 kB again (`web/src/bundleBudget.test.ts`)
 
 ## Bots
 

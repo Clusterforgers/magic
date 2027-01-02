@@ -9,6 +9,7 @@ import type {
   AnnouncedStep,
   AsOne,
   AskingView,
+  AtStake,
   RunEntryView,
   AbilityRef,
   AttackerForecast,
@@ -17,6 +18,7 @@ import type {
   AutoSkip,
   TriggerKey,
   AutoYield,
+  ChoiceTargets,
   CombatForecast,
   CountersOn,
   CreatureForecast,
@@ -601,12 +603,20 @@ const isRunEntry = (value: unknown): value is RunEntryView =>
   [value.object, value.source].every((id) => id === undefined || isCount(id)) &&
   [value.name, value.text].every((words) => words === undefined || isText(words))
 
-/** The question an answer leads to: a number, targets, the cards of a cost or how many cards go to the first place. */
+const isChoiceTargets = (value: unknown): value is ChoiceTargets =>
+  isRecord(value) &&
+  value.choice !== undefined &&
+  isRecord(value.options) &&
+  Array.isArray(value.options.legal)
+
+/** The question an answer leads to: a number, targets, the target of each choice, the cards of a cost or how many cards go to the first place. */
 function isThen(value: unknown): boolean {
   if (!isRecord(value)) return false
   if (value.Split !== undefined) return isCount(value.Split)
   if (value.Number !== undefined) return isRecord(value.Number) && isCount(value.Number.min)
-  const { Cards, Targets } = value
+  if (value.Choices !== undefined) return isListOf(value.Choices, isChoiceTargets)
+  const Cards = value.Cards
+  const Targets = value.Targets ?? value.Target
   if (Cards !== undefined)
     return isRecord(Cards) && isCount(Cards.min) && isCount(Cards.max) && Array.isArray(Cards.from)
   return isRecord(Targets) && isCount(Targets.min) && isCount(Targets.max) && Array.isArray(Targets.legal)
@@ -682,7 +692,7 @@ function isAnnouncedStep(value: unknown): value is AnnouncedStep {
 /** What asks a decision: ids are whole numbers, words are text, the clause is a pair, a run has entries. */
 function isAsking(value: unknown): value is AskingView {
   if (!isRecord(value)) return false
-  const { clause, cause, run, steps, as_one, later, places, same } = value
+  const { clause, cause, run, steps, as_one, later, places, same, at_stake } = value
   return (
     [value.stack, value.source, value.ability].every((id) => id === undefined || isCount(id)) &&
     [value.name, value.text].every((words) => words === undefined || isText(words)) &&
@@ -694,7 +704,15 @@ function isAsking(value: unknown): value is AskingView {
     (places === undefined || isListOf(places, isText)) &&
     (as_one === undefined || isAsOne(as_one)) &&
     (later === undefined || isListOf(later, isLater)) &&
-    (same === undefined || isCount(same))
+    (same === undefined || isCount(same)) &&
+    (at_stake === undefined || isListOf(at_stake, isAtStake))
+  )
+}
+
+/** One card or ability a payment may leave no mana for. */
+function isAtStake(value: unknown): value is AtStake {
+  return (
+    isRecord(value) && isCount(value.object) && Array.isArray(value.costs) && value.costs.every(Array.isArray)
   )
 }
 
@@ -733,6 +751,7 @@ function isAutoChoices(value: unknown): value is SentAutoChoices {
     (value.auto_pay === undefined || isFlag(value.auto_pay)) &&
     (value.auto_pay_all === undefined || isFlag(value.auto_pay_all)) &&
     (value.show_payment === undefined || isFlag(value.show_payment)) &&
+    (value.pay_settled === undefined || isFlag(value.pay_settled)) &&
     (value.skip_idle === undefined || isFlag(value.skip_idle)) &&
     (value.stack_stops === undefined ||
       ['All', 'Answerable', 'Opponents', 'Aimed'].includes(value.stack_stops as string))

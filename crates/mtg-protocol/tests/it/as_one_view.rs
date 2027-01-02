@@ -79,6 +79,9 @@ fn a_question_says_how_many_belong_together(
 #[case::the_targets_of_x("Curse of the Swine", 't', &[])]
 #[case::the_cards_of_a_cost("Plumb the Forbidden", 'c', &[])]
 #[case::two_places("Cultivate", 's', &["onto the battlefield tapped", "into your hand"])]
+#[case::the_target_of_a_mode("Simic Charm", 'h', &[])]
+#[case::the_target_of_a_way_to_cast("Cyclonic Rift", 'h', &[])]
+#[case::a_card_that_pays_and_a_target("Jinxed Idol", 'a', &[])]
 #[case::two_places_again("Peregrination", 's', &["onto the battlefield tapped", "into your hand"])]
 fn a_question_says_what_its_answer_leads_to(
     #[case] name: &str,
@@ -111,6 +114,8 @@ fn a_question_says_what_its_answer_leads_to(
         Then::Split(_) => 's',
         Then::Cards(_) => 'c',
         Then::Others(_) => 'o',
+        Then::Choices(_) => 'h',
+        Then::Target(_) => 'a',
     };
     assert_eq!(
         (led, view.places.as_slice()),

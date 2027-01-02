@@ -1,7 +1,7 @@
-/** Goal: what belongs together is one question in the prompts: targets take their shares with the press, wear them on the table and are sent with them in one answer; several mana are answered with one press for one colour or as a mix; the same question about each of several cards is one prompt that sends an answer for each and never more yeses than can be paid for; a yes that leads to a number is asked with it, targets that X counts say the X, a search with two places says where each card goes, cards a yes leads to are chosen beside its No, targets of several kinds are chosen in any order and sent in the order they are announced; and equal cards stand once with their count, are taken one by one and put back one by one. */
+/** Goal: what belongs together is one question in the prompts: targets take their shares with the press, wear them on the table and are sent with them in one answer; several mana are answered with one press for one colour or as a mix; the same question about each of several cards is one prompt that sends an answer for each and never more yeses than can be paid for; a yes that leads to a number is asked with it, targets that X counts say the X, a search with two places says where each card goes, cards a yes leads to are chosen beside its No, targets of several kinds are chosen in any order and sent in the order they are announced, a card that two kinds may take is lit for both, the card that pays and the target after it too; and equal cards stand once with their count, are taken one by one and put back one by one. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { LaterView, ObjectId, Target, TargetOptions } from '@/protocol/generated'
+import type { LaterView, ObjectId, Target, TargetOptions, Then } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, renderDecision } from '@/test-utils/combatTable'
 
@@ -181,6 +181,20 @@ describe('targets of several kinds', () => {
     expect(answer.mock.calls).toEqual([[{ AsOne: [targets(object(foeB)), targets(object(foeA))] }]])
   })
 
+  it('light a card again that another kind may take as well, and say that it is chosen once', async () => {
+    const only = { legal: [object(foeA)] }
+    const { user, card, marks, notes, answer } = mount(only, [
+      { options: of(object(foeA)), question: 'Put two +1/+1 counters on target creature.' },
+    ])
+    await user.click(card(foeA))
+    expect(steps()).toHaveLength(1)
+    expect(marks().get(foeA)).toBe('legal')
+    expect(notes().get(foeA)).toBe('Chosen once')
+    expect(sentence()).toMatch(/Put two \+1\/\+1 counters on target creature\.$/u)
+    await user.click(card(foeA))
+    expect(answer.mock.calls).toEqual([[{ AsOne: [targets(object(foeA)), targets(object(foeA))] }]])
+  })
+
   it('may be fewer where the card allows it, with Confirm once every kind has enough', async () => {
     const few = { ...of(object(own)), min: 0 }
     const { user, card, button, answer } = mount({ min: 0 }, [{ options: few }])
@@ -188,6 +202,76 @@ describe('targets of several kinds', () => {
     await user.click(card(foeA))
     await user.click(button('Confirm targets'))
     expect(answer.mock.calls).toEqual([[{ AsOne: [targets(object(foeA)), targets()] }]])
+  })
+})
+
+describe('a card that pays and the target after it', () => {
+  const mine = creaturesOf(fixture, 0)
+  const own = must(mine[1])
+  const other = must(mine[2])
+  const target: TargetOptions = {
+    source,
+    spec: 0,
+    min: 1,
+    max: 1,
+    can_cancel: true,
+    wording: 'target creature',
+    legal: [object(foeA), object(foeB), FOE],
+  }
+  const mount = (then: Then | undefined, question = 'Sacrifice a creature.') =>
+    renderDecision(
+      {
+        ChooseCards: {
+          source,
+          from: [own, other],
+          min: 1,
+          max: 1,
+          text: question,
+          can_cancel: true,
+        },
+      },
+      then === undefined ? {} : { asking: { as_one: { times: 1, then } } },
+    )
+  const whole = { AsOne: [{ ChooseCards: [own] }, { ChooseTargets: { Targets: [object(foeA)] } }] }
+
+  it.each([
+    ['the card first', [own, foeA]],
+    ['the target first', [foeA, own]],
+  ])('are one question, answered in the order of the rules: %s', async (_words, presses) => {
+    const { user, card, marks, notes, text, answer } = mount({ Target: target })
+    expect([own, other, foeA, foeB].map((id) => marks().get(id))).toEqual(Array(4).fill('legal'))
+    expect(text()).toMatch(/Choose both, in either order: sacrifice a creature\. .*target creature/u)
+    // What pays says so to a screen reader; a badge would lie over the name the choice goes by.
+    for (const id of [own, other]) expect(card(id)).toHaveAccessibleName(/Pays the cost/u)
+    expect(card(foeA)).not.toHaveAccessibleName(/Pays the cost/u)
+    expect([own, other].map((id) => notes().get(id))).toEqual([undefined, undefined])
+    await user.click(card(must(presses[0])))
+    expect(answer).not.toHaveBeenCalled()
+    await user.click(card(must(presses[1])))
+    expect(answer.mock.calls).toEqual([[whole]])
+  })
+
+  it('say the target once where the cost names it, and then what is still open', async () => {
+    const said = 'Sacrifice a creature so that target creature cannot block.'
+    const { user, card, text } = mount({ Target: target }, said)
+    expect(text()).toMatch(/in either order: sacrifice a creature so that target creature cannot block\.$/u)
+    await user.click(card(foeA))
+    expect(text()).toContain(said)
+    expect(text()).not.toContain('either order')
+  })
+
+  it('may be taken back one by one, and stay apart where the server asks so', async () => {
+    const joint = mount({ Target: target })
+    await joint.user.click(joint.card(other))
+    await joint.user.click(joint.card(other))
+    await joint.user.click(joint.card(own))
+    await joint.user.click(joint.card(foeA))
+    expect(joint.answer.mock.calls).toEqual([[whole]])
+    joint.unmount()
+    const apart = mount(undefined)
+    expect(apart.marks().get(foeA)).not.toBe('legal')
+    await apart.user.click(apart.card(own))
+    expect(apart.answer.mock.calls).toEqual([[{ ChooseCards: [own] }]])
   })
 })
 

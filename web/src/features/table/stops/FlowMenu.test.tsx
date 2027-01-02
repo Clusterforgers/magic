@@ -47,6 +47,7 @@ describe('auto choices', () => {
     'Always pay for me': 'auto_pay',
     'Even with life, sacrifices and other costs': 'auto_pay_all',
     'Always show the payment': 'show_payment',
+    'Pay for me when nothing I hold needs the mana': 'pay_settled',
     'Skip stops with nothing new to do': 'skip_idle',
   } as const
   it.each([
@@ -56,6 +57,12 @@ describe('auto choices', () => {
     ['Always pay for me', none, { ...none, auto_pay: true }],
     ['Always show the payment', none, { ...none, show_payment: true }],
     ['Always show the payment', { ...none, show_payment: true }, { ...none, show_payment: false }],
+    ['Pay for me when nothing I hold needs the mana', none, { ...none, pay_settled: true }],
+    [
+      'Pay for me when nothing I hold needs the mana',
+      { ...none, pay_settled: true },
+      { ...none, pay_settled: false },
+    ],
     ['Skip stops with nothing new to do', none, { ...none, skip_idle: true }],
     ['Skip stops with nothing new to do', { ...all, skip_idle: true }, { ...all, skip_idle: false }],
     ['Order my triggers by timestamp', all, { ...all, order_triggers: false }],
@@ -99,21 +106,21 @@ describe('auto choices', () => {
   })
 })
 
-describe('Always show the payment', () => {
-  it('is off and out of reach while everything is paid for the seat', async () => {
+describe('a payment setting that another one leaves nothing to decide', () => {
+  const SHOW = 'Always show the payment'
+  const SETTLED = 'Pay for me when nothing I hold needs the mana'
+  it.each([
+    [SHOW, 'everything is paid for the seat', { auto_pay: true, show_payment: true }],
+    [SETTLED, 'everything is paid for the seat', { auto_pay: true, pay_settled: true }],
+    [SETTLED, 'every payment is shown', { show_payment: true, pay_settled: true }],
+  ])('%s is off and out of reach while %s', async (name, _while, held) => {
     const { user } = await renderTableWithStops({
       state: withState({
-        autoChoices: {
-          order_triggers: false,
-          assign_damage: false,
-          smart_stops: false,
-          auto_pay: true,
-          show_payment: true,
-        },
+        autoChoices: { order_triggers: false, assign_damage: false, smart_stops: false, ...held },
       }),
     })
     await user.click(trigger())
-    const item = await screen.findByRole('menuitemcheckbox', { name: 'Always show the payment' })
+    const item = await screen.findByRole('menuitemcheckbox', { name })
     expect(item).toHaveAttribute('aria-disabled', 'true')
     expect(item).toHaveAttribute('aria-checked', 'false')
   })

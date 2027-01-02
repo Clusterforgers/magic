@@ -23,8 +23,8 @@ use serde::{Deserialize, Serialize};
 
 use super::{Progress, Resolving, prim, rules_of, run_step, scope_of, tree};
 use crate::choose::{
-    CardsChoice, CardsOptions, Choice, LaterTargets, NumberChoice, NumberOptions, Target,
-    TargetChoice, TargetOptions, YesNoChoice,
+    CardsChoice, CardsOptions, Choice, ChoiceTargets, LaterTargets, NumberChoice, NumberOptions,
+    Target, TargetChoice, TargetOptions, YesNoChoice,
 };
 use crate::decision::{Answer, Decision, DecisionKind};
 use crate::error::{EngineError, IllegalAnswer};
@@ -69,6 +69,10 @@ pub enum Then {
     Cards(CardsOptions),
     /// The targets of the specifications after the one asked for, each chosen whatever the others are.
     Others(Vec<LaterTargets>),
+    /// The targets each choice leads to, for the choices that have targets: a mode or a way to cast.
+    Choices(Vec<ChoiceTargets>),
+    /// The target that follows the card a cost takes, where no card can be both.
+    Target(TargetOptions),
     /// Which of the cards a search finds go to the first of two places: this many, once more than that are found.
     Split(u32),
 }
@@ -80,7 +84,7 @@ impl Then {
             (self, kind),
             (Then::Number(_), DecisionKind::ChooseNumber(_))
                 | (
-                    Then::Targets(_) | Then::Others(_),
+                    Then::Targets(_) | Then::Others(_) | Then::Choices(_) | Then::Target(_),
                     DecisionKind::ChooseTargets(_)
                 )
                 | (
@@ -161,6 +165,20 @@ impl Then {
                 }
                 Ok(())
             }
+            (
+                Then::Target(options),
+                Answer::ChooseCards(card),
+                Answer::ChooseTargets(TargetChoice::Targets(targets)),
+                // No card takes the cast back, and nothing is aimed then.
+            ) if card.0.len() == 1 => check_targets(options, targets, |_| false),
+            (Then::Choices(all), choice, Answer::ChooseTargets(TargetChoice::Targets(targets))) => {
+                let options = all
+                    .iter()
+                    .find(|one| one.choice == *choice)
+                    .map(|one| &one.options)
+                    .ok_or(IllegalAnswer::NotOffered("a second answer"))?;
+                check_targets(options, targets, |_| false)
+            }
             (Then::Split(count), Answer::ChooseCards(found), Answer::ChooseCards(kept)) => {
                 let expected = usize::try_from(*count).unwrap_or(usize::MAX);
                 if kept.0.len() != expected || found.0.len() <= expected {
@@ -187,24 +205,33 @@ fn check_others(later: &[LaterTargets], answers: &[Answer]) -> Result<(), Illega
     };
     let chosen: Vec<Vec<Target>> = answers.iter().map(named).collect::<Result<_, _>>()?;
     for (LaterTargets { options, apart }, targets) in later.iter().zip(&chosen[1..]) {
-        let count = u32::try_from(targets.len()).unwrap_or(u32::MAX);
-        if count < options.min || count > options.max {
-            return Err(IllegalAnswer::WrongCount {
-                expected: usize::try_from(options.min).unwrap_or(usize::MAX),
-                got: targets.len(),
-            });
-        }
-        let taken = |target: &Target| {
+        check_targets(options, targets, |target| {
             (apart.iter())
                 .filter_map(|at| chosen.get(usize::try_from(*at).ok()?))
                 .any(|earlier| earlier.contains(target))
-        };
-        if targets
-            .iter()
-            .any(|target| !options.legal.contains(target) || taken(target))
-        {
-            return Err(IllegalAnswer::NotOffered("target"));
-        }
+        })?;
+    }
+    Ok(())
+}
+
+/// Checks that `targets` are as many as `options` asks for, each offered and none `taken`.
+fn check_targets(
+    options: &TargetOptions,
+    targets: &[Target],
+    taken: impl Fn(&Target) -> bool,
+) -> Result<(), IllegalAnswer> {
+    let count = u32::try_from(targets.len()).unwrap_or(u32::MAX);
+    if count < options.min || count > options.max {
+        return Err(IllegalAnswer::WrongCount {
+            expected: usize::try_from(options.min).unwrap_or(usize::MAX),
+            got: targets.len(),
+        });
+    }
+    if targets
+        .iter()
+        .any(|target| !options.legal.contains(target) || taken(target))
+    {
+        return Err(IllegalAnswer::NotOffered("target"));
     }
     Ok(())
 }
@@ -609,6 +636,8 @@ impl crate::engine::Engine {
             let then = targets
                 .or_else(|| self.cards_of_times().map(Then::Cards))
                 .or_else(|| self.targets_after().map(Then::Others))
+                .or_else(|| self.targets_of_choices().map(Then::Choices))
+                .or_else(|| self.target_after_card().map(Then::Target))
                 .or_else(|| self.cards_of_yes().map(Then::Cards))?;
             Some(AsOne::then(then))
         })

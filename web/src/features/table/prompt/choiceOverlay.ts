@@ -35,6 +35,8 @@ export interface ChoiceOverlay {
   every: boolean
   /** The room inside the overlay's element: measured, or worked out from the window before it has a size. */
   room: OverlayRoom
+  /** What the controls dock takes of the overlay (`dockInset`). */
+  inset: DockInset
   /** Opens the overlay while the caller holds it; the function returned lets it go. */
   claim: () => () => void
   /** The overlay is open. */
@@ -80,6 +82,36 @@ export function roomOf(box: HTMLElement): { width: number; height: number } | nu
   const height = box.clientHeight - across(style.paddingTop, style.paddingBottom)
   if (!(width > 0 && height > 0)) return null
   return { width: Math.floor(width / 8) * 8, height: Math.floor(height / 8) * 8 }
+}
+
+/** The least width a window of cards keeps beside the dock: two players' cards and the button over them. */
+const BESIDE_DOCK_LEAST_PX = 400
+
+/** The least height a window of cards keeps over the dock: a name, a row of cards and the top of the next. */
+const OVER_DOCK_LEAST_PX = 180
+
+/** What the window of cards leaves free at two of its edges, in px. */
+export interface DockInset {
+  right: number
+  bottom: number
+}
+
+/** The dock takes nothing. */
+export const NO_INSET: DockInset = { right: 0, bottom: 0 }
+
+/** The sides of a box on the page. */
+type Sides = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>
+
+/**
+ * What the window leaves free for a controls dock that stands in the corner and has grown over the strip into the
+ * window, as it does in a low window: the little height it covers where a row of cards still stands over it, else its
+ * width. A dock as wide as the table leaves nothing beside it, so the window keeps its whole width there.
+ */
+export function dockInset(host: Sides, dock: Sides): DockInset {
+  if (dock.top >= host.bottom || dock.left - host.left < BESIDE_DOCK_LEAST_PX) return NO_INSET
+  if (dock.top - host.top >= OVER_DOCK_LEAST_PX)
+    return { right: 0, bottom: Math.ceil(host.bottom - dock.top) }
+  return { right: Math.max(0, Math.ceil(host.right - dock.left)), bottom: 0 }
 }
 
 /** How far your pod column at its design width reaches into the table from its left edge: the board's padding, the column and its gap. */

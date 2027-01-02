@@ -2,6 +2,7 @@
 import type { AnnouncedStep } from "./AnnouncedStep";
 import type { AsOne } from "./AsOne";
 import type { AskingCause } from "./AskingCause";
+import type { AtStake } from "./AtStake";
 import type { CardIdentity } from "./CardIdentity";
 import type { LaterView } from "./LaterView";
 import type { ObjectId } from "./ObjectId";
@@ -120,4 +121,9 @@ same?: number,
  * one and the table offers those first; left out where it helps, where that depends on the game and for any other
  * question. The server sets it.
  */
-harms?: boolean, };
+harms?: boolean, 
+/**
+ * What the seat holds that one way to pay leaves it mana for and another does not, for a payment; left out where
+ * there is nothing such and for any other question. The server sets it.
+ */
+at_stake?: Array<AtStake>, };

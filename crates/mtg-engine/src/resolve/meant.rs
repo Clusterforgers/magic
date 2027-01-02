@@ -140,7 +140,7 @@ impl Found {
         if matches!(key, "bind" | "as" | "rest_as" | "condition" | "otherwise") {
             return;
         }
-        if matches!(key, "amount" | "count" | "x" | "plus" | "max")
+        if matches!(key, "amount" | "count" | "x" | "plus" | "max" | "at_most")
             && !value.is_number()
             && let Ok(amount) = serde_json::from_value::<Amount>(value.clone())
         {
