@@ -71,6 +71,7 @@ mod chapters;
 mod choices;
 mod cl20_that_player;
 mod class;
+mod clbeside_one_move;
 mod cle2_keep_if;
 mod cle3_toward;
 mod cle6_pairs;

@@ -105,14 +105,15 @@ fn rk4_creatures_that_cannot_attack() {
     ));
 }
 
-const GIFT: &str = r#"{"Spell":{"effects":[{"LookAtTop":{"count":4,"as":"top"}},{"Choose":{"from":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}},{"Type":"Creature"}]},"count":{"min":0,"max":1},"as":"one"}},{"Choose":{"from":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}},{"Type":"Land"},{"Not":{"Is":{"Bound":"one"}}}]},"count":{"min":0,"max":1},"as":"two"}},{"Reveal":{"what":{"Bound":"one"}}},{"Reveal":{"what":{"Bound":"two"}}},{"Move":{"what":{"Bound":"one"},"to":"Hand"}},{"Move":{"what":{"Bound":"two"},"to":"Hand"}},{"Move":{"what":{"Bound":"top"},"to":{"Library":{"place":"Bottom","order":"Chosen"}}}}]}}"#;
+const GIFT: &str = r#"{"Spell":{"effects":[{"LookAtTop":{"count":4,"as":"top"}},{"Choose":{"from":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}},{"Type":"Creature"}]},"count":{"min":0,"max":1},"as":"one"}},{"Choose":{"from":{"Each":[{"In":"Library"},{"Is":{"Bound":"top"}},{"Type":"Land"},{"Not":{"Is":{"Bound":"one"}}}]},"count":{"min":0,"max":1},"as":"two"}},{"Reveal":{"what":{"Bound":"one"}}},{"Reveal":{"what":{"Bound":"two"}}},{"Move":{"what":{"Union":[{"Bound":"one"},{"Bound":"two"}]},"to":"Hand"}},{"Move":{"what":{"Bound":"top"},"to":{"Library":{"place":"Bottom","order":"Chosen"}}}}]}}"#;
 const GIFT_TEXT: &str = "Look at the top four cards of your library. You may reveal a creature card and/or a land card from among them and put the revealed cards into your hand. Put the rest on the bottom of your library in any order.";
 
 #[rstest]
 #[case::printed(GIFT, true)]
 #[case::one_card_twice(&GIFT.replace(r#",{"Not":{"Is":{"Bound":"one"}}}"#, ""), false)]
 #[case::one_unshown(&GIFT.replace(r#"{"Reveal":{"what":{"Bound":"two"}}},"#, ""), false)]
-#[case::one_left(&GIFT.replace(r#"{"Move":{"what":{"Bound":"two"},"to":"Hand"}},"#, ""), false)]
+#[case::one_left(&GIFT.replace(r#"{"Union":[{"Bound":"one"},{"Bound":"two"}]}"#, r#"{"Bound":"one"}"#), false)]
+#[case::one_after_the_other(&GIFT.replace(r#"{"Move":{"what":{"Union":[{"Bound":"one"},{"Bound":"two"}]},"to":"Hand"}}"#, r#"{"Move":{"what":{"Bound":"one"},"to":"Hand"}},{"Move":{"what":{"Bound":"two"},"to":"Hand"}}"#), false)]
 fn rk4_one_card_of_each_kind(#[case] json: &str, #[case] same: bool) {
     assert_eq!(reads(json, GIFT_TEXT), same);
 }

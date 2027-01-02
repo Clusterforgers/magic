@@ -3,13 +3,16 @@
 //! A text that repeats itself ("then repeat this process") puts them one after another and searches or looks in between.
 #![allow(clippy::unwrap_used)]
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use mtg_cards::proposal::{Verdict, check_exact};
+use mtg_cards::support::Caps;
 use rstest::rstest;
 use serde_json::{Value, json};
 
-use crate::common::cards_dir;
+use crate::common::{Corpus, cards_dir};
 
 /// Where an effect that does nothing but move one bound group puts it.
 fn put(effect: &Value) -> Option<&Value> {
@@ -61,4 +64,52 @@ fn what_is_put_together_is_one_move(#[case] dir: PathBuf) {
 #[case::something_between(json!([{"Move":{"what":{"Bound":"a"},"to":"Hand"}},{"Shuffle":{}},{"Move":{"what":{"Bound":"b"},"to":"Hand"}}]), false)]
 fn moves_right_after_another_are_found(#[case] rules: Value, #[case] found: bool) {
     assert_eq!(apart(&rules), found);
+}
+
+/// Cards whose effects put two groups of cards somewhere at once.
+const TOGETHER: &[&str] = &[
+    "Aang's Journey",
+    "Benefaction of Rhonas",
+    "Conflux",
+    "Don & Leo, Problem Solvers",
+    "Elesh Norn, Mother of Machines",
+    "Gem of Becoming",
+    "Gift of the Gargantuan",
+    "Harper Recruiter",
+    "In the Presence of Ages",
+    "Invert // Invent",
+    "Kaalia, Zenith Seeker",
+    "Keen Duelist",
+    "Kiora, Master of the Depths",
+    "Ravenloft Adventurer",
+    "Relentless Pursuit",
+    "Shard Convergence",
+    "Sword of Hearth and Home",
+    "Wandering Archaic // Explore the Vastlands",
+];
+
+/// What each card prints is still what its rules say once its two groups are one move.
+#[test]
+fn a_card_that_moves_two_groups_at_once_reads_back_as_printed() {
+    let corpus = Corpus::repo();
+    let library = corpus.library();
+    let printed = corpus.printed();
+    let names: BTreeSet<String> = printed
+        .iter()
+        .map(|card| card.name.to_lowercase())
+        .collect();
+    let mut wrong = Vec::new();
+    for name in TOGETHER {
+        let card = printed.iter().find(|card| card.name == *name).unwrap();
+        let rules = serde_json::to_string(library.card(&card.oracle_id).unwrap()).unwrap();
+        let report = check_exact(&rules, card, &library, &names, &Caps::everything());
+        if report.verdict() != Verdict::Accepted {
+            wrong.push(format!(
+                "{name}: {:?} {:?}",
+                report.verdict(),
+                report.clauses
+            ));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

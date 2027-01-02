@@ -109,10 +109,10 @@ use super::czb_toward::{Swaps, refused};
     &[(r#""min":{"Bound":"sacrificed~moved"}"#, r#""min":0"#), (r#""to":{"Battlefield":{}}"#, r#""to":"Hand""#), (r#"{"Type":"Creature"},{"OwnedBy":"You"}"#, r#"{"Type":"Artifact"},{"OwnedBy":"You"}"#)],
 )]
 #[case::entering_triggers_nothing(
-    r#"{"Rule":{"rule":{"Cant":{"who":"Opponents","action":{"Trigger":{"ZoneChange":{"what":[],"to":"Battlefield"}}}}}}}"#,
+    r#"{"Rule":{"rule":{"Cant":{"who":{"Each":[{"In":"Battlefield"},{"ControlledBy":"Opponents"}]},"action":{"Trigger":{"ZoneChange":{"what":[],"to":"Battlefield"}}}}}}}"#,
     "Permanents entering don't cause abilities of permanents your opponents control to trigger.",
     &[("your opponents control", "you control"), ("entering", "dying"), ("Permanents entering", "Creatures entering"), ("don't cause", "cause"), ("abilities of permanents", "abilities of creatures")],
-    &[(r#""who":"Opponents""#, r#""who":"You""#), (r#""what":[]"#, r#""what":[{"Type":"Creature"}]"#), (r#""to":"Battlefield""#, r#""to":"Graveyard""#)],
+    &[(r#""ControlledBy":"Opponents""#, r#""ControlledBy":"You""#), (r#"{"Each":[{"In":"Battlefield"},{"ControlledBy":"Opponents"}]}"#, r#""Opponents""#), (r#""what":[]"#, r#""what":[{"Type":"Creature"}]"#), (r#""to":"Battlefield""#, r#""to":"Graveyard""#)],
 )]
 #[case::sacrifices_one_of_them(
     r#"{"Spell":{"targets":[{"what":{"Together":{"what":{"Object":[{"Type":"Creature"}]},"rule":"SameController"}},"bounds":{"min":2,"max":2}}],"effects":[{"Sacrifice":{"who":{"ControllerOf":{"Target":0}},"filter":[{"Is":{"Target":0}}]}}]}}"#,

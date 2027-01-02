@@ -120,6 +120,7 @@ use super::becomes;
 use super::cast;
 use super::changes;
 use super::choices;
+use super::clbeside_one_move::Moves;
 use super::conditional;
 use super::copies;
 use super::copy_spells;
@@ -680,41 +681,58 @@ fn produced_wordings(texts: &mut Vec<String>) {
 /// sentence, "deals damage equal to its power").
 pub fn written_variants(ability: &Ability) -> Vec<String> {
     let mut texts = super::written_memo::whole(ability, |ability| {
-        super::table_work::anew(ability, |ability| {
-            if let Some(mut texts) = super::clputb_by::texts(ability, written_variants) {
-                // A stored wording says for itself who puts them.
-                super::nc1_wholes::nc1_add_wholes(ability, &mut texts);
-                super::cle_wholes::cle_add_wholes(ability, &mut texts);
-                return texts;
+        // Judged as it is asked for, not where a writer asks for a part with the moves listed already.
+        if !super::written_memo::outer() {
+            return written_judged(ability);
+        }
+        match super::clbeside_one_move::moves(ability) {
+            Moves::None => written_judged(ability),
+            Moves::Apart => Vec::new(),
+            Moves::AtOnce(listed) => {
+                let mut texts = written_judged(ability);
+                texts.add_new(written_judged(&listed));
+                texts
             }
-            if let Some(texts) = super::ce6_doubling::ce6_texts(ability, written_variants) {
-                return texts;
-            }
-            if let Some(texts) = super::rf1a_twins::texts(ability, written_variants) {
-                return texts;
-            }
-            if let Some(texts) = super::mp1_spells::texts(ability, written_of_cards) {
-                return texts;
-            }
-            let mut texts = written_of_cards(ability);
-            super::cls3_choice_or_mode::add(ability, written_of_cards, &mut texts);
-            super::cl20_that_player::add(ability, written_of_cards, &mut texts);
-            super::mp1_spells::keep_cards(ability, &mut texts);
-            // A writer asked for a part on its way to the whole takes every wording; what leaves the writers is judged.
-            if super::written_memo::outer() {
-                super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
-                super::ce6_doubling::ce6_keep(ability, &mut texts);
-                super::rf1a_twins::keep(ability, &mut texts);
-                super::cl20_that_player::keep(ability, &mut texts);
-                super::cls3_choice_or_mode::keep(ability, &mut texts);
-                super::cls3_after_choice::keep(ability, written_of_cards, &mut texts);
-                super::clifd_held::keep(ability, &mut texts);
-            }
-            texts
-        })
+        }
     });
     super::table_work::shown(&mut texts);
     texts
+}
+
+/// [`written_variants`] before several groups moved at once are told apart from groups moved one after another.
+fn written_judged(ability: &Ability) -> Vec<String> {
+    super::table_work::anew(ability, |ability| {
+        if let Some(mut texts) = super::clputb_by::texts(ability, written_variants) {
+            // A stored wording says for itself who puts them.
+            super::nc1_wholes::nc1_add_wholes(ability, &mut texts);
+            super::cle_wholes::cle_add_wholes(ability, &mut texts);
+            return texts;
+        }
+        if let Some(texts) = super::ce6_doubling::ce6_texts(ability, written_variants) {
+            return texts;
+        }
+        if let Some(texts) = super::rf1a_twins::texts(ability, written_variants) {
+            return texts;
+        }
+        if let Some(texts) = super::mp1_spells::texts(ability, written_of_cards) {
+            return texts;
+        }
+        let mut texts = written_of_cards(ability);
+        super::cls3_choice_or_mode::add(ability, written_of_cards, &mut texts);
+        super::cl20_that_player::add(ability, written_of_cards, &mut texts);
+        super::mp1_spells::keep_cards(ability, &mut texts);
+        // A writer asked for a part on its way to the whole takes every wording; what leaves the writers is judged.
+        if super::written_memo::outer() {
+            super::cle2_keep_if::cle2_keep(ability, written_of_cards, &mut texts);
+            super::ce6_doubling::ce6_keep(ability, &mut texts);
+            super::rf1a_twins::keep(ability, &mut texts);
+            super::cl20_that_player::keep(ability, &mut texts);
+            super::cls3_choice_or_mode::keep(ability, &mut texts);
+            super::cls3_after_choice::keep(ability, written_of_cards, &mut texts);
+            super::clifd_held::keep(ability, &mut texts);
+        }
+        texts
+    })
 }
 
 /// The work of asking every writer for one ability, in wordings: about the time twenty of them take.

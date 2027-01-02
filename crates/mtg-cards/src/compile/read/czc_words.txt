@@ -4074,7 +4074,7 @@ step {"EndGoad":{"what":"$g"}}
   <g obj> [is|are] no longer <you say ungoaded>
 ungoaded "You"
   goaded
-ability {"Rule":{"rule":{"Cant":{"who":"$p","action":{"Trigger":{"ZoneChange":{"what":"$w","to":"Battlefield"}}}}}}}
+ability {"Rule":{"rule":{"Cant":{"who":{"Each":[{"In":"Battlefield"},{"ControlledBy":"$p"}]},"action":{"Trigger":{"ZoneChange":{"what":"$w","to":"Battlefield"}}}}}}}
   <w many> entering don't cause abilities <p say theirs3> <you say totrigger>
 totrigger "You"
   to trigger
