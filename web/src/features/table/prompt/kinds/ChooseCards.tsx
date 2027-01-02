@@ -32,6 +32,8 @@ import type { ClashWarning } from '../costTarget'
 import { CostTargetAnswers, CostTargetText } from '../CostTargetWarning'
 import { useOwnCardIds } from '../ownCards'
 import { usePrompt } from '../PromptContext'
+import { costParts } from '../targetParts'
+import { TargetParts } from './TargetParts'
 import { PromptLayout } from '../PromptLayout'
 import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
@@ -397,8 +399,11 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
  * that stays on top and the pile that goes away (`ScryCards`). Both answer with the cards chosen.
  */
 export const ChooseCardsPrompt: PromptComponent<'ChooseCards'> = ({ options }) => {
+  const { asking } = usePrompt()
+  const parts = useMemo(() => costParts(options, asking), [options, asking])
   const from = useMemo(() => distinctCards(options.from), [options.from])
   const zones = useObjects(from).map((object) => object?.zone)
   const kind = awayOf(options, from.length, zones)
+  if (parts !== null) return <TargetParts parts={parts} />
   return kind === null ? <PickCards options={options} /> : <ScryCards options={options} kind={kind} />
 }

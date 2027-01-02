@@ -391,6 +391,17 @@ impl Engine {
         Some(pending.targets_of_choices(&self.state, &decision.kind)).filter(|all| !all.is_empty())
     }
 
+    /// The target that follows the card the pending decision asks for to pay a cost (`Pending::target_after_card`).
+    pub(crate) fn target_after_card(&self) -> Option<crate::choose::TargetOptions> {
+        let (pending, decision) = self.being_announced()?;
+        match &decision.kind {
+            crate::decision::DecisionKind::ChooseCards(options) => {
+                pending.target_after_card(&self.state, options)
+            }
+            _ => None,
+        }
+    }
+
     /// The announcement as it stands with its question, to go back to if one of several answers is refused.
     pub(crate) fn announcement_now(&self) -> Option<(Pending, Decision)> {
         let (pending, decision) = self.being_announced()?;

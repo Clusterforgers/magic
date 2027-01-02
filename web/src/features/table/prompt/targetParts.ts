@@ -3,7 +3,7 @@
  * the question asked and the `later` ones the server sends with it. A press gives its target to the first part that is
  * open and takes it, so the parts are filled in any order the player likes. Pure.
  */
-import type { Answer, AskingView, Target, TargetOptions } from '@/protocol/generated'
+import type { Answer, AskingView, CardsOptions, Target, TargetOptions } from '@/protocol/generated'
 import { answersWhenFull } from './home'
 import { sameTarget, targetsSentence } from './targetText'
 
@@ -14,6 +14,8 @@ export interface TargetPart {
   apart: readonly number[]
   /** What it is for, in the card's words. */
   question?: string | undefined
+  /** It takes the card that pays a cost, not a target. */
+  pays?: boolean
 }
 
 /** The targets chosen so far, part by part. */
@@ -26,6 +28,27 @@ export function targetParts(options: TargetOptions, asking: AskingView | undefin
   return [
     { options, apart: [], question: asking?.question },
     ...later.map((one) => ({ options: one.options, apart: one.apart ?? [], question: one.question })),
+  ]
+}
+
+/**
+ * The card a cost takes and the target that follows it as one question ("Sacrifice an artifact: it deals 2 damage to
+ * target player"), or null where the server asks for them apart. It joins them where no card can be both.
+ */
+export function costParts(options: CardsOptions, asking: AskingView | undefined): TargetPart[] | null {
+  const then = asking?.as_one?.then
+  if (then === undefined || !('Target' in then)) return null
+  const { source, from, min, max, can_cancel } = options
+  const legal = from.map((id): Target => ({ Object: { id, counter: 0 } }))
+  const text = asking?.question ?? options.text ?? ''
+  return [
+    {
+      options: { source, spec: 0, legal, min, max, can_cancel: can_cancel ?? false },
+      apart: [],
+      question: text,
+      pays: true,
+    },
+    { options: then.Target, apart: [] },
   ]
 }
 
@@ -78,8 +101,12 @@ export const partsFull = (parts: readonly TargetPart[], chosen: Chosen): boolean
   })
 
 /** The one answer: the targets of each part in the order the parts are announced. */
-export const partsAnswer = (chosen: Chosen): Answer => ({
-  AsOne: chosen.map((targets) => ({ ChooseTargets: { Targets: [...targets] } })),
+export const partsAnswer = (parts: readonly TargetPart[], chosen: Chosen): Answer => ({
+  AsOne: chosen.map((targets, at) =>
+    parts[at]?.pays === true
+      ? { ChooseCards: targets.flatMap((target) => ('Object' in target ? [target.Object.id] : [])) }
+      : { ChooseTargets: { Targets: [...targets] } },
+  ),
 })
 
 /** What a part asks for, in the words the question for it alone has; `chosen` are its targets so far. */
@@ -130,5 +157,6 @@ export function oneSentence(said: readonly string[]): string | null {
 /** What a press on `target` does: the words of the part it fills, or that it is taken back. */
 export function partTip(parts: readonly TargetPart[], chosen: Chosen, target: Target): string {
   const part = parts[partFor(parts, chosen, target) ?? -1]
-  return part === undefined ? 'Press to take it back' : `Press to target · ${partWords(part, 0)}`
+  if (part === undefined) return 'Press to take it back'
+  return `Press to ${part.pays === true ? 'pay' : 'target'} · ${partWords(part, 0)}`
 }

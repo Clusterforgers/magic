@@ -69,9 +69,10 @@ pub enum Then {
     Cards(CardsOptions),
     /// The targets of the specifications after the one asked for, each chosen whatever the others are.
     Others(Vec<LaterTargets>),
-    /// The targets each choice leads to, for the choices that have targets: a mode, a way to cast or the optional costs
-    /// paid.
+    /// The targets each choice leads to, for the choices that have targets: a mode or a way to cast.
     Choices(Vec<ChoiceTargets>),
+    /// The target that follows the card a cost takes, where no card can be both.
+    Target(TargetOptions),
     /// Which of the cards a search finds go to the first of two places: this many, once more than that are found.
     Split(u32),
 }
@@ -83,7 +84,7 @@ impl Then {
             (self, kind),
             (Then::Number(_), DecisionKind::ChooseNumber(_))
                 | (
-                    Then::Targets(_) | Then::Others(_) | Then::Choices(_),
+                    Then::Targets(_) | Then::Others(_) | Then::Choices(_) | Then::Target(_),
                     DecisionKind::ChooseTargets(_)
                 )
                 | (
@@ -164,6 +165,12 @@ impl Then {
                 }
                 Ok(())
             }
+            (
+                Then::Target(options),
+                Answer::ChooseCards(card),
+                Answer::ChooseTargets(TargetChoice::Targets(targets)),
+                // No card takes the cast back, and nothing is aimed then.
+            ) if card.0.len() == 1 => check_targets(options, targets, |_| false),
             (Then::Choices(all), choice, Answer::ChooseTargets(TargetChoice::Targets(targets))) => {
                 let options = all
                     .iter()
@@ -630,6 +637,7 @@ impl crate::engine::Engine {
                 .or_else(|| self.cards_of_times().map(Then::Cards))
                 .or_else(|| self.targets_after().map(Then::Others))
                 .or_else(|| self.targets_of_choices().map(Then::Choices))
+                .or_else(|| self.target_after_card().map(Then::Target))
                 .or_else(|| self.cards_of_yes().map(Then::Cards))?;
             Some(AsOne::then(then))
         })

@@ -226,6 +226,7 @@ fn asked(engine: &Engine, decision: &Decision) -> Asked {
             Some(Then::Targets(_)) => (1, "Targets"),
             Some(Then::Split(_)) => (1, "Split"),
             Some(Then::Choices(_)) => (1, "Choices"),
+            Some(Then::Target(_)) => (1, "Target"),
             None => (run.times.saturating_sub(1), "times"),
         });
     Asked {

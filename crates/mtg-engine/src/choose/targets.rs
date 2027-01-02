@@ -294,7 +294,7 @@ pub struct LaterTargets {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct ChoiceTargets {
-    /// The answer that makes the choice: a mode, a way to cast or a set of optional costs.
+    /// The answer that makes the choice: a mode or a way to cast.
     pub choice: crate::decision::Answer,
     /// The targets asked for once it is made.
     pub options: TargetOptions,

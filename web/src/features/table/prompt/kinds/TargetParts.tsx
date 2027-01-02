@@ -43,6 +43,9 @@ import { usePromptKeys } from '../usePromptKeys'
 /** Where the steps back of the chips this question adds begin, far past those of any announcement. */
 const LOCAL_BACK = 1_000_000
 
+/** On a card one kind has taken and another may take too. */
+const AGAIN_BADGE = 'Chosen once'
+
 const idsOf = (targets: readonly Target[]): ObjectId[] =>
   targets.flatMap((target) => ('Object' in target ? [target.Object.id] : []))
 
@@ -51,6 +54,7 @@ const idsOf = (targets: readonly Target[]): ObjectId[] =>
  * your hand."): the question of one target with more of it. Every legal target of every kind is marked, a press gives it
  * to the first kind still open that takes it, its chip stands with the other steps and takes it back, and the sentence
  * keeps the questions still open. The press that fills the last one answers; where fewer are allowed, Confirm does.
+ * The card that pays a cost and the target after it are asked the same way (`costParts`).
  */
 export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
   const prompt = usePrompt()
@@ -87,7 +91,22 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     [known],
   )
   const source = sourceId === undefined ? undefined : byId.get(sourceId)
-  const badges = useMemo(() => new Map(paid.map((id) => [id, PAYS_COST_BADGE] as const)), [paid])
+  const openIds = useMemo(
+    () => idsOf(legal.filter((target) => partFor(parts, chosen, target) !== undefined)),
+    [legal, parts, chosen],
+  )
+  const heldIds = useMemo(() => idsOf(chosen.flat()), [chosen])
+  // A card that is chosen and still open takes the next press for another kind: it is lit as open, not ticked as done.
+  const again = useMemo(() => heldIds.filter((id) => openIds.includes(id)), [heldIds, openIds])
+  const chosenIds = useMemo(() => heldIds.filter((id) => !again.includes(id)), [heldIds, again])
+  const badges = useMemo(
+    () =>
+      new Map([
+        ...paid.map((id) => [id, PAYS_COST_BADGE] as const),
+        ...again.map((id) => [id, AGAIN_BADGE] as const),
+      ]),
+    [paid, again],
+  )
   const cardLabels = useMemo(() => {
     const names = equalNames(equalCards(objectIds, byId, badges), (id) => byId.get(id)?.name ?? 'an object')
     return new Map(
@@ -109,10 +128,10 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
   const notes = useMemo<CardNotes>(
     () =>
       withBarredNotes(
-        new Map(paid.map((id) => [id, { label: PAYS_COST_BADGE, words: PAYS_COST_BADGE }] as const)),
+        new Map([...badges].map(([id, words]) => [id, { label: words, words }] as const)),
         barred,
       ),
-    [paid, barred],
+    [badges, barred],
   )
   const say = useCallback((target: Target) => partTip(parts, chosen, target), [parts, chosen])
   useTargetTips(decisionId, legal, notes, say)
@@ -131,7 +150,7 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
       objects: (id) => byId.get(id),
       all: ids.length === targets.length && ids.every((id) => paid.includes(id)),
     })
-    if (warning === null) answer(partsAnswer(next))
+    if (warning === null) answer(partsAnswer(parts, next))
     else setPending({ warning, chosen: next })
   }
   const choose = (target: Target): void => {
@@ -145,11 +164,6 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     if (target !== undefined) choose(target)
   }
 
-  const chosenIds = useMemo(() => idsOf(chosen.flat()), [chosen])
-  const openIds = useMemo(
-    () => idsOf(legal.filter((target) => partFor(parts, chosen, target) !== undefined)),
-    [legal, parts, chosen],
-  )
   const shut = useMemo(() => {
     const open = new Set([...openIds, ...chosenIds])
     return new Set(objectIds.filter((id) => !open.has(id)))
@@ -224,7 +238,17 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
   // The chips of what is chosen here stand after those of the steps before, and take a kind's targets back.
   const api = useMemo(() => {
     const here = chosen.flatMap((targets, at): AnnouncedStep[] =>
-      targets.length === 0 ? [] : [{ back: LOCAL_BACK + at, chose: { Targets: [...targets] } }],
+      targets.length === 0
+        ? []
+        : [
+            {
+              back: LOCAL_BACK + at,
+              chose:
+                parts[at]?.pays === true
+                  ? { Cards: { cards: idsOf(targets), text: parts[at].question ?? '' } }
+                  : { Targets: [...targets] },
+            },
+          ],
     )
     return {
       ...prompt,
@@ -238,7 +262,7 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
         return true
       },
     }
-  }, [prompt, asking, chosen])
+  }, [prompt, asking, chosen, parts])
 
   const nameOf = (target: Target): string =>
     'Player' in target ? seatName(target.Player) : (byId.get(target.Object.id)?.name ?? 'an object')
@@ -296,7 +320,7 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
         {pending !== null ? (
           <CostTargetAnswers
             anyway="Target anyway"
-            onAnyway={() => answer(partsAnswer(pending.chosen))}
+            onAnyway={() => answer(partsAnswer(parts, pending.chosen))}
             onBack={() => {
               change(parts.map(() => []))
             }}

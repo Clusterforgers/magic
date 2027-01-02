@@ -1,15 +1,23 @@
-//! A mode, a way or an optional cost asked with the targets each choice leads to (`Then::Choices`): the player names the
-//! target and the choice at once, and the engine still takes the choice first (CR 601.2b, 601.2c).
+//! A mode or a way asked with the targets each choice leads to (`Then::Choices`): the player names the target and the
+//! choice at once, and the engine still takes the choice first (CR 601.2b, 601.2c). An optional cost stands alone: the same
+//! targets are there with it and without it, so a press on one says nothing of the cost.
 
 use super::{Answered, Next, Pending, announce};
-use crate::choose::{ChoiceTargets, CostsChoice, ModeChoice, OptionChoice, TargetOptions};
+use mtg_core::ids::ObjectId;
+
+use crate::choose::{CardsOptions, ChoiceTargets, ModeChoice, OptionChoice, Target, TargetOptions};
 use crate::decision::{Answer, DecisionKind};
 use crate::state::GameState;
 
 /// The most choices whose targets are looked up.
 const MOST: usize = 8;
-/// The most optional costs of which every set is looked up.
-const MOST_COSTS: usize = 2;
+/// The most cards a cost may offer for its target to be asked with it.
+const MOST_CARDS: usize = 16;
+
+/// Whether `card` is one of the legal targets.
+fn names(options: &TargetOptions, card: ObjectId) -> bool {
+    (options.legal.iter()).any(|target| matches!(target, Target::Object(one) if one.id == card))
+}
 
 impl Pending {
     /// The target each choice offered by `asked` leads to at once, for the choices that ask for one; empty where a choice
@@ -36,18 +44,6 @@ impl Pending {
                     (answer, Answered::Way(index))
                 })
                 .collect(),
-            DecisionKind::ChooseCosts(options) if options.optional.len() <= MOST_COSTS => {
-                let count = options.optional.len();
-                let may = |set: &Vec<usize>| options.without.is_none() || !set.is_empty();
-                (0..1_usize << count)
-                    .map(|bits| (0..count).filter(|at| bits >> at & 1 == 1).collect())
-                    .filter(may)
-                    .map(|set| {
-                        let answer = Answer::ChooseCosts(CostsChoice::Costs(set.clone()));
-                        (answer, Answered::Costs(set))
-                    })
-                    .collect()
-            }
             _ => Vec::new(),
         };
         if choices.len() > MOST {
@@ -83,12 +79,40 @@ impl Pending {
         let alone = decision.player == self.player
             && options.min == 1
             && options.max == 1
-            && options.paid.is_empty()
+            && options.paid.iter().all(|card| !names(&options, *card))
             && options.divide.is_none()
             && options.together.is_none()
             && options.total.is_none()
             && options.apart.is_empty()
             && trial.targets_after(state, &options).is_empty();
         alone.then_some(Some(options))
+    }
+
+    /// The target that follows the one card a cost takes (`options`), where no card may be both and the target is the same
+    /// whichever card pays, so that a press can mean only one of the two.
+    pub(crate) fn target_after_card(
+        &self,
+        state: &GameState,
+        options: &CardsOptions,
+    ) -> Option<TargetOptions> {
+        let one = options.min == 1
+            && options.max == 1
+            && (1..=MOST_CARDS).contains(&options.from.len())
+            && options.targeted.is_empty();
+        if !one {
+            return None;
+        }
+        let mut found: Option<TargetOptions> = None;
+        for card in &options.from {
+            let mut next = self.targets_next(state, Answered::Cards(vec![*card]))??;
+            // What the card paid with says of the targets is that it is one of them, and it is none here.
+            next.paid = Box::default();
+            if found.as_ref().is_some_and(|other| *other != next) {
+                return None;
+            }
+            found = Some(next);
+        }
+        let may_pay = |target: &Target| matches!(target, Target::Object(object) if options.from.contains(&object.id));
+        found.filter(|next| !next.legal.iter().any(may_pay))
     }
 }

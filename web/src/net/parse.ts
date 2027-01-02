@@ -615,7 +615,8 @@ function isThen(value: unknown): boolean {
   if (value.Split !== undefined) return isCount(value.Split)
   if (value.Number !== undefined) return isRecord(value.Number) && isCount(value.Number.min)
   if (value.Choices !== undefined) return isListOf(value.Choices, isChoiceTargets)
-  const { Cards, Targets } = value
+  const Cards = value.Cards
+  const Targets = value.Targets ?? value.Target
   if (Cards !== undefined)
     return isRecord(Cards) && isCount(Cards.min) && isCount(Cards.max) && Array.isArray(Cards.from)
   return isRecord(Targets) && isCount(Targets.min) && isCount(Targets.max) && Array.isArray(Targets.legal)

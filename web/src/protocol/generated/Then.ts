@@ -8,4 +8,4 @@ import type { TargetOptions } from "./TargetOptions";
 /**
  * The question an answer leads to at once, with nothing learnt in between.
  */
-export type Then = { "Number": NumberOptions } | { "Targets": TargetOptions } | { "Cards": CardsOptions } | { "Others": Array<LaterTargets> } | { "Choices": Array<ChoiceTargets> } | { "Split": number };
+export type Then = { "Number": NumberOptions } | { "Targets": TargetOptions } | { "Cards": CardsOptions } | { "Others": Array<LaterTargets> } | { "Choices": Array<ChoiceTargets> } | { "Target": TargetOptions } | { "Split": number };
