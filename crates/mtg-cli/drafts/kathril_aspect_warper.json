@@ -172,6 +172,166 @@
                           { "Type": "Creature" },
                           { "In": "Graveyard" },
                           { "OwnedBy": "You" },
+                          { "HasKeyword": { "HexproofFrom": [{ "Color": "White" }] } }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c6"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c6" },
+                        "counter": { "Other": "hexproof from white" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          { "HasKeyword": { "HexproofFrom": [{ "Color": "Blue" }] } }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c7"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c7" },
+                        "counter": { "Other": "hexproof from blue" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          { "HasKeyword": { "HexproofFrom": [{ "Color": "Black" }] } }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c8"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c8" },
+                        "counter": { "Other": "hexproof from black" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          { "HasKeyword": { "HexproofFrom": [{ "Color": "Red" }] } }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c9"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c9" },
+                        "counter": { "Other": "hexproof from red" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
+                          { "HasKeyword": { "HexproofFrom": [{ "Color": "Green" }] } }
+                        ]
+                      },
+                      "op": "Gt",
+                      "right": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "Choose": {
+                        "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                        "as": "c10"
+                      }
+                    },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "c10" },
+                        "counter": { "Other": "hexproof from green" }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Compare": {
+                      "left": {
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "In": "Graveyard" },
+                          { "OwnedBy": "You" },
                           {
                             "HasKeyword": {
                               "HexproofFrom": [
@@ -189,12 +349,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c6"
+                        "as": "c11"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c6" },
+                        "on": { "Bound": "c11" },
                         "counter": { "Other": "hexproof from monocolored" }
                       }
                     }
@@ -227,12 +387,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c7"
+                        "as": "c12"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c7" },
+                        "on": { "Bound": "c12" },
                         "counter": { "Other": "hexproof from multicolored" }
                       }
                     }
@@ -259,12 +419,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c8"
+                        "as": "c13"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c8" },
+                        "on": { "Bound": "c13" },
                         "counter": { "Other": "hexproof from artifacts" }
                       }
                     }
@@ -291,12 +451,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c9"
+                        "as": "c14"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c9" },
+                        "on": { "Bound": "c14" },
                         "counter": { "Other": "hexproof from creatures" }
                       }
                     }
@@ -323,12 +483,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c10"
+                        "as": "c15"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c10" },
+                        "on": { "Bound": "c15" },
                         "counter": { "Other": "hexproof from enchantments" }
                       }
                     }
@@ -355,12 +515,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c11"
+                        "as": "c16"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c11" },
+                        "on": { "Bound": "c16" },
                         "counter": { "Other": "hexproof from instants" }
                       }
                     }
@@ -387,12 +547,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c12"
+                        "as": "c17"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c12" },
+                        "on": { "Bound": "c17" },
                         "counter": { "Other": "hexproof from planeswalkers" }
                       }
                     }
@@ -419,12 +579,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c13"
+                        "as": "c18"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c13" },
+                        "on": { "Bound": "c18" },
                         "counter": { "Other": "indestructible" }
                       }
                     }
@@ -451,12 +611,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c14"
+                        "as": "c19"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c14" },
+                        "on": { "Bound": "c19" },
                         "counter": { "Other": "lifelink" }
                       }
                     }
@@ -483,11 +643,11 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c15"
+                        "as": "c20"
                       }
                     },
                     {
-                      "PutCounters": { "on": { "Bound": "c15" }, "counter": { "Other": "menace" } }
+                      "PutCounters": { "on": { "Bound": "c20" }, "counter": { "Other": "menace" } }
                     }
                   ]
                 }
@@ -512,10 +672,10 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c16"
+                        "as": "c21"
                       }
                     },
-                    { "PutCounters": { "on": { "Bound": "c16" }, "counter": { "Other": "reach" } } }
+                    { "PutCounters": { "on": { "Bound": "c21" }, "counter": { "Other": "reach" } } }
                   ]
                 }
               },
@@ -539,11 +699,11 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c17"
+                        "as": "c22"
                       }
                     },
                     {
-                      "PutCounters": { "on": { "Bound": "c17" }, "counter": { "Other": "trample" } }
+                      "PutCounters": { "on": { "Bound": "c22" }, "counter": { "Other": "trample" } }
                     }
                   ]
                 }
@@ -568,12 +728,12 @@
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "as": "c18"
+                        "as": "c23"
                       }
                     },
                     {
                       "PutCounters": {
-                        "on": { "Bound": "c18" },
+                        "on": { "Bound": "c23" },
                         "counter": { "Other": "vigilance" }
                       }
                     }
@@ -591,6 +751,11 @@
                       { "R119PutThisWay": { "Other": "double strike" } },
                       { "R119PutThisWay": { "Other": "deathtouch" } },
                       { "R119PutThisWay": { "Other": "hexproof" } },
+                      { "R119PutThisWay": { "Other": "hexproof from white" } },
+                      { "R119PutThisWay": { "Other": "hexproof from blue" } },
+                      { "R119PutThisWay": { "Other": "hexproof from black" } },
+                      { "R119PutThisWay": { "Other": "hexproof from red" } },
+                      { "R119PutThisWay": { "Other": "hexproof from green" } },
                       { "R119PutThisWay": { "Other": "hexproof from monocolored" } },
                       { "R119PutThisWay": { "Other": "hexproof from multicolored" } },
                       { "R119PutThisWay": { "Other": "hexproof from artifacts" } },

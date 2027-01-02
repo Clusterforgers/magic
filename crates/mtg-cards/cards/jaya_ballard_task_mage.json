@@ -21,23 +21,11 @@
             "effects": [
               { "DealDamage": { "to": { "Target": 0 }, "amount": 3 } },
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Target": 0 },
-                      "selector": [{ "Type": "Creature" }, { "DamagedBy": "This" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
+                "Rule": {
+                  "rule": {
+                    "CantBeRegenerated": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] }
                   },
-                  "then": [
-                    {
-                      "Rule": {
-                        "rule": { "CantBeRegenerated": { "Target": 0 } },
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

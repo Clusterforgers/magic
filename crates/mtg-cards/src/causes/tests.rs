@@ -668,3 +668,59 @@ fn clread20_a_word_the_rules_leave_out_is_found(
     let right = found(&right);
     assert!(!right.iter().any(|one| one.contains(finding)), "{right:?}");
 }
+
+/// "Hexproof" asked of a card means each variant of it, the five colors together (CR 702.11e).
+#[rstest]
+#[case::every_color(&["White", "Blue", "Black", "Red", "Green"], "Put a hexproof counter on it.", 0)]
+#[case::a_color_left_out(&["White", "Blue", "Black", "Red"], "Put a hexproof counter on it.", 4)]
+#[case::no_word_asks_for_it(&["White", "Blue", "Black", "Red", "Green"], "Put a flying counter on it.", 5)]
+fn cl20_colors_the_text_does_not_name(
+    #[case] colors: &[&str],
+    #[case] text: &str,
+    #[case] findings: usize,
+) {
+    let rules: Vec<Value> = colors
+        .iter()
+        .map(|color| json!({"HasKeyword": {"HexproofFrom": [{"Color": color}]}}))
+        .collect();
+    let rules = Value::from(rules);
+    let mut found = Vec::new();
+    vocabulary::check(&Text::of(&printed(text)), &Facts::of(&rules), &mut found);
+    let of_colors = found.iter().filter(|one| one.contains("the color"));
+    assert_eq!(of_colors.count(), findings, "{found:?}");
+}
+
+#[rstest]
+#[case::the_target(json!([{"DamagedBy": "This"}]), 1)]
+#[case::whoever_was_dealt_it(json!(["DamagedThisWay"]), 0)]
+fn cl20_dealt_damage_this_way(#[case] rules: Value, #[case] findings: usize) {
+    let text =
+        "It deals 3 damage to target creature. If a Werewolf is dealt damage this way, destroy it.";
+    let found = words::check(&Text::of(&printed(text)), &Facts::of(&rules));
+    let asked = found
+        .iter()
+        .filter(|one| one.contains("dealt damage this way"));
+    assert_eq!(asked.count(), findings, "{found:?}");
+}
+
+#[rstest]
+#[case::asked_again_as_it_resolves(json!({"when": {"ZoneChange": {"what": ["This"], "to": "Battlefield"}}, "if": {"Matches": {"subject": "This", "selector": ["Untapped"]}}}), 1)]
+#[case::part_of_the_event(json!({"when": {"ZoneChange": {"what": ["This", "Untapped"], "to": "Battlefield"}}}), 0)]
+fn cl20_enters_untapped_is_the_event(#[case] rules: Value, #[case] findings: usize) {
+    let text = "When this land enters untapped, create a Food token.";
+    let found = words::check(&Text::of(&printed(text)), &Facts::of(&rules));
+    let asked = found.iter().filter(|one| one.contains("enters untapped"));
+    assert_eq!(asked.count(), findings, "{found:?}");
+}
+
+#[rstest]
+#[case::whatever_attacks_now("Whenever you attack with eight or more creatures, those creatures get +4/+4 until end of turn.", json!({"affected": {"Each": ["Attacking"]}}), 1)]
+#[case::they_who_attacked("Whenever one or more creatures you control attack, they gain indestructible until end of turn.", json!({"affected": {"Each": ["Attacking"]}}), 1)]
+#[case::the_group_declared("Whenever you attack with eight or more creatures, those creatures get +4/+4 until end of turn.", json!({"affected": "Triggering"}), 0)]
+#[case::all_that_attack("Whenever you attack with three or more creatures, attacking creatures gain trample until end of turn.", json!({"affected": {"Each": ["Attacking"]}}), 0)]
+fn cl20_those_who_were_declared(#[case] text: &str, #[case] rules: Value, #[case] findings: usize) {
+    let found = words::check(&Text::of(&printed(text)), &Facts::of(&rules));
+    let asked =
+        (found.iter()).filter(|one| one.contains(", those creatures`") || one.contains(", they`"));
+    assert_eq!(asked.count(), findings, "{found:?}");
+}

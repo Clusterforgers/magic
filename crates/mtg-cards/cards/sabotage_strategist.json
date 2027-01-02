@@ -11,7 +11,9 @@
         { "Keyword": "Vigilance" },
         {
           "Triggered": {
-            "when": { "GroupAttacksAt": { "what": [{ "Type": "Creature" }], "at": "You" } },
+            "when": {
+              "GroupAttacksAt": { "as_one": true, "what": [{ "Type": "Creature" }], "at": "You" }
+            },
             "effects": [
               {
                 "Continuous": {

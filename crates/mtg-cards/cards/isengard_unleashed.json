@@ -13,16 +13,11 @@
               { "Rule": { "rule": { "DamageCantBePrevented": {} }, "duration": "UntilEndOfTurn" } },
               {
                 "Shield": {
-                  "when": { "Damage": { "to": "Opponents", "source": [{ "ControlledBy": "You" }] } },
-                  "by": { "Multiply": 3 },
-                  "duration": "UntilEndOfTurn"
-                }
-              },
-              {
-                "Shield": {
                   "when": {
                     "Damage": {
-                      "to": { "Each": [{ "ControlledBy": "Opponents" }] },
+                      "to": {
+                        "Union": ["Opponents", { "Each": [{ "ControlledBy": "Opponents" }] }]
+                      },
                       "source": [{ "ControlledBy": "You" }]
                     }
                   },

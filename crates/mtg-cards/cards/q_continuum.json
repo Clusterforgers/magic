@@ -24,8 +24,7 @@
         },
         {
           "Triggered": {
-            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
-            "if": { "Matches": { "subject": "This", "selector": ["Untapped"] } },
+            "when": { "ZoneChange": { "what": ["This", "Untapped"], "to": "Battlefield" } },
             "effects": [
               {
                 "Modal": {

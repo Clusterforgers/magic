@@ -177,7 +177,7 @@ use super::czb_toward::{Swaps, refused};
     ],
 )]
 #[case::dealt_damage_this_way_dies(
-    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}},{"DelayedTrigger":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"DamagedBy":"This"}],"from":"Battlefield","to":"Graveyard"}},"this_turn":true,"effects":[{"CreateToken":{"token":{"Custom":{"name":"Skeleton","colors":["Black"],"types":["Creature"],"subtypes":["Skeleton"],"power":1,"toughness":1,"abilities":[{"Activated":{"cost":"{B}","effects":[{"Regenerate":{"what":"This"}}]}}]}}}}]}}]}}"#,
+    r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}},{"DelayedTrigger":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},"DamagedThisWay"],"from":"Battlefield","to":"Graveyard"}},"this_turn":true,"effects":[{"CreateToken":{"token":{"Custom":{"name":"Skeleton","colors":["Black"],"types":["Creature"],"subtypes":["Skeleton"],"power":1,"toughness":1,"abilities":[{"Activated":{"cost":"{B}","effects":[{"Regenerate":{"what":"This"}}]}}]}}}}]}}]}}"#,
     r#"~ deals 3 damage to target creature. When a creature dealt damage this way dies this turn, create a 1/1 black Skeleton creature token with "{B}: Regenerate this token.""#,
     &[
         ("dies this turn", "dies"),
@@ -186,7 +186,7 @@ use super::czb_toward::{Swaps, refused};
     ],
     &[
         (r#""this_turn":true"#, r#""this_turn":false"#),
-        (r#"{"Type":"Creature"},{"DamagedBy":"This"}"#, r#"{"Type":"Creature"},{"Is":{"Target":0}},{"DamagedBy":"This"}"#),
+        (r#"{"Type":"Creature"},"DamagedThisWay""#, r#"{"Type":"Creature"},{"DamagedBy":"This"}"#),
         (r#""power":1"#, r#""power":2"#),
     ],
 )]

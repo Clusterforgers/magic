@@ -435,10 +435,29 @@ pub(crate) fn housekeeping(state: &GameState) -> Vec<Event> {
     if everyone_in(state) {
         return Vec::new();
     }
-    state
-        .objects()
-        .filter(|o| matches!(o.zone(), Zone::Battlefield | Zone::Stack))
-        .filter(|o| !state.is_alive(controller_of_object(state, o)))
+    // A spell taken over on the stack, or the permanent it became, is controlled by who cast it again (CR 110.2b).
+    let held = || {
+        (state.objects())
+            .filter(|o| matches!(o.zone(), Zone::Battlefield | Zone::Stack | Zone::PhasedOut))
+            .filter(|o| !state.is_alive(controller_of_object(state, o)))
+    };
+    let back: Vec<Event> = held()
+        .filter(|o| !state.is_alive(o.controller))
+        .filter_map(|o| {
+            let player = o
+                .default_controller
+                .filter(|first| state.is_alive(*first))?;
+            Some(Event::SpellControlGained {
+                object: o.id(),
+                player,
+            })
+        })
+        .collect();
+    if !back.is_empty() {
+        return back;
+    }
+    held()
+        .filter(|o| o.zone() != Zone::PhasedOut)
         .map(|o| Event::ZoneChanged {
             object: o.id(),
             from: o.zone(),

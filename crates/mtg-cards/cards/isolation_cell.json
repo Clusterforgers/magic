@@ -13,11 +13,9 @@
             "effects": [
               {
                 "Pay": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": "TriggeringPlayer",
                   "cost": "{2}",
-                  "unpaid": [
-                    { "LoseLife": { "who": { "ControllerOf": "Triggering" }, "amount": 2 } }
-                  ]
+                  "unpaid": [{ "LoseLife": { "who": "TriggeringPlayer", "amount": 2 } }]
                 }
               }
             ]

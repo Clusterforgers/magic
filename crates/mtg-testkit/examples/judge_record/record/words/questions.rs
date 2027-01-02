@@ -425,7 +425,7 @@ impl Scribe {
             ChoiceOption::Player(player) | ChoiceOption::SecretPlayer(player) => seat(*player),
             ChoiceOption::Color(color) => self.told_plainly(color),
             ChoiceOption::Label(text) | ChoiceOption::Secret(text) => text.clone(),
-            ChoiceOption::SecretObject(id) => self.name(*id),
+            ChoiceOption::Object(id) | ChoiceOption::SecretObject(id) => self.name(*id),
             ChoiceOption::Side(side) => self.told_plainly(side),
         }
     }

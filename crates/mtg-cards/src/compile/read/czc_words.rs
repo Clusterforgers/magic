@@ -920,6 +920,12 @@ impl Script<'_> {
             return places;
         }
         match words.as_slice() {
+            // The player the words before it told of first, known by the name from there on.
+            ["first", noun] => {
+                let name = json!({ "Bound": value });
+                let told = super::clx_names::someone(&name, noun, false);
+                vec![place.clone().saying(told)]
+            }
             ["obj"] => Self::places(self.object(value, place)),
             ["its"] => self.owner(value, place),
             ["who"] => Self::places(self.player(value, place)),
@@ -947,9 +953,10 @@ impl Script<'_> {
             ["cost"] => self.one_cost(value, false, place),
             // All that is paid at once: "pay {b} and 1 life".
             ["costs"] => self.costs_paid(&super::czb_costs::costs(value), place),
-            ["steps"] => value
-                .as_array()
-                .map_or_else(Vec::new, |steps| self.inside(steps, place)),
+            ["steps"] => {
+                let one = std::slice::from_ref(value);
+                self.inside(value.as_array().map_or(one, Vec::as_slice), place)
+            }
             // Steps the player just told of does: "each opponent who can't loses 1 life".
             ["by", who] => in_hole(holes, who).map_or_else(Vec::new, |who| {
                 let one = std::slice::from_ref(value);

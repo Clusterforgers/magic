@@ -16,13 +16,7 @@
               }
             },
             "effects": [
-              {
-                "May": {
-                  "effects": [
-                    { "LoseLife": { "who": { "ControllerOf": "Triggering" }, "amount": 1 } }
-                  ]
-                }
-              }
+              { "May": { "effects": [{ "LoseLife": { "who": "TriggeringPlayer", "amount": 1 } }] } }
             ]
           }
         }

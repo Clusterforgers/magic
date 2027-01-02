@@ -250,7 +250,7 @@ fn next_spell(what: Value, benefit: Value) -> Value {
 #[case::dealt_damage_this_way(
     spell(json!([{ "what": "AnyTarget" }]), json!([
         { "DealDamage": { "source": "This", "to": { "Target": 0 }, "amount": 3 } },
-        rule(json!({ "CantBeRegenerated": { "Each": [{ "Type": "Creature" }, { "DamagedBy": "This" }] } }), "UntilEndOfTurn")
+        rule(json!({ "CantBeRegenerated": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] } }), "UntilEndOfTurn")
     ])),
     "~ deals 3 damage to any target. A creature dealt damage this way can't be regenerated this turn."
 )]
@@ -318,7 +318,7 @@ fn a_lasting_rule_writes(#[case] ability: Ability, #[case] printed: &str) {
     "Whenever ~ attacks, the next instant spell and the next sorcery spell you cast this turn each have cascade."
 )]
 #[case::no_damage_this_way(
-    spell(json!([]), json!([rule(json!({ "CantBeRegenerated": { "Each": [{ "Type": "Creature" }, { "DamagedBy": "This" }] } }), "UntilEndOfTurn")])),
+    spell(json!([]), json!([rule(json!({ "CantBeRegenerated": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] } }), "UntilEndOfTurn")])),
     "Creatures dealt damage this way can't be regenerated this turn."
 )]
 #[case::a_step_and_rules(

@@ -23,7 +23,7 @@ pub(crate) struct CardFacts {
     /// One of them is a characteristic-defining ability (CR 604.3), which works in every zone.
     defines: bool,
     /// One it prints is a static ability that works from a zone other than the battlefield, or from anywhere.
-    applies_elsewhere: bool,
+    pub(crate) applies_elsewhere: bool,
     /// One it prints may be a way to cast it: a cost of its own, or a keyword that is not known to be none.
     ways: bool,
     /// One it prints may set who controls a permanent (`control_watch`).

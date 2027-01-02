@@ -32,7 +32,10 @@
               {
                 "DelayedTrigger": {
                   "when": {
-                    "GroupAttacks": { "what": [{ "Type": "Creature" }, { "Not": "Token" }] }
+                    "GroupAttacks": {
+                      "as_one": true,
+                      "what": [{ "Type": "Creature" }, { "Not": "Token" }]
+                    }
                   },
                   "once": false,
                   "this_turn": true,

@@ -4,7 +4,7 @@ use super::*;
 
 const TEXT: &str = "When ~ enters, if it's on the battlefield, it loses \"enchant creature card in a graveyard\" and gains \"enchant creature put onto the battlefield with ~.\" Return enchanted creature card to the battlefield under your control and attach ~ to it. When ~ leaves the battlefield, that creature's controller sacrifices it.";
 
-const RULES: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"Matches":{"subject":"This","selector":[{"In":"Battlefield"}]}},"effects":[{"Move":{"what":"Attached","to":{"Battlefield":{"under":"You"}},"as":"returned"}},{"Attach":{"what":"This","to":{"Bound":"returned"}}},{"DelayedTrigger":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield"}},"effects":[{"Sacrifice":{"who":{"ControllerOf":{"Bound":"returned"}},"filter":[{"Is":{"Bound":"returned"}}]}}]}}]}}"#;
+const RULES: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"Matches":{"subject":"This","selector":[{"In":"Battlefield"}]}},"effects":[{"Continuous":{"affected":"This","mods":[{"RemoveKeyword":{"Enchant":[{"Type":"Creature"},{"In":"Graveyard"}]}},{"AddKeyword":{"Enchant":[{"Type":"Creature"},{"Is":{"Remembered":{"on":"This","slot":"returned"}}}]}}],"duration":"Forever"}},{"Move":{"what":"Attached","to":{"Battlefield":{"under":"You"}},"as":"returned"}},{"Remember":{"what":{"Bound":"returned"},"slot":"returned"}},{"Attach":{"what":"This","to":{"Bound":"returned"}}},{"DelayedTrigger":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield"}},"effects":[{"Sacrifice":{"who":{"ControllerOf":{"Bound":"returned"}},"filter":[{"Is":{"Bound":"returned"}}]}}]}}]}}"#;
 
 #[test]
 fn animate_dead_reads_and_writes_back() {

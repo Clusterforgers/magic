@@ -88,14 +88,11 @@ fn c7_untap_dying() -> [(Selector, &'static str); 3] {
     [
         (Selector(vec![Pred::Is(Ref::Target(0))]), "that creature"),
         (
-            Selector(vec![
-                Pred::Type(CardType::Creature),
-                Pred::DamagedBy(Ref::This),
-            ]),
+            Selector(vec![Pred::Type(CardType::Creature), Pred::DamagedThisWay]),
             "a creature dealt damage this way",
         ),
         (
-            Selector(vec![Pred::DamagedBy(Ref::This)]),
+            Selector(vec![Pred::DamagedThisWay]),
             "a permanent dealt damage this way",
         ),
     ]

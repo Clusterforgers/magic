@@ -15,22 +15,12 @@
             "effects": [
               { "DealDamage": { "to": { "Target": 0 }, "amount": 1 } },
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Target": 0 },
-                      "selector": [
-                        { "Subtype": "Dragon" },
-                        { "Is": { "Target": 0 } },
-                        { "DamagedBy": "This" }
-                      ],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Destroy": { "what": { "Target": 0 } } }]
+                "Bind": {
+                  "what": { "Each": [{ "Subtype": "Dragon" }, "DamagedThisWay"] },
+                  "as": "hurt"
                 }
-              }
+              },
+              { "Destroy": { "what": { "Bound": "hurt" } } }
             ]
           }
         },

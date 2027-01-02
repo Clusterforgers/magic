@@ -27,9 +27,10 @@
               {
                 "If": {
                   "condition": {
-                    "Matches": {
-                      "subject": "Triggering",
-                      "selector": [{ "Subtype": "Dinosaur" }, { "DamagedBy": "This" }]
+                    "Compare": {
+                      "left": { "Count": [{ "Subtype": "Dinosaur" }, "DamagedThisWay"] },
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
                   "then": [

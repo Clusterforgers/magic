@@ -22,23 +22,7 @@
               {
                 "CreateToken": {
                   "token": { "Named": "mutagen" },
-                  "count": {
-                    "Count": [
-                      { "Is": { "Target": 0 } },
-                      {
-                        "AnyOf": [
-                          { "In": "Battlefield" },
-                          { "In": "Hand" },
-                          { "In": "Library" },
-                          { "In": "Graveyard" },
-                          { "In": "Exile" },
-                          { "In": "Stack" }
-                        ]
-                      },
-                      { "Type": "Creature" },
-                      { "DamagedBy": "This" }
-                    ]
-                  }
+                  "count": { "Count": [{ "Type": "Creature" }, "DamagedThisWay"] }
                 }
               }
             ]

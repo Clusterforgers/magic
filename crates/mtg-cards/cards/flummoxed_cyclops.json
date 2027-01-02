@@ -12,6 +12,7 @@
           "Triggered": {
             "when": {
               "GroupAttacks": {
+                "as_one": true,
                 "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
                 "at_least": 2
               }

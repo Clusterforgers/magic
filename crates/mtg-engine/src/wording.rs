@@ -1518,7 +1518,7 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
             format!("{} attacks and isn't blocked", subject(what)),
             what.0 == [Pred::This],
         ),
-        TriggerPattern::GroupAttacks { what, at_least } => {
+        TriggerPattern::GroupAttacks { what, at_least, .. } => {
             let (head, tail) = phrase(what);
             (
                 format!(
@@ -1533,6 +1533,7 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
             at,
             at_least,
             walkers,
+            ..
         } => {
             let (head, tail) = phrase(what);
             let (whom, _) = who(at);

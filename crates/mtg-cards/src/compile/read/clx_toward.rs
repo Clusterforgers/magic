@@ -422,6 +422,22 @@ pub fn clx_says(ability: &Ability, clause: &str) -> bool {
 
 /// Whether the clause is a wording of the ability, and how far the walk came in it.
 pub fn clx_walk(ability: &Ability, clause: &str) -> (bool, Reach) {
+    // "That player" of an event is the player of it: of who controls its object now the walk says it nowhere.
+    if super::cl20_that_player::other_player(ability, clause) {
+        return (false, Reach::default());
+    }
+    let (said, reach) = walk(ability, clause);
+    if !said && let Some(as_controller) = super::cl20_that_player::as_controller(ability, clause) {
+        let (said, other) = walk(&as_controller, clause);
+        if said || other.far > reach.far {
+            return (said, other);
+        }
+    }
+    (said, reach)
+}
+
+/// [`clx_walk`] of rules whose player is told by the words alone.
+fn walk(ability: &Ability, clause: &str) -> (bool, Reach) {
     let reach = RefCell::new(Reach::default());
     // What the writers may not say of these rules the walk may not either.
     if super::clifd_held::refuses(ability, clause) {

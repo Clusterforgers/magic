@@ -86,7 +86,19 @@ fn r304b_tapped_rules() -> Value {
         "when": {"ZoneChange": {"what": ["This"], "to": "Battlefield"}},
         "if": {"Matches": {"subject": "This", "selector": [{"In": "Battlefield"}]}},
         "effects": [
+            {"Continuous": {
+                "affected": "This",
+                "mods": [
+                    {"RemoveKeyword": {"Enchant": [{"Type": "Creature"}, {"In": "Graveyard"}]}},
+                    {"AddKeyword": {"Enchant": [
+                        {"Type": "Creature"},
+                        {"Is": {"Remembered": {"on": "This", "slot": "returned"}}}
+                    ]}}
+                ],
+                "duration": "Forever"
+            }},
             {"Move": {"what": "Attached", "to": {"Battlefield": {"tapped": true, "under": "You"}}, "as": "returned"}},
+            {"Remember": {"what": {"Bound": "returned"}, "slot": "returned"}},
             {"Attach": {"what": "This", "to": {"Bound": "returned"}}},
             {"DelayedTrigger": {
                 "when": {"ZoneChange": {"what": ["This"], "from": "Battlefield"}},

@@ -46,6 +46,7 @@
           "Triggered": {
             "when": {
               "GroupAttacks": {
+                "as_one": true,
                 "what": [{ "Type": "Creature" }, { "AttackingPlayer": "Opponents" }]
               }
             },

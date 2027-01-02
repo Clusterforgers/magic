@@ -60,7 +60,11 @@
               {
                 "DelayedTrigger": {
                   "when": {
-                    "GroupAttacksAt": { "what": [{ "Type": "Creature" }], "at": "Opponents" }
+                    "GroupAttacksAt": {
+                      "as_one": true,
+                      "what": [{ "Type": "Creature" }],
+                      "at": "Opponents"
+                    }
                   },
                   "once": false,
                   "until": "UntilYourNextTurn",

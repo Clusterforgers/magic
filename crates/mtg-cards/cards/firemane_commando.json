@@ -40,7 +40,7 @@
                       "right": 0
                     }
                   },
-                  "then": [{ "Draw": { "who": { "ControllerOf": "Triggering" } } }]
+                  "then": [{ "Draw": { "who": "TriggeringPlayer" } }]
                 }
               }
             ]

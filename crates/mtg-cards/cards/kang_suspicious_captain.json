@@ -33,7 +33,9 @@
         },
         {
           "Triggered": {
-            "when": { "GroupAttacks": { "what": [{ "Type": "Creature" }, "Goaded"] } },
+            "when": {
+              "GroupAttacks": { "as_one": true, "what": [{ "Type": "Creature" }, "Goaded"] }
+            },
             "targets": [
               { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
             ],

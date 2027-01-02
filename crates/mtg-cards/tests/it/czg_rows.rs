@@ -118,7 +118,11 @@ fn pieces(way: &str) -> Vec<String> {
             last.push_str(before);
         }
         // What the text has said before has no words here.
-        if !hole.ends_with(" known") && !hole.ends_with(" said") && !hole.contains(" done ") {
+        if !hole.ends_with(" known")
+            && !hole.ends_with(" said")
+            && !hole.contains(" done ")
+            && !hole.contains(" first ")
+        {
             pieces.push(String::new());
         }
         rest = behind;

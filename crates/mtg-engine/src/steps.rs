@@ -282,8 +282,8 @@ pub(crate) fn untap_events(state: &GameState, kept: &[ObjectId]) -> (Vec<Event>,
     }
     events.extend(spent);
     events.extend(leave_step(state));
-    let held = active.map_or_else(Vec::new, |active| {
-        crate::rmt4_untap_limit::held_back(then, active, &untapping)
+    let held = active.map_or_else(Vec::new, |_| {
+        crate::rmt4_untap_limit::held_back(then, &untapping)
     });
     let question = if held.is_empty() {
         UntapQuestion {
@@ -350,7 +350,7 @@ pub(crate) fn untap_answer(
                     || controller_of(then, **id) != Some(active)
             });
             let wanted: Vec<ObjectId> = choice.0.iter().chain(must).copied().collect();
-            let untapping = crate::rmt4_untap_limit::allowed(then, active, &wanted);
+            let untapping = crate::rmt4_untap_limit::allowed(then, &wanted);
             asked
                 .from
                 .into_iter()

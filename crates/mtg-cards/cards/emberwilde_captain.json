@@ -25,10 +25,8 @@
             "effects": [
               {
                 "DealDamage": {
-                  "to": { "ControllerOf": "Triggering" },
-                  "amount": {
-                    "Count": [{ "In": "Hand" }, { "OwnedBy": { "ControllerOf": "Triggering" } }]
-                  }
+                  "to": "TriggeringPlayer",
+                  "amount": { "Count": [{ "In": "Hand" }, { "OwnedBy": "TriggeringPlayer" }] }
                 }
               }
             ]

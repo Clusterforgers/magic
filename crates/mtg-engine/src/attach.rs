@@ -269,16 +269,9 @@ fn has_reconfigure(state: &GameState, id: ObjectId) -> bool {
 
 /// Whether the enchant abilities of the Aura allow `host`, judged for the Aura's controller.
 fn may_enchant(state: &GameState, aura: &GameObject, host: &GameObject) -> bool {
-    let Some(mut selector) = enchant_restriction(state, aura.id()) else {
+    let Some(selector) = enchant_restriction(state, aura.id()) else {
         return true;
     };
-    // An Aura that enchants a card in a graveyard and returned it (Animate Dead) enchants that permanent once it is on
-    // the battlefield: there it is judged by the rest of its restriction ("creature").
-    if host.zone() == Zone::Battlefield {
-        selector
-            .0
-            .retain(|pred| *pred != Pred::In(mtg_cards::refs::ZoneKind::Graveyard));
-    }
     Scope::announcing(state, controller_of_object(state, aura), aura.reference())
         .selects(&selector, host.reference())
         .unwrap_or(false)

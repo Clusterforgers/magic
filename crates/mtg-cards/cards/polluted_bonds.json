@@ -16,7 +16,7 @@
               }
             },
             "effects": [
-              { "LoseLife": { "who": { "ControllerOf": "Triggering" }, "amount": 2 } },
+              { "LoseLife": { "who": "TriggeringPlayer", "amount": 2 } },
               { "GainLife": { "amount": 2 } }
             ]
           }

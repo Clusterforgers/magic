@@ -21,6 +21,8 @@ use crate::resolve::{Cx, ResolveError};
 pub enum ChoiceOption {
     /// A player.
     Player(PlayerId),
+    /// A permanent or card, by what the chooser may call it.
+    Object(ObjectId),
     /// A colour.
     Color(Color),
     /// Anything else, by its name.

@@ -2274,10 +2274,11 @@ impl<'a> Pass<'a> {
                 );
             }
         }
-        // A static ability of a card that is not on the battlefield applies while the card is in the zone it names; its
-        // timestamp is 0, since only permanents are stamped.
+        // A static ability of a card that is not on the battlefield applies while the card is in the zone it names, with
+        // the timestamp the card got as it came there (CR 613.7a, 613.7d).
         for (holder, zone, ability) in &self.elsewhere {
-            self.static_candidates(&mut found, layer, (*holder, *zone), 0, ability);
+            let stamp = self.state.object(holder.id).map_or(0, |card| card.stamp);
+            self.static_candidates(&mut found, layer, (*holder, *zone), stamp, ability);
         }
         for (address, started) in &self.started {
             let held = self.held.get(address.object).is_some_and(|held| {

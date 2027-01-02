@@ -26,17 +26,18 @@ pub(crate) struct UntapLimit {
 }
 
 impl UntapLimit {
-    /// Whether the limit counts the permanent `id`: one of a player whose untap step it is, for "during their untap
-    /// steps" holds back nothing of a player who untaps in another's.
-    fn picks(&self, state: &GameState, id: ObjectId) -> bool {
-        state.object(id).is_some_and(|object| {
-            let theirs = crate::characteristics::controller_of(state, id)
-                .is_some_and(|player| state.is_active(player));
-            theirs
-                && Scope::announcing(state, self.controller, self.source)
-                    .selects(&self.what, object.reference())
-                    .unwrap_or(false)
-        })
+    /// The player whose permanent `id` is if the limit counts it: one of a player whose untap step it is, for "during
+    /// their untap steps" holds back nothing of a player who untaps in another's. Each of a team that untaps together
+    /// (CR 805.4) has a limit of their own.
+    fn counts(&self, state: &GameState, id: ObjectId) -> Option<PlayerId> {
+        let object = state.object(id)?;
+        let player = crate::characteristics::controller_of(state, id)?;
+        (self.who.contains(&player)
+            && state.is_active(player)
+            && Scope::announcing(state, self.controller, self.source)
+                .selects(&self.what, object.reference())
+                .unwrap_or(false))
+        .then_some(player)
     }
 
     fn cap(&self) -> usize {
@@ -44,32 +45,19 @@ impl UntapLimit {
     }
 }
 
-/// The limits on the untap step of `active`.
-fn limits(state: &GameState, active: PlayerId) -> impl Iterator<Item = &UntapLimit> {
-    untap_limits(state)
-        .iter()
-        .filter(move |limit| limit.who.contains(&active))
-}
-
-/// The permanents of `untapping` that a limit on `active`'s untap step would hold back some of: every permanent a limit
+/// The permanents of `untapping` that a limit on this untap step would hold back some of: every permanent a limit
 /// counts, for each limit that counts more of them than it allows. Empty when the limits let everything untap.
-pub(crate) fn held_back(
-    state: &GameState,
-    active: PlayerId,
-    untapping: &[ObjectId],
-) -> Vec<ObjectId> {
+pub(crate) fn held_back(state: &GameState, untapping: &[ObjectId]) -> Vec<ObjectId> {
     let mut found = Vec::new();
-    for limit in limits(state, active) {
-        let counted: Vec<ObjectId> = untapping
+    for limit in untap_limits(state) {
+        let counted: Vec<(PlayerId, ObjectId)> = untapping
             .iter()
-            .copied()
-            .filter(|id| limit.picks(state, *id))
+            .filter_map(|id| Some((limit.counts(state, *id)?, *id)))
             .collect();
-        if counted.len() > limit.cap() {
-            for id in counted {
-                if !found.contains(&id) {
-                    found.push(id);
-                }
+        for (player, id) in &counted {
+            let theirs = counted.iter().filter(|(whose, _)| whose == player).count();
+            if theirs > limit.cap() && !found.contains(id) {
+                found.push(*id);
             }
         }
     }
@@ -78,24 +66,24 @@ pub(crate) fn held_back(
 
 /// The permanents of `chosen` that untap, in the order chosen: each one untaps while every limit that counts it has
 /// room left.
-pub(crate) fn allowed(state: &GameState, active: PlayerId, chosen: &[ObjectId]) -> Vec<ObjectId> {
-    let in_force: Vec<&UntapLimit> = limits(state, active).collect();
-    let mut used = vec![0_usize; in_force.len()];
+pub(crate) fn allowed(state: &GameState, chosen: &[ObjectId]) -> Vec<ObjectId> {
+    // What untapped so far, by the limit that counts it and the player whose it is.
+    let mut used: Vec<(usize, PlayerId)> = Vec::new();
     let mut out = Vec::new();
     for &id in chosen {
         if out.contains(&id) {
             continue;
         }
-        let counting: Vec<usize> = in_force
+        let counting: Vec<(usize, PlayerId, usize)> = untap_limits(state)
             .iter()
             .enumerate()
-            .filter(|(_, limit)| limit.picks(state, id))
-            .map(|(at, _)| at)
+            .filter_map(|(at, limit)| Some((at, limit.counts(state, id)?, limit.cap())))
             .collect();
-        if counting.iter().all(|at| used[*at] < in_force[*at].cap()) {
-            for at in counting {
-                used[at] += 1;
-            }
+        let room = |(at, player, cap): &(usize, PlayerId, usize)| {
+            used.iter().filter(|one| **one == (*at, *player)).count() < *cap
+        };
+        if counting.iter().all(room) {
+            used.extend(counting.iter().map(|(at, player, _)| (*at, *player)));
             out.push(id);
         }
     }

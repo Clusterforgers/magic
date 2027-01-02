@@ -347,10 +347,15 @@ pub(super) fn choose_between(
 ) -> Result<Run, ResolveError> {
     let chooser = OptionChooser {
         player,
-        options: vec![
-            w2d_option(cx, player, first, "The first option"),
-            w2d_option(cx, player, second, "The second option"),
-        ],
+        options: super::cl20_apart::told_apart(
+            cx,
+            player,
+            vec![
+                w2d_option(cx, player, first, "The first option"),
+                w2d_option(cx, player, second, "The second option"),
+            ],
+            &[first, second],
+        ),
         text: text.to_owned(),
     };
     Ok(match pick_options(cx, &[chooser])? {

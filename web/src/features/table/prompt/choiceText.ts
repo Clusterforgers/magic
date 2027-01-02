@@ -79,6 +79,12 @@ export function modeKeysWords(count: number, single: boolean): string {
   return `Press ${range} to choose a mode or take it back.`
 }
 
+/** The permanent or card an option is, chosen openly or voted for face down; null for any other option. */
+export function optionObject(option: ChoiceOption): ObjectId | null {
+  if ('Object' in option) return option.Object
+  return 'SecretObject' in option ? option.SecretObject : null
+}
+
 /** One option as its button names it; the viewer's own seat says so, and a permanent voted for is called by its name. */
 export function optionLabel(
   option: ChoiceOption,
@@ -86,6 +92,7 @@ export function optionLabel(
   viewer: PlayerId | null,
   objectName: (id: ObjectId) => string = () => 'a permanent',
 ): string {
+  if ('Object' in option) return objectName(option.Object)
   if ('SecretObject' in option) return objectName(option.SecretObject)
   if ('Player' in option || 'SecretPlayer' in option) {
     const seat = 'Player' in option ? option.Player : option.SecretPlayer

@@ -490,6 +490,11 @@ pub struct ManaOption {
     #[serde(skip)]
     #[cfg_attr(feature = "ts", ts(skip))]
     pub r120_folded: bool,
+    /// The part of `made` that triggered mana abilities of other permanents add, each mana with the permanent it comes from
+    /// (CR 106.3); engine only.
+    #[serde(skip)]
+    #[cfg_attr(feature = "ts", ts(skip))]
+    pub cl20_from: Vec<(ObjectId, ManaType)>,
     /// Life the activation pays; left out means none.
     #[serde(default, skip_serializing_if = "is_zero")]
     #[cfg_attr(feature = "ts", ts(as = "Option<u32>", optional))]
@@ -616,6 +621,7 @@ impl ManaOption {
             also: Vec::new(),
             r120_restricted: Vec::new(),
             r120_folded: false,
+            cl20_from: Vec::new(),
             life: 0,
             energy: 0,
             energy_held: 0,

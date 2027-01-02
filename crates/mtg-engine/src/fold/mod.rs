@@ -761,9 +761,15 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             let spell = state
                 .objects
                 .get_mut(object)
-                .filter(|spell| spell.zone() == Zone::Stack)
+                .filter(|spell| {
+                    spell.zone() == Zone::Stack
+                        || spell.zone().is_permanent_zone()
+                            && spell.default_controller == Some(*player)
+                })
                 .ok_or_else(|| invalid(format!("{object:?} is no spell on the stack")))?;
+            let first = spell.default_controller.unwrap_or(spell.controller);
             spell.controller = *player;
+            spell.default_controller = (first != *player).then_some(first);
         }
         // `ManaBurned` is information in the log: the life it cost is its own `LifeLost`.
         Event::NothingToDo { .. }
@@ -931,6 +937,9 @@ fn apply_misc(state: &mut GameState, event: &Event) -> Result<(), EngineError> {
             let from = source.map(|id| crate::spend::source_kind(state, id));
             pool_mut(state, *player)?.add_from(*mana, only.clone(), *lasts, from);
             resolution::spend_on_mana(state);
+            if let Some(resolving) = state.resolving.as_mut() {
+                resolving.mana_made = true;
+            }
             reset_passes(state);
         }
         Event::ManaSpent {

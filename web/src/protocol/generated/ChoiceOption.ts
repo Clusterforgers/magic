@@ -7,4 +7,4 @@ import type { PlayerId } from "./PlayerId";
 /**
  * One thing to choose.
  */
-export type ChoiceOption = { "Player": PlayerId } | { "Color": Color } | { "Label": string } | { "Secret": string } | { "SecretPlayer": PlayerId } | { "SecretObject": ObjectId } | { "Side": CoinSide };
+export type ChoiceOption = { "Player": PlayerId } | { "Object": ObjectId } | { "Color": Color } | { "Label": string } | { "Secret": string } | { "SecretPlayer": PlayerId } | { "SecretObject": ObjectId } | { "Side": CoinSide };

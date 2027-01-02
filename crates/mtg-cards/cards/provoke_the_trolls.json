@@ -13,22 +13,16 @@
             "effects": [
               { "DealDamage": { "source": "This", "to": { "Target": 0 }, "amount": 3 } },
               {
-                "If": {
-                  "condition": {
-                    "Matches": {
-                      "subject": { "Target": 0 },
-                      "selector": [{ "Type": "Creature" }, { "DamagedBy": "This" }]
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Target": 0 },
-                        "mods": [{ "ModifyPT": { "power": 5, "toughness": 0 } }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
+                "Bind": {
+                  "what": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] },
+                  "as": "hurt"
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Bound": "hurt" },
+                  "mods": [{ "ModifyPT": { "power": 5, "toughness": 0 } }],
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]

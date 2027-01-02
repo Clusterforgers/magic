@@ -15,14 +15,7 @@
               {
                 "If": {
                   "condition": "Performed",
-                  "then": [
-                    {
-                      "Draw": {
-                        "who": { "OpponentsOf": { "ControllerOf": "Triggering" } },
-                        "count": 3
-                      }
-                    }
-                  ]
+                  "then": [{ "Draw": { "who": { "OpponentsOf": "TriggeringPlayer" }, "count": 3 } }]
                 }
               }
             ]

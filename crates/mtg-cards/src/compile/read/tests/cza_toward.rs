@@ -654,7 +654,7 @@ type Swaps<'a> = &'a [(&'a str, &'a str)];
     ],
 )]
 #[case::hurt_this_way(
-    r#"{"Activated":{"cost":[{"Mana":"{3}"},"Tap","SacrificeSelf"],"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}},{"If":{"condition":{"CountOf":{"subject":{"Target":0},"selector":[{"Subtype":"Werewolf"},{"DamagedBy":"This"}],"op":"Ge","right":1}},"then":[{"Destroy":{"what":{"Target":0}}}]}}]}}"#,
+    r#"{"Activated":{"cost":[{"Mana":"{3}"},"Tap","SacrificeSelf"],"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":3}},{"Bind":{"what":{"Each":[{"Subtype":"Werewolf"},"DamagedThisWay"]},"as":"hurt"}},{"Destroy":{"what":{"Bound":"hurt"}}}]}}"#,
     "{3}, {T}, Sacrifice this artifact: It deals 3 damage to target creature. If a Werewolf is dealt damage this way, destroy it.",
     &[
         ("a Werewolf is", "a Vampire is"),
@@ -663,8 +663,9 @@ type Swaps<'a> = &'a [(&'a str, &'a str)];
     ],
     &[
         (r#""Subtype":"Werewolf""#, r#""Subtype":"Wolf""#),
-        (r#",{"DamagedBy":"This"}"#, ""),
-        (r#""op":"Ge""#, r#""op":"Lt""#),
+        (r#","DamagedThisWay""#, ""),
+        (r#""DamagedThisWay""#, r#"{"DamagedBy":"This"}"#),
+        (r#"{"Bound":"hurt"}"#, r#"{"Target":0}"#),
     ],
 )]
 #[case::who_controls_most(

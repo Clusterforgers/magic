@@ -23,7 +23,7 @@
                       "effects": [
                         {
                           "DealDamage": {
-                            "to": { "ControllerOf": "Triggering" },
+                            "to": "TriggeringPlayer",
                             "amount": { "DieResult": "Only" }
                           }
                         }

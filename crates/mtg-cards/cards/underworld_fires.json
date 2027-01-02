@@ -22,7 +22,7 @@
                 "Shield": {
                   "when": {
                     "ZoneChange": {
-                      "what": [{ "DamagedBy": "This" }],
+                      "what": ["DamagedThisWay"],
                       "from": "Battlefield",
                       "to": "Graveyard"
                     }

@@ -12,12 +12,7 @@
           "Triggered": {
             "when": { "Nth": { "event": { "SpellCast": {} }, "nth": 1 } },
             "effects": [
-              {
-                "CreateToken": {
-                  "who": { "ControllerOf": "Triggering" },
-                  "token": { "Named": "treasure" }
-                }
-              }
+              { "CreateToken": { "who": "TriggeringPlayer", "token": { "Named": "treasure" } } }
             ]
           }
         },

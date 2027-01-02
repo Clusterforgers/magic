@@ -2514,6 +2514,8 @@ lib 1 Shock; Pacifism; Forest; Sol Ring; Grizzly Bears; Forest*4
 hand 0 Chaotic Transformation
 do
 cast Chaotic Transformation > Memnite | Hill Giant | Mountain
+resolve
+opt Memnite
 settle
 count 0 Island 1
 count 1 Grizzly Bears 1

@@ -21,9 +21,8 @@
               {
                 "If": {
                   "condition": {
-                    "CountOf": {
-                      "subject": { "Target": 0 },
-                      "selector": [{ "Not": { "Color": "Red" } }, { "DamagedBy": "This" }],
+                    "Compare": {
+                      "left": { "Count": [{ "Not": { "Color": "Red" } }, "DamagedThisWay"] },
                       "op": "Ge",
                       "right": 1
                     }

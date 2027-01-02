@@ -3,7 +3,8 @@
 //! What follows a prevention (CR 615.12): "prevent that damage and put that many counters on it" happens for damage that
 //! can't be prevented too (`ReplaceBy::PreventAnd`), "for each 1 damage prevented this way" does not
 //! (`ReplaceBy::PreventedAnd`). And who did it (CR 608.2h): "that player" of "a source an opponent controls" is who
-//! controlled it then (`Ref::DealerPlayer`), "that source's controller" is who does as the ability resolves.
+//! controlled it then (`Ref::DealerPlayer`), "that source's controller" is who does as the ability resolves. And who attacks
+//! together (CR 805.10a): "creatures attack" is one event of a team (`as_one`), "a player attacks" one of each player.
 
 use crate::ability::Ability;
 
@@ -14,7 +15,17 @@ struct Twin {
     words: fn(&str) -> bool,
 }
 
-const TWINS: [Twin; 2] = [
+const TWINS: [Twin; 4] = [
+    Twin {
+        plain: "\"GroupAttacks\":{\"what\"",
+        said: "\"GroupAttacks\":{\"as_one\":true,\"what\"",
+        words: creatures_attack,
+    },
+    Twin {
+        plain: "\"GroupAttacksAt\":{\"what\"",
+        said: "\"GroupAttacksAt\":{\"as_one\":true,\"what\"",
+        words: creatures_attack,
+    },
     Twin {
         plain: "\"PreventAnd\"",
         said: "\"PreventedAnd\"",
@@ -26,6 +37,21 @@ const TWINS: [Twin; 2] = [
         words: of_an_opponent,
     },
 ];
+
+/// Whether the event is creatures of whichever players that attack, or players who are attacked, and no player who attacks
+/// (CR 508.3d): the attackers of a team are one group.
+fn creatures_attack(text: &str) -> bool {
+    text.split("henever ").skip(1).any(|ability| {
+        let event = ability.split(',').next().unwrap_or_default();
+        [
+            "creatures attack",
+            "opponents control attack",
+            "opponents are attacked",
+        ]
+        .iter()
+        .any(|words| event.contains(words))
+    })
+}
 
 /// Whether the text calls who controls the doer "that player" or "that opponent".
 fn of_an_opponent(text: &str) -> bool {
@@ -70,13 +96,18 @@ pub(super) fn texts(
     })
 }
 
-/// Leaves out the wordings that ask for a tag of their own when the ability has the plain one.
+/// Leaves out the wordings that ask for a tag of their own when the ability has the plain one; an attack by creatures is
+/// said as one by a player.
 pub(super) fn keep(ability: &Ability, texts: &mut Vec<String>) {
     for twin in &TWINS {
         if texts.iter().any(|text| (twin.words)(text))
             && serde_json::to_string(ability).is_ok_and(|json| json.contains(twin.plain))
         {
+            let by_players =
+                (texts.iter()).filter_map(|text| super::e16c_attacks::by_a_player(text));
+            let by_players: Vec<String> = by_players.collect();
             texts.retain(|text| !(twin.words)(text));
+            texts.extend(by_players);
         }
     }
 }
@@ -110,25 +141,25 @@ mod tests {
 
     #[rstest]
     #[case::that_many(
-        0,
+        2,
         false,
         MANY,
         "If damage would be dealt to this creature, prevent that damage and remove that many +1/+1 counters from it."
     )]
     #[case::prevented_this_way(
-        0,
+        2,
         true,
         GAIN,
         "Prevent all damage that would be dealt by creatures this turn. You gain life equal to the damage prevented this way."
     )]
     #[case::to_that_player(
-        1,
+        3,
         true,
         DRAGON,
         "Whenever a Dragon you control becomes the target of a spell or ability an opponent controls, this creature deals 3 damage to that player."
     )]
     #[case::its_controller(
-        1,
+        3,
         false,
         LEYLINE,
         "Whenever you and/or at least one permanent you control becomes the target of a spell or ability an opponent controls, ~ deals 2 damage to that spell or ability's controller."

@@ -402,7 +402,6 @@ impl Script<'_> {
                 if let Some(way) = super::czf_frames::one_or_other(body) {
                     found.extend(self.may_or(body.get("condition"), way, place));
                 }
-                found.extend(self.hurt_creature(body, place));
                 found.extend(self.exiles_discarded(&effects[0], place));
                 found
             }

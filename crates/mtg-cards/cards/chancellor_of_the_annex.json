@@ -20,7 +20,7 @@
             "effects": [
               {
                 "Pay": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": "TriggeringPlayer",
                   "cost": "{1}",
                   "unpaid": [{ "Counter": { "what": "Triggering" } }]
                 }

@@ -462,6 +462,23 @@ fn paid_in_full(
             .object(id)
             .is_some_and(|card| card.card().x_in_cost > 0)
         && symbols > 0;
+    // So may the permission to cast it from where it is ("spells with mana value 4 or greater").
+    let permitted = (!fixed && symbols > 0)
+        .then(|| crate::rules::limited_permissions(state, player, id))
+        .flatten()
+        .filter(|open| {
+            !open
+                .iter()
+                .any(|cast| cast.picks_with_x(state, player, id, 0))
+        });
+    let barred_at = |x: u32| {
+        limited && x_barred(state, player, id, x)
+            || (permitted.as_ref()).is_some_and(|open| {
+                !open
+                    .iter()
+                    .any(|cast| cast.picks_with_x(state, player, id, x))
+            })
+    };
     let least = if symbols == 0 {
         0
     } else {
@@ -470,7 +487,7 @@ fn paid_in_full(
     let color = state
         .object(id)
         .and_then(|card| crate::price::spell_x_color(card.card()));
-    if rules.is_none() && !limited {
+    if rules.is_none() && !limited && permitted.is_none() {
         let total = crate::price::with_x(cost.clone(), least.saturating_mul(symbols), color);
         if pays(&cheapest(state, player, id, way, &total), least) {
             return XPaid::Paid;
@@ -499,7 +516,7 @@ fn paid_in_full(
             .as_ref()
             .is_none_or(|rules| targets_met_at(state, id, player, rules, x))
         {
-            if !(limited && x_barred(state, player, id, x)) {
+            if !barred_at(x) {
                 return XPaid::Paid;
             }
             barred = true;

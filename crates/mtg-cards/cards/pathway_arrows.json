@@ -19,20 +19,14 @@
                     "effects": [
                       { "DealDamage": { "to": { "Target": 0 }, "amount": 1 } },
                       {
-                        "If": {
-                          "condition": {
-                            "All": [
-                              {
-                                "Matches": { "subject": { "Target": 0 }, "selector": ["Colorless"] }
-                              },
-                              {
-                                "Compare": { "left": "DamageDealtThisWay", "op": "Gt", "right": 0 }
-                              }
-                            ]
+                        "Bind": {
+                          "what": {
+                            "Each": ["Colorless", { "Type": "Creature" }, "DamagedThisWay"]
                           },
-                          "then": [{ "Tap": { "what": { "Target": 0 } } }]
+                          "as": "hurt"
                         }
-                      }
+                      },
+                      { "Tap": { "what": { "Bound": "hurt" } } }
                     ]
                   }
                 }

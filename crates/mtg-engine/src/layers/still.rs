@@ -888,7 +888,8 @@ fn of_pred(pred: &Pred) -> Reads {
         Pred::AttackedThisTurn
         | Pred::AttackedLastTurn
         | Pred::DealtDamageYet
-        | Pred::DealtCombatDamageYet => Reads::PAST,
+        | Pred::DealtCombatDamageYet
+        | Pred::DamagedThisWay => Reads::PAST,
         Pred::DidThisTurn { by, to, .. } => {
             Reads::PAST.or(all(by.iter().map(of_ref)).or(all(to.iter().map(of_subject))))
         }

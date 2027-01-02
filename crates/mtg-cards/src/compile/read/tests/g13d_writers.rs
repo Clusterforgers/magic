@@ -49,7 +49,8 @@ const AT_THEM: &str = "Whenever one or more of your opponents are attacked, draw
     false
 )]
 #[case::opponents_attacked(
-    attacks(r#"[{"Type":"Creature"},{"AttackingPlayer":"Opponents"}]"#, 1),
+    attacks(r#"[{"Type":"Creature"},{"AttackingPlayer":"Opponents"}]"#, 1)
+        .replace(r#""what""#, r#""as_one":true,"what""#),
     AT_THEM,
     true
 )]

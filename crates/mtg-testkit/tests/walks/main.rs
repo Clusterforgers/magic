@@ -2,6 +2,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 mod accepted;
+mod around;
 mod boards;
 mod crowds;
 mod doubled;

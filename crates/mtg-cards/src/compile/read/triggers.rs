@@ -373,7 +373,11 @@ fn together(r: &mut Reader<'_>) -> Option<TriggerPattern> {
         })));
     }
     if r.word("attack") {
-        return Some(TriggerPattern::GroupAttacks { what, at_least });
+        return Some(TriggerPattern::GroupAttacks {
+            what,
+            at_least,
+            as_one: false,
+        });
     }
     if at_least != 1 || !r.word("deal") {
         return None;
@@ -735,6 +739,7 @@ fn player_event(r: &mut Reader<'_>) -> Option<TriggerPattern> {
                     Pred::ControlledBy(Ref::You),
                 ]),
                 at_least: 1,
+                as_one: false,
             });
         }
         let at = if r.words("enchanted player") {
@@ -841,6 +846,7 @@ fn attack_with(r: &mut Reader<'_>) -> Option<TriggerPattern> {
             Pred::ControlledBy(Ref::You),
         ]),
         at_least,
+        as_one: false,
     })
 }
 
@@ -2055,7 +2061,7 @@ pub fn pattern_text(pattern: &TriggerPattern) -> Option<String> {
             .or_else(|| super::l31a_events::en1_targeted_together_text(inner))
             .or_else(|| super::rk2_players::text(inner))
             .or_else(|| super::r7e_events::r7e_player_batch(inner)),
-        TriggerPattern::GroupAttacks { what, at_least } => {
+        TriggerPattern::GroupAttacks { what, at_least, .. } => {
             super::g13d_attacked::g13d_attacked_text(&what.0, *at_least)
                 .or_else(|| group_attacks_text(what, *at_least))
         }

@@ -35,7 +35,7 @@
             "effects": [
               {
                 "Choose": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": "TriggeringPlayer",
                   "from": { "Each": [{ "Type": "Creature" }, "Attacking"] },
                   "as": "card"
                 }

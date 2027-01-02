@@ -16,9 +16,7 @@
             "effects": [
               {
                 "Continuous": {
-                  "affected": {
-                    "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }, "Attacking"]
-                  },
+                  "affected": "Triggering",
                   "mods": [{ "AddKeyword": "Indestructible" }],
                   "duration": "UntilEndOfTurn"
                 }

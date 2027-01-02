@@ -23,7 +23,7 @@
             "effects": [
               {
                 "May": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": "TriggeringPlayer",
                   "effects": [{ "Tap": { "what": "Triggering" } }]
                 }
               },

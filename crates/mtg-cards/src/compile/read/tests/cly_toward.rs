@@ -312,7 +312,7 @@ type Swaps<'a> = &'a [(&'a str, &'a str)];
     ],
 )]
 #[case::a_step_paid_to_avoid(
-    r#"{"Triggered":{"when":{"SpellCast":{"by":"Opponents"}},"effects":[{"Pay":{"who":{"ControllerOf":"Triggering"},"cost":[{"Discard":{}}],"unpaid":[{"LoseLife":{"who":"Triggering","amount":5}}]}}]}}"#,
+    r#"{"Triggered":{"when":{"SpellCast":{"by":"Opponents"}},"effects":[{"Pay":{"who":"TriggeringPlayer","cost":[{"Discard":{}}],"unpaid":[{"LoseLife":{"who":"Triggering","amount":5}}]}}]}}"#,
     "Whenever an opponent casts a spell, that player loses 5 life unless they discard a card.",
     &[
         ("unless they discard", "unless you discard"),
@@ -323,7 +323,7 @@ type Swaps<'a> = &'a [(&'a str, &'a str)];
     ],
     &[
         (r#""unpaid""#, r#""paid""#),
-        (r#""who":{"ControllerOf":"Triggering"},"#, ""),
+        (r#""who":"TriggeringPlayer","#, ""),
         (r#"{"LoseLife":{"who":"Triggering","amount":5}}"#, r#"{"LoseLife":{"amount":5}}"#),
     ],
 )]

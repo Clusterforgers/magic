@@ -1,7 +1,7 @@
 //! Goal: an Aura that enchants a creature card in a graveyard (Animate Dead) at 2 and 3 seats targets a creature card in
 //! any graveyard and nothing on the battlefield, resolves attached to the card, returns it under the caster's control
-//! with the Aura attached and its power lowered, and the creature is sacrificed when the Aura leaves the battlefield; with
-//! no creature card in a graveyard it cannot be cast.
+//! with the Aura attached (its enchant ability now names that creature) and its power lowered, and the creature is
+//! sacrificed when the Aura leaves the battlefield; with no creature card in a graveyard it cannot be cast.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -19,7 +19,7 @@ use rstest::rstest;
 use crate::common::{names, pid};
 
 const ENCHANT: &str = r#"{"Keyword":{"Enchant":[{"Type":"Creature"},{"In":"Graveyard"}]}}"#;
-const RETURN: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"Matches":{"subject":"This","selector":[{"In":"Battlefield"}]}},"effects":[{"Move":{"what":"Attached","to":{"Battlefield":{"under":"You"}},"as":"returned"}},{"Attach":{"what":"This","to":{"Bound":"returned"}}},{"DelayedTrigger":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield"}},"effects":[{"Sacrifice":{"who":{"ControllerOf":{"Bound":"returned"}},"filter":[{"Is":{"Bound":"returned"}}]}}]}}]}}"#;
+const RETURN: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}},"if":{"Matches":{"subject":"This","selector":[{"In":"Battlefield"}]}},"effects":[{"Continuous":{"affected":"This","mods":[{"RemoveKeyword":{"Enchant":[{"Type":"Creature"},{"In":"Graveyard"}]}},{"AddKeyword":{"Enchant":[{"Type":"Creature"},{"Is":{"Remembered":{"on":"This","slot":"returned"}}}]}}],"duration":"Forever"}},{"Move":{"what":"Attached","to":{"Battlefield":{"under":"You"}},"as":"returned"}},{"Remember":{"what":{"Bound":"returned"},"slot":"returned"}},{"Attach":{"what":"This","to":{"Bound":"returned"}}},{"DelayedTrigger":{"when":{"ZoneChange":{"what":["This"],"from":"Battlefield"}},"effects":[{"Sacrifice":{"who":{"ControllerOf":{"Bound":"returned"}},"filter":[{"Is":{"Bound":"returned"}}]}}]}}]}}"#;
 const WEAKER: &str =
     r#"{"Static":{"affected":"Attached","mods":[{"ModifyPT":{"power":-1,"toughness":0}}]}}"#;
 const SHATTER: &str = r#"{"Spell":{"targets":[{"what":{"Object":[{"Type":"Enchantment"}]}}],"effects":[{"Destroy":{"what":{"Target":0}}}]}}"#;

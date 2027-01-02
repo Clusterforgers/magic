@@ -50,9 +50,7 @@
             "effects": [
               {
                 "Continuous": {
-                  "affected": {
-                    "Each": [{ "Type": "Creature" }, "Attacking", { "ControlledBy": "You" }]
-                  },
+                  "affected": "Triggering",
                   "mods": [{ "ModifyPT": { "power": 4, "toughness": 4 } }],
                   "duration": "UntilEndOfTurn"
                 }

@@ -34,12 +34,7 @@
             },
             "if": {
               "Compare": {
-                "left": {
-                  "Count": [
-                    { "Type": "Land" },
-                    { "ControlledBy": { "ControllerOf": "Triggering" } }
-                  ]
-                },
+                "left": { "Count": [{ "Type": "Land" }, { "ControlledBy": "TriggeringPlayer" }] },
                 "op": "Gt",
                 "right": { "Count": [{ "Type": "Land" }, { "ControlledBy": "You" }] }
               }

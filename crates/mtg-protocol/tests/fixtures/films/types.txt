@@ -2816,3 +2816,4 @@ Zone|Stack
 + ContinuousEffect.face_down?: boolean # optional: older pages leave it out
 + DelayedCreated.later_turn?: boolean # optional: older pages leave it out
 + Event|PhasesAdded.after_second_main?: boolean # optional: older pages leave it out
++ ChoiceOption|Object: ObjectId # a new variant: no older page holds one

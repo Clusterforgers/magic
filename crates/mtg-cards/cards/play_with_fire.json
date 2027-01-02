@@ -15,16 +15,11 @@
               {
                 "If": {
                   "condition": {
-                    "All": [
-                      {
-                        "Compare": {
-                          "left": { "Players": { "Target": 0 } },
-                          "op": "Ge",
-                          "right": 1
-                        }
-                      },
-                      { "Compare": { "left": "DamageDealtThisWay", "op": "Gt", "right": 0 } }
-                    ]
+                    "Compare": {
+                      "left": { "Ce6DealtThisWayTo": "EachPlayer" },
+                      "op": "Gt",
+                      "right": 0
+                    }
                   },
                   "then": [{ "Scry": {} }]
                 }

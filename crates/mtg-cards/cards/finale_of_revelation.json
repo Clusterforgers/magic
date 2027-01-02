@@ -19,15 +19,8 @@
                         "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Graveyard" }] },
                         "to": { "Library": { "place": "Shuffled" } }
                       }
-                    }
-                  ]
-                }
-              },
-              { "Draw": { "count": "X" } },
-              {
-                "If": {
-                  "condition": { "Compare": { "left": "X", "op": "Ge", "right": 10 } },
-                  "then": [
+                    },
+                    { "Draw": { "count": "X" } },
                     {
                       "Choose": {
                         "from": { "Each": [{ "Type": "Land" }] },
@@ -37,7 +30,8 @@
                     },
                     { "Untap": { "what": { "Bound": "untap" } } },
                     { "Rule": { "rule": { "NoMaxHandSize": "You" }, "duration": "Forever" } }
-                  ]
+                  ],
+                  "otherwise": [{ "Draw": { "count": "X" } }]
                 }
               },
               { "Exile": { "what": "This" } }

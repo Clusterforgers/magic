@@ -79,12 +79,12 @@ fn other_wordings_are_not_held_through_the_next_untap_step(#[case] text: &str) {
 #[case::each_creature_dealt_damage(
     "~ deals 4 damage to each creature. If a creature dealt damage this way would die this turn, exile it instead.",
     ClauseKind::Spell,
-    "[{\"Type\":\"Creature\"},{\"DamagedBy\":\"This\"}]"
+    "[{\"Type\":\"Creature\"},\"DamagedThisWay\"]"
 )]
 #[case::the_permanent_dealt_damage(
     "~ deals 3 damage to target creature or planeswalker. If a permanent dealt damage this way would die this turn, exile it instead.",
     ClauseKind::Spell,
-    "[{\"DamagedBy\":\"This\"}]"
+    "[\"DamagedThisWay\"]"
 )]
 #[case::after_a_shrink(
     "Target creature gets -3/-3 until end of turn. If that creature would die this turn, exile it instead.",

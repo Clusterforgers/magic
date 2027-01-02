@@ -27,10 +27,7 @@
                   "Tally": {
                     "event": "Entered",
                     "who": "EachPlayer",
-                    "filter": [
-                      { "Type": "Land" },
-                      { "ControlledBy": { "ControllerOf": "Triggering" } }
-                    ]
+                    "filter": [{ "Type": "Land" }, { "ControlledBy": "TriggeringPlayer" }]
                   }
                 },
                 "op": "Gt",
@@ -40,13 +37,8 @@
             "effects": [
               {
                 "Choose": {
-                  "who": { "ControllerOf": "Triggering" },
-                  "from": {
-                    "Each": [
-                      { "Type": "Land" },
-                      { "ControlledBy": { "ControllerOf": "Triggering" } }
-                    ]
-                  },
+                  "who": "TriggeringPlayer",
+                  "from": { "Each": [{ "Type": "Land" }, { "ControlledBy": "TriggeringPlayer" }] },
                   "as": "picked"
                 }
               },

@@ -21,17 +21,14 @@
                   "Tally": {
                     "event": "Entered",
                     "who": "EachPlayer",
-                    "filter": [
-                      { "Type": "Land" },
-                      { "ControlledBy": { "ControllerOf": "Triggering" } }
-                    ]
+                    "filter": [{ "Type": "Land" }, { "ControlledBy": "TriggeringPlayer" }]
                   }
                 },
                 "op": "Gt",
                 "right": 1
               }
             },
-            "effects": [{ "DealDamage": { "to": { "ControllerOf": "Triggering" }, "amount": 3 } }]
+            "effects": [{ "DealDamage": { "to": "TriggeringPlayer", "amount": 3 } }]
           }
         }
       ]

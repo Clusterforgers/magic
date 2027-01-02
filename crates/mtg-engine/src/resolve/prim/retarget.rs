@@ -434,7 +434,7 @@ pub(super) fn ask(
                         min: if keeps { 0 } else { wanted },
                         max: wanted,
                         can_cancel: false,
-                        wording: wording::spec(spec),
+                        wording: with_shares(wording::spec(spec), kept, &original.choices.division),
                         triggered: false,
                         apart: Box::new(set.apart),
                         together: set.together,
@@ -494,6 +494,40 @@ fn fits(targets: &[Target], legal: &[Target], count: usize) -> bool {
             .iter()
             .enumerate()
             .all(|(at, target)| legal.contains(target) && !targets[..at].contains(target))
+}
+
+/// The words of a specification with the share of a division each new target takes: that of the target it replaces, in the
+/// order they are named.
+fn with_shares(words: String, kept: &[Target], division: &[(Target, u32)]) -> String {
+    const PLACES: [&str; 6] = ["first", "second", "third", "fourth", "fifth", "sixth"];
+    let shares: Option<Vec<u32>> = kept
+        .iter()
+        .map(|target| (division.iter().find(|(named, _)| named == target)).map(|(_, share)| *share))
+        .collect();
+    let Some(shares) = shares else {
+        return words;
+    };
+    let told = match shares.as_slice() {
+        [] => return words,
+        [one] => format!("for a share of {one}"),
+        [first, rest @ ..] if rest.iter().all(|share| share == first) => {
+            format!("each for a share of {first}")
+        }
+        several => {
+            let each = several
+                .iter()
+                .enumerate()
+                .map(|(at, share)| match PLACES.get(at) {
+                    Some(place) => format!("{share} for the {place}"),
+                    None => format!("{share} for the next"),
+                });
+            format!(
+                "shares in the order you choose: {}",
+                each.collect::<Vec<_>>().join(", ")
+            )
+        }
+    };
+    format!("{words} ({told})")
 }
 
 /// The division of the original shared among the targets of the copy: each new target takes the share of the target it

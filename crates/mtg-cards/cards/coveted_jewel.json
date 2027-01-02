@@ -33,11 +33,11 @@
               }
             },
             "effects": [
-              { "Draw": { "who": { "ControllerOf": "Triggering" }, "count": 3 } },
+              { "Draw": { "who": "TriggeringPlayer", "count": 3 } },
               {
                 "Continuous": {
                   "affected": "This",
-                  "mods": [{ "SetController": { "ControllerOf": "Triggering" } }],
+                  "mods": [{ "SetController": "TriggeringPlayer" }],
                   "duration": "Forever"
                 }
               },

@@ -17,7 +17,7 @@
               }
             },
             "effects": [
-              { "ExileTop": { "who": { "ControllerOf": "Triggering" }, "count": 2, "as": "x" } },
+              { "ExileTop": { "who": "TriggeringPlayer", "count": 2, "as": "x" } },
               { "Draw": { "count": 2 } }
             ]
           }

@@ -16,7 +16,7 @@
                 "to": "Battlefield"
               }
             },
-            "effects": [{ "DealDamage": { "to": { "ControllerOf": "Triggering" }, "amount": 1 } }]
+            "effects": [{ "DealDamage": { "to": "TriggeringPlayer", "amount": 1 } }]
           }
         },
         {

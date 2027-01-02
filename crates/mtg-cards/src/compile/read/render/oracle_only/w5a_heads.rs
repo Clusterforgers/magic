@@ -244,6 +244,7 @@ fn batch(inner: &TriggerPattern) -> Option<(TriggerPattern, String)> {
             let stand = TriggerPattern::GroupAttacks {
                 what: what.clone(),
                 at_least: 1,
+                as_one: false,
             };
             let group = phrase_text(what, Form::All)?;
             let plain = group.strip_suffix(" you control")?;

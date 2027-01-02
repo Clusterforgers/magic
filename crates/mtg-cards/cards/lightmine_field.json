@@ -9,7 +9,7 @@
       "abilities": [
         {
           "Triggered": {
-            "when": { "GroupAttacks": { "what": [{ "Type": "Creature" }] } },
+            "when": { "GroupAttacks": { "as_one": true, "what": [{ "Type": "Creature" }] } },
             "effects": [
               {
                 "DealDamage": {

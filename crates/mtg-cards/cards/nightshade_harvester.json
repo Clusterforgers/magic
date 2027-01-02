@@ -16,7 +16,7 @@
               }
             },
             "effects": [
-              { "LoseLife": { "who": { "ControllerOf": "Triggering" }, "amount": 1 } },
+              { "LoseLife": { "who": "TriggeringPlayer", "amount": 1 } },
               { "PutCounters": { "on": "This", "counter": "+1/+1" } }
             ]
           }

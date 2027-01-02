@@ -16,7 +16,13 @@
         },
         {
           "Triggered": {
-            "when": { "GroupAttacksAt": { "what": [{ "Type": "Creature" }], "at": "Opponents" } },
+            "when": {
+              "GroupAttacksAt": {
+                "as_one": true,
+                "what": [{ "Type": "Creature" }],
+                "at": "Opponents"
+              }
+            },
             "if": {
               "CountOf": {
                 "subject": "Triggering",

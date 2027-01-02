@@ -13,11 +13,9 @@
             "effects": [
               {
                 "Pay": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": "TriggeringPlayer",
                   "cost": "{1}",
-                  "unpaid": [
-                    { "Sacrifice": { "who": { "ControllerOf": "Triggering" }, "filter": [] } }
-                  ]
+                  "unpaid": [{ "Sacrifice": { "who": "TriggeringPlayer", "filter": [] } }]
                 }
               }
             ]

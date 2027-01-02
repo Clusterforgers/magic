@@ -472,7 +472,7 @@ fn trigger_typed(ctx: &Ctx, when: &TriggerPattern) -> String {
                 None => drew,
             }
         }
-        TriggerPattern::GroupAttacks { what, at_least } => {
+        TriggerPattern::GroupAttacks { what, at_least, .. } => {
             format!("{at_least} or more {} attack", phrase::selectors(ctx, what))
         }
         TriggerPattern::Tapped { what } => {

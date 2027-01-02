@@ -60,7 +60,7 @@
               { "DealDamage": { "to": { "Target": 0 }, "amount": "Divided" } },
               {
                 "Continuous": {
-                  "affected": { "Each": [{ "Is": { "Target": 0 } }, { "DamagedBy": "This" }] },
+                  "affected": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] },
                   "mods": ["CantBlock"],
                   "duration": "UntilEndOfTurn"
                 }

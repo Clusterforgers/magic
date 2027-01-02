@@ -16,7 +16,7 @@
               {
                 "DealDamage": {
                   "source": "This",
-                  "to": { "ControllerOf": "Triggering" },
+                  "to": "TriggeringPlayer",
                   "amount": { "Stat": { "of": "This", "stat": "Power" } }
                 }
               }

@@ -21,7 +21,7 @@
             "effects": [
               {
                 "LoseLife": {
-                  "who": { "ControllerOf": "Triggering" },
+                  "who": "TriggeringPlayer",
                   "amount": { "Stat": { "of": "Triggering", "stat": "ManaValue" } }
                 }
               }

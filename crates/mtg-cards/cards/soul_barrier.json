@@ -15,9 +15,7 @@
                 "Pay": {
                   "who": "Triggering",
                   "cost": "{2}",
-                  "unpaid": [
-                    { "DealDamage": { "to": { "ControllerOf": "Triggering" }, "amount": 2 } }
-                  ]
+                  "unpaid": [{ "DealDamage": { "to": "TriggeringPlayer", "amount": 2 } }]
                 }
               }
             ]

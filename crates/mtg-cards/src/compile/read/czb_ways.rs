@@ -53,37 +53,6 @@ impl Script<'_> {
         ends.iter().filter_map(|on| self.lit(on, tail)).collect()
     }
 
-    /// "A creature dealt damage this way can't block this turn", of the one target that may be a creature.
-    pub(super) fn hurt_creature(&self, body: &Value, place: &Place) -> Vec<Place> {
-        let of = &body["condition"]["CountOf"];
-        let target = &of["subject"];
-        let hurt = json!([{ "Type": "Creature" }, { "DamagedBy": "This" }]);
-        let fits = Self::fields(body, &["condition", "then"]).is_some()
-            && Self::fields(of, &["subject", "selector", "op", "right"]).is_some()
-            && target.get("Target").is_some()
-            && of["selector"] == hurt
-            && of["op"] == "Ge"
-            && of["right"] == json!(1)
-            && place
-                .said
-                .iter()
-                .any(|said| said.is(target, false) && !said.many);
-        let [then] = list(body, "then") else {
-            return Vec::new();
-        };
-        let time = "UntilEndOfTurn";
-        let change = json!({ "Continuous": { "affected": target, "mods": ["CantBlock"], "duration": time } });
-        let rule = json!({ "Rule": { "rule": { "CantBeRegenerated": target }, "duration": time } });
-        let does = match then {
-            _ if !fits => return Vec::new(),
-            then if *then == change => "can't block",
-            then if *then == rule => "can't be regenerated",
-            _ => return Vec::new(),
-        };
-        let words = format!("a creature dealt damage this way {does} this turn");
-        self.lit(place, &words).into_iter().collect()
-    }
-
     /// "That player adds one mana of any type that land produced."
     pub(super) fn mana_of_the_land(&self, body: &Value, place: &Place) -> Vec<Place> {
         let who = &body["who"];

@@ -19,7 +19,7 @@
               }
             },
             "effects": [
-              { "ExileTop": { "who": { "ControllerOf": "Triggering" }, "as": "exiled" } },
+              { "ExileTop": { "who": "TriggeringPlayer", "as": "exiled" } },
               {
                 "Rule": {
                   "rule": {

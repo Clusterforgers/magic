@@ -16,17 +16,29 @@ use crate::value::CounterKind;
 
 use super::selectors::{Form, phrase_text};
 
-/// Wordings of one attack trigger: a player attacks a player when one or more creatures attack that player, and the
-/// creatures you control attack only your opponents (CR 508.1b).
-const SAME: [(&str, &str); 4] = [
+/// What the writers say of an attack by anyone, and the words when each player who attacks is an event of their own
+/// (CR 508.3d): creatures that attack are one event, also of a team (CR 805.10a).
+const BY_A_PLAYER: [(&str, &str); 2] = [
     (
-        "Whenever a player attacks you,",
         "Whenever one or more creatures attack you,",
+        "Whenever a player attacks you,",
     ),
     (
-        "Whenever a player attacks one of your opponents,",
         "Whenever one or more creatures attack one of your opponents,",
+        "Whenever a player attacks one of your opponents,",
     ),
+];
+
+/// The text with a player who attacks for creatures that attack; `None` when it tells of no such attack.
+pub(super) fn by_a_player(text: &str) -> Option<String> {
+    (BY_A_PLAYER.iter()).find_map(|(creatures, player)| {
+        text.contains(creatures)
+            .then(|| text.replace(creatures, player))
+    })
+}
+
+/// Wordings of one attack trigger: the creatures you control attack only your opponents (CR 508.1b).
+const SAME: [(&str, &str); 2] = [
     (
         " you control attack one of your opponents,",
         " you control attack a player,",
@@ -159,6 +171,7 @@ pub(super) fn e16c_group_at_text(pattern: &TriggerPattern) -> Option<String> {
         at,
         at_least,
         walkers,
+        ..
     } = pattern
     else {
         return None;

@@ -17,22 +17,16 @@
               { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
                 "RepeatEach": {
-                  "over": "EachPlayer",
-                  "as": "player",
+                  "over": { "Bound": "exiled" },
+                  "as": "card",
                   "effects": [
                     {
                       "Rule": {
                         "rule": {
                           "MayCast": {
-                            "who": { "Bound": "player" },
+                            "who": { "OwnerOf": { "Bound": "card" } },
                             "from": "Exile",
-                            "only": {
-                              "Each": [
-                                { "In": "Exile" },
-                                { "Is": { "Bound": "exiled" } },
-                                { "OwnedBy": { "Bound": "player" } }
-                              ]
-                            },
+                            "only": { "Bound": "card" },
                             "play": true
                           }
                         },

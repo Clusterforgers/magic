@@ -98,6 +98,7 @@ describe('what an answer is called', () => {
     [{ Label: 'Goblin' }, 0, 'Goblin'],
     [{ Label: 'Counters on seat 2' }, 0, 'Counters on Bo'],
     [{ SecretObject: 7 }, 0, 'Grizzly Bears'],
+    [{ Object: 7 }, 0, 'Grizzly Bears'],
   ] as const)('%j seen from seat %s is "%s"', (option, viewer, label) => {
     expect(optionLabel(option, seat, viewer, (id) => (id === 7 ? 'Grizzly Bears' : '?'))).toBe(label)
   })

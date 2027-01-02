@@ -70,7 +70,6 @@
             "effects": [
               {
                 "Draw": {
-                  "who": "Triggering",
                   "count": {
                     "Players": {
                       "PlayersWhere": {

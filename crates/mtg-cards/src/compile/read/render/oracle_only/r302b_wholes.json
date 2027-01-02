@@ -85,9 +85,7 @@
           {
            "Type": "Creature"
           },
-          {
-           "DamagedBy": "This"
-          }
+          "DamagedThisWay"
          ],
          "from": "Battlefield",
          "to": "Graveyard"
@@ -969,9 +967,7 @@
          {
           "Type": "Creature"
          },
-         {
-          "DamagedBy": "This"
-         }
+         "DamagedThisWay"
         ]
        },
        "as": "dealt"

@@ -220,7 +220,8 @@ pub enum Event {
         player: PlayerId,
     },
     /// A player gains control of a spell or ability on the stack (CR 110.2): it resolves for them, and a permanent spell
-    /// enters under their control.
+    /// enters under their control. It goes back to who cast it, also the permanent it became, once that player has left the
+    /// game (CR 110.2b, 800.4a).
     SpellControlGained {
         /// The spell or ability.
         object: ObjectId,

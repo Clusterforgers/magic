@@ -17,15 +17,7 @@
                     {
                       "effects": [
                         {
-                          "Scry": {
-                            "count": {
-                              "Tally": {
-                                "event": "SpellCast",
-                                "who": "EachPlayer",
-                                "filter": [{ "ControlledBy": "You" }]
-                              }
-                            }
-                          }
+                          "Scry": { "count": { "Tallied": { "who": "You", "what": "SpellsCast" } } }
                         }
                       ]
                     },
@@ -35,13 +27,7 @@
                         {
                           "DealDamage": {
                             "to": { "Target": 0 },
-                            "amount": {
-                              "Tally": {
-                                "event": "SpellCast",
-                                "who": "EachPlayer",
-                                "filter": [{ "ControlledBy": "You" }]
-                              }
-                            }
+                            "amount": { "Tallied": { "who": "You", "what": "SpellsCast" } }
                           }
                         }
                       ]
@@ -50,13 +36,7 @@
                       "effects": [
                         {
                           "GainLife": {
-                            "amount": {
-                              "Tally": {
-                                "event": "SpellCast",
-                                "who": "EachPlayer",
-                                "filter": [{ "ControlledBy": "You" }]
-                              }
-                            }
+                            "amount": { "Tallied": { "who": "You", "what": "SpellsCast" } }
                           }
                         }
                       ]

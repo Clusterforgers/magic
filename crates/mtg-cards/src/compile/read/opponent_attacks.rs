@@ -21,6 +21,7 @@ pub(super) fn attacks_with(r: &mut Reader<'_>, by: &Ref) -> Option<TriggerPatter
     Some(TriggerPattern::GroupAttacks {
         what: attackers(by),
         at_least: 1,
+        as_one: false,
     })
 }
 
@@ -59,7 +60,10 @@ fn those_count(number: u32) -> Condition {
 /// The head of the trigger with its count: "Whenever an opponent attacks with creatures, if two or more of those
 /// creatures are attacking you and/or planeswalkers you control,"; `None` for any other trigger or condition.
 pub(super) fn head(when: &TriggerPattern, condition: Option<&Condition>) -> Option<String> {
-    let TriggerPattern::GroupAttacks { what, at_least: 1 } = when else {
+    let TriggerPattern::GroupAttacks {
+        what, at_least: 1, ..
+    } = when
+    else {
         return None;
     };
     let player = match what.0.as_slice() {

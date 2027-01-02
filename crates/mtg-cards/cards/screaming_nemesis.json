@@ -35,26 +35,23 @@
             "effects": [
               { "DealDamage": { "to": { "Target": 0 }, "amount": "Triggering" } },
               {
-                "If": {
-                  "condition": {
-                    "All": [
-                      {
+                "Bind": {
+                  "what": {
+                    "PlayersWhere": {
+                      "who": "EachPlayer",
+                      "test": {
                         "Compare": {
-                          "left": { "Players": { "Target": 0 } },
-                          "op": "Ge",
-                          "right": 1
+                          "left": { "Ce6DealtThisWayTo": "You" },
+                          "op": "Gt",
+                          "right": 0
                         }
-                      },
-                      { "Compare": { "left": "DamageDealtThisWay", "op": "Gt", "right": 0 } }
-                    ]
-                  },
-                  "then": [
-                    {
-                      "Rule": { "rule": { "CantGainLife": { "Target": 0 } }, "duration": "Forever" }
+                      }
                     }
-                  ]
+                  },
+                  "as": "hurt"
                 }
-              }
+              },
+              { "Rule": { "rule": { "CantGainLife": { "Bound": "hurt" } }, "duration": "Forever" } }
             ]
           }
         }

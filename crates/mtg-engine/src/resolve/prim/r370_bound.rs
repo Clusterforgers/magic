@@ -7,7 +7,7 @@
 use mtg_cards::refs::Ref;
 
 use crate::choose::Target;
-use crate::resolve::{Cx, LET, ResolveError, W6C_PAID_X, W7D_LEGAL};
+use crate::resolve::{Cx, DAMAGED_THIS_WAY, LET, ResolveError, W6C_PAID_X, W7D_LEGAL};
 
 /// The names the numbers of the resolution travel under: the X announced and what `Let` steps kept, so a step the shield
 /// runs later reads them as the shield was made ("instead look at the top X cards of your library", CR 611.2c).
@@ -56,5 +56,10 @@ pub(super) fn r370_shield_targets(cx: &Cx<'_>) -> Result<Vec<(String, Vec<Target
             .map(|(name, targets)| (name.clone(), targets.clone())),
     );
     bound.extend(clread21_numbers(cx));
+    let damaged = cx.scope.damaged_this_way();
+    if !damaged.is_empty() {
+        bound.retain(|(name, _)| name != DAMAGED_THIS_WAY);
+        bound.push((DAMAGED_THIS_WAY.to_owned(), damaged));
+    }
     Ok(bound)
 }

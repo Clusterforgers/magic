@@ -27,7 +27,7 @@
                         "what": {
                           "Each": [
                             { "Type": "Land" },
-                            { "ControlledBy": { "ControllerOf": "Triggering" } },
+                            { "ControlledBy": "TriggeringPlayer" },
                             { "CouldProduce": "White" }
                           ]
                         }
@@ -47,7 +47,7 @@
                         "what": {
                           "Each": [
                             { "Type": "Land" },
-                            { "ControlledBy": { "ControllerOf": "Triggering" } },
+                            { "ControlledBy": "TriggeringPlayer" },
                             { "CouldProduce": "Blue" }
                           ]
                         }
@@ -70,7 +70,7 @@
                         "what": {
                           "Each": [
                             { "Type": "Land" },
-                            { "ControlledBy": { "ControllerOf": "Triggering" } },
+                            { "ControlledBy": "TriggeringPlayer" },
                             { "CouldProduce": "Black" }
                           ]
                         }
@@ -90,7 +90,7 @@
                         "what": {
                           "Each": [
                             { "Type": "Land" },
-                            { "ControlledBy": { "ControllerOf": "Triggering" } },
+                            { "ControlledBy": "TriggeringPlayer" },
                             { "CouldProduce": "Red" }
                           ]
                         }
@@ -113,7 +113,7 @@
                         "what": {
                           "Each": [
                             { "Type": "Land" },
-                            { "ControlledBy": { "ControllerOf": "Triggering" } },
+                            { "ControlledBy": "TriggeringPlayer" },
                             { "CouldProduce": "Green" }
                           ]
                         }
@@ -136,7 +136,7 @@
                         "what": {
                           "Each": [
                             { "Type": "Land" },
-                            { "ControlledBy": { "ControllerOf": "Triggering" } },
+                            { "ControlledBy": "TriggeringPlayer" },
                             { "CouldProduce": "Colorless" }
                           ]
                         }

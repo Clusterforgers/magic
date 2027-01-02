@@ -3,6 +3,7 @@
 # list, "key=value" for a field that is left out when it has this value), then its words, one wording a line, with
 # "[one|other]" for a choice and "<hole how>" for what stands in a hole (`czc_words.rs`). "= noun, noun" are the nouns of
 # what the row names, "many" after them when it is several. Every hole of the part has to be said.
+# "<x first player>" says nothing: the player told of just before is "x" from there on.
 # A part is also `clauses` (`clause` of several), `adj`, `cost`, `kw`, `mod`, `group` or `groups`; "@hole {spec}" is the target a
 # row chooses, "?hole {spec}" a target chosen before ("$_" is what goes unsaid of it) and "@it {spec}" what "it" is. A row is a part of a sentence, or its words stand on two cards or more: a
 # whole sentence of one card is no row, with holes or without.
@@ -1164,8 +1165,14 @@ cond {"CountOf":{"subject":{"Bound":"$x"},"selector":[{"ControlledBy":"You"}],"o
   <x obj> entered under your control
 cond {"CountOf":{"subject":{"Bound":"$x"},"selector":[{"ControlledBy":"You"},"EnteredThisTurn"],"op":"Ge","right":1}}
   <x obj> entered under your control
-cond {"All":[{"Compare":{"left":{"Players":"$t:target"},"op":"Ge","right":1}},{"Compare":{"left":"DamageDealtThisWay","op":"Gt","right":0}}]}
-  a player is dealt damage this way<t known>
+cond {"Compare":{"left":{"Ce6DealtThisWayTo":"EachPlayer"},"op":"Gt","right":0}}
+  a player is dealt damage this way
+cond {"Compare":{"left":{"Count":["$k..","DamagedThisWay"]},"op":"Ge","right":1}}
+  <k one> is dealt damage this way
+step [{"Bind":{"what":{"PlayersWhere":{"who":"EachPlayer","test":{"Compare":{"left":{"Ce6DealtThisWayTo":"You"},"op":"Gt","right":0}}}},"as":"$x"}},"$e"]
+  if a player is dealt damage this way <x first player> , <e steps>
+step [{"Bind":{"what":{"Each":["$k..","DamagedThisWay"]},"as":"$x"}},"$e"]
+  if <k one as x> is dealt damage this way , <e steps>
 cond {"Compare":{"left":{"CleDied":"$f"},"op":"Ge","right":1}}
   that <f single> is put into a graveyard this way
 amount {"Greatest":{"of":[{"Is":"$x:bound"},{"Type":"Creature"},{"In":"Graveyard"}],"stat":"$s"}}
@@ -1199,8 +1206,6 @@ step {"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"$p"
 step {"LoseLife":{"who":"$p","amount":{"Quotient":{"by":3,"of":{"Life":"$p"},"up":true}}}}
   loses a third of their life , rounded up<p known>
   loses a third of their life<p known>
-object {"Each":[{"Is":"$t:target"},{"DamagedBy":"This"}]}
-  creatures dealt damage this way<t known>
 object "Dealer"
   the blocking creature
 clause {"AnyOf":[{"HasKeywordNamed":"$a"},{"HasKeywordNamed":"$b"}]}
@@ -1254,7 +1259,7 @@ clause {"ExiledWith":"This"}
   that was exiled with ~
 event {"ZoneChange":{"from":"Battlefield","to":"Graveyard","what":[{"Type":"Creature"},{"DamagedBy":"$t:target"}]}}
   a creature dealt damage by that creature dies<t known>
-event {"ZoneChange":{"from":"Battlefield","to":"Graveyard","what":[{"Type":"Creature"},{"DamagedBy":"This"}]}}
+event {"ZoneChange":{"from":"Battlefield","to":"Graveyard","what":[{"Type":"Creature"},"DamagedThisWay"]}}
   a creature dealt damage this way dies
 event {"DealsDamage":{"combat":true,"source":[{"Is":"$t:target"}]}}
   either of those creatures deals combat damage<t known>
@@ -3751,8 +3756,6 @@ clause {"HasCounter":"$c"}
   with one or more <c ctr> counters on it
 step {"ChooseValue":{"kind":{"CardTypeOf":["$a","$b"]},"as":"$x"}}
   choose <a name> or <b name>
-each {"Count":[{"Is":"$t:target"},{"AnyOf":[{"In":"Battlefield"},{"In":"Hand"},{"In":"Library"},{"In":"Graveyard"},{"In":"Exile"},{"In":"Stack"}]},{"Type":"Creature"},{"DamagedBy":"This"}]}
-  creature dealt damage this way<t known>
 amount {"Counters":{"on":"Affected","counter":"$c"}}
   the number of <c ctr> counters on it
 step {"If":{"condition":"$c","then":[{"CopySpell":{"what":"$o","count":2,"new_targets":true}}],"otherwise":[{"CopySpell":{"what":"$o","new_targets":true}}]}}
@@ -4912,7 +4915,7 @@ step [{"Rule":{"rule":{"PlayersHave":{"who":"You","keyword":"$k"}},"duration":"$
 guarded ["$q","$k"]
   you and <q kinds> you control gain <k kw>
   you and <q kinds> you control gain <k say shielded>
-step [{"Bind":{"what":{"Each":[{"Type":"Creature"},{"DamagedBy":"This"}]},"as":"$x"}},{"Continuous":{"affected":{"Bound":"$x"},"mods":"$m","duration":"$d"}}]
+step [{"Bind":{"what":{"Each":[{"Type":"Creature"},"DamagedThisWay"]},"as":"$x"}},{"Continuous":{"affected":{"Bound":"$x"},"mods":"$m","duration":"$d"}}]
   = creature
   if a creature is dealt damage this way , it <m say change> <d time>
 change [{"RemoveKeyword":"$k"}]
@@ -5235,3 +5238,62 @@ castingstep "DeclareAttackers"
   declare attackers step
 cond {"Compare":{"left":{"Stat":{"of":"This","stat":"$s"}},"op":"Lt","right":{"Stat":{"of":"Triggering","stat":"$s"}}}}
   that creature 's <s stat> is greater than ~ 's
+awhile "$k"
+  and <k say gainsawhile>
+gainsawhile "$k"
+  gains <k kw> until your next turn
+step {"ExileUntil":{"filter":[],"total":"$n","as":"$f","exiled_as":"exiled"}}
+  = card many
+  @it [{"Bound":"exiled"}]
+  exile cards from the top of your library until you exile <n say untiltotal>
+untiltotal "$n:num"
+  cards with total mana value <n n> or greater
+step [{"Bind":{"what":{"Arrived":{"of":"Triggering","zone":"Graveyard"}},"as":"$x"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Move":{"what":{"Bound":"$x"},"to":{"R6502BattlefieldAs":{"becomes":"$b","r110_counters":"$c","under":"You"}}}}]}}]
+  return it to the battlefield under your control <c say oneextraon> <b say nextendalso>
+nextendalso "$b"
+  at the beginning of the next end step . <b say isalso>
+isalso "$b"
+  that creature is <b say alsobecomes>
+oneextraon [["$c:str",1]]
+  with an additional <c ctr> counter on it
+alsobecomes [{"AddSubtype":"$s"},{"AddColors":["$c"]}]
+  a <c kind> <s kind> in addition to its other colors and types
+ability {"Activated":{"cost":["$c"],"effects":[{"Modal":{"modes":[{"effects":["$a"]},{"targets":[{"what":{"Object":"$t"}}],"effects":[{"DealDamage":{"to":{"Target":0},"amount":{"Tallied":{"who":"You","what":"SpellsCast"}}}}]},{"effects":["$b"]}]}}]}}
+  <c cost> : choose one . <a say xisspells> . • <a say xscry> . • <t say xdamage> . • <b say xlife>
+xisspells "$a"
+  x is <a say spellscast>
+spellscast {"Scry":{"count":{"Tallied":{"who":"You","what":"SpellsCast"}}}}
+  the number of spells you've cast this turn
+xscry {"Scry":{"count":{"Tallied":{"who":"You","what":"SpellsCast"}}}}
+  scry x
+xdamage "$t"
+  ~ deals x damage to target <t single>
+xlife {"GainLife":{"amount":{"Tallied":{"who":"You","what":"SpellsCast"}}}}
+  you gain x life
+step {"OneOf":{"options":[[{"PutCounters":{"on":"$t","counter":"$p"}},{"PutCounters":{"on":"$t","counter":"$a"}}],[{"PutCounters":{"on":"$t","counter":"$p"}},{"PutCounters":{"on":"$t","counter":"$b"}}],[{"PutCounters":{"on":"$t","counter":"$p"}},{"PutCounters":{"on":"$t","counter":"$c"}}],[{"PutCounters":{"on":"$t","counter":"$p"}},{"PutCounters":{"on":"$t","counter":"$d"}}]]}}
+  put a <p ctr> counter and <a+b+c+d say fromamong> on <t obj>
+fromamong ["$a","$b","$c","$d"]
+  a counter <a+b+c+d say amongfour>
+amongfour ["$a","$b","$c","$d"]
+  from among <a+b+c+d say fourcounters>
+fourcounters ["$a","$b","$c","$d"]
+  <a ctr> , <b ctr> , <c ctr> , or <d ctr>
+step {"P160CastWithin":{"from":"$x:bound","free":true}}
+  you may cast any number of spells from among <x say amongthem>
+amongthem "$x"
+  them<x known> without paying their mana costs
+step [{"If":{"condition":"$c","then":[{"Choose":{"from":{"Each":[{"Is":"$t:target"},"$f",{"In":"Graveyard"}]},"count":{"min":0,"max":1},"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":"$d"}},{"Move":{"what":{"Each":[{"Is":"$t"},{"Not":{"Is":{"Bound":"$x"}}},{"In":"Graveyard"}]},"to":"$h"}}],"otherwise":["$o"]}}]
+  <o steps> . if <c cond> , you may <f say putoneofthose><t known> <d+h say ratherthanto>
+ratherthanto ["$d","$h"]
+  <d say ontofield> instead of putting it into <h say yourhand>
+putoneofthose "$f"
+  put one of those cards <f clause>
+ontofield {"Battlefield":{}}
+  onto the battlefield
+yourhand "Hand"
+  your hand
+step {"Continuous":{"affected":{"Each":[{"Type":"$t"},"DamagedThisWay"]},"mods":["CantBlock"],"duration":"$d"}}
+  a <t kind> dealt damage this way can't block <d time>
+  <t kinds> dealt damage this way can't block <d time>
+each {"Count":["$k..","DamagedThisWay"]}
+  <k single> dealt damage this way

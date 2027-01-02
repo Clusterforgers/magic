@@ -14,18 +14,12 @@
             "effects": [
               { "DealDamage": { "to": { "Target": 0 }, "amount": 3 } },
               {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Target": 0 },
-                      "selector": [{ "Subtype": "Werewolf" }, { "DamagedBy": "This" }],
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [{ "Destroy": { "what": { "Target": 0 } } }]
+                "Bind": {
+                  "what": { "Each": [{ "Subtype": "Werewolf" }, "DamagedThisWay"] },
+                  "as": "hurt"
                 }
-              }
+              },
+              { "Destroy": { "what": { "Bound": "hurt" } } }
             ]
           }
         }

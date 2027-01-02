@@ -20,7 +20,7 @@ pub enum Objects {
 // Each flag is a separate name.
 #[allow(clippy::struct_excessive_bools)]
 pub struct Binds {
-    /// It may be about a player (`Triggering` as a player, `TriggeringPlayer`).
+    /// It may be about a player (`Triggering` as a player); `TriggeringPlayer` is also who controlled an object as it happened.
     pub player: bool,
     /// The objects it may be about (`Triggering` as an object).
     pub objects: Objects,
@@ -302,7 +302,11 @@ impl Binds {
                 (!self.dealer).then_some("the event has no doer")
             }
             (Ref::Against, _) => (!self.against).then_some("the event goes against nothing"),
-            (Ref::TriggeringPlayer, _) | (Ref::Triggering, Some(true)) => {
+            // The player it is about, else who controlled the object as it happened ("that player").
+            (Ref::TriggeringPlayer, _) => {
+                (nothing && !self.player).then_some("the event is about no player")
+            }
+            (Ref::Triggering, Some(true)) => {
                 (!self.player).then_some("the event is about no player")
             }
             (Ref::TriggeringFirst, Some(true)) => {

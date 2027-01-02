@@ -71,7 +71,7 @@ fn your_cards(what: &Selector) -> Option<String> {
 /// creatures you control, in each wording the head of the ability has.
 pub(super) fn attack_wordings(ability: &Ability, texts: &[String]) -> Vec<String> {
     let Ability::Triggered {
-        when: TriggerPattern::GroupAttacks { what, at_least },
+        when: TriggerPattern::GroupAttacks { what, at_least, .. },
         ..
     } = ability
     else {

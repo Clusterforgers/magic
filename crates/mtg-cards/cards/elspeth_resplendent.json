@@ -62,17 +62,17 @@
                     "Each": [
                       { "In": "Library" },
                       { "Is": { "Bound": "top" } },
-                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } },
                       {
                         "AnyOf": [
                           { "Type": "Artifact" },
-                          { "Type": "Battle" },
                           { "Type": "Creature" },
                           { "Type": "Enchantment" },
                           { "Type": "Land" },
-                          { "Type": "Planeswalker" }
+                          { "Type": "Planeswalker" },
+                          { "Type": "Battle" }
                         ]
-                      }
+                      },
+                      { "Compare": { "stat": "ManaValue", "op": "Le", "to": 3 } }
                     ]
                   },
                   "count": { "min": 0, "max": 1 },

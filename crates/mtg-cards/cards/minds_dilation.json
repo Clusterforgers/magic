@@ -11,7 +11,7 @@
           "Triggered": {
             "when": { "Nth": { "event": { "SpellCast": { "by": "Opponents" } }, "nth": 1 } },
             "effects": [
-              { "ExileTop": { "who": { "ControllerOf": "Triggering" }, "as": "card" } },
+              { "ExileTop": { "who": "TriggeringPlayer", "as": "card" } },
               {
                 "If": {
                   "condition": {

@@ -97,6 +97,9 @@ pub(crate) const EXCESS: &str = "~excess:";
 /// What follows a bound name in the kept number of how many objects the step that bound it moved.
 pub(crate) const MOVED: &str = "~moved";
 
+/// The name what a resolution sets up keeps the objects and players under that it dealt damage to (`Pred::DamagedThisWay`).
+pub(crate) const DAMAGED_THIS_WAY: &str = "damaged~this way";
+
 /// The bound names that keep the excess damage a step deals to `to` under `name`: `foreseen` where the step runs inside
 /// another event, and what is dealt after every replacement and prevention once a resolution folds it (CR 120.10).
 pub(crate) fn excess_names(
@@ -218,6 +221,8 @@ pub struct Resolving {
     /// The mana the resolution has spent so far, in the order spent, which "each {B} or {R} spent this way" of a
     /// cumulative upkeep payment reads (CR 702.24a).
     pub(crate) r119_spent: Vec<mtg_core::mana::ManaType>,
+    /// Whether the resolution has added mana: only the first mana of a mana ability tells that its source was tapped for it.
+    pub(crate) mana_made: bool,
     /// The passes of the repeat under way whose players act at the same time (CR 101.4).
     pub(crate) cle2_passes: cle2_passes::Passes,
 }
@@ -251,6 +256,7 @@ impl Resolving {
             r110_removed: Vec::new(),
             r115_continued: Vec::new(),
             r119_spent: Vec::new(),
+            mana_made: false,
             cle2_passes: cle2_passes::Passes::default(),
         }
     }

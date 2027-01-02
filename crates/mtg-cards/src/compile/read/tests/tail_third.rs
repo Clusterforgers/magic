@@ -20,24 +20,37 @@ fn effects_of(read: Ability) -> Vec<Effect> {
 #[rstest]
 #[case::one(
     "Whenever a creature an opponent controls enters, you may have that player lose 1 life.",
+    Ref::TriggeringPlayer,
     1
 )]
 #[case::three(
     "Whenever a creature an opponent controls enters, you may have that player lose 3 life.",
+    Ref::TriggeringPlayer,
     3
 )]
-#[case::any_creature("Whenever a creature enters, you may have that player lose 2 life.", 2)]
+#[case::any_creature(
+    "Whenever a creature enters, you may have that player lose 2 life.",
+    Ref::ControllerOf(Box::new(Ref::Triggering)),
+    2
+)]
 fn the_controller_of_the_creature_that_entered_may_lose_life(
     #[case] text: &str,
+    #[case] who: Ref,
     #[case] lost: i32,
 ) {
-    let effects = effects_of(golden(text, ClauseKind::Triggered, false));
+    let read = trigger(text).expect("read");
+    let written = written_variants(&read);
+    assert!(
+        written.iter().any(|one| same_text(one, text)),
+        "{text}: {written:?}"
+    );
+    let effects = effects_of(read);
     assert_eq!(
         effects,
         vec![Effect::May {
             who: Ref::You,
             effects: vec![Effect::LoseLife {
-                who: Ref::ControllerOf(Box::new(Ref::Triggering)),
+                who,
                 amount: Amount::Fixed(lost),
             }],
             bind: None,

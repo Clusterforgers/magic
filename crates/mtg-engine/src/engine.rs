@@ -1474,6 +1474,7 @@ impl Engine {
             && !open
             && !was_open
             && (triggers::needs_before(&events)
+                || crate::r281_mana_at_priority::first_mana(&self.state, &events)
                 || crate::rules::may_use_once_permission(&self.state, &events));
         let before = looks_back.then(|| self.state.twin());
         let graves = crate::ce8_graves::lie(match &self.batch {

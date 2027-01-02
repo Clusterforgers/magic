@@ -30,10 +30,7 @@
                 "by": "Opponents"
               }
             },
-            "effects": [
-              { "LoseLife": { "who": { "ControllerOf": "Triggering" }, "amount": 2 } },
-              { "Draw": {} }
-            ]
+            "effects": [{ "LoseLife": { "who": "TriggeringPlayer", "amount": 2 } }, { "Draw": {} }]
           }
         }
       ]

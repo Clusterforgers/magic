@@ -1,0 +1,5377 @@
+=== Cathartic Pyre B: discarding none draws none; a planeswalker takes three
+players 2
+bf 0 Mountain*4
+bf 1 Jace Beleren !l3
+hand 0 Cathartic Pyre*2; Swamp
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Cathartic Pyre
+mode 1
+settle
+cards -
+settle
+zone hand 0 Cathartic Pyre; Swamp
+cast Cathartic Pyre
+mode 0
+target Jace Beleren
+settle
+count 1 Jace Beleren 0
+
+=== Cathartic Pyre C: discards exiled by Rest in Peace still count, Twincast copies the mode
+players 2
+bf 0 Mountain*2; Island*2; Rest in Peace
+hand 0 Cathartic Pyre; Twincast; Swamp; Plains; Forest
+lib 0 Shock; Negate; Island*5
+lib 1 Island*5
+do
+cast Cathartic Pyre
+mode 1
+cast Twincast > stack:Cathartic Pyre
+resolve
+resolve
+cards Swamp; Plains
+zone hand 0 Forest; Shock; Negate
+settle
+cards Shock
+settle
+zone hand 0 Forest; Negate; Island
+zone exile Swamp; Plains; Shock; Cathartic Pyre; Twincast
+
+=== Cathartic Pyre D: Notion Thief takes the cards
+players 2
+bf 0 Mountain*2
+bf 1 Notion Thief
+hand 0 Cathartic Pyre; Swamp; Plains; Forest
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Cathartic Pyre
+mode 1
+settle
+cards Swamp; Plains
+settle
+zone hand 0 Forest
+size hand 1 2
+
+=== Glass-Cast Heart A: two Vampires attack, one Blood; a Vampire for one life
+players 2
+bf 0 Glass-Cast Heart; Vampire Cutthroat; Child of Night; Swamp
+lib 0 Island*5
+lib 1 Island*5
+do
+act Glass-Cast Heart
+settle
+life 0 19
+count 0 Vampire 1
+pt Vampire 1/1
+is Vampire White
+is Vampire Black
+is Vampire Lifelink
+tapped Glass-Cast Heart
+until Att
+attack Vampire Cutthroat>1; Child of Night>1
+settle
+count 0 Blood 1
+
+=== Glass-Cast Heart B: thirteen of sixteen Bloods and the Heart, thirteen from each opponent
+players 3
+bf 0 Glass-Cast Heart; Child of Night; Doubling Season*4; Swamp*2
+life 1 13
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+do
+cannot act Glass-Cast Heart#2
+until Att
+attack Child of Night>1
+settle
+count 0 Blood 16
+act Glass-Cast Heart#2
+cards Blood*13
+count 0 Blood 3
+settle
+life 0 33
+life 1 0
+left 1
+life 2 7
+
+=== Glass-Cast Heart C: eight Bloods are not enough
+players 2
+bf 0 Glass-Cast Heart; Child of Night; Doubling Season*3; Swamp*2
+lib 0 Island*5
+lib 1 Island*5
+do
+until Att
+attack Child of Night>1
+settle
+count 0 Blood 8
+cannot act Glass-Cast Heart#2
+
+=== Glass-Cast Heart D: a stolen Vampire counts for who attacks with it, a Vampire put in attacking does not
+players 2
+bf 0 Glass-Cast Heart; Mountain*3; Hill Giant
+bf 1 Child of Night
+hand 0 Act of Treason
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Act of Treason > Child of Night
+settle
+until Att
+attack Child of Night>1; Hill Giant>1
+settle
+count 0 Blood 1
+
+=== Glass-Cast Heart E: two Hearts cannot share the thirteen
+players 2
+bf 0 Glass-Cast Heart*2; Child of Night; Doubling Season*3; Swamp*4
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Child of Night>1
+settle
+count 0 Blood 16
+act Glass-Cast Heart#2
+cards Blood*13
+cannot act Glass-Cast Heart#2
+settle
+life 1 7
+life 0 33
+
+=== Will of the Mardu A: without a commander one mode; Warriors as many as the target player's creatures
+players 2
+bf 0 Plains*6
+bf 1 Hill Giant*3
+hand 0 Will of the Mardu*2
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Will of the Mardu
+refuse mode 0,1
+mode 0
+target p1
+settle
+count 0 Warrior 3
+pt Warrior 1/1
+is Warrior Red
+cast Will of the Mardu
+mode 1
+target Hill Giant
+settle
+count 1 Hill Giant 2
+
+=== Will of the Mardu B: the commander may be stolen; both modes, the new Warriors deal too
+players 2
+commander
+cmd 0 Hill Giant
+cmd 1 Isamaru, Hound of Konda
+bf 0 Plains*3; Mountain*3
+bf 1 Plains; Colossal Dreadmaw*3
+hand 0 Will of the Mardu; Act of Treason
+lib 0 Island*5
+lib 1 Island*5
+at 1 1 Main1
+do
+cast Isamaru, Hound of Konda
+settle
+until 2.Main1
+cast Act of Treason > Isamaru, Hound of Konda
+settle
+cast Will of the Mardu
+mode 0,1
+target p1
+target Colossal Dreadmaw
+settle
+count 0 Warrior 3
+damaged Colossal Dreadmaw 4
+
+=== Will of the Mardu C: the creature gone, the Warriors still come; a player with hexproof is no target
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+cmd 1 Hill Giant
+bf 0 Plains*4
+bf 1 Hypnotic Specter*2; Swamp; Viscera Seer
+hand 0 Will of the Mardu
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Isamaru, Hound of Konda
+settle
+cast Will of the Mardu
+mode 0,1
+target p1
+target Hypnotic Specter
+pass
+act Viscera Seer
+cards Hypnotic Specter
+resolve
+scry -
+resolve
+count 0 Warrior 2
+damaged Hypnotic Specter 0
+
+=== Will of the Mardu D: Twincast copies both modes and may read another player
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+cmd 1 Hill Giant
+bf 0 Plains*4
+bf 1 Colossal Dreadmaw*2; Island*2
+hand 0 Will of the Mardu
+hand 1 Twincast
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Isamaru, Hound of Konda
+settle
+cast Will of the Mardu
+mode 0,1
+target p1
+target Colossal Dreadmaw
+pass
+cast Twincast > stack:Will of the Mardu
+resolve
+target p1
+target Colossal Dreadmaw
+settle
+count 1 Warrior 2
+count 0 Warrior 4
+
+=== Chandra, Awakened Inferno A2: uncounterable, three to each non-Elemental
+players 2
+bf 0 Mountain*6; Air Elemental; Hill Giant
+bf 1 Island*2; Colossal Dreadmaw; Hill Giant
+hand 0 Chandra, Awakened Inferno
+hand 1 Counterspell
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Chandra, Awakened Inferno
+pass
+cast Counterspell > stack:Chandra, Awakened Inferno
+settle
+count 0 Chandra, Awakened Inferno 1
+act Chandra, Awakened Inferno#2
+settle
+on Chandra, Awakened Inferno loyalty 3
+count 0 Hill Giant 0
+count 1 Hill Giant 0
+damaged Air Elemental 0
+damaged Colossal Dreadmaw 3
+
+=== Chandra, Awakened Inferno A: an emblem for each opponent that outlasts her controller
+players 3
+bf 0 Chandra, Awakened Inferno !l6
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+act Chandra, Awakened Inferno#1
+settle
+on Chandra, Awakened Inferno loyalty 8
+until 2.Draw
+life 1 19
+life 0 20
+until 4.Main1
+act Chandra, Awakened Inferno#1
+settle
+until 5.Draw
+life 1 17
+concede 0
+until 6.Draw
+life 2 17
+life 1 17
+
+=== Chandra, Awakened Inferno B: burned with X and dying later this turn by other means is exile, prevented it is not
+players 2
+bf 0 Chandra, Awakened Inferno !l6; Swamp*4
+bf 1 Colossal Dreadmaw; Viscera Seer
+hand 0 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+act Chandra, Awakened Inferno#3
+num 2
+target Colossal Dreadmaw
+settle
+on Chandra, Awakened Inferno loyalty 4
+damaged Colossal Dreadmaw 2
+pass
+act Viscera Seer
+cards Colossal Dreadmaw
+zone exile Colossal Dreadmaw
+
+=== Chandra, Awakened Inferno C: a planeswalker burned to nothing is exiled
+players 2
+bf 0 Chandra, Awakened Inferno !l6
+bf 1 Jace Beleren !l3
+lib 0 Island*9
+lib 1 Island*9
+do
+act Chandra, Awakened Inferno#3
+num 6
+target Jace Beleren
+settle
+zone exile Jace Beleren
+zone gy 0 Chandra, Awakened Inferno
+
+=== Chandra, Awakened Inferno D: damage prevented leaves the grave open
+players 2
+bf 0 Chandra, Awakened Inferno !l6
+bf 1 Hill Giant; Plains; Viscera Seer
+hand 1 Djeru's Resolve
+lib 0 Island*9
+lib 1 Island*9
+do
+act Chandra, Awakened Inferno#3
+num 3
+target Hill Giant
+pass
+cast Djeru's Resolve > Hill Giant
+settle
+damaged Hill Giant 0
+pass
+act Viscera Seer
+cards Hill Giant
+zone gy 1 Hill Giant; Djeru's Resolve
+
+=== Chandra, Awakened Inferno E: stolen after the burn by nobody, the next turn the grave is open again
+players 2
+bf 0 Chandra, Awakened Inferno !l6
+bf 1 Colossal Dreadmaw; Viscera Seer
+lib 0 Island*9
+lib 1 Island*9
+do
+act Chandra, Awakened Inferno#3
+num 2
+target Colossal Dreadmaw
+settle
+until 2.Main1
+act Viscera Seer
+cards Colossal Dreadmaw
+zone gy 1 Colossal Dreadmaw
+
+=== Chandra, Awakened Inferno F: in Two-Headed Giant each head has an emblem and the team pays two
+players 4
+teams two_headed_giant
+bf 0 Chandra, Awakened Inferno !l6
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+act Chandra, Awakened Inferno#1
+settle
+until 2.Draw
+life 3 28
+life 2 28
+
+=== Chandra, Awakened Inferno G: the damage Palisade Giant takes marks the Giant, not the target
+players 2
+bf 0 Chandra, Awakened Inferno !l6
+bf 1 Hill Giant; Palisade Giant; Viscera Seer
+lib 0 Island*9
+lib 1 Island*9
+do
+act Chandra, Awakened Inferno#3
+num 3
+target Hill Giant
+settle
+damaged Palisade Giant 3
+pass
+act Viscera Seer
+cards Hill Giant
+settle
+scry -
+pass
+act Viscera Seer
+cards Palisade Giant
+settle
+scry -
+zone gy 1 Hill Giant
+zone exile Palisade Giant
+
+=== Chandra, Awakened Inferno H: an emblem taken while Chandra is stolen burns the thief's opponents
+players 3
+bf 0 Chandra, Awakened Inferno !l6
+bf 1 Island*7
+hand 1 Agent of Treachery
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until 2.Main1
+cast Agent of Treachery
+settle
+target Chandra, Awakened Inferno
+settle
+act Chandra, Awakened Inferno#1
+settle
+until 3.Draw
+life 2 19
+until 4.Draw
+life 0 19
+until 5.Draw
+life 1 20
+
+=== Heartless Act A: destroys the one without counters, takes three counters of several kinds
+players 2
+bf 0 Swamp*4
+bf 1 Hill Giant; Colossal Dreadmaw !p2 !kflying=1 !kstun=1
+hand 0 Heartless Act*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Heartless Act
+mode 0
+refuse target Colossal Dreadmaw
+target Hill Giant
+settle
+zone gy 1 Hill Giant
+cast Heartless Act
+mode 1
+target Colossal Dreadmaw
+settle
+opt stun
+opt flying
+opt +1/+1
+on Colossal Dreadmaw stun 0
+on Colossal Dreadmaw flying 0
+on Colossal Dreadmaw +1/+1 1
+
+=== Heartless Act B: a counter in response saves it
+players 2
+bf 0 Swamp*2
+bf 1 Hill Giant; Forest
+hand 0 Heartless Act
+hand 1 Burst of Strength
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Heartless Act
+mode 0
+target Hill Giant
+pass
+cast Burst of Strength > Hill Giant
+settle
+count 1 Hill Giant 1
+on Hill Giant +1/+1 1
+zone gy 0 Heartless Act
+
+=== Heartless Act C: Twincast copies the second mode, the chooser is the copy's controller; a creature without counters may be named
+players 2
+bf 0 Swamp*2; Hangarback Walker !p2
+bf 1 Island*2; Kitchen Finks !m1
+hand 0 Heartless Act
+hand 1 Twincast
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Heartless Act
+mode 1
+target Kitchen Finks
+pass
+cast Twincast > stack:Heartless Act
+resolve
+target Hangarback Walker
+resolve
+ask choose-option 1
+opt +1/+1
+opt +1/+1
+count 0 Hangarback Walker 0
+
+=== Two-Handed Axe // Sweeping Cleave A: double strike, then the Axe from exile, equipped, and the power doubled
+players 2
+bf 0 Hill Giant; Mountain*10
+hand 0 Two-Handed Axe // Sweeping Cleave
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Sweeping Cleave > Hill Giant
+settle
+is Hill Giant DoubleStrike
+zone exile Two-Handed Axe
+cast exile:Two-Handed Axe
+settle
+count 0 Two-Handed Axe 1
+act Two-Handed Axe > Hill Giant
+settle
+taps 0 7
+until Att
+attack Hill Giant>1
+settle
+pt Hill Giant 6/3
+until Main2
+life 1 8
+until 2.Main1
+pt Hill Giant 3/3
+
+=== Two-Handed Axe // Sweeping Cleave B: power is read as the trigger resolves, twice for two triggers
+players 2
+bf 0 Hill Giant; Two-Handed Axe // Sweeping Cleave !a0.0; Forest; Strionic Resonator; Wastes*2
+hand 0 Giant Growth
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Hill Giant>1
+cast Giant Growth > Hill Giant
+resolve
+act Strionic Resonator
+target ability of Two-Handed Axe
+resolve
+settle
+pt Hill Giant 24/6
+
+=== Two-Handed Axe // Sweeping Cleave C: the Axe gone in response, the creature that attacked still doubles
+players 2
+bf 0 Hill Giant; Two-Handed Axe // Sweeping Cleave !a0.0
+bf 1 Mountain*2
+hand 1 Shatter
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Hill Giant>1
+pass
+cast Shatter > Two-Handed Axe
+settle
+pt Hill Giant 6/3
+zone gy 0 Two-Handed Axe
+
+=== Two-Handed Axe // Sweeping Cleave D: a stolen Axe triggers for its controller; countered Cleave goes to the grave
+players 2
+bf 0 Hill Giant; Two-Handed Axe // Sweeping Cleave !a0.0; Mountain*2
+bf 1 Steal Artifact !a0.1; Island*2
+hand 0 Two-Handed Axe // Sweeping Cleave
+hand 1 Counterspell
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Sweeping Cleave > Hill Giant
+pass
+cast Counterspell > stack:Sweeping Cleave
+settle
+zone gy 0 Two-Handed Axe
+zone exile -
+until Att
+attack Hill Giant>1
+settle
+pt Hill Giant 6/3
+
+=== Two-Handed Axe // Sweeping Cleave E: a negative power is doubled down
+players 2
+bf 0 Hill Giant !kother=0; Two-Handed Axe // Sweeping Cleave !a0.0; Weakness !a0.0; Weakness !a0.0
+lib 0 Island*9
+lib 1 Island*9
+do
+pt Hill Giant -1/1
+until Att
+attack Hill Giant>1
+settle
+pt Hill Giant -2/1
+
+=== Two-Handed Axe // Sweeping Cleave F: the Axe moved by a second attacker's turn: two combats double twice
+players 2
+bf 0 Hill Giant; Two-Handed Axe // Sweeping Cleave !a0.0; Mountain*5; Aggravated Assault
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Hill Giant>1
+settle
+until Main2
+life 1 14
+act Aggravated Assault
+settle
+until Att
+attack Hill Giant>1
+settle
+pt Hill Giant 12/3
+
+=== Dragonmaster Outcast A: six lands a Dragon at the upkeep, five lands none
+players 2
+at 2 1 Main1
+bf 0 Dragonmaster Outcast; Mountain*6
+bf 1 Dragonmaster Outcast; Mountain*5
+lib 0 Island*9
+lib 1 Island*9
+do
+until 3.Upkeep
+stack 1
+settle
+count 0 Dragon 1
+pt Dragon 5/5
+is Dragon Flying
+is Dragon Red
+until 4.Upkeep
+stack 0
+count 1 Dragon 0
+
+=== Dragonmaster Outcast B: a land lost in response, nothing comes
+players 2
+at 2 1 Main1
+bf 0 Dragonmaster Outcast; Mountain*6
+bf 1 Ghost Quarter
+lib 0 Island*9
+lib 1 Island*9
+do
+until 3.Upkeep
+pass
+act Ghost Quarter > Mountain
+resolve
+n
+settle
+count 0 Dragon 0
+
+=== Dragonmaster Outcast C: stolen it looks at the thief's lands in the thief's upkeep, twice with Doubling Season
+players 2
+bf 0 Dragonmaster Outcast; Mountain*6
+bf 1 Control Magic !a0.0; Doubling Season; Forest*6
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Upkeep
+settle
+count 1 Dragon 2
+until 3.Upkeep
+stack 0
+
+=== Dragonmaster Outcast D: gone before the trigger resolves, the Dragon still comes
+players 2
+at 2 1 Main1
+bf 0 Dragonmaster Outcast; Mountain*6
+bf 1 Mountain
+hand 1 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+until 3.Upkeep
+pass
+cast Shock > Dragonmaster Outcast
+settle
+count 0 Dragon 1
+
+=== Determined Iteration A: a hasty copy that is sacrificed at the end step
+players 2
+bf 0 Determined Iteration; Mountain*2
+hand 0 Krenko's Command
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Krenko's Command
+settle
+until Begin
+settle
+cards Goblin
+settle
+count 0 Goblin 3
+isnt Goblin~1 Haste
+isnt Goblin~2 Haste
+is Goblin~3 Haste
+until Att
+attack Goblin>1
+until End
+life 1 19
+count 0 Goblin 3
+settle
+count 0 Goblin 2
+until 2.End
+settle
+count 0 Goblin 2
+
+=== Determined Iteration B: no creature token, nothing; the other's combat neither
+players 2
+bf 0 Determined Iteration; Hill Giant; Mountain*2
+hand 0 Krenko's Command
+lib 0 Island*9
+lib 1 Island*9
+do
+until Begin
+settle
+stack 0
+until Main2
+cast Krenko's Command
+settle
+until 2.Begin
+stack 0
+
+=== Determined Iteration C: with Doubling Season both tokens have haste and go
+players 2
+bf 0 Determined Iteration; Doubling Season; Mountain*2
+hand 0 Krenko's Command
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Krenko's Command
+settle
+until Begin
+settle
+cards Goblin
+settle
+count 0 Goblin 6
+is Goblin~5 Haste
+is Goblin~6 Haste
+until End
+settle
+count 0 Goblin 4
+
+=== Determined Iteration D: the copy stolen in the turn is not sacrificed
+players 2
+bf 0 Determined Iteration; Mountain*2
+bf 1 Mountain*5
+hand 0 Krenko's Command
+hand 1 Act of Aggression
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Krenko's Command
+settle
+until Begin
+settle
+cards Goblin
+settle
+pass
+cast Act of Aggression > Goblin~3
+settle
+count 1 Goblin 1
+until End
+settle
+count 1 Goblin 1
+count 0 Goblin 2
+until 2.Main1
+count 0 Goblin 3
+until 2.End
+stack 0
+count 0 Goblin 3
+
+=== Determined Iteration E: a second combat phase populates again
+players 2
+bf 0 Determined Iteration; Mountain*9
+hand 0 Krenko's Command; Seize the Day
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Krenko's Command
+settle
+cast Seize the Day > Goblin
+settle
+until Begin
+settle
+cards Goblin~1
+settle
+count 0 Goblin 3
+until EndC
+until Begin
+settle
+cards Goblin~3
+settle
+count 0 Goblin 4
+is Goblin~4 Haste
+until End
+settle
+count 0 Goblin 2
+
+=== Determined Iteration F: a Hill Giant token copied by Cackling Counterpart is populated as a Hill Giant; Stifle on the sacrifice keeps it
+players 2
+bf 0 Determined Iteration; Hill Giant; Island*3
+bf 1 Island
+hand 0 Cackling Counterpart
+hand 1 Stifle
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Cackling Counterpart > Hill Giant
+settle
+until Begin
+settle
+count 0 Hill Giant 3
+until End
+pass
+cast Stifle > stack:ability of Determined Iteration
+settle
+count 0 Hill Giant 3
+until 2.End
+settle
+count 0 Hill Giant 3
+
+=== Long-Range Sensor A: two players attacked, two counters, then discover four
+players 3
+bf 0 Long-Range Sensor; Hill Giant*3; Mountain
+bf 1 Jace Beleren !l3
+lib 0 Island; Craw Wurm; Forest; Hill Giant; Swamp*5
+lib 1 Island*5
+lib 2 Island*5
+do
+until Att
+attack Hill Giant>1; Hill Giant>1; Hill Giant>2
+settle
+on Long-Range Sensor charge 2
+until Main2
+act Long-Range Sensor
+settle
+y
+settle
+count 0 Hill Giant 4
+zone exile -
+on Long-Range Sensor charge 0
+size lib 0 8
+
+=== Long-Range Sensor B: a planeswalker attacked is no player attacked
+players 2
+bf 0 Long-Range Sensor; Hill Giant
+bf 1 Jace Beleren !l3
+lib 0 Island*5
+lib 1 Island*5
+do
+until Att
+attack Hill Giant>Jace Beleren
+settle
+on Long-Range Sensor charge 0
+
+=== Long-Range Sensor C2: an Adventure of seven is not open to discover four
+players 2
+bf 0 Long-Range Sensor !c2; Mountain*4
+lib 0 Galvanic Giant // Storm Reading; Island*9
+lib 1 Island*5
+do
+act Long-Range Sensor
+settle
+y
+settle
+count 0 Galvanic Giant 1
+
+=== Long-Range Sensor C: a split card of five is passed over, an adventurer may be its Adventure and waits in exile
+players 2
+bf 0 Long-Range Sensor !c2; Mountain*4
+bf 1 Hill Giant
+lib 0 Assault // Battery; Bonecrusher Giant // Stomp; Island*5
+lib 1 Island*5
+do
+act Long-Range Sensor
+settle
+y
+opt Stomp
+target Hill Giant
+settle
+damaged Hill Giant 2
+zone exile Bonecrusher Giant
+size lib 0 6
+cast exile:Bonecrusher Giant
+settle
+taps 0 4
+count 0 Bonecrusher Giant 1
+
+=== Long-Range Sensor D: Solemnity allows none
+players 2
+bf 0 Long-Range Sensor; Hill Giant; Solemnity
+lib 0 Island*5
+lib 1 Island*5
+do
+until Att
+attack Hill Giant>1
+settle
+on Long-Range Sensor charge 0
+
+=== Long-Range Sensor E: a library without a nonland card is turned over, nothing found
+players 2
+bf 0 Long-Range Sensor !c2; Mountain
+lib 0 Island*5
+lib 1 Island*5
+do
+act Long-Range Sensor
+settle
+size lib 0 5
+zone exile -
+zone hand 0 -
+
+=== Long-Range Sensor F: the card cannot be cast, it goes to the hand
+players 2
+bf 0 Long-Range Sensor !c4; Mountain*2
+lib 0 Giant Growth; Hill Giant; Island*5
+lib 1 Island*5
+do
+act Long-Range Sensor
+settle
+zone hand 0 Giant Growth
+on Long-Range Sensor charge 2
+
+=== Long-Range Sensor G: both heads attacked count twice
+players 4
+teams two_headed_giant
+bf 0 Long-Range Sensor; Hill Giant*2
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+lib 3 Island*5
+do
+until Att
+attack Hill Giant>2; Hill Giant>3
+settle
+on Long-Range Sensor charge 2
+
+=== Cunning Rhetoric A: one trigger for player and planeswalker, the card played with any mana
+players 2
+at 1 1 Main1
+bf 0 Cunning Rhetoric; Jace Beleren !l3; Swamp*3
+bf 1 Hill Giant*2
+lib 0 Island*5
+lib 1 Serra Angel; Shock; Island*5
+do
+until Att
+attack Hill Giant>0; Hill Giant>Jace Beleren
+stack 1
+settle
+zone exile Serra Angel
+until 2.Main1
+cannot cast Serra Angel
+
+=== Cunning Rhetoric B: the right outlasts the enchantment; a land is the land drop
+players 2
+at 1 1 Main1
+bf 0 Cunning Rhetoric; Swamp
+bf 1 Hill Giant; Mountain*2; Forest*3
+hand 1 Naturalize
+lib 0 Island*5
+lib 1 Plains; Shock; Island*5
+do
+until Att
+attack Hill Giant>0
+settle
+zone exile Plains
+cannot land Plains
+until Main2
+cast Naturalize > Cunning Rhetoric
+settle
+until 2.Main1
+land exile:Plains
+count 0 Plains 1
+
+=== Cunning Rhetoric C: colorless mana is no color: a Thought-Knot Seer wants {C}
+players 2
+at 1 1 Main1
+bf 0 Cunning Rhetoric; Swamp*4
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Thought-Knot Seer; Shock; Island*5
+do
+until Att
+attack Hill Giant>0
+settle
+zone exile Thought-Knot Seer
+until 2.Main1
+cannot cast Thought-Knot Seer
+
+=== Cunning Rhetoric D: another player attacked does nothing; each attacker's own library
+players 3
+at 1 1 Main1
+bf 0 Cunning Rhetoric
+bf 1 Hill Giant*2
+bf 2 Hill Giant
+lib 0 Island*5
+lib 1 Shock; Island*5
+lib 2 Island; Murder; Island*5
+do
+until Att
+attack Hill Giant>2
+settle
+stack 0
+until 2.Att
+attack Hill Giant>0
+settle
+zone exile Murder
+
+=== Cunning Rhetoric E: stolen, the cards already exiled stay mine, the next go to the thief
+players 2
+at 1 1 Main1
+bf 0 Cunning Rhetoric; Mountain
+bf 1 Hill Giant; Island*3; Swamp*4
+hand 1 Confiscate
+lib 0 Shock; Island*5
+lib 1 Shock; Island*5
+do
+until Att
+attack Hill Giant>0
+settle
+zone exile Shock
+until Main2
+until 2.Main1
+can cast Shock
+
+=== Cunning Rhetoric F: instant in the same combat, and its second way in is a new object
+players 2
+at 1 1 Main1
+bf 0 Cunning Rhetoric; Swamp
+bf 1 Hill Giant
+lib 0 Island*5
+lib 1 Shock; Island*5
+do
+until Att
+attack Hill Giant>0
+settle
+pass
+cast exile:Shock > Hill Giant
+settle
+damaged Hill Giant 2
+zone gy 1 Shock
+
+=== Cunning Rhetoric G: an extra combat in the same turn takes another card
+players 2
+at 1 1 Main1
+bf 0 Cunning Rhetoric
+bf 1 Hill Giant; Aggravated Assault; Mountain*5
+lib 0 Island*5
+lib 1 Shock; Murder; Island*5
+do
+until Att
+attack Hill Giant>0
+settle
+until Main2
+act Aggravated Assault
+settle
+until Att
+attack Hill Giant>0
+settle
+zone exile Shock; Murder
+
+=== Cunning Rhetoric H: both heads of a team attack me, each loses his top card
+players 4
+teams two_headed_giant
+at 1 2 Main1
+bf 0 Cunning Rhetoric
+bf 2 Hill Giant
+bf 3 Hill Giant
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Shock; Island*5
+lib 3 Murder; Island*5
+do
+until Att
+attack Hill Giant>0
+attack Hill Giant>0
+settle
+zone exile Shock; Murder
+
+=== Sower of Temptation A: takes it, and gives it back when it dies
+players 2
+bf 0 Island*4; Mountain
+bf 1 Hill Giant; Mountain
+hand 0 Sower of Temptation
+hand 1 Shock
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Sower of Temptation
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+pass
+cast Shock > Sower of Temptation
+settle
+count 1 Hill Giant 1
+
+=== Sower of Temptation B: gone before the trigger resolves, nothing is taken
+players 2
+bf 0 Island*4
+bf 1 Hill Giant; Mountain
+hand 0 Sower of Temptation
+hand 1 Shock
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Sower of Temptation
+settle
+target Hill Giant
+pass
+cast Shock > Sower of Temptation
+settle
+count 1 Hill Giant 1
+count 0 Hill Giant 0
+
+=== Sower of Temptation C: Sower stolen keeps the creature where it is, and her owner leaving gives it back
+players 3
+bf 0 Island*4
+bf 1 Hill Giant
+bf 2 Island*4
+hand 0 Sower of Temptation
+hand 2 Control Magic
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+do
+cast Sower of Temptation
+settle
+target Hill Giant
+settle
+until 3.Main1
+cast Control Magic > Sower of Temptation
+settle
+count 2 Sower of Temptation 1
+count 0 Hill Giant 1
+concede 2
+count 0 Sower of Temptation 1
+count 0 Hill Giant 1
+
+=== Sower of Temptation D: Cloudshift on her ends the first taking, the new one takes another
+players 2
+bf 0 Island*4; Plains
+bf 1 Hill Giant; Craw Wurm
+hand 0 Sower of Temptation; Cloudshift
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Sower of Temptation
+settle
+target Hill Giant
+settle
+cast Cloudshift > Sower of Temptation
+settle
+target Craw Wurm
+settle
+count 1 Hill Giant 1
+count 0 Craw Wurm 1
+
+=== Sower of Temptation E: phased out she is not seen, the taking ends for good
+players 2
+bf 0 Island*6
+bf 1 Hill Giant
+hand 0 Sower of Temptation; Reality Ripple
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Sower of Temptation
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+cast Reality Ripple > Sower of Temptation
+settle
+count 1 Hill Giant 1
+until 3.Main1
+count 0 Sower of Temptation 1
+count 1 Hill Giant 1
+
+=== Sower of Temptation F: a token copy of Sower sacrificed while its trigger waits
+players 2
+bf 0 Sower of Temptation; Island*3; Viscera Seer
+bf 1 Hill Giant; Craw Wurm
+hand 0 Cackling Counterpart
+lib 0 Island*5
+lib 1 Island*5
+do
+cast Cackling Counterpart > Sower of Temptation
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+act Viscera Seer
+cards Sower of Temptation~2
+settle
+scry -
+count 1 Hill Giant 1
+
+=== Sower of Temptation G: the stolen creature copied and a second Sower over it
+players 2
+bf 0 Island*4
+bf 1 Hill Giant; Island*4; Swamp*2; Viscera Seer
+hand 0 Sower of Temptation
+hand 1 Sower of Temptation
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Sower of Temptation
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+until 2.Main1
+cast Sower of Temptation
+settle
+target Hill Giant
+settle
+count 1 Hill Giant 1
+act Viscera Seer
+cards Sower of Temptation
+settle
+scry -
+count 0 Hill Giant 1
+
+=== Sower of Temptation H: her controller leaves, the creature goes home
+players 3
+bf 0 Island*4
+bf 1 Hill Giant
+hand 0 Sower of Temptation
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Sower of Temptation
+settle
+target Hill Giant
+settle
+concede 0
+count 1 Hill Giant 1
+
+=== Whip of Erebos A: back with haste and lifelink, exiled at the end step
+players 2
+bf 0 Whip of Erebos; Swamp*4
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+is Hill Giant Haste
+is Hill Giant Lifelink
+until Att
+attack Hill Giant>1
+until End
+life 0 23
+stack 1
+settle
+zone exile Hill Giant
+
+=== Whip of Erebos B: sacrificed or bounced it is exiled, persist never sees a death
+players 2
+bf 0 Whip of Erebos; Swamp*4; Viscera Seer
+gy 0 Kitchen Finks
+lib 0 Island*9
+lib 1 Island*9
+do
+act Whip of Erebos > gy:Kitchen Finks
+settle
+act Viscera Seer
+cards Kitchen Finks
+settle
+scry -
+zone exile Kitchen Finks
+count 0 Kitchen Finks 0
+
+=== Whip of Erebos C: Cloudshift frees it, it stays past the end step and dies into the grave
+players 2
+bf 0 Whip of Erebos; Swamp*4; Plains; Viscera Seer
+gy 0 Hill Giant
+hand 0 Cloudshift
+lib 0 Island*9
+lib 1 Island*9
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+cast Cloudshift > Hill Giant
+settle
+isnt Hill Giant Haste
+until 2.Main1
+count 0 Hill Giant 1
+pass
+act Viscera Seer
+cards Hill Giant
+settle
+scry -
+zone gy 0 Hill Giant; Cloudshift
+
+=== Whip of Erebos D: the exile trigger countered, it stays, yet leaving later is exile, under whoever holds it
+players 2
+bf 0 Whip of Erebos; Swamp*4
+bf 1 Island*9; Viscera Seer
+gy 0 Hill Giant
+hand 1 Stifle; Control Magic
+lib 0 Island*9
+lib 1 Island*9
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+until End
+stack 1
+pass
+cast Stifle > stack:ability of Whip of Erebos
+settle
+count 0 Hill Giant 1
+until 2.Main1
+cast Control Magic > Hill Giant
+settle
+count 1 Hill Giant 1
+act Viscera Seer
+cards Hill Giant
+settle
+zone exile Hill Giant
+
+=== Whip of Erebos E: stolen that turn it is exiled all the same at the end step
+players 2
+bf 0 Whip of Erebos; Swamp*4
+bf 1 Mountain*5
+gy 0 Hill Giant
+hand 1 Act of Aggression
+lib 0 Island*9
+lib 1 Island*9
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+pass
+cast Act of Aggression > Hill Giant
+settle
+count 1 Hill Giant 1
+until End
+settle
+zone exile Hill Giant
+
+=== Whip of Erebos F: an Unsummon sends it to exile, not to the hand
+players 2
+bf 0 Whip of Erebos; Swamp*4
+bf 1 Island
+gy 0 Hill Giant
+hand 1 Unsummon
+lib 0 Island*9
+lib 1 Island*9
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+pass
+cast Unsummon > Hill Giant
+settle
+zone exile Hill Giant
+zone hand 0 -
+
+=== Whip of Erebos G: its controller out of the game, the card he owns leaves with him
+players 3
+bf 0 Whip of Erebos; Swamp*4
+bf 1 Mountain*5
+gy 0 Hill Giant
+hand 1 Act of Aggression
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+act Whip of Erebos > gy:Hill Giant
+settle
+pass
+cast Act of Aggression > Hill Giant
+settle
+concede 0
+count 1 Hill Giant 0
+
+=== Whip of Erebos H: a commander returned and dead may go to the command zone
+players 2
+commander
+cmd 0 Isamaru, Hound of Konda
+cmd 1 Hill Giant
+bf 0 Whip of Erebos; Swamp*4; Plains; Viscera Seer
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Isamaru, Hound of Konda
+settle
+act Viscera Seer
+cards Isamaru, Hound of Konda
+n
+settle
+scry -
+act Whip of Erebos > gy:Isamaru, Hound of Konda
+settle
+act Viscera Seer
+cards Isamaru, Hound of Konda
+y
+settle
+scry -
+zone cmd 0 Isamaru, Hound of Konda
+
+=== Starfield of Nyx A: an enchantment back at the upkeep, five make creatures of the others
+players 2
+at 2 1 Main1
+bf 0 Starfield of Nyx; Courser of Kruphix; Glorious Anthem; Oblivion Ring
+gy 0 Ghostly Prison; Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+isnt Glorious Anthem Creature
+until 3.Upkeep
+target Ghostly Prison
+settle
+y
+settle
+count 0 Ghostly Prison 1
+is Ghostly Prison Creature
+is Ghostly Prison Enchantment
+pt Ghostly Prison 4/4
+pt Courser of Kruphix 4/4
+pt Glorious Anthem 4/4
+isnt Starfield of Nyx Creature
+until Att
+attack Glorious Anthem>1
+
+=== Starfield of Nyx B: four enchantments leave them as they were; an Aura counts and is no creature
+players 2
+bf 0 Starfield of Nyx; Flight !a0.2; Hill Giant; Honor of the Pure; Seal of Cleansing; Courser of Kruphix; Bitterblossom; Mountain
+bf 1 Ghostly Prison; Mountain*4
+hand 1 Shatter
+lib 0 Island*9
+lib 1 Island*9
+do
+pt Seal of Cleansing 3/3
+isnt Flight Creature
+isnt Ghostly Prison Creature
+act Seal of Cleansing > Courser of Kruphix
+settle
+isnt Honor of the Pure Creature
+count 0 Honor of the Pure 1
+
+=== Starfield of Nyx C: Enchanted Evening makes the lands creatures of nothing, they die
+players 2
+bf 0 Starfield of Nyx; Enchanted Evening; Forest*3; Sol Ring
+bf 1 Forest*6
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+count 0 Forest 0
+count 1 Forest 6
+count 0 Enchanted Evening 1
+count 0 Sol Ring 1
+isnt Enchanted Evening Creature
+
+=== Starfield of Nyx D: an Aura back enchants a creature with hexproof
+players 2
+at 2 1 Main1
+bf 0 Starfield of Nyx
+bf 1 Slippery Bogle
+gy 0 Pacifism
+lib 0 Island*9
+lib 1 Island*9
+do
+until 3.Upkeep
+target Pacifism
+settle
+y
+attached Pacifism to Slippery Bogle
+
+=== Starfield of Nyx E: two of them make creatures of each other; Mind Control takes one, which then is no creature, and falls off
+players 2
+bf 0 Starfield of Nyx*2; Honor of the Pure; Glorious Anthem; Exploration
+bf 1 Island*5
+hand 1 Mind Control
+lib 0 Island*9
+lib 1 Island*9
+do
+pt Starfield of Nyx~1 7/7
+pt Starfield of Nyx~2 7/7
+until 2.Main1
+cast Mind Control > Starfield of Nyx~1
+settle
+count 0 Starfield of Nyx 2
+zone gy 1 Mind Control
+pt Starfield of Nyx~1 7/7
+
+=== Starfield of Nyx F: Humility the newer makes all of them one and one, and mute
+players 2
+bf 0 Starfield of Nyx; Glorious Anthem; Exploration; Honor of the Pure; Humility
+lib 0 Island*9
+lib 1 Island*9
+do
+pt Humility 1/1
+pt Exploration 1/1
+pt Glorious Anthem 1/1
+
+=== Starfield of Nyx G: Humility the older, the mana values stand
+players 2
+bf 0 Humility; Glorious Anthem; Exploration; Honor of the Pure; Starfield of Nyx
+lib 0 Island*9
+lib 1 Island*9
+do
+pt Humility 4/4
+pt Exploration 1/1
+pt Glorious Anthem 3/3
+pt Honor of the Pure 2/2
+
+=== You Find Some Prisoners A: destroys an artifact
+players 2
+bf 0 Mountain*2
+bf 1 Sol Ring
+hand 0 You Find Some Prisoners
+lib 0 Island*9
+lib 1 Island*9
+do
+cast You Find Some Prisoners
+mode 0
+target Sol Ring
+settle
+zone gy 1 Sol Ring
+
+=== You Find Some Prisoners B: one of three, playable until my next turn ends, any color of mana
+players 2
+bf 0 Mountain*7
+bf 1 Leyline of Sanctity
+hand 0 You Find Some Prisoners
+lib 0 Island*9
+lib 1 Serra Angel; Shock; Forest; Island*9
+do
+cannot cast You Find Some Prisoners
+
+=== You Find Some Prisoners C: cast in the other's turn, my next turn is the coming one
+players 2
+at 1 1 Main1
+bf 0 Mountain*7
+hand 0 You Find Some Prisoners
+lib 0 Island*9
+lib 1 Serra Angel; Shock; Forest; Island*9
+do
+pass
+cast You Find Some Prisoners
+mode 1
+target p1
+settle
+ask choose-cards 0
+cards Serra Angel
+settle
+zone exile Serra Angel; Shock; Forest
+until 2.Main1
+cannot cast Shock
+cannot land Forest
+can cast Serra Angel
+until 3.Main1
+cannot cast Serra Angel
+
+=== You Find Some Prisoners D2: after the extra turn it is over
+players 2
+bf 0 Mountain*7; Island*5
+hand 0 You Find Some Prisoners; Time Warp
+lib 0 Island*9
+lib 1 Serra Angel; Shock; Forest; Island*9
+do
+cast You Find Some Prisoners
+mode 1
+target p1
+settle
+cards Serra Angel
+settle
+cast Time Warp > p0
+settle
+until 4.Main1
+turn 4 0
+cannot cast Serra Angel
+
+=== You Find Some Prisoners D: in my own turn it lasts through my next one, an extra turn is the next
+players 2
+bf 0 Mountain*7; Island*5
+hand 0 You Find Some Prisoners; Time Warp
+lib 0 Island*9
+lib 1 Serra Angel; Shock; Forest; Island*9
+do
+cast You Find Some Prisoners
+mode 1
+target p1
+settle
+cards Serra Angel
+settle
+cast Time Warp > p0
+settle
+until 2.Main2
+cast Serra Angel
+settle
+count 0 Serra Angel 1
+taps 0 5
+
+=== You Find Some Prisoners E: a copy made by the opponent reads my library for him
+players 2
+bf 0 Mountain*2; Swamp
+bf 1 Island*2; Mountain*3
+hand 0 You Find Some Prisoners
+hand 1 Twincast
+lib 0 Hill Giant; Craw Wurm
+lib 1 Shock; Island*9
+do
+cast You Find Some Prisoners
+mode 1
+target p1
+pass
+cast Twincast > stack:You Find Some Prisoners
+resolve
+target p0
+resolve
+ask choose-cards 1
+cards Hill Giant
+settle
+cards Shock
+settle
+can cast Shock
+cannot cast Hill Giant
+
+=== Bloodthirster A: untaps and fights again, but not the same player
+players 3
+bf 0 Bloodthirster; Hill Giant
+bf 1 Jace Beleren !l3
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Bloodthirster>1
+until EndC
+life 1 14
+untapped Bloodthirster
+until Att
+refuse attack Bloodthirster>1
+attack Bloodthirster>2
+until EndC
+life 2 14
+untapped Bloodthirster
+until Att
+refuse attack Bloodthirster>2
+attack Bloodthirster>Jace Beleren; Hill Giant>1
+until EndC
+count 1 Jace Beleren 0
+tapped Bloodthirster
+until Main2
+life 1 11
+
+=== Bloodthirster B: blinked between the combats it is a new one and may attack him again
+players 2
+bf 0 Bloodthirster; Plains; Fervor
+hand 0 Cloudshift
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Bloodthirster>1
+until EndC
+cast Cloudshift > Bloodthirster
+settle
+until Begin
+until Att
+turn 1 0
+attack Bloodthirster>1
+until Main2
+life 1 8
+
+=== Bloodthirster C: the planeswalker first, the player is still open; a stolen one remembers
+players 2
+bf 0 Hill Giant; Mountain*3
+bf 1 Bloodthirster; Jace Beleren !l6
+hand 0 Act of Treason
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Act of Treason > Bloodthirster
+settle
+until Att
+attack Bloodthirster>1
+until EndC
+life 1 14
+until Att
+refuse attack Bloodthirster>1
+attack Bloodthirster>Jace Beleren
+until Main2
+count 1 Jace Beleren 0
+
+=== Bloodthirster D: the trigger resolved after it left still gives the combat phase
+players 2
+bf 0 Bloodthirster; Hill Giant
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Bloodthirster>1
+until Dmg
+stack 1
+pass
+cast Murder > Bloodthirster
+settle
+until Att
+attack Hill Giant>1
+until Main2
+life 1 11
+
+=== Bloodthirster E: the other head is another player
+players 4
+teams two_headed_giant
+bf 0 Bloodthirster
+lib 0 Island*5
+lib 1 Island*5
+lib 2 Island*5
+lib 3 Island*5
+do
+until Att
+attack Bloodthirster>2
+until EndC
+until Att
+refuse attack Bloodthirster>2
+attack Bloodthirster>3
+until EndC
+life 2 18
+
+=== Coin of Mastery A2: not the other's creature, and not one put onto the battlefield
+players 2
+bf 0 Coin of Mastery; Sol Ring; Swamp*2
+bf 1 Sol Ring; Mountain*2
+gy 0 Hill Giant
+hand 0 Zombify
+hand 1 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Zombify > gy:Hill Giant
+settle
+pt Hill Giant@0 3/3
+until 2.Main1
+cast Hill Giant
+settle
+pt Hill Giant@1 3/3
+
+=== Coin of Mastery A: a Treasure, and two artifact mana of four make two counters
+players 2
+bf 0 Coin of Mastery; Sol Ring; Mountain*2
+bf 1 Sol Ring; Mountain*2
+hand 0 Hill Giant
+hand 1 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+act Coin of Mastery
+settle
+count 0 Treasure 1
+byhand Treasure; Sol Ring; Mountain
+cast Hill Giant
+settle
+pt Hill Giant 6/6
+taps 0 1
+
+=== Coin of Mastery B2: Kinnan's own mana is not from the artifact
+players 2
+bf 0 Coin of Mastery; Kinnan, Bonder Prodigy; Sol Ring; Mountain
+hand 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Hill Giant
+settle
+pt Hill Giant 5/5
+
+=== Coin of Mastery B3: the mana Gauntlet of Power adds to a Mountain is from an artifact
+players 2
+bf 0 Coin of Mastery; Mountain*9
+hand 0 Gauntlet of Power; Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Gauntlet of Power
+settle
+opt Red
+settle
+cast Hill Giant
+settle
+taps 0 7
+on Hill Giant +1/+1 2
+
+=== Coin of Mastery B: an artifact land counts, a Signet's two do
+players 2
+bf 0 Coin of Mastery; Darksteel Citadel; Boros Signet; Mountain*2
+hand 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+mana Mountain
+mana Boros Signet
+pool 0 WR
+mana Darksteel Citadel
+cast Hill Giant
+settle
+pt Hill Giant 6/6
+
+=== Coin of Mastery C: the spell taken with Aethersnatch enters here with what its caster spent
+players 2
+bf 0 Island*6; Coin of Mastery
+bf 1 Sol Ring; Mountain*2
+hand 0 Aethersnatch
+hand 1 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+at 1 1 Main1
+do
+cast Hill Giant
+pass
+cast Aethersnatch > stack:Hill Giant
+settle
+count 0 Hill Giant 1
+pt Hill Giant 5/5
+
+=== Coin of Mastery D: blinked nothing was spent; a copy of the spell was not paid for; two Coins count twice
+players 2
+bf 0 Coin of Mastery*2; Sol Ring; Mountain*2; Forest; Island; Plains
+hand 0 Hill Giant; Double Major; Cloudshift
+lib 0 Island*9
+lib 1 Island*9
+do
+byhand Sol Ring; Mountain; Mountain
+cast Hill Giant
+byhand Forest; Island
+cast Double Major > stack:Hill Giant
+settle
+count 0 Hill Giant 2
+pt Hill Giant~1 3/3
+pt Hill Giant~2 7/7
+cast Cloudshift > Hill Giant~2
+settle
+pt Hill Giant~2 3/3
+
+=== It That Betrays A: two sacrificed, the nontoken comes over, a token does not
+players 2
+bf 0 It That Betrays
+bf 1 Hill Giant; Forest; Swamp; Mountain
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack It That Betrays>1
+settle
+ask choose-cards 1
+cards Hill Giant; Forest
+settle
+count 0 Hill Giant 1
+count 0 Forest 1
+until Main2
+life 1 9
+
+=== It That Betrays B: sacrificed for a cost it is mine before the ability resolves, a stolen one comes back to its owner
+players 2
+bf 0 It That Betrays; Craw Wurm
+bf 1 Viscera Seer; Hill Giant; Control Magic !a0.1
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+act Viscera Seer
+cards Craw Wurm
+stack 2
+resolve
+count 0 Craw Wurm 1
+zone gy 1 Control Magic
+
+=== It That Betrays C: Rest in Peace sends it to exile, from there it still comes
+players 2
+bf 0 It That Betrays; Rest in Peace
+bf 1 Mogg Fanatic
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+act Mogg Fanatic > p0
+settle
+count 0 Mogg Fanatic 1
+life 0 19
+
+=== It That Betrays D: two of them see one sacrifice, one brings it; an Aura picks its host
+players 2
+bf 0 It That Betrays*2; Hill Giant
+bf 1 Seal of Fire; Evolving Wilds; Viscera Seer
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+act Seal of Fire > Hill Giant
+settle
+count 0 Seal of Fire 1
+count 0 Hill Giant 1
+pass
+act Viscera Seer
+settle
+scry -
+settle
+count 0 Viscera Seer 1
+
+=== It That Betrays E: tokens stay away, and my own sacrifices too
+players 2
+bf 0 It That Betrays; Mogg Fanatic
+bf 1 Krenko's Command; Viscera Seer; Mountain*2
+hand 1 Raise the Alarm
+lib 0 Island*9
+lib 1 Island*9
+do
+act Mogg Fanatic > p1
+settle
+count 0 Mogg Fanatic 0
+stack 0
+
+=== It That Betrays F: sacrificed together with a Giant of the other side, it still brings him
+players 2
+bf 0 It That Betrays; Swamp
+bf 1 Hill Giant
+hand 0 Innocent Blood
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Innocent Blood
+settle
+count 0 It That Betrays 0
+count 0 Hill Giant 1
+
+=== It That Betrays G: a permanent stolen from me and sacrificed comes back to me, one he stole in a third seat's too
+players 3
+bf 0 It That Betrays
+bf 1 Viscera Seer; Control Magic !a2.0
+bf 2 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+pass
+act Viscera Seer
+cards Hill Giant
+settle
+scry -
+settle
+count 0 Hill Giant 1
+concede 2
+count 0 Hill Giant 0
+
+=== Bilbo's Ring A: one to equip a Halfling, hexproof and unblockable in my turn, alone a card for a life
+players 2
+bf 0 Bilbo's Ring; Nimble Hobbit; Hill Giant; Plains*1
+bf 1 Hill Giant; Mountain
+hand 1 Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+act Bilbo's Ring > Nimble Hobbit
+settle
+taps 0 1
+attached Bilbo's Ring to Nimble Hobbit
+until Att
+attack Nimble Hobbit>1
+settle
+life 0 19
+zone hand 0 Island
+opt Food
+n
+settle
+refuse block Hill Giant>Nimble Hobbit
+pass
+refuse cast Shock > Nimble Hobbit
+
+=== Bilbo's Ring B: not alone nothing; in the other's turn a target again; no Halfling four
+players 2
+bf 0 Bilbo's Ring !a0.1; Hill Giant; Craw Wurm; Plains*3
+bf 1 Mountain
+hand 1 Shock*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cannot act Bilbo's Ring
+until Att
+attack Hill Giant>1; Craw Wurm>1
+settle
+pass
+refuse cast Shock > Hill Giant
+undo
+size hand 0 0
+life 0 20
+until 2.Main1
+cast Shock > Hill Giant
+settle
+damaged Hill Giant 2
+
+=== Bilbo's Ring C: the Ring stolen, its turn and its card are the thief's
+players 2
+bf 0 Bilbo's Ring !a0.1; Hill Giant
+bf 1 Steal Artifact !a0.0; Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+isnt Hill Giant@0 Hexproof
+until Att
+attack Hill Giant>1
+settle
+life 0 20
+life 1 19
+size hand 1 1
+size hand 0 0
+until 2.Main1
+is Hill Giant@0 Hexproof
+
+=== Bilbo's Ring D: the team's turn is my turn
+players 4
+teams two_headed_giant
+bf 0 Hill Giant
+bf 1 Bilbo's Ring !a1.1; Craw Wurm
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+is Craw Wurm Hexproof
+until Att
+attack Hill Giant>2
+attack Craw Wurm>2
+stack 0
+
+=== Frodo, Adventurous Hobbit A: three life gained tempts the Ring, the second time draws
+players 2
+bf 0 Frodo, Adventurous Hobbit; Strionic Resonator; Plains*1; Mountain*3
+hand 0 Lightning Helix
+lib 0 Forest*9
+lib 1 Island*9
+do
+cast Lightning Helix > p1
+settle
+until Att
+attack Frodo, Adventurous Hobbit>1
+stack 1
+act Strionic Resonator
+target ability of Frodo, Adventurous Hobbit
+resolve
+settle
+size hand 0 1
+
+=== Frodo, Adventurous Hobbit B: two life is too little
+players 2
+bf 0 Frodo, Adventurous Hobbit; Essence Warden; Mountain*2; Green Sun's Zenith
+hand 0 Krenko's Command
+lib 0 Forest*9
+lib 1 Island*9
+do
+cast Krenko's Command
+settle
+life 0 22
+until Att
+attack Frodo, Adventurous Hobbit>1
+untapped Frodo, Adventurous Hobbit
+stack 0
+
+=== Frodo, Adventurous Hobbit C: another bearer, no card
+players 2
+bf 0 Frodo, Adventurous Hobbit; Strionic Resonator; Hill Giant; Plains*1; Mountain*3
+hand 0 Lightning Helix
+lib 0 Forest*9
+lib 1 Island*9
+do
+cast Lightning Helix > p1
+settle
+until Att
+attack Frodo, Adventurous Hobbit>1
+act Strionic Resonator
+target ability of Frodo, Adventurous Hobbit
+resolve
+settle
+cards Hill Giant
+settle
+cards Hill Giant
+settle
+size hand 0 0
+
+=== Frodo, Adventurous Hobbit D: partner with finds Sam
+players 2
+bf 0 Plains; Swamp
+hand 0 Frodo, Adventurous Hobbit
+lib 0 Forest*3; Sam, Loyal Attendant; Forest*3
+lib 1 Island*9
+do
+cast Frodo, Adventurous Hobbit
+settle
+target p0
+settle
+y
+cards Sam, Loyal Attendant
+settle
+zone hand 0 Sam, Loyal Attendant
+size lib 0 6
+
+=== Fire Nation Palace A: tapped without a basic, firebending four whose mana lasts the combat
+players 2
+bf 0 Hill Giant; Forest; Mountain
+bf 1 Wall of Omens
+hand 0 Fire Nation Palace; Fireball; Giant Growth
+lib 0 Island*9
+lib 1 Island*9
+do
+land Fire Nation Palace
+untapped Fire Nation Palace
+act Fire Nation Palace > Hill Giant
+settle
+until Att
+attack Hill Giant>1
+stack 1
+settle
+pool 0 RRRR
+until Dmg
+pool 0 RRRR
+until EndC
+pool 0 RRRR
+until Main2
+pool 0 -
+
+=== Fire Nation Palace B: no basic it enters tapped, the other's basic does not count
+players 2
+bf 0 Darksteel Citadel
+bf 1 Mountain
+hand 0 Fire Nation Palace
+lib 0 Island*9
+lib 1 Island*9
+do
+land Fire Nation Palace
+tapped Fire Nation Palace
+
+=== Fire Nation Palace C: two Palaces, two triggers; the thief of the creature has the mana
+players 2
+bf 0 Hill Giant; Fire Nation Palace*2; Mountain*4; Aggravated Assault
+lib 0 Island*9
+lib 1 Island*9
+do
+act Fire Nation Palace > Hill Giant
+settle
+act Fire Nation Palace > Hill Giant
+settle
+until Att
+attack Hill Giant>1
+stack 2
+settle
+pool 0 RRRRRRRR
+until Main2
+pool 0 -
+until 2.Main1
+until 3.Att
+attack Hill Giant>1
+stack 0
+
+=== Fire Nation Palace D: stolen after the promise it bends for the thief
+players 2
+bf 0 Hill Giant; Fire Nation Palace; Mountain*2
+bf 1 Mountain*5
+hand 1 Act of Aggression
+lib 0 Island*9
+lib 1 Island*9
+at 1 0 Main1
+do
+act Fire Nation Palace > Hill Giant
+pass
+cast Act of Aggression > Hill Giant
+settle
+count 1 Hill Giant 1
+until 2.Main1
+count 0 Hill Giant 1
+
+=== Fire Nation Palace E: under Blood Moon it is a Mountain that enters untapped
+players 2
+bf 0 Blood Moon
+hand 0 Fire Nation Palace
+lib 0 Island*9
+lib 1 Island*9
+do
+land Fire Nation Palace
+untapped Fire Nation Palace
+
+=== Fire Nation Palace F: a basic that enters together with it does not count
+players 2
+bf 0 Zuran Orb; Fire Nation Palace; Mountain; Savannah*4
+hand 0 Faith's Reward
+lib 0 Island*9
+lib 1 Island*9
+do
+act Zuran Orb
+cards Fire Nation Palace
+act Zuran Orb
+cards Mountain
+settle
+cast Faith's Reward
+settle
+untapped Mountain
+tapped Fire Nation Palace
+
+=== Bonders' Enclave A: a card with four power, none with three
+players 2
+bf 0 Bonders' Enclave; Hill Giant; Forest*4
+bf 1 Craw Wurm
+hand 0 Battlegrowth
+lib 0 Island*9
+lib 1 Island*9
+do
+cannot act Bonders' Enclave
+cast Battlegrowth > Hill Giant
+settle
+act Bonders' Enclave
+settle
+zone hand 0 Island
+taps 0 5
+
+=== Bonders' Enclave B: the only strong creature may pay for it, and nothing is checked again
+players 2
+bf 0 Bonders' Enclave; Craw Wurm; Phyrexian Altar; Forest*2
+lib 0 Island*9
+lib 1 Island*9
+do
+act Bonders' Enclave
+settle
+size hand 0 1
+
+=== Bonders' Enclave C: a stolen Wurm opens it, the Wurm gone in response changes nothing
+players 2
+bf 0 Bonders' Enclave; Forest*3
+bf 1 Craw Wurm; Swamp*3
+hand 1 Murder
+bf 0 Control Magic !a1.0
+lib 0 Island*9
+lib 1 Island*9
+do
+act Bonders' Enclave
+pass
+cast Murder > Craw Wurm
+settle
+count 0 Craw Wurm 0
+zone hand 0 Island
+
+=== Swan Song A: a sorcery countered, its caster has a Bird
+players 2
+bf 0 Mountain*2
+bf 1 Island
+hand 0 Krenko's Command
+hand 1 Swan Song
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Krenko's Command
+pass
+cast Swan Song > stack:Krenko's Command
+settle
+count 0 Goblin 0
+count 0 Bird 1
+count 1 Bird 0
+pt Bird 2/2
+is Bird Flying
+is Bird Blue
+zone gy 0 Krenko's Command
+
+=== Swan Song B: what can't be countered resolves and its controller has a Bird, a creature spell is no target
+players 2
+bf 0 Forest*2; Mountain*5; Boseiju, Who Shelters All
+bf 1 Island*2
+hand 0 Hill Giant; Krenko's Command
+hand 1 Swan Song
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Hill Giant
+pass
+cannot cast Swan Song
+settle
+byhand Boseiju, Who Shelters All; Mountain
+cast Krenko's Command
+pass
+cast Swan Song > stack:Krenko's Command
+settle
+count 0 Goblin 2
+count 0 Bird 1
+
+=== Swan Song C: the spell gone first, no Bird; an enchantment creature is an enchantment spell
+players 2
+bf 0 Forest*3; Plains
+bf 1 Island*2
+hand 0 Courser of Kruphix; Silence
+hand 1 Swan Song*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Courser of Kruphix
+pass
+cast Swan Song > stack:Courser of Kruphix
+cast Swan Song > stack:Courser of Kruphix
+settle
+count 0 Courser of Kruphix 0
+count 0 Bird 1
+
+=== Swan Song D: the Bird goes to whoever controls the spell now
+players 3
+bf 0 Mountain*2
+bf 1 Island*7
+bf 2 Island
+hand 0 Krenko's Command
+hand 1 Commandeer
+hand 2 Swan Song
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Krenko's Command
+pass
+cast Commandeer
+target stack:Krenko's Command
+resolve
+pass
+pass
+cast Swan Song > stack:Krenko's Command
+settle
+count 1 Bird 1
+count 0 Bird 0
+count 1 Goblin 0
+zone gy 0 Krenko's Command
+
+=== Swan Song E: a copy countered, its controller has the Bird
+players 2
+bf 0 Mountain*2; Island
+bf 1 Island*2
+hand 0 Krenko's Command; Swan Song
+hand 1 Twincast
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Krenko's Command
+pass
+cast Twincast > stack:Krenko's Command
+resolve
+cast Swan Song > stack:Krenko's Command~2
+settle
+count 1 Bird 1
+count 0 Goblin 2
+count 1 Goblin 0
+
+=== Abdel Adrian, Gorion's Ward A: two exiled, two Soldiers, all back when he dies
+players 2
+bf 0 Plains*5; Hill Giant; Sol Ring; Craw Wurm
+bf 1 Swamp*3
+hand 0 Abdel Adrian, Gorion's Ward
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Abdel Adrian, Gorion's Ward
+settle
+ask choose-cards 0
+cards Hill Giant; Sol Ring
+settle
+count 0 Soldier 2
+pt Soldier 1/1
+is Soldier White
+zone exile Hill Giant; Sol Ring
+pass
+cast Murder > Abdel Adrian, Gorion's Ward
+settle
+count 0 Hill Giant 1
+count 0 Sol Ring 1
+count 0 Soldier 2
+
+=== Abdel Adrian, Gorion's Ward B: gone before the trigger resolves, nothing is exiled and no Soldier comes
+players 2
+bf 0 Plains*5; Hill Giant; Sol Ring; Craw Wurm
+bf 1 Swamp*3
+hand 0 Abdel Adrian, Gorion's Ward
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Abdel Adrian, Gorion's Ward
+resolve
+stack 1
+pass
+cast Murder > Abdel Adrian, Gorion's Ward
+settle
+cards Hill Giant; Sol Ring
+settle
+count 0 Hill Giant 1
+count 0 Sol Ring 1
+count 0 Soldier 0
+stack 0
+
+=== Abdel Adrian, Gorion's Ward C: a token and a stolen creature: two Soldiers, the stolen one goes home
+players 2
+bf 0 Plains*5; Control Magic !a1.0; Viscera Seer; Mountain*2
+bf 1 Hill Giant
+hand 0 Abdel Adrian, Gorion's Ward; Krenko's Command
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Krenko's Command
+settle
+cast Abdel Adrian, Gorion's Ward
+settle
+cards Hill Giant; Goblin
+settle
+count 0 Soldier 2
+count 0 Goblin 1
+zone exile Hill Giant
+act Viscera Seer
+cards Abdel Adrian, Gorion's Ward
+settle
+scry -
+settle
+count 1 Hill Giant 1
+count 0 Goblin 1
+
+=== Abdel Adrian, Gorion's Ward D: Cloudshift gives the first back and takes again, Doubling Season two Soldiers each
+players 2
+bf 0 Plains*6; Hill Giant; Doubling Season
+hand 0 Abdel Adrian, Gorion's Ward; Cloudshift
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Abdel Adrian, Gorion's Ward
+settle
+cards Hill Giant
+settle
+count 0 Soldier 2
+cast Cloudshift > Abdel Adrian, Gorion's Ward
+settle
+cards Soldier; Hill Giant
+settle
+count 0 Soldier 5
+zone exile Hill Giant
+
+=== Abdel Adrian, Gorion's Ward E: his controller leaves the game, a borrowed creature comes back to its owner
+players 3
+bf 0 Plains*5; Control Magic !a1.0
+bf 1 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+hand 0 Abdel Adrian, Gorion's Ward
+do
+cast Abdel Adrian, Gorion's Ward
+settle
+cards Hill Giant
+settle
+count 0 Soldier 1
+concede 0
+count 1 Hill Giant 1
+
+=== Abdel Adrian, Gorion's Ward F: phased out he has not left, the Giant stays in exile
+players 2
+bf 0 Plains*5; Hill Giant; Island*2
+hand 0 Abdel Adrian, Gorion's Ward; Reality Ripple
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Abdel Adrian, Gorion's Ward
+settle
+cards Hill Giant
+settle
+cast Reality Ripple > Abdel Adrian, Gorion's Ward
+settle
+count 0 Abdel Adrian, Gorion's Ward 0
+zone exile Hill Giant
+count 0 Hill Giant 0
+until 3.Main1
+count 0 Abdel Adrian, Gorion's Ward 1
+zone exile Hill Giant
+
+=== Abdel Adrian, Gorion's Ward G: a copied trigger exiles more, all come back with him
+players 2
+bf 0 Plains*5; Hill Giant; Craw Wurm; Panharmonicon
+bf 1 Swamp*3
+hand 0 Abdel Adrian, Gorion's Ward
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Abdel Adrian, Gorion's Ward
+settle
+cards Hill Giant
+settle
+cards Craw Wurm; Soldier
+settle
+count 0 Soldier 2
+zone exile Hill Giant; Craw Wurm
+pass
+cast Murder > Abdel Adrian, Gorion's Ward
+settle
+count 0 Hill Giant 1
+count 0 Craw Wurm 1
+count 0 Soldier 2
+
+=== Anzrag, the Quake-Mole A: blocked he untaps my creatures and there is a second combat, blocked again a third
+players 2
+bf 0 Anzrag, the Quake-Mole; Grizzly Bears
+bf 1 Wall of Omens; Darksteel Myr
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Anzrag, the Quake-Mole>1; Grizzly Bears>1
+tapped Anzrag, the Quake-Mole
+until Blk
+block Wall of Omens>Anzrag, the Quake-Mole; Darksteel Myr>Anzrag, the Quake-Mole
+stack 1
+settle
+untapped Anzrag, the Quake-Mole
+untapped Grizzly Bears
+until Dmg
+damage Wall of Omens=7; Darksteel Myr=1
+until Att
+turn 1 0
+life 1 18
+attack Anzrag, the Quake-Mole>1; Grizzly Bears>1
+until Blk
+block -
+stack 0
+until Main2
+life 1 8
+turn 1 0
+until 2.Upkeep
+
+=== Anzrag, the Quake-Mole B: one creature must block him in each combat this turn, one that comes later included
+players 2
+bf 0 Anzrag, the Quake-Mole; Grizzly Bears; Mountain*4; Forest*3
+bf 1 Wall of Omens; Darksteel Myr
+lib 0 Island*9
+lib 1 Island*9
+do
+act Anzrag, the Quake-Mole
+settle
+until Att
+attack Anzrag, the Quake-Mole>1; Grizzly Bears>1
+until Blk
+refuse block -
+refuse block Darksteel Myr>Grizzly Bears
+refuse block Darksteel Myr>Grizzly Bears; Wall of Omens>Grizzly Bears
+block Darksteel Myr>Anzrag, the Quake-Mole; Wall of Omens>Grizzly Bears
+settle
+until Att
+attack Anzrag, the Quake-Mole>1
+until Blk
+refuse block -
+block Darksteel Myr>Anzrag, the Quake-Mole
+settle
+until Att
+turn 1 0
+
+=== Anzrag, the Quake-Mole C: killed with the trigger on the stack the combat still comes
+players 2
+bf 0 Anzrag, the Quake-Mole; Grizzly Bears
+bf 1 Wall of Omens; Swamp*3
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Anzrag, the Quake-Mole>1; Grizzly Bears>1
+until Blk
+block Wall of Omens>Anzrag, the Quake-Mole
+pass
+cast Murder > Anzrag, the Quake-Mole
+settle
+zone gy 0 Anzrag, the Quake-Mole
+untapped Grizzly Bears
+until Att
+turn 1 0
+attack Grizzly Bears>1
+until Main2
+life 1 16
+
+=== Anzrag, the Quake-Mole D: no creature is made to pay for a block, a tapped or too few blockers against menace leave him unblocked
+players 2
+bf 0 Anzrag, the Quake-Mole; Mountain*7; Forest*2; War Cadence
+bf 1 Wall of Omens; Island*3
+lib 0 Island*9
+lib 1 Island*9
+do
+act War Cadence
+num 1
+settle
+act Anzrag, the Quake-Mole
+settle
+until Att
+attack Anzrag, the Quake-Mole>1
+until Blk
+block -
+until Main2
+life 1 12
+
+=== Anzrag, the Quake-Mole E: a Clone of him made to be blocked, he himself is not; the thief's creatures untap
+players 2
+at 2 1 Main1
+bf 0 Anzrag, the Quake-Mole; Wall of Omens; Grizzly Bears
+bf 1 Control Magic !a0.0; Mountain*4; Forest*3; Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+until 3.Main1
+until Att
+attack Grizzly Bears>1
+until 4.Main1
+act Anzrag, the Quake-Mole
+settle
+until Att
+attack Anzrag, the Quake-Mole>0; Hill Giant>0
+until Blk
+refuse block -
+block Wall of Omens>Anzrag, the Quake-Mole
+settle
+untapped Hill Giant
+tapped Grizzly Bears
+until Att
+turn 4 1
+attack Anzrag, the Quake-Mole>0; Hill Giant>0
+
+=== Anzrag, the Quake-Mole F: Strionic Resonator copies the trigger, two more combats
+players 2
+bf 0 Anzrag, the Quake-Mole; Strionic Resonator; Forest*2
+bf 1 Wall of Omens
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Anzrag, the Quake-Mole>1
+until Blk
+block Wall of Omens>Anzrag, the Quake-Mole
+act Strionic Resonator > ability of Anzrag, the Quake-Mole
+settle
+until Att
+turn 1 0
+attack -
+until Att
+turn 1 0
+attack Anzrag, the Quake-Mole>1
+until Main2
+turn 1 0
+life 1 12
+
+=== Chandra's Incinerator A: noncombat damage makes it cheaper, then each burn strikes a creature of that player too
+players 2
+bf 0 Mountain*6
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Chandra's Incinerator; Lava Spike; Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Lava Spike > p1
+settle
+cast Chandra's Incinerator
+taps 0 4
+settle
+count 1 Hill Giant 1
+cast Lightning Bolt > p1
+resolve
+ask choose-targets 0
+target Hill Giant
+settle
+count 1 Hill Giant 0
+life 1 14
+
+=== Chandra's Incinerator B: the red stays, damage anybody dealt the opponent counts, combat damage and my own do not
+players 2
+bf 0 Mountain*9; Grizzly Bears
+bf 1 City of Brass; Mountain
+hand 0 Chandra's Incinerator*2; Lightning Bolt*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Lightning Bolt > p0
+settle
+until Att
+attack Grizzly Bears>1
+until Main2
+pass
+mana City of Brass for R
+settle
+life 1 17
+cast Chandra's Incinerator
+taps 0 6
+
+=== Chandra's Incinerator C: damage dealt to an opponent who left still counts, Earthquake strikes each opponent and each has his own target
+players 3
+bf 0 Mountain*9
+bf 1 Hill Giant
+bf 2 Hill Giant; Jace Beleren
+hand 0 Chandra's Incinerator*2; Lava Spike*2
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Lava Spike > p1
+settle
+cast Lava Spike > p2
+settle
+concede 1
+cast Chandra's Incinerator
+taps 0 3
+
+=== Chandra's Incinerator D: one Earthquake, two opponents, two triggers, each on its own side; a planeswalker is struck
+players 3
+bf 0 Mountain*9; Chandra's Incinerator
+bf 1 Serra Angel
+bf 2 Serra Angel; Jace Beleren
+hand 0 Earthquake
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Earthquake
+num 3
+settle
+life 1 17
+life 2 17
+ask choose-targets 0
+target Serra Angel
+ask choose-targets 0
+target Jace Beleren
+settle
+damaged Serra Angel@1 3
+count 2 Jace Beleren 0
+count 2 Serra Angel 1
+
+=== Chandra's Incinerator E: dead before the trigger resolves it still deals the damage, Furnace of Rath doubles both
+players 2
+bf 0 Mountain*9; Chandra's Incinerator; Furnace of Rath
+bf 1 Colossal Dreadmaw*2; Swamp*3; Leyline of Sanctity
+hand 0 Earthquake
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Earthquake
+num 1
+resolve
+life 1 18
+life 0 18
+target Colossal Dreadmaw
+pass
+cast Murder > Chandra's Incinerator
+settle
+count 1 Colossal Dreadmaw 1
+
+=== Chandra's Incinerator F: stolen, the thief's damage to the owner sets it off, the owner's does not; a teammate is no opponent
+players 2
+at 2 1 Main1
+bf 0 Chandra's Incinerator; Hill Giant; Mountain
+bf 1 Control Magic !a0.0; Mountain
+hand 0 Lightning Bolt
+hand 1 Lava Spike
+lib 0 Island*9
+lib 1 Island*9
+do
+pass
+cast Lightning Bolt > p1
+settle
+life 1 17
+cast Lava Spike > p0
+resolve
+target Hill Giant
+settle
+count 0 Hill Giant 0
+count 1 Chandra's Incinerator 1
+
+=== Chandra's Incinerator G: Omniscience and Sphere: the reduction takes the tax too
+players 2
+bf 0 Mountain*12; Sphere of Resistance
+hand 0 Chandra's Incinerator; Char
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Char > p1
+settle
+taps 0 4
+cast Chandra's Incinerator
+taps 0 7
+
+=== Chandra's Incinerator H: a source that gave its life counts as mine
+players 2
+bf 0 Chandra's Incinerator; Mogg Fanatic
+bf 1 Hill Giant !d2; Grizzly Bears
+lib 0 Plains*9
+lib 1 Plains*9
+do
+act Mogg Fanatic > p1
+settle
+target Hill Giant
+settle
+count 1 Hill Giant 0
+
+=== Chandra's Incinerator I: a stolen source that gave its life was mine as it dealt the damage (CR 113.7a, 608.2h)
+players 2
+bf 0 Chandra's Incinerator; Control Magic !a1.0
+bf 1 Mogg Fanatic; Hill Giant !d2
+lib 0 Plains*9
+lib 1 Plains*9
+do
+act Mogg Fanatic > p1
+settle
+target Hill Giant
+settle
+count 1 Hill Giant 0
+
+=== Cerulean Wisps A: blue and nothing else until end of turn, untapped, a card
+players 2
+bf 0 Island; Wilt-Leaf Liege
+bf 1 Hill Giant !t
+hand 0 Cerulean Wisps
+lib 0 Forest; Island*9
+lib 1 Island*9
+do
+cast Cerulean Wisps > Wilt-Leaf Liege
+settle
+is Wilt-Leaf Liege Blue
+isnt Wilt-Leaf Liege Green
+isnt Wilt-Leaf Liege White
+zone hand 0 Forest
+until 2.Main1
+isnt Wilt-Leaf Liege Blue
+is Wilt-Leaf Liege Green
+is Wilt-Leaf Liege White
+
+=== Cerulean Wisps B: a colorless creature turns blue, an untapped one still draws, mine pumps no more
+players 2
+bf 0 Island*2; Wilt-Leaf Liege; Llanowar Elves; Ornithopter !t
+hand 0 Cerulean Wisps*2
+lib 0 Forest; Island*9
+lib 1 Island*9
+do
+pt Llanowar Elves 2/2
+cast Cerulean Wisps > Llanowar Elves
+settle
+pt Llanowar Elves 1/1
+size hand 0 2
+cast Cerulean Wisps > Ornithopter
+settle
+is Ornithopter Blue
+untapped Ornithopter
+size hand 0 2
+
+=== Cerulean Wisps C: the target is gone, no card; hexproof cannot be targeted
+players 2
+bf 0 Island
+bf 1 Grizzly Bears !t; Slippery Bogle; Mountain
+hand 0 Cerulean Wisps
+hand 1 Lightning Bolt
+lib 0 Forest; Island*9
+lib 1 Island*9
+do
+refuse cast Cerulean Wisps > Slippery Bogle
+
+=== Cerulean Wisps D: the target is gone, no card
+players 2
+bf 0 Island
+bf 1 Grizzly Bears !t; Mountain
+hand 0 Cerulean Wisps
+hand 1 Lightning Bolt
+lib 0 Forest; Island*9
+lib 1 Island*9
+do
+cast Cerulean Wisps > Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+size hand 0 0
+
+=== Cerulean Wisps E: a later color wins, a copy draws for the one who copied, a Clone does not take the blue
+players 2
+bf 0 Island*7; Mountain
+bf 1 Grizzly Bears !t; Hill Giant !t; Island*2
+hand 0 Cerulean Wisps; Crimson Wisps; Clone
+hand 1 Twincast
+lib 0 Forest*5; Island*9
+lib 1 Island*9
+do
+cast Cerulean Wisps > Grizzly Bears
+pass
+cast Twincast > stack:Cerulean Wisps
+resolve
+y
+target Hill Giant
+resolve
+size hand 1 1
+untapped Hill Giant
+is Hill Giant Blue
+isnt Hill Giant Red
+settle
+cast Crimson Wisps > Grizzly Bears
+settle
+is Grizzly Bears Red
+isnt Grizzly Bears Blue
+cast Clone
+settle
+cards Hill Giant
+is Hill Giant@0 Red
+isnt Hill Giant@0 Blue
+
+=== Starfield Shepherd A: for five mana she stays and finds a basic Plains
+players 2
+bf 0 Plains*5
+hand 0 Starfield Shepherd
+lib 0 Island; Plains; Temple Garden; Llanowar Elves; Grizzly Bears; Ornithopter; Walking Ballista; Shock; Snow-Covered Plains; Forest
+lib 1 Island*9
+do
+cast Starfield Shepherd
+opt Cast for
+settle
+is Starfield Shepherd Flying
+refuse cards Island
+refuse cards Temple Garden
+refuse cards Grizzly Bears
+refuse cards Shock
+refuse cards Forest
+cards Plains
+settle
+zone hand 0 Plains
+until 2.Main1
+count 0 Starfield Shepherd 1
+
+=== Starfield Shepherd B: warped for two she finds a creature with X, leaves in the end step and is cast on a later turn
+players 2
+bf 0 Plains*7; Vedalken Orrery
+hand 0 Starfield Shepherd
+lib 0 Plains*2; Walking Ballista; Island*9
+lib 1 Island*9
+do
+cast Starfield Shepherd
+opt Warp
+taps 0 2
+settle
+cards Walking Ballista
+settle
+zone hand 0 Walking Ballista
+until End
+settle
+count 0 Starfield Shepherd 0
+zone exile Starfield Shepherd
+cannot cast exile:Starfield Shepherd
+until 2.Main1
+pass
+cast exile:Starfield Shepherd
+settle
+cards Plains
+settle
+until 4.Main1
+count 0 Starfield Shepherd 1
+
+=== Starfield Shepherd C: blinked after the warp she is a new creature and stays; her second search comes too
+players 2
+bf 0 Plains*5
+hand 0 Starfield Shepherd; Cloudshift
+lib 0 Plains*2; Ornithopter; Island*9
+lib 1 Island*9
+do
+cast Starfield Shepherd
+opt Warp
+settle
+cards Ornithopter
+settle
+cast Cloudshift > Starfield Shepherd
+settle
+cards Plains
+until 2.Main1
+count 0 Starfield Shepherd 1
+size exile 0
+
+=== Starfield Shepherd D: exiled by something else she cannot be cast, a countered warp spell lies in the graveyard
+players 2
+bf 0 Plains*5
+bf 1 Plains; Island*2
+hand 0 Starfield Shepherd*2
+hand 1 Swords to Plowshares; Counterspell
+lib 0 Plains*2; Ornithopter; Island*9
+lib 1 Island*9
+do
+cast Starfield Shepherd
+opt Warp
+settle
+cards Ornithopter
+settle
+pass
+cast Swords to Plowshares > Starfield Shepherd
+settle
+life 0 23
+cast Starfield Shepherd
+pass
+cast Counterspell > stack:Starfield Shepherd
+settle
+zone gy 0 Starfield Shepherd
+until 3.Main1
+cannot cast exile:Starfield Shepherd
+cannot cast gy:Starfield Shepherd
+
+=== Starfield Shepherd E: stolen, the warped one is exiled in the end step and her owner casts her
+players 2
+bf 0 Plains*5
+bf 1 Island*4; Vedalken Orrery
+hand 0 Starfield Shepherd
+hand 1 Control Magic
+lib 0 Plains*2; Ornithopter; Island*9
+lib 1 Island*9
+do
+cast Starfield Shepherd
+opt Warp
+settle
+cards Ornithopter
+settle
+pass
+cast Control Magic > Starfield Shepherd
+settle
+count 1 Starfield Shepherd 1
+until 2.Main1
+count 1 Starfield Shepherd 0
+zone exile Starfield Shepherd
+cannot cast exile:Starfield Shepherd
+pass
+cannot cast exile:Starfield Shepherd
+until 3.Main1
+can cast exile:Starfield Shepherd
+
+=== Starfield Shepherd F: a Clone of the warped one stays, the tax counts on the warp cost, Mindcensor leaves four cards
+players 2
+bf 0 Plains*3; Island*4; Sphere of Resistance
+bf 1 Aven Mindcensor
+hand 0 Starfield Shepherd; Clone
+lib 0 Island*4; Plains*2; Ornithopter; Island*9
+lib 1 Island*9
+do
+byhand Plains; Plains; Plains
+cast Starfield Shepherd
+opt Warp
+taps 0 3
+settle
+zone hand 0 Clone
+
+=== Starfield Shepherd G: a copy of the warped spell was warped too, its token is exiled in the end step
+players 2
+bf 0 Plains*7; Island*3; Forest*3
+hand 0 Starfield Shepherd; Double Major
+lib 0 Plains*3; Ornithopter; Island*9
+lib 1 Island*9
+do
+cast Starfield Shepherd
+opt Warp
+cast Double Major > stack:Starfield Shepherd
+resolve
+resolve
+settle
+cards Plains
+settle
+settle
+cards Plains
+settle
+count 0 Starfield Shepherd 2
+until End
+settle
+until 2.Main1
+count 0 Starfield Shepherd 0
+zone exile Starfield Shepherd
+
+=== Starfield Shepherd H: the warped spell stolen on the stack: the owner casts the card from exile, not the thief
+players 2
+bf 0 Plains*5
+bf 1 Island*6; Vedalken Orrery; Plains*5
+hand 0 Starfield Shepherd
+hand 1 Aethersnatch
+lib 0 Plains*3; Ornithopter; Island*9
+lib 1 Plains*9
+do
+cast Starfield Shepherd
+opt Warp
+pass
+cast Aethersnatch > stack:Starfield Shepherd
+settle
+cards Plains
+settle
+count 1 Starfield Shepherd 1
+until 2.Main1
+zone exile Starfield Shepherd
+cannot cast exile:Starfield Shepherd
+until 3.Main1
+can cast exile:Starfield Shepherd
+
+=== Starfield Shepherd I: warped in the end step she stays until the next end step
+players 2
+bf 0 Plains*5; Vedalken Orrery
+hand 0 Starfield Shepherd
+lib 0 Plains*3; Ornithopter; Island*9
+lib 1 Plains*9
+do
+until End
+cast Starfield Shepherd
+opt Warp
+settle
+cards Plains
+settle
+until 2.Main1
+count 0 Starfield Shepherd 1
+until 3.Main1
+count 0 Starfield Shepherd 0
+can cast exile:Starfield Shepherd
+
+=== Party Thrasher A: a card for two, one of them playable this turn
+players 2
+at 1 0 Upkeep
+bf 0 Party Thrasher; Mountain
+hand 0 Island
+lib 0 Shock; Forest; Shock; Island*9
+lib 1 Island*9
+do
+until Draw
+until Main1
+settle
+y
+settle
+cards exile:Shock
+settle
+cannot land exile:Forest
+can cast exile:Shock
+
+=== Party Thrasher B: nothing discarded, nothing exiled; no second time in the second main phase
+players 2
+at 1 0 Upkeep
+bf 0 Party Thrasher; Mountain
+hand 0 Island
+lib 0 Shock; Forest; Shock; Island*9
+lib 1 Island*9
+do
+until Main1
+settle
+n
+settle
+size exile 0
+until Main2
+stack 0
+size exile 0
+
+=== Party Thrasher C: a noncreature spell from exile has convoke, red creatures pay red; a creature spell and one from the hand have none
+players 2
+at 1 0 Upkeep
+bf 0 Party Thrasher; Goblin Piker; Ornithopter
+hand 0 Island; Shock
+lib 0 Forest; Pyroclasm; Shock; Island*9
+lib 1 Island*9
+do
+until Main1
+settle
+y
+cards Island
+settle
+cards Pyroclasm
+settle
+cannot cast hand:Shock
+cast exile:Pyroclasm
+settle
+count 0 Goblin Piker 0
+count 0 Ornithopter 0
+count 0 Party Thrasher 1
+
+=== Party Thrasher D: one card in the library, the card stays unplayable next turn
+players 2
+at 1 0 Upkeep
+bf 0 Party Thrasher; Mountain*2
+hand 0 Island; Hill Giant
+lib 0 Pyroclasm
+lib 1 Island*9
+do
+until Main1
+settle
+y
+cards Hill Giant
+settle
+settle
+
+=== Party Thrasher E: stolen, the thief discards and exiles his own, and his spells convoke
+players 2
+at 2 1 Upkeep
+bf 0 Party Thrasher; Goblin Piker
+bf 1 Control Magic !a0.0; Goblin Piker; Hill Giant
+hand 0 Forest
+hand 1 Island*2
+lib 0 Forest*9
+lib 1 Forest; Pyroclasm; Shock; Island*9
+do
+until Main1
+settle
+y
+cards Island
+settle
+cards Pyroclasm
+settle
+cast exile:Pyroclasm
+settle
+size hand 0 1
+count 1 Goblin Piker 0
+
+=== Party Thrasher F: foretold spells and suspended ones come from exile, flashback does not
+players 2
+bf 0 Party Thrasher; Goblin Piker; Hill Giant; Island*2
+hand 0 Behold the Multiverse; Opt
+gy 0 Faithful Mending
+lib 0 Forest*9
+lib 1 Island*9
+do
+until 3.Main1
+settle
+n
+foretell Behold the Multiverse
+until 5.Main1
+settle
+n
+cast Opt
+settle
+scry -
+settle
+cannot cast gy:Faithful Mending
+cast exile:Behold the Multiverse
+taps 0 2
+settle
+scry -
+settle
+zone gy 0 Behold the Multiverse; Opt; Faithful Mending
+
+=== Party Thrasher G: the land chosen is played as the turn's land, no second one
+players 2
+at 1 0 Upkeep
+bf 0 Party Thrasher; Mountain
+hand 0 Island*2
+lib 0 Shock; Forest; Shock; Island*9
+lib 1 Island*9
+do
+until Main1
+settle
+y
+cards Island
+settle
+cards Forest
+settle
+cannot cast exile:Shock
+land exile:Forest
+count 0 Forest 1
+cannot land Island
+
+=== Party Thrasher H: gone in response the card is still played, but a noncreature spell has no convoke then
+players 2
+at 1 0 Upkeep
+bf 0 Party Thrasher; Mountain
+bf 1 Mountain*2
+hand 0 Island
+hand 1 Lightning Bolt*2
+lib 0 Pyroclasm; Shock; Island*9
+lib 1 Island*9
+do
+until Main1
+pass
+cast Lightning Bolt > Party Thrasher
+cast Lightning Bolt > Party Thrasher
+settle
+y
+settle
+cards Pyroclasm
+settle
+count 0 Party Thrasher 0
+cannot cast exile:Pyroclasm
+
+=== Vizier of Many Faces A: the card is a copy with the cost and the colors, without a creature to copy it dies
+players 2
+bf 0 Island*4
+bf 1 Hill Giant
+hand 0 Vizier of Many Faces
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Vizier of Many Faces
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+mv Hill Giant@0 4
+is Hill Giant@0 Red
+isnt Hill Giant@0 White
+isnt Hill Giant@0 Zombie
+isnt Hill Giant@0 Shapeshifter
+
+=== Vizier of Many Faces B: embalmed it is a white Zombie Giant without a mana cost; a Clone of it is the same, white and all
+players 2
+bf 0 Island*9
+bf 1 Hill Giant; Banisher Priest
+hand 0 Clone
+gy 0 Vizier of Many Faces
+lib 0 Island*9
+lib 1 Island*9
+do
+act gy:Vizier of Many Faces
+zone exile Vizier of Many Faces
+settle
+cards Hill Giant
+settle
+mv Hill Giant@0 0
+is Hill Giant@0 White
+isnt Hill Giant@0 Red
+is Hill Giant@0 Zombie
+is Hill Giant@0 Giant
+isnt Hill Giant@0 Cleric
+cast Clone
+settle
+cards Hill Giant@0
+settle
+mv Hill Giant@0~2 0
+is Hill Giant@0~2 White
+isnt Hill Giant@0~2 Red
+is Hill Giant@0~2 Zombie
+mv Hill Giant@1 4
+
+=== Vizier of Many Faces C: a Clone of an embalmed Vizier that copied nothing is not embalmed: its own copy is plain
+players 2
+bf 0 Island*9; Glorious Anthem
+bf 1 Hill Giant
+hand 0 Clone
+gy 0 Vizier of Many Faces
+lib 0 Island*9
+lib 1 Island*9
+do
+act gy:Vizier of Many Faces
+settle
+cards -
+settle
+is Vizier of Many Faces White
+is Vizier of Many Faces Zombie
+mv Vizier of Many Faces 0
+pt Vizier of Many Faces 1/1
+cast Clone
+settle
+cards Vizier of Many Faces
+cards Hill Giant@1
+settle
+is Hill Giant@0 Red
+isnt Hill Giant@0 White
+isnt Hill Giant@0 Zombie
+mv Hill Giant@0 4
+
+=== Vizier of Many Faces D: Doubling Season gives two embalmed ones, each its own choice; embalm is a sorcery's time
+players 2
+bf 0 Island*9; Doubling Season
+bf 1 Hill Giant; Goblin Piker
+gy 0 Vizier of Many Faces
+lib 0 Island*9
+lib 1 Island*9
+do
+act gy:Vizier of Many Faces
+cannot act gy:Vizier of Many Faces
+settle
+cards Hill Giant
+cards Goblin Piker
+settle
+count 0 Hill Giant 1
+count 0 Goblin Piker 1
+is Goblin Piker@0 Zombie
+is Goblin Piker@0 White
+is Hill Giant@0 Zombie
+
+=== Vizier of Many Faces E: the copied enters trigger works, a dead copy may be embalmed, and the token copy of a token is none of the card's
+players 2
+bf 0 Island*9; Swamp*6
+bf 1 Elvish Visionary; Gray Ogre
+hand 0 Vizier of Many Faces; Murder
+lib 0 Forest*2; Island*9
+lib 1 Island*9
+do
+cast Vizier of Many Faces
+settle
+cards Elvish Visionary
+settle
+size hand 0 2
+cast Murder > Elvish Visionary@0
+settle
+zone gy 0 Vizier of Many Faces; Murder
+act gy:Vizier of Many Faces
+settle
+cards Elvish Visionary@1
+settle
+size hand 0 2
+is Elvish Visionary@0 Zombie
+is Elvish Visionary@0 White
+
+=== Vizier of Many Faces F: a Vizier card that copies the embalmed one is white and a Zombie too, no token
+players 2
+bf 0 Island*9
+bf 1 Hill Giant; Swamp*3
+hand 0 Vizier of Many Faces
+hand 1 Murder
+gy 0 Vizier of Many Faces
+lib 0 Island*9
+lib 1 Island*9
+do
+act gy:Vizier of Many Faces
+settle
+cards Hill Giant
+settle
+cast Vizier of Many Faces
+settle
+cards Hill Giant@0
+settle
+is Hill Giant@0~2 White
+is Hill Giant@0~2 Zombie
+mv Hill Giant@0~2 0
+pass
+cast Murder > Hill Giant@0~2
+settle
+zone gy 0 Vizier of Many Faces
+until 3.Main1
+act gy:Vizier of Many Faces
+settle
+cards Hill Giant@1
+settle
+count 0 Hill Giant 2
+zone gy 0 -
+
+=== Boromir, Warden of the Tower A: the free spell is countered, a paid one and my own free one are not
+players 2
+bf 0 Boromir, Warden of the Tower
+bf 1 Mountain
+hand 0 Ornithopter
+hand 1 Ornithopter; Shock; Ornithopter
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Ornithopter
+settle
+count 0 Ornithopter 1
+until 2.Main1
+cast Ornithopter
+stack 2
+settle
+zone gy 1 Ornithopter
+cast Shock > p0
+settle
+life 0 18
+
+=== Boromir, Warden of the Tower B: sacrificed, the creatures on the battlefield are indestructible, a later one is not, the Ring tempts
+players 2
+bf 0 Boromir, Warden of the Tower; Grizzly Bears; Mountain*4
+hand 0 Hill Giant; Lightning Bolt*2
+hand 1 Ornithopter
+lib 0 Island*9
+lib 1 Island*9
+do
+act Boromir, Warden of the Tower
+count 0 Boromir, Warden of the Tower 0
+settle
+is Grizzly Bears Indestructible
+is Grizzly Bears Legendary
+cast Hill Giant
+settle
+isnt Hill Giant Indestructible
+until 2.Main1
+isnt Grizzly Bears Indestructible
+is Grizzly Bears Legendary
+cast Ornithopter
+settle
+count 1 Ornithopter 1
+
+=== Boromir, Warden of the Tower C: mana for a tax is mana, Phyrexian life, convoke and X of nothing are not; he dies in response and still counters
+players 2
+at 2 1 Main1
+bf 0 Boromir, Warden of the Tower
+bf 1 Thalia, Guardian of Thraben; Island; Plains*2; Mountain*3; Forest
+hand 1 Ornithopter; Walking Ballista; Lightning Bolt; Lotus Petal
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Lotus Petal
+taps 1 1
+stack 1
+settle
+count 1 Lotus Petal 1
+cast Walking Ballista
+num 0
+stack 2
+settle
+count 1 Walking Ballista 0
+cast Ornithopter
+stack 2
+cast Lightning Bolt > Boromir, Warden of the Tower
+stack 3
+resolve
+count 0 Boromir, Warden of the Tower 0
+settle
+zone gy 1 Ornithopter; Walking Ballista; Lightning Bolt
+
+=== Boromir, Warden of the Tower D: convoke alone is no mana, a Petal's mana is
+players 2
+at 2 1 Main1
+bf 0 Boromir, Warden of the Tower
+bf 1 Goblin Piker*4; Lotus Petal
+hand 1 Stoke the Flames; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p0
+stack 1
+settle
+life 0 18
+cast Stoke the Flames > p0
+stack 2
+settle
+life 0 18
+
+=== Boromir, Warden of the Tower E: stolen, the thief is tempted and his creatures hold; the owner's free spell is countered
+players 2
+bf 0 Boromir, Warden of the Tower; Grizzly Bears
+bf 1 Control Magic !a0.0; Hill Giant
+hand 0 Ornithopter
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Ornithopter
+stack 2
+settle
+count 0 Ornithopter 0
+pass
+act Boromir, Warden of the Tower
+settle
+is Hill Giant Indestructible
+isnt Grizzly Bears Indestructible
+is Hill Giant Legendary
+zone gy 0 Ornithopter; Boromir, Warden of the Tower
+
+=== Boromir, Warden of the Tower F: a teammate's free spell stands, in Two-Headed Giant both opponents' fall
+players 4
+teams two_headed_giant
+bf 0 Boromir, Warden of the Tower
+hand 1 Ornithopter
+hand 2 Ornithopter
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+pass
+cast Ornithopter
+stack 1
+settle
+count 1 Ornithopter 1
+until 2.Main1
+cast Ornithopter
+stack 2
+settle
+count 2 Ornithopter 0
+
+=== Court of Ardenvale A: the monarch gets the card back on the battlefield, three at most
+players 2
+bf 0 Plains*4
+hand 0 Court of Ardenvale
+gy 0 Goblin Piker; Hill Giant; Shock; Sol Ring; Plains
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Court of Ardenvale
+settle
+until End
+settle
+size hand 0 1
+until 3.Upkeep
+refuse target Hill Giant
+refuse target Shock
+target Goblin Piker
+settle
+count 0 Goblin Piker 1
+
+=== Court of Ardenvale B: no longer the monarch it goes to the hand, decided as the trigger resolves
+players 2
+bf 0 Plains*4
+bf 1 Plains*4; Vedalken Orrery
+hand 0 Court of Ardenvale
+hand 1 Court of Ardenvale
+gy 0 Goblin Piker; Plains
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Court of Ardenvale
+settle
+until 3.Upkeep
+target Goblin Piker
+pass
+cast Court of Ardenvale
+resolve
+resolve
+settle
+count 0 Goblin Piker 0
+size hand 0 2
+
+=== Court of Ardenvale C: Grafdigger's Cage keeps the creature in the graveyard, a land comes
+players 2
+bf 0 Plains*4; Grafdigger's Cage
+hand 0 Court of Ardenvale
+gy 0 Goblin Piker
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Court of Ardenvale
+settle
+until 3.Upkeep
+target Goblin Piker
+settle
+zone gy 0 Goblin Piker
+count 0 Goblin Piker 0
+
+=== Court of Ardenvale D: stolen, the thief's graveyard and the thief's crown; the owner stays the monarch: to the hand
+players 2
+bf 0 Plains*4
+bf 1 Aura Thief; Goblin Bombardment; Hill Giant
+hand 0 Court of Ardenvale
+gy 0 Goblin Piker
+gy 1 Grizzly Bears; Goblin Piker
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Court of Ardenvale
+settle
+pass
+act Goblin Bombardment
+cards Aura Thief
+target p0
+settle
+count 1 Court of Ardenvale 1
+until 2.Upkeep
+target Grizzly Bears
+settle
+count 1 Grizzly Bears 0
+until 2.Att
+attack Hill Giant>0
+until 2.Main2
+until 4.Upkeep
+target Goblin Piker
+settle
+count 1 Goblin Piker 1
+
+=== Court of Ardenvale E: an Aura comes back onto what its player chooses
+players 2
+bf 0 Plains*4; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Court of Ardenvale
+gy 0 Pacifism
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Court of Ardenvale
+settle
+until 3.Upkeep
+target Pacifism
+settle
+cards Hill Giant
+settle
+attached Pacifism to Hill Giant
+
+=== Court of Ardenvale F: the source gone with the trigger on the stack, the monarch gets it still
+players 2
+bf 0 Plains*4; Auratog
+bf 1 Hill Giant
+hand 0 Court of Ardenvale
+gy 0 Sol Ring
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Court of Ardenvale
+settle
+until 3.Upkeep
+target Sol Ring
+act Auratog
+settle
+count 0 Sol Ring 1
+zone gy 0 Court of Ardenvale
+
+=== Karazikar, the Eye Tyrant A: two players attacked, a creature of each tapped and goaded; a goaded one attacks the third player
+players 3
+bf 0 Karazikar, the Eye Tyrant; Grizzly Bears
+bf 1 Hill Giant; Serra Angel
+bf 2 Goblin Piker
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Karazikar, the Eye Tyrant>1; Grizzly Bears>2
+settle
+refuse target Goblin Piker
+target Hill Giant
+settle
+target Goblin Piker
+settle
+tapped Hill Giant
+tapped Goblin Piker
+untapped Serra Angel
+until 2.Att
+refuse attack -
+refuse attack Hill Giant>0
+attack Hill Giant>2
+settle
+life 0 19
+life 1 14
+size hand 0 1
+size hand 1 2
+until 3.Att
+refuse attack Goblin Piker>0
+attack Goblin Piker>1
+settle
+life 0 18
+
+=== Karazikar, the Eye Tyrant B: against two players a goaded creature may attack me as nobody else is there; no card for an attack on me
+players 2
+bf 0 Karazikar, the Eye Tyrant
+bf 1 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Karazikar, the Eye Tyrant>1
+target Hill Giant
+settle
+until 2.Att
+refuse attack -
+attack Hill Giant>0
+stack 0
+life 0 20
+until 4.Att
+attack -
+
+=== Karazikar, the Eye Tyrant C: four players, an opponent attacks two others with three: a trigger for each of them
+players 4
+at 2 1 Main1
+bf 0 Karazikar, the Eye Tyrant
+bf 1 Hill Giant; Goblin Piker; Grizzly Bears; Serra Angel
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+until Att
+attack Hill Giant>2; Goblin Piker>2; Grizzly Bears>3; Serra Angel>0
+settle
+life 0 18
+life 1 18
+size hand 0 2
+size hand 1 2
+
+=== Karazikar, the Eye Tyrant D: in Two-Headed Giant the other team's attack is on us, no other opponent
+players 4
+teams two_headed_giant
+at 2 2 Main1
+bf 0 Karazikar, the Eye Tyrant
+bf 2 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+until Att
+attack Hill Giant>1
+stack 0
+
+=== Karazikar, the Eye Tyrant E: goaded by my trigger, I am gone: the goad ends; Karazikar dead the goad stays
+players 3
+bf 0 Karazikar, the Eye Tyrant
+bf 1 Hill Giant; Swamp*3
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Karazikar, the Eye Tyrant>1
+target Hill Giant
+pass
+cast Murder > Karazikar, the Eye Tyrant
+settle
+tapped Hill Giant
+until 2.Att
+refuse attack -
+refuse attack Hill Giant>0
+attack Hill Giant>2
+stack 0
+
+=== Karazikar, the Eye Tyrant F: stolen, the thief goads and his opponents' fights pay him; goaded by two the creature attacks any
+players 3
+at 2 1 Main1
+bf 0 Karazikar, the Eye Tyrant; Grizzly Bears
+bf 1 Control Magic !a0.0; Goblin Piker
+bf 2 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Goblin Piker>2
+target Hill Giant
+settle
+until 3.Att
+refuse attack Hill Giant>1
+attack Hill Giant>0
+settle
+life 1 19
+life 2 17
+life 0 20
+
+=== Karazikar, the Eye Tyrant G: an attack on a planeswalker is no attack on its player
+players 3
+bf 0 Karazikar, the Eye Tyrant
+bf 1 Hill Giant; Jace Beleren !l9
+bf 2 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Karazikar, the Eye Tyrant>Jace Beleren
+stack 0
+until 3.Att
+attack Hill Giant>Jace Beleren
+stack 0
+
+=== Spelunking A: a card, a Cave for four life, and lands enter untapped
+players 2
+bf 0 Forest*3
+hand 0 Spelunking; Hidden Volcano; Forest; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Spelunking
+settle
+cards Hidden Volcano
+settle
+life 0 24
+untapped Hidden Volcano
+size hand 0 3
+
+=== Spelunking B: no Cave no life; a land that enters tapped enters untapped or tapped as I choose
+players 2
+bf 0 Forest*3
+hand 0 Spelunking; Forest; Simic Guildgate
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Spelunking
+settle
+cards Forest
+settle
+life 0 20
+untapped Forest~4
+land Simic Guildgate
+settle
+untapped Simic Guildgate
+
+=== Spelunking C: a land an effect puts in tapped comes untapped, an opponent's tapper is my choice too, the opponent's lands are his own
+players 2
+bf 0 Forest*4; Spelunking
+bf 1 Thalia, Heretic Cathar
+hand 0 Rampant Growth; Simic Growth Chamber; Hidden Volcano
+hand 1 Simic Guildgate
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Rampant Growth
+settle
+cards Island
+settle
+untapped Island
+land Simic Growth Chamber
+settle
+cards Forest~1
+settle
+untapped Simic Growth Chamber
+until 2.Main1
+land Simic Guildgate
+settle
+tapped Simic Guildgate
+
+=== Spelunking D: the player may let the land come in tapped; stolen it works for the thief alone
+players 2
+bf 0 Forest*4; Spelunking
+bf 1 Aura Thief; Goblin Bombardment
+hand 0 Simic Guildgate*2
+hand 1 Simic Guildgate
+lib 0 Island*9
+lib 1 Island*9
+do
+land Simic Guildgate
+replace 1
+settle
+tapped Simic Guildgate
+until 2.Main1
+act Goblin Bombardment
+target p0
+settle
+land Simic Guildgate
+settle
+untapped Simic Guildgate@1
+until 3.Main1
+land Simic Guildgate
+settle
+tapped Simic Guildgate@0~2
+
+=== Spelunking E: nothing put, nothing gained; gone before the trigger resolves a Gate comes tapped
+players 2
+bf 0 Forest*3
+bf 1 Plains*2
+hand 0 Spelunking; Hidden Volcano
+hand 1 Disenchant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Spelunking
+resolve
+pass
+cast Disenchant > Spelunking
+resolve
+count 0 Spelunking 0
+settle
+cards Hidden Volcano
+settle
+life 0 24
+tapped Hidden Volcano
+
+=== Season of Gathering A: two counters, then the greatest power in cards, the trample and vigilance for the turn
+players 2
+bf 0 Forest*6; Grizzly Bears; Goblin Piker
+bf 1 Colossal Dreadmaw
+hand 0 Season of Gathering
+lib 0 Island*12
+lib 1 Island*9
+do
+cast Season of Gathering
+mode 0,0,2
+settle
+cards Grizzly Bears
+settle
+cards Grizzly Bears
+settle
+pt Grizzly Bears 4/4
+is Grizzly Bears Trample
+is Grizzly Bears Vigilance
+isnt Goblin Piker Trample
+size hand 0 4
+until 2.Main1
+isnt Grizzly Bears Trample
+pt Grizzly Bears 4/4
+
+=== Season of Gathering B: six pawprints are refused; artifacts and then enchantments, each choice on resolution
+players 2
+bf 0 Forest*6; Sol Ring; Glorious Anthem
+bf 1 Ornithopter; Darksteel Myr; Pacifism !a0.6; Rest in Peace
+hand 0 Season of Gathering
+lib 0 Island*12
+lib 1 Island*9
+do
+cast Season of Gathering
+refuse mode 2,2
+refuse mode 1,1,1
+refuse mode 0,1,2
+mode 1,1
+settle
+opt Artifact
+count 0 Sol Ring 0
+count 1 Ornithopter 0
+count 1 Darksteel Myr 1
+count 1 Rest in Peace 1
+opt Enchantment
+settle
+count 0 Glorious Anthem 0
+count 1 Rest in Peace 0
+count 0 Forest 6
+
+=== Season of Gathering C: no creature, no card, no counter; no mode at all is a spell all the same
+players 2
+bf 0 Forest*6; Mountain*6; Island*2
+bf 1 Colossal Dreadmaw
+hand 0 Season of Gathering*2
+lib 0 Island*12
+lib 1 Island*9
+do
+cast Season of Gathering
+mode 0,0,2
+settle
+size hand 0 1
+cast Season of Gathering
+mode -
+settle
+zone gy 0 Season of Gathering*2
+size hand 0 0
+
+=== Season of Gathering D: a copy keeps its modes, its controller chooses anew; counters twice with Doubling Season until it is destroyed
+players 2
+bf 0 Forest*6; Doubling Season; Slippery Bogle
+bf 1 Island*2; Hill Giant
+hand 0 Season of Gathering
+hand 1 Twincast
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Season of Gathering
+mode 0,1
+pass
+cast Twincast > stack:Season of Gathering
+resolve
+resolve
+on Hill Giant +1/+1 1
+opt Enchantment
+count 0 Doubling Season 0
+resolve
+on Slippery Bogle +1/+1 1
+opt Artifact
+settle
+is Slippery Bogle Trample
+
+=== Season of Gathering E: Doubling Season two counters for one, the last draw sees them; killing it first counts nothing
+players 2
+bf 0 Forest*6; Doubling Season; Slippery Bogle
+hand 0 Season of Gathering
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Season of Gathering
+mode 2,0,0
+settle
+pt Slippery Bogle 5/5
+size hand 0 5
+
+=== Vanishing Verse A: one color yes; none, two or hybrid no
+players 2
+bf 0 Plains; Swamp
+bf 1 Hill Giant; Ornithopter; Wilt-Leaf Liege; Glorious Anthem; Sol Ring; Forest; Dryad Arbor; Lyse Hext
+hand 0 Vanishing Verse
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Vanishing Verse
+refuse target Ornithopter
+refuse target Wilt-Leaf Liege
+refuse target Sol Ring
+refuse target Forest
+refuse target Lyse Hext
+refuse target Slippery
+target Glorious Anthem
+settle
+zone exile Glorious Anthem
+
+=== Vanishing Verse B: two colors turned into one it is a target; the one turned into two or none in response is not
+players 2
+bf 0 Plains; Swamp; Island
+bf 1 Wilt-Leaf Liege; Hill Giant; Plains*3
+hand 0 Vanishing Verse; Cerulean Wisps
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Cerulean Wisps > Wilt-Leaf Liege
+settle
+cast Vanishing Verse > Wilt-Leaf Liege
+settle
+zone exile Wilt-Leaf Liege
+
+=== Vanishing Verse C: with Painter's Servant every thing has a color and a red one two; the recolored target stays legal
+players 2
+bf 0 Plains; Swamp; Island; Painter's Servant
+bf 1 Hill Giant; Sol Ring; Island
+hand 0 Vanishing Verse
+hand 1 Cerulean Wisps
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Vanishing Verse > Hill Giant
+pass
+cast Cerulean Wisps > Hill Giant
+settle
+zone exile Hill Giant
+
+=== Vanishing Verse D: an indestructible token goes for good, a stolen creature to its owner's exile
+players 2
+bf 0 Plains; Swamp; Island; Open the Graves
+bf 1 Hill Giant; Control Magic !a1.0
+hand 0 Vanishing Verse
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Vanishing Verse > Hill Giant
+settle
+zone exile Hill Giant
+zone gy 1 Control Magic
+count 0 Zombie 0
+
+=== Might of the Meek A: trample, and the bonus with a Mouse
+players 2
+bf 0 Mountain*2; Grizzly Bears
+bf 1 Hill Giant; Heartfire Hero
+hand 0 Might of the Meek*2
+lib 0 Heartfire Hero; Island*19
+lib 1 Island*9
+do
+cast Might of the Meek > Grizzly Bears
+settle
+pt Grizzly Bears 2/2
+is Grizzly Bears Trample
+size hand 0 2
+until 2.Main1
+isnt Grizzly Bears Trample
+
+=== Might of the Meek B: the Mouse is counted as it resolves, a changeling is one; an opponent's creature may be the target
+players 2
+bf 0 Mountain*2; Grizzly Bears; Woodland Changeling
+bf 1 Hill Giant; Mountain
+hand 0 Might of the Meek*2
+hand 1 Lightning Bolt
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Might of the Meek > Hill Giant
+settle
+pt Hill Giant 4/3
+is Hill Giant Trample
+cast Might of the Meek > Grizzly Bears
+pass
+cast Lightning Bolt > Woodland Changeling
+settle
+pt Grizzly Bears 2/2
+is Grizzly Bears Trample
+size hand 0 2
+
+=== Might of the Meek C: the target dead no card; a copy asks its own player's Mouse
+players 2
+bf 0 Mountain*2; Grizzly Bears
+bf 1 Heartfire Hero; Island*2; Mountain
+hand 0 Might of the Meek*2
+hand 1 Twincast; Lightning Bolt
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Might of the Meek > Grizzly Bears
+pass
+cast Twincast > stack:Might of the Meek
+resolve
+n
+resolve
+pt Grizzly Bears 3/2
+size hand 1 2
+settle
+pt Grizzly Bears 3/2
+size hand 0 2
+cast Might of the Meek > Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+size hand 0 1
+
+=== Vorinclex, Voice of Hunger A: my lands give one more, an opponent's tapped land stays tapped once
+players 2
+bf 0 Vorinclex, Voice of Hunger; Forest
+bf 1 Mountain*2
+hand 1 Shock
+lib 0 Island*19
+lib 1 Island*9
+do
+mana Forest
+pool 0 GG
+stack 0
+pass
+byhand Mountain~1
+cast Shock > p0
+settle
+until 2.Main1
+taps 1 1
+until 4.Main1
+taps 1 0
+
+=== Vorinclex, Voice of Hunger B: a land with two types gives one of them, a colorless one colorless
+players 2
+bf 0 Vorinclex, Voice of Hunger; Simic Growth Chamber; Wastes
+bf 1 Mountain
+lib 0 Island*19
+lib 1 Island*9
+do
+mana Wastes
+pool 0 CC
+mana Simic Growth Chamber
+pool 0 UUGCC
+
+=== Vorinclex, Voice of Hunger C: three players, each one's land by his own untap step; Vorinclex gone it stays so
+players 3
+bf 0 Vorinclex, Voice of Hunger; Swamp*3
+bf 1 Mountain
+bf 2 Mountain
+hand 0 Murder
+hand 1 Shock
+hand 2 Shock
+lib 0 Island*19
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Murder > Vorinclex, Voice of Hunger
+pass
+cast Shock > p0
+pass
+cast Shock > p0
+settle
+count 0 Vorinclex, Voice of Hunger 0
+until 2.Main1
+tapped Mountain@1
+tapped Mountain@2
+until 3.Main1
+tapped Mountain@2
+until 5.Main1
+untapped Mountain@1
+tapped Mountain@2
+until 6.Main1
+untapped Mountain@2
+
+=== Vorinclex, Voice of Hunger D: Seedborn Muse untaps the land in the other player's untap step, tapped again it waits out its controller's own
+players 2
+at 2 1 Main1
+bf 0 Vorinclex, Voice of Hunger
+bf 1 Forest; Seedborn Muse
+lib 0 Island*19
+lib 1 Island*9
+do
+mana Forest
+until 3.Main1
+untapped Forest
+pass
+mana Forest
+until 4.Main1
+tapped Forest
+until 5.Main1
+untapped Forest
+
+=== Vorinclex, Voice of Hunger E: the mana of Wild Growth is not the land's; stolen it works for the thief
+players 2
+bf 0 Vorinclex, Voice of Hunger; Plains; Wild Growth !a0.1
+bf 1 Mountain
+lib 0 Island*19
+lib 1 Island*9
+do
+mana Plains
+settle
+pool 0 WWG
+
+=== Vorinclex, Voice of Hunger F: stolen it adds to the thief's lands and holds the owner's
+players 2
+bf 0 Vorinclex, Voice of Hunger; Plains
+bf 1 Control Magic !a0.0; Mountain
+lib 0 Island*19
+lib 1 Island*9
+do
+mana Plains
+pool 0 W
+pass
+mana Mountain
+pool 1 RR
+until 3.Main1
+tapped Plains
+until 4.Main1
+untapped Mountain
+
+=== Vorinclex, Voice of Hunger G: Mana Reflection doubles the land's mana, the trigger is not doubled; a teammate's land is untouched
+players 4
+teams two_headed_giant
+bf 0 Vorinclex, Voice of Hunger; Forest; Mana Reflection
+bf 1 Mountain
+bf 2 Mountain
+lib 0 Island*19
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+mana Forest
+pool 0 GGG
+pass
+mana Mountain
+pool 1 R
+pass
+pass
+mana Mountain@2
+until 2.Main1
+tapped Mountain@2
+until 3.Main1
+untapped Mountain@1
+
+=== Enter the Avatar State A: all four words and the type for the turn
+players 2
+bf 0 Plains; Grizzly Bears
+bf 1 Hill Giant; Mountain
+hand 0 Enter the Avatar State
+hand 1 Lightning Bolt
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Enter the Avatar State
+refuse target Hill Giant
+target Grizzly Bears
+settle
+is Grizzly Bears Avatar
+is Grizzly Bears Bear
+is Grizzly Bears Flying
+is Grizzly Bears FirstStrike
+is Grizzly Bears Lifelink
+is Grizzly Bears Hexproof
+pass
+refuse cast Lightning Bolt > Grizzly Bears
+undo
+until 2.Main1
+isnt Grizzly Bears Avatar
+isnt Grizzly Bears Hexproof
+
+=== Enter the Avatar State B: in response to a burn the target is illegal
+players 2
+at 2 1 Main1
+bf 0 Plains; Grizzly Bears
+bf 1 Mountain
+hand 0 Enter the Avatar State
+hand 1 Lightning Bolt
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Lightning Bolt > Grizzly Bears
+pass
+cast Enter the Avatar State > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+
+=== Enter the Avatar State C: stolen in response it does nothing; Humility before it, the words stay
+players 2
+at 2 1 Main1
+bf 0 Plains; Grizzly Bears; Humility
+bf 1 Island*4; Vedalken Orrery
+hand 0 Enter the Avatar State
+hand 1 Control Magic
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Control Magic > Grizzly Bears
+pass
+cast Enter the Avatar State > Grizzly Bears
+resolve
+is Grizzly Bears Hexproof
+is Grizzly Bears Flying
+settle
+count 0 Grizzly Bears 1
+zone gy 1 Control Magic
+
+=== Enter the Avatar State D: control lost in response: the spell does nothing
+players 2
+bf 0 Plains; Grizzly Bears
+bf 1 Island*4; Vedalken Orrery
+hand 0 Enter the Avatar State
+hand 1 Control Magic
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Enter the Avatar State > Grizzly Bears
+pass
+cast Control Magic > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+isnt Grizzly Bears Hexproof
+isnt Grizzly Bears Avatar
+
+=== Vincent, Vengeful Atoner A: a counter for the blow of several, no damage to the others below seven
+players 3
+bf 0 Vincent, Vengeful Atoner; Grizzly Bears
+lib 0 Island*19
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Vincent, Vengeful Atoner>1; Grizzly Bears>1
+until Dmg
+settle
+pt Vincent, Vengeful Atoner 4/4
+life 1 15
+life 2 20
+
+=== Vincent, Vengeful Atoner B: two players hit, two counters; power seven only as the trigger resolves: that much is what he dealt
+players 3
+bf 0 Vincent, Vengeful Atoner !p3; Grizzly Bears
+lib 0 Island*19
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Vincent, Vengeful Atoner>1; Grizzly Bears>2
+until Dmg
+settle
+pt Vincent, Vengeful Atoner 8/8
+life 1 14
+life 2 12
+
+=== Vincent, Vengeful Atoner C: dead before the trigger resolves, his last power counts; a shrunk one deals nothing
+players 3
+bf 0 Vincent, Vengeful Atoner !p4
+bf 1 Swamp*3
+hand 1 Murder
+lib 0 Island*19
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Vincent, Vengeful Atoner>1
+until Dmg
+order 0,1
+pass
+cast Murder > Vincent, Vengeful Atoner
+settle
+count 0 Vincent, Vengeful Atoner 0
+life 1 13
+life 2 13
+
+=== Vincent, Vengeful Atoner D: stolen, the owner is one of the others; the noncombat damage is no combat damage
+players 3
+bf 0 Vincent, Vengeful Atoner !p4
+bf 1 Control Magic !a0.0; Mountain
+lib 0 Island*19
+lib 1 Island*9
+lib 2 Island*9
+do
+until 2.Att
+attack Vincent, Vengeful Atoner>2
+until 2.Dmg
+settle
+life 2 13
+life 0 13
+life 1 20
+pt Vincent, Vengeful Atoner 8/8
+count 1 Vincent, Vengeful Atoner 1
+
+=== Vincent, Vengeful Atoner E: swords take him, his power was seven, he deals it and his player's life is whole; a double strike twice
+players 3
+bf 0 Vincent, Vengeful Atoner !p4; Leyline Axe !a0.0
+lib 0 Island*19
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Vincent, Vengeful Atoner>1
+until First
+settle
+life 1 12
+life 2 12
+until Dmg
+settle
+life 1 3
+life 2 3
+
+=== Fellwar Stone A: any color the opponents' lands could make, no colorless; my own lands do not count
+players 3
+bf 0 Fellwar Stone; Island
+bf 1 Mountain !t; Wastes
+bf 2 Simic Guildgate; Plains
+lib 0 Island*19
+lib 1 Island*9
+lib 2 Island*9
+do
+refuse mana Fellwar Stone for C
+refuse mana Fellwar Stone for B
+mana Fellwar Stone for U
+pool 0 U
+
+=== Fellwar Stone B: a Vivid land without counters makes any color, restrictions and costs do not matter
+players 2
+bf 0 Fellwar Stone
+bf 1 Vivid Crag !t; Wastes
+lib 0 Island*19
+lib 1 Island*9
+do
+mana Fellwar Stone for B
+pool 0 B
+
+=== Fellwar Stone C: Contamination leaves only black; no lands: tapped for nothing
+players 2
+bf 0 Fellwar Stone
+bf 1 Mountain; Contamination
+lib 0 Island*19
+lib 1 Island*9
+do
+ways
+refuse mana Fellwar Stone for R
+mana Fellwar Stone for B
+pool 0 B
+
+=== Fellwar Stone D: only colorless or nothing to make, no mana
+players 2
+bf 0 Fellwar Stone; Mountain
+bf 1 Wastes; Evolving Wilds
+lib 0 Island*19
+lib 1 Island*9
+do
+ways
+refuse mana Fellwar Stone for C
+refuse mana Fellwar Stone for R
+
+=== Fellwar Stone E: a land stolen from me makes my color, Chromatic Lantern gives the opponent's lands every color; my Exotic Orchard is no help
+players 2
+bf 0 Fellwar Stone; Exotic Orchard
+bf 1 Wastes; Exotic Orchard
+lib 0 Island*19
+lib 1 Island*9
+do
+ways
+refuse mana Fellwar Stone for R
+
+=== Fellwar Stone F: Chromatic Lantern on the other side, a Cabal Coffers without Swamps, Blood Moon
+players 2
+bf 0 Fellwar Stone*2
+bf 1 Wastes; Chromatic Lantern
+lib 0 Island*19
+lib 1 Island*9
+do
+mana Fellwar Stone for G
+pool 0 G
+
+=== Fellwar Stone G: Blood Moon over a Guildgate: red only; Reflecting Pool of the opponent looks at his own
+players 2
+bf 0 Fellwar Stone; Blood Moon
+bf 1 Simic Guildgate; Cabal Coffers
+lib 0 Island*19
+lib 1 Island*9
+do
+refuse mana Fellwar Stone for G
+refuse mana Fellwar Stone for B
+mana Fellwar Stone for R
+pool 0 R
+
+=== Fellwar Stone H: a teammate's lands do not count, his opponents' do
+players 4
+teams two_headed_giant
+bf 0 Fellwar Stone
+bf 1 Mountain
+bf 3 Nykthos, Shrine to Nyx; Plains; Shivan Dragon
+bf 2 Reflecting Pool
+lib 0 Island*19
+lib 1 Island*9
+lib 2 Island*9
+lib 3 Island*9
+do
+ways
+refuse mana Fellwar Stone for G
+refuse mana Fellwar Stone for B
+mana Fellwar Stone for R
+pool 0 R
+
+=== Fellwar Stone I: Gaea's Cradle with no creature would add nothing, so it could produce no green (CR 106.7)
+players 2
+bf 0 Fellwar Stone
+bf 1 Gaea's Cradle; Cabal Coffers; Plains
+lib 0 Island*9
+lib 1 Island*9
+do
+refuse mana Fellwar Stone for G
+refuse mana Fellwar Stone for B
+mana Fellwar Stone for W
+pool 0 W
+
+=== Malakir Rebirth // Malakir Mire A: two life, the creature dies and comes back tapped, once
+players 2
+bf 0 Swamp*7; Grizzly Bears
+hand 0 Malakir Rebirth // Malakir Mire; Murder*2
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Malakir Rebirth > Grizzly Bears
+settle
+life 0 18
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+tapped Grizzly Bears
+cast Murder > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+
+=== Malakir Rebirth // Malakir Mire B: the land enters tapped; the target gone no life is lost
+players 2
+bf 0 Swamp; Grizzly Bears
+bf 1 Mountain
+hand 0 Malakir Rebirth // Malakir Mire*2
+hand 1 Lightning Bolt
+lib 0 Island*19
+lib 1 Island*9
+do
+land Malakir Mire
+tapped Malakir Mire
+cast Malakir Rebirth > Grizzly Bears
+pass
+cast Lightning Bolt > Grizzly Bears
+settle
+life 0 20
+count 0 Grizzly Bears 0
+until 3.Main1
+mana Malakir Mire
+pool 0 B
+
+=== Malakir Rebirth // Malakir Mire C: a stolen creature that dies comes back under its owner's control
+players 2
+bf 0 Swamp*4; Control Magic !a1.0
+bf 1 Grizzly Bears
+hand 0 Malakir Rebirth // Malakir Mire; Murder
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Malakir Rebirth > Grizzly Bears
+settle
+cast Murder > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+count 0 Grizzly Bears 0
+tapped Grizzly Bears
+
+=== Malakir Rebirth // Malakir Mire D: copied it comes back once; a Clone comes back as anything; Rest in Peace: no death
+players 2
+bf 0 Swamp*4; Island*2; Clone
+bf 1 Hill Giant
+hand 0 Malakir Rebirth // Malakir Mire; Murder; Twincast
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Malakir Rebirth > Hill Giant
+cast Twincast > stack:Malakir Rebirth
+settle
+life 0 16
+cast Murder > Hill Giant
+settle
+count 1 Hill Giant 1
+tapped Hill Giant
+
+=== Open the Graves A: a nontoken creature dies, a Zombie; the Zombie dies, none
+players 2
+bf 0 Swamp*6; Open the Graves; Grizzly Bears
+bf 1 Hill Giant; Mountain*2
+hand 0 Murder*2
+hand 1 Shock
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Murder > Grizzly Bears
+settle
+count 0 Zombie 1
+pt Zombie 2/2
+is Zombie Black
+cast Murder > Hill Giant
+settle
+count 0 Zombie 1
+pass
+cast Shock > Zombie
+settle
+count 0 Zombie 0
+
+=== Open the Graves B: it dies together with the creatures, a Zombie for each; the stolen one counts for the thief
+players 2
+bf 0 Open the Graves; Grizzly Bears; Nevinyrral's Disk; Swamp; Control Magic !a1.0
+bf 1 Hill Giant; Open the Graves
+lib 0 Island*19
+lib 1 Island*9
+do
+act Nevinyrral's Disk
+settle
+count 0 Zombie 2
+count 1 Zombie 0
+
+=== Open the Graves C: a land that is a creature dies, a creature exiled by Rest in Peace does not, a token copy gives none
+players 2
+bf 0 Open the Graves; Mutavault; Swamp*5; Plains; Rest in Peace
+bf 1 Hill Giant
+hand 0 Murder
+lib 0 Island*19
+lib 1 Island*9
+do
+act Mutavault
+settle
+cast Murder > Mutavault
+settle
+count 0 Zombie 0
+zone exile Mutavault; Murder
+
+=== Open the Graves D: Mutavault as a creature dies, a Zombie
+players 2
+bf 0 Open the Graves; Mutavault; Swamp*5
+hand 0 Murder
+lib 0 Island*19
+lib 1 Island*9
+do
+byhand Swamp
+act Mutavault
+settle
+cast Murder > Mutavault
+settle
+count 0 Zombie 1
+
+=== Open the Graves E: persist brings a Zombie for each death, Doubling Season two each, and its second counter kills the Finks anew
+players 2
+bf 0 Open the Graves; Kitchen Finks; Doubling Season; Swamp*6
+hand 0 Murder*2
+lib 0 Island*19
+lib 1 Island*9
+do
+cast Murder > Kitchen Finks
+settle
+count 0 Zombie 4
+count 0 Kitchen Finks 0
+
+=== Animate Dead A: a card of any graveyard comes under my control with one power less; the Aura gone it is sacrificed
+players 2
+bf 0 Swamp*2
+bf 1 Plains*2
+hand 0 Animate Dead
+hand 1 Disenchant
+gy 0 Sol Ring
+gy 1 Hill Giant; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead
+refuse target Sol Ring
+target Hill Giant
+settle
+count 0 Hill Giant 1
+pt Hill Giant 2/3
+attached Animate Dead to Hill Giant
+until 2.Main1
+cast Disenchant > Animate Dead
+settle
+count 0 Hill Giant 0
+zone gy 1 Hill Giant; Shock; Disenchant
+zone gy 0 Sol Ring; Animate Dead
+
+=== Animate Dead B: destroyed with its trigger on the stack nothing returns
+players 2
+bf 0 Swamp*2
+bf 1 Plains*2
+hand 0 Animate Dead
+hand 1 Disenchant
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Hill Giant
+resolve
+stack 1
+pass
+cast Disenchant > Animate Dead
+settle
+count 0 Hill Giant 0
+zone gy 0 Hill Giant; Animate Dead
+
+=== Animate Dead C: a creature with protection from black lets it fall and is sacrificed
+players 2
+bf 0 Swamp*2
+hand 0 Animate Dead
+gy 0 Auriok Champion
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Auriok Champion
+resolve
+resolve
+count 0 Auriok Champion 1
+zone gy 0 Animate Dead
+settle
+zone gy 0 Animate Dead; Auriok Champion
+
+=== Animate Dead D: the creature stolen, the thief sacrifices it
+players 2
+bf 0 Swamp*2; Plains
+bf 1 Mountain*3; Plains*2
+hand 0 Animate Dead
+hand 1 Act of Treason; Disenchant
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Hill Giant
+settle
+until 2.Main1
+cast Act of Treason > Hill Giant
+settle
+count 1 Hill Giant 1
+attached Animate Dead to Hill Giant
+cast Disenchant > Animate Dead
+settle
+zone gy 0 Animate Dead; Hill Giant
+
+=== Animate Dead E: blinked it takes another card, and the first creature is sacrificed
+players 2
+bf 0 Swamp*2; Plains*2
+hand 0 Animate Dead; Flicker of Fate
+gy 0 Hill Giant; Goblin Piker
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Hill Giant
+settle
+cast Flicker of Fate > Animate Dead
+settle
+settle
+count 0 Hill Giant 0
+count 0 Goblin Piker 1
+pt Goblin Piker 1/1
+
+=== Animate Dead F: its player leaves, the other's creature is exiled
+players 3
+bf 0 Swamp*2
+hand 0 Animate Dead
+gy 1 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Animate Dead > Hill Giant
+settle
+count 0 Hill Giant 1
+concede 0
+settle
+count 1 Hill Giant 0
+zone exile Hill Giant
+
+=== Animate Dead G: under Grafdigger's Cage the card stays and the Aura, which enchants no graveyard card any more, falls (CR 704.5m)
+players 2
+bf 0 Swamp*2; Grafdigger's Cage
+hand 0 Animate Dead
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Hill Giant
+settle
+zone gy 0 Hill Giant; Animate Dead
+
+=== Animate Dead H: Aura Graft cannot move it onto a creature it did not put onto the battlefield (ruling; CR 303.4, 701.3b)
+players 2
+bf 0 Swamp*2; Island*2; Grizzly Bears
+bf 1 Goblin Piker
+hand 0 Animate Dead; Aura Graft
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Hill Giant
+settle
+cast Aura Graft > Animate Dead
+settle
+refuse cards Grizzly Bears
+settle
+attached Animate Dead to Hill Giant
+
+=== Animate Dead K: a Clone of the creature is not sacrificed with it and keeps its power
+players 2
+bf 0 Swamp*2; Island*4; Plains*2
+hand 0 Animate Dead; Clone; Disenchant
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Hill Giant
+settle
+cast Clone
+settle
+cards Hill Giant
+settle
+pt Hill Giant~2 3/3
+cast Disenchant > Animate Dead
+settle
+count 0 Hill Giant 1
+zone gy 0 Animate Dead; Disenchant; Hill Giant
+
+=== Animate Dead L: a God that is no creature lets it fall and is sacrificed all the same
+players 2
+bf 0 Swamp*2
+hand 0 Animate Dead
+gy 0 Purphoros, God of the Forge
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Purphoros, God of the Forge
+settle
+zone gy 0 Animate Dead; Purphoros, God of the Forge
+
+=== Animate Dead I: the card goes from the graveyard before the trigger resolves: nothing; before the spell: it does not resolve
+players 2
+bf 0 Swamp*2
+bf 1 Swamp; Relic of Progenitus
+hand 0 Animate Dead
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Animate Dead > Hill Giant
+resolve
+stack 1
+pass
+act Relic of Progenitus##0 > p0
+resolve
+settle
+count 0 Hill Giant 0
+count 0 Animate Dead 0
+
+=== Animate Dead J: the Aura stolen, the creature stays mine; it goes, I sacrifice the creature
+players 2
+bf 0 Swamp*2; Plains*2
+bf 1 Goblin Bombardment; Aura Thief
+hand 0 Animate Dead; Disenchant
+gy 0 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+byhand Swamp; Swamp
+cast Animate Dead > Hill Giant
+settle
+pass
+act Goblin Bombardment
+target p0
+settle
+count 1 Animate Dead 1
+count 0 Hill Giant 1
+pt Hill Giant 2/3
+cast Disenchant > Animate Dead
+settle
+count 0 Hill Giant 0
+
+=== Leyline Axe A: one more, double strike and trample; it moves for three
+players 2
+bf 0 Mountain*7; Goblin Piker; Grizzly Bears
+bf 1 Hill Giant; Wall of Omens
+hand 0 Leyline Axe
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Leyline Axe
+taps 0 4
+settle
+refuse act Leyline Axe > Hill Giant
+undo
+act Leyline Axe > Goblin Piker
+settle
+pt Goblin Piker 3/2
+is Goblin Piker DoubleStrike
+is Goblin Piker Trample
+until Att
+attack Goblin Piker>1
+until Blk
+block Wall of Omens>Goblin Piker
+until First
+until Dmg
+damage Wall of Omens=1
+until Main2
+life 1 18
+until 3.Main1
+act Leyline Axe > Grizzly Bears
+settle
+pt Grizzly Bears 3/3
+pt Goblin Piker 2/1
+isnt Goblin Piker DoubleStrike
+
+=== Leyline Axe B: the bearer stolen keeps the Axe, its player may move it; a Clone bears none; not in combat
+players 2
+bf 0 Mountain*6; Goblin Piker; Grizzly Bears; Leyline Axe !a0.6
+bf 1 Control Magic !a0.6
+lib 0 Island*9
+lib 1 Island*9
+do
+pt Goblin Piker 3/2
+count 1 Goblin Piker 1
+refuse act Leyline Axe > Goblin Piker
+undo
+act Leyline Axe > Grizzly Bears
+settle
+pt Goblin Piker 2/1
+until Begin
+cannot act Leyline Axe
+
+=== Single Combat A: one kept a player, the rest sacrificed, no creature and no planeswalker cast until the end of my next turn
+players 2
+bf 0 Plains*5; Darksteel Myr; Grizzly Bears; Jace Beleren !l3
+bf 1 Hill Giant; Goblin Piker; Sol Ring; Mountain*3
+hand 0 Single Combat; Goblin Piker
+hand 1 Goblin Piker; Shock; Bonecrusher Giant // Stomp
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Single Combat
+settle
+ask choose-cards 0
+cards Jace Beleren
+ask choose-cards 1
+cards Goblin Piker
+settle
+count 0 Darksteel Myr 0
+count 0 Grizzly Bears 0
+count 0 Jace Beleren 1
+count 1 Goblin Piker 1
+count 1 Hill Giant 0
+count 1 Sol Ring 1
+until 2.Main1
+cannot cast Goblin Piker
+can cast Shock
+cast Stomp > p0
+settle
+life 0 18
+until 3.Main1
+cannot cast Goblin Piker
+until 4.Main1
+can cast Goblin Piker
+
+=== Single Combat B: a token is as good, a lone creature stays, a player with none chooses none; an extra turn is the next turn
+players 2
+bf 0 Plains*5; Island*5; Mountain*2
+bf 1 Hill Giant
+hand 0 Single Combat; Time Warp; Goblin Piker
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Single Combat
+settle
+count 1 Hill Giant 1
+cast Time Warp > p0
+settle
+until 2.Main1
+turn 2 0
+cannot cast Goblin Piker
+until 3.Main1
+turn 3 1
+until 4.Main1
+can cast Goblin Piker
+
+=== Single Combat C: the caster leaves, the ban lasts until his next turn would have begun
+players 3
+bf 0 Plains*5
+bf 1 Hill Giant; Mountain*2
+bf 2 Mountain*2
+hand 0 Single Combat
+hand 1 Goblin Piker
+hand 2 Goblin Piker
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Single Combat
+settle
+concede 0
+until 2.Main1
+cannot cast Goblin Piker
+until 3.Main1
+cannot cast Goblin Piker
+until 4.Main1
+turn 4 1
+can cast Goblin Piker
+
+=== Single Combat D: a stolen creature is its controller's choice, a face-down spell is a creature spell
+players 2
+bf 0 Plains*5; Island*4; Control Magic !a1.0; Grizzly Bears
+bf 1 Hill Giant; Goblin Piker
+hand 0 Single Combat; Exalted Angel; Clone
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Single Combat
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 1
+count 0 Grizzly Bears 0
+count 1 Goblin Piker 1
+cannot cast Exalted Angel
+cannot cast Clone
+
+=== Eerie Interlude A: two of mine go and come back in the end step, the Aura falls, the counters are gone, the Equipment stays
+players 2
+bf 0 Plains*3; Grizzly Bears !p2; Elvish Visionary; Hill Giant; Leyline Axe !a0.3
+bf 1 Goblin Piker; Pacifism !a0.4
+hand 0 Eerie Interlude
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Eerie Interlude
+refuse target Goblin Piker
+target Grizzly Bears; Elvish Visionary
+settle
+count 0 Grizzly Bears 0
+count 0 Leyline Axe 1
+attached Leyline Axe to nothing
+zone gy 1 Pacifism
+zone exile Grizzly Bears; Elvish Visionary
+until End
+settle
+pt Grizzly Bears 2/2
+count 0 Elvish Visionary 1
+size hand 0 1
+
+=== Eerie Interlude B: no target at all; cast in the end step they come back in the next one
+players 2
+bf 0 Plains*6; Grizzly Bears
+hand 0 Eerie Interlude*2
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Eerie Interlude > -
+settle
+until End
+cast Eerie Interlude > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+until 2.Main1
+count 0 Grizzly Bears 0
+until 2.End
+settle
+count 0 Grizzly Bears 1
+
+=== Eerie Interlude C: a creature I stole comes back to its owner, a token not at all, one gone in response does not hinder the other
+players 2
+bf 0 Plains*3; Grizzly Bears; Control Magic !a1.0; Goblin Piker
+bf 1 Hill Giant; Mountain
+hand 0 Eerie Interlude
+hand 1 Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Eerie Interlude > Grizzly Bears; Hill Giant; Goblin Piker
+pass
+cast Lightning Bolt > Goblin Piker
+settle
+zone exile Grizzly Bears; Hill Giant
+zone gy 0 Goblin Piker; Control Magic; Eerie Interlude
+until End
+settle
+count 1 Hill Giant 1
+count 0 Hill Giant 0
+count 0 Grizzly Bears 1
+
+=== Eerie Interlude D: the caster leaves, the other player's card stays in exile
+players 3
+bf 0 Plains*3; Control Magic !a1.0
+bf 1 Hill Giant
+hand 0 Eerie Interlude
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Eerie Interlude > Hill Giant
+settle
+concede 0
+until 2.Main1
+settle
+count 1 Hill Giant 0
+zone exile Hill Giant
+
+=== Eerie Interlude E: a token is gone for good, a creature stolen in response is no legal target
+players 2
+bf 0 Plains*3; Grizzly Bears; Open the Graves; Goblin Bombardment; Goblin Piker
+bf 1 Island*4; Vedalken Orrery
+hand 0 Eerie Interlude
+hand 1 Control Magic
+lib 0 Island*9
+lib 1 Island*9
+do
+act Goblin Bombardment
+cards Goblin Piker
+target p1
+settle
+cast Eerie Interlude > Grizzly Bears; Zombie
+pass
+cast Control Magic > Grizzly Bears
+settle
+count 1 Grizzly Bears 1
+count 0 Zombie 0
+size exile 0
+until 2.Main1
+count 0 Zombie 0
+
+=== Mind Flayer A: the creature is mine while the Flayer is; the Flayer dead it goes home
+players 2
+bf 0 Island*5; Swamp*3
+bf 1 Hill Giant
+hand 0 Mind Flayer; Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Mind Flayer
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+cast Murder > Mind Flayer
+settle
+count 0 Hill Giant 0
+count 1 Hill Giant 1
+
+=== Mind Flayer B: dead before the ability resolves nothing changes
+players 2
+bf 0 Island*5
+bf 1 Hill Giant; Swamp*3
+hand 0 Mind Flayer
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Mind Flayer
+resolve
+target Hill Giant
+pass
+cast Murder > Mind Flayer
+settle
+count 1 Hill Giant 1
+
+=== Mind Flayer C: the Flayer stolen its victim goes home and stays there when the Flayer returns to me
+players 2
+bf 0 Island*5
+bf 1 Hill Giant; Mountain*3
+hand 0 Mind Flayer
+hand 1 Act of Treason
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Mind Flayer
+settle
+target Hill Giant
+settle
+until 2.Main1
+cast Act of Treason > Mind Flayer
+settle
+count 1 Mind Flayer 1
+count 1 Hill Giant 1
+until 3.Main1
+count 0 Mind Flayer 1
+count 1 Hill Giant 1
+
+=== Mind Flayer D: two Flayers, the second takes the first: what the first took goes home
+players 3
+bf 0 Island*5
+bf 1 Island*5
+bf 2 Hill Giant
+hand 0 Mind Flayer
+hand 1 Mind Flayer
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Mind Flayer
+settle
+target Hill Giant
+settle
+until 2.Main1
+cast Mind Flayer
+settle
+target Mind Flayer@0
+settle
+count 1 Mind Flayer 2
+count 2 Hill Giant 1
+concede 1
+settle
+count 0 Mind Flayer 1
+count 2 Hill Giant 1
+
+=== Mind Flayer E: the Flayer's player leaves, the victim goes home
+players 3
+bf 0 Island*5
+bf 1 Hill Giant
+hand 0 Mind Flayer
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+cast Mind Flayer
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+concede 0
+settle
+count 1 Hill Giant 1
+
+=== Mind Flayer F: blinked the old hold ends and a new one begins; it may take itself
+players 2
+bf 0 Island*5; Plains
+bf 1 Hill Giant; Goblin Piker
+hand 0 Mind Flayer; Cloudshift
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Mind Flayer
+settle
+target Hill Giant
+settle
+cast Cloudshift > Mind Flayer
+settle
+target Goblin Piker
+settle
+count 0 Hill Giant 0
+count 0 Goblin Piker 1
+
+=== Mind Flayer G: phased out it is not controlled, the hold ends for good (CR 702.26f)
+players 2
+bf 0 Island*8
+bf 1 Hill Giant
+hand 0 Mind Flayer; Slip Out the Back
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Mind Flayer
+settle
+target Hill Giant
+settle
+count 0 Hill Giant 1
+cast Slip Out the Back > Mind Flayer
+settle
+count 1 Hill Giant 1
+until 3.Main1
+count 0 Mind Flayer 1
+count 1 Hill Giant 1
+
+=== Crossway Troublemakers A: attacking Vampires have both words, a blocker or a Goblin has none
+players 2
+bf 0 Crossway Troublemakers; Captivating Vampire; Goblin Piker
+bf 1 Colossal Dreadmaw; Wall of Omens
+lib 0 Island*9
+lib 1 Island*9
+do
+isnt Captivating Vampire Lifelink
+until Att
+attack Captivating Vampire>1; Goblin Piker>1
+is Captivating Vampire Lifelink
+is Captivating Vampire Deathtouch
+isnt Goblin Piker Lifelink
+isnt Crossway Troublemakers Lifelink
+until Blk
+block Colossal Dreadmaw>Captivating Vampire
+until Dmg
+settle
+n
+settle
+life 0 22
+life 1 18
+count 1 Colossal Dreadmaw 0
+
+=== Crossway Troublemakers B: each Vampire that dies, itself too, asks once for two life
+players 2
+bf 0 Crossway Troublemakers; Vampire of the Dire Moon; Goblin Piker; Nevinyrral's Disk; Swamp
+bf 1 Captivating Vampire
+life 0 5
+lib 0 Island*9
+lib 1 Island*9
+do
+act Nevinyrral's Disk
+settle
+y
+life 0 3
+settle
+y
+life 0 1
+settle
+size hand 0 2
+stack 0
+
+=== Crossway Troublemakers C: stolen they serve the thief's Vampires only
+players 2
+bf 0 Crossway Troublemakers; Captivating Vampire
+bf 1 Control Magic !a0.0; Woodland Changeling; Swamp*3
+hand 1 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Captivating Vampire>1
+isnt Captivating Vampire Lifelink
+until 2.Main1
+cast Murder > Captivating Vampire
+settle
+stack 0
+until Att
+attack Woodland Changeling>0; Crossway Troublemakers>0
+is Woodland Changeling Deathtouch
+is Crossway Troublemakers Lifelink
+until Main2
+life 1 25
+
+=== Crossway Troublemakers D: with one life nobody pays two; a Clone of a Vampire is one
+players 2
+bf 0 Crossway Troublemakers; Captivating Vampire; Swamp*3
+life 0 1
+hand 0 Murder
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Murder > Captivating Vampire
+settle
+size hand 0 0
+life 0 1

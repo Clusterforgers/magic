@@ -1488,8 +1488,16 @@ impl Cast {
             && (self.what.is_empty()
                 || Scope::r114_permitted(state, (self.controller, self.source), player)
                     .selects(&self.what, card.reference())
-                    .unwrap_or(false))
+                    .unwrap_or(false)
+                // "Cast spells with mana value 4 or greater": one with {X} in its cost by an X that makes it one
+                // (CR 202.3e, 601.3e).
+                || card.card().x_in_cost > 0
+                    && card.zone() != Zone::Stack
+                    && (1..=Self::ASKED_X).any(|x| self.picks_with_x(state, player, card.id(), x)))
     }
+
+    /// The most X a permission is asked about before the spell is announced.
+    const ASKED_X: u32 = 20;
 
     /// Whether it is the card's own permission to be cast as though it had flash, which opens no zone and holds for a cast
     /// in any way from any zone (CR 702.8a).
