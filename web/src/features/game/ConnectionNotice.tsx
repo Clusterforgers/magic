@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { LoaderCircle } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { ElementType, ReactNode } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -20,6 +20,8 @@ interface ConnectionNoticeProps {
   via?: 'link' | 'session'
   /** Starts again from the first attempt. */
   onRetry(): void
+  /** One line over the table's top bar, where a phone shows no life total and no zone; the rest opens on a press. */
+  line?: boolean
   /** Loads the page again, which is all that helps a page from before an update. */
   onReload?(): void
 }
@@ -120,6 +122,41 @@ function wordsFor(
   }
 }
 
+/** What a phone's table says of a lost connection: one line in the top bar's place, and the rest under it on a press. */
+function NoticeLine({ words: { title, body, retry, bad }, onRetry }: { words: Words; onRetry: () => void }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div role={retry === undefined ? 'status' : 'alert'} data-slot="notice-line" className="text-sm">
+      <div className="flex h-11 items-center gap-2 border-b-[3px] border-border bg-muted px-3 low:h-8">
+        {retry === undefined ? (
+          <LoaderCircle aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
+        ) : null}
+        <h2 className={cn('min-w-0 flex-1 truncate font-medium', bad === true && 'text-destructive')}>
+          {title}
+        </h2>
+        {retry === undefined ? null : (
+          <Button type="button" size="xs" className="hit-area" onClick={onRetry}>
+            {retry}
+          </Button>
+        )}
+        {body === null ? null : (
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            className="hit-area"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? 'Less' : 'More'}
+          </Button>
+        )}
+      </div>
+      {open ? <div className="border-b bg-popover px-3 py-2 shadow-e2">{body}</div> : null}
+    </div>
+  )
+}
+
 /**
  * Says where the connection stands when it is not open, and offers a way forward when waiting will not help. A page from
  * before an update takes the new one by itself (`takeNewerPage`); its button does it at once.
@@ -129,6 +166,7 @@ export function ConnectionNotice({
   standalone,
   missing,
   via = 'link',
+  line = false,
   onRetry,
   onReload = () => location.reload(),
 }: ConnectionNoticeProps) {
@@ -136,7 +174,9 @@ export function ConnectionNotice({
   useEffect(() => {
     if (old) void takeNewerPage()
   }, [old])
-  const { title, body, retry, alert, bad } = wordsFor(connection, missing, via)
+  const words = wordsFor(connection, missing, via)
+  const { title, body, retry, alert, bad } = words
+  if (line) return <NoticeLine words={words} onRetry={old ? onReload : onRetry} />
   const Heading: ElementType = standalone ? 'h1' : 'h2'
   const heading = (
     <Heading

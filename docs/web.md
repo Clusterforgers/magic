@@ -142,7 +142,7 @@ Teams (`table/teamLife.ts`, `useSeatTeam`, over the view's `house_rules.teams`):
 
 ### Regions and breakpoints
 
-`TableGrid` is one grid in a root that clips (`h-dvh overflow-hidden`). Each region is a cell with `min-height: 0` (`data-area`); a zone that cannot fit scrolls inside itself with an edge fade (`fade-scroll`, `useEdgeFade`). The notices (`data-slot="table-notices"`) float under the top bar.
+`TableGrid` is one grid in a root that clips (`h-dvh overflow-hidden`). Each region is a cell with `min-height: 0` (`data-area`); a zone that cannot fit scrolls inside itself with an edge fade (`fade-scroll`, `useEdgeFade`). The notices (`data-slot="table-notices"`) float under the top bar. On a phone, where the pods begin right under it, a lost connection is one line in the bar's own place (`ConnectionNotice` `line`): what happened, the button that tries again, and the rest on a press of More.
 
 | Region   | Content                                                                              | Size                                                                                                                                                                                                                                              |
 | -------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
