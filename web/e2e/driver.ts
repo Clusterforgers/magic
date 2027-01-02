@@ -520,8 +520,9 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
     run.tried(player.name, play, seen.banner)
     if (play === commander) run.castOn.set(player.name, turn)
     await card(player.page, play.id).click()
-    // With an ability beside the play, the click opens a chooser and the cast or the land is picked in it.
-    const chooser = hasAbility(play) ? await pickPlay(player.page, seen.id, play.land ? 'land' : 'cast') : ''
+    // With an ability beside the play, one that cannot be paid too, the click opens a chooser and the cast or the land
+    // is picked in it.
+    const chooser = await pickPlay(player.page, seen.id, play.land ? 'land' : 'cast')
     return `${recalled}${play.land ? 'plays' : 'casts'} ${named(play)}${chooser}`
   },
 
