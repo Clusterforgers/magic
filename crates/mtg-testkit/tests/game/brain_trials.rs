@@ -414,8 +414,9 @@ fn throws_a_blocker(seats: usize, power: i32, life: i32, beset: bool) -> bool {
 #[case::a_duel_small(2, 3, 6, 6)]
 #[case::a_duel(2, 5, 16, 16)]
 #[case::a_duel_big(2, 8, 39, 39)]
-#[case::a_table_small(4, 3, 6, 12)]
-#[case::a_table(4, 5, 16, 34)]
+#[case::three_players(3, 5, 6, 9)]
+#[case::a_table(4, 5, 5, 8)]
+#[case::a_table_big(4, 8, 11, 19)]
 fn a_beset_seat_blocks_from_a_higher_life(
     #[case] seats: usize,
     #[case] power: i32,
@@ -423,7 +424,7 @@ fn a_beset_seat_blocks_from_a_higher_life(
     #[case] beset: i32,
 ) {
     for (rule, highest) in [(false, plain), (true, beset)] {
-        for life in [power + 1, highest] {
+        for life in [1, highest] {
             assert!(throws_a_blocker(seats, power, life, rule), "{rule} {life}");
         }
         assert!(!throws_a_blocker(seats, power, highest + 1, rule), "{rule}");
