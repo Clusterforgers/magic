@@ -129,8 +129,8 @@ fn r116_02_reads_back_whole(#[case] name: &str) {
 #[case::seven_power("Hologram Janeway", r#""right":8"#, r#""right":7"#)]
 #[case::tapped_land(
     "Federation Outpost",
-    r#""selector":["Untapped"]"#,
-    r#""selector":["Tapped"]"#
+    r#""what":["This","Untapped"]"#,
+    r#""what":["This","Tapped"]"#
 )]
 #[case::one_life("Georgiou, Terran Emperor", r#""right":0"#, r#""right":1"#)]
 #[case::four_quests("Anthropological Mission", r#""right":3"#, r#""right":4"#)]
