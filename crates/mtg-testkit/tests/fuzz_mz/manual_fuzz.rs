@@ -162,8 +162,9 @@ fn a_rebuilt_engine_is_in_the_state_of_the_original_and_asks_what_it_asks(
                 || matches!(&decision.kind, DecisionKind::ChooseNumber(options) if options.can_cancel)
                 // The optional costs chosen for a cast (CR 601.2b) may still be backed out of.
                 || matches!(&decision.kind, DecisionKind::ChooseCosts(options) if options.can_cancel)
-                // The way a card is cast in (mutate beside its mana cost) is asked before anything is paid.
-                || matches!(&decision.kind, DecisionKind::ChooseOption(options) if options.text.starts_with("Choose how to cast"));
+                // The way or the face a card is cast in (mutate beside its mana cost) is asked before anything is paid.
+                || matches!(&decision.kind, DecisionKind::ChooseOption(options)
+                    if options.can_cancel || options.text.starts_with("Choose how to cast"));
             // Without its payment the cast is taken back, and a trigger that waited for its end goes on the stack at once:
             // then the log itself is compared, before that step.
             let waiting = outside && !engine.state().pending_triggers().is_empty();

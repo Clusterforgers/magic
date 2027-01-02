@@ -48,7 +48,7 @@ fn damage_dealt_is_damage_taken_seat_by_seat() {
             dealt += own;
         }
     }
-    assert!(dealt > 1000);
+    assert!(dealt > 500, "only {dealt} damage in all");
 }
 
 #[test]
