@@ -617,7 +617,7 @@ pub(crate) fn scatter(
                 None,
                 None,
                 Vec::new(),
-                Vec::new(),
+                std::sync::Arc::default(),
             ));
             state.next_timestamp += 1;
         }

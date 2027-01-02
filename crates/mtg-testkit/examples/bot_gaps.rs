@@ -10,11 +10,16 @@
 //!
 //! `TRACE=n` with `show` prints the table over `n` turns after the bot's answer and after the other.
 //!
+//! `WHEN=leader` (or `exposed`, `open`) looks with `find` at `EACH=n` (6) decisions of a game alone at which one of the others
+//! is about to win (two others together could kill the seat, neither; `overlooked::plight`), and with `rank` and
+//! `confirm` reads those alone.
+//!
 //! `VERBOSE=1` prints a line for each decision as it is done.
 //!
 //! `... <mode> <level> show <seed> <nth>` plays the game to that answer again and prints the table, the answers the bot
 //! simulated, the comparison and the best answer compared again by Normal's games in new worlds (`WORLDS=n`, 48);
-//! `AGAINST=<text>` does so for the first answer that holds the text.
+//! `AGAINST=<text>` does so for the first answer that holds the text, and `ASK=<config;config>` prints only what bots with
+//! changed settings (`config`) answer there.
 //!
 //! `... rank <file>...` ranks the kinds of move in such files, `SHOW=n` with up to n findings of each kind, and `... confirm
 //! <file>...` compares every finding in them again by Normal's games in `WORLDS=n` new worlds on `THREADS=n`,
@@ -54,7 +59,7 @@ use mtg_testkit::overlooked::playout::{play_on, played_to};
 use mtg_testkit::overlooked::report::{Record, finding, ranked, table as ranking};
 use mtg_testkit::overlooked::sample::{Limits, Quota, find, picked, sample};
 use mtg_testkit::overlooked::{
-    Bounds, Care, Finalist, Policy, Sort, Spot, examine, judge, show, wide,
+    Bounds, Care, Finalist, Plight, Policy, Sort, Spot, examine, judge, show, wide,
 };
 use mtg_testkit::sense::decks::{Mode, table};
 
@@ -157,7 +162,7 @@ fn run(mode: &str, level: &str, games: u64, first: u64, threads: u64) {
         Mutex::new(file.create(true).append(true).open(path).unwrap())
     });
     let all: Mutex<(usize, Vec<Record>)> = Mutex::new((0, Vec::new()));
-    let (quota, care, limits) = (quota(), care(), limits());
+    let care = care();
     std::thread::scope(|scope| {
         for _ in 0..threads {
             scope.spawn(|| {
@@ -167,9 +172,7 @@ fn run(mode: &str, level: &str, games: u64, first: u64, threads: u64) {
                         break;
                     }
                     let begun = Instant::now();
-                    let mut seated = brains(mode, level, seed);
-                    let Some(game) = sample(dealt(mode, seed), &mut seated, &quota, limits, seed)
-                    else {
+                    let Some((spots, told)) = looked_at(mode, level, seed) else {
                         eprintln!("seed {seed}: no game");
                         continue;
                     };
@@ -177,7 +180,7 @@ fn run(mode: &str, level: &str, games: u64, first: u64, threads: u64) {
                     let mut lines = String::new();
                     let mut records = Vec::new();
                     let (mut played, mut undecided, mut given_up) = (0, 0, 0);
-                    for spot in &game.spots {
+                    for spot in &spots {
                         let looked = Instant::now();
                         let Some(seen) = examine(spot, &care, worlds_of(seed, spot.nth)) else {
                             continue;
@@ -200,16 +203,8 @@ fn run(mode: &str, level: &str, games: u64, first: u64, threads: u64) {
                         lines += &format!("{}\n", record.line());
                         records.push(record);
                     }
-                    let met: Vec<String> = game
-                        .met
-                        .iter()
-                        .map(|(sort, n)| format!("{sort:?} {n}"))
-                        .collect();
                     eprintln!(
-                        "seed {seed}: {:?}, turn {}, {took:.1} s, {}; {} looked at, {played} played on, {undecided} undecided, {given_up} given up, {:.1} s",
-                        game.result,
-                        game.turns,
-                        met.join(" "),
+                        "seed {seed}: {told}, {took:.1} s; {} looked at, {played} played on, {undecided} undecided, {given_up} given up, {:.1} s",
                         records.len(),
                         begun.elapsed().as_secs_f64() - took
                     );
@@ -246,13 +241,44 @@ fn tell(records: &[Record], games: usize) {
     }
 }
 
+/// Whether `WHEN` asks for `record`.
+fn wanted(record: &Record) -> bool {
+    std::env::var("WHEN").map_or(true, |when| record.plight.as_ref() == Some(&when))
+}
+
+/// The game of `seed` with a few of its decisions: by the quota, or those at a table `WHEN` names.
+fn looked_at(mode: &str, level: &str, seed: u64) -> Option<(Vec<Spot>, String)> {
+    let mut seated = brains(mode, level, seed);
+    let Ok(when) = std::env::var("WHEN") else {
+        let game = sample(dealt(mode, seed), &mut seated, &quota(), limits(), seed)?;
+        let met: Vec<String> = (game.met.iter())
+            .map(|(sort, n)| format!("{sort:?} {n}"))
+            .collect();
+        let told = format!("{:?}, turn {}, {}", game.result, game.turns, met.join(" "));
+        return Some((game.spots, told));
+    };
+    let weighty = |engine: &Engine, decision: &Decision, _: &Answer| {
+        use mtg_engine::decision::DecisionKind::{DeclareAttackers, DeclareBlockers, Priority};
+        let sort = Sort::of(engine, decision);
+        matches!(
+            decision.kind,
+            DeclareAttackers(_) | DeclareBlockers(_) | Priority(_)
+        ) && sort.is_some_and(|sort| sort != Sort::Other)
+            && Plight::of(engine, decision.player).is_some_and(|plight| plight.name() == when)
+    };
+    let (each, limits) = (var("EACH", 6), limits());
+    let spots = picked(dealt(mode, seed), &mut seated, limits, each, seed, weighty)?;
+    Some((spots, when))
+}
+
 /// The games counted in `files` and their records.
 fn read(files: &[String]) -> (usize, Vec<Record>) {
     let (mut games, mut records) = (0, Vec::new());
     for file in files {
         for line in std::fs::read_to_string(file).unwrap().lines() {
             match Record::read(line) {
-                Some(record) => records.push(record),
+                Some(record) if wanted(&record) => records.push(record),
+                Some(_) => {}
                 None => games += usize::from(line.starts_with("{\"game\"")),
             }
         }
@@ -269,6 +295,15 @@ fn shown(mode: &str, level: &str, seed: u64, nth: usize) {
     println!("bot: {}", show::words(&spot.engine, &spot.chosen));
     for tried in &spot.tried {
         println!("  simulated: {}", show::words(&spot.engine, tried));
+    }
+    if let Ok(asked) = std::env::var("ASK") {
+        for name in asked.split(';') {
+            let config = config::named(name).expect("no such config");
+            let answer =
+                config::make(&config, seed, decision.player).choose(&decision, Some(&spot.engine));
+            println!("{name}: {}", show::words(&spot.engine, &answer));
+        }
+        return;
     }
     let mut care = care();
     care.seconds = f64::INFINITY;

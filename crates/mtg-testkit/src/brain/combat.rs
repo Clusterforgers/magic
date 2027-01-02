@@ -11,7 +11,7 @@ use mtg_engine::combat::{AttackTarget, blockers_needed, defending_player, pair_m
 use mtg_engine::decision::{Answer, AttackOptions, BlockOptions, DamageOptions};
 use mtg_engine::forecast::CombatForecast;
 
-use super::eval::{creature_value, life_value, pressure};
+use super::eval::{creature_value, life_value, own_life, pressure};
 use super::fights::Fights;
 use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
@@ -1098,8 +1098,10 @@ pub(super) fn forecast_score(
         }
     }
     for player in &forecast.players {
-        let change = life_value(player.life_after) - life_value(player.life);
-        if seen.is_teammate(player.player) {
+        let ours = seen.is_teammate(player.player);
+        let value = if ours { own_life } else { life_value };
+        let change = value(player.life_after) - value(player.life);
+        if ours {
             if player.lethal
                 || player.life_after <= 0
                 || (follows(Rule::OtherDeaths)

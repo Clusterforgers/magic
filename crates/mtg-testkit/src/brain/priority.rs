@@ -823,7 +823,7 @@ fn judge_plays(
     let mut best: Option<(f64, PriorityAction)> = None;
     // What the best play is worth beyond its outcome; none when it was judged by the end of the turn.
     let mut beyond: Option<f64> = None;
-    let mut scored: Vec<(f64, PriorityAction, Engine)> = Vec::new();
+    let mut scored: Vec<(f64, PriorityAction, Box<Engine>)> = Vec::new();
     let mut gains: Vec<aside::Gain> = Vec::new();
     for play in plays {
         if !search.can_simulate() {
@@ -926,7 +926,7 @@ struct Led {
     score: f64,
     /// What the evaluation makes of it.
     outcome: f64,
-    after: Engine,
+    after: Box<Engine>,
     way: Way,
 }
 
@@ -1043,7 +1043,7 @@ struct Weighed {
     /// What it is worth beyond its outcome; none when it was judged by the end of the turn.
     beyond: Option<f64>,
     /// The plays judged, for those that may follow them.
-    scored: Vec<(f64, PriorityAction, Engine)>,
+    scored: Vec<(f64, PriorityAction, Box<Engine>)>,
     /// The spells that gain something.
     gains: Vec<aside::Gain>,
     /// Whether the budget lasted for every play.
@@ -1478,9 +1478,25 @@ pub fn hold_cost(
         } else {
             1.0
         };
-        cost += super::knobs::knobs().tap_out * doubt * lost * share * threat::hold_value(seen);
+        let worth = threat::hold_value(seen).min(stakes(seen, &bodies));
+        cost += super::knobs::knobs().tap_out * doubt * lost * share * worth;
     }
     cost
+}
+
+/// What the dearest spell an opponent can pay for on their next turn is worth to stop ([`Rule::Stakes`]), by their mana
+/// sources and the land they may play.
+fn stakes(seen: &Seen<'_>, bodies: &[Body]) -> f64 {
+    if !follows(Rule::Stakes) {
+        return f64::INFINITY;
+    }
+    let most = (seen.opponents().into_iter())
+        .map(|player| {
+            let own = |body: &&Body| body.controller == player && body.source;
+            bodies.iter().filter(own).count() + 1
+        })
+        .max();
+    count(most.unwrap_or(0))
 }
 
 /// What the spell `spell` costs because the mana it leaves no longer pays for the instant in hand that meets the combo an
@@ -1515,7 +1531,7 @@ const SEQUENCES: usize = 3;
 /// spent on the pair that uses it best. `None` when no sequence beats `bar`.
 fn best_sequence(
     search: &mut Search,
-    mut scored: Vec<(f64, PriorityAction, Engine)>,
+    mut scored: Vec<(f64, PriorityAction, Box<Engine>)>,
     bar: f64,
 ) -> Option<(f64, PriorityAction)> {
     scored.sort_by(|a, b| b.0.total_cmp(&a.0));

@@ -219,7 +219,7 @@ fn g13a_a_spell_has_mana_from_a_kind_of_source_spent_on_it(
     };
     fold(&mut game, &[cast]);
     game.objects.get_mut(&bolt).unwrap().choices.cost_taken = Some(Box::new(CostTaken {
-        sources,
+        sources: sources.into(),
         ..CostTaken::default()
     }));
     let from = SpendFilter {

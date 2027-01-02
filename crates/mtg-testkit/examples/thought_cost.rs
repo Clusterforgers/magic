@@ -3,7 +3,8 @@
 //! answers, which a change that only makes the thought faster keeps (`docs/performance.md`, Bot thought):
 //! `thought_cost [games] [positions a game] [first seed] [iterations] [--setup] [--timed SHARE]`. `--setup` thinks
 //! nothing (the cost to subtract), `LEVEL=normal` has Normal answer decisions of every kind instead, `SENSE=n` thinks
-//! with the common-sense rules up to n alone (`Knobs::sense`), `WITHOUT=n` without the rule n, `WINNER=n` and
+//! with the common-sense rules up to n alone (`Knobs::sense`), `WITHOUT=n` without the rule n, `WITH=n` with the rule n
+//! on trial, `COMBAT=1` with attacks and blocks compared by playing them on (`Settings::combat_search`), `WINNER=n` and
 //! `WINNER_AIM=1` judge by the model of who wins (`Knobs::winner`), `--timed` gives each thought that share of the live
 //! clock instead of counting iterations. `TIMES=n` thinks everything n times and tells the shortest time.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::cast_precision_loss)]
@@ -15,7 +16,7 @@ use std::time::Instant;
 use mtg_core::ids::PlayerId;
 use mtg_engine::Engine;
 use mtg_testkit::bot::{applied, apply_answer};
-use mtg_testkit::brain::knobs::{knobs, with_knobs};
+use mtg_testkit::brain::knobs::{knobs, on_trial, with_knobs};
 use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Settings, brain, deep};
 
 /// The first turn whose decisions are taken: every seat has had two.
@@ -88,6 +89,7 @@ fn main() {
     } else {
         Settings::VERY_HARD
     };
+    settings.combat_search |= std::env::var("COMBAT").is_ok_and(|on| on == "1");
     if timed.is_none() {
         settings = settings.untimed();
         if let Some(deep) = settings.deep.as_mut() {
@@ -115,6 +117,9 @@ fn main() {
     }
     if let Ok(without) = std::env::var("WITHOUT") {
         rules.without = without.parse().unwrap();
+    }
+    if let Ok(with) = std::env::var("WITH") {
+        rules.trial |= on_trial(with.parse().unwrap());
     }
     if let Ok(winner) = std::env::var("WINNER") {
         rules.winner = winner.parse().unwrap();

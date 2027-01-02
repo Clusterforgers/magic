@@ -826,7 +826,7 @@ pub fn step(
         return Some(Stepped::Over(won));
     }
     after.read_all();
-    Some(Stepped::On(Box::new(after)))
+    Some(Stepped::On(after))
 }
 
 /// `world` once each of `plays` has resolved, the last one only up to the seat's next chance to answer it where the seat

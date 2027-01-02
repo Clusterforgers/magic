@@ -950,9 +950,25 @@ None meets the bar, so none is on at any level. "Not played" is a match that is 
 | casts Giant Growth on a 4/2 with Rancor before the attack | 2500185 75 | +49 ± 10 | +15 ± 10 | C: a trick waits for combat |
 | casts a creature with both lands, not keeping them for a Counterspell | 2500164 31 | +18 ± 9 | +11 ± 9 | C: the mana held for the answer costs more |
 | holds a land before combat | 2500100 58 | +20 ± 9 | +10 ± 9 | B: the seventh land counts on the table, not in the hand |
-| casts a wipe before its land | 2510004 131 (pod) | +32 ± 9 | not played on | C: a land goes first |
+| casts a wipe before its land | 2510004 131 (pod) | +35 ± 8 | -25 ± 15 | no error: the quick policy plays on badly |
 
 Of the 28 in duels ten hold in Normal's games, the tenth an Opt not cast in a combat window that counts as idle (2500104 172); the other kinds are even there or worse (a Prospector's sacrifices in combat -12 ± 8, no card of an opponent's library -39 ± 11), so they are faults of the quick policy.
+
+At a table of four `bot_gaps` looks at 420 decisions of 36 pods from 2600000: 13 have a better move by the quick policy, 118 are given up for their cost. Seven of the eight found in the 15 pods from 2510000 hold no better move in Normal's games over 40 worlds, and the eighth (2510012 606) does not come up any more. What holds is about fights:
+
+| Move of a pod | Position | Quick | Normal | Mended by (off, below) |
+| --- | --- | --- | --- | --- |
+| attacks with other creatures at 7 life | 2600021 291 | +33 ± 0 | +28 ± 4 | none |
+| does not attack | 2600004 57 | +20 ± 11 | +27 ± 14 | none |
+| blocks the largest attacker with two | 2600022 184 | +28 ± 2 | +24 ± 5 | none |
+| blocks instead of taking the damage | 2600011 413 | +24 ± 5 | +21 ± 9 | in part: 156 blocks, but another attacker |
+| puts a counter on another creature of its own | 2600009 368 | +15 ± 6 | +14 ± 5 | none |
+| does not attack where the attack costs it a creature | 2600030 84 | +14 ± 10 | +8 ± 12, not proven | `combat=1` |
+
+- Six more are not proven in Normal's games, among them every play at priority looked at (2600004 298, 2600010 83, 92, 94 and 154, 2600021 34).
+- Somebody else about to win (`WHEN=leader`): 100 decisions of 46 pods from 2602000, none with a better move, 46 given up. Two others who could kill the seat together (`WHEN=exposed`): 52 decisions of 9 pods from 2602500, one with a better move by the quick policy, 24 given up. Whom a seat attacks costs games at one position, 2600021 291.
+- Hard and Very Hard answer these positions as Normal does.
+- The spells that draw for everybody or for a cost are right in hand. Cast instead of held at five tables they win this many games more of a hundred, on average: Words of Wisdom 1.4, Minds Aglow 1.2, Cut a Deal 1.1, Secret Rendezvous 0.5, Intellectual Offering -1.3, Frantic Search -6.1, Burning Inquiry -7.7 (`WHY='<card>' WORTH=<worlds> unplayed`, 60 to 100 worlds a table).
 
 Rules 148 to 152 each mend one error that `bot_gaps` or `unplayed` finds in games of Normal.
 
@@ -981,8 +997,37 @@ The bar, set before the first game: `normal*1:with=<n>` against `normal*1`, each
 - The two bots of a match answer other questions, so the time of a match also tells how long and how full its games are. Asked the same questions (`LEVEL=normal WITHOUT=<n> thought_cost`, 9,600 decisions of 24 pods from 2590000), a bot with 152 applies 0.1% more answers than without it and with each of the others the same number; in instructions 152 costs 0.4% and each of the others at most 0.2% (2,400 decisions). Very Hard applies the same number of answers, to 0.01%, and gives the same answers with each and without it (`thought_cost 8 12 2595000 6`, 96 decisions). The 8% in pods and the 4% of Very Hard are of the games. At the levels that search no pod is played.
 - 151 is the largest: with as many creatures on both sides the model of the blocks reads an attack by everybody as a kill, and the attackers lie tapped when the defender strikes back.
 - 152 is why Normal empties The Aetherspark for two cards where the evaluation reads the +1 higher: the draw is played once, a Murder among the two cards counts 7 points as an answer held, and the best of several plays is the one that drew it. Every play that draws is judged so, not only planeswalkers. An ability of an Equipment that does not attach it is no longer judged by the attack either (`moves_equipment`).
-- 152 also ends casts that luck alone decided: Frantic Search, Cut a Deal, Secret Rendezvous, Burning Inquiry and seven more spells that draw score under nothing at every table of the bench with the rule and without it, and were cast where the cards drawn in the simulation were good ones (`tests/fixtures/unplayed.tsv`). Hard still empties The Aetherspark at two tables: `best_sequence` keeps the run that drew well.
+- 152 also ends casts that luck alone decided: Frantic Search, Cut a Deal, Secret Rendezvous, Burning Inquiry and seven more spells that draw score under nothing at every table of the bench with the rule and without it, and were cast where the cards drawn in the simulation were good ones (`tests/fixtures/unplayed.tsv`). Hard still empties The Aetherspark at three tables: it judges a main-phase play to the next turn's combat and casts there the very cards the simulation drew.
 - Rule 137, an attack counting on the pump spell in hand, is a matter of judgement with a bar of its own: 1,000 deals of `DECKS=tricks` (ten pump spells) from 2540000, on when it wins more with the whole interval and the mean answer takes at most 3% longer. It scores 50.5 ± 1.4% and an answer takes 42% longer, so it is deleted.
+
+Rules 154 to 156 and the switch `combat=1` each answer one more cause found in those games. None is on; Hard and Very Hard compare their fights already.
+
+| On trial | What it does |
+| --- | --- |
+| 154 `Stakes` (`brain/priority.rs`) | the mana of an answer is worth no more than the dearest spell an opponent can pay for next: one point for each of their mana sources and the land to come |
+| 155 `Ready` (`brain/eval.rs`) | before its own combat the seat reads its attack against the creatures that are untapped now |
+| 156 `Beset` (`brain/eval.rs`) | among several opponents the seat's own life counts half as much again, as each of them may come for it |
+| `combat=1` (`Settings::combat_search`) | Normal compares its attacks to the end of combat and its blocks to the next turn's combat by playing each on, as Hard does |
+
+The bar, set before the first judged game: `normal*1:with=<n>` against `normal*1`, each deal both ways, no match made longer. A rule goes on at a level where it wins more games with the whole 95% interval, or plays even in pods and duels (the middle at least 49%) while the pilot wins clearly fewer, and the mean answer takes at most 3% longer on the same questions. 155 is judged by the 400 deals it was tried on, the others by fresh ones.
+
+| Match | Deals | Won | Opponents outlasted | Instructions, same questions |
+| --- | --- | --- | --- | --- |
+| 154, `1v1` with `DECKS=interaction` from 2610000 | 600 | 50.5 ± 1.2% | | |
+| 155, `duels` from 2603000 | 400 | 50.0 ± 0.7% | | |
+| 156, `tables` from 2620000 | 200 | 52.8 ± 3.9% | 53.1 ± 2.0% | +2.4% |
+| 156 again, `tables` from 2700000 | 500 | 49.6 ± 2.4% | 51.4 ± 1.3% | +2.4% |
+| `combat=1`, `tables` from 2670000 | 200 | 53.2 ± 3.9% | 52.3 ± 2.1% | |
+| `combat=1`, `duels` from 2675000 | 600 | 50.5 ± 1.3% | | |
+| a leaner `combat=1`, `tables` from 2710000 | 500 | 49.7 ± 2.3% | 49.9 ± 1.3% | +2.9% |
+| `combat=1,with=156` together, `tables` from 2680000 | 300 | 56.0 ± 3.3% | 52.5 ± 2.0% | at least +8.2% |
+| the two together again, `tables` from 2720000 | 300 | 55.2 ± 3.4% | 53.0 ± 2.1% | at least +8.2% |
+
+- The two together win more with the whole interval in both matches of fresh deals and miss the bar by their time alone, so they stay off. Each alone is even in pods.
+- The 8.2% is measured on a version that compares fewer attacks and blocks. What the comparison costs splits into 4.3% for attacks, 1.8% for blocks and 2.1% for 156, whose seats face other questions.
+- The leaner comparison weighs the chosen attack against staying home, and its blocks to the end of combat, among several opponents alone. It fits the bound and wins nothing, so it is deleted.
+- Two more rules are deleted. That a line of two plays casts no card it drew does not keep The Aetherspark at Hard, whose loss is in the play to the next turn, and changes no result in the 89 deals of `hard*0.1` played of 200. That an opponent's losses in a fight count half among several rests on a knob that wins nothing (`rivals=0.3`: 46.5 ± 6.2% of 100 deals of pods), so it is not played.
+- Hard and Very Hard play no match with 156, as nothing passes at Normal.
 
 ### Blocks by arithmetic
 

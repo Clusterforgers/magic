@@ -25,6 +25,8 @@ pub struct Record {
     pub sort: String,
     /// The decisions of the game it stands for.
     pub weight: f64,
+    /// What stood out at a table of several opponents ([`super::Plight`]), if any was read.
+    pub plight: Option<String>,
     /// Different legal answers found.
     pub found: usize,
     /// Whether the race was given up for its cost.
@@ -86,6 +88,7 @@ impl Record {
             turn: examined.turn,
             sort: format!("{:?}", examined.sort),
             weight: examined.weight,
+            plight: examined.plight.map(|plight| plight.name().to_owned()),
             found: examined.found,
             given_up: examined.given_up,
             better,
@@ -110,7 +113,7 @@ impl Record {
         json!({
             "mode": self.mode, "level": self.level, "seed": self.seed, "nth": self.nth,
             "turn": self.turn, "sort": self.sort, "weight": self.weight, "found": self.found,
-            "given_up": self.given_up,
+            "given_up": self.given_up, "plight": self.plight,
             "better": better,
         })
         .to_string()
@@ -148,6 +151,7 @@ impl Record {
             turn: u32::try_from(value.get("turn")?.as_u64()?).ok()?,
             sort: words(&value, "sort")?,
             weight: value.get("weight")?.as_f64()?,
+            plight: words(&value, "plight"),
             found: whole(value.get("found")?)?,
             given_up: value
                 .get("given_up")
@@ -325,6 +329,7 @@ mod tests {
             turn: 5,
             sort: "Attack".into(),
             weight,
+            plight: Some("open".into()),
             found: 9,
             given_up: false,
             better: Some(Better {

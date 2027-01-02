@@ -227,12 +227,12 @@ pub struct CostTaken {
     pub counters: Vec<Vec<CountersOn>>,
     /// The sources of the mana spent to cast the spell and how much of it each supplied, for "mana from a Treasure was
     /// spent"; the mana already in the pool when the spell was cast has no source and is not listed.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     #[cfg_attr(
         feature = "ts",
         ts(as = "Option<Vec<mtg_cards::spend::SpentFrom>>", optional)
     )]
-    pub sources: Vec<mtg_cards::spend::SpentFrom>,
+    pub sources: std::sync::Arc<[mtg_cards::spend::SpentFrom]>,
     /// The creatures tapped to help cast the spell with convoke, as they were then (CR 702.51): "each creature that
     /// convoked it" reads them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -332,8 +332,13 @@ impl Choices {
     pub(crate) fn mp5_forget_mana(&mut self) {
         self.spent = None;
         if let Some(taken) = self.cost_taken.as_deref_mut() {
-            taken.sources.clear();
+            taken.sources = std::sync::Arc::default();
         }
+    }
+
+    /// [`Choices::spent_from`], shared.
+    pub(crate) fn shared_spent_from(&self) -> std::sync::Arc<[mtg_cards::spend::SpentFrom]> {
+        (self.cost_taken.as_deref()).map_or_default(|taken| std::sync::Arc::clone(&taken.sources))
     }
 
     /// The sources of the mana spent to cast the spell.

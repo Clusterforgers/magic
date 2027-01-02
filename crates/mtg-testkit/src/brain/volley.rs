@@ -174,7 +174,7 @@ pub fn begun(
     let (player, used) = kill(seen, castable)?;
     let first = PriorityAction::CastSpell(used.first()?.id);
     let mut quick = Search::new(search.seat(), search.settings().quick(), 0x70_11E7);
-    let mut table = engine.clone();
+    let mut table = Box::new(engine.clone());
     for bolt in &used {
         let Some(DecisionKind::Priority(options)) = table.decision().map(|asked| &asked.kind)
         else {

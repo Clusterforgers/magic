@@ -154,7 +154,7 @@ fn played(position: &Position, at: usize, key: u64, base: f64, to_end: bool) -> 
         let Some((_, after)) = search.play_out(world.clone(), answer.clone(), horizon) else {
             break;
         };
-        world = after;
+        world = *after;
         let Some(next) = world.decision().cloned() else {
             break;
         };

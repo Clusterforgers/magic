@@ -2157,11 +2157,12 @@ fn w2f_cost_taken(
         variant: 1,
         halves: vec![mtg_core::color::Color::Blue],
         kinds: vec![mtg_cards::value::CounterKind::Other("shield".into())],
-        sources: vec![mtg_cards::spend::SpentFrom {
+        sources: [mtg_cards::spend::SpentFrom {
             traits: mtg_cards::spend::SpendTraits::default(),
             count: 2,
             r113_mana: Vec::new(),
-        }],
+        }]
+        .into(),
         convoked: vec![mtg_engine::object::ObjectRef { id: a, counter: 1 }],
         delved: vec![mtg_engine::object::ObjectRef { id: b, counter: 2 }],
         counters: vec![vec![mtg_engine::choose::CountersOn {

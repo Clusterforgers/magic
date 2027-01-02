@@ -11,7 +11,7 @@ use mtg_engine::forecast::CombatForecast;
 
 use super::clash::{Fight, Fighter, HUGE, fight};
 use super::combat::Blocks;
-use super::eval::life_value;
+use super::eval::{life_value, own_life};
 use super::seen::{Body, Seen};
 use super::walkers::{damage_gain, stake};
 
@@ -551,7 +551,7 @@ impl<'a> Reckoning<'a> {
                 worth -= super::knobs::knobs().lethal_hit;
                 worth -= 5.0 * f64::from(after.clamp(-60, 0).abs());
             } else {
-                worth += life_value(after) - life_value(life);
+                worth += own_life(after) - own_life(life);
             }
         }
         worth

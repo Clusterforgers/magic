@@ -14,7 +14,7 @@ use mtg_engine::decision::{AttackOptions, BlockOptions};
 use mtg_engine::keywords::keywords_of;
 
 use super::combat::{Attack, Blocks, focus, sure_damage};
-use super::eval::{creature_value, flat_life_value, life_loss, pressure};
+use super::eval::{creature_value, flat_life_value, life_loss, own_loss, pressure};
 use super::knobs::{Rule, follows};
 use super::rules;
 use super::seen::{Body, Seen};
@@ -676,7 +676,7 @@ impl<'a> Clash<'a> {
             return DEATH[usize::from(self.several)];
         }
         let likely = teams().map(|(at, _)| self.unheld(at, plan)).collect();
-        0.5 * life_loss(life, together(likely).min(life - 1))
+        0.5 * own_loss(life, together(likely).min(life - 1))
     }
 
     /// The damage of the creatures of `team` that nothing `plan` leaves at home holds back.
