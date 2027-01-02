@@ -1,3 +1,4 @@
+import { takeLabel } from '../cardsText'
 import { anchor } from '@/features/learn/anchors'
 import { Check } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -50,6 +51,7 @@ import {
   subjectWords,
   targetKey,
   countedSentence,
+  targetsProgress,
   targetsSentence,
   totalWords,
   fewerWords,
@@ -380,11 +382,12 @@ const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
 
   const subject = subjectWords(source?.name, triggered)
   const wording = options.wording ?? ''
+  const sofar = { subject, wording, question: asking?.question, min, max, chosen: chosen.length }
   const sentence =
     counts !== undefined
       ? countedSentence(subject, wording, chosen.length, max, home === 'bar')
       : divide === undefined
-        ? targetsSentence({ subject, wording, question: asking?.question, min, max, chosen: chosen.length })
+        ? targetsSentence(sofar)
         : sharesSentence(subject, wording, noun, picked, rule)
   // The total so far, and why the engine offers fewer targets than the card allows.
   const barredName = (target: Target): string =>
@@ -448,7 +451,21 @@ const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
     ) : (
       `${sentence} ${totalText}`
     )
-  const text = pending === null ? asked : <CostTargetText warning={pending.warning} />
+  const heard =
+    counts === undefined && divide === undefined && asking?.question !== undefined
+      ? targetsProgress(sofar)
+      : ''
+  const text =
+    pending !== null ? (
+      <CostTargetText warning={pending.warning} />
+    ) : heard === '' ? (
+      asked
+    ) : (
+      <>
+        {asked}
+        <span className="sr-only"> {heard}</span>
+      </>
+    )
 
   // Over the rows of the shares where the panel shows them, else beside Confirm.
   const giveRest =
@@ -507,6 +524,9 @@ const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
   const ready = divide === undefined ? chosen.length >= min : sharesFit(picked, rule)
   const answersLast = divide === undefined ? lastPickAnswers(options) : options.can_cancel === true
 
+  // What the main answer does, with the number it waits for until that many are chosen.
+  const take = divide === undefined ? takeLabel(asking?.question ?? '', Math.max(chosen.length, min)) : null
+
   return (
     <PromptLayout
       text={text}
@@ -561,7 +581,8 @@ const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
             <ul
               aria-label="Your targets and their shares"
               data-slot="chosen-shares"
-              className="grid max-h-64 basis-full gap-1.5 overflow-y-auto"
+              // A low dock has no room under the question: the card shows its share, a press gives more, Undo takes it back.
+              className="grid low:hidden max-h-64 basis-full gap-1.5 overflow-y-auto"
             >
               {picked.map(([target, share]) => {
                 const words = shareWords(share, lethalFor(divide, options.legal, target))
@@ -632,6 +653,11 @@ const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
           {!ready && answersLast ? null : (
             <Button
               {...anchor('targets.confirm')}
+              aria-label={
+                take === null || counts !== undefined || (chosen.length === 0 && min === 0)
+                  ? undefined
+                  : `Confirm targets: ${take}`
+              }
               // Choosing none is quiet, so it is not taken for the way on.
               variant={chosen.length === 0 && min === 0 ? 'outline' : 'default'}
               className="h-10 min-w-34 px-4"
@@ -642,7 +668,7 @@ const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
                 ? `Confirm X = ${chosen.length}`
                 : chosen.length === 0 && min === 0
                   ? 'Choose none'
-                  : 'Confirm targets'}
+                  : (take ?? 'Confirm targets')}
             </Button>
           )}
           {home === 'panel' ? null : giveRest}

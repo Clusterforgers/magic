@@ -1,6 +1,7 @@
 /** The precons of an evening, read from the lists of the Delves content, and the tables they make. */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { record } from '../lib/table.mjs'
 
 const LISTS = path.resolve(import.meta.dirname, '../../../crates/mtg-campaign/content/decks')
 
@@ -22,22 +23,42 @@ export function deck({ list, swap = {} }) {
   return { commanders: [commander], library: cards.map(([name, count]) => `${swap[name] ?? name}*${count}`) }
 }
 
-/** Four decks built for what they do (sacrifice, blink, copies, counters), game 18 of the judged games; a land stands for the card not played in full. */
-const BUILT = readFileSync(
+const JUDGED = readFileSync(
   path.resolve(import.meta.dirname, '../../../crates/mtg-testkit/tests/fixtures/judge_tables.tsv'),
   'utf8',
-)
-  .split('\n')
-  .filter((line) => line.startsWith('18\t'))
-  .map((line) => {
+).split('\n')
+
+/** Whether the bench knows the card `name`. */
+const known = (name) => {
+  try {
+    return record(name) !== undefined
+  } catch {
+    return false
+  }
+}
+
+/** The four decks of one of the judged games, without the cards that have no record; `lands` names a land for each that is not played in full. */
+const judged = (game, lands) =>
+  JUDGED.filter((line) => line.startsWith(`${game}\t`)).map((line) => {
     const [, , , commanders, cards] = line.split('\t')
     return {
       commanders: commanders.split('|'),
       library: cards
         .split('|')
-        .map((card) => (card === 'Clockspinning' ? 'Island' : card.replace(/^(\d+)× (.*)$/, '$2*$1'))),
+        .map((card) => lands[card] ?? card.replace(/^(\d+)× (.*)$/, '$2*$1'))
+        .filter((card) => known(card.replace(/\*\d+$/, ''))),
     }
   })
+
+/** Four decks built for what they do: sacrifice, blink, copies, counters. */
+const BUILT = judged(18, { Clockspinning: 'Island' })
+
+/** Four decks that make tokens of many kinds and sacrifice them. */
+const TOKENS = judged(29, {
+  'Campsite Cuisine': 'Forest',
+  'Genesis of the Daleks': 'Swamp',
+  'Archfiend of Spite': 'Swamp',
+})
 
 /** The heads of a duel, sixty cards each: green and red creatures against white and blue flyers and answers. */
 const DUEL = [
@@ -54,6 +75,10 @@ export const KINDS = {
   built: (from) => ({
     format: 'commander',
     seats: BUILT.map((_, place) => BUILT[(from + place) % BUILT.length]),
+  }),
+  tokens: (from) => ({
+    format: 'commander',
+    seats: TOKENS.map((_, place) => TOKENS[(from + place) % TOKENS.length]),
   }),
   duel: (from) => ({ format: 'normal', seats: [DUEL[from % 2], DUEL[(from + 1) % 2]] }),
   // You and Cy against Bo and Di.

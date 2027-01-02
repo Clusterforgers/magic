@@ -17,6 +17,7 @@ import {
   orderSentence,
   orderTitle,
   pressedCard,
+  takeLabel,
 } from './cardsText'
 
 const view = (
@@ -137,6 +138,37 @@ describe('the sentences', () => {
     expect(cardsProgress('Brainstorm', 0, { lo: 0, hi: 0 })).toBe(
       'Brainstorm: nothing can be chosen. Press Confirm to go on.',
     )
+  })
+})
+
+describe('the answer that goes on', () => {
+  it.each([
+    ['Discard 2 cards.', 2, 'Discard 2'],
+    ['Sacrifice a land?', 1, 'Sacrifice 1'],
+    ['Search your library for up to 2 basic land cards.', 2, 'Take 2'],
+    ['Put two cards from your hand on top of your library in any order.', 2, 'Put 2 on top'],
+    ['Choose 2 cards to put into your hand; the rest go on the bottom of the library.', 2, 'Take 2'],
+    [
+      'Choose a card to put onto the battlefield tapped; the other goes into your hand.',
+      1,
+      'Put 1 onto the battlefield',
+    ],
+    ['Put any number of the cards into your graveyard.', 3, 'Put 3 into your graveyard'],
+    [
+      'Tap other creatures you control with total power 8 or more to use Shorikai, Genesis Engine.',
+      2,
+      'Tap 2',
+    ],
+    ['Choose a spell to cast without paying its mana cost, or none.', 1, 'Cast 1'],
+    ['Look at the top 4 cards of your library. Then exile up to one of them.', 1, 'Exile 1'],
+    ['Return up to two target creature cards from your graveyard to your hand.', 2, 'Return 2'],
+    ['Choose a creature to put 2 +1/+1 counters on.', 1, null],
+    ['Choose the cards to begin the game on the battlefield.', 2, null],
+    ['Choose a creature for this to enter as a copy of.', 1, null],
+    ['Deal 3 damage to any target.', 1, null],
+    ['Sacrifice up to 2 lands.', 0, null],
+  ])('of "%s" with %i says %s', (text, count, label) => {
+    expect(takeLabel(text, count)).toBe(label)
   })
 })
 

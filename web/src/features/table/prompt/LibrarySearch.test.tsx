@@ -120,7 +120,7 @@ describe('a search of the library', () => {
     expect(cards()[0]).toHaveFocus()
     await user.keyboard('{Enter}')
     expect(cards()[0]).toHaveAttribute('aria-pressed', 'true')
-    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await user.click(screen.getByRole('button', { name: /^Confirm(?=:|$)/ }))
     expect(answer).toHaveBeenCalledWith({ ChooseCards: [ids[0]] })
   })
 
@@ -129,7 +129,7 @@ describe('a search of the library', () => {
     await user.click(must(cards()[0]))
     await user.type(box(), 'zzzz')
     expect(count()).toBe(`0 of ${ids.length} · 1 chosen out of view`)
-    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await user.click(screen.getByRole('button', { name: /^Confirm(?=:|$)/ }))
     expect(answer).toHaveBeenCalledWith({ ChooseCards: [ids[0]] })
   })
 })

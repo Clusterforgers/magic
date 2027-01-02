@@ -11,7 +11,13 @@ import { buildFixture } from '../dev/fixture'
 
 const SEATS = 2
 const fixture = buildFixture({ seats: SEATS })
-const hand = must(fixture.view.players[0]?.hand.cards)
+/** Copies of seat 0's hand in its graveyard, which a window shows. */
+const free = Math.max(...fixture.view.objects.map((object) => object.id)) + 1
+const hand = must(fixture.view.players[0]?.hand.cards).map((id, at) => {
+  const object = must(fixture.view.objects.find((one) => one.id === id))
+  fixture.view.objects.push({ ...object, id: free + at, zone: { Graveyard: 0 } })
+  return free + at
+})
 const [source] = creaturesOf(fixture, 1) as [ObjectId]
 
 interface Asked {
@@ -55,7 +61,7 @@ describe('a card choice from the server', () => {
     expect(cards()[0]).toHaveFocus()
     await user.click(must(cards()[2]))
     await user.click(must(cards()[0]))
-    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await user.click(screen.getByRole('button', { name: /^Confirm(?=:|$)/ }))
     expect(h.sentOf('Answer')).toEqual([
       { type: 'Answer', decision: 41, answer: { ChooseCards: [hand[2], hand[0]] } },
     ])
@@ -66,7 +72,7 @@ describe('a card choice from the server', () => {
   it('sends nothing while the number is not legal, and one answer for a double click', async () => {
     const { h, send, user, cards } = mount()
     send(asked(42))
-    const confirm = screen.getByRole('button', { name: 'Confirm' })
+    const confirm = screen.getByRole('button', { name: /^Confirm(?=:|$)/ })
     await user.click(confirm)
     expect(h.sentOf('Answer')).toEqual([])
     await user.keyboard('2')
@@ -79,9 +85,9 @@ describe('a card choice from the server', () => {
     const { send, user, cards } = mount()
     send(asked(43))
     await user.click(must(cards()[1]))
-    expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /^Confirm(?=:|$)/ })).toBeEnabled()
     send(asked(44, { from: hand.slice(3, 5), text: 'Sacrifice a creature.' }))
-    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Confirm(?=:|$)/ })).toBeDisabled()
     expect(cards()).toHaveLength(2)
     expect(document.querySelector('[data-slot="prompt-text"]')).toHaveTextContent('Sacrifice a creature.')
   })
@@ -90,11 +96,11 @@ describe('a card choice from the server', () => {
     const { h, send, user, cards } = mount()
     send(asked(45))
     await user.click(must(cards()[0]))
-    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await user.click(screen.getByRole('button', { name: /^Confirm(?=:|$)/ }))
     act(() => h.deliver({ type: 'Snapshot', seq: 2, state: fixture.view }))
     send(asked(45))
     await user.click(must(cards()[0]))
-    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await user.click(screen.getByRole('button', { name: /^Confirm(?=:|$)/ }))
     expect(h.answeredIds()).toEqual([45, 45])
   })
 

@@ -57,11 +57,17 @@ describe.each(CARDS.flatMap((prompt) => [prompt, `${prompt}-clock`]))('?prompt=%
       const kind = must(game.session.store.getState().pending).decision.kind
       const wanted = 'ChooseCards' in kind ? must(kind.ChooseCards.from[0]) : 0
       await user.click(must(document.querySelector<HTMLElement>(`[data-object-id="${wanted}"]`)))
+    } else if (/^cards(-clock)?$/u.test(prompt)) {
+      // Cards of the own hand are pressed in the hand.
+      const kind = must(game.session.store.getState().pending).decision.kind
+      for (const id of 'ChooseCards' in kind ? kind.ChooseCards.from.slice(0, kind.ChooseCards.max) : [])
+        await user.click(must(document.querySelector<HTMLElement>(`[data-object-id="${id}"]`)))
+      await user.click(must(screen.getAllByRole('button', { name: /^Confirm/ })[0]))
     } else {
       const group = screen.getByRole('group', { name: 'Cards to choose from' })
       const wanted = prompt.startsWith('cards-many') ? 0 : 2
       for (const card of within(group).getAllByRole('button').slice(0, wanted)) await user.click(card)
-      await user.click(must(screen.getAllByRole('button', { name: /^(Confirm|Find nothing)$/ })[0]))
+      await user.click(must(screen.getAllByRole('button', { name: /^(Confirm(?=:|$)|Find nothing$)/ })[0]))
     }
     expect(document.querySelector('[data-decision]')).toBeNull()
     expect(game.session.store.getState().pending).toBeNull()

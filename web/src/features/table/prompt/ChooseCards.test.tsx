@@ -6,7 +6,6 @@ import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, ownOf, renderDecision } from '@/test-utils/combatTable'
 
 const fixture = fixtureOf(2)
-const hand = must(fixture.view.players[0]?.hand.cards)
 const mine = creaturesOf(fixture, 0).slice(0, 4)
 const source = must(creaturesOf(fixture, 1)[0])
 const sourceName = must(fixture.view.objects.find((object) => object.id === source)).name
@@ -27,6 +26,14 @@ const yard = permanents.slice(0, 20).map((id, at) => {
   return firstFree + at
 })
 
+/** Copies of seat 0's hand in its graveyard: cards in a window; the hand's own are pressed in the hand. */
+const inHand = must(fixture.view.players[0]?.hand.cards)
+const hand = inHand.map((id, at) => {
+  const object = must(fixture.view.objects.find((one) => one.id === id))
+  fixture.view.objects.push({ ...object, id: firstFree + 100 + at, zone: { Graveyard: 0 } })
+  return firstFree + 100 + at
+})
+
 function mount(from: ObjectId[], min: number, max: number, text?: string) {
   const table = renderDecision(
     { ChooseCards: { source, from, min, max, ...(text === undefined ? {} : { text }) } },
@@ -35,7 +42,7 @@ function mount(from: ObjectId[], min: number, max: number, text?: string) {
   const group = (): HTMLElement => screen.getByRole('group', { name: 'Cards to choose from' })
   const cards = (): HTMLElement[] => within(group()).queryAllByRole('button')
   const card = (place: number): HTMLElement => must(cards()[place])
-  const confirm = (): HTMLElement => screen.getByRole('button', { name: 'Confirm' })
+  const confirm = (): HTMLElement => screen.getByRole('button', { name: /^Confirm(?=:|$)/ })
   const count = (): string =>
     must(table.container.querySelector('[data-slot="cards-count"]')).textContent ?? ''
   const chosen = (): ObjectId[] =>
@@ -88,7 +95,7 @@ describe('the cards of a cost paid any number of times', () => {
     const cards = within(screen.getByRole('group', { name: 'Cards to choose from' })).getAllByRole('button')
     for (const at of [2, 0]) await table.user.click(must(cards[at]))
     expect(count(table)).toMatch(withX ? /· X up to 5$/ : /2 chosen$/)
-    await table.user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await table.user.click(screen.getByRole('button', { name: /^Confirm(?=:|$)/ }))
     expect(table.answer.mock.calls).toEqual([[{ ChooseCards: [hand[2], hand[0]] }]])
   })
 
@@ -103,10 +110,10 @@ describe('the cards of a cost paid any number of times', () => {
     await table.user.click(must(cards[0]))
     expect(table.text()).toContain('hoose 1 more. With fewer the rest of the cost cannot be paid.')
     expect(table.text()).not.toContain('1 of 2 chosen')
-    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Confirm(?=:|$)/ })).toBeDisabled()
     await table.user.click(must(cards[1]))
     expect(table.text()).not.toContain('cannot be paid')
-    await table.user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await table.user.click(screen.getByRole('button', { name: /^Confirm(?=:|$)/ }))
     expect(table.answer.mock.calls).toEqual([[{ ChooseCards: from.slice(0, 2) }]])
   })
 
@@ -152,13 +159,19 @@ describe('the words', () => {
   })
 
   it('tells the progress as cards are chosen', async () => {
-    const { text, card, user } = mount(hand, 2, 3, 'Discard cards.')
+    const { text, card, user, confirm } = mount(hand, 2, 3, 'Discard cards.')
+    // The question stays; how far the choice is, is heard, and the answer says it.
+    const asked = `${sourceName}: Discard cards.`
+    expect(confirm()).toHaveTextContent('Discard 2')
     await user.click(card(0))
-    expect(text()).toBe(`${sourceName}: 1 of 2 chosen. Choose 1 more.`)
+    expect(text()).toBe(`${asked} ${sourceName}: 1 of 2 chosen. Choose 1 more.`)
+    expect(confirm()).toBeDisabled()
     await user.click(card(1))
-    expect(text()).toBe(`${sourceName}: 2 cards chosen. Press Confirm, or choose up to 1 more.`)
+    expect(text()).toBe(`${asked} ${sourceName}: 2 cards chosen. Press Confirm, or choose up to 1 more.`)
+    expect(confirm()).toHaveTextContent('Discard 2')
     await user.click(card(2))
-    expect(text()).toBe(`${sourceName}: 3 cards chosen. Press Confirm, or take one back.`)
+    expect(text()).toBe(`${asked} ${sourceName}: 3 cards chosen. Press Confirm, or take one back.`)
+    expect(confirm()).toHaveTextContent('Discard 3')
   })
 })
 
@@ -367,10 +380,10 @@ describe('a choice of several', () => {
 
   it('has no Confirm for a cost its last card answers, until a button chose the cards', async () => {
     const { group, answer, user } = renderCost(2)
-    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Confirm(?=:|$)/ })).toBeNull()
     const cards = within(group()).getAllByRole('button')
     await user.click(must(cards[0]))
-    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Confirm(?=:|$)/ })).toBeNull()
     await user.click(must(cards[1]))
     expect(answer).toHaveBeenCalledTimes(1)
   })
@@ -512,7 +525,7 @@ describe('the table', () => {
     const expected = new Map<ObjectId, string>(own.map((id) => [id, mine.includes(id) ? 'legal' : 'dimmed']))
     expect(marks()).toEqual(expected)
     expect(container.querySelectorAll('[data-candidate]')).toHaveLength(0)
-    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Confirm(?=:|$)/ })).toBeNull()
     expect(container.querySelector('[data-slot="press-hint"]')).toHaveTextContent('Press one on the table.')
     await user.click(tableCard(mine[1] as ObjectId))
     expect(sent()).toEqual({ ChooseCards: [mine[1]] })
@@ -560,10 +573,25 @@ describe('the table', () => {
     expect(sent()).toEqual({ ChooseCards: [mine[0], mine[1]] })
   })
 
-  it('marks a hand that is on offer, as a discard does', () => {
-    const { marks } = mount(hand, 1, 1)
-    for (const id of hand) expect(marks().get(id)).toBe('legal')
-  })
+  it.each([
+    [1, 1],
+    [2, 2],
+    [0, 3],
+  ])(
+    'takes %i to %i cards of the hand in the hand, by a press or its key, with no window',
+    async (min, max) => {
+      const { marks, tableCard, user, confirm, answer } = mount(inHand, min, max, 'Discard cards.')
+      for (const id of inHand) expect(marks().get(id)).toBe('legal')
+      expect(screen.queryByRole('group', { name: 'Cards to choose from' })).toBeNull()
+      await user.click(tableCard(must(inHand[0])))
+      if (max > 1) await user.keyboard('2')
+      const taken = inHand.filter((id) => marks().get(id) === 'selected')
+      expect(taken).toHaveLength(Math.min(max, 2))
+      await user.click(confirm())
+      const [given] = answer.mock.calls[0] as unknown as [{ ChooseCards: ObjectId[] }]
+      expect([...given.ChooseCards].sort()).toEqual([...taken].sort())
+    },
+  )
 
   it('asks which of two unblocked attackers a ninjutsu cost returns and offers only those', async () => {
     const attackers = mine.slice(0, 2)
@@ -594,7 +622,7 @@ describe('a cost by total ("with total power 3 or more")', () => {
     )
     const count = (): string =>
       must(table.container.querySelector('[data-slot="cards-count"]')).textContent ?? ''
-    const confirm = (): HTMLElement => screen.getByRole('button', { name: 'Confirm' })
+    const confirm = (): HTMLElement => screen.getByRole('button', { name: /^Confirm(?=:|$)/ })
     expect(count()).toBe('Total power 0 of at least 3.')
     await table.user.click(table.card(must(mine[0])))
     // Said in one place, under a question that stays, and read with it by a screen reader.
@@ -638,10 +666,10 @@ describe('a whole set or none ("exactly two cards", "four or more card types amo
     const { answer, container, user } = open(total)
     expect(button(/^Find nothing$/)).toBeEnabled()
     await user.click(pick(must(picks[0])))
-    expect(button(/^Confirm$/)).toBeDisabled()
+    expect(button(/^Confirm(?=:|$)/)).toBeDisabled()
     expect(container.querySelector('[data-slot="cards-count"]')).toHaveTextContent(short)
     await user.click(pick(must(picks[1])))
-    await user.click(button(/^Confirm$/))
+    await user.click(button(/^Confirm(?=:|$)/))
     expect(answer).toHaveBeenCalledWith({ ChooseCards: picks.map((at) => from[at]) })
   })
 })

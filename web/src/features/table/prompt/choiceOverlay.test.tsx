@@ -120,7 +120,7 @@ describe('openingPlace', () => {
 
 describe('a choice of cards on a phone', () => {
   it('draws the cards in the overlay and keeps the sentence and the buttons in the strip under it', () => {
-    const { host, strip, main } = table('cards', PHONE)
+    const { host, strip, main } = table('cards-graveyard', PHONE)
     expect(host.hidden).toBe(false)
     const overlay = must(host.querySelector<HTMLElement>('[data-slot="choice-overlay"]'))
     expect(overlay.dataset['decision']).toBe('ChooseCards')
@@ -144,7 +144,7 @@ describe('a choice of cards on a phone', () => {
 
 describe('the overlay closes', () => {
   it('when the choice is answered, and the strip goes back between the boards', async () => {
-    const { host, main, strip, game } = table('cards', PHONE)
+    const { host, main, strip, game } = table('cards-graveyard', PHONE)
     const user = userEvent.setup()
     const cards = [...host.querySelectorAll<HTMLElement>('button[data-candidate]')]
     const pending = must(game.session.store.getState().pending)

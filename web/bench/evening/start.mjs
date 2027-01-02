@@ -12,9 +12,13 @@ export async function start(servers, name, table) {
   seat.reply = () => undefined
   await seat.join(id, servers.protocol)
   seat.say({ type: 'Ready' })
-  // The bots sit down and ready themselves: the game starts, and the page joins it at its opening hand.
+  // The bots sit down and ready themselves: the game starts, and the page joins it at its opening hand. A staged position
+  // may ask the others first: any question of a seat shows that it began.
   const began = new Promise((resolve, reject) => {
-    seat.heard = ({ type }) => type === 'Decision' && resolve()
+    seat.heard = ({ type, message }) => {
+      if (type === 'Decision' || type === 'Deciding') resolve()
+      if (type === 'Error') reject(new Error(`${name} was refused: ${message}`))
+    }
     setTimeout(() => reject(new Error(`${name} never began`)), 20_000)
   })
   await began

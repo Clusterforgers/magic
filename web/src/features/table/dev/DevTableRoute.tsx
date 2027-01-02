@@ -89,6 +89,7 @@ export function DevTableRoute() {
     watch,
     hides,
     watched,
+    passing,
     takeback,
     news,
     goback,
@@ -238,6 +239,9 @@ export function DevTableRoute() {
   )
   useDevHelp(tour, lexicon)
   useDevTalk(game.session, talk)
+  useEffect(() => {
+    if (passing === true) game.session.store.setState({ yielding: 'EndOfTurn' })
+  }, [passing, game])
   useEffect(() => {
     if (takeback !== true || view === null) return
     game.session.store.setState({

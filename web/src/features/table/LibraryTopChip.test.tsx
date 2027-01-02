@@ -10,7 +10,7 @@ import type { PlayerView } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { fixtureGame } from './dev/devGame'
 import { TOP_CARD_NAME } from './dev/topCardScene'
-import { headLabel, seenTop, TOP_WORDS, topChipName, topDialogLine } from './libraryTop'
+import { headLabel, listsTop, seenTop, TOP_WORDS, topChipName, topDialogLine } from './libraryTop'
 
 const sceneOf = (seats: number, prompt = 'priority-top') => {
   const game = fixtureGame({ seats, prompt })
@@ -125,6 +125,20 @@ describe('?prompt=priority-top', () => {
 
 describe('the top card at the head of the hand dock', () => {
   const dockTop = () => [...document.querySelectorAll<HTMLElement>('[data-region="hand"] [data-library-top]')]
+
+  it('is left to a question that lists it', () => {
+    const { view } = sceneOf(2)
+    const me = must(view.players.find((player) => player.seat === view.viewer))
+    const top = must(seenTop(me))
+    const cards = { source: 1, cards: [7, top] }
+    const pick = { source: 1, from: [7, top], min: 1, max: 1 }
+    expect(listsTop({ ChooseCards: pick }, me)).toBe(true)
+    expect(listsTop({ OrderCards: cards }, me)).toBe(true)
+    expect(listsTop({ Scry: cards }, me)).toBe(true)
+    expect(listsTop({ ChooseCards: { ...pick, from: [7] } }, me)).toBe(false)
+    expect(listsTop(undefined, me)).toBe(false)
+    expect(listsTop({ ChooseCards: pick }, { ...me, known_top: [] })).toBe(false)
+  })
 
   it.each([2, 4])('stands marked "Top" beside the hand at %i seats and casts on a click', async (seats) => {
     const { game, view } = sceneOf(seats)

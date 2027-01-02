@@ -52,7 +52,7 @@ describe('targetsSentence', () => {
     [
       'a question and one of two chosen',
       { ...asked, question: 'Exile two target creatures.', min: 2, max: 2, chosen: 1 },
-      'Lightning Bolt: 1 of 2 targets chosen. Choose 1 more.',
+      'Lightning Bolt: Exile two target creatures.',
     ],
     [
       'no words from the engine',

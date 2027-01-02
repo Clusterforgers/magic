@@ -86,6 +86,6 @@ describe('several targets', () => {
     await user.click(card(must(creatures[0])))
     expect(screen.queryByRole('group', { name: 'Players' })).toBeNull()
     expect(screen.queryByRole('list', { name: 'Your targets' })).toBeNull()
-    expect(within(bar()).getByRole('button', { name: 'Confirm targets' })).toBeEnabled()
+    expect(within(bar()).getByRole('button', { name: /^Confirm targets/ })).toBeEnabled()
   })
 })

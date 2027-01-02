@@ -94,9 +94,8 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (ui84d) The 807 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what an effect can't do, stored numbers, copies as they enter, delayed triggers
-- [ ] (ui100b) On a phone "Passing for you" (`PassingNote`) keeps its place in the dock while priority goes round the table
-- [ ] (ui100d) "Stop passing" stands whole above a long question on a phone on its side (`dock-upper`): at 844x390 a yield with a question of five lines cuts it to 64 % (`web/bench/friends.mjs`, `four-dark`)
-- [ ] (ui100e) The count of a tapped pile hangs at most 9 px off the foot of its front card at 1400x900 (`e2e/pile-count.spec.ts`, scene `crowd=1&prompt=priority`): it hangs 12 px off, and two cases of the spec fail
+- [ ] (ui101a) The targets of a may over several players (Sepulchral Primordial: up to one creature card from each opponent's graveyard) are chosen once: they are chosen as the ability goes on the stack and again among the chosen ones as it resolves, to say which to take
+- [ ] (ui101b) In a hand on a phone held upright the button that shows the cards beyond the edge covers no card that shows (`web/e2e/hand-touch.spec.ts`): "+3" lies over the last one, and a press in its middle turns the hand instead
 
 ## Bots
 
@@ -132,8 +131,7 @@ Round 5
 - [ ] (pp1) A phone and a laptop of a player are profiled on the live site with real card art, and `docs/performance.md` holds the numbers
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 of the 250 kB of script a visit to `/` loads)
 - [ ] (pf6g) Tokens that are copies of different permanents share what they have alike on the wire (`mtg-protocol/src/alike.rs`; the raid board's largest message, `docs/performance.md`, Move views)
-- [ ] (ui100a) A batch late in a game is drawn in under 50 ms at the middle on a processor slowed four times (`web/bench/late.mjs`, `DOMWebSocket.onmessage`): it takes 103 to 107 ms
-- [ ] (ui100c) `web/bench/late.mjs` plays a board of many different tokens: the server refuses the staged position with "the game could not be started", though each board alone starts
+- [ ] (ui100a) A batch late in a game is drawn in under 50 ms at the middle on a processor slowed four times (`web/bench/late.mjs`): it takes 93 to 120 ms, half of it React over many small parts and a sixth layouts forced by sizes read in layout effects (`research/late.md`, What is left)
 
 ## Cards
 

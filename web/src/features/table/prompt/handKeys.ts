@@ -17,17 +17,29 @@ export function handKeys(drawn: readonly ObjectId[], offered: ReadonlySet<Object
   return new Map(NUMBER_KEYS.slice(0, cards.length).map((key, at) => [key, cards[at] as ObjectId]))
 }
 
-/** Writes the key on each card of the viewer's hand in `offered` and calls `choose` with the card whose key is pressed. */
-export function useHandKeys(offered: ReadonlySet<ObjectId>, choose: (id: ObjectId) => void): void {
+const NO_NOTES: CardNotes = new Map()
+
+/** `said` with the key of each card: the cards hold one set of notes, so both are written together. */
+export function keyedNotes(keys: ReadonlyMap<string, ObjectId>, said: CardNotes): CardNotes {
+  const notes = new Map(said)
+  for (const [key, id] of keys) notes.set(id, { words: '', ...said.get(id), key })
+  return notes
+}
+
+/**
+ * Writes the key on each card of the viewer's hand in `offered`, with what the prompt has `said` of its cards, and calls
+ * `choose` with the card whose key is pressed.
+ */
+export function useHandKeys(
+  offered: ReadonlySet<ObjectId>,
+  choose: (id: ObjectId) => void,
+  said: CardNotes = NO_NOTES,
+): void {
   const { game } = useGame()
   const cards = usePlay((state) => playerOf(state, state.view?.viewer ?? -1)?.hand.cards ?? NO_CARDS)
   const objects = usePlay((state) => state.objectsById)
   const { ids } = useHandOrder(game, cards, objects)
   const keys = useMemo(() => handKeys(ids, offered), [ids, offered])
-  const notes = useMemo<CardNotes>(
-    () => new Map([...keys].map(([key, id]) => [id, { key, words: '' }])),
-    [keys],
-  )
-  useCardNotes(notes)
+  useCardNotes(useMemo(() => keyedNotes(keys, said), [keys, said]))
   usePromptKeys(Object.fromEntries([...keys].map(([key, id]) => [key, () => choose(id)])))
 }

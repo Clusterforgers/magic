@@ -101,7 +101,7 @@ export const ONCE = [
       {
         name: 'the creatures',
         since: TOGETHER,
-        steps: ['hand Explosive Singularity', ...TAPS, 'button Confirm', BO, PAY, 'pass'],
+        steps: ['hand Explosive Singularity', ...TAPS, 'button Confirm*', BO, PAY, 'pass'],
       },
     ],
     fewest: { clicks: 6, questions: 3 },

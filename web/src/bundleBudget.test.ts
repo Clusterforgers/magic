@@ -34,7 +34,7 @@ const BUDGETS: Readonly<Record<string, number>> = {
   vendor: 98,
   app: 110,
   // What the game, watch and replay pages share.
-  table: 215,
+  table: 216,
   cards: 40,
   // What the table loads right behind itself.
   words: 39,
@@ -51,7 +51,7 @@ const VISITS = [
   { address: '/', kB: 250, files: 18, opens: [], behind: [], ahead: ['table', 'telling', 'later'] },
   {
     address: '/game/1',
-    kB: 535,
+    kB: 536,
     files: 12,
     opens: ['table'],
     behind: ['later', 'telling', 'words'],
@@ -59,7 +59,7 @@ const VISITS = [
   },
   {
     address: '/watch/1',
-    kB: 535,
+    kB: 536,
     files: 12,
     opens: ['table'],
     behind: ['later', 'telling', 'words'],

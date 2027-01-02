@@ -2,17 +2,17 @@
 
 How load time, table speed, bot load, payments, the checker's judging and the memory of the card jobs are measured, where the time goes, and the rules that keep them fast and small.
 
-| Looking for | Section |
-| --- | --- |
-| Why is a page or a table slow to appear, a press slow to answer? | [Client load](#client-load), [Web client](#web-client) |
-| Why is a deck list or a precon page slow? | [Deck lists](#deck-lists), [Precon views](#precon-views) |
-| Why is a move slow at the server? What does `slow move` in the log say? | [Profile](#profile), Server; [Move views](#move-views), [Questions](#questions), [Game work](#game-work), [Game writes](#game-writes) |
-| What does an engine answer cost, and what must a change to the engine keep? | [Bot games](#bot-games), [Playouts](#playouts), [Bot thought](#bot-thought) |
-| What about huge boards? | [Paying on a crowded board](#paying-on-a-crowded-board), [Crowds](#crowds), [Thoughts in a crowd](#thoughts-in-a-crowd), [Crowded boards](#crowded-boards) |
-| How much do bots take from the server? | [Bot load](#bot-load) |
-| Why is judging cards slow? | [Judging](#judging), [Cards to read](#cards-to-read) |
-| How much memory do the card jobs hold? | [Card memory](#card-memory) |
-| Which program measures what, and what is slowest now? | [Profile](#profile) |
+| Looking for                                                                 | Section                                                                                                                                                    |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Why is a page or a table slow to appear, a press slow to answer?            | [Client load](#client-load), [Web client](#web-client)                                                                                                     |
+| Why is a deck list or a precon page slow?                                   | [Deck lists](#deck-lists), [Precon views](#precon-views)                                                                                                   |
+| Why is a move slow at the server? What does `slow move` in the log say?     | [Profile](#profile), Server; [Move views](#move-views), [Questions](#questions), [Game work](#game-work), [Game writes](#game-writes)                      |
+| What does an engine answer cost, and what must a change to the engine keep? | [Bot games](#bot-games), [Playouts](#playouts), [Bot thought](#bot-thought)                                                                                |
+| What about huge boards?                                                     | [Paying on a crowded board](#paying-on-a-crowded-board), [Crowds](#crowds), [Thoughts in a crowd](#thoughts-in-a-crowd), [Crowded boards](#crowded-boards) |
+| How much do bots take from the server?                                      | [Bot load](#bot-load)                                                                                                                                      |
+| Why is judging cards slow?                                                  | [Judging](#judging), [Cards to read](#cards-to-read)                                                                                                       |
+| How much memory do the card jobs hold?                                      | [Card memory](#card-memory)                                                                                                                                |
+| Which program measures what, and what is slowest now?                       | [Profile](#profile)                                                                                                                                        |
 
 Rules for every section:
 
@@ -36,36 +36,36 @@ How soon a page and a table stand, how soon a press shows its answer and how eve
 
 - Method: `node web/bench/speed.mjs --a <ref> [--b <ref>] [--only load,press,motion,memory] [--moves cast,pay] [--cpu 4,6] [--repeats 5]` builds both versions, serves them over HTTP/2 with the headers of `deploy/nginx.conf`, plays them in turn in headless Chromium and prints medians.
 
-| Part | Measures |
-| --- | --- |
-| `load` | a first and a later visit to `/` and to a four-seat table on a phone (390x844, 150 ms, 1.6 Mbit/s), with every request, what loads twice and the script never run |
-| `press` | ten moves of a four-seat Commander game from the press to the first change and the settled screen, with the script, style, layout and paint of Chromium's own trace, the elements styled and the bytes received |
-| `motion` | frames over 16.7 and 33 ms at rest, on hover and in a drag |
-| `memory` | heap, elements and listeners of a game of 40 turns and after leaving it |
+| Part     | Measures                                                                                                                                                                                                        |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `load`   | a first and a later visit to `/` and to a four-seat table on a phone (390x844, 150 ms, 1.6 Mbit/s), with every request, what loads twice and the script never run                                               |
+| `press`  | ten moves of a four-seat Commander game from the press to the first change and the settled screen, with the script, style, layout and paint of Chromium's own trace, the elements styled and the bytes received |
+| `motion` | frames over 16.7 and 33 ms at rest, on hover and in a drag                                                                                                                                                      |
+| `memory` | heap, elements and listeners of a game of 40 turns and after leaving it                                                                                                                                         |
 
 Medians on one machine, without the rules below → with them:
 
-| Phone | 4x CPU | 6x CPU |
-| --- | --- | --- |
-| `/` stands, first visit | 2.83 → 2.38 s | 2.97 → 2.68 s |
-| `/` stands, again | 0.67 → 0.67 s | 1.28 → 1.01 s |
-| Table painted, first visit | 5.45 → 2.37 s | 5.68 → 2.58 s |
-| Table asks its question, first visit | 6.88 → 4.72 s | 7.45 → 5.19 s |
-| Table asks its question, again | 2.39 → 1.91 s | 3.18 → 2.61 s |
-| Requests of a first table | 127 → 32 (789 → 713 kB) | the same |
+| Phone                                | 4x CPU                  | 6x CPU        |
+| ------------------------------------ | ----------------------- | ------------- |
+| `/` stands, first visit              | 2.83 → 2.38 s           | 2.97 → 2.68 s |
+| `/` stands, again                    | 0.67 → 0.67 s           | 1.28 → 1.01 s |
+| Table painted, first visit           | 5.45 → 2.37 s           | 5.68 → 2.58 s |
+| Table asks its question, first visit | 6.88 → 4.72 s           | 7.45 → 5.19 s |
+| Table asks its question, again       | 2.39 → 1.91 s           | 3.18 → 2.61 s |
+| Requests of a first table            | 127 → 32 (789 → 713 kB) | the same      |
 
-| Press, phone at 4x CPU | First change, ms | Frames over 33 ms | Script, ms | Style, ms | Elements styled |
-| --- | --- | --- | --- | --- | --- |
-| land | 71 → 55 | 2 → 2 | 296 → 307 | 326 → 225 | 4,613 → 1,106 |
-| cast | 86 → 51 | 4 → 3 | 429 → 343 | 294 → 382 | 3,263 → 1,548 |
-| pay | 215 → 121 | 3 → 2 | 424 → 359 | 530 → 254 | 7,437 → 1,690 |
-| resolve | 92 → 46 | 2 → 2 | 249 → 210 | 283 → 117 | 3,206 → 894 |
-| target | 263 → 183 | 3 → 3 | 458 → 361 | 360 → 449 | 4,307 → 2,439 |
-| attack | 170 → 96 | 1 → 1 | 344 → 228 | 243 → 333 | 2,047 → 928 |
-| pass | 110 → 47 | 2 → 2 | 311 → 286 | 285 → 206 | 2,918 → 1,351 |
-| turn | 118 → 63 | 10 → 7 | 1,001 → 800 | 908 → 319 | 16,287 → 3,094 |
-| search | 112 → 67 | 5 → 4 | 500 → 410 | 445 → 177 | 6,904 → 1,675 |
-| trigger | 101 → 48 | 5 → 2 | 333 → 290 | 406 → 159 | 4,923 → 1,001 |
+| Press, phone at 4x CPU | First change, ms | Frames over 33 ms | Script, ms  | Style, ms | Elements styled |
+| ---------------------- | ---------------- | ----------------- | ----------- | --------- | --------------- |
+| land                   | 71 → 55          | 2 → 2             | 296 → 307   | 326 → 225 | 4,613 → 1,106   |
+| cast                   | 86 → 51          | 4 → 3             | 429 → 343   | 294 → 382 | 3,263 → 1,548   |
+| pay                    | 215 → 121        | 3 → 2             | 424 → 359   | 530 → 254 | 7,437 → 1,690   |
+| resolve                | 92 → 46          | 2 → 2             | 249 → 210   | 283 → 117 | 3,206 → 894     |
+| target                 | 263 → 183        | 3 → 3             | 458 → 361   | 360 → 449 | 4,307 → 2,439   |
+| attack                 | 170 → 96         | 1 → 1             | 344 → 228   | 243 → 333 | 2,047 → 928     |
+| pass                   | 110 → 47         | 2 → 2             | 311 → 286   | 285 → 206 | 2,918 → 1,351   |
+| turn                   | 118 → 63         | 10 → 7            | 1,001 → 800 | 908 → 319 | 16,287 → 3,094  |
+| search                 | 112 → 67         | 5 → 4             | 500 → 410   | 445 → 177 | 6,904 → 1,675   |
+| trigger                | 101 → 48         | 5 → 2             | 333 → 290   | 406 → 159 | 4,923 → 1,001   |
 
 - The screen settles after 1.9 to 2.6 s: the last line of a notice fading, a length of its own. Paint takes 160 to 260 ms, layout 30 to 110 ms.
 - On a desk at 1x the first change comes after 5 to 46 ms and styles 0.5 to 4.4 thousand elements. On a desk at 4x, hovering twelve cards styles 264 elements in 37 ms, with 4 frames over 33 ms; a drag takes 114 ms.
@@ -95,7 +95,7 @@ Bounds, all counted: `bundleBudget.test.ts` (kB and files of each first visit), 
 
 ### Late in a game
 
-`node web/bench/late.mjs --ref <commit> --out <dir>` plays four tables of four seats with 33 permanents each, a person and three bots, at 1400x900 and 390x844 on a processor slowed four times, and counts a minute of play: frames over 50 ms and the style and layout in them, a press to the first change and to the frame that shows it, a question heard to shown, what moves without a press, lists that scroll by themselves, and waits with nothing new to see. `--read <dir>` prints kept runs side by side, `--profile` keeps the functions slow frames spend their time in. Counts, causes and what is mended: [research/late.md](../research/late.md).
+`node web/bench/late.mjs --ref <commit> --out <dir>` plays five tables of four seats with 33 permanents each, a person and three bots, at 1400x900 and 390x844 on a processor slowed four times, and counts a minute of play: frames over 50 ms and the style and layout in them, a press to the first change and to the frame that shows it, a question heard to shown, what moves without a press, lists that scroll by themselves, and waits with nothing new to see. `--read <dir>` prints kept runs side by side, `--profile` keeps the functions slow frames spend their time in. Counts, causes and what is mended: [research/late.md](../research/late.md).
 
 ## Deck lists
 
@@ -167,24 +167,24 @@ What an engine answer costs where a bot plays its candidate moves out: every ins
 
 - Boards (`mtg_testkit::playout_boards`, four seats each; their scripted plays stand in `PlayoutBoard::scripted`):
 
-| Board | What stands there |
-| --- | --- |
-| `big` | late in a game, 48 creatures of every kind, anthems, triggers and Equipment |
-| `tokens` | tokens with counters under anthems |
-| `rocks` | lands and artifacts that make mana, some of them any type another permanent could |
-| `early` | the fifth turn |
-| `swarm` | 75 Goblins whose Krenko makes 300 more at once under two doublers, each with a trigger |
-| `raid` | a Stormsinger that copies the tokens of the turn into an attack on four seats |
-| `sweep` | 100 creatures that die at once under each seat's death trigger |
-| `hoard` | mana rocks and 40 Treasures a seat |
+| Board    | What stands there                                                                      |
+| -------- | -------------------------------------------------------------------------------------- |
+| `big`    | late in a game, 48 creatures of every kind, anthems, triggers and Equipment            |
+| `tokens` | tokens with counters under anthems                                                     |
+| `rocks`  | lands and artifacts that make mana, some of them any type another permanent could      |
+| `early`  | the fifth turn                                                                         |
+| `swarm`  | 75 Goblins whose Krenko makes 300 more at once under two doublers, each with a trigger |
+| `raid`   | a Stormsinger that copies the tokens of the turn into an attack on four seats          |
+| `sweep`  | 100 creatures that die at once under each seat's death trigger                         |
+| `hoard`  | mana rocks and 40 Treasures a seat                                                     |
 
 - Method: the `mtg-testkit` example `board_cost [board|all] [answers]` plays each board on for 400 answers as a rollout does (`Search::quick`, `Engine::set_reading`). Callgrind with `--collect-atstart=no --toggle-collect='board_cost::play_on'` counts them alone; `CARDS=<file>` keeps the cards of the boards, whose corpus takes callgrind minutes to load. `DIGEST=1` prints a digest of every question, answer and event.
 - Measurement (`board_cost all 400`, M instructions; `swarm` for 166 answers, `raid` for 35):
 
-| | big | tokens | rocks | early | swarm | raid | sweep | hoard |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Everything worked out at each event, for each permanent alone | 2,226 | 3,502 | 1,755 | 342 | 852 | 603 (55 answers) | 380 | 2,273 |
-| With the rules below | 504 | 407 | 588 | 86 | 184 | 239 | 123 | 1,776 |
+|                                                               | big   | tokens | rocks | early | swarm | raid             | sweep | hoard |
+| ------------------------------------------------------------- | ----- | ------ | ----- | ----- | ----- | ---------------- | ----- | ----- |
+| Everything worked out at each event, for each permanent alone | 2,226 | 3,502  | 1,755 | 342   | 852   | 603 (55 answers) | 380   | 2,273 |
+| With the rules below                                          | 504   | 407    | 588   | 86    | 184   | 239              | 123   | 1,776 |
 
 - What a thought pays for ending among thousands of permanents ([Thoughts in a crowd](#thoughts-in-a-crowd)), in instructions of these boards: `early` +0.11%, `raid` +0.01%, `tokens` +0.15%, `sweep` +0.17%, `hoard` +0.18%, `big` +0.24%, `rocks` +0.33%, `swarm` -1.3%.
 - What the list of those that act, `layers::Told` and a question that a simulated play borrows instead of copying save there: `swarm` 18.3%, `raid` 2.1%, `hoard` 1.4%, `sweep` 0.9%, `rocks` 0.6%, `big` 0.5%, `early` 0.2%, `tokens` 0.0%; the digests are the same.
@@ -225,18 +225,18 @@ What one move costs with so many tokens alike in play (`mtg_testkit::crowd`): a 
 
 The whole move and its slowest answer, in ms, on a cloud machine with four cores (profiling build); "before" is the engine without the rules below:
 
-| Move | Engine | 100 | 300 | 1,000 | 3,000 |
-| --- | --- | --- | --- | --- | --- |
-| A pass (3 answers) | before | 0.1 / 0.1 | 0.1 / 0.1 | 0.5 / 0.3 | 1.3 / 1.0 |
-| | now | 0.1 / 0.1 | 0.1 / 0.1 | 0.4 / 0.3 | 1.4 / 1.0 |
-| One trigger of each (three answers a token) | before | 16 / 4.6 | 135 / 34 | 1,489 / 354 | 15,127 / 3,498 |
-| | now | 6 / 0.9 | 19 / 3.1 | 169 / 18 | 2,588 / 146 |
-| An attack with all (20 answers) | before | 1.0 / 0.3 | 2.6 / 0.9 | 12 / 4.8 | 71 / 30 |
-| | now | 1.0 / 0.3 | 2.4 / 0.7 | 8 / 2.5 | 28 / 8 |
-| Half as many arrive (4 answers) | before | 0.7 / 0.6 | 1.6 / 1.4 | 9.5 / 8.9 | 125 / 124 |
-| | now | 0.7 / 0.5 | 1.1 / 0.9 | 3.4 / 2.9 | 15 / 13 |
-| All die (4 answers) | before | 1.1 / 1.0 | 4.2 / 4.0 | 25 / 25 | 232 / 231 |
-| | now | 1.1 / 1.0 | 2.7 / 2.5 | 11 / 10 | 39 / 37 |
+| Move                                        | Engine | 100       | 300       | 1,000       | 3,000          |
+| ------------------------------------------- | ------ | --------- | --------- | ----------- | -------------- |
+| A pass (3 answers)                          | before | 0.1 / 0.1 | 0.1 / 0.1 | 0.5 / 0.3   | 1.3 / 1.0      |
+|                                             | now    | 0.1 / 0.1 | 0.1 / 0.1 | 0.4 / 0.3   | 1.4 / 1.0      |
+| One trigger of each (three answers a token) | before | 16 / 4.6  | 135 / 34  | 1,489 / 354 | 15,127 / 3,498 |
+|                                             | now    | 6 / 0.9   | 19 / 3.1  | 169 / 18    | 2,588 / 146    |
+| An attack with all (20 answers)             | before | 1.0 / 0.3 | 2.6 / 0.9 | 12 / 4.8    | 71 / 30        |
+|                                             | now    | 1.0 / 0.3 | 2.4 / 0.7 | 8 / 2.5     | 28 / 8         |
+| Half as many arrive (4 answers)             | before | 0.7 / 0.6 | 1.6 / 1.4 | 9.5 / 8.9   | 125 / 124      |
+|                                             | now    | 0.7 / 0.5 | 1.1 / 0.9 | 3.4 / 2.9   | 15 / 13        |
+| All die (4 answers)                         | before | 1.1 / 1.0 | 4.2 / 4.0 | 25 / 25     | 232 / 231      |
+|                                             | now    | 1.1 / 1.0 | 2.7 / 2.5 | 11 / 10     | 39 / 37        |
 
 The game keeps about 1.1 kB for each event of its log.
 
@@ -252,12 +252,12 @@ How long a bot thinks among thousands of permanents, where a single answer of th
 - Method: the `mtg-testkit` example `crowd_thought <level> <table|all> [permanents] [answers]` lays the tables of `crowd::Throng` (token doublers with an Astral Dragon in hand, a mixed crowd, tokens alike under an anthem, creatures under Coats of Arms) for three seats and prints the longest thought by kind of question, in processor time.
 - The longest thought on the live clock, in seconds; "before" stops between the steps of a search alone:
 
-| Table | Normal before, 1,500 | Normal, 1,500 | Hard, 1,500 | Normal, 18,000 | Very Hard, 18,000 |
-| --- | --- | --- | --- | --- | --- |
-| `doubled` | 1.8 | 0.3 | 1.0 | 0.3 | 0.9 |
-| `mixed` | 7.8 | 0.6 | 1.2 | 1.1 | 1.0 |
-| `alike` | 2.6 | 0.3 | 1.2 | 0.5 | 1.0 |
-| `counted` | 2.5 | 0.8 | 1.2 | 0.7 | 1.1 |
+| Table     | Normal before, 1,500 | Normal, 1,500 | Hard, 1,500 | Normal, 18,000 | Very Hard, 18,000 |
+| --------- | -------------------- | ------------- | ----------- | -------------- | ----------------- |
+| `doubled` | 1.8                  | 0.3           | 1.0         | 0.3            | 0.9               |
+| `mixed`   | 7.8                  | 0.6           | 1.2         | 1.1            | 1.0               |
+| `alike`   | 2.6                  | 0.3           | 1.2         | 0.5            | 1.0               |
+| `counted` | 2.5                  | 0.8           | 1.2         | 0.7            | 1.1               |
 
 Before, Hard at 18,000 permanents does not end a thought in 50 s.
 
@@ -278,14 +278,14 @@ What a game costs on boards past anything a table reaches by hand (`mtg_testkit:
 - Method: `cargo run --release -p mtg-protocol --example stress_table all 200 20` plays 20 answers with 4 seats of 200 permanents each and prints the mean and the slowest of every stage; batches are those of all four seats and a spectator. `BOTS=6` adds a Very Hard bot told to stop after 0.5 s.
 - Measurement at 200 permanents a seat (4 cores, half of them busy):
 
-| Board | Answer, mean and slowest | Slowest batches | Catch-up of a seat that joins |
-| --- | --- | --- | --- |
-| mixed | 92 and 285 ms | 404 ms | 1.4 s |
-| tokens | 186 ms and 3.5 s (the sweep) | 3.4 s | 3.0 s |
-| triggers | 69 ms and 1.1 s (30,605 events) | 228 ms | 247 ms |
-| stack | 1 and 2 ms | 24 ms | 52 ms |
-| copies | 59 and 212 ms | 241 ms | 1.6 s |
-| Auras | 13 and 63 ms | 220 ms | 195 ms |
+| Board    | Answer, mean and slowest        | Slowest batches | Catch-up of a seat that joins |
+| -------- | ------------------------------- | --------------- | ----------------------------- |
+| mixed    | 92 and 285 ms                   | 404 ms          | 1.4 s                         |
+| tokens   | 186 ms and 3.5 s (the sweep)    | 3.4 s           | 3.0 s                         |
+| triggers | 69 ms and 1.1 s (30,605 events) | 228 ms          | 247 ms                        |
+| stack    | 1 and 2 ms                      | 24 ms           | 52 ms                         |
+| copies   | 59 and 212 ms                   | 241 ms          | 1.6 s                         |
+| Auras    | 13 and 63 ms                    | 220 ms          | 195 ms                        |
 
 - The view of one seat takes at most 52 ms. Memory peaks at 430 MB, 890 MB with the 30,605 events. At 400 a seat the mixed board takes 476 ms and 1.5 s, 1.1 s and 4.3 s. A Very Hard bot stops at most 1.6 s after its time.
 - Kept views and layers take a quarter to a half off the mean answer and halve the batches (`stress_table all 60 6`). On the board of copies they save little: a pass there takes 47 M instructions, four fifths of it the cards of every zone that each Maskwood Nexus and Arcane Adaptation picks for itself.
@@ -395,13 +395,13 @@ How to measure each part, and what is slowest. A wall time carries the load (`up
 
 ### What is slowest
 
-| Finding | Measure | Command |
-| --- | --- | --- |
-| A move is spread over its question, the passes for seats and the views | 15 M instructions a move: the question's clause 5.1 M (nearly all of it in a few first questions), the passes 4.0 M, the views 3.9 M, the answer 1.1 M | `move_load` under callgrind with `GAMES=1 MOVES=200 WORKERS=1` |
-| An engine answer is mostly whole passes over the layers | 0.50 M instructions (`action_cost 1 4 0`, 1,552 answers); an effect that counts or picks by other permanents drops the layers at the events that write them | callgrind ([Playouts](#playouts)) |
-| Judging the drafts anew takes minutes | 2,432 drafts take 660 CPU-s on 4 cores and ten of them two fifths of that; with the verdicts kept the test ends in seconds | `slow-cards` in the folder of the kept verdicts ([testing.md](testing.md), Kept verdicts); `words_cost --only`; `scripts/profile.sh tests 20` |
-| The opt-level 3 crates' unit tests are the largest build units | a cold `--no-run` build: 3,046 unit-seconds in our crates, 609 s wall at 8 jobs (load 11–24); `mtg-cards` unit tests 535 s, `mtg-engine`'s 331 s, `mtg-cards` `it` 247 s; `mtg-testkit` and `mtg-protocol` build at level 1 | `cargo test --workspace --no-run --timings` |
-| Live log writes stall | appends of 331 and 347 ms and a record of 413 ms without synchronous commit, in two four-seat games ([Game writes](#game-writes)) | the live server log |
-| The writers take most of a checker run | 32,643 cards: compile 97 s (16,118 generated), judging 115 s, writers 120 s for 31,054 abilities (3.9 ms and 15.9 wordings each); 1.56 T instructions (load 29–53) | `checker_cost` |
+| Finding                                                                | Measure                                                                                                                                                                                                                     | Command                                                                                                                                       |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| A move is spread over its question, the passes for seats and the views | 15 M instructions a move: the question's clause 5.1 M (nearly all of it in a few first questions), the passes 4.0 M, the views 3.9 M, the answer 1.1 M                                                                      | `move_load` under callgrind with `GAMES=1 MOVES=200 WORKERS=1`                                                                                |
+| An engine answer is mostly whole passes over the layers                | 0.50 M instructions (`action_cost 1 4 0`, 1,552 answers); an effect that counts or picks by other permanents drops the layers at the events that write them                                                                 | callgrind ([Playouts](#playouts))                                                                                                             |
+| Judging the drafts anew takes minutes                                  | 2,432 drafts take 660 CPU-s on 4 cores and ten of them two fifths of that; with the verdicts kept the test ends in seconds                                                                                                  | `slow-cards` in the folder of the kept verdicts ([testing.md](testing.md), Kept verdicts); `words_cost --only`; `scripts/profile.sh tests 20` |
+| The opt-level 3 crates' unit tests are the largest build units         | a cold `--no-run` build: 3,046 unit-seconds in our crates, 609 s wall at 8 jobs (load 11–24); `mtg-cards` unit tests 535 s, `mtg-engine`'s 331 s, `mtg-cards` `it` 247 s; `mtg-testkit` and `mtg-protocol` build at level 1 | `cargo test --workspace --no-run --timings`                                                                                                   |
+| Live log writes stall                                                  | appends of 331 and 347 ms and a record of 413 ms without synchronous commit, in two four-seat games ([Game writes](#game-writes))                                                                                           | the live server log                                                                                                                           |
+| The writers take most of a checker run                                 | 32,643 cards: compile 97 s (16,118 generated), judging 115 s, writers 120 s for 31,054 abilities (3.9 ms and 15.9 wordings each); 1.56 T instructions (load 29–53)                                                          | `checker_cost`                                                                                                                                |
 
 The checker's costliest abilities (`checker_cost`) are Slimy Piper 0 (1.3 s, 34,150 wordings), The Sword of Kahless 0, Brenard, Ginger Sculptor 1, Sanctum of Calm Waters 0 and Draconic Intervention 1; the top 20 are 8.2% of all writer time.

@@ -14,6 +14,7 @@ import { FILTER_FROM, SEARCH_FROM, matchesFilter } from './cardsText'
 import { BAND_HEAD_REM, SEARCH_ROW_REM, stripCardWidth } from './cardPrompts'
 import { ChoiceAnchorContext } from './choiceAnchor'
 import { useChoiceOverlay, useOverlayRoom } from './choiceOverlay'
+import { inLibrary } from './lookText'
 import { useDrawnCards } from './drawnCards'
 import { usePickOnBoard } from './pickOnBoard'
 import { PickOnBoardButton } from './PickOnBoardButton'
@@ -191,7 +192,11 @@ export function CardChoices({
   // Pick on board: the overlay hides and the table's own marked cards take the presses (V, `pickOnBoard.ts`).
   const drawn = useDrawnCards(cards)
   const onBoard =
-    host !== null && cards.some((id) => drawn.has(id) || objects.get(id)?.zone === 'Battlefield')
+    host !== null &&
+    cards.some((id) => {
+      const zone = objects.get(id)?.zone
+      return (drawn.has(id) && !inLibrary(zone)) || zone === 'Battlefield'
+    })
   const pick = usePickOnBoard(onBoard)
   const hidden = onBoard && pick?.hidden === true
   useRootMark(CHOICE_OVER, host !== null && !hidden)

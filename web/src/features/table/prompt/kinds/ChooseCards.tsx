@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import type { ObjectId } from '@/protocol/generated'
+import type { ObjectId, Zone } from '@/protocol/generated'
 import {
   boundsOf,
   cardKeysWords,
@@ -14,6 +14,7 @@ import {
   distinctCards,
   noneLabel,
   pressedCard,
+  takeLabel,
 } from '../cardsText'
 import { CardChoices } from '../CardChoices'
 import { partedAnswer, partedSentence, partingOf, partingRule } from '../asOne'
@@ -25,7 +26,7 @@ import { KeyHint } from '../KeyHint'
 import { equalCards, equalNames } from '../equalCards'
 import { awayOf, inLibrary } from '../lookText'
 import { isAllowed, unpaidWords, xLeftAt, xLeftWords } from '../numberChoice'
-import { markCards, useCardMarks, useCardNotes } from '../marks'
+import { markCards, useCardMarks } from '../marks'
 import type { CardNotes } from '../marks'
 import { clashWarning, TARGETED_BADGE } from '../costTarget'
 import type { ClashWarning } from '../costTarget'
@@ -42,7 +43,9 @@ import { QuickSelect } from '../QuickSelect'
 import { useAllies } from '../useAllies'
 import { QUICK_ROW_REM } from '../cardPrompts'
 import { quickButtons } from '../quickSelect'
-import { usePlay } from '@/features/game/gameContext'
+import { useGame, usePlay } from '@/features/game/gameContext'
+import { useHandKeys } from '../handKeys'
+import { keepOrder, ordersRest, pressedNote, putsInOrder } from '../putOrder'
 import { useAllInSight, useDrawnCards } from '../drawnCards'
 import { answersOnPress, answersWhenFull, lastPickAnswers, windowCards } from '../home'
 import { useDecisionHome } from '../useDecisionHome'
@@ -51,6 +54,10 @@ import { AlwaysAnswer, useOwnAbility } from './AlwaysAnswer'
 import { ScryCards } from './ScryCards'
 
 const NONE: readonly ObjectId[] = []
+
+/** Whether a card that the table draws is pressed where it lies: a permanent, or a card of the viewer's hand. */
+const pressedInPlace = (zone: Zone | undefined): boolean =>
+  zone === 'Battlefield' || (typeof zone === 'object' && 'Hand' in zone)
 
 /**
  * The pick of cards from a list (a discard, a sacrifice, a search). The cards on offer are drawn from the
@@ -70,6 +77,7 @@ const NONE: readonly ObjectId[] = []
  */
 const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   const { answer, asking, counts, may, selection } = usePrompt()
+  const { session } = useGame()
   const ability = useOwnAbility(options.source)
   const own = useOwnCardIds()
   const from = useMemo(() => distinctCards(options.from), [options.from])
@@ -198,10 +206,12 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         : [],
     )
     const away = from.filter(
-      (id) => !stacked.has(id) && (!drawn.has(id) || byId.get(id)?.zone !== 'Battlefield'),
+      (id) => !stacked.has(id) && (!drawn.has(id) || !pressedInPlace(byId.get(id)?.zone)),
     )
     return windowCards(from, away, inSight && away.length === 0, home === 'bar')
   }, [from, drawn, byId, home, onPress, badges, inSight])
+
+  const inHand = useMemo(() => new Set(listed.length === 0 ? from : NONE), [listed, from])
 
   const first = useRef<HTMLButtonElement>(null)
   // The answer the clock gives a "you may" is No.
@@ -218,12 +228,22 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     (counts === undefined || isAllowed(counts, ids.length)) &&
     fitsCardsTotal(from, cardsTotal, ids)
   const legal = isLegal(chosen)
-  const notes = useMemo<CardNotes>(
-    () => new Map(targeted.map((id) => [id, { label: TARGETED_BADGE, words: TARGETED_BADGE }] as const)),
-    [targeted],
-  )
-  useCardNotes(notes)
-  const confirm = (ids: readonly ObjectId[]): void => {
+  const said = (counts === undefined ? asking?.question : undefined) ?? options.text ?? ''
+  // What may be left is asked: "Sacrifice a land?" beside its No.
+  const words = may === undefined ? said : said.replace(/\.$/u, '?')
+  const ordered = putsInOrder(words, hi)
+  const notes = useMemo<CardNotes>(() => {
+    const marked = new Map<ObjectId, { label: string; words: string }>(
+      targeted.map((id) => [id, { label: TARGETED_BADGE, words: TARGETED_BADGE }] as const),
+    )
+    if (ordered !== null)
+      for (const [place, id] of chosen.entries()) marked.set(id, pressedNote(ordered, place))
+    return marked
+  }, [targeted, ordered, chosen])
+  useHandKeys(inHand, press, notes)
+  // The rest of looked-at cards goes as it lies with the main answer; a button beside it asks for their order.
+  const restOrder = ordersRest(words, asking?.text ?? '', hi, total)
+  const confirm = (ids: readonly ObjectId[], orderRest = false): void => {
     if (!isLegal(ids)) return
     const clash = clashWarning({
       chosen: ids,
@@ -232,42 +252,55 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       objects: (id) => byId.get(id),
       all: targeted.every((id) => ids.includes(id)),
     })
-    if (clash === null) answer(partedAnswer(parting, ids))
-    else setWarning(clash)
+    if (clash !== null) {
+      setWarning(clash)
+      return
+    }
+    if (ordered !== null) keepOrder(session, options.source, ids)
+    else if (restOrder && !orderRest) keepOrder(session, options.source, 'as they lie')
+    answer(partedAnswer(parting, ids))
   }
   const totalWords = cardsTotalWords(from, cardsTotal, chosen)
   const asker = askerWords(source?.name)
   // Cards that say how often a cost is paid are asked in the place of the number, whose question `asking` holds.
-  const words = (counts === undefined ? asking?.question : undefined) ?? options.text ?? ''
   const left = counts === undefined ? undefined : xLeftWords(xLeftAt(counts, chosen.length))
-  // Until the chosen cards make the total the question stays: the count beside the answers tells how far they are.
-  const short = totalWords !== '' && !legal && chosen.length > 0 && chosen.length >= bounds.lo
+  const unpaid = unpaidWords(counts, chosen.length)
+  const heard =
+    chosen.length === 0
+      ? cardsSpoken(words === '' ? null : cardsRule(bounds, total), cardKeysWords(total))
+      : totalWords !== '' && !legal
+        ? totalWords
+        : cardsProgress(asker, chosen.length, bounds)
+  // The question stays while cards are chosen: the count beside the answers and the main answer tell how far they are.
   const text =
     warning !== null ? (
       <CostTargetText warning={warning} />
-    ) : chosen.length === 0 || short ? (
-      <>
-        {cardsAsk(
-          asker,
-          parting !== null ? partingRule(parting, bounds) : words === '' ? cardsTitle(bounds, total) : words,
-        )}
-        <span className="sr-only">
-          {' '}
-          {short
-            ? totalWords
-            : cardsSpoken(words === '' ? null : cardsRule(bounds, total), cardKeysWords(total))}
-        </span>
-      </>
-    ) : parting !== null ? (
+    ) : parting !== null && chosen.length > 0 ? (
       partedSentence(
         asker,
         chosen.map((id) => byId.get(id)?.name ?? 'A card'),
         parting,
         hi,
       )
+    ) : chosen.length > 0 && (unpaid !== '' || hi === 0) ? (
+      cardsProgress(asker, chosen.length, bounds, unpaid)
     ) : (
-      cardsProgress(asker, chosen.length, bounds, unpaidWords(counts, chosen.length))
+      <>
+        {cardsAsk(
+          asker,
+          parting !== null ? partingRule(parting, bounds) : words === '' ? cardsTitle(bounds, total) : words,
+        )}
+        {ordered === null
+          ? null
+          : ordered === 'top'
+            ? ' The first you press is drawn first.'
+            : ' They lie in the order you press them.'}
+        <span className="sr-only"> {heard}</span>
+      </>
     )
+  // What the main answer does, with the number it waits for until that many are chosen.
+  const take = takeLabel(words, Math.max(chosen.length, bounds.lo))
+  const none = chosen.length === 0 && bounds.lo === 0 && total > 0
   const progress =
     (total > 0 && hi > 0 ? ` · ${chosen.length} chosen` : '') +
     (totalWords === '' ? '' : ` · ${totalWords}`) +
@@ -333,14 +366,27 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
             // does, and quietly: a press meant for the main button that stood here a moment ago must not throw the search
             // away. The width holds either word, so nothing moves with the first pick.
             <Button
-              variant={chosen.length === 0 && bounds.lo === 0 && total > 0 ? 'outline' : 'default'}
+              variant={none ? 'outline' : 'default'}
+              aria-label={none || take === null ? undefined : `Confirm: ${take}`}
               className={cn('h-9 px-4', bounds.lo === 0 && 'min-w-32')}
               disabled={!legal}
               onClick={() => confirm(chosen)}
             >
-              {chosen.length === 0 && bounds.lo === 0 && total > 0 ? noneLabel(words) : 'Confirm'}
+              {none ? noneLabel(words) : (take ?? 'Confirm')}
             </Button>
           )}
+          {restOrder ? (
+            <Button
+              variant="outline"
+              className="h-9 px-4"
+              data-slot="order-rest"
+              aria-label={`${take ?? 'Confirm'}, then order the rest`}
+              disabled={!legal}
+              onClick={() => confirm(chosen, true)}
+            >
+              Order the rest
+            </Button>
+          ) : null}
           {parting !== null && hi > parting.first ? (
             <Button
               variant="outline"

@@ -10,7 +10,7 @@ import { dockLayouts, HAND_GAP_PX, handDockNeed, settleKey, settleNeed } from '.
 import type { SettledNeed } from './handFit'
 import type { DockLayouts, HandLayout } from './handFit'
 import { HAND_GROW_VAR, handSink } from './layout'
-import { headLabel, seenTop, TOP_WORDS } from './libraryTop'
+import { headLabel, listsTop, seenTop, TOP_WORDS } from './libraryTop'
 import { HandMore } from './HandMore'
 import { HandFan } from './HandFan'
 import type { HandCommander } from './HandFan'
@@ -60,14 +60,16 @@ export function commandersInHand(
 /**
  * The cards at the head of the dock: the commanders waiting in the command zone, then the top card of your library while
  * you may see it (Sigarda, Future Sight, Courser of Kruphix), so it is cast or played from here like a card of the hand.
+ * While a question lists that card (`asked`) it stands there and not here a second time.
  */
 export function headOfHand(
   player: PlayerView | undefined,
   objects: Readonly<Record<ObjectId, ObjectView>>,
+  asked = false,
 ): ReadonlyMap<ObjectId, HandCommander> {
   const commanders = commandersInHand(player, objects)
   const satchel = satchelInHand(player, objects)
-  const top = player === undefined ? undefined : seenTop(player)
+  const top = player === undefined || asked ? undefined : seenTop(player)
   const head = satchel.length === 0 ? commanders : new Map([...commanders, ...satchel])
   if (top === undefined || objects[top] === undefined) return head
   return new Map([...head, [top, { tax: 0, words: TOP_WORDS, top: true }]])
@@ -196,7 +198,8 @@ export const HandDock = memo(function HandDock({
     },
     [ordered, move, objects],
   )
-  const waiting = useMemo(() => headOfHand(player, objects), [player, objects])
+  const asked = usePlay((state) => listsTop(state.pending?.decision.kind, player))
+  const waiting = useMemo(() => headOfHand(player, objects, asked), [player, objects, asked])
   const count = player?.hand.count ?? 0
   const zone = useRef<HTMLDivElement>(null)
   const room = useContentBox(zone)

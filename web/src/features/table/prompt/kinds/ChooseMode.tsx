@@ -94,16 +94,21 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
     ),
   )
 
-  const text = modesSentence({
-    asker: askerWords(source?.name),
-    min,
-    max,
-    repeat,
-    offered: lines.length,
-    chosen: spent,
-    pawprints,
-    noneOrMost,
-  })
+  const said = (spentNow: number): string =>
+    modesSentence({
+      asker: askerWords(source?.name),
+      min,
+      max,
+      repeat,
+      offered: lines.length,
+      chosen: spentNow,
+      pawprints,
+      noneOrMost,
+    })
+  // The question stays while modes are chosen, which their rows show; what is left is heard. Pawprints are counted in view.
+  const stays = pawprints !== true && noneOrMost !== true
+  const text = said(stays ? 0 : spent)
+  const heard = stays && spent > 0 ? `${said(spent)} ` : ''
   // Modes that cost: what the spell costs with those chosen so far, as the server worked it out.
   const whole = options.totals?.find(
     (total) => total.modes.length === chosen.length && total.modes.every((mode) => chosen.includes(mode)),
@@ -124,7 +129,11 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
         <>
           {[text, aimed.said].filter(Boolean).join(' ')}
           {aimed.marks}
-          <span className="sr-only"> {modeKeysWords(modes.length, single)}</span>
+          <span className="sr-only">
+            {' '}
+            {heard}
+            {modeKeysWords(modes.length, single)}
+          </span>
         </>
       }
       choices={
