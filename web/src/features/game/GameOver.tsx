@@ -174,11 +174,13 @@ export function GameOver({
           </div>
         </header>
         {seats.length === 0 ? null : (
-          // A long table of seats scrolls inside its list, so the headline and the buttons stay in the window.
+          // A long table of seats scrolls inside its list, so the headline and the buttons stay in the window. A phone
+          // keeps four seats whole: there the page scrolls to the looks back, and Play again stays in the window.
           <ul
             aria-label="How each seat finished"
             className={cn(
               'surface min-h-0 divide-y overflow-y-auto overscroll-contain [@media(max-height:500px)]:shrink-0',
+              seats.length > 4 ? 'max-sm:min-h-58' : 'max-sm:shrink-0',
               BELOW_IN_LOW,
             )}
           >

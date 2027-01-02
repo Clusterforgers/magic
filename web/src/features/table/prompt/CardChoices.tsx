@@ -36,6 +36,8 @@ const SEARCH_PX = 44
 const LEAD_PX = 52
 /** What Pick on board takes of the panel on a row of its own (with a search box it shares the search's row), in px. */
 const HEAD_PX = 44
+/** A room lower than this (a phone on its side) puts Pick on board at the end of the players' row: a row of its own would leave the cards none. */
+const LOW_ROOM_PX = 300
 
 /** How many of the whole list's cards `seat` controls; null where the list is not grouped. */
 function wholeSize(whole: readonly CardGroup[], seat: PlayerId | null): number | undefined {
@@ -248,6 +250,7 @@ export function CardChoices({
     () => (host === null ? [] : groupByController(cards, cards, objects, seats)),
     [host, cards, objects, seats],
   )
+  const headShared = onBoard && !filtering && lead !== undefined && lead !== null && room.height < LOW_ROOM_PX
   const layout = useMemo(
     () =>
       host === null
@@ -257,11 +260,11 @@ export function CardChoices({
             whole.map((group) => group.cards.length),
             (filtering ? SEARCH_PX : 0) +
               (lead === undefined || lead === null ? 0 : LEAD_PX) +
-              (onBoard && !filtering ? HEAD_PX : 0) +
+              (onBoard && !filtering && !headShared ? HEAD_PX : 0) +
               // One player's cards under their name: the layout counts the names of two players and more.
               (whole.length === 1 && whole[0]?.seat !== null ? LABEL_PX : 0),
           ),
-    [host, room, whole, filtering, lead, onBoard],
+    [host, room, whole, filtering, lead, onBoard, headShared],
   )
   const hiddenChosen = useMemo(() => {
     const seen = new Set(visible.flatMap((head) => groupOf.get(head)?.ids ?? [head]))
@@ -367,7 +370,14 @@ export function CardChoices({
         searchField
       ) : (
         // Pick on board stands at the end of the search's row, or on a row of its own over the cards.
-        <div data-slot="choice-head" className="flex min-w-0 shrink-0 items-center justify-end gap-2">
+        <div
+          data-slot="choice-head"
+          data-shared={headShared || undefined}
+          className={cn(
+            'flex min-w-0 shrink-0 items-center justify-end gap-2',
+            headShared && 'relative z-10 -mb-13 self-end',
+          )}
+        >
           {searchField}
           {toggle}
         </div>
@@ -393,12 +403,13 @@ export function CardChoices({
               } as CSSProperties)
             : undefined
         }
-        className={
+        className={cn(
           host === null
             ? // In the strip the players stand in columns before the cards, as high as their line (`promptBand.css`).
               'flex max-w-full min-w-0 basis-full items-center gap-3'
-            : 'flex max-h-full min-h-0 min-w-0 flex-col gap-2 [&>[data-slot=player-targets]]:border-b [&>[data-slot=player-targets]]:pb-2'
-        }
+            : 'flex max-h-full min-h-0 min-w-0 flex-col gap-2 [&>[data-slot=player-targets]]:border-b [&>[data-slot=player-targets]]:pb-2',
+          headShared && '[&>[data-slot=player-targets]]:pe-40',
+        )}
       >
         {lead}
         {/*

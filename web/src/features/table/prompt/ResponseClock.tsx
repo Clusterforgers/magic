@@ -4,7 +4,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion'
 import { cn } from '@/lib/utils'
 import type { DecisionId } from '@/protocol/generated'
 import type { DecisionClock } from '@/play/store'
-import { clockAnnouncement, clockText, secondsLeft, URGENT_SECONDS } from './clockText'
+import { atZero, clockAnnouncement, clockText, secondsLeft, URGENT_SECONDS } from './clockText'
 import type { ClockKind } from './clockText'
 
 interface ClockFaceProps {
@@ -36,9 +36,12 @@ function ClockFace({ clock, kind, compact, quiet }: ClockFaceProps) {
     >
       <p
         role="timer"
+        title={clockText(kind, seconds)}
         className={cn('text-xs font-medium', urgent ? 'text-destructive' : 'text-muted-foreground')}
       >
-        {clockText(kind, seconds)}
+        {/* Where a phone's line is short the eye reads the seconds alone (`promptBand.css`). */}
+        <span data-slot="clock-does">{atZero(kind)} in </span>
+        <span className="tabular-nums whitespace-nowrap">{seconds} s</span>
       </p>
       {reduced ? null : (
         <div

@@ -30,6 +30,7 @@ import { PromptLayout } from '../PromptLayout'
 import {
   partFor,
   partsAnswer,
+  partsClause,
   partsFull,
   partsReady,
   partsSentence,
@@ -270,6 +271,7 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     )
     return {
       ...prompt,
+      ...(here.length === 0 ? {} : { clause: partsClause(parts, chosen) }),
       asking: { ...asking, steps: [...(asking?.steps ?? []), ...here] },
       answer: (given: Answer): boolean => {
         if (typeof given !== 'object' || !('Back' in given) || given.Back < LOCAL_BACK)

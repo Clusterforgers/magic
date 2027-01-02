@@ -122,7 +122,10 @@ class Friend {
     if (!made.ok()) throw new Error(`no account: ${made.status()}`)
     this.page = await this.context.newPage()
     this.page.setDefaultTimeout(10_000)
-    await listen(this.page, (kind, text) => findings.add(kind, text, this.where()))
+    // What a page without its network cannot load is the deed's doing.
+    await listen(this.page, (kind, text) => {
+      if (!this.offline) findings.add(kind, text, this.where())
+    })
     this.follow([])
     this.page.on('websocket', (socket) => {
       socket.on('framesent', ({ payload }) => this.table.say(JSON.parse(String(payload))))
@@ -145,6 +148,7 @@ class Friend {
   /** Looks at the page for everything a script can tell is wrong; `state` holds the table to the server's words too. */
   async see(state = true) {
     const { page, table } = this
+    if (this.offline) return
     let fresh = false
     const note = (kind, text) => {
       fresh = findings.add(kind, text, this.where()) || fresh
@@ -220,7 +224,7 @@ const DEEDS = [
     who: 'ada',
     what: 'reacts',
     async act({ page }) {
-      await page.locator('[data-slot="popover-content"] button').first().click({ timeout: 2000 })
+      await page.locator('[data-slot="popover-content"] button:visible').first().click({ timeout: 2000 })
       await page.keyboard.press('Escape')
     },
   },
@@ -237,6 +241,7 @@ const DEEDS = [
         id: table.asked?.id,
         text: await page.locator('[data-slot="prompt-text"]:visible').first().textContent({ timeout: 1000 }),
       }
+      friend.offline = true
       await context.setOffline(true)
       await page.evaluate(() => window.__sockets.at(-1)?.close())
       await page.waitForTimeout(2500)
@@ -255,6 +260,8 @@ const DEEDS = [
         friend.before.id,
         { timeout: 12_000 },
       )
+      friend.offline = false
+      await page.waitForTimeout(300)
       const text = await page
         .locator('[data-slot="prompt-text"]:visible')
         .first()
@@ -372,7 +379,11 @@ class Evening {
         if (await places.isEditable()) await places.fill(String(setting.seats))
         await page.locator('#bot-count').selectOption(String(setting.bots))
         await page.getByRole('switch', { name: 'Free new opening hands' }).click()
-        await page.getByText('House rules', { exact: true }).first().click()
+        await page
+          .locator('summary, button')
+          .filter({ hasText: /^House rules/, visible: true })
+          .first()
+          .click()
         await page.getByLabel('Starting life', { exact: true }).fill(options.life)
       },
       { must: true },

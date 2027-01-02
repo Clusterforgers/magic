@@ -1,0 +1,76 @@
+// Goal: on a phone held upright nothing of the decision bar's first line lies over another: the clock of a question is one line beside the asking card or over an attack or a block, clear of the combat total, and the notice that somebody sees the hand gives way to the question; a phone on its side shows the cards of a target question under the players.
+import { expect, test } from './test'
+import type { Page } from '@playwright/test'
+import { DEV_WEB_URL } from './ports'
+
+test.use({ baseURL: DEV_WEB_URL, viewport: { width: 390, height: 844 } })
+
+/** The pairs of `parts` in the page whose boxes share more than a hair. */
+const overlaps = (page: Page, parts: readonly string[]): Promise<string[]> =>
+  page.evaluate((names) => {
+    const drawn = names.flatMap((name) =>
+      [...document.querySelectorAll(`[data-region="controls"] ${name}`)].flatMap((part) => {
+        const box = part.getBoundingClientRect()
+        return box.width > 2 && box.height > 2 ? [{ name, box }] : []
+      }),
+    )
+    return drawn.flatMap((one, at) =>
+      drawn
+        .slice(at + 1)
+        .filter(
+          ({ box }) =>
+            Math.min(box.right, one.box.right) - Math.max(box.left, one.box.left) > 1 &&
+            Math.min(box.bottom, one.box.bottom) - Math.max(box.top, one.box.top) > 1,
+        )
+        .map((other) => `${one.name} and ${other.name}`),
+    )
+  }, parts)
+
+for (const prompt of ['yesno-clock', 'targets-clock', 'cards-clock', 'option-clock', 'block-clock'])
+  test(`the clock of ${prompt} is one clear line`, async ({ page }) => {
+    await page.goto(`/dev/table?seats=4&prompt=${prompt}`)
+    const timer = page.locator('[data-region="controls"] [role="timer"]')
+    await timer.waitFor()
+    await expect.poll(async () => (await timer.boundingBox())?.height ?? 99).toBeLessThan(20)
+    await expect
+      .poll(() =>
+        overlaps(page, [
+          '[role="timer"]',
+          '[data-slot="prompt-text"]',
+          '[data-slot="combat-meter"]',
+          '[data-slot="home-stops"] button',
+          '[data-slot="prompt-asker"]',
+          '[data-slot="prompt-actions"] button',
+        ]),
+      )
+      .toEqual([])
+  })
+
+for (const width of [390, 360])
+  test(`the watchers' notice gives way to the question at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/dev/table?seats=2&watched=1&turn=you&prompt=priority')
+    await page.locator('[data-region="controls"] [data-slot="pass-slot"] button').first().waitFor()
+    const parts = [
+      '[data-slot="watched-notice"] button',
+      '[data-slot="prompt-text"]',
+      '[data-slot="passing-note"]',
+    ]
+    await expect.poll(() => overlaps(page, parts)).toEqual([])
+    await expect(page.locator('[data-region="controls"] [data-slot="prompt-text"]')).toBeVisible()
+  })
+
+test('a phone on its side shows the cards among the targets', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/dev/table?seats=4&prompt=targets')
+  const row = page.locator('[data-slot="choice-overlay"] [data-slot="card-row"]')
+  await row.waitFor()
+  await expect
+    .poll(() =>
+      row.evaluate((cards) => {
+        const card = cards.querySelector('button[data-candidate]')
+        return card === null ? 0 : cards.getBoundingClientRect().bottom - card.getBoundingClientRect().top
+      }),
+    )
+    .toBeGreaterThan(50)
+})

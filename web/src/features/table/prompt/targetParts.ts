@@ -14,6 +14,8 @@ export interface TargetPart {
   apart: readonly number[]
   /** What it is for, in the card's words. */
   question?: string | undefined
+  /** Its words in the text of the card that asks, as `AskingView::clause` has them. */
+  clause?: readonly [number, number] | undefined
   /** It takes the card that pays a cost, not a target. */
   pays?: boolean
 }
@@ -26,8 +28,13 @@ export function targetParts(options: TargetOptions, asking: AskingView | undefin
   const later = asking?.later ?? []
   if (later.length === 0) return null
   return [
-    { options, apart: [], question: asking?.question },
-    ...later.map((one) => ({ options: one.options, apart: one.apart ?? [], question: one.question })),
+    { options, apart: [], question: asking?.question, clause: asking?.clause },
+    ...later.map((one) => ({
+      options: one.options,
+      apart: one.apart ?? [],
+      question: one.question,
+      clause: one.clause,
+    })),
   ]
 }
 
@@ -92,6 +99,10 @@ export const withoutTarget = (chosen: Chosen, at: number, target: Target): Chose
 /** Whether every part has as many targets as it needs. */
 export const partsReady = (parts: readonly TargetPart[], chosen: Chosen): boolean =>
   parts.every((part, at) => (chosen[at]?.length ?? 0) >= part.options.min)
+
+/** The clause of the first part that has room: what a quote of the card marks; null where the card has none for it. */
+export const partsClause = (parts: readonly TargetPart[], chosen: Chosen): TargetPart['clause'] | null =>
+  parts.find((part, at) => isOpen(part, chosen[at] ?? []))?.clause ?? null
 
 /** Whether the last press leaves nothing to choose, so that it answers as it does for one target. */
 export const partsFull = (parts: readonly TargetPart[], chosen: Chosen): boolean =>

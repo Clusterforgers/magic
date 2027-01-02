@@ -48,6 +48,8 @@ export interface Spotlight {
   /** The viewer's own cast: it stands shorter, in a frame of lower contrast. */
   readonly own: boolean
   readonly targets: readonly Target[]
+  /** The names of the targets as the cast found them, by object. */
+  readonly aims: Readonly<Record<ObjectId, string>>
   /** Milliseconds after the batch's first leg, stretched by the slow-down. */
   readonly delay: number
   /** Milliseconds, stretched by the slow-down. */
@@ -181,6 +183,7 @@ export function planSpotlight({
     caster,
     own,
     targets: move.targets,
+    aims: move.aims ?? {},
     delay: (move.order * MOVE_MS.stagger + (still ? 0 : MOVE_MS.travel)) * slow,
     duration: spotlightMs(own) * slow,
     still,

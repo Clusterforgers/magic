@@ -22,10 +22,11 @@ export function AskedQuote({
   where: 'line' | 'window' | 'bar'
   question?: string
 }) {
-  const { name } = usePrompt()
+  const { name, clause: now } = usePrompt()
   const asker = useAsker()
   const text = asker?.text
-  const words = text === undefined || UNQUOTED.has(name) ? null : askedWords(text, asker?.clause)
+  const clause = now === undefined ? asker?.clause : (now ?? undefined)
+  const words = text === undefined || UNQUOTED.has(name) ? null : askedWords(text, clause)
   if (words === null || text === undefined || saysAll(question, words)) return null
   const shown = asker?.shown || 'The card'
   if (where === 'bar') {
@@ -45,7 +46,7 @@ export function AskedQuote({
         </PopoverTrigger>
         <PopoverContent side="top" align="start" className="gap-1.5 p-3" data-slot="asked-quote-whole">
           <PopoverTitle>{shown}</PopoverTitle>
-          <MarkedRules text={text} clause={asker?.clause} also={asker?.also} />
+          <MarkedRules text={text} clause={clause} also={asker?.also} />
         </PopoverContent>
       </Popover>
     )

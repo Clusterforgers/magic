@@ -46,6 +46,6 @@ export function outcomeWords(offer: TakeBackOffer, outcome: TakeBackOutcome, sea
     case 'TimedOut':
       return `No answer from ${seat(outcome.by)}: ${action} stays.`
     case 'Withdrawn':
-      return `Withdrawn: the request to take back ${action} no longer applies.`
+      return `Withdrawn: ${action} stays.`
   }
 }
