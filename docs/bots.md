@@ -1000,20 +1000,33 @@ The bar, set before the first game: `normal*1:with=<n>` against `normal*1`, each
 - 152 also ends casts that luck alone decided: Frantic Search, Cut a Deal, Secret Rendezvous, Burning Inquiry and seven more spells that draw score under nothing at every table of the bench with the rule and without it, and were cast where the cards drawn in the simulation were good ones (`tests/fixtures/unplayed.tsv`). Hard still empties The Aetherspark at three tables: it judges a main-phase play to the next turn's combat and casts there the very cards the simulation drew.
 - Rule 137, an attack counting on the pump spell in hand, is a matter of judgement with a bar of its own: 1,000 deals of `DECKS=tricks` (ten pump spells) from 2540000, on when it wins more with the whole interval and the mean answer takes at most 3% longer. It scores 50.5 ± 1.4% and an answer takes 42% longer, so it is deleted.
 
-Rules 153 to 158 each answer one more cause found in those games.
+Rules 154 to 156 and the switch `combat=1` each answer one more cause found in those games. None plays at any level.
 
-| Rule | What it does |
+| On trial | What it does |
 | --- | --- |
-| 153 `Planned` (`brain/priority.rs`) | a line of two plays casts no card its first play draws unseen, and the draw counts what the library holds on average |
 | 154 `Stakes` (`brain/priority.rs`) | the mana of an answer is worth no more than the dearest spell an opponent can pay for next: one point for each of their mana sources and the land to come |
 | 155 `Ready` (`brain/eval.rs`) | before its own combat the seat reads its attack against the creatures that are untapped now |
 | 156 `Beset` (`brain/eval.rs`) | among several opponents the seat's own life counts half as much again, as each of them may come for it |
-| 157 `Trades` (`brain/eval.rs`) | among several opponents half of what one of them loses in a fight is the seat's gain |
-| 158 `Compared` (`brain/combat.rs`) | Normal compares its attacks and its blocks by playing each on to the end of combat, as Hard does (`normal*1:combat=1`) |
+| `combat=1` (`Settings::combat_search`) | Normal compares its attacks to the end of combat and its blocks to the next turn's combat by playing each on, as Hard does |
 
-The bar, set before the first judged game: `normal*1:with=<n>` against `normal*1`, each deal both ways, no match made longer. A rule goes on at a level where it wins more games with the whole 95% interval, or plays even in pods and duels (the middle at least 49%) while the pilot wins clearly fewer, and the mean answer takes at most 3% longer. 154 plays 600 deals of `1v1` with `DECKS=interaction` from 2610000; 156 and 157, which change no duel, 200 deals of `tables` each, from 2620000 and 2630000; 153 200 deals of `duels` at `hard*0.1` from 2640000. 155 is judged by the 400 deals of `duels` it was tried on, from 2603000. 158 plays 200 deals of `tables` from 2670000 and 600 of `duels` from 2675000, and goes on where it wins more in pods with the whole interval and its middle in duels is at least 49%. 156 and 158, the two mends for fights at a table of four, also play together, whatever each does alone: `normal*1:combat=1,with=156` in 300 deals of `tables` from 2680000, and they go on together where the whole interval of the games won lies above even and the time keeps its bound.
+The bar, set before the first judged game: `normal*1:with=<n>` against `normal*1`, each deal both ways, no match made longer. A rule goes on at a level where it wins more games with the whole 95% interval, or plays even in pods and duels (the middle at least 49%) while the pilot wins clearly fewer, and the mean answer takes at most 3% longer on the same questions. 155 is judged by the 400 deals it was tried on, the others by fresh ones.
 
-The second match of 156 and 158. Asked the same questions, a bot with both takes 5.5% more instructions, over the bound, and with one of them 2.4% (156) and 2.9% (158 as a lean comparison: among several opponents alone, the chosen attack against staying home and up to three sets of blocks, each to the end of combat). So each plays alone, 500 deals of `tables`, 156 from 2700000 and 158 from 2710000, and goes on at Normal where the whole interval of the games won lies above even. At most one goes on: of two that pass, the one that wins more.
+| Match | Deals | Won | Opponents outlasted | Instructions, same questions |
+| --- | --- | --- | --- | --- |
+| 154, `1v1` with `DECKS=interaction` from 2610000 | 600 | 50.5 ± 1.2% | | |
+| 155, `duels` from 2603000 | 400 | 50.0 ± 0.7% | | |
+| 156, `tables` from 2620000 | 200 | 52.8 ± 3.9% | 53.1 ± 2.0% | +2.4% |
+| 156 again, `tables` from 2700000 | 500 | 49.6 ± 2.4% | 51.4 ± 1.3% | +2.4% |
+| `combat=1`, `tables` from 2670000 | 200 | 53.2 ± 3.9% | 52.3 ± 2.1% | |
+| `combat=1`, `duels` from 2675000 | 600 | 50.5 ± 1.3% | | |
+| a leaner `combat=1`, `tables` from 2710000 | 500 | 49.7 ± 2.3% | 49.9 ± 1.3% | +2.9% |
+| `combat=1,with=156` together, `tables` from 2680000 | 300 | 56.0 ± 3.3% | 52.5 ± 2.0% | at least +8.2% |
+
+- The two together win more with the whole interval and miss the bar by their time alone, so they stay off. Of the matches of pods it is the only one clear of even, and it stands beside 156 alone at even in its larger match: a second match of the two, 300 deals of `tables` from 2720000, tells whether the gain is there and turns nothing on.
+- The 8.2% is measured on a version that compares fewer attacks and blocks. What the comparison costs splits into 4.3% for attacks, 1.8% for blocks and 2.1% for 156, whose seats face other questions.
+- The leaner comparison weighs the chosen attack against staying home, and its blocks to the end of combat, among several opponents alone. It fits the bound and wins nothing, so it is deleted.
+- Two more rules are deleted. That a line of two plays casts no card it drew does not keep The Aetherspark at Hard, whose loss is in the play to the next turn, and changes no result in the 89 deals of `hard*0.1` played of 200. That an opponent's losses in a fight count half among several rests on a knob that wins nothing (`rivals=0.3`: 46.5 ± 6.2% of 100 deals of pods), so it is not played.
+- Hard and Very Hard play no match with 156, as nothing passes at Normal.
 
 ### Blocks by arithmetic
 

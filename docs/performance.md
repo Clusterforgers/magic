@@ -153,6 +153,7 @@ What a Very Hard bot's thought costs: it thinks until its deadline, so a cheaper
   - A search names the windows whose options it reads and the engine offers a pass alone at the others (`Engine::set_reading`, `brain/reading.rs`), except where a loop may be found: none while no seat plays by itself, none at the empty stack a simulation ends at.
   - A window the seat always passes or has no play for and a payment that pays itself redeal no table.
   - The layers stand over an event no effect in play reads (`layers/still.rs`; [engine.md](engine.md), Continuous effects). The triggered abilities that watch are listed once per state of the layers (`Watchers`).
+  - A simulation moves its game by pointer (`Box<Engine>`, `brain/sim.rs`), and the sources of the mana spent are shared by the copies of a spell, a permanent and a snapshot (`Snapshot::spent_from`). The same answers take Normal 8.3% fewer instructions (2,400 decisions, `LEVEL=normal thought_cost 6 400 2590000`) and Very Hard 2.5% fewer (`thought_cost 2 6 2595000 6`).
   - Blocks that differ only in which of several like creatures makes them are forecast once (`brain/fights.rs`): a fifth to two fifths of a Hard declaration on a crowded board.
 - Bound: `crates/mtg-testkit/tests/game/playout_copies.rs` plays copies that leave options out beside the game rebuilt from its log, event for event. `layers/still.rs` holds how many passes a table of effects takes over ten events and compares every kept result with a fresh one, as each debug build does at every event.
 
