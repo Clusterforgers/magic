@@ -155,7 +155,14 @@ fn costlier(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         "convoke",
         "improvise",
         "delve",
+        "multikicker",
         "expend",
+        // One more land is tapped for it.
+        "taps",
+        "tapped",
+        "untapped",
+        "untap",
+        "untaps",
     ];
     if !cast && is_permanent(card) || says(card, &counts) || card.is_type(CardType::Land) {
         return None;

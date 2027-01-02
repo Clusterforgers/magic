@@ -38,7 +38,13 @@ fn the_controller_of_the_creature_that_entered_may_lose_life(
     #[case] who: Ref,
     #[case] lost: i32,
 ) {
-    let effects = effects_of(golden(text, ClauseKind::Triggered, false));
+    let read = trigger(text).expect("read");
+    let written = written_variants(&read);
+    assert!(
+        written.iter().any(|one| same_text(one, text)),
+        "{text}: {written:?}"
+    );
+    let effects = effects_of(read);
     assert_eq!(
         effects,
         vec![Effect::May {

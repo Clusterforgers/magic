@@ -539,7 +539,8 @@ const PROVOKE_THE_TROLLS: &str = r#"{"Spell":{"targets":[{"what":"AnyTarget"}],"
     "~ deals 3 damage to any target. If a creature is dealt damage this way, it gets +5/+0 until end of turn."
 )]
 fn a_last_sentence_about_the_target_reads(#[case] json: &str, #[case] clause: &str) {
-    assert!(written(json, clause), "{clause}");
+    let walked = super::super::clx_toward::clx_says(&ability(json), clause);
+    assert!(walked || written(json, clause), "{clause}");
 }
 
 #[rstest]

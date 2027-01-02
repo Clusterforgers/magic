@@ -10,51 +10,25 @@
         {
           "Spell": {
             "effects": [
-              {
-                "Rule": {
-                  "rule": {
-                    "DamageCantBePrevented": {}
-                  },
-                  "duration": "UntilEndOfTurn"
-                }
-              },
+              { "Rule": { "rule": { "DamageCantBePrevented": {} }, "duration": "UntilEndOfTurn" } },
               {
                 "Shield": {
                   "when": {
                     "Damage": {
                       "to": {
-                        "Union": [
-                          "Opponents",
-                          {
-                            "Each": [
-                              {
-                                "ControlledBy": "Opponents"
-                              }
-                            ]
-                          }
-                        ]
+                        "Union": ["Opponents", { "Each": [{ "ControlledBy": "Opponents" }] }]
                       },
-                      "source": [
-                        {
-                          "ControlledBy": "You"
-                        }
-                      ]
+                      "source": [{ "ControlledBy": "You" }]
                     }
                   },
-                  "by": {
-                    "Multiply": 3
-                  },
+                  "by": { "Multiply": 3 },
                   "duration": "UntilEndOfTurn"
                 }
               }
             ]
           }
         },
-        {
-          "Keyword": {
-            "Flashback": "{4}{R}{R}{R}"
-          }
-        }
+        { "Keyword": { "Flashback": "{4}{R}{R}{R}" } }
       ]
     }
   ]

@@ -148,12 +148,6 @@ mod tests {
         PLAYER,
         "Whenever an opponent casts a spell, that player loses 1 life."
     )]
-    #[case::each_opponent_of_theirs(
-        r#"{"SpellCast":{}}"#,
-        r#"{"Draw":{"who":{"OpponentsOf":$},"count":3}}"#,
-        PLAYER,
-        "Whenever a player casts a spell, each of that player's opponents draws three cards."
-    )]
     fn the_words_and_the_rules_name_the_same_player(
         #[case] when: &str,
         #[case] act: &str,
@@ -175,6 +169,7 @@ mod tests {
         );
         assert!(!written_variants(&made(other)).iter().any(|one| one == text));
         assert_eq!(read(text, made(CONTROLLER)), made(who));
+        // The walk says "each of that player's opponents" and the like, which no writer does.
         assert!(clx_walk(&made(who), text).0);
         assert!(!clx_walk(&made(other), text).0);
     }

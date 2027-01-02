@@ -9,9 +9,7 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [
-              "Tap"
-            ],
+            "cost": ["Tap"],
             "effects": [
               {
                 "Modal": {
@@ -19,41 +17,17 @@
                     {
                       "effects": [
                         {
-                          "Scry": {
-                            "count": {
-                              "Tallied": {
-                                "who": "You",
-                                "what": "SpellsCast"
-                              }
-                            }
-                          }
+                          "Scry": { "count": { "Tallied": { "who": "You", "what": "SpellsCast" } } }
                         }
                       ]
                     },
                     {
-                      "targets": [
-                        {
-                          "what": {
-                            "Object": [
-                              {
-                                "Type": "Creature"
-                              }
-                            ]
-                          }
-                        }
-                      ],
+                      "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
                       "effects": [
                         {
                           "DealDamage": {
-                            "to": {
-                              "Target": 0
-                            },
-                            "amount": {
-                              "Tallied": {
-                                "who": "You",
-                                "what": "SpellsCast"
-                              }
-                            }
+                            "to": { "Target": 0 },
+                            "amount": { "Tallied": { "who": "You", "what": "SpellsCast" } }
                           }
                         }
                       ]
@@ -62,12 +36,7 @@
                       "effects": [
                         {
                           "GainLife": {
-                            "amount": {
-                              "Tallied": {
-                                "who": "You",
-                                "what": "SpellsCast"
-                              }
-                            }
+                            "amount": { "Tallied": { "who": "You", "what": "SpellsCast" } }
                           }
                         }
                       ]

@@ -12,84 +12,29 @@
             "effects": [
               {
                 "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": "X",
-                      "op": "Ge",
-                      "right": 10
-                    }
-                  },
+                  "condition": { "Compare": { "left": "X", "op": "Ge", "right": 10 } },
                   "then": [
                     {
                       "Move": {
-                        "what": {
-                          "Each": [
-                            {
-                              "OwnedBy": "You"
-                            },
-                            {
-                              "In": "Graveyard"
-                            }
-                          ]
-                        },
-                        "to": {
-                          "Library": {
-                            "place": "Shuffled"
-                          }
-                        }
+                        "what": { "Each": [{ "OwnedBy": "You" }, { "In": "Graveyard" }] },
+                        "to": { "Library": { "place": "Shuffled" } }
                       }
                     },
-                    {
-                      "Draw": {
-                        "count": "X"
-                      }
-                    },
+                    { "Draw": { "count": "X" } },
                     {
                       "Choose": {
-                        "from": {
-                          "Each": [
-                            {
-                              "Type": "Land"
-                            }
-                          ]
-                        },
-                        "count": {
-                          "min": 0,
-                          "max": 5
-                        },
+                        "from": { "Each": [{ "Type": "Land" }] },
+                        "count": { "min": 0, "max": 5 },
                         "as": "untap"
                       }
                     },
-                    {
-                      "Untap": {
-                        "what": {
-                          "Bound": "untap"
-                        }
-                      }
-                    },
-                    {
-                      "Rule": {
-                        "rule": {
-                          "NoMaxHandSize": "You"
-                        },
-                        "duration": "Forever"
-                      }
-                    }
+                    { "Untap": { "what": { "Bound": "untap" } } },
+                    { "Rule": { "rule": { "NoMaxHandSize": "You" }, "duration": "Forever" } }
                   ],
-                  "otherwise": [
-                    {
-                      "Draw": {
-                        "count": "X"
-                      }
-                    }
-                  ]
+                  "otherwise": [{ "Draw": { "count": "X" } }]
                 }
               },
-              {
-                "Exile": {
-                  "what": "This"
-                }
-              }
+              { "Exile": { "what": "This" } }
             ]
           }
         }
