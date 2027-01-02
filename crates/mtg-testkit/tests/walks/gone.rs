@@ -22,7 +22,6 @@ use rstest::rstest;
 
 use crate::boards::{in_play, is_permanent};
 use crate::pool::{PARTS, part, report};
-use crate::walk::answer;
 use crate::ways::{free, marks, named, until};
 
 /// A trigger on a permanent that leaves the battlefield wherever it goes.
