@@ -581,7 +581,8 @@ const OneSpecification: PromptComponent<'ChooseTargets'> = ({ options }) => {
             <ul
               aria-label="Your targets and their shares"
               data-slot="chosen-shares"
-              className="grid max-h-64 basis-full gap-1.5 overflow-y-auto"
+              // A low dock has no room under the question: the card shows its share, a press gives more, Undo takes it back.
+              className="grid low:hidden max-h-64 basis-full gap-1.5 overflow-y-auto"
             >
               {picked.map(([target, share]) => {
                 const words = shareWords(share, lethalFor(divide, options.legal, target))
