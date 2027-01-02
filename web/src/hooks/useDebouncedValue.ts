@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react'
 export function useDebouncedValue<T>(value: T, ms: number): T {
   const [settled, setSettled] = useState(value)
   useEffect(() => {
+    if (Object.is(value, settled)) return undefined
     const timer = window.setTimeout(() => setSettled(value), ms)
     return () => window.clearTimeout(timer)
-  }, [value, ms])
+  }, [value, settled, ms])
   return settled
 }

@@ -94,6 +94,7 @@ Round 5
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (ui84d) The 807 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what an effect can't do, stored numbers, copies as they enter, delayed triggers
 - [ ] (ui100b) On a phone "Passing for you" (`PassingNote`) keeps its place in the dock while priority goes round the table
+- [ ] (ui100d) "Stop passing" stands whole above a long question on a phone on its side (`dock-upper`): at 844x390 a yield with a question of five lines cuts it to 64 % (`web/bench/friends.mjs`, `four-dark`)
 
 ## Bots
 

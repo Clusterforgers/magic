@@ -72,6 +72,15 @@ Counts in 100 turns are those of the evening in `research/smooth.md`; the waits 
 
 None of the built ones changes a rule, a stop or the pace, and none depends on what a hand holds. The stop over the own object on the stack (51, 89 s; bots acted at 0 of 1,208) is a setting as well (`stack_stops`).
 
+## Three evenings
+
+`four-dark`, `bots-light` and `duel-dark` of `web/bench/friends.mjs`, each from the invitation to the next game, on the old and the mended page:
+
+- On the mended page nobody is stuck in 181 answers; on the old one a question for a number holds the walker 12 times.
+- Both show the same kinds of findings: folded lands the walker takes for missing, the list "Legality issues" in a slit, a cut first line of the decision bar, and steps of the walker that find no control in time (going back a step, another deck).
+- Two more stand once each on the mended page alone: a reaction cut at the edge of its bubble and a count of a library outside its row, both for a moment.
+- Once on the mended page "Stop passing" is cut by a long question on a phone on its side, in a part of the dock both pages share.
+
 ## What is left
 
 - The room the strip keeps costs the top chip up to 80 px at 1400x900 with the log open: a long name is cut a few letters sooner, whole in its tooltip and in the Stack tab.

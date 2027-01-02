@@ -1,5 +1,5 @@
 // Goal: over a real session, the Priority prompt of a seat held at its by-hand window (its own spell or ability with clauses left to the table has resolved and it has not passed since) says to apply the named card's text by hand and then continue, from the first window after the resolution until the seat passes; any other prompt, a spell without clauses or with only activated and loyalty abilities left to the table, an opponent's spell and the seats that only wait read their usual words.
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { EventView, ObjectId, PlayerId, ServerMessage } from '@/protocol/generated'
 import { batchOf, must, tableOf } from '@/test-utils/batches'
@@ -113,7 +113,9 @@ describe('the Priority prompt at the by-hand window', () => {
     events(resolved(spell.id))
     expect(h.state().byHand).toBeNull()
     expect(container.querySelector('[data-decision]')).toBeNull()
-    expect(await screen.findByText('Waiting for Alice')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(container.querySelector('[data-slot="waiting-line"]')).toHaveTextContent('Waiting for Alice'),
+    )
     expect(container.textContent).not.toContain(byHandText(spell.name))
   })
 

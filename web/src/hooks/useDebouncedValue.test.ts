@@ -1,4 +1,4 @@
-// Goal: a debounced value starts as the first value, follows a change only after it has held still for the wait, and drops a value that was replaced inside the wait.
+// Goal: a debounced value starts as the first value, follows a change only after it has held still for the wait, and drops a value that was replaced inside the wait; with nothing to follow it keeps no timer.
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDebouncedValue } from './useDebouncedValue'
@@ -31,5 +31,16 @@ describe('useDebouncedValue', () => {
     expect(result.current).toBe('a')
     act(() => void vi.advanceTimersByTime(100))
     expect(result.current).toBe('c')
+  })
+
+  it('keeps no timer while it has nothing to follow, nor for a value that came back', () => {
+    const { result, rerender } = renderHook(({ value }) => useDebouncedValue(value, 400), {
+      initialProps: { value: 'a' },
+    })
+    expect(vi.getTimerCount()).toBe(0)
+    rerender({ value: 'b' })
+    rerender({ value: 'a' })
+    expect(vi.getTimerCount()).toBe(0)
+    expect(result.current).toBe('a')
   })
 })
