@@ -9,30 +9,13 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "SpellCast": {}
-            },
+            "when": { "SpellCast": {} },
             "effects": [
-              {
-                "Sacrifice": {
-                  "filter": [
-                    "This"
-                  ]
-                }
-              },
+              { "Sacrifice": { "filter": ["This"] } },
               {
                 "If": {
                   "condition": "Performed",
-                  "then": [
-                    {
-                      "Draw": {
-                        "who": {
-                          "OpponentsOf": "TriggeringPlayer"
-                        },
-                        "count": 3
-                      }
-                    }
-                  ]
+                  "then": [{ "Draw": { "who": { "OpponentsOf": "TriggeringPlayer" }, "count": 3 } }]
                 }
               }
             ]

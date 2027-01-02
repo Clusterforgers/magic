@@ -7,77 +7,30 @@
       "name": "The Black Arrow",
       "oracle_fingerprint": "b85a6ecfe6c8e29e967dd4df4ef1fc88",
       "abilities": [
-        {
-          "Keyword": "Flash"
-        },
+        { "Keyword": "Flash" },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
-            "targets": [
-              {
-                "what": "AnyTarget"
-              }
-            ],
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "targets": [{ "what": "AnyTarget" }],
             "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": 1
-                }
-              },
+              { "DealDamage": { "to": { "Target": 0 }, "amount": 1 } },
               {
                 "Bind": {
-                  "what": {
-                    "Each": [
-                      {
-                        "Subtype": "Dragon"
-                      },
-                      "DamagedThisWay"
-                    ]
-                  },
+                  "what": { "Each": [{ "Subtype": "Dragon" }, "DamagedThisWay"] },
                   "as": "hurt"
                 }
               },
-              {
-                "Destroy": {
-                  "what": {
-                    "Bound": "hurt"
-                  }
-                }
-              }
+              { "Destroy": { "what": { "Bound": "hurt" } } }
             ]
           }
         },
         {
           "Static": {
             "affected": "Attached",
-            "mods": [
-              {
-                "ModifyPT": {
-                  "power": 1,
-                  "toughness": 1
-                }
-              },
-              {
-                "AddKeyword": "Reach"
-              }
-            ]
+            "mods": [{ "ModifyPT": { "power": 1, "toughness": 1 } }, { "AddKeyword": "Reach" }]
           }
         },
-        {
-          "Keyword": {
-            "Equip": "{1}"
-          }
-        }
+        { "Keyword": { "Equip": "{1}" } }
       ]
     }
   ]

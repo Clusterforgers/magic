@@ -9,46 +9,22 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "targets": [
-              {
-                "what": {
-                  "Object": [
-                    {
-                      "Type": "Creature"
-                    },
-                    {
-                      "ControlledBy": "Opponents"
-                    }
-                  ]
-                }
-              }
+              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }] } }
             ],
             "effects": [
               {
                 "Continuous": {
                   "affected": "This",
-                  "mods": [
-                    "Goaded"
-                  ],
+                  "mods": ["Goaded"],
                   "duration": "WhileYouControlSource"
                 }
               },
               {
                 "Continuous": {
-                  "affected": {
-                    "Target": 0
-                  },
-                  "mods": [
-                    "Goaded"
-                  ],
+                  "affected": { "Target": 0 },
+                  "mods": ["Goaded"],
                   "duration": "WhileYouControlSource"
                 }
               }
@@ -58,40 +34,12 @@
         {
           "Triggered": {
             "when": {
-              "GroupAttacks": {
-                "as_one": true,
-                "what": [
-                  {
-                    "Type": "Creature"
-                  },
-                  "Goaded"
-                ]
-              }
+              "GroupAttacks": { "as_one": true, "what": [{ "Type": "Creature" }, "Goaded"] }
             },
             "targets": [
-              {
-                "what": {
-                  "Object": [
-                    {
-                      "Type": "Creature"
-                    },
-                    {
-                      "ControlledBy": "You"
-                    }
-                  ]
-                }
-              }
+              { "what": { "Object": [{ "Type": "Creature" }, { "ControlledBy": "You" }] } }
             ],
-            "effects": [
-              {
-                "PutCounters": {
-                  "on": {
-                    "Target": 0
-                  },
-                  "counter": "+1/+1"
-                }
-              }
-            ]
+            "effects": [{ "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } }]
           }
         }
       ]

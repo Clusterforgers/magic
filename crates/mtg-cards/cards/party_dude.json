@@ -9,94 +9,37 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
-            "effects": [
-              {
-                "CreateToken": {
-                  "who": "EachPlayer",
-                  "token": {
-                    "Named": "food"
-                  }
-                }
-              }
-            ]
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [{ "CreateToken": { "who": "EachPlayer", "token": { "Named": "food" } } }]
           }
         },
         {
           "Activated": {
             "cost": "{1}{G}",
             "timing": "Sorcery",
-            "condition": {
-              "Level": {
-                "of": "This",
-                "op": "Eq",
-                "level": 1
-              }
-            },
-            "effects": [
-              {
-                "BecomeLevel": {
-                  "level": 2
-                }
-              }
-            ]
+            "condition": { "Level": { "of": "This", "op": "Eq", "level": 1 } },
+            "effects": [{ "BecomeLevel": { "level": 2 } }]
           }
         },
         {
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [
-                  {
-                    "Type": "Artifact"
-                  },
-                  {
-                    "ControlledBy": "Opponents"
-                  }
-                ],
+                "what": [{ "Type": "Artifact" }, { "ControlledBy": "Opponents" }],
                 "from": "Battlefield",
                 "to": "Graveyard"
               }
             },
-            "if": {
-              "Level": {
-                "of": "This",
-                "op": "Ge",
-                "level": 2
-              }
-            },
-            "effects": [
-              {
-                "Draw": {}
-              }
-            ]
+            "if": { "Level": { "of": "This", "op": "Ge", "level": 2 } },
+            "effects": [{ "Draw": {} }]
           }
         },
         {
           "Activated": {
             "cost": "{4}{G}",
             "timing": "Sorcery",
-            "condition": {
-              "Level": {
-                "of": "This",
-                "op": "Eq",
-                "level": 2
-              }
-            },
-            "effects": [
-              {
-                "BecomeLevel": {
-                  "level": 3
-                }
-              }
-            ]
+            "condition": { "Level": { "of": "This", "op": "Eq", "level": 2 } },
+            "effects": [{ "BecomeLevel": { "level": 3 } }]
           }
         },
         {
@@ -104,68 +47,25 @@
             "when": {
               "GroupAttacks": {
                 "as_one": true,
-                "what": [
-                  {
-                    "Type": "Creature"
-                  },
-                  {
-                    "AttackingPlayer": "Opponents"
-                  }
-                ]
+                "what": [{ "Type": "Creature" }, { "AttackingPlayer": "Opponents" }]
               }
             },
-            "if": {
-              "Level": {
-                "of": "This",
-                "op": "Ge",
-                "level": 3
-              }
-            },
+            "if": { "Level": { "of": "This", "op": "Ge", "level": 3 } },
             "targets": [
               {
-                "what": {
-                  "Object": [
-                    {
-                      "Type": "Creature"
-                    },
-                    "Attacking"
-                  ]
-                },
-                "bounds": {
-                  "min": 0,
-                  "max": 1
-                }
+                "what": { "Object": [{ "Type": "Creature" }, "Attacking"] },
+                "bounds": { "min": 0, "max": 1 }
               }
             ],
             "effects": [
               {
                 "Continuous": {
-                  "affected": {
-                    "Target": 0
-                  },
+                  "affected": { "Target": 0 },
                   "mods": [
                     {
                       "ModifyPT": {
-                        "power": {
-                          "Count": [
-                            {
-                              "OwnedBy": "You"
-                            },
-                            {
-                              "In": "Hand"
-                            }
-                          ]
-                        },
-                        "toughness": {
-                          "Count": [
-                            {
-                              "OwnedBy": "You"
-                            },
-                            {
-                              "In": "Hand"
-                            }
-                          ]
-                        }
+                        "power": { "Count": [{ "OwnedBy": "You" }, { "In": "Hand" }] },
+                        "toughness": { "Count": [{ "OwnedBy": "You" }, { "In": "Hand" }] }
                       }
                     }
                   ],

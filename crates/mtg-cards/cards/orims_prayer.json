@@ -10,29 +10,10 @@
         {
           "Triggered": {
             "when": {
-              "GroupAttacksAt": {
-                "as_one": true,
-                "what": [
-                  {
-                    "Type": "Creature"
-                  }
-                ],
-                "at": "You"
-              }
+              "GroupAttacksAt": { "as_one": true, "what": [{ "Type": "Creature" }], "at": "You" }
             },
             "effects": [
-              {
-                "GainLife": {
-                  "amount": {
-                    "Count": [
-                      {
-                        "Type": "Creature"
-                      },
-                      "Attacking"
-                    ]
-                  }
-                }
-              }
+              { "GainLife": { "amount": { "Count": [{ "Type": "Creature" }, "Attacking"] } } }
             ]
           }
         }

@@ -12,59 +12,22 @@
             "targets": [
               {
                 "what": {
-                  "Object": [
-                    {
-                      "AnyOf": [
-                        {
-                          "Type": "Creature"
-                        },
-                        {
-                          "Type": "Planeswalker"
-                        }
-                      ]
-                    }
-                  ]
+                  "Object": [{ "AnyOf": [{ "Type": "Creature" }, { "Type": "Planeswalker" }] }]
                 }
               }
             ],
             "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": 4
-                }
-              },
+              { "DealDamage": { "to": { "Target": 0 }, "amount": 4 } },
               {
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": {
-                        "Count": [
-                          {
-                            "Not": {
-                              "Color": "Red"
-                            }
-                          },
-                          "DamagedThisWay"
-                        ]
-                      },
+                      "left": { "Count": [{ "Not": { "Color": "Red" } }, "DamagedThisWay"] },
                       "op": "Ge",
                       "right": 1
                     }
                   },
-                  "then": [
-                    {
-                      "Sacrifice": {
-                        "filter": [
-                          {
-                            "Type": "Land"
-                          }
-                        ]
-                      }
-                    }
-                  ]
+                  "then": [{ "Sacrifice": { "filter": [{ "Type": "Land" }] } }]
                 }
               }
             ]

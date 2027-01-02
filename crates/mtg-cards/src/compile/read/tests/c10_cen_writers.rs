@@ -8,7 +8,7 @@ fn c10_cen_written(json: &str, clause: &str) -> bool {
 }
 
 const C10_CEN_RAIDERS_KARVE: &str = r#"{"Triggered":{"when":{"Attacks":{"what":["This"]}},"effects":[{"LookAtTop":{"as":"top"}},{"If":{"condition":{"Matches":{"subject":{"Bound":"top"},"selector":[{"Type":"Land"}]}},"then":[{"May":{"effects":[{"Move":{"what":{"Bound":"top"},"to":{"Battlefield":{"tapped":true}}}}]}}]}}]}}"#;
-const C10_CEN_GLEEFUL_ARSONIST: &str = r#"{"Triggered":{"when":{"SpellCast":{"what":[{"Not":{"Type":"Creature"}}],"by":"Opponents"}},"effects":[{"DealDamage":{"source":"This","to":{"ControllerOf":"Triggering"},"amount":{"Stat":{"of":"This","stat":"Power"}}}}]}}"#;
+const C10_CEN_GLEEFUL_ARSONIST: &str = r#"{"Triggered":{"when":{"SpellCast":{"what":[{"Not":{"Type":"Creature"}}],"by":"Opponents"}},"effects":[{"DealDamage":{"source":"This","to":"TriggeringPlayer","amount":{"Stat":{"of":"This","stat":"Power"}}}}]}}"#;
 const C10_CEN_LOTHLORIEN_BLADE: &str = r#"{"Triggered":{"when":{"Attacks":{"what":[{"Is":"Attached"}]}},"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Defending"}]}}],"effects":[{"DealDamage":{"source":"Attached","to":{"Target":0},"amount":{"Stat":{"of":"Attached","stat":"Power"}}}}]}}"#;
 const C10_CEN_FIENDLASH: &str = r#"{"Triggered":{"when":{"Batch":{"DealsDamage":{"source":[],"to":"Attached"}}},"targets":[{"what":{"Either":["Player",{"Object":[{"Type":"Planeswalker"}]}]}}],"effects":[{"DealDamage":{"source":"Attached","to":{"Target":0},"amount":{"Stat":{"of":"Attached","stat":"Power"}}}}]}}"#;
 

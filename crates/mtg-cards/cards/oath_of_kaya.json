@@ -9,33 +9,11 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
-            "targets": [
-              {
-                "what": "AnyTarget"
-              }
-            ],
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "targets": [{ "what": "AnyTarget" }],
             "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": 3
-                }
-              },
-              {
-                "GainLife": {
-                  "amount": 3
-                }
-              }
+              { "DealDamage": { "to": { "Target": 0 }, "amount": 3 } },
+              { "GainLife": { "amount": 3 } }
             ]
           }
         },
@@ -43,29 +21,13 @@
           "Triggered": {
             "when": {
               "Clread17GroupAttacksWalker": {
-                "what": [
-                  {
-                    "Type": "Creature"
-                  },
-                  {
-                    "ControlledBy": "Opponents"
-                  }
-                ],
+                "what": [{ "Type": "Creature" }, { "ControlledBy": "Opponents" }],
                 "of": "You"
               }
             },
             "effects": [
-              {
-                "DealDamage": {
-                  "to": "TriggeringPlayer",
-                  "amount": 2
-                }
-              },
-              {
-                "GainLife": {
-                  "amount": 2
-                }
-              }
+              { "DealDamage": { "to": "TriggeringPlayer", "amount": 2 } },
+              { "GainLife": { "amount": 2 } }
             ]
           }
         }

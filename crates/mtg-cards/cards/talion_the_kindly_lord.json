@@ -7,26 +7,11 @@
       "name": "Talion, the Kindly Lord",
       "oracle_fingerprint": "90e2958d2c919f4fcd5f29c5b74b02ed",
       "abilities": [
-        {
-          "Keyword": "Flying"
-        },
+        { "Keyword": "Flying" },
         {
           "Replacement": {
-            "when": {
-              "Enters": {
-                "what": [
-                  "This"
-                ]
-              }
-            },
-            "by": {
-              "Choose": {
-                "Number": {
-                  "min": 1,
-                  "max": 10
-                }
-              }
-            }
+            "when": { "Enters": { "what": ["This"] } },
+            "by": { "Choose": { "Number": { "min": 1, "max": 10 } } }
           }
         },
         {
@@ -36,44 +21,16 @@
                 "what": [
                   {
                     "AnyOf": [
-                      {
-                        "Compare": {
-                          "stat": "ManaValue",
-                          "op": "Eq",
-                          "to": "Chosen"
-                        }
-                      },
-                      {
-                        "Compare": {
-                          "stat": "Power",
-                          "op": "Eq",
-                          "to": "Chosen"
-                        }
-                      },
-                      {
-                        "Compare": {
-                          "stat": "Toughness",
-                          "op": "Eq",
-                          "to": "Chosen"
-                        }
-                      }
+                      { "Compare": { "stat": "ManaValue", "op": "Eq", "to": "Chosen" } },
+                      { "Compare": { "stat": "Power", "op": "Eq", "to": "Chosen" } },
+                      { "Compare": { "stat": "Toughness", "op": "Eq", "to": "Chosen" } }
                     ]
                   }
                 ],
                 "by": "Opponents"
               }
             },
-            "effects": [
-              {
-                "LoseLife": {
-                  "who": "TriggeringPlayer",
-                  "amount": 2
-                }
-              },
-              {
-                "Draw": {}
-              }
-            ]
+            "effects": [{ "LoseLife": { "who": "TriggeringPlayer", "amount": 2 } }, { "Draw": {} }]
           }
         }
       ]

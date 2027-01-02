@@ -39,7 +39,7 @@ another_player | another/other player/players | OtherPlayers PlayersWhere Not Ot
 clause_missing | you lose the game | LoseGame
 clause_missing | you win the game | WinGame
 as_it_enters | a finality counter | finality
-clause_missing | !opponents dealt damage this way | DamagedThisWay Ce6DealtThisWayTo
+clause_missing | is/creature/permanent/player/control dealt damage this way | DamagedThisWay Ce6DealtThisWayTo
 clause_missing | attack/attacks with _ or more * , those creatures | Triggering
 clause_missing | creatures * attack , they | Triggering
 clause_missing | loses/lose enchant | RemoveKeyword

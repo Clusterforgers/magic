@@ -136,25 +136,25 @@ mod tests {
 
     #[rstest]
     #[case::that_many(
-        0,
+        2,
         false,
         MANY,
         "If damage would be dealt to this creature, prevent that damage and remove that many +1/+1 counters from it."
     )]
     #[case::prevented_this_way(
-        0,
+        2,
         true,
         GAIN,
         "Prevent all damage that would be dealt by creatures this turn. You gain life equal to the damage prevented this way."
     )]
     #[case::to_that_player(
-        1,
+        3,
         true,
         DRAGON,
         "Whenever a Dragon you control becomes the target of a spell or ability an opponent controls, this creature deals 3 damage to that player."
     )]
     #[case::its_controller(
-        1,
+        3,
         false,
         LEYLINE,
         "Whenever you and/or at least one permanent you control becomes the target of a spell or ability an opponent controls, ~ deals 2 damage to that spell or ability's controller."

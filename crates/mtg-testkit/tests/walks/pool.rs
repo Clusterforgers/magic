@@ -123,6 +123,11 @@ pub fn text_of(name: &str) -> &'static str {
             (record.name.clone(), lines.join("\n"))
         })
         .into_iter()
+        .flat_map(|(name, text)| {
+            // A card is in play under the name of its front face.
+            let front = name.split(" // ").next().unwrap_or(&name).to_owned();
+            [(front, text.clone()), (name, text)]
+        })
         .collect()
     });
     texts.get(name).map_or("", String::as_str)

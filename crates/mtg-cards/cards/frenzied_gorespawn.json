@@ -9,37 +9,15 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "targets": [
               {
                 "what": {
-                  "PerPlayer": {
-                    "players": "Opponents",
-                    "what": [
-                      {
-                        "Type": "Creature"
-                      }
-                    ]
-                  }
+                  "PerPlayer": { "players": "Opponents", "what": [{ "Type": "Creature" }] }
                 }
               }
             ],
-            "effects": [
-              {
-                "Goad": {
-                  "what": {
-                    "Target": 0
-                  }
-                }
-              }
-            ]
+            "effects": [{ "Goad": { "what": { "Target": 0 } } }]
           }
         },
         {
@@ -47,11 +25,7 @@
             "when": {
               "GroupAttacksAt": {
                 "as_one": true,
-                "what": [
-                  {
-                    "Type": "Creature"
-                  }
-                ],
+                "what": [{ "Type": "Creature" }],
                 "at": "Opponents"
               }
             },
@@ -59,11 +33,7 @@
               {
                 "Continuous": {
                   "affected": "Triggering",
-                  "mods": [
-                    {
-                      "AddKeyword": "Menace"
-                    }
-                  ],
+                  "mods": [{ "AddKeyword": "Menace" }],
                   "duration": "UntilEndOfTurn"
                 }
               }

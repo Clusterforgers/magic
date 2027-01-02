@@ -15,9 +15,7 @@
               {
                 "Rule": {
                   "rule": {
-                    "CantBeRegenerated": {
-                      "Each": [{ "Type": "Creature" }, "DamagedThisWay"]
-                    }
+                    "CantBeRegenerated": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] }
                   },
                   "duration": "UntilEndOfTurn"
                 }

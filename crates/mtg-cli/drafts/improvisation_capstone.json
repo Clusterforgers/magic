@@ -11,32 +11,27 @@
           "Spell": {
             "effects": [
               {
-                "RepeatWhile": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Total": {
-                          "of": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }],
-                          "stat": "ManaValue"
-                        }
-                      },
-                      "op": "Lt",
-                      "right": 4
-                    }
-                  },
-                  "effects": [
-                    { "ExileTop": { "as": "card" } },
-                    { "Bind": { "what": { "Bound": "card" }, "as": "exiled", "adds": true } }
-                  ],
-                  "most": 100,
-                  "at_least_once": true
+                "ExileUntil": {
+                  "filter": [],
+                  "total": 4,
+                  "as": "found",
+                  "exiled_as": "exiled"
                 }
               },
-              { "P160CastWithin": { "from": { "Bound": "exiled" }, "free": true } }
+              {
+                "P160CastWithin": {
+                  "from": {
+                    "Bound": "exiled"
+                  },
+                  "free": true
+                }
+              }
             ]
           }
         },
-        { "Keyword": "Paradigm" }
+        {
+          "Keyword": "Paradigm"
+        }
       ]
     }
   ]

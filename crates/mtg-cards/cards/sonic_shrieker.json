@@ -7,39 +7,14 @@
       "name": "Sonic Shrieker",
       "oracle_fingerprint": "ed347757e11698b898b94730b6cc5d42",
       "abilities": [
-        {
-          "Keyword": "Flying"
-        },
+        { "Keyword": "Flying" },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
-            "targets": [
-              {
-                "what": "AnyTarget"
-              }
-            ],
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "targets": [{ "what": "AnyTarget" }],
             "effects": [
-              {
-                "DealDamage": {
-                  "source": "This",
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": 2
-                }
-              },
-              {
-                "GainLife": {
-                  "amount": 2
-                }
-              },
+              { "DealDamage": { "source": "This", "to": { "Target": 0 }, "amount": 2 } },
+              { "GainLife": { "amount": 2 } },
               {
                 "Bind": {
                   "what": {
@@ -47,9 +22,7 @@
                       "who": "EachPlayer",
                       "test": {
                         "Compare": {
-                          "left": {
-                            "Ce6DealtThisWayTo": "You"
-                          },
+                          "left": { "Ce6DealtThisWayTo": "You" },
                           "op": "Gt",
                           "right": 0
                         }
@@ -59,13 +32,7 @@
                   "as": "hurt"
                 }
               },
-              {
-                "Discard": {
-                  "who": {
-                    "Bound": "hurt"
-                  }
-                }
-              }
+              { "Discard": { "who": { "Bound": "hurt" } } }
             ]
           }
         }

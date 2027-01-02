@@ -9,28 +9,13 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "SpellCast": {
-                "by": "Opponents"
-              }
-            },
+            "when": { "SpellCast": { "by": "Opponents" } },
             "effects": [
               {
                 "Pay": {
                   "who": "TriggeringPlayer",
-                  "cost": [
-                    {
-                      "Discard": {}
-                    }
-                  ],
-                  "unpaid": [
-                    {
-                      "LoseLife": {
-                        "who": "Triggering",
-                        "amount": 5
-                      }
-                    }
-                  ]
+                  "cost": [{ "Discard": {} }],
+                  "unpaid": [{ "LoseLife": { "who": "Triggering", "amount": 5 } }]
                 }
               }
             ]

@@ -9,53 +9,17 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [
-              {
-                "Mana": "{3}"
-              },
-              "Tap",
-              "SacrificeSelf"
-            ],
-            "targets": [
-              {
-                "what": {
-                  "Object": [
-                    {
-                      "Type": "Creature"
-                    }
-                  ]
-                }
-              }
-            ],
+            "cost": [{ "Mana": "{3}" }, "Tap", "SacrificeSelf"],
+            "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
             "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": 3
-                }
-              },
+              { "DealDamage": { "to": { "Target": 0 }, "amount": 3 } },
               {
                 "Bind": {
-                  "what": {
-                    "Each": [
-                      {
-                        "Subtype": "Werewolf"
-                      },
-                      "DamagedThisWay"
-                    ]
-                  },
+                  "what": { "Each": [{ "Subtype": "Werewolf" }, "DamagedThisWay"] },
                   "as": "hurt"
                 }
               },
-              {
-                "Destroy": {
-                  "what": {
-                    "Bound": "hurt"
-                  }
-                }
-              }
+              { "Destroy": { "what": { "Bound": "hurt" } } }
             ]
           }
         }

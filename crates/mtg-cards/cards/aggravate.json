@@ -19,9 +19,7 @@
               },
               {
                 "Rule": {
-                  "rule": {
-                    "MustAttack": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] }
-                  },
+                  "rule": { "MustAttack": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] } },
                   "duration": "UntilEndOfTurn"
                 }
               }

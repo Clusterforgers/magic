@@ -7,19 +7,10 @@
       "name": "Screaming Nemesis",
       "oracle_fingerprint": "2c46549cf21edc5b44dce9cd4da08b2e",
       "abilities": [
-        {
-          "Keyword": "Haste"
-        },
+        { "Keyword": "Haste" },
         {
           "Triggered": {
-            "when": {
-              "Batch": {
-                "DealsDamage": {
-                  "source": [],
-                  "to": "This"
-                }
-              }
-            },
+            "when": { "Batch": { "DealsDamage": { "source": [], "to": "This" } } },
             "targets": [
               {
                 "what": {
@@ -27,20 +18,12 @@
                     "Player",
                     {
                       "Object": [
-                        {
-                          "Not": "This"
-                        },
+                        { "Not": "This" },
                         {
                           "AnyOf": [
-                            {
-                              "Type": "Creature"
-                            },
-                            {
-                              "Type": "Planeswalker"
-                            },
-                            {
-                              "Type": "Battle"
-                            }
+                            { "Type": "Creature" },
+                            { "Type": "Planeswalker" },
+                            { "Type": "Battle" }
                           ]
                         }
                       ]
@@ -50,14 +33,7 @@
               }
             ],
             "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": "Triggering"
-                }
-              },
+              { "DealDamage": { "to": { "Target": 0 }, "amount": "Triggering" } },
               {
                 "Bind": {
                   "what": {
@@ -65,9 +41,7 @@
                       "who": "EachPlayer",
                       "test": {
                         "Compare": {
-                          "left": {
-                            "Ce6DealtThisWayTo": "You"
-                          },
+                          "left": { "Ce6DealtThisWayTo": "You" },
                           "op": "Gt",
                           "right": 0
                         }
@@ -77,16 +51,7 @@
                   "as": "hurt"
                 }
               },
-              {
-                "Rule": {
-                  "rule": {
-                    "CantGainLife": {
-                      "Bound": "hurt"
-                    }
-                  },
-                  "duration": "Forever"
-                }
-              }
+              { "Rule": { "rule": { "CantGainLife": { "Bound": "hurt" } }, "duration": "Forever" } }
             ]
           }
         }

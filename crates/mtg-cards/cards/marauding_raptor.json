@@ -9,15 +9,7 @@
       "abilities": [
         {
           "CostModifier": {
-            "applies_to": [
-              "Spell",
-              {
-                "Type": "Creature"
-              },
-              {
-                "ControlledBy": "You"
-              }
-            ],
+            "applies_to": ["Spell", { "Type": "Creature" }, { "ControlledBy": "You" }],
             "change": "Reduce",
             "mana": "{1}"
           }
@@ -26,37 +18,17 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [
-                  {
-                    "Type": "Creature"
-                  },
-                  "Other",
-                  {
-                    "ControlledBy": "You"
-                  }
-                ],
+                "what": [{ "Type": "Creature" }, "Other", { "ControlledBy": "You" }],
                 "to": "Battlefield"
               }
             },
             "effects": [
-              {
-                "DealDamage": {
-                  "to": "Triggering",
-                  "amount": 2
-                }
-              },
+              { "DealDamage": { "to": "Triggering", "amount": 2 } },
               {
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": {
-                        "Count": [
-                          {
-                            "Subtype": "Dinosaur"
-                          },
-                          "DamagedThisWay"
-                        ]
-                      },
+                      "left": { "Count": [{ "Subtype": "Dinosaur" }, "DamagedThisWay"] },
                       "op": "Ge",
                       "right": 1
                     }
@@ -65,14 +37,7 @@
                     {
                       "Continuous": {
                         "affected": "This",
-                        "mods": [
-                          {
-                            "ModifyPT": {
-                              "power": 2,
-                              "toughness": 0
-                            }
-                          }
-                        ],
+                        "mods": [{ "ModifyPT": { "power": 2, "toughness": 0 } }],
                         "duration": "UntilEndOfTurn"
                       }
                     }

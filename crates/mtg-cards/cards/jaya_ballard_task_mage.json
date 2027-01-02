@@ -9,73 +9,21 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [
-              {
-                "Mana": "{R}"
-              },
-              "Tap",
-              {
-                "Discard": {}
-              }
-            ],
-            "targets": [
-              {
-                "what": {
-                  "Object": [
-                    {
-                      "Color": "Blue"
-                    }
-                  ]
-                }
-              }
-            ],
-            "effects": [
-              {
-                "Destroy": {
-                  "what": {
-                    "Target": 0
-                  }
-                }
-              }
-            ]
+            "cost": [{ "Mana": "{R}" }, "Tap", { "Discard": {} }],
+            "targets": [{ "what": { "Object": [{ "Color": "Blue" }] } }],
+            "effects": [{ "Destroy": { "what": { "Target": 0 } } }]
           }
         },
         {
           "Activated": {
-            "cost": [
-              {
-                "Mana": "{1}{R}"
-              },
-              "Tap",
-              {
-                "Discard": {}
-              }
-            ],
-            "targets": [
-              {
-                "what": "AnyTarget"
-              }
-            ],
+            "cost": [{ "Mana": "{1}{R}" }, "Tap", { "Discard": {} }],
+            "targets": [{ "what": "AnyTarget" }],
             "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": 3
-                }
-              },
+              { "DealDamage": { "to": { "Target": 0 }, "amount": 3 } },
               {
                 "Rule": {
                   "rule": {
-                    "CantBeRegenerated": {
-                      "Each": [
-                        {
-                          "Type": "Creature"
-                        },
-                        "DamagedThisWay"
-                      ]
-                    }
+                    "CantBeRegenerated": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] }
                   },
                   "duration": "UntilEndOfTurn"
                 }
@@ -85,34 +33,10 @@
         },
         {
           "Activated": {
-            "cost": [
-              {
-                "Mana": "{5}{R}{R}"
-              },
-              "Tap",
-              {
-                "Discard": {}
-              }
-            ],
+            "cost": [{ "Mana": "{5}{R}{R}" }, "Tap", { "Discard": {} }],
             "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Each": [
-                      {
-                        "Type": "Creature"
-                      }
-                    ]
-                  },
-                  "amount": 6
-                }
-              },
-              {
-                "DealDamage": {
-                  "to": "EachPlayer",
-                  "amount": 6
-                }
-              }
+              { "DealDamage": { "to": { "Each": [{ "Type": "Creature" }] }, "amount": 6 } },
+              { "DealDamage": { "to": "EachPlayer", "amount": 6 } }
             ]
           }
         }

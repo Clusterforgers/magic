@@ -9,32 +9,12 @@
       "abilities": [
         {
           "Activated": {
-            "cost": [
-              {
-                "Mana": "{2}{R}"
-              },
-              "Tap"
-            ],
-            "targets": [
-              {
-                "what": "AnyTarget"
-              }
-            ],
-            "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": 1
-                }
-              }
-            ]
+            "cost": [{ "Mana": "{2}{R}" }, "Tap"],
+            "targets": [{ "what": "AnyTarget" }],
+            "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 1 } }]
           }
         },
-        {
-          "Keyword": "Daybound"
-        }
+        { "Keyword": "Daybound" }
       ]
     },
     {
@@ -44,42 +24,20 @@
         {
           "Activated": {
             "cost": "{2}{R}",
-            "targets": [
-              {
-                "what": "AnyTarget"
-              }
-            ],
+            "targets": [{ "what": "AnyTarget" }],
             "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": 1
-                }
-              },
+              { "DealDamage": { "to": { "Target": 0 }, "amount": 1 } },
               {
                 "Continuous": {
-                  "affected": {
-                    "Each": [
-                      {
-                        "Type": "Creature"
-                      },
-                      "DamagedThisWay"
-                    ]
-                  },
-                  "mods": [
-                    "CantBlock"
-                  ],
+                  "affected": { "Each": [{ "Type": "Creature" }, "DamagedThisWay"] },
+                  "mods": ["CantBlock"],
                   "duration": "UntilEndOfTurn"
                 }
               }
             ]
           }
         },
-        {
-          "Keyword": "Nightbound"
-        }
+        { "Keyword": "Nightbound" }
       ]
     }
   ]

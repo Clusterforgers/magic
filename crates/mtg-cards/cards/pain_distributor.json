@@ -7,28 +7,12 @@
       "name": "Pain Distributor",
       "oracle_fingerprint": "c5042ea803994c7da3a97b2e08b8a5b3",
       "abilities": [
-        {
-          "Keyword": "Menace"
-        },
+        { "Keyword": "Menace" },
         {
           "Triggered": {
-            "when": {
-              "Nth": {
-                "event": {
-                  "SpellCast": {}
-                },
-                "nth": 1
-              }
-            },
+            "when": { "Nth": { "event": { "SpellCast": {} }, "nth": 1 } },
             "effects": [
-              {
-                "CreateToken": {
-                  "who": "TriggeringPlayer",
-                  "token": {
-                    "Named": "treasure"
-                  }
-                }
-              }
+              { "CreateToken": { "who": "TriggeringPlayer", "token": { "Named": "treasure" } } }
             ]
           }
         },
@@ -36,28 +20,12 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [
-                  {
-                    "Type": "Artifact"
-                  },
-                  {
-                    "ControlledBy": "Opponents"
-                  }
-                ],
+                "what": [{ "Type": "Artifact" }, { "ControlledBy": "Opponents" }],
                 "from": "Battlefield",
                 "to": "Graveyard"
               }
             },
-            "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "ControllerOf": "Triggering"
-                  },
-                  "amount": 1
-                }
-              }
-            ]
+            "effects": [{ "DealDamage": { "to": { "ControllerOf": "Triggering" }, "amount": 1 } }]
           }
         }
       ]

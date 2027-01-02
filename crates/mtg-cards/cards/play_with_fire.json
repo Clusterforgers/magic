@@ -9,36 +9,19 @@
       "abilities": [
         {
           "Spell": {
-            "targets": [
-              {
-                "what": "AnyTarget"
-              }
-            ],
+            "targets": [{ "what": "AnyTarget" }],
             "effects": [
-              {
-                "DealDamage": {
-                  "to": {
-                    "Target": 0
-                  },
-                  "amount": 2
-                }
-              },
+              { "DealDamage": { "to": { "Target": 0 }, "amount": 2 } },
               {
                 "If": {
                   "condition": {
                     "Compare": {
-                      "left": {
-                        "Ce6DealtThisWayTo": "EachPlayer"
-                      },
+                      "left": { "Ce6DealtThisWayTo": "EachPlayer" },
                       "op": "Gt",
                       "right": 0
                     }
                   },
-                  "then": [
-                    {
-                      "Scry": {}
-                    }
-                  ]
+                  "then": [{ "Scry": {} }]
                 }
               }
             ]

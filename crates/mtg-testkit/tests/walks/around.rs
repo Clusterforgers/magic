@@ -64,6 +64,15 @@ fn stolen(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         table.deal(0)
     };
     let (a, b) = (table(0)?, table(1)?);
+    // Beside another of its name the two are no longer alike: who owns a card tells them apart.
+    let state = a.state();
+    let named_so = |id: &&ObjectId| {
+        let object = state.object(**id);
+        object.is_some_and(|one| one.own_card().name == card.name)
+    };
+    if state.zone(Zone::Battlefield).iter().filter(named_so).count() > 1 {
+        return None;
+    }
     let there = named(&b, &card.name)?;
     let mut twins = Twins::new(a, b, 0, held());
     let here = named(&twins.a, &card.name)?;
@@ -191,6 +200,9 @@ fn after_combat(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         "phase",
         "each combat",
         "phases",
+        "blockers",
+        // The march is an ability one player activated.
+        "activate",
     ];
     if says(card, &counts) {
         return None;
@@ -256,6 +268,17 @@ fn passed_by(engine: &mut Engine) -> bool {
 
 /// A third player who left before anything was done, and a table of two: who left is no player any more (CR 800.4a).
 fn departed(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
+    // The sixth turn of three players is an earlier one of each than that of two.
+    let of_the_game = [
+        "loses the game",
+        "lost the game",
+        "left the game",
+        "turn of the game",
+        "turns of the game",
+    ];
+    if says(card, &of_the_game) {
+        return None;
+    }
     let table = |seats: usize| {
         let mut table = Table::with(2, card, cast);
         table.seats.resize_with(seats, Default::default);

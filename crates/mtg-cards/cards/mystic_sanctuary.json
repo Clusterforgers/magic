@@ -9,28 +9,12 @@
       "abilities": [
         {
           "Replacement": {
-            "when": {
-              "Enters": {
-                "what": [
-                  "This"
-                ]
-              }
-            },
+            "when": { "Enters": { "what": ["This"] } },
             "by": "Tapped",
             "condition": {
               "Not": {
                 "Compare": {
-                  "left": {
-                    "Count": [
-                      {
-                        "Subtype": "Island"
-                      },
-                      "Other",
-                      {
-                        "ControlledBy": "You"
-                      }
-                    ]
-                  },
+                  "left": { "Count": [{ "Subtype": "Island" }, "Other", { "ControlledBy": "You" }] },
                   "op": "Ge",
                   "right": 3
                 }
@@ -40,35 +24,14 @@
         },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This",
-                  "Untapped"
-                ],
-                "to": "Battlefield"
-              }
-            },
+            "when": { "ZoneChange": { "what": ["This", "Untapped"], "to": "Battlefield" } },
             "targets": [
               {
                 "what": {
                   "Object": [
-                    {
-                      "AnyOf": [
-                        {
-                          "Type": "Instant"
-                        },
-                        {
-                          "Type": "Sorcery"
-                        }
-                      ]
-                    },
-                    {
-                      "In": "Graveyard"
-                    },
-                    {
-                      "OwnedBy": "You"
-                    }
+                    { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
+                    { "In": "Graveyard" },
+                    { "OwnedBy": "You" }
                   ]
                 }
               }
@@ -77,18 +40,7 @@
               {
                 "May": {
                   "effects": [
-                    {
-                      "Move": {
-                        "what": {
-                          "Target": 0
-                        },
-                        "to": {
-                          "Library": {
-                            "place": "Top"
-                          }
-                        }
-                      }
-                    }
+                    { "Move": { "what": { "Target": 0 }, "to": { "Library": { "place": "Top" } } } }
                   ]
                 }
               }

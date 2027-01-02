@@ -13,3 +13,38 @@ Wilson intervals at 95 %, before any mend. The sample of `writers-19.md` stands 
 | both | 350 | 32, 9.1 % (6.6 to 12.6) | 3, 0.9 % (0.3 to 2.5) | 29, 8.3 % |
 
 The intervals overlap: the two samples do not tell whether the share fell. One more card of the 200 is unsure (Restoration Seminar, a copied spell with paradigm) and counts as not wrong. In 11 of the 16 the rules file is right and the engine was wrong.
+
+## What the readers found
+| cause | cards | state |
+|---|---|---|
+| a condition on the event read as a condition on the resolution: "when this land enters untapped" | Mystic Sanctuary and 7 more lands | mended: the event asks `Untapped`; the checker asks for it |
+| "that player" of an event read as who controls its object as the ability resolves | Charismatic Conqueror and 33 more | mended: `TriggeringPlayer`; the words tell the two apart when a card is read and when it is written |
+| "those creatures" of an attack read as whatever attacks as the ability resolves | Champions from Beyond, Angelic Guardian | mended; the checker asks for `Triggering` |
+| an Aura that changes its own enchant ability keeps the old one | Animate Dead, Dance of the Dead | mended: the rules say what it loses and gains; the checker asks for it |
+| two players of a team who attack together counted as one | Cunning Rhetoric and 9 more cards about a player who attacks | mended in the engine; 12 cards about creatures that attack say `as_one`, which the words tell apart |
+| an X spell judged from the top of the library with X = 0 | Glarb and every permission that asks a mana value | mended in the engine |
+| a permanent tapped for a mana ability that asks a question is not "tapped for mana" | Treasure Nabber beside Springleaf Drum, Holdout Settlement, Jaspera Sentinel and 3 more | mended in the engine |
+| "that card" follows an object through a second change of zones | Halvar and every `SameCard` | mended in the engine |
+| a limit on untapping shared by a team | Winter Orb and 9 more | mended in the engine |
+| a static ability that works from a graveyard has no time of its own | Wonder, Anger, Brawn, Filth, Valor, Riftstone Portal | mended in the engine |
+| a permanent spell taken over and resolved leaves the game with the player who took it | Commandeer, Aethersnatch, Invert Polarity | mended in the engine (CR 110.2b) |
+| an ability reads what its source chose from the object that source has become | Sower of Discord, Stuffy Doll and every ability about a choice as its source entered | mended in the engine |
+| mana a triggered mana ability adds is booked on the tapped permanent | Coin of Mastery and 4 more, beside Kinnan or Gauntlet of Power | mended in the engine |
+| a source sacrificed for its own damage judged as the card in the graveyard | Chandra's Incinerator and every "a source you control deals damage" | mended in the engine |
+| a land that would add no mana now counts as one that could | Fellwar Stone and 9 more | mended in the engine (CR 106.7) |
+| the least mana of a cost counts a Phyrexian symbol paid with life | Training Grounds, Trinisphere | open, `clphyr` |
+| a copied spell with paradigm sets up nothing (unsure) | Restoration Seminar and 4 more | open, `clparad` |
+
+## The kinds of situation
+Where the 32 wrong cards of both samples went wrong:
+
+| what stood in the way | of 16 in `writers-19` | of 16 in `writers-20` |
+|---|---|---|
+| a permanent, spell or hand under another's control, or a player who leaves | 4 | 3 |
+| a teammate | 0 | 2 |
+| a source or object that left, came back or was taken out of combat before the ability resolved | 0 | 3 |
+| another card that changes what this one reads (a layer, a cost, added mana, a second copy of a permission) | 7 | 6 |
+| a second combat, or several players asked in turn | 2 | 0 |
+| none: plain play, a copy or the card's own numbers | 3 | 2 |
+
+The walk `around` (`docs/testing.md`, Card walks) puts five of them round every card beside the same game without, and `happened` plays every card as the property of a third player who leaves in the middle. `mates`, `leaves` and `alone` hold the teammate and the source that left. SUMMARYWALK

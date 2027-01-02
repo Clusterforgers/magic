@@ -7,38 +7,18 @@
       "name": "Trespasser's Curse",
       "oracle_fingerprint": "17c211b2e9812c752a075e6a21fa757c",
       "abilities": [
-        {
-          "Keyword": {
-            "EnchantPlayer": {}
-          }
-        },
+        { "Keyword": { "EnchantPlayer": {} } },
         {
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [
-                  {
-                    "Type": "Creature"
-                  },
-                  {
-                    "ControlledBy": "AttachedPlayer"
-                  }
-                ],
+                "what": [{ "Type": "Creature" }, { "ControlledBy": "AttachedPlayer" }],
                 "to": "Battlefield"
               }
             },
             "effects": [
-              {
-                "LoseLife": {
-                  "who": "TriggeringPlayer",
-                  "amount": 1
-                }
-              },
-              {
-                "GainLife": {
-                  "amount": 1
-                }
-              }
+              { "LoseLife": { "who": "TriggeringPlayer", "amount": 1 } },
+              { "GainLife": { "amount": 1 } }
             ]
           }
         }

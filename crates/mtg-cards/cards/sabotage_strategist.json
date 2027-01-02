@@ -7,37 +7,18 @@
       "name": "Sabotage Strategist",
       "oracle_fingerprint": "b720c62e776184dadcb089700ca18a95",
       "abilities": [
-        {
-          "Keyword": "Flying"
-        },
-        {
-          "Keyword": "Vigilance"
-        },
+        { "Keyword": "Flying" },
+        { "Keyword": "Vigilance" },
         {
           "Triggered": {
             "when": {
-              "GroupAttacksAt": {
-                "as_one": true,
-                "what": [
-                  {
-                    "Type": "Creature"
-                  }
-                ],
-                "at": "You"
-              }
+              "GroupAttacksAt": { "as_one": true, "what": [{ "Type": "Creature" }], "at": "You" }
             },
             "effects": [
               {
                 "Continuous": {
                   "affected": "Triggering",
-                  "mods": [
-                    {
-                      "ModifyPT": {
-                        "power": -1,
-                        "toughness": 0
-                      }
-                    }
-                  ],
+                  "mods": [{ "ModifyPT": { "power": -1, "toughness": 0 } }],
                   "duration": "UntilEndOfTurn"
                 }
               }
@@ -48,15 +29,7 @@
           "Activated": {
             "cost": "{5}{U}{U}",
             "limit": "OncePerGame",
-            "effects": [
-              {
-                "PutCounters": {
-                  "on": "This",
-                  "counter": "+1/+1",
-                  "count": 3
-                }
-              }
-            ]
+            "effects": [{ "PutCounters": { "on": "This", "counter": "+1/+1", "count": 3 } }]
           }
         }
       ]

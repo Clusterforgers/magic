@@ -9,28 +9,12 @@
       "abilities": [
         {
           "Replacement": {
-            "when": {
-              "Enters": {
-                "what": [
-                  "This"
-                ]
-              }
-            },
+            "when": { "Enters": { "what": ["This"] } },
             "by": "Tapped",
             "condition": {
               "Not": {
                 "Compare": {
-                  "left": {
-                    "Count": [
-                      {
-                        "Type": "Land"
-                      },
-                      "Other",
-                      {
-                        "ControlledBy": "You"
-                      }
-                    ]
-                  },
+                  "left": { "Count": [{ "Type": "Land" }, "Other", { "ControlledBy": "You" }] },
                   "op": "Ge",
                   "right": 2
                 }
@@ -40,15 +24,7 @@
         },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This",
-                  "Untapped"
-                ],
-                "to": "Battlefield"
-              }
-            },
+            "when": { "ZoneChange": { "what": ["This", "Untapped"], "to": "Battlefield" } },
             "effects": [
               {
                 "Modal": {
@@ -58,15 +34,9 @@
                         {
                           "what": {
                             "Object": [
-                              {
-                                "Type": "Creature"
-                              },
-                              {
-                                "In": "Graveyard"
-                              },
-                              {
-                                "OwnedBy": "You"
-                              }
+                              { "Type": "Creature" },
+                              { "In": "Graveyard" },
+                              { "OwnedBy": "You" }
                             ]
                           }
                         }
@@ -74,25 +44,13 @@
                       "effects": [
                         {
                           "Move": {
-                            "what": {
-                              "Target": 0
-                            },
-                            "to": {
-                              "Library": {
-                                "place": "Top"
-                              }
-                            }
+                            "what": { "Target": 0 },
+                            "to": { "Library": { "place": "Top" } }
                           }
                         }
                       ]
                     },
-                    {
-                      "effects": [
-                        {
-                          "Surveil": {}
-                        }
-                      ]
-                    }
+                    { "effects": [{ "Surveil": {} }] }
                   ]
                 }
               }
@@ -101,20 +59,8 @@
         },
         {
           "Activated": {
-            "cost": [
-              "Tap"
-            ],
-            "effects": [
-              {
-                "AddMana": {
-                  "mana": {
-                    "Fixed": [
-                      "Black"
-                    ]
-                  }
-                }
-              }
-            ]
+            "cost": ["Tap"],
+            "effects": [{ "AddMana": { "mana": { "Fixed": ["Black"] } } }]
           }
         }
       ]

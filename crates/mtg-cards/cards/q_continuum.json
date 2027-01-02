@@ -9,28 +9,12 @@
       "abilities": [
         {
           "Replacement": {
-            "when": {
-              "Enters": {
-                "what": [
-                  "This"
-                ]
-              }
-            },
+            "when": { "Enters": { "what": ["This"] } },
             "by": "Tapped",
             "condition": {
               "Not": {
                 "Compare": {
-                  "left": {
-                    "Count": [
-                      {
-                        "Type": "Land"
-                      },
-                      "Other",
-                      {
-                        "ControlledBy": "You"
-                      }
-                    ]
-                  },
+                  "left": { "Count": [{ "Type": "Land" }, "Other", { "ControlledBy": "You" }] },
                   "op": "Ge",
                   "right": 2
                 }
@@ -40,60 +24,27 @@
         },
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This",
-                  "Untapped"
-                ],
-                "to": "Battlefield"
-              }
-            },
+            "when": { "ZoneChange": { "what": ["This", "Untapped"], "to": "Battlefield" } },
             "effects": [
               {
                 "Modal": {
                   "modes": [
                     {
-                      "targets": [
-                        {
-                          "what": {
-                            "Object": [
-                              {
-                                "Type": "Creature"
-                              }
-                            ]
-                          }
-                        }
-                      ],
+                      "targets": [{ "what": { "Object": [{ "Type": "Creature" }] } }],
                       "effects": [
                         {
                           "Continuous": {
-                            "affected": {
-                              "Target": 0
-                            },
+                            "affected": { "Target": 0 },
                             "mods": [
-                              {
-                                "ModifyPT": {
-                                  "power": 1,
-                                  "toughness": 1
-                                }
-                              },
-                              {
-                                "AddKeyword": "Vigilance"
-                              }
+                              { "ModifyPT": { "power": 1, "toughness": 1 } },
+                              { "AddKeyword": "Vigilance" }
                             ],
                             "duration": "UntilEndOfTurn"
                           }
                         }
                       ]
                     },
-                    {
-                      "effects": [
-                        {
-                          "Surveil": {}
-                        }
-                      ]
-                    }
+                    { "effects": [{ "Surveil": {} }] }
                   ]
                 }
               }
@@ -102,20 +53,8 @@
         },
         {
           "Activated": {
-            "cost": [
-              "Tap"
-            ],
-            "effects": [
-              {
-                "AddMana": {
-                  "mana": {
-                    "Fixed": [
-                      "Green"
-                    ]
-                  }
-                }
-              }
-            ]
+            "cost": ["Tap"],
+            "effects": [{ "AddMana": { "mana": { "Fixed": ["Green"] } } }]
           }
         }
       ]

@@ -9,43 +9,16 @@
       "abilities": [
         {
           "Loyalty": {
-            "cost": {
-              "Plus": 1
-            },
+            "cost": { "Plus": 1 },
             "targets": [
-              {
-                "what": {
-                  "Object": [
-                    {
-                      "Type": "Creature"
-                    }
-                  ]
-                },
-                "bounds": {
-                  "min": 0,
-                  "max": 1
-                }
-              }
+              { "what": { "Object": [{ "Type": "Creature" }] }, "bounds": { "min": 0, "max": 1 } }
             ],
             "effects": [
-              {
-                "PutCounters": {
-                  "on": {
-                    "Target": 0
-                  },
-                  "counter": "+1/+1"
-                }
-              },
+              { "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } },
               {
                 "Continuous": {
-                  "affected": {
-                    "Target": 0
-                  },
-                  "mods": [
-                    {
-                      "AddKeyword": "Indestructible"
-                    }
-                  ],
+                  "affected": { "Target": 0 },
+                  "mods": [{ "AddKeyword": "Indestructible" }],
                   "duration": "UntilEndOfTurn"
                 }
               }
@@ -54,23 +27,14 @@
         },
         {
           "Loyalty": {
-            "cost": {
-              "Minus": 2
-            },
+            "cost": { "Minus": 2 },
             "effects": [
               {
                 "DelayedTrigger": {
                   "when": {
                     "GroupAttacks": {
                       "as_one": true,
-                      "what": [
-                        {
-                          "Type": "Creature"
-                        },
-                        {
-                          "Not": "Token"
-                        }
-                      ]
+                      "what": [{ "Type": "Creature" }, { "Not": "Token" }]
                     }
                   },
                   "once": false,
@@ -81,15 +45,9 @@
                         "token": {
                           "Custom": {
                             "name": "Soldier",
-                            "colors": [
-                              "White"
-                            ],
-                            "types": [
-                              "Creature"
-                            ],
-                            "subtypes": [
-                              "Soldier"
-                            ],
+                            "colors": ["White"],
+                            "types": ["Creature"],
+                            "subtypes": ["Soldier"],
                             "power": 1,
                             "toughness": 1
                           }
@@ -107,36 +65,23 @@
         },
         {
           "Loyalty": {
-            "cost": {
-              "Minus": 6
-            },
+            "cost": { "Minus": 6 },
             "effects": [
               {
                 "CreateEmblem": {
                   "abilities": [
                     {
                       "Triggered": {
-                        "when": {
-                          "StepBegins": {
-                            "step": "BeginCombat",
-                            "whose": "You"
-                          }
-                        },
+                        "when": { "StepBegins": { "step": "BeginCombat", "whose": "You" } },
                         "effects": [
                           {
                             "CreateToken": {
                               "token": {
                                 "Custom": {
                                   "name": "Soldier",
-                                  "colors": [
-                                    "White"
-                                  ],
-                                  "types": [
-                                    "Creature"
-                                  ],
-                                  "subtypes": [
-                                    "Soldier"
-                                  ],
+                                  "colors": ["White"],
+                                  "types": ["Creature"],
+                                  "subtypes": ["Soldier"],
                                   "power": 1,
                                   "toughness": 1
                                 }
@@ -145,16 +90,7 @@
                           },
                           {
                             "PutCounters": {
-                              "on": {
-                                "Each": [
-                                  {
-                                    "Type": "Creature"
-                                  },
-                                  {
-                                    "ControlledBy": "You"
-                                  }
-                                ]
-                              },
+                              "on": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
                               "counter": "+1/+1"
                             }
                           }

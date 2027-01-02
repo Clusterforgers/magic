@@ -9,33 +9,15 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
-            "effects": [
-              {
-                "Draw": {}
-              }
-            ]
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [{ "Draw": {} }]
           }
         },
         {
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [
-                  {
-                    "Type": "Land"
-                  },
-                  {
-                    "ControlledBy": "Opponents"
-                  }
-                ],
+                "what": [{ "Type": "Land" }, { "ControlledBy": "Opponents" }],
                 "to": "Battlefield"
               }
             },
@@ -45,14 +27,7 @@
                   "Tally": {
                     "event": "Entered",
                     "who": "EachPlayer",
-                    "filter": [
-                      {
-                        "Type": "Land"
-                      },
-                      {
-                        "ControlledBy": "TriggeringPlayer"
-                      }
-                    ]
+                    "filter": [{ "Type": "Land" }, { "ControlledBy": "TriggeringPlayer" }]
                   }
                 },
                 "op": "Gt",
@@ -63,27 +38,11 @@
               {
                 "Choose": {
                   "who": "TriggeringPlayer",
-                  "from": {
-                    "Each": [
-                      {
-                        "Type": "Land"
-                      },
-                      {
-                        "ControlledBy": "TriggeringPlayer"
-                      }
-                    ]
-                  },
+                  "from": { "Each": [{ "Type": "Land" }, { "ControlledBy": "TriggeringPlayer" }] },
                   "as": "picked"
                 }
               },
-              {
-                "Move": {
-                  "what": {
-                    "Bound": "picked"
-                  },
-                  "to": "Hand"
-                }
-              }
+              { "Move": { "what": { "Bound": "picked" }, "to": "Hand" } }
             ]
           }
         }

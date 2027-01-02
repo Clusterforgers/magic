@@ -9,26 +9,15 @@
       "abilities": [
         {
           "Triggered": {
-            "when": {
-              "ZoneChange": {
-                "what": [
-                  "This"
-                ],
-                "to": "Battlefield"
-              }
-            },
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "effects": [
               {
                 "CreateToken": {
                   "token": {
                     "Custom": {
                       "name": "Hero",
-                      "types": [
-                        "Creature"
-                      ],
-                      "subtypes": [
-                        "Hero"
-                      ],
+                      "types": ["Creature"],
+                      "subtypes": ["Hero"],
                       "power": 1,
                       "toughness": 1
                     }
@@ -43,41 +32,18 @@
           "Triggered": {
             "when": {
               "GroupAttacks": {
-                "what": [
-                  {
-                    "Type": "Creature"
-                  },
-                  {
-                    "ControlledBy": "You"
-                  }
-                ],
+                "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
                 "at_least": 4
               }
             },
-            "effects": [
-              {
-                "Scry": {
-                  "count": 2
-                }
-              },
-              {
-                "Draw": {}
-              }
-            ]
+            "effects": [{ "Scry": { "count": 2 } }, { "Draw": {} }]
           }
         },
         {
           "Triggered": {
             "when": {
               "GroupAttacks": {
-                "what": [
-                  {
-                    "Type": "Creature"
-                  },
-                  {
-                    "ControlledBy": "You"
-                  }
-                ],
+                "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
                 "at_least": 8
               }
             },
@@ -85,14 +51,7 @@
               {
                 "Continuous": {
                   "affected": "Triggering",
-                  "mods": [
-                    {
-                      "ModifyPT": {
-                        "power": 4,
-                        "toughness": 4
-                      }
-                    }
-                  ],
+                  "mods": [{ "ModifyPT": { "power": 4, "toughness": 4 } }],
                   "duration": "UntilEndOfTurn"
                 }
               }
