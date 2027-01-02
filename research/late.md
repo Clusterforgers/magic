@@ -55,6 +55,7 @@ The speed of the machine drifts: the same old page needs 103 and 162 ms to the f
 | The own board | Piles that priority opens closed between two questions, and every card changed size from 46 to 40 px and back | They stay open until the turn ends (`useLaidApart`) |
 | The Stops button of a phone | The Stack chip came and went before it and pushed it 86 px into the place of Pass | It keeps its corner; the chip stands before it |
 | The strip over a stack | The status is as wide as the name waited for, and the ticker of the last batch pushes it and the chips 224 px aside | On a wide strip both keep their room |
+| What waits below the top of the stack, in a phone's dock | It stood under one to three lines of the top item (66 of the 260 moves the table counts after the mends) | It has the lowest line of its box |
 | The button that enlarges a board | The sign "deciding" comes and goes before it and moves it 60 px at every pass | It stands before the signs |
 
 ## The five largest needless interruptions
@@ -74,5 +75,5 @@ None of the built ones changes a rule, a stop or the pace, and none depends on w
 ## What is left
 
 - Most of a slow frame is one batch drawn at once (`DOMWebSocket.onmessage`).
-- Of the moves left, the Log and Stack tab beside the table follow their newest line, the small words of the strip change with each name, and a phone's note of the next stop changes its place (66 of 260 moves there).
+- Of the moves left, the Log and Stack tab beside the table follow their newest line, the small words of the strip change with each name, and "Passing for you" changes its place in a phone's dock (36 of 260 moves there).
 - The bench cannot stage a board of many different tokens: the server refuses that position.
