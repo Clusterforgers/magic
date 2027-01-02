@@ -55,6 +55,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - `flows/options.mjs`: cards that offer more than can be paid for.
 - `flows/once.mjs`: one play that holds several choices: targets of several kinds, a cost with its cards, a may with its card, a mode or a way to cast with its target, the card that pays with its target.
 - `flows/abilities.mjs` and `flows/asks.mjs`: the kinds of play a Commander table meets, each with its most played card ([ui-abilities.md](ui-abilities.md)).
+- `flows/hard.mjs`: the plays of several cards, modes or orders that take the most steps ([ui-abilities.md](ui-abilities.md), How often, and how hard).
 - `flows/sight.mjs`: questions a fresh reader answers at first sight ([Moments](#moments)), played to their end.
 - `flows/reading.mjs`: reading a card without playing or choosing it, and its commands. A card played by mistake is a goal not reached.
 - `flows/late.mjs`: the late game, crowded four-seat boards from the decks of the repository: many equal tokens, eight triggers at one upkeep, a stack of six, an attack with fifteen creatures at three players and the block against it, a board wipe, and one yes or no asked by nine equal triggers.
