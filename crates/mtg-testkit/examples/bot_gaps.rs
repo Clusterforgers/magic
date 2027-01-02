@@ -18,7 +18,8 @@
 //!
 //! `... <mode> <level> show <seed> <nth>` plays the game to that answer again and prints the table, the answers the bot
 //! simulated, the comparison and the best answer compared again by Normal's games in new worlds (`WORLDS=n`, 48);
-//! `AGAINST=<text>` does so for the first answer that holds the text.
+//! `AGAINST=<text>` does so for the first answer that holds the text, and `ASK=<config;config>` prints only what bots with
+//! changed settings (`config`) answer there.
 //!
 //! `... rank <file>...` ranks the kinds of move in such files, `SHOW=n` with up to n findings of each kind, and `... confirm
 //! <file>...` compares every finding in them again by Normal's games in `WORLDS=n` new worlds on `THREADS=n`,
@@ -294,6 +295,15 @@ fn shown(mode: &str, level: &str, seed: u64, nth: usize) {
     println!("bot: {}", show::words(&spot.engine, &spot.chosen));
     for tried in &spot.tried {
         println!("  simulated: {}", show::words(&spot.engine, tried));
+    }
+    if let Ok(asked) = std::env::var("ASK") {
+        for name in asked.split(';') {
+            let config = config::named(name).expect("no such config");
+            let answer =
+                config::make(&config, seed, decision.player).choose(&decision, Some(&spot.engine));
+            println!("{name}: {}", show::words(&spot.engine, &answer));
+        }
+        return;
     }
     let mut care = care();
     care.seconds = f64::INFINITY;

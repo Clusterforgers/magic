@@ -984,7 +984,7 @@ The bar, set before the first game: `normal*1:with=<n>` against `normal*1`, each
 - 152 also ends casts that luck alone decided: Frantic Search, Cut a Deal, Secret Rendezvous, Burning Inquiry and seven more spells that draw score under nothing at every table of the bench with the rule and without it, and were cast where the cards drawn in the simulation were good ones (`tests/fixtures/unplayed.tsv`). Hard still empties The Aetherspark at two tables: `best_sequence` keeps the run that drew well.
 - Rule 137, an attack counting on the pump spell in hand, is a matter of judgement with a bar of its own: 1,000 deals of `DECKS=tricks` (ten pump spells) from 2540000, on when it wins more with the whole interval and the mean answer takes at most 3% longer. It scores 50.5 ± 1.4% and an answer takes 42% longer, so it is deleted.
 
-Rules 153 to 157 each answer one more cause found in those games.
+Rules 153 to 158 each answer one more cause found in those games.
 
 | Rule | What it does |
 | --- | --- |
@@ -993,8 +993,9 @@ Rules 153 to 157 each answer one more cause found in those games.
 | 155 `Ready` (`brain/eval.rs`) | before its own combat the seat reads its attack against the creatures that are untapped now |
 | 156 `Beset` (`brain/eval.rs`) | among several opponents the seat's own life counts half as much again, as each of them may come for it |
 | 157 `Trades` (`brain/eval.rs`) | among several opponents half of what one of them loses in a fight is the seat's gain |
+| 158 `Compared` (`brain/combat.rs`) | Normal compares its attacks and its blocks by playing each on to the end of combat, as Hard does (`normal*1:combat=1`) |
 
-The bar, set before the first judged game: `normal*1:with=<n>` against `normal*1`, each deal both ways, no match made longer. A rule goes on at a level where it wins more games with the whole 95% interval, or plays even in pods and duels (the middle at least 49%) while the pilot wins clearly fewer, and the mean answer takes at most 3% longer. 154 plays 600 deals of `1v1` with `DECKS=interaction` from 2610000; 156 and 157, which change no duel, 200 deals of `tables` each, from 2620000 and 2630000; 153 200 deals of `duels` at `hard*0.1` from 2640000. 155 is judged by the 400 deals of `duels` it was tried on, from 2603000. What passes plays together at Normal, Hard (`hard*0.1`) and Very Hard (`veryhard*0.1`), in duels from 2650000 and in `tables` from 2660000. Constants are chosen on other deals, from 2601000 to 2605100.
+The bar, set before the first judged game: `normal*1:with=<n>` against `normal*1`, each deal both ways, no match made longer. A rule goes on at a level where it wins more games with the whole 95% interval, or plays even in pods and duels (the middle at least 49%) while the pilot wins clearly fewer, and the mean answer takes at most 3% longer. 154 plays 600 deals of `1v1` with `DECKS=interaction` from 2610000; 156 and 157, which change no duel, 200 deals of `tables` each, from 2620000 and 2630000; 153 200 deals of `duels` at `hard*0.1` from 2640000. 155 is judged by the 400 deals of `duels` it was tried on, from 2603000. 158 plays 200 deals of `tables` from 2670000 and 600 of `duels` from 2675000, and goes on where it wins more in pods with the whole interval and its middle in duels is at least 49%. What passes plays together at Normal, Hard (`hard*0.1`) and Very Hard (`veryhard*0.1`), in duels from 2650000 and in `tables` from 2660000. Constants are chosen on other deals, from 2601000 to 2605100.
 
 ### Blocks by arithmetic
 
