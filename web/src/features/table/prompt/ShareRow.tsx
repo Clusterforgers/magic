@@ -75,14 +75,32 @@ export function ShareRow({
       className={cn(
         'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-background px-2 py-1.5 data-[active=true]:border-ring data-[active=true]:ring-2 data-[active=true]:ring-ring/50',
         !face && 'py-2',
+        // A low screen holds a row in one line: the name is cut, and the card is seen where it is pressed.
+        'low:flex-nowrap low:gap-x-2 low:py-1',
       )}
     >
-      {face && 'Object' in target ? <TargetFace id={target.Object.id} /> : null}
-      <span className={cn('min-w-0 flex-1 text-sm font-medium break-words', !face && 'basis-28')}>
+      {face && 'Object' in target ? (
+        <span className="contents low:hidden">
+          <TargetFace id={target.Object.id} />
+        </span>
+      ) : null}
+      <span
+        className={cn(
+          'min-w-0 flex-1 text-sm font-medium break-words low:basis-0 low:truncate',
+          face ? 'basis-20' : 'basis-28',
+        )}
+      >
+        {note === undefined ? null : (
+          <span className="hidden text-muted-foreground low:inline">{note} · </span>
+        )}
         {label}
-        {note === undefined ? null : <span className="text-muted-foreground"> · {note}</span>}
+        {note === undefined ? null : <span className="text-muted-foreground low:hidden"> · {note}</span>}
       </span>
-      <div role="group" aria-label={`Share for ${spoken}`} className="flex items-center gap-1.5">
+      <div
+        role="group"
+        aria-label={`Share for ${spoken}`}
+        className="flex shrink-0 items-center gap-1.5 low:gap-1"
+      >
         <Button
           type="button"
           tabIndex={tab}
@@ -105,7 +123,7 @@ export function ShareRow({
           aria-label={`Amount for ${spoken}`}
           className={cn(
             'h-10 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
-            face ? 'w-16' : 'w-12 px-1',
+            face ? 'w-16 low:w-12 low:px-1' : 'w-12 px-1',
           )}
           onFocus={(event: FocusEvent<HTMLInputElement>) => {
             event.currentTarget.select()
