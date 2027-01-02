@@ -45,10 +45,39 @@
                                       {
                                         "FlipCoin": {
                                           "win": [
-                                            { "Let": { "as": "on", "amount": 0 } },
+                                            { "Let": { "as": "lost", "amount": 0 } },
                                             {
-                                              "Either": {
-                                                "first": [
+                                              "RepeatWhile": {
+                                                "condition": {
+                                                  "Compare": {
+                                                    "left": { "Bound": "lost" },
+                                                    "op": "Eq",
+                                                    "right": 0
+                                                  }
+                                                },
+                                                "effects": [
+                                                  {
+                                                    "FlipCoin": {
+                                                      "lose": [
+                                                        { "Let": { "as": "lost", "amount": 1 } }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "most": 100,
+                                                "ask": "You"
+                                              }
+                                            },
+                                            {
+                                              "If": {
+                                                "condition": {
+                                                  "Compare": {
+                                                    "left": { "Bound": "lost" },
+                                                    "op": "Eq",
+                                                    "right": 0
+                                                  }
+                                                },
+                                                "then": [
                                                   {
                                                     "DealDamage": {
                                                       "source": "This",
@@ -74,63 +103,7 @@
                                                       }
                                                     }
                                                   }
-                                                ],
-                                                "second": [{ "Let": { "as": "on", "amount": 1 } }]
-                                              }
-                                            },
-                                            {
-                                              "RepeatWhile": {
-                                                "condition": {
-                                                  "Compare": {
-                                                    "left": { "Bound": "on" },
-                                                    "op": "Ge",
-                                                    "right": 1
-                                                  }
-                                                },
-                                                "effects": [
-                                                  { "Let": { "as": "on", "amount": 0 } },
-                                                  {
-                                                    "FlipCoin": {
-                                                      "win": [
-                                                        {
-                                                          "Either": {
-                                                            "first": [
-                                                              {
-                                                                "DealDamage": {
-                                                                  "source": "This",
-                                                                  "to": { "Target": 0 },
-                                                                  "amount": 3
-                                                                }
-                                                              },
-                                                              {
-                                                                "DealDamage": {
-                                                                  "source": "This",
-                                                                  "to": "Opponents",
-                                                                  "amount": 6
-                                                                }
-                                                              },
-                                                              { "Draw": { "count": 9 } },
-                                                              {
-                                                                "Untap": {
-                                                                  "what": {
-                                                                    "Each": [
-                                                                      { "Type": "Land" },
-                                                                      { "ControlledBy": "You" }
-                                                                    ]
-                                                                  }
-                                                                }
-                                                              }
-                                                            ],
-                                                            "second": [
-                                                              { "Let": { "as": "on", "amount": 1 } }
-                                                            ]
-                                                          }
-                                                        }
-                                                      ]
-                                                    }
-                                                  }
-                                                ],
-                                                "most": 100
+                                                ]
                                               }
                                             }
                                           ]

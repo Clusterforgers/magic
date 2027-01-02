@@ -6,7 +6,7 @@
 use mtg_cards::ability::{Ability, CostChange};
 use mtg_cards::cost::CostItem;
 use mtg_cards::refs::Targetable;
-use mtg_cards::value::Amount;
+use mtg_cards::value::{Amount, Condition};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
@@ -99,14 +99,8 @@ pub(crate) fn c11a_own(
         else {
             continue;
         };
-        if condition
-            .as_ref()
-            .is_some_and(|held| !scope.holds(held).unwrap_or(false))
-        {
-            continue;
-        }
         let reduces = *change != CostChange::Increase;
-        let times = c11a_times(&scope, rules, per, announced, reduces);
+        let times = c11a_times(&scope, rules, (per, condition.as_ref()), announced, reduces);
         let part = if reduces { &mut less } else { &mut more };
         for _ in 0..times {
             *part = c11a_joined(part.clone(), unit.rest());
@@ -118,45 +112,72 @@ pub(crate) fn c11a_own(
 /// How many times a change applies, `per` read with the announced targets ("for each color of the creature it
 /// targets", CR 601.2f comes after 601.2c). Before the announcement the activation is judged at its cheapest: the most
 /// times a reduction or the fewest an increase applies for any object the first target specification of `rules` picks,
-/// so it is offered whenever some target makes it affordable.
+/// so it is offered whenever some target makes it affordable. A condition ("if it targets two creatures you control") is
+/// read the same way, with the objects of a second specification as well.
 fn c11a_times(
     scope: &Scope<'_>,
     rules: Option<&Ability>,
-    per: &Amount,
+    (per, condition): (&Amount, Option<&Condition>),
     announced: Option<&Choices>,
     reduces: bool,
 ) -> i64 {
     let read = |choices: &Choices| {
-        Scope {
+        let scope = Scope {
             choices,
             ..Scope::announcing(scope.state, scope.controller, scope.source)
+        };
+        if condition.is_some_and(|held| !scope.holds(held).unwrap_or(false)) {
+            return 0;
         }
-        .amount(per)
-        .unwrap_or(0)
-        .clamp(0, C11A_MOST_TIMES)
+        scope.amount(per).unwrap_or(0).clamp(0, C11A_MOST_TIMES)
     };
     if let Some(choices) = announced {
         return read(choices);
     }
     let unaimed = read(&Choices::default());
-    let first = rules.and_then(|rules| rules.targets().first());
-    let Some(Targetable::Object(selector)) = first.map(|spec| &spec.what) else {
-        return unaimed;
+    let specs = rules.map_or(&[][..], |rules| rules.targets());
+    let picks = |at: usize| -> Vec<ObjectRef> {
+        let selector = match specs.get(at).map(|spec| &spec.what) {
+            Some(Targetable::Object(selector)) => selector,
+            Some(Targetable::Another { what, .. }) => match &**what {
+                Targetable::Object(selector) => selector,
+                _ => return Vec::new(),
+            },
+            _ => return Vec::new(),
+        };
+        (scope.state.zone(Zone::Battlefield).iter())
+            .filter_map(|id| scope.state.object(*id))
+            .map(GameObject::reference)
+            .filter(|object| scope.selects(selector, *object).unwrap_or(false))
+            .collect()
     };
-    let each = scope
-        .state
-        .zone(Zone::Battlefield)
-        .iter()
-        .filter_map(|id| scope.state.object(*id))
-        .map(GameObject::reference)
-        .filter(|object| scope.selects(selector, *object).unwrap_or(false))
-        .map(|object| {
-            read(&Choices {
-                targets: vec![vec![Target::Object(object)]],
-                ..Choices::default()
-            })
-        });
-    let cheapest = if reduces { each.max() } else { each.min() };
+    let seconds = if condition.is_some() {
+        picks(1)
+    } else {
+        Vec::new()
+    };
+    let with = |targets: Vec<Vec<Target>>| {
+        read(&Choices {
+            targets,
+            ..Choices::default()
+        })
+    };
+    let mut found: Vec<i64> = Vec::new();
+    for first in picks(0) {
+        let first = Target::Object(first);
+        found.push(with(vec![vec![first]]));
+        found.extend(
+            (seconds.iter())
+                .map(|second| Target::Object(*second))
+                .filter(|second| *second != first)
+                .map(|second| with(vec![vec![first], vec![second]])),
+        );
+    }
+    let cheapest = if reduces {
+        found.into_iter().max()
+    } else {
+        found.into_iter().min()
+    };
     cheapest.unwrap_or(unaimed)
 }
 

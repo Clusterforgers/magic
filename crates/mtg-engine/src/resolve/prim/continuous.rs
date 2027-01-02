@@ -555,10 +555,8 @@ fn borrowed(
         let cast_face_down = *from == Ref::Triggering
             && object.zone() == Zone::Stack
             && object.face_down().is_some();
-        match scope.layered.map_or_else(
-            || cast_face_down.then_some(None),
-            |view| Some(view.get(donor.id)),
-        ) {
+        let held = scope.layered.map(|view| view.get(donor.id));
+        match if cast_face_down { Some(None) } else { held } {
             Some(Some(held)) => {
                 let abilities: Vec<_> = held
                     .abilities
@@ -574,7 +572,12 @@ fn borrowed(
                 ));
             }
             Some(None) => {
-                for (index, body) in crate::ability_reader::lendable(object.card()) {
+                let card = if cast_face_down {
+                    &object.def
+                } else {
+                    object.card()
+                };
+                for (index, body) in crate::ability_reader::lendable(card) {
                     if lend.gives(&body) {
                         found.push(Borrowed {
                             donor: donor.id,

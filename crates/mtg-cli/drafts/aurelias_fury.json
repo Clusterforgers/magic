@@ -19,11 +19,9 @@
                       { "Type": "Creature" },
                       {
                         "Test": {
-                          "Compare": {
-                            "left": { "Ce6DealtThisWayTo": "Candidate" },
-                            "op": "Gt",
-                            "right": 0
-                          }
+                          "left": { "Ce6DealtThisWayTo": "Candidate" },
+                          "op": "Gt",
+                          "right": 0
                         }
                       }
                     ]

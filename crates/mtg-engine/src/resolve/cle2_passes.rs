@@ -10,7 +10,7 @@
 use std::cell::RefCell;
 
 use mtg_cards::ability::Ability;
-use mtg_cards::at_once::{acts, acts_together, ce8_each_thing, pays_for_each};
+use mtg_cards::at_once::{acts, acts_together, ce8_each_thing, offers_for_each, pays_for_each};
 use mtg_cards::effect::Effect;
 use mtg_core::ids::{ObjectId, PlayerId};
 
@@ -128,7 +128,7 @@ pub(super) fn park(
     let (at, repeat) = repeat_of(effects, chosen, &resolving.position)?;
     let alone =
         resolving.cle2_passes.all.is_empty() && left(&resolving.bindings, repeat).is_empty();
-    let of_things = ce8_each_thing(repeat) || pays_for_each(repeat);
+    let of_things = ce8_each_thing(repeat) || pays_for_each(repeat) || offers_for_each(repeat);
     if alone || !names_player(&resolving.bindings, repeat) && !of_things {
         return None;
     }

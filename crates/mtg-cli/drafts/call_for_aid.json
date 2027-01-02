@@ -46,13 +46,24 @@
                 }
               },
               {
-                "Rule": {
-                  "rule": {
-                    "Cant": {
-                      "who": { "Each": [{ "Is": { "Bound": "taken" } }, { "ControlledBy": "You" }] },
-                      "action": "Sacrifice"
+                "Continuous": {
+                  "affected": { "Bound": "taken" },
+                  "mods": [
+                    {
+                      "GrantAbility": {
+                        "Rule": {
+                          "rule": {
+                            "Cant": {
+                              "who": {
+                                "Each": ["This", { "ControlledBy": { "R6112FixedPlayer": "You" } }]
+                              },
+                              "action": "Sacrifice"
+                            }
+                          }
+                        }
+                      }
                     }
-                  },
+                  ],
                   "duration": "UntilEndOfTurn"
                 }
               }

@@ -20,7 +20,33 @@ pub fn acts_together(effect: &Effect) -> bool {
         && effects
             .iter()
             .all(|step| at_once(step) && !one_player_again(step, bind));
-    each_player || ce8_each_thing(effect) || pays_for_each(effect)
+    each_player || ce8_each_thing(effect) || pays_for_each(effect) || offers_for_each(effect)
+}
+
+/// Whether the repeat lets the controller or owner of each of several permanents do one thing with it ("for each permanent
+/// chosen this way, its controller may exile it"): each says yes or no in turn order, then all of it is done at once
+/// (CR 101.4, 608.2e).
+pub fn offers_for_each(effect: &Effect) -> bool {
+    let Effect::RepeatEach {
+        over,
+        bind,
+        effects,
+    } = effect
+    else {
+        return false;
+    };
+    matches!(over, Ref::Each(_) | Ref::Bound(_) | Ref::Target(_))
+        && matches!(effects.as_slice(), [Effect::May { who, .. }] if its_player(who, bind))
+        && branches(&effects[0])
+            .into_iter()
+            .flatten()
+            .all(|step| matches!(step, Effect::Exile { .. } | Effect::Sacrifice { .. }))
+}
+
+/// Whether the reference is the controller or owner of what `bind` names.
+fn its_player(who: &Ref, bind: &str) -> bool {
+    matches!(who, Ref::ControllerOf(of) | Ref::OwnerOf(of)
+        if matches!(&**of, Ref::Bound(name) if name == bind))
 }
 
 /// Whether the repeat has the controller or owner of each of several permanents pay life or mana for it or have something
@@ -35,15 +61,11 @@ pub fn pays_for_each(effect: &Effect) -> bool {
     else {
         return false;
     };
-    let its_player = |who: &Ref| {
-        matches!(who, Ref::ControllerOf(of) | Ref::OwnerOf(of)
-            if matches!(&**of, Ref::Bound(name) if name == bind))
-    };
     matches!(over, Ref::Each(_) | Ref::Bound(_))
         && !effects.is_empty()
         && effects.iter().all(|step| {
             matches!(step, Effect::Pay { who, cost, .. }
-                if its_player(who)
+                if its_player(who, bind)
                     && !cost.0.is_empty()
                     && cost.0.iter().all(|item| matches!(item, CostItem::PayLife(_) | CostItem::Mana(_))))
                 && branches(step).into_iter().flatten().all(acts)
@@ -102,11 +124,13 @@ fn one_deed_for_each(effect: &Effect) -> bool {
 }
 
 /// Whether the step has one player search or choose from cards of their own again and again, once for each player of the
-/// repeat ("for each opponent who does, return a creature card from your graveyard"): each pass sees what the one before
-/// it took.
+/// repeat ("for each opponent who does, return a creature card from your graveyard"), or take the top card of one library:
+/// each pass sees what the one before it took.
 fn one_player_again(step: &Effect, each: &str) -> bool {
     match step {
-        Effect::Search { who, .. } => !matches!(who, Ref::Bound(name) if name == each),
+        Effect::Search { who, .. } | Effect::LookAtTop { who, .. } => {
+            !matches!(who, Ref::Bound(name) if name == each)
+        }
         Effect::Choose {
             who: Ref::You,
             from: Ref::Each(pool),
@@ -140,7 +164,11 @@ pub fn passes_words(effect: &Effect) -> &'static str {
         Ref::Bound(_) => effects.iter().any(|step| done_by(step, bind)),
         over => players(over),
     };
-    if ce8_each_thing(effect) || pays_for_each(effect) || of_players && acts_together(effect) {
+    if ce8_each_thing(effect)
+        || pays_for_each(effect)
+        || offers_for_each(effect)
+        || of_players && acts_together(effect)
+    {
         " (all choose first, then all of it happens at once)"
     } else if of_players {
         " (one after another: each finishes before the next begins)"
@@ -185,6 +213,10 @@ fn players(over: &Ref) -> bool {
 
 /// Whether the step is one that players can do at once with the others.
 fn at_once(step: &Effect) -> bool {
+    // What one player's answer counters is gone before the next is asked.
+    if matches!(step, Effect::Counter { .. }) {
+        return false;
+    }
     if acts(step) || chooses(step) {
         return true;
     }
@@ -217,6 +249,7 @@ pub fn acts(step: &Effect) -> bool {
         Effect::Sacrifice { .. }
         | Effect::SacrificeUpTo { .. }
         | Effect::Destroy { .. }
+        | Effect::Counter { .. }
         | Effect::Exile { .. }
         | Effect::Move { .. }
         | Effect::Discard { .. }

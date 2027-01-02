@@ -20,7 +20,11 @@
                   "condition": {
                     "Compare": {
                       "left": {
-                        "CastTargetsOf": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+                        "Count": [
+                          { "Type": "Creature" },
+                          { "ControlledBy": "You" },
+                          { "Is": { "Union": [{ "Target": 0 }, { "Target": 1 }] } }
+                        ]
                       },
                       "op": "Ge",
                       "right": 2
