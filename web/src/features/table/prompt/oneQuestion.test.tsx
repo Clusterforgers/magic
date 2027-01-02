@@ -241,8 +241,10 @@ describe('a card that pays and the target after it', () => {
     const { user, card, marks, notes, text, answer } = mount({ Target: target })
     expect([own, other, foeA, foeB].map((id) => marks().get(id))).toEqual(Array(4).fill('legal'))
     expect(text()).toMatch(/Choose both, in either order: sacrifice a creature\. .*target creature/u)
-    // What pays says so; a target bears no word.
-    expect([own, other, foeA].map((id) => notes().get(id))).toEqual(['Pays', 'Pays', undefined])
+    // What pays says so to a screen reader; a badge would lie over the name the choice goes by.
+    for (const id of [own, other]) expect(card(id)).toHaveAccessibleName(/Pays the cost/u)
+    expect(card(foeA)).not.toHaveAccessibleName(/Pays the cost/u)
+    expect([own, other].map((id) => notes().get(id))).toEqual([undefined, undefined])
     await user.click(card(must(presses[0])))
     expect(answer).not.toHaveBeenCalled()
     await user.click(card(must(presses[1])))

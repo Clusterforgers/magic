@@ -134,13 +134,14 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     () =>
       withBarredNotes(
         new Map(
+          // Every card that can pay with a badge would lose its name under it on a phone; the question says what pays.
           [...badges].map(
-            ([id, words]) => [id, { label: words === PAYS_COST_BADGE ? 'Pays' : words, words }] as const,
+            ([id, words]) => [id, costIds.includes(id) ? { words } : { label: words, words }] as const,
           ),
         ),
         barred,
       ),
-    [badges, barred],
+    [badges, barred, costIds],
   )
   const say = useCallback((target: Target) => partTip(parts, chosen, target), [parts, chosen])
   useTargetTips(decisionId, legal, notes, say)
