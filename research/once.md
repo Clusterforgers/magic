@@ -15,12 +15,12 @@ How many questions one play asks of one player in a row, by cause, which of them
 | Something else (below)                      | 251   | 251              | 5.4          | 5.4                     |
 | The next trigger, another ability           | 252   | 252              | 4.9          | 4.9                     |
 | A yes and the cards it takes                | 331   | 66               | 4.8          | 2.3                     |
-| The cards of a cost and then targets        | 147   | 147              | 2.8          | 2.8                     |
-| Modes and then targets                      | 216   | 216              | 2.1          | 2.1                     |
+| The cards of a cost and then targets        | 147   | 89               | 3.1          | 2.6                     |
+| Modes and then targets                      | 216   | 100              | 1.5          | 0.5                     |
 | The same question again in a resolution     | 42    | 42               | 1.8          | 1.8                     |
 | Targets of several kinds                    | 346   | 0                | 1.7          | 0                       |
 | A yes and something other than cards        | 33    | 33               | 1.6          | 1.6                     |
-| A face, a way or an option and then more    | 178   | 178              | 1.4          | 1.4                     |
+| A face, a way or an option and then more    | 178   | 122              | 1.4          | 0.7                     |
 | Equal triggers                              | 23    | 23               | 1.2          | 1.2                     |
 | A kicker and then targets                   | 144   | 144              | 1.0          | 1.0                     |
 | X and then targets X does not count         | 201   | 201              | 0.6          | 0.6                     |
@@ -29,7 +29,7 @@ How many questions one play asks of one player in a row, by cause, which of them
 | Targets that hang on the first              | 44    | 44               | under 0.1    | under 0.1               |
 | A cost any number of times and its cards    | 37    | 7                | under 0.1    | under 0.1               |
 
-A card can stand in several rows. The rows "X and as many targets" and "The same small choice" were joined before this count.
+The rows "The cards of a cost and then targets", "Modes and then targets" and "A face, a way or an option and then more" are from a count of 120 games with 3,273 turns and 37,822 questions, the others from the games above. A card can stand in several rows. The rows "X and as many targets" and "The same small choice" were joined before this count.
 
 ## What is one question
 
@@ -60,19 +60,19 @@ One answer carries the single answers in the order of the rules (CR 601.2b, 601.
 
 Flows of `web/bench/flows/once.mjs` at 1400x900, 390x844 and 844x390, one question after another against one question. Six readers, language models who saw one picture of each play, a goal and no word about versions; three saw each form.
 
-| Play (`once.mjs`)                             | Questions in a row | Presses | Seconds, mean of three sizes | New words |
-| --------------------------------------------- | ------------------ | ------- | ---------------------------- | --------- |
-| Two kinds of target, Plague Spores            | 3 → 2              | 3 → 3   | 5.9 → 4.6                    | 69 → 73   |
-| A target and another, Consume Strength        | 4 → 3              | 4 → 4   | 8.2 → 6.8                    | 96 → 111  |
-| Four kinds of target, Decimate                | 5 → 2              | 5 → 5   | 10.2 → 6.1                   | 79 → 91   |
-| Three cards for a cost, Explosive Singularity | 6 → 3              | 6 → 6   | 11.9 → 7.9                   | 99 → 130  |
-| A may with its card, Faerie Impostor          | 3 → 2              | 3 → 2   | 6.2 → 3.9                    | 96 → 93   |
-| A mode and its target, Rip Apart              | 3 → 2              | 3 → 2   | 6.0 → 4.0                    | 85 → 79   |
-| A way to cast and its target, Cyclonic Rift   | 3 → 2              | 3 → 2   | 6.0 → 4.0                    | 87 → 75   |
-| A card that pays and a target, Krark-Clan Ogre | 3 → 2             | 3 → 3   | 5.8 → 4.5                    | 58 → 68   |
-| A discard and a target, Bola Warrior          | 3 → 2              | 3 → 3   | 5.9 → 4.5                    | 70 → 62   |
-| A creature that pays, a player, Brion Stoutarm | 3 → 2             | 3 → 3   | 5.9 → 4.6                    | 83 → 88   |
-| A kicker and its target, left apart           | 3 → 2              | 3 → 3   | 6.0 → 4.9                    | 88 → 81   |
+| Play (`once.mjs`)                              | Questions in a row | Presses | Seconds, mean of three sizes | New words |
+| ---------------------------------------------- | ------------------ | ------- | ---------------------------- | --------- |
+| Two kinds of target, Plague Spores             | 3 → 2              | 3 → 3   | 5.9 → 4.6                    | 69 → 73   |
+| A target and another, Consume Strength         | 4 → 3              | 4 → 4   | 8.2 → 6.8                    | 96 → 111  |
+| Four kinds of target, Decimate                 | 5 → 2              | 5 → 5   | 10.2 → 6.1                   | 79 → 91   |
+| Three cards for a cost, Explosive Singularity  | 6 → 3              | 6 → 6   | 11.9 → 7.9                   | 99 → 130  |
+| A may with its card, Faerie Impostor           | 3 → 2              | 3 → 2   | 6.2 → 3.9                    | 96 → 93   |
+| A mode and its target, Rip Apart               | 3 → 2              | 3 → 2   | 6.0 → 4.0                    | 85 → 79   |
+| A way to cast and its target, Cyclonic Rift    | 3 → 2              | 3 → 2   | 6.0 → 4.0                    | 87 → 75   |
+| A card that pays and a target, Krark-Clan Ogre | 3 → 2              | 3 → 3   | 5.8 → 4.5                    | 58 → 68   |
+| A discard and a target, Bola Warrior           | 3 → 2              | 3 → 3   | 5.9 → 4.5                    | 70 → 62   |
+| A creature that pays, a player, Brion Stoutarm | 3 → 2              | 3 → 3   | 5.9 → 4.6                    | 83 → 88   |
+| A kicker and its target, left apart            | 3 → 2              | 3 → 3   | 6.0 → 4.9                    | 88 → 81   |
 
 - **Judged by the rule** of [ui-measure.md](../docs/ui-measure.md): questions and time are better, presses and windows no worse, no fault more. The words are the price: 12 more a play on the mean, most on the wide screen. Seconds are the modelled time of an expert, who does not read them.
 
