@@ -714,6 +714,7 @@ Every `/dev/*` route exists only with `import.meta.env.DEV`; `devBuild.test.ts` 
 What `/dev/table` takes (`devSearch.ts`):
 
 - Seats, board, mode, step, stops, a prompt (`DEV_PROMPTS`) and boards of a size (`permanents`, 8 to 60 a seat; `bare=1` empties every board); real pictures (`cards=real`: the printed names of `table/dev/cardIds.json` by their oracle ids, and with no server running the development server draws a picture for each, `vite.pictures.ts`).
+- A seat that passes until the end of turn while the prompt asks (`passing=1`), for "Stop passing" over a question.
 - An effect (`fx`, and an Effects button in the top bar's tool slot `bar-tools`, in its flow so it covers no control) and scenes (`dev/*Scene.ts`), such as `doing=1`, which puts what resolved abilities leave behind on real cards, and `holds=1`, one permanent for each thing a card can hold or stand for.
 - Two teams (`teams=2v2 | 2hg`) and a boss fight (`boss` minions, rules from `dev/bossContent.ts`, the boss's side attacking every hero: `withBossAttack`; `spirit=1` makes the viewer a Spirit with no permanents or hand).
 - The result page (`result=won | lost | draw | team`, `dev/endScene.ts`) and the layout script (`script=layout`, [Holding still](#holding-still)).

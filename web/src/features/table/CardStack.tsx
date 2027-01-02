@@ -19,7 +19,7 @@ import { usePreviewHandlers } from './usePreviewHandlers'
 const BIG_COUNT_PX = 56
 
 /** A lying face is as low as its name and one line of signs, so what hangs on its foot hangs under those. */
-const LYING_FOOT = '-bottom-3'
+const LYING_FOOT = '-bottom-2'
 
 /** Where the mana mark of a pile stands, clear of a count of one figure and of two. */
 const STRIP_LEFT = { small: ['left-7', 'left-9'], big: ['left-8', 'left-10'] } as const

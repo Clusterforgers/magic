@@ -94,9 +94,6 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (ui84d) The 807 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what an effect can't do, stored numbers, copies as they enter, delayed triggers
-- [ ] (ui100b) On a phone "Passing for you" (`PassingNote`) keeps its place in the dock while priority goes round the table
-- [ ] (ui100d) "Stop passing" stands whole above a long question on a phone on its side (`dock-upper`): at 844x390 a yield with a question of five lines cuts it to 64 % (`web/bench/friends.mjs`, `four-dark`)
-- [ ] (ui100e) The count of a tapped pile hangs at most 9 px off the foot of its front card at 1400x900 (`e2e/pile-count.spec.ts`, scene `crowd=1&prompt=priority`): it hangs 12 px off, and two cases of the spec fail
 
 ## Bots
 

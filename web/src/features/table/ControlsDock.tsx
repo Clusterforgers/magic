@@ -103,6 +103,8 @@ function Dock() {
       hidden={phone && asking}
       className={cn(
         'fade-scroll flex min-h-0 max-w-full shrink items-center gap-1.5 empty:hidden',
+        // "Stop passing" stands whole over the longest question: in a low window the dock grows for it instead.
+        'has-[[data-slot=yield-indicator]]:shrink-0',
         phone
           ? 'flex-wrap content-end justify-end'
           : // One line: the Stops button keeps the right edge and the buttons to its left cut their words short. A
@@ -224,7 +226,7 @@ function Dock() {
     >
       <div
         data-slot="dock-body"
-        className="absolute inset-x-0 bottom-0 flex max-h-[70dvh] min-h-full flex-col items-end gap-1 overflow-hidden dock-body px-2 py-1.5 dock"
+        className="absolute inset-x-0 bottom-0 flex max-h-[70dvh] min-h-full flex-col [@media(max-height:560px)]:has-[[data-slot=yield-indicator]]:max-h-[85dvh] items-end gap-1 overflow-hidden dock-body px-2 py-1.5 dock"
       >
         {upperZone}
         {lower}

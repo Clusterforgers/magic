@@ -107,6 +107,8 @@ export interface DevSearch {
   phased?: true
   /** `1` offers the viewer "Undo" for a spell, as the server does after a cast, to look at the fullest controls dock. */
   takeback?: true
+  /** `1` has the seat pass until the end of turn while the prompt asks, as a question inside a yield does, to look at "Stop passing" over it. */
+  passing?: true
   /** Permanents that came, grew and changed hands since the viewer's last turn (`news=1`). */
   news?: true
   /** A go-back request over the table's passes: `ask` has the viewer asked by the next seat, `wait` has the viewer wait on the others. */
@@ -263,6 +265,7 @@ export function parseDevSearch(search: Record<string, unknown>): DevSearch {
     watched: whole(search.watched),
     alone: search.alone === true || search.alone === 1 || search.alone === '1' ? true : undefined,
     news: search.news === true || search.news === 1 || search.news === '1' ? true : undefined,
+    passing: search.passing === true || search.passing === 1 || search.passing === '1' ? true : undefined,
     takeback: search.takeback === true || search.takeback === 1 || search.takeback === '1' ? true : undefined,
     goback:
       search.goback === 'ask' || search.goback === 'wait' || search.goback === 'offer'
