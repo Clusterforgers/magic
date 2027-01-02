@@ -28,6 +28,14 @@ export function cardElement(id: ObjectId): HTMLElement | null {
   return null
 }
 
+/** The permanents on screen that the question marks: a press on one answers it as well. */
+export const markedCards = (): HTMLElement[] =>
+  ['own', 'opponents'].flatMap((area) => [
+    ...document.querySelectorAll<HTMLElement>(
+      `[data-area="${area}"] :is([data-highlight="legal"],[data-highlight="selected"])`,
+    ),
+  ])
+
 /** A box on the screen, in px. */
 export interface Rect {
   left: number
@@ -76,13 +84,15 @@ const shared = (a: Rect, b: Rect): number =>
 /**
  * Where a box of `size` goes for `card`: over a card at the foot of the window (centred, else flush with an edge of it), else beside it, right before left, then
  * over and under it; the first place that covers neither the card nor `clear` (the pass buttons), else the one that
- * covers least. It always lies inside the window.
+ * covers least. It always lies inside the window. `targets` are cards a press on which answers as well: where no such
+ * place is off them, the box goes to the nearest one that covers the least of them.
  */
 export function boxPlace(
   card: Rect,
   size: { width: number; height: number },
   view: { width: number; height: number },
   clear: readonly Rect[] = [],
+  targets: readonly Rect[] = [],
 ): { left: number; top: number } {
   const middle = (card.left + card.right - size.width) / 2
   const level = (card.top + card.bottom - size.height) / 2
@@ -100,20 +110,53 @@ export function boxPlace(
       : [right, left, over, under]
   const fit = (at: number, extent: number, room: number): number =>
     Math.max(GAP, Math.min(at, room - extent - GAP))
-  let best = { left: GAP, top: GAP }
-  let least = Number.POSITIVE_INFINITY
-  for (const place of places) {
-    const at = {
-      left: fit(place.left, size.width, view.width),
-      top: fit(place.top, size.height, view.height),
-    }
+  const fitted = ({ left, top }: { left: number; top: number }): { left: number; top: number } => ({
+    left: fit(left, size.width, view.width),
+    top: fit(top, size.height, view.height),
+  })
+  const covers = (at: { left: number; top: number }, rects: readonly Rect[]): number => {
     const box = { ...at, right: at.left + size.width, bottom: at.top + size.height }
-    const covered = [card, ...clear].reduce((sum, rect) => sum + shared(box, rect), 0)
-    if (covered === 0) return at
-    if (covered < least) {
-      best = at
-      least = covered
-    }
+    return rects.reduce((sum, rect) => sum + shared(box, rect), 0)
   }
-  return best
+  const near = places.map(fitted)
+  const free = near.find((at) => covers(at, [card, ...clear, ...targets]) === 0)
+  if (free !== undefined) return free
+  const least = <T>(all: readonly T[], of: (one: T) => readonly number[]): T | undefined =>
+    all.reduce<T | undefined>((best, one) => {
+      if (best === undefined) return one
+      const [now, held] = [of(one), of(best)]
+      const at = now.findIndex((value, place) => value !== held[place])
+      return at !== -1 && (now[at] ?? 0) < (held[at] ?? 0) ? one : best
+    }, undefined)
+  const spots =
+    targets.length === 0
+      ? near
+      : [
+          ...near,
+          // Beside a target and flush with the window's edges: wherever a place off the targets may begin.
+          ...[
+            GAP,
+            view.width,
+            ...targets.flatMap((one) => [one.left - GAP - size.width, one.right + GAP]),
+          ].flatMap((x) =>
+            [
+              GAP,
+              view.height,
+              over.top,
+              ...targets.flatMap((one) => [one.top - GAP - size.height, one.bottom + GAP]),
+            ].map((y) => fitted({ left: x, top: y })),
+          ),
+        ]
+  const away = (at: { left: number; top: number }): number =>
+    Math.abs(at.left - middle) + Math.abs(at.top + size.height / 2 - (card.top + card.bottom) / 2)
+  return (
+    least(spots, (at) => [
+      covers(at, targets),
+      covers(at, [card, ...clear]),
+      targets.length === 0 ? 0 : away(at),
+    ]) ?? {
+      left: GAP,
+      top: GAP,
+    }
+  )
 }
