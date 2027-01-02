@@ -3622,7 +3622,7 @@ impl<'a> Scope<'a> {
             StatKind::R107GenericMana => r107_generic_mana(seen),
             StatKind::TreasureManaSpent | StatKind::ArtifactManaSpent => seen
                 .shot
-                .map(|shot| shot.spent_from.as_slice())
+                .map(|shot| &*shot.spent_from)
                 .or_else(|| seen.card.map(GameObject::mana_spent_from))
                 .map(|from| r5511_spent_from(from, stat)),
             // A spell on the stack counts the X it was cast with for each {X} of its cost (CR 202.3e).
@@ -5346,7 +5346,7 @@ impl<'a> Scope<'a> {
             .filter(|spent| !spent.is_empty())
             .or_else(|| {
                 self.snapshot_of(self.source)
-                    .map(|snapshot| snapshot.spent_from.clone())
+                    .map(|snapshot| snapshot.spent_from.to_vec())
             })
             .unwrap_or_default()
     }

@@ -1042,6 +1042,7 @@ pub(crate) fn record_sources(state: &GameState, events: &mut [Event]) {
     if from.is_empty() {
         return;
     }
+    let from: std::sync::Arc<[mtg_cards::spend::SpentFrom]> = from.into();
     for event in events.iter_mut() {
         // An activation keeps its sources as a spell does ("mana from a Treasure was spent to activate this ability").
         let choices = match event {
@@ -1049,11 +1050,7 @@ pub(crate) fn record_sources(state: &GameState, events: &mut [Event]) {
             Event::AbilityPutOnStack(put) => &mut put.choices,
             _ => continue,
         };
-        choices
-            .cost_taken
-            .get_or_insert_with(Box::default)
-            .sources
-            .clone_from(&from);
+        choices.cost_taken.get_or_insert_with(Box::default).sources = std::sync::Arc::clone(&from);
     }
 }
 

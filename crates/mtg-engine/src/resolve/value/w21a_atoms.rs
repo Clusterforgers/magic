@@ -101,7 +101,7 @@ impl Scope<'_> {
             }
             Pred::SpentFrom { from, least } => {
                 let paid = match self.snapshot_of(reference) {
-                    Some(shot) => shot.spent_from.as_slice(),
+                    Some(shot) => &*shot.spent_from,
                     None => seen.card.map_or(&[][..], GameObject::mana_spent_from),
                 };
                 let spent: u32 = paid

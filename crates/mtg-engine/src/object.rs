@@ -330,7 +330,7 @@ pub struct PermanentState {
     /// The mana spent to cast the spell, which its enters triggers read (CR 601.2h).
     pub(crate) spent: Vec<ManaType>,
     /// The sources of that mana.
-    pub(crate) spent_from: Vec<mtg_cards::spend::SpentFrom>,
+    pub(crate) spent_from: Arc<[mtg_cards::spend::SpentFrom]>,
     /// The creatures that convoked the spell, which its enters triggers read (CR 702.51).
     pub(crate) convoked: Vec<ObjectRef>,
     /// The cards exiled with the delve of its spell, as they are in exile (CR 702.66).
@@ -360,7 +360,7 @@ impl PermanentState {
         x: Option<u32>,
         face: Option<u8>,
         spent: Vec<ManaType>,
-        spent_from: Vec<mtg_cards::spend::SpentFrom>,
+        spent_from: Arc<[mtg_cards::spend::SpentFrom]>,
     ) -> Self {
         PermanentState {
             tapped: false,
@@ -836,6 +836,17 @@ impl GameObject {
                 self.choices.spent()
             }
             None => &[],
+        }
+    }
+
+    /// [`GameObject::mana_spent_from`], shared.
+    pub(crate) fn shared_spent_from(&self) -> Arc<[mtg_cards::spend::SpentFrom]> {
+        match &self.permanent {
+            Some(permanent) => Arc::clone(&permanent.spent_from),
+            None if self.kind != ObjectKind::Ability && self.zone == Zone::Stack => {
+                self.choices.shared_spent_from()
+            }
+            None => Arc::default(),
         }
     }
 

@@ -456,10 +456,10 @@ fn sends_the_titan(seats: usize, size: i32, compared: bool) -> bool {
     !attack.is_empty()
 }
 
-/// An attack that costs a creature is not made where playing it on shows the loss: among several opponents, as the lean
-/// comparison leaves duels alone.
+/// An attack that costs a creature is not made where the seat compares its attacks by playing them on.
 #[rstest]
-#[case::a_duel(2, true, true)]
+#[case::a_duel_that_compares_nothing(2, false, true)]
+#[case::a_duel(2, true, false)]
 #[case::a_table_that_compares_nothing(4, false, true)]
 #[case::a_table(4, true, false)]
 fn a_costly_attack_stays_home(

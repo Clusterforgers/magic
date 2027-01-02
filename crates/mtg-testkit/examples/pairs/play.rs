@@ -65,7 +65,7 @@ fn led_to(world: &Engine, decision: &Decision, answer: &Answer, key: u64) -> Opt
     }
     Search::new(decision.player, Settings::NORMAL.untimed(), key)
         .play_out(world.clone(), answer.clone(), horizon(decision))
-        .map(|(_, after)| after)
+        .map(|(_, after)| *after)
 }
 
 /// The numbers read of the table `seen`: each of the model of who wins for the seat, then their mean over its

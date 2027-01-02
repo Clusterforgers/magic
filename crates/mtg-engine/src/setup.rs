@@ -446,7 +446,7 @@ fn preset_state(
         x: None,
         face: None,
         spent: Vec::new(),
-        spent_from: Vec::new(),
+        spent_from: std::sync::Arc::default(),
         convoked: Vec::new(),
         delved: Vec::new(),
         r6702_crafted: Vec::new(),

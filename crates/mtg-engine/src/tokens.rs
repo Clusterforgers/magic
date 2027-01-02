@@ -122,7 +122,7 @@ fn as_it_enters(event: &TokenCreated, timestamp: u64) -> PermanentState {
         x: None,
         face: event.back_up.then_some(1),
         spent: Vec::new(),
-        spent_from: Vec::new(),
+        spent_from: std::sync::Arc::default(),
         convoked: Vec::new(),
         delved: Vec::new(),
         r6702_crafted: Vec::new(),

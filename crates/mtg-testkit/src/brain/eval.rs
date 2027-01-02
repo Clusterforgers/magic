@@ -450,11 +450,6 @@ pub fn looks_ahead() -> bool {
     AHEAD.with(Cell::get)
 }
 
-/// Whether the decision under way is made against several opposing teams.
-pub fn several(seen: &Seen<'_>) -> bool {
-    faced(seen) > 1
-}
-
 /// The opposing teams of the decision under way, those in the game now where none is.
 fn faced(seen: &Seen<'_>) -> usize {
     FACED.with(Cell::get).unwrap_or_else(|| opposing(seen))

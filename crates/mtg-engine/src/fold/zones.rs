@@ -162,9 +162,9 @@ pub(super) fn move_object(
         Vec::new()
     };
     let spent_from = if from == Zone::Stack && to == Zone::Battlefield {
-        object.choices.spent_from().to_vec()
+        object.choices.shared_spent_from()
     } else {
-        Vec::new()
+        std::sync::Arc::default()
     };
     let convoked = if from == Zone::Stack && to == Zone::Battlefield {
         object.choices.convoked().to_vec()

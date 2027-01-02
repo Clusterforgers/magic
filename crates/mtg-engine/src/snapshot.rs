@@ -95,13 +95,13 @@ pub struct Snapshot {
         ts(as = "Option<Vec<mtg_core::mana::ManaType>>", optional)
     )]
     pub spent: Vec<ManaType>,
-    /// The sources of that mana.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    /// The sources of that mana, shared by the copies of the snapshot.
+    #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     #[cfg_attr(
         feature = "ts",
         ts(as = "Option<Vec<mtg_cards::spend::SpentFrom>>", optional)
     )]
-    pub spent_from: Vec<mtg_cards::spend::SpentFrom>,
+    pub spent_from: Arc<[mtg_cards::spend::SpentFrom]>,
     /// The creatures that convoked its spell (CR 702.51).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<ObjectRef>>", optional))]
@@ -269,7 +269,7 @@ fn made_of(
             .cast_record()
             .map(|(from, by)| CastRecord { from, by }),
         spent: object.mana_spent().to_vec(),
-        spent_from: object.mana_spent_from().to_vec(),
+        spent_from: object.shared_spent_from(),
         convoked: object.convoked().to_vec(),
         // A copy of a Room is in use as the door unlocked on it, which its own card has no face for.
         face: object.face().or_else(|| {
