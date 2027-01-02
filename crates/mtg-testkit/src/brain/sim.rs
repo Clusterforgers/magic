@@ -55,7 +55,7 @@ pub struct Settings {
     /// Whether attacks and blocks are chosen by simulating candidates (else read off the battlefield and the combat
     /// forecast).
     pub combat_search: bool,
-    /// Whether they are so chosen while several opposing teams are in the game, whatever `combat_search` says.
+    /// Whether they are so chosen among several opposing teams and in Two-Headed Giant, whatever `combat_search` says.
     pub melee: bool,
     /// Whether attacks and main-phase plays are played on through the next turn's combat.
     pub lookahead: bool,
@@ -357,7 +357,7 @@ impl Search {
 
     /// Whether the seat's attacks and blocks are compared by playing them on.
     pub fn compares_fights(&self) -> bool {
-        self.settings.combat_search || self.settings.melee && super::eval::among_several()
+        self.settings.combat_search || self.settings.melee && super::eval::in_a_melee()
     }
 
     /// Whether the clock has run out.

@@ -335,13 +335,19 @@ impl Terms {
                 scores.iter().sum::<f64>() + w.strongest * strongest
             }
         };
-        let mut balance = 0.0;
-        for (nth, threat) in self.threats.iter().enumerate() {
-            balance -= if threat.against_lethal {
+        let strike = |threat: &Threats| {
+            if threat.against_lethal {
                 w.lethal_against
             } else {
                 w.defend * threat.against
-            };
+            }
+        };
+        let mut balance = -self.threats.iter().map(strike).sum::<f64>();
+        if self.faced > 1 && !looks_ahead() && follows(Rule::Shared) {
+            let hardest = self.threats.iter().map(strike).fold(0.0, f64::max);
+            balance = 0.5 * (balance - hardest);
+        }
+        for (nth, threat) in self.threats.iter().enumerate() {
             let chance = rivals.as_ref().and_then(|(chances, _)| chances.get(nth));
             balance += chance.map_or(1.0, |chance| weight * chance)
                 * if threat.ours_lethal {
@@ -432,6 +438,8 @@ pub fn terms(seen: &Seen<'_>) -> Terms {
 thread_local! {
     /// The opposing teams alive as the decision under way was asked ([`facing`]).
     static FACED: Cell<Option<usize>> = const { Cell::new(None) };
+    /// Whether its teams share their life ([`facing`]).
+    static SHARED: Cell<bool> = const { Cell::new(false) };
     /// Whether the brain under way searches ahead ([`facing`]).
     static AHEAD: Cell<bool> = const { Cell::new(true) };
 }
@@ -441,7 +449,9 @@ thread_local! {
 /// the game tree ([`looks_ahead`]).
 pub fn facing<T>(seen: &Seen<'_>, ahead: bool, work: impl FnOnce() -> T) -> T {
     let faced = Some(opposing(seen));
-    lent(&FACED, faced, || lent(&AHEAD, ahead, work))
+    lent(&FACED, faced, || {
+        lent(&SHARED, seen.shares_life(), || lent(&AHEAD, ahead, work))
+    })
 }
 
 /// Whether the decision under way is a brain's that searches the game tree; true where none is.
@@ -452,6 +462,12 @@ pub fn looks_ahead() -> bool {
 /// Whether the decision under way was asked with several opposing teams in the game; false where none is under way.
 pub fn among_several() -> bool {
     FACED.with(Cell::get).is_some_and(|teams| teams > 1)
+}
+
+/// Whether the decision under way was asked where a fight has more than two seats in it: several opposing teams, or a
+/// team of several heads with one life.
+pub fn in_a_melee() -> bool {
+    among_several() || SHARED.with(Cell::get)
 }
 
 /// The opposing teams of the decision under way, those in the game now where none is.

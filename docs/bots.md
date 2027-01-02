@@ -124,7 +124,7 @@ Attacks (`brain/combat.rs`, `brain/clash.rs`):
 - An engine or a commander stays home where a far lesser creature stops it.
 - The attack is weighed as a whole (`Rule::Clash`). From nobody and from everybody at each opponent, one creature at a time is sent, kept or aimed elsewhere while that gains, against defenders who block for the most they can get, up to three on one attacker. A kill counts by life, the damage of one commander or poison. The seat then faces the hardest of the next attacks and half of the others', less what the creatures left at home hold back. Normal plays that attack when it is clearly worth more than its own; the searching levels try it first.
 - An ability that takes a blocker out of the way is judged by the attack it opens (`Rule::Openers`), a second combat by the end of the turn.
-- Hard and Very Hard play the attacks and blocks that come into question on and compare where they end, Normal only while several opposing teams are in the game (`Search::compares_fights`, `Settings::combat_search` and `melee`). There its own life also counts half as much again (`Rule::Beset`), as each opponent may come for it. Of attacks that send alike creatures at the same players one is played, and a choice of one is not played at all (`combat::Compared`).
+- Hard and Very Hard play the attacks and blocks that come into question on and compare where they end, Normal only in Two-Headed Giant and while several opposing teams are in the game (`Search::compares_fights`, `Settings::combat_search` and `melee`). Among several teams its own life also counts half as much again (`Rule::Beset`), as each opponent may come for it. Of attacks that send alike creatures at the same players one is played, and a choice of one is not played at all (`combat::Compared`).
 - An attack that gives up a gift or a truce is judged with it (`brain/truce.rs`, `Rule::Truce`).
 - Under an attack tax a declaration is cut to the mana the seat surely has (`bot::affordable_attack`).
 
@@ -1031,7 +1031,7 @@ The bar, set before the first judged game: `normal*1:with=<n>` against `normal*1
 
 ### Fights among several opponents
 
-Normal follows rule 156 and compares its attacks and blocks by playing them on (`Settings::melee`) while several opposing teams are in the game (`eval::among_several`). In a duel, against one other team and in a boss fight, and at a table of four once one opponent is left, it plays as without both.
+Normal follows rule 156 and compares its attacks and blocks by playing them on (`Settings::melee`) while several opposing teams are in the game (`eval::among_several`). In Two-Headed Giant it compares as well (`eval::in_a_melee`) and its life counts as it is. In a duel, against a single team with lives of its own and in a boss fight, and at a table of four once one opponent is left, it plays as without both.
 
 The bars, set before the first game. Every match plays each deal both ways from fresh seeds, and none is made longer.
 
@@ -1039,18 +1039,20 @@ The bars, set before the first game. Every match plays each deal both ways from 
 | --- | --- | --- |
 | Normal as it is against `normal*1:melee=0,without=156` | 300 deals of `tables` from 2800000 | on when it wins more with the whole 95% interval over 50%; the time is paid for by work saved elsewhere |
 | The same in duels and Two-Headed Giant | 60 deals of `duels` from 2801000, 30 of `giant` from 2802000 | no result changes |
-| Two-Headed Giant with both on there too (`combat=1,with=156`) | 150 deals of `giant` from 2804000 | on there only when it wins more with the whole interval |
+| Two-Headed Giant with the comparison there too (`combat=1,with=156`; 156 counts opposing teams and changes nothing there) | 150 deals of `giant` from 2804000 | on there only when it wins more with the whole interval |
 | `hard*0.1:with=156` against `hard*0.1` | 80 deals of `tables` from 2810000 | on at Hard when it wins more with the whole interval and the mean answer takes at most 3% longer on the same questions |
 | `veryhard*0.05:with=156` against `veryhard*0.05` | 40 deals of `tables` from 2820000 | the same for Very Hard |
+| Rules 157 `Finish` and 158 `Shared` together, `normal*1:with=157,with=158` against `normal*1` | 300 deals of `tables` from 2805000 | on when they win more with the whole interval and the mean answer takes at most 3% longer on the same questions |
 | A seat played as a person who attacks nobody, and one that leads on the board | 20 pods each from 2830000, with the bots as they are and with the former ones | attacked at most as often beside an even share as by the former bots, within the interval, and out of the game no sooner |
 
 | Match | Deals | Won | Opponents outlasted | On |
 | --- | --- | --- | --- | --- |
 | Normal against the former one, `tables` | 300 | 54.9 ± 3.3% | 54.2 ± 2.1% | yes |
 | the same, `duels` | 60 | 50.0 ± 0.0%, no deal changes | | |
-| the same, `giant` | 30 | 50.0 ± 0.0%, no deal changes | | |
+| the same, `giant`, where neither then compared | 30 | 50.0 ± 0.0%, no deal changes | | |
+| Normal with the comparison against Normal without, `giant` | 150 | 54.0 ± 3.1% | | yes |
 
-- A boss and the heroes play in two teams, so a boss fight has one opposing team and Normal plays it as before; a test holds that in place of a match (`fights_are_compared_among_several_teams_alone`).
+- A boss and the heroes play in two teams, so a boss fight has one opposing team and Normal plays it as before; a test holds that in place of a match (`fights_are_compared_where_more_than_two_seats_fight`).
 
 How the three other bots treat one seat of a pod, 20 deals each, an even share being 1 (`aim_watch guest`):
 

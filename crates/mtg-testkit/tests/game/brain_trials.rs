@@ -493,20 +493,21 @@ fn mana_is_held_for_what_can_come(
     assert_eq!(casts_the_creature(lands, 5, theirs, 154), theirs < 12);
 }
 
-/// Normal minds its life and compares its fights where several other teams play: not in a duel, not against one other
-/// team, and not for or against a boss.
+/// Normal minds its life where several other teams play and compares its fights there and in Two-Headed Giant: not in a
+/// duel, not against another single team, and not for or against a boss.
 #[rstest]
-#[case::a_duel(2, None, false)]
-#[case::three_players(3, None, true)]
-#[case::a_pod(4, None, true)]
-#[case::two_headed_giant(4, Some((TeamMode::TwoHeadedGiant, 2, 2)), false)]
-#[case::two_teams(4, Some((TeamMode::Teams, 2, 2)), false)]
-#[case::three_teams(6, Some((TeamMode::Teams, 3, 2)), true)]
-#[case::a_boss_and_its_heroes(4, Some((TeamMode::SharedTurns, 2, 2)), false)]
-fn fights_are_compared_among_several_teams_alone(
+#[case::a_duel(2, None, false, false)]
+#[case::three_players(3, None, true, true)]
+#[case::a_pod(4, None, true, true)]
+#[case::two_headed_giant(4, Some((TeamMode::TwoHeadedGiant, 2, 2)), false, true)]
+#[case::two_teams(4, Some((TeamMode::Teams, 2, 2)), false, false)]
+#[case::three_teams(6, Some((TeamMode::Teams, 3, 2)), true, true)]
+#[case::a_boss_and_its_heroes(4, Some((TeamMode::SharedTurns, 2, 2)), false, false)]
+fn fights_are_compared_where_more_than_two_seats_fight(
     #[case] seats: usize,
     #[case] teams: Option<(TeamMode, u32, u32)>,
     #[case] several: bool,
+    #[case] compared: bool,
 ) {
     let house = HouseRules {
         teams: teams.map(|(mode, count, size)| Teams::even(mode, count, size)),
@@ -517,7 +518,7 @@ fn fights_are_compared_among_several_teams_alone(
         let seen = Seen::new(engine.state(), pid(seat));
         assert_eq!(facing(&seen, false, among_several), several, "seat {seat}");
         let search = Search::new(pid(seat), Settings::NORMAL, 7);
-        assert_eq!(facing(&seen, false, || search.compares_fights()), several);
+        assert_eq!(facing(&seen, false, || search.compares_fights()), compared);
         let hard = Search::new(pid(seat), Settings::HARD, 7);
         assert!(facing(&seen, true, || hard.compares_fights()));
     }
