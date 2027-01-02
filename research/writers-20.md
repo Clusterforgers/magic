@@ -103,3 +103,4 @@ Six say something no second card says, in these words or others:
 ## What is left
 - `clphyr`, `clparad`, `clhexv3` (`docs/cards-backlog.md`).
 - The six drafts above.
+- The walk `around` whole for a dearer spell, a combat before and a player who left, and the walk `happened` since it plays owners who leave.
