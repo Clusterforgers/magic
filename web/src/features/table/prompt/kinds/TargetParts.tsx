@@ -99,13 +99,18 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
   // A card that is chosen and still open takes the next press for another kind: it is lit as open, not ticked as done.
   const again = useMemo(() => heldIds.filter((id) => openIds.includes(id)), [heldIds, openIds])
   const chosenIds = useMemo(() => heldIds.filter((id) => !again.includes(id)), [heldIds, again])
+  const costIds = useMemo(
+    () => parts.flatMap(({ options, pays }) => (pays === true ? idsOf(options.legal) : [])),
+    [parts],
+  )
   const badges = useMemo(
     () =>
       new Map([
+        ...costIds.map((id) => [id, PAYS_COST_BADGE] as const),
         ...paid.map((id) => [id, PAYS_COST_BADGE] as const),
         ...again.map((id) => [id, AGAIN_BADGE] as const),
       ]),
-    [paid, again],
+    [costIds, paid, again],
   )
   const cardLabels = useMemo(() => {
     const names = equalNames(equalCards(objectIds, byId, badges), (id) => byId.get(id)?.name ?? 'an object')
@@ -128,7 +133,11 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
   const notes = useMemo<CardNotes>(
     () =>
       withBarredNotes(
-        new Map([...badges].map(([id, words]) => [id, { label: words, words }] as const)),
+        new Map(
+          [...badges].map(
+            ([id, words]) => [id, { label: words === PAYS_COST_BADGE ? 'Pays' : words, words }] as const,
+          ),
+        ),
         barred,
       ),
     [badges, barred],

@@ -131,6 +131,13 @@ export function partsSentence(subject: string, parts: readonly TargetPart[], cho
     return isOpen(part, own) ? [{ part, words: partWords(part, own.length) }] : []
   })
   if (open.length === 0) return `${subject}: every target is chosen.`
+  // The cost names its own question and mostly the target as well: what it leaves open is that both are pressed now.
+  if (parts.some(({ pays }) => pays === true) && open.length === parts.length) {
+    const [cost = '', ...rest] = open.map(({ words }) => words)
+    const all = /\btarget\b/u.test(cost) ? [cost] : [cost, ...rest]
+    const words = all.join(' ')
+    return `${subject}: Choose both, in either order: ${words.slice(0, 1).toLowerCase()}${words.slice(1)}`
+  }
   const first = open[0]?.part.options.legal ?? []
   const ordered = open.slice(1).some(({ part }) => first.some((target) => holds(part.options.legal, target)))
   const said = open.map(({ words }, place) => {

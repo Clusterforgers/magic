@@ -43,6 +43,7 @@ pub struct AtStake {
 
 /// What the ways to pay a cost differ in for the payer.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[allow(clippy::struct_excessive_bools)] // independent facts of one payment
 pub struct Stakes {
     /// What one way to pay leaves in reach and another does not, each with whether the proposed payment leaves it.
     pub wants: Vec<(AtStake, bool)>,

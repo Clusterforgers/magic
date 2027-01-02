@@ -19,6 +19,16 @@ fn names(options: &TargetOptions, card: ObjectId) -> bool {
     (options.legal.iter()).any(|target| matches!(target, Target::Object(one) if one.id == card))
 }
 
+/// What follows an answer at once.
+enum Following {
+    /// One target.
+    Target(TargetOptions),
+    /// Nothing but the payment.
+    Payment,
+    /// Any other question, or none.
+    Other,
+}
+
 impl Pending {
     /// The target each choice offered by `asked` leads to at once, for the choices that ask for one; empty where a choice
     /// leads to any other question than one target or the payment.
@@ -52,29 +62,30 @@ impl Pending {
         let mut found = Vec::new();
         for (choice, answered) in choices {
             match self.targets_next(state, answered) {
-                Some(Some(options)) => found.push(ChoiceTargets { choice, options }),
-                Some(None) => {}
+                Following::Target(options) => found.push(ChoiceTargets { choice, options }),
+                Following::Payment => {}
                 // A target pressed could belong to this choice as well, and the table could not say so.
-                None => return Vec::new(),
+                Following::Other => return Vec::new(),
             }
         }
         found
     }
 
-    /// The one target `answered` has the same player choose next, `Some(None)` where nothing but the payment follows;
-    /// `None` where it leads to any other question.
-    fn targets_next(&self, state: &GameState, answered: Answered) -> Option<Option<TargetOptions>> {
+    /// What `answered` has the same player choose next.
+    fn targets_next(&self, state: &GameState, answered: Answered) -> Following {
         let mut trial = self.clone();
-        trial.accept(answered).ok()?;
+        if trial.accept(answered).is_err() {
+            return Following::Other;
+        }
         let decision = match announce(state, &mut trial) {
             Next::Ask(decision) => decision,
-            Next::Commit(_) => return Some(None),
-            Next::Drop => return None,
+            Next::Commit(_) => return Following::Payment,
+            Next::Drop => return Following::Other,
         };
         let options = match decision.kind {
-            DecisionKind::PayMana(_) => return Some(None),
+            DecisionKind::PayMana(_) => return Following::Payment,
             DecisionKind::ChooseTargets(options) => options,
-            _ => return None,
+            _ => return Following::Other,
         };
         let alone = decision.player == self.player
             && options.min == 1
@@ -85,7 +96,11 @@ impl Pending {
             && options.total.is_none()
             && options.apart.is_empty()
             && trial.targets_after(state, &options).is_empty();
-        alone.then_some(Some(options))
+        if alone {
+            Following::Target(options)
+        } else {
+            Following::Other
+        }
     }
 
     /// The target that follows the one card a cost takes (`options`), where no card may be both and the target is the same
@@ -104,7 +119,11 @@ impl Pending {
         }
         let mut found: Option<TargetOptions> = None;
         for card in &options.from {
-            let mut next = self.targets_next(state, Answered::Cards(vec![*card]))??;
+            let Following::Target(mut next) =
+                self.targets_next(state, Answered::Cards(vec![*card]))
+            else {
+                return None;
+            };
             // What the card paid with says of the targets is that it is one of them, and it is none here.
             next.paid = Box::default();
             if found.as_ref().is_some_and(|other| *other != next) {

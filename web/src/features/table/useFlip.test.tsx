@@ -60,7 +60,11 @@ describe('useFlip', () => {
 
   it.each<[string, Places, unknown[]]>([
     ['every item stands where the padding was', row(464), []],
-    ['the items swap in the same draw', row(464, 110, 0), ['translate(-110px, 0px)', 'translate(110px, 0px)']],
+    [
+      'the items swap in the same draw',
+      row(464, 110, 0),
+      ['translate(-110px, 0px)', 'translate(110px, 0px)'],
+    ],
   ])('a fitted list gives up its padding: %s', (_, after, expected) => {
     const padded: Places = { root: { x: 0, y: 464 }, a: { x: 4, y: 468 }, b: { x: 114, y: 468 } }
     const { rerender } = render(<List draw={0} after={padded} padding={4} />)

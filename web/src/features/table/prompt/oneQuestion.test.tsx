@@ -218,7 +218,7 @@ describe('a card that pays and the target after it', () => {
     wording: 'target creature',
     legal: [object(foeA), object(foeB), FOE],
   }
-  const mount = (then: Then | undefined) =>
+  const mount = (then: Then | undefined, question = 'Sacrifice a creature.') =>
     renderDecision(
       {
         ChooseCards: {
@@ -226,7 +226,7 @@ describe('a card that pays and the target after it', () => {
           from: [own, other],
           min: 1,
           max: 1,
-          text: 'Sacrifice a creature.',
+          text: question,
           can_cancel: true,
         },
       },
@@ -238,13 +238,24 @@ describe('a card that pays and the target after it', () => {
     ['the card first', [own, foeA]],
     ['the target first', [foeA, own]],
   ])('are one question, answered in the order of the rules: %s', async (_words, presses) => {
-    const { user, card, marks, text, answer } = mount({ Target: target })
+    const { user, card, marks, notes, text, answer } = mount({ Target: target })
     expect([own, other, foeA, foeB].map((id) => marks().get(id))).toEqual(Array(4).fill('legal'))
-    expect(text()).toMatch(/Sacrifice a creature\. .*target creature/u)
+    expect(text()).toMatch(/Choose both, in either order: sacrifice a creature\. .*target creature/u)
+    // What pays says so; a target bears no word.
+    expect([own, other, foeA].map((id) => notes().get(id))).toEqual(['Pays', 'Pays', undefined])
     await user.click(card(must(presses[0])))
     expect(answer).not.toHaveBeenCalled()
     await user.click(card(must(presses[1])))
     expect(answer.mock.calls).toEqual([[whole]])
+  })
+
+  it('say the target once where the cost names it, and then what is still open', async () => {
+    const said = 'Sacrifice a creature so that target creature cannot block.'
+    const { user, card, text } = mount({ Target: target }, said)
+    expect(text()).toMatch(/in either order: sacrifice a creature so that target creature cannot block\.$/u)
+    await user.click(card(foeA))
+    expect(text()).toContain(said)
+    expect(text()).not.toContain('either order')
   })
 
   it('may be taken back one by one, and stay apart where the server asks so', async () => {
