@@ -8,7 +8,7 @@ Four tables: `precons` (129 permanents), `built` (131 to 135), `copies` (many of
 
 ## Before and after
 
-Four tables of three minutes at each size, every time the mended page after the old one:
+Four tables of three minutes at each size, every time the mended page after the old one. Two mends are later than these numbers: the lowest line of a phone's dock, and the ticker that gives way to a stack (the measured page kept its room free instead):
 
 | | Before, 390x844 | After, 390x844 | Before, 1400x900 | After, 1400x900 |
 | --- | --- | --- | --- | --- |
