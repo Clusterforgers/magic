@@ -44,6 +44,7 @@ fn a_body_without_auto_choices_reads_them_as_off() {
         prefs,
         UserPrefs {
             default_stops: Vec::new(),
+            auto_choices: mtg_protocol::AutoChoices::default(),
             ..UserPrefs::default()
         }
     );
