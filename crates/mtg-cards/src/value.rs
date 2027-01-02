@@ -5,12 +5,13 @@ use std::fmt;
 use serde::de::{self, MapAccess, Visitor};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
+use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::mana::ManaType;
 
 use crate::cost::Cost;
 use crate::keyword::Keyword;
-use crate::refs::{Ref, Selector, ZoneKind};
+use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::spend::SpendFilter;
 use crate::trigger::Step;
 
@@ -302,7 +303,7 @@ impl CounterKind {
             "skulk" => Keyword::Skulk,
             "trample" => Keyword::Trample,
             "vigilance" => Keyword::Vigilance,
-            _ => return None,
+            name => return hexproof_from(name.strip_prefix("hexproof from ")?),
         })
     }
 
@@ -331,6 +332,32 @@ impl CounterKind {
             CounterKind::Other(name) => name,
         }
     }
+}
+
+/// The keyword of a counter named for a variant of hexproof, by the quality as cards print it: a counter of each variant
+/// is a kind of its own (rulings of Kathril, Aspect Warper).
+fn hexproof_from(quality: &str) -> Option<Keyword> {
+    let colors = |op, count| Pred::Compare {
+        stat: StatKind::Colors,
+        op,
+        to: Amount::Fixed(count),
+    };
+    let quality = match quality {
+        "white" => Pred::Color(Color::White),
+        "blue" => Pred::Color(Color::Blue),
+        "black" => Pred::Color(Color::Black),
+        "red" => Pred::Color(Color::Red),
+        "green" => Pred::Color(Color::Green),
+        "monocolored" => colors(Cmp::Eq, 1),
+        "multicolored" => colors(Cmp::Ge, 2),
+        "artifacts" => Pred::Type(CardType::Artifact),
+        "creatures" => Pred::Type(CardType::Creature),
+        "enchantments" => Pred::Type(CardType::Enchantment),
+        "instants" => Pred::Type(CardType::Instant),
+        "planeswalkers" => Pred::Type(CardType::Planeswalker),
+        _ => return None,
+    };
+    Some(Keyword::HexproofFrom(Selector(vec![quality])))
 }
 
 /// A counter's signed number written with its sign (`+2`, `-0`).

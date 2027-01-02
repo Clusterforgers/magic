@@ -185,7 +185,7 @@ fn rul5_can_have(
     let locked = |object: &ObjectRef| {
         state.layers().get(object.id).is_some_and(|held| {
             held.applied.iter().any(|applied| {
-                matches!(&applied.modification, Modification::LockKeyword(keyword) if keyword == given)
+                matches!(&applied.modification, Modification::LockKeyword(keyword) if crate::keywords::goes_with(keyword, given))
             })
         })
     };

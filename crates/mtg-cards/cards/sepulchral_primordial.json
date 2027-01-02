@@ -24,15 +24,16 @@
             ],
             "effects": [
               {
-                "May": {
-                  "effects": [
-                    {
-                      "Move": {
-                        "what": { "Target": 0 },
-                        "to": { "Battlefield": { "under": "You" } }
-                      }
-                    }
-                  ]
+                "Choose": {
+                  "from": { "Target": 0 },
+                  "count": { "min": 0, "max": null },
+                  "as": "taken"
+                }
+              },
+              {
+                "Move": {
+                  "what": { "Bound": "taken" },
+                  "to": { "Battlefield": { "under": "You" } }
                 }
               }
             ]

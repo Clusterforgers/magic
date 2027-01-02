@@ -55,7 +55,7 @@
                         "Triggered": {
                           "when": {
                             "ZoneChange": {
-                              "what": ["This", { "Type": "Creature" }],
+                              "what": ["This"],
                               "from": "Battlefield",
                               "to": "Graveyard"
                             }

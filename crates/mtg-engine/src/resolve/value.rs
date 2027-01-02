@@ -1227,9 +1227,10 @@ impl<'a> Scope<'a> {
         Ok(i64::try_from(count).unwrap_or(i64::MAX))
     }
 
-    /// The events of the kind this turn that count for the players `who` names and whose object the filter selects.
+    /// The events of the kind this turn that count for the players `who` names, those who left the game since with them
+    /// ([`Scope::ce6_counted`]), and whose object the filter selects.
     fn logged(&self, event: TallyEvent, who: &Ref, filter: &Selector) -> Result<i64, ResolveError> {
-        self.logged_for(event, &self.players(who)?, filter)
+        self.logged_for(event, &self.ce6_counted(who)?, filter)
     }
 
     /// Whether a card in a graveyard counts as a card named `name` for the resolving spell: it says so for effects of

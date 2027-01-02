@@ -363,22 +363,40 @@ fn keeps_only_the_turned(first: &Value, second: &Value) -> bool {
             .is_some_and(|mods| has(mods, "DoesntUntap"))
 }
 
-/// A permanent chosen to be sacrificed right after, where one that can't be sacrificed could be chosen.
-fn chosen_to_be_sacrificed(first: &Value, second: &Value) -> bool {
-    let Some(choice) = first.get("Choose") else {
-        return false;
-    };
-    let Some(named) = choice.get("as").and_then(Value::as_str).map(bound) else {
-        return false;
-    };
-    let given = second.pointer("/Sacrifice/what") == Some(&named)
-        || second.pointer("/Sacrifice/filter") == Some(&serde_json::json!([{ "Is": named }]));
-    // Of two targets one is chosen and the other kept: what can't be sacrificed still counts as the other.
-    given
-        && choice.get("rest_as").is_none()
-        && !choice
-            .get("from")
-            .is_some_and(|from| has(from, "CanBeSacrificed") || has(from, "This"))
+/// A permanent chosen that a later step of the list sacrifices, where one that can't be sacrificed could be chosen.
+fn chosen_to_be_sacrificed(rules: &Value) -> bool {
+    let mut hit = false;
+    lists(rules, &mut |steps| {
+        for (at, step) in steps.iter().enumerate() {
+            let Some(choice) = step.get("Choose") else {
+                continue;
+            };
+            let Some(named) = choice.get("as").and_then(Value::as_str).map(bound) else {
+                continue;
+            };
+            // Of two targets one is chosen and the other kept: the engine leaves out what can't be sacrificed and still
+            // counts it as the other. A card of another zone is no permanent yet.
+            if choice.get("rest_as").is_some()
+                || choice.get("from").is_some_and(|from| {
+                    has(from, "CanBeSacrificed")
+                        || has(from, "This")
+                        || any(from, |key, _| key == "In")
+                })
+            {
+                continue;
+            }
+            let all_of_it = serde_json::json!([{ "Is": named }]);
+            hit = hit
+                || steps[at + 1..].iter().any(|later| {
+                    any(later, |key, value| {
+                        key == "Sacrifice"
+                            && (value.get("what") == Some(&named)
+                                || value.get("filter") == Some(&all_of_it))
+                    })
+                });
+        }
+    });
+    hit
 }
 
 /// What the active player doesn't control, for "if it isn't that player's turn": a team shares its turn.
@@ -438,6 +456,13 @@ fn alone(rules: &Value, found: &mut Vec<String>) {
         "artifact types are set as creature types (CR 205.3g): `Cle2SetArtifactTypes`",
     );
     report(
+        !has(rules, "HexproofFrom")
+            && any(rules, |key, value| {
+                key == "HasKeyword" && (value == "Hexproof" || value == "Partner")
+            }),
+        "a keyword asked for without its variants (CR 702.11e, 702.124): `HasKeywordNamed`, or `KeywordsOf` to hand them on",
+    );
+    report(
         target_outside_its_group(rules),
         "a target with the greatest or least of a group names whose it is itself, not only in the group (CR 115.1)",
     );
@@ -474,8 +499,26 @@ fn too_many_or_too_few(text: &Text, rules: &Value, found: &mut Vec<String>) {
         "a search for a number of cards of any kind may find fewer: it finds as many as it can (CR 701.23d)",
     );
     report(
-        in_a_row(rules, chosen_to_be_sacrificed),
+        chosen_to_be_sacrificed(rules),
         "a permanent that can't be sacrificed may be chosen for it (CR 701.21a): `CanBeSacrificed`",
+    );
+    report(
+        text.says("for each opponent/player you may")
+            && has(rules, "PerPlayer")
+            && any(rules, |key, value| {
+                key == "May" && any(value, |key, _| key == "Target")
+            }),
+        "one yes or no stands for a choice for each player (CR 608.2d): `Choose` any number of the targets",
+    );
+    report(
+        text.says("when this creature/permanent/~ dies")
+            && !text.says("was a creature")
+            && any(rules, |key, value| {
+                key == "ZoneChange"
+                    && value.get("what")
+                        == Some(&serde_json::json!(["This", { "Type": "Creature" }]))
+            }),
+        "a permanent that names itself dies whatever it has become: `This` alone (CR 700.4)",
     );
     report(
         text.says("turn") && any(rules, not_the_active_players),

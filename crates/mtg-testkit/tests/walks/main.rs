@@ -19,6 +19,7 @@ mod pool;
 mod same;
 mod shot;
 mod silent;
+mod spared;
 mod turned_over;
 mod twins;
 mod walk;

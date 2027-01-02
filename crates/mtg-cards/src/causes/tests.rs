@@ -247,6 +247,30 @@ fn steps(effects: Value) -> Value {
     steps(json!([{"Choose": {"from": {"Each": [{"Type": "Enchantment"}, {"ControlledBy": "You"}, "CanBeSacrificed"]}, "as": "s"}}, {"Sacrifice": {"what": {"Bound": "s"}}}])),
     "`CanBeSacrificed`"
 )]
+#[case::cl19_chosen_and_sacrificed_after_a_look(
+    "Sacrifice it unless you sacrifice any number of creatures with total power 12 or greater.",
+    steps(json!([{"Choose": {"from": {"Each": [{"Type": "Creature"}, {"ControlledBy": "You"}]}, "as": "s"}}, {"Reveal": {"what": {"Bound": "s"}}}, {"If": {"condition": "YourTurn", "then": [{"Sacrifice": {"filter": [{"Is": {"Bound": "s"}}]}}]}}])),
+    steps(json!([{"Choose": {"from": {"Each": [{"In": "Hand"}, {"Type": "Creature"}]}, "as": "s"}}, {"Reveal": {"what": {"Bound": "s"}}}, {"If": {"condition": "YourTurn", "then": [{"Sacrifice": {"filter": [{"Is": {"Bound": "s"}}]}}]}}])),
+    "`CanBeSacrificed`"
+)]
+#[case::cl19_a_keyword_with_variants(
+    "This creature gains hexproof until end of turn if you control a creature with hexproof.",
+    steps(json!([{"If": {"condition": {"Exists": [{"HasKeyword": "Hexproof"}]}, "then": [{"Continuous": {"affected": "This", "mods": [{"AddKeyword": "Hexproof"}]}}]}}])),
+    steps(json!([{"Continuous": {"affected": "This", "mods": [{"KeywordsOf": {"from": {"Each": [{"Type": "Creature"}]}, "keywords": ["Hexproof"]}}]}}])),
+    "without its variants"
+)]
+#[case::cl19_a_yes_for_each_opponent(
+    "For each opponent, you may put up to one target creature card from that player's graveyard onto the battlefield under your control.",
+    json!([{"Spell": {"targets": [{"what": {"PerPlayer": {"players": "Opponents", "what": [{"In": "Graveyard"}]}}}], "effects": [{"May": {"effects": [{"Move": {"what": {"Target": 0}, "to": "Hand"}}]}}]}}]),
+    json!([{"Spell": {"targets": [{"what": {"PerPlayer": {"players": "Opponents", "what": [{"In": "Graveyard"}]}}}], "effects": [{"Choose": {"from": {"Target": 0}, "count": {"min": 0, "max": null}, "as": "t"}}, {"Move": {"what": {"Bound": "t"}, "to": "Hand"}}]}}]),
+    "a choice for each player"
+)]
+#[case::cl19_no_creature_any_more(
+    "It gains \"When this creature dies, exile it.\"",
+    json!([{"Triggered": {"when": {"ZoneChange": {"what": ["This", {"Type": "Creature"}], "from": "Battlefield", "to": "Graveyard"}}, "effects": [{"Exile": {"what": "This"}}]}}]),
+    json!([{"Triggered": {"when": {"ZoneChange": {"what": ["This"], "from": "Battlefield", "to": "Graveyard"}}, "effects": [{"Exile": {"what": "This"}}]}}]),
+    "whatever it has become"
+)]
 #[case::cl18_the_turn_of_a_team(
     "Each spell costs {3} more to cast except during its controller's turn.",
     json!([{"CostModifier": {"applies_to": ["Spell", {"Not": {"ControlledBy": "ActivePlayer"}}], "change": {"Increase": "{3}"}}}]),

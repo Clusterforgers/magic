@@ -12,300 +12,35 @@
             "when": { "StepBegins": { "step": "BeginCombat", "whose": "You" } },
             "effects": [
               {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "Flying" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
+                "Continuous": {
+                  "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                  "mods": [
                     {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Flying" }],
-                        "duration": "UntilEndOfTurn"
+                      "KeywordsOf": {
+                        "from": {
+                          "Each": [
+                            { "Type": "Creature" },
+                            { "In": "Graveyard" },
+                            { "OwnedBy": "You" }
+                          ]
+                        },
+                        "keywords": [
+                          "Flying",
+                          "FirstStrike",
+                          "DoubleStrike",
+                          "Deathtouch",
+                          "Hexproof",
+                          "Indestructible",
+                          "Lifelink",
+                          "Menace",
+                          "Reach",
+                          "Trample",
+                          "Vigilance"
+                        ]
                       }
                     }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "FirstStrike" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "FirstStrike" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "DoubleStrike" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "DoubleStrike" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "Deathtouch" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Deathtouch" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "Hexproof" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Hexproof" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "Indestructible" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Indestructible" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "Lifelink" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Lifelink" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "Menace" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Menace" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "Reach" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Reach" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "Trample" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Trample" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Compare": {
-                      "left": {
-                        "Count": [
-                          { "In": "Graveyard" },
-                          { "OwnedBy": "You" },
-                          { "Type": "Creature" },
-                          { "HasKeyword": "Vigilance" }
-                        ]
-                      },
-                      "op": "Ge",
-                      "right": 1
-                    }
-                  },
-                  "then": [
-                    {
-                      "Continuous": {
-                        "affected": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
-                        "mods": [{ "AddKeyword": "Vigilance" }],
-                        "duration": "UntilEndOfTurn"
-                      }
-                    }
-                  ]
+                  ],
+                  "duration": "UntilEndOfTurn"
                 }
               }
             ]
