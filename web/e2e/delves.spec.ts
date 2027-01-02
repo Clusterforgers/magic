@@ -69,6 +69,17 @@ test('a hero with two bot allies descends, fights the first boss and reaches the
     // the win and offers the loot.
     const result = page.getByRole('dialog', { name: 'The party won the fight' })
     await expect(result).toBeVisible({ timeout: 30_000 })
+    // On a phone a boss with a long name still says how the fight ended for it, whole.
+    const before = page.viewportSize()
+    await page.setViewportSize({ width: 390, height: 844 })
+    const cut = await result
+      .getByRole('list', { name: 'How each seat finished' })
+      .locator('li > span:nth-child(2)')
+      .evaluateAll((all) =>
+        all.filter((one) => one.scrollWidth > one.clientWidth).map((one) => one.textContent),
+      )
+    expect(cut).toEqual([])
+    if (before !== null) await page.setViewportSize(before)
     await result.getByRole('button', { name: 'Continue to the run' }).click()
     await expect(page).toHaveURL(new RegExp(`/delves/${run}$`))
     const relics = page.getByRole('region', { name: 'Relic pick' })

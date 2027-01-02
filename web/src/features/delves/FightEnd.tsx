@@ -141,11 +141,11 @@ function FightResult(props: {
         {seats.length === 0 ? null : (
           <ul aria-label="How each seat finished" className="grid shrink-0 gap-1 text-sm">
             {seats.map((entry) => (
-              <li key={entry.seat} className="flex min-w-0 items-baseline gap-2">
-                <span className="truncate font-medium">{entry.name}</span>
+              <li key={entry.seat} className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                <span className="max-w-full truncate font-medium">{entry.name}</span>
                 <span
                   className={cn(
-                    'truncate',
+                    'max-w-full truncate',
                     entry.status === 'Winner' ? 'text-success' : 'text-muted-foreground',
                   )}
                 >
