@@ -67,7 +67,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
         : undefined
     const mode = modes.find((one) => one.index === index)
     return mode === undefined ? '' : modeLabel(mode)
-  })
+  }, 'the mode')
   const first = useRef<HTMLButtonElement>(null)
   const cancel = useRef<HTMLButtonElement>(null)
   useDefaultFocus(canCancel ? cancel : first)

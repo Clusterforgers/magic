@@ -91,8 +91,10 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
     choices.map((choice, place) => ({ ...choice, place })),
     barred,
   )
-  const aimed = useChoiceTargets((choice) =>
-    typeof choice === 'object' && 'ChooseOption' in choice ? (all[choice.ChooseOption]?.label ?? '') : '',
+  const aimed = useChoiceTargets(
+    (choice) =>
+      typeof choice === 'object' && 'ChooseOption' in choice ? (all[choice.ChooseOption]?.label ?? '') : '',
+    'the way',
   )
   const choose = (index: number) => () => aimed.choose({ ChooseOption: index })
   usePromptKeys(

@@ -74,11 +74,11 @@ export interface ChoiceTargetsApi {
 }
 
 /**
- * Lets a press on a target answer a mode, a way to cast or an optional cost (`choiceTargets.ts`). A target that only one
- * choice takes answers both at once; one that several take is held, and the choice pressed next takes it. `asks` keeps
- * every target for the choice (an optional cost); `words` names a choice.
+ * Lets a press on a target answer a mode or a way to cast (`choiceTargets.ts`). A target that only one
+ * choice takes answers both at once; one that several take is held, and the choice pressed next takes it.
+ * `words` names a choice, `picks` what a press on a target settles beside it ("the mode").
  */
-export function useChoiceTargets(words: (choice: Answer) => string, asks = false): ChoiceTargetsApi {
+export function useChoiceTargets(words: (choice: Answer) => string, picks: string): ChoiceTargetsApi {
   const { answer, asking } = usePrompt()
   const choices = useMemo(() => choicesWithTargets(asking), [asking])
   const [held, setHeld] = useState<Target | null>(null)
@@ -87,7 +87,7 @@ export function useChoiceTargets(words: (choice: Answer) => string, asks = false
     useMemo(() => (held !== null && 'Object' in held ? [held.Object.id] : []), [held]),
   )
   const onTarget = (target: Target): void => {
-    const whole = answerOfTarget(choices, target, { asks })
+    const whole = answerOfTarget(choices, target)
     if (whole !== undefined) void answer(whole)
     else setHeld((now) => (now !== null && sameTarget(now, target) ? null : target))
   }
@@ -97,7 +97,12 @@ export function useChoiceTargets(words: (choice: Answer) => string, asks = false
       choices.length === 0 ? null : (
         <ChoiceTargetMarks choices={choices} held={held} onTarget={onTarget} words={words} />
       ),
-    said: choices.length === 0 ? '' : held === null ? 'Or press its target.' : `Target: ${name}.`,
+    said:
+      choices.length === 0
+        ? ''
+        : held === null
+          ? `Or press a target, which picks ${picks}.`
+          : `Target: ${name}.`,
     choose: (choice) => void answer(answerOfChoice(choices, choice, held)),
     fits: (choice) => held === null || answerOfChoice(choices, choice, held) !== choice,
   }

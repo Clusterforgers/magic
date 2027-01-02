@@ -7,7 +7,7 @@ import type { TargetOptions } from "./TargetOptions";
  */
 export type ChoiceTargets = { 
 /**
- * The answer that makes the choice: a mode, a way to cast or a set of optional costs.
+ * The answer that makes the choice: a mode or a way to cast.
  */
 choice: Answer, 
 /**

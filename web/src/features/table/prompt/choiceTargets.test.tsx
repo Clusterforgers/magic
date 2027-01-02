@@ -1,4 +1,4 @@
-/** Goal: a mode, a way to cast and an optional cost that lead to a target are asked with their targets: every target of every choice is marked, one that a single mode or way takes answers both at once, one that several take is held until the choice is pressed and closes the choices that do not take it, a press never pays or declines a cost, a choice pressed first answers alone, and a question without such targets marks nothing. */
+/** Goal: a mode and a way to cast that lead to a target are asked with their targets: every target of every choice is marked, one that a single mode or way takes answers both at once, one that several take is held until the choice is pressed and closes the choices that do not take it, a choice pressed first answers alone, and a question without such targets marks nothing. */
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Answer, ChoiceTargets, DecisionKind, ObjectId, Target } from '@/protocol/generated'
@@ -14,7 +14,6 @@ const FOE: Target = { Player: 1 }
 
 const mode = (index: number): Answer => ({ ChooseMode: { Modes: [index] } })
 const way = (index: number): Answer => ({ ChooseOption: index })
-const costs = (...indices: number[]): Answer => ({ ChooseCosts: { Costs: indices } })
 const leads = (choice: Answer, ...legal: Target[]): ChoiceTargets => ({
   choice,
   options: { source, spec: 0, legal, min: 1, max: 1, can_cancel: true },
@@ -53,13 +52,12 @@ function mount(kind: DecisionKind, choices: ChoiceTargets[]) {
 describe('pure', () => {
   const choices = [leads(mode(0), object(foeA), object(foeB)), leads(mode(1), object(foeB), FOE)]
   it.each([
-    ['one choice takes it', object(foeA), false, both(mode(0), object(foeA)), 1],
-    ['another takes a player', FOE, false, both(mode(1), FOE), 1],
-    ['two take it', object(foeB), false, undefined, 2],
-    ['none takes it', object(source), false, undefined, 0],
-    ['a cost is never answered by a target', object(foeA), true, undefined, 1],
-  ])('%s', (_words, target, asks, answer, takers) => {
-    expect(answerOfTarget(choices, target, { asks })).toEqual(answer)
+    ['one choice takes it', object(foeA), both(mode(0), object(foeA)), 1],
+    ['another takes a player', FOE, both(mode(1), FOE), 1],
+    ['two take it', object(foeB), undefined, 2],
+    ['none takes it', object(source), undefined, 0],
+  ])('%s', (_words, target, answer, takers) => {
+    expect(answerOfTarget(choices, target)).toEqual(answer)
     expect(choicesFor(choices, target)).toHaveLength(takers)
   })
   it('names every target once, and joins only what belongs together', () => {
@@ -80,7 +78,7 @@ describe('a mode with its target', () => {
   it('is answered by a press on what it alone takes', async () => {
     const { user, card, marks, text, sent } = mount(MODES, choices)
     expect([...marks()].filter(([, mark]) => mark === 'legal').map(([id]) => id)).toEqual([foeA, foeB])
-    expect(text()).toContain('Or press its target.')
+    expect(text()).toContain('Or press a target, which picks the mode.')
     await user.click(card(foeA))
     expect(sent()).toEqual([both(mode(0), object(foeA))])
   })
@@ -123,21 +121,6 @@ describe('the other choices', () => {
     const { user, card, sent } = mount(WAYS, [leads(way(0), object(foeA))])
     await user.click(card(foeA))
     expect(sent()).toEqual([both(way(0), object(foeA))])
-  })
-
-  it.each([
-    ['without', 0, costs()],
-    ['with', 1, costs(0)],
-  ])('a kicker is asked for after its target: %s', async (_words, place, choice) => {
-    const { user, card, container, sent } = mount(KICKER, [
-      leads(costs(), object(foeA)),
-      leads(costs(0), object(foeA)),
-    ])
-    await user.click(card(foeA))
-    expect(sent()).toEqual([])
-    const lines = container.querySelectorAll<HTMLElement>('[data-slot="cost-list"] button')
-    await user.click(must(lines[place]))
-    expect(sent()).toEqual([both(choice, object(foeA))])
   })
 
   it.each([

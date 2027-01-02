@@ -24,16 +24,11 @@ const together = (choice: Answer, target: Target): Answer => ({
 })
 
 /**
- * What a press on `target` answers: the one choice that takes it with the target. Undefined where several do, and for
- * an optional cost (`asks`), which a press on a card never pays or declines.
+ * What a press on `target` answers: the one choice that takes it with the target. Undefined where several do.
  */
-export function answerOfTarget(
-  choices: readonly ChoiceTargets[],
-  target: Target,
-  { asks }: { asks: boolean },
-): Answer | undefined {
+export function answerOfTarget(choices: readonly ChoiceTargets[], target: Target): Answer | undefined {
   const [only, ...others] = choicesFor(choices, target)
-  return only === undefined || others.length > 0 || asks ? undefined : together(only.choice, target)
+  return only === undefined || others.length > 0 ? undefined : together(only.choice, target)
 }
 
 /** `choice` with the target held for it; alone where none is held or it does not take that one. */

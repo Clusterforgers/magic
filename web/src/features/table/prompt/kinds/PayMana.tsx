@@ -46,7 +46,7 @@ import { offersOf } from '../offers'
 import { lastTapOf, swapOptions, takenInstead, withSwap } from '../paySwap'
 import { usesWords } from '../spendRules'
 import { judged, stakeWords } from '../stakes'
-import { insteadOf, NONE_PICKED, payableOf, payOpening, tapped } from '../payOpening'
+import { countedOptions, insteadOf, NONE_PICKED, payableOf, payOpening, tapped } from '../payOpening'
 import { useCarryOver } from '../carryOver'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
@@ -85,7 +85,8 @@ export const AUTO_REASON = 'The game finds no way to pay this cost with what you
  * ability that does more than add mana (Vexing Puzzlebox's roll, `options.announced`) is a button and a legal card:
  * it is activated at once and the payment is asked again with its mana floating.
  */
-export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
+export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options: given }) => {
+  const options = countedOptions(given)
   const { answer, asking, selection } = usePrompt()
   const atStake = asking?.at_stake ?? NOTHING_AT_STAKE
   const { session } = useGame()
