@@ -222,6 +222,7 @@ fn after_combat(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         "phases",
         "blockers",
         "after combat",
+        "before attackers are declared",
         // The march is an ability one player activated.
         "activate",
     ];
@@ -289,8 +290,9 @@ fn passed_by(engine: &mut Engine) -> bool {
 
 /// A third player who left before anything was done, and a table of two: who left is no player any more (CR 800.4a).
 fn departed(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
-    // The sixth turn of three players is an earlier one of each than that of two.
+    // The sixth turn of three players is an earlier one of each than that of two, and the third is dealt no hand.
     let of_the_game = [
+        "no cards in hand",
         "loses the game",
         "lost the game",
         "left the game",
