@@ -1,5 +1,5 @@
 //! Goal: a round of passes taken at once leaves the table, the log and the next question that so many single passes leave,
-//! at every priority of whole games, with an empty stack and with a full one.
+//! at every priority of whole games with an empty stack, and nobody passes at once over an object that waits there.
 #![allow(clippy::unwrap_used)]
 
 use mtg_core::ids::PlayerId;
@@ -34,7 +34,7 @@ fn a_round_of_passes_is_as_many_single_ones(
     let mut brains: Vec<Box<dyn SeatBrain>> = (0..seats)
         .map(|seat| brain(Level::Easy, seed, PlayerId::from_index(seat), false))
         .collect();
-    let (mut empty, mut full, mut refused) = (0, 0, 0);
+    let (mut rounds, mut refused) = (0, 0);
     while let Some(asked) = engine.decision().cloned() {
         if engine.state().turn().number() > turns {
             break;
@@ -42,6 +42,8 @@ fn a_round_of_passes_is_as_many_single_ones(
         let mut at_once = engine.clone();
         let passed = at_once.pass_round().unwrap();
         if passed == 0 {
+            let asks = matches!(asked.kind, DecisionKind::Priority(_));
+            assert!(!asks || !engine.state().stack().is_empty(), "{asked:?}");
             refused += 1;
             assert_eq!(at_once.decision(), engine.decision());
         } else {
@@ -50,17 +52,10 @@ fn a_round_of_passes_is_as_many_single_ones(
             assert_eq!(at_once.state().state_hash(), singly.state().state_hash());
             assert_eq!(at_once.decision(), singly.decision(), "turn {turns}");
             assert_eq!(at_once.events().len(), singly.events().len());
-            *(if engine.state().stack().is_empty() {
-                &mut empty
-            } else {
-                &mut full
-            }) += 1;
+            rounds += 1;
         }
         let answer = brains[asked.player.index()].choose(&asked, Some(&engine));
         apply_answer(&mut engine, &asked, answer).unwrap();
     }
-    assert!(
-        empty > 50 && full > 2 && refused > 5,
-        "{empty} {full} {refused}"
-    );
+    assert!(rounds > 50 && refused > 5, "{rounds} {refused}");
 }

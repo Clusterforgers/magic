@@ -1073,14 +1073,15 @@ What an answer of Normal takes on the same questions (`LEVEL=normal TIMES=5 thou
 
 - Attacks of one shape played once, and a single choice not played at all, give the same answers on all 14,400 decisions. Five sixths of what is left are attacks played on to the end of combat; the forecast of blocks is a small part of it.
 - The milliseconds are of a busy machine and differ by a tenth from run to run, the instructions do not. The 15.5% is more than the 8.3% saved elsewhere.
-- In a simulation in which no seat plays anything, every player passes at once (`Engine::pass_round`): the same answers on the 19,200 decisions of 48 pods from 2590000 and 2840000, with 11,292 answers applied where it took 36,093. Of the instructions, `LEVEL=normal thought_cost 4 400 <seed>` under `callgrind`, inside the thoughts alone:
+- In a simulation in which no seat plays anything, every player passes at once over an empty stack (`Engine::pass_round`): the same answers on the 19,200 decisions of 48 pods from 2590000 and 2840000, with 21,237 answers applied on the first 9,600 where it took 36,093. Of the instructions, `LEVEL=normal thought_cost 4 400 <seed>` under `callgrind`, inside the thoughts alone:
 
 | | Former bot | Now | Former bot, passing at once | Now, passing at once |
 | --- | --- | --- | --- | --- |
-| from 2590000 | 2,070 M | 2,386 M (+15.3%) | 1,994 M | 2,287 M (+14.7%) |
-| from 2840000 | 1,888 M | 2,119 M (+12.3%) | 1,798 M | 2,030 M (+12.9%) |
+| from 2590000 | 2,070 M | 2,386 M (+15.3%) | 2,043 M | 2,356 M (+15.3%) |
+| from 2840000 | 1,888 M | 2,119 M (+12.3%) | 1,864 M | 2,092 M (+12.2%) |
 
-- So Normal takes 4% fewer instructions, and 10.5% and 7.6% more than the former bot took; the comparison itself still costs 13 to 15%. Two thirds of that are 56 of the 174 attacks played on, those that trigger something with a choice of targets, each played on for every likely target. Reading the other combats off a copy without log or windows tells the same scores and saves nothing: what such a combat costs is its triggers, its blocks and its state checks.
+- So Normal takes 1.3% fewer instructions, and the comparison still costs 12 to 15%. Two thirds of that are 56 of the 174 attacks played on, those that trigger something with a choice of targets, each played on for every likely target. Reading the other combats off a copy without log or windows tells the same scores and saves nothing: what such a combat costs is its triggers, its blocks and its state checks.
+- Passing at once over an object of the stack saves 4% and loses combos: the watch for loops sees too few passes, and `combo_drill` with Dualcaster Mage wins 2 of 14 in place of 4 (`the_seat_answers_itself`).
 
 - In the match of Two-Headed Giant an answer takes 3.8 ms with the comparison and 3.3 ms without, 15% more, on the questions of each side.
 

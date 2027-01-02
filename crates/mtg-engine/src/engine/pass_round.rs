@@ -7,9 +7,9 @@ use crate::error::EngineError;
 use crate::events::Event;
 
 impl Engine {
-    /// Passes for everyone who has yet to pass, as so many passes answered one by one, and runs the game on to its next
-    /// decision; how many passed. With something on the stack the last player is left to pass by an answer, which is what
-    /// the watch for loops sees. Nobody passes at another decision or while anything else waits.
+    /// With an empty stack, passes for everyone who has yet to pass, as so many passes answered one by one, and runs the
+    /// game on to its next decision; how many passed. Nobody passes at another decision, while anything else waits, or
+    /// over an object of the stack: the watch for loops has to see each of those passes.
     ///
     /// # Errors
     /// What [`Engine::apply`] would say of the last pass: the engine is then to be thrown away.
@@ -22,20 +22,17 @@ impl Engine {
             || self.taking.is_some()
             || self.batch.is_some()
             || self.looping
+            || !self.state.stack().is_empty()
             || self.state.loop_offer().is_some();
         if !asked || waits {
             return Ok(0);
         }
-        let leaves_last = !self.state.stack().is_empty();
         let mut passed = 0;
         while let Some(priority) = self.state.priority() {
             let player = priority.holder;
             let mut all = priority.passed.clone();
             all.insert(player);
             let last = self.state.priority_after(player, &all).is_none();
-            if last && leaves_last {
-                break;
-            }
             self.commit(vec![Event::PriorityPassed { player }])?;
             passed += 1;
             if last {
