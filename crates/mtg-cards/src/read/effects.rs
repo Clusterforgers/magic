@@ -699,8 +699,15 @@ fn bounds_of_count(ctx: &Ctx, count: &Amount) -> String {
 #[allow(clippy::too_many_lines)] // one arm for every shape
 fn counters(ctx: &Ctx, effect: &Effect) -> Option<String> {
     Some(match effect {
-        Effect::PutCounters { on, counter, count } => format!(
-            "put {} on {}",
+        Effect::PutCounters {
+            on,
+            counter,
+            count,
+            by,
+        } => format!(
+            "{}put {} on {}",
+            by.as_ref()
+                .map_or_else(String::new, |by| format!("have {} ", phrase::who(ctx, by))),
             phrase::counted(
                 ctx,
                 count,
@@ -1246,6 +1253,7 @@ fn repeated(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool 
             effects,
             once,
             this_turn,
+            later_turn,
             until,
             targets,
             unless_paid,
@@ -1253,6 +1261,7 @@ fn repeated(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) -> bool 
             let scope = match until {
                 Some(until) => format!(" {}", phrase::duration(until)),
                 None if *this_turn => " this turn".to_owned(),
+                None if *later_turn => " in a later turn".to_owned(),
                 None => String::new(),
             };
             let times = if *once { "the next time" } else { "each time" };

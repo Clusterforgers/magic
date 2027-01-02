@@ -50,6 +50,10 @@ pub struct DelayedCreated {
     /// Whether it waits only until the end of the turn it was set up in, also when it triggers once.
     #[serde(default)]
     pub this_turn: bool,
+    /// Whether its event counts only in a later turn than the one it was set up in ("the next turn's upkeep").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(optional, as = "Option<bool>"))]
+    pub later_turn: bool,
     /// How long it waits instead ("until your next turn"), also when it triggers once.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
@@ -98,6 +102,7 @@ pub struct Delayed {
     pub(crate) once: bool,
     pub(crate) duration: Duration,
     pub(crate) turn: u32,
+    pub(crate) later_turn: bool,
     pub(crate) kept: Option<Arc<KeptSpell>>,
     pub(crate) origin: AbilitySource,
 }
@@ -116,6 +121,10 @@ impl Hash for Delayed {
         self.once.hash(state);
         self.duration.hash(state);
         self.turn.hash(state);
+        // Left out while it does not ask for one, as the kept spell below.
+        if self.later_turn {
+            self.later_turn.hash(state);
+        }
         // Left out while there is none, so the hash of a game without epic is the one it always had.
         if let Some(kept) = &self.kept {
             kept.hash(state);
@@ -148,6 +157,11 @@ impl Delayed {
     /// Where the ability that set it up comes from.
     pub const fn origin(&self) -> AbilitySource {
         self.origin
+    }
+
+    /// Whether it still waits for a turn after the one it was set up in.
+    pub const fn waits_for_a_later_turn(&self, state: &GameState) -> bool {
+        self.later_turn && state.turn().number() == self.turn
     }
 
     /// Whether it triggers once and is gone.
@@ -343,6 +357,7 @@ pub(crate) fn fold_created(
             Duration::UntilEndOfTurn
         },
         turn: state.turn.number,
+        later_turn: created.later_turn,
         kept: created.kept.as_deref().cloned().map(Arc::new),
         origin: created.origin,
     });
@@ -397,6 +412,7 @@ mod tests {
             },
             once: false,
             this_turn: false,
+            later_turn: false,
             until: None,
             effects: vec![mtg_cards::effect::Effect::GainLife {
                 who: Ref::You,

@@ -44,7 +44,8 @@
                             ],
                             "stat": "Power"
                           }
-                        }
+                        },
+                        "by": { "Bound": "player" }
                       }
                     }
                   ]

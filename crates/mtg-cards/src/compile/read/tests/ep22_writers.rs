@@ -160,3 +160,46 @@ fn ep22_a_reduction_of_colored_mana_alone_says_so(
     let found = written_variants(&ability(&json));
     assert_eq!(found.iter().any(|w| same_text(w, text)), reads, "{found:?}");
 }
+
+#[rstest]
+// Any permanent type, lands left out: a spell is never a land, so only the cards say "nonland".
+#[case(
+    r#""Artifact","Battle","Creature","Enchantment","Planeswalker""#,
+    r#"{"Not":{"Type":"Land"}},"#,
+    true
+)]
+// The near misses: a type left out, and lands among them.
+#[case(
+    r#""Artifact","Creature","Enchantment","Planeswalker""#,
+    r#"{"Not":{"Type":"Land"}},"#,
+    false
+)]
+#[case(
+    r#""Artifact","Battle","Creature","Enchantment","Planeswalker""#,
+    "",
+    false
+)]
+#[case(
+    r#""Artifact","Battle","Creature","Enchantment","Land","Planeswalker""#,
+    "",
+    false
+)]
+fn nonland_permanents_in_every_zone_write_as_printed(
+    #[case] types: &str,
+    #[case] lands: &str,
+    #[case] reads: bool,
+) {
+    const TEXT: &str = "Nonland permanents you control are artifacts in addition to their other types. The same is true for permanent spells you control and nonland permanent cards you own that aren't on the battlefield.";
+    let types = types.replace(",\"", "},{\"Type\":\"");
+    let who = r#"{"AnyOf":[{"ControlledBy":"You"},{"OwnedBy":"You"}]},{"AnyOf":[{"ControlledBy":"You"},{"Not":{"In":"Battlefield"}}]}"#;
+    let json = format!(
+        r#"{{"Static":{{"affected":{{"Each":[{{"AnyOf":[{{"Type":{types}}}]}},{lands}{who},{ALL_ZONES}]}},"mods":[{{"AddType":"Artifact"}}]}}}}"#
+    );
+    let ability: Ability = serde_json::from_str(&json).unwrap();
+    let written = written_variants(&ability);
+    assert_eq!(
+        written.iter().any(|w| same_text(w, TEXT)),
+        reads,
+        "{written:?}"
+    );
+}

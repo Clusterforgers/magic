@@ -52,6 +52,7 @@ impl KeywordRules for Decayed {
                 },
                 once: true,
                 this_turn: false,
+                later_turn: false,
                 targets: Vec::new(),
                 effects: vec![Effect::Sacrifice {
                     who: Ref::ControllerOf(Box::new(Ref::This)),
@@ -99,6 +100,7 @@ mod tests {
                     },
                 once: true,
                 this_turn: false,
+                later_turn: false,
                 targets: _,
                 effects,
                 unless_paid: None,

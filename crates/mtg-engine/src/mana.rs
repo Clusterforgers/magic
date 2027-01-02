@@ -3975,6 +3975,77 @@ mod tests {
         all_payments(floating, sources, cost.life_symbols() * PHYREXIAN_LIFE)
     }
 
+    /// How many random payments each property tries: `MTG_PAYMENT_CASES`, or 512.
+    fn cases() -> u32 {
+        std::env::var("MTG_PAYMENT_CASES")
+            .ok()
+            .and_then(|many| many.parse().ok())
+            .unwrap_or(512)
+    }
+
+    /// The use of `source` that only taps for two colorless mana, and the one that sacrifices it as `second` says.
+    fn tapped_or(source: u64, second: impl Fn(&mut ManaOption)) -> Vec<ManaOption> {
+        let first = ManaOption {
+            count: 2,
+            ..ManaOption::new(tap(source, 0), ManaType::Colorless)
+        };
+        let mut other = ManaOption {
+            source: tap(source, 1),
+            ..first.clone()
+        };
+        second(&mut other);
+        vec![first, other]
+    }
+
+    // The ability that takes its own permanent away leaves it to no other cost; the one that only taps it does.
+    #[rstest]
+    #[case::its_own_mana_sacrifices_it(|o: &mut ManaOption| o.sacrifice = true, false, true)]
+    #[case::its_own_mana_exiles_it(|o: &mut ManaOption| o.exile = true, false, true)]
+    #[case::its_own_mana_costs_life(|o: &mut ManaOption| o.life = 1, false, true)]
+    #[case::the_better_ability_stands_first(|o: &mut ManaOption| o.sacrifice = true, true, true)]
+    #[case::no_ability_only_taps_it(|o: &mut ManaOption| o.sacrifice = true, false, false)]
+    fn a_permanent_tapped_by_its_harmless_ability_is_sacrificed_after(
+        #[case] second: fn(&mut ManaOption),
+        #[case] turned: bool,
+        #[case] harmless: bool,
+    ) {
+        let mut sources = tapped_or(1, second);
+        if turned {
+            sources.reverse();
+        }
+        if !harmless {
+            sources.retain(|option| option.sacrifice);
+        }
+        sources.push(ManaOption {
+            takes: vec![Take {
+                sacrifice: true,
+                exile: false,
+                r120_untap: false,
+                count: 2,
+                from: vec![ObjectId(1), ObjectId(5)],
+            }],
+            extra: true,
+            ..ManaOption::new(tap(2, 0), ManaType::White)
+        });
+        let cost = ManaCost::parse("{2}{C/W}{R/W/P}").unwrap();
+        let scenario: Scenario = (cost, vec![ManaType::Red], sources, 0);
+        automatic_payment_matches_the_independent_check(&scenario).unwrap();
+        let (cost, floating, sources, life) = &scenario;
+        assert_eq!(
+            can_afford(cost, &pool_of(floating), sources, *life),
+            harmless
+        );
+        for at in 0..payments_of(&scenario).len() {
+            let payment = &payments_of(&scenario)[at];
+            let verdict = check_payment(cost, &pool_of(floating), sources, &[], *life, payment);
+            assert_eq!(
+                verdict.is_ok(),
+                valid(cost, payment, sources, *life),
+                "{payment:?}"
+            );
+        }
+    }
+
     fn automatic_payment_matches_the_independent_check(
         scenario: &Scenario,
     ) -> Result<(), TestCaseError> {
@@ -4142,7 +4213,7 @@ mod tests {
     }
 
     proptest! {
-        #![proptest_config(ProptestConfig::with_cases(512))]
+        #![proptest_config(ProptestConfig::with_cases(cases()))]
 
         #[test]
         fn plain_costs_follow_the_independent_check(s in scenario(plain_cost())) {

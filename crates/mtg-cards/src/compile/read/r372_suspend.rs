@@ -36,6 +36,7 @@ fn by_mana_value(of: &str) -> Effect {
             of: Ref::Bound(of.to_owned()),
             stat: StatKind::ManaValue,
         },
+        by: None,
     }
 }
 
@@ -211,6 +212,7 @@ fn delay(counter: CounterKind, count: Amount) -> Option<Vec<Effect>> {
             on: countered_in_exile(),
             counter,
             count,
+            by: None,
         },
         Effect::GainSuspend {
             what: Ref::Bound(COUNTERED.to_owned()),
@@ -256,6 +258,7 @@ fn copy_then_exile(counter: CounterKind, count: Amount) -> Vec<Effect> {
             on: Ref::Bound(EXILED.to_owned()),
             counter,
             count,
+            by: None,
         },
     ]
 }
@@ -338,6 +341,7 @@ pub fn r372_exile_gains(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             on: Ref::Bound(EXILED.to_owned()),
             counter,
             count: Amount::Fixed(i32::try_from(number).ok()?),
+            by: None,
         },
         Effect::GainSuspend {
             what: Ref::Bound(EXILED.to_owned()),
@@ -367,6 +371,7 @@ pub fn r372_until_counters(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             on: Ref::Bound(FOUND.to_owned()),
             counter,
             count: Amount::Fixed(i32::try_from(number).ok()?),
+            by: None,
         },
     ])
 }
@@ -384,6 +389,7 @@ pub fn text(effects: &[Effect]) -> Option<(String, usize)> {
                 on: Ref::Bound(on),
                 counter,
                 count,
+                by: None,
             },
             Effect::GainSuspend {
                 what: Ref::Bound(gains),
@@ -412,6 +418,7 @@ pub fn text(effects: &[Effect]) -> Option<(String, usize)> {
                 on: Ref::Bound(on),
                 counter,
                 count,
+                by: None,
             },
             ..,
         ] if bind == FOUND

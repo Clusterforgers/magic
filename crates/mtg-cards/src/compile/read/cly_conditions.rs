@@ -1062,10 +1062,16 @@ impl Script<'_> {
                 fact = not;
             }
         }
+        let cast = json!({ "CountOf": {
+            "subject": "This", "selector": [{ "WasCast": { "by": "You" } }], "op": "Ge", "right": 1
+        } });
         let main =
             json!({ "All": ["YourTurn", { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] }] });
+        let cast_in_main = json!({
+            "All": [cast, { "Any": [{ "Step": "Main1" }, { "Step": "Main2" }] }, "YourTurn"]
+        });
         // A spell cast in a main phase resolves in it.
-        if *fact == main && yes && who == you() {
+        if *fact == cast_in_main && yes && who == you() {
             found.extend(self.lit(place, "you cast ~ during your main phase"));
         }
         let noun = if fact == "YourTurn" {

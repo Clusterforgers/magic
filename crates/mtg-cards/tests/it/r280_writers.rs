@@ -209,7 +209,7 @@ fn a_creature_that_dies_this_turn_returns_to_its_owners_hand(
 }
 
 #[rstest]
-#[case::only_this(r#"["Spell","SingleTarget",{"Targeting":["This"]}]"#, true)]
+#[case::only_this(r#"["Spell",{"R114TargetsOnlyOne":["This"]}]"#, true)]
 #[case::any_single(r#"["Spell","SingleTarget"]"#, false)]
 fn a_spell_that_targets_only_the_source(#[case] what: &str, #[case] said: bool) {
     let json = format!(

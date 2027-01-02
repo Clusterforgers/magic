@@ -13,13 +13,11 @@
             "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
             "targets": [
               {
-                "what": {
-                  "Object": ["Spell", "SingleTarget", { "Targeting": [{ "Type": "Creature" }] }]
-                }
+                "what": { "Object": ["Spell", { "R114TargetsOnlyOne": [{ "Type": "Creature" }] }] }
               }
             ],
             "effects": [
-              { "ChangeTargets": { "what": { "Target": 0 }, "to": "One", "onto": "This" } }
+              { "ChangeTargets": { "what": { "Target": 0 }, "to": "Another", "onto": "This" } }
             ]
           }
         },

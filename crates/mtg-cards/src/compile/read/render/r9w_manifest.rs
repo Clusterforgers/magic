@@ -39,7 +39,15 @@ impl Writer<'_> {
         let it = Ref::Bound(name.to_owned());
         let put = manifest::text(&plain, "you")?;
         match rest {
-            [Effect::PutCounters { on, counter, count }, ..] if *on == it => Some((
+            [
+                Effect::PutCounters {
+                    on,
+                    counter,
+                    count,
+                    by: None,
+                },
+                ..,
+            ] if *on == it => Some((
                 vec![format!(
                     "{put}, then put {} on it",
                     counters::text(counter, count)?

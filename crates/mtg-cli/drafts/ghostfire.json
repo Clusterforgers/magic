@@ -7,13 +7,13 @@
       "name": "Ghostfire",
       "oracle_fingerprint": "cb634656992378c6a784f373748a74ec",
       "abilities": [
+        { "Static": { "affected": "This", "mods": [{ "SetColors": [] }], "defining": true } },
         {
           "Spell": {
             "targets": [{ "what": "AnyTarget" }],
             "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": 3 } }]
           }
-        },
-        { "Static": { "affected": "This", "mods": [{ "SetColors": [] }], "defining": true } }
+        }
       ]
     }
   ]

@@ -30,6 +30,7 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "Upkeep" } },
+                  "later_turn": true,
                   "effects": [{ "Draw": {} }]
                 }
               }

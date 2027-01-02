@@ -34,6 +34,16 @@ pub(super) fn sentences(when: &ReplaceWhen, by: &ReplaceBy) -> Vec<String> {
                     source,
                     kind(*combat),
                 ));
+                // Of several spells, "instant and sorcery spells" are those of either type.
+                if to.is_none()
+                    && matches!(source.0.as_slice(), [Pred::Spell, Pred::AnyOf(kinds)]
+                        if *kinds == ep27_instant_or_sorcery())
+                {
+                    found.push(format!(
+                        "prevent all {} that would be dealt by instant and sorcery spells",
+                        kind(*combat)
+                    ));
+                }
             }
             found
         }

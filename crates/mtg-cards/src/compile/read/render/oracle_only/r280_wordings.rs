@@ -466,13 +466,13 @@ fn dies_this_turn(ability: &Ability, texts: &mut Vec<String>) {
     texts.extend(found);
 }
 
-/// "Change the target of target spell that targets only ~.": a spell with a single target that is the source, written
+/// "Change the target of target spell that targets only ~.": a spell all of whose targets are the source, written
 /// from the twin with a single target of any kind.
 fn targets_only_this(ability: &Ability, texts: &mut Vec<String>) {
     let Some(text) = text_of(ability) else {
         return;
     };
-    let only = r#"["Spell","SingleTarget",{"Targeting":["This"]}]"#;
+    let only = r#"["Spell",{"R114TargetsOnlyOne":["This"]}]"#;
     if !text.contains(only) {
         return;
     }

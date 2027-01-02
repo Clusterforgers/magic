@@ -34,11 +34,11 @@ pub(super) fn lowered(cx: &Cx<'_>, becomes: &[Wanted]) -> Result<Vec<Modificatio
 }
 
 /// The effects on the object `object` becomes once it is on the battlefield, numbered from `made` on (each is counted
-/// into it): they last as long as that object does.
+/// into it): they last as long as that object does, or until it is turned face up when it enters face down.
 pub(super) fn arriving(
     cx: &Cx<'_>,
     object: &GameObject,
-    mods: &[Modification],
+    (mods, face_down): (&[Modification], bool),
     made: &mut u64,
 ) -> Vec<Event> {
     let state = cx.state();
@@ -58,6 +58,7 @@ pub(super) fn arriving(
             .from_source(cx.scope.source)
             .begun(cx.controller(), state.turn().number());
             effect.entering = true;
+            effect.face_down = face_down;
             *made += 1;
             Event::EffectCreated {
                 effect: Box::new(effect),

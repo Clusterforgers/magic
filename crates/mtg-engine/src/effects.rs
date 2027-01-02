@@ -874,6 +874,11 @@ pub struct ContinuousEffect {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
     pub entering: bool,
+    /// What the move that put the card onto the battlefield face down says it is ("They're 2/2 Cyberman artifact
+    /// creatures"): it ends as the permanent is turned face up.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub face_down: bool,
 }
 
 /// The effects that `made` overwrites wholly, which can go as it begins (CR 613.7: of two effects that set the same
@@ -929,6 +934,7 @@ impl ContinuousEffect {
             turn: 0,
             anchor: None,
             entering: false,
+            face_down: false,
         }
     }
 

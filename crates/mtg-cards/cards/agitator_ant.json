@@ -36,7 +36,8 @@
                             "PutCounters": {
                               "on": { "Bound": "creature" },
                               "counter": "+1/+1",
-                              "count": 2
+                              "count": 2,
+                              "by": { "Bound": "player" }
                             }
                           }
                         ]

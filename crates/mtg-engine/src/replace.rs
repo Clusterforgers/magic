@@ -96,6 +96,7 @@ pub fn process(
     journal: &[(PlayerId, Choice)],
 ) -> Result<Processed, EngineError> {
     let (proposed, turned) = night::turned(state, proposed);
+    let proposed = clteam_losses::together(state, proposed);
     let several_draw = rul5_first_win::several_draw(&proposed);
     Ok(match replaced(state, proposed, journal)? {
         Processed::Events(mut events) => {
@@ -3437,6 +3438,7 @@ impl Pass<'_> {
             }
             Action::Replace(by) => by,
         };
+        let at = self.clteam_whole_team_stays(at, &unit);
         match (by, &unit) {
             (
                 ReplaceBy::Prevent
@@ -4203,6 +4205,7 @@ impl Pass<'_> {
                 },
                 once: true,
                 this_turn: false,
+                later_turn: false,
                 until: None,
                 effects: vec![mtg_cards::effect::Effect::CastFromZone {
                     at_most: None,
@@ -4266,6 +4269,7 @@ impl Pass<'_> {
                 },
                 once: false,
                 this_turn: false,
+                later_turn: false,
                 until: Some(mtg_cards::modify::Duration::Forever),
                 effects: paradigm_effects(),
                 targets: Vec::new(),
@@ -5698,6 +5702,7 @@ mod clread19_redirect;
 mod clread21_next_time;
 mod clread27_exiled_with;
 mod clread7_barred;
+mod clteam_losses;
 mod copied_counters;
 mod cost_counters;
 mod cr1_after_all;

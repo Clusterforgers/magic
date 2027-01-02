@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::did::Action;
 use crate::effect::{Effect, Place, is_false};
 use crate::modify::Modification;
-use crate::refs::{Ref, Selector, ZoneKind};
+use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::value::{Amount, Condition, CounterKind, DayNight};
 
 /// A step or main phase of a turn, as triggers name it (the same thirteen as the engine's).
@@ -939,7 +939,8 @@ pub enum TriggerPattern {
     /// starts again at zero when each turn begins. The event is `Drew`, `SpellCast`, `LifeGained`, `LifeLost`, `Cycled`,
     /// `Surveilled` or `DiceRolled` (any result) of a player, a token created under your control (`ZoneChange` of `[Token, ControlledBy You]`
     /// from no zone) and, of an object, `Attacks`, `BecomesCrewed`, `BecomesSaddled`, `BecomesTarget`, `DealsDamage`
-    /// into it and `CountersPut` on it (of any kind, or of its one kind).
+    /// into it and `CountersPut` on it (of any kind, or of its one kind). A `Batch` counts once: damage to an object, a
+    /// player's discards and the cards of some types put into your graveyard, each for its first time alone.
     Nth {
         /// The event.
         event: Box<TriggerPattern>,
@@ -2031,6 +2032,40 @@ pub fn names_objects(what: &Selector) -> bool {
     what.0
         .iter()
         .any(|pred| matches!(pred, Pred::Is(_) | Pred::SameCard(_) | Pred::DamagedBy(_)))
+}
+
+impl TriggerPattern {
+    /// What kind of card "one or more land cards are put into your graveyard from anywhere" names, when a turn counts
+    /// it: cards told apart by their card types alone.
+    pub fn clfrst_kind(&self) -> Option<&[Pred]> {
+        fn counted(pred: &Pred) -> bool {
+            match pred {
+                Pred::Type(_) | Pred::Token => true,
+                Pred::Not(other) => counted(other),
+                Pred::AnyOf(any) => any.iter().all(|one| matches!(one, Pred::Type(_))),
+                _ => false,
+            }
+        }
+        let TriggerPattern::ZoneChange {
+            what,
+            from: None,
+            to: Some(ZoneKind::Graveyard),
+        } = self
+        else {
+            return None;
+        };
+        let (yours, kind): (Vec<&Pred>, Vec<&Pred>) =
+            (what.0.iter()).partition(|pred| **pred == Pred::OwnedBy(Ref::You));
+        let no_token = kind
+            .iter()
+            .any(|pred| matches!(pred, Pred::Not(other) if **other == Pred::Token));
+        (yours.len() == 1
+            && no_token
+            && kind
+                .iter()
+                .all(|pred| **pred != Pred::Token && counted(pred)))
+        .then_some(what.0.as_slice())
+    }
 }
 
 #[cfg(test)]

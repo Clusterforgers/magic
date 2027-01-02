@@ -2331,6 +2331,7 @@ fn primitive_events() -> Vec<Event> {
             player,
             zone: Zone::Library(player),
             cards: vec![a, b],
+            goes_on: false,
         }),
         Event::Scried(Scried {
             player,

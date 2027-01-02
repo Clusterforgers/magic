@@ -29,6 +29,7 @@ pub(super) fn ep24_retarget_text(effect: &Effect, spec: &TargetSpec) -> Option<S
             format!("change the target of {target}. The new target must be a player")
         }
         (NewTargets::Choose, None) => format!("you may choose new targets for {target}"),
+        (NewTargets::Another, Some(Ref::This)) => format!("change the target of {target} to ~"),
         (NewTargets::One, Some(Ref::This)) if target.ends_with(SINGLE) => {
             format!("change the target of {target} to ~")
         }
@@ -69,8 +70,12 @@ fn target_text(spec: &TargetSpec) -> Option<String> {
             "instant or sorcery spell"
         }
         [Pred::Spell, Pred::Type(CardType::Instant)] => "instant spell",
-        // "Targets only a player": its one target is a player.
-        [Pred::Spell, Pred::TargetsPlayer(Ref::EachPlayer)] if !single.is_empty() => {
+        // "Targets only a player": one player, named once or several times (CR 115.9c).
+        [
+            Pred::Spell,
+            Pred::TargetsPlayer(Ref::EachPlayer),
+            Pred::TargetsOnlyOnePermanentOrPlayer,
+        ] => {
             return Some("target spell that targets only a player".to_owned());
         }
         _ => return None,

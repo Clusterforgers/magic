@@ -1678,6 +1678,7 @@ mod tests {
                 player: OWNER,
                 zone,
                 cards: vec![t.creature],
+                goes_on: false,
             });
             assert_eq!(
                 told(&t.state, &found, OWNER),
@@ -1703,6 +1704,7 @@ mod tests {
             player: OWNER,
             zone: Zone::Library(OWNER),
             cards: vec![t.library],
+            goes_on: false,
         });
         let scried = Event::Scried(Scried {
             player: OWNER,
@@ -2158,6 +2160,7 @@ mod tests {
                 when: TriggerPattern::AnyOf(Vec::new()),
                 once: true,
                 this_turn: false,
+                later_turn: false,
                 until: None,
                 targets: Vec::new(),
                 effects: Vec::new(),

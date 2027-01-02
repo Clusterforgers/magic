@@ -56,6 +56,7 @@ impl Pass<'_> {
             when: TriggerPattern::AnyOf(Vec::new()),
             once: true,
             this_turn: true,
+            later_turn: false,
             until: None,
             effects: effects.to_vec(),
             targets: Vec::new(),

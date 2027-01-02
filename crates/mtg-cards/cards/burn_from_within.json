@@ -1,0 +1,47 @@
+{
+  "oracle_id": "8a1ccbdb-3d89-42fb-a731-6db4241acf24",
+  "name": "Burn from Within",
+  "impl_status": "Full",
+  "faces": [
+    {
+      "name": "Burn from Within",
+      "oracle_fingerprint": "e74d701e52f7cc00d6bdbc5d3a504c3b",
+      "abilities": [
+        {
+          "Spell": {
+            "targets": [{ "what": "AnyTarget" }],
+            "effects": [
+              { "DealDamage": { "to": { "Target": 0 }, "amount": "X" } },
+              {
+                "Bind": {
+                  "what": { "Each": [{ "Type": "Creature" }, { "DamagedBy": "This" }] },
+                  "as": "burned"
+                }
+              },
+              {
+                "Continuous": {
+                  "affected": { "Bound": "burned" },
+                  "mods": [{ "RemoveKeyword": "Indestructible" }],
+                  "duration": "UntilEndOfTurn"
+                }
+              },
+              {
+                "Shield": {
+                  "when": {
+                    "ZoneChange": {
+                      "what": [{ "Is": { "Bound": "burned" } }, { "Type": "Creature" }],
+                      "from": "Battlefield",
+                      "to": "Graveyard"
+                    }
+                  },
+                  "by": { "MoveTo": "Exile" },
+                  "duration": "UntilEndOfTurn"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

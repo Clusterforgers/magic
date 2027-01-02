@@ -205,7 +205,10 @@ fn search(
         let rest: Vec<ManaOption> = sources
             .iter()
             .filter(|option| {
-                !(option.source.object == member.source.object && option.takes == member.takes)
+                !(option.source.object == member.source.object
+                    && option.takes == member.takes
+                    // An ability that only taps its permanent leaves it to be sacrificed, where the other did not.
+                    && makes_first(option) == makes_first(member))
             })
             .cloned()
             .collect();

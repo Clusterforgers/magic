@@ -103,6 +103,7 @@ fn an_activated_ability_sets_the_copy_up(#[case] text: &str) {
             [Effect::DelayedTrigger {
                 once: true,
                 this_turn: true,
+                later_turn: false,
                 ..
             }]
         ),

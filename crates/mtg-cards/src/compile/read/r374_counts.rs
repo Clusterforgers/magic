@@ -388,6 +388,7 @@ fn target_deals_damage(
             when: TriggerPattern::Batch(inner),
             once: false,
             this_turn: true,
+            later_turn: false,
             until: None,
             targets,
             effects: steps,

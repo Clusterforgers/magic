@@ -16,7 +16,8 @@
                   "on": {
                     "Each": [{ "Type": "Creature" }, { "ControlledBy": { "Bound": "friend" } }]
                   },
-                  "counter": "+1/+1"
+                  "counter": "+1/+1",
+                  "by": { "Bound": "friend" }
                 }
               },
               {

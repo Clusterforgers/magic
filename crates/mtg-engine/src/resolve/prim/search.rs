@@ -203,6 +203,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         Picked::Ask(decision) => return Ok(Run::Ask(decision)),
         Picked::Done(taken) => taken,
     };
+    let goes_on = goes_on(cx, effect);
     let mut events = Vec::new();
     let mut found: Vec<Target> = Vec::new();
     for ((player, place), (_, cards)) in searches.into_iter().zip(taken) {
@@ -221,6 +222,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             player,
             zone: place,
             cards: cards.clone(),
+            goes_on,
         }));
         if *reveal && !cards.is_empty() {
             events.push(Event::Revealed(Revealed {
@@ -242,6 +244,37 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         snapshots: Vec::new(),
         next: Next::Sibling,
     })
+}
+
+/// Whether the search goes on from one just before it in the same list, by the same player in the same library and with
+/// no shuffle between: "search your library for a Forest card and a Plains card" searches once (CR 701.23a).
+pub(super) fn goes_on(cx: &Cx<'_>, effect: &Effect) -> bool {
+    let Effect::Search { who, of, zone, .. } = effect else {
+        return false;
+    };
+    let Some((last, holder)) = cx.resolving.position().split_last() else {
+        return false;
+    };
+    let Some(object) = cx.state().object(cx.resolving.object) else {
+        return false;
+    };
+    let Some(rules) = crate::resolve::rules_of(cx.state(), object) else {
+        return false;
+    };
+    for at in (0..*last).rev() {
+        let before = [holder, &[at]].concat();
+        match crate::resolve::tree::effect_at(rules.effects(), &object.choices().modes, &before) {
+            Some(Effect::Shuffle { .. }) | None => return false,
+            Some(Effect::Search {
+                who: first,
+                of: whose,
+                zone: place,
+                ..
+            }) if first == who && whose == of && place == zone => return true,
+            Some(_) => {}
+        }
+    }
+    false
 }
 
 /// The question of a search, about "that player's library" when the zones are another player's.
@@ -574,6 +607,7 @@ mod tests {
             player: ME,
             zone: Zone::Library(ME),
             cards: cards.clone(),
+            goes_on: false,
         })];
         if reveal && chosen > 0 {
             expected.push(Event::Revealed(Revealed {
@@ -600,7 +634,8 @@ mod tests {
             [Event::CardsFound(CardsFound {
                 player: ME,
                 zone: Zone::Library(ME),
-                cards: Vec::new()
+                cards: Vec::new(),
+                goes_on: false,
             })]
         );
         assert_eq!(found, []);

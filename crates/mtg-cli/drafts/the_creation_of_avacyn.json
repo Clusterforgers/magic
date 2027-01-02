@@ -30,9 +30,11 @@
               {
                 "If": {
                   "condition": {
-                    "Matches": {
+                    "CountOf": {
                       "subject": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
-                      "selector": [{ "Type": "Creature" }]
+                      "selector": [{ "Type": "Creature" }],
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
                   "then": [
@@ -59,41 +61,33 @@
               {
                 "If": {
                   "condition": {
-                    "Matches": {
+                    "CountOf": {
                       "subject": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
-                      "selector": [{ "Type": "Creature" }]
+                      "selector": [{ "Type": "Creature" }],
+                      "op": "Ge",
+                      "right": 1
                     }
                   },
                   "then": [
                     {
-                      "Either": {
-                        "first": [
+                      "May": {
+                        "effects": [
                           {
                             "Move": {
                               "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
                               "to": { "Battlefield": { "under": "You" } }
                             }
                           }
-                        ],
-                        "second": [
-                          {
-                            "Move": {
-                              "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
-                              "to": "Hand"
-                            }
-                          }
                         ]
                       }
                     }
-                  ],
-                  "otherwise": [
-                    {
-                      "Move": {
-                        "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
-                        "to": "Hand"
-                      }
-                    }
                   ]
+                }
+              },
+              {
+                "Move": {
+                  "what": { "Each": [{ "ExiledWith": "This" }, { "In": "Exile" }] },
+                  "to": "Hand"
                 }
               }
             ]

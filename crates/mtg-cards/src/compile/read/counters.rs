@@ -271,7 +271,12 @@ pub fn put(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
         matches!(count, Amount::Fixed(n) if n >= 1).then_some(())?;
         return Some(super::r121_01_up_to::r121_up_to_steps(on, counter, count));
     }
-    Some(vec![Effect::PutCounters { on, counter, count }])
+    Some(vec![Effect::PutCounters {
+        on,
+        counter,
+        count,
+        by: None,
+    }])
 }
 
 /// "Remove a +1/+1 counter from ~.", "Remove two charge counters from target permanent.", "Remove up to three counters

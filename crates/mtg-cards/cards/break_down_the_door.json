@@ -31,8 +31,8 @@
                             "rest_as": "rest3"
                           }
                         },
+                        { "Manifest": { "cards": { "Bound": "kept2" } } },
                         { "Move": { "what": { "Bound": "rest3" }, "to": "Graveyard" } },
-                        { "Manifest": {} },
                         {
                           "Performed": { "action": "ManifestedDread", "card": { "Bound": "rest3" } }
                         }

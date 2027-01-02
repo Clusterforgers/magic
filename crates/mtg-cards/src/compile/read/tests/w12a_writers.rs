@@ -27,8 +27,8 @@ const TRAINEE_ANY: &str = r#"{"Activated":{"cost":[{"Sacrifice":{"filter":[{"Typ
 const MUDHOLE: &str = r#"{"Spell":{"effects":[{"Exile":{"what":{"Each":[{"Type":"Land"},{"In":"Graveyard"},{"OwnedBy":{"Target":0}}]}}}],"targets":[{"what":"Player"}]}}"#;
 const LIBRARY: &str = r#"{"Activated":{"cost":["Tap"],"effects":[{"Draw":{}}],"condition":{"Compare":{"left":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]},"op":"Eq","right":7}}}}"#;
 const LIBRARY_AT_LEAST: &str = r#"{"Activated":{"cost":["Tap"],"effects":[{"Draw":{}}],"condition":{"Compare":{"left":{"Count":[{"In":"Hand"},{"OwnedBy":"You"}]},"op":"Ge","right":7}}}}"#;
-const CLAIRVOYANCE: &str = r#"{"Spell":{"effects":[{"DelayedTrigger":{"effects":[{"Draw":{}}],"when":{"StepBegins":{"step":"Upkeep"}}}}]}}"#;
-const PIGEONS: &str = r#"{"Triggered":{"effects":[{"DelayedTrigger":{"effects":[{"Draw":{}}],"when":{"StepBegins":{"step":"Upkeep"}}}}],"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}}}}"#;
+const CLAIRVOYANCE: &str = r#"{"Spell":{"effects":[{"DelayedTrigger":{"effects":[{"Draw":{}}],"when":{"StepBegins":{"step":"Upkeep"}},"later_turn":true}}]}}"#;
+const PIGEONS: &str = r#"{"Triggered":{"effects":[{"DelayedTrigger":{"effects":[{"Draw":{}}],"when":{"StepBegins":{"step":"Upkeep"}},"later_turn":true}}],"when":{"ZoneChange":{"what":["This"],"to":"Battlefield"}}}}"#;
 const YOUR_UPKEEP: &str = r#"{"Spell":{"effects":[{"DelayedTrigger":{"effects":[{"Draw":{}}],"when":{"StepBegins":{"step":"Upkeep","whose":"You"}}}}]}}"#;
 
 #[rstest]

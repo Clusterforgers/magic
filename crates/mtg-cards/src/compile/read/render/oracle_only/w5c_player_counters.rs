@@ -56,7 +56,13 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
 /// "you get an experience counter", "that player gets two rad counters": counters on you, or on the player a damage
 /// trigger names.
 fn w5c_player_sentence(ability: &Ability, effect: &Effect) -> Option<String> {
-    let Effect::PutCounters { on, counter, count } = effect else {
+    let Effect::PutCounters {
+        on,
+        counter,
+        count,
+        by: None,
+    } = effect
+    else {
         return None;
     };
     let subject = match on {

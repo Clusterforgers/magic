@@ -450,6 +450,13 @@ pub fn clx_walk(ability: &Ability, clause: &str) -> (bool, Reach) {
             return (true, reach.into_inner());
         }
     }
+    // Who puts the counters is held against the player the steps name; the words are those of the same rules without it.
+    if let super::clputb_by::Putter::Named(plain) = super::clputb_by::plain(ability) {
+        let (said, other) = clx_walk(&plain, clause);
+        if said || other.far > reach.borrow().far {
+            return (said, other);
+        }
+    }
     (false, reach.into_inner())
 }
 

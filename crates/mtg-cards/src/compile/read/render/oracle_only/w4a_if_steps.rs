@@ -36,6 +36,7 @@ pub(super) fn w4a_step_texts(before: &[Effect], steps: &[Effect]) -> Vec<String>
                 on,
                 counter,
                 count: one,
+                by: None,
             },
         ] if *on == Ref::Bound(bind.clone())
             && one.is_one()

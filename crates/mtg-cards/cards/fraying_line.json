@@ -37,7 +37,11 @@
                       }
                     },
                     {
-                      "PutCounters": { "on": { "Bound": "roped" }, "counter": { "Other": "rope" } }
+                      "PutCounters": {
+                        "on": { "Bound": "roped" },
+                        "counter": { "Other": "rope" },
+                        "by": "Triggering"
+                      }
                     }
                   ],
                   "unpaid": [

@@ -309,11 +309,13 @@ fn tally_card(state: &mut GameState, (from, to): (Zone, Zone), owner: PlayerId, 
         state.tally(owner, Tally::Descended);
     }
     if matches!(to, Zone::Graveyard(_)) {
-        let card = state
+        let types = state
             .object(card.id)
-            .filter(|object| object.kind() != ObjectKind::Token);
-        if let Some(creature) = card.map(|object| object.base_types().contains(CardType::Creature))
-        {
+            .filter(|object| object.kind() != ObjectKind::Token)
+            .map(GameObject::base_types);
+        if let Some(types) = types {
+            let creature = types.contains(CardType::Creature);
+            state.tallies.r5522.clfrst_graved.push((owner, card, types));
             state.tally(owner, Tally::G10cCardsGraved);
             state.tally(
                 owner,

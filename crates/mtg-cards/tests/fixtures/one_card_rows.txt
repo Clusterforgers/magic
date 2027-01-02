@@ -18,7 +18,6 @@ Ambitious Augmenter: put ~ 's counters on that token<b known>
 Amzu, Swarm's Hunger: <x known>put a number of <c ctr> counters on it equal to the greatest <s stat> among those cards
 Ancient Brass Dragon: put any number of target <q kind> cards with total mana value x or less from graveyards onto the battlefield under your control , where x is the result
 Angelic Skirmisher: choose <a kw> , <b kw> , or <c kw> . <g obj> gain that ability <d time>
-Angrath, Minotaur Pirate: <p known>destroy all <g many> . ~ deals damage to that player equal to their total <s stat>
 Anguished Recollection: that don't share a card type with <o obj>
 Anje Falkenrath: you discard a card , if it has <k kind>
 Anowon, the Ruin Thief: 1 damage dealt to them
@@ -28,7 +27,6 @@ Anya, Merciless Angel: an opponent 's life total is less than half their startin
 Anya, Merciless Angel: opponent whose life total is less than half their starting life total
 April O'Neil, Hacktivist: card type among spells you've cast this turn
 Arcade Gannon: once during each of your turns , you may cast a <a kind> or <b kind> spell from your graveyard with mana value less than or equal to <n amt>
-Arcane Bombardment: copy each card exiled with ~
 Arcane Lighthouse: until end of turn , <g many> lose <a kind> and <b kind> and can't have <a kind> or <b kind>
 Archangel of Wrath: it was kicked twice
 Archmage's Newt: ~ is saddled
@@ -47,17 +45,13 @@ Avengers Assemble!: you attacked with a <q kind> this turn or a <q kind> entered
 Ayara's Oathsworn: it has exactly <n n> <c ctr> counters on it
 Azor's Gateway // Sanctum of the Sun: cards with <n n> or more different mana values are exiled with ~
 Azra Bladeseeker: each player on your team may discard a card , then each player who discarded a card this way draws a card
-Azra Oddsmaker: <t known>whenever that creature deals combat damage to a player this turn
 Ballroom Brawlers: ~ and <t obj> both gain your choice of <a kw> or <b kw> <d time>
 Balthier and Fran: a <q kind> crewed by ~ this turn attacks
 Balthor the Defiled: each player returns all <a kind> and all <b kind> <q kind> cards from their graveyard to the battlefield
-Banshee: half x damage , rounded up , to you
 Banshee: ~ deals half x damage , rounded down , to <t obj>
 Batroc the Leaper: he deals damage equal to his <s stat> to each of up to x targets , where x is the number of times he was kicked
 Bazaar of Wonders: counter it if a card with the same name is in a graveyard or a nontoken permanent with the same name is on the battlefield
-Benevolent Unicorn: a spell would deal damage to a permanent or player
 Bilbo, Thief in the Night: cast an <a kind> , <b kind> , or <c kind> spell from your graveyard
-Bill the Pony: until end of turn , <o obj> assigns combat damage equal to its toughness rather than its power
 Bioplasm: <x known>~ gets +x/+y <d time> , where x is the exiled creature card 's power and y is its toughness
 Bioshift: another target <q kind> with the same controller
 Bladegriff Prototype: destroy target non<q kind> permanent of that player 's choice that one of your opponents controls
@@ -77,7 +71,6 @@ Breeches, Brazen Plunderer: exile the top card of each of those opponents ' libr
 Bronze Cudgels: the number of times this ability has resolved this turn
 Bronze Cudgels: until end of turn , equipped creature gets +x/+0 , where x is <n amt>
 Builder's Bane: the number of <f many> <p who> controlled that were put into a graveyard this way
-Builder's Bane: the number of <s kinds> put into a graveyard this way<x known>
 Builder's Bane: the number of artifacts they controlled that were put into a graveyard this way<p known>
 Burn at the Stake: three times the number of creatures tapped this way
 Caged Sun: a land 's ability causes you to add one or more mana of the chosen color
@@ -85,7 +78,6 @@ Caged Sun: add an additional one mana of that color
 Candlekeep Inspiration: the number of cards you own in exile and in your graveyard that are <a kind> cards , are <b kind> cards , and/or have an adventure
 Candles of Leng: it has the same name as a card in your graveyard<x known>
 Canoptek Wraith: <x known>search your library for up to <n n> basic <q kind> cards which have the same name as the chosen land , put them onto the battlefield tapped , then shuffle
-Canyon Vaulter: that mount or vehicle gains <k kw> until end of turn
 Catacomb Dragon: that creature gets -x/-0 until end of turn , where x is half the creature 's <s stat> , rounded down
 Cathedral Membrane: it blocked this combat
 Cautery Sliver: target player , planeswalker , or <q single>
@@ -178,7 +170,6 @@ Elvish Healer: prevent the next 1 damage that would be dealt to any target this 
 End-Blaze Epiphany: choose a card exiled this way<x known>
 Endemic Plague: that share a creature type with the sacrificed creature
 Erg Raiders: it came under your control this turn
-Eriette of the Charmed Apple: that's enchanted by an aura you control
 Erosion: destroy that land unless that player pays <m mana> or <n fig> life
 Etched Slith: you may remove a counter from another target permanent or opponent
 Even the Odds: you control fewer <q kinds> than each opponent
@@ -237,10 +228,8 @@ Grisly Sigil: <t known>it was dealt noncombat damage this turn
 Guiding Spirit: if the top card of <p its> graveyard is a <q kind> card , put that card on top of that player 's library
 Gyome, Master Chef: the number of <rest many> you had enter the battlefield under your control this turn
 Hakim, Loreweaver: ~ isn't enchanted
-Harsh Mercy: of a type chosen this way
 Hateful Eidolon: aura you controlled that was attached to it
 Haunted One: it and other creatures you control that share a creature type with it each get <p plus h> and gain <k kw> until end of turn
-Havengul Laboratory // Havengul Mystery: the creature put onto the battlefield with ~ leaves the battlefield
 Heaven Sent: exile ~ and you may cast it this turn
 Hellkite Hatchling: it devoured a creature
 Hiveheart Shaman: that doesn't share a land type with a land you control
@@ -259,7 +248,6 @@ Indulge // Excess: creature you controlled that dealt combat damage to a player 
 Infectious Rage: choose a <q kind> at random ~ can enchant
 Into the Fire: each creature , planeswalker , and battle
 Invasion of New Capenna // Holy Frazzle-Cannon: put a <c ctr> counter on that creature and each other creature you control that shares a creature type with it
-Invasion of Pyrulea // Gargantuan Slabhorn: it's a <k kind> or double-faced card<m known>
 Invasion of Ravnica // Guildpact Paragon: that isn't exactly <n n> colors
 Invasion of Tarkir // Defiant Thundermaw: <x known>~ deals x plus <n fig> damage to any other target , where x is the number of cards revealed this way
 Invoke Prejudice: an opponent casts a <q kind> spell that doesn't share a color with a <q kind> you control
@@ -328,7 +316,6 @@ Magitek Scythe: attach it to <t obj> . if you do , <e steps>
 Malcolm, Keen-Eyed Navigator: opponent dealt damage
 Malignus: the highest life total among your opponents
 Malik, Grim Manipulator: you and <p who> each secretly choose a <q kind> that player controls . then those choices are revealed , and that player sacrifices those <q kinds>
-Mana Echoes: you may add an amount of <c sym> equal to <n amt>
 Manabond: put all <r+=Card many> from it onto the battlefield <p hand>
 Mantle of the Ancients: return any number of target <a kind> and/or <b kind> cards from your graveyard to the battlefield attached to enchanted creature
 Mari, the Killing Quill: remove a <c ctr> counter from a card that player owns in exile
@@ -336,7 +323,6 @@ Mask of Intolerance: there are <n n> or more basic land types among lands that p
 Mask of the Schemer: it connives x , where x is the amount of damage it dealt to that player
 Master of Winds: have ~ 's base power and toughness become <a pt b> or <c pt d> until end of turn
 Matzalantli, the Great Door // The Core: there are <n n> or more permanent types among cards in your graveyard
-Mausoleum Turnkey: target creature card of an opponent 's choice from your graveyard
 Maximum Carnage: until your next turn , each <g single> attacks each combat if able and attacks a player other than you if able
 Meletis Charlatan: the controller of <t obj> <you say copiesit> . that player <you say newcopy>
 Memory Vampire: any number of target players each mill that many cards
@@ -359,7 +345,6 @@ Monsoon: tap all untapped <q kinds> that player controls and ~ deals x damage to
 Monument to Perfection: there are <n n> or more lands with different names among the basic , <a kind> , and <b kind> lands you control
 Moon-Circuit Hacker: discard a card unless ~ entered this turn
 Moraug, Fury of Akoum: there's an additional combat phase after this phase . at the beginning of that combat , <e steps>
-Mordenkainen: exchange your hand and library , then shuffle
 Mossbridge Troll: tap any number of untapped creatures you control other than ~ with total power <n fig> or greater
 Mothrider Cavalry: you have no other creature cards in hand or if the only other creature cards in your hand are named <n named>
 Mount Velus Manticore: the number of card types <x done discarded><you say thediscarded> has
@@ -374,7 +359,6 @@ Nafs Asp: that player loses <n n> life at the beginning of their next draw step 
 Nahiri, the Unforgiving: until your next turn , <t obj> attacks a player each combat if able
 Namor, Atlantean King: other <q kinds> you control attacking that player
 Namor, Atlantean King: ~ attacks a player who has more life than you
-Nathan Drake, Treasure Hunter: permanents <p who> control but don't own
 Nelly Borca, Impulsive Accuser: you and the controller of those creatures each draw a card
 Nemesis Phoenix: you're attacking <n n> or more opponents
 Nether Spirit: ~ is the only <q kind> card in your graveyard
@@ -383,7 +367,6 @@ Nezumi Graverobber // Nighteyes the Desecrator: no cards are in that graveyard<t
 Nezumi Shortfang // Stabwhisker the Odious: card fewer than <n n> in <p its> hand
 Nick Fury, Agent of S.H.I.E.L.D.: it's a double-faced card<x known>
 Nick Fury, Spymaster: put a <q kind> card with mana value <n fig> or less from your hand onto the battlefield . it enters tapped and attacking and gains <k kw> <d time>
-Nighthowler: ~ and enchanted creature
 Noetic Scales: return to its owner 's hand each creature that player controls with <s stat> greater than the number of cards in their hand
 Nomad Mythmaker: put <t obj> onto the battlefield under your control attached to a <g single>
 Novice Knight: ~ is enchanted or equipped
@@ -414,7 +397,6 @@ Phyrexian Processor: the life paid as ~ entered
 Phytotitan: return it to the battlefield tapped under its owner 's control at the beginning of their next upkeep
 Pit Automaton: when you next activate an exhaust ability that isn't a mana ability this turn , copy it . you may choose new targets for the copy
 Plague Reaver: sacrifice each <rest single> you control
-Planewide Celebration: create a <a pt b> <k kind> creature token that's all colors
 Plasma Caster: choose target creature that's blocking equipped creature . flip a coin . if you win the flip , exile the chosen creature . otherwise , ~ deals <n n> damage to it
 Power Sink: <p do tap> all lands with mana abilities <p who> control
 Powerbalance: <x known>you may cast that card without paying its mana cost if the two spells have the same mana value
@@ -441,7 +423,6 @@ Rain of Riches: that mana from a <t kind> was spent to cast
 Rakdos Augermage: reveal your hand and discard a card of <t its> choice
 Rampaging Geoderm: it's attacking a battle<t known>
 Rampaging Raptor: it deals that much damage to target planeswalker that player controls or battle that player protects
-Raphael, Most Attitude: until end of turn , you may play a card exiled with ~
 Rasaad yn Bashir: double the toughness of each <q kind> you control until end of turn
 Rashmi, Eternities Crafter: reveal the top card of your library . you may cast it without paying its mana cost if it's a spell with lesser <s stat> . if you don't cast it , put it into your hand
 Raul, Trouble Shooter: a spell from among cards in your graveyard <z say milled>
@@ -459,7 +440,6 @@ Reverse Polarity: the damage dealt to you so far this turn by <g many>
 Rift Elemental: remove a <c ctr> counter from a permanent you control or suspended card you own
 Ringsight: that shares a color with a <g single>
 Rise of the Witch-king: you may return another permanent card from your graveyard to the battlefield<x known>
-Ritual of Subdual: colorless mana instead of any other type
 Robot Chicken: put a <a pt b> colorless <k kind> artifact creature token onto the battlefield
 Rock Jockey: ~ was cast this turn
 Rose Noble: you cast a <a kind> spell or <b kind> spell with doctor 's companion
@@ -502,10 +482,8 @@ Shadow of the Grave: that you cycled or discarded this turn
 Shadow the Hedgehog: each spell you cast has <k kw> if mana from a <t kind> was spent to cast it
 Shadowgrange Archfiend: the greatest <s stat> among creatures sacrificed this way<x known>
 Shauku, Endbringer: there's another creature on the battlefield
-Shaun & Rebecca, Agents: search your graveyard , hand , and library for a card named <n name> and put it onto the battlefield , then shuffle
 Shelob, Dread Weaver: put a <q kind> card exiled with ~ into its owner 's graveyard
 Shiko and Narset, Unified: copy that spell if it targets a permanent or player , and you may choose new targets for the copy . if you don't copy a spell this way , <e steps>
-Shipwreck Sifters: you discard a <q kind> card or a card with <k name>
 Shirei, Shizo's Caretaker: ~ is still on the battlefield
 Shriekwood Devourer: untap up to x <g many> , where x is the greatest <s stat> among those creatures
 Siren Stormtamer: that targets you or <g one> you control
@@ -529,7 +507,6 @@ Sophina, Spearsage Deserter: investigate once for each nontoken attacking creatu
 Sovereign Okinec Ahau: that creature 's base power
 Sovereigns of Lost Alara: you may search your library for an <q kind> card that could enchant that creature , put it onto the battlefield attached to that creature , then shuffle
 Spectacular Showdown: goad each creature that had a <c ctr> counter put on it this way
-Spell Contortion: time ~ was kicked
 Sphere of Annihilation: exile ~ , all <a kinds> and <b kinds> with <s stat> less than or equal to the number of <c ctr> counters on it , and all <a kind> and <b kind> cards in graveyards with <s stat> less than or equal to the number of <c ctr> counters on it
 Spirit of Resilience: have ~ become a copy of a <a kind> or <b kind> card from among those cards <d time>
 Spirit of Resistance: you control a permanent of each color
@@ -572,7 +549,6 @@ Tezzeret, Cruel Machinist: put any number of cards from your hand onto the battl
 Thassa's Oracle: x is greater than or equal to the number of cards in your library
 The Aesir Escape Valhalla: return ~ and the exiled card to their owner 's hand
 The Archimandrite: each <a kind> , <b kind> , and <c kind> you control gains <k kw> and gets +x/+0 until end of turn , where x is the amount of life you gained
-The Chain Veil: her loyalty abilities
 The Eleventh Hour: create a token that's a copy of target <q kind> , except it's a legendary <k kind> named <n name>
 The Lady of Otaria: a land you controlled was put into a graveyard from the battlefield this turn
 The Notary Hobbits: create <n n> tokens that are copies of it , except the tokens aren't legendary
@@ -618,7 +594,6 @@ Urza's Miter: it wasn't sacrificed
 Valakut Exploration: put them into their owner 's graveyard
 Valakut Exploration: there are cards exiled with ~
 Valgavoth, Harrower of Souls: an opponent loses life for the first time during each of their turns
-Valki, God of Lies // Tibalt, Cosmic Impostor: card they revealed this way<x known>
 Vance's Blasting Cannons // Spitfire Bastion: you cast your third spell in a turn
 Vault 13: Dweller's Journey: return <n n> cards exiled with ~ to the battlefield under their owners ' control and put the rest on the bottom of their owners ' libraries
 Venerable Warsinger: you may return target <q kind> card with <s stat> x or less from your graveyard to the battlefield , where x is the amount of damage ~ dealt to that player
@@ -626,7 +601,6 @@ Vengeful Strangler // Strangling Grasp: return it to the battlefield transformed
 Vesuvan Drifter: you may reveal the top card of your library . if you reveal a <q kind> card this way , ~ becomes a copy of that card until end of turn , except it has <k kw>
 Veteran's Voice: target creature other than the creature tapped this way
 Viridian Betrayers: an opponent is poisoned
-Virtue of Loyalty // Ardenvale Fealty: put a <c ctr> counter on each <g single> . untap those creatures
 Vision Quest: put <x obj> onto the battlefield with <n n> additional <c ctr> counters on it
 Vision, Synthezoid Avenger: a player casts a spell , if it isn't that player 's turn
 Vislor Turlough: it's goaded for as long as they control it<p known>
@@ -650,7 +624,6 @@ Whisperwood Elemental: until end of turn , face-up nontoken <q kinds> you contro
 Wild Endeavor: search your library for a number of basic <q kind> cards equal to the other result , put them onto the battlefield tapped , then shuffle
 Wild Pair: with the same total power and toughness
 Will Kenrith: that player casts<p known>
-Willie Lumpkin, Postman: that player can't attack you or permanents you control during their next turn
 Winter, Misanthropic Guide: as long as there are <n n> or more card types among cards in your graveyard , each opponent 's maximum hand size is equal to <m n> minus the number of those card types
 Witch-king, Bringer of Ruin: with the least <s stat> among creatures they control<p known>
 Wonderscape Sage: that land had a nonbasic land type

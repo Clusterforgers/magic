@@ -11,7 +11,9 @@
         {
           "Replacement": {
             "when": {
-              "Damage": { "source": [{ "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }] }
+              "Damage": {
+                "source": ["Spell", { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] }]
+              }
             },
             "by": "Prevent"
           }

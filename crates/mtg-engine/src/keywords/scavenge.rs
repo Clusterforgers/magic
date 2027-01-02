@@ -45,6 +45,7 @@ impl KeywordRules for Scavenge {
                     of: Ref::This,
                     stat: StatKind::Power,
                 },
+                by: None,
             }],
         }]
     }
@@ -96,6 +97,7 @@ mod tests {
                     of: Ref::This,
                     stat: StatKind::Power
                 },
+                by: None
             }]
         );
     }

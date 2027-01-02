@@ -68,6 +68,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                         on: Ref::Bound(permanents),
                         counter: CounterKind::PlusOnePlusOne,
                         count: Amount::one(),
+                        by: None,
                     },
                 )?,
             )

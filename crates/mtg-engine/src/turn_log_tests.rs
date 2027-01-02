@@ -284,7 +284,7 @@ fn an_activation_counts_for_the_player_who_activated_it(
 }
 
 #[test]
-fn counters_count_for_the_controller_of_the_spell_that_put_them_and_for_nobody_otherwise() {
+fn counters_count_for_the_controller_of_the_spell_that_put_them_or_else_of_the_permanent() {
     let mut game = table();
     let put = |game: &GameState, delta: i32| {
         Event::CountersChanged(CountersChanged {
@@ -293,12 +293,12 @@ fn counters_count_for_the_controller_of_the_spell_that_put_them_and_for_nobody_o
             delta,
         })
     };
-    // Put by the turn itself, with no spell: counted for no one.
+    // No spell puts them, as when a permanent enters with them: its controller does (CR 122.6a).
     let unattributed = put(&game, 1);
     fold(&mut game, &[unattributed]);
     assert_eq!(
-        total(&game, TallyEvent::CountersPut, Ref::EachPlayer, vec![]),
-        0
+        total(&game, TallyEvent::CountersPut, Ref::Opponents, vec![]),
+        1
     );
     let counted = pred(TallyEvent::CountersPut, None, None, false);
     assert!(did(&game, "Ogre", counted));
@@ -309,7 +309,7 @@ fn counters_count_for_the_controller_of_the_spell_that_put_them_and_for_nobody_o
     assert_eq!(total(&game, TallyEvent::CountersPut, Ref::You, vec![]), 3);
     assert_eq!(
         total(&game, TallyEvent::CountersPut, Ref::Opponents, vec![]),
-        0
+        1
     );
     let mine = pred(TallyEvent::CountersPut, Some(Ref::You), None, false);
     assert!(did(&game, "Ogre", mine));

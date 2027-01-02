@@ -22,18 +22,23 @@ fn gn1js_main(condition: &Condition) -> bool {
     ))
 }
 
-/// "it's your main phase": on your turn, in a main phase; "you cast this spell during your main phase": the spell was
-/// cast (no copy) and it is still that phase, or the same as the spell was cast (Addendum).
-fn gn1js_phase_texts(condition: &Condition) -> Vec<String> {
-    let cast = Condition::CountOf {
+/// "You cast this spell": a copy was not cast, and a spell you took over was cast by another player.
+pub(super) fn cast_by_you() -> Condition {
+    Condition::CountOf {
         subject: Ref::This,
         selector: Selector(vec![Pred::WasCast {
-            by: None,
+            by: Some(Ref::You),
             from: None,
         }]),
         op: Cmp::Ge,
         right: Amount::Fixed(1),
-    };
+    }
+}
+
+/// "it's your main phase": on your turn, in a main phase; "you cast this spell during your main phase": you cast
+/// the spell (no copy, and none you took over) and it is still that phase (Addendum).
+fn gn1js_phase_texts(condition: &Condition) -> Vec<String> {
+    let cast = cast_by_you();
     match condition {
         Condition::All(held)
             if held.len() == 2
@@ -47,13 +52,6 @@ fn gn1js_phase_texts(condition: &Condition) -> Vec<String> {
                 && held.contains(&Condition::YourTurn)
                 && held.contains(&cast)
                 && held.iter().any(gn1js_main) =>
-        {
-            vec!["you cast this spell during your main phase".to_owned()]
-        }
-        Condition::AsCast(inner)
-            if matches!(&**inner, Condition::All(held) if held.len() == 2
-                && held.contains(&Condition::YourTurn)
-                && held.iter().any(gn1js_main)) =>
         {
             vec!["you cast this spell during your main phase".to_owned()]
         }

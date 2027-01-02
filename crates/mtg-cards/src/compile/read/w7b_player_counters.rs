@@ -30,6 +30,7 @@ pub(super) fn w7b_read(r: &mut Reader<'_>, who: Ref) -> Option<Effect> {
         on: who,
         counter,
         count,
+        by: None,
     })
 }
 
@@ -50,7 +51,13 @@ pub(super) fn w7b_they_wordings(texts: &[String]) -> Vec<String> {
 /// "you get two rad counters", "that player gets four rad counters": the counters put on you or on the player of the
 /// trigger, with the verb that agrees with the subject.
 pub(super) fn w7b_player_gets(effect: &Effect) -> Option<String> {
-    let Effect::PutCounters { on, counter, count } = effect else {
+    let Effect::PutCounters {
+        on,
+        counter,
+        count,
+        by: None,
+    } = effect
+    else {
         return None;
     };
     let subject = match on {

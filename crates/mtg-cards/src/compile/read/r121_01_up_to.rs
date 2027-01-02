@@ -20,6 +20,7 @@ pub(super) fn r121_up_to_steps(on: Ref, counter: CounterKind, most: Amount) -> V
             on,
             counter,
             count: Amount::ChosenAs(R121_UP_TO.to_owned()),
+            by: None,
         },
     ]
 }
@@ -37,6 +38,7 @@ pub(super) fn r121_up_to_put(choose: &Effect, put: &Effect) -> Option<Effect> {
             on,
             counter,
             count: Amount::ChosenAs(chosen),
+            by: None,
         },
     ) = (choose, put)
     else {
@@ -46,6 +48,7 @@ pub(super) fn r121_up_to_put(choose: &Effect, put: &Effect) -> Option<Effect> {
         on: on.clone(),
         counter: counter.clone(),
         count: most.clone(),
+        by: None,
     })
 }
 

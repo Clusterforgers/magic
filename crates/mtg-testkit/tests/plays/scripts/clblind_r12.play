@@ -14,6 +14,12 @@ target stack:Shock
 resolve
 cards Grizzly Bears; Ornithopter; Radiant Performer
 settle
+opt 0
+settle
+opt 0
+settle
+opt 0
+settle
 life 0 18
 life 1 18
 life 2 18
@@ -77,6 +83,8 @@ target stack:Shock
 settle
 cards Radiant Performer; Radiant Performer
 settle
+opt 0
+settle
 life 0 18
 life 1 18
 count 0 Radiant Performer 0
@@ -127,6 +135,10 @@ settle
 target ability of Prodigal Pyromancer
 pass
 cast Murder > Radiant Performer
+settle
+opt 0
+settle
+opt 0
 settle
 life 0 19
 life 1 19
@@ -576,6 +588,8 @@ cast Shock > p2
 cast Radiant Performer
 settle
 target stack:Shock
+settle
+opt 0
 settle
 life 0 18
 life 1 20

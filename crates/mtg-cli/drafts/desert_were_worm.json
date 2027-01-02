@@ -32,19 +32,26 @@
             },
             "if": {
               "AtTrigger": {
-                "Compare": {
-                  "left": {
-                    "Total": {
-                      "of": [{ "Type": "Creature" }, "Attacking", { "ControlledBy": "You" }],
-                      "stat": "Power"
+                "All": [
+                  {
+                    "Compare": {
+                      "left": { "Tallied": { "who": "You", "what": "R115AttackPower" } },
+                      "op": "Ge",
+                      "right": 12
                     }
                   },
-                  "op": "Ge",
-                  "right": 12
-                }
+                  {
+                    "Compare": {
+                      "left": {
+                        "Tallied": { "who": "You", "what": { "ClfrstAttacksOfPower": 12 } }
+                      },
+                      "op": "Eq",
+                      "right": 1
+                    }
+                  }
+                ]
               }
             },
-            "limit": "OncePerTurn",
             "effects": [
               { "Untap": { "what": { "Each": [{ "Type": "Creature" }, "Attacking"] } } },
               { "AddPhase": { "phases": ["Combat"] } }

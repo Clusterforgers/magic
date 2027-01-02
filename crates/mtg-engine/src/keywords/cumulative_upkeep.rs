@@ -40,6 +40,7 @@ impl KeywordRules for CumulativeUpkeep {
                     on: Ref::This,
                     counter: age(),
                     count: Amount::one(),
+                    by: None,
                 },
                 Effect::Pay {
                     who: Ref::You,

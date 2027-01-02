@@ -28,7 +28,13 @@
                         "rest_as": "rest"
                       }
                     },
-                    { "PutCounters": { "on": { "Bound": "kept" }, "counter": { "Other": "vow" } } },
+                    {
+                      "PutCounters": {
+                        "on": { "Bound": "kept" },
+                        "counter": { "Other": "vow" },
+                        "by": { "Bound": "player" }
+                      }
+                    },
                     {
                       "Sacrifice": {
                         "who": { "Bound": "player" },

@@ -24,7 +24,15 @@
               {
                 "May": {
                   "who": "Triggering",
-                  "effects": [{ "PutCounters": { "on": { "Target": 0 }, "counter": "+1/+1" } }]
+                  "effects": [
+                    {
+                      "PutCounters": {
+                        "on": { "Target": 0 },
+                        "counter": "+1/+1",
+                        "by": "Triggering"
+                      }
+                    }
+                  ]
                 }
               }
             ]

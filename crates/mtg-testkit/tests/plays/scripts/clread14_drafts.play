@@ -249,6 +249,10 @@ target stack:Shock
 settle
 cards Radiant Performer; Hill Giant
 settle
+opt 0
+settle
+opt 0
+settle
 life 0 18
 life 1 18
 life 2 18

@@ -83,6 +83,40 @@ pub(super) fn ep22_variants(ability: &Ability, texts: &mut Vec<String>) {
     texts.extend(self::texts(ability));
 }
 
+/// A selector without the types of permanents, any of which an object of it may have, and whether it named them: on the
+/// battlefield everything is a permanent, so only the spells and cards elsewhere say the word.
+fn without_permanent_types(mut rest: Vec<Pred>) -> (Vec<Pred>, bool) {
+    let any = |pred: &Pred| {
+        let Pred::AnyOf(types) = pred else {
+            return false;
+        };
+        let has = |kind: CardType| types.contains(&Pred::Type(kind));
+        let lands = rest_has_no_lands(&rest);
+        [
+            CardType::Artifact,
+            CardType::Battle,
+            CardType::Creature,
+            CardType::Enchantment,
+            CardType::Planeswalker,
+        ]
+        .into_iter()
+        .all(has)
+            && types.len() == 5 + usize::from(has(CardType::Land))
+            && (lands || has(CardType::Land))
+    };
+    let at = rest.iter().position(any);
+    if let Some(at) = at {
+        rest.remove(at);
+    }
+    (rest, at.is_some())
+}
+
+/// Whether the selector leaves every land out.
+fn rest_has_no_lands(rest: &[Pred]) -> bool {
+    rest.iter()
+        .any(|pred| matches!(pred, Pred::Not(land) if **land == Pred::Type(CardType::Land)))
+}
+
 /// The wordings of a static ability of one card type you control in every zone; empty for any other ability.
 pub(super) fn texts(ability: &Ability) -> Vec<String> {
     let Ability::Static {
@@ -121,13 +155,21 @@ pub(super) fn texts(ability: &Ability) -> Vec<String> {
             *from,
         );
     }
+    let (rest, permanents) = without_permanent_types(rest);
     let noun = match rest.as_slice() {
+        // "Nonland permanents you control": a spell is never a land, so only the cards say it.
+        [Pred::Not(land), Pred::ControlledBy(Ref::You)]
+            if permanents && **land == Pred::Type(CardType::Land) =>
+        {
+            "nonland permanent".to_owned()
+        }
         // "Other creatures you control are ...": the spells and cards of the second sentence are other objects anyway.
         [Pred::Type(kind), Pred::Other, Pred::ControlledBy(Ref::You)] => {
             format!("{kind:?}").to_lowercase()
         }
         [Pred::Type(kind), Pred::ControlledBy(Ref::You)]
         | [Pred::ControlledBy(Ref::You), Pred::Type(kind)] => format!("{kind:?}").to_lowercase(),
+        _ if permanents => return Vec::new(),
         _ => {
             return super::r5504_everywhere::r5504_rest_texts(
                 &rest,
@@ -167,12 +209,13 @@ pub(super) fn texts(ability: &Ability) -> Vec<String> {
             ))
         })
         .collect();
+    let spell = noun.strip_prefix("nonland ").unwrap_or(&noun);
     written
         .into_iter()
         .map(|text| {
             let text = text.strip_suffix('.').unwrap_or(&text);
             format!(
-                "{text}. The same is true for {noun} spells you control and {noun} cards you own that aren't on the battlefield."
+                "{text}. The same is true for {spell} spells you control and {noun} cards you own that aren't on the battlefield."
             )
         })
         .chain(lands)

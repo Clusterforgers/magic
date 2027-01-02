@@ -1,5 +1,5 @@
-//! Manifest dread (CR 701.62): the look at the top two cards, the choice of one, the other put into the graveyard and
-//! the manifest of the one left on top, written as "manifest dread" or "its controller manifests dread", and the step
+//! Manifest dread (CR 701.62): the look at the top two cards, the choice of one, its manifest and then the other put
+//! into the graveyard, written as "manifest dread" or "its controller manifests dread", and the step
 //! on "that creature" after it: "manifest dread, then attach ~ to that creature", "manifest dread, then put three +1/+1
 //! counters on that creature".
 
@@ -9,7 +9,7 @@ use crate::effect::Destination;
 use crate::refs::Bounds;
 use crate::value::Amount;
 
-/// The steps of manifest dread: the look, the choice, the move to the graveyard, the manifest and the log.
+/// The steps of manifest dread: the look, the choice, the manifest, the move to the graveyard and the log.
 const STEPS: usize = 5;
 
 /// The player who manifests dread and the name of the manifested creature, when the effects open with the four steps
@@ -41,21 +41,21 @@ fn dread(effects: &[Effect]) -> Option<(&Ref, Option<&str>)> {
             who: chooser,
             from: Ref::Bound(from),
             count,
-            bind: _,
+            bind: kept,
             rest_as: Some(rest),
             differ: None,
-        },
-        Effect::Move {
-            what: Ref::Bound(moved),
-            to: Destination::Graveyard,
-            bind: None,
         },
         Effect::Manifest {
             who: manifests,
             count: manifested,
             from: None,
-            cards: None,
+            cards: Some(Ref::Bound(taken)),
             bind,
+        },
+        Effect::Move {
+            what: Ref::Bound(moved),
+            to: Destination::Graveyard,
+            bind: None,
         },
         Effect::Performed {
             action: crate::did::Action::ManifestedDread,
@@ -74,6 +74,7 @@ fn dread(effects: &[Effect]) -> Option<(&Ref, Option<&str>)> {
         && manifests == who
         && logged == who
         && from == looked
+        && taken == kept
         && moved == rest
         && put == rest;
     (same && Bounds::is_one(count) && *manifested == Amount::one() && *times == Amount::one())
@@ -109,7 +110,12 @@ impl Writer<'_> {
                 to,
                 bind: None,
             } if *to == it => "attach ~ to that creature".to_owned(),
-            Effect::PutCounters { on, counter, count } if *on == it => {
+            Effect::PutCounters {
+                on,
+                counter,
+                count,
+                by: None,
+            } if *on == it => {
                 format!("put {} on that creature", counters::text(counter, count)?)
             }
             _ => return None,

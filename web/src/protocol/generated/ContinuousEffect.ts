@@ -59,4 +59,9 @@ anchor?: PlayerId,
  * Made with the move that put the object onto the battlefield (`Destination::R6502BattlefieldAs`): it changes the
  * object on the battlefield only, so a card the move sent elsewhere instead stays as its card prints.
  */
-entering?: boolean, };
+entering?: boolean, 
+/**
+ * What the move that put the card onto the battlefield face down says it is ("They're 2/2 Cyberman artifact
+ * creatures"): it ends as the permanent is turned face up.
+ */
+face_down?: boolean, };

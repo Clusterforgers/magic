@@ -203,6 +203,7 @@ fn token_with_counters(targets: &[TargetSpec], effects: &[Effect]) -> Option<Str
                 on: Ref::Bound(on),
                 counter,
                 count,
+                by: None,
             },
         ],
     ) = effects.split_at(effects.len().checked_sub(2)?)

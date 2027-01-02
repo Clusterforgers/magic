@@ -62,6 +62,7 @@ pub fn exile_with_counters(r: &mut Reader<'_>) -> Option<Vec<Effect>> {
             on: Ref::Bound(EXILED.to_owned()),
             counter,
             count: Amount::Fixed(i32::try_from(number).ok()?),
+            by: None,
         },
     ])
 }
@@ -78,6 +79,7 @@ pub fn text(effects: &[Effect]) -> Option<(String, usize)> {
             on: Ref::Bound(on),
             counter,
             count,
+            by: None,
         },
         ..,
     ] = effects

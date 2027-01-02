@@ -200,6 +200,7 @@ fn created(cx: &Cx<'_>, effect: &Effect) -> Result<DelayedCreated, ResolveError>
         when,
         once,
         this_turn,
+        later_turn,
         until,
         targets,
         effects,
@@ -259,6 +260,7 @@ fn created(cx: &Cx<'_>, effect: &Effect) -> Result<DelayedCreated, ResolveError>
         when,
         once: *once,
         this_turn: *this_turn,
+        later_turn: *later_turn,
         until: until.clone(),
         // With targets of its own, `Target(i)` in its effects names them, not the targets of this resolution.
         effects: if targets.is_empty() {
@@ -285,6 +287,7 @@ pub(super) fn waiting(
         when: when.clone(),
         once: true,
         this_turn: true,
+        later_turn: false,
         until: None,
         targets: Vec::new(),
         effects: effects.to_vec(),

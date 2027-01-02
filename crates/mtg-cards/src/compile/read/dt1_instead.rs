@@ -264,10 +264,11 @@ pub(super) fn condition_texts(condition: &Condition, ability: &Ability) -> Vec<S
     texts
 }
 
-/// Whether the conditions are "it's your turn and your main phase".
+/// Whether the conditions are "you cast this spell, and it's your turn and your main phase".
 fn is_main_phase(parts: &[Condition]) -> bool {
-    matches!(parts, [Condition::YourTurn, Condition::Any(steps)]
-        if *steps == [Condition::Step(Step::Main1), Condition::Step(Step::Main2)])
+    matches!(parts, [cast, Condition::Any(steps), Condition::YourTurn]
+        if *cast == super::gn1js_states::cast_by_you()
+            && *steps == [Condition::Step(Step::Main1), Condition::Step(Step::Main2)])
 }
 
 /// The wordings of an amount at least a number, as cards print them beside a changed amount.

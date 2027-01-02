@@ -26,42 +26,15 @@
                       { "In": "Library" }
                     ]
                   },
-                  "to": "Hand"
+                  "to": "Hand",
+                  "as": "taken"
                 }
               },
+              { "LoseLife": { "amount": { "Bound": "taken~moved" } } },
               {
                 "Move": {
                   "what": { "Each": [{ "Is": { "Bound": "top" } }, { "In": "Library" }] },
                   "to": { "Library": { "place": "Bottom", "order": "Random" } }
-                }
-              },
-              {
-                "LoseLife": {
-                  "amount": {
-                    "Sum": [
-                      4,
-                      {
-                        "Times": {
-                          "by": -1,
-                          "of": {
-                            "Count": [
-                              { "Is": { "Bound": "top" } },
-                              {
-                                "AnyOf": [
-                                  { "In": "Battlefield" },
-                                  { "In": "Hand" },
-                                  { "In": "Library" },
-                                  { "In": "Graveyard" },
-                                  { "In": "Exile" },
-                                  { "In": "Stack" }
-                                ]
-                              }
-                            ]
-                          }
-                        }
-                      }
-                    ]
-                  }
                 }
               }
             ]

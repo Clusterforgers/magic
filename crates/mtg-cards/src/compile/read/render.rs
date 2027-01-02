@@ -681,6 +681,12 @@ fn produced_wordings(texts: &mut Vec<String>) {
 pub fn written_variants(ability: &Ability) -> Vec<String> {
     let mut texts = super::written_memo::whole(ability, |ability| {
         super::table_work::anew(ability, |ability| {
+            if let Some(mut texts) = super::clputb_by::texts(ability, written_variants) {
+                // A stored wording says for itself who puts them.
+                super::nc1_wholes::nc1_add_wholes(ability, &mut texts);
+                super::cle_wholes::cle_add_wholes(ability, &mut texts);
+                return texts;
+            }
             if let Some(texts) = super::ce6_doubling::ce6_texts(ability, written_variants) {
                 return texts;
             }
@@ -3066,6 +3072,7 @@ impl Writer<'_> {
 
     /// "put a +1/+1 counter on ~", "remove two charge counters from target permanent", "move a
     /// +1/+1 counter from target creature onto ~".
+    #[allow(clippy::too_many_lines)]
     fn counters(&mut self, effect: &Effect) -> Option<String> {
         if let Effect::RemoveCounters { from, .. } = effect
             && let Some(lose) = super::w13b_mill_rad::w13b_loses_all_text(effect, *from != Ref::You)
@@ -3074,11 +3081,21 @@ impl Writer<'_> {
         }
         Some(match effect {
             // A player gets counters: "target player gets four rad counters", "each opponent gets a poison counter".
-            Effect::PutCounters { on, counter, count } if self.player_gets(on) => {
+            Effect::PutCounters {
+                on,
+                counter,
+                count,
+                by: None,
+            } if self.player_gets(on) => {
                 let player = self.player(on)?;
                 format!("{player} gets {}", counters::text(counter, count)?)
             }
-            Effect::PutCounters { on, counter, count } => {
+            Effect::PutCounters {
+                on,
+                counter,
+                count,
+                by: None,
+            } => {
                 // "put a +1/+1 counter on target creature for each Elf you control"
                 let (each, tail) = match counted_parts(count) {
                     Some((each, tail)) => (each, format!(" {tail}")),
@@ -3561,6 +3578,7 @@ impl Writer<'_> {
                 on: Ref::You,
                 counter: CounterKind::Other(ticket),
                 count,
+                by: None,
             } if ticket == super::effects::TICKET => {
                 format!("you get {}", costs::tickets_text(count)?)
             }

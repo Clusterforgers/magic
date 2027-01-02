@@ -17,7 +17,13 @@ use crate::zones::Zone;
 /// divided count gives each holder its own share or an even part of the whole (`Scope::amounts_for`); a target that is
 /// not legal at resolution has none.
 pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
-    let Effect::PutCounters { on, counter, count } = effect else {
+    let Effect::PutCounters {
+        on,
+        counter,
+        count,
+        by,
+    } = effect
+    else {
         return Err(wrong_effect("PutCounters"));
     };
     let mut holders = holders(cx, on)?;
@@ -38,7 +44,43 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             }));
         }
     }
+    put_by(cx, by.as_ref(), &mut events)?;
     Ok(Run::events(events))
+}
+
+/// Names the player who puts the counters of `events`, when that is another than the controller of the effect ("they
+/// put ...", CR 122.6): the batch says so before each of them. Of several players each puts those on what they control.
+pub(super) fn put_by(
+    cx: &Cx<'_>,
+    by: Option<&Ref>,
+    events: &mut Vec<Event>,
+) -> Result<(), ResolveError> {
+    let Some(by) = by else {
+        return Ok(());
+    };
+    let players = cx.scope.players(by)?;
+    let Some(first) = players.first().copied() else {
+        return Ok(());
+    };
+    if players.iter().all(|player| *player == cx.scope.controller) {
+        return Ok(());
+    }
+    let mut named = Vec::with_capacity(events.len() * 2);
+    for event in events.drain(..) {
+        let holder = match &event {
+            Event::CountersChanged(changed) if players.len() > 1 => match changed.on {
+                Target::Player(player) => Some(player),
+                Target::Object(object) => {
+                    crate::characteristics::controller_of(cx.state(), object.id)
+                }
+            },
+            _ => None,
+        };
+        let player = (holder.filter(|holder| players.contains(holder))).unwrap_or(first);
+        named.extend([Event::R115CountersPutBy { player }, event]);
+    }
+    *events = named;
+    Ok(())
 }
 
 /// An amount as a number of counters: none for a negative amount, and no more than a change of counters can hold.

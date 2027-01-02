@@ -197,6 +197,8 @@ resolve
 ask order-cards 0
 cards Prodigal Pyromancer; Radiant Performer; Serra Angel
 settle
+opt 0
+settle
 life 1 19
 life 0 19
 damaged Serra Angel 1

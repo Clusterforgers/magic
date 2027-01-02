@@ -16,6 +16,7 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "Upkeep" } },
+                  "later_turn": true,
                   "effects": [
                     {
                       "ChooseValue": {
@@ -36,6 +37,7 @@
               {
                 "DelayedTrigger": {
                   "when": { "StepBegins": { "step": "Upkeep" } },
+                  "later_turn": true,
                   "effects": [{ "Draw": {} }]
                 }
               }

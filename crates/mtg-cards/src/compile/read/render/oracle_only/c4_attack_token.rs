@@ -33,6 +33,7 @@ pub(super) fn add(ability: &Ability, texts: &mut Vec<String>) {
                 },
             once: true,
             this_turn: false,
+            later_turn: false,
             targets: delayed_targets,
             effects: later,
             unless_paid: None,

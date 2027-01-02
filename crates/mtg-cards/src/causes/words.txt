@@ -43,7 +43,7 @@ clause_missing | cast this way | In CastFromZone riders P170LeftExileWith
 clause_missing | same name | SharesName Named SameName Name
 comparison | different names | DifferentNames distinct Name
 comparison | different mana values | distinct ManaValue DifferentManaValues
-comparison | power/toughness/value/total less than | Lt Below Le
+comparison | power/toughness/value/total less than | Lt Below Le at_most
 comparison | power/toughness/value/total greater than !or | Gt Lt Number DieResult
 comparison | power/toughness/value/total greater than or equal | Ge Le Gt Lt Number DieResult
 comparison | value _ or less | Le AtMost max Below total within ChooseWithin
@@ -141,3 +141,9 @@ old_types_stay | becomes/becoming * named | SetName Named name SetNames Custom S
 duration | until the end of their next turn | R6700UntilEndOfTheirNextTurn
 clause_missing | as though it were mana of any | spend_as R112SpendAs SpendColorAs R111SpendColorAs SpendManaAs ExileFound
 clause_missing | has/have undaunted | Undaunted
+type_word_lost | instant or sorcery spell/spells * would deal | source>Spell Not>Spell Target
+type_word_lost | dealt by instant and/or sorcery spell/spells | source>Spell Not>Spell Target
+type_word_lost | sorcery spell causes you | source>Spell Not>Spell
+clause_missing | that targets only | R114TargetsOnlyOne R6104TargetsOnly TargetsOnlyOnePermanentOrPlayer
+clause_missing | next turn's upkeep | later_turn
+clause_missing | if you cast this spell during your main phase | WasCast>by

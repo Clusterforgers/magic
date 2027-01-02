@@ -488,6 +488,7 @@ mod tests {
                 player: seat,
                 zone: Zone::Library(PlayerId(1)),
                 cards: cards.clone(),
+                goes_on: false,
             }),
             2 => Event::Scried(Scried {
                 player: seat,

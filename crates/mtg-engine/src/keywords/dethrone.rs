@@ -29,6 +29,7 @@ impl KeywordRules for Dethrone {
                 on: Ref::This,
                 counter: CounterKind::PlusOnePlusOne,
                 count: Amount::one(),
+                by: None,
             }],
         }]
     }

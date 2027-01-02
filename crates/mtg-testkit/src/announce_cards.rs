@@ -107,6 +107,7 @@ pub fn split_growth(name: &str, most: i32) -> Arc<CardDefinition> {
                     on: Ref::Target(0),
                     counter: CounterKind::PlusOnePlusOne,
                     count: Amount::Divided,
+                    by: None,
                 }],
             }),
     )

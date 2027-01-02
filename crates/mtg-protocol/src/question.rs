@@ -1623,7 +1623,9 @@ fn purpose(effect: &Effect, bind: &str, own: bool) -> Option<Cow<'static, str>> 
         {
             Some("to prevent")
         }
-        Effect::PutCounters { on, counter, count } if reads(on) => {
+        Effect::PutCounters {
+            on, counter, count, ..
+        } if reads(on) => {
             let kind = counter.name();
             return Some(match count {
                 Amount::Fixed(1) if kind.starts_with(['a', 'e', 'i', 'o', 'u']) => {

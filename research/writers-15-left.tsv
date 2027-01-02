@@ -9,19 +9,15 @@ not written back: a choice among objects	4304	flow_state	1	put	one of them into 
 not written back: a choice among objects	4528	gyruda_doom_of_depths	1	. put a creature	card with an even mana value from among the milled cards onto the battlefield under your control .			
 not written back: a choice among objects	4635	flood_of_tears	1	if you	return four or more nontoken permanents you control this way , you may put a permanent card from your hand onto the batt			
 not written back: a choice among objects	4666	garnet_princess_of_alexandria	1	you may remove a lore counter from	each of any number of sagas you control . put a +1/+1 counter on ~ for each lore counter removed this way .			
-not written back: a choice among objects	4945	zara_renegade_recruiter	1	put a creature card from	it onto the battlefield under your control tapped and attacking that player or a planeswalker they control . return that			
 not written back: a choice among objects	5810	nissa_of_shadowed_boughs	1	you may put a creature card with mana value less than or equal to the number of lands you control	onto the battlefield from your hand or graveyard with two +1/+1 counters on it .			
 not written back: a choice among objects	6119	kamahls_druidic_vow	1	. you may put any number of land and/or	legendary permanent cards with mana value x or less from among them onto the battlefield . put the rest into your gravey			
-not written back: a choice among objects	6395	see_the_truth	1	put one of those cards into your hand and the rest on the bottom of your library in any order . if ~ was	cast from anywhere other than your hand , put each of those cards into your hand instead .			
 not written back: a choice among objects	6527	calamity_galloping_inferno	1	choose a nonlegendary creature	that saddled it this turn and create a tapped and attacking token that's a copy of it . sacrifice that token at the begi			
 not written back: a choice among objects	6785	mythos_of_snapdax	1	chooses an artifact	, a creature , an enchantment , and a planeswalker from among the nonland permanents they control , then sacrifices the 			
 not written back: a choice among objects	7013	ashiok_nightmare_muse	2	, then	that player exiles a card from their hand .			
 not written back: a choice among objects	7497	rootweaver_druid	1	they	each put one of those cards onto the battlefield tapped under your control and the rest onto the battlefield tapped unde			
 not written back: a choice among objects	7506	jace_architect_of_thought	2	. an opponent	separates those cards into two piles . put one pile into your hand and the other on the bottom of your library in any or			
-not written back: a choice among objects	7773	radagast_the_brown	1	, where x is	that creature 's mana value . you may reveal a creature card that doesn't share a creature type with a creature you cont			
 not written back: a choice among objects	7842	summoners_grimoire	1	put a creature card from your hand onto the battlefield .	if that card is an enchantment card , it enters tapped and attacking "			
 not written back: a choice among objects	7859	kamiz_obscura_oculus	1	. then	choose another attacking creature with lesser power . that creature gains double strike until end of turn .			
-not written back: a choice among objects	8107	shadow_kin	1	exile a creature	card from among the cards milled this way . if you do , ~ becomes a copy of that card , except it has this ability .		right	a card in exile exiled again (clexag)
 not written back: a choice among objects	8267	midnight_crusader_shuttle	1	you gain control of	a creature of your choice that player controls until end of turn . if you gain control of a creature this way , tap it ,			
 not written back: a choice among objects	8515	tangle_wire	1	that player	taps an untapped artifact , creature , or land they control for each fade counter on ~ .			
 not written back: a choice among objects	8595	grave_endeavor	1	. return a creature card from your graveyard	to the battlefield with a number of +1/+1 counters on it equal to that result . then each opponent loses x life and you 			
@@ -29,8 +25,6 @@ not written back: a choice among objects	8747	stick_together	1		chooses a party 
 not written back: a choice among objects	9244	ethereal_valkyrie	1	, then	exile a card from your hand face down . it becomes foretold . its foretell cost is its mana cost reduced by {2} .			
 not written back: a choice among objects	9272	aurora_awakener	1	, where x is the number of colors among permanents you control .	put any number of those permanent cards onto the battlefield , then put the rest of the revealed cards on the bottom of 			
 not written back: a choice among objects	9554	phyrexian_dreadnought	1		sacrifice it unless you sacrifice any number of creatures with total power 12 or greater .			
-not written back: a choice among objects	9611	the_night_of_the_doctor	1	. put your choice of a first strike , vigilance , or lifelink counter on	it .			
-not written back: a choice among objects	9624	winter_cynical_opportunist	1		exile any number of cards from your graveyard with four or more card types among them . if you do , put a permanent card			
 not written back: a choice among objects	9690	memories_returning	1	. they put one	on the bottom of your library . then you put one into your hand . then they put one on the bottom of your library . put 			
 not written back: a choice among objects	9997	isildurs_fateful_strike	1	. if	its controller has more than four cards in hand , they exile cards from their hand equal to the difference .			
 not written back: a choice among objects	10028	boreas_charger	1	choose	an opponent who controls more lands than you . search your library for a number of plains cards equal to the difference 			
@@ -131,43 +125,34 @@ not written back: a condition and what follows	14996	kathril_aspect_warper	1	put
 not written back: a condition and what follows	16992	auratouched_mage	1	search your library for an aura card	that could enchant it . if ~ is still on the battlefield , put that aura card onto the battlefield attached to it . othe			
 not written back: a condition and what follows	18891	celestial_convergence	1		the player with the highest life total wins the game . if two or more players are tied for highest life total , the game			
 not written back: a condition and what follows	23332	natural_balance	1		who controls six or more lands chooses five lands they control and sacrifices the rest . each player who controls four o			
-not written back: a condition and what follows	24590	violent_echoes	1	if excess damage was dealt to that permanent this way	, empower jace x , where x is that excess damage .			
 not written back: a condition and what follows	26962	excavator	1	target creature gains	landwalk of each of the land types of the sacrificed land until end of turn .			
 not written back: a continuous effect	3957	the_irencrag	1	~ become a legendary equipment artifact	named everflame , heroes ' legacy . if you do , it gains equip {3} and " equipped creature gets +3/+3 " and loses all ot			
-not written back: a continuous effect	4096	afterlife_from_the_loam	1	.	they're zombies in addition to their other types .			
 not written back: a continuous effect	4369	kitesail_larcenist	1	for each player , choose up to one other target artifact or creature that player controls .	for as long as ~ remains on the battlefield , the chosen permanents become treasure artifacts with " {t} , sacrifice ~ :			
 not written back: a continuous effect	4595	sokrates_athenian_teacher	1	until end of turn , target creature gains " if ~ would deal combat damage to a player , prevent that damage .	~ 's controller and that player each draw half that many cards , rounded down "			
 not written back: a continuous effect	4847	grave_betrayal	1		at the beginning of the next end step . that creature is a black zombie in addition to its other colors and types .			
 not written back: a continuous effect	5005	doors_of_durin	1		hexproof if you control an elf .			
-not written back: a continuous effect	5024	captain_howler_sea_scourge	1	target creature gets +2/+0 until end of turn for each	card discarded this way . whenever that creature deals combat damage to a player this turn , you draw a card .			
 not written back: a continuous effect	5180	akroma_vision_of_ixidor	1	until end of turn , each other creature you control	gets +1/+1 if it has flying , +1/+1 if it has first strike , and so on for double strike , deathtouch , haste , hexproof			
 not written back: a continuous effect	5638	welcome_to_jurassic_park	1	for each opponent , up to one target noncreature artifact they control becomes a 0/4 wall	artifact creature with defender for as long as you control ~ .			
 not written back: a continuous effect	5806	hex_parasite	1	. for each	counter removed this way , ~ gets +1/+0 until end of turn .			
 not written back: a continuous effect	8661	grell_philosopher	1	each horror you control	gains all activated abilities of target artifact an opponent controls until end of turn . you may spend blue mana as tho			
 not written back: a continuous effect	8974	last_night_together	1	.	only the chosen creatures can attack during that combat phase .			
-not written back: a continuous effect	8978	strago_and_relm	1	if	you cast a creature spell this way , it gains haste and " at the beginning of the end step , sacrifice ~ " activate only			
 not written back: a continuous effect	9494	symbiote_spider_man	1	. it gains	~ 's other abilities . activate only as a sorcery .			
 not written back: a continuous effect	10497	lizard_connorss_curse	1	up to one other target creature loses all abilities and becomes a green	~ creature with base power and toughness 4/4 .			
 not written back: a continuous effect	10696	ride_down	1	. creatures	that were blocked by that creature this combat gain trample until end of turn .			
 not written back: a continuous effect	11728	gloom_ripper	1	and up to one target creature an opponent controls gets	-0/-x until end of turn , where x is the number of elves you control plus the number of elf cards in your graveyard .			
 not written back: a continuous effect	11869	fumble	1	. gain control of all auras and equipment	that were attached to it , then attach them to another creature .			
 not written back: a continuous effect	12006	awakening_of_vitu_ghazi	1	. it becomes a legendary 0/0 elemental creature with haste	named vitu-ghazi . it's still a land .			
-not written back: a continuous effect	12786	burn_from_within	1	if	a creature is dealt damage this way , it loses indestructible until end of turn . if that creature would die this turn ,			
 not written back: a continuous effect	14215	supper_for_spiders	1	. they are	food artifacts with " {2} , {t} , sacrifice ~ : you gain 3 life "			
-not written back: a continuous effect	16902	blue_dragon	1	, up to one other target creature gets -2/-0	, and up to one other target creature gets -1/-0 .			
 not written back: a continuous effect	17029	nihiloor	2	gain control of target creature that player controls with power less than or equal to the	tapped creature 's power for as long as you control ~ .			
 not written back: a continuous effect	17278	undiscovered_paradise	1	.	during your next untap step , as you untap your permanents , return ~ to its owner 's hand .			
 not written back: a continuous effect	17282	fatal_fissure	1	you	earthbend 4 .			
 not written back: a continuous effect	18454	captain_rex_nebula	1	until end of turn , it becomes a	vehicle artifact with base power and toughness each equal to its mana value , and it gains crew 2 and " crash land — whe			
-not written back: a continuous effect	20203	thunderous_orator	1	the	same is true for first strike , double strike , deathtouch , indestructible , lifelink , menace , and trample .			
 not written back: a continuous effect	20282	woodcaller_automaton	1	. it becomes a treefolk creature with haste and base power and toughness	equal to ~ 's power and toughness . it's still a land .			
 not written back: a continuous effect	21527	dancing_sword	1	~ become a 2/1 construct artifact creature with flying and ward {1} .	if you do , it isn't an equipment .			
 not written back: a continuous effect	21832	haunted_plate_mail	1	until end of turn , ~ becomes a 4/4 spirit artifact creature	that's no longer an equipment . activate only if you control no creatures .			
 not written back: a continuous effect	21992	festering_newt	1	that creature gets -4/-4 instead if you control a creature named bogbrew witch	.			
-not written back: a continuous effect	22071	arm_the_cathars	1	, and up to one	other target creature gets +1/+1 . those creatures gain vigilance until end of turn .			
 not written back: a continuous effect	23102	kyloxs_voltstrider	2	~ becomes an artifact creature	until end of turn .		right	a row of its own
 not written back: a continuous effect	23274	brilliance_unleashed	1	and it's a 3/3 robot artifact creature	with flying .			
-not written back: a continuous effect	23567	death_match	1	target creature of their choice get	-3/-3 until end of turn .			
 not written back: a continuous effect	23712	giant_oyster	1		for as long as ~ remains tapped , target tapped creature doesn't untap during its controller 's untap step , and at the 			
 not written back: a continuous effect	25789	johan	1	~	gain " ~~ can't attack " until end of combat . if you do , attacking doesn't cause creatures you control to tap this com			
 not written back: a continuous effect	26202	rumbling_ruin	1		count the number of +1/+1 counters on creatures you control . creatures your opponents control with power less than or e			
@@ -177,7 +162,6 @@ not written back: a continuous effect	30262	barbarian_guides	1	. target creature
 not written back: a continuous effect	31050	dracoplasm	1	. ~ 's	power becomes the total power of those creatures and its toughness becomes their total toughness .			
 not written back: a continuous effect	99999	fabled_path_of_searo_point	1	creatures you control	gain landwalk until end of turn .			
 not written back: a permission or a prohibition	3482	slicer_hired_muscle_slicer_high_speed_antagonist	2	, and	it can't be sacrificed this turn . if you don't , convert it .			
-not written back: a permission or a prohibition	4432	walking_bulwark	1	,	can attack as though it didn't have defender , and assigns combat damage equal to its toughness rather than its power . 			
 not written back: a permission or a prohibition	6070	havengul_lich	1	you may	cast target creature card in a graveyard this turn . when you cast it this turn , ~ gains all activated abilities of tha			
 not written back: a permission or a prohibition	6833	soul_partition	1	for as long as that card remains exiled ,	its owner may play it . a spell cast by an opponent this way costs {2} more to cast .			
 not written back: a permission or a prohibition	6892	xanathar_guild_kingpin	1	,	you may look at the top card of their library any time , you may play the top card of their library , and you may spend 			
@@ -190,10 +174,8 @@ not written back: a permission or a prohibition	10006	furygale_flocking	1		that 
 not written back: a permission or a prohibition	12479	the_brothers_war	1	choose	two target players . until your next turn , each creature they control attacks the other chosen player each combat if ab			
 not written back: a permission or a prohibition	12720	lukka_coppercoat_outcast	2	.	creature cards exiled this way gain " you may cast ~ from exile as long as you control a ~~ planeswalker "			
 not written back: a permission or a prohibition	13644	black_widow_super_spy	1	you may cast the	exiled nonland card until end of turn and mana of any type can be spent to cast that spell .			
-not written back: a permission or a prohibition	14012	eon_frolicker	1	.	until your next turn , you and planeswalkers you control gain protection from that player .			
 not written back: a permission or a prohibition	14219	hall_of_gemstone	1	until end of turn ,	lands tapped for mana produce mana of the chosen color instead of any other color .			
 not written back: a permission or a prohibition	15669	memory_vessel	1	. until your next turn ,	players may play cards they exiled this way , and they can't play cards from their hand . activate only as a sorcery .			
-not written back: a permission or a prohibition	16842	stilt_man_towering_terror	1	.	it gains " ~ can't be sacrificed " until the end of your next turn .			
 not written back: a permission or a prohibition	16975	hama_the_bloodbender	1	.	for as long as you control ~ , you may cast the exiled card during your turn by waterbending {x} rather than paying its 			
 not written back: a permission or a prohibition	21343	grinning_totem	1	.	until the beginning of your next upkeep , you may play that card . at the beginning of your next upkeep , if you haven't			
 not written back: a permission or a prohibition	23753	temporal_aperture	1	. until end of turn ,	for as long as that card remains on top of your library , play with the top card of your library revealed and you may pl			
@@ -216,7 +198,6 @@ not written back: a search	29385	dichotomancy	1	search that player 's library fo
 not written back: a search	99999	primetime_suspect	1	search your library for	a land card , put that card onto the battlefield tapped , then shuffle . if enchanted creature is suspected , you search			
 not written back: a trigger set up for later	7038	magus_lucea_kane	1	. when	you next cast a spell with {x} in its mana cost or activate an ability with {x} in its activation cost this turn , copy 			
 not written back: a trigger set up for later	8221	jayas_phoenix	1		copy the next loyalty ability you activate this turn when you activate it . you may choose new targets for the copy .			
-not written back: a trigger set up for later	8223	the_ruinous_powers	1	. when you cast a spell	this way , its owner loses life equal to its mana value .			
 not written back: a trigger set up for later	9450	aphelia_viper_whisperer	1	until end of turn , whenever one or more	gorgons and/or snakes you control deal combat damage to a player , that player loses half their life , rounded up .			
 not written back: a trigger set up for later	13698	xira_the_golden_sting	1	. when that creature dies , if it	has an egg counter on it , draw a card and create a 1/1 black insect creature token with flying .			
 not written back: a trigger set up for later	13903	fires_of_mount_doom	1	. when you play a	card this way , ~ deals 2 damage to each player .			
@@ -247,7 +228,6 @@ not written back: cards exiled	14440	lagrella_the_magpie	1		exile any number of 
 not written back: cards exiled	14658	sculpted_sunburst	1	each opponent chooses a creature they control	with equal or lesser power . if you chose a creature this way , exile each creature not chosen by any player this way .			
 not written back: cards exiled	15201	uldaros_theorix	1	exile up to one target nonland	card of each card type from your graveyard . copy those cards . you may cast any number of spells with total mana value 			
 not written back: cards exiled	15304	lara_croft_tomb_raider	1	exile up to one target legendary artifact	card or legendary land card from a graveyard and put a discovery counter on it . you may play a card from exile with a d			
-not written back: cards exiled	16537	taster_of_wares	1	. that player	exiles it . if an instant or sorcery card is exiled this way , you may cast it for as long as you control ~ , and mana o			
 not written back: cards exiled	20402	livio_oathsworn_sentinel	2	exile it	with an aegis counter on it .			
 not written back: cards exiled	26151	sword_of_the_ages	1	, where x is the total power of	the creatures sacrificed this way , then exile ~ and those creature cards .			
 not written back: cards exiled	27136	legions_end	1	and	exiles all cards with that name from their hand and graveyard .			
@@ -267,11 +247,9 @@ not written back: cards moved	3372	yedora_grave_gardener	1	return it	to the batt
 not written back: cards moved	3714	transmute_artifact	1		put it onto the battlefield . if it's greater , you may pay {x} , where x is the difference . if you do , put it onto th			
 not written back: cards moved	5911	campfire	1	put all commanders you own	from the command zone and from your graveyard into your hand . then shuffle your graveyard into your library .			
 not written back: cards moved	6508	drana_the_last_bloodchief	1		you return that card to the battlefield with an additional +1/+1 counter on it . the creature is a vampire in addition t			
-not written back: cards moved	8295	pucas_covenant	1	return	another target permanent card with mana value less than or equal to the number of counters on that creature from your gr			
 not written back: cards moved	8367	revivify	3	return	those cards from your graveyard to the battlefield .			
 not written back: cards moved	9337	geths_summons	2	.	corrupted — for each opponent who has three or more poison counters as you cast ~ , put up to one target creature card f			
 not written back: cards moved	9345	trepanation_blade	1	. the	creature gets +1/+0 until end of turn for each card revealed this way . that player puts the revealed cards into their g			
-not written back: cards moved	9766	ghouls_night_out	1		put those cards onto the battlefield under your control . they're black zombies in addition to their other colors and ty			
 not written back: cards moved	9979	missy	1	return it	to the battlefield under your control face down and tapped . it's a 2/2 cyberman artifact creature .			
 not written back: cards moved	10519	goblin_charbelcher	1	.	~ deals damage equal to the number of nonland cards revealed this way to any target . if the revealed land card was a mo			
 not written back: cards moved	12162	the_great_aurora	1	shuffles all	cards from their hand and all permanents they own into their library , then draws that many cards . each player may put 			
@@ -295,14 +273,11 @@ not written back: cards moved	20796	lost_in_the_woods	1	. if	it's a forest card 
 not written back: cards moved	21214	aethermages_touch	1	.	it gains " at the beginning of your end step , return ~ to its owner 's hand " then put the rest of the cards revealed t			
 not written back: cards moved	21235	all_hallows_eve	1	if there are no	more scream counters on it , put it into your graveyard and each player returns all creature cards from their graveyard 			
 not written back: cards moved	22381	hellcat_undying_vigilante	1		return her to the battlefield under her owner 's control with a +1/+1 counter on her . she loses all abilities and gains			
-not written back: cards moved	22445	vortex_elemental	1		put ~ and each creature blocking or blocked by it on top of their owners ' libraries , then those players shuffle .			
 not written back: cards moved	24924	amplifire	1	.	until your next turn , ~ 's base power becomes twice that card 's power and its base toughness becomes twice that card '			
-not written back: cards moved	25264	planeswalkers_mischief	1		if you haven't cast it , return it to its owner 's hand . activate only as a sorcery .			
 not written back: cards moved	26646	game_preserve	1	if	all cards revealed this way are creature cards , put those cards onto the battlefield under their owners ' control .			
 not written back: cards moved	26955	explosive_revelation	1	. put the	nonland card into your hand and the rest on the bottom of your library in any order .			
 not written back: cards moved	27074	clash_of_elements	1	put it on top of	their library . if they do , ~ deals 2 damage to them . if they didn't put the card on top of their library , they put i			
 not written back: cards moved	27292	three_wishes	1		put any of those cards you didn't play into your graveyard .			
-not written back: cards moved	28331	psychic_theft	1		if you haven't cast the card , return it to its owner 's hand .			
 not written back: cards moved	99999	innistrad_charm	1		cemetery recruitment • duress • human frailty			
 not written back: cards moved	99999	stroke_of_luck	1	. you	lose 1 life for each card put into your hand this way . put the rest on the bottom of your library in a random order .			
 not written back: counters put	3656	communal_brewing	1	, then put an ingredient counter on it for each card drawn this way	.			
@@ -310,7 +285,6 @@ not written back: counters put	3774	garruk_cursed_huntsman	1	put a loyalty count
 not written back: counters put	4205	norns_decree	2		that opponent gets a poison counter .			
 not written back: counters put	5339	elspeth_resplendent	1	put a +1/+1 counter	and a counter from among flying , first strike , lifelink , or vigilance on it .			
 not written back: counters put	7062	oversimplify	1	and puts a	number of +1/+1 counters on it equal to the total power of creatures they controlled that were exiled this way .			
-not written back: counters put	10130	animal_friend	1	. put a +1/+1 counter on that token for each	aura and equipment attached to ~ other than ~~ "			
 not written back: counters put	10451	indominus_rex_alpha	1		it enters with a flying counter on it if a card discarded this way has flying . the same is true for first strike , doub			
 not written back: counters put	10987	galadriel_elven_queen	1	, then you put a +1/+1 counter on	your ring-bearer . if guidance gets more votes or the vote is tied , draw a card .			
 not written back: counters put	11033	the_fifth_doctor	1	put a +1/+1 counter on each creature you control	that didn't attack or enter this turn . untap those creatures .			
@@ -321,7 +295,6 @@ not written back: counters put	13744	arcee_sharpshooter_arcee_acrobatic_coupe	1	
 not written back: counters put	15061	soul_exchange	1	. put a +2/+2 counter on that creature	if the exiled creature was a thrull .			
 not written back: counters put	20330	yannik_scavenging_sentinel	1	distribute x +1/+1 counters among any number of target creatures , where x is the	exiled creature 's power .			
 not written back: counters put	22206	mindbender_spores	1	put four fungus counters on	that creature . the creature gains " ~ doesn't untap during your untap step if it has a fungus counter on it " and " at 			
-not written back: counters put	22383	mikey_mona_mutant_sitters	1	and	puts two +1/+1 counters on it . • target player returns a creature or land card from their graveyard to their hand .			
 not written back: counters put	23254	rowdy_crew	1	if	two cards that share a card type are discarded this way , put two +1/+1 counters on ~ .			
 not written back: damage	3406	ensnared_by_the_mara	1	and ~ deals damage equal to the total mana value of	those exiled cards to that player .			
 not written back: damage	6552	chandra_dressed_to_kill	2	. ~ deals 1 damage to up to one	target player or planeswalker .			
@@ -331,15 +304,12 @@ not written back: damage	16603	lady_loki_agent_of_chaos	1	. ~ deals damage to ea
 not written back: damage	21703	withering_wisps	1	~ deals 1 damage to each creature and	each player . activate no more times each turn than the number of snow swamps you control .			
 not written back: damage	24765	gaze_of_pain	1		choose to have it deal damage equal to its power to a target creature . if you do , it assigns no combat damage this tur			
 not written back: damage	26823	rhystic_lightning	1	~ deals 2 damage to the	permanent or player .			
-not written back: damage	28721	volcanic_eruption	1	. ~ deals damage to each creature and each player equal to the number of	mountains put into a graveyard this way .			
 not written back: damage	29380	farrels_mantle	1	it deal damage equal to its power plus 2 to	another target creature . if that player does , the attacking creature assigns no combat damage this turn .			
-not written back: damage	29631	eternal_flame	1	and	half x damage , rounded up , to you , where x is the number of mountains you control .			
 not written back: damage	31599	thought_hemorrhage	1	. ~ deals 3 damage to that player for each card with the chosen name	revealed this way . search that player 's graveyard , hand , and library for all cards with that name and exile them . t			
 not written back: other steps	599	tibalts_trickery	1	.	choose 1 , 2 , or 3 at random . its controller mills that many cards , then exiles cards from the top of their library u	9	right	a row of its own
 not written back: other steps	1333	carpet_of_flowers	1		if you haven't added mana with this ability this turn , you may add x mana of any one color , where x is the number of i	7	right	a row of its own
 not written back: other steps	1434	terastodon	1		. for each permanent put into a graveyard this way , its controller creates a 3/3 green elephant creature token .	8	right	a row of its own
 not written back: other steps	1743	delina_wild_mage	3	choose target creature you control	, then roll a d20 .	17	right	a row of its own
-not written back: other steps	1937	abundance	1		you may instead choose land or nonland and reveal cards from the top of your library until you reveal a card of the chos	12	right	a row of its own
 not written back: other steps	2044	eladamri_korvecdal	1		reveal a card from your hand or the top card of your library . if you reveal a creature card this way , put it onto the 	6	right	a row of its own
 not written back: other steps	2437	lim_duls_vault	1	.	as many times as you choose , you may pay 1 life , put those cards on the bottom of your library in any order , then loo	5	right	a row of its own
 not written back: other steps	2526	gogo_mysterious_mime	1	~ become a copy of another target creature you control until end of turn , except	its name is ~ . if you do , ~ and that creature each get +2/+0 and gain haste until end of turn and attack this turn if 	6	right	a row of its own
@@ -375,9 +345,7 @@ not written back: other steps	6691	ochre_jelly	1		create a token that's a copy o
 not written back: other steps	6935	sigardas_splendor	2		note your life total .			
 not written back: other steps	7077	lily_bowen_raging_grandma	1	remove	all but one +1/+1 counter from it , then you gain 1 life for each +1/+1 counter removed this way .			
 not written back: other steps	7201	irencrag_feat	1	. you	can cast only one more spell this turn .			
-not written back: other steps	7323	lobelia_defender_of_bag_end	2	and exile	those cards face down .			
 not written back: other steps	7357	celebr_8000	1		roll two six-sided dice . for each result of 1 , ~ gets +1/+1 until end of turn . for each other result , it gains the i			
-not written back: other steps	7420	sin_prodder	1	.	any opponent may have you put that card into your graveyard . if a player does , ~ deals damage to that player equal to 			
 not written back: other steps	7729	hive_mind	1		copies that spell . each of those players may choose new targets for their copy .			
 not written back: other steps	7954	eumidian_wastewaker	1		you and defending player each discard a card or sacrifice a permanent . you draw a card for each land card put into a gr			
 not written back: other steps	7955	aurelias_fury	1	. tap	each creature dealt damage this way . players dealt damage this way can't cast noncreature spells this turn .			
@@ -414,7 +382,6 @@ not written back: other steps	10205	mogg_assassin	1	you	choose target creature a
 not written back: other steps	10523	mavinda_students_advocate	1	. if	that spell doesn't target a creature you control , it costs {8} more to cast this way . if that spell would be put into 			
 not written back: other steps	10929	sinister_concierge	1	. if	you do , exile up to one target creature and put three time counters on it . each card exiled this way that doesn't have			
 not written back: other steps	11204	apple_of_eden_isu_relic	1	and	exile those cards face down . you may play those cards this turn , and mana of any type can be spent to cast them . unti			
-not written back: other steps	11223	radiant_performer	1	choose target spell or ability	that targets only a single permanent or player . copy that spell or ability for each other permanent or player the spell		wrong	copies of an ability; one target in several places (clcpa)
 not written back: other steps	11430	blim_comedic_genius	1	loses life and discards cards equal to the number of permanents they control but don't own	.			
 not written back: other steps	11658	wernog_riders_chaplain	1		may investigate . each opponent who doesn't loses 1 life . you investigate x times , where x is one plus the number of o			
 not written back: other steps	11733	tales_of_the_ancestors	1		with fewer cards in hand than the player with the most cards in hand draws cards equal to the difference .			
@@ -432,10 +399,6 @@ not written back: other steps	12445	cait_cage_brawler	1	.	put two +1/+1 counters
 not written back: other steps	12672	helm_of_obedience	1		target opponent mills a card , then repeats this process until a creature card or x cards have been put into their grave			
 not written back: other steps	12714	zuko_conflicted	1	choose	one that hasn't been chosen and you lose 2 life — • draw a card . • put a +1/+1 counter on ~ . • add {r} . • exile ~ , t			
 not written back: other steps	12927	wave_of_vitriol	1		sacrifices all artifacts , enchantments , and nonbasic lands they control . for each land sacrificed this way , its cont			
-not written back: other steps	12944	scattering_stroke	1	.	clash with an opponent . if you win , at the beginning of your next main phase , you may add an amount of {c} equal to t			
-not written back: other steps	12996	volatile_arsonist_dire_strain_anarchist	2	it deals 1 damage to	each of up to one target creature , up to one target player , and/or up to one target planeswalker .			
-not written back: other steps	13089	preston_garvey_minuteman	1	create a green aura enchantment token named settlement attached to up to one target land you control . it has enchant land and " enchanted land has	' {t} : add one mana of any color . ' "			
-not written back: other steps	13344	lavabrink_floodgates	1		that player may put a doom counter on ~ or remove a doom counter from it . then if it has three or more doom counters on			
 not written back: other steps	13514	explosion_of_riches	1	, then	each other player may draw a card . whenever a card is drawn this way , ~ deals 5 damage to target opponent chosen at ra			
 not written back: other steps	13595	scythe_specter	1	.	each player who discarded a card with the greatest mana value among cards discarded this way loses life equal to that ma			
 not written back: other steps	13978	howl_of_the_horde	2	copy that spell	an additional time . you may choose new targets for the copy .			
@@ -448,7 +411,6 @@ not written back: other steps	14963	gimli_mournful_avenger	1	when this	ability r
 not written back: other steps	15051	manifold_insights	1	. starting with the next opponent in turn order , each opponent chooses a	different nonland card from among them . put the chosen cards into your hand and the rest on the bottom of your library 			
 not written back: other steps	15098	glorfindel_dauntless_rescuer	1	choose	one and ~ gets +1/+1 until end of turn . • ~ must be blocked this turn if able . • ~ can't be blocked by more than one c			
 not written back: other steps	15162	seifer_balamb_rival	2	goad target creature	that player controls .			
-not written back: other steps	15310	diabolic_servitude	3		.		right	a row of its own
 not written back: other steps	15354	kaya_ghost_assassin	1		exile ~ or up to one target creature . return that card to the battlefield under its owner 's control at the beginning o			
 not written back: other steps	15437	pathway_arrows	1	if	a colorless creature is dealt damage this way , tap it "			
 not written back: other steps	15926	soulgorger_orgg	2	you lose	all but 1 life .			
@@ -463,13 +425,10 @@ not written back: other steps	17024	conundrum_sphinx	1		. then each player revea
 not written back: other steps	17551	mercurial_transformation	1	and	becomes your choice of a blue frog creature with base power and toughness 1/1 or a blue octopus creature with base power			
 not written back: other steps	17554	silver_surfer_cosmic_voyager	1	return	those cards to the battlefield under their owner 's control at the beginning of the next end step . if a land enters thi			
 not written back: other steps	17854	kaima_the_fractured_calm	1	goad	each creature your opponents control that's enchanted by an aura you control . put a +1/+1 counter on ~ for each creatur			
-not written back: other steps	18166	secret_invasion	1	.	enchanted creature becomes a copy of that creature until ~ leaves the battlefield .			
 not written back: other steps	18226	council_guardian	1		starting with you , each player votes for blue , black , red , or green . ~ gains protection from each color with the mo			
-not written back: other steps	18314	borderland_explorer	1	may discard a card	. each player who discarded a card this way may search their library for a basic land card , reveal it , put it into the			
 not written back: other steps	18401	haktos_the_unscarred	2	choose	2 , 3 , or 4 at random .			
 not written back: other steps	18585	hans_eriksson	1	and attacking	defending player or a planeswalker they control . otherwise , put that card into your hand . when you put a creature car			
 not written back: other steps	18624	immard_the_stormcleaver	1		put a charge counter on it or remove one from it . when you remove a counter this way , choose one — • ~ deals 4 damage 			
-not written back: other steps	18646	discover_the_impossible	1	. you may cast	the exiled card without paying its mana cost if it's an instant spell with mana value 2 or less . if you don't , put tha			
 not written back: other steps	18672	getaway_barrel	1	. put a	random creature card from among them onto the battlefield . put the rest on the bottom of your library in a random order			
 not written back: other steps	19059	unleash_the_inferno	1	when	it deals excess damage this way , destroy target artifact or enchantment an opponent controls with mana value less than 			
 not written back: other steps	19234	fugitive_of_the_judoon	1	you may	exile a human you control and an artifact you control . if you do , search your library for a doctor card , put it onto 			
@@ -506,8 +465,6 @@ not written back: other steps	26518	gabriel_angelfire	1	choose	flying , first st
 not written back: other steps	26776	last_rites	1	, then you choose a nonland card from it	for each card discarded this way . that player discards those cards .			
 not written back: other steps	26844	rally_the_horde	1	.	exile the top card of your library . exile the top card of your library . if the last card exiled isn't a land card , re			
 not written back: other steps	26865	struggle_for_sanity	1	.	that player exiles a card from it , then you exile a card from it . repeat this process until all cards in that hand hav			
-not written back: other steps	26911	archaics_agony	1	. exile	cards from the top of your library equal to the excess damage dealt to that creature this way . you may play those cards		right	a row of its own
-not written back: other steps	27081	gruesome_discovery	2	hand	, you choose two cards from it , then that player discards those cards .			
 not written back: other steps	27266	corrosion	1	. then destroy each artifact	with mana value less than or equal to the number of rust counters on it . artifacts destroyed this way can't be regenera			
 not written back: other steps	27323	walking_sponge	1		target creature loses your choice of flying , first strike , or trample until end of turn .			
 not written back: other steps	27585	goblin_kites	1	flip a coin	at the beginning of the next end step . if you lose the flip , sacrifice that creature .			
@@ -522,13 +479,11 @@ not written back: other steps	29271	shapeshifter	3		.
 not written back: other steps	29920	giant_slug	1		choose a basic land type . ~ gains landwalk of the chosen type until the end of that turn .			
 not written back: other steps	30543	tainted_specter	1	target player	discards a card unless they put a card from their hand on top of their library . if that player discards a card this way			
 not written back: other steps	30772	wood_elemental	2		sacrifice any number of untapped forests .			
-not written back: other steps	31164	silver_wyvern	1		change the target of target spell or ability that targets only ~ . the new target must be a creature .			
 not written back: other steps	31788	moratorium_stone	1	exile target nonland card from a graveyard	, all other cards from graveyards with the same name as that card , and all permanents with that name .			
 not written back: other steps	99999	crucias_titan_of_the_waves	1	and	choose ambitious or expedient . if you chose ambitious , seek a card with greater mana value than the discarded card . i			
 not written back: other steps	99999	garruks_lost_wolf_hey_has_anyone_seen_garruk	2		create a huntsman role token attached to another target creature you control .			
 not written back: other steps	99999	krazy_kow	1	roll a six-sided die .	if you a roll a 1 , sacrifice ~ and it deals 3 damage to each creature and each player .			
 not written back: other steps	99999	questing_cosplayer	1		create a questing role token and attach it to target creature .			
-not written back: other steps	99999	swiftspears_teachings	2		it gains your choice of prowess or haste " draw a card .			
 not written back: steps done for each	3748	phyresis_outbreak	1	. then each creature your opponents control gets	-1/-1 until end of turn for each poison counter its controller has .			
 not written back: steps done for each	3757	diluvian_primordial	1	for each opponent ,	you may cast up to one target instant or sorcery card from that player 's graveyard without paying its mana cost . if a 			
 not written back: steps done for each	3928	kefka_dancing_mad	1		exile a card at random from each opponent 's graveyard . you may cast any number of spells from among cards exiled this 			
@@ -548,7 +503,6 @@ not written back: steps done for each	18375	liberated_livestock	1	. for each	of 
 not written back: steps done for each	19670	seeds_of_innocence	1	.	the controller of each of those artifacts gains life equal to its mana value .			
 not written back: steps done for each	25469	stand_or_fall	1		for each defending player , separate all creatures that player controls into two piles and that player chooses one . onl			
 not written back: steps done for each	28080	sirocco	1	. for each blue instant card	revealed this way , that player discards that card unless they pay 4 life .			
-not written back: the head of an ability or a static ability	323	guardian_project	1	whenever a nontoken creature you control	enters , if it doesn't have the same name as another creature you control or a creature card in your graveyard , draw a 	12	right	a row of its own
 not written back: the head of an ability or a static ability	893	tainted_pact	1		exile the top card of your library . you may put that card into your hand unless it has the same name as another card ex	5	right	a row of its own
 not written back: the head of an ability or a static ability	965	agadeems_awakening_agadeem_the_undercrypt	1	return	from your graveyard to the battlefield any number of target creature cards that each have a different mana value x or le	7	right	a row of its own
 not written back: the head of an ability or a static ability	1074	sakashima_of_a_thousand_faces	2		you may have ~ enter as a copy of another creature you control , except it has ~ 's other abilities .	8	right	a row of its own
@@ -562,7 +516,6 @@ not written back: the head of an ability or a static ability	1804	hit_the_mother
 not written back: the head of an ability or a static ability	1851	wedding_ring	2	whenever	an opponent who controls an artifact named ~ draws a card during their turn , you draw a card .	13	right	a row of its own
 not written back: the head of an ability or a static ability	1922	defense_grid	1	each spell	costs {3} more to cast except during its controller 's turn .	4	right	a row of its own
 not written back: the head of an ability or a static ability	2237	deep_gnome_terramancer	1	whenever	one or more lands enter under an opponent 's control without being played , you may search your library for a plains car	6	right	a row of its own
-not written back: the head of an ability or a static ability	2334	turntimber_symbiosis_turntimber_serpentine_wood	1		. if that card has mana value 3 or less , it enters with three additional +1/+1 counters on it . put the rest on the bot	20	right	a row of its own
 not written back: the head of an ability or a static ability	2359	nine_lives_familiar	2		~ enters with eight revival counters on it if you cast it .	8	right	a row of its own
 not written back: the head of an ability or a static ability	2434	emrakul_the_world_anew	2	protection from spells	and from permanents that were cast this turn	10	right	a row of its own
 not written back: the head of an ability or a static ability	2458	improvisation_capstone	1	exile	cards from the top of your library until you exile cards with total mana value 4 or greater . you may cast any number of	6	right	a row of its own
@@ -579,13 +532,9 @@ not written back: the head of an ability or a static ability	3309	satoru_the_inf
 not written back: the head of an ability or a static ability	3314	clive_ifrits_dominant_ifrit_warden_of_inferno	2	ii	, iii — brimstone — add {r} {r} {r} {r} . if ~ has three or more lore counters on it , exile it , then return it to the 			
 not written back: the head of an ability or a static ability	3390	serra_paragon	1	once during each of your turns , you may play	a land from your graveyard or cast a permanent spell with mana value 3 or less from your graveyard . if you do , it gain			
 not written back: the head of an ability or a static ability	3575	ral_monsoon_mage_ral_leyline_prodigy	2	. if	you do , return him to the battlefield transformed under his owner 's control .			
-not written back: the head of an ability or a static ability	3690	shadow_of_the_second_sun	1	at the beginning of	each of enchanted player 's postcombat main phases , there is an additional beginning phase after this phase .			
 not written back: the head of an ability or a static ability	3775	another_round	1		exile any number of creatures you control , then return them to the battlefield under their owner 's control . then repe			
 not written back: the head of an ability or a static ability	3846	mjolnir_hammer_of_thor	2		double all damage equipped creature would deal .			
 not written back: the head of an ability or a static ability	3878	sorcerer_class	1		{r} {u} : level 2 creatures you control have " {t} : add {u} or {r} . spend this mana only to cast an instant or sorcery			
-not written back: the head of an ability or a static ability	3897	desecrate_reality	2	for each opponent , exile up to one target permanent that player controls	with an even mana value . adamant — if at least three colorless mana was spent to cast ~ , return a permanent card with 			
-not written back: the head of an ability or a static ability	3930	noble_heritage	1		. for each opponent who does , you gain protection from that player until your next turn "			
-not written back: the head of an ability or a static ability	3995	encroaching_mycosynth	1	nonland	permanents you control are artifacts in addition to their other types . the same is true for permanent spells you contro			
 not written back: the head of an ability or a static ability	4070	stargaze	1	look at	twice x cards from the top of your library . put x cards from among them into your hand and the rest into your graveyard			
 not written back: the head of an ability or a static ability	4100	invoke_calamity	1		you may cast up to two instant and/or sorcery spells with total mana value 6 or less from your graveyard and/or hand wit			
 not written back: the head of an ability or a static ability	4121	inquisitors_flail	2	if	equipped creature would deal combat damage , it deals double that damage instead .			
@@ -596,9 +545,7 @@ not written back: the head of an ability or a static ability	4242	the_millennium
 not written back: the head of an ability or a static ability	4269	radagast_of_rhosgobel	2	the first creature spell you cast each turn costs {2} less to cast	and can be cast as though it had flash .			
 not written back: the head of an ability or a static ability	4297	consuming_tide	1	each player chooses a nonland permanent they control	. return all nonland permanents not chosen this way to their owners ' hands . then you draw a card for each opponent who			
 not written back: the head of an ability or a static ability	4343	clockspinning	1	choose	a counter on target permanent or suspended card . remove that counter from that permanent or card or put another of thos			
-not written back: the head of an ability or a static ability	4377	master_chef	1	commander creatures you own have "	~ enters with an additional +1/+1 counter on it " and " other creatures you control enter with an additional +1/+1 count			
 not written back: the head of an ability or a static ability	4405	luxior_giadas_gift	2		equipped permanent isn't a planeswalker and is a creature in addition to its other types .			
-not written back: the head of an ability or a static ability	4459	aangs_journey	2	search your library for a basic land card	. if ~ was kicked , instead search your library for a basic land card and a shrine card . reveal those cards , put them 			
 not written back: the head of an ability or a static ability	4607	mechtitan_core	1	{5} , exile ~ and four other artifact	creatures and/or vehicles you control : create mechtitan , a legendary 10/10 construct artifact creature token with flyi			
 not written back: the head of an ability or a static ability	4615	everything_comes_to_dust	1	exile all	creatures except those that share a creature type with a creature that convoked ~ , all artifacts , and all enchantments			
 not written back: the head of an ability or a static ability	4696	secret_arcade_dusty_parlor	1	nonland	permanents you control and permanent spells you control are enchantments in addition to their other types .			
@@ -633,7 +580,6 @@ not written back: the head of an ability or a static ability	6491	whirlwind_deni
 not written back: the head of an ability or a static ability	6612	hostile_negotiations	1	exile the top three cards of your	library in a face-down pile , then exile the top three cards of your library in another face-down pile . look at the car			
 not written back: the head of an ability or a static ability	6627	fiery_gambit	1	flip a coin	until you lose a flip or choose to stop flipping . if you lose a flip , ~ has no effect . if you win one or more flips ,			
 not written back: the head of an ability or a static ability	6701	rendmaw_creaking_nest	1	when ~ enters	and whenever you play a card with two or more card types , each player creates a tapped 2/2 black bird creature token wi			
-not written back: the head of an ability or a static ability	6766	goblin	1	.	add {r} for each unique vowel on that sticker .			
 not written back: the head of an ability or a static ability	6784	exponential_growth	1		until end of turn , double target creature 's power x times .			
 not written back: the head of an ability or a static ability	6928	toggo_goblin_weaponsmith	1	with " equipped creature has	' {1} , {t} , sacrifice rock : ~ deals 2 damage to any target ' " and equip {1} .			
 not written back: the head of an ability or a static ability	6950	captain_america_living_legend	1	whenever	a creature you control becomes tapped during your turn , if it's the first time that creature has become tapped this tur			
@@ -669,7 +615,6 @@ not written back: the head of an ability or a static ability	8877	chaos_mutation
 not written back: the head of an ability or a static ability	8951	tithe	1	search your library for a plains card	. if target opponent controls more lands than you , you may search your library for an additional plains card . reveal t			
 not written back: the head of an ability or a static ability	8982	invoke_despair	1	. then	repeat this process for an enchantment and a planeswalker .			
 not written back: the head of an ability or a static ability	9088	doomsday_confluence	1	choose	x . you may choose the same mode more than once . • each player sacrifices a nonartifact creature of their choice . • cr			
-not written back: the head of an ability or a static ability	9140	second_sunrise	1	each player returns	to the battlefield all artifact , creature , enchantment , and land cards in their graveyard that were put there from th			
 not written back: the head of an ability or a static ability	9196	wizards_spellbook	3		1 — 9 | copy that card . you may cast the copy .			
 not written back: the head of an ability or a static ability	9330	bonecache_overseer	1	. activate only if	three or more cards left your graveyard this turn or if you've sacrificed a food this turn .			
 not written back: the head of an ability or a static ability	9355	desert_were_worm	1	whenever you attack with creatures with total power 12 or greater	for the first time each turn , untap all attacking creatures . after this phase , there is an additional combat phase .			
@@ -685,7 +630,6 @@ not written back: the head of an ability or a static ability	9912	monk_class	1		
 not written back: the head of an ability or a static ability	9937	spiders_man_heroic_horde	1	when	~ enters , if they were cast using web-slinging , you gain 3 life and create two 2/1 green spider creature tokens with r			
 not written back: the head of an ability or a static ability	9966	sentinel_tower	1	whenever	an instant or sorcery spell is cast during your turn , ~ deals damage to any target equal to 1 plus the number of instan			
 not written back: the head of an ability or a static ability	9998	the_dominion_bracelet	1	equipped creature gets +1/+1 and has " {15} , exile	~~ : you control target opponent during their next turn . this ability costs {x} less to activate , where x is ~ 's powe			
-not written back: the head of an ability or a static ability	10053	voice_of_resurgence	1	whenever an opponent casts a spell	during your turn and when ~ dies , create a green and white elemental creature token with " ~ 's power and toughness are			
 not written back: the head of an ability or a static ability	10129	chancellor_of_the_annex	1		you may reveal ~ from your opening hand . if you do , when each opponent casts their first spell of the game , counter t			
 not written back: the head of an ability or a static ability	10135	smoke_spirits_aid	1	for each	of up to x target creatures , create a red aura enchantment token named smoke blessing attached to that creature . those			
 not written back: the head of an ability or a static ability	10156	slumbering_trudge	1	~ enters with	a number of stun counters on it equal to three minus x . if x is 2 or less , it enters tapped .			
@@ -717,9 +661,7 @@ not written back: the head of an ability or a static ability	11752	zimone_all_qu
 not written back: the head of an ability or a static ability	11851	chaotic_transformation	1	exile	up to one target artifact , up to one target creature , up to one target enchantment , up to one target planeswalker , a			
 not written back: the head of an ability or a static ability	12025	the_ghoul_gunslinger	1	whenever ~ or another	nontoken zombie or mutant you control dies , target player gets two rad counters . if that player is you , create a trea			
 not written back: the head of an ability or a static ability	12027	convergence_of_dominion	1	as long as you control your commander , activated abilities of cards in your graveyard cost {2} less to activate	. this effect can't reduce the mana in that ability 's activation cost to less than one mana .			
-not written back: the head of an ability or a static ability	12050	we_say_thee_nay	1	unless its controller pays {2}	. counter that spell unless its controller pays {4} instead if ~ was cast using teamwork .			
 not written back: the head of an ability or a static ability	12072	judgment_of_alexander	1	prevent	all damage that would be dealt to you this turn by sources your opponents control . whenever damage from a creature is p			
-not written back: the head of an ability or a static ability	12172	the_eighth_doctor	1	once during each of your turns , you may play a historic land	or cast a historic permanent spell from your graveyard . if you do , it gains " if ~ would leave the battlefield , exile			
 not written back: the head of an ability or a static ability	12205	guided_passage	1	reveal the	cards in your library . an opponent chooses from among them a creature card , a land card , and a noncreature , nonland 			
 not written back: the head of an ability or a static ability	12211	cemetery_illuminator	1	once each turn , you may cast a spell	from the top of your library if it shares a card type with a card exiled with ~ .			
 not written back: the head of an ability or a static ability	12290	fatal_grudge	2	each opponent	chooses a permanent they control that shares a card type with the sacrificed permanent and sacrifices it . draw a card .			
@@ -748,7 +690,6 @@ not written back: the head of an ability or a static ability	13640	stalwart_succ
 not written back: the head of an ability or a static ability	13690	multiple_choice	4	if x is 1	, scry 1 , then draw a card . if x is 2 , you may choose a player . they return a creature they control to its owner 's 			
 not written back: the head of an ability or a static ability	13882	mirkwood_trapper	1	whenever a player attacks , if	they aren't attacking you , that player chooses an attacking creature . it gets +2/+0 until end of turn .			
 not written back: the head of an ability or a static ability	13958	sunbird_standard_sunbird_effigy	3		craft with one or more {5}			
-not written back: the head of an ability or a static ability	13960	sugar_coat	1	enchanted permanent is a colorless	food artifact with " {2} , {t} , sacrifice ~ : you gain 3 life " and loses all other card types and abilities .			
 not written back: the head of an ability or a static ability	14063	ore_rich_stalactite_cosmium_catalyst	2		craft with four or more red instant and/or sorcery cards {3} {r} {r}			
 not written back: the head of an ability or a static ability	14083	barroom_brawl	1	target creature you control fights target creature	the opponent to your left controls . then that player may copy ~ and may choose new targets for the copy .			
 not written back: the head of an ability or a static ability	14146	mimeoplasm_revered_one	1		as ~ enters , exile up to x creature cards from your graveyard . it enters with three +1/+1 counters on it for each crea			
@@ -790,7 +731,6 @@ not written back: the head of an ability or a static ability	17233	wildfire_howl
 not written back: the head of an ability or a static ability	17288	vengevine	1	whenever you cast a	spell , if it's the second creature spell you cast this turn , you may return ~ from your graveyard to the battlefield .			
 not written back: the head of an ability or a static ability	17339	sasaya_orochi_ascendant_sasayas_essence	2	reveal	your hand : if you have seven or more land cards in your hand , flip ~ .			
 not written back: the head of an ability or a static ability	17370	path_of_mettle_metzali_tower_of_triumph	2	whenever you attack with	at least two creatures that have first strike , double strike , vigilance , and/or haste , transform ~ .			
-not written back: the head of an ability or a static ability	17389	reckless_velocitaur	1	whenever	~ saddles a mount or crews a vehicle during your main phase , that mount or vehicle gets +2/+0 and gains trample until e			
 not written back: the head of an ability or a static ability	17507	melira_the_living_cure	2	if	you would get one or more poison counters , instead you get one poison counter and you can't get additional poison count			
 not written back: the head of an ability or a static ability	17547	death_or_glory	1		separate all creature cards in your graveyard into two piles . exile the pile of an opponent 's choice and return the ot			
 not written back: the head of an ability or a static ability	17738	sway_of_the_stars	1	each	player shuffles their hand , graveyard , and all permanents they own into their library , then draws seven cards . each 			
@@ -801,7 +741,6 @@ not written back: the head of an ability or a static ability	18222	savior_of_oll
 not written back: the head of an ability or a static ability	18709	sudden_salvation	1	choose up to three target permanent cards in graveyards	that were put there from the battlefield this turn . return them to the battlefield tapped under their owners ' control 			
 not written back: the head of an ability or a static ability	18822	celestial_judgment	1	for each	different power among creatures on the battlefield , choose a creature with that power . destroy each creature not chose			
 not written back: the head of an ability or a static ability	19088	torrent_elemental	1	{3} {b/g} {b/g} :	put ~ from exile onto the battlefield tapped . activate only as a sorcery .			
-not written back: the head of an ability or a static ability	19244	shard_convergence	1	search your library for a plains card	, an island card , a swamp card , and a mountain card . reveal those cards , put them into your hand , then shuffle .			
 not written back: the head of an ability or a static ability	19404	firemane_angel	2	at the beginning of your upkeep , if ~	is in your graveyard or on the battlefield , you may gain 1 life .			
 not written back: the head of an ability or a static ability	19644	odric_blood_cursed	1	, where x is the number of	abilities from among flying , first strike , double strike , deathtouch , haste , hexproof , indestructible , lifelink ,			
 not written back: the head of an ability or a static ability	19689	bomb_squad	1	whenever a creature	has four or more fuse counters on it , remove all fuse counters from it and destroy it . that creature deals 4 damage to			
@@ -819,7 +758,6 @@ not written back: the head of an ability or a static ability	20882	gideons_inter
 not written back: the head of an ability or a static ability	20990	balancing_act	1		each player chooses a number of permanents they control equal to the number of permanents controlled by the player who c			
 not written back: the head of an ability or a static ability	21010	blood_lust	1		if target creature has toughness 5 or greater , it gets +4/-4 until end of turn . otherwise , it gets +4/-x until end of			
 not written back: the head of an ability or a static ability	21164	lava_burst	1		~ deals x damage to any target . if ~ would deal damage to a creature , that damage can't be prevented or dealt instead 			
-not written back: the head of an ability or a static ability	21349	beamsplitter_mage	1	whenever you cast an instant or sorcery spell that targets only ~ , if	you control one or more other creatures that spell could target , choose one of those creatures . copy that spell . the 			
 not written back: the head of an ability or a static ability	21350	alluring_suitor_deadly_dancer	1	when you attack with	exactly two creatures , transform ~ .			
 not written back: the head of an ability or a static ability	21457	ashayas_enduring_bond	3	, where x is the amount of mana spent to cast ~	. ~ can be your commander .			
 not written back: the head of an ability or a static ability	21479	alex_wilder_runaway	1	whenever	~ or another creature you control enters , if you cast it from anywhere other than your hand , it gets +2/+0 and gains h			
@@ -830,7 +768,6 @@ not written back: the head of an ability or a static ability	21984	steel_exempla
 not written back: the head of an ability or a static ability	22067	sirens_call	3		cast ~ only during an opponent 's turn , before attackers are declared .			
 not written back: the head of an ability or a static ability	22440	mob_mentality	1	whenever	all non-wall creatures you control attack , enchanted creature gets +x/+0 until end of turn , where x is the number of a			
 not written back: the head of an ability or a static ability	22531	remorseless_punishment	1		target opponent loses 5 life unless that player discards two cards or sacrifices a creature or planeswalker of their cho			
-not written back: the head of an ability or a static ability	22655	nissas_judgment	2		support 2 . choose up to one target creature an opponent controls . each creature you control with a +1/+1 counter on it			
 not written back: the head of an ability or a static ability	22749	shape_anew	1	the	controller of target artifact sacrifices it , then reveals cards from the top of their library until they reveal an arti			
 not written back: the head of an ability or a static ability	22840	wish	1	you may	play a card you own from outside the game this turn .		wrong	a cast from outside the game (clwis)
 not written back: the head of an ability or a static ability	23171	rocket_launcher	1	. activate only if	you've controlled ~ continuously since the beginning of your most recent turn .			
@@ -851,7 +788,6 @@ not written back: the head of an ability or a static ability	24828	so_tiny	1	enc
 not written back: the head of an ability or a static ability	25013	relive_the_past	1		return up to one target artifact card , up to one target land card , and up to one target non-aura enchantment card from			
 not written back: the head of an ability or a static ability	25274	haphazard_bombardment	1	at the beginning of your end step , if two or more permanents you don't control	have an aim counter on them , destroy one of those permanents at random .			
 not written back: the head of an ability or a static ability	25465	demonic_hordes	1	and	sacrifice a land of an opponent 's choice .			
-not written back: the head of an ability or a static ability	25654	unnatural_hunger	1	unless	they sacrifice another creature of their choice .		wrong	the creature as it last was (clhung)
 not written back: the head of an ability or a static ability	25703	no_quarter	2	whenever a creature becomes blocked by a creature	with lesser power , destroy the blocking creature .			
 not written back: the head of an ability or a static ability	25862	remove_enchantments	1	return to your hand all	enchantments you both own and control , all auras you own attached to permanents you control , and all auras you own att			
 not written back: the head of an ability or a static ability	25916	shamans_trance	1		other players can't play lands or cast spells from their graveyards this turn . you may play lands and cast spells from 			
@@ -866,7 +802,6 @@ not written back: the head of an ability or a static ability	27025	nissas_encour
 not written back: the head of an ability or a static ability	27106	akron_legionnaire	1		except for creatures named ~ and artifact creatures , creatures you control can't attack .			
 not written back: the head of an ability or a static ability	27156	rivals_duel	1	choose	two target creatures that share no creature types . those creatures fight each other .			
 not written back: the head of an ability or a static ability	27175	gaeas_balance	1	search your library for a	land card of each basic land type , put those cards onto the battlefield , then shuffle .			
-not written back: the head of an ability or a static ability	27255	warriors_blades	1		equip {3} . this ability costs {1} less to activate for each +1/+1 counter on the creature it targets .			
 not written back: the head of an ability or a static ability	27346	peace_talks	1		this turn and next turn , creatures can't attack , and players and permanents can't be the targets of spells or activate			
 not written back: the head of an ability or a static ability	27394	scars_of_the_veteran	1		prevent the next 7 damage that would be dealt to any target this turn . if it's a creature , put a +0/+1 counter on it f			
 not written back: the head of an ability or a static ability	27427	hedron_alignment	1	if	you own a card named ~ in exile , in your hand , in your graveyard , and on the battlefield .			
@@ -895,7 +830,6 @@ not written back: the head of an ability or a static ability	30369	kookus	1	at t
 not written back: the head of an ability or a static ability	30520	infinite_authority	1	whenever enchanted creature blocks	or becomes blocked by a creature with toughness 3 or less , destroy the other creature at end of combat . at the beginni			
 not written back: the head of an ability or a static ability	30835	search_the_city	1	whenever you play a card with the same name as	one of the exiled cards , you may put one of those cards with that name into its owner 's hand . then if there are no ca			
 not written back: the head of an ability or a static ability	30908	mangaras_equity	1	whenever a creature	of the chosen color deals damage to you or a white creature you control , ~ deals that much damage to that creature .			
-not written back: the head of an ability or a static ability	31116	bakis_curse	1	~ deals 2 damage to each creature for each aura attached to	that creature .			
 not written back: the head of an ability or a static ability	31232	sacred_boon	1		prevent the next 3 damage that would be dealt to target creature this turn . at the beginning of the next end step , put			
 not written back: the head of an ability or a static ability	31690	discordant_spirit	1	at the beginning of each	end step , if it's an opponent 's turn , put a +1/+1 counter on ~ for each 1 damage dealt to you this turn .			
 not written back: the head of an ability or a static ability	32119	sheltering_prayers	1	basic lands	each player controls have shroud as long as that player controls three or fewer lands .			
@@ -906,7 +840,6 @@ not written back: the head of an ability or a static ability	99999	lobe_lobber	1
 not written back: the head of an ability or a static ability	99999	phyrexian_adapter	1	all incubator tokens you control	become food , blood , clue , treasure , and powerstone in addition to their other types , and have the respective abilit			
 not written back: the head of an ability or a static ability	99999	plane_merge_elf	1	whenever a creature	enters the battlefield under your control , if it shares a creature type with ~ , creatures you control get +1/+1 until 			
 not written back: the head of an ability or a static ability	99999	the_marvelous_scientist	2		whenever you cast a creature or planeswalker spell , ~ 's base power and toughness each become equal to that spell 's ma			
-not written back: things kept in mind	1518	patriarchs_bidding	1		. each player returns all creature cards of a type chosen this way from their graveyard to the battlefield .	6	right	a row of its own
 not written back: things kept in mind	2501	wand_of_wonder	4	, then shuffles the	rest into their library . you may cast up to x instant and/or sorcery spells from among cards exiled this way without pa	13	right	a row of its own
 not written back: things kept in mind	2811	tishanas_tidebinder	1		counter up to one target activated or triggered ability . if an ability of an artifact , creature , or planeswalker is c	8	right	a row of its own
 not written back: things kept in mind	4224	benthic_anomaly	1	. create a token that's a copy of one of those creatures , except	its power is equal to the total power of those creatures , its toughness is equal to the total toughness of those creatu			
@@ -935,7 +868,6 @@ not written back: things kept in mind	30722	dread_wight	1		put a paralyzation co
 not written back: tokens made	1633	replicating_ring	1	and create eight	colorless snow artifact tokens named replicated ring with " {t} : add one mana of any color "	9	right	a row of its own
 not written back: tokens made	3614	echoing_assault	1		create a token that's a copy of that creature , except it's 1/1 . the token enters tapped and attacking that player . sa			
 not written back: tokens made	3725	mardu_siegebreaker	1		create a tapped token that's a copy of the exiled card attacking that opponent . at the beginning of your next end step 			
-not written back: tokens made	4179	mirror_march	1	. for each	flip you won , create a token that's a copy of that creature . those tokens gain haste . exile them at the beginning of 			
 not written back: tokens made	5093	cache_grab	1	if you control a squirrel or returned	a squirrel card to your hand this way , create a food token .			
 not written back: tokens made	6649	espers_to_magicite	1	choose up to one target creature card exiled this way .	create a token that's a copy of that card , except it's an artifact and it loses all other card types .			
 not written back: tokens made	6712	hofri_ghostforge	1	create a token that's a copy of	that creature , except it's a spirit in addition to its other types and it has " when ~ leaves the battlefield , return 			
@@ -944,7 +876,6 @@ not written back: tokens made	8670	printlifter_ooze	1		create a 0/0 green ooze c
 not written back: tokens made	8989	convert_to_slime	2		then if there are four or more card types among cards in your graveyard , create an x/x green ooze creature token , wher			
 not written back: tokens made	9956	timothar_baron_of_bats	1	.	if you do , create a 1/1 black bat creature token with flying . it gains " when ~ deals combat damage to a player , sacr			
 not written back: tokens made	10650	overencumbered	2		enchanted opponent creates a clue token , a food token , and a junk token .			
-not written back: tokens made	11003	vile_redeemer	1	create a 1/1 colorless eldrazi scion creature token	for each nontoken creature that died under your control this turn . those tokens have " sacrifice ~ : add {c} "			
 not written back: tokens made	13009	cloudspire_coordinator	1	create x 1/1 colorless pilot creature tokens ,	where x is the number of mounts and/or vehicles that entered the battlefield under your control this turn . the tokens h			
 not written back: tokens made	13482	innocuous_researcher	1	. for each nonland card revealed this way , you investigate . then	each player draws a card .			
 not written back: tokens made	14101	wurmquake	1	. then	for each opponent with three or more poison counters , you create another one of those tokens .			
@@ -960,7 +891,6 @@ not written back: tokens made	29473	splintering_wind	1	create a 1/1 green splint
 only a wording one card prints is missing	395	dauthi_voidwalker	1	choose an	exiled card an opponent owns with a void counter on it . you may play it this turn without paying its mana cost .	14	right	a row of its own
 only a wording one card prints is missing	625	torment_of_hailfire	1		repeat the following process x times . each opponent loses 3 life unless that player sacrifices a nonland permanent of t	10	right	a row of its own
 only a wording one card prints is missing	868	beseech_the_mirror	1	,	exile it face down , then shuffle . if ~ was bargained , you may cast the exiled card without paying its mana cost if th	28	right	a row of its own
-only a wording one card prints is missing	1091	ram_through	1		excess damage is dealt to that creature 's controller instead .	7	right	a row of its own
 only a wording one card prints is missing	1122	well_of_lost_dreams	1	you	may pay {x} , where x is less than or equal to the amount of life you gained . if you do , draw x cards .	8	right	a row of its own
 only a wording one card prints is missing	1298	valgavoth_terror_eater	1	if a card	you didn't control would be put into an opponent 's graveyard from anywhere , exile it instead .	32	right	a row of its own
 only a wording one card prints is missing	1557	eerie_ultimatum	1		return any number of permanent cards with different names from your graveyard to the battlefield .	4	right	a row of its own
@@ -975,20 +905,15 @@ only a wording one card prints is missing	3892	conformer_shuriken	1	. if	that cr
 only a wording one card prints is missing	3952	molten_psyche	2	shuffles the	cards from their hand into their library , then draws that many cards . metalcraft — if you control three or more artifa			
 only a wording one card prints is missing	4116	shadow_of_the_goblin	1	whenever	you play a land or cast a spell from anywhere other than your hand , ~ deals 1 damage to each opponent .			
 only a wording one card prints is missing	4164	tarrians_journal_the_tomb_of_aclazotz	1	you may cast a creature spell from your graveyard this turn	. if you do , it enters with a finality counter on it and is a vampire in addition to its other types .			
-only a wording one card prints is missing	4301	notorious_throng	1	where x is	the damage dealt to your opponents this turn . if ~ 's prowl cost was paid , take an extra turn after this one .			
 only a wording one card prints is missing	4619	yorion_sky_nomad	1	exile any number of other nonland permanents you own	and control . return those cards to the battlefield at the beginning of the next end step .			
 only a wording one card prints is missing	4674	jeska_thrice_reborn	1	until your next turn , if	that creature would deal combat damage to one of your opponents , it deals triple that damage to that player instead .			
 only a wording one card prints is missing	4774	shadow_of_mortality	1	if your life total is less than your starting life total , ~ costs {x} less to cast , where x is	the difference .			
 only a wording one card prints is missing	5903	the_wandering_minstrel	1					
 only a wording one card prints is missing	6041	omenpath_journey	2		search your library for up to five land cards that have different names , exile them , then shuffle .			
 only a wording one card prints is missing	6225	auntie_ool_cursewretch	1	if	you control that creature . if you don't control it , its controller loses 1 life .			
-only a wording one card prints is missing	6410	temporal_extortion	1	any player may pay half their life , rounded up	. if a player does , counter ~ .			
-only a wording one card prints is missing	7207	magmatic_hellkite	1	. its controller	searches their library for a basic land card , puts it onto the battlefield tapped with a stun counter on it , then shuf			
 only a wording one card prints is missing	7386	kaito_dancing_shadow	1	you may activate	loyalty abilities of ~ twice this turn rather than only once .			
 only a wording one card prints is missing	7419	zimone_infinite_analyst	1		the first spell you cast with {x} in its mana cost each turn costs {1} less to cast for each +1/+1 counter on ~ .			
 only a wording one card prints is missing	9746	madame_null_power_broker	1	put	that many +1/+1 counters on it .			
-only a wording one card prints is missing	9984	increasing_confusion	1	that player mills twice	that many cards instead .			
-only a wording one card prints is missing	13678	suppression_field	1		activated abilities cost {2} more to activate unless they're mana abilities .			
 only a wording one card prints is missing	14298	suspend_aggression	1	and	the top card of your library . for each of those cards , its owner may play it until the end of their next turn .			
 only a wording one card prints is missing	14896	pulling_teeth	1		clash with an opponent . if you win , target player discards two cards . otherwise , that player discards a card .		right	a row of its own
 only a wording one card prints is missing	16911	debt_of_loyalty	1	regenerate target creature	. you gain control of that creature if it regenerates this way .			
@@ -999,10 +924,8 @@ only a wording one card prints is missing	23903	bosium_strip	1	until end of turn
 only a wording one card prints is missing	27516	soulquake	1	return all creatures on the battlefield	and all creature cards in graveyards to their owners ' hands .			
 only a wording one card prints is missing	27544	venser_visionary_traveler	1	each nontoken creature you control	that wasn't cast from your hand enters with two additional +1/+1 counters on it .			
 only a wording one card prints is missing	27633	brain_pry	1	.	that player discards a card with that name . if they can't , you draw a card .			
-only a wording one card prints is missing	27941	pale_moon	1	until end of turn , if a	player taps a nonbasic land for mana , it produces colorless mana instead of any other type .			
 only a wording one card prints is missing	29106	eye_of_yawgmoth	1		reveal a number of cards from the top of your library equal to the sacrificed creature 's power . put one into your hand			
 only a wording one card prints is missing	29293	emberwilde_djinn	1		that player may pay {r} {r} or 2 life . if the player does , they gain control of ~ .			
-only a wording one card prints is missing	30059	desperate_research	1	and put all	of them with that name into your hand . exile the rest .			
 the card names something no rules engine step does (conjure, seek, perpetual)	99999	andrios_roaming_explorer	1					
 the card names something no rules engine step does (conjure, seek, perpetual)	99999	current_curriculum	1					
 the card names something no rules engine step does (conjure, seek, perpetual)	99999	darksteel_hydra	1					
@@ -1013,16 +936,13 @@ the card names something no rules engine step does (conjure, seek, perpetual)	99
 the card names something no rules engine step does (conjure, seek, perpetual)	99999	stormkeld_curator_giant_secrets	2	you may put any number of aura cards from your	graveyard and/or hand onto the battlefield attached to it .			
 the card names something no rules engine step does (conjure, seek, perpetual)	99999	territorial_strike	1					
 the reader reads the text otherwise than the draft	2693	gandalf_the_white	1	if	a legendary permanent or an artifact entering or leaving the battlefield causes a triggered ability of a permanent you c	31	right	a row of its own
-the reader reads the text otherwise than the draft	3220	infantry_shield	1	equipped creature has menace and	mobilize x , where x is its power .			
 the reader reads the text otherwise than the draft	3553	clavile_o_first_of_the_blessed	1	target attacking vampire	that isn't a demon becomes a demon in addition to its other types . it gains " when ~ dies , draw a card and create a ta			
 the reader reads the text otherwise than the draft	3658	the_spear_of_leonidas	1		bull rush — it gains double strike until end of turn . • summon — create phobos , a legendary 3/2 red horse creature tok			
 the reader reads the text otherwise than the draft	3666	rise_and_shine	1	. put four +1/+1 counters on	each artifact that became a creature this way .			
 the reader reads the text otherwise than the draft	3731	bello_bard_of_the_brambles	1	during your turn , each non-equipment artifact and non-aura enchantment you control with mana value 4 or greater is a	4/4 elemental creature in addition to its other types and has indestructible , haste , and " whenever ~ deals combat dam			
 the reader reads the text otherwise than the draft	4034	hushbringer	2	creatures	entering or dying don't cause abilities to trigger .			
 the reader reads the text otherwise than the draft	4204	elesh_norn_the_argent_etchings	3		that source 's controller loses 2 life unless they pay {1} .			
-the reader reads the text otherwise than the draft	4281	reach_the_horizon	1	search your library for up to two	basic land cards and/or town cards with different names , put them onto the battlefield tapped , then shuffle .			
 the reader reads the text otherwise than the draft	4450	ao_the_dawn_sky	1	. put any number of nonland permanent cards	with total mana value 4 or less from among them onto the battlefield . put the rest on the bottom of your library in a r			
-the reader reads the text otherwise than the draft	4747	prishes_wanderings	1	. when	you search your library this way , put a +1/+1 counter on target creature you control .			
 the reader reads the text otherwise than the draft	4788	paladin_class	2	spells your opponents cast	during your turn cost {1} more to cast .			
 the reader reads the text otherwise than the draft	4916	treasure_chest	4		you lose 3 life .			
 the reader reads the text otherwise than the draft	5176	omo_queen_of_vesuva	3	put an everything counter on	each of up to one target land and up to one target creature .			
@@ -1031,8 +951,6 @@ the reader reads the text otherwise than the draft	5891	on_serras_wings	1	enchan
 the reader reads the text otherwise than the draft	6302	tori_davenant_fury_rider	1	. untap	each other white attacking creature you control .			
 the reader reads the text otherwise than the draft	6465	zariel_archduke_of_avernus	1	you get an emblem with " at	the end of the first combat phase on your turn , untap target creature you control . after this phase , there is an addi			
 the reader reads the text otherwise than the draft	7122	tamiyo_inquisitive_student_tamiyo_seasoned_scholar	1	when you draw your third card	in a turn , exile ~ , then return her to the battlefield transformed under her owner 's control .			
-the reader reads the text otherwise than the draft	7313	analyze_the_pollen	1	search your library for a basic land card	. if evidence was collected , instead search your library for a creature or land card . reveal that card , put it into y			
-the reader reads the text otherwise than the draft	7496	dewdrop_cure	1	return up to	two target creature cards each with mana value 2 or less from your graveyard to the battlefield . if the gift was promis			
 the reader reads the text otherwise than the draft	7572	shilgengar_sire_of_famine	1	if	you sacrificed an angel this way , create a number of blood tokens equal to its toughness instead .			
 the reader reads the text otherwise than the draft	7702	dark_salvation	1	, then up to one target creature gets -1/-1 until end of turn for each zombie	that player controls .			
 the reader reads the text otherwise than the draft	7753	repeated_reverberation	1	when you	next cast an instant spell , cast a sorcery spell , or activate a loyalty ability this turn , copy that spell or ability			
@@ -1044,7 +962,6 @@ the reader reads the text otherwise than the draft	8176	you_look_upon_the_tarras
 the reader reads the text otherwise than the draft	8347	pumpkin_bombs	1	.	they gain control of ~ .			
 the reader reads the text otherwise than the draft	8453	ran_and_shaw	1	when ~	enter , if you cast them and there are three or more dragon and/or lesson cards in your graveyard , create a token that'			
 the reader reads the text otherwise than the draft	8654	emissary_green	1	. you create a number of treasure tokens equal to twice the number of	profit votes . put a number of +1/+1 counters on each creature you control equal to the number of security votes .			
-the reader reads the text otherwise than the draft	8813	their_number_is_legion	3		. you may cast ~ from your graveyard .			
 the reader reads the text otherwise than the draft	8990	quakebringer	2		. this ability triggers only if ~ is on the battlefield or if ~ is in your graveyard and you control a giant .			
 the reader reads the text otherwise than the draft	9207	nahiri_the_lithomancer	1	. it has indestructible ,	" equipped creature gets +5/+5 and has double strike , " and equip {0} .			
 the reader reads the text otherwise than the draft	9296	campsite_cuisine	1	you	may sacrifice x foods . when you do , up to x target attacking creatures each get +3/+3 and gain trample and indestructi			
@@ -1057,24 +974,19 @@ the reader reads the text otherwise than the draft	11118	the_war_in_heaven	1	ret
 the reader reads the text otherwise than the draft	11229	icingdeath_frost_tyrant	1	create	~ , frost tongue , a legendary white equipment artifact token with " equipped creature gets +2/+0 , " " whenever equippe			
 the reader reads the text otherwise than the draft	11544	estrid_the_masked	2	create a white aura enchantment token named mask attached to another target permanent .	the token has enchant permanent and umbra armor .			
 the reader reads the text otherwise than the draft	11568	genku_future_shaper	1	choose one that hasn't been chosen this turn .	create a creature token with those characteristics . • 2/2 white fox with vigilance . • 1/2 blue moonfolk with flying . 			
-the reader reads the text otherwise than the draft	11740	draconic_destiny	1	enchanted creature gets +1/+1 and has flying , haste , and " {1} : ~ gets +1/+0 until end of turn "	it's a dragon in addition to its other types .			
 the reader reads the text otherwise than the draft	11809	megatron_tyrant_megatron_destructive_force	2	add {c} for each	1 life your opponents have lost this turn .			
 the reader reads the text otherwise than the draft	11830	timber_paladin	2	as long as	~ is enchanted by exactly one aura , it has base power and toughness 3/3 .			
 the reader reads the text otherwise than the draft	11986	typhoid_mary_fractured	2	whenever ~ attacks ,	choose one at random . if you discarded a card this turn , you choose one instead . • mary — create a treasure token . •			
 the reader reads the text otherwise than the draft	12007	call_damage_control	1	choose	up to two . return those cards from your graveyard to your hand . • target artifact card . • target creature card . • ta			
-the reader reads the text otherwise than the draft	12854	take_for_a_ride	3		~ has flash as long as you've committed a crime this turn . gain control of target creature until end of turn . untap th			
 the reader reads the text otherwise than the draft	12938	woodland_weavemaster	1	add x mana of any one color , where x is ~ 's power . spend this mana only to cast elf spells	and activate abilities of elf sources .			
 the reader reads the text otherwise than the draft	13022	herald_of_the_forgotten	1	return any number of target permanent cards with cycling	abilities from your graveyard to the battlefield .			
 the reader reads the text otherwise than the draft	13306	savage_punch	2	target creature you control	fights target creature you don't control . ferocious — the creature you control gets +2/+2 until end of turn before it f			
 the reader reads the text otherwise than the draft	13826	nightshade_assassin	1	reveal	x black cards in your hand . if you do , target creature gets -x/-x until end of turn .			
 the reader reads the text otherwise than the draft	14350	fateful_tempest	1	, then ~ deals damage to each opponent equal to the	total mana value of cards milled this way . exile the top card of your library for each present vote . until the end of 			
 the reader reads the text otherwise than the draft	14475	beluna_grandsquall_seek_thrills	1		permanent spells you cast that have an adventure cost {1} less to cast .			
-the reader reads the text otherwise than the draft	14552	nissas_triumph	1	search your library for up to two basic forest cards	. if you control a nissa planeswalker , instead search your library for up to three land cards . reveal those cards , pu			
-the reader reads the text otherwise than the draft	14592	syr_carah_the_bold	1	whenever ~	or an instant or sorcery spell you control deals damage to a player , exile the top card of your library . you may play 			
 the reader reads the text otherwise than the draft	14848	skyblades_boon	2		. activate only if ~ is on the battlefield or in your graveyard .			
 the reader reads the text otherwise than the draft	14948	ka_zar_of_the_savage_land	1	with "	landfall — whenever a land you control enters , put a +1/+1 counter on zabu "			
 the reader reads the text otherwise than the draft	15009	jump_scare	1	until end of turn , target creature gets +2/+2	, gains flying , and becomes a horror enchantment creature in addition to its other types .			
-the reader reads the text otherwise than the draft	15064	precognitive_perception	2		instead scry 3 , then draw three cards .			
 the reader reads the text otherwise than the draft	15343	heliods_punishment	2	enchanted creature can't attack or block	. it loses all abilities and has " {t} : remove a task counter from ~~ . then if it has no task counters on it , destroy			
 the reader reads the text otherwise than the draft	15626	wild_shape	1	choose	one . until end of turn , target creature you control has that base power and toughness , becomes that creature type , a			
 the reader reads the text otherwise than the draft	15748	sanctifier_en_vec	1	if	a black or red permanent , spell , or card not on the battlefield would be put into a graveyard , exile it instead .			
@@ -1084,22 +996,17 @@ the reader reads the text otherwise than the draft	16076	lethal_throwdown	2		as 
 the reader reads the text otherwise than the draft	16232	the_biblioplex	1		put it into your graveyard . activate only if you have exactly zero or seven cards in hand .			
 the reader reads the text otherwise than the draft	16503	brave_the_wilds	2		target land you control becomes a 3/3 elemental creature with haste that's still a land . search your library for a basi			
 the reader reads the text otherwise than the draft	16751	viral_spawning	3		. corrupted — as long as an opponent has three or more poison counters and ~ is in your graveyard , it has flashback {2}			
-the reader reads the text otherwise than the draft	17108	steamcore_scholar	1	unless you discard an instant	or sorcery card or a creature card with flying .			
 the reader reads the text otherwise than the draft	17432	bag_of_devouring	1	. return up to x cards	from among cards exiled with ~ to their owners ' hands , where x is the result .			
 the reader reads the text otherwise than the draft	17520	return_of_the_mole_man	1	create x 1/1 green minion creature tokens named moloid	, where x is the number of permanent cards in your graveyard . the tokens have " whenever ~ attacks , you may mill a car			
 the reader reads the text otherwise than the draft	17527	vesuvan_doppelganger	1	you may have ~ enter as a copy of any creature on the battlefield , except it	doesn't copy that creature 's color and it has " at the beginning of your upkeep , you may have ~ become a copy of targe			
-the reader reads the text otherwise than the draft	17653	mega_flare	2	. for each opponent , choose up to one target creature that player controls . ~ deals damage equal to the greatest power among creatures you control to	each of the chosen creatures .			
 the reader reads the text otherwise than the draft	18283	absorbing_man	1	until your next turn , ~ becomes a copy of up to one target	artifact , non-aura enchantment , or land , except his name is ~ , he's a legendary 4/4 human villain creature in additi			
 the reader reads the text otherwise than the draft	18459	sauron_dino_devotee	1	.	it's a green dinosaur with base power and toughness 5/5 for as long as it has a saurian counter on it .			
-the reader reads the text otherwise than the draft	18607	flame_sweep	1	~ deals 2 damage to each creature except for	creatures you control with flying .			
 the reader reads the text otherwise than the draft	18780	heirloom_mirror_inherited_fiend	1		. activate only as a sorcery .			
 the reader reads the text otherwise than the draft	18846	woolly_razorback	2	as long as ~ has an ice counter on it ,	prevent all combat damage it would deal and it has defender .			
 the reader reads the text otherwise than the draft	18991	behind_the_mask	1	it has base power and toughness 1/1 until end of turn	instead .			
 the reader reads the text otherwise than the draft	19812	lightning_coils	1		from it and create that many 3/1 red elemental creature tokens with haste . exile them at the beginning of the next end 			
 the reader reads the text otherwise than the draft	20399	flesh_blood	1	, where x is the power of the card	you exiled .			
-the reader reads the text otherwise than the draft	20643	undercity_upheaval	1		as you cast ~ . creatures you control gain vigilance until end of turn .			
 the reader reads the text otherwise than the draft	21320	inspire_awe	1	prevent all combat damage that would be dealt this turn	except combat damage that would be dealt by enchanted creatures and enchantment creatures . scry 2 .			
-the reader reads the text otherwise than the draft	21716	induce_paranoia	1	. if {b} was spent to cast ~ ,	that spell 's controller mills x cards , where x is the spell 's mana value .			
 the reader reads the text otherwise than the draft	21830	undergrowth	1		. if ~ 's additional cost was paid , this effect doesn't affect combat damage that would be dealt by red creatures .			
 the reader reads the text otherwise than the draft	21906	vengeful_rebirth	2	if you return a nonland	card to your hand this way , ~ deals damage equal to that card 's mana value to any target . exile ~ .			
 the reader reads the text otherwise than the draft	22268	case_of_the_gorgons_kiss	2		three or more creature cards were put into graveyards from anywhere this turn .			
@@ -1123,7 +1030,6 @@ the reader reads the text otherwise than the draft	27536	bogardan_phoenix	2	when
 the reader reads the text otherwise than the draft	29560	tropical_storm	1	~ deals x damage to each creature with flying	and 1 additional damage to each blue creature .			
 the reader reads the text otherwise than the draft	30699	zombie_assassin	1	{t} , exile two cards from your graveyard and	~ : destroy target nonblack creature . it can't be regenerated .			
 the reader reads the text otherwise than the draft	31441	yare	1	target creature defending player controls gets +3/+0 until end of turn	. that creature can block up to two additional creatures this turn .			
-the reader reads the text otherwise than the draft	31912	kamahls_sledge	2		instead ~ deals 4 damage to that creature and 4 damage to that creature 's controller .			
 the reader reads the text otherwise than the draft	99999	diabolical_salvation	1	create a	colorless treasure artifact token with ' {t} , sacrifice ~ : add one mana of any color . ' " sacrifice the devil tokens 			
 the reader reads the text otherwise than the draft	99999	euroakus	1	.	they each get +1/+1 until end of turn for each card in your hand .			
 the reader reads the text otherwise than the draft	99999	fruitcake_elemental	2	~	is indestructible .			
@@ -1141,5 +1047,3 @@ the reader reads the text otherwise than the draft	99999	tarkir_charm	1		bathe i
 the reader reads the text otherwise than the draft	99999	the_crafter	2	create two colorless	scrap artifact tokens .			
 the reader reads the text otherwise than the draft	99999	the_magic_bandit	2	whenever you cast a spell	or play a land you don't own , copy it .			
 the reader reads the text otherwise than the draft	99999	theros_charm	1		idyllic tutor • revoke existence • reprisal			
-the reader reads the text otherwise than the draft	99999	unforgiving_overtake	3		if you weren't the starting player , ~ costs {1} less to cast . destroy target creature or vehicle . its controller lose			
-the reader reads the text otherwise than the draft	99999	unnatural_summons	3		if you weren't the starting player , ~ costs {1} less to cast . manifest dread .			

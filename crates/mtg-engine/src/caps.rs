@@ -969,6 +969,7 @@ const RUNS: &[&str] = &[
     "Effect.Modal.AllIf",
     "Effect.Vote",
     "Effect.Vote.R115UpTo",
+    "Effect.PutCounters.By",
     "Effect.PutCountersOf.R115By",
     "Effect.ChooseNumbers",
     "Effect.ChooseObjectsSecretly",

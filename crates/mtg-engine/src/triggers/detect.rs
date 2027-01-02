@@ -17,6 +17,7 @@ use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 mod by_hand;
 mod ce7_token_dies;
+mod clfrst_graved;
 mod did;
 mod l293_discards;
 mod r111_on_trigger;
@@ -3447,6 +3448,16 @@ fn found_causes(pattern: &TriggerPattern, happened: &Happened, scope: &Scope<'_>
                 .filter(|member| e16a_first_discards(scope.state, members, member));
             batch_causes(inner, firsts, scope)
         }
+        // "Whenever one or more land cards are put into your graveyard from anywhere for the first time each turn".
+        (TriggerPattern::Nth { event, nth: 1 }, Happened::Batch(members)) if matches!(&**event, TriggerPattern::Batch(inner) if inner.clfrst_kind().is_some()) =>
+        {
+            let TriggerPattern::Batch(inner) = &**event else {
+                return Vec::new();
+            };
+            let mut found = batch_causes(inner, members.iter(), scope);
+            found.retain(|_| clfrst_graved::first(scope, members, inner));
+            found
+        }
         (TriggerPattern::Batch(_), _) | (_, Happened::Batch(_)) => Vec::new(),
         // "Whenever a +1/+1 counter is put on ~" and "is removed from ~" trigger once for each counter (CR 603.2c), each
         // with an amount of one; "one or more counters" is a `Batch`.
@@ -4342,6 +4353,7 @@ fn delayed(
     for waiting in post.delayed() {
         if used.delayed.contains(&waiting.id())
             || waiting.lapsed(post)
+            || waiting.waits_for_a_later_turn(post)
             || waiting
                 .shield
                 .is_some_and(|shield| !used.shields.contains(&shield))
@@ -5623,6 +5635,7 @@ mod tests {
             when: pattern(r#"{"StepBegins":{"step":"End"}}"#),
             once,
             this_turn: false,
+            later_turn: false,
             until: None,
             effects: gain(),
             targets: Vec::new(),
@@ -5663,6 +5676,39 @@ mod tests {
             Event::StepBegan { step: Step::End },
         ];
         assert_eq!(fire(&waiting, &both).1.len(), 1);
+    }
+
+    #[rstest]
+    #[case::the_next_one(false, 1, 0)]
+    #[case::one_of_the_next_turn(true, 0, 1)]
+    fn a_delayed_trigger_waits_for_a_step_of_a_later_turn_where_it_says_so(
+        #[case] later_turn: bool,
+        #[case] this: usize,
+        #[case] next: usize,
+    ) {
+        let pre = board(with("Quiet", Vec::new()));
+        let mut created = delayed_end_step(true, &pre);
+        if let Event::DelayedTriggerCreated(created) = &mut created {
+            created.later_turn = later_turn;
+        }
+        let waiting = fold(&pre, &[created]);
+        let end = Event::StepBegan { step: Step::End };
+        let (post, found) = fire(&waiting, std::slice::from_ref(&end));
+        assert_eq!(found.len(), this, "a step of the same turn");
+        let fired: Vec<Event> = (found.into_iter())
+            .map(|found| Event::AbilityTriggered(Box::new(found)))
+            .chain([Event::TurnBegan {
+                number: 2,
+                active: FOE,
+                extra: false,
+            }])
+            .collect();
+        let later = fold(&post, &fired);
+        assert_eq!(
+            fire(&later, std::slice::from_ref(&end)).1.len(),
+            next,
+            "a step of the next turn"
+        );
     }
 
     #[test]

@@ -1008,7 +1008,10 @@ fn value_kind(ctx: &Ctx, kind: &ValueKind) -> String {
 fn new_targets(ctx: &Ctx, what: &Ref, to: NewTargets, onto: Option<&Ref>) -> String {
     let what = phrase::who(ctx, what);
     match to {
-        NewTargets::Another => format!("change the target of {what}"),
+        NewTargets::Another => match onto {
+            Some(onto) => format!("change the target of {what} to {}", phrase::who(ctx, onto)),
+            None => format!("change the target of {what}"),
+        },
         NewTargets::Choose => format!("you may choose new targets for {what}"),
         NewTargets::One => format!(
             "change one target of {what} to {}",

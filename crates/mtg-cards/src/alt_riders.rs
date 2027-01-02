@@ -154,6 +154,7 @@ pub fn warp_riders() -> Vec<Ability> {
                 },
                 once: true,
                 this_turn: false,
+                later_turn: false,
                 targets: Vec::new(),
                 effects: exile_then_cast,
                 unless_paid: None,

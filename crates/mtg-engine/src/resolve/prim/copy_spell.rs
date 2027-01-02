@@ -10,7 +10,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::retarget::{Original, Retargeted, retarget};
 use super::wrong_effect;
-use crate::choose::{Choices, Questions, Stop, Target};
+use crate::choose::{ChoiceOption, Choices, Questions, Stop, Target};
 use crate::copies::{KeptSpell, SpellCopy};
 use crate::events::Event;
 use crate::object::ObjectKind;
@@ -370,33 +370,66 @@ pub(super) fn each_target_choices(
     Ok(found)
 }
 
-/// The copies "for each other" target in the order they go on the stack: `player`, who controls them, says which of those
-/// for permanents resolves first (CR 405.3, 707.10), and the copies for players lie beneath them.
+/// The copies "for each other" target in the order they go on the stack: `player`, who controls them, says which
+/// resolves first (CR 405.3, 707.10). Those for permanents are put in order by what they target; while a copy for a
+/// player is left, the player then says which of the copies resolves next, or that those for permanents all do.
 pub(super) fn in_order(
     cx: &Cx<'_>,
     player: PlayerId,
     answers: &mut std::slice::Iter<'_, (PlayerId, crate::choose::Choice)>,
     copies: Vec<(Target, Choices)>,
 ) -> Result<Vec<Choices>, Stop> {
-    let on_objects: Vec<ObjectId> = (copies.iter())
-        .filter_map(|(target, _)| target.object().map(|object| object.id))
-        .collect();
-    if on_objects.len() < 2 {
-        return Ok(copies.into_iter().map(|(_, choices)| choices).collect());
-    }
-    let text = "Put the copies in order by what they target: the first one resolves first.";
     let mut questions = Questions::from_rest(cx, answers.clone());
-    let order = questions.order(player, on_objects, text.to_owned())?;
+    let (mut on_objects, mut on_players): (Vec<_>, Vec<_>) = copies
+        .into_iter()
+        .partition(|(target, _)| target.object().is_some());
+    if on_objects.len() > 1 {
+        let text = "Put the copies in order by what they target: the first one resolves first.";
+        let ids: Vec<ObjectId> = (on_objects.iter())
+            .filter_map(|(target, _)| target.object().map(|object| object.id))
+            .collect();
+        let order = questions.order(player, ids, text.to_owned())?;
+        on_objects.sort_by_key(|(target, _)| {
+            target
+                .object()
+                .and_then(|object| order.iter().position(|id| *id == object.id))
+        });
+    }
+    let mut first_to_last = Vec::with_capacity(on_objects.len() + on_players.len());
+    while !on_players.is_empty() && on_objects.len() + on_players.len() > 1 {
+        // Of several permanents the whole rest or the next one; then each player.
+        let mut options = Vec::new();
+        if on_objects.len() > 1 {
+            options.push(ChoiceOption::Label(
+                "All the copies for permanents".to_owned(),
+            ));
+        }
+        if let Some((Target::Object(next), _)) = on_objects.first() {
+            let name = cx
+                .state()
+                .object(next.id)
+                .map_or_else(String::new, |object| object.card().name.clone());
+            options.push(ChoiceOption::Label(format!("The copy for {name}")));
+        }
+        let before = options.len();
+        options.extend(on_players.iter().filter_map(|(target, _)| match target {
+            Target::Player(aimed) => Some(ChoiceOption::Player(*aimed)),
+            Target::Object(_) => None,
+        }));
+        let text = "Choose what the copy that resolves next targets.";
+        let picked = questions.option(player, options, text.to_owned())?;
+        match picked.checked_sub(before) {
+            Some(at) => first_to_last.push(on_players.remove(at)),
+            None if picked == 0 && before > 1 => first_to_last.append(&mut on_objects),
+            None => first_to_last.push(on_objects.remove(0)),
+        }
+    }
+    first_to_last.append(&mut on_objects);
+    first_to_last.append(&mut on_players);
     *answers = questions.rest();
-    let place = |target: &Target| {
-        target.object().map_or(usize::MAX, |object| {
-            order
-                .iter()
-                .position(|id| *id == object.id)
-                .unwrap_or_default()
-        })
-    };
-    let mut copies = copies;
-    copies.sort_by_key(|(target, _)| std::cmp::Reverse(place(target)));
-    Ok(copies.into_iter().map(|(_, choices)| choices).collect())
+    Ok(first_to_last
+        .into_iter()
+        .rev()
+        .map(|(_, choices)| choices)
+        .collect())
 }

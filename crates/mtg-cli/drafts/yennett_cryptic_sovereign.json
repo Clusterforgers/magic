@@ -50,20 +50,16 @@
                       "right": 1
                     }
                   },
-                  "then": [{ "CastFromZone": { "what": { "Bound": "revealed2" }, "free": true } }]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "CountOf": {
-                      "subject": { "Bound": "revealed2" },
-                      "selector": [],
-                      "op": "Ge",
-                      "right": 1
+                  "then": [
+                    {
+                      "CastFromZone": {
+                        "what": { "Bound": "revealed2" },
+                        "free": true,
+                        "otherwise": [{ "Draw": {} }]
+                      }
                     }
-                  },
-                  "then": [{ "Draw": {} }]
+                  ],
+                  "otherwise": [{ "Draw": {} }]
                 }
               }
             ]

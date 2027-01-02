@@ -76,6 +76,7 @@ mod cle6_pairs;
 mod cle_died;
 mod cle_wholes;
 mod clifd_held;
+mod clputb_by;
 mod clread11_fights;
 mod clread11_stands_for;
 mod clread12_sizes;

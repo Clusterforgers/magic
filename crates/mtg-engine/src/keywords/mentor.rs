@@ -46,6 +46,7 @@ impl KeywordRules for Mentor {
                     on: Ref::Target(0),
                     counter: CounterKind::PlusOnePlusOne,
                     count: Amount::one(),
+                    by: None,
                 },
                 Effect::Performed {
                     action: mtg_cards::did::Action::R6401Mentored,

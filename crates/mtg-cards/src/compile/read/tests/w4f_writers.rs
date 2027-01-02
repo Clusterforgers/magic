@@ -101,7 +101,6 @@ fn w4f_check(json: &str, clause: &str) {
 #[case::for_each_last(w4f_proposal!("r3a", "ceaseless_conflict"), 0, "Destroy all creatures. Then create a 3/2 red and white Spirit creature token for each nontoken creature you controlled that was destroyed this way.")]
 #[case::exiled_with_counters(w4f_proposal!("r3a", "charnel_serenade"), 0, "Surveil 3, then return a creature card from your graveyard to the battlefield with a finality counter on it. Exile ~ with three time counters on it.")]
 #[case::this_token(w4f_proposal!("r3a", "circle_of_power"), 0, "You draw two cards and you lose 2 life. Create a 0/1 black Wizard creature token with \"Whenever you cast a noncreature spell, this token deals 1 damage to each opponent.\"\nWizards you control get +1/+0 and gain lifelink until end of turn.")]
-#[case::first_time(w4f_proposal!("r3a", "crawling_sensation"), 1, "Whenever one or more land cards are put into your graveyard from anywhere for the first time each turn, create a 1/1 green Insect creature token.")]
 #[case::mana_for_each(w4f_proposal!("r3a", "culling_ritual"), 0, "Destroy each nonland permanent with mana value 2 or less. Add {B} or {G} for each permanent destroyed this way.")]
 #[case::subtype_after_condition(w4f_proposal!("r3b", "detective_of_the_month"), 1, "As long as you have the city's blessing, Detectives you control can't be blocked.")]
 #[case::and_unblockable(w4f_proposal!("r3b", "dimir_keyrune"), 1, "{U}{B}: This artifact becomes a 2/2 blue and black Horror artifact creature until end of turn and can't be blocked this turn.")]
@@ -126,4 +125,13 @@ fn w4f_choice_of_counters_reads_and_its_near_misses_do_not() {
         W4F_INSPIRIT,
         "At the beginning of combat on your turn, put your choice of a +1/+1 counter or two charge counters on up to one other target artifact.",
     );
+}
+
+/// A trigger that triggers only once each turn may do so for a later event of the turn than the first.
+#[test]
+fn once_each_turn_is_not_said_as_the_first_time_each_turn() {
+    let json = w4f_ability_json(w4f_proposal!("r3a", "crawling_sensation"), 1);
+    let ability: Ability = serde_json::from_str(&json).expect("ability");
+    let clause = "Whenever one or more land cards are put into your graveyard from anywhere for the first time each turn, create a 1/1 green Insect creature token.";
+    assert!(!w4f_reads(&ability, clause));
 }

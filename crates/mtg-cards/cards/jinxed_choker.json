@@ -19,7 +19,7 @@
                   "duration": "Forever"
                 }
               },
-              { "PutCounters": { "on": "This", "counter": "charge" } }
+              { "PutCounters": { "on": "This", "counter": "charge", "by": { "Target": 0 } } }
             ]
           }
         },

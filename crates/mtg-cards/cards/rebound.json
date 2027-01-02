@@ -10,7 +10,15 @@
         {
           "Spell": {
             "targets": [
-              { "what": { "Object": ["Spell", { "TargetsPlayer": "EachPlayer" }, "SingleTarget"] } }
+              {
+                "what": {
+                  "Object": [
+                    "Spell",
+                    { "TargetsPlayer": "EachPlayer" },
+                    "TargetsOnlyOnePermanentOrPlayer"
+                  ]
+                }
+              }
             ],
             "effects": [{ "ChangeTargets": { "what": { "Target": 0 }, "to": "AnotherPlayer" } }]
           }

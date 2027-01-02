@@ -126,6 +126,22 @@ fn entering_under(cx: &Cx<'_>, under: Option<&Ref>) -> Result<Option<PlayerId>, 
     }
 }
 
+/// Whether the move puts cards onto the battlefield under a target player who is no legal target any more: that player
+/// puts nothing there (CR 608.2b).
+fn lost_its_player(cx: &Cx<'_>, to: &Destination) -> Result<bool, ResolveError> {
+    let (Destination::Battlefield { under, .. }
+    | Destination::BattlefieldFaceDown { under }
+    | Destination::BattlefieldAttached { under, .. }
+    | Destination::R6502BattlefieldAs { under, .. }) = to
+    else {
+        return Ok(false);
+    };
+    match under {
+        Some(who @ Ref::Target(_)) => Ok(cx.scope.players(who)?.is_empty()),
+        _ => Ok(false),
+    }
+}
+
 /// Each object the reference names goes to its owner's hand or graveyard, or into its owner's library on top, on
 /// the bottom or shuffled in, or onto the battlefield. Cards put into one library together are put in the order the
 /// owner of the library chooses (CR 401.4), or the controller when the move says `Order::Chosen` ("in any order"), asked as an `OrderCards` per library unless there is one card, and the first
@@ -140,14 +156,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         return Err(wrong_effect("Move"));
     };
     let state = cx.state();
-    let objects = movers(
-        cx,
-        what,
-        matches!(
-            to,
-            Destination::Hand | Destination::Graveyard | Destination::Library { .. }
-        ),
-    )?;
+    let objects = if lost_its_player(cx, to)? {
+        Vec::new()
+    } else {
+        movers(
+            cx,
+            what,
+            matches!(
+                to,
+                Destination::Hand | Destination::Graveyard | Destination::Library { .. }
+            ),
+        )?
+    };
     let mut events = Vec::new();
     let mut snapshots = Vec::new();
     match to {
@@ -547,7 +567,10 @@ fn onto_battlefield(
             )));
         }
         events.extend(super::r6502_enters_as::arriving(
-            cx, object, becomes, &mut made,
+            cx,
+            object,
+            (becomes, face_down),
+            &mut made,
         ));
         snapshots.extend(shot);
         // A card that can't enter stays the object it is, and the steps after the move read it where it lies.
@@ -1601,6 +1624,16 @@ mod tests {
             let run = run_with(&game, &[card], Vec::new(), &moving(to)).unwrap();
             assert_eq!(bound_by(run), [], "{to}");
         }
+    }
+
+    #[rstest]
+    #[case::upright(r#"{"Battlefield":{"under":{"Target":0}}}"#)]
+    #[case::face_down(r#"{"BattlefieldFaceDown":{"under":{"Target":0}}}"#)]
+    fn a_card_entering_under_a_target_player_who_is_no_target_any_more_stays(#[case] to: &str) {
+        let game = game();
+        let card = hand(&game, ME)[0];
+        let (events, _) = done(run_with(&game, &[card], Vec::new(), &moving(to)).unwrap());
+        assert_eq!(events, []);
     }
 
     #[test]

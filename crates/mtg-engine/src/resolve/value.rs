@@ -839,6 +839,7 @@ impl<'a> Scope<'a> {
                     | TurnTally::CountersPut
                     | TurnTally::UntappedLandsAsTurnBegan
                     | TurnTally::R115AttackPower
+                    | TurnTally::ClfrstAttacksOfPower(_)
             )
         {
             return Err(ResolveError::Unsupported("Amount.TalliedLastTurn.Kind"));
@@ -892,6 +893,15 @@ impl<'a> Scope<'a> {
                     })
                     .sum();
                 return Ok(i64::from(total));
+            }
+            TurnTally::ClfrstAttacksOfPower(power) => {
+                let players = self.ce6_counted(who)?;
+                let attacks = &self.state.tallies.r5522.clfrst_attacks;
+                let many = attacks
+                    .iter()
+                    .filter(|(who, total)| players.contains(who) && *total >= power)
+                    .count();
+                return Ok(i64::try_from(many).unwrap_or(i64::MAX));
             }
             TurnTally::R115AttackPower => {
                 let total: u32 = (self.ce6_counted(who)?.into_iter())
@@ -2429,6 +2439,15 @@ impl<'a> Scope<'a> {
             .collect()
     }
 
+    /// Whether `reference` is the permanent that gave the running ability, as it was before it left the battlefield:
+    /// "each other Aura attached to it" leaves it out of what was attached to a creature that died.
+    fn was_the_granter(&self, reference: ObjectRef) -> bool {
+        self.granter == Some(reference.id)
+            && self.granter_player.is_none()
+            && (self.state.object(reference.id))
+                .is_none_or(|now| now.counter() != reference.counter)
+    }
+
     /// The players `inner` names, and the controllers of the objects it names.
     fn players_or_controllers(&self, inner: &Ref) -> Result<Vec<Target>, ResolveError> {
         let mut seats = Vec::new();
@@ -3093,10 +3112,11 @@ impl<'a> Scope<'a> {
             // True of each alone: the cost that takes several keeps them apart (`parts::Pick`).
             Pred::Apart(_) => true,
             // An object asked about as it last existed is the one named although that has left since (CR 608.2h).
-            Pred::Is(named) => self
-                .objects(named)?
-                .into_iter()
-                .any(|object| object == reference || self.as_it_left(object) == reference),
+            Pred::Is(named) => {
+                (matches!(named, Ref::Granter) && self.was_the_granter(reference))
+                    || (self.objects(named)?.into_iter())
+                        .any(|object| object == reference || self.as_it_left(object) == reference)
+            }
             Pred::CanEnchant(hosts) => self.objects(hosts)?.iter().any(|host| {
                 let here = (state.object(host.id)).is_some_and(|now| now.counter() == host.counter);
                 here && crate::attach::legal_host_entering(state, reference.id, host.id)
@@ -5242,6 +5262,15 @@ impl<'a> Scope<'a> {
         }
     }
 
+    /// Whether the object is the spell that is resolving and has moved itself off the stack.
+    fn moved_itself(&self, source: &GameObject) -> bool {
+        !matches!(source.zone(), Zone::Stack | Zone::Battlefield)
+            && self
+                .state
+                .resolving()
+                .is_some_and(|resolving| resolving.object == source.id())
+    }
+
     /// The source while it still tells how it was cast, else what was kept of that as it left: a spell that moved itself
     /// ("Exile ~. Addendum — If you cast this spell during your main phase") is a card that was never cast (CR 400.7,
     /// 608.2h).
@@ -5250,15 +5279,8 @@ impl<'a> Scope<'a> {
             .state
             .object(self.source.id)
             .filter(|source| source.counter() == self.source.counter);
-        let moved_itself = here.is_some_and(|source| {
-            !matches!(source.zone(), Zone::Stack | Zone::Battlefield)
-                && self
-                    .state
-                    .resolving()
-                    .is_some_and(|resolving| resolving.object == source.id())
-        });
         match here {
-            Some(_) if moved_itself => Err(self
+            Some(source) if self.moved_itself(source) => Err(self
                 .snapshots
                 .iter()
                 .rev()

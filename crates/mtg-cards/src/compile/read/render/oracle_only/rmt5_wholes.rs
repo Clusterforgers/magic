@@ -18,7 +18,7 @@ const RMT5_WHOLES: [(&str, &str); 98] = [
     ),
     // burnout
     (
-        r#"{"Spell":{"targets":[{"what":{"Object":["Spell",{"Type":"Instant"}]}}],"effects":[{"If":{"condition":{"Matches":{"subject":{"Target":0},"selector":[{"Color":"Blue"}]}},"then":[{"Counter":{"what":{"Target":0}}}]}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"Draw":{}}]}}]}}"#,
+        r#"{"Spell":{"targets":[{"what":{"Object":["Spell",{"Type":"Instant"}]}}],"effects":[{"If":{"condition":{"Matches":{"subject":{"Target":0},"selector":[{"Color":"Blue"}]}},"then":[{"Counter":{"what":{"Target":0}}}]}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"later_turn":true,"effects":[{"Draw":{}}]}}]}}"#,
         r"Counter target instant spell if it's blue.
 Draw a card at the beginning of the next turn's upkeep.",
     ),

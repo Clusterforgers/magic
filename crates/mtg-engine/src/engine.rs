@@ -1625,7 +1625,13 @@ impl Engine {
                 return Ok(true);
             }
             Progress::Put(pending) => self.pending = Some(*pending),
-            Progress::Events(events) => self.commit(events)?,
+            Progress::Events(events) => {
+                let losing = crate::sba::clteam_losing(&events);
+                self.commit(events)?;
+                if self.clteam_lost_again(&losing)? {
+                    return Ok(true);
+                }
+            }
             // The answers a step took before a manual action may no longer fit: the step is asked again.
             Progress::Fail(_) if self.manual_in_step() => self.ask_step_again()?,
             Progress::Fail(error) => return Err(error),

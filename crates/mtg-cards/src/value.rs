@@ -522,6 +522,9 @@ pub enum TurnTally {
     /// 508.1; pack tactics: "if you attacked with creatures with total power 6 or greater this combat"). Added up over
     /// the players; zero before attackers are declared.
     R115AttackPower,
+    /// The times this turn the players attacked with creatures of this total power or more, each creature as it was
+    /// declared: "for the first time each turn" is the one after which there is one. Added up over the players.
+    ClfrstAttacksOfPower(u32),
     /// The times the players waterbent this turn (`Action::Waterbent`). Added up over the players.
     Waterbent,
     /// The times the players earthbent this turn (`Action::Earthbent`). Added up over the players.

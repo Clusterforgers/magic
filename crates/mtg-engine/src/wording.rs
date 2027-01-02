@@ -16,6 +16,9 @@ use mtg_core::ids::PlayerId;
 use crate::choose::CardsTotal;
 use crate::decision::TargetZone;
 
+/// The name of no player in the pattern of a trigger a prevention sets off: "damage is prevented this way".
+pub(crate) const THIS_WAY: &str = "~this way";
+
 /// "a" or "an" ahead of `word`.
 fn article(word: &str) -> &'static str {
     if word.starts_with(['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U']) {
@@ -503,6 +506,61 @@ pub(crate) fn subject(selector: &Selector) -> String {
     one(&noun)
 }
 
+/// What stands after "spell" in "a spell from exile", "a spell that targets it": where it was cast from, how and at what;
+/// `None` for a quality the noun says.
+fn spell_rider(pred: &Pred, by: &Ref) -> Option<String> {
+    let from = |zone: &ZoneKind| match zone {
+        ZoneKind::Exile => "exile".to_owned(),
+        ZoneKind::Hand | ZoneKind::Library if *by == Ref::You => format!("your {}", lower(zone)),
+        ZoneKind::Hand | ZoneKind::Library => format!("their {}", lower(zone)),
+        ZoneKind::Command => "the command zone".to_owned(),
+        zone => one(&lower(zone)),
+    };
+    let origin = |pred: &Pred| match pred {
+        Pred::CastFrom(zone)
+        | Pred::WasCast {
+            from: Some(zone), ..
+        } => Some(from(zone)),
+        _ => None,
+    };
+    let chosen = |pred: &Pred| match pred {
+        Pred::Targeting(what) if what.is_empty() => Some("a permanent".to_owned()),
+        Pred::Targeting(what) => Some(subject(&on_the_battlefield(what))),
+        Pred::TargetsPlayer(Ref::You) => Some("you".to_owned()),
+        Pred::TargetsPlayer(Ref::Opponents) => Some("an opponent".to_owned()),
+        Pred::TargetsPlayer(Ref::EachPlayer) => Some("a player".to_owned()),
+        _ => None,
+    };
+    match pred {
+        Pred::Kicked => Some("that was kicked".to_owned()),
+        Pred::XInCost => Some("with {X} in its mana cost".to_owned()),
+        Pred::R114TargetsOnlyOne(what) => Some(format!(
+            "that targets only {}",
+            subject(&on_the_battlefield(what))
+        )),
+        Pred::Not(inner) => origin(inner).map(|from| format!("from anywhere other than {from}")),
+        // A spell of another's hand is not from yours: "from anywhere other than your hand".
+        Pred::AnyOf(any) => match any.as_slice() {
+            [Pred::Not(from), Pred::Not(own)] if **own == Pred::OwnedBy(Ref::You) => {
+                origin(from).map(|from| format!("from anywhere other than {from}"))
+            }
+            any => {
+                let any: Vec<String> = any.iter().map(chosen).collect::<Option<_>>()?;
+                Some(format!("that targets {}", listed_or(&any)))
+            }
+        },
+        pred => origin(pred)
+            .map(|from| format!("from {from}"))
+            .or_else(|| chosen(pred).map(|what| format!("that targets {what}"))),
+    }
+}
+
+/// The selector without "on the battlefield", which a permanent goes without saying.
+fn on_the_battlefield(what: &Selector) -> Selector {
+    let said = |pred: &&Pred| **pred != Pred::In(ZoneKind::Battlefield);
+    Selector(what.0.iter().filter(said).cloned().collect())
+}
+
 /// Who, as the subject of a verb that takes an "s" after a third person: ("you", "") or ("an opponent", "s").
 fn who(by: &Ref) -> (&'static str, &'static str) {
     match by {
@@ -891,12 +949,18 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
         }
         TriggerPattern::SpellCast { what, by } | TriggerPattern::SpellCopied { what, by } => {
             let (who, s) = who(by);
-            let spell = if what.is_empty() {
+            let (riders, plain): (Vec<_>, Vec<_>) = (what.0.iter())
+                .map(|pred| (pred, spell_rider(pred, by)))
+                .partition(|(_, rider)| rider.is_some());
+            let plain = Selector(plain.into_iter().map(|(pred, _)| pred.clone()).collect());
+            let spell = if plain.is_empty() {
                 "a spell".to_owned()
             } else {
-                let noun = noun(what);
+                let noun = noun(&plain);
                 format!("{} {noun} spell", article(&noun))
             };
+            let riders: Vec<String> = riders.into_iter().filter_map(|(_, rider)| rider).collect();
+            let spell = join(&spell, &riders.join(" "));
             let verb = if matches!(pattern, TriggerPattern::SpellCast { .. }) {
                 "cast"
             } else if s.is_empty() {
@@ -988,6 +1052,9 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
             let (name, s) = who(by);
             (format!("{name} gain{s} life"), false)
         }
+        TriggerPattern::DamagePrevented {
+            who: Ref::Bound(name),
+        } if name == THIS_WAY => ("damage is prevented this way".to_owned(), false),
         TriggerPattern::DamagePrevented { who: by } => {
             let (name, _) = who(by);
             (
@@ -1541,6 +1608,8 @@ fn clause(pattern: &TriggerPattern) -> (String, bool) {
             ),
             false,
         ),
+        // A trigger set off by the step before it, which waits for no event (CR 603.12).
+        TriggerPattern::AnyOf(patterns) if patterns.is_empty() => ("you do".to_owned(), true),
         TriggerPattern::AnyOf(patterns) => {
             let clauses: Vec<(String, bool)> = patterns.iter().map(clause).collect();
             (
@@ -2245,6 +2314,7 @@ fn chosen_step(effects: &[Effect]) -> Option<String> {
                 on: Ref::Bound(on),
                 counter,
                 count: Amount::Fixed(count),
+                by: None,
             },
         ] if on == bind => {
             format!(
@@ -2904,6 +2974,43 @@ mod tests {
     #[case::you_cast(
         r#"{"SpellCast":{"what":[{"Type":"Instant"}],"by":"You"}}"#,
         "Whenever you cast an instant spell"
+    )]
+    #[case::you_cast_from_elsewhere(
+        r#"{"SpellCast":{"what":[{"AnyOf":[{"Not":{"WasCast":{"from":"Hand"}}},{"Not":{"OwnedBy":"You"}}]}],"by":"You"}}"#,
+        "Whenever you cast a spell from anywhere other than your hand"
+    )]
+    #[case::cast_from_their_hand(
+        r#"{"SpellCast":{"what":[{"Type":"Creature"},{"CastFrom":"Hand"}],"by":"Opponents"}}"#,
+        "Whenever an opponent casts a creature spell from their hand"
+    )]
+    #[case::cast_from_exile(
+        r#"{"SpellCast":{"what":[{"WasCast":{"from":"Exile"}}],"by":"You"}}"#,
+        "Whenever you cast a spell from exile"
+    )]
+    #[case::cast_from_a_graveyard(
+        r#"{"SpellCast":{"what":[{"WasCast":{"from":"Graveyard"}}],"by":"EachPlayer"}}"#,
+        "Whenever a player casts a spell from a graveyard"
+    )]
+    #[case::cast_at_it(
+        r#"{"SpellCast":{"what":[{"Targeting":["This"]}],"by":"You"}}"#,
+        "Whenever you cast a spell that targets it"
+    )]
+    #[case::cast_at_an_opponent_or_their_creature(
+        r#"{"SpellCast":{"what":[{"AnyOf":[{"TargetsPlayer":"Opponents"},{"Targeting":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}]}],"by":"You"}}"#,
+        "Whenever you cast a spell that targets an opponent or a creature an opponent controls"
+    )]
+    #[case::kicked(
+        r#"{"SpellCast":{"what":["Kicked"],"by":"You"}}"#,
+        "Whenever you cast a spell that was kicked"
+    )]
+    #[case::when_you_do(r#"{"AnyOf":[]}"#, "When you do")]
+    #[case::prevented_this_way(
+        r#"{"DamagePrevented":{"who":{"Bound":"~this way"}}}"#,
+        "Whenever damage is prevented this way"
+    )]
+    #[case::damage_to_you_prevented(
+        r#"{"DamagePrevented":{"who":"You"}}"#,
+        "Whenever damage that would be dealt to you is prevented"
     )]
     #[case::sacrificed(
         r#"{"Sacrificed":{"what":[{"Subtype":"Clue"}],"by":"You"}}"#,

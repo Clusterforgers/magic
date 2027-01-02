@@ -53,6 +53,11 @@ pub struct CardsFound {
     pub zone: Zone,
     /// The cards found.
     pub cards: Vec<ObjectId>,
+    /// The search one effect began goes on ("search your library for a Forest card and a Plains card"): the library is
+    /// searched once.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub goes_on: bool,
 }
 
 /// A player scried: some of the cards looked at stay on top, the others go to the bottom (CR 701.22).

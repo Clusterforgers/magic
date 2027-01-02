@@ -1041,7 +1041,8 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
         (reference(), counter(), amount()).prop_map(|(on, counter, count)| Effect::PutCounters {
             on,
             counter,
-            count
+            count,
+            by: None
         }),
         (reference(), proptest::option::of(counter()), 2u32..6).prop_map(
             |(on, counter, factor)| Effect::MultiplyCounters {
@@ -1330,6 +1331,7 @@ fn effect() -> impl Strategy<Value = Effect> {
                     when,
                     once,
                     this_turn: false,
+                    later_turn: false,
                     targets: Vec::new(),
                     effects,
                     unless_paid: None,

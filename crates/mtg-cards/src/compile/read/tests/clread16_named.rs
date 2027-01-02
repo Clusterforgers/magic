@@ -24,7 +24,7 @@ use super::*;
     &[(r#""SacrificeSelf""#, r#""Tap""#), (r#""Bind":{"what":"Attached""#, r#""Bind":{"what":"This""#)],
 )]
 #[case::a_player_of_a_mode(
-    r#"{"Spell":{"effects":[{"Modal":{"modes":[{"targets":[{"what":"Player"}],"effects":[{"Bind":{"what":{"Target":0},"as":"target"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"effects":[{"Draw":{"who":{"Bound":"target"}}}]}}]},{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"AddKeyword":"Flying"}],"duration":"UntilEndOfTurn"}}]},{"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}],"effects":[{"PhaseOut":{"what":{"Target":0}}}]}]}}]}}"#,
+    r#"{"Spell":{"effects":[{"Modal":{"modes":[{"targets":[{"what":"Player"}],"effects":[{"Bind":{"what":{"Target":0},"as":"target"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"Upkeep"}},"later_turn":true,"effects":[{"Draw":{"who":{"Bound":"target"}}}]}}]},{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"AddKeyword":"Flying"}],"duration":"UntilEndOfTurn"}}]},{"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}],"effects":[{"PhaseOut":{"what":{"Target":0}}}]}]}}]}}"#,
     "Choose one —\n• Target player draws a card at the beginning of the next turn's upkeep.\n• Target creature gains flying until end of turn.\n• Target creature an opponent controls phases out.",
     &[("Target player draws", "You draw"), ("next turn's upkeep", "next end step")],
     &[(r#""Bind":{"what":{"Target":0}"#, r#""Bind":{"what":{"OwnerOf":{"Target":0}}"#)],
