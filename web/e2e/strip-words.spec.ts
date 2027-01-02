@@ -1,4 +1,4 @@
-// Goal: no word at the table is a scrap and no button too small: the buttons that order triggers are 24 px high, on a phone on its side the strip names everybody who still decides on a hand and the whole name of the top of the stack, what the top of the stack aims at shows a start one can read or gives way whole, at every width of the strip, and the band that asks to pick a card for a command takes the width of its words on a phone, in light and dark, and names no key to a finger.
+// Goal: no word at the table is a scrap and no button too small: the buttons that order triggers are 24 px high, on a phone on its side the strip names everybody who still decides on a hand and the whole name of the top of the stack, what the top of the stack aims at shows a start one can read or gives way whole, at every width of the strip, on a desk the wait that goes round the table moves no chip of the stack, and the band that asks to pick a card for a command takes the width of its words on a phone, in light and dark, and names no key to a finger.
 import { expect, test } from './test'
 import { DEV_WEB_URL } from './ports'
 
@@ -165,4 +165,34 @@ for (const [width, height] of [
       }, words)
       expect(cut, words).toBeLessThanOrEqual(1)
     }
+  })
+
+for (const names of ['', '&names=long'])
+  test(`over a stack the wait goes round the table without moving a chip on a desk${names}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1400, height: 900 })
+    await page.goto(`${DEV_WEB_URL}/dev/table?seats=4&crowd=1${names}`)
+    const line = page.locator('[data-slot="waiting-line"]')
+    await expect(line).toBeAttached()
+    // The scene passes for the viewer, whose note hides the line: as while another seat decides, there is none.
+    await page
+      .locator('[data-slot="nothing-to-do"]')
+      .evaluateAll((notes) => notes.forEach((note) => note.setAttribute('data-slot', 'gone')))
+    await expect(line).toBeVisible()
+    // The chips slide in as the scene opens.
+    await page.waitForTimeout(700)
+    const places = () =>
+      page
+        .locator('[data-slot="strip-stack"] button, [data-slot="strip-status"]')
+        .evaluateAll((parts) => parts.map((part) => Math.round(part.getBoundingClientRect().x)))
+    const seen = new Set<string>()
+    for (const name of ['Bo', 'Cyra', 'Dov', 'Bartho']) {
+      await line.evaluate((element, who) => {
+        element.textContent = `Waiting for ${who} to act or pass`
+      }, name)
+      await page.waitForTimeout(250)
+      seen.add(JSON.stringify(await places()))
+    }
+    expect([...seen]).toHaveLength(1)
   })

@@ -52,7 +52,8 @@ export function watch() {
           const [x, y] = [left + width / 2, top + height / 2]
           return width > 0 && x > box.left && x < box.right && y > box.top && y < box.bottom
         })
-        return `${one.dataset.slot} over ${covered.length}`
+        // The picture of the player's own cast is told apart: it says what they have just done.
+        return `${one.dataset.own === undefined ? '' : 'own '}${one.dataset.slot} over ${covered.length}`
       })
       .join(' | ')
   }

@@ -220,7 +220,8 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
             data-slot="strip-status"
             // What does not fit beside the status wraps under the strut, which is as high as the strip: a part of this
             // line stands whole or not at all. In a strip cut short by the dock the stack keeps all the room.
-            className="sm:@max-[24rem]/strip:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:hidden flex min-w-0 flex-wrap self-stretch overflow-hidden before:-me-3 before:h-full before:w-0 sm:has-data-[slot=opening-status]:flex-1 items-center gap-x-3 whitespace-nowrap"
+            // Over a stack a wide strip keeps the room of the longest usual line, so a pass to another name moves no chip.
+            className="@min-[50rem]/strip:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:min-w-72 sm:@max-[24rem]/strip:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:hidden flex min-w-0 flex-wrap self-stretch overflow-hidden before:-me-3 before:h-full before:w-0 sm:has-data-[slot=opening-status]:flex-1 items-center gap-x-3 whitespace-nowrap"
           >
             {/* A pass takes the priority round the table in a second: only a wait that lasts is read aloud. */}
             <p data-slot="waiting-said" aria-live="polite" aria-atomic="true" className="sr-only">
