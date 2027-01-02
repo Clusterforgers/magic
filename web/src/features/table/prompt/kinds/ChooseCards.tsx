@@ -45,7 +45,7 @@ import { QUICK_ROW_REM } from '../cardPrompts'
 import { quickButtons } from '../quickSelect'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import { useHandKeys } from '../handKeys'
-import { drawnWords, keepOrder, putsInOrder } from '../putOrder'
+import { keepOrder, ordersRest, pressedWords, putsInOrder } from '../putOrder'
 import { useAllInSight, useDrawnCards } from '../drawnCards'
 import { answersOnPress, answersWhenFull, lastPickAnswers, windowCards } from '../home'
 import { useDecisionHome } from '../useDecisionHome'
@@ -237,13 +237,15 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
     const marked = new Map<ObjectId, { label: string; words: string }>(
       targeted.map((id) => [id, { label: TARGETED_BADGE, words: TARGETED_BADGE }] as const),
     )
-    if (ordered)
+    if (ordered !== null)
       for (const [place, id] of chosen.entries())
-        marked.set(id, { label: drawnWords(place), words: drawnWords(place) })
+        marked.set(id, { label: pressedWords(ordered, place), words: pressedWords(ordered, place) })
     return marked
   }, [targeted, ordered, chosen])
   useCardNotes(notes)
-  const confirm = (ids: readonly ObjectId[]): void => {
+  // The rest of looked-at cards goes as it lies with the main answer; a button beside it asks for their order.
+  const restOrder = ordersRest(words, asking?.text ?? '', hi, total)
+  const confirm = (ids: readonly ObjectId[], orderRest = false): void => {
     if (!isLegal(ids)) return
     const clash = clashWarning({
       chosen: ids,
@@ -256,7 +258,8 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       setWarning(clash)
       return
     }
-    if (ordered) keepOrder(session, options.source, ids)
+    if (ordered !== null) keepOrder(session, options.source, ids)
+    else if (restOrder && !orderRest) keepOrder(session, options.source, 'as they lie')
     answer(partedAnswer(parting, ids))
   }
   const totalWords = cardsTotalWords(from, cardsTotal, chosen)
@@ -289,7 +292,11 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
           asker,
           parting !== null ? partingRule(parting, bounds) : words === '' ? cardsTitle(bounds, total) : words,
         )}
-        {ordered ? ' The first you press is drawn first.' : null}
+        {ordered === null
+          ? null
+          : ordered === 'top'
+            ? ' The first you press is drawn first.'
+            : ' They lie in the order you press them.'}
         <span className="sr-only"> {heard}</span>
       </>
     )
@@ -370,6 +377,18 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
               {none ? noneLabel(words) : (take ?? 'Confirm')}
             </Button>
           )}
+          {restOrder ? (
+            <Button
+              variant="outline"
+              className="h-9 px-4"
+              data-slot="order-rest"
+              aria-label={`${take ?? 'Confirm'}, then order the rest`}
+              disabled={!legal}
+              onClick={() => confirm(chosen, true)}
+            >
+              Order the rest
+            </Button>
+          ) : null}
           {parting !== null && hi > parting.first ? (
             <Button
               variant="outline"
