@@ -87,7 +87,7 @@ pub(crate) fn decision(state: &GameState) -> Option<Decision> {
             min: 1,
             max: 1,
             text: format!(
-                "Legend rule: choose which {} to keep; the rest go to the graveyard.",
+                "Legend rule: you can keep only one {}. Choose which; the rest go to the graveyard.",
                 group.name
             ),
             can_cancel: false,
@@ -271,7 +271,7 @@ mod tests {
         assert_eq!(options.source, options.from[0]);
         assert_eq!(
             options.text,
-            "Legend rule: choose which Bo to keep; the rest go to the graveyard."
+            "Legend rule: you can keep only one Bo. Choose which; the rest go to the graveyard."
         );
         assert!(decision(&self::game(&["Ana", "Ana"], 0)).is_none());
     }
