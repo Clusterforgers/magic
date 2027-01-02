@@ -64,7 +64,10 @@ The walk leaves those texts out by their words now ("before attackers are declar
 
 | relation | what stands beside the card | parts played of 48 | findings |
 |---|---|---|---|
-BESIDE_TABLE
+| `evened` | one rule that makes its spells cost {1} more and {1} less | 3 | 0 |
+| `sized` | one that gives its creatures +1/+1 and -1/-1 | 2 | 0 |
+| `same_amount` | one that makes each amount what it was | 2 | 0 |
+| `twice` | a permission given twice | 2 | 0 |
 
 ## What holds each cause
 | cause | held by |
@@ -77,4 +80,5 @@ BESIDE_TABLE
 | every other cause mended in the engine | plays (`cl21_pairs_mended.play`, `cl21_readings_mended.play`), each with a near miss |
 
 ## What is left
+- `clbesd` (`docs/cards-backlog.md`): most parts of the walk `beside` are unplayed.
 - `clunsp`, `clagen`, `clgrell` and `clcells` (`docs/cards-backlog.md`): 137 pairs of mechanisms have no play. Most are pairs that seldom meet (an attack tax beside a changed land type).
