@@ -303,6 +303,6 @@ export const ONCE = [
     ],
     fewest: { clicks: 3, questions: 1 },
     done: ({ view }) =>
-      gone(view, 'Centaur Courser', 0) && on(view, 'Hill Giant', 0).some((one) => one.damage === 1),
+      gone(view, 'Centaur Courser', 0) && on(view, 'Hill Giant', 0).some((one) => one.permanent?.damage === 1),
   },
 ]
