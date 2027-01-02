@@ -432,6 +432,9 @@ pub enum Rule {
     Ready = 155,
     /// Among several opponents the seat's own life counts for more: each of them may come for it ([`super::eval::own_life`]).
     Beset = 156,
+    /// A main-phase play that takes cards from the library is judged in a few redealt libraries when it is played on past
+    /// the turn ([`super::priority`]).
+    Redealt = 157,
 }
 }
 
@@ -477,7 +480,7 @@ fn new(rule: Rule) -> bool {
     matches!(rule as u8, 73 | 74 | 87..=89 | 98 | 100..)
 }
 
-/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135, 140 to 142, 144 and 154), 2
+/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135, 140 to 142, 144, 154 and 157), 2
 /// answers to a play's other questions (60 to 69, 148 and 150), 3 planeswalkers and the evaluation (70 to 79, 125, 130 to
 /// 133, 152, 155 and 156), 4 combat (80 to 89, 112, 124, 136, 138, 139, 149 and 151), 5 blocks by arithmetic (73 and 74), 6 what a play gives up or
 /// sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the turn (100, 102 and 105 to
@@ -495,7 +498,7 @@ fn pack_of(rule: Rule) -> f64 {
         103 | 104 | 108 => 9.0,
         117..=121 | 126 | 145 => 10.0,
         122 | 123 | 127 | 128 | 143 => 11.0,
-        134 | 135 | 140..=142 | 144 | 154 => 1.0,
+        134 | 135 | 140..=142 | 144 | 154 | 157 => 1.0,
         100.. => 8.0,
         53.. => 1.0,
         _ => 0.0,
@@ -658,6 +661,27 @@ mod tests {
         assert_eq!(plays(true, 0.0), [true, false, false, false, false]);
         assert_eq!(plays(true, 1.0), [true; 5]);
         assert_eq!(plays(false, 0.0), [true; 5]);
+    }
+
+    #[test]
+    fn a_life_among_several_counts_more_for_a_brain_that_does_not_search() {
+        for seats in 2..=5 {
+            let engine = Scenario::new(seats).build().unwrap();
+            let seen = Seen::new(engine.state(), PlayerId::from_index(0));
+            let loss = |ahead: bool, follow: bool| {
+                let knobs = Knobs::playing(Rule::Beset, follow);
+                let own = || super::super::eval::own_loss(20, 5);
+                with_knobs(knobs, || facing(&seen, ahead, own))
+            };
+            let plays = |ahead: bool| {
+                with_knobs(Knobs::TUNED, || {
+                    facing(&seen, ahead, || super::super::eval::own_loss(20, 5))
+                })
+            };
+            assert!((plays(false) - loss(false, true)).abs() < 1e-9);
+            assert!((plays(true) - loss(true, false)).abs() < 1e-9);
+            assert_eq!(loss(false, true) > loss(false, false), seats > 2, "{seats}");
+        }
     }
 
     #[test]
