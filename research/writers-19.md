@@ -96,6 +96,6 @@ The checker reads every card of the corpus and every draft; a walk plays them (`
 | a choice made for the player, a ban on everyone, results above six | plays |
 
 ## What is left
-Soulfire Eruption asks no order among the targets of one player. The question for a copy's new targets does not say which target has which share. The two piles of Hostile Negotiations carry one label. Maralen was not judged while stolen.
+Soulfire Eruption asks no order among the targets of one player. The question for a copy's new targets does not say which target has which share. The two piles of Hostile Negotiations carry one label. Maralen was not judged while stolen. Kathril puts no counter for "hexproof from [color]", because the checker reads the colors as unsaid. Nine proven cards ask the target whether it was dealt damage this way, also when the damage was redirected.
 
 The 217 drafts a reader has read and found right were compared by sentence with every proven card and every other draft, names, numbers, colours, types, subtypes and keywords left aside. None has all its open sentences on a second card, so none is opened by words two cards share. Sixteen lack one sentence only: Back for Seconds, Bandit's Talent, Blood on the Snow, Cache Grab, Deep Gnome Terramancer, Elspeth Resplendent, Extraordinary Journey, Finale of Revelation, Flood of Tears, Flow State, Gnostro, Grave Betrayal, Hit the Mother Lode, Improvisation Capstone, Isengard Unleashed, Jade Orb of Dragonkind. For 57 drafts the corpus holds the card with a clause left to the players.
