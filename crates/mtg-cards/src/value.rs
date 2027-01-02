@@ -1216,6 +1216,9 @@ pub enum Amount {
     Difference(Box<Amount>, Box<Amount>),
     /// The amount, but never more than the number ("to a maximum of 10").
     R374AtMost(Box<Amount>, u32),
+    /// Any number up to the amount, chosen with the shares of a divided amount (`TargetSpec::divide` alone): "distribute up
+    /// to that many counters among".
+    DividedUpTo(Box<Amount>),
     /// The inner amount for the caster as the spell was cast ("for each creature you controlled as you cast this spell"); a
     /// copy that was not cast reads it now.
     CountedAsCast(Box<Amount>),
@@ -1564,6 +1567,9 @@ enum Tagged {
     },
     Difference(Box<Amount>, Box<Amount>),
     R374AtMost(Box<Amount>, u32),
+    /// Any number up to the amount, chosen with the shares of a divided amount (`TargetSpec::divide` alone): "distribute up
+    /// to that many counters among".
+    DividedUpTo(Box<Amount>),
     CountedAsCast(Box<Amount>),
     Ce6Doubling(Box<Amount>),
     Ce6DealtThisWayTo(Ref),
@@ -1845,6 +1851,7 @@ enum TaggedRef<'a> {
     },
     Difference(&'a Amount, &'a Amount),
     R374AtMost(&'a Amount, u32),
+    DividedUpTo(&'a Amount),
     CountedAsCast(&'a Amount),
     Ce6Doubling(&'a Amount),
     Ce6DealtThisWayTo(&'a Ref),
@@ -2016,6 +2023,7 @@ impl From<Tagged> for Amount {
             Tagged::Quotient { of, by, up } => Amount::Quotient { of, by, up },
             Tagged::Difference(left, right) => Amount::Difference(left, right),
             Tagged::R374AtMost(inner, most) => Amount::R374AtMost(inner, most),
+            Tagged::DividedUpTo(inner) => Amount::DividedUpTo(inner),
             Tagged::CountedAsCast(inner) => Amount::CountedAsCast(inner),
             Tagged::Ce6Doubling(inner) => Amount::Ce6Doubling(inner),
             Tagged::Ce6DealtThisWayTo(to) => Amount::Ce6DealtThisWayTo(to),
@@ -2288,6 +2296,7 @@ impl Serialize for Amount {
             Amount::Difference(left, right) => {
                 TaggedRef::Difference(left, right).serialize(serializer)
             }
+            Amount::DividedUpTo(inner) => TaggedRef::DividedUpTo(inner).serialize(serializer),
             Amount::R374AtMost(inner, most) => {
                 TaggedRef::R374AtMost(inner, *most).serialize(serializer)
             }

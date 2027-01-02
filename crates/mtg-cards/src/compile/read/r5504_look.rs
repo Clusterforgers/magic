@@ -94,6 +94,7 @@ pub(super) fn r5504_wordings(ability: &Ability, texts: &mut Vec<String>) {
         per,
         condition: None,
         activating,
+        by: None,
         targeting: None,
         least: 0,
         life: 0,

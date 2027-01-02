@@ -22,7 +22,7 @@
                             "subject": "This",
                             "selector": [
                               { "WasCast": {} },
-                              { "Not": { "WasCast": { "from": "Hand" } } }
+                              { "Not": { "WasCast": { "by": "You", "from": "Hand" } } }
                             ]
                           }
                         },
@@ -37,7 +37,7 @@
                             "subject": "This",
                             "selector": [
                               { "WasCast": {} },
-                              { "Not": { "WasCast": { "from": "Hand" } } }
+                              { "Not": { "WasCast": { "by": "You", "from": "Hand" } } }
                             ]
                           }
                         },

@@ -33,13 +33,12 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
             continue;
         }
         snapshots.extend(snapshot(state, object.id()));
-        // A countered spell leaves the stack once (CR 701.6a); an ability ceases to exist and names nothing.
-        if object.kind() != ObjectKind::Ability {
-            countered.push(Target::Object(ObjectRef {
-                id: object.id(),
-                counter: object.counter() + 1,
-            }));
-        }
+        // A countered spell leaves the stack once (CR 701.6a); an ability ceases to exist and is named as what it was.
+        let moves = u32::from(object.kind() != ObjectKind::Ability);
+        countered.push(Target::Object(ObjectRef {
+            id: object.id(),
+            counter: object.counter() + moves,
+        }));
         events.push(Event::ResolutionEnded {
             object: object.id(),
             outcome: ResolutionOutcome::Countered,
@@ -59,7 +58,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
 
 #[cfg(test)]
 mod tests {
-    //! Goal: a counter ends each spell or ability on the stack that it names, all together, as countered and as it was; the resolving spell, objects that are not on the stack, names of objects that have left it and names that repeat are passed over; a chosen target is countered while it is a legal target, and once the events are folded a spell is in its owner's graveyard, an ability has ceased to exist and nothing else on the stack is disturbed; with an `as` name the countered spells are bound as the cards they become and abilities are not.
+    //! Goal: a counter ends each spell or ability on the stack that it names, all together, as countered and as it was; the resolving spell, objects that are not on the stack, names of objects that have left it and names that repeat are passed over; a chosen target is countered while it is a legal target, and once the events are folded a spell is in its owner's graveyard, an ability has ceased to exist and nothing else on the stack is disturbed; with an `as` name the countered spells are bound as the cards they become and the abilities as what they were.
     use std::sync::Arc;
 
     use mtg_cards::CardDefinition;
@@ -396,12 +395,13 @@ mod tests {
     }
 
     #[rstest]
-    #[case::everything_on_the_stack(r#"[{"In":"Stack"}]"#, &["Bolt", "Shock", "Charm"])]
-    #[case::a_spell_by_name(r#"["Spell",{"Named":"Charm"}]"#, &["Charm"])]
-    #[case::an_ability_only(r#"[{"Ability":"Activated"}]"#, &[])]
-    fn a_named_counter_binds_the_spells_as_the_cards_they_become(
+    #[case::everything_on_the_stack(r#"[{"In":"Stack"}]"#, &["Bolt", "Shock", "Charm"], true)]
+    #[case::a_spell_by_name(r#"["Spell",{"Named":"Charm"}]"#, &["Charm"], false)]
+    #[case::an_ability_only(r#"[{"Ability":"Activated"}]"#, &[], true)]
+    fn a_named_counter_binds_spells_as_the_cards_they_become_and_abilities_as_they_were(
         #[case] filter: &str,
         #[case] expected: &[&str],
+        #[case] the_ability: bool,
     ) {
         let game = stacked();
         let counter = effect(&format!(
@@ -425,8 +425,14 @@ mod tests {
                     counter: now.counter + 1,
                 })
             })
+            .chain(the_ability.then(|| Target::Object(ability(&game))))
             .collect();
-        assert_eq!(held, &expected, "spells as they become; an ability is gone");
+        let sorted = |list: &[Target]| {
+            let mut list: Vec<String> = list.iter().map(|one| format!("{one:?}")).collect();
+            list.sort();
+            list
+        };
+        assert_eq!(sorted(held), sorted(&expected));
     }
 
     #[test]

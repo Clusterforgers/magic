@@ -12,7 +12,11 @@
             "rule": {
               "Cant": {
                 "who": "Opponents",
-                "action": { "Cast": { "filter": [{ "Not": { "WasCast": { "from": "Hand" } } }] } }
+                "action": {
+                  "Cast": {
+                    "filter": [{ "Not": { "WasCast": { "by": "EachPlayer", "from": "Hand" } } }]
+                  }
+                }
               }
             }
           }

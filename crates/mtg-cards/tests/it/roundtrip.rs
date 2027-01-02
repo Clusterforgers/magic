@@ -1580,6 +1580,7 @@ fn ability() -> impl Strategy<Value = Ability> {
                     per,
                     condition,
                     activating: None,
+                    by: None,
                     least: 0,
                     life: 0
                 }

@@ -35,7 +35,12 @@
                         "amount": {
                           "Times": {
                             "by": 2,
-                            "of": { "Difference": [2, { "Bound": "drawn~moved" }] }
+                            "of": {
+                              "Sum": [
+                                2,
+                                { "Times": { "by": -1, "of": { "Bound": "drawn~moved" } } }
+                              ]
+                            }
                           }
                         }
                       }

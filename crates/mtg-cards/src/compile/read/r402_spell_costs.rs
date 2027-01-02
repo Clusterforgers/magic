@@ -149,6 +149,7 @@ pub(super) fn r402_special_cost_read(text: &str) -> Option<crate::ability::Abili
         per: Amount::one(),
         condition: None,
         activating: Some(kind),
+        by: None,
         least: 0,
         life: 0,
     })

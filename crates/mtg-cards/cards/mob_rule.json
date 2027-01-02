@@ -16,35 +16,27 @@
                     {
                       "effects": [
                         {
-                          "Continuous": {
-                            "affected": {
-                              "Each": [
-                                { "Type": "Creature" },
-                                { "Compare": { "stat": "Power", "op": "Ge", "to": 4 } }
-                              ]
-                            },
-                            "mods": [{ "SetController": "You" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        },
-                        {
-                          "Untap": {
+                          "Bind": {
                             "what": {
                               "Each": [
                                 { "Type": "Creature" },
                                 { "Compare": { "stat": "Power", "op": "Ge", "to": 4 } }
                               ]
-                            }
+                            },
+                            "as": "taken"
                           }
                         },
                         {
                           "Continuous": {
-                            "affected": {
-                              "Each": [
-                                { "Type": "Creature" },
-                                { "Compare": { "stat": "Power", "op": "Ge", "to": 4 } }
-                              ]
-                            },
+                            "affected": { "Bound": "taken" },
+                            "mods": [{ "SetController": "You" }],
+                            "duration": "UntilEndOfTurn"
+                          }
+                        },
+                        { "Untap": { "what": { "Bound": "taken" } } },
+                        {
+                          "Continuous": {
+                            "affected": { "Bound": "taken" },
                             "mods": [{ "AddKeyword": "Haste" }],
                             "duration": "UntilEndOfTurn"
                           }
@@ -54,35 +46,27 @@
                     {
                       "effects": [
                         {
-                          "Continuous": {
-                            "affected": {
-                              "Each": [
-                                { "Type": "Creature" },
-                                { "Compare": { "stat": "Power", "op": "Le", "to": 3 } }
-                              ]
-                            },
-                            "mods": [{ "SetController": "You" }],
-                            "duration": "UntilEndOfTurn"
-                          }
-                        },
-                        {
-                          "Untap": {
+                          "Bind": {
                             "what": {
                               "Each": [
                                 { "Type": "Creature" },
                                 { "Compare": { "stat": "Power", "op": "Le", "to": 3 } }
                               ]
-                            }
+                            },
+                            "as": "taken"
                           }
                         },
                         {
                           "Continuous": {
-                            "affected": {
-                              "Each": [
-                                { "Type": "Creature" },
-                                { "Compare": { "stat": "Power", "op": "Le", "to": 3 } }
-                              ]
-                            },
+                            "affected": { "Bound": "taken" },
+                            "mods": [{ "SetController": "You" }],
+                            "duration": "UntilEndOfTurn"
+                          }
+                        },
+                        { "Untap": { "what": { "Bound": "taken" } } },
+                        {
+                          "Continuous": {
+                            "affected": { "Bound": "taken" },
                             "mods": [{ "AddKeyword": "Haste" }],
                             "duration": "UntilEndOfTurn"
                           }

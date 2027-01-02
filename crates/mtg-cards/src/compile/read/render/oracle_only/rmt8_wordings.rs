@@ -151,6 +151,7 @@ fn life_per_target(ability: &Ability) -> Option<String> {
         per: Amount::TargetCount(0),
         condition: None,
         activating: None,
+        by: None,
         targeting: None,
         least: 0,
         life,

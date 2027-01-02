@@ -25,7 +25,9 @@
                   "min": 0,
                   "max": { "Tallied": { "who": "You", "what": "LifeGainedTotal" } }
                 },
-                "divide": { "Tallied": { "who": "You", "what": "LifeGainedTotal" } }
+                "divide": {
+                  "DividedUpTo": { "Tallied": { "who": "You", "what": "LifeGainedTotal" } }
+                }
               }
             ],
             "effects": [

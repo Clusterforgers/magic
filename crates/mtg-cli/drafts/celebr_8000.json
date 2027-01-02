@@ -109,50 +109,7 @@
               {
                 "If": {
                   "condition": {
-                    "Any": [
-                      {
-                        "Compare": {
-                          "left": { "DieResult": { "Times": 1 } },
-                          "op": "Ge",
-                          "right": 2
-                        }
-                      },
-                      {
-                        "Compare": {
-                          "left": { "DieResult": { "Times": 2 } },
-                          "op": "Ge",
-                          "right": 2
-                        }
-                      },
-                      {
-                        "Compare": {
-                          "left": { "DieResult": { "Times": 3 } },
-                          "op": "Ge",
-                          "right": 2
-                        }
-                      },
-                      {
-                        "Compare": {
-                          "left": { "DieResult": { "Times": 4 } },
-                          "op": "Ge",
-                          "right": 2
-                        }
-                      },
-                      {
-                        "Compare": {
-                          "left": { "DieResult": { "Times": 5 } },
-                          "op": "Ge",
-                          "right": 2
-                        }
-                      },
-                      {
-                        "Compare": {
-                          "left": { "DieResult": { "Times": 6 } },
-                          "op": "Ge",
-                          "right": 2
-                        }
-                      }
-                    ]
+                    "Compare": { "left": { "DieResult": "Distinct" }, "op": "Eq", "right": 1 }
                   },
                   "then": [
                     {

@@ -27,6 +27,7 @@ impl KeywordRules for Undaunted {
             per: Amount::Players(Ref::Opponents),
             condition: None,
             activating: None,
+            by: None,
             least: 0,
             life: 0,
         }]

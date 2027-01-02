@@ -23,7 +23,7 @@ use mtg_cards::mana::ManaCostX;
 use mtg_cards::modify::{Attacked, CastRider, GameRule, ManaChange, Prohibited, SpendAs};
 use mtg_cards::refs::{Pred, Ref, Selector, ZoneKind};
 use mtg_cards::trigger::{ReplaceBy, ReplaceWhen, TriggerPattern};
-use mtg_cards::value::{Condition, CounterKind};
+use mtg_cards::value::{Cmp, Condition, CounterKind, StatKind};
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 use mtg_core::mana::{ManaCost, ManaType};
 use serde::{Deserialize, Serialize};
@@ -1558,6 +1558,21 @@ impl Cast {
             let used = state.p158_limit_uses.get(&self.limit_key());
             used.copied().unwrap_or(0) < limit
         })
+    }
+
+    /// The greatest mana value of a card it covers ("a spell with mana value X or less"); the greatest number of all where
+    /// it names none.
+    fn most_mana_value(&self, state: &GameState) -> i64 {
+        let scope = Scope::announcing(state, self.controller, self.source);
+        let most = self.what.0.iter().filter_map(|pred| match pred {
+            Pred::Compare {
+                stat: StatKind::ManaValue,
+                op: Cmp::Le,
+                to,
+            } => scope.amount(to).ok(),
+            _ => None,
+        });
+        most.min().map_or(i64::MAX, i64::from)
     }
 
     /// What keys the uses of a limited permission.
@@ -5065,8 +5080,15 @@ fn covering_permissions(
                 .iter()
                 .copied()
                 .find(|cast| way == Some(CastWay::Alternative) && cast.instead.is_some());
-            if rather.is_some() {
-                rather.into_iter().collect()
+            if let Some(first) = rather {
+                // Each permission with the same cost may be the one used ("you may cast one spell for each", the As
+                // Foretold ruling), the one that reaches the least first: the wider one is left for another spell.
+                let mut alike: Vec<&Cast> = covering
+                    .into_iter()
+                    .filter(|cast| cast.instead == first.instead)
+                    .collect();
+                alike.sort_by_key(|cast| cast.most_mana_value(state));
+                alike
             } else if away && opened_with_its_zone(way) {
                 covering
                     .into_iter()

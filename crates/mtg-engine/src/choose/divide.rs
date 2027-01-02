@@ -18,8 +18,12 @@ use crate::events::Event;
 pub struct DivideOptions {
     /// The spell or ability being announced.
     pub source: ObjectId,
-    /// The amount to divide; all of it is assigned.
+    /// The amount to divide; all of it is assigned, unless `up_to`.
     pub total: u32,
+    /// Whether less than the whole amount may be given out ("distribute up to three +1/+1 counters").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub up_to: bool,
     /// The targets, each of which gets at least one, or none where `aimed` says so.
     pub among: Vec<Target>,
     /// What is divided in the words of a card ("Divide 3 damage among the targets."); empty when the engine gave none.
@@ -60,7 +64,7 @@ impl DivideOptions {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub enum DivideChoice {
     /// What each target gets: every target of `among` once, at least [`DivideOptions::least`] each, all of the total in
-    /// sum.
+    /// sum, or less where `up_to` says so.
     Division(Vec<(Target, u32)>),
     /// Back out of the cast or activation (when `can_cancel`).
     Cancel,
@@ -118,7 +122,7 @@ pub(crate) fn check(options: &DivideOptions, shares: &[(Target, u32)]) -> Result
     let got = shares
         .iter()
         .fold(0u32, |sum, (_, share)| sum.saturating_add(*share));
-    if got != options.total {
+    if got > options.total || (got < options.total && !options.up_to) {
         return Err(IllegalAnswer::WrongTotal {
             expected: options.total,
             got,
@@ -143,6 +147,7 @@ mod tests {
         DivideOptions {
             source: ObjectId(5),
             total,
+            up_to: false,
             among: among.to_vec(),
             text: String::new(),
             can_cancel,
@@ -198,6 +203,22 @@ mod tests {
             .unwrap_err(),
             EngineError::Illegal(refusal)
         );
+    }
+
+    #[rstest]
+    #[case::all_of_it(&[(A, 2), (B, 1)], true)]
+    #[case::less(&[(A, 1), (B, 1)], true)]
+    #[case::nothing_for_one(&[(A, 0), (B, 1)], false)]
+    #[case::too_much(&[(A, 2), (B, 2)], false)]
+    fn an_amount_of_up_to_a_number_need_not_be_given_out_whole(
+        #[case] shares: &[(Target, u32)],
+        #[case] accepted: bool,
+    ) {
+        let asked = DivideOptions {
+            up_to: true,
+            ..options(3, &[A, B], false)
+        };
+        assert_eq!(accepted, check(&asked, shares).is_ok(), "{shares:?}");
     }
 
     #[rstest]

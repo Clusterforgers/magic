@@ -5,13 +5,17 @@
  */
 export type SharedAmount = { 
 /**
- * The amount; all of it is given out.
+ * The amount; all of it is given out, unless `up_to`.
  */
 total: number, 
 /**
  * What is divided in the words of a card ("Divide 3 damage among the targets.").
  */
 text: string, 
+/**
+ * Whether less than the whole amount may be given out ("distribute up to three +1/+1 counters").
+ */
+up_to?: boolean, 
 /**
  * The least share that destroys each legal target, in the order of `legal`, with what it is now; `None` for a player
  * and one that a share of this size cannot destroy. Empty when no damage is divided.

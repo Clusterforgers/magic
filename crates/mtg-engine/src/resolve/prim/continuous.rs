@@ -551,7 +551,14 @@ fn borrowed(
         let Some(object) = scope.state.object(donor.id) else {
             continue;
         };
-        match scope.layered.map(|view| view.get(donor.id)) {
+        // "That card's abilities" of a card cast face down are the ones it had where it was cast from.
+        let cast_face_down = *from == Ref::Triggering
+            && object.zone() == Zone::Stack
+            && object.face_down().is_some();
+        match scope.layered.map_or_else(
+            || cast_face_down.then_some(None),
+            |view| Some(view.get(donor.id)),
+        ) {
             Some(Some(held)) => {
                 let abilities: Vec<_> = held
                     .abilities

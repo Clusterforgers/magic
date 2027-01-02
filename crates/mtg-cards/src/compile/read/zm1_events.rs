@@ -861,7 +861,8 @@ fn zm1_batch_move(inner: &TriggerPattern, zone: ZoneKind) -> Option<Zm1Plan> {
 }
 
 /// "Whenever another creature you control leaves the battlefield without dying": one object's move from the battlefield
-/// to each of a hand, exile, a library and the command zone (CR 700.4: dying is going to a graveyard), also "if it
+/// to each of a hand, exile, a library and the command zone or out of the game with its owner (CR 603.6c, 700.4: dying is
+/// going to a graveyard), also "if it
 /// didn't die" after the plain verb, and "one or more ... leave the battlefield without dying" for the objects of one
 /// batch together, wherever each of them goes (CR 603.2c).
 fn zm1_without_dying(
@@ -870,7 +871,7 @@ fn zm1_without_dying(
     zone: ZoneKind,
     written: fn(&Ability) -> Vec<String>,
 ) -> Option<Zm1Plan> {
-    (zone == ZoneKind::Battlefield && events.len() == 4).then_some(())?;
+    (zone == ZoneKind::Battlefield && events.len() == 5).then_some(())?;
     let mut what: Option<&Selector> = None;
     let mut zones: Vec<ZoneKind> = Vec::new();
     for event in events {
@@ -893,6 +894,7 @@ fn zm1_without_dying(
         ZoneKind::Exile,
         ZoneKind::Library,
         ZoneKind::Command,
+        ZoneKind::Outside,
     ];
     elsewhere
         .iter()

@@ -56,18 +56,35 @@
                               "left": "X",
                               "op": "Le",
                               "right": {
-                                "Difference": [
+                                "Sum": [
                                   4,
-                                  { "Counters": { "on": "This", "counter": { "Other": "+1/+0" } } }
+                                  {
+                                    "Times": {
+                                      "by": -1,
+                                      "of": {
+                                        "Counters": {
+                                          "on": "This",
+                                          "counter": { "Other": "+1/+0" }
+                                        }
+                                      }
+                                    }
+                                  }
                                 ]
                               }
                             }
                           },
                           "then": "X",
                           "otherwise": {
-                            "Difference": [
+                            "Sum": [
                               4,
-                              { "Counters": { "on": "This", "counter": { "Other": "+1/+0" } } }
+                              {
+                                "Times": {
+                                  "by": -1,
+                                  "of": {
+                                    "Counters": { "on": "This", "counter": { "Other": "+1/+0" } }
+                                  }
+                                }
+                              }
                             ]
                           }
                         }

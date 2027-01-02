@@ -45,6 +45,7 @@ pub(super) fn dk27_any_number_less(text: &str) -> Option<Vec<Ability>> {
             condition: None,
             targeting: None,
             activating: None,
+            by: None,
             least: 0,
             life: 0,
         },

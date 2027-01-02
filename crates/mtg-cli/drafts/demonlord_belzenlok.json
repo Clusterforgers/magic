@@ -40,7 +40,9 @@
                 "DealDamage": {
                   "source": "This",
                   "to": "You",
-                  "amount": { "CountOf": { "of": { "Bound": "put" }, "filter": [] } }
+                  "amount": {
+                    "CountOf": { "of": { "Bound": "put" }, "filter": [{ "In": "Hand" }] }
+                  }
                 }
               }
             ]

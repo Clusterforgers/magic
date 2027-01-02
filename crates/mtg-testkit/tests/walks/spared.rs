@@ -21,7 +21,10 @@ use crate::walk::{answer, asked_of_bound};
 const ANSWERS: usize = 30;
 
 /// Cards that have a player choose first and sacrifice what was chosen in a step of its own, with its rule.
-const ACCEPTED: &[(&str, &str)] = &[];
+const ACCEPTED: &[(&str, &str)] = &[(
+    "Make an Example",
+    "the creatures are separated into piles: one that can't be sacrificed belongs to a pile too",
+)];
 
 /// Whether the permanent is one of those of the board that can't be sacrificed.
 fn bound(engine: &Engine, id: ObjectId) -> bool {

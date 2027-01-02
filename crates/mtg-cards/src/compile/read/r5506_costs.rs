@@ -75,6 +75,7 @@ pub(super) fn r5506_cost_read(text: &str) -> Option<Ability> {
         per,
         condition: None,
         activating: Some(kind),
+        by: None,
         least: 0,
         life: 0,
     })
@@ -90,6 +91,7 @@ pub(super) fn r5506_wordings(ability: &Ability, texts: &mut Vec<String>) {
         per,
         condition: None,
         activating: Some(kind),
+        by: None,
         least: 0,
         life: 0,
     } = ability

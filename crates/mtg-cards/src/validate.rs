@@ -1807,6 +1807,9 @@ impl<'a> Walker<'a> {
                 }
                 self.at("filter", |w| w.selector(filter));
             }
+            Amount::DividedUpTo(_) => {
+                self.problem("`DividedUpTo` is only what a target specification divides");
+            }
             Amount::R374AtMost(inner, _) => {
                 self.uses("Amount", "R374AtMost");
                 self.at("0", |w| w.amount(inner));
@@ -2900,6 +2903,7 @@ impl<'a> Walker<'a> {
             condition,
             targeting,
             activating,
+            by,
             change,
             life,
             ..
@@ -2952,6 +2956,13 @@ impl<'a> Walker<'a> {
         }
         if *life > 0 && mana_life {
             self.uses("CostModifier", "ManaLife");
+        }
+        if let Some(by) = by {
+            if activating.is_none() {
+                self.problem("who casts a spell is read in what the change applies to");
+            }
+            self.uses("CostModifier", "By");
+            self.at("by", |w| w.reference(by, Kind::Player));
         }
         let Some(targeting) = targeting else {
             return;
@@ -4351,7 +4362,14 @@ impl Walker<'_> {
         self.at("what", |w| w.targetable(&spec.what));
         self.at("bounds", |w| w.bounds(&spec.bounds));
         if let Some(divide) = &spec.divide {
-            self.at("divide", |w| w.amount(divide));
+            let all = match divide {
+                Amount::DividedUpTo(most) => {
+                    self.uses("Amount", "DividedUpTo");
+                    most
+                }
+                all => all,
+            };
+            self.at("divide", |w| w.amount(all));
         }
     }
 

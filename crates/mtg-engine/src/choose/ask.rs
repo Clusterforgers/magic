@@ -274,6 +274,7 @@ impl<'a> Questions<'a> {
         let options = DivideOptions {
             source: self.source,
             total,
+            up_to: false,
             among,
             text,
             can_cancel: false,

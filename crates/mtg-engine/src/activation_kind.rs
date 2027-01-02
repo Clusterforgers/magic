@@ -6,9 +6,9 @@ use std::sync::Arc;
 
 use mtg_cards::ability::{Ability, ActivationKind, CostChange, Limit};
 use mtg_cards::keyword::Keyword;
-use mtg_cards::refs::Selector;
+use mtg_cards::refs::{Ref, Selector};
 use mtg_cards::value::Amount;
-use mtg_core::ids::ObjectId;
+use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
 
 use crate::abilities::AbilityRef;
@@ -116,18 +116,27 @@ thread_local! {
 /// once announced; `None` before.
 pub(crate) fn modified(
     state: &GameState,
-    (source, address, rules): (ObjectId, AbilityRef, &Ability),
+    (player, source, address, rules): (PlayerId, ObjectId, AbilityRef, &Ability),
     mana: ManaCost,
     targeted: Option<&[ObjectRef]>,
 ) -> ManaCost {
     let mana = r5515_power_up_reduced(state, source, rules, mana);
     modified_as(
         state,
-        source,
+        (Some(player), source),
         specific(state, address, rules),
         mana,
         targeted.map_or(Aimed::Open(rules), Aimed::At),
     )
+}
+
+/// Whether an activation by `player` is one of those a cost modifier is for: of the players `by` names, or anybody's.
+fn activates(scope: &Scope<'_>, by: Option<&Ref>, player: PlayerId) -> bool {
+    by.is_none_or(|who| {
+        scope
+            .players(who)
+            .is_ok_and(|players| players.contains(&player))
+    })
 }
 
 /// What an activation targets as its cost is judged.
@@ -257,7 +266,7 @@ pub(crate) fn ce8_taxes_targets(state: &GameState) -> bool {
 /// bring it.
 pub(crate) fn ce8_taxes(
     state: &GameState,
-    address: AbilityRef,
+    (player, address): (PlayerId, AbilityRef),
     rules: Option<&Ability>,
     legal: &[Target],
 ) -> Vec<Ce8Tax> {
@@ -273,6 +282,7 @@ pub(crate) fn ce8_taxes(
             per,
             condition,
             activating: Some(kind),
+            by,
             targeting: Some(wanted),
             ..
         } = &**ability
@@ -284,6 +294,7 @@ pub(crate) fn ce8_taxes(
         };
         let scope = Scope::announcing(state, controller, holder);
         if !is_kind(*kind, own)
+            || !activates(&scope, by.as_ref(), player)
             || !scope
                 .selects(applies_to, source.reference())
                 .unwrap_or(false)
@@ -313,7 +324,7 @@ pub(crate) fn ce8_taxes(
 pub(crate) fn mana_modified(state: &GameState, source: ObjectId, mana: ManaCost) -> ManaCost {
     modified_as(
         state,
-        source,
+        (None, source),
         Some(ActivationKind::Mana),
         mana,
         Aimed::At(&[]),
@@ -384,7 +395,7 @@ pub(crate) fn r5514_mana_life(state: &GameState, source: ObjectId) -> u32 {
 pub(crate) fn r402_unlock_modified(state: &GameState, room: ObjectId, mana: ManaCost) -> ManaCost {
     modified_as(
         state,
-        room,
+        (None, room),
         Some(ActivationKind::Unlock),
         mana,
         Aimed::At(&[]),
@@ -394,7 +405,13 @@ pub(crate) fn r402_unlock_modified(state: &GameState, room: ObjectId, mana: Mana
 /// The mana of turning the face-down permanent `id` face up for its morph or megamorph cost with the changes of morph
 /// costs in play applied ("All morph costs cost {2} more").
 pub(crate) fn r402_morph_modified(state: &GameState, id: ObjectId, mana: ManaCost) -> ManaCost {
-    modified_as(state, id, Some(ActivationKind::Morph), mana, Aimed::At(&[]))
+    modified_as(
+        state,
+        (None, id),
+        Some(ActivationKind::Morph),
+        mana,
+        Aimed::At(&[]),
+    )
 }
 
 /// The mana of foretelling the card `id` with the changes of foretelling costs in play applied ("Foretelling cards from
@@ -402,7 +419,7 @@ pub(crate) fn r402_morph_modified(state: &GameState, id: ObjectId, mana: ManaCos
 pub(crate) fn r110_foretell_modified(state: &GameState, id: ObjectId, mana: ManaCost) -> ManaCost {
     modified_as(
         state,
-        id,
+        (None, id),
         Some(ActivationKind::R110Foretell),
         mana,
         Aimed::At(&[]),
@@ -418,17 +435,18 @@ pub(crate) fn r5506_buyback_modified(
 ) -> ManaCost {
     modified_as(
         state,
-        spell,
+        (None, spell),
         Some(ActivationKind::Buyback),
         mana,
         Aimed::At(&[]),
     )
 }
 
-/// The mana of an activation of an ability of the specific kind `own` with the cost modifiers in play applied.
+/// The mana of an activation of an ability of the specific kind `own` with the cost modifiers in play applied. The player
+/// who activates is the controller of the source where none is named.
 fn modified_as(
     state: &GameState,
-    source: ObjectId,
+    (player, source): (Option<PlayerId>, ObjectId),
     own: Option<ActivationKind>,
     mana: ManaCost,
     aimed: Aimed<'_>,
@@ -443,6 +461,7 @@ fn modified_as(
         return mana;
     };
     let in_play = target.zone() == Zone::Battlefield;
+    let player = player.unwrap_or_else(|| controller_of_object(state, target));
     let target = target.reference();
     let (mut more, mut less, mut floor) = (ManaCost::ZERO, ManaCost::ZERO, 0u32);
     for id in state.zone(Zone::Battlefield).iter().copied() {
@@ -469,6 +488,7 @@ fn modified_as(
                 per,
                 condition,
                 activating: Some(kind),
+                by,
                 least,
                 life: 0,
                 targeting,
@@ -483,6 +503,7 @@ fn modified_as(
             }
             let scope = Scope::announcing(state, controller, holder.reference());
             if !scope.selects(applies_to, target).unwrap_or(false)
+                || !activates(&scope, by.as_ref(), player)
                 || condition
                     .as_ref()
                     .is_some_and(|held| !scope.holds(held).unwrap_or(false))

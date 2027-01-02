@@ -22,7 +22,7 @@
               {
                 "May": {
                   "effects": [
-                    { "Choose": { "from": "Dealer", "as": "returned" } },
+                    { "Choose": { "from": { "Each": [{ "Is": "Dealer" }] }, "as": "returned" } },
                     { "Move": { "what": { "Bound": "returned" }, "to": "Hand", "as": "moved" } },
                     {
                       "If": {

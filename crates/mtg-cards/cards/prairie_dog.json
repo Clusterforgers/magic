@@ -17,7 +17,7 @@
                   "Tally": {
                     "event": "SpellCast",
                     "who": "You",
-                    "filter": [{ "WasCast": { "from": "Hand" } }]
+                    "filter": [{ "WasCast": { "by": "You", "from": "Hand" } }]
                   }
                 },
                 "op": "Eq",

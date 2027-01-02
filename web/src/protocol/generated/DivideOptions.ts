@@ -15,6 +15,7 @@ source: ObjectId,
  * The amount to divide; all of it is assigned.
  */
 total: number, 
+up_to?: boolean, 
 /**
  * The targets, each of which gets at least one, or none where `aimed` says so.
  */

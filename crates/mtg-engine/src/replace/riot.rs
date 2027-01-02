@@ -5,7 +5,7 @@ use mtg_cards::ability::Ability;
 use mtg_cards::modify::{Duration, Modification};
 use mtg_cards::refs::{Ref, Selector, ZoneKind};
 use mtg_cards::trigger::{ReplaceBy, ReplaceWhen};
-use mtg_cards::value::CounterKind;
+use mtg_cards::value::{Amount, Condition, CounterKind};
 use mtg_core::ids::{EffectId, ObjectId, PlayerId};
 
 use super::{Applied, Item, Origin, Pass, Slot, Source};
@@ -24,8 +24,8 @@ const COUNTER: &str = "+1/+1 counter";
 const HASTE: &str = "Haste";
 
 /// The enters replacements that the static ability at `address` gives to the objects it affects by giving them a
-/// keyword (riot): the replacement the keyword adds, worded for the group the static ability names. A creature that
-/// is about to enter has them although it has no abilities in play (CR 614.12).
+/// keyword (riot, bloodthirst, unleash, modular): the replacement the keyword adds, worded for the group the static ability
+/// names. A creature that is about to enter has them although it has no abilities in play (CR 614.12).
 pub(super) fn given_to_entering(
     address: AbilityRef,
     rules: &Ability,
@@ -54,16 +54,17 @@ pub(super) fn given_to_entering(
         .filter_map(|added| match added {
             Ability::Replacement {
                 when: ReplaceWhen::Enters { what },
-                by: by @ ReplaceBy::Riot,
+                by,
+                condition: own,
                 ..
-            } if what == Selector::this() => Some(Source {
+            } if what == Selector::this() && reads_no_source(&by) => Some(Source {
                 address,
                 ability: std::sync::Arc::new(Ability::Replacement {
                     when: ReplaceWhen::Enters {
                         what: group.clone(),
                     },
                     by,
-                    condition: condition.clone(),
+                    condition: both(condition.clone(), own),
                     from: ZoneKind::Battlefield,
                 }),
                 controller,
@@ -73,6 +74,31 @@ pub(super) fn given_to_entering(
             _ => None,
         })
         .collect()
+}
+
+/// Whether what the keyword does as the permanent enters is the same whichever permanent gives it: riot, or a number of
+/// counters that is printed.
+fn reads_no_source(by: &ReplaceBy) -> bool {
+    matches!(
+        by,
+        ReplaceBy::Riot
+            | ReplaceBy::WithCounters {
+                count: Amount::Fixed(_),
+                ..
+            }
+            | ReplaceBy::MayWithCounters {
+                count: Amount::Fixed(_),
+                ..
+            }
+    )
+}
+
+/// The condition that holds while both do.
+fn both(one: Option<Condition>, other: Option<Condition>) -> Option<Condition> {
+    match (one, other) {
+        (Some(one), Some(other)) => Some(Condition::All(vec![one, other])),
+        (one, other) => one.or(other),
+    }
 }
 
 impl Pass<'_> {

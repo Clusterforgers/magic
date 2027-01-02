@@ -54,6 +54,13 @@
                       "from": "Battlefield",
                       "to": "Command"
                     }
+                  },
+                  {
+                    "ZoneChange": {
+                      "what": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+                      "from": "Battlefield",
+                      "to": "Outside"
+                    }
                   }
                 ]
               }

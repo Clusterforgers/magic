@@ -47,7 +47,12 @@
               },
               {
                 "Rule": {
-                  "rule": { "Cant": { "who": { "Bound": "taken" }, "action": "Sacrifice" } },
+                  "rule": {
+                    "Cant": {
+                      "who": { "Each": [{ "Is": { "Bound": "taken" } }, { "ControlledBy": "You" }] },
+                      "action": "Sacrifice"
+                    }
+                  },
                   "duration": "UntilEndOfTurn"
                 }
               }

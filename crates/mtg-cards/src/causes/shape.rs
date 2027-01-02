@@ -503,7 +503,7 @@ fn too_many_or_too_few(text: &Text, rules: &Value, found: &mut Vec<String>) {
         "a permanent that can't be sacrificed may be chosen for it (CR 701.21a): `CanBeSacrificed`",
     );
     report(
-        text.says("for each opponent/player you may")
+        text.says("for each opponent/player , you may")
             && has(rules, "PerPlayer")
             && any(rules, |key, value| {
                 key == "May" && any(value, |key, _| key == "Target")
@@ -512,7 +512,7 @@ fn too_many_or_too_few(text: &Text, rules: &Value, found: &mut Vec<String>) {
     );
     report(
         text.says("when this creature/permanent/~ dies")
-            && !text.says("was a creature")
+            && !text.says("was/were a creature")
             && any(rules, |key, value| {
                 key == "ZoneChange"
                     && value.get("what")

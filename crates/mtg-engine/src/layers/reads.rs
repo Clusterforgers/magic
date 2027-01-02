@@ -704,7 +704,7 @@ pub(crate) fn reads_of_amount(amount: &Amount) -> Traits {
         Amount::Quotient { of, by, .. } | Amount::Difference(of, by) => {
             reads_of_amount(of).or(reads_of_amount(by))
         }
-        Amount::R374AtMost(inner, _) => reads_of_amount(inner),
+        Amount::R374AtMost(inner, _) | Amount::DividedUpTo(inner) => reads_of_amount(inner),
         Amount::Devotion(_) => Traits::CONTROL,
         Amount::ManaSymbols { of, .. } => reads_of_ref(of),
         Amount::Greatest { of, stat }

@@ -41,8 +41,12 @@ pub(crate) fn c11a_mana(
         announced,
     );
     let targeted = announced.map(Choices::targeted_objects);
-    let total =
-        crate::activation_kind::modified(state, (source, address, rules), own, targeted.as_deref());
+    let total = crate::activation_kind::modified(
+        state,
+        (player, source, address, rules),
+        own,
+        targeted.as_deref(),
+    );
     (price.mana.is_some() || total != ManaCost::ZERO).then_some(total)
 }
 
@@ -62,8 +66,12 @@ pub(crate) fn loyalty_mana(
         None,
     )
     .ok()?;
-    let total =
-        crate::activation_kind::modified(state, (source, address, rules), ManaCost::ZERO, targeted);
+    let total = crate::activation_kind::modified(
+        state,
+        (player, source, address, rules),
+        ManaCost::ZERO,
+        targeted,
+    );
     (total != ManaCost::ZERO).then_some((total, price))
 }
 

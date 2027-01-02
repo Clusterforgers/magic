@@ -10,7 +10,10 @@
         {
           "Triggered": {
             "when": {
-              "SpellCast": { "what": [{ "WasCast": { "from": "Hand" } }], "by": "Opponents" }
+              "SpellCast": {
+                "what": [{ "WasCast": { "by": "EachPlayer", "from": "Hand" } }],
+                "by": "Opponents"
+              }
             },
             "effects": [
               {

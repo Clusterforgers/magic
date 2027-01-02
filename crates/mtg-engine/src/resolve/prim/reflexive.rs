@@ -15,6 +15,7 @@ use crate::abilities::Cause;
 use crate::choose::Target;
 use crate::events::Event;
 use crate::resolve::{Cx, ResolveError, Run, Scope};
+use crate::snapshot::Snapshot;
 use crate::triggers::{DelayedCreated, DelayedId, Triggered};
 
 /// When the step before it was carried out (a step that reports nothing counts as done), the trigger is set up and
@@ -92,7 +93,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         controller: cx.controller(),
         // What the earlier steps took away (a sacrificed creature) stays readable as it was (CR 608.2h).
         cause: Cause {
-            snapshots: cx.resolving.snapshots().to_vec(),
+            snapshots: known_by_now(cx),
             amount: amount_before(cx),
             r111_paid: cx
                 .resolving
@@ -122,6 +123,18 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
         })
         .collect();
     Ok(Run::events(events))
+}
+
+/// What the earlier steps took away, then what the event that triggered this resolution is known by: "that spell's mana
+/// value" of a spell countered before the reflexive trigger resolves is the one it had (CR 608.2h).
+fn known_by_now(cx: &Cx<'_>) -> Vec<Snapshot> {
+    let mut known = cx.resolving.snapshots().to_vec();
+    for shot in cx.scope.snapshots.iter().copied() {
+        if !known.iter().any(|one| one.reference() == shot.reference()) {
+            known.push(shot.clone());
+        }
+    }
+    known
 }
 
 /// The targets with the names this resolution bound written in ("target creature with power less than or equal to that

@@ -33,7 +33,7 @@ const W6D_TYPES: [CardType; 9] = [
 
 /// Every name the object was seen with: both halves' of a split card that is no single half (CR 709.4a), else its one;
 /// none while it lies face down.
-fn rul6_names(seen: &Seen<'_>) -> Vec<String> {
+pub(super) fn rul6_names(seen: &Seen<'_>) -> Vec<String> {
     let Some(card) = seen.face_up() else {
         return Vec::new();
     };

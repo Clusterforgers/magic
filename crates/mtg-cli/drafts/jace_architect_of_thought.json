@@ -49,8 +49,8 @@
                 }
               },
               {
-                "May": {
-                  "effects": [
+                "Either": {
+                  "first": [
                     { "Move": { "what": { "Bound": "pile" }, "to": "Hand" } },
                     {
                       "Move": {
@@ -58,13 +58,8 @@
                         "to": { "Library": { "place": "Bottom", "order": "Chosen" } }
                       }
                     }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": { "Not": "Performed" },
-                  "then": [
+                  ],
+                  "second": [
                     { "Move": { "what": { "Bound": "other" }, "to": "Hand" } },
                     {
                       "Move": {

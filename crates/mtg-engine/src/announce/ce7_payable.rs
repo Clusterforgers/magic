@@ -152,9 +152,12 @@ pub(super) fn ce8_taxed_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut 
     }
     let taxes = match ctx.what {
         What::Spell(spell) => super::modifiers::ce8_taxes(ctx, *spell, choices, &options.legal),
-        What::Ability(address) => {
-            crate::activation_kind::ce8_taxes(ctx.state, *address, ctx.ability, &options.legal)
-        }
+        What::Ability(address) => crate::activation_kind::ce8_taxes(
+            ctx.state,
+            (ctx.player, *address),
+            ctx.ability,
+            &options.legal,
+        ),
         _ => Vec::new(),
     };
     let Some(free) = total_with(Vec::new()) else {

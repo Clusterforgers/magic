@@ -34,8 +34,15 @@
               }
             ],
             "effects": [
-              { "CastFromZone": { "what": { "Target": 0 }, "free": true, "as": "cast1" } },
-              { "CastFromZone": { "what": { "Target": 1 }, "free": true, "as": "cast2" } },
+              {
+                "Choose": {
+                  "from": { "Union": [{ "Target": 0 }, { "Target": 1 }] },
+                  "as": "first",
+                  "rest_as": "second"
+                }
+              },
+              { "CastFromZone": { "what": { "Bound": "first" }, "free": true, "as": "cast1" } },
+              { "CastFromZone": { "what": { "Bound": "second" }, "free": true, "as": "cast2" } },
               {
                 "Shield": {
                   "when": {
@@ -59,10 +66,25 @@
                   "condition": { "Compare": { "left": "X", "op": "Ge", "right": 10 } },
                   "then": [
                     {
-                      "CopySpell": { "what": { "Bound": "cast1" }, "count": 2, "new_targets": true }
+                      "Choose": {
+                        "from": { "Union": [{ "Bound": "cast1" }, { "Bound": "cast2" }] },
+                        "as": "copied1",
+                        "rest_as": "copied2"
+                      }
                     },
                     {
-                      "CopySpell": { "what": { "Bound": "cast2" }, "count": 2, "new_targets": true }
+                      "CopySpell": {
+                        "what": { "Bound": "copied1" },
+                        "count": 2,
+                        "new_targets": true
+                      }
+                    },
+                    {
+                      "CopySpell": {
+                        "what": { "Bound": "copied2" },
+                        "count": 2,
+                        "new_targets": true
+                      }
                     }
                   ]
                 }

@@ -139,12 +139,13 @@ fn targeting(ability: &Ability) -> Vec<String> {
         {
             ("Spells", "cast", owner, aim.get("Targeting"))
         }
-        Some([owner]) if modifier.get("activating") == Some(&json!("Any")) => {
-            ("Abilities", "activate", owner, modifier.get("targeting"))
+        Some([]) if modifier.get("activating") == Some(&json!("Any")) => {
+            ("Abilities", "activate", modifier, modifier.get("targeting"))
         }
         _ => return Vec::new(),
     };
-    let who = match owner.get("ControlledBy").and_then(Value::as_str) {
+    let named = owner.get("ControlledBy").or(owner.get("by"));
+    let who = match named.and_then(Value::as_str) {
         Some("You") => "you",
         Some("Opponents") => "your opponents",
         _ => return Vec::new(),

@@ -21,8 +21,34 @@ fn printed(oracle_text: &str) -> PrintedFace {
 /// The findings of `shape` about rules under a text.
 fn shapes(oracle_text: &str, rules: &Value) -> Vec<String> {
     let mut found = Vec::new();
-    shape::check(&Text::of(&printed(oracle_text)), rules, &mut found);
+    let text = Text::of(&printed(oracle_text));
+    shape::check(&text, rules, &mut found);
+    reach::check(&text, rules, &mut found);
     found
+}
+
+/// The creatures with power 4 or greater.
+fn cl19_strong() -> Value {
+    json!({"Each": [{"Type": "Creature"}, {"Compare": {"stat": "Power", "op": "Ge", "to": 4}}]})
+}
+
+/// Of the cards named, any number make up one pile and the others the second.
+fn cl19_piles() -> Value {
+    json!({"Choose": {"from": {"Bound": "top"}, "count": {"min": 0, "max": null}, "as": "a", "rest_as": "b"}})
+}
+
+/// The cards of a pile put into a hand or a library.
+fn cl19_to(pile: &str, to: &str) -> Value {
+    json!({"Move": {"what": {"Bound": pile}, "to": to}})
+}
+
+/// A trigger on another creature of yours leaving the battlefield for one of the zones.
+fn cl19_leaves(zones: &[&str]) -> Value {
+    let moves: Vec<Value> = zones
+        .iter()
+        .map(|to| json!({"ZoneChange": {"what": ["Other"], "from": "Battlefield", "to": to}}))
+        .collect();
+    json!([{"Triggered": {"when": {"AnyOf": moves}, "effects": [{"Draw": {}}]}}])
 }
 
 /// The findings of `vocabulary` about rules under a text.
@@ -270,6 +296,66 @@ fn steps(effects: Value) -> Value {
     json!([{"Triggered": {"when": {"ZoneChange": {"what": ["This", {"Type": "Creature"}], "from": "Battlefield", "to": "Graveyard"}}, "effects": [{"Exile": {"what": "This"}}]}}]),
     json!([{"Triggered": {"when": {"ZoneChange": {"what": ["This"], "from": "Battlefield", "to": "Graveyard"}}, "effects": [{"Exile": {"what": "This"}}]}}]),
     "whatever it has become"
+)]
+#[case::cl19_who_activates(
+    "Abilities you activate that aren't mana abilities cost {2} less to activate.",
+    json!([{"CostModifier": {"applies_to": [{"ControlledBy": "You"}], "change": "Reduce", "mana": "{2}", "activating": "Any"}}]),
+    json!([{"CostModifier": {"applies_to": [], "change": "Reduce", "mana": "{2}", "activating": "Any", "by": "You"}}]),
+    "who activates"
+)]
+#[case::cl19_whose_hand(
+    "Your opponents can't cast spells from anywhere other than their hands.",
+    json!([{"Rule": {"rule": {"Cant": {"who": "Opponents", "action": {"Cast": {"filter": [{"Not": {"WasCast": {"from": "Hand"}}}]}}}}}}]),
+    json!([{"Rule": {"rule": {"Cant": {"who": "Opponents", "action": {"Cast": {"filter": [{"Not": {"WasCast": {"by": "EachPlayer", "from": "Hand"}}}]}}}}}}]),
+    "another player's hand"
+)]
+#[case::cl19_out_of_the_game(
+    "Whenever another creature you control leaves the battlefield without dying, draw a card.",
+    cl19_leaves(&["Hand", "Exile", "Library", "Command"]),
+    cl19_leaves(&["Hand", "Exile", "Library", "Command", "Outside"]),
+    "`Outside`"
+)]
+#[case::cl19_this_combat_alone(
+    "That token gains haste until end of turn and attacks this combat if able.",
+    steps(json!([{"Rule": {"rule": {"MustAttack": {"Bound": "t"}}, "duration": "UntilEndOfTurn"}}])),
+    steps(json!([{"Rule": {"rule": {"MustAttack": {"Bound": "t"}}, "duration": "UntilEndOfCombat"}}])),
+    "`UntilEndOfCombat`"
+)]
+#[case::cl19_up_to_an_amount(
+    "Distribute up to that many +1/+1 counters among any number of target creatures.",
+    json!([{"Spell": {"targets": [{"what": {"Object": [{"Type": "Creature"}]}, "divide": 3}], "effects": [{"PutCounters": {"on": {"Target": 0}, "counter": "+1/+1", "count": "Divided"}}]}}]),
+    json!([{"Spell": {"targets": [{"what": {"Object": [{"Type": "Creature"}]}, "divide": {"DividedUpTo": 3}}], "effects": [{"PutCounters": {"on": {"Target": 0}, "counter": "+1/+1", "count": "Divided"}}]}}]),
+    "`DividedUpTo`"
+)]
+#[case::cl19_the_creatures_taken(
+    "Gain control of all creatures with power 4 or greater until end of turn. Untap those creatures.",
+    steps(json!([{"Continuous": {"affected": cl19_strong(), "mods": [{"SetController": "You"}]}}, {"Untap": {"what": cl19_strong()}}])),
+    steps(json!([{"Bind": {"what": cl19_strong(), "as": "t"}}, {"Continuous": {"affected": {"Bound": "t"}, "mods": [{"SetController": "You"}]}}, {"Untap": {"what": {"Bound": "t"}}}])),
+    "`Bind` them first"
+)]
+#[case::cl19_the_number_removed(
+    "Otherwise, remove all but one +1/+1 counter from it, then you gain 1 life for each +1/+1 counter removed this way.",
+    steps(json!([{"RemoveCounters": {"from": "This", "counter": "+1/+1", "count": {"Bound": "n"}}}, {"GainLife": {"amount": {"Bound": "n"}}}])),
+    steps(json!([{"RemoveCounters": {"from": "This", "counter": "+1/+1", "count": {"Bound": "n"}}}, {"GainLife": {"amount": {"R110RemovedThisWay": "+1/+1"}}}])),
+    "`R110RemovedThisWay`"
+)]
+#[case::cl19_past_the_number(
+    "For each card less than two a player draws this way, that player gains 2 life.",
+    steps(json!([{"GainLife": {"amount": {"Difference": [2, {"Bound": "n"}]}}}])),
+    steps(json!([{"GainLife": {"amount": {"Sum": [2, {"Times": {"by": -1, "of": {"Bound": "n"}}}]}}}])),
+    "nothing left"
+)]
+#[case::cl19_an_empty_pile(
+    "Put one pile into your hand and the other on the bottom of your library in any order.",
+    steps(json!([cl19_piles(), {"May": {"effects": [cl19_to("a", "Hand"), cl19_to("b", "Library")]}}, {"If": {"condition": {"Not": "Performed"}, "then": [cl19_to("b", "Hand"), cl19_to("a", "Library")]}}])),
+    steps(json!([cl19_piles(), {"Either": {"first": [cl19_to("a", "Hand"), cl19_to("b", "Library")], "second": [cl19_to("b", "Hand"), cl19_to("a", "Library")]}}])),
+    "an empty pile"
+)]
+#[case::cl19_a_commander_not_in_the_hand(
+    "This creature deals 1 damage to you for each card put into your hand this way.",
+    steps(json!([{"DealDamage": {"to": "You", "amount": {"CountOf": {"of": {"Bound": "p"}, "filter": []}}}}])),
+    steps(json!([{"DealDamage": {"to": "You", "amount": {"CountOf": {"of": {"Bound": "p"}, "filter": [{"In": "Hand"}]}}}}])),
+    "903.9b"
 )]
 #[case::cl18_the_turn_of_a_team(
     "Each spell costs {3} more to cast except during its controller's turn.",

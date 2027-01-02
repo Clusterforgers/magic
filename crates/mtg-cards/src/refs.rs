@@ -1095,7 +1095,7 @@ pub struct TargetSpec {
     /// How many targets are chosen.
     #[serde(default, skip_serializing_if = "Bounds::is_one")]
     pub bounds: Bounds,
-    /// The amount divided among the targets as the controller chooses.
+    /// The amount divided among the targets as the controller chooses, or any number up to it (`Amount::DividedUpTo`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub divide: Option<Amount>,
 }

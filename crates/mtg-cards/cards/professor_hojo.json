@@ -9,7 +9,7 @@
       "abilities": [
         {
           "CostModifier": {
-            "applies_to": [{ "ControlledBy": "You" }],
+            "applies_to": [],
             "change": "Reduce",
             "mana": "{2}",
             "condition": {
@@ -31,7 +31,8 @@
               ]
             },
             "activating": "Any",
-            "targeting": [{ "Type": "Creature" }, { "ControlledBy": "You" }]
+            "targeting": [{ "Type": "Creature" }, { "ControlledBy": "You" }],
+            "by": "You"
           }
         },
         {
