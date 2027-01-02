@@ -1042,6 +1042,9 @@ The bars, set before the first game. Every match plays each deal both ways from 
 | Two-Headed Giant with both on there too (`combat=1,with=156`) | 200 deals of `giant` from 2804000 | on there only when it wins more with the whole interval |
 | `hard*0.1:with=156` against `hard*0.1` | 300 deals of `tables` at most from 2810000 | on at Hard when it wins more with the whole interval and the mean answer takes at most 3% longer on the same questions |
 | `veryhard*0.1:with=156` against `veryhard*0.1` | 300 deals of `tables` at most from 2820000 | the same for Very Hard |
+| 158 `Brink`: an attack to come that kills costs at least what one that leaves a single life does, and more the further it goes past the life | 300 deals of `tables` from 2840000, `normal*1:with=158` against `normal*1` | on at Normal when it wins more with the whole interval and the mean answer takes at most 3% longer on the same questions |
+| 159 `Encircled`: attacks of several opponents that kill together count as half of one that kills alone | 300 deals of `tables` from 2845000 | the same |
+| 157 `Redealt`: a main-phase play that takes cards from the library is judged on average over it and three redealt libraries where it is played on past the turn | 200 deals of `duels` from 2860000 and 100 of `tables` from 2865000, `hard*0.1:with=157` against `hard*0.1` | on at Hard and Very Hard when it wins more with the whole interval, or plays even in both (the middle at least 49%) while The Aetherspark is emptied at fewer of the ten tables of the bench, and the mean answer takes at most 3% longer |
 | A seat played as a person who attacks nobody, and one that leads on the board | 20 pods each from 2830000, with the bots as they are and with the former ones | attacked at most as often beside an even share as by the former bots, within the interval, and out of the game no sooner |
 
 ### Blocks by arithmetic
