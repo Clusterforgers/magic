@@ -8,6 +8,7 @@ import {
   withoutSpend,
   allowed,
   covers,
+  dearerByLife,
   fits,
   fittingOptions,
   lifeChoices,
@@ -21,6 +22,7 @@ import {
   usableAgain,
 } from './payment'
 import type { LifeSymbols, Spend } from './payment'
+import { paidCount, paySlots } from './paySlots'
 import { costWords } from './payText'
 
 /** Floating mana from letters, such as `pool('WWG')`. */
@@ -465,6 +467,39 @@ describe('paying life for Phyrexian symbols', () => {
     expect(lifeOf([])).toBe(0)
     expect(lifeOf([1])).toBe(2)
     expect(lifeOf([1, 2])).toBe(4)
+  })
+})
+
+describe('a cost with a limit that counts the mana left (Dismember beside Trinisphere)', () => {
+  const dearer = (text: string, more: number[]): ManaCost => {
+    const limited = cost(text)
+    dearerByLife(limited, more)
+    return limited
+  }
+
+  it.each([
+    ['no symbol paid with life', [], 'BBC', true],
+    ['one of them', [1], 'BC', false],
+    ['one of them and the mana that adds', [1], 'BCC', true],
+    ['both', [1, 2], 'C', false],
+    ['both and the mana that adds', [1, 2], 'CCC', true],
+  ] as [string, number[], string, boolean][])('%s', (_what, life, lands, pays) => {
+    const dismember = dearer('{1}{B/P}{B/P}', [0, 1, 2])
+    expect(covers(dismember, taps(lands), life)).toBe(pays)
+    const slots = paySlots(dismember, taps(lands), life)
+    expect(slots).toHaveLength(3 + life.length)
+    expect(paidCount(slots) === slots.length).toBe(pays)
+    expect(owed(dismember, taps(lands), life)).toHaveLength(pays ? 0 : 1)
+  })
+
+  it('leaves another cost with the same symbols as it is', () => {
+    dearer('{1}{B/P}{B/P}', [0, 1, 2])
+    expect(covers(cost('{1}{B/P}{B/P}'), taps('C'), [1, 2])).toBe(true)
+  })
+
+  it('lets life be paid once the mana laid out still has a place', () => {
+    const dismember = dearer('{1}{B/P}{B/P}', [0, 1, 2])
+    expect(lifeChoices(dismember, taps('CCB'), [], 4).map((choice) => choice.available)).toEqual([true, true])
   })
 })
 

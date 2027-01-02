@@ -5,7 +5,7 @@
  */
 import type { ManaCost, ManaSymbol, ManaType, ObjectId } from '@/protocol/generated'
 import { waysOf } from '../manaSymbols'
-import { costsMana, genericOf, madeOf } from './payment'
+import { costsMana, genericOf, madeOf, moreByLife } from './payment'
 import type { LifeSymbols, Spend } from './payment'
 
 /** What fills a slot. */
@@ -69,7 +69,11 @@ function slotsOf(
  * mana goes to the open slot that asks for its kind and accepts the fewest others, else to one that takes any.
  */
 export function paySlots(cost: ManaCost, spends: readonly Spend[], life: LifeSymbols = []): PaySlot[] {
-  const slots = slotsOf(cost, 'c', undefined, life)
+  const more = moreByLife(cost, life)
+  const slots = [
+    ...slotsOf(cost, 'c', undefined, life),
+    ...(more > 0 ? slotsOf([{ Generic: more }], 'm', undefined, []) : []),
+  ]
   spends.forEach((spend, index) => {
     if (spend.kind === 'tap' && costsMana(spend.option)) {
       slots.push(...slotsOf(spend.option.cost ?? [], `x${index}-`, spend.option.source.object, []))

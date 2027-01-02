@@ -1,6 +1,6 @@
 /** What a payment opens with (`kinds/PayMana.tsx`), pure, so the decision brings its card marks (`opening.ts`). */
 import type { ManaOption, ObjectId } from '@/protocol/generated'
-import { fittingOptions, fromPayment, optionKey } from './payment'
+import { dearerByLife, fittingOptions, fromPayment, optionKey } from './payment'
 import type { LifeSymbols, Reach, Spend, Whole } from './payment'
 import { takenInstead } from './paySwap'
 import { manaByPermanent } from './priorityText'
@@ -140,6 +140,7 @@ export function payOpening(given: PayManaOptions): PayOpening {
   const options = countedOptions(given)
   const known = openings.get(options)
   if (known !== undefined) return known
+  dearerByLife(options.cost, options.spend?.clphyr_more)
   const base = baseOf(options)
   const { proposal, cost, pool, sources } = options
   const whole = proposal === undefined ? undefined : fromPayment(proposal, cost, pool, sources)

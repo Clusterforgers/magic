@@ -169,6 +169,22 @@ function cached<T>(cache: Map<string, T>, key: string, make: () => T): T {
   return made
 }
 
+const DEARER = new WeakMap<ManaCost, readonly number[]>()
+
+/**
+ * Says that `cost` takes `more` generic mana by the number of its symbols life pays (`Spend.clphyr_more`): a limit on the
+ * total ("costs three mana to cast") counts the mana left.
+ */
+export function dearerByLife(cost: ManaCost, more: readonly number[] | undefined): void {
+  if (more !== undefined && more.length > 0) DEARER.set(cost, more)
+}
+
+/** The generic mana `cost` takes more while life pays the symbols `life` names. */
+export function moreByLife(cost: ManaCost, life: LifeSymbols): number {
+  const more = DEARER.get(cost)
+  return more === undefined ? 0 : (more[life.length] ?? more.at(-1) ?? 0)
+}
+
 const RESOLUTIONS = new Map<string, Unit[][]>()
 
 /**
@@ -176,7 +192,13 @@ const RESOLUTIONS = new Map<string, Unit[][]>()
  * with mana. Equal symbols sit side by side in a cost, so their copies are split among the ways, not permuted.
  */
 export function resolutions(cost: ManaCost, life: LifeSymbols = []): Unit[][] {
-  return cached(RESOLUTIONS, `${JSON.stringify(cost)}|${life.join()}`, () => resolutionsOf(cost, life))
+  const more = moreByLife(cost, life)
+  return cached(RESOLUTIONS, `${JSON.stringify(cost)}|${life.join()}|${more}`, () =>
+    resolutionsOf(cost, life).map((units) => [
+      ...units,
+      ...Array.from({ length: more }, (): Unit => ({ need: null, origin: cost.length })),
+    ]),
+  )
 }
 
 /** [`resolutions`] worked out. */

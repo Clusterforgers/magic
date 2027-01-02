@@ -37,6 +37,11 @@ r112_way?: CastWay,
  */
 r112_x_one_each?: number, 
 /**
+ * The generic mana the cost takes more for each number of its symbols paid with life, where a limit on the total counts
+ * only the mana left (`clphyr_life`); empty when it takes no more.
+ */
+clphyr_more?: Array<number>, 
+/**
  * Whether mana from a snow source pays each colored symbol (`SpendAs::SnowAsAnyColor`, CR 609.4b).
  */
 snow_any_color?: boolean, };
