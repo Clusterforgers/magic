@@ -7,17 +7,20 @@ export const TOGETHER = '237876d8f'
 /** The commit from which the cards a yes leads to are asked with it. */
 export const CHOSEN_IS_YES = '237876d8f'
 
-/** The commit from which a mode, a way to cast and an optional cost are asked with the targets they lead to. */
+/** The commit from which a mode and a way to cast are asked with the targets they lead to. */
 export const WITH_TARGETS = 'fd98d004b'
+
+/** The commit from which the one card a cost takes is asked with the target after it. */
+export const PAID_AND_AIMED = '1eda93e23'
 
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
+const ABILITY = /card|ability|activat|use/i
 const KINDS = ['Priority', 'ChooseTargets', 'PayMana']
 const BO =
   'css [data-slot="player-targets"] button:has-text("Bo"), [data-slot="player-answers"] button:has-text("Bo")'
 const MODES = 'css [data-slot="mode-list"] button >> nth=0'
 const WAY = 'css [data-slot="option-list"] button >> nth=0'
-const KICKED = 'css [data-cost="0"]'
 const TAPS = ['Grizzly Bears', 'Silvercoat Lion', 'Hill Giant'].map((name) => `card ${name} @0`)
 
 export const ONCE = [
@@ -177,28 +180,75 @@ export const ONCE = [
     done: ({ view }) => gone(view, 'Hill Giant', 1) && on(view, 'Grizzly Bears', 1).length === 1,
   },
   {
-    id: 'kicker-with-its-target',
-    goal: "Deal 4 damage to Bo's Serra Angel with Burst Lightning, paying its kicker.",
-    asks: CAST,
+    id: 'artifact-and-its-target',
+    goal: "Stop Bo's Hill Giant from blocking with Krark-Clan Ogre, sacrificing Mind Stone for it.",
+    asks: ABILITY,
     weight: 2,
-    kinds: ['Priority', 'ChooseCosts', 'ChooseTargets', 'PayMana'],
+    kinds: ['Priority', 'ChooseCards', 'ChooseTargets', 'PayMana'],
     table: duel(
-      { hand: ['Burst Lightning'], battlefield: ['Mountain*6', 'Silvercoat Lion'] },
-      { ...bo, battlefield: ['Plains*3', 'Serra Angel', 'Grizzly Bears'] },
+      { battlefield: ['Mountain*2', 'Krark-Clan Ogre', 'Sol Ring', 'Mind Stone'] },
+      { ...bo, battlefield: ['Forest*3', 'Hill Giant', 'Grizzly Bears'] },
     ),
     ways: [
       {
-        name: 'the kicker, then the target',
-        until: WITH_TARGETS,
-        steps: ['hand Burst Lightning', KICKED, 'card Serra Angel @1', PAY, 'pass'],
+        name: 'the card that pays, then the target',
+        until: PAID_AND_AIMED,
+        steps: ['card Krark-Clan Ogre @0', 'card Mind Stone @0', 'card Hill Giant @1', PAY, 'pass'],
       },
       {
-        name: 'the target, then the kicker',
-        since: WITH_TARGETS,
-        steps: ['hand Burst Lightning', 'card Serra Angel @1', KICKED, PAY, 'pass'],
+        name: 'both in one question',
+        since: PAID_AND_AIMED,
+        steps: ['card Krark-Clan Ogre @0', 'card Mind Stone @0', 'card Hill Giant @1', PAY, 'pass'],
       },
     ],
     fewest: { clicks: 4, questions: 2 },
-    done: ({ view }) => gone(view, 'Serra Angel', 1),
+    done: ({ view }) => gone(view, 'Mind Stone', 0) && on(view, 'Sol Ring', 0).length === 1,
+  },
+  {
+    id: 'discard-and-its-target',
+    goal: "Stop Bo's Hill Giant from blocking with Bola Warrior, discarding Forest for it.",
+    asks: ABILITY,
+    weight: 2,
+    kinds: ['Priority', 'ChooseCards', 'ChooseTargets', 'PayMana'],
+    table: duel(
+      { hand: ['Forest', 'Serra Angel'], battlefield: ['Mountain*2', 'Bola Warrior'] },
+      { ...bo, battlefield: ['Forest*3', 'Hill Giant', 'Grizzly Bears'] },
+    ),
+    ways: [
+      {
+        name: 'the card that pays, then the target',
+        until: PAID_AND_AIMED,
+        steps: ['card Bola Warrior @0', 'hand Forest', 'card Hill Giant @1', PAY, 'pass'],
+      },
+      {
+        name: 'both in one question',
+        since: PAID_AND_AIMED,
+        steps: ['card Bola Warrior @0', 'hand Forest', 'card Hill Giant @1', PAY, 'pass'],
+      },
+    ],
+    fewest: { clicks: 4, questions: 2 },
+    done: ({ view }) => on(view, 'Bola Warrior', 0).some(tapped),
+  },
+  {
+    id: 'creature-and-a-player',
+    goal: 'Deal 3 damage to Bo with Brion Stoutarm, sacrificing Hill Giant for it.',
+    asks: ABILITY,
+    weight: 2,
+    kinds: ['Priority', 'ChooseCards', 'ChooseTargets', 'PayMana'],
+    table: duel({ battlefield: ['Mountain*2', 'Brion Stoutarm', 'Grizzly Bears', 'Hill Giant'] }, bo),
+    ways: [
+      {
+        name: 'the card that pays, then the target',
+        until: PAID_AND_AIMED,
+        steps: ['card Brion Stoutarm @0', 'card Hill Giant @0', BO, PAY, 'pass'],
+      },
+      {
+        name: 'both in one question',
+        since: PAID_AND_AIMED,
+        steps: ['card Brion Stoutarm @0', 'card Hill Giant @0', BO, PAY, 'pass'],
+      },
+    ],
+    fewest: { clicks: 4, questions: 2 },
+    done: ({ view }) => gone(view, 'Hill Giant', 0) && life(view, 1) === 17,
   },
 ]

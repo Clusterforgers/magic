@@ -53,7 +53,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - `flows/table.mjs`: real games. Every kind of question of `DecisionKind` has a flow. `weight` says how often a case comes up: 3 every turn, 2 most games, 1 rarely; the means over all flows are weighted by it, so a gain on rare cards cannot hide a loss on common ones.
 - `flows/mana.mjs`: lands that make more than one mana (a boss's modifier, an enchanted land, a changing one), mana left over, a raised cost and kickers that cannot both be paid. A seat's `boss` puts a fight's emblems and sheet on a real game.
 - `flows/options.mjs`: cards that offer more than can be paid for.
-- `flows/once.mjs`: one play that holds several choices: targets of several kinds, a cost with its cards, a may with its card.
+- `flows/once.mjs`: one play that holds several choices: targets of several kinds, a cost with its cards, a may with its card, a mode or a way to cast with its target, the card that pays with its target.
 - `flows/abilities.mjs` and `flows/asks.mjs`: the kinds of play a Commander table meets, each with its most played card ([ui-abilities.md](ui-abilities.md)).
 - `flows/sight.mjs`: questions a fresh reader answers at first sight ([Moments](#moments)), played to their end.
 - `flows/reading.mjs`: reading a card without playing or choosing it, and its commands. A card played by mistake is a goal not reached.

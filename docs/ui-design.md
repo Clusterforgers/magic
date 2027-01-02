@@ -348,7 +348,7 @@ Confirm therefore comes once in a cast, at the payment, where it means the same 
 | the payment                                                                | the board; meter and Confirm in the panel or dock                          | the bar and its sheet                                         |
 | everything asked while something resolves                                  | the panel or dock, windows as in [Detail and windows](#detail-and-windows) | the bar                                                       |
 
-- The box at the card opens above a hand card and beside a permanent, never over the card it belongs to, over the pass buttons or outside the window. It lies over the board and moves nothing. Once the announcement needs the table it is gone.
+- The box at the card opens above a hand card and beside a permanent, never over the card it belongs to, over the pass buttons or outside the window; where a press on a card of the table answers too, it keeps off those cards first. It lies over the board and moves nothing. Once the announcement needs the table it is gone.
 - A card that is not on screen (cast from a graveyard list) keeps its box in the panel or dock.
 - While the box is open the panel shows the asking card with its words, so the lines are read against the card.
 

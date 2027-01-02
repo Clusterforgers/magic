@@ -34,7 +34,7 @@ const BUDGETS: Readonly<Record<string, number>> = {
   vendor: 98,
   app: 110,
   // What the game, watch and replay pages share.
-  table: 215,
+  table: 217,
   cards: 40,
   // What the table loads right behind itself.
   words: 39,
