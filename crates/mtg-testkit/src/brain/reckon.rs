@@ -11,7 +11,7 @@ use mtg_engine::forecast::CombatForecast;
 
 use super::clash::{Fight, Fighter, HUGE, fight};
 use super::combat::Blocks;
-use super::eval::{life_value, own_life, rival_share};
+use super::eval::{life_value, own_life};
 use super::seen::{Body, Seen};
 use super::walkers::{damage_gain, stake};
 
@@ -438,11 +438,7 @@ impl<'a> Reckoning<'a> {
         }
         let end = self.met(at, walls);
         Outcome {
-            traded: if end.lost {
-                rival_share() * sent.worth
-            } else {
-                0.0
-            } - end.killed,
+            traded: if end.lost { sent.worth } else { 0.0 } - end.killed,
             past: end.past,
             drained: end.drained,
             healed: end.healed,
@@ -510,7 +506,7 @@ impl<'a> Reckoning<'a> {
             && let Some(foe) = self.seen.controller(first.fighter.id)
         {
             let life = self.seen.life(foe);
-            worth -= 0.5 * rival_share() * (life_value(life + drained) - life_value(life));
+            worth -= 0.5 * (life_value(life + drained) - life_value(life));
         }
         for (at, (_, prize, left)) in self.prizes.iter().enumerate() {
             let hits = self

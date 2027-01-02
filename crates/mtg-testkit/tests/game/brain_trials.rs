@@ -370,11 +370,11 @@ fn a_tapped_creature_does_not_block_the_attack_to_come(
 }
 
 /// Whether seat 0 at `life`, one of `seats`, puts its 2/2 in front of the 5/5 that attacks it.
-fn throws_a_blocker(seats: usize, life: i32, rule: u32) -> bool {
+fn throws_a_blocker(seats: usize, power: i32, life: i32, rule: u32) -> bool {
     let mut table = Scenario::new(seats)
         .at(5, 1, Step::DeclareAttackers)
         .battlefield(0, vec![ready(free_creature("Guard", 2, 2))])
-        .battlefield(1, vec![ready(free_creature("Raider", 5, 5))])
+        .battlefield(1, vec![ready(free_creature("Raider", power, 5))])
         .life(0, life);
     for seat in 0..seats {
         table = table.library(seat, vec![plains(); 30]);
@@ -403,15 +403,23 @@ fn throws_a_blocker(seats: usize, life: i32, rule: u32) -> bool {
     panic!("no blocks were asked for");
 }
 
-#[test]
-fn dbg_blocks() {
-    for seats in [2, 4] {
-        for life in (6..30).step_by(1) {
-            eprintln!(
-                "{seats} {life} {} {}",
-                throws_a_blocker(seats, life, 0),
-                throws_a_blocker(seats, life, 156)
-            );
+/// Among several opponents rule 156 gives up a creature for the seat's life sooner, in a duel nothing changes.
+#[rstest]
+#[case::a_duel_small(2, 3, 6, 6)]
+#[case::a_duel(2, 5, 16, 16)]
+#[case::a_duel_big(2, 8, 39, 39)]
+#[case::a_table_small(4, 3, 6, 12)]
+#[case::a_table(4, 5, 16, 34)]
+fn a_beset_seat_blocks_from_a_higher_life(
+    #[case] seats: usize,
+    #[case] power: i32,
+    #[case] plain: i32,
+    #[case] beset: i32,
+) {
+    for (rule, highest) in [(0, plain), (156, beset)] {
+        for life in [power + 1, highest] {
+            assert!(throws_a_blocker(seats, power, life, rule), "{rule} {life}");
         }
+        assert!(!throws_a_blocker(seats, power, highest + 1, rule), "{rule}");
     }
 }

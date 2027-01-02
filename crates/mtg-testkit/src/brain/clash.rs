@@ -14,7 +14,7 @@ use mtg_engine::decision::{AttackOptions, BlockOptions};
 use mtg_engine::keywords::keywords_of;
 
 use super::combat::{Attack, Blocks, focus, sure_damage};
-use super::eval::{creature_value, flat_life_value, life_loss, own_loss, pressure, rival_share};
+use super::eval::{creature_value, flat_life_value, life_loss, own_loss, pressure};
 use super::knobs::{Rule, follows};
 use super::rules;
 use super::seen::{Body, Seen};
@@ -494,7 +494,6 @@ impl<'a> Clash<'a> {
     fn toll(&self, front: &Front, who: &[usize], blocks: &[Vec<usize>]) -> Toll {
         let (mut damage, mut poison, mut gained, mut worth) = (0, front.poison, 0, 0.0);
         let mut beheaded = false;
-        let share = rival_share();
         for (at, walls) in who.iter().zip(blocks) {
             let sent = &self.sent[*at];
             let through = if walls.is_empty() {
@@ -502,7 +501,7 @@ impl<'a> Clash<'a> {
             } else {
                 let walls: Vec<&Fighter> = walls.iter().map(|wall| &front.walls[*wall]).collect();
                 let end = fight(sent, &walls);
-                worth += share * end.killed - if end.lost { sent.worth } else { 0.0 };
+                worth += end.killed - if end.lost { sent.worth } else { 0.0 };
                 end.past
             };
             if sent.lifelink {
@@ -531,8 +530,7 @@ impl<'a> Clash<'a> {
         } else {
             life_loss(front.life, damage.min(front.life - 1))
         };
-        worth +=
-            share * front.weight * (hurt + POISON * f64::from(poison.min(9) - front.poison.min(9)));
+        worth += front.weight * (hurt + POISON * f64::from(poison.min(9) - front.poison.min(9)));
         worth += 0.5 * f64::from(gained);
         if kills {
             worth += if self.several { KILL } else { WIN };

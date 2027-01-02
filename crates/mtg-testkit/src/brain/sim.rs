@@ -388,11 +388,11 @@ impl Search {
         engine: &Engine,
         answer: Answer,
         horizon: Horizon,
-    ) -> Option<(Outcome, Engine)> {
+    ) -> Option<(Outcome, Box<Engine>)> {
         if !self.can_simulate() {
             return None;
         }
-        let (mut outcome, after) = self.play_out(engine.clone(), answer, horizon)?;
+        let (mut outcome, after) = self.play_out(Box::new(engine.clone()), answer, horizon)?;
         if follows(Rule::Drawn) {
             let then = Seen::new(after.state(), self.seat);
             if then.over().is_none() {
@@ -406,10 +406,11 @@ impl Search {
     /// [`Search::played`] on a game the search may use up, taking one simulation from the budget without checking it.
     pub fn play_out(
         &mut self,
-        sim: Engine,
+        sim: impl Into<Box<Engine>>,
         answer: Answer,
         horizon: Horizon,
-    ) -> Option<(Outcome, Engine)> {
+    ) -> Option<(Outcome, Box<Engine>)> {
+        let sim = sim.into();
         self.sims_left = self.sims_left.saturating_sub(1);
         // A simulation that was ended by its clock may have left a play half judged.
         self.judging = false;
@@ -424,10 +425,10 @@ impl Search {
     /// [`Search::play_out`] within its clock.
     fn simulated(
         &mut self,
-        mut sim: Engine,
+        mut sim: Box<Engine>,
         answer: Answer,
         horizon: Horizon,
-    ) -> Option<(Outcome, Engine)> {
+    ) -> Option<(Outcome, Box<Engine>)> {
         let decision = sim.decision()?.clone();
         super::tried::note(&decision, &answer);
         let start = Start::of(&sim);
@@ -501,11 +502,11 @@ impl Search {
     /// Plays `engine` on from `start` to `horizon` and scores where it stops.
     fn settle(
         &mut self,
-        mut engine: Engine,
+        mut engine: Box<Engine>,
         start: Start,
         horizon: Horizon,
         depth: u8,
-    ) -> Option<(Outcome, Engine)> {
+    ) -> Option<(Outcome, Box<Engine>)> {
         let mut offers = Offers::default();
         for step in 0..SIM_STEPS {
             let Some(decision) = engine.decision().cloned() else {
@@ -565,7 +566,7 @@ impl Search {
         start: Start,
         horizon: Horizon,
         depth: u8,
-    ) -> Option<(Outcome, Engine)> {
+    ) -> Option<(Outcome, Box<Engine>)> {
         let DecisionKind::ChooseTargets(options) = &decision.kind else {
             return None;
         };
@@ -584,14 +585,14 @@ impl Search {
         start: Start,
         horizon: Horizon,
         depth: u8,
-    ) -> Option<(Outcome, Engine)> {
-        let mut best: Option<(f64, (Outcome, Engine))> = None;
+    ) -> Option<(Outcome, Box<Engine>)> {
+        let mut best: Option<(f64, (Outcome, Box<Engine>))> = None;
         for answer in answers {
             if !self.can_simulate() {
                 break;
             }
             self.sims_left -= 1;
-            let mut sim = engine.clone();
+            let mut sim = Box::new(engine.clone());
             if apply_answer(&mut sim, decision, answer).is_err() {
                 continue;
             }

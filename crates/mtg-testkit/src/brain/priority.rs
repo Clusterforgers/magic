@@ -823,7 +823,7 @@ fn judge_plays(
     let mut best: Option<(f64, PriorityAction)> = None;
     // What the best play is worth beyond its outcome; none when it was judged by the end of the turn.
     let mut beyond: Option<f64> = None;
-    let mut scored: Vec<(f64, PriorityAction, Engine)> = Vec::new();
+    let mut scored: Vec<(f64, PriorityAction, Box<Engine>)> = Vec::new();
     let mut gains: Vec<aside::Gain> = Vec::new();
     for play in plays {
         if !search.can_simulate() {
@@ -926,7 +926,7 @@ struct Led {
     score: f64,
     /// What the evaluation makes of it.
     outcome: f64,
-    after: Engine,
+    after: Box<Engine>,
     way: Way,
 }
 
@@ -1043,7 +1043,7 @@ struct Weighed {
     /// What it is worth beyond its outcome; none when it was judged by the end of the turn.
     beyond: Option<f64>,
     /// The plays judged, for those that may follow them.
-    scored: Vec<(f64, PriorityAction, Engine)>,
+    scored: Vec<(f64, PriorityAction, Box<Engine>)>,
     /// The spells that gain something.
     gains: Vec<aside::Gain>,
     /// Whether the budget lasted for every play.
@@ -1092,7 +1092,6 @@ fn settled(
     if follow_ups {
         best = best_sequence(
             search,
-            engine,
             scored,
             baseline.score + super::knobs::knobs().margin,
         )
@@ -1497,7 +1496,7 @@ fn stakes(seen: &Seen<'_>, bodies: &[Body]) -> f64 {
             bodies.iter().filter(own).count() + 1
         })
         .max();
-    super::knobs::knobs().x[0] * count(most.unwrap_or(0))
+    count(most.unwrap_or(0))
 }
 
 /// What the spell `spell` costs because the mana it leaves no longer pays for the instant in hand that meets the combo an
@@ -1529,12 +1528,10 @@ const SEQUENCES: usize = 3;
 
 /// The first play of the best two-play sequence among the [`SEQUENCES`] best of `scored` (each with its score and the
 /// game after it): each is worth the best of itself and itself followed by any play the seat can make next, so mana is
-/// spent on the pair that uses it best. `None` when no sequence beats `bar`. What the first play draws in `engine` is not
-/// known yet ([`Rule::Planned`]): it is no second play, and counts as what the library holds after one too.
+/// spent on the pair that uses it best. `None` when no sequence beats `bar`.
 fn best_sequence(
     search: &mut Search,
-    engine: &Engine,
-    mut scored: Vec<(f64, PriorityAction, Engine)>,
+    mut scored: Vec<(f64, PriorityAction, Box<Engine>)>,
     bar: f64,
 ) -> Option<(f64, PriorityAction)> {
     scored.sort_by(|a, b| b.0.total_cmp(&a.0));
@@ -1545,34 +1542,15 @@ fn best_sequence(
             && after.decision().is_some_and(|d| d.player == search.seat())
         {
             let seen = Seen::new(after.state(), search.seat());
-            let planned = follows(Rule::Planned);
-            let known = Seen::new(engine.state(), search.seat());
-            let drawn = |id: &ObjectId| {
-                !known.own_hand().contains(id)
-                    && seen.own_hand().contains(id)
-                    && !known.visible(*id)
-            };
-            let share = search.settings().weights.held;
             for second in plays(&seen, next) {
-                if planned && matches!(&second, PriorityAction::CastSpell(id) if drawn(id)) {
-                    continue;
-                }
                 if !search.can_simulate() {
                     break;
                 }
                 let cost = aim::misaim_cost(&seen, &second);
-                if let Some((outcome, end)) =
-                    search.played(&after, Answer::Priority(second), Horizon::Settle)
+                if let Some(outcome) =
+                    search.outcome(&after, Answer::Priority(second), Horizon::Settle)
                 {
-                    let luck = if planned && follows(Rule::Drawn) {
-                        let then = Seen::new(end.state(), search.seat());
-                        share
-                            * (threat::average_draw(engine.state(), &then)
-                                - threat::average_draw(after.state(), &then))
-                    } else {
-                        0.0
-                    };
-                    worth = worth.max(outcome.score + luck - cost);
+                    worth = worth.max(outcome.score - cost);
                 }
             }
         }

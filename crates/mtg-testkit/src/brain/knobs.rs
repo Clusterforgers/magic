@@ -96,8 +96,6 @@ pub struct Knobs {
     pub reserve: f64,
     /// The rules past [`FIRST_ON_TRIAL`] that play though they are off, a bit for each ([`on_trial`]); 0 for none.
     pub trial: u32,
-    /// DEV
-    pub x: [f64; 4],
 }
 
 /// The first rule [`Knobs::trial`] has a bit for.
@@ -427,9 +425,6 @@ pub enum Rule {
     /// A card drawn unseen in a simulation counts as what the library holds on average, not as the one that came
     /// ([`super::threat::average_draw`]).
     Drawn = 152,
-    /// A line of two plays with a draw in it counts what the library holds on average and casts no card it drew
-    /// ([`super::priority`]).
-    Planned = 153,
     /// The mana of an answer is worth no more than what the opponents can cast next ([`super::priority::hold_cost`]).
     Stakes = 154,
     /// Before its own combat the seat reads its attack against the creatures that are untapped now
@@ -437,9 +432,6 @@ pub enum Rule {
     Ready = 155,
     /// Among several opponents the seat's own life counts for more: each of them may come for it ([`super::eval::own_life`]).
     Beset = 156,
-    /// In a fight among several opponents a creature that dies counts for its player's chance to win
-    /// ([`super::eval::share_of`]).
-    Trades = 157,
 }
 }
 
@@ -483,9 +475,9 @@ fn new(rule: Rule) -> bool {
     matches!(rule as u8, 73 | 74 | 87..=89 | 98 | 100..)
 }
 
-/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135, 140 to 142, 144, 153 and 154), 2
+/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135, 140 to 142, 144 and 154), 2
 /// answers to a play's other questions (60 to 69, 148 and 150), 3 planeswalkers and the evaluation (70 to 79, 125, 130 to
-/// 133, 152, 155 and 156), 4 combat (80 to 89, 112, 124, 136, 138, 139, 149, 151 and 157), 5 blocks by arithmetic (73 and 74), 6 what a play gives up or
+/// 133, 152, 155 and 156), 4 combat (80 to 89, 112, 124, 136, 138, 139, 149 and 151), 5 blocks by arithmetic (73 and 74), 6 what a play gives up or
 /// sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the turn (100, 102 and 105 to
 /// 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121, 126 and 145), 11 the seat's own
 /// (122, 123, 127, 128 and 143); 0 for the rules before them. The last pack is those that are new since the last
@@ -496,12 +488,12 @@ fn pack_of(rule: Rule) -> f64 {
         73 | 74 => 5.0,
         87..=89 | 98 => 6.0,
         70..=79 | 125 | 130..=133 | 152 | 155 | 156 => 3.0,
-        80..=89 | 112 | 124 | 136 | 138 | 139 | 149 | 151 | 157 => 4.0,
+        80..=89 | 112 | 124 | 136 | 138 | 139 | 149 | 151 => 4.0,
         101 | 109..=111 => 7.0,
         103 | 104 | 108 => 9.0,
         117..=121 | 126 | 145 => 10.0,
         122 | 123 | 127 | 128 | 143 => 11.0,
-        134 | 135 | 140..=142 | 144 | 153 | 154 => 1.0,
+        134 | 135 | 140..=142 | 144 | 154 => 1.0,
         100.. => 8.0,
         53.. => 1.0,
         _ => 0.0,
@@ -563,7 +555,6 @@ impl Knobs {
         answers: 0.0,
         reserve: 30.0,
         trial: 0,
-        x: [1.0, 1.0, 1.0, 1.0],
     };
 
     /// The constants every brain plays with.

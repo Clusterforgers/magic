@@ -11,7 +11,7 @@ use mtg_engine::combat::{AttackTarget, blockers_needed, defending_player, pair_m
 use mtg_engine::decision::{Answer, AttackOptions, BlockOptions, DamageOptions};
 use mtg_engine::forecast::CombatForecast;
 
-use super::eval::{creature_value, life_value, own_life, pressure, rival_share};
+use super::eval::{creature_value, life_value, own_life, pressure};
 use super::fights::Fights;
 use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
@@ -1084,13 +1084,12 @@ pub(super) fn forecast_score(
     forecast: &CombatForecast,
 ) -> f64 {
     let mut score = 0.0;
-    let share = rival_share();
     for creature in forecast.creatures.iter().filter(|c| c.dies) {
         let value = values.get(&creature.object).copied().unwrap_or(2.0);
         let ours = seen
             .controller(creature.object)
             .is_some_and(|p| seen.is_teammate(p));
-        score += if ours { -value } else { share * value };
+        score += if ours { -value } else { value };
     }
     if follows(Rule::Guards) && !forecast.attacked.is_empty() {
         let field = seen.bodies();
@@ -1117,7 +1116,7 @@ pub(super) fn forecast_score(
                 score += change;
             }
         } else {
-            score -= 0.5 * share * change;
+            score -= 0.5 * change;
         }
     }
     score
@@ -1302,6 +1301,16 @@ fn last_stand(engine: &Engine, seat: PlayerId, options: &BlockOptions, blocks: B
     blocks
 }
 
+/// The most of [`block_candidates`] a search that does not look ahead compares.
+const WHOLE_BLOCKS: usize = 3;
+
+/// Whether the seat compares its attacks and its blocks by playing each on. A search that does not look ahead does so
+/// among several opponents alone: in a duel the comparison wins nothing.
+fn compares(search: &Search, seen: &Seen<'_>) -> bool {
+    let settings = search.settings();
+    settings.combat_search && (settings.lookahead || super::eval::several(seen))
+}
+
 /// The seat's blocks: [`greedy_blocks`] within the search's forecast budget. A search that looks ahead also blocks with
 /// two creatures together and then simulates each of [`block_candidates`] through the next turn's combat, so what
 /// survives to attack or block next turn counts too.
@@ -1311,7 +1320,7 @@ pub fn plan_blocks(search: &mut Search, engine: &Engine, options: &BlockOptions)
         budget += 1;
     }
     let seat = search.seat();
-    if !search.settings().combat_search {
+    if !compares(search, &Seen::new(engine.state(), seat)) {
         if !follows(Rule::Gangs) {
             return greedy_blocks(engine, seat, options, &mut budget, false);
         }
@@ -1324,15 +1333,48 @@ pub fn plan_blocks(search: &mut Search, engine: &Engine, options: &BlockOptions)
         let blocks = if together > alone { pairs } else { single };
         return last_stand(engine, seat, options, blocks);
     }
-    let candidates = block_candidates(engine, seat, options, budget);
+    let mut candidates = block_candidates(engine, seat, options, budget);
+    if !search.settings().lookahead {
+        candidates.truncate(WHOLE_BLOCKS);
+    }
     let fallback = candidates[0].clone();
+    if candidates.len() == 1 && !search.settings().lookahead {
+        return fallback;
+    }
     let answers = candidates
         .into_iter()
         .map(Answer::DeclareBlockers)
         .collect();
-    match search.best(engine, answers, Horizon::NextTurn) {
+    let horizon = if search.settings().lookahead {
+        Horizon::NextTurn
+    } else {
+        Horizon::EndOfCombat
+    };
+    match search.best(engine, answers, horizon) {
         Some((Answer::DeclareBlockers(blocks), _)) => blocks,
         _ => fallback,
+    }
+}
+
+/// `attack`, or the fewest attackers the rules allow where the combat played on leaves the seat better off so.
+fn or_stay_home(
+    search: &mut Search,
+    engine: &Engine,
+    options: &AttackOptions,
+    attack: Attack,
+) -> Attack {
+    let home = options.legal_attack();
+    if attack.len() <= home.len() {
+        return attack;
+    }
+    let mut worth = |sent: &Attack| {
+        let answer = Answer::DeclareAttackers(sent.clone());
+        let outcome = search.outcome(engine, answer, Horizon::EndOfCombat)?;
+        Some(outcome.score)
+    };
+    match (worth(&attack), worth(&home)) {
+        (Some(sent), Some(stayed)) if stayed > sent => home,
+        _ => attack,
     }
 }
 
@@ -1568,14 +1610,19 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     if let Some(kill) = super::charge::kills_at_once(search, engine, &seen, options) {
         return kill;
     }
-    if !search.settings().combat_search {
+    if !(search.settings().lookahead && search.settings().combat_search) {
         let attack = if search.settings().careful {
             let onsets = super::charge::onsets(search, engine, &seen, options);
             super::clash::better_attack(&seen, options, safe_attack(&seen, options), &onsets)
         } else {
             quick_attack(&seen, options)
         };
-        return affordable_attack(options, &attack);
+        let attack = affordable_attack(options, &attack);
+        return if compares(search, &seen) {
+            or_stay_home(search, engine, options, attack)
+        } else {
+            attack
+        };
     }
     let bodies = bodies_by_id(&seen);
     let offered = offered_players(options);

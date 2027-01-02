@@ -89,7 +89,7 @@ mod tests {
     #[case::one_strong(4, &[(1, 4)], 20, Some(Plight::Open))]
     #[case::two_together(4, &[(1, 5), (2, 5)], 10, Some(Plight::Exposed))]
     #[case::two_not_enough(4, &[(1, 5), (2, 5)], 11, Some(Plight::Open))]
-    #[case::a_leader(4, &[(1, 9), (1, 9), (1, 9), (1, 9), (1, 9), (1, 9), (1, 9), (1, 9)], 200, Some(Plight::Leader))]
+    #[case::a_leader(4, &[(1, 9), (1, 9), (1, 9), (1, 9), (1, 9), (1, 9), (1, 9), (1, 9)], 20, Some(Plight::Leader))]
     fn the_table_is_read(
         #[case] players: usize,
         #[case] creatures: &[(usize, i32)],
