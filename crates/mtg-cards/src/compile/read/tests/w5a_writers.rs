@@ -141,7 +141,7 @@ fn w5a_the_oracle_condition_reads_back(#[case] json: &str, #[case] clause: &str)
 
 #[rstest]
 #[case::map_at_least(&W5A_MAP.replace(r#""op":"Gt""#, r#""op":"Ge""#), W5A_MAP_TEXT)]
-#[case::map_yours(&W5A_MAP.replace(r#"{"ControllerOf":"Triggering"}"#, r#""Opponents""#), W5A_MAP_TEXT)]
+#[case::map_yours(&W5A_MAP.replace(r#""TriggeringPlayer""#, r#""Opponents""#), W5A_MAP_TEXT)]
 #[case::map_creatures(&W5A_MAP.replace(r#"[{"Type":"Land"},{"ControlledBy":"You"}]"#, r#"[{"Type":"Creature"},{"ControlledBy":"You"}]"#), W5A_MAP_TEXT)]
 #[case::eowyn_elf(&W5A_EOWYN.replace(r#"[{"Subtype":"Human"},"Other","#, r#"[{"Subtype":"Elf"},"Other","#), W5A_EOWYN_TEXT)]
 #[case::eowyn_two(&W5A_EOWYN.replace(r#""EnteredThisTurn"]},"op":"Ge","right":1"#, r#""EnteredThisTurn"]},"op":"Ge","right":2"#), W5A_EOWYN_TEXT)]

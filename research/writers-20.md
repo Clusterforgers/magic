@@ -65,6 +65,7 @@ No finding is a fault of a card. The last four rows are the run that found those
 |---|---|
 | a condition of the event, those who were declared, whoever was dealt the damage, an Aura that loses its enchant ability | the checker (`causes/words.txt`), over every card and draft |
 | "that player" and "its controller" | the readers, the writers and the walk toward a clause refuse the other one (`cl20_that_player.rs`), over every card and draft |
+| "~ deals damage equal to its power" for the power of what the event names | the readers and writers refuse it; no card was wrong |
 | creatures that attack and a player who attacks | the writers refuse the other one (`rf1a_twins.rs`) |
 | another's permanent, hexproof, a cost that changed, a combat before, a player who left | the walk `around` |
 | a card whose owner leaves in the middle | the walk `happened` |

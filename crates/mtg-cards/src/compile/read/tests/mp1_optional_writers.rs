@@ -84,7 +84,7 @@ fn mp1_the_printed_wording_reads_back(#[case] json: &str, #[case] clause: &str) 
 #[case::steps_when_unpaid(&MP1_BOGGART_MISCHIEF.replace(r#""paid""#, r#""unpaid""#), MP1_BOGGART_MISCHIEF_TEXT)]
 #[case::steps_when_paid(&MP1_GUTSPLITTER_GANG.replace(r#""unpaid""#, r#""paid""#), MP1_GUTSPLITTER_GANG_TEXT)]
 #[case::you_pay(
-    &MP1_NETHER_VOID.replace(r#""who":{"ControllerOf":"Triggering"},"#, ""),
+    &MP1_NETHER_VOID.replace(r#""who":"TriggeringPlayer","#, ""),
     MP1_NETHER_VOID_TEXT
 )]
 #[case::any_player(&MP1_CLACKBRIDGE_TROLL.replace(r#""Opponents""#, r#""EachPlayer""#), MP1_CLACKBRIDGE_TROLL_TEXT)]
