@@ -14,6 +14,7 @@ use std::rc::Rc;
 
 use serde_json::{Map, Value, json};
 
+use super::clbeside_one_move::{Moves, listing, moves};
 use super::clread16_named::unnamed;
 use super::clx_host::{Ability, written_variants};
 use super::clx_names::{many as plural, names_player, plain, you};
@@ -422,6 +423,22 @@ pub fn clx_says(ability: &Ability, clause: &str) -> bool {
 
 /// Whether the clause is a wording of the ability, and how far the walk came in it.
 pub fn clx_walk(ability: &Ability, clause: &str) -> (bool, Reach) {
+    match moves(ability) {
+        Moves::None => walk_told(ability, clause),
+        Moves::Apart => (false, Reach::default()),
+        Moves::AtOnce(listed) => {
+            let (said, reach) = listing(|| walk_told(&listed, clause));
+            if said {
+                (said, reach)
+            } else {
+                walk_told(ability, clause)
+            }
+        }
+    }
+}
+
+/// [`clx_walk`] before several groups moved at once are told apart from groups moved one after another.
+fn walk_told(ability: &Ability, clause: &str) -> (bool, Reach) {
     // "That player" of an event is the player of it: of who controls its object now the walk says it nowhere.
     if super::cl20_that_player::other_player(ability, clause) {
         return (false, Reach::default());

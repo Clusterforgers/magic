@@ -69,8 +69,9 @@ BESIDE_TABLE
 ## What holds each cause
 | cause | held by |
 |---|---|
-| cards put somewhere together | `clbeside_together.rs`, over every card and draft |
+| cards put somewhere together | `clbeside_together.rs`, over every card and draft; the checker writes one move of several groups as the card does and has no words for one move after another |
 | a counter on what would have died | the reader and the writer of that sentence |
+| what an entering permanent does not cause | the checker: "abilities of permanents your opponents control" are those on the battlefield |
 | a cost raised and lowered, a size raised and lowered, a replacement that changes nothing, a permission given twice | the walk `beside` |
 | what a land could produce, the floor of a cost beside life | unit tests over tables of costs and amounts |
 | every other cause mended in the engine | plays (`cl21_pairs_mended.play`, `cl21_readings_mended.play`), each with a near miss |

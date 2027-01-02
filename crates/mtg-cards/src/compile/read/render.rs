@@ -680,21 +680,25 @@ fn produced_wordings(texts: &mut Vec<String>) {
 /// and the wordings of the oracle text that no template reads ("you" after another player's event, "Then" opening a
 /// sentence, "deals damage equal to its power").
 pub fn written_variants(ability: &Ability) -> Vec<String> {
-    let mut texts = super::written_memo::whole(ability, |ability| {
-        // Judged as it is asked for, not where a writer asks for a part with the moves listed already.
-        if !super::written_memo::outer() {
-            return written_judged(ability);
-        }
-        match super::clbeside_one_move::moves(ability) {
-            Moves::None => written_judged(ability),
-            Moves::Apart => Vec::new(),
-            Moves::AtOnce(listed) => {
-                let mut texts = written_judged(ability);
-                texts.add_new(written_judged(&listed));
+    // Judged as it is asked for, not where a writer asks for a part with the moves listed already.
+    let moves = if super::written_memo::asked_from_outside() {
+        super::clbeside_one_move::moves(ability)
+    } else {
+        Moves::None
+    };
+    let mut texts = match moves {
+        Moves::None => super::written_memo::whole(ability, written_judged),
+        Moves::Apart => return Vec::new(),
+        Moves::AtOnce(listed) => {
+            let texts = super::written_memo::whole(&listed, written_judged);
+            // Both forms of a long text would take more than the work a write is given.
+            if texts.is_empty() {
+                super::written_memo::whole(ability, written_judged)
+            } else {
                 texts
             }
         }
-    });
+    };
     super::table_work::shown(&mut texts);
     texts
 }

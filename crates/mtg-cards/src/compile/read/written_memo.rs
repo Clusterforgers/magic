@@ -406,6 +406,11 @@ pub(super) fn outer() -> bool {
     TABLE.with_borrow(|table| table.open <= table.around + 1)
 }
 
+/// Whether the write about to begin is one asked from outside the writers ([`outer`] once it is under way).
+pub(super) fn asked_from_outside() -> bool {
+    TABLE.with_borrow(|table| table.open <= table.around)
+}
+
 /// Ends the time several outer writes share what they keep, also when a writer panics.
 struct Apart;
 

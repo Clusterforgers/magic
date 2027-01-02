@@ -135,6 +135,7 @@ Rules have one plain form, which the corpus uses and the writers know; `compile/
 | "If you do, ... repeat this process" | A `RepeatWhile` whose last step is an `If` with a `Let` of 1 in `then` and a `Let` of 0 of the same name in `otherwise`, which the condition asks for |
 | A condition the rest of the ability implies; a name nothing reads | Left out |
 | Damage to a player and to what that player controls | One `Replacement` whose recipient is a `Ref::Union`; two do not read back |
+| Several groups put into one place together ("Reveal those cards, put them into your hand") | One `Move` of a `Ref::Union` of the bound groups; a `Move` for each puts them there one after another and does not read back |
 | What an opponent did this turn ("if an opponent ...") | A `PlayersWhere` over `Opponents` or `Tallied`, never a count of all opponents together |
 | "Target permanent or suspended card" | `Either` of a filter of permanents and `[In: Exile, Suspended]` |
 | "Double its power" | `ModifyPT` with `Ce6Doubling` around the amount, which keeps an amount below zero; "+X/+0, where X is its power" has the plain amount |

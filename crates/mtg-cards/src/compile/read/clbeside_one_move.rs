@@ -3,10 +3,33 @@
 //! one move is written as that list. Rules that hold the list itself put the groups there one after another, which no text
 //! says, and have no wording.
 
+use std::cell::Cell;
+
 use serde_json::{Value, json};
 
 use crate::ability::Ability;
 use crate::compile::read::ability_json::{ability_of, value_of};
+
+thread_local! {
+    /// Whether the moves are listed already: what the walk along a clause asks the writers then is a part of the list.
+    static LISTED: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Ends the time the moves are listed, also when a writer panics.
+struct Unlisted;
+
+impl Drop for Unlisted {
+    fn drop(&mut self) {
+        LISTED.set(false);
+    }
+}
+
+/// What `ask` says of an ability whose moves are listed.
+pub(super) fn listing<T>(ask: impl FnOnce() -> T) -> T {
+    LISTED.set(true);
+    let _unlisted = Unlisted;
+    ask()
+}
 
 /// How an ability moves several groups into one place.
 #[derive(Debug)]
@@ -21,6 +44,9 @@ pub(super) enum Moves {
 
 /// How `ability` moves several groups into one place.
 pub(super) fn moves(ability: &Ability) -> Moves {
+    if LISTED.get() {
+        return Moves::None;
+    }
     let Some(shared) = value_of(ability) else {
         return Moves::None;
     };
