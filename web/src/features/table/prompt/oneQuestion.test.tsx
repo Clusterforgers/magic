@@ -258,7 +258,7 @@ describe('a card that pays and the target after it', () => {
   it('say which comes first where a card can be either: it pays, and the next press aims', async () => {
     const either = { ...target, legal: [object(own), object(other), object(foeA)], paid: [own, other] }
     const { user, card, text, answer } = mount({ Target: either })
-    expect(text()).toMatch(/Choose both, the card that pays first: sacrifice a creature/u)
+    expect(text()).toMatch(/Press the card that pays, then the target: sacrifice a creature/u)
     expect(screen.getByText(/^Your decision:/u)).toHaveTextContent('Choose a card and a target')
     // Every card stands on the table: no empty group is read out.
     expect(screen.queryByRole('group', { name: 'Legal targets' })).toBeNull()

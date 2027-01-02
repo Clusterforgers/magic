@@ -190,8 +190,10 @@ export function partsSentence(subject: string, parts: readonly TargetPart[], cho
     const [cost = '', ...rest] = open.map(({ words }) => words)
     const all = /\btarget\b/u.test(cost) ? [cost] : [cost, ...rest]
     const words = all.join(' ')
-    const lead = overlap(open.map(({ part }) => part)) ? 'the card that pays first' : 'in either order'
-    return `${subject}: Choose both, ${lead}: ${words.slice(0, 1).toLowerCase()}${words.slice(1)}`
+    const lead = overlap(open.map(({ part }) => part)) 
+      ? 'Press the card that pays, then the target'
+      : 'Choose both, in either order'
+    return `${subject}: ${lead}: ${words.slice(0, 1).toLowerCase()}${words.slice(1)}`
   }
   const ordered = overlap(open.map(({ part }) => part))
   const said = open.map(({ words }, place) => {
