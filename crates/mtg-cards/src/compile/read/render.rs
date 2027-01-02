@@ -690,7 +690,9 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
         Moves::None => super::written_memo::whole(ability, written_judged),
         Moves::Apart => return Vec::new(),
         Moves::AtOnce(listed) => {
-            let texts = super::written_memo::whole(&listed, written_judged);
+            let mut texts = super::written_memo::whole(&listed, written_judged);
+            // A card type the writers have no word for (kindred) leaves a gap, and a text with a gap is none.
+            texts.retain(|text| !text.contains("  "));
             // Both forms of a long text would take more than the work a write is given.
             if texts.is_empty() {
                 super::written_memo::whole(ability, written_judged)

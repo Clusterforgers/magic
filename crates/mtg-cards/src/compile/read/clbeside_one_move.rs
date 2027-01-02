@@ -118,9 +118,13 @@ fn listed(value: &mut Value) -> bool {
             *items = all;
             any
         }
-        Value::Object(fields) => fields
-            .values_mut()
-            .fold(false, |any, field| listed(field) || any),
+        Value::Object(fields) => {
+            let mut any = false;
+            for field in fields.values_mut() {
+                any |= listed(field);
+            }
+            any
+        }
         _ => false,
     }
 }

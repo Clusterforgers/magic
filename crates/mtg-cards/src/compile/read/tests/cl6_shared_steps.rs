@@ -232,8 +232,17 @@ fn another_count_is_not_any_number(#[case] count: &str) {
 /// the graveyard.
 fn two_kinds(second: &str, count: &str, to: &str) -> String {
     let top = r#"{"In":"Library"},{"Is":{"Bound":"top"}}"#;
+    // Both go to one place at once; to two places they go one after the other.
+    let moved = if to == r#""Hand""# {
+        r#"{"Move":{"what":{"Union":[{"Bound":"kept2"},{"Bound":"kept3"}]},"to":"Hand"}}"#
+            .to_owned()
+    } else {
+        format!(
+            r#"{{"Move":{{"what":{{"Bound":"kept2"}},"to":"Hand"}}}},{{"Move":{{"what":{{"Bound":"kept3"}},"to":{to}}}}}"#
+        )
+    };
     spell(&format!(
-        r#"{{"LookAtTop":{{"count":4,"as":"top"}}}},{{"Reveal":{{"what":{{"Bound":"top"}}}}}},{{"Choose":{{"from":{{"Each":[{top},{{"Type":"Creature"}}]}},"count":{{"min":0,"max":1}},"as":"kept2"}}}},{{"Choose":{{"from":{{"Each":[{top},{second}]}},"count":{count},"as":"kept3"}}}},{{"Move":{{"what":{{"Bound":"kept2"}},"to":"Hand"}}}},{{"Move":{{"what":{{"Bound":"kept3"}},"to":{to}}}}},{{"Move":{{"what":{{"Bound":"top"}},"to":"Graveyard"}}}}"#
+        r#"{{"LookAtTop":{{"count":4,"as":"top"}}}},{{"Reveal":{{"what":{{"Bound":"top"}}}}}},{{"Choose":{{"from":{{"Each":[{top},{{"Type":"Creature"}}]}},"count":{{"min":0,"max":1}},"as":"kept2"}}}},{{"Choose":{{"from":{{"Each":[{top},{second}]}},"count":{count},"as":"kept3"}}}},{moved},{{"Move":{{"what":{{"Bound":"top"}},"to":"Graveyard"}}}}"#
     ))
 }
 
