@@ -112,6 +112,8 @@ export class Fold {
     this.players = view.players
     this.stack = view.stack.count
     this.stage = view.stage
+    // A seat the server passes for hears no more of its question.
+    if (this.asked?.kind === 'Priority' && view.priority?.holder !== view.viewer) this.asked = null
   }
 
   hear(message) {

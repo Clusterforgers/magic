@@ -13,10 +13,11 @@ export function SeatFace({ seat }: { seat: PlayerId }) {
     <span
       aria-hidden="true"
       data-slot="seat-face"
+      // The box keeps its size and the picture on a phone is less, so it stands clear of the line under the name.
       style={seatHueStyle(seat)}
       className="flex size-8 shrink-0 items-center justify-center"
     >
-      <CommanderPortrait ids={commanders} className="size-8" fallback={<SeatDot seat={seat} />} />
+      <CommanderPortrait ids={commanders} className="size-6 sm:size-8" fallback={<SeatDot seat={seat} />} />
     </span>
   )
 }

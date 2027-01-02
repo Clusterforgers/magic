@@ -477,11 +477,20 @@ class Evening {
       },
       { must: true },
     )
-    await this.step('descend', () => press(host.page, 'Descend'), { must: true })
+    await this.step(
+      'descend',
+      async () => {
+        await press(host.page, 'Descend')
+        // An unoptimised server takes its time to draw the map and the boss.
+        for (const { page } of this.friends)
+          await page.getByRole('link', { name: 'Enter the fight' }).waitFor({ timeout: 40_000 })
+      },
+      { must: true },
+    )
     await this.step(
       'the fight',
       async () => {
-        for (const { page } of this.friends) await press(page, 'Enter the fight')
+        for (const { page } of this.friends) await press(page, 'Enter the fight', 'link')
       },
       { must: true },
     )

@@ -923,6 +923,21 @@ test('the game-over screen of a real game fits at every size, with the way to a 
       }
     })
     expect(strays).toEqual({ inside: true, page: false })
+    // Three long names on a phone: the way to play again cuts its words, and the other buttons stay in the window.
+    await page.setViewportSize({ width: 390, height: 844 })
+    const again = strip.locator('[data-slot="again-link"] .truncate')
+    await again.evaluate((words) => {
+      words.textContent = 'Play again with Bartholomew, Cunigunde-Marie and Dietlinde the Great'
+    })
+    const outside = await strip.evaluate((bar) =>
+      [...bar.querySelectorAll('button, a')]
+        .filter(
+          (one) => one.getBoundingClientRect().right > innerWidth || one.getBoundingClientRect().left < 0,
+        )
+        .map((one) => one.textContent),
+    )
+    expect(outside).toEqual([])
+    await page.setViewportSize({ width: 1440, height: 900 })
     // The Log tab lists what happened, and no decision waits.
     await page.getByRole('tab', { name: /^Log/ }).click()
     await expect(page.getByRole('log').first()).toBeVisible()
