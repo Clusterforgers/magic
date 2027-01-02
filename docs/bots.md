@@ -367,7 +367,7 @@ Intervals are 95%, over deals played both ways; "equal work" is a paced level (`
 | Level | Suite (194 cases, untimed, seed 7) | Abilities (11 of them) | Overlooked plays (36) | Questions of a play (31) | Combat (37) |
 | --- | --- | --- | --- | --- | --- |
 | Easy | 34% | 5/11 | 7/36 | 8/31 | 17/37 |
-| Normal | 97% | 11/11 | 36/36 | 31/31 | 32/37 |
+| Normal | 96% | 11/11 | 36/36 | 31/31 | 31/37 |
 | Hard | 93% | 11/11 | 34/36 | 31/31 | 30/37 |
 | Very Hard | 93% | 11/11 | 34/36 | 31/31 | 30/37 |
 
@@ -1052,9 +1052,10 @@ The bars, set before the first game. Every match plays each deal both ways from 
 | the same, `giant`, where neither then compared | 30 | 50.0 ± 0.0%, no deal changes | | |
 | Normal with the comparison against Normal without, `giant` | 150 | 54.0 ± 3.1% | | yes |
 | Hard with 156 (`hard*0.1`), `tables` | 80, three games given up after 150 s | 47.8 ± 6.2% | 50.5 ± 3.7% | no |
+| Very Hard with 156 (`veryhard*0.05`), `tables` | 40, two games given up after 150 s | 50.0 ± 7.6% | 50.0 ± 5.1% | no |
 | Normal with the two mends of its comparison, `tables` | 300 | 48.5 ± 2.9% | 49.0 ± 1.6% | no, deleted |
 
-- Compared, Normal leaves alone most kills of one opponent after which the others could kill the seat (11 of 14 on 200 random boards of four seats, 2 on those of three), which it makes without the comparison. A kill they cannot answer it always makes (`brain_sense`, `no_attack_misses_a_kill_or_throws_creatures_away`). It also keeps a lone flyer home from three boards that could kill it together (`a_crowded_table_does_not_hold_the_flyer`) and a creature from a player whose walls are another's (`walls_elsewhere_do_not_stop_an_attack`): the evaluation charges the next attack of every opponent in full. The two mends change the first two and win nothing. In the suite Normal scores 190 of 209, the former one 192.
+- Compared, Normal leaves alone most kills of one opponent after which the others could kill the seat (11 of 14 on 200 random boards of four seats, 2 on those of three), which it makes without the comparison. A kill they cannot answer it always makes (`brain_sense`, `no_attack_misses_a_kill_or_throws_creatures_away`). It also keeps a lone flyer home from three boards that could kill it together (`a_crowded_table_does_not_hold_the_flyer`) and does not send both its creatures at the one player without any (`walls_elsewhere_do_not_stop_an_attack`): the evaluation charges the next attack of every opponent in full. The two mends change the first two and win nothing. In the suite Normal scores 190 of 209, the former one 192.
 - A boss and the heroes play in two teams, so a boss fight has one opposing team and Normal plays it as before; a test holds that in place of a match (`fights_are_compared_where_more_than_two_seats_fight`).
 
 How the three other bots treat one seat of a pod, 20 deals each, an even share being 1 (`aim_watch guest`):
