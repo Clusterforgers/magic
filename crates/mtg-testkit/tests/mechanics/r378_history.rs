@@ -208,7 +208,8 @@ fn the_second_sun_wins_only_after_another_was_cast(
     let mut driver = Driver::from_scenario(scenario)?;
     for _ in 0..casts {
         driver.cast("Approach of the Second Sun")?;
-        while !driver.state().stack().is_empty() {
+        // The game ends as the second one wins it, before the spell leaves the stack (CR 104.2a).
+        while driver.state().result().is_none() && !driver.state().stack().is_empty() {
             driver.answer_passively()?;
         }
     }

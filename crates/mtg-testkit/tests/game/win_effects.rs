@@ -1,4 +1,4 @@
-//! Goal: an effect that says a player wins the game makes every opponent lose, at tables of two, three and four seats: the game ends with the caster the only player left once the spell has finished resolving, in the caster's turn or another's, a seat that had left already is not made to lose again, the win can be answered by countering the spell, and Felidar Sovereign wins its controller's game at the beginning of their upkeep with 40 life or more and not with less.
+//! Goal: an effect that says a player wins the game makes every opponent lose, at tables of two, three and four seats: the game ends at once with the caster the only player left, in the middle of the spell that says so (CR 104.1, 104.2a), in the caster's turn or another's, a seat that had left already is not made to lose again, the win can be answered by countering the spell, and Felidar Sovereign wins its controller's game at the beginning of their upkeep with 40 life or more and not with less.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -9,7 +9,6 @@ use common::removal::spell_named;
 use common::{pid, spell};
 use mtg_cards::CardDefinition;
 use mtg_core::card::CardType;
-use mtg_engine::events::ResolutionOutcome;
 use mtg_engine::player::LossReason;
 use mtg_engine::turn::Step;
 use mtg_engine::zones::Zone;
@@ -41,7 +40,7 @@ fn until_has_priority(driver: &mut Driver, seat: usize) -> Result<(), ScriptErro
 }
 
 fn resolve_all(driver: &mut Driver) -> Result<(), ScriptError> {
-    while !driver.state().stack().is_empty() {
+    while driver.state().result().is_none() && !driver.state().stack().is_empty() {
         driver.pass()?;
     }
     Ok(())
@@ -69,7 +68,7 @@ fn won() -> LossReason {
 }
 
 #[rstest]
-fn the_caster_is_the_only_player_left_when_the_spell_is_done(
+fn the_caster_is_the_only_player_left_as_the_spell_says_so(
     #[values(2, 3, 4)] seats: usize,
     #[values(true, false)] own_turn: bool,
 ) -> Result<(), ScriptError> {
@@ -100,13 +99,13 @@ fn the_caster_is_the_only_player_left_when_the_spell_is_done(
     for seat in 0..seats {
         assert_eq!(driver.state().is_alive(pid(seat)), seat == 0, "seat {seat}");
     }
-    // The losses come after the spell did what it says and before the game ends, which it does once.
+    // The losses come before the end of the game, which ends once.
     let ended = |e: &Event| matches!(e, Event::GameEnded { .. });
     let count = driver.engine().events().iter().filter(|e| ended(e)).count();
     assert_eq!(count, 1);
     let first_loss = position(&driver, |e| matches!(e, Event::PlayerLost { .. })).unwrap();
     assert!(first_loss < position(&driver, ended).unwrap());
-    driver.expect_zone(Zone::Graveyard(pid(0)), &["Victory"])
+    Ok(())
 }
 
 #[rstest]
@@ -130,7 +129,7 @@ fn seats_that_left_already_are_not_made_to_lose_again(
 }
 
 #[rstest]
-fn the_rest_of_the_spell_is_done_before_the_game_ends(
+fn the_rest_of_the_spell_is_not_done_as_the_game_ends_at_once(
     #[values(2, 3, 4)] seats: usize,
 ) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(Scenario::new(seats).hand(
@@ -139,19 +138,12 @@ fn the_rest_of_the_spell_is_done_before_the_game_ends(
     ))?;
     driver.cast("Victory")?;
     resolve_all(&mut driver)?;
-    driver.expect_life(0, 23)?;
-    let finished = position(&driver, |e| {
-        matches!(
-            e,
-            Event::ResolutionEnded {
-                outcome: ResolutionOutcome::Resolved,
-                ..
-            }
-        )
-    })
-    .unwrap();
-    let ended = position(&driver, |e| matches!(e, Event::GameEnded { .. })).unwrap();
-    assert!(finished < ended);
+    driver.expect_life(0, 20)?;
+    assert!(position(&driver, |e| matches!(e, Event::ResolutionEnded { .. })).is_none());
+    assert!(matches!(
+        driver.engine().events().last(),
+        Some(Event::GameEnded { .. })
+    ));
     assert_eq!(driver.state().result(), Some(GameResult::Winner(pid(0))));
     Ok(())
 }

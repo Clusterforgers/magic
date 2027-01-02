@@ -247,6 +247,13 @@ fn a_seat_that_leaves_in_the_choice_from_among_the_top_cards_takes_its_objects_a
     let offered = until_asked(&mut driver, among)?;
     assert!(offered.iter().all(|id| looked.contains(id)));
     driver.concede(pid(leaver))?;
+    if seats == 2 {
+        // The last player left wins at once, in the middle of the choice (CR 104.2a).
+        assert!(driver.state().result().is_some(), "the game ends");
+        assert!(driver.engine().decision().is_none());
+        replays(&driver, &setup);
+        return Ok(());
+    }
     nothing_left_of(&driver, leaver);
     // The choice is still seat 0's, over the same cards.
     let DecisionKind::ChooseCards(options) = driver.decision()?.kind.clone() else {
@@ -283,11 +290,7 @@ fn a_seat_that_leaves_in_the_choice_from_among_the_top_cards_takes_its_objects_a
             assert!(bottom.contains(id), "{id:?} is not on the bottom");
         }
     }
-    if seats == 2 {
-        assert!(state.result().is_some(), "the game ends");
-    } else {
-        assert!(state.is_alive(pid(0)));
-    }
+    assert!(state.is_alive(pid(0)));
     replays(&driver, &setup);
     Ok(())
 }
