@@ -14,7 +14,7 @@ export const WITH_TARGETS = 'de3dde726'
 export const PAID_AND_AIMED = 'de3dde726'
 
 /** The commit from which that holds where a card on the table can be either. */
-export const EITHER = 'EITHERREF'
+export const EITHER = 'e7cb46201'
 
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
@@ -256,28 +256,28 @@ export const ONCE = [
   },
   {
     id: 'creature-pays-creature-aimed',
-    goal: "Destroy Bo's Grizzly Bears with Attrition, sacrificing Centaur Courser for it.",
+    goal: "Kill Bo's Llanowar Elves with Goblin Bombardment, sacrificing Centaur Courser for it.",
     asks: ABILITY,
     weight: 2,
-    kinds: ['Priority', 'ChooseCards', 'ChooseTargets', 'PayMana'],
+    kinds: ['Priority', 'ChooseCards', 'ChooseTargets'],
     table: duel(
-      { battlefield: ['Swamp*2', 'Attrition', 'Centaur Courser', 'Hill Giant'] },
-      { ...bo, battlefield: ['Forest*3', 'Grizzly Bears', 'Serra Angel'] },
+      { battlefield: ['Mountain*2', 'Goblin Bombardment', 'Centaur Courser', 'Hill Giant'] },
+      { ...bo, battlefield: ['Forest*3', 'Llanowar Elves', 'Serra Angel'] },
     ),
     ways: [
       {
         name: 'the card that pays, then the target',
         until: EITHER,
-        steps: ['card Attrition @0', 'card Centaur Courser @0', 'card Grizzly Bears @1', PAY, 'pass'],
+        steps: ['card Goblin Bombardment @0', 'card Centaur Courser @0', 'card Llanowar Elves @1', 'pass'],
       },
       {
         name: 'both in one question',
         since: EITHER,
-        steps: ['card Attrition @0', 'card Centaur Courser @0', 'card Grizzly Bears @1', PAY, 'pass'],
+        steps: ['card Goblin Bombardment @0', 'card Centaur Courser @0', 'card Llanowar Elves @1', 'pass'],
       },
     ],
-    fewest: { clicks: 4, questions: 2 },
-    done: ({ view }) => gone(view, 'Centaur Courser', 0) && gone(view, 'Grizzly Bears', 1),
+    fewest: { clicks: 3, questions: 1 },
+    done: ({ view }) => gone(view, 'Centaur Courser', 0) && gone(view, 'Llanowar Elves', 1),
   },
   {
     id: 'creature-pays-own-aimed',
