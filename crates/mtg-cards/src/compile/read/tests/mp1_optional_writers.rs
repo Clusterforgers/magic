@@ -18,7 +18,7 @@ const MP1_GUTSPLITTER_GANG_TEXT: &str =
 const MP1_APOCALYPSE_DEMON: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"Upkeep","whose":"You"}},"effects":[{"Pay":{"cost":[{"Sacrifice":{"filter":[{"Type":"Creature"},"Other"]}}],"unpaid":[{"Tap":{"what":"This"}}]}}]}}"#;
 const MP1_APOCALYPSE_DEMON_TEXT: &str =
     "At the beginning of your upkeep, tap this creature unless you sacrifice another creature.";
-const MP1_NETHER_VOID: &str = r#"{"Triggered":{"when":{"SpellCast":{}},"effects":[{"Pay":{"who":{"ControllerOf":"Triggering"},"cost":"{3}","unpaid":[{"Counter":{"what":"Triggering"}}]}}]}}"#;
+const MP1_NETHER_VOID: &str = r#"{"Triggered":{"when":{"SpellCast":{}},"effects":[{"Pay":{"who":"TriggeringPlayer","cost":"{3}","unpaid":[{"Counter":{"what":"Triggering"}}]}}]}}"#;
 const MP1_NETHER_VOID_TEXT: &str =
     "Whenever a player casts a spell, counter it unless that player pays {3}.";
 const MP1_CLACKBRIDGE_TROLL: &str = r#"{"Triggered":{"when":{"StepBegins":{"step":"BeginCombat","whose":"You"}},"effects":[{"Pay":{"who":"Opponents","cost":[{"Sacrifice":{"filter":[{"Type":"Creature"}]}}],"paid":[{"Tap":{"what":"This"}},{"GainLife":{"amount":3}},{"Draw":{}}]}}]}}"#;

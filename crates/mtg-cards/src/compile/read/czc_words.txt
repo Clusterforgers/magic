@@ -3,6 +3,7 @@
 # list, "key=value" for a field that is left out when it has this value), then its words, one wording a line, with
 # "[one|other]" for a choice and "<hole how>" for what stands in a hole (`czc_words.rs`). "= noun, noun" are the nouns of
 # what the row names, "many" after them when it is several. Every hole of the part has to be said.
+# "<x first player>" says nothing: the player told of just before is "x" from there on.
 # A part is also `clauses` (`clause` of several), `adj`, `cost`, `kw`, `mod`, `group` or `groups`; "@hole {spec}" is the target a
 # row chooses, "?hole {spec}" a target chosen before ("$_" is what goes unsaid of it) and "@it {spec}" what "it" is. A row is a part of a sentence, or its words stand on two cards or more: a
 # whole sentence of one card is no row, with holes or without.
@@ -1169,8 +1170,7 @@ cond {"Compare":{"left":{"Ce6DealtThisWayTo":"EachPlayer"},"op":"Gt","right":0}}
 cond {"Compare":{"left":{"Count":["$k..","DamagedThisWay"]},"op":"Ge","right":1}}
   <k one> is dealt damage this way
 step [{"Bind":{"what":{"PlayersWhere":{"who":"EachPlayer","test":{"Compare":{"left":{"Ce6DealtThisWayTo":"You"},"op":"Gt","right":0}}}},"as":"$x"}},"$e"]
-  = player
-  if a player is dealt damage this way , <e steps>
+  if a player is dealt damage this way <x first player> , <e steps>
 step [{"Bind":{"what":{"Each":["$k..","DamagedThisWay"]},"as":"$x"}},"$e"]
   if <k one as x> is dealt damage this way , <e steps>
 cond {"Compare":{"left":{"CleDied":"$f"},"op":"Ge","right":1}}
@@ -5292,3 +5292,8 @@ ontofield {"Battlefield":{}}
   onto the battlefield
 yourhand "Hand"
   your hand
+step {"Continuous":{"affected":{"Each":[{"Type":"$t"},"DamagedThisWay"]},"mods":["CantBlock"],"duration":"$d"}}
+  a <t kind> dealt damage this way can't block <d time>
+  <t kinds> dealt damage this way can't block <d time>
+each {"Count":["$k..","DamagedThisWay"]}
+  <k single> dealt damage this way

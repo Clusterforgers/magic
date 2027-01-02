@@ -110,6 +110,8 @@ hand 0 Soulfire Eruption
 lib 0 Shock; Craw Wurm; Forest
 do
 cast Soulfire Eruption > p1; Craw Wurm
+resolve
+opt PlayerId(1)
 settle
 zone exile Shock; Craw Wurm
 life 1 19

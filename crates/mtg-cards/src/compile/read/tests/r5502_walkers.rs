@@ -3,7 +3,7 @@ use super::*;
 
 fn r5502_warmonger(walkers: bool, at: &str) -> Ability {
     ability(&format!(
-        r#"{{"Triggered":{{"when":{{"GroupAttacksAt":{{"what":[{{"Type":"Creature"}}],"at":"{at}","walkers":{walkers}}}}},"effects":[{{"Continuous":{{"affected":"Triggering","mods":[{{"AddKeyword":"Menace"}}],"duration":"UntilEndOfTurn"}}}}]}}}}"#
+        r#"{{"Triggered":{{"when":{{"GroupAttacksAt":{{"as_one":true,"what":[{{"Type":"Creature"}}],"at":"{at}","walkers":{walkers}}}}},"effects":[{{"Continuous":{{"affected":"Triggering","mods":[{{"AddKeyword":"Menace"}}],"duration":"UntilEndOfTurn"}}}}]}}}}"#
     ))
 }
 

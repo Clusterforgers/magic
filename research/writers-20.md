@@ -48,3 +48,47 @@ Where the 32 wrong cards of both samples went wrong:
 | none: plain play, a copy or the card's own numbers | 3 | 2 |
 
 The walk `around` (`docs/testing.md`, Card walks) puts five of them round every card beside the same game without, and `happened` plays every card as the property of a third player who leaves in the middle. `mates`, `leaves` and `alone` hold the teammate and the source that left. SUMMARYWALK
+
+
+## What holds each cause
+| cause | held by |
+|---|---|
+| a condition of the event, those who were declared, whoever was dealt the damage, an Aura that loses its enchant ability | the checker (`causes/words.txt`), over every card and draft |
+| "that player" and "its controller" | the readers, the writers and the walk toward a clause refuse the other one (`cl20_that_player.rs`), over every card and draft |
+| creatures that attack and a player who attacks | the writers refuse the other one (`rf1a_twins.rs`) |
+| another's permanent, hexproof, a cost that changed, a combat before, a player who left | the walk `around` |
+| a card whose owner leaves in the middle | the walk `happened` |
+| every other cause mended in the engine | plays (`cl20_rulings.play`), each with a near miss |
+
+`cl20_proven_0.play` to `cl20_proven_3.play` hold the 1,129 plays the readers wrote.
+
+## The sixteen drafts that lacked one sentence
+Ten are cards of the library now, each of their rules in a form that a second card has, or said in parts that two cards print:
+
+| card | the second card |
+|---|---|
+| Extraordinary Journey | Zero, Incorporeal Sensate; Aerial Extortionist |
+| Finale of Revelation | Spirit Water Revival |
+| Isengard Unleashed | Twinflame Tyrant, City on Fire |
+| Improvisation Capstone | Dream Harvest, Glorious Purpose |
+| Bandit's Talent | Commander's Insight, ED-E, Lonesome Eyebot |
+| Jade Orb of Dragonkind | Lapis Orb of Dragonkind, Scaled Nurturer |
+| Grave Betrayal | Dread Slaver, Neoform |
+| Gnostro, Voice of the Crags | Volcanic Torrent |
+| Elspeth Resplendent | Aragorn, Company Leader |
+| Back for Seconds | Celestial Reunion |
+
+Six say something no second card says, in these words or others:
+
+| draft | the words |
+|---|---|
+| Blood on the Snow | "Then" after the modes, for whichever mode was chosen |
+| Cache Grab | "If you control a Squirrel or returned a Squirrel card to your hand this way" |
+| Deep Gnome Terramancer | "without being played" |
+| Flood of Tears | "If you return four or more nontoken permanents you control this way" |
+| Flow State | "If there is an instant card and a sorcery card in your graveyard, instead" |
+| Hit the Mother Lode | "the discovered card's mana value" |
+
+## What is left
+- `clphyr`, `clparad`, `clhexv3` (`docs/cards-backlog.md`).
+- The six drafts above.

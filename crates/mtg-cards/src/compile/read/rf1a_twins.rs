@@ -96,13 +96,17 @@ pub(super) fn texts(
     })
 }
 
-/// Leaves out the wordings that ask for a tag of their own when the ability has the plain one.
+/// Leaves out the wordings that ask for a tag of their own when the ability has the plain one; an attack by creatures is
+/// said as one by a player.
 pub(super) fn keep(ability: &Ability, texts: &mut Vec<String>) {
     for twin in &TWINS {
         if texts.iter().any(|text| (twin.words)(text))
             && serde_json::to_string(ability).is_ok_and(|json| json.contains(twin.plain))
         {
+            let by_players = (texts.iter()).filter_map(|text| super::e16c_attacks::by_a_player(text));
+            let by_players: Vec<String> = by_players.collect();
             texts.retain(|text| !(twin.words)(text));
+            texts.extend(by_players);
         }
     }
 }

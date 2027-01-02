@@ -377,7 +377,7 @@ fn a_permanent_that_is_not_a_creature_is_put_into_a_graveyard_not_dying() {
 
 fn casts(nth: u32, by: &str) -> String {
     format!(
-        r#"{{"Triggered":{{"when":{{"Nth":{{"event":{{"SpellCast":{{"what":[{{"Not":{{"Type":"Creature"}}}}],"by":"{by}"}}}},"nth":{nth}}}}},"effects":[{{"LoseLife":{{"who":{{"ControllerOf":"Triggering"}},"amount":{{"Stat":{{"of":"Triggering","stat":"ManaValue"}}}}}}}}]}}}}"#
+        r#"{{"Triggered":{{"when":{{"Nth":{{"event":{{"SpellCast":{{"what":[{{"Not":{{"Type":"Creature"}}}}],"by":"{by}"}}}},"nth":{nth}}}}},"effects":[{{"LoseLife":{{"who":"TriggeringPlayer","amount":{{"Stat":{{"of":"Triggering","stat":"ManaValue"}}}}}}}}]}}}}"#
     )
 }
 

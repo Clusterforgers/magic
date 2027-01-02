@@ -44,7 +44,7 @@ settle
 zone gy 0 Shock
 life 0 20
 life 2 20
-=== Commandeer: the new controller leaves, the spell is gone with them, the card stays its owner's
+=== Commandeer: the new controller leaves, the effect ends first, and the spell is its caster's again (CR 800.4a)
 players 4
 bf 0 Mountain*2
 hand 0 Shock
@@ -59,9 +59,10 @@ target p3
 concede 1
 settle
 stack 0
-zone exile Shock
+size exile 0
+zone gy 0 Shock
 life 2 20
-life 3 20
+life 3 18
 === Stolen by Desertion: the creature leaves the game's battlefield when its controller goes, exiled for its owner
 players 4
 bf 0 Forest*2

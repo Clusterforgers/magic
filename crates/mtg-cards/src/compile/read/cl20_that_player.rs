@@ -96,6 +96,18 @@ pub(super) fn keep(ability: &Ability, texts: &mut Vec<String>) {
     }
 }
 
+/// Whether the text names the player of the event and the ability asks who controls the object now.
+pub(super) fn other_player(ability: &Ability, text: &str) -> bool {
+    names_the_player(text) && with(ability, &controller(), &event_player()).is_some()
+}
+
+/// The ability as the writers write it, for a text that names the player of its event.
+pub(super) fn as_controller(ability: &Ability, text: &str) -> Option<Ability> {
+    names_the_player(text)
+        .then(|| with(ability, &event_player(), &controller()))
+        .flatten()
+}
+
 /// The ability read from `text`, about the player of its event where the words name that player.
 pub(super) fn read(text: &str, ability: Ability) -> Ability {
     if !names_the_player(text) {
@@ -112,7 +124,7 @@ mod tests {
     use rstest::rstest;
 
     use super::*;
-    use crate::compile::written_variants;
+    use crate::compile::{clx_walk, written_variants};
 
     const PLAYER: &str = r#""TriggeringPlayer""#;
     const CONTROLLER: &str = r#"{"ControllerOf":"Triggering"}"#;
@@ -136,6 +148,12 @@ mod tests {
         PLAYER,
         "Whenever an opponent casts a spell, that player loses 1 life."
     )]
+    #[case::each_opponent_of_theirs(
+        r#"{"SpellCast":{}}"#,
+        r#"{"Draw":{"who":{"OpponentsOf":$},"count":3}}"#,
+        PLAYER,
+        "Whenever a player casts a spell, each of that player's opponents draws three cards."
+    )]
     fn the_words_and_the_rules_name_the_same_player(
         #[case] when: &str,
         #[case] act: &str,
@@ -157,5 +175,7 @@ mod tests {
         );
         assert!(!written_variants(&made(other)).iter().any(|one| one == text));
         assert_eq!(read(text, made(CONTROLLER)), made(who));
+        assert!(clx_walk(&made(who), text).0);
+        assert!(!clx_walk(&made(other), text).0);
     }
 }

@@ -920,6 +920,12 @@ impl Script<'_> {
             return places;
         }
         match words.as_slice() {
+            // The player the words before it told of first, known by the name from there on.
+            ["first", noun] => {
+                let name = json!({ "Bound": value });
+                let told = super::clx_names::someone(&name, noun, false);
+                vec![place.clone().saying(told)]
+            }
             ["obj"] => Self::places(self.object(value, place)),
             ["its"] => self.owner(value, place),
             ["who"] => Self::places(self.player(value, place)),

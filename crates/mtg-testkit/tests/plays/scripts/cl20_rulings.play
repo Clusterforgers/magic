@@ -688,3 +688,20 @@ cast Stifle > stack:ability of Animate Dead
 settle
 count 0 Animate Dead 1
 zone gy 0 Hill Giant; Stifle
+
+=== Gnostro, Voice of the Crags: X counts the spells you have cast as the ability resolves, those cast in response too
+players 2
+bf 0 Gnostro, Voice of the Crags; Mountain*3
+bf 1 Hill Giant
+hand 0 Shock*2
+do
+cast Shock > p1
+settle
+life 1 18
+act Gnostro, Voice of the Crags
+mode 1
+target Hill Giant
+cast Shock > p1
+settle
+life 1 16
+damaged Hill Giant 2

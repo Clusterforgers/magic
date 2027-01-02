@@ -53,7 +53,7 @@ const C5_MR_PAIN_DAMAGE: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{
 const C5_MR_PURESTEEL_PALADIN: &str = r#"{"Static":{"affected":{"Each":[{"Subtype":"Equipment"},{"ControlledBy":"You"}]},"mods":[{"AddKeyword":{"Equip":"{0}"}}],"condition":{"Compare":{"left":{"Count":[{"Type":"Artifact"},{"ControlledBy":"You"}]},"op":"Ge","right":3}}}}"#;
 
 /// "Whenever an opponent casts their first spell each turn, that player exiles the top card of their library. If it's a nonland card, you may cast it without paying its mana cost."
-const C5_MR_MINDS_DILATION: &str = r#"{"Triggered":{"when":{"Nth":{"event":{"SpellCast":{"by":"Opponents"}},"nth":1}},"effects":[{"ExileTop":{"who":{"ControllerOf":"Triggering"},"as":"card"}},{"If":{"condition":{"Matches":{"subject":{"Bound":"card"},"selector":[{"Not":{"Type":"Land"}}]}},"then":[{"CastFromZone":{"what":{"Bound":"card"},"free":true}}]}}]}}"#;
+const C5_MR_MINDS_DILATION: &str = r#"{"Triggered":{"when":{"Nth":{"event":{"SpellCast":{"by":"Opponents"}},"nth":1}},"effects":[{"ExileTop":{"who":"TriggeringPlayer","as":"card"}},{"If":{"condition":{"Matches":{"subject":{"Bound":"card"},"selector":[{"Not":{"Type":"Land"}}]}},"then":[{"CastFromZone":{"what":{"Bound":"card"},"free":true}}]}}]}}"#;
 
 /// "Discard three cards: Exile ~. Return it to the battlefield tapped under its owner's control at the beginning of the next end step."
 const C5_MR_NEZAHAL: &str = r#"{"Activated":{"cost":[{"Discard":{"count":3}}],"effects":[{"Exile":{"what":"This","as":"exiled"}},{"DelayedTrigger":{"when":{"StepBegins":{"step":"End"}},"effects":[{"Move":{"what":{"Bound":"exiled"},"to":{"Battlefield":{"tapped":true}}}}]}}]}}"#;
@@ -77,7 +77,7 @@ const C5_MR_PROMISE_OF_BUNREI: &str = r#"{"Triggered":{"when":{"ZoneChange":{"wh
 const C5_MR_NECROSKITTER: &str = r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"Opponents"},{"HasCounter":"-1/-1"}],"from":"Battlefield","to":"Graveyard"}},"effects":[{"May":{"effects":[{"Move":{"what":"Triggering","to":{"Battlefield":{"under":"You"}}}}]}}]}}"#;
 
 /// "Whenever a player casts their first spell each turn, they create a Treasure token."
-const C5_MR_PAIN_TREASURE: &str = r#"{"Triggered":{"when":{"Nth":{"event":{"SpellCast":{}},"nth":1}},"effects":[{"CreateToken":{"who":{"ControllerOf":"Triggering"},"token":{"Named":"treasure"}}}]}}"#;
+const C5_MR_PAIN_TREASURE: &str = r#"{"Triggered":{"when":{"Nth":{"event":{"SpellCast":{}},"nth":1}},"effects":[{"CreateToken":{"who":"TriggeringPlayer","token":{"Named":"treasure"}}}]}}"#;
 
 /// "{T}: Goad target creature an opponent controls. That player draws a card. You add {R}."
 const C5_MR_RED_DEATH: &str = r#"{"Activated":{"cost":["Tap"],"targets":[{"what":{"Object":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}],"effects":[{"Goad":{"what":{"Target":0}}},{"Draw":{"who":{"ControllerOf":{"Target":0}}}},{"AddMana":{"mana":{"Fixed":["Red"]}}}]}}"#;
