@@ -41,4 +41,4 @@ The 220 drafts read and right (150 here, 70 of `writers-17-blind.tsv`): 2 are pr
 
 `unproven.txt` holds 27 cards: the 35 of `unproven-87.tsv`, all read and right, less the 8 whose clauses read back. Of these 8, 5 had their words all along and were held back by a guard of the checker (words in quotes, a card returned "from your graveyard", a title with the card's own name, a row "3 — ..." of a die roll). Each clause of the 27 is printed by its card alone, in whole or in its core.
 
-`one_card_rows.txt` holds 638 rows: with the 568 whose first wording stands on one card cut together, one card alone still reads; its row is gone.
+`one_card_rows.txt` holds 639 rows: with the 568 whose first wording stands on one card cut together, one card alone still reads; its row is gone.

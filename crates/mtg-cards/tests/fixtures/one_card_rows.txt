@@ -114,6 +114,7 @@ Curse of Echoes: each other player may copy that spell and may choose new target
 Curse of Inertia: that attacking player may tap or untap target permanent of their choice
 Curse of Shaken Faith: <p who> casts a spell other than the first spell they cast each turn or copies a spell
 Curse of the Pierced Heart: ~ deals <n n> damage to <p who> or a planeswalker that player controls
+Cut Short: target planeswalker that was activated this turn or tapped creature
 Cut a Deal: you draw a card for each opponent who drew a card this way
 Cycle of Life: target <q kind> you cast this turn
 Dack Fayden: gain control of those permanents
