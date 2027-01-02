@@ -1944,7 +1944,7 @@ Pariah's Shield	cast	PrintedKeyword(1)
 Heirloom Blade	cast	PrintedKeyword(2)	
 Teferi, Hero of Dominaria	cast	Choose, DelayedTrigger, Draw, Untap; Move	
 Hunting Velociraptor	cast		
-Unctus, Grand Metatect	cast	AddColors, AddType, Continuous	
+Unctus, Grand Metatect	cast		AddColors, AddType, Continuous
 Hakbal of the Surging Soul	cast		
 Illusionist's Gambit	cast		
 Expansion // Explosion	cast		
@@ -4510,7 +4510,7 @@ Rabid Gnaw	cast
 Mayor of Avabruck // Howlpack Alpha	-		
 Thorin Oakenshield	cast		
 Moldering Gym // Weight Room	cast		
-North Pole Patrol	cast	Tap; Untap	
+North Pole Patrol	cast	Tap	Untap
 Raph & Leo, Sibling Rivals	cast		
 Doctor Doom, King of Latveria	cast		
 Katsumasa, the Animator	cast		AddKeyword, AddType, Continuous, SetPT
