@@ -2,10 +2,10 @@
 import { bo, duel, gone, life, on, tapped } from './told.mjs'
 
 /** The commit from which the cards a cost needs are asked with their number, and targets of several kinds together. */
-export const TOGETHER = '08c890741'
+export const TOGETHER = '237876d8f'
 
 /** The commit from which the cards a yes leads to are asked with it. */
-export const CHOSEN_IS_YES = '89eae595b'
+export const CHOSEN_IS_YES = '237876d8f'
 
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
