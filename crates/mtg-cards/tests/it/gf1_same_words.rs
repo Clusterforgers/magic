@@ -99,6 +99,10 @@ const SAME: &[(&str, &str)] = &[
         "not during the first three is after them or in another turn",
     ),
     (
+        "when ~ enters, return target creature card from your graveyard to the battlefield.",
+        "one of them remembers the creature for its other abilities, which changes nothing here",
+    ),
+    (
         "whenever ~ attacks, look at the top card of your library. if it's a land card, you may put it onto",
         "a choice of up to one land among one card, or an if with a may",
     ),
