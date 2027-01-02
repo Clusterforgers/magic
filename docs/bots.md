@@ -1072,6 +1072,7 @@ What an answer of Normal takes on the same questions (`LEVEL=normal TIMES=5 thou
 
 - Attacks of one shape played once, and a single choice not played at all, give the same answers on all 14,400 decisions. Five sixths of what is left are attacks played on to the end of combat; the forecast of blocks is a small part of it.
 - The milliseconds are of a busy machine and differ by a tenth from run to run, the instructions do not. The 15.5% is more than the 8.3% saved elsewhere.
+- In the match of Two-Headed Giant an answer takes 3.8 ms with the comparison and 3.3 ms without, 15% more, on the questions of each side.
 
 How the three other bots treat one seat of a pod, 20 deals each, an even share being 1 (`aim_watch guest`):
 
