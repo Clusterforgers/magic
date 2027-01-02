@@ -75,7 +75,9 @@ fn following(card: &Arc<CardDefinition>) -> Vec<String> {
             before.kind,
             after.kind,
             before.words,
-            after.words
+            after
+                .pays
+                .map_or_else(|| after.words.clone(), |pays| format!("{pays:?}"))
         );
         *causes.entry(said).or_default() += 1;
     }

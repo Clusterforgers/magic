@@ -82,6 +82,7 @@ mod mana_snow_tests;
 mod mana_sole;
 #[cfg(test)]
 mod mana_sources_tests;
+pub mod mana_stakes;
 mod mana_takes;
 pub mod mana_tally;
 mod mp1_given_costs;

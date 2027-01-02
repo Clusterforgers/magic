@@ -237,9 +237,7 @@ function MadePips({ option, small = false }: { option: ManaOption; small?: boole
 
 /** Props of `PayColumn`. */
 export interface PayColumnProps {
-  /** The spell or ability paid for. */
-  name: string
-  /** Draws the name and the circles owed; off in a phone's sheet, whose bar holds the chip and the meter. */
+  /** Draws the count and the circles owed; off in a phone's sheet, whose bar holds the chip and the meter. */
   track?: boolean
   slots: readonly PaySlot[]
   spends: readonly Spend[]
@@ -248,6 +246,8 @@ export interface PayColumnProps {
   note: string
   /** What the payment leaves floating, in a sentence; empty for nothing. */
   left?: string
+  /** What the payment leaves mana for of what the player holds, in a sentence; empty where nothing is at stake. */
+  stake?: string
   /** Why the cost is another than the printed one, a sentence for each reason; empty when it is the printed one. */
   why?: string
   nameOf(id: ObjectId): string
@@ -281,13 +281,13 @@ export interface PayColumnProps {
  * board does the same, and a card that waits for its colour lights its row.
  */
 export function PayColumn({
-  name,
   track = true,
   slots,
   spends,
   covered,
   note,
   left = '',
+  stake = '',
   why = '',
   nameOf,
   sources,
@@ -335,7 +335,17 @@ export function PayColumn({
   }
   return (
     <div ref={root} data-slot="pay-column" className="grid min-w-0 gap-2">
-      {track ? <Kicker lead="Paying" rest={`${name} · ${paid} of ${slots.length}`} /> : null}
+      {track ? (
+        <div
+          data-slot="pay-meter"
+          {...anchor('pay.meter')}
+          role="img"
+          aria-label={`${paid} of ${slots.length} paid`}
+          className="justify-self-start"
+        >
+          <Kicker lead="Paying" rest={`${paid} of ${slots.length}`} />
+        </div>
+      ) : null}
       {track ? (
         <div
           data-slot="pay-track"
@@ -384,6 +394,14 @@ export function PayColumn({
       {why === '' ? null : (
         <p data-slot="pay-cost-why" className="text-[calc(0.8125rem*var(--reads,1))] leading-[1.385]">
           <SymbolText text={why} />
+        </p>
+      )}
+      {stake === '' ? null : (
+        <p
+          data-slot="pay-stake"
+          className="text-[calc(0.8125rem*var(--reads,1))] leading-[1.385] font-medium"
+        >
+          <SymbolText text={stake} />
         </p>
       )}
       <p

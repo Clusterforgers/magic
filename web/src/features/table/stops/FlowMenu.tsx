@@ -10,6 +10,9 @@ import { useGame, usePlay } from '@/features/game/gameContext'
 import { resetDefaultStops, saveDefaultStops, useFlowPrefs } from '@/play/flowPrefs'
 import { defaultStopsWords } from './stopModel'
 
+const PAY_SETTLED = 'Pay for me when nothing I hold needs the mana'
+const PAY_SETTLED_HINT =
+  'Still asks where paying one way leaves no mana for a card or ability you have, or uses up a permanent.'
 const SKIP_IDLE = 'Skip stops with nothing new to do'
 const SKIP_IDLE_HINT =
   'Your second main phase too, if nothing happened since the first. A stop for one turn still asks.'
@@ -98,6 +101,22 @@ export function FlowMenuItems() {
         onCheckedChange={(on) => session.setAutoChoices({ ...auto, auto_pay_all: on })}
       >
         Even with life, sacrifices and other costs
+      </DropdownMenuCheckboxItem>
+      {/* Reads the hand, so the server waits as long as a person takes before it pays (docs/server.md). */}
+      <DropdownMenuCheckboxItem
+        data-slot="pay-settled"
+        checked={auto.auto_pay !== true && auto.show_payment !== true && auto.pay_settled === true}
+        disabled={!online || auto.auto_pay === true || auto.show_payment === true}
+        aria-labelledby="pay-settled-name"
+        aria-describedby="pay-settled-hint"
+        onCheckedChange={(on) => session.setAutoChoices({ ...auto, pay_settled: on })}
+      >
+        <span className="flex min-w-0 flex-col">
+          <span id="pay-settled-name">{PAY_SETTLED}</span>
+          <span id="pay-settled-hint" className="max-w-64 text-xs text-muted-foreground">
+            {PAY_SETTLED_HINT}
+          </span>
+        </span>
       </DropdownMenuCheckboxItem>
       {/* A payment only one kind of land can make is made at once; "Always pay for me" pays it either way. */}
       <DropdownMenuCheckboxItem

@@ -331,6 +331,21 @@ impl Engine {
         }
     }
 
+    /// What the payment of an announced spell or ability puts at stake for its payer (`mana_stakes.rs`), who alone may be
+    /// told; `None` where no payment is asked or its ways are too many to compare.
+    pub fn payment_stakes(&self) -> Option<crate::mana_stakes::Stakes> {
+        self.announcement()?;
+        let decision = self.decision.as_ref()?;
+        match &decision.kind {
+            crate::decision::DecisionKind::PayMana(options)
+                if !options.attack && !options.block =>
+            {
+                crate::mana_stakes::stakes(&self.state, decision.player, options)
+            }
+            _ => None,
+        }
+    }
+
     /// The pending decision; `None` once the game is over.
     pub fn decision(&self) -> Option<&Decision> {
         self.shown.as_ref()

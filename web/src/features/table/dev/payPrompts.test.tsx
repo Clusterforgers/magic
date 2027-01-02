@@ -16,6 +16,7 @@ const NAMES = [
   'pay',
   'pay-short',
   'pay-locked',
+  'pay-stakes',
   'pay-hybrid',
   'pay-low-life',
   'pay-sources',

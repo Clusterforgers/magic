@@ -33,6 +33,7 @@ fn prefs(on: bool) -> StoredPrefs {
         full_control_held: on,
         stack_stops: if on { "Aimed" } else { "All" }.to_owned(),
         skip_idle: on,
+        pay_settled: !on,
     }
 }
 

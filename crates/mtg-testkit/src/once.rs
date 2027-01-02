@@ -26,6 +26,44 @@ pub enum Play {
     Rule,
 }
 
+/// What the ways to make a payment differ in for its player, the first that holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Pays {
+    /// There is one way to pay; the table makes it.
+    OneWay,
+    /// One payment leaves all that any other would, for whoever looks at the table; the table makes it.
+    NothingLost,
+    /// Every payment leaves the payer the same of what they hold.
+    Same,
+    /// The proposed payment leaves the payer all they hold that any payment would, and another would not.
+    KeepsAll,
+    /// No payment keeps everything: one card or ability stands against another.
+    Trade,
+    /// The proposed payment takes something beside plain mana: a creature, a Treasure, life, a source with another use.
+    Gives,
+    /// It is no payment of a spell or ability, or has no proposal, or too many ways to compare.
+    Apart,
+}
+
+impl Pays {
+    /// What the payment `engine` asks for now is.
+    pub fn of(engine: &Engine) -> Pays {
+        if engine.pays_one_way() {
+            return Pays::OneWay;
+        }
+        if engine.best_payment().is_some() {
+            return Pays::NothingLost;
+        }
+        match engine.payment_stakes() {
+            None => Pays::Apart,
+            Some(found) if !found.plain => Pays::Gives,
+            Some(found) if found.settled && found.equal => Pays::Same,
+            Some(found) if found.settled => Pays::KeepsAll,
+            Some(_) => Pays::Trade,
+        }
+    }
+}
+
 /// A question as a player meets it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Asked {
@@ -37,6 +75,8 @@ pub struct Asked {
     pub play: Play,
     /// The name of the card that asks it.
     pub card: String,
+    /// What its ways differ in, for a payment.
+    pub pays: Option<Pays>,
     /// The object that asks, which two equal triggers of one permanent share.
     pub source: Option<u64>,
     /// How many of the questions that follow are answered with it.
@@ -189,6 +229,7 @@ fn asked(engine: &Engine, decision: &Decision) -> Asked {
         });
     Asked {
         kind: decision.kind.name(),
+        pays: matches!(decision.kind, DecisionKind::PayMana(_)).then(|| Pays::of(engine)),
         words: words(&decision.kind),
         play,
         card: source.map_or_else(String::new, name),

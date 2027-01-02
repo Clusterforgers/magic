@@ -1,4 +1,4 @@
-//! Goal: "Always pay for me" pays whenever plain mana pays, at tables of two to four seats: monocolored hybrid (The Reaper, King No More from a land of any colour, two Glades and two Swamps), hybrid and Phyrexian symbols with mana, a source's plain ability; it asks only when the rest needs a Treasure or life, and the question says why; with "…even with other costs" those are paid too; without any setting a payment that can be made in one way only, or that leaves all that any other would (a Mountain beside a land of any colour or a Treasure), asks nothing, one of two lands that each do what the other does not asks, and "Always show the payment" and Full Control ask both.
+//! Goal: "Always pay for me" pays whenever plain mana pays, at tables of two to four seats: monocolored hybrid (The Reaper, King No More from a land of any colour, two Glades and two Swamps), hybrid and Phyrexian symbols with mana, a source's plain ability; it asks only when the rest needs a Treasure or life, and the question says why; with "…even with other costs" those are paid too; without any setting a payment that can be made in one way only, or that leaves all that any other would (a Mountain beside a land of any colour or a Treasure), asks nothing, one of two lands that each do what the other does not asks, and "Always show the payment" and Full Control ask both; "Pay for me when nothing I hold needs the mana" makes a payment of plain mana that no card in hand hangs on, or that keeps what does, and lets it be taken back like one the seat made, while one that costs the seat a card it could still cast, or a Treasure, asks.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -76,6 +76,7 @@ fn spell(name: &str) -> Arc<CardDefinition> {
         "Phyrexian" => &[ManaSymbol::Phyrexian(Color::Green)],
         "Black Phyrexian" => &[ManaSymbol::Phyrexian(Color::Black)],
         "Red" => &[ManaSymbol::Colored(Color::Red)],
+        "Green" => &[ManaSymbol::Colored(Color::Green)],
         "X" => &[ManaSymbol::Generic(3), ManaSymbol::Colored(Color::Green)],
         other => return card(other).unwrap(),
     };
@@ -84,8 +85,14 @@ fn spell(name: &str) -> Arc<CardDefinition> {
 
 /// `seats` seats; seat 0 holds `spell` and controls `lands`.
 fn table(seats: usize, held: &str, lands: &[&str]) -> GameSetup {
+    table_beside(seats, held, &[], lands)
+}
+
+/// [`table`] with the cards `beside` in the hand of seat 0 too.
+fn table_beside(seats: usize, held: &str, beside: &[&str], lands: &[&str]) -> GameSetup {
+    let hand = std::iter::once(&held).chain(beside);
     Scenario::new(seats)
-        .hand(0, [spell(held)])
+        .hand(0, hand.map(|name| spell(name)))
         .battlefield(0, lands.iter().map(|name| permanent(name)))
         .setup()
         .unwrap()
@@ -123,6 +130,14 @@ async fn cast(
     }
     send(&handle, &clients[0], ClientMessage::AutoChoices { choices }).await;
     send(&handle, &clients[0], ClientMessage::FullControl { mode }).await;
+    // The next seat sees every window, so the spell stays on the stack and may be taken back.
+    let held = FullControlMode::Held;
+    send(
+        &handle,
+        &clients[1],
+        ClientMessage::FullControl { mode: held },
+    )
+    .await;
     for client in &clients {
         send(&handle, client, ClientMessage::Ready).await;
     }
@@ -238,4 +253,46 @@ async fn a_payment_with_one_way_asks_nothing_unless_it_is_to_be_shown(
 ) {
     let sent = cast(table(seats, held, lands), seats, choices, mode).await;
     assert_eq!(asked(&sent).len(), questions, "{sent:?}");
+}
+
+/// "Pay for me when nothing I hold needs the mana", and "Always show the payment" when `shown`.
+fn settled(shown: bool) -> AutoChoices {
+    AutoChoices {
+        pay_settled: true,
+        show_payment: shown,
+        ..AutoChoices::default()
+    }
+}
+
+const BOTH: &[&str] = &["Mountain", "Forest"];
+
+#[rstest]
+#[case::nothing_held(&[], BOTH, settled(false), FullControlMode::Off, 0)]
+#[case::the_mana_kept(&["Red"], BOTH, settled(false), FullControlMode::Off, 0)]
+#[case::one_card_or_the_other(&["Red", "Green"], BOTH, settled(false), FullControlMode::Off, 1)]
+#[case::enough_for_both(&["Red", "Green"], &["Mountain", "Forest", "Forest"], settled(false), FullControlMode::Off, 0)]
+#[case::a_treasure_is_needed(&[], &["Swamp", "Treasure"], settled(false), FullControlMode::Off, 1)]
+#[case::switched_off(&[], BOTH, AutoChoices::default(), FullControlMode::Off, 1)]
+#[case::always_shown(&[], BOTH, settled(true), FullControlMode::Off, 1)]
+#[case::full_control(&[], BOTH, settled(false), FullControlMode::Held, 1)]
+#[tokio::test(start_paused = true)]
+async fn a_payment_nothing_held_hangs_on_is_made_when_the_seat_asked_for_it(
+    #[values(2, 4)] seats: usize,
+    #[case] beside: &[&str],
+    #[case] lands: &[&str],
+    #[case] choices: AutoChoices,
+    #[case] mode: FullControlMode,
+    #[case] questions: usize,
+) {
+    let setup = table_beside(seats, "Hybrid", beside, lands);
+    let sent = cast(setup, seats, choices, mode).await;
+    assert_eq!(asked(&sent).len(), questions, "{sent:?}");
+    let offered = sent
+        .iter()
+        .any(|m| matches!(m, ServerMessage::TakeBackOffer { offer: Some(_) }));
+    assert_eq!(
+        offered,
+        questions == 0,
+        "a spell paid for can be taken back"
+    );
 }

@@ -26,6 +26,7 @@ export type { AsOne } from "./AsOne";
 export type { AskedWhy } from "./AskedWhy";
 export type { AskingCause } from "./AskingCause";
 export type { AskingView } from "./AskingView";
+export type { AtStake } from "./AtStake";
 export type { AttackOptions } from "./AttackOptions";
 export type { AttackRange } from "./AttackRange";
 export type { AttackTarget } from "./AttackTarget";

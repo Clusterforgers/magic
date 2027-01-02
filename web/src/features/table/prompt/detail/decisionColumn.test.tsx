@@ -383,6 +383,15 @@ describe('paying', () => {
     expect(table.all('[data-slot="pay-source-row"][data-lit]')).toHaveLength(0)
   })
 
+  it('shows the cost once: the circles of the column, with the count beside the word and no name the chip says', () => {
+    const table = owe('ask-pay')
+    const meter = table.one('[data-slot="pay-meter"]')
+    expect(table.all('[data-slot="pay-meter"]')).toHaveLength(1)
+    expect(meter.closest('[data-slot="pay-column"]')).not.toBeNull()
+    expect(meter).toHaveTextContent(/^Paying · \d+ of \d+$/)
+    expect(table.all('[data-slot="pay-track"]')).toHaveLength(1)
+  })
+
   it('lets the game pay', async () => {
     const table = owe('ask-pay')
     await table.user.click(screen.getByRole('button', { name: 'Pay for me' }))

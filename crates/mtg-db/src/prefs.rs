@@ -41,6 +41,8 @@ pub struct StoredPrefs {
     pub stack_stops: String,
     /// Whether the account's seats skip the stops with nothing new to do.
     pub skip_idle: bool,
+    /// Whether a payment is made for the account's seats where nothing they hold needs the mana.
+    pub pay_settled: bool,
 }
 
 /// The stops an account that saved none has pinned: its own declare attackers step and its postcombat main phase.
@@ -69,6 +71,7 @@ impl Default for StoredPrefs {
             full_control_held: false,
             stack_stops: "All".to_owned(),
             skip_idle: false,
+            pay_settled: false,
         }
     }
 }
@@ -87,7 +90,7 @@ impl PrefsRepo {
     /// The preferences of `user`; the defaults when none were saved.
     pub async fn get(&self, user: Uuid) -> Result<StoredPrefs, DbError> {
         let row = sqlx::query!(
-            "SELECT default_stops, end_turn_by_hand, auto_order_triggers, auto_assign_damage, auto_smart_stops, auto_skip_triggers, auto_pay, auto_pay_all, show_payment, auto_yields, hand_sort, full_control_held, stack_stops, skip_idle FROM user_prefs WHERE user_id = $1",
+            "SELECT default_stops, end_turn_by_hand, auto_order_triggers, auto_assign_damage, auto_smart_stops, auto_skip_triggers, auto_pay, auto_pay_all, show_payment, auto_yields, hand_sort, full_control_held, stack_stops, skip_idle, pay_settled FROM user_prefs WHERE user_id = $1",
             user
         )
         .fetch_optional(&self.pool)
@@ -107,14 +110,15 @@ impl PrefsRepo {
             full_control_held: row.full_control_held,
             stack_stops: row.stack_stops,
             skip_idle: row.skip_idle,
+            pay_settled: row.pay_settled,
         }))
     }
 
     /// Replaces the preferences of `user`.
     pub async fn put(&self, user: Uuid, prefs: &StoredPrefs) -> Result<(), DbError> {
         sqlx::query!(
-            "INSERT INTO user_prefs (user_id, default_stops, end_turn_by_hand, auto_order_triggers, auto_assign_damage, auto_smart_stops, auto_skip_triggers, auto_pay, auto_pay_all, show_payment, auto_yields, hand_sort, full_control_held, stack_stops, skip_idle)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+            "INSERT INTO user_prefs (user_id, default_stops, end_turn_by_hand, auto_order_triggers, auto_assign_damage, auto_smart_stops, auto_skip_triggers, auto_pay, auto_pay_all, show_payment, auto_yields, hand_sort, full_control_held, stack_stops, skip_idle, pay_settled)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
              ON CONFLICT (user_id) DO UPDATE
              SET default_stops = EXCLUDED.default_stops,
                  end_turn_by_hand = EXCLUDED.end_turn_by_hand,
@@ -130,6 +134,7 @@ impl PrefsRepo {
                  full_control_held = EXCLUDED.full_control_held,
                  stack_stops = EXCLUDED.stack_stops,
                  skip_idle = EXCLUDED.skip_idle,
+                 pay_settled = EXCLUDED.pay_settled,
                  updated_at = now()",
             user,
             prefs.default_stops,
@@ -145,7 +150,8 @@ impl PrefsRepo {
             prefs.hand_sort,
             prefs.full_control_held,
             prefs.stack_stops,
-            prefs.skip_idle
+            prefs.skip_idle,
+            prefs.pay_settled
         )
         .execute(&self.pool)
         .await?;

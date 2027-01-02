@@ -1,4 +1,4 @@
-//! Goal: the table cannot tell a seat with a play from one without by what it is sent or when, at the windows the dwell hides. In two games with the same seed that differ by one card in a hidden hand, an instant the seat can cast against one it cannot afford, an attack that ends the game and a creature spell with the ability that triggers as it enters, the other seat (able to act or idle) is sent the same kinds of message, batches and views, each batch arriving 250 to 700 ms after the one before it on a paused clock, and nothing that depends on the hand (a yield, a stop, an error); a seat that is not stopped for a draw that waits hides it the same way, and so does one with the `Answerable` stack stops that is not stopped at its own spell or ability because nothing it holds is a response; a seat that skips its idle stops (`skip_idle`) hides the same way at a lasting stop where it cannot act and at its second main phase after an attack, and is passed for at a second main phase where nothing happened since the first whatever it holds, unless it set a stop for that turn; with the dwell switched off the same comparison finds the difference, and so it does in a seat's own main phase with an empty stack, which the dwell leaves alone. A seat that asks for its next window (a click on an instant while passing) is asked there whether it can act or not, and the table cannot tell that either.
+//! Goal: the table cannot tell a seat with a play from one without by what it is sent or when, at the windows the dwell hides. In two games with the same seed that differ by one card in a hidden hand, an instant the seat can cast against one it cannot afford, an attack that ends the game and a creature spell with the ability that triggers as it enters, the other seat (able to act or idle) is sent the same kinds of message, batches and views, each batch arriving 250 to 700 ms after the one before it on a paused clock, and nothing that depends on the hand (a yield, a stop, an error); a seat that is not stopped for a draw that waits hides it the same way, and so does one with the `Answerable` stack stops that is not stopped at its own spell or ability because nothing it holds is a response; a seat that skips its idle stops (`skip_idle`) hides the same way at a lasting stop where it cannot act and at its second main phase after an attack, and is passed for at a second main phase where nothing happened since the first whatever it holds, unless it set a stop for that turn; a seat whose payments are made where nothing it holds needs the mana (`pay_settled`) hides the same way whether its hand let the table pay or had it asked; with the dwell switched off the same comparison finds the difference, and so it does in a seat's own main phase with an empty stack, which the dwell leaves alone. A seat that asks for its next window (a click on an instant while passing) is asked there whether it can act or not, and the table cannot tell that either.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use crate::common;
@@ -13,7 +13,8 @@ use mtg_cards::effect::Effect;
 use mtg_cards::refs::{Ref, Targetable};
 use mtg_cards::value::Amount;
 use mtg_core::card::CardType;
-use mtg_core::mana::ManaCost;
+use mtg_core::color::Color;
+use mtg_core::mana::{ManaCost, ManaSymbol};
 use mtg_engine::choose::{Target, TargetChoice};
 use mtg_engine::combat::AttackTarget;
 use mtg_engine::decision::{PayChoice, PriorityAction};
@@ -23,7 +24,9 @@ use mtg_protocol::{
     AutoChoices, ClientMessage, FullControlMode, ServerMessage, StackStops, StopSide,
 };
 use mtg_server::{Dwell, EventStore, GameConfig, MemoryStore, Pace, spawn_game_with};
-use mtg_testkit::cards::{damage, forest, free_creature, gain_life, giant, instant};
+use mtg_testkit::cards::{
+    creature_costing, damage, forest, free_creature, gain_life, giant, instant, mountain,
+};
 use mtg_testkit::trigger_cards::{aimed_at, creature_with, trigger as ability, when};
 use mtg_testkit::{Scenario, ready};
 use rstest::rstest;
@@ -947,4 +950,91 @@ async fn a_quiet_second_main_phase_is_asked_for_by_a_stop_for_this_turn(
         })
         .count();
     assert_eq!(mains, questions);
+}
+
+/// Seat 0 casts a 2/2 for {G} or {R} from a Forest and a Mountain with a {G} instant beside it, and a second one: for {R},
+/// so that either land costs it a card, or for {W}, which it cannot cast at all.
+fn payment_game(hangs: bool) -> GameSetup {
+    let either = creature_costing(
+        "Bear",
+        &[ManaSymbol::Hybrid(Color::Red, Color::Green)],
+        2,
+        2,
+    );
+    let second = if hangs { Color::Red } else { Color::White };
+    quiet()
+        .at(2, 0, Step::Main1)
+        .battlefield(0, [ready(forest()), ready(mountain())])
+        .hand(
+            0,
+            [
+                either,
+                instant("Growth", 0, &[Color::Green]),
+                instant("Second", 0, &[second]),
+            ],
+        )
+        .setup()
+        .unwrap()
+}
+
+/// The two games of [`payment_game`] up to the batch that holds the cast, and how long the other seat waited for it from
+/// the moment the payment was all that was missing: in the first the seat is asked, in the second the table pays.
+async fn payments(dwell: Dwell) -> [(Vec<Taped>, u64, usize); 2] {
+    let choices = AutoChoices {
+        pay_settled: true,
+        ..AutoChoices::default()
+    };
+    let requests = [ClientMessage::AutoChoices { choices }];
+    let brains: [fn(&Decision) -> Answer; 2] = [casting, passive];
+    let mut games = Vec::new();
+    for hangs in [true, false] {
+        let setup = payment_game(hangs);
+        let run = play_requesting(setup, 0, dwell, brains, STACK_THINKING_MS, &requests).await;
+        let mut heard = run.others.into_iter().next().unwrap();
+        let cast = heard.iter().position(|(_, message)| {
+            matches!(message, ServerMessage::Events(_))
+                && serde_json::to_string(message)
+                    .unwrap()
+                    .contains("SpellCast")
+        });
+        heard.truncate(cast.expect("the spell was cast") + 1);
+        let waits = heard.iter().rev().find_map(|(at, message)| match message {
+            ServerMessage::Deciding { seats } if seats.iter().any(|one| one.seat == seat(0)) => {
+                Some(ms(*at))
+            }
+            _ => None,
+        });
+        // Who decides is told at the priority before the cast, which seat 0 answers after its first thinking time.
+        let since = waits.expect("the table is told who decides") + STACK_THINKING_MS[0][0];
+        let wait = ms(heard.last().unwrap().0) - since;
+        let asked = run
+            .holder
+            .iter()
+            .take_while(|(at, _)| *at <= heard.last().unwrap().0);
+        let asked = asked.filter(|(_, message)| {
+            matches!(message, ServerMessage::Decision { decision, .. } if matches!(decision.kind, DecisionKind::PayMana(_)))
+        });
+        let asked = asked.count();
+        games.push((heard, wait, asked));
+    }
+    games.try_into().unwrap()
+}
+
+/// A hand that hangs on the payment has the seat asked, and one that does not has the table pay: the other seat is told
+/// the same and waits as long as a person takes, either way.
+#[tokio::test(start_paused = true)]
+async fn the_table_cannot_tell_whether_a_hand_hung_on_a_payment() {
+    let [hung, free] = payments(Dwell::DEFAULT).await;
+    assert_eq!(
+        (hung.2, free.2),
+        (1, 0),
+        "asked in one game, paid for in the other"
+    );
+    assert_eq!(kinds(&hung.0), kinds(&free.0));
+    assert_eq!(boundaries(&hung.0), boundaries(&free.0));
+    for wait in [hung.1, free.1] {
+        assert!(dwell_range().contains(&wait), "paid after {wait} ms");
+    }
+    let [_, bare] = payments(Dwell::OFF).await;
+    assert!(!dwell_range().contains(&bare.1), "the dwell hides it");
 }

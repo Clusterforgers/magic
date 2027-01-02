@@ -42,6 +42,7 @@ const none: UserPrefs = {
     auto_pay: false,
     auto_pay_all: false,
     show_payment: false,
+    pay_settled: false,
     skip_idle: false,
   },
   auto_yields: [],

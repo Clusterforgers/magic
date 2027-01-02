@@ -16,6 +16,7 @@ use mtg_cards::{CardDefinition, CardIdentity};
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::choose::{ChoiceOption, Target, TargetOptions, spec_words};
+use mtg_engine::mana_stakes::AtStake;
 use mtg_engine::resolve::{
     AsOne, AskedAt, AskedPart, Meant, Then, as_one, asked_at, effects_from, meant, meant_ahead,
     modes_asked, stack_rules,
@@ -146,6 +147,11 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(as = "Option<bool>", optional)]
     pub harms: bool,
+    /// What the seat holds that one way to pay leaves it mana for and another does not, for a payment; left out where
+    /// there is nothing such and for any other question. The server sets it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<AtStake>>", optional)]
+    pub at_stake: Vec<AtStake>,
 }
 
 /// Targets that may be chosen with those a question asks for.
