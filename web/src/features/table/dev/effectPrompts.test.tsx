@@ -50,10 +50,11 @@ describe.each(TARGETS)('?prompt=%s', (prompt) => {
     )
     const user = userEvent.setup()
     expect(document.querySelector('[data-decision="ChooseTargets"]')).not.toBeNull()
-    // The first legal target: a player or a picture in the prompt, else a card pressed on the table.
-    const group = screen.getByRole('group', { name: 'Legal targets' })
+    // The first legal target: a player or a picture in the prompt, else a card pressed on the table; the group is there only when it
+    // holds something.
+    const group = screen.queryByRole('group', { name: 'Legal targets' })
     const first =
-      within(group).queryAllByRole('button')[0] ??
+      (group === null ? undefined : within(group).queryAllByRole('button')[0]) ??
       document.querySelector<HTMLElement>('[data-area] button[data-highlight="legal"]')
     if (prompt !== 'targets-two') await user.click(must(first))
     // One target answers on its press; several wait for Confirm.
