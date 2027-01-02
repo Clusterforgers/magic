@@ -117,6 +117,7 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
 
   return (
     <PromptLayout
+      through={aimed.marks !== null}
       text={
         <>
           {[text, aimed.said].filter(Boolean).join(' ')}

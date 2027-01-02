@@ -1,4 +1,4 @@
-// Goal: a stack item's targets are listed once each in order, a target that is gone (the server says it is illegal, or without its word a player who lost, an object that is not in the view or left where it was since the item went on the stack) is marked, and a stack item among the targets is told apart.
+// Goal: a stack item's targets are listed once each in order, a target that is gone (the server says it is illegal, or without its word a player who lost, an object that is not in the view or left where it was since the item went on the stack) is marked, what an item takes itself while it resolves is not, and a stack item among the targets is told apart.
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/play/store'
 import type { Event, ObjectView, PlayerView, Target } from '@/protocol/generated'
@@ -63,6 +63,30 @@ describe('stackEntries', () => {
     ])
     const missing = entriesOf(bolt([[on(5)]]), [])[0]
     expect(missing?.targets[0]?.gone).toBe(true)
+  })
+
+  it.each<[string, { targets_legal?: boolean[][] }]>([
+    ['by the word of the server', { targets_legal: [[false, true]] }],
+    ['by the log', {}],
+  ])('claims no target gone that an item took itself while it resolves: %s', (_how, told) => {
+    const item = { ...bolt([[on(2), on(3)]]), ...told }
+    const cast: Event = { SpellCast: { player: 0, object: 1 } }
+    const began = { ResolutionBegan: { object: 1 } } as unknown as Event
+    const exiled: Event = { ZoneChanged: { object: 2, from: 'Battlefield', to: 'Exile', cause: 'Exiled' } }
+    const keys = (events: Event[]) =>
+      entriesOf(item, [obj(2), obj(3)], log(...events))[0]?.targets.map((t) => [t.key, t.gone])
+    expect(keys([cast, exiled])).toEqual([
+      ['object:2:0', true],
+      ['object:3:0', false],
+    ])
+    expect(keys([cast, began, exiled])).toEqual([['object:3:0', false]])
+    // All of it taken: it aims at nothing any more, which is not the same as having lost its target.
+    const alone = {
+      ...bolt([[on(2)]]),
+      ...(told.targets_legal === undefined ? {} : { targets_legal: [[false]] }),
+    }
+    const [entry] = entriesOf(alone, [obj(2)], log(cast, began, exiled))
+    expect(entry !== undefined && hasNoLegalTarget(entry)).toBe(false)
   })
 
   it('tells a stack item among the targets from a card', () => {

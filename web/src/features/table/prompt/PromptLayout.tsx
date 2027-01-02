@@ -254,6 +254,8 @@ export interface PromptLayoutProps {
   lead?: ReactNode
   /** The choices are cards that open their own window where the home has no room for them (`CardChoices`). */
   folded?: boolean
+  /** The table takes presses beside the choices (a target in place of a mode): their window leaves it lit and open. */
+  through?: boolean
   /** One row: the sentence and the controls side by side (the combat prompts). */
   compact?: boolean
   /** Drawn where it is called (the opening hand's centred panel), not in the home; the home holds its own answers. */
@@ -282,11 +284,14 @@ function DecisionWindow({
   text,
   name,
   home,
+  through,
 }: {
   children: ReactNode
   text: ReactNode
   name: string
   home: Home
+  /** The table around the window takes presses too. */
+  through: boolean
 }) {
   const { id } = usePrompt()
   const [peek, setPeek] = useState(false)
@@ -294,7 +299,7 @@ function DecisionWindow({
   // In a low window the dock's body grows over the foot of the boards: the window stands on it or beside it, never under it.
   const stand = useDockStand(box, home !== 'bar')
   const beside = stand.right > 0
-  useRootMark(CHOICE_OVER, !peek)
+  useRootMark(CHOICE_OVER, !peek && !through)
   usePromptKeys({ v: () => setPeek((was) => !was) })
   // Escape hides the window before it cancels: after a preview and a search, before the prompt's Cancel (`undo.ts`).
   useEffect(() => {
@@ -323,6 +328,7 @@ function DecisionWindow({
       data-decision-id={id}
       data-home={home}
       data-peek={peek || undefined}
+      data-through={through || undefined}
       className={cn(
         'plaque flex max-h-full gap-2 overflow-hidden rounded-xl border-2 border-brass p-3 shadow-e3',
         // Beside the dock height is what is short: View table stands at the side of the choices.
@@ -434,6 +440,7 @@ export function PromptLayout({
   lead,
   doing,
   folded = false,
+  through = false,
   here = false,
 }: PromptLayoutProps) {
   const { id, name, decision } = usePrompt()
@@ -583,7 +590,7 @@ export function PromptLayout({
       ) : at === 'window' ? (
         windowHost === null ? null : (
           createPortal(
-            <DecisionWindow text={text} name={name} home={home ?? 'dock'}>
+            <DecisionWindow text={text} name={name} home={home ?? 'dock'} through={through}>
               {choices}
             </DecisionWindow>,
             windowHost,

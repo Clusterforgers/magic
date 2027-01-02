@@ -67,6 +67,19 @@ export function movedSince(log: readonly LogEntry[], item: ObjectId): ReadonlySe
   return new Set()
 }
 
+/** Whether `item` resolves now: its targets are judged as that begins, and what it does to them afterwards is its effect. */
+function resolves(log: readonly LogEntry[], item: ObjectId): boolean {
+  for (let index = log.length - 1; index >= 0; index -= 1) {
+    const view = log[index]?.event
+    if (view === undefined || !('Public' in view)) continue
+    const event = view.Public
+    if (typeof event !== 'string' && 'ResolutionBegan' in event && event.ResolutionBegan.object === item)
+      return true
+    if (putsOnStack(event, item)) return false
+  }
+  return false
+}
+
 /** What the view and the log say about the stack, for `stackEntries`. */
 export interface StackSource {
   /** The stack, top first. */
@@ -93,7 +106,10 @@ export function legalByKey(object: ObjectView): ReadonlyMap<string, boolean> | n
   return byKey
 }
 
-/** The targets of each stack item, top first: every target once, a gone one marked. */
+/**
+ * The targets of each stack item, top first: every target once, a gone one marked. An item that resolves names those
+ * still there alone: the creature it has just exiled is no target it lacks.
+ */
 export function stackEntries({ ids, objectsById, players, log }: StackSource): StackEntry[] {
   const entries: StackEntry[] = []
   for (const id of ids) {
@@ -128,7 +144,12 @@ export function stackEntries({ ids, objectsById, players, log }: StackSource): S
         ...(aimed === undefined ? {} : { seat: aimed.controller }),
       }
     })
-    entries.push({ id, controller: object.controller, targets })
+    const acting = targets.some((target) => target.gone) && resolves(log, id)
+    entries.push({
+      id,
+      controller: object.controller,
+      targets: acting ? targets.filter((target) => !target.gone) : targets,
+    })
   }
   return entries
 }

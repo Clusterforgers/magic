@@ -104,6 +104,20 @@ describe('a mode with its target', () => {
   })
 })
 
+describe('the window of the choices on a phone', () => {
+  const PHONE = { viewport: { width: 390, height: 844 } }
+  it.each([
+    ['leaves the table open to the press on a target', [leads(mode(0), object(foeA))], true],
+    ['covers it where only the choices answer', [], false],
+  ])('%s', (_words, choices, through) => {
+    const asking = choices.length === 0 ? {} : { as_one: { times: 1, then: { Choices: choices } } }
+    renderDecision(MODES, { asking, options: PHONE })
+    const window = document.querySelector('[data-slot="decision-window"]')
+    expect(window).not.toBeNull()
+    expect(window?.hasAttribute('data-through')).toBe(through)
+  })
+})
+
 describe('the other choices', () => {
   it('a way to cast takes the target it alone has', async () => {
     const { user, card, sent } = mount(WAYS, [leads(way(0), object(foeA))])

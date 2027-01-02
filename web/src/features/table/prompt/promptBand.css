@@ -689,6 +689,16 @@
     box-shadow: none;
   }
 }
+/* The table around the window answers the question too: no scrim lies on it, and the window alone is over it. */
+[data-slot='choice-host']:has(> [data-slot='decision-window'][data-through]) {
+  pointer-events: none;
+  &::before {
+    display: none;
+  }
+  & > [data-slot='decision-window']:not([data-peek]) {
+    pointer-events: auto;
+  }
+}
 /* The window's box lies over the cards it hid: only its way back takes a press. */
 [data-slot='choice-host'] > [data-slot='decision-window'][data-peek] [data-slot='view-table'] {
   pointer-events: auto;

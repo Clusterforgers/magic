@@ -142,6 +142,7 @@ function OneCost({ options }: { options: CostsOptions }) {
   usePromptKeys(Object.fromEntries(lines.map((line) => [line.key, send(line.costs)])))
   return (
     <PromptLayout
+      through={aimed.marks !== null}
       text={
         <>
           {[`${askerWords(source?.name)}: ${gifts ? 'promise a gift?' : 'pay the extra cost?'}`, aimed.said]
@@ -254,6 +255,7 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
 
   return (
     <PromptLayout
+      through={aimed.marks !== null}
       text={
         <>
           {[

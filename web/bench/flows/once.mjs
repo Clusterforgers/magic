@@ -8,7 +8,7 @@ export const TOGETHER = '237876d8f'
 export const CHOSEN_IS_YES = '237876d8f'
 
 /** The commit from which a mode, a way to cast and an optional cost are asked with the targets they lead to. */
-export const WITH_TARGETS = 'UK5B_COMMIT'
+export const WITH_TARGETS = 'fd98d004b'
 
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i

@@ -104,6 +104,7 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
   const sentence = optionSentence(askerWords(source?.name), asking?.question ?? options.text ?? '')
   return (
     <PromptLayout
+      through={aimed.marks !== null}
       text={
         <>
           {[sentence, aimed.said].filter(Boolean).join(' ')}
