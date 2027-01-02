@@ -118,6 +118,7 @@ mod opening_lands;
 mod overlooked;
 mod partner_with;
 mod party_scenarios;
+mod pass_round;
 mod player_keywords;
 mod playout_copies;
 mod priority_can_act;

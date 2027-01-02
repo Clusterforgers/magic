@@ -269,6 +269,7 @@ All programs are examples of `mtg-testkit` (`cargo run --release -p mtg-testkit 
 | Do the combat rules change declarations, and for the better? | `combat_gaps` |
 | Does more search, or another search, pick better? | `search_bench` |
 | What does the evaluation not see? | `eval_blind` |
+| How true is the evaluation's judgement of every seat, and which falls does it not see coming? | `judgement` |
 | Who wins from a position, and does the model tell better than the evaluation? | `who_wins` |
 | Where is another play close to the bot's the better one, and can a model of pairs tell? | `pairs` |
 | Where does the time of a long game go? | `long_games` |
@@ -1061,7 +1062,7 @@ The bars, set before the first game. Every match plays each deal both ways from 
 
 What an answer of Normal takes on the same questions (`LEVEL=normal TIMES=5 thought_cost`, with `COMBAT=0 WITHOUT=156` for the former bot; instructions by `callgrind` over 1,600 decisions, less `--setup`):
 
-| | Former | Every attack played on | Now |
+| | Former | Every attack played on | Attacks of one shape once |
 | --- | --- | --- | --- |
 | mean, 9,600 decisions of 24 pods from 2590000 | 0.39 ms | 0.43 ms | 0.43 ms |
 | longest of them | 41 ms | 42 ms | 42 ms |
@@ -1072,6 +1073,15 @@ What an answer of Normal takes on the same questions (`LEVEL=normal TIMES=5 thou
 
 - Attacks of one shape played once, and a single choice not played at all, give the same answers on all 14,400 decisions. Five sixths of what is left are attacks played on to the end of combat; the forecast of blocks is a small part of it.
 - The milliseconds are of a busy machine and differ by a tenth from run to run, the instructions do not. The 15.5% is more than the 8.3% saved elsewhere.
+- In a simulation in which no seat plays anything, every player passes at once (`Engine::pass_round`): the same answers on the 19,200 decisions of 48 pods from 2590000 and 2840000, with 11,292 answers applied where it took 36,093. Of the instructions, `LEVEL=normal thought_cost 4 400 <seed>` under `callgrind`, inside the thoughts alone:
+
+| | Former bot | Now | Former bot, passing at once | Now, passing at once |
+| --- | --- | --- | --- | --- |
+| from 2590000 | 2,070 M | 2,386 M (+15.3%) | 1,994 M | 2,287 M (+14.7%) |
+| from 2840000 | 1,888 M | 2,119 M (+12.3%) | 1,798 M | 2,030 M (+12.9%) |
+
+- So Normal takes 4% fewer instructions, and 10.5% and 7.6% more than the former bot took; the comparison itself still costs 13 to 15%. Two thirds of that are 56 of the 174 attacks played on, those that trigger something with a choice of targets, each played on for every likely target. Reading the other combats off a copy without log or windows tells the same scores and saves nothing: what such a combat costs is its triggers, its blocks and its state checks.
+
 - In the match of Two-Headed Giant an answer takes 3.8 ms with the comparison and 3.3 ms without, 15% more, on the questions of each side.
 
 How the three other bots treat one seat of a pod, 20 deals each, an even share being 1 (`aim_watch guest`):
@@ -1100,6 +1110,19 @@ The errors of fights found in Normal's games have no mend. In the present games,
 - Two rules were written for them and change neither move, so they have no match and are deleted: a lethal attack to come costs at least what one that leaves a single life does, and attacks of several opponents that kill together count as half of one that kills alone.
 - The evaluation reads a lethal attack to come as 30 points, whatever the life. Among several opponents rule 156 reads an attack that leaves 1 life of 37 as 34 points, so the smaller loss can cost more.
 - Hard empties The Aetherspark at two of the ten tables of the bench, and no lucky draw is the cause: the play gains 20.6 points in the library as dealt and 15.0 on average over it and three redealt ones. Judging such plays over several libraries changes no answer at the ten tables, so that rule is deleted without a match.
+
+### Judgement of a table
+
+`judgement play` writes what the evaluation says of every seat at each first main phase and, at the end of a seat's turn, which opponent's next attack it reads as deadly; `judgement/report.py` compares that with who won and who fell before their next turn. Each seat judges by what its level may know.
+
+The bars, set before the first game. Every match plays each deal both ways from fresh seeds, and none is made longer.
+
+| Question | Games | Bar |
+| --- | --- | --- |
+| Rule 157 `Deadly`: among several opponents the lethal attacks to come cost half of all the seat has, half of what is left for each more, and never less than 30 | 300 deals of `tables` from 2910000, `normal*1:with=157` against `normal*1` | on when it wins more with the whole 95% interval over 50% and the mean answer takes at most 3% longer |
+| Rule 158 `Breach`: among several opponents the next attack at the seat counts a third of the power its blockers would stop | 300 deals of `tables` from 2911000, `normal*1:with=158` against `normal*1` | the same |
+| Rule 159 `Looming`: among several opponents each attack to come costs the share of all the seat has that seats facing one as hard fell to in the pods from 2900000, from 6% at 3/8 of their life to 84% at twice it | 300 deals of `tables` from 2912000, `normal*1:with=159` against `normal*1` | the same |
+| The judgement with a rule that met its bar | 300 pods of Normal from 2902000 and 100 of Hard from 2903000 | truer: a larger share of the falls is called deadly before, and at least half of the calls are right |
 
 ### Blocks by arithmetic
 
