@@ -95,6 +95,7 @@ Round 5
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (ui84d) The 807 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what an effect can't do, stored numbers, copies as they enter, delayed triggers
 - [ ] (ui101a) The targets of a may over several players (Sepulchral Primordial: up to one creature card from each opponent's graveyard) are chosen once: they are chosen as the ability goes on the stack and again among the chosen ones as it resolves, to say which to take
+- [ ] (ui101b) In a hand on a phone held upright the button that shows the cards beyond the edge covers no card that shows (`web/e2e/hand-touch.spec.ts`): "+3" lies over the last one, and a press in its middle turns the hand instead
 
 ## Bots
 
