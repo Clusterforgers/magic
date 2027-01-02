@@ -1051,6 +1051,7 @@ The bars, set before the first game. Every match plays each deal both ways from 
 | the same, `duels` | 60 | 50.0 ± 0.0%, no deal changes | | |
 | the same, `giant`, where neither then compared | 30 | 50.0 ± 0.0%, no deal changes | | |
 | Normal with the comparison against Normal without, `giant` | 150 | 54.0 ± 3.1% | | yes |
+| Hard with 156 (`hard*0.1`), `tables` | 80, three games given up after 150 s | 47.8 ± 6.2% | 50.5 ± 3.7% | no |
 
 - A boss and the heroes play in two teams, so a boss fight has one opposing team and Normal plays it as before; a test holds that in place of a match (`fights_are_compared_where_more_than_two_seats_fight`).
 
