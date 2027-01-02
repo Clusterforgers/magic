@@ -129,12 +129,12 @@ impl Scribe {
 
     /// What the targets of an ability have to be when none was chosen: " (nothing taken as “target creature”)".
     pub(super) fn aims(rules: &Ability) -> Option<String> {
-        let targets = match rules {
-            Ability::Triggered { targets, .. }
-            | Ability::Activated { targets, .. }
-            | Ability::Loyalty { targets, .. }
-            | Ability::Spell { targets, .. } => targets,
-            _ => return None,
+        let (Ability::Triggered { targets, .. }
+        | Ability::Activated { targets, .. }
+        | Ability::Loyalty { targets, .. }
+        | Ability::Spell { targets, .. }) = rules
+        else {
+            return None;
         };
         let words: Vec<String> = targets.iter().filter_map(target_words).collect();
         (!words.is_empty()).then(|| format!("“{}”", words.join("”, “")))

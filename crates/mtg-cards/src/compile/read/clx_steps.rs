@@ -1060,19 +1060,9 @@ impl Script<'_> {
         };
         for words in headers.iter() {
             let head = words.iter().position(|word| word == "•").unwrap_or(0);
-            let mut said = words[..head].join(" ");
-            if others {
-                let Some(rest) = said.strip_prefix("choose ") else {
-                    continue;
-                };
-                said = format!("an opponent chooses {rest}");
-            }
-            if apart {
-                let Some(plain) = said.strip_suffix("—") else {
-                    continue;
-                };
-                said = format!("{plain}. each mode must target a different player .");
-            }
+            let Some(said) = modal_header(&words[..head].join(" "), others, apart) else {
+                continue;
+            };
             if let Some(on) = self.lit(place, &said).filter(|_| head > 0)
                 && !ends.iter().any(|known| known.at == on.at)
             {
@@ -2877,4 +2867,17 @@ enum Part {
     Attached(Value),
     /// "With a +1/+1 counter on it".
     Counters(Value),
+}
+
+/// The header of a choice of modes an opponent makes (`others`), or whose modes aim at different players (`apart`).
+fn modal_header(said: &str, others: bool, apart: bool) -> Option<String> {
+    let mut said = said.to_owned();
+    if others {
+        said = format!("an opponent chooses {}", said.strip_prefix("choose ")?);
+    }
+    if apart {
+        let plain = said.strip_suffix("—")?;
+        said = format!("{plain}. each mode must target a different player .");
+    }
+    Some(said)
 }

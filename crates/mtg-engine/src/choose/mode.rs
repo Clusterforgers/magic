@@ -166,9 +166,7 @@ pub(crate) fn answer(
         .fold(0u32, u32::saturating_add);
     let wanted = if count < options.min {
         Some(options.min)
-    } else if options.none_or_most && count > 0 && count < options.max {
-        Some(options.max)
-    } else if count > options.max {
+    } else if count > options.max || (options.none_or_most && count > 0 && count < options.max) {
         Some(options.max)
     } else {
         None
@@ -185,6 +183,7 @@ pub(crate) fn answer(
 }
 
 /// The modes of a modal ability and how many are chosen.
+#[allow(clippy::struct_excessive_bools)]
 pub(crate) struct Modal<'a> {
     /// Who chooses the modes.
     pub(crate) who: &'a Ref,

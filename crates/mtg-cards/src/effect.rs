@@ -2279,7 +2279,7 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "is_false")]
         ce7_after_main: bool,
         /// They come after the second main phase of the turn, from any phase before its end ("After the second main phase
-        /// this turn, there's an additional combat phase followed by an additional main phase"); nothing once it has ended.
+        /// this turn, there's an additional combat phase"); nothing once it has ended.
         #[serde(default, skip_serializing_if = "is_false")]
         after_second_main: bool,
     },
