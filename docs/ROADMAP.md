@@ -93,7 +93,12 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (ui84d) The 807 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what an effect can't do, stored numbers, copies as they enter, delayed triggers
-- [ ] (ui98a) A card on the table that can pay for an ability or be its target is asked with the target in one question: a press on it asks for a sign of its own first, and the cards that pay look different from those aimed at without hiding a name (`research/once.md`, What stays apart)
+- [ ] (ui99a) Focus stays near the press after a deck is chosen, a delve goes on or a window of the page closes (`focus lost` in `web/bench/friends.mjs`): after "Choose a deck", Descend and Enter the fight the focus goes to what came in their place, not to the page
+- [ ] (ui99b) A target far down the table is reached in under ten keys (`-keys` runs of `web/bench/asked.mjs`): a target of a question is reached in under ten keys on a full table; some take 15 to 22
+- [ ] (ui99c) On a phone on its side the strip says the opening and the stack whole (`OpeningStatus`, the chips of the stack): who still decides on a hand and the name of the top spell are whole at 844x390
+- [ ] (ui99d) The rules text marks what is still open of a joint question (`DecisionDetail.tsx`, `asker.also`): once a part of a joint question is chosen its clause loses the mark, and the chip of a chosen card says whether it pays or is aimed at
+- [ ] (ui99e) The notice of a lost connection covers no pod on a phone at 390x844 and 844x390: the notice stands where no life total or zone is
+- [ ] (ui99f) The buttons that put triggers in order are 24 px high with a mouse (`OrderTriggers.tsx`): the up and down buttons are at least 24 by 24 px at 1400x900, and the rows keep their height
 
 ## Bots
 
