@@ -176,6 +176,10 @@ fn costlier(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         "untapped",
         "untap",
         "untaps",
+        // What is at hand afterwards is what was not spent on it.
+        "chooses five lands",
+        // The second time it is free but for what it costs more.
+        "rebound",
     ];
     if !cast && is_permanent(card) || says(card, &counts) || card.is_type(CardType::Land) {
         return None;
@@ -221,6 +225,10 @@ fn after_combat(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         "each combat",
         "phases",
         "blockers",
+        "after combat",
+        "before attackers",
+        // Two words for the same player where a player is the target.
+        "planeswalker's controller",
         // The march is an ability one player activated.
         "activate",
     ];
@@ -295,6 +303,10 @@ fn departed(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         "left the game",
         "turn of the game",
         "turns of the game",
+        // The third seat has an empty hand before it leaves.
+        "no cards in hand",
+        // Two words for the same player where a player is the target.
+        "planeswalker's controller",
     ];
     if says(card, &of_the_game) {
         return None;

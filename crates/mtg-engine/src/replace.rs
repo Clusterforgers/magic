@@ -1197,6 +1197,8 @@ const fn enters_apart(action: &Action) -> bool {
                 | ReplaceBy::R122TappedAndAttacking
                 | ReplaceBy::ChooseWord(_)
                 | ReplaceBy::OpponentChooses(_)
+                | ReplaceBy::RevealOrTapped(_)
+                | ReplaceBy::BeholdOrTapped(_)
                 | ReplaceBy::UnderChosenOpponent
                 | ReplaceBy::BecomesChoice(_)
                 | ReplaceBy::Mill(_)

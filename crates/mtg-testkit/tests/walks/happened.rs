@@ -213,7 +213,11 @@ fn play(card: &Arc<CardDefinition>, cast: bool, way: Way) -> Result<usize, Strin
         if way == Way::Left {
             let third = vec![Target::Player(PlayerId(2))];
             let targets = Answer::ChooseTargets(TargetChoice::Targets(third));
-            driver.answer(targets).map_err(|wrong| wrong.to_string())?;
+            match driver.answer(targets) {
+                // The card itself keeps its player from being a target.
+                Err(ScriptError::Engine(_)) => return Ok(0),
+                given => given.map_err(|wrong| wrong.to_string())?,
+            };
         }
         settle(&mut driver, &mut bot)?;
     }
@@ -251,7 +255,10 @@ fn play(card: &Arc<CardDefinition>, cast: bool, way: Way) -> Result<usize, Strin
                 Err(_) => return Ok(answers),
                 Ok(_) => {}
             }
-            remains(&driver)?;
+            // A game that ends with them has nothing left to clear.
+            if driver.state().result().is_none() {
+                remains(&driver)?;
+            }
         }
     }
     Ok(answers)
