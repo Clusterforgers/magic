@@ -120,7 +120,7 @@ Round 5
 - [ ] (rt1n) What lands could produce is worked out once per state, so a four-seat game with 16 Exotic Orchards answers in about 0.1 ms and not 40 (`mana_kinds.rs`)
 - [ ] (pc2b) `GET /api/precons` answers from the held index at once while a new one is built, and precon deck checks and seat decks use the kept judgements
 - [ ] (pf4i) The forecast of blocks counts a combat without triggers or replacement effects by its sums alone (a third of a playout on token boards, `docs/performance.md`, Playouts)
-- [ ] (bc1o) One trigger of each of 3,000 tokens is over in a second: it takes 4.1 s, of which 37% are what the player with priority may do (`prepared::options`), 22% the watch for loops (`Watch::mark`) and 22% the state-based actions (`sba::check`) (`crowd_cost triggers 3000`; `mtg-engine`)
+- [ ] (bc1o) One trigger of each of 3,000 tokens is over in a second: it takes 2.6 s, of which 37% are what the player with priority may do (`prepared::options`), 22% the watch for loops (`Watch::mark`) and 22% the state-based actions (`sba::check`) (`crowd_cost triggers 3000`; `mtg-engine`)
 - [ ] (pf3) The checker's writers run in explicit stages (word, combine, fold): no late writer misses a fold, and an ability's words hang on the ability alone
 - [ ] (pf4a) An event runs no whole pass over the layers while an effect counts or picks by other permanents: each effect keeps its set and amount until an event writes what it reads (6 to 8% of a playout on big boards, `docs/performance.md`, Playouts)
 - [ ] (pf4e) The set of a static ability that names cards in several zones is kept for the pass like one of permanents (`layers/counts.rs`; four fifths of a pass on the copies board)

@@ -182,7 +182,7 @@ What an engine answer costs where a bot plays its candidate moves out: every ins
 | With the rules below | 504 | 407 | 588 | 86 | 184 | 239 | 123 | 1,776 |
 
 - What a thought pays for ending among thousands of permanents ([Thoughts in a crowd](#thoughts-in-a-crowd)), in instructions of these boards: `early` +0.11%, `raid` +0.01%, `tokens` +0.15%, `sweep` +0.17%, `hoard` +0.18%, `big` +0.24%, `rocks` +0.33%, `swarm` -1.3%.
-- What the list of those that act, `layers::Told` and a question that a simulated play borrows instead of copying save there: `hoard` 1.5%, `big` and `rocks` 0.7%, `sweep` 0.6%, `early` 0.3%, `tokens` 0.2%, `raid` 2.1%, `swarm` 17.4%; the digests are the same.
+- What the list of those that act, `layers::Told` and a question that a simulated play borrows instead of copying save there: `swarm` 18.3%, `raid` 2.1%, `hoard` 1.4%, `sweep` 0.9%, `rocks` 0.6%, `big` 0.5%, `early` 0.2%, `tokens` 0.0%; the digests are the same.
 - On games as they are dealt the gain is smaller: a bot game (`action_cost 1 4 0`, 1,552 answers, 32 turns) takes 779 M instructions, 0.50 M an answer.
 - What is left: the forecast of blocks (34% of `raid`, most of it the damage steps it plays out), the mana options of a board (15% of `swarm` and `hoard`, 13% of `rocks`), what a permanent was as it left (9% of `raid`; most of it the first pass over the layers, so noting creatures alike once saves under 3%), whole passes while an effect counts or picks by other permanents (6–8% of `big`, `tokens`, `rocks` and `raid`).
 
@@ -225,7 +225,7 @@ The whole move and its slowest answer, in ms, on a cloud machine with four cores
 | A pass (3 answers) | before | 0.1 / 0.1 | 0.1 / 0.1 | 0.5 / 0.3 | 1.3 / 1.0 |
 | | now | 0.1 / 0.1 | 0.1 / 0.1 | 0.4 / 0.3 | 1.4 / 1.0 |
 | One trigger of each (three answers a token) | before | 16 / 4.6 | 135 / 34 | 1,489 / 354 | 15,127 / 3,498 |
-| | now | 6 / 1.0 | 19 / 3.1 | 171 / 18 | 4,069 / 174 |
+| | now | 6 / 0.9 | 19 / 3.1 | 169 / 18 | 2,588 / 146 |
 | An attack with all (20 answers) | before | 1.0 / 0.3 | 2.6 / 0.9 | 12 / 4.8 | 71 / 30 |
 | | now | 1.0 / 0.3 | 2.4 / 0.7 | 8 / 2.5 | 28 / 8 |
 | Half as many arrive (4 answers) | before | 0.7 / 0.6 | 1.6 / 1.4 | 9.5 / 8.9 | 125 / 124 |
