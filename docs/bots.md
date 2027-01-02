@@ -1191,6 +1191,7 @@ What each reading says on games it was not made on, 299 pods of Normal from 2902
 | over 70% | 83%, 80% | 85%, 75% |
 | Mean squared error of the curve, and of the step at the kill at its best | 0.038, 0.041 | 0.042, 0.045 |
 
+- The bar for the judgement asks for a rule that met its own; none did, so these numbers describe rules that are off. Hard was not played on further fresh seeds: its column is the second reading of the same 97 games.
 - Rule 158 by causes, falls of Normal called safe: creatures that were there 159 to 118, creatures that grew 116 to 101. It is truer in both and plays worse: a seat that fears more keeps more at home.
 
 ### Blocks by arithmetic
