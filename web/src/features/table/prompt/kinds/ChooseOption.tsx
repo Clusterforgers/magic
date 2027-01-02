@@ -15,6 +15,8 @@ import { PromptLayout } from '../PromptLayout'
 import type { ObjectId } from '@/protocol/generated'
 import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
+import { useChoiceTargets } from '../useChoiceTargets'
+import { choicesWithTargets } from '../choiceTargets'
 import { useObjects } from '../useCombatNames'
 import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 import { useDecisionHome } from '../useDecisionHome'
@@ -89,7 +91,10 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
     choices.map((choice, place) => ({ ...choice, place })),
     barred,
   )
-  const choose = (index: number) => () => void answer({ ChooseOption: index })
+  const aimed = useChoiceTargets((choice) =>
+    typeof choice === 'object' && 'ChooseOption' in choice ? (all[choice.ChooseOption]?.label ?? '') : '',
+  )
+  const choose = (index: number) => () => aimed.choose({ ChooseOption: index })
   usePromptKeys(
     Object.fromEntries(
       choices.slice(0, 10).map((choice, place) => [numberKey(place) ?? '', choose(choice.index)]),
@@ -101,7 +106,8 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
     <PromptLayout
       text={
         <>
-          {sentence}
+          {[sentence, aimed.said].filter(Boolean).join(' ')}
+          {aimed.marks}
           <span className="sr-only"> {numberKeysWords(choices.length)}</span>
         </>
       }
@@ -155,6 +161,7 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
                     className="h-auto min-h-10 max-w-full justify-start px-4 py-1.5 text-left leading-snug whitespace-normal"
                     aria-label={label}
                     aria-keyshortcuts={key}
+                    disabled={!aimed.fits({ ChooseOption: index })}
                     onClick={choose(index)}
                   >
                     {'Color' in option ? <ManaDot type={option.Color} /> : null}
@@ -180,7 +187,9 @@ const OneOption: PromptComponent<'ChooseOption'> = ({ options }) => {
 
 /** ChooseOption: one of a list, or, asked as one, the colours of several mana (`ManaMix`) or a choice about each of several cards (`EachCard`). */
 export const ChooseOptionPrompt: PromptComponent<'ChooseOption'> = ({ options }) => {
-  const asOne = usePrompt().asking?.as_one
+  const { asking } = usePrompt()
+  // The targets of a way or a face are asked with it, not as several answers of the same kind.
+  const asOne = choicesWithTargets(asking).length > 0 ? undefined : asking?.as_one
   const seatName = useSeatNamer()
   const me = usePlay((state) => state.seat)
   if (asOne === undefined) return <OneOption options={options} />

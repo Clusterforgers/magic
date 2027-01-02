@@ -1,4 +1,4 @@
-//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, which cards a may takes, the targets X counts after the X of CR 601.2b, the cards that pay a cost any number of times, the places of the cards a search finds, the targets of several kinds of CR 601.2c); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
+//! Goal: what belongs together is one question and one answer that reaches the states and the log of the single answers: targets with their shares (CR 601.2c, 601.2d), the types of several mana, and the same choice about each of several cards (CR 608.2d), and a question with the one its answer leads to (how much to pay, which cards a may takes, the targets X counts after the X of CR 601.2b, the cards that pay a cost any number of times, the places of the cards a search finds, the targets of several kinds of CR 601.2c, the target of a mode, a kicker or a way to cast); every illegal share, count or answer is refused and changes nothing; a question whose answer shows something or asks something more stands alone; and a log that was stored with the single answers loads and plays on.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::Arc;
@@ -10,8 +10,8 @@ use mtg_core::card::CardType;
 use mtg_core::color::Color;
 use mtg_core::mana::ManaCost;
 use mtg_engine::choose::{
-    CardsChoice, CostsChoice, DivideChoice, NumberChoice, OptionChoice, Target, TargetChoice,
-    TargetOptions, YesNoChoice,
+    CardsChoice, CostsChoice, DivideChoice, ModeChoice, NumberChoice, OptionChoice, Target,
+    TargetChoice, TargetOptions, YesNoChoice,
 };
 use mtg_engine::decision::DecisionKind;
 use mtg_engine::error::IllegalAnswer;
@@ -257,6 +257,14 @@ fn leading_to(then: &Then, kind: &DecisionKind, picks: &mut Picks<'_>) -> Vec<An
                 .map(|targets| Answer::ChooseTargets(TargetChoice::Targets(targets)))
                 .collect()
         }
+        (Then::Choices(all), _) => {
+            let one = &all[picks.below(all.len())];
+            let target = one.options.legal[picks.below(one.options.legal.len())];
+            vec![
+                one.choice.clone(),
+                Answer::ChooseTargets(TargetChoice::Targets(vec![target])),
+            ]
+        }
         (then, kind) => panic!("{} does not lead to {then:?}", kind.name()),
     }
 }
@@ -430,6 +438,10 @@ fn play_both_ways(name: &str, seed: u64, bytes: &[u8]) -> usize {
 #[case::mine_and_theirs("Prey Upon")]
 #[case::a_may_with_its_card("May Sacrifice")]
 #[case::a_price_of_cards("Two or Life")]
+#[case::a_mode_with_its_target("Izzet Charm")]
+#[case::a_kicker_with_its_target("Burst Lightning")]
+#[case::a_kicker_that_changes_nothing_of_the_target("Into the Roil")]
+#[case::a_way_to_cast_with_its_target("Cyclonic Rift")]
 fn one_answer_is_the_single_answers(#[case] name: &str) {
     let merged: usize = (0..12u64)
         .map(|seed| {
@@ -444,7 +456,7 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(24))]
     #[test]
     fn any_answer_at_once_reaches_the_states_of_the_single_ones(
-        which in 0usize..22,
+        which in 0usize..26,
         seed in 0u64..1_000,
         bytes in proptest::collection::vec(any::<u8>(), 1..24),
     ) {
@@ -454,6 +466,7 @@ proptest! {
             "Minds Aglow", "Curse of the Swine", "Cultivate", "Plumb the Forbidden",
             "Explosive Singularity", "March of Swirling Mist", "Decimate", "Consume Strength",
             "Seeds of Strength", "Prey Upon", "May Sacrifice", "Two or Life",
+            "Izzet Charm", "Burst Lightning", "Into the Roil", "Cyclonic Rift",
         ][which];
         play_both_ways(name, seed, &bytes);
     }
@@ -655,6 +668,28 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
                 vec![targets(&[own]), targets(&[other]), targets(&[other])],
             ]
         }
+        (Then::Choices(all), _) => {
+            let (choice, own) = (all[0].choice.clone(), all[0].options.legal[0]);
+            vec![
+                vec![choice.clone(), targets(&[])],
+                vec![choice.clone(), targets(&[own; 2])],
+                vec![
+                    choice.clone(),
+                    targets(&[Target::Object(mtg_engine::object::ObjectRef {
+                        id: mtg_core::ids::ObjectId(u64::MAX),
+                        counter: 0,
+                    })]),
+                ],
+                vec![choice.clone(), yes(true)],
+                // A choice that is not offered, and one of another question.
+                vec![
+                    Answer::ChooseMode(ModeChoice::Modes(vec![9])),
+                    targets(&[own]),
+                ],
+                vec![number(1), targets(&[own])],
+                vec![choice, targets(&[own]), targets(&[own])],
+            ]
+        }
         (then, _) => panic!("{name} leads to {then:?}"),
     }
 }
@@ -667,6 +702,9 @@ fn led_astray(name: &str, engine: &Engine) -> Vec<Vec<Answer>> {
 #[case("Consume Strength")]
 #[case("May Sacrifice")]
 #[case("Two or Life")]
+#[case("Izzet Charm")]
+#[case("Burst Lightning")]
+#[case("Cyclonic Rift")]
 fn a_second_answer_that_does_not_follow_from_the_first_changes_nothing(#[case] name: &str) {
     let mut engine = at_question(name, |engine| engine.as_one().is_some());
     let (hash, log) = (engine.state_hash(), engine.events().len());

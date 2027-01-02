@@ -18,6 +18,7 @@ import type {
   AutoSkip,
   TriggerKey,
   AutoYield,
+  ChoiceTargets,
   CombatForecast,
   CountersOn,
   CreatureForecast,
@@ -602,11 +603,18 @@ const isRunEntry = (value: unknown): value is RunEntryView =>
   [value.object, value.source].every((id) => id === undefined || isCount(id)) &&
   [value.name, value.text].every((words) => words === undefined || isText(words))
 
-/** The question an answer leads to: a number, targets, the cards of a cost or how many cards go to the first place. */
+const isChoiceTargets = (value: unknown): value is ChoiceTargets =>
+  isRecord(value) &&
+  value.choice !== undefined &&
+  isRecord(value.options) &&
+  Array.isArray(value.options.legal)
+
+/** The question an answer leads to: a number, targets, the target of each choice, the cards of a cost or how many cards go to the first place. */
 function isThen(value: unknown): boolean {
   if (!isRecord(value)) return false
   if (value.Split !== undefined) return isCount(value.Split)
   if (value.Number !== undefined) return isRecord(value.Number) && isCount(value.Number.min)
+  if (value.Choices !== undefined) return isListOf(value.Choices, isChoiceTargets)
   const { Cards, Targets } = value
   if (Cards !== undefined)
     return isRecord(Cards) && isCount(Cards.min) && isCount(Cards.max) && Array.isArray(Cards.from)

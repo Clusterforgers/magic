@@ -57,6 +57,7 @@ pub(crate) mod r5509_flagbearer;
 mod r5523_x_cap;
 pub(crate) use r121_02_x_per_opponent::least_count;
 pub(crate) use r5523_x_cap::{fixed_of, xs_of_targets};
+mod choice_targets;
 pub(crate) mod clplot_land;
 mod clw_through;
 mod counters_among;

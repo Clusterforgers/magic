@@ -103,6 +103,7 @@ export type { ChatWho } from "./ChatWho";
 export type { CheckRequest } from "./CheckRequest";
 export type { Choice } from "./Choice";
 export type { ChoiceOption } from "./ChoiceOption";
+export type { ChoiceTargets } from "./ChoiceTargets";
 export type { Choices } from "./Choices";
 export type { ChooseDeck } from "./ChooseDeck";
 export type { Chosen } from "./Chosen";

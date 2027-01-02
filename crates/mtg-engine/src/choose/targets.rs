@@ -290,6 +290,16 @@ pub struct LaterTargets {
     pub apart: Vec<u32>,
 }
 
+/// The targets one of the choices asked for leads to, offered with the choice.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct ChoiceTargets {
+    /// The answer that makes the choice: a mode, a way to cast or a set of optional costs.
+    pub choice: crate::decision::Answer,
+    /// The targets asked for once it is made.
+    pub options: TargetOptions,
+}
+
 /// A target that cannot be chosen, because none would be left for a later target of the same spell or ability.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]

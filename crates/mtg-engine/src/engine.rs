@@ -385,6 +385,12 @@ impl Engine {
         }
     }
 
+    /// The targets each choice the pending decision offers leads to at once (`Pending::targets_of_choices`).
+    pub(crate) fn targets_of_choices(&self) -> Option<Vec<crate::choose::ChoiceTargets>> {
+        let (pending, decision) = self.being_announced()?;
+        Some(pending.targets_of_choices(&self.state, &decision.kind)).filter(|all| !all.is_empty())
+    }
+
     /// The announcement as it stands with its question, to go back to if one of several answers is refused.
     pub(crate) fn announcement_now(&self) -> Option<(Pending, Decision)> {
         let (pending, decision) = self.being_announced()?;

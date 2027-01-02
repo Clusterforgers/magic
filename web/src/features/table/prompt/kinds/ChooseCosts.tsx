@@ -1,7 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { CostsOptions, OptionalCost } from '@/protocol/generated'
+import type { Answer, CostsOptions, OptionalCost } from '@/protocol/generated'
 import { costPips, costText } from '../../cardModel'
 import { SIZE } from '../../cardSize'
 import { useSeatNamer } from '../../names'
@@ -35,6 +35,7 @@ import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
 import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
+import { useChoiceTargets } from '../useChoiceTargets'
 import { useObjects } from '../useCombatNames'
 import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 
@@ -87,17 +88,30 @@ export const ChooseCostsPrompt: PromptComponent<'ChooseCosts'> = ({ options }) =
   )
 }
 
+/** What a set of optional costs is called in the tip of a target it takes. */
+const costWords =
+  ({ optional }: CostsOptions) =>
+  (choice: Answer): string => {
+    const costs =
+      typeof choice === 'object' && 'ChooseCosts' in choice && typeof choice.ChooseCosts === 'object'
+        ? choice.ChooseCosts.Costs
+        : []
+    const labels = optional.filter(({ index }) => costs.includes(index)).map(({ label }) => label)
+    return labels.length === 0 ? 'without the extra cost' : labels.join(', ')
+  }
+
 /**
  * One optional cost of a spell or ability being announced: without it or with it, lines a press answers, the plain way
  * first. A gift has a line for each opponent it can go to. The chip of the step takes the answer back.
  */
 function OneCost({ options }: { options: CostsOptions }) {
   const { answer } = usePrompt()
+  const aimed = useChoiceTargets(costWords(options), true)
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   const first = useRef<HTMLButtonElement>(null)
   useDefaultFocus(first)
   const idBase = useId()
-  const send = (costs: number[]) => () => void answer({ ChooseCosts: { Costs: costs } })
+  const send = (costs: number[]) => () => aimed.choose({ ChooseCosts: { Costs: costs } })
   const costs = printedCosts(options)
   const gifts = onlyGifts(costs)
   const plain = costs[0]
@@ -130,7 +144,10 @@ function OneCost({ options }: { options: CostsOptions }) {
     <PromptLayout
       text={
         <>
-          {`${askerWords(source?.name)}: ${gifts ? 'promise a gift?' : 'pay the extra cost?'}`}
+          {[`${askerWords(source?.name)}: ${gifts ? 'promise a gift?' : 'pay the extra cost?'}`, aimed.said]
+            .filter(Boolean)
+            .join(' ')}
+          {aimed.marks}
           <span className="sr-only">
             {lines.length < all.length
               ? ` ${numberKeysWords(lines.length)}`
@@ -174,6 +191,7 @@ function OneCost({ options }: { options: CostsOptions }) {
                 aria-label={line.label}
                 aria-keyshortcuts={line.key}
                 data-cost={line.costs[0]}
+                disabled={!aimed.fits({ ChooseCosts: { Costs: line.costs } })}
                 onClick={send(line.costs)}
               >
                 <KeyHint>{line.key}</KeyHint>
@@ -194,6 +212,7 @@ function OneCost({ options }: { options: CostsOptions }) {
 /** Several optional costs, or one that cannot be taken back: toggles and a Confirm, since any set is legal. */
 function SeveralCosts({ options }: { options: CostsOptions }) {
   const { answer } = usePrompt()
+  const aimed = useChoiceTargets(costWords(options), true)
   const { optional } = options
   const [source] = useObjects(useMemo(() => [options.source], [options.source]))
   const idBase = useId()
@@ -237,7 +256,13 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
     <PromptLayout
       text={
         <>
-          {costsSentence(askerWords(source?.name), chosen.length, isSplice(printedCosts(options)))}
+          {[
+            costsSentence(askerWords(source?.name), chosen.length, isSplice(printedCosts(options))),
+            aimed.said,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          {aimed.marks}
           <span className="sr-only"> {costKeysWords(optional.length)}</span>
         </>
       }
@@ -307,7 +332,7 @@ function SeveralCosts({ options }: { options: CostsOptions }) {
         disabled={short || over !== undefined}
         aria-describedby={over === undefined ? undefined : `${idBase}-problem`}
         focusableWhenDisabled
-        onClick={() => answer({ ChooseCosts: { Costs: costsAnswer(chosen) } })}
+        onClick={() => aimed.choose({ ChooseCosts: { Costs: costsAnswer(chosen) } })}
       >
         {confirmCosts(options, chosen, source?.zone === 'Battlefield' ? 'Activate' : 'Cast')}
       </Button>

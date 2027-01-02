@@ -7,11 +7,17 @@ export const TOGETHER = '237876d8f'
 /** The commit from which the cards a yes leads to are asked with it. */
 export const CHOSEN_IS_YES = '237876d8f'
 
+/** The commit from which a mode, a way to cast and an optional cost are asked with the targets they lead to. */
+export const WITH_TARGETS = 'UK5B_COMMIT'
+
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
 const KINDS = ['Priority', 'ChooseTargets', 'PayMana']
 const BO =
   'css [data-slot="player-targets"] button:has-text("Bo"), [data-slot="player-answers"] button:has-text("Bo")'
+const MODES = 'css [data-slot="mode-list"] button >> nth=0'
+const WAY = 'css [data-slot="option-list"] button >> nth=0'
+const KICKED = 'css [data-cost="0"]'
 const TAPS = ['Grizzly Bears', 'Silvercoat Lion', 'Hill Giant'].map((name) => `card ${name} @0`)
 
 export const ONCE = [
@@ -119,5 +125,80 @@ export const ONCE = [
     ],
     fewest: { clicks: 2, questions: 1 },
     done: ({ view }) => gone(view, 'Silvercoat Lion', 0) && on(view, 'Faerie Impostor', 0).length === 1,
+  },
+  {
+    id: 'mode-with-its-target',
+    goal: "Deal 3 damage to Bo's Hill Giant with Rip Apart.",
+    asks: CAST,
+    weight: 2,
+    kinds: ['Priority', 'ChooseMode', 'ChooseTargets', 'PayMana'],
+    table: duel(
+      { hand: ['Rip Apart'], battlefield: ['Plains*2', 'Mountain*2', 'Silvercoat Lion'] },
+      { ...bo, battlefield: ['Forest*3', 'Hill Giant', 'Sol Ring'] },
+    ),
+    ways: [
+      {
+        name: 'the mode, then its target',
+        until: WITH_TARGETS,
+        steps: ['hand Rip Apart', MODES, 'card Hill Giant @1', PAY, 'pass'],
+      },
+      {
+        name: 'the target',
+        since: WITH_TARGETS,
+        steps: ['hand Rip Apart', 'card Hill Giant @1', PAY, 'pass'],
+      },
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    done: ({ view }) => gone(view, 'Hill Giant', 1) && on(view, 'Sol Ring', 1).length === 1,
+  },
+  {
+    id: 'way-with-its-target',
+    goal: "Return Bo's Hill Giant alone to its owner's hand with Cyclonic Rift.",
+    asks: CAST,
+    weight: 1,
+    kinds: ['Priority', 'ChooseOption', 'ChooseTargets', 'PayMana'],
+    table: duel(
+      { hand: ['Cyclonic Rift'], battlefield: ['Island*7', 'Silvercoat Lion'] },
+      { ...bo, battlefield: ['Forest*3', 'Hill Giant', 'Grizzly Bears'] },
+    ),
+    ways: [
+      {
+        name: 'the way, then its target',
+        until: WITH_TARGETS,
+        steps: ['hand Cyclonic Rift', WAY, 'card Hill Giant @1', PAY, 'pass'],
+      },
+      {
+        name: 'the target',
+        since: WITH_TARGETS,
+        steps: ['hand Cyclonic Rift', 'card Hill Giant @1', PAY, 'pass'],
+      },
+    ],
+    fewest: { clicks: 3, questions: 2 },
+    done: ({ view }) => gone(view, 'Hill Giant', 1) && on(view, 'Grizzly Bears', 1).length === 1,
+  },
+  {
+    id: 'kicker-with-its-target',
+    goal: "Deal 4 damage to Bo's Serra Angel with Burst Lightning, paying its kicker.",
+    asks: CAST,
+    weight: 2,
+    kinds: ['Priority', 'ChooseCosts', 'ChooseTargets', 'PayMana'],
+    table: duel(
+      { hand: ['Burst Lightning'], battlefield: ['Mountain*6', 'Silvercoat Lion'] },
+      { ...bo, battlefield: ['Plains*3', 'Serra Angel', 'Grizzly Bears'] },
+    ),
+    ways: [
+      {
+        name: 'the kicker, then the target',
+        until: WITH_TARGETS,
+        steps: ['hand Burst Lightning', KICKED, 'card Serra Angel @1', PAY, 'pass'],
+      },
+      {
+        name: 'the target, then the kicker',
+        since: WITH_TARGETS,
+        steps: ['hand Burst Lightning', 'card Serra Angel @1', KICKED, PAY, 'pass'],
+      },
+    ],
+    fewest: { clicks: 4, questions: 2 },
+    done: ({ view }) => gone(view, 'Serra Angel', 1),
   },
 ]

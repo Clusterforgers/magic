@@ -19,6 +19,7 @@ import { PromptLayout } from '../PromptLayout'
 import { PromptPicture } from '../PromptPicture'
 import type { PromptComponent } from '../types'
 import { UndoButton } from '../UndoButton'
+import { useChoiceTargets } from '../useChoiceTargets'
 import { useObjects } from '../useCombatNames'
 import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
 import { costPips } from '../../cardModel'
@@ -55,13 +56,25 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
   const pawprints = modes.some((mode) => mode.weight !== undefined)
   // What the chosen modes take from the most: one each, or their pawprints.
   const spent = chosen.reduce((sum, index) => sum + weight(index), 0)
+  // A press on a target that one mode alone takes answers both.
+  const aimed = useChoiceTargets((choice) => {
+    const index =
+      typeof choice === 'object' &&
+      'ChooseMode' in choice &&
+      typeof choice.ChooseMode === 'object' &&
+      'Modes' in choice.ChooseMode
+        ? choice.ChooseMode.Modes[0]
+        : undefined
+    const mode = modes.find((one) => one.index === index)
+    return mode === undefined ? '' : modeLabel(mode)
+  })
   const first = useRef<HTMLButtonElement>(null)
   const cancel = useRef<HTMLButtonElement>(null)
   useDefaultFocus(canCancel ? cancel : first)
 
   const press = (index: number): void => {
     if (single) {
-      void answer({ ChooseMode: { Modes: [index] } })
+      aimed.choose({ ChooseMode: { Modes: [index] } })
       return
     }
     const next = pressedMode(chosen, index, { max, repeat, weight })
@@ -106,7 +119,8 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
     <PromptLayout
       text={
         <>
-          {text}
+          {[text, aimed.said].filter(Boolean).join(' ')}
+          {aimed.marks}
           <span className="sr-only"> {modeKeysWords(modes.length, single)}</span>
         </>
       }
@@ -153,7 +167,11 @@ export const ChooseModePrompt: PromptComponent<'ChooseMode'> = ({ options }) => 
                   aria-label={label}
                   aria-keyshortcuts={key}
                   aria-pressed={single ? undefined : picked}
-                  disabled={!single && spent + weight(mode.index) > max && (repeat || !picked)}
+                  disabled={
+                    single
+                      ? !aimed.fits({ ChooseMode: { Modes: [mode.index] } })
+                      : spent + weight(mode.index) > max && (repeat || !picked)
+                  }
                   focusableWhenDisabled
                   onClick={() => press(mode.index)}
                 >
