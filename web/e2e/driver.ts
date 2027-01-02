@@ -436,6 +436,17 @@ export async function pickPlay(page: Page, was: string, play: 'land' | 'cast'): 
   return ' from the chooser'
 }
 
+/** Presses what a question of several parts still asks for, until it is answered; says how many presses it took. */
+async function pressRest(page: Page, asked: string | null): Promise<string> {
+  for (let more = 0; more < 6; more += 1) {
+    if (await answeredBy(page, asked)) return more === 0 ? '' : ` and ${more} more`
+    const open = await legalTargets(page)
+    if ((await open.count()) === 0) return more === 0 ? '' : ` and ${more} more`
+    await pressShown(open.first())
+  }
+  return ' and 6 more'
+}
+
 /**
  * The targets a ChooseTargets prompt offers to press. A player and a card the table does not draw are buttons of the
  * "Legal targets" group; a card on the table is pressed there, where it wears the legal mark. While the choice overlay
@@ -643,7 +654,8 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
       const onPress = (await confirm.count()) === 0
       await pressShown(target)
       // Nor for the last one of a full choice that can be taken back, which answers too.
-      if (onPress || (await answeredBy(page, asked))) return `targets ${names.join(', ')}`
+      if (await answeredBy(page, asked)) return `targets ${names.join(', ')}`
+      if (onPress) return `targets ${names.join(', ')}${await pressRest(page, asked)}`
       // Targets with shares: what is left goes to those chosen.
       const rest = page.locator('[data-slot="give-rest"]')
       if ((await rest.count()) > 0 && (await rest.isEnabled())) await rest.click()
@@ -727,6 +739,11 @@ const ANSWERS: Record<string, (turn: Turn) => Promise<string>> = {
       await pressShown(picks.nth(chosen))
       chosen += 1
       if (await answeredBy(player.page, asked)) return `chooses ${chosen} of ${total} cards`
+      // A card that pays and its target are one question: the target is pressed next.
+      if ((await confirm.count()) === 0) {
+        const rest = await pressRest(player.page, asked)
+        if (rest !== '') return `chooses ${chosen} of ${total} cards${rest}`
+      }
     }
     await confirm.click()
     return `chooses ${chosen} of ${total} cards`
