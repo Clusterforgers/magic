@@ -47,7 +47,17 @@ Where the 32 wrong cards of both samples went wrong:
 | a second combat, or several players asked in turn | 2 | 0 |
 | none: plain play, a copy or the card's own numbers | 3 | 2 |
 
-The walk `around` (`docs/testing.md`, Card walks) puts five of them round every card beside the same game without, and `happened` plays every card as the property of a third player who leaves in the middle. `mates`, `leaves` and `alone` hold the teammate and the source that left. SUMMARYWALK
+The walk `around` (`docs/testing.md`, Card walks) puts five of them round every card beside the same game without, and `happened` plays every card as the property of a third player who leaves in the middle. `mates`, `leaves` and `alone` hold the teammate and the source that left. 
+
+| situation of `around` | parts played of 48 | findings |
+|---|---|---|
+| stolen: another player's permanent taken over | 48 | 0 |
+| hexproof: an opponent with hexproof | 48 | 2, both "partner with", whose target stands in its reminder text only: left out by word |
+| costlier: a spell that costs one more | 36 | 13 on 12 cards, each a card that watches a land tapped for mana or counts the mana paid: left out by word |
+| after_combat: a combat without attackers before | 31 | only cards that speak of blockers or of activating: left out by word |
+| departed: a third player who has left | 24 | only cards that speak of players who left or lost, or of turns of the game: left out by word |
+
+No finding is a fault of a card. The last four rows are the run that found those words; the walk was not run whole again after them. What the walk holds is that none of these situations changes a card whose text does not speak of it; whom a text means by "that player" is held by the readers and writers, not by this walk.
 
 
 ## What holds each cause
@@ -63,7 +73,7 @@ The walk `around` (`docs/testing.md`, Card walks) puts five of them round every 
 `cl20_proven_0.play` to `cl20_proven_3.play` hold the 1,129 plays the readers wrote.
 
 ## The sixteen drafts that lacked one sentence
-Ten are cards of the library now, each of their rules in a form that a second card has, or said in parts that two cards print:
+Ten are cards of the library now (and Pathway Arrows, whose "dealt damage this way" the same words read), each of their rules in a form that a second card has, or said in parts that two cards print:
 
 | card | the second card |
 |---|---|
