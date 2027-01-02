@@ -1,4 +1,4 @@
-// Goal: at a table of three or more, every form of a seat (the pod panel, the one-line pod, the tile) whose player the game waits on carries a mark in place of the priority dot, named like the strip's line ("Waiting for Cy to scry"), for a spectator too and for several seats at once; a seat the game does not wait on, the viewer's own decision and a duel carry none.
+// Goal: at a table of three or more, every form of a seat (the pod panel, the one-line pod, the tile) whose player the game waits on carries a mark in place of the priority dot, named like the strip's line ("Waiting for Cy to scry"), for a spectator too and for several seats at once; a seat the game does not wait on, the viewer's own decision and a duel carry none; the mark never moves the button that enlarges the board.
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import type { PlayState } from '@/play/store'
@@ -54,6 +54,26 @@ function show(form: Form, seat: PlayerId, scene: Scene) {
 }
 
 const scry = (seat: PlayerId): DecidingView => ({ seat, kind: 'Scry' })
+
+it('comes and goes behind the button that enlarges a board, which keeps its place', () => {
+  const { container, update } = renderTable({ seats: 4 })
+  const marks = new Set<Element>()
+  for (const seat of [1, 2, 3]) {
+    update((state) => ({
+      pending: null,
+      deciding: [],
+      view: { ...must(state.view), priority: { holder: seat, passed: [] } },
+    }))
+    for (const mark of container.querySelectorAll('[data-slot="name-plate"] ~ [data-slot="waiting-mark"]')) {
+      const row = must(mark.parentElement)
+      const button = row.querySelector('[data-slot="board-zoom-toggle"]')
+      if (button === null) continue
+      marks.add(row)
+      expect(mark.compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_PRECEDING)
+    }
+  }
+  expect(marks.size).toBe(3)
+})
 
 describe.each(FORMS)('the %s form', (form) => {
   it('marks the seat the game waits on at a table of four, with the strip’s words', () => {

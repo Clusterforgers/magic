@@ -177,7 +177,10 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
   const answered = usePlay((state) => state.answered !== null)
   const between = waiting.kind === 'idle' && (answered || !passing)
   const sheet = useRef<HTMLDivElement>(null)
-  const underDock = useUnderDock(sheet)
+  const underDock = useUnderDock(
+    sheet,
+    usePlay((state) => (state.view?.stack.count ?? 0) > 0),
+  )
   return (
     <section
       aria-label="Turn and priority"
