@@ -8,10 +8,10 @@ export const TOGETHER = '237876d8f'
 export const CHOSEN_IS_YES = '237876d8f'
 
 /** The commit from which a mode and a way to cast are asked with the targets they lead to. */
-export const WITH_TARGETS = 'fd98d004b'
+export const WITH_TARGETS = 'de3dde726'
 
 /** The commit from which the one card a cost takes is asked with the target after it. */
-export const PAID_AND_AIMED = '1eda93e23'
+export const PAID_AND_AIMED = 'de3dde726'
 
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
