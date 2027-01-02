@@ -74,6 +74,7 @@ None of the built ones changes a rule, a stop or the pace, and none depends on w
 
 ## What is left
 
+- The room the strip keeps costs the top chip up to 80 px at 1400x900 with the log open: a long name is cut a few letters sooner, whole in its tooltip and in the Stack tab.
 - Most of a slow frame is one batch drawn at once (`DOMWebSocket.onmessage`).
 - Of the moves left, the Log and Stack tab beside the table follow their newest line, the small words of the strip change with each name, and "Passing for you" changes its place in a phone's dock (36 of 260 moves there).
 - The bench cannot stage a board of many different tokens: the server refuses that position.
