@@ -11,6 +11,7 @@ use mtg_engine::player::{LossReason, PlayerStatus};
 use mtg_engine::state::Stage;
 use mtg_engine::turn::Step;
 use mtg_engine::{Engine, EngineError, Event, GameResult, GameSetup, replay};
+use mtg_testkit::choice_cards::choice_fuzz_setup;
 use mtg_testkit::{InvariantChecker, RandomBot, fuzz_setup};
 use proptest::prelude::*;
 use rstest::rstest;
@@ -271,7 +272,7 @@ fn a_concession_takes_the_mate_who_shares_the_life(
     let (leaving, other) = (pid(first), u32::from(first == 0));
     let mut resolving = 0;
     for seed in 11..15 {
-        let setup = fuzz_setup(4, seed).with_house_rules(HouseRules {
+        let setup = choice_fuzz_setup(4, seed).with_house_rules(HouseRules {
             teams: Some(Teams::even(mode, 2, 2)),
             ..HouseRules::default()
         });
