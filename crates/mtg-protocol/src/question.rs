@@ -396,6 +396,9 @@ fn first_target_deals(before: &str, said: &str) -> Option<String> {
     Some(format!("The {what} you chose deals {deals}"))
 }
 
+/// How the cost of crewing and saddling starts.
+const CREWS: &str = "Tap any number of other untapped creatures";
+
 /// The question for the cards a cost takes with what is paid with them: "Sacrifice a creature to cast Fling.", "Sacrifice a
 /// creature to scry 1.", "Discard a card so that Wild Mongrel gets +1/+1 until end of turn.".
 fn paid_question(text: &str, asked: &Asked<'_>) -> Option<String> {
@@ -405,6 +408,11 @@ fn paid_question(text: &str, asked: &Asked<'_>) -> Option<String> {
     };
     if !COSTS.contains(&cost.split(' ').next()?) || cost.contains(" to cast ") {
         return None;
+    }
+    // Crewing and saddling come without words of a card: the creatures that can be tapped are lit, so the rest is short.
+    if let Some(power) = cost.strip_prefix(CREWS).filter(|_| !asked.name.is_empty()) {
+        let crews = format!("Tap other creatures{power} to use {}", asked.name);
+        return Some(format!("{}{more}", finish(&crews)));
     }
     let what = match asked.pays? {
         Pays::Spell if asked.name.is_empty() => return None,
@@ -2387,6 +2395,12 @@ mod tests {
         Pays::Ability,
         "Discard a card.",
         Some("Discard a card to use the ability of Fury, the Loud.")
+    )]
+    #[case::crewing_is_short(
+        "Crew 3",
+        Pays::Ability,
+        "Tap any number of other untapped creatures you control with total power 3 or more.",
+        Some("Tap other creatures you control with total power 3 or more to use Fury, the Loud.")
     )]
     #[case::what_cannot_be_chosen_stands_after(
         "Fury, the Loud deals 3 damage to any target.",

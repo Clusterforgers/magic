@@ -62,14 +62,50 @@ const VERBS =
  */
 export function noneLabel(text: string): string {
   if (/ for (?:this|\S.*) to enter as a copy of\.$/u.test(text)) return 'Enter as itself'
-  // Of several sentences the one that leaves the number open is the choice: "Reveal the top X cards. You may put …".
-  const open = text.split(/(?<=\.) /u).find((said) => /\byou may\b|\bup to\b|\bany number of\b/iu.test(said))
-  const words = (open ?? text).replace(/^(?:then )?(?:you may )?/iu, '')
-  const purpose = /^choose .*? to (?!\d|one\b|two\b|three\b)(\w+)/iu.exec(words)?.[1]
-  const verb = (purpose ?? words.split(/[ ,.]/u)[0] ?? '').toLowerCase()
+  const { verb } = choiceVerb(text)
   const named = NONE_BY_VERB[verb]
   if (named !== undefined) return named
-  return VERBS.test(verb) ? `${verb[0]?.toUpperCase()}${verb.slice(1)} none` : 'Choose none'
+  return VERBS.test(verb) ? `${capital(verb)} none` : 'Choose none'
+}
+
+const capital = (word: string): string => `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`
+
+/** The sentence of `text` that is the choice, and its verb. */
+function choiceVerb(text: string): { said: string; verb: string } {
+  // Of several sentences the one that leaves the number open is the choice: "Reveal the top X cards. You may put …".
+  const open = text.split(/(?<=\.) /u).find((said) => /\byou may\b|\bup to\b|\bany number of\b/iu.test(said))
+  const said = (open ?? text).replace(/^(?:then )?(?:you may )?/iu, '')
+  const purpose = /^choose .*? to (?!\d|one\b|two\b|three\b)(\w+)/iu.exec(said)?.[1]
+  return { said, verb: (purpose ?? said.split(/[ ,.]/u)[0] ?? '').toLowerCase() }
+}
+
+/** Verbs whose answer is the verb and how many: "Discard 2". */
+const COUNTED =
+  /^(?:sacrifice|discard|untap|tap|return|exile|reveal|destroy|goad|copy|keep|mill|cast|play|put)$/u
+
+/** Where a "put" puts the cards, as its answer says it. */
+const PLACES: readonly (readonly [RegExp, string])[] = [
+  [/\bon top of\b/iu, ' on top'],
+  [/\bon the bottom of\b/iu, ' on the bottom'],
+  [/\bonto the battlefield\b/iu, ' onto the battlefield'],
+  [/\binto your graveyard\b/iu, ' into your graveyard'],
+]
+
+/**
+ * The answer that goes on with `count` of what the question `text` chooses: what is done and with how many ("Discard 2",
+ * "Put 2 on top", "Take 1" for a search); null where its words name nothing that fits a button.
+ */
+export function takeLabel(text: string, count: number): string | null {
+  const { said, verb } = choiceVerb(text)
+  if (count === 0 || / for (?:this|\S.*) to enter as a copy of\.$/u.test(text)) return null
+  if (verb === 'search' || verb === 'find') return `Take ${count}`
+  if (!COUNTED.test(verb)) return null
+  if (verb !== 'put') return `${capital(verb)} ${count}`
+  // What becomes of the rest stands after a semicolon.
+  const put = said.split(';')[0] ?? said
+  if (/\binto your hand\b/iu.test(put)) return `Take ${count}`
+  const place = PLACES.find(([words]) => words.test(put))?.[1]
+  return place === undefined ? null : `Put ${count}${place}`
 }
 
 const cardWord = (n: number): string => (n === 1 ? 'card' : 'cards')
@@ -118,8 +154,8 @@ export function cardsSpoken(rule: string | null, keys: string): string {
 }
 
 /**
- * The sentence once something is chosen: how many, and what is left to do. `unpaid` is why this many pay no cost; it
- * takes the place of the count, which stands beside the answers.
+ * What is heard once something is chosen: how many, and what is left to do; the question itself stays in view. `unpaid` is
+ * why this many pay no cost; it takes the place of the count, which stands beside the answers.
  */
 export function cardsProgress(asker: string, chosen: number, { lo, hi }: Bounds, unpaid = ''): string {
   if (hi === 0) return `${asker}: nothing can be chosen. Press Confirm to go on.`

@@ -1,10 +1,19 @@
 /** Pure words and lookups of the chip that shows the top card of your library. */
-import type { ObjectId, PlayerView } from '@/protocol/generated'
+import type { DecisionKind, ObjectId, PlayerView } from '@/protocol/generated'
 import type { HandCommander } from './HandFan'
 
 /** The top card of `player`'s library the viewer may see (a rule such as Sigarda's or a look by hand), else undefined. */
 export function seenTop(player: PlayerView): ObjectId | undefined {
   return player.known_top?.[0]
+}
+
+/** Whether the question `kind` shows the top card of `player`'s library among its own cards. */
+export function listsTop(kind: DecisionKind | undefined, player: PlayerView | undefined): boolean {
+  const top = player === undefined ? undefined : seenTop(player)
+  if (top === undefined || typeof kind !== 'object') return false
+  if ('ChooseCards' in kind) return kind.ChooseCards.from.includes(top)
+  if ('OrderCards' in kind) return kind.OrderCards.cards.includes(top)
+  return 'Scry' in kind && kind.Scry.cards.includes(top)
 }
 
 /** Whose library it is: "your library", or "Ann's library" with an owner named. */

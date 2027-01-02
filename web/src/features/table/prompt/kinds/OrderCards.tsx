@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { useGame } from '@/features/game/gameContext'
 import { cn } from '@/lib/utils'
 import type { ObjectId } from '@/protocol/generated'
 import { cardPlaceWords, ORDER_KEYS, orderSentence, orderTitle } from '../cardsText'
 import { numberKey } from '../choiceText'
 import { pileHeading, pileOf } from '../lookText'
 import { moved, putFirst } from '../orderText'
+import { takeOrder } from '../putOrder'
 import { usePrompt } from '../PromptContext'
 import { PromptLayout } from '../PromptLayout'
 import { Tray, TrayCard, TRAYS, traySize } from '../Trays'
@@ -23,6 +25,18 @@ import { arrowMoves, moveButton, useKeptFocus } from '../useTrayMoves'
  * top of the list first. The server's answer at the deadline is the order offered.
  */
 export const OrderCardsPrompt: PromptComponent<'OrderCards'> = ({ options }) => {
+  const { answer } = usePrompt()
+  const { session } = useGame()
+  // The cards of a put-back pressed in an order are in it already (`putOrder.ts`): the question is answered unseen.
+  const [known] = useState(() => takeOrder(session, options.source, options.cards))
+  useLayoutEffect(() => {
+    if (known !== null) answer({ OrderCards: known })
+  }, [known, answer])
+  return known === null ? <OrderPiles options={options} /> : null
+}
+
+/** The cards in a strip the player puts in order. */
+const OrderPiles: PromptComponent<'OrderCards'> = ({ options }) => {
   const { answer } = usePrompt()
   const cards = options.cards
   const count = cards.length

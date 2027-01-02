@@ -138,13 +138,19 @@ export interface TargetsAsked {
   chosen: number
 }
 
-/** The live sentence of the prompt: the question at first, then what is chosen and what is left to do. */
-export function targetsSentence({ subject, wording, question, min, max, chosen }: TargetsAsked): string {
-  if (chosen === 0 && question !== undefined) return `${subject}: ${question}`
+/** The live sentence of the prompt: the question, which stays while targets are chosen; without one, what is chosen and what is left to do. */
+export function targetsSentence(asked: TargetsAsked): string {
+  const { subject, wording, question, min, max, chosen } = asked
+  if (question !== undefined) return `${subject}: ${question}`
   if (chosen === 0) return `${subject}: choose ${wording === '' ? boundsWords(min, max) : wording}.`
-  if (chosen < min)
-    return `${subject}: ${chosen} of ${countOf(min, 'target')} chosen. Choose ${min - chosen} more.`
-  const head = `${subject}: ${countOf(chosen, 'target')} chosen.`
+  return `${subject}: ${targetsProgress(asked)}`
+}
+
+/** How many targets are chosen and what is left to do; empty while none is. */
+export function targetsProgress({ min, max, chosen }: TargetsAsked): string {
+  if (chosen === 0) return ''
+  if (chosen < min) return `${chosen} of ${countOf(min, 'target')} chosen. Choose ${min - chosen} more.`
+  const head = `${countOf(chosen, 'target')} chosen.`
   if (max === 1) return `${head} Confirm the target, or choose another.`
   if (chosen >= max) return `${head} Confirm the targets, or take one back.`
   return `${head} Confirm the targets, or choose up to ${max - chosen} more.`

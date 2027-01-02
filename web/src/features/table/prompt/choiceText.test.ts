@@ -122,7 +122,7 @@ describe('how many modes', () => {
     [1, 1, 'one'],
     [2, 2, 'two modes'],
     [0, 2, 'up to two modes'],
-    [1, 3, '1 to three modes'],
+    [1, 3, 'one to three modes'],
     [11, 11, '11 modes'],
   ])('from %i to %i is "%s"', (min, max, words) => {
     expect(modeBounds(min, max)).toBe(words)
@@ -133,7 +133,7 @@ describe('how many modes', () => {
     [{ min: 2, max: 2, repeat: false, chosen: 0 }, 'Charm: choose two modes.'],
     [{ min: 0, max: 2, repeat: false, chosen: 0 }, 'Charm: choose up to two modes, or none.'],
     [{ min: 1, max: 3, repeat: false, offered: 3, chosen: 0 }, 'Charm: choose one or more modes.'],
-    [{ min: 1, max: 2, repeat: false, offered: 3, chosen: 0 }, 'Charm: choose 1 to two modes.'],
+    [{ min: 1, max: 2, repeat: false, offered: 3, chosen: 0 }, 'Charm: choose one to two modes.'],
     [
       { min: 3, max: 3, repeat: true, chosen: 0 },
       'Charm: choose three modes, a mode more than once if you like.',

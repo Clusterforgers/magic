@@ -106,7 +106,7 @@ function mountTargets(teams: Teams | undefined, max: number) {
   const quick = (): HTMLElement => screen.getByRole('group', { name: 'Quick selection' })
   const press = (name: string): HTMLElement => within(quick()).getByRole('button', { name })
   const confirm = async (): Promise<unknown> => {
-    await rendered.user.click(screen.getByRole('button', { name: 'Confirm targets' }))
+    await rendered.user.click(screen.getByRole('button', { name: /^Confirm targets/ }))
     return rendered.answer.mock.calls[0]?.[0]
   }
   return { ...rendered, own, foe, ally, quick, press, confirm }
@@ -169,7 +169,7 @@ describe('in the card prompt', () => {
     )
     const quick = screen.getByRole('group', { name: 'Quick selection' })
     await user.click(within(quick).getByRole('button', { name: 'Select all owned' }))
-    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await user.click(screen.getByRole('button', { name: /^Confirm(?=:|$)/ }))
     expect(answer.mock.calls[0]?.[0]).toEqual({ ChooseCards: own })
   })
 })

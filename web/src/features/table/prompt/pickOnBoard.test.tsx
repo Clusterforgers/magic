@@ -75,7 +75,7 @@ describe.each([
     expect(text()).toHaveTextContent(/choose one or two target creatures/i)
     const answers = must(home().querySelector<HTMLElement>('[data-slot="prompt-actions"]'))
     expect(answers).toContainElement(toggle())
-    expect(within(answers).getByRole('button', { name: 'Confirm targets' })).toBeDisabled()
+    expect(within(answers).getByRole('button', { name: /^Confirm targets/ })).toBeDisabled()
     expect(toggle()).toHaveTextContent('Show choices')
     expect(toggle()).toHaveAttribute('aria-pressed', 'true')
     // The overlay is laid over the table: hiding its cards moves no area of the grid.
@@ -87,7 +87,7 @@ describe.each([
     expect(board(second)).toHaveAttribute('data-highlight', 'selected')
     await act(async () => {})
     expect(text()).toHaveTextContent('1 target chosen')
-    expect(within(answers).getByRole('button', { name: 'Confirm targets' })).toBeEnabled()
+    expect(within(answers).getByRole('button', { name: /^Confirm targets/ })).toBeEnabled()
     await user.click(board(second))
     expect(board(second)).toHaveAttribute('data-highlight', 'legal')
     await user.click(board(second))

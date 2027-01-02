@@ -135,7 +135,7 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 /** A small number in words, "two"; larger ones as digits. */
 export const numberWord = (n: number): string => WORDS[n] ?? String(n)
 
-/** How many modes are asked for: "one mode", "two modes", "up to two modes", "1 to 3 modes". */
+/** How many modes are asked for: "one mode", "two modes", "up to two modes", "one to three modes". */
 export function modeBounds(min: number, max: number, offered = Infinity): string {
   // One is asked as the card does, "choose one".
   if (min === 1 && max === 1) return 'one'
@@ -143,7 +143,7 @@ export function modeBounds(min: number, max: number, offered = Infinity): string
   if (min === max) return modes(max)
   if (min === 0) return `up to ${modes(max)}`
   if (min === 1 && max >= offered) return 'one or more modes'
-  return `${min} to ${modes(max)}`
+  return `${numberWord(min)} to ${modes(max)}`
 }
 
 /** What a prompt for modes knows when it speaks about the modes chosen so far. */

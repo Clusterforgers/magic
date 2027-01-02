@@ -87,12 +87,12 @@ describe('a target decision from the server', () => {
     [
       'a double click on Confirm targets',
       async (user: ReturnType<typeof mount>['user']) =>
-        user.dblClick(screen.getByRole('button', { name: 'Confirm targets' })),
+        user.dblClick(screen.getByRole('button', { name: /^Confirm targets/ })),
     ],
     [
       'Enter twice on Confirm targets',
       async (user: ReturnType<typeof mount>['user']) => {
-        act(() => screen.getByRole('button', { name: 'Confirm targets' }).focus())
+        act(() => screen.getByRole('button', { name: /^Confirm targets/ }).focus())
         await user.keyboard('{Enter}{Enter}')
       },
     ],

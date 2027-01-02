@@ -353,7 +353,7 @@ describe('the sentence and the way out', () => {
     'offers Confirm for an exact number that can be taken back (%s) only once it can be pressed',
     async (can_cancel) => {
       const { confirm, choose } = mount({ ...two, min: 2, max: 2 }, { wording: '', can_cancel })
-      const there = (): boolean => screen.queryByRole('button', { name: 'Confirm targets' }) !== null
+      const there = (): boolean => screen.queryByRole('button', { name: /^Confirm targets/ }) !== null
       expect(there()).toBe(!can_cancel)
       await choose(0)
       expect(there()).toBe(!can_cancel)
