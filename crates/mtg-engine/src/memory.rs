@@ -398,11 +398,14 @@ fn waiting(state: &GameState, source: ObjectRef, ending: Waiting) -> bool {
 /// Whether the change of a cost the source's resolved ability began reads what the source exiled ("Spells you cast this way
 /// cost {2} less"): it lasts for its duration, wherever the source is (CR 611.2a).
 fn read_by_a_cost(state: &GameState, source: ObjectRef) -> bool {
-    let reads = |rule: &Rule| {
-        matches!(rule, Rule::SpellCost { applies_to, .. }
-            if applies_to.0.iter().any(|pred| matches!(pred, Pred::P170LeftExileWith(_))))
-    };
-    (state.rule_effects.iter()).any(|effect| effect.source == Some(source) && reads(&effect.rule))
+    (state.rule_effects.iter())
+        .any(|effect| effect.source == Some(source) && reads_left_exile(&effect.rule))
+}
+
+/// Whether the rule changes the cost of spells that left exile where its source had put them.
+pub(crate) fn reads_left_exile(rule: &Rule) -> bool {
+    matches!(rule, Rule::SpellCost { applies_to, .. }
+        if applies_to.0.iter().any(|pred| matches!(pred, Pred::P170LeftExileWith(_))))
 }
 
 /// Whether another ability of `source` than `resolving` is still to resolve: it reads what this one makes the source

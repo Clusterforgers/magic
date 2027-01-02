@@ -41,6 +41,7 @@ impl Pass<'_> {
                     DamageForm::LossTimes(already) => {
                         DamageForm::LossTimes(already.saturating_mul(times))
                     }
+                    form if times == 1 => form,
                     _ => DamageForm::LossTimes(times),
                 };
                 Item::One(Event::DamageDealt {

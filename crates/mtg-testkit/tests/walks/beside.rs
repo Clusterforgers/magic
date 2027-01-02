@@ -15,9 +15,12 @@ use crate::around::{held, says};
 use crate::same::{Relation, Table, lands, made, walk};
 use crate::twins::Twins;
 
-/// An enchantment called `name` that does `rules`.
+/// An enchantment called `name` that does `rules`, which no card aims at or destroys: the two belong together.
 fn neighbour(name: &str, rules: &str) -> PresetPermanent {
-    ready(made(name, &[CardType::Enchantment], rules))
+    let rules = rules.trim_start().trim_start_matches('[');
+    let comma = if rules == "]" { "" } else { "," };
+    let whole = format!(r#"[{{"Keyword":"Shroud"}},{{"Keyword":"Indestructible"}}{comma}{rules}"#);
+    ready(made(name, &[CardType::Enchantment], &whole))
 }
 
 /// The game of `card` with the two neighbours of `one`, and the same with those of `other`.

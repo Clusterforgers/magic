@@ -262,7 +262,7 @@ life 1 16
 
 === Doubling Season + Jhoira of the Ghitu, near miss: the card that comes back is a permanent and gets two for one
 players 2
-bf 0 Doubling Season; Ajani's Pridemate; Plains
+bf 0 Doubling Season; Ajani's Pridemate; Plains*2
 hand 0 Revitalize
 lib 0 Plains*9
 do
@@ -281,7 +281,7 @@ cast Revitalize
 settle
 on Ajani's Pridemate +1/+1 0
 
-=== Alms Collector + Teferi's Ageless Insight, near miss: one card drawn is no two or more, the Insight alone counts
+=== Alms Collector + Teferi's Ageless Insight, near miss: one card the Insight makes two is two or more (CR 616.1f), and becomes one for each
 players 2
 bf 0 Teferi's Ageless Insight; Island
 bf 1 Alms Collector
@@ -291,9 +291,24 @@ lib 1 Forest*9
 do
 cast Opt
 settle
-top
+scry -
 settle
-size hand 0 2
+size hand 0 1
+size hand 1 1
+
+=== Alms Collector, near miss: one card drawn is no two or more
+players 2
+bf 0 Island
+bf 1 Alms Collector
+hand 0 Opt
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Opt
+settle
+scry -
+settle
+size hand 0 1
 size hand 1 0
 
 === Elesh Norn, Mother of Machines + Soul Warden, near miss: the opponent's permanent does not trigger

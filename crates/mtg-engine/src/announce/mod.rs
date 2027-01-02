@@ -1172,7 +1172,13 @@ pub(crate) fn announce(state: &GameState, pending: &mut Pending) -> Next {
                     DecisionKind::ChooseCosts(_) | DecisionKind::ChooseNumber(_)
                 );
                 // Cards for the cost are answered as the parts step, also when the step after the targets asks them.
-                work.done.asked = Some(if phase == Phase::Modes && asks_costs {
+                // "Choose X" asks X before the modes.
+                let asks_x = phase == Phase::Modes
+                    && matches!(decision.kind, DecisionKind::ChooseNumber(_))
+                    && modes::asks_x_first(&ctx, work.done.x);
+                work.done.asked = Some(if asks_x {
+                    Phase::X
+                } else if phase == Phase::Modes && asks_costs {
                     Phase::Optional
                 } else if matches!(decision.kind, DecisionKind::ChooseCards(_)) {
                     Phase::Parts

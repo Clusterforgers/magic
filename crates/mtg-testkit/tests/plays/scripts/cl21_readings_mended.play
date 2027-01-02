@@ -336,8 +336,8 @@ mode 1,2
 cast Twincast > stack:Doomsday Confluence
 settle
 count 0 Dalek 4
-size hand 1 1
-size hand 2 0
+size hand 1 0
+size hand 2 1
 size hand 3 0
 
 === Ethereal Valkyrie C3: it was not foretold by me: Dream Devourer does not trigger
@@ -409,7 +409,6 @@ pass
 cast Artifact Mutation > Wizard's Spellbook
 settle
 event sides: 20, result: 20
-zone exile Lightning Bolt
 y
 target p1
 settle
@@ -430,7 +429,6 @@ cast Shock > p1
 pass
 cast Broken Wings > Arcane Bombardment
 settle
-zone exile Lightning Bolt
 ask choose-cards 0
 cards Lightning Bolt
 target p1
@@ -456,6 +454,8 @@ settle
 cards Opt
 ask yes-no 0
 y
+settle
+scry -
 settle
 zone exile Opt
 size hand 0 1

@@ -12,9 +12,10 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 
 ## Rules of single cards
 
-- [ ] (clphyr) Training Grounds and Trinisphere count what is left to pay with mana once life is announced for a Phyrexian symbol (CR 601.2b, 601.2f): Hex Parasite still costs one mana, Dismember three
-- [ ] (clparad) A copied spell with paradigm gives the player who resolves it first a copy on each of their first main phases, as the card does (Restoration Seminar copied by Twincast)
-- [ ] (clhexv3) Kathril, Aspect Warper puts a counter for "hexproof from" a quality that is no color too ("hexproof from artifacts")
+- [ ] (clunsp) A player with two rules about the unspent mana of a step chooses what it becomes (Kruphix beside Omnath, Locus of All: colorless or black, CR 616.1)
+- [ ] (clagen) Under two Opposition Agents of different players the one who steers the search chooses whose Agent exiles the card (CR 616.1)
+- [ ] (clgrell) Grell Philosopher lets blue mana pay as any color for the abilities a Horror gained alone, not for its own
+- [ ] (clcells) The pairs of mechanisms without a play in `research/writers-21-mechanisms.tsv` are judged from rules and rulings and played, the most played cards first
 - [ ] (r2da-c-e4) Mad Wizard's Lair: "draw three cards and reveal them. You may cast one of them without paying its mana cost" with the drawn cards bound, so Dungeon of the Mad Mage is offered
 - [ ] (clx9) Vengeance (the back of Hela, Mistress of Darkness, a card of April 2027) plays by its rules once they are published: now it is cast from the graveyard only and exiled, as its reminder text says
 - [ ] (fe1u) The manual panel (`manual.rs`) obeying `Cant` beyond drawing and life changes (the other manual actions bypass prohibitions); `prohibit.rs`, `manual.rs`

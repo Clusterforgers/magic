@@ -32,8 +32,12 @@ fn apart(rules: &Value) -> bool {
 }
 
 fn files(dir: &Path) -> Vec<PathBuf> {
-    let listed = fs::read_dir(dir).unwrap().map(|entry| entry.unwrap().path());
-    listed.filter(|path| path.extension().is_some_and(|kind| kind == "json")).collect()
+    let listed = fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().path());
+    listed
+        .filter(|path| path.extension().is_some_and(|kind| kind == "json"))
+        .collect()
 }
 
 #[rstest]

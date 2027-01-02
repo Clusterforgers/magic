@@ -403,13 +403,14 @@ fn spell_cost_rules(state: &GameState, spell: ObjectId) -> Vec<Modifier> {
                 return None;
             };
             // The spell or permanent that made the rule may be gone (a sorcery in the graveyard is a new object); the
-            // rule still reads "you" as its controller.
+            // rule still reads "you" as its controller. One that reads what its source exiled keeps it (CR 611.2a).
             let source = effect
                 .source
                 .filter(|source| {
-                    state
-                        .object(source.id)
-                        .is_some_and(|object| object.reference() == *source)
+                    crate::memory::reads_left_exile(&effect.rule)
+                        || state
+                            .object(source.id)
+                            .is_some_and(|object| object.reference() == *source)
                 })
                 .unwrap_or(target);
             Some(cost_modifier(

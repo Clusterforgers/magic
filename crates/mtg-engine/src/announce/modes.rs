@@ -41,6 +41,13 @@ fn counts_by_x(modal: &Modal<'_>) -> bool {
     matches!(modal.choose.min, Amount::X) || matches!(modal.choose.max, Some(Amount::X))
 }
 
+/// Whether X is still to be asked before the modes it counts are chosen.
+pub(super) fn asks_x_first(ctx: &Ctx<'_>, x_settled: bool) -> bool {
+    ctx.needs.x.is_some()
+        && !x_settled
+        && (ctx.ability.and_then(modal_of)).is_some_and(|modal| counts_by_x(&modal))
+}
+
 pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
     if work.done.modes {
         return unchosen(ctx, work).then_some(Next::Drop);
@@ -60,9 +67,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             return None;
         }
         // "Choose X" counts the X that is announced with the modes, so it is asked first (CR 601.2b).
-        if ctx.needs.x.is_some()
-            && !work.done.x
-            && counts_by_x(&modal)
+        if asks_x_first(ctx, work.done.x)
             && let Some(ask) = super::x::run(ctx, work)
         {
             return Some(ask);

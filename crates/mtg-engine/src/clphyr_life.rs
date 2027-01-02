@@ -30,18 +30,20 @@ pub(crate) fn more(before: &ManaCost, own: u32, total: impl Fn(ManaCost) -> Mana
     std::iter::once(0).chain(extras).collect()
 }
 
-/// How many symbols of `cost`, which `player` may pay for the spell `spell`, are Phyrexian without the rules that let life
-/// pay a colored symbol: a way of casting carries those the rules gave it too (`ways.rs`).
+/// How many symbols of `cost`, which `player` may pay for the spell `spell`, are paid with life before the total is known. The
+/// rules that let life pay any symbol of a color do so after it: a way of casting carries those the rules gave it too (`ways.rs`).
 pub(crate) fn own(state: &GameState, player: PlayerId, spell: ObjectId, cost: &ManaCost) -> u32 {
     let symbols = cost.life_symbols();
     if symbols == 0 || !crate::rules::life_for_symbols(state, player) {
         return symbols;
     }
-    let printed = state
+    // The life a Defiler asks is an additional cost announced with the others, so its symbol is paid before the total too.
+    let announced = state
         .object(spell)
-        .and_then(|object| object.card().mana_cost.as_ref())
-        .map_or(0, ManaCost::life_symbols);
-    symbols.min(printed)
+        .and_then(|object| object.card().mana_cost.clone())
+        .map(|printed| crate::rules::r284_life_for_one(state, player, Some(spell), printed))
+        .map_or(0, |cost| cost.life_symbols());
+    symbols.min(announced)
 }
 
 /// `more` for the cost `asked`, in which a rule may let life pay symbols the cost had without one ("for each {B} in a cost,
