@@ -112,15 +112,6 @@ fn a_mark_names_a_card_the_table_was_shown_and_every_open_card_has_one(
         told.push_str(&serde_json::to_string(&batch).unwrap());
         mtg_engine::apply_event(&mut state, &step[0]).unwrap();
     }
-    eprintln!(
-        "DEBUG {} {} {:?}",
-        marks.len(),
-        events.len(),
-        events
-            .iter()
-            .filter(|e| format!("{e:?}").starts_with("TurnBegan"))
-            .count()
-    );
     assert!(marks.len() > 10, "seed {seed}: only {} marks", marks.len());
     for mark in &marks {
         let line = lists[mark.seat.index()]
