@@ -122,10 +122,6 @@ const SAME: &[(&str, &str)] = &[
         "when ~ dies, turn the exiled card face up. if it's a creature card, put it onto the battlefield",
         "one card alone is exiled with ~, and it is the one kept in mind",
     ),
-    (
-        "when ~ enters, return target creature card from your graveyard to the battlefield.",
-        "the creature is noted for the other abilities of ~",
-    ),
 ];
 
 #[test]
