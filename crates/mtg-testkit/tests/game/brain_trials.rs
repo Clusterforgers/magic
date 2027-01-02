@@ -6,14 +6,17 @@
 use std::sync::Arc;
 
 use mtg_cards::keyword::Keyword;
+use mtg_core::house::HouseRules;
 use mtg_core::ids::PlayerId;
+use mtg_core::teams::{TeamMode, Teams};
 use mtg_engine::Engine;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};
 use mtg_engine::format::Commander;
 use mtg_engine::turn::Step;
 use mtg_testkit::bot::apply_answer;
-use mtg_testkit::brain::eval::pressure;
-use mtg_testkit::brain::knobs::{Knobs, on_trial, with_knobs};
+use mtg_testkit::brain::eval::{among_several, facing, pressure};
+use mtg_testkit::brain::knobs::{Knobs, Rule, on_trial, with_knobs};
+use mtg_testkit::brain::sim::Search;
 use mtg_testkit::brain::suite::{cases, run};
 use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Seen, Settings, brain};
 use mtg_testkit::cards::{free_creature, island, keyworded, mountain, plains};
@@ -370,8 +373,8 @@ fn a_tapped_creature_does_not_block_the_attack_to_come(
     assert_eq!(threatens(tapped, step, rule), damage);
 }
 
-/// Whether seat 0 at `life`, one of `seats`, puts its 2/2 in front of the 5/5 that attacks it.
-fn throws_a_blocker(seats: usize, power: i32, life: i32, rule: u32) -> bool {
+/// Whether seat 0 at `life`, one of `seats`, puts its 2/2 in front of the 5/5 that attacks it, with rule 156 or without.
+fn throws_a_blocker(seats: usize, power: i32, life: i32, beset: bool) -> bool {
     let mut table = Scenario::new(seats)
         .at(5, 1, Step::DeclareAttackers)
         .battlefield(0, vec![ready(free_creature("Guard", 2, 2))])
@@ -391,7 +394,9 @@ fn throws_a_blocker(seats: usize, power: i32, life: i32, rule: u32) -> bool {
             )]),
             DecisionKind::DeclareBlockers(_) => {
                 let Answer::DeclareBlockers(blocks) =
-                    trying(rule, || bot.choose(&decision, Some(&table)))
+                    with_knobs(Knobs::playing(Rule::Beset, beset), || {
+                        bot.choose(&decision, Some(&table))
+                    })
                 else {
                     panic!("no blocks");
                 };
@@ -409,16 +414,17 @@ fn throws_a_blocker(seats: usize, power: i32, life: i32, rule: u32) -> bool {
 #[case::a_duel_small(2, 3, 6, 6)]
 #[case::a_duel(2, 5, 16, 16)]
 #[case::a_duel_big(2, 8, 39, 39)]
-#[case::a_table_small(4, 3, 6, 12)]
-#[case::a_table(4, 5, 16, 34)]
+#[case::three_players(3, 5, 6, 9)]
+#[case::a_table(4, 5, 5, 8)]
+#[case::a_table_big(4, 8, 11, 19)]
 fn a_beset_seat_blocks_from_a_higher_life(
     #[case] seats: usize,
     #[case] power: i32,
     #[case] plain: i32,
     #[case] beset: i32,
 ) {
-    for (rule, highest) in [(0, plain), (156, beset)] {
-        for life in [power + 1, highest] {
+    for (rule, highest) in [(false, plain), (true, beset)] {
+        for life in [1, highest] {
             assert!(throws_a_blocker(seats, power, life, rule), "{rule} {life}");
         }
         assert!(!throws_a_blocker(seats, power, highest + 1, rule), "{rule}");
@@ -426,8 +432,8 @@ fn a_beset_seat_blocks_from_a_higher_life(
 }
 
 /// Whether seat 0, one of `seats`, attacks with the Daemogoth Titan that costs it a creature, its other creature having
-/// `size`; `compared` tells whether it plays its fights on.
-fn sends_the_titan(seats: usize, size: i32, compared: bool) -> bool {
+/// `size`; it plays its fights on at any table, among several opponents or nowhere.
+fn sends_the_titan(seats: usize, size: i32, compared: bool, melee: bool) -> bool {
     let mut table = Scenario::new(seats)
         .at(5, 0, Step::DeclareAttackers)
         .battlefield(
@@ -447,6 +453,7 @@ fn sends_the_titan(seats: usize, size: i32, compared: bool) -> bool {
     let decision = table.decision().cloned().unwrap();
     let settings = Settings {
         combat_search: compared,
+        melee,
         ..Settings::NORMAL.untimed()
     };
     let mut bot = HeuristicBot::new(7, pid(0), settings);
@@ -459,19 +466,22 @@ fn sends_the_titan(seats: usize, size: i32, compared: bool) -> bool {
 }
 
 /// Where the seat compares its attacks by playing them on, an attack that costs a creature of size `from` and more is not
-/// made; in a duel a 1/1 is worth the attack.
+/// made; in a duel a 1/1 is worth the attack. Normal compares them among several opponents alone.
 #[rstest]
-#[case::a_duel_that_compares_nothing(2, false, 99)]
-#[case::a_duel(2, true, 3)]
-#[case::a_table_that_compares_nothing(4, false, 99)]
-#[case::a_table(4, true, 1)]
+#[case::a_duel_that_compares_nothing(2, false, false, 99)]
+#[case::a_duel_as_normal_plays(2, false, true, 99)]
+#[case::a_duel(2, true, false, 3)]
+#[case::a_table_that_compares_nothing(4, false, false, 99)]
+#[case::a_table_as_normal_plays(4, false, true, 1)]
+#[case::a_table(4, true, false, 1)]
 fn a_costly_attack_stays_home(
     #[case] seats: usize,
     #[case] compared: bool,
+    #[case] melee: bool,
     #[case] from: i32,
     #[values(1, 3, 5, 8, 12)] size: i32,
 ) {
-    assert_eq!(sends_the_titan(seats, size, compared), size < from);
+    assert_eq!(sends_the_titan(seats, size, compared, melee), size < from);
 }
 
 /// Rule 154 holds mana for an answer only against an opponent with the mana for a spell worth it.
@@ -482,4 +492,35 @@ fn mana_is_held_for_what_can_come(
 ) {
     assert!(!casts_the_creature(lands, 5, theirs, 0));
     assert_eq!(casts_the_creature(lands, 5, theirs, 154), theirs < 12);
+}
+
+/// Normal minds its life where several other teams play and compares its fights there and in Two-Headed Giant: not in a
+/// duel, not against another single team, and not for or against a boss.
+#[rstest]
+#[case::a_duel(2, None, false, false)]
+#[case::three_players(3, None, true, true)]
+#[case::a_pod(4, None, true, true)]
+#[case::two_headed_giant(4, Some((TeamMode::TwoHeadedGiant, 2, 2)), false, true)]
+#[case::two_teams(4, Some((TeamMode::Teams, 2, 2)), false, false)]
+#[case::three_teams(6, Some((TeamMode::Teams, 3, 2)), true, true)]
+#[case::a_boss_and_its_heroes(4, Some((TeamMode::SharedTurns, 2, 2)), false, false)]
+fn fights_are_compared_where_more_than_two_seats_fight(
+    #[case] seats: usize,
+    #[case] teams: Option<(TeamMode, u32, u32)>,
+    #[case] several: bool,
+    #[case] compared: bool,
+) {
+    let house = HouseRules {
+        teams: teams.map(|(mode, count, size)| Teams::even(mode, count, size)),
+        ..HouseRules::default()
+    };
+    let engine = Scenario::new(seats).house_rules(house).build().unwrap();
+    for seat in 0..seats {
+        let seen = Seen::new(engine.state(), pid(seat));
+        assert_eq!(facing(&seen, false, among_several), several, "seat {seat}");
+        let search = Search::new(pid(seat), Settings::NORMAL, 7);
+        assert_eq!(facing(&seen, false, || search.compares_fights()), compared);
+        let hard = Search::new(pid(seat), Settings::HARD, 7);
+        assert!(facing(&seen, true, || hard.compares_fights()));
+    }
 }

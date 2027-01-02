@@ -62,8 +62,7 @@ const BESET: f64 = 1.5;
 
 /// What the seat's own `life` is worth: [`life_value`], more where several opponents may come for it.
 pub fn own_life(life: i32) -> f64 {
-    let several = FACED.with(Cell::get).is_some_and(|teams| teams > 1);
-    if several && follows(Rule::Beset) {
+    if among_several() && follows(Rule::Beset) {
         BESET * life_value(life)
     } else {
         life_value(life)
@@ -433,6 +432,8 @@ pub fn terms(seen: &Seen<'_>) -> Terms {
 thread_local! {
     /// The opposing teams alive as the decision under way was asked ([`facing`]).
     static FACED: Cell<Option<usize>> = const { Cell::new(None) };
+    /// Whether its teams share their life ([`facing`]).
+    static SHARED: Cell<bool> = const { Cell::new(false) };
     /// Whether the brain under way searches ahead ([`facing`]).
     static AHEAD: Cell<bool> = const { Cell::new(true) };
 }
@@ -442,12 +443,25 @@ thread_local! {
 /// the game tree ([`looks_ahead`]).
 pub fn facing<T>(seen: &Seen<'_>, ahead: bool, work: impl FnOnce() -> T) -> T {
     let faced = Some(opposing(seen));
-    lent(&FACED, faced, || lent(&AHEAD, ahead, work))
+    lent(&FACED, faced, || {
+        lent(&SHARED, seen.shares_life(), || lent(&AHEAD, ahead, work))
+    })
 }
 
 /// Whether the decision under way is a brain's that searches the game tree; true where none is.
 pub fn looks_ahead() -> bool {
     AHEAD.with(Cell::get)
+}
+
+/// Whether the decision under way was asked with several opposing teams in the game; false where none is under way.
+pub fn among_several() -> bool {
+    FACED.with(Cell::get).is_some_and(|teams| teams > 1)
+}
+
+/// Whether the decision under way was asked where a fight has more than two seats in it: several opposing teams, or a
+/// team of several heads with one life.
+pub fn in_a_melee() -> bool {
+    among_several() || SHARED.with(Cell::get)
 }
 
 /// The opposing teams of the decision under way, those in the game now where none is.

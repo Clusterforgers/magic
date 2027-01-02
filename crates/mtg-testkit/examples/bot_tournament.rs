@@ -10,7 +10,7 @@
 //! with the strong side in each seat. `SPRT=elo0,elo1` stops once a sequential probability ratio test (5% errors either
 //! way) accepts either hypothesis, on the scores of the deals played both ways where there are two sides; the summary
 //! gives the Elo difference with a 95% interval, over the games and over the deals, and the longest answer.
-//! `MINUTES=<n>` starts no deal after so long.
+//! `MINUTES=<n>` starts no deal after so long, `CHECKED=1` checks the engine's invariants after every answer.
 //! `<level>*<share>[:<setting>=<value>,...]` is a level at a share of its budget with changed settings (`config`).
 #![allow(
     clippy::unwrap_used,
@@ -622,6 +622,8 @@ fn main() {
                     }
                     let options = PlayOptions {
                         max_answers: 30_000,
+                        // The campaigns check them; here they take half the time and change no result.
+                        check_invariants: std::env::var("CHECKED").is_ok(),
                         ..PlayOptions::default()
                     };
                     mtg_testkit::brain::deep::reset_tally();

@@ -461,8 +461,10 @@ pub fn follows(rule: Rule) -> bool {
     } else {
         rule as u8
     };
+    let accepted =
+        ACCEPTED.contains(&(rule as u8)) || matches!(rule, Rule::Beset) && !looks_ahead();
     let plays = knobs.sense >= f64::from(since)
-        || knobs.sense >= f64::from(FIRST_ON_TRIAL) && ACCEPTED.contains(&(rule as u8))
+        || knobs.sense >= f64::from(FIRST_ON_TRIAL) && accepted
         || knobs.trial & on_trial(u32::from(rule as u8)) != 0;
     plays && !left_out && alone && aims && combos
 }
@@ -656,6 +658,27 @@ mod tests {
         assert_eq!(plays(true, 0.0), [true, false, false, false, false]);
         assert_eq!(plays(true, 1.0), [true; 5]);
         assert_eq!(plays(false, 0.0), [true; 5]);
+    }
+
+    #[test]
+    fn a_life_among_several_counts_more_for_a_brain_that_does_not_search() {
+        for seats in 2..=5 {
+            let engine = Scenario::new(seats).build().unwrap();
+            let seen = Seen::new(engine.state(), PlayerId::from_index(0));
+            let loss = |ahead: bool, follow: bool| {
+                let knobs = Knobs::playing(Rule::Beset, follow);
+                let own = || super::super::eval::own_loss(20, 5);
+                with_knobs(knobs, || facing(&seen, ahead, own))
+            };
+            let plays = |ahead: bool| {
+                with_knobs(Knobs::TUNED, || {
+                    facing(&seen, ahead, || super::super::eval::own_loss(20, 5))
+                })
+            };
+            assert!((plays(false) - loss(false, true)).abs() < 1e-9);
+            assert!((plays(true) - loss(true, false)).abs() < 1e-9);
+            assert_eq!(loss(false, true) > loss(false, false), seats > 2, "{seats}");
+        }
     }
 
     #[test]

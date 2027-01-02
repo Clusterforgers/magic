@@ -15,7 +15,7 @@ use mtg_engine::turn::Step;
 use mtg_engine::{Engine, PresetPermanent};
 use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::choices::keep;
-use mtg_testkit::brain::combat::sure_damage;
+use mtg_testkit::brain::combat::{sure_damage, sure_kill};
 use mtg_testkit::brain::knobs::{Knobs, with_knobs};
 use mtg_testkit::brain::{Horizon, Level, Search, Seen, Settings, brain};
 use mtg_testkit::cards::{creature, forest, island, keyworded, mountain, swamp};
@@ -124,9 +124,19 @@ fn no_attack_misses_a_kill_or_throws_creatures_away(#[case] seats: usize) {
     let spares =
         |counts: &BTreeMap<Slip, usize>| counts.get(&Slip::SparesOpenPlayer).copied().unwrap_or(0);
     assert!(spares(&now) <= spares(&plain), "{now:?} against {plain:?}");
-    // A kill that leaves the seat dead to the others' next attacks may be left alone.
-    let spared = now.get(&Slip::MissesKill).copied().unwrap_or(0);
-    assert!(10 * spared <= plain[&kill], "{spared} of {plain:?}");
+    // A kill that leaves the seat dead to the others' next attacks may be left alone, no other.
+    let (free, risky): (Vec<Engine>, Vec<Engine>) = tables.into_iter().partition(|engine| {
+        let Some(DecisionKind::DeclareAttackers(options)) = engine.decision().map(|d| &d.kind)
+        else {
+            return false;
+        };
+        sure_kill(&Seen::new(engine.state(), pid(0)), options).is_some()
+    });
+    let missed = |tables: &[Engine], sense| slips_of(tables, sense).get(&kill).copied();
+    assert!(missed(&free, 0.0) > Some(0), "no kill is free");
+    assert_eq!(missed(&free, 99.0), None);
+    assert_eq!(missed(&free, Knobs::TUNED.sense), None);
+    assert!(missed(&risky, 99.0) <= missed(&risky, 0.0));
 }
 
 #[test]

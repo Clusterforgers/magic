@@ -8,7 +8,8 @@
 //! threat, blockers, life, hand, mana, board and damage taken lately, and the creatures sent at each; so is each choice
 //! of a harmful target. A game ends with its winner and the order in which the seats fell.
 //! With `<other level>` each deal is played twice, two seats of each level with the sides swapped, and the report adds
-//! the match: the share of games `<level>` wins and of the others it outlasts.
+//! the match: the share of games `<level>` wins and of the others it outlasts. `... guest <peaceful|leading> <level>
+//! <other level> <games> <first seed> <threads>` tells how the bots treat one seat ([`guest`]).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -39,6 +40,7 @@ use serde_json::{Value, json};
 #[path = "../config/mod.rs"]
 mod config;
 mod decks;
+mod guest;
 mod report;
 
 /// The lines of one game.
@@ -347,7 +349,8 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("play") => run(&args[1..]),
+        Some("guest") => guest::run(&args[1..]),
         Some("report") => report::print(&args[1..]),
-        _ => panic!("play or report"),
+        _ => panic!("play, guest or report"),
     }
 }

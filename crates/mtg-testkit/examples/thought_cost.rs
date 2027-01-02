@@ -4,9 +4,10 @@
 //! `thought_cost [games] [positions a game] [first seed] [iterations] [--setup] [--timed SHARE]`. `--setup` thinks
 //! nothing (the cost to subtract), `LEVEL=normal` has Normal answer decisions of every kind instead, `SENSE=n` thinks
 //! with the common-sense rules up to n alone (`Knobs::sense`), `WITHOUT=n` without the rule n, `WITH=n` with the rule n
-//! on trial, `COMBAT=1` with attacks and blocks compared by playing them on (`Settings::combat_search`), `WINNER=n` and
+//! on trial, `COMBAT=1` with attacks and blocks compared by playing them on and `COMBAT=0` nowhere, `WINNER=n` and
 //! `WINNER_AIM=1` judge by the model of who wins (`Knobs::winner`), `--timed` gives each thought that share of the live
-//! clock instead of counting iterations. `TIMES=n` thinks everything n times and tells the shortest time.
+//! clock instead of counting iterations. `TIMES=n` thinks everything n times and tells the shortest time; the mean and the
+//! longest answer are of the shortest time of each.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::cast_precision_loss)]
 
 use std::collections::hash_map::DefaultHasher;
@@ -89,7 +90,10 @@ fn main() {
     } else {
         Settings::VERY_HARD
     };
-    settings.combat_search |= std::env::var("COMBAT").is_ok_and(|on| on == "1");
+    if let Ok(on) = std::env::var("COMBAT") {
+        settings.combat_search = on == "1";
+        settings.melee = on == "1";
+    }
     if timed.is_none() {
         settings = settings.untimed();
         if let Some(deep) = settings.deep.as_mut() {
@@ -129,6 +133,7 @@ fn main() {
     }
     let repeats = std::env::var("TIMES").map_or(1, |n| n.parse().unwrap());
     let (mut digest, mut secs, mut done) = (DefaultHasher::new(), f64::MAX, 0);
+    let mut each = vec![f64::MAX; taken.len()];
     for _ in 0..repeats {
         digest = DefaultHasher::new();
         deep::reset_tally();
@@ -136,7 +141,7 @@ fn main() {
         // Normal's are the decisions of whole games: a seat keeps its bot through each, as at a table.
         let mut bots: Vec<(PlayerId, HeuristicBot)> = Vec::new();
         let mut turn = 0;
-        for engine in &taken {
+        for (engine, least) in taken.iter().zip(&mut each) {
             let seat = engine.decision().unwrap().player;
             let before = std::mem::replace(&mut turn, engine.state().turn().number());
             if !normal() || turn < before {
@@ -148,7 +153,9 @@ fn main() {
                 bots.len() - 1
             });
             let bot = &mut bots[at].1;
+            let asked = Instant::now();
             let answer = with_knobs(rules, || thought(engine, bot, timed.unwrap_or(1.0)));
+            *least = least.min(1000.0 * asked.elapsed().as_secs_f64());
             if args.iter().any(|a| a == "--show") {
                 println!("{answer}");
             }
@@ -164,5 +171,10 @@ fn main() {
         deep::iterations() as f64 / secs,
         done as f64 / secs,
         digest.finish()
+    );
+    println!(
+        "{:.3} ms an answer, {:.1} ms the longest",
+        each.iter().sum::<f64>() / each.len().max(1) as f64,
+        each.iter().copied().fold(0.0, f64::max)
     );
 }

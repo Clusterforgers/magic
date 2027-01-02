@@ -12,7 +12,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Engine;
 use mtg_engine::characteristics::Characteristics;
 use mtg_engine::combat::{AttackTarget, Attacker};
-use mtg_engine::decision::{Answer, BlockOptions, BlockerOption};
+use mtg_engine::decision::{Answer, AttackOptions, BlockOptions, BlockerOption};
 use mtg_engine::effects::Selector;
 use mtg_engine::keywords::keywords_of;
 use mtg_engine::object::GameObject;
@@ -267,6 +267,18 @@ fn kinds<'b>(
         }
     }
     kinds
+}
+
+/// The kind of each creature that may attack by `options`: those of one kind attack alike.
+pub fn attacker_kinds(seen: &Seen<'_>, options: &AttackOptions) -> BTreeMap<ObjectId, usize> {
+    let bodies = seen.bodies();
+    let sent: Vec<&Body> = (bodies.iter())
+        .filter(|body| options.attackers.iter().any(|one| one.object == body.id))
+        .collect();
+    let values: BTreeMap<ObjectId, f64> = (sent.iter())
+        .map(|body| (body.id, worth_in_fight(seen, body, &bodies)))
+        .collect();
+    kinds(seen, sent.into_iter(), &values)
 }
 
 /// The [`Look`] of `object`; `None` when it is tied to another object or player.

@@ -55,6 +55,8 @@ pub struct Settings {
     /// Whether attacks and blocks are chosen by simulating candidates (else read off the battlefield and the combat
     /// forecast).
     pub combat_search: bool,
+    /// Whether they are so chosen among several opposing teams and in Two-Headed Giant, whatever `combat_search` says.
+    pub melee: bool,
     /// Whether attacks and main-phase plays are played on through the next turn's combat.
     pub lookahead: bool,
     /// Whether the seat and the seats it simulates play carefully: attacks keep enough creatures home to survive the
@@ -79,14 +81,15 @@ pub struct Settings {
 }
 
 impl Settings {
-    /// Normal: heuristic combat and a shallow search of plays and targets with quick answers inside it, about 300 ms
-    /// at most.
+    /// Normal: heuristic combat, compared by playing it on among several opponents, and a shallow search of plays and
+    /// targets with quick answers inside it, about 300 ms at most.
     pub const NORMAL: Settings = Settings {
         sims: 40,
         forecasts: 160,
         targets: 3,
         depth: 1,
         combat_search: false,
+        melee: true,
         lookahead: false,
         careful: true,
         sequences: false,
@@ -106,6 +109,7 @@ impl Settings {
         targets: 3,
         depth: 1,
         combat_search: false,
+        melee: false,
         lookahead: false,
         careful: false,
         sequences: false,
@@ -126,6 +130,7 @@ impl Settings {
         targets: 6,
         depth: 2,
         combat_search: true,
+        melee: true,
         lookahead: true,
         careful: true,
         sequences: true,
@@ -157,6 +162,7 @@ impl Settings {
             careful: self.careful,
             fair: self.fair,
             deep: None,
+            melee: false,
             ..Settings::NORMAL
         }
     }
@@ -347,6 +353,11 @@ impl Search {
     /// The settings searched with.
     pub const fn settings(&self) -> Settings {
         self.settings
+    }
+
+    /// Whether the seat's attacks and blocks are compared by playing them on.
+    pub fn compares_fights(&self) -> bool {
+        self.settings.combat_search || self.settings.melee && super::eval::in_a_melee()
     }
 
     /// Whether the clock has run out.

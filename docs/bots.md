@@ -124,6 +124,7 @@ Attacks (`brain/combat.rs`, `brain/clash.rs`):
 - An engine or a commander stays home where a far lesser creature stops it.
 - The attack is weighed as a whole (`Rule::Clash`). From nobody and from everybody at each opponent, one creature at a time is sent, kept or aimed elsewhere while that gains, against defenders who block for the most they can get, up to three on one attacker. A kill counts by life, the damage of one commander or poison. The seat then faces the hardest of the next attacks and half of the others', less what the creatures left at home hold back. Normal plays that attack when it is clearly worth more than its own; the searching levels try it first.
 - An ability that takes a blocker out of the way is judged by the attack it opens (`Rule::Openers`), a second combat by the end of the turn.
+- Hard and Very Hard play the attacks and blocks that come into question on and compare where they end, Normal only in Two-Headed Giant and while several opposing teams are in the game (`Search::compares_fights`, `Settings::combat_search` and `melee`). Among several teams its own life also counts half as much again (`Rule::Beset`), as each opponent may come for it. Of attacks that send alike creatures at the same players one is played, and a choice of one is not played at all (`combat::Compared`).
 - An attack that gives up a gift or a truce is judged with it (`brain/truce.rs`, `Rule::Truce`).
 - Under an attack tax a declaration is cut to the mana the seat surely has (`bot::affordable_attack`).
 
@@ -308,7 +309,7 @@ Games that measure bots use these windows, because a bot that waits for a moment
 
 ### Whom bots attack
 
-`aim_watch play <mixed|alike> <level> <games> <first seed> <threads> <out.jsonl> [<other level>]` plays four-seat pods and writes for each attack every opponent it could go at with their threat, blockers, life, hand, mana and recent damage, whom it went at, and who won; `report <out.jsonl>...` reads them. `mixed` seats a precon, a tuned deck with ramp, engines and blockers, and two bots with other precons, `alike` four precons. With another level it is a match, each deal played both ways.
+`aim_watch play <mixed|alike> <level> <games> <first seed> <threads> <out.jsonl> [<other level>]` plays four-seat pods and writes for each attack every opponent it could go at with their threat, blockers, life, hand, mana and recent damage, whom it went at, and who won; `report <out.jsonl>...` reads them. `mixed` seats a precon, a tuned deck with ramp, engines and blockers, and two bots with other precons, `alike` four precons. With another level it is a match, each deal played both ways. `aim_watch guest <peaceful|leading> <level> <former level> <games> <first seed> <threads>` seats one player who attacks nobody, or who leads on the board from the start, beside three bots of each level in turn and tells how often they go at it beside an even share.
 
 ### Questions and searches
 
@@ -366,7 +367,7 @@ Intervals are 95%, over deals played both ways; "equal work" is a paced level (`
 | Level | Suite (194 cases, untimed, seed 7) | Abilities (11 of them) | Overlooked plays (36) | Questions of a play (31) | Combat (37) |
 | --- | --- | --- | --- | --- | --- |
 | Easy | 34% | 5/11 | 7/36 | 8/31 | 17/37 |
-| Normal | 97% | 11/11 | 36/36 | 31/31 | 32/37 |
+| Normal | 96% | 11/11 | 36/36 | 31/31 | 31/37 |
 | Hard | 93% | 11/11 | 34/36 | 31/31 | 30/37 |
 | Very Hard | 93% | 11/11 | 34/36 | 31/31 | 30/37 |
 
@@ -954,16 +955,16 @@ None meets the bar, so none is on at any level. "Not played" is a match that is 
 
 Of the 28 in duels ten hold in Normal's games, the tenth an Opt not cast in a combat window that counts as idle (2500104 172); the other kinds are even there or worse (a Prospector's sacrifices in combat -12 ± 8, no card of an opponent's library -39 ± 11), so they are faults of the quick policy.
 
-At a table of four `bot_gaps` looks at 420 decisions of 36 pods from 2600000: 13 have a better move by the quick policy, 118 are given up for their cost. Seven of the eight found in the 15 pods from 2510000 hold no better move in Normal's games over 40 worlds, and the eighth (2510012 606) does not come up any more. What holds is about fights:
+At a table of four `bot_gaps` looks at 420 decisions of 36 pods from 2600000: 13 have a better move by the quick policy, 118 are given up for their cost. Seven of the eight found in the 15 pods from 2510000 hold no better move in Normal's games over 40 worlds, and the eighth (2510012 606) does not come up any more. What holds is about fights ("Quick" and "Normal" are here the share of the opponents outlasted, in points of a hundred):
 
-| Move of a pod | Position | Quick | Normal | Mended by (off, below) |
+| Move of a pod | Position | Quick | Normal | Mended by (below) |
 | --- | --- | --- | --- | --- |
 | attacks with other creatures at 7 life | 2600021 291 | +33 ± 0 | +28 ± 4 | none |
 | does not attack | 2600004 57 | +20 ± 11 | +27 ± 14 | none |
 | blocks the largest attacker with two | 2600022 184 | +28 ± 2 | +24 ± 5 | none |
 | blocks instead of taking the damage | 2600011 413 | +24 ± 5 | +21 ± 9 | in part: 156 blocks, but another attacker |
 | puts a counter on another creature of its own | 2600009 368 | +15 ± 6 | +14 ± 5 | none |
-| does not attack where the attack costs it a creature | 2600030 84 | +14 ± 10 | +8 ± 12, not proven | `combat=1` |
+| does not attack where the attack costs it a creature | 2600030 84 | +14 ± 10 | +8 ± 12, not proven | the comparison of fights |
 
 - Six more are not proven in Normal's games, among them every play at priority looked at (2600004 298, 2600010 83, 92, 94 and 154, 2600021 34).
 - Somebody else about to win (`WHEN=leader`): 100 decisions of 46 pods from 2602000, none with a better move, 46 given up. Two others who could kill the seat together (`WHEN=exposed`): 52 decisions of 9 pods from 2602500, one with a better move by the quick policy, 24 given up. Whom a seat attacks costs games at one position, 2600021 291.
@@ -1000,9 +1001,9 @@ The bar, set before the first game: `normal*1:with=<n>` against `normal*1`, each
 - 152 also ends casts that luck alone decided: Frantic Search, Cut a Deal, Secret Rendezvous, Burning Inquiry and seven more spells that draw score under nothing at every table of the bench with the rule and without it, and were cast where the cards drawn in the simulation were good ones (`tests/fixtures/unplayed.tsv`). Hard still empties The Aetherspark at three tables: it judges a main-phase play to the next turn's combat and casts there the very cards the simulation drew.
 - Rule 137, an attack counting on the pump spell in hand, is a matter of judgement with a bar of its own: 1,000 deals of `DECKS=tricks` (ten pump spells) from 2540000, on when it wins more with the whole interval and the mean answer takes at most 3% longer. It scores 50.5 ± 1.4% and an answer takes 42% longer, so it is deleted.
 
-Rules 154 to 156 and the switch `combat=1` each answer one more cause found in those games. None is on; Hard and Very Hard compare their fights already.
+Rules 154 to 156 and the switch `combat=1` each answer one more cause found in those games. 154 and 155 are off. 156 and the comparison play together at Normal among several opponents ([Fights among several opponents](#fights-among-several-opponents)); Hard and Very Hard compare their fights at any table.
 
-| On trial | What it does |
+| Tried | What it does |
 | --- | --- |
 | 154 `Stakes` (`brain/priority.rs`) | the mana of an answer is worth no more than the dearest spell an opponent can pay for next: one point for each of their mana sources and the land to come |
 | 155 `Ready` (`brain/eval.rs`) | before its own combat the seat reads its attack against the creatures that are untapped now |
@@ -1023,11 +1024,82 @@ The bar, set before the first judged game: `normal*1:with=<n>` against `normal*1
 | `combat=1,with=156` together, `tables` from 2680000 | 300 | 56.0 ± 3.3% | 52.5 ± 2.0% | at least +8.2% |
 | the two together again, `tables` from 2720000 | 300 | 55.2 ± 3.4% | 53.0 ± 2.1% | at least +8.2% |
 
-- The two together win more with the whole interval in both matches of fresh deals and miss the bar by their time alone, so they stay off. Each alone is even in pods.
+- The two together win more with the whole interval in both matches of fresh deals and miss this bar by their time alone; a third match of fresh deals confirms them (below), where the time they take is told too. Each alone is even in pods.
 - The 8.2% is measured on a version that compares fewer attacks and blocks. What the comparison costs splits into 4.3% for attacks, 1.8% for blocks and 2.1% for 156, whose seats face other questions.
 - The leaner comparison weighs the chosen attack against staying home, and its blocks to the end of combat, among several opponents alone. It fits the bound and wins nothing, so it is deleted.
 - Two more rules are deleted. That a line of two plays casts no card it drew does not keep The Aetherspark at Hard, whose loss is in the play to the next turn, and changes no result in the 89 deals of `hard*0.1` played of 200. That an opponent's losses in a fight count half among several rests on a knob that wins nothing (`rivals=0.3`: 46.5 ± 6.2% of 100 deals of pods), so it is not played.
-- Hard and Very Hard play no match with 156, as nothing passes at Normal.
+
+### Fights among several opponents
+
+Normal follows rule 156 and compares its attacks and blocks by playing them on (`Settings::melee`) while several opposing teams are in the game (`eval::among_several`). In Two-Headed Giant it compares as well (`eval::in_a_melee`) and its life counts as it is. In a duel, against a single team with lives of its own and in a boss fight, and at a table of four once one opponent is left, it plays as without both.
+
+The bars, set before the first game. Every match plays each deal both ways from fresh seeds, and none is made longer.
+
+| Question | Games | Bar |
+| --- | --- | --- |
+| Normal as it is against `normal*1:melee=0,without=156` | 300 deals of `tables` from 2800000 | on when it wins more with the whole 95% interval over 50%; the time is paid for by work saved elsewhere |
+| The same in duels and Two-Headed Giant | 60 deals of `duels` from 2801000, 30 of `giant` from 2802000 | no result changes |
+| Two-Headed Giant with the comparison there too (`combat=1,with=156`; 156 counts opposing teams and changes nothing there) | 150 deals of `giant` from 2804000 | on there only when it wins more with the whole interval |
+| `hard*0.1:with=156` against `hard*0.1` | 80 deals of `tables` from 2810000 | on at Hard when it wins more with the whole interval and the mean answer takes at most 3% longer on the same questions |
+| `veryhard*0.05:with=156` against `veryhard*0.05` | 40 deals of `tables` from 2820000 | the same for Very Hard |
+| Two mends of the comparison together: it gives up no kill that blocks cannot stop, and the evaluation counts the hardest next attack of several opponents and half of the others | 300 deals of `tables` from 2805000 | on when they win more with the whole interval and the mean answer takes at most 3% longer on the same questions |
+| A seat played as a person who attacks nobody, and one that leads on the board | 20 pods each from 2830000, with the bots as they are and with the former ones | attacked at most as often beside an even share as by the former bots, within the interval, and out of the game no sooner |
+
+| Match | Deals | Won | Opponents outlasted | On |
+| --- | --- | --- | --- | --- |
+| Normal against the former one, `tables` | 300 | 54.9 ± 3.3% | 54.2 ± 2.1% | yes |
+| the same, `duels` | 60 | 50.0 ± 0.0%, no deal changes | | |
+| the same, `giant`, where neither then compared | 30 | 50.0 ± 0.0%, no deal changes | | |
+| Normal with the comparison against Normal without, `giant` | 150 | 54.0 ± 3.1% | | yes |
+| Hard with 156 (`hard*0.1`), `tables` | 80, three games given up after 150 s | 47.8 ± 6.2% | 50.5 ± 3.7% | no |
+| Very Hard with 156 (`veryhard*0.05`), `tables` | 40, two games given up after 150 s | 50.0 ± 7.6% | 50.0 ± 5.1% | no |
+| Normal with the two mends of its comparison, `tables` | 300 | 48.5 ± 2.9% | 49.0 ± 1.6% | no, deleted |
+
+- Compared, Normal leaves alone most kills of one opponent after which the others could kill the seat (11 of 14 on 200 random boards of four seats, 2 on those of three), which it makes without the comparison. A kill they cannot answer it always makes (`brain_sense`, `no_attack_misses_a_kill_or_throws_creatures_away`). It also keeps a lone flyer home from three boards that could kill it together (`a_crowded_table_does_not_hold_the_flyer`) and does not send both its creatures at the one player without any (`walls_elsewhere_do_not_stop_an_attack`): the evaluation charges the next attack of every opponent in full. The two mends change the first two and win nothing. In the suite Normal scores 190 of 209, the former one 192.
+- Of the 5,000 most played cards Normal leaves one ability alone at the bench's tables that it used before on each of three: the exile of Niko, Light of Hope, the colour change of Unctus, Grand Metatect and the untapping of North Pole Patrol, plays worth under one point or changed for another.
+- A boss and the heroes play in two teams, so a boss fight has one opposing team and Normal plays it as before; a test holds that in place of a match (`fights_are_compared_where_more_than_two_seats_fight`).
+
+What an answer of Normal takes on the same questions (`LEVEL=normal TIMES=5 thought_cost`, with `COMBAT=0 WITHOUT=156` for the former bot; instructions by `callgrind` over 1,600 decisions, less `--setup`):
+
+| | Former | Every attack played on | Now |
+| --- | --- | --- | --- |
+| mean, 9,600 decisions of 24 pods from 2590000 | 0.39 ms | 0.43 ms | 0.43 ms |
+| longest of them | 41 ms | 42 ms | 42 ms |
+| mean, 4,800 decisions of 12 pods from 2840000 | 0.42 ms | 0.42 ms | 0.40 ms |
+| longest of them | 57 ms | 56 ms | 55 ms |
+| answers applied, 9,600 decisions | 30,980 | 38,182 | 36,093 |
+| instructions, 1,600 decisions | 2,075 M | 2,552 M (+23%) | 2,396 M (+15.5%) |
+
+- Attacks of one shape played once, and a single choice not played at all, give the same answers on all 14,400 decisions. Five sixths of what is left are attacks played on to the end of combat; the forecast of blocks is a small part of it.
+- The milliseconds are of a busy machine and differ by a tenth from run to run, the instructions do not. The 15.5% is more than the 8.3% saved elsewhere.
+- In the match of Two-Headed Giant an answer takes 3.8 ms with the comparison and 3.3 ms without, 15% more, on the questions of each side.
+
+How the three other bots treat one seat of a pod, 20 deals each, an even share being 1 (`aim_watch guest`):
+
+| | The seat attacks nobody, now | Former | Difference | The seat leads on the board, now | Former | Difference |
+| --- | --- | --- | --- | --- | --- | --- |
+| attacks at it beside an even share | 0.84 | 0.83 | 0.02 [-0.17, 0.24] | 1.50 | 1.17 | 0.33 [0.11, 0.63] |
+| power sent at it beside an even share | 0.90 | 0.82 | 0.08 [-0.22, 0.41] | 1.49 | 1.23 | 0.26 [0.02, 0.71] |
+| turn of the table it falls or wins | 42.6 | 42.7 | -0.2 [-4.7, 4.2] | 25.5 | 24.1 | 1.5 [-0.6, 3.5] |
+| opponents it outlasts, of three | 0.90 | 1.10 | -0.20 [-0.55, 0.20] | 2.35 | 2.55 | -0.20 [-0.50, 0.05] |
+| games it wins | 0.10 | 0.00 | 0.10 [0.00, 0.25] | 0.60 | 0.70 | -0.10 [-0.30, 0.10] |
+
+- A seat that attacks nobody meets the bar: it is attacked less than its share, no more than by the former bots, and falls no sooner.
+- A seat that leads from the start with two 6/6 and three lands misses it: it is attacked half as often again as its share, and more than by the former bots with the whole interval. It is out of the game no sooner and still wins 12 of 20 games. That the leader is attacked most is a reason a player accepts, so the change stays on.
+- In one game of a seat that attacks nobody (2830012) Endless Ranks of the Dead makes 6,305 Zombies and the watchdog ends it; it counts as it stood at the last attack.
+
+The errors of fights found in Normal's games have no mend. In the present games, played on in 96 to 100 worlds:
+
+| Position | Better by | What was tried |
+| --- | --- | --- |
+| 2600004 57, attacks where it should stay home | +21 ± 11 | Played on, both are worth the same to 0.4 points. Hard, which looks through the next turn's combat, attacks as well |
+| 2600022 184, two blockers in front of a 12/12 with trample | +24 ± 3 | The bot does not list that block. Listed, it scores 7.5 points under no block: two creatures count more than 6 life of 21 |
+| 2600021 291 and 2600009 368 | | The games of these seeds no longer come to the position |
+
+- The gain of `bot_gaps` at a table of four is the share of the opponents outlasted, in points of a hundred, and not games won. The two blockers outlast 24 more and win 1 game of a hundred more: the seat falls later and wins no oftener.
+- Two rules were written for them and change neither move, so they have no match and are deleted: a lethal attack to come costs at least what one that leaves a single life does, and attacks of several opponents that kill together count as half of one that kills alone.
+- The evaluation reads a lethal attack to come as 30 points, whatever the life. Among several opponents rule 156 reads an attack that leaves 1 life of 37 as 34 points, so the smaller loss can cost more.
+- Hard empties The Aetherspark at two of the ten tables of the bench, and no lucky draw is the cause: the play gains 20.6 points in the library as dealt and 15.0 on average over it and three redealt ones. Judging such plays over several libraries changes no answer at the ten tables, so that rule is deleted without a match.
 
 ### Blocks by arithmetic
 
