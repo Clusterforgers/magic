@@ -129,7 +129,7 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
 /// value" of a spell countered before the reflexive trigger resolves is the one it had (CR 608.2h).
 fn known_by_now(cx: &Cx<'_>) -> Vec<Snapshot> {
     let mut known = cx.resolving.snapshots().to_vec();
-    for shot in cx.scope.snapshots.iter().copied() {
+    for &shot in &cx.scope.snapshots {
         if !known.iter().any(|one| one.reference() == shot.reference()) {
             known.push(shot.clone());
         }

@@ -176,7 +176,7 @@ pub(super) fn check(text: &Text, rules: &Value, found: &mut Vec<String>) {
     );
     let mut piles = false;
     lists(rules, &mut |steps| {
-        piles = piles || pile_by_what_moved(steps)
+        piles = piles || pile_by_what_moved(steps);
     });
     report(
         piles,

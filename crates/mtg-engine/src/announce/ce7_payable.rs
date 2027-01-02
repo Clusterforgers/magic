@@ -150,16 +150,7 @@ pub(super) fn ce8_taxed_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut 
     if options.max < 2 || options.legal.len() <= fewest {
         return;
     }
-    let taxes = match ctx.what {
-        What::Spell(spell) => super::modifiers::ce8_taxes(ctx, *spell, choices, &options.legal),
-        What::Ability(address) => crate::activation_kind::ce8_taxes(
-            ctx.state,
-            (ctx.player, *address),
-            ctx.ability,
-            &options.legal,
-        ),
-        _ => Vec::new(),
-    };
+    let taxes = taxes_of(ctx, choices, &options.legal);
     let Some(free) = total_with(Vec::new()) else {
         return;
     };
@@ -216,6 +207,17 @@ pub(super) fn ce8_taxed_targets(ctx: &Ctx<'_>, choices: &Choices, options: &mut 
     if !options.legal.iter().any(shared) {
         let most = u32::try_from(reached.len()).unwrap_or(u32::MAX);
         options.max = options.max.min(most).max(options.min);
+    }
+}
+
+/// What each target of `legal` would add to the cost of what is announced.
+fn taxes_of(ctx: &Ctx<'_>, choices: &Choices, legal: &[Target]) -> Vec<Ce8Tax> {
+    match ctx.what {
+        What::Spell(spell) => super::modifiers::ce8_taxes(ctx, *spell, choices, legal),
+        What::Ability(address) => {
+            crate::activation_kind::ce8_taxes(ctx.state, (ctx.player, *address), ctx.ability, legal)
+        }
+        _ => Vec::new(),
     }
 }
 
