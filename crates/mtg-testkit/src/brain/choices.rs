@@ -352,6 +352,10 @@ fn least_crew(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> 
 fn from_hand(seen: &Seen<'_>, options: &CardsOptions) -> Option<Vec<ObjectId>> {
     let hand = seen.own_hand();
     let own = !options.from.is_empty() && options.from.iter().all(|id| hand.contains(id));
+    if own && follows(Rule::PutBack) && needs::put_back(seen, options.source) {
+        let few = options.min as usize;
+        return Some(Needs::of(seen).later(seen, &options.from, few));
+    }
     if !follows(Rule::Rummage) || !own {
         return None;
     }
@@ -1117,7 +1121,13 @@ pub fn searched_choice(
         };
         // The evaluation sees no attack that is given up.
         let given_up = truce::cost(engine, &after, decision.player);
-        let score = openings::next_cast(search, &outcome, &mut after) - given_up;
+        let brought = if follows(Rule::Prized) {
+            let now = Seen::new(engine.state(), decision.player);
+            needs::brought(&now, &Seen::new(after.state(), decision.player))
+        } else {
+            0.0
+        };
+        let score = openings::next_cast(search, &outcome, &mut after) - given_up + brought;
         if best.as_ref().is_none_or(|(_, held)| score > *held) {
             best = Some((answer, score));
         }

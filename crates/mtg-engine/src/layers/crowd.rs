@@ -287,6 +287,73 @@ fn one_aura_that_takes_abilities_does_not_try_the_others(
     assert_eq!(TRIED.with(Cell::get), tried);
 }
 
+/// Creatures with an ability of their own, each under an Aura that takes it: every round applies one of these effects, which
+/// touches nothing the others read, so each pair is tried once and not once a round (CR 613.8c).
+#[rstest]
+fn what_one_round_found_is_not_asked_again_in_the_next(#[values(2, 5, 12)] size: usize) {
+    let own = rules(r#"{"Static":{"affected":"This","mods":[{"AddKeyword":"Flying"}]}}"#);
+    let flier = |n| {
+        Arc::new(
+            (*creature(&format!("Flier {n}"), 1, 1))
+                .clone()
+                .with_rules(own.clone()),
+        )
+    };
+    let mut mine: Vec<_> = (0..size).map(flier).collect();
+    mine.extend((0..size).map(|n| aura(&format!("Piranhas {n}"), r#""LoseAbilities""#)));
+    let mut game = state(vec![vec![], vec![]], vec![mine, vec![]]);
+    let here = game.zone(crate::zones::Zone::Battlefield).to_vec();
+    for (to, object) in here[..size].iter().zip(&here[size..]) {
+        let (object, to) = (*object, *to);
+        apply_event(&mut game, &Event::Attached { object, to }).unwrap();
+    }
+    let game = game.clone();
+    TRIED.with(|count| count.set(0));
+    let mut fliers = here[..size].iter();
+    assert!(fliers.all(|id| crate::keywords::keywords_of(&game, *id).is_empty()));
+    let tried = TRIED.with(Cell::get);
+    assert!(tried <= 2 * size as u64, "{tried} tries for {size} pairs");
+}
+
+/// The permanents that may have an ability to activate are listed in battlefield order: one that an effect gives counts
+/// while it is there, a printed one always.
+#[rstest]
+#[case::gives(
+    r#"{"GrantAbility":{"Activated":{"cost":["Tap"],"effects":[{"Draw":{}}]}}}"#,
+    1,
+    4
+)]
+#[case::takes_a_printed_one(r#""LoseAbilities""#, 0, 3)]
+#[case::leaves_it(r#"{"AddKeyword":"Flying"}"#, 0, 3)]
+fn the_list_of_those_that_act_follows_what_gives(
+    #[case] mods: &str,
+    #[case] host: usize,
+    #[case] acting: usize,
+) {
+    let taps = rules(r#"{"Activated":{"cost":["Tap"],"effects":[{"Draw":{}}]}}"#);
+    let kind = |n: usize| {
+        let plain = (*creature(&format!("Creature {n}"), 1, 1)).clone();
+        Arc::new(if n % 2 == 0 {
+            plain.with_rules(taps.clone())
+        } else {
+            plain
+        })
+    };
+    let mut mine: Vec<_> = (0..6).map(kind).collect();
+    mine.push(aura("Aura", mods));
+    // A small battlefield is not listed.
+    mine.extend((7..CROWD).map(|n| creature(&format!("Crowd {n}"), 1, 1)));
+    let mut game = state(vec![vec![], vec![]], vec![mine, vec![]]);
+    let here = game.zone(crate::zones::Zone::Battlefield).to_vec();
+    assert_eq!(game.acting_permanents(), [here[0], here[2], here[4]]);
+    let (object, to) = (here[6], here[host]);
+    apply_event(&mut game, &Event::Attached { object, to }).unwrap();
+    let listed = game.acting_permanents().to_vec();
+    assert_eq!(listed.len(), acting);
+    assert!(listed.contains(&to), "what it has or is given counts");
+    assert!(listed.is_sorted_by_key(|id| here.iter().position(|one| one == id)));
+}
+
 /// Lords that change each other creature of their kind share the set of that kind, each but for itself, also once one of
 /// them has made another creature one of the kind.
 #[rstest]

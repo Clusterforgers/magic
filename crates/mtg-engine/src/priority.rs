@@ -930,8 +930,8 @@ pub(crate) fn abilities_where(
 ) -> (Vec<AbilityRef>, Vec<InactiveAbility>) {
     let mut found = Vec::new();
     let mut inactive = Vec::new();
-    for &id in state.zone(Zone::Battlefield) {
-        mtg_core::halt::spend(1);
+    mtg_core::halt::spend_on(state.zone(Zone::Battlefield).len());
+    for &id in state.acting_permanents() {
         let Some(object) = state.object(id) else {
             continue;
         };

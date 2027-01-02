@@ -13,6 +13,7 @@ use mtg_cards::refs::{Ref, Selector};
 use mtg_cards::trigger::TriggerPattern;
 use mtg_core::card::CardType;
 use mtg_core::ids::{ObjectId, PlayerId};
+use mtg_engine::GameState;
 use mtg_engine::zones::Zone;
 
 use super::combo;
@@ -384,24 +385,53 @@ const HOLD_CARDS: usize = 5;
 /// valuable piece in full, each further one the knob `hold_decay` of the one before, all at `share`; beside the permanents
 /// `bodies`.
 pub fn held_interaction(seen: &Seen<'_>, bodies: &[Body], share: f64) -> f64 {
-    let mut factors: Vec<f64> = seen
-        .own_hand()
-        .iter()
-        .filter_map(|id| seen.card(*id))
-        .filter_map(interaction)
-        .collect();
+    let held = seen.own_hand().iter().filter_map(|id| seen.card(*id));
+    let factors: Vec<f64> = held.filter_map(interaction).collect();
     if factors.is_empty() {
         return 0.0;
     }
+    share * piled(factors, hold_beside(seen, bodies))
+}
+
+/// What pieces of interaction of these `factors` are worth together at `hold` a piece.
+fn piled(mut factors: Vec<f64>, hold: f64) -> f64 {
     factors.sort_by(|a, b| b.total_cmp(a));
-    let hold = hold_beside(seen, bodies);
     let mut keep = 1.0;
     let mut worth = 0.0;
     for factor in factors {
-        worth += factor * hold * share * keep;
+        worth += factor * hold * keep;
         keep *= super::knobs::knobs().hold_decay;
     }
     worth
+}
+
+/// What [`held_interaction`] in `after` has to be corrected by for the cards the seat drew unseen since `before`: a
+/// simulation draws one card of many, so each counts as what the seat's library holds on average.
+pub fn average_draw(before: &GameState, after: &Seen<'_>) -> f64 {
+    let seat = after.seat();
+    let (had, then) = (Seen::new(before, seat), after.own_hand());
+    let unseen = |id: &ObjectId| !before.zone(Zone::Hand(seat)).contains(id) && !had.visible(*id);
+    let drawn: Vec<ObjectId> = then.iter().copied().filter(unseen).collect();
+    if drawn.is_empty() {
+        return 0.0;
+    }
+    let factor = |id: &ObjectId| after.state().object(*id).map(|o| interaction(o.card()));
+    let library = after.state().zone(Zone::Library(seat));
+    let (mut cards, mut all) = (0.0, 0.0);
+    for found in library.iter().chain(&drawn).filter_map(factor) {
+        cards += 1.0;
+        all += found.unwrap_or(0.0);
+    }
+    if all == 0.0 {
+        return 0.0;
+    }
+    let of = |id: &ObjectId| factor(id).flatten();
+    let known = then.iter().filter(|id| !drawn.contains(id));
+    let mut average: Vec<f64> = known.filter_map(of).collect();
+    average.extend(drawn.iter().map(|_| all / cards));
+    let met = then.iter().filter_map(of).collect();
+    let hold = hold_beside(after, &after.bodies());
+    piled(average, hold) - piled(met, hold)
 }
 
 /// The seat's mana sources that are untapped now.

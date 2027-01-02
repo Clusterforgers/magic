@@ -1791,7 +1791,11 @@ pub(crate) fn can_turn_up(
     sources: &[ManaOption],
     life: i32,
 ) -> bool {
-    controller_of(state, id) == Some(player)
+    // Most permanents are face up, which is asked before the layers are.
+    state
+        .object(id)
+        .is_some_and(|object| object.face_down().is_some())
+        && controller_of(state, id) == Some(player)
         && face_down::turn_ups(state, id)
             .iter()
             .any(|up| crate::mp6_turn_up::can_pay(state, (player, id), up, (pool, sources, life)))

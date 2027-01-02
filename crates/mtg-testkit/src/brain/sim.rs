@@ -392,7 +392,15 @@ impl Search {
         if !self.can_simulate() {
             return None;
         }
-        self.play_out(engine.clone(), answer, horizon)
+        let (mut outcome, after) = self.play_out(engine.clone(), answer, horizon)?;
+        if follows(Rule::Drawn) {
+            let then = Seen::new(after.state(), self.seat);
+            if then.over().is_none() {
+                outcome.score +=
+                    self.settings.weights.held * threat::average_draw(engine.state(), &then);
+            }
+        }
+        Some((outcome, after))
     }
 
     /// [`Search::played`] on a game the search may use up, taking one simulation from the budget without checking it.
@@ -746,7 +754,7 @@ impl Search {
         options: &mtg_engine::decision::PriorityOptions,
     ) -> PriorityAction {
         let quick = rollout_play(engine, options);
-        let Some(decision) = engine.decision().cloned() else {
+        let Some(decision) = engine.decision() else {
             return quick;
         };
         let seat = decision.player;
@@ -783,7 +791,7 @@ impl Search {
             let play = PriorityAction::CastSpell(id);
             let mut copy = engine.clone();
             copy.set_reading(Some(self.reading(Horizon::Settle)));
-            if apply_answer(&mut copy, &decision, Answer::Priority(play.clone())).is_err() {
+            if apply_answer(&mut copy, decision, Answer::Priority(play.clone())).is_err() {
                 continue;
             }
             let start = Start::of(engine);

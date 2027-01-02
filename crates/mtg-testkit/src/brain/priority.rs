@@ -979,7 +979,7 @@ fn led_to(
         return None;
     }
     // An Equipment on a creature shows little until the creature has attacked with it.
-    if attacks_only || before_combat && moves_equipment(engine.state(), play) {
+    if attacks_only || before_combat && moves_equipment(seen, play) {
         let shared = (&mut against.pass_through, &mut against.complete);
         match attacks_gain(search, engine, play, shared.0, shared.1) {
             Some(gain) if attacks_only => outcome.score = baseline.score + gain,
@@ -1101,11 +1101,17 @@ fn settled(
     Judged::new(play, !complete)
 }
 
-/// Whether `play` moves an Equipment, judged by the attack it makes too.
-fn moves_equipment(state: &GameState, play: &PriorityAction) -> bool {
+/// Whether `play` moves an Equipment, judged by the attack it makes too: its other abilities, as the cards a planeswalker
+/// that is an Equipment draws, are worth what they leave.
+fn moves_equipment(seen: &Seen<'_>, play: &PriorityAction) -> bool {
+    let PriorityAction::Activate(ability) = play else {
+        return false;
+    };
+    let attaches = |effect: &Effect| matches!(effect, Effect::Attach { .. });
     follows(Rule::Equips)
-        && matches!(play, PriorityAction::Activate(ability)
-            if equipment(state, ability.object).is_some())
+        && equipment(seen.state(), ability.object).is_some()
+        // The equip ability is a keyword's, which is not printed as a rule of its own.
+        && rules::printed(seen, *ability).is_none_or(|rule| rules::any(rule.effects(), &attaches))
 }
 
 /// The spell `play` that gains `worth`, when it `wins` or finds cards: those are worth a little less than they cost here

@@ -27,7 +27,7 @@ pub mod haunt;
 mod kept;
 pub mod knobs;
 mod later;
-mod leavings;
+pub mod leavings;
 pub mod naming;
 pub mod needs;
 mod openings;

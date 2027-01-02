@@ -387,8 +387,6 @@ pub enum Rule {
     Unneeded = 135,
     /// A creature that dies in the combat under way costs next to nothing to give up.
     Doomed = 136,
-    /// An attack counts on the pump spell in hand that the open mana pays for.
-    Tricks = 137,
     /// Triggers of attacking are worth what they do on a copy of the game, and win before blocks where they kill.
     Onset = 138,
     /// Attackers are exerted, and enlist creatures that stay home, where that gains ([`super::charge`]).
@@ -412,8 +410,26 @@ pub enum Rule {
     /// The other seats of a simulation answer what a play asks them (modes, cards, yes or no) for themselves, not at
     /// random ([`super::sim::Search::quick`]).
     Replies = 147,
+    /// Cards of the hand that go on top of the library are drawn again: those the seat cannot use before then go
+    /// ([`super::needs::Needs::later`]).
+    PutBack = 148,
+    /// A creature that leaves the battlefield in this turn's end step anyway is worth next to nothing in a fight
+    /// ([`super::leavings::passing`]).
+    Passing = 149,
+    /// Answers that bring the seat different cards it has seen are told apart by what it needs, not by their number
+    /// alone ([`super::needs::brought`]).
+    Prized = 150,
+    /// The defenders an attack is weighed against give up what it takes to live, also where no single block saves them
+    /// ([`super::clash::better_attack`]).
+    Chumps = 151,
+    /// A card drawn unseen in a simulation counts as what the library holds on average, not as the one that came
+    /// ([`super::threat::average_draw`]).
+    Drawn = 152,
 }
 }
+
+/// The rules past the knob `sense` that met their bar: they play wherever all up to [`FIRST_ON_TRIAL`] do.
+const ACCEPTED: [u8; 5] = [148, 149, 150, 151, 152];
 
 /// Whether the current thread plays by `rule`.
 pub fn follows(rule: Rule) -> bool {
@@ -438,8 +454,9 @@ pub fn follows(rule: Rule) -> bool {
     } else {
         rule as u8
     };
-    let plays =
-        knobs.sense >= f64::from(since) || knobs.trial & on_trial(u32::from(rule as u8)) != 0;
+    let plays = knobs.sense >= f64::from(since)
+        || knobs.sense >= f64::from(FIRST_ON_TRIAL) && ACCEPTED.contains(&(rule as u8))
+        || knobs.trial & on_trial(u32::from(rule as u8)) != 0;
     plays && !left_out && alone && aims && combos
 }
 
@@ -451,20 +468,20 @@ fn new(rule: Rule) -> bool {
     matches!(rule as u8, 73 | 74 | 87..=89 | 98 | 100..)
 }
 
-/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135, 140 to 142 and 144), 2 answers to
-/// a play's other questions (60 to 69), 3 planeswalkers and the evaluation (70 to 79, 125 and 130 to 133), 4 combat (80
-/// to 89, 112, 124 and 136 to 139), 5 blocks by arithmetic (73 and 74),
-/// 6 what a play gives up or sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the
-/// turn (100, 102 and 105 to 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121, 126 and 145), 11
-/// the seat's own (122, 123, 127, 128 and 143); 0 for the rules before them. The last pack is those that are new since the last release,
-/// whatever else they belong to.
+/// The pack `rule` belongs to: 1 plays at priority (53 to 59, from 90, 134, 135, 140 to 142 and 144), 2 answers to a
+/// play's other questions (60 to 69, 148 and 150), 3 planeswalkers and the evaluation (70 to 79, 125, 130 to 133 and 152),
+/// 4 combat (80 to 89, 112, 124, 136, 138, 139, 149 and 151), 5 blocks by arithmetic (73 and 74), 6 what a play gives up or
+/// sets for later (87 to 89 and 98), 7 what comes later (101 and 109 to 111), 8 the rest of the turn (100, 102 and 105 to
+/// 107), 9 what no zone shows (103, 104 and 108), 10 the combos of others (117 to 121, 126 and 145), 11 the seat's own
+/// (122, 123, 127, 128 and 143); 0 for the rules before them. The last pack is those that are new since the last
+/// release, whatever else they belong to.
 fn pack_of(rule: Rule) -> f64 {
     match rule as u8 {
-        60..=69 => 2.0,
+        60..=69 | 148 | 150 => 2.0,
         73 | 74 => 5.0,
         87..=89 | 98 => 6.0,
-        70..=79 | 125 | 130..=133 => 3.0,
-        80..=89 | 112 | 124 | 136..=139 => 4.0,
+        70..=79 | 125 | 130..=133 | 152 => 3.0,
+        80..=89 | 112 | 124 | 136 | 138 | 139 | 149 | 151 => 4.0,
         101 | 109..=111 => 7.0,
         103 | 104 | 108 => 9.0,
         117..=121 | 126 | 145 => 10.0,
@@ -477,6 +494,20 @@ fn pack_of(rule: Rule) -> f64 {
 }
 
 impl Knobs {
+    /// The knobs bots play with, `rule` followed for certain or left out.
+    pub fn playing(rule: Rule, follow: bool) -> Knobs {
+        let number = u32::from(rule as u8);
+        Knobs {
+            trial: if follow { on_trial(number) } else { 0 },
+            without: if follow {
+                Knobs::TUNED.without
+            } else {
+                f64::from(number)
+            },
+            ..Knobs::TUNED
+        }
+    }
+
     /// The hand-set constants before tuning.
     pub const HAND_SET: Knobs = Knobs {
         margin: 0.25,

@@ -187,6 +187,11 @@ pub(super) fn worth_in_fight(seen: &Seen<'_>, body: &Body, bodies: &[Body]) -> f
 
 /// `worth`, that of `body`, less what the creature leaves when it dies; some of it is lost in any case.
 pub(super) fn fought(seen: &Seen<'_>, body: &Body, worth: f64) -> f64 {
+    if follows(Rule::Passing)
+        && let Some(kept) = super::leavings::passing(seen, body)
+    {
+        return worth.min(kept.max(LOST_ANYWAY * worth));
+    }
     if !follows(Rule::Leavings) {
         return worth;
     }

@@ -6,7 +6,7 @@
 //! Giant with themed Commander decks) or `duels` (two seats, the duel decks and themed Commander decks in turn). Games are untimed, so
 //! each result replays with its seed (`TIMED=1` times them; `DUEL=1` seats two instead of four in `precon`, `combos` and `nocombos`). `DECKS` picks the decks: `2` (default, the creature
 //! mirrors), `3` (with Izzet), `interaction` (every pairing with an interaction deck), `auras` (the Aura deck
-//! against the decks that hold Auras) or `all`. Each deal is played once
+//! against the decks that hold Auras), `tricks` (the deck of pump spells), `fleeting` (that of creatures gone by the end of the turn), `putback` (the deck with Brainstorm against each) or `all`. Each deal is played once
 //! with the strong side in each seat. `SPRT=elo0,elo1` stops once a sequential probability ratio test (5% errors either
 //! way) accepts either hypothesis, on the scores of the deals played both ways where there are two sides; the summary
 //! gives the Elo difference with a 95% interval, over the games and over the deals, and the longest answer.
@@ -485,6 +485,12 @@ fn main() {
             .map(|d| (*d, *d))
             .collect(),
         Ok("auras") => Duel::AURAS.iter().map(|d| (Duel::Selesnya, *d)).collect(),
+        Ok("tricks") => Duel::TRICKS.iter().map(|d| (Duel::Tricks, *d)).collect(),
+        Ok("fleeting") => Duel::FLEETING
+            .iter()
+            .map(|d| (Duel::Fleeting, *d))
+            .collect(),
+        Ok("putback") => Duel::ALL.iter().map(|d| (Duel::Azorius, *d)).collect(),
         Ok("interaction") => {
             let mut pairs = Vec::new();
             for a in Duel::INTERACTION {
