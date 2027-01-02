@@ -15,18 +15,8 @@ export function underDock(strip: Box, dock: Box): number {
   return meet ? Math.max(0, Math.ceil(strip.right - dock.left) + GAP_PX) : 0
 }
 
-/** A strip this wide (px) keeps the room it once gave the dock; a narrower one needs all it can get back. */
-export const KEEPS_FROM_PX = 800
-
-/** The room of a strip `width` wide after a measure: while it is `kept`, a wide strip only ever gives more. */
-export const roomAfter = (before: number, measured: number, width: number, kept: boolean): number =>
-  kept && width >= KEEPS_FROM_PX ? Math.max(before, measured) : measured
-
-/**
- * The room (px) the strip `ref` leaves free at its end for the dock over it, measured as either changes its size. The dock
- * grows with each question and shrinks with each answer: while `kept` (a stack stands) the chips do not go to and fro.
- */
-export function useUnderDock(ref: RefObject<HTMLElement | null>, kept: boolean): number {
+/** The room (px) the strip `ref` leaves free at its end for the dock over it, measured as either changes its size. */
+export function useUnderDock(ref: RefObject<HTMLElement | null>): number {
   const [room, setRoom] = useState(0)
   useLayoutEffect(() => {
     const strip = ref.current
@@ -40,14 +30,12 @@ export function useUnderDock(ref: RefObject<HTMLElement | null>, kept: boolean):
         if (dock !== null) observer.observe(dock)
         seen = dock
       }
-      const box = strip.getBoundingClientRect()
-      const measured = dock === null ? 0 : underDock(box, dock.getBoundingClientRect())
-      setRoom((before) => roomAfter(before, measured, box.width, kept))
+      setRoom(dock === null ? 0 : underDock(strip.getBoundingClientRect(), dock.getBoundingClientRect()))
     }
     const observer = new ResizeObserver(measure)
     observer.observe(strip)
     measure()
     return () => observer.disconnect()
-  }, [ref, kept])
+  }, [ref])
   return room
 }

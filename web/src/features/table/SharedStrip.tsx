@@ -177,10 +177,7 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
   const answered = usePlay((state) => state.answered !== null)
   const between = waiting.kind === 'idle' && (answered || !passing)
   const sheet = useRef<HTMLDivElement>(null)
-  const underDock = useUnderDock(
-    sheet,
-    usePlay((state) => (state.view?.stack.count ?? 0) > 0),
-  )
+  const underDock = useUnderDock(sheet)
   return (
     <section
       aria-label="Turn and priority"
@@ -286,7 +283,10 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
           <div
             // A phone's strip has room for one of the two: beside a spell on the stack the ticker only says it again.
             // An ability that says what it does needs the room at every size.
+            // Over a stack a wide strip keeps its place while it is silent, so its words push no chip aside: from the width
+            // that holds it beside the status and the least room of a folded stack.
             className={cn(
+              '@min-[56.75rem]/strip:in-[[data-slot=strip-row]:has([data-slot=stack-chips])]:min-w-53',
               'max-w-[40%] min-w-0 shrink-0 in-[[data-slot=strip-row]:has([data-slot=recap])]:hidden in-[[data-slot=strip-row]:has([data-slot=chip-says])]:hidden max-sm:max-w-[65%]',
               small && 'in-[[data-slot=strip-row]:has([data-slot=strip-stack]>*)]:hidden',
             )}

@@ -187,10 +187,19 @@ for (const names of ['', '&names=long'])
         .locator('[data-slot="strip-stack"] button, [data-slot="strip-status"]')
         .evaluateAll((parts) => parts.map((part) => Math.round(part.getBoundingClientRect().x)))
     const seen = new Set<string>()
-    for (const name of ['Bo', 'Cyra', 'Dov', 'Bartho']) {
+    for (const [name, news] of [
+      ['Bo', ''],
+      ['Cyra', 'Cyra draws 2 cards'],
+      ['Dov', ''],
+      ['Bartho', 'Bo casts Opt'],
+    ] as const) {
       await line.evaluate((element, who) => {
         element.textContent = `Waiting for ${who} to act or pass`
       }, name)
+      // What the last batch did is said beside it, and is gone again.
+      await page.locator('[data-slot="strip-row"] > :last-child').evaluate((element, words) => {
+        element.textContent = words
+      }, news)
       await page.waitForTimeout(250)
       seen.add(JSON.stringify(await places()))
     }
