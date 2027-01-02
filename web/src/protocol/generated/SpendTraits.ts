@@ -32,6 +32,10 @@ supertypes?: Array<Supertype>,
  */
 subtypes?: Array<Subtype>, 
 /**
+ * It is every creature type (changeling, CR 702.73a).
+ */
+all_creature_types?: boolean, 
+/**
  * How many colors it has.
  */
 colors: number, 

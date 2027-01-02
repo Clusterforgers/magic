@@ -1,0 +1,52 @@
+=== CR 601.2b, 601.2f: where one tap takes too little off, the fewest that are enough are asked for
+players 2
+bf 0 Mountain*4; Grizzly Bears*8
+hand 0 Explosive Singularity
+do
+cast Explosive Singularity
+asks "max":8,"min":6
+num 6
+cards Grizzly Bears
+cards Grizzly Bears
+cards Grizzly Bears
+cards Grizzly Bears
+cards Grizzly Bears
+cards Grizzly Bears
+target p1
+settle
+life 1 10
+=== CR 601.2b, 601.2f: one tap is enough, and without it the spell cannot be paid
+players 2
+bf 0 Mountain*9; Grizzly Bears*3
+hand 0 Explosive Singularity
+do
+cast Explosive Singularity
+asks "max":3,"min":1
+num 1
+cards Grizzly Bears
+target p1
+settle
+life 1 10
+=== CR 601.2b: with mana for all of it no creature need be tapped
+players 2
+bf 0 Mountain*10; Grizzly Bears*3
+hand 0 Explosive Singularity
+do
+cast Explosive Singularity
+asks "max":3,"min":0
+num 0
+target p1
+settle
+life 1 10
+=== CR 601.2f: with too few creatures for the total the spell is not offered
+players 2
+bf 0 Mountain*4; Grizzly Bears*5
+hand 0 Explosive Singularity
+do
+cannot cast Explosive Singularity
+=== CR 601.2f: a creature tapped takes off generic mana alone
+players 2
+bf 0 Mountain; Forest; Grizzly Bears*9
+hand 0 Explosive Singularity
+do
+cannot cast Explosive Singularity

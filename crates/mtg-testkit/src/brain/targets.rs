@@ -134,6 +134,11 @@ pub fn rank_targets(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Target> {
         return pieces;
     }
     let ranked = burnt(seen, options, sides_ranked(seen, options));
+    let ranked = if combo::going::lets_go() {
+        combo::going::let_go(seen, ranked)
+    } else {
+        ranked
+    };
     let mut ranked = spotlit(seen, options, ranked);
     if let Some(target) = super::volley::aimed(seen, options) {
         ranked.retain(|other| *other != target);
@@ -417,6 +422,17 @@ pub fn likely(seen: &Seen<'_>, options: &TargetOptions, most: usize) -> Vec<Answ
 /// Targets that share an amount come with their shares ([`super::questions::shared`]). Empty for a specification of one
 /// target or one whose targets share a trait.
 pub fn target_sets(seen: &Seen<'_>, options: &TargetOptions) -> Vec<Answer> {
+    if options.max > 1
+        && options.divide.is_none()
+        && let Some(pieces) = combo::going::aimed_together(seen, options)
+    {
+        return vec![target_answer(options, pieces)];
+    }
+    if options.max > 1 && options.divide.is_none() && combo::going::lets_go() {
+        let others = rank_targets(seen, options).into_iter();
+        let least = others.take(options.min as usize).collect();
+        return vec![target_answer(options, least)];
+    }
     let shared = super::questions::shared(seen, options);
     if !shared.is_empty() {
         return shared;

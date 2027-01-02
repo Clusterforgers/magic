@@ -8,15 +8,7 @@
 import { hostsBefore } from '@/play/hosts'
 import type { HostRef } from '@/play/hosts'
 import type { PlayState } from '@/play/store'
-import type {
-  Event,
-  EventView,
-  HiddenEvent,
-  ObjectView,
-  PlayerId,
-  PlayerView,
-  Step,
-} from '@/protocol/generated'
+import type { Event, EventView, HiddenEvent, PlayerId, PlayerView, Step } from '@/protocol/generated'
 import { commanderDamageLine } from '../commander'
 import { commanderHits } from '../commanderLog'
 import { eventContexts } from '../eventContext'
@@ -26,7 +18,6 @@ import { speak, voiced } from '../speech'
 import type { EventNames } from '../eventText'
 import { batchBetween } from '../fx/batch'
 import type { Moment } from '../fx/derive'
-import { sinceLastTurn } from '../sinceTurn'
 import { turnParty, turnTeammate } from '../selectors'
 import { STEP_LABEL, whoseTurn } from '../turnText'
 import { TICKER_MAX_LINES } from './timing'
@@ -34,8 +25,8 @@ import { TICKER_MAX_LINES } from './timing'
 /** Turns a seat number into the name the cues show. */
 export type SeatNames = (seat: PlayerId) => string
 
-/** What a ticker line is: what a seat did since the viewer's last turn, a note on skipped steps, the reason for the viewer's own skip, or the newest event. */
-export type TickerKind = 'since' | 'skipped' | 'reason' | 'event'
+/** What a ticker line is: a note on skipped steps, the reason for the viewer's own skip, or the newest event. */
+export type TickerKind = 'skipped' | 'reason' | 'event'
 
 /** One line of the ticker. */
 export interface TickerLine {
@@ -77,8 +68,6 @@ export interface FeedOptions {
   skipsIdle?: boolean
   /** A replay: the banner names every turn in the third person, whatever seat the replay is seen from. */
   replay?: boolean
-  /** What the others did since the viewer's last turn (`sinceLastTurn`), when the batch begins a turn of the viewer. */
-  since?: readonly string[]
 }
 
 /** The most step names a skip note lists before it counts the rest. */
@@ -282,9 +271,7 @@ export function deriveFeed(
   }
   const hosts = hostsBefore(events, before.objectsById)
   const newest = newestLine(events, eventNames, banner !== null, after.view.players, hosts, viewer)
-  const since = banner?.yours === true ? (options.since ?? []) : []
   const lines = [
-    ...since.map((text): TickerLine => ({ kind: 'since', text: `Earlier · ${text}` })),
     // What happened, then what passed without anything happening.
     ...(newest === null ? [] : [{ ...newest, text: speak(newest.text) }]),
     ...(note === null
@@ -298,29 +285,6 @@ export function deriveFeed(
       ? ''
       : `${banner.who}, round ${banner.round}, turn ${banner.turn}${note === null ? '' : `. ${note}`}`
   return { banner, lines, skipped, announcement }
-}
-
-/** What the others did since the viewer's last turn, when the newest turn of the log is the viewer's own. */
-function sinceOf(prev: PlayState, next: PlayState, names: SeatNames): string[] {
-  const { view, log } = next
-  if (view === null || view.turn.active !== view.viewer) return []
-  const at = log.findLastIndex(
-    ({ event }) => 'Public' in event && typeof event.Public !== 'string' && 'TurnBegan' in event.Public,
-  )
-  // Only the batch that began the turn tells it.
-  if (at < 0 || (log[at]?.seq ?? 0) <= (prev.log.at(-1)?.seq ?? -1)) return []
-  const known = (id: number): ObjectView | undefined => next.objectsById[id] ?? prev.objectsById[id]
-  return sinceLastTurn(
-    log,
-    at,
-    {
-      seat: voiced(names, view.viewer),
-      card: (id) => known(id)?.name || next.logNames[id] || 'a card',
-      owner: (id) => known(id)?.owner,
-      fall: (seat) => view.players.find((player) => player.seat === seat)?.fall,
-    },
-    view.viewer,
-  ).map(speak)
 }
 
 const isEmpty = (feed: Feed): boolean =>
@@ -347,7 +311,6 @@ export function feedBetween(
   let feed: Feed | null = null
   if (step !== null) {
     const derived = deriveFeed(step.before, step.after, step.events, names, {
-      since: replay ? [] : sinceOf(prev, next, names),
       yielding: prev.yielding !== null || next.yielding !== null,
       skipsIdle: next.autoChoices.skip_idle === true,
       replay,

@@ -223,6 +223,7 @@ pub(crate) async fn import(
     let resolution = resolve_deck(&index, &parsed);
 
     let mut lines = Vec::with_capacity(resolution.resolved.len());
+    let mut unheld = Vec::new();
     for entry in &resolution.resolved {
         let Some(zone) = zone_of(entry.section) else {
             continue;
@@ -235,6 +236,13 @@ pub(crate) async fn import(
             &oracle_id,
         )
         .await?;
+        if printing_id.is_none()
+            && entry.set.is_some()
+            && entry.collector_number.is_some()
+            && !unheld.contains(&oracle_id)
+        {
+            unheld.push(oracle_id.clone());
+        }
         lines.push(Line {
             zone,
             oracle_id,
@@ -253,6 +261,12 @@ pub(crate) async fn import(
             views.push(view);
         }
     }
+
+    let other_art = unheld
+        .iter()
+        .filter_map(|id| views.iter().find(|view| view.card.oracle_id == *id))
+        .map(|view| view.card.name.clone())
+        .collect();
 
     let mut unresolved = Vec::new();
     for item in resolution.unresolved {
@@ -287,6 +301,7 @@ pub(crate) async fn import(
             })
             .collect(),
         ignored,
+        other_art,
     })
 }
 

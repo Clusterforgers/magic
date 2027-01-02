@@ -700,6 +700,7 @@ pub fn written_variants(ability: &Ability) -> Vec<String> {
                 super::rf1a_twins::keep(ability, &mut texts);
                 super::cls3_choice_or_mode::keep(ability, &mut texts);
                 super::cls3_after_choice::keep(ability, written_of_cards, &mut texts);
+                super::clifd_held::keep(ability, &mut texts);
             }
             texts
         })

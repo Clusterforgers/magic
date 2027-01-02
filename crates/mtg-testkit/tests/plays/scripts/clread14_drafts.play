@@ -247,6 +247,8 @@ cast Radiant Performer
 resolve
 target stack:Shock
 settle
+cards Radiant Performer; Hill Giant
+settle
 life 0 18
 life 1 18
 life 2 18

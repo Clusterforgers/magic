@@ -189,6 +189,10 @@ pub struct SpendTraits {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<Vec<Subtype>>", optional))]
     pub subtypes: Vec<Subtype>,
+    /// It is every creature type (changeling, CR 702.73a).
+    #[serde(default, skip_serializing_if = "is_false")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub all_creature_types: bool,
     /// How many colors it has.
     pub colors: u8,
     /// Which colors it has.
@@ -310,12 +314,13 @@ impl SpendFilter {
     /// for nothing.
     pub fn holds(&self, traits: &SpendTraits) -> bool {
         let any = |wanted: &[CardType]| wanted.iter().any(|t| traits.types.contains(*t));
+        let has = |subtype: &Subtype| {
+            traits.subtypes.contains(subtype)
+                || (traits.all_creature_types && subtype.is_creature_type())
+        };
         !self.chosen_type
             && !self.chosen_color
-            && !self
-                .not_subtypes
-                .iter()
-                .any(|s| traits.subtypes.contains(s))
+            && !self.not_subtypes.iter().any(has)
             && (self.types.is_empty() || any(&self.types))
             && !any(&self.without)
             && (self.supertypes.is_empty()
@@ -323,8 +328,7 @@ impl SpendFilter {
                     .supertypes
                     .iter()
                     .any(|s| traits.supertypes.contains(s)))
-            && (self.subtypes.is_empty()
-                || self.subtypes.iter().any(|s| traits.subtypes.contains(s)))
+            && (self.subtypes.is_empty() || self.subtypes.iter().any(has))
             && (self.colors.is_empty() || self.colors.iter().any(|c| traits.color_set.contains(*c)))
             && (!self.multicolored || traits.colors >= 2)
             && traits.value >= self.min_value

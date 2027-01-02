@@ -773,10 +773,10 @@ async fn a_pass_leaves_the_draft_waiting_and_counts_once_for_its_reader(pool: Pg
     assert_eq!(done().await, []);
 
     for _ in 0..2 {
-        assert!(reads.pass(user(1), &key(&bolt, 1)).await.unwrap());
+        assert!(reads.pass(user(1), &key(&bolt, 1), None).await.unwrap());
     }
     assert!(
-        !reads.pass(user(1), &key(&bolt, 9)).await.unwrap(),
+        !reads.pass(user(1), &key(&bolt, 9), None).await.unwrap(),
         "no such draft"
     );
     assert_eq!(state_of(&database, &bolt).await, (ReadState::Pending, 0, 0));
@@ -817,4 +817,63 @@ async fn a_pass_leaves_the_draft_waiting_and_counts_once_for_its_reader(pool: Pg
     ReadRepo::delete_all_of(&mut tx, user(1)).await.unwrap();
     tx.commit().await.unwrap();
     assert_eq!(on(1).await, []);
+}
+
+#[sqlx::test]
+async fn what_puzzled_a_reader_reaches_the_next_and_not_themselves(pool: PgPool) {
+    let database = seeded(pool.clone()).await;
+    let reads = database.reads();
+    let bolt = oracle_of("Lightning Bolt");
+    database
+        .drafts()
+        .insert(&[draft(&bolt, 1), draft(&bolt, 2)])
+        .await
+        .unwrap();
+    let heard = async |who, hash| {
+        reads
+            .puzzles(user(who), &key(&bolt, hash), 2)
+            .await
+            .unwrap()
+    };
+    // A note brought later joins the pass, and a pass without one keeps it.
+    for (who, note) in [
+        (1, None),
+        (1, Some("any target?")),
+        (1, None),
+        (2, None),
+        (3, Some("damage or loss?")),
+        (4, Some("whose?")),
+    ] {
+        assert!(reads.pass(user(who), &key(&bolt, 1), note).await.unwrap());
+    }
+    assert_eq!(heard(1, 1).await, ["whose?", "damage or loss?"]);
+    assert_eq!(heard(4, 1).await, ["damage or loss?", "any target?"]);
+    assert_eq!(
+        heard(1, 2).await,
+        Vec::<String>::new(),
+        "a new draft has its own"
+    );
+}
+
+#[sqlx::test]
+async fn an_invitation_put_away_is_away_for_its_week_and_its_account(pool: PgPool) {
+    let database = seeded(pool.clone()).await;
+    let reads = database.reads();
+    let week = |day| chrono::NaiveDate::from_ymd_opt(2027, 1, day).unwrap();
+    for (put, away) in [(4, [true, false]), (11, [false, true])] {
+        for _ in 0..2 {
+            reads.put_share_away(user(1), week(put)).await.unwrap();
+        }
+        for (day, expected) in [4, 11].into_iter().zip(away) {
+            assert_eq!(
+                reads.share_is_away(user(1), week(day)).await.unwrap(),
+                expected
+            );
+            assert!(!reads.share_is_away(user(2), week(day)).await.unwrap());
+        }
+    }
+    let mut tx = mtg_db::begin(&pool).await.unwrap();
+    ReadRepo::delete_all_of(&mut tx, user(1)).await.unwrap();
+    tx.commit().await.unwrap();
+    assert!(!reads.share_is_away(user(1), week(11)).await.unwrap());
 }

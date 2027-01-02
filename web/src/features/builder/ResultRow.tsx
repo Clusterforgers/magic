@@ -1,5 +1,5 @@
 import { HoverPicture } from '@/features/cards/CardPicture'
-import { EllipsisVerticalIcon } from 'lucide-react'
+import { CrownIcon, EllipsisVerticalIcon } from 'lucide-react'
 import { useId } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -35,7 +35,8 @@ interface ResultRowProps {
 /**
  * One search hit: the row is the button that adds a copy to the main deck (Enter and Space do too), the name on top of
  * it opens the card's preview, and a menu beside it adds to the sideboard, the command zone or the companion slot. It
- * says how many copies the deck holds.
+ * says how many copies the deck holds. While a Commander deck has no commander, a legendary creature has a button that
+ * makes it the commander.
  */
 export function ResultRow({ card, draft, identity = null, onAdd, onPreview, fixMarks }: ResultRowProps) {
   const outside = identity === null ? [] : outsideOf(card, identity)
@@ -43,6 +44,12 @@ export function ResultRow({ card, draft, identity = null, onAdd, onPreview, fixM
   const inDeck = copiesOf(draft, card.oracle_id)
   const full = !hasRoom(draft)
   const others = zonesFor(draft.format, card.type_line).filter((zone) => zone !== 'main')
+  // A deck without a commander asks for one first, so the cards that lead by their type say it in one press.
+  const leads =
+    draft.format === 'commander' &&
+    copiesOf(draft, card.oracle_id) === 0 &&
+    /^Legendary .*Creature/.test(card.type_line) &&
+    !draft.lines.some((line) => line.zone === 'commander')
   const issue = card.support !== 'verified'
   return (
     <li data-card={card.oracle_id} className="flex items-center gap-1">
@@ -100,6 +107,18 @@ export function ResultRow({ card, draft, identity = null, onAdd, onPreview, fixM
       </div>
       {issue && fixMarks !== undefined ? (
         <FixMarkButton compact oracleId={card.oracle_id} name={card.name} api={fixMarks} />
+      ) : null}
+      {leads ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={`Make ${card.name} the commander`}
+          title="Make it the commander"
+          onClick={() => !full && onAdd(card, 'commander')}
+        >
+          <CrownIcon aria-hidden="true" />
+        </Button>
       ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger

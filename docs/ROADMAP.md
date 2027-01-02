@@ -63,8 +63,7 @@ Round 4
 
 Round 5
 
-- The model of who wins in play (`brain/winner`, `examples/who_wins`): bc1h; about 8 h
-- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1k, bc1l, bc1g; about 17 h
+- Combos carried out and stopped (`brain/combo`, `brain/windows.rs`): bc1d, bc1r; about 9 h
 - Burn, counterspells and tutors (`brain/priority.rs`, `brain/choices.rs`): ai59b, ai64b; about 5 h
 - The measure watches and fights for real (`web/bench`, two sessions): um6; about 8 h
 - Combat among tokens (`forecast.rs`): pf4i, bc1n; about 6 h
@@ -93,25 +92,23 @@ Round 5
 
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
-- [ ] (uk1) A legal card carries a ring no other mark, card frame or button shares, and a second sign beside color (the ring has the color of the main button; `cardSize.ts`), judged by `docs/ui-measure.md`
-- [ ] (ui94a) A table of Easy bots waits once for a spell: they tap each land by hand, and each tap waits as a play does (`bots.rs`, `shows`; `research/waits.md`)
-- [ ] (ui84d) The steps of a read sheet that still show a shape by its name in the card files have words (`sheet_steps`, the lines `raw`), and an object only noted is named by what it is
+- [ ] (uk5) A cost paid several times asks once for all it takes, with the number beside the cards: Explosive Singularity with six creatures to tap asks seven questions now (`announce/optional.rs`, the picks of `announce/`)
+- [ ] (ui84d) The 971 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what is attached, `instead next`, craft, the draft
 
 ## Bots
 
 - [ ] (ai60) The evaluation names the winner of a duel as often as half of twenty playouts do, 77% against 71% (`examples/foresight.rs` from a3740f0c7, `brain/eval.rs`)
-- [ ] (bc1h) The model of who wins judges the end of a simulation at no loss in duels: it also learns from pairs of positions, one table before and after a play, each played out, so that it tells what a play changes and not only what goes with winning (`Knobs::winner` 2, off now: 46.2 ± 2.8% won; `examples/who_wins`)
 - [ ] (bt1a) Rule 137 (`Tricks`, an attack counts on the pump spell in hand) is measured on decks with six pump spells or more, the length of the match fixed beforehand, and goes on for a level or is deleted (`docs/bots.md`, Terms and fights on trial)
 - [ ] (bc1d) The seat's own combos win duels on decks that hold them, and `Knobs::combos` is on for that half (rule 122, off now: 123 alone changes next to no game; first to weigh: going off without the seat's own nearness in the evaluation, the pull on tutors and the cards held back; `docs/bots.md`, Known combos)
 - [ ] (bt1b) Rules 130 to 136 and 138 to 142 are measured on precons with the cards they are for swapped into each deck, as `WALKERS=<n>` does (exert, flashback, attack triggers that kill, two burn spells, lands held down, effects that end for a payment); one that gains nothing there is deleted, 131 first, which loses at tables of four
-- [ ] (bc1k) A bot goes round a combo whose pieces leave the table and come back, as new objects, and one that pays for buyback above its own spell (Dualcaster Mage with Ghostly Flicker, Reiterate; `brain/combo/rounds.rs`, `combo_drill`)
+- [ ] (bc1q) What a play changes at a table of four is measured and learned on a large machine: 1,000 close decisions by Normal's games in place of 80 by the quick policy (`pairs play pod`, `docs/bots.md`, What a play changes)
 - [ ] (ai59b) Normal's simulations let opponents answer for themselves, not at random (`fair` in `Settings::NORMAL`), at no loss of strength
-- [ ] (bc1l) A bot wins with a combo that draws its library: it goes round until what wins lies in hand (Sensei's Divining Top engines, Food Chain, Displacer Kitten, Abdel Adrian), and `combo_drill` lays a library that holds a win (78 of the 240 most played end in a win; `brain/combo/rounds.rs`)
-- [ ] (bc1g) A bot stops a pilot's combo measurably often: an answer that fits lies in hand in a quarter of the pilot's wins, half of them with its mana spent, which rule 126 cures without a gain in games won (off now: +0.9 ± 2.2 points for Normal; `combo_pilot` with `ROOM=1`, `brain/combo/stops.rs`)
+- [ ] (bc1r) A bot finishes the known combos it still loses in `combo_drill` (793 of 2,734 won with `normal*1:combos=3`): six that it won without rule 143 (Felidar Guardian with Saheeli Rai stops after two rounds, Retraction Helix with Valley Floodcaller), Underworld Breach with a wheel or Brain Freeze, Displacer Kitten with Teferi, bounce lands with Hullbreaker Horror or Kodama, Dualcaster Mage with Snap, Smothering Tithe with wheels (`brain/combo/rounds.rs`)
 - [ ] (ai64b) A search of the library compares the cheap card that finishes a win or answers a threat, not only the eight dearest (`choices::singles`)
 - [ ] (bt1c) A payment compares Treasures, convoking creatures and life beside plain lands (`brain/purse.rs` leaves every payment that takes one to the game)
 - [ ] (bt1d) Normal says why it empties The Aetherspark for two cards at a table of four where the evaluation reads the +1 at 7.7 more, and takes the better one (`unplayed` with `WHY`; `judge_plays` in `brain/priority.rs`)
-- [ ] (bt1e) Five games of Normal at tables of four that are given up after 150 s have a cause, in the rule on trial or without it (`bot_tournament`, seeds 2142061, 2142096, 2142171 and 2141184 of `tables`, 2160547 of `giant`)
+- [ ] (bt1g) A thought of Normal at a table of a hundred permanents takes under a second of work: it takes up to 1.5 s, half of it whole passes after an event while an Aura counts enchantments or a loss of abilities decides an order (`long_games pod normal*1:with=132 normal*1 0 400 2142171`, turn 60; `still::patched`)
+- [ ] (bt1h) A thought of Normal among thousands of permanents ends within its time: one look at Astral Dragon with Doubling Season takes 159 s (`combo_drill normal*1:combos=3`, combos 1297, 1484, 2406, 2481 and 2500; the drill ends at 2406 and 2481; `mtg_core::halt`)
 - [ ] (ai62f) `bot_gaps` orders the kinds of overlooked moves with intervals clear of zero, from 400 pods, 200 Two-Headed Giant games and 3000 duels on a large machine, each finding played again by Normal's games (`docs/bots.md`, Overlooked moves)
 - [ ] (ai59c) `bot_sense` counts 100 Very Hard pods and 100 Two-Headed Giant games, and Hard keeps `remove_the_leaders_threat` (`brain/suite.rs`)
 - [ ] (ai56) The abilities the unplayed bench never sees used fall below 187 of 889 cards (`examples/unplayed.rs`)
@@ -167,5 +164,3 @@ Round 5
 - [ ] (ch5) The arrow keys walk the GIFs of the picker, one stop of Tab for each part
 - [ ] (ch6) Under reduced motion the picker shows a still picture of a result (the `jpg` of KLIPY's answer) in place of its name
 - [ ] (ch7) The search of GIFs offers a few words for a game of Magic ("good game", "nice play", "oops") before anything is typed
-- [ ] (ui84b) An invitation to check cards that was put away stays away on the account's other devices (`mtg.share-away` is kept per browser)
-- [ ] (ui84c) A reader who is not sure can say what puzzled them, for the next reader of the card (`read_passes` holds no note)

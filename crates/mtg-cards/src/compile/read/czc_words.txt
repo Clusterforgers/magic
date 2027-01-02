@@ -3869,8 +3869,8 @@ step {"DelayedTrigger":{"when":{"ZoneChange":{"what":[{"Is":{"Bound":"$x"}}],"fr
   <s steps> when that token leaves the battlefield<x said>
 step {"DealDamage":{"to":"$t:target","excess":{"to":{"ControllerOf":"$t:target"}},"..":"$w"}}
   <w+t say dealt> . excess damage is dealt to that creature 's controller instead
-dealt [{"amount":{"Stat":{"of":"$o","stat":"Power"}}},"$t"]
-  <o obj> deals damage equal to its power to <t obj>
+dealt [{"amount":{"Stat":{"of":"This","stat":"Power"}}},"$t"]
+  [it|~] deals damage equal to its power to <t obj>
 step {"DelayedTrigger":{"when":{"AnyOf":[{"ZoneChange":{"what":["This"],"from":"Battlefield"}},{"Did":{"action":"ChangedController","what":["This"]}}]},"effects":"$s"}}
   <s steps> when you lose control of ~
 step {"DealDamage":{"to":"$t:target","amount":"Divided"}}
@@ -4666,3 +4666,103 @@ clause "XInCost"
   with {x} in its mana cost
 step {"Continuous":{"affected":{"Bound":"$x"},"mods":[{"AddKeyword":"$k"}],"duration":"Forever"}}
   that creature gains <k kw><x known>
+clause "TargetsOnlyOnePermanentOrPlayer"
+  that targets only a single permanent or player
+step {"CopySpell":{"what":"$o:target","each_target":[{"In":"Battlefield"}],"each_player":true}}
+  copy <o obj> for each other permanent or player <o obj> could target . each copy targets a different one of those permanents and players
+step [{"CopySpell":{"what":"$o:target","each_target":[{"In":"Battlefield"}],"each_player":true}},{"CopyAbility":{"what":"$o:target","each_target":[{"In":"Battlefield"}],"each_player":true}}]
+  copy that [spell|spell or ability]<o known> for each other permanent or player the [spell|spell or ability] could target . each copy targets a different one of those permanents and players
+step {"Pay":{"who":"$p","cost":[{"Sacrifice":{"filter":["$q",{"Not":{"Is":"Attached"}}]}}],"unpaid":"$e"}}
+  <e steps><p known> unless they sacrifice another <q kind> of their choice
+each {"Bound":"won"}
+  flip you won
+step {"CreateToken":{"token":{"CopyOf":{"of":"$o"}},"count":"$n","as":"$x"}}
+  for each <n each> , create a token that's a copy of <o obj>
+cond {"Matches":{"subject":{"Bound":"$c"},"selector":[{"Type":"Creature"}]}}
+  you cast a creature spell this way<c known>
+castway {"SpellCast":{"what":[{"SameCard":{"Bound":"$x"}}],"by":"You"}}
+  you cast a spell this way<x known>
+step {"DelayedTrigger":{"when":"$w","this_turn":true,"effects":"$e"}}
+  when <w say castway> , <e steps>
+step {"LoseLife":{"who":{"OwnerOf":"Triggering"},"amount":{"Stat":{"of":"Triggering","stat":"$s"}}}}
+  its owner loses life equal to its <s stat>
+step {"If":{"condition":"$c","then":[{"DealDamage":{"to":"$t:target","excess":{"to":{"ControllerOf":"$t:target"}},"..":"$w"}}],"otherwise":[{"DealDamage":{"to":"$t:target","..":"$w"}}]}}
+  <w+t+c say dealtif> excess damage is dealt to that creature 's controller instead
+dealtif ["$w","$t","$c"]
+  <w+t say dealt> . if <c cond> ,
+dealt [{"source":"$o","amount":{"Stat":{"of":"$o","stat":"Power"}}},"$t"]
+  <o obj> deals damage equal to its power to <t obj>
+event {"AnyOf":[{"LifeGained":{"who":"You"}},{"LifeLost":{"who":"You"}}]}
+  you gain or lose life
+event {"Batch":{"PlayerCountersPut":{"who":"You","counter":{"Other":"energy"}}}}
+  you get one or more {e}
+ability {"Triggered":{"when":"$w","if":{"AtTrigger":"YourTurn"},"effects":"$e"}}
+  whenever <w event> during your turn , <e steps>
+ability {"Triggered":{"when":"$w","if":{"AtTrigger":"YourTurn"},"limit":"OncePerTurn","effects":"$e"}}
+  whenever <w event> during your turn , <e steps> . this ability triggers only once each turn
+ability {"Triggered":{"when":{"DealsDamage":{"source":[{"ControlledBy":"Opponents"}],"to":"You"}},"effects":"$e"}}
+  whenever a source an opponent controls deals damage to you , <e say itsplayer>
+itsplayer [{"Sacrifice":{"who":"DealerPlayer","filter":[]}}]
+  that player sacrifices a permanent of their choice
+ability {"Triggered":{"when":{"SpellCast":{"by":"$p"}},"effects":"$e"}}
+  whenever <p say theone> casts a spell , <e say chosenplayer>
+theone "Chosen"
+  the chosen player
+chosenplayer [{"Mill":{"who":"Chosen"}}]
+  that player mills a card
+step {"RepeatEach":{"over":"$o","as":"$p","effects":[{"DealDamage":{"to":{"Bound":"$p"},"amount":{"Count":[{"In":"Hand"},{"OwnedBy":{"Bound":"$p"}}]}}}]}}
+  <o say struckeach> equal to the number of cards in that player 's hand
+struckeach "Opponents"
+  [it|~] deals damage to each opponent
+each {"Tallied":{"who":"Opponents","what":"LifeLost"}}
+  1 life your opponents have lost this turn
+step [{"Search":{"zone":"Graveyard","filter":["$q"],"as":"$x"}},{"Move":{"what":{"Bound":"$x"},"to":{"Battlefield":{}}}}]
+  return a <q kind> card from your graveyard to the battlefield
+step [{"Exile":{"what":"This"}},{"Reflexive":{"effects":"$e"}}]
+  exile it . when you do , <e steps>
+ability {"Rule":{"rule":{"SpendManaAs":{"who":"You","spend_as":"$s","abilities":[{"Is":"This"}]}}}}
+  you may <s say asmana> to pay the activation costs of ~ 's abilities
+asmana "AnyColor"
+  spend mana as though it were mana of any color
+step {"If":{"condition":"$c","then":[{"Move":{"what":"$t:target","to":"Hand"}}]}}
+  @t {"what":{"Object":["$q",{"In":"Graveyard"},{"OwnedBy":"You"}]},"bounds":{"min":1,"max":"Promised"}}
+  <c say gifted> return target <q kind> card from your graveyard to your hand
+gifted "AdditionalCostPaid"
+  if the gift was promised ,
+step {"AddMana":{"mana":"$x","when_spent":{"spell":"$s","effects":"$e"}}}
+  add <x say idmana> . when that mana is spent to cast <s say spentspell> , <e steps>
+idmana {"CommanderIdentity":1}
+  one mana of any color in your commander 's color identity
+spentspell {"types":["Creature"],"facts":["$f"]}
+  a creature spell that <f say sharesakind>
+sharesakind "$f"
+  shares a creature type with <f say kinof>
+kinof "SharesCommanderType"
+  your commander
+step {"Counter":{"what":"$t:target"}}
+  @t {"what":{"Either":[{"Object":[{"AnyOf":[{"Ability":"Activated"},{"Ability":"Triggered"}]}]},{"Object":["Spell","$q"]}]}}
+  counter target activated ability , triggered ability , or <q kind> spell
+step {"Continuous":{"affected":{"Each":["$q","Attacking",{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":{"Sum":[{"Count":["$q","Attacking"]},-1]},"toughness":0}}],"duration":"$d"}}
+  attacking <q kinds> you control get +1/+0 <d time> <q say otherattackers>
+otherattackers "$q"
+  for each other attacking <q kind>
+step {"DealDamage":{"to":"$t:target","amount":{"EvenShare":"$n"}}}
+  @t {"what":"AnyTarget","bounds":{"min":0,"max":null}}
+  ~ deals <n say evenly> among any number of targets
+evenly "X"
+  x damage divided evenly , rounded down ,
+step {"Move":{"what":"$t:target","to":"Hand"}}
+  @t {"what":{"R112OpponentChooses":{"Object":["$q",{"OwnedBy":"You"},{"In":"Graveyard"}]}}}
+  return target <q say foeschoice> from your graveyard to your hand
+foeschoice "$q"
+  <q kind> card of an opponent 's choice
+step {"Together":{"effects":[{"DealDamage":{"to":"$t:target","amount":"$n"}},{"DealDamage":{"to":{"Each":[{"SharesName":"$t:target"},{"Not":{"Is":"$t:target"}},"$q"]},"amount":"$n"}}]}}
+  ~ deals <n n> damage to <t obj> and each other <q kind> with the same name as that <q kind>
+step {"Move":{"what":{"Each":[{"In":"$z"},{"OwnedBy":"$p"}]},"to":{"Library":{"place":"Bottom","order":"Random"}}}}
+  <p do put> <z say everycard> on the bottom of their library in a random order
+everycard "$z"
+  all the cards from <z say theirpile>
+theirpile "Graveyard"
+  their graveyard
+step [{"ExileUntil":{"filter":[{"Not":{"Type":"Land"}},{"Compare":{"stat":"ManaValue","op":"Le","to":{"Stat":{"of":"$t","stat":"ManaValue"}}}}],"as":"found","exiled_as":"exiled"}},{"CastFromZone":{"what":{"Bound":"found"},"free":true,"at_most":{"Stat":{"of":"$t","stat":"ManaValue"}},"otherwise":[{"Move":{"what":{"Bound":"found"},"to":"Hand"}}]}},{"Move":{"what":{"Bound":"exiled"},"to":{"Library":{"place":"Bottom","order":"Random"}}}},{"Performed":{"action":"Discovered","card":{"Bound":"found"},"value":{"Stat":{"of":"$t","stat":"ManaValue"}}}}]
+  discover x , where x is that spell 's mana value<t known>

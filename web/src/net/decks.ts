@@ -365,8 +365,11 @@ function readImport(body: unknown): ImportResult | null {
   const unresolved = readEach(body.unresolved, readUnresolved)
   const problems = readEach(body.problems, readProblem)
   const ignored = readEach(body.ignored, readIgnored)
-  if (cards === null || unresolved === null || problems === null || ignored === null) return null
-  return { source: body.source, cards, unresolved, problems, ignored }
+  // A server before this field names no such card.
+  const other_art = readEach(body.other_art ?? [], (name) => (isText(name) ? name : null))
+  if (cards === null || unresolved === null || problems === null || ignored === null || other_art === null)
+    return null
+  return { source: body.source, cards, unresolved, problems, ignored, other_art }
 }
 
 function parseJson(text: string): unknown {

@@ -12,7 +12,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_core::mana::ManaCost;
 
 use super::{Ctx, Next, What, Work, cheapest, parts, required, targets, total};
-use crate::choose::{Choices, NumberOptions, enough_modes, modal_of, reads_x, targets_met};
+use crate::choose::{Choices, NumberOptions, any_reads_x, enough_modes, modal_of, targets_met};
 use crate::decision::{DecisionKind, Unplayable};
 use crate::price::Price;
 use crate::resolve::spell_ability;
@@ -218,7 +218,8 @@ pub(super) fn leaves_targets(ctx: &Ctx<'_>, choices: &Choices) -> bool {
         return targets::met(ctx, choices, Some(0));
     }
     largest(ctx, choices).is_some_and(|max| Offer::whole(ctx, choices, max).is_some())
-        && (targets::specs(ctx, choices).iter().any(reads_x) || targets::met(ctx, choices, None))
+        && (any_reads_x(ctx.state, ctx.source, &targets::specs(ctx, choices))
+            || targets::met(ctx, choices, None))
 }
 
 /// Whether the player has mana for no X above 0 (what the choices before it took is gone), in a cast that can still be
@@ -320,7 +321,9 @@ pub(crate) fn payable(
     cost: &ManaCost,
     pays: impl Fn(&ManaCost) -> bool,
 ) -> bool {
-    paid_for_x(state, player, id, (fixed, way), cost, pays) == XPaid::Paid
+    paid_for_x(state, player, id, (fixed, way), cost, 0, |total, _| {
+        pays(total)
+    }) == XPaid::Paid
 }
 
 /// How a spell's total cost meets its targets that read X ([`paid_for_x`]).
@@ -381,6 +384,9 @@ fn unpaid_or_untimely(ctx: &Ctx<'_>, choices: &Choices, offer: &Offer) -> Vec<u3
         |x: u32| total::of(ctx, &with(x)).is_some_and(|total| total::affordable(ctx, &total));
     let all = offer.min..=offer.max;
     let mut out = Vec::new();
+    if matches!(ctx.needs.x, Some(XCost::Mana { .. })) && !values_open(ctx, choices).is_empty() {
+        out.extend(all.clone().filter(|x| !paid(*x)));
+    }
     if matches!(ctx.needs.x, Some(XCost::Parts)) && !paid(offer.min) && paid(offer.max) {
         out.extend(all.clone().take_while(|x| !paid(*x)));
     }
@@ -402,18 +408,21 @@ fn x_barred(state: &GameState, player: PlayerId, id: ObjectId, x: u32) -> bool {
     )
 }
 
-/// [`payable`], telling a total that is short apart from one whose every payable X leaves no target.
+/// [`payable`], telling a total that is short apart from one whose every payable X leaves no target. `pays` is asked with the
+/// X of the total; `from_value` is the mana value up to which more X may open mana that a smaller X may not spend
+/// (`spend::value_thresholds`), 0 without such mana.
 pub(crate) fn paid_for_x(
     state: &GameState,
     player: PlayerId,
     id: ObjectId,
     (fixed, way): (bool, Option<CastWay>),
     cost: &ManaCost,
-    pays: impl Fn(&ManaCost) -> bool,
+    from_value: u32,
+    pays: impl Fn(&ManaCost, u32) -> bool,
 ) -> XPaid {
     let mut said = XPaid::Short;
     for total in super::price::floors(state, player, id, cost) {
-        match paid_in_full(state, player, id, (fixed, way), &total, &pays) {
+        match paid_in_full(state, player, id, (fixed, way), &total, from_value, &pays) {
             XPaid::Paid => return XPaid::Paid,
             XPaid::Short => {}
             other => said = other,
@@ -429,16 +438,17 @@ fn paid_in_full(
     id: ObjectId,
     (fixed, way): (bool, Option<CastWay>),
     cost: &ManaCost,
-    alone: impl Fn(&ManaCost) -> bool,
+    from_value: u32,
+    alone: impl Fn(&ManaCost, u32) -> bool,
 ) -> XPaid {
     // A spell with assist may be paid for with the help of another player (CR 702.132a).
-    let pays = |total: &ManaCost| {
-        alone(total)
-            || super::assist::helped(state, player, id, total).is_some_and(|less| alone(&less))
+    let pays = |total: &ManaCost, x: u32| {
+        alone(total, x)
+            || super::assist::helped(state, player, id, total).is_some_and(|less| alone(&less, x))
     };
     let rules = spell_ability(state, id)
         .map(|(_, rules)| rules)
-        .filter(|rules| targets_read_x(rules));
+        .filter(|rules| targets_read_x(state, id, rules));
     // An alternative cost has the `{X}` of its own and none of the mana cost (CR 107.3b).
     let own = way.filter(|_| fixed);
     let symbols = state.object(id).map_or(0, |card| {
@@ -462,24 +472,29 @@ fn paid_in_full(
         .and_then(|card| crate::price::spell_x_color(card.card()));
     if rules.is_none() && !limited {
         let total = crate::price::with_x(cost.clone(), least.saturating_mul(symbols), color);
-        return if pays(&cheapest(state, player, id, way, &total)) {
-            XPaid::Paid
-        } else {
-            XPaid::Short
-        };
+        if pays(&cheapest(state, player, id, way, &total), least) {
+            return XPaid::Paid;
+        }
+        if symbols == 0 || from_value == 0 {
+            return XPaid::Short;
+        }
     }
+    let value = |x: u32| {
+        state.object(id).map_or(0, |card| {
+            (card.mana_value()).saturating_add(u32::from(card.card().x_in_cost).saturating_mul(x))
+        })
+    };
     let most = if symbols == 0 { 0 } else { MOST_X.max(least) };
-    let mut barred = false;
+    let (mut barred, mut paid) = (false, None);
     for x in least..=most {
         let total = crate::price::with_x(cost.clone(), x.saturating_mul(symbols), color);
-        if !pays(&cheapest(state, player, id, way, &total)) {
-            return match x.checked_sub(1) {
-                _ if x == least => XPaid::Short,
-                Some(_) if barred => XPaid::Forbidden,
-                Some(most) => XPaid::NoTarget { most },
-                None => XPaid::Short,
-            };
+        if !pays(&cheapest(state, player, id, way, &total), x) {
+            if value(x) < from_value {
+                continue;
+            }
+            break;
         }
+        paid = Some(x);
         if rules
             .as_ref()
             .is_none_or(|rules| targets_met_at(state, id, player, rules, x))
@@ -490,10 +505,11 @@ fn paid_in_full(
             barred = true;
         }
     }
-    if barred {
-        return XPaid::Forbidden;
+    match paid {
+        None => XPaid::Short,
+        Some(_) if barred => XPaid::Forbidden,
+        Some(most) => XPaid::NoTarget { most },
     }
-    XPaid::NoTarget { most }
 }
 
 /// Whether the ability `rules` of `source` can be announced with some X that `affords`: when what it may target reads X
@@ -506,7 +522,7 @@ pub(crate) fn some_x_has_targets(
     rules: &Ability,
     affords: impl Fn(u32) -> bool,
 ) -> bool {
-    if !targets_read_x(rules) {
+    if !targets_read_x(state, source, rules) {
         return true;
     }
     (0..=MOST_X)
@@ -525,7 +541,9 @@ pub(crate) fn cle_some_picked_x(
 ) -> bool {
     (0..=crate::parts::R301_MOST_X)
         .filter(|x| affords(*x))
-        .any(|x| !targets_read_x(rules) || targets_met_at(state, source, player, rules, x))
+        .any(|x| {
+            !targets_read_x(state, source, rules) || targets_met_at(state, source, player, rules, x)
+        })
 }
 
 /// The most X that `affords` accepts counting up from 0, the run [`some_x_has_targets`] tries.
@@ -533,13 +551,13 @@ pub(crate) fn most_afforded(affords: impl Fn(u32) -> bool) -> u32 {
     (0..=MOST_X).take_while(|x| affords(*x)).last().unwrap_or(0)
 }
 /// Whether what `rules` may target reads X, in its own specifications or in those of any of its modes.
-fn targets_read_x(rules: &Ability) -> bool {
+fn targets_read_x(state: &GameState, source: ObjectId, rules: &Ability) -> bool {
     match modal_of(rules) {
         Some(modal) => modal
             .modes
             .iter()
-            .any(|mode| mode.targets.iter().any(reads_x)),
-        None => rules.targets().iter().any(reads_x),
+            .any(|mode| any_reads_x(state, source, &mode.targets)),
+        None => any_reads_x(state, source, rules.targets()),
     }
 }
 
@@ -719,7 +737,7 @@ impl Offer {
         if least > most {
             return None;
         }
-        if !targets::specs(ctx, choices).iter().any(reads_x) {
+        if !any_reads_x(ctx.state, ctx.source, &targets::specs(ctx, choices)) {
             return Some(Offer {
                 min: least,
                 max: most,
@@ -817,10 +835,42 @@ pub(super) fn largest(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
 /// The largest X whose total cost the player can pay.
 fn largest_payable(ctx: &Ctx<'_>, choices: &Choices) -> Option<u32> {
     let mut trial = choices.clone();
-    largest_run(|x| {
+    let mut payable = |x| {
         trial.x = Some(x);
         total::of(ctx, &trial).is_some_and(|total| total::affordable(ctx, &total))
-    })
+    };
+    let run = largest_run(&mut payable);
+    // Mana for spells of a mana value opens with the X that reaches it: a run of its own begins there.
+    let opened = values_open(ctx, choices).into_iter().filter_map(|from| {
+        let further = Some(from).filter(|from| run.is_none_or(|most| *from > most))?;
+        largest_run(|more| payable(further.saturating_add(more))).map(|more| further + more)
+    });
+    opened.max().max(run)
+}
+
+/// The values of X with which the spell reaches a mana value that opens more mana to it ("only to cast a spell with mana
+/// value 4 or greater", CR 202.3e), the least first; none for anything but a spell with {X} in its mana cost.
+fn values_open(ctx: &Ctx<'_>, choices: &Choices) -> Vec<u32> {
+    let (What::Spell(spell), Some(seat)) = (ctx.what, ctx.state.player(ctx.player)) else {
+        return Vec::new();
+    };
+    let Some(card) = (ctx.state.object(*spell)).filter(|card| card.card().x_in_cost > 0) else {
+        return Vec::new();
+    };
+    let trial = Choices {
+        x: Some(0),
+        ..choices.clone()
+    };
+    let Some(total) = total::of(ctx, &trial) else {
+        return Vec::new();
+    };
+    let symbols = u32::from(card.card().x_in_cost);
+    crate::spend::value_thresholds(seat.mana(), &total.sources)
+        .into_iter()
+        .filter_map(|value| value.checked_sub(card.mana_value()))
+        .filter(|short| *short > 0)
+        .map(|short| short.div_ceil(symbols))
+        .collect()
 }
 
 /// The largest X that is `payable`. More X is more generic mana, so what can be paid for is a run of values from 0:

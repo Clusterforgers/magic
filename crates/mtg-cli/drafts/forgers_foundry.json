@@ -34,13 +34,9 @@
                                   {
                                     "Shield": {
                                       "when": {
-                                        "ZoneChange": {
-                                          "what": [{ "Is": "Triggering" }],
-                                          "from": "Stack",
-                                          "to": "Graveyard"
-                                        }
+                                        "R6503Resolves": { "what": [{ "Is": "Triggering" }] }
                                       },
-                                      "by": { "MoveTo": "Exile" },
+                                      "by": { "Instead": [{ "Exile": { "what": "Triggering" } }] },
                                       "duration": "UntilEndOfTurn"
                                     }
                                   }

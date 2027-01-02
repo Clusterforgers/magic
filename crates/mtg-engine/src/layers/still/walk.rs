@@ -492,6 +492,156 @@ fn what_measures_cards_that_measure_follows_every_event(
     assert!(stale.is_empty(), "{}: {stale:#?}", stale.len());
 }
 
+/// Seat 0 and seat 1 with cards that have `rules` in hand and on top of the library and none where they work, beside two
+/// permanents whose abilities are `others`.
+fn table_holding(rules: &Ability, others: [&Ability; 2]) -> GameState {
+    let made = |name: &str, rules: &Ability| {
+        let card = CardDefinition::new(name)
+            .with_type(CardType::Creature)
+            .with_subtype("Elf")
+            .with_power_toughness(1, 3);
+        Arc::new(card.with_rules(rules.clone()))
+    };
+    let held = made("Reaches", rules);
+    let plain = Arc::new(CardDefinition::new("Island").with_type(CardType::Land));
+    let seat = |other: &Ability| {
+        let card = |name: &str| {
+            Arc::new(
+                CardDefinition::new(name)
+                    .with_type(CardType::Creature)
+                    .with_subtype("Elf")
+                    .with_power_toughness(2, 2),
+            )
+        };
+        vec![made("Beside", other), card("Elf"), Arc::clone(&plain)]
+    };
+    let mut game = setup(
+        vec![vec![Arc::clone(&held)], vec![Arc::clone(&held)]],
+        others.map(seat).to_vec(),
+    );
+    for player in &mut game.players {
+        player.library = vec![Arc::clone(&plain), Arc::clone(&held), Arc::clone(&held)];
+    }
+    GameState::from_setup(&game).unwrap()
+}
+
+/// A card whose ability works from a graveyard, a hand or the stack (Wonder) changes the table from there alone: it is read
+/// as soon as it comes to lie there, by whatever way, and no longer once it left.
+#[rstest]
+fn a_card_that_works_from_another_zone_is_followed_into_it_and_out_of_it(
+    #[values(0, 1, 2, 3)] shard: usize,
+) {
+    let reaches: Vec<&(String, Ability)> = (statics().iter())
+        .filter(|(_, rules)| {
+            matches!(rules, Ability::Static { from, .. } if *from != mtg_cards::refs::ZoneKind::Battlefield)
+                && !super::to_itself(rules)
+        })
+        .collect();
+    assert!(reaches.len() > 5, "{} reach others", reaches.len());
+    let mut walked = 0;
+    for (at, (card, rules)) in reaches.iter().enumerate() {
+        for run in 0..12 {
+            let mut dice = Dice((at * 100 + run * 4 + shard) as u64 + 1);
+            let beside = [(); 2].map(|()| &statics()[dice.roll(statics().len())]);
+            let mut game = table_holding(rules, beside.map(|(_, rules)| rules));
+            everything(&game);
+            for nth in 0..EVENTS {
+                let event = match dice.roll(3) {
+                    0 => event(&game, &mut dice, nth),
+                    _ => event_elsewhere(&game, &mut dice),
+                };
+                let Some((event, next)) =
+                    event.and_then(|event| after(&game, &event).map(|next| (event, next)))
+                else {
+                    continue;
+                };
+                game = next;
+                walked += 1;
+                if dice.roll(4) == 0 {
+                    continue;
+                }
+                assert!(
+                    everything(&game) == everything(&game.clone()),
+                    "{card} beside {} and {}, {nth}: {event:?}",
+                    beside[0].0,
+                    beside[1].0
+                );
+            }
+        }
+    }
+    assert!(walked > 500, "{walked} events happened");
+}
+
+/// Boards of eight static abilities of the corpus at once, Auras among them, through the events of a game. A debug build
+/// also works out every effect the search for dependencies leaves aside (CR 613.8) and stops where one had changed.
+#[rstest]
+fn a_crowd_of_abilities_keeps_what_a_new_pass_makes(#[values(0, 1, 2, 3)] shard: usize) {
+    let all = statics();
+    let takes: Vec<usize> = (0..all.len())
+        .filter(|at| format!("{:?}", all[*at].1).contains("LoseAbilities"))
+        .collect();
+    assert!(takes.len() > 5, "{} take abilities away", takes.len());
+    let mut walked = 0;
+    for run in 0..40 {
+        let mut dice = Dice(run * 4 + shard as u64 + 1);
+        let mut picked: Vec<usize> = (0..6).map(|_| dice.roll(all.len())).collect();
+        picked.extend([dice.one(&takes), dice.one(&takes)].into_iter().flatten());
+        let card = |at: &usize| {
+            let rules = &all[*at].1;
+            let card = CardDefinition::new(&all[*at].0);
+            let hangs = matches!(
+                rules,
+                Ability::Static {
+                    affected: Ref::Attached,
+                    ..
+                }
+            );
+            let card = if hangs {
+                card.with_type(CardType::Enchantment).with_subtype("Aura")
+            } else {
+                card.with_type(CardType::Creature)
+                    .with_subtype("Elf")
+                    .with_power_toughness(2, 2)
+            };
+            Arc::new(card.with_rules(rules.clone()))
+        };
+        let (mine, theirs) = picked.split_at(4);
+        let seat = |of: &[usize]| {
+            let mut cards: Vec<_> = of.iter().map(card).collect();
+            let bear = CardDefinition::new("Bear").with_type(CardType::Creature);
+            cards.push(Arc::new(bear.with_power_toughness(2, 2)));
+            cards
+        };
+        let game = setup(vec![vec![], vec![]], vec![seat(mine), seat(theirs)]);
+        let mut game = GameState::from_setup(&game).unwrap();
+        let here = game.zone(Zone::Battlefield).to_vec();
+        let (auras, hosts): (Vec<ObjectId>, Vec<ObjectId>) = here.iter().partition(|id| {
+            let card = game.object(**id).unwrap().card();
+            card.types.contains(&CardType::Enchantment)
+        });
+        for object in auras {
+            let to = dice.one(&hosts).unwrap();
+            game = after(&game, &Event::Attached { object, to }).unwrap_or(game);
+        }
+        let names: Vec<&str> = picked.iter().map(|at| all[*at].0.as_str()).collect();
+        assert!(everything(&game) == everything(&game.clone()), "{names:?}");
+        for nth in 0..EVENTS {
+            let Some((event, next)) = event(&game, &mut dice, nth)
+                .and_then(|event| after(&game, &event).map(|next| (event, next)))
+            else {
+                continue;
+            };
+            game = next;
+            walked += 1;
+            assert!(
+                everything(&game) == everything(&game.clone()),
+                "{names:?}, {nth}: {event:?}"
+            );
+        }
+    }
+    assert!(walked > 500, "{walked} events happened");
+}
+
 #[test]
 fn few_abilities_read_everything() {
     let open: Vec<&str> = (statics().iter())

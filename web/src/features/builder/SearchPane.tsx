@@ -45,6 +45,13 @@ interface SearchPaneProps {
   className?: string
 }
 
+/** Whether `text` is the whole name of `card`, or of its front face. */
+function isNamed(card: CardHit, text: string): boolean {
+  const wanted = text.trim().toLowerCase()
+  const name = card.name.toLowerCase()
+  return name === wanted || name.startsWith(`${wanted} // `)
+}
+
 // The shape of the results while they load: rows like the ones that will come.
 function RowsSkeleton() {
   return (
@@ -96,8 +103,8 @@ function Pager({ page, onGo, busy }: { page: CardSearchPage; onGo: (page: number
 
 /**
  * The search half of the builder: a search box, the filters (behind a button on a phone) and the hits, 40 to a page. Typing is waited out for a
- * moment before a search is sent; Enter in the box adds the first hit to the main deck (or searches at once when the
- * hits are for older text). With nothing typed or chosen it says how to start instead of listing every card.
+ * moment before a search is sent; Enter in the box adds the first hit to the main deck (or, when the
+ * hits are for older text, searches at once and adds the card of exactly that name). With nothing typed or chosen it says how to start instead of listing every card.
  */
 export function SearchPane({
   api,
@@ -126,10 +133,26 @@ export function SearchPane({
   }, [seedId])
   const search = useCardSearch(api, filters)
   const hintId = useId()
+  // Enter pressed before the hits were there: the card of exactly that name joins once they are.
+  const [awaited, setAwaited] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const { state } = search
   const shown = state.status === 'ready' ? state.page : state.status === 'loading' ? state.previous : null
   const busy = state.status === 'loading' || search.pending
+
+  const named =
+    awaited !== null && !search.pending && state.status === 'ready'
+      ? state.page.cards.find((card) => isNamed(card, awaited))
+      : undefined
+  useEffect(() => {
+    if (awaited === null || search.pending || state.status === 'loading') return
+    setAwaited(null)
+    if (named === undefined) return
+    onAdd(named, 'main')
+    box.current?.select()
+    // Only the arrival of the hits matters: `onAdd` is a new function with every change of the deck.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [awaited, named, search.pending, state.status])
 
   const go = (page: number): void => {
     search.goTo(page)
@@ -255,11 +278,15 @@ export function SearchPane({
             placeholder="Search by name or rules text"
             value={filters.text}
             className="pl-8"
-            onChange={(event) => setFilters({ ...filters, text: event.target.value })}
+            onChange={(event) => {
+              setAwaited(null)
+              setFilters({ ...filters, text: event.target.value })
+            }}
             onKeyDown={(event) => {
               if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
               event.preventDefault()
-              if (search.pending) {
+              if (search.pending || state.status === 'loading') {
+                setAwaited(filters.text)
                 search.flush()
                 return
               }

@@ -950,8 +950,6 @@ bf 1 Sigarda, Host of Herons; Grizzly Bears
 do
 until 3.Upkeep
 settle
-cards Grizzly Bears
-settle
 count 0 Malicious Invader 1
 count 1 Grizzly Bears 1
 

@@ -1,0 +1,960 @@
+# Goal: cards promoted with no reading or changed since play as a second reader wrote down from their text and rulings alone: the plain case, one with a choice or a number, and several with something in the way.
+
+=== Ram Through A: no trample, no excess; trample does
+players 2
+bf 0 Forest*4; Colossal Dreadmaw; Craw Wurm
+bf 1 Grizzly Bears; Hill Giant !d1
+hand 0 Ram Through*2
+do
+cast Ram Through > Craw Wurm | Grizzly Bears
+settle
+life 1 20
+count 1 Grizzly Bears 0
+cast Ram Through > Colossal Dreadmaw | Hill Giant
+settle
+life 1 16
+count 1 Hill Giant 0
+
+=== Ram Through B: deathtouch and trample, Basilisk Collar, lifelink for all of it
+players 3
+bf 0 Forest*4; Colossal Dreadmaw; Basilisk Collar !a0.4
+bf 2 Blightsteel Colossus
+hand 0 Ram Through
+do
+cast Ram Through > Colossal Dreadmaw | Blightsteel Colossus
+settle
+life 2 15
+life 0 26
+life 1 20
+count 2 Blightsteel Colossus 1
+damaged Blightsteel Colossus 1
+
+=== Ram Through C: indestructible does not matter, Furnace of Rath doubles after
+players 2
+bf 0 Forest*4; Colossal Dreadmaw; Furnace of Rath
+bf 1 Darksteel Myr
+hand 0 Ram Through
+do
+cast Ram Through > Colossal Dreadmaw | Darksteel Myr
+settle
+damaged Darksteel Myr 2
+life 1 10
+
+=== Ram Through D: source gone, or target gone
+players 2
+bf 0 Forest*4; Colossal Dreadmaw*2
+bf 1 Swamp*3; Hill Giant; Island
+hand 1 Murder; Unsummon
+hand 0 Ram Through*2
+do
+cast Ram Through > Colossal Dreadmaw | Hill Giant
+pass
+cast Murder > Colossal Dreadmaw
+settle
+damaged Hill Giant 0
+life 1 20
+cast Ram Through > Colossal Dreadmaw | Hill Giant
+pass
+cast Unsummon > Hill Giant
+settle
+life 1 20
+
+=== Ram Through E: protection from the creature's colour; the lethal part is prevented, the rest goes on
+players 2
+bf 0 Forest*4; Mountain*3; Shivan Dragon; Rancor !a0.7
+bf 1 Kor Firewalker
+hand 0 Ram Through
+do
+cast Ram Through > Shivan Dragon | Kor Firewalker
+settle
+count 1 Kor Firewalker 1
+damaged Kor Firewalker 0
+life 1 15
+
+=== Ram Through F: pumped in answer, power at resolution; infect gives poison
+players 2
+bf 0 Forest*4; Colossal Dreadmaw; Blightsteel Colossus
+bf 1 Hill Giant; Grizzly Bears !p3
+hand 0 Ram Through*2; Giant Growth
+bf 0 Forest
+do
+cast Ram Through > Colossal Dreadmaw | Hill Giant
+cast Giant Growth > Colossal Dreadmaw
+settle
+life 1 14
+cast Ram Through > Blightsteel Colossus | Grizzly Bears
+settle
+life 1 14
+counters 1 poison 6
+count 1 Grizzly Bears 0
+
+=== Ram Through G: my creature, or only one side; a stolen creature's controller, not owner
+players 3
+bf 0 Forest*2; Colossal Dreadmaw
+bf 1 Memnite
+bf 2 Island*6; Mountain*3
+hand 2 Act of Treason
+hand 0 Ram Through
+lib 0 Plains*9
+lib 1 Plains*9
+lib 2 Plains*9
+at 1 2 Main1
+do
+cast Act of Treason > Memnite
+settle
+pass
+cast Ram Through > Colossal Dreadmaw | Memnite@2
+settle
+life 2 15
+life 1 20
+zone gy 1 Memnite
+
+=== Ram Through H: loses trample in answer; Stuffy Doll gives back only its own one
+players 2
+bf 0 Forest*4; Colossal Dreadmaw
+bf 1 Boros Reckoner
+hand 0 Ram Through
+do
+cast Ram Through > Colossal Dreadmaw | Boros Reckoner
+settle
+target p0
+settle
+life 0 17
+life 1 17
+
+=== Ram Through I: a planeswalker that is a creature, loyalty against toughness
+players 2
+bf 0 Forest*4; Colossal Dreadmaw
+bf 1 Sorin, Imperious Bloodlord; Plains
+hand 0 Ram Through
+do
+cannot cast Ram Through
+
+=== Ram Through J: the same with no protection, a control
+players 2
+bf 0 Forest*4; Mountain*3; Shivan Dragon; Rancor !a0.7
+bf 1 Grizzly Bears
+hand 0 Ram Through
+do
+cast Ram Through > Shivan Dragon | Grizzly Bears
+settle
+life 1 15
+
+=== Ram Through K: prevention by Healing Salve acts after the split
+players 2
+bf 0 Forest*4; Colossal Dreadmaw
+bf 1 Hill Giant; Plains
+hand 1 Healing Salve
+hand 0 Ram Through
+do
+cast Ram Through > Colossal Dreadmaw | Hill Giant
+pass
+cast Healing Salve
+mode 1
+target Hill Giant
+settle
+damaged Hill Giant 0
+life 1 17
+
+=== The Ruinous Powers A: a spell for any color, the owner loses; my turn only
+players 2
+bf 0 The Ruinous Powers; Plains*4
+lib 1 Plains; Murder; Serra Angel; Plains*5
+lib 0 Plains*5
+bf 1 Grizzly Bears
+do
+until 3.Upkeep
+settle
+zone exile Murder
+pass
+ask priority 1
+cannot cast Murder
+pass
+until 3.Main1
+cast Murder > Grizzly Bears
+stack 2
+resolve
+life 1 17
+stack 1
+settle
+count 1 Grizzly Bears 0
+zone gy 1 Murder; Grizzly Bears
+life 0 20
+
+=== The Ruinous Powers B: a land, my land drop, mine to control, no life
+players 4
+seed 3
+bf 0 The Ruinous Powers
+lib 0 Plains*5
+lib 1 Island*8
+lib 2 Island*8
+lib 3 Island*8
+do
+until 5.Upkeep
+settle
+size exile 1
+until 5.Main1
+land Island
+count 0 Island 1
+cannot land Plains
+life 1 20
+
+=== The Ruinous Powers C: not used this turn it is gone; enchantment destroyed in answer
+players 2
+bf 0 The Ruinous Powers; Plains*4
+bf 1 Plains*2
+hand 1 Disenchant
+lib 1 Plains; Serra Angel; Hill Giant; Plains*5
+lib 0 Plains*9
+do
+until 3.Upkeep
+pass
+cast Disenchant > The Ruinous Powers
+settle
+zone exile Serra Angel
+until 3.Main1
+cannot cast Serra Angel
+
+=== The Ruinous Powers D: destroyed after; X and a countered spell
+players 2
+bf 0 The Ruinous Powers; Plains*6
+bf 1 Plains*2; Island*2
+hand 1 Disenchant; Counterspell
+lib 1 Plains; Fireball; Hill Giant; Plains*5
+lib 0 Plains*9
+do
+until 3.Upkeep
+settle
+pass
+cast Disenchant > The Ruinous Powers
+settle
+until 3.Main1
+cast Fireball
+num 4
+target p1
+pass
+cast Counterspell > Fireball
+settle
+life 1 15
+count 0 The Ruinous Powers 0
+
+=== The Ruinous Powers E: an adventure of it, then the Giant is no longer of the Powers
+players 2
+bf 0 The Ruinous Powers; Plains*9
+lib 1 Plains; Bonecrusher Giant // Stomp; Hill Giant; Plains*5
+lib 0 Plains*9
+do
+until 3.Upkeep
+settle
+until 3.Main1
+cast Bonecrusher Giant
+show
+opt 1
+target p0
+settle
+life 0 18
+life 1 18
+zone exile Bonecrusher Giant
+show
+cannot cast Bonecrusher Giant
+
+=== The Ruinous Powers F: over at the turn's end; opponent with an empty library
+players 2
+bf 0 The Ruinous Powers; Plains*9
+lib 1 Plains; Shock; Plains*6
+lib 0 Plains*9
+do
+until 3.Upkeep
+settle
+until 4.Main1
+pass
+cannot cast Shock
+until 5.Upkeep
+settle
+until 5.Main1
+cannot cast Shock
+can land Plains
+
+=== The Ruinous Powers G: colorless mana is no color; a land of two faces; a permanent of mine, owner's life
+players 2
+bf 0 The Ruinous Powers; Plains*5
+lib 1 Plains; Thought-Knot Seer; Plains*6
+lib 0 Plains*9
+do
+until 3.Upkeep
+settle
+until 3.Main1
+cannot cast Thought-Knot Seer
+
+=== The Ruinous Powers H: after the adventure the Giant is cast by its own leave, no life lost
+players 2
+bf 0 The Ruinous Powers; Plains*2; Mountain*3
+lib 1 Plains; Bonecrusher Giant // Stomp; Hill Giant; Plains*5
+lib 0 Plains*9
+do
+until 3.Upkeep
+settle
+until 3.Main1
+byhand Plains; Plains
+cast Bonecrusher Giant
+opt 1
+target p0
+settle
+life 1 18
+cast Bonecrusher Giant
+settle
+count 0 Bonecrusher Giant 1
+life 1 18
+
+=== The Ruinous Powers I: Tibalt's seven; any color
+players 2
+bf 0 The Ruinous Powers; Plains*7
+lib 1 Plains; Valki, God of Lies // Tibalt, Cosmic Impostor; Hill Giant; Plains*5
+lib 0 Plains*9
+do
+until 3.Upkeep
+settle
+until 3.Main1
+cast Valki, God of Lies
+show
+opt 1
+settle
+life 1 13
+count 0 Tibalt, Cosmic Impostor 1
+
+=== The Ruinous Powers J: the land on the back
+players 2
+bf 0 The Ruinous Powers
+lib 1 Plains; Hagra Mauling // Hagra Broodpit; Hill Giant; Plains*5
+lib 0 Plains*9
+do
+until 3.Upkeep
+settle
+until 3.Main1
+land Hagra Broodpit
+settle
+count 0 Hagra Broodpit 1
+life 1 20
+
+=== The Ruinous Powers K: an empty library, and Kellan over a stolen spell; two of them
+players 2
+bf 0 The Ruinous Powers*2; Kellan, the Kid; Plains*6
+hand 0 Ornithopter; Shock
+lib 1 Plains; Shock; Ornithopter
+lib 0 Plains*9
+do
+until 3.Upkeep
+settle
+size exile 2
+cast Shock > p1
+show
+settle
+show
+
+=== The Ruinous Powers L: my own card of the name costs nobody life; a creature is mine
+players 2
+bf 0 The Ruinous Powers; Plains*4; Mountain
+hand 0 Hill Giant
+lib 1 Plains; Goblin Guide; Plains*5
+lib 0 Goblin Guide; Plains*9
+bf 0 Mountain
+do
+until 3.Upkeep
+settle
+until 3.Main1
+cast hand:Goblin Guide
+settle
+life 1 20
+cast Goblin Guide
+settle
+life 1 19
+count 0 Goblin Guide 2
+
+=== The Ruinous Powers M: a card back in its owner's hand and cast again costs nothing more
+players 2
+bf 0 The Ruinous Powers; Plains*3; Island
+bf 1 Mountain
+hand 0 Unsummon
+hand 1 Vedalken Orrery
+lib 1 Plains; Memnite; Plains*5
+lib 0 Plains*9
+do
+until 3.Upkeep
+settle
+until 3.Main1
+cast Memnite
+settle
+life 1 20
+count 0 Memnite 1
+cast Unsummon > Memnite
+settle
+size hand 1 3
+
+=== The Ruinous Powers N: an opponent without a library among three
+players 2
+bf 0 The Ruinous Powers
+lib 1 Plains
+lib 0 Plains*9
+do
+until 3.Upkeep
+settle
+size exile 0
+over -
+
+=== The Ruinous Powers seed 1
+players 4
+seed 1
+bf 0 The Ruinous Powers
+lib 0 Plains*5
+lib 1 Plains*8
+lib 2 Island*8
+lib 3 Swamp*8
+do
+until 5.Upkeep
+settle
+size exile 1
+
+=== The Ruinous Powers seed 2
+players 4
+seed 2
+bf 0 The Ruinous Powers
+lib 0 Plains*5
+lib 1 Plains*8
+lib 2 Island*8
+lib 3 Swamp*8
+do
+until 5.Upkeep
+settle
+size exile 1
+
+=== The Ruinous Powers seed 4
+players 4
+seed 4
+bf 0 The Ruinous Powers
+lib 0 Plains*5
+lib 1 Plains*8
+lib 2 Island*8
+lib 3 Swamp*8
+do
+until 5.Upkeep
+settle
+size exile 1
+
+=== The Ruinous Powers seed 5
+players 4
+seed 5
+bf 0 The Ruinous Powers
+lib 0 Plains*5
+lib 1 Plains*8
+lib 2 Island*8
+lib 3 Swamp*8
+do
+until 5.Upkeep
+settle
+size exile 1
+
+=== The Ruinous Powers seed 6
+players 4
+seed 6
+bf 0 The Ruinous Powers
+lib 0 Plains*5
+lib 1 Plains*8
+lib 2 Island*8
+lib 3 Swamp*8
+do
+until 5.Upkeep
+settle
+size exile 1
+
+=== The Ruinous Powers seed 7
+players 4
+seed 7
+bf 0 The Ruinous Powers
+lib 0 Plains*5
+lib 1 Plains*8
+lib 2 Island*8
+lib 3 Swamp*8
+do
+until 5.Upkeep
+settle
+size exile 1
+
+=== Strago and Relm A: a creature past lands and artifacts, haste, sacrificed
+players 2
+bf 0 Strago and Relm; Mountain*3
+lib 1 Forest; Sol Ring; Pacifism; Hill Giant; Shock
+lib 0 Forest*9
+do
+act Strago and Relm > p1
+settle
+y
+settle
+count 0 Hill Giant 1
+is Hill Giant Haste
+zone exile Forest; Sol Ring; Pacifism
+size lib 1 1
+until Att
+attack Hill Giant>1
+settle
+until End
+life 1 17
+settle
+count 0 Hill Giant 0
+zone gy 1 Hill Giant
+
+=== Strago and Relm B: four players, an instant, answered by a counterspell; declined; nothing found
+players 4
+bf 0 Strago and Relm*3; Mountain*9; Mirror Gallery
+bf 3 Island*2
+hand 3 Counterspell
+lib 1 Forest; Lightning Bolt; Shock
+lib 2 Forest; Grizzly Bears; Shock
+lib 3 Forest; Sol Ring
+do
+act Strago and Relm > p1
+settle
+y
+target p2
+pass
+pass
+pass
+cast Counterspell > stack:Lightning Bolt
+settle
+life 2 20
+zone gy 1 Lightning Bolt
+act Strago and Relm > p2
+settle
+n
+settle
+zone exile Forest*2; Grizzly Bears
+act Strago and Relm > p3
+settle
+size lib 3 0
+zone exile Forest*3; Grizzly Bears; Sol Ring
+
+=== Strago and Relm C: only as a sorcery, refuses me, sorcery card while resolving
+players 2
+bf 0 Strago and Relm; Mountain*3
+lib 1 Divination; Shock
+lib 0 Forest*9
+do
+refuse act Strago and Relm > p0
+undo
+act Strago and Relm > p1
+settle
+y
+settle
+size hand 0 2
+zone gy 1 Divination
+until End
+cannot act Strago and Relm
+
+=== Strago and Relm D: X is 0; mandatory extra cost must be paid
+players 2
+bf 0 Strago and Relm*3; Mountain*9; Mirror Gallery; Grizzly Bears
+lib 1 Hangarback Walker; Village Rites; Blaze; Forest
+lib 0 Forest*9
+do
+act Strago and Relm > p1
+settle
+y
+settle
+count 0 Hangarback Walker 0
+zone gy 1 Hangarback Walker
+act Strago and Relm > p1
+settle
+y
+cards Grizzly Bears
+settle
+size hand 0 2
+zone gy 0 Grizzly Bears
+act Strago and Relm > p1
+settle
+y
+target p1
+settle
+life 1 20
+zone gy 1 Hangarback Walker; Village Rites; Blaze
+
+=== Strago and Relm E: stolen creature, its new controller sacrifices; a Clone of it does not
+players 2
+bf 0 Strago and Relm; Mountain*3; Island*4
+bf 1 Island*5
+hand 1 Ray of Command
+hand 0 Clone
+lib 1 Hill Giant; Shock
+lib 0 Forest*9
+do
+act Strago and Relm > p1
+settle
+y
+settle
+cast Clone
+settle
+cards Hill Giant
+settle
+count 0 Hill Giant 2
+isnt Hill Giant~2 Haste
+pass
+cast Ray of Command > Hill Giant~1
+settle
+count 1 Hill Giant 1
+until End
+show
+settle
+count 1 Hill Giant 0
+count 0 Hill Giant 1
+
+=== Strago and Relm F: blinked it is a new one and stays
+players 2
+bf 0 Strago and Relm; Mountain*3; Plains
+hand 0 Cloudshift
+lib 1 Hill Giant; Shock
+lib 0 Forest*9
+do
+act Strago and Relm > p1
+settle
+y
+settle
+cast Cloudshift > Hill Giant
+settle
+isnt Hill Giant Haste
+until 2.Main1
+count 0 Hill Giant 1
+
+=== Strago and Relm G: an adventurer card, cast as its adventure it has no haste and waits in exile; as the creature it goes
+players 2
+bf 0 Strago and Relm*2; Mountain*9; Mirror Gallery
+lib 1 Bonecrusher Giant // Stomp; Bonecrusher Giant // Stomp; Shock
+lib 0 Forest*9
+do
+act Strago and Relm > p1
+settle
+y
+opt Stomp
+target p1
+settle
+life 1 18
+show
+act Strago and Relm > p1
+settle
+y
+opt Bonecrusher Giant {2}
+settle
+count 0 Bonecrusher Giant 1
+is Bonecrusher Giant Haste
+cast Bonecrusher Giant
+settle
+show
+until 2.Main1
+show
+
+=== Strago and Relm H: Strago dies in answer, still; the sacrifice waits for the end step of any turn when cast in an end step
+players 2
+bf 0 Strago and Relm; Mountain*3
+bf 1 Swamp*3
+hand 1 Murder
+lib 1 Hill Giant; Shock
+lib 0 Forest*9
+do
+act Strago and Relm > p1
+pass
+cast Murder > Strago and Relm
+settle
+y
+settle
+count 0 Hill Giant 1
+
+=== Strago and Relm I: a land creature is a creature card, it stops there and cannot be cast
+players 2
+bf 0 Strago and Relm; Mountain*3
+lib 1 Forest; Dryad Arbor; Shock
+lib 0 Forest*9
+do
+act Strago and Relm > p1
+settle
+show
+zone exile Forest; Dryad Arbor
+
+=== Strago and Relm J: no bestow and no evoke, an enchantment creature
+players 2
+bf 0 Strago and Relm*2; Mountain*9; Mirror Gallery; Grizzly Bears
+lib 1 Boon Satyr; Mulldrifter; Shock
+lib 0 Forest*9
+do
+act Strago and Relm > p1
+settle
+y
+settle
+count 0 Boon Satyr 1
+is Boon Satyr Creature
+act Strago and Relm > p1
+settle
+y
+settle
+size hand 0 2
+count 0 Mulldrifter 1
+until End
+order
+settle
+count 0 Mulldrifter 0
+count 0 Boon Satyr 0
+
+=== Strago and Relm K: split card, either half; a face-down one is not offered
+players 2
+bf 0 Strago and Relm*2; Mountain*9; Mirror Gallery
+lib 1 Fire // Ice; Exalted Angel; Shock
+lib 0 Forest*9
+do
+act Strago and Relm > p1
+settle
+y
+show
+
+=== Strago and Relm L: a face-down one is not offered; its copy on the stack aside, declined stays there and cannot be cast later
+players 2
+bf 0 Strago and Relm*2; Mountain*9; Plains*9; Mirror Gallery
+lib 1 Exalted Angel; Hill Giant; Shock
+lib 0 Forest*9
+do
+act Strago and Relm > p1
+settle
+y
+settle
+count 0 Exalted Angel 1
+is Exalted Angel Flying
+act Strago and Relm > p1
+settle
+n
+settle
+cannot cast Hill Giant
+zone exile Hill Giant
+
+=== Mirror March A: three wins, three tokens, each draws, haste, exiled in the end step; tokens start none
+players 2
+seed 6
+bf 0 Mirror March; Forest*6
+hand 0 Elvish Visionary
+lib 0 Plains*20
+do
+cast Elvish Visionary
+settle
+opt 0
+opt 0
+opt 0
+opt 0
+settle
+count 0 Elvish Visionary 4
+size hand 0 4
+stack 0
+is Elvish Visionary~2 Haste
+isnt Elvish Visionary~1 Haste
+until Att
+attack Elvish Visionary>1; Elvish Visionary>1
+settle
+until 2.Main1
+life 1 18
+count 0 Elvish Visionary 1
+
+=== Mirror March B: first flip lost, nothing
+players 2
+seed 3
+bf 0 Mirror March; Forest*6
+hand 0 Grizzly Bears
+lib 0 Plains*20
+do
+cast Grizzly Bears
+settle
+opt 0
+settle
+count 0 Grizzly Bears 1
+isnt Grizzly Bears Haste
+
+=== Mirror March C: gone in answer, its last known shape; Procession doubles, all go
+players 2
+seed 8
+bf 0 Mirror March; Forest*6; Anointed Procession
+bf 1 Swamp*3
+hand 1 Murder
+hand 0 Hill Giant
+bf 0 Mountain
+lib 0 Plains*20
+lib 1 Plains*20
+do
+cast Hill Giant
+resolve
+pass
+cast Murder > Hill Giant
+settle
+opt 0
+opt 0
+opt 0
+settle
+count 0 Hill Giant 4
+zone gy 0 Hill Giant
+until 2.Main1
+count 0 Hill Giant 0
+
+=== Mirror March D: a Clone that copies, and the X
+players 2
+seed 8
+bf 0 Mirror March; Island*6
+bf 1 Serra Angel
+hand 0 Clone
+do
+cast Clone
+settle
+cards Serra Angel
+settle
+opt 0
+opt 0
+opt 0
+settle
+count 0 Serra Angel 3
+pt Serra Angel@0~2 4/4
+
+=== Mirror March E: X is none, legend, morph
+players 2
+seed 8
+bf 0 Mirror March; Island*6
+hand 0 Hangarback Walker
+do
+cast Hangarback Walker
+num 3
+settle
+opt 0
+opt 0
+opt 0
+settle
+count 0 Hangarback Walker 1
+count 0 Thopter 0
+
+=== Mirror March F: opponent's creature and a token are none; stolen in answer, still mine
+players 2
+seed 8
+bf 0 Mirror March; Forest*6; Plains*2
+bf 1 Island*4; Forest*2
+hand 1 Ray of Command; Grizzly Bears
+hand 0 Hill Giant; Raise the Alarm
+bf 0 Mountain
+lib 0 Plains*20
+lib 1 Plains*20
+do
+cast Raise the Alarm
+settle
+stack 0
+cast Hill Giant
+resolve
+pass
+cast Ray of Command > Hill Giant
+settle
+opt 0
+opt 0
+opt 0
+settle
+count 0 Hill Giant 2
+count 1 Hill Giant 1
+until 2.Main1
+count 0 Hill Giant 1
+cast Grizzly Bears
+settle
+ask priority 1
+
+=== Mirror March G: in an end step they wait for the next
+players 2
+seed 8
+at 1 0 End
+bf 0 Mirror March; Forest*6
+hand 0 Briarpack Alpha
+lib 0 Plains*20
+lib 1 Plains*20
+do
+cast Briarpack Alpha
+settle
+target Briarpack Alpha
+settle
+opt 0
+opt 0
+opt 0
+order 0,1
+target Briarpack Alpha~1
+target Briarpack Alpha~1
+settle
+count 0 Briarpack Alpha 3
+until 2.Main1
+count 0 Briarpack Alpha 3
+until 2.Main2
+count 0 Briarpack Alpha 3
+until 3.Upkeep
+count 0 Briarpack Alpha 1
+
+=== Mirror March H: Krark's Thumb
+players 2
+seed 3
+bf 0 Mirror March; Forest*6; Krark's Thumb
+hand 0 Grizzly Bears
+do
+cast Grizzly Bears
+settle
+opt 0
+settle
+count 0 Grizzly Bears 1
+event coins: [Tails, Tails]
+
+=== Mirror March I: a face-down one, its copies face up 2/2 of no name; not exiled is who stays
+players 2
+seed 8
+bf 0 Mirror March; Plains*6
+hand 0 Exalted Angel
+do
+cast Exalted Angel
+opt face down
+settle
+opt 0
+opt 0
+opt 0
+settle
+show
+
+=== Mirror March J: a pumped one with counters copies what is printed; March gone in answer
+players 2
+seed 8
+bf 0 Mirror March; Forest*6; Hardened Scales
+bf 1 Plains*2
+hand 1 Disenchant
+hand 0 Giant Growth; Experiment One
+do
+cast Experiment One
+resolve
+cast Giant Growth > Experiment One
+pass
+cast Disenchant > Mirror March
+settle
+opt 0
+opt 0
+opt 0
+settle
+count 0 Mirror March 0
+count 0 Experiment One 3
+pt Experiment One~1 4/4
+pt Experiment One~2 1/1
+until Clean
+pt Experiment One~1 1/1
+
+=== Mirror March K: a legend leaves one
+players 2
+seed 8
+bf 0 Mirror March; Mountain*6
+hand 0 Strago and Relm
+do
+cast Strago and Relm
+settle
+opt 0
+opt 0
+opt 0
+settle
+cards Strago and Relm~2
+settle
+count 0 Strago and Relm 1
+until 2.Main1
+count 0 Strago and Relm 0

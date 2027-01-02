@@ -421,6 +421,7 @@ fn read_routes() -> Router<AppState> {
             get(reads::get_one).put(reads::put),
         )
         .route("/api/reads/share", get(read_share::share))
+        .route("/api/reads/share/away", put(read_share::put_away))
         .route("/api/reads/{oracle_id}/pass", put(reads::pass))
 }
 

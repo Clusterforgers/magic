@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH known AS (\n                   SELECT oracle_id, read_hash FROM card_drafts WHERE oracle_id = $2 AND read_hash = $3\n               ), written AS (\n                   INSERT INTO read_passes (user_id, oracle_id, read_hash, note)\n                   SELECT $1, oracle_id, read_hash, $4 FROM known\n                   ON CONFLICT (user_id, oracle_id, read_hash) DO UPDATE\n                   SET note = COALESCE(EXCLUDED.note, read_passes.note)\n               )\n               SELECT EXISTS (SELECT 1 FROM known) AS \"known!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "known!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a30f1965a99c61ed133b88be4d6aa412f7cdfa6dda752f41ba5de66890f8b8f8"
+}

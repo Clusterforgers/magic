@@ -1,0 +1,1544 @@
+# Goal: the cards no wording proves (`unproven.txt`) do as their text and rulings say, something in the way among it.
+
+=== A1 alania instant, second none, sorcery
+players 2
+bf 0 Alania, Divergent Storm; Mountain*3; Island*6
+hand 0 Lightning Bolt; Shock; Divination
+lib 0 Forest*20
+lib 1 Forest*20
+do
+cast Lightning Bolt > p1
+target p1
+stack 2
+resolve
+y
+n
+settle
+life 1 14
+size hand 1 1
+cast Shock > p1
+stack 1
+settle
+life 1 12
+cast Divination
+target p1
+stack 2
+resolve
+y
+settle
+size hand 0 4
+size hand 1 2
+
+=== A2 alania: otter creature, token; decline; 4 players; second alania
+players 4
+bf 0 Alania, Divergent Storm; Mountain*6; Island*6; Mirror Gallery
+hand 0 Alania, Divergent Storm; Otterball Antics; Lightning Bolt
+lib 0 Forest*20
+lib 1 Forest*20
+lib 2 Forest*20
+do
+cast Alania, Divergent Storm
+target p2
+stack 2
+settle
+y
+settle
+size hand 2 1
+count 0 Alania, Divergent Storm 3
+
+=== A3 alania: bolt before she came counts; countered spell still copied
+players 2
+bf 0 Mountain*6; Island*6
+bf 1 Island*4
+hand 1 Counterspell*2
+hand 0 Alania, Divergent Storm; Shock; Lightning Bolt; Coiling Oracle
+do
+cast Shock > p1
+settle
+cast Alania, Divergent Storm
+settle
+cast Lightning Bolt > p1
+stack 1
+settle
+life 1 15
+
+=== A4 alania: countered spell still copied
+players 2
+bf 0 Mountain*6; Island*6; Alania, Divergent Storm
+bf 1 Island*4
+hand 1 Counterspell
+hand 0 Lightning Bolt
+lib 1 Forest*5
+do
+cast Lightning Bolt > p1
+target p1
+pass
+cast Counterspell > stack:Lightning Bolt
+resolve
+zone gy 0 Lightning Bolt
+settle
+y
+n
+settle
+life 1 17
+size hand 1 1
+
+=== A6 alania: changeling creature copied as token; opponent hexproof
+players 2
+bf 0 Mountain*6; Swamp*6; Alania, Divergent Storm
+hand 0 Changeling Outcast
+lib 1 Forest*5
+do
+cast Changeling Outcast
+target p1
+stack 2
+settle
+y
+settle
+count 0 Changeling Outcast 2
+
+=== C1 vaulter crew on main, off main, other turn
+players 2
+bf 0 Canyon Vaulter; Smuggler's Copter; Juggernaut
+bf 1 Mountain
+hand 1 Shock
+do
+act Smuggler's Copter
+cards Canyon Vaulter
+stack 2
+pass
+cast Shock > Canyon Vaulter
+settle
+is Smuggler's Copter Flying
+is Smuggler's Copter Creature
+
+=== C3 saddle
+players 2
+bf 0 Canyon Vaulter; Bridled Bighorn
+do
+act Bridled Bighorn
+settle
+is Bridled Bighorn Flying
+
+=== E2 seer values, 4 players, empty library, split, emperion, X
+players 4
+at 1 0 Untap
+bf 0 Duskmantle Seer
+bf 2 Platinum Emperion
+lib 0 Wear // Tear; Forest*5
+lib 1 Hangarback Walker; Forest*5
+lib 2 Serra Angel; Forest*5
+lib 3 Serra Angel; Forest*5
+do
+until 1.Draw
+life 0 17
+life 1 20
+life 2 20
+life 3 15
+zone hand 2 Serra Angel
+zone hand 1 Hangarback Walker
+zone hand 3 Serra Angel
+size lib 1 5
+size hand 1 1
+
+=== E3 empty library
+players 2
+at 1 0 Untap
+bf 0 Duskmantle Seer
+bf 1 Notion Thief
+lib 0 Serra Angel; Forest*5
+lib 1 -
+do
+until 1.Draw
+life 0 15
+life 1 20
+zone hand 0 Serra Angel
+over -
+
+=== F1 game over cheap at 10
+players 2
+life 1 10
+bf 0 Swamp*3
+bf 1 Darksteel Myr; Serra Angel
+hand 0 Game Over
+do
+cast Game Over
+settle
+count 1 Serra Angel 0
+count 1 Darksteel Myr 1
+
+=== F2 game over at 11
+players 2
+life 1 11
+bf 0 Swamp*3
+hand 0 Game Over
+do
+cannot cast Game Over
+
+=== F3 commander 21 / own 20
+players 4
+commander
+life 0 21
+bf 0 Swamp*3
+hand 0 Game Over
+do
+cannot cast Game Over
+
+=== F5 a dead player's life does not count
+players 4
+life 1 2
+bf 0 Swamp*4; Mountain
+hand 0 Game Over; Shock
+do
+cast Shock > p1
+settle
+left 1
+cannot cast Game Over
+
+=== A2b alania: a second Alania already cast this turn, then an Otter: is it the first other than Alania
+players 2
+bf 0 Mountain*8; Island*6
+hand 0 Alania, Divergent Storm; Changeling Outcast
+bf 0 Swamp
+lib 1 Forest*20
+do
+cast Alania, Divergent Storm
+settle
+cast Changeling Outcast
+target p1
+settle
+y
+settle
+size hand 1 1
+count 0 Changeling Outcast 2
+
+=== A8 X copied
+players 2
+bf 0 Mountain*8; Alania, Divergent Storm
+hand 0 Blaze
+lib 1 Forest*20
+do
+cast Blaze
+num 3
+target p1
+target p1
+settle
+y
+n
+settle
+life 1 14
+
+=== A9 decline, opponent's turn
+players 4
+at 1 1 Main1
+bf 0 Mountain*8; Alania, Divergent Storm
+hand 0 Shock; Lightning Bolt
+bf 1 Mountain
+hand 1 Shock
+lib 2 Forest*20
+do
+cast Shock > p0
+stack 1
+pass
+pass
+pass
+cast Lightning Bolt > p1
+target p2
+settle
+y
+target p3
+settle
+life 3 17
+life 1 17
+life 0 18
+size hand 2 1
+
+=== C4 stolen vaulter on thief's main
+players 2
+bf 1 Canyon Vaulter
+bf 0 Hoard Hauler; Mountain*3
+hand 0 Act of Treason
+do
+cast Act of Treason > Canyon Vaulter
+settle
+act Hoard Hauler
+stack 2
+settle
+is Hoard Hauler Flying
+
+=== G2 hit: nothing to sacrifice
+players 2
+bf 0 Mountain*3; Swamp*3
+bf 1 Forest
+hand 0 Hit // Run
+do
+cast Hit // Run > p1
+settle
+life 1 20
+
+=== G3 hit: Sigarda
+players 2
+bf 0 Mountain*3; Swamp*3
+bf 1 Sigarda, Host of Herons; Sol Ring
+hand 0 Hit // Run
+do
+cast Hit // Run > p1
+settle
+life 1 20
+count 1 Sol Ring 1
+
+=== G4 hit: rest in peace, X creature, one only
+players 2
+bf 0 Mountain*3; Swamp*3; Rest in Peace
+bf 1 Serra Angel
+hand 0 Hit // Run
+do
+cast Hit // Run > p1
+settle
+life 1 15
+zone exile Serra Angel; Hit // Run
+
+=== G5 hit own sacrifice, copy token
+players 4
+bf 0 Mountain*3; Swamp*3; Island*4; Serra Angel
+bf 2 Forest
+hand 0 Hit // Run; Tempt with Reflections
+do
+cast Tempt with Reflections > Serra Angel
+settle
+n
+n
+n
+settle
+count 0 Serra Angel 2
+cast Hit // Run > p0
+settle
+cards Serra Angel~2
+settle
+life 0 15
+
+=== H1 hurl: counter and discover, cast
+players 2
+at 1 1 Main1
+bf 0 Island*5
+bf 1 Plains*5
+hand 1 Serra Angel
+hand 0 Hurl into History
+lib 0 Forest; Craw Wurm; Juggernaut; Forest*3
+do
+cast Serra Angel
+pass
+cast Hurl into History > stack:Serra Angel
+settle
+y
+settle
+zone gy 1 Serra Angel
+count 0 Juggernaut 1
+size lib 0 5
+size exile 0
+
+=== C2
+players 2
+bf 0 Canyon Vaulter; Hoard Hauler
+do
+until 2.Main1
+pass
+act Hoard Hauler
+stack 1
+settle
+isnt Hoard Hauler Flying
+until 3.Main2
+act Hoard Hauler
+stack 2
+settle
+is Hoard Hauler Flying
+until 4.Main1
+isnt Hoard Hauler Flying
+
+=== G1 hit: opponent chooses; mana value; damage
+players 2
+bf 0 Mountain*3; Swamp*3
+bf 1 Serra Angel; Sol Ring; Forest
+hand 0 Hit // Run
+do
+cast Hit // Run > p1
+settle
+ask choose-cards 1
+cards Serra Angel
+settle
+life 1 15
+zone gy 1 Serra Angel
+
+=== G9 run two then one dies
+players 2
+bf 0 Serra Angel; Grizzly Bears; Mountain*4; Forest
+bf 1 Swamp*3
+hand 1 Murder
+hand 0 Hit // Run
+do
+until 1.Att
+attack Serra Angel>1; Grizzly Bears>1
+cast Hit // Run
+pass
+cast Murder > Grizzly Bears
+settle
+pt Serra Angel 4/4
+
+=== H4 fizzle: no discover
+players 2
+at 1 1 Main1
+bf 0 Island*5
+bf 1 Forest*6; Island*2
+hand 1 Hangarback Walker; Counterspell
+hand 0 Hurl into History
+lib 0 Juggernaut; Serra Angel; Forest*3
+do
+cast Hangarback Walker
+num 2
+pass
+cast Hurl into History > stack:Hangarback Walker
+pass
+cast Counterspell > stack:Hurl into History
+settle
+count 1 Hangarback Walker 1
+size hand 0 0
+size lib 0 5
+
+=== H5 discover 0: memnite; nothing found
+players 2
+at 1 1 Main1
+bf 0 Island*5
+bf 1 Forest*6
+hand 1 Ornithopter
+hand 0 Hurl into History
+lib 0 Juggernaut; Serra Angel; Forest*3
+do
+cast Ornithopter
+pass
+cast Hurl into History > stack:Ornithopter
+settle
+zone gy 1 Ornithopter
+size lib 0 5
+size exile 0
+
+=== I4 isu dies; two snow at once
+players 2
+bf 0 Snow-Covered Forest*3; Island*6; Mirror Gallery
+hand 0 Isu the Abominable
+do
+cast Isu the Abominable
+settle
+on Isu the Abominable +1/+1 0
+stack 0
+
+=== G6 run
+players 4
+bf 0 Serra Angel; Hill Giant; Grizzly Bears; Mountain*4; Forest
+hand 0 Hit // Run
+do
+until 1.Att
+attack Serra Angel>1; Hill Giant>2; Grizzly Bears>3
+cast Hit // Run
+settle
+pt Serra Angel 6/4
+pt Hill Giant 5/3
+pt Grizzly Bears 4/2
+
+=== G8 run teammate
+players 4
+teams two_headed_giant
+bf 0 Serra Angel; Mountain*4; Forest
+bf 1 Hill Giant
+hand 0 Hit // Run
+do
+until 1.Att
+attack Serra Angel>2
+attack Hill Giant>2
+cast Hit // Run
+settle
+pt Serra Angel 5/4
+pt Hill Giant 3/3
+
+=== H1b shock not a target
+players 2
+at 1 1 Main1
+bf 0 Island*5
+bf 1 Mountain
+hand 1 Shock
+hand 0 Hurl into History
+do
+cast Shock > p0
+pass
+cannot cast Hurl into History
+
+=== H2 uncounterable, to hand, X
+players 2
+at 1 1 Main1
+bf 0 Island*5
+bf 1 Forest*6
+hand 1 Carnage Tyrant
+hand 0 Hurl into History
+lib 0 Forest; Juggernaut; Forest*3
+do
+cast Carnage Tyrant
+pass
+cast Hurl into History > stack:Carnage Tyrant
+settle
+n
+settle
+count 1 Carnage Tyrant 1
+zone hand 0 Juggernaut
+size exile 0
+
+=== H3 X spell
+players 2
+at 1 1 Main1
+bf 0 Island*5
+bf 1 Forest*6
+hand 1 Hangarback Walker
+hand 0 Hurl into History
+lib 0 Juggernaut; Serra Angel; Forest*3
+do
+cast Hangarback Walker
+num 2
+pass
+cast Hurl into History > stack:Hangarback Walker
+settle
+n
+settle
+zone hand 0 Juggernaut
+
+=== H6 countered to exile by another effect; copy spell of creature
+players 2
+at 1 1 Main1
+bf 0 Island*5; Leyline of the Void
+bf 1 Forest*6
+hand 1 Carnage Tyrant
+hand 0 Hurl into History
+lib 0 Juggernaut; Serra Angel; Forest*3
+do
+cast Carnage Tyrant
+pass
+cast Hurl into History > stack:Carnage Tyrant
+settle
+n
+settle
+zone hand 0 Juggernaut
+
+=== J3 LL + Humility older/later; Urborg
+players 2
+bf 0 Life and Limb; Forest; Urborg, Tomb of Yawgmoth
+do
+is Forest Swamp
+is Forest Forest
+pt Forest 1/1
+isnt Urborg, Tomb of Yawgmoth Creature
+ways
+
+=== J4 LL + blood moon + bayou-like: Dryad Arbor nonbasic
+players 2
+bf 0 Life and Limb; Dryad Arbor; Forest
+bf 1 Blood Moon
+do
+is Forest Creature
+ways
+
+=== J6 conversion to forest; turn to frog
+players 2
+bf 0 Life and Limb; Forest; Island*2; Giant Growth
+hand 0 Turn to Frog
+do
+cast Turn to Frog > Forest
+settle
+is Forest Blue
+isnt Forest Green
+is Forest Frog
+is Forest Forest
+isnt Forest Saproling
+ways
+
+=== J7 LL leaves, all back; armageddon kills saprolings
+players 2
+bf 0 Life and Limb; Forest*3; Bitterblossom; Plains*4
+hand 0 Armageddon; Nature's Claim
+bf 1 Forest*2; Grizzly Bears
+do
+cast Armageddon
+settle
+count 1 Forest 0
+count 1 Grizzly Bears 1
+
+=== I1 isu: top snow land and spells
+players 2
+bf 0 Isu the Abominable; Snow-Covered Forest*3; Island
+lib 0 Snow-Covered Island; Icehide Golem; Forest; Juggernaut
+do
+land Snow-Covered Island
+settle
+y
+opt 0
+y
+settle
+on Isu the Abominable +1/+1 1
+taps 0 1
+cast Icehide Golem
+settle
+n
+settle
+on Isu the Abominable +1/+1 1
+top 0 0 Forest
+cannot land Forest
+
+=== I2 isu: land spent; opponent's turn
+players 2
+bf 0 Isu the Abominable; Plains; Snow-Covered Forest*2
+bf 1 Icehide Golem
+hand 0 Snow-Covered Forest
+lib 0 Snow-Covered Island; Forest*3
+do
+land Snow-Covered Forest
+settle
+n
+settle
+cannot land Snow-Covered Island
+
+=== I5 top golem not castable on their turn
+players 2
+bf 0 Isu the Abominable; Snow-Covered Forest*3
+lib 0 Icehide Golem; Forest*5
+do
+until 2.Main1
+pass
+cannot cast Icehide Golem
+
+=== K1 turnkey four players; killed card in response
+players 4
+bf 0 Swamp*4
+bf 2 Swamp; Tormod's Crypt
+gy 0 Serra Angel; Juggernaut; Grizzly Bears; Shock
+hand 0 Mausoleum Turnkey
+do
+cast Mausoleum Turnkey
+settle
+opt 1
+ask choose-targets 2
+refuse target Shock
+target Juggernaut
+stack 1
+settle
+zone hand 0 Juggernaut
+
+=== L1 harbinger: bats, once, life loss
+players 2
+bf 0 Moonstone Harbinger; Wax-Wane Witness; Grizzly Bears; Mana Confluence; Mountain*3; Plains*2
+hand 0 Shock; Healing Salve; Changeling Outcast
+do
+cast Shock > p0
+settle
+pt Moonstone Harbinger 2/3
+pt Wax-Wane Witness 4/4
+is Wax-Wane Witness Deathtouch
+pt Grizzly Bears 2/2
+cast Healing Salve
+mode 0
+target p0
+settle
+pt Moonstone Harbinger 2/3
+pt Wax-Wane Witness 5/4
+
+=== L2 opponents turn no; next turn again
+players 2
+bf 0 Moonstone Harbinger; Wax-Wane Witness
+bf 1 Mountain*5
+hand 1 Shock*4
+do
+pass
+cast Shock > p0
+settle
+pt Moonstone Harbinger 2/3
+until 2.Main1
+pt Moonstone Harbinger 1/3
+pt Wax-Wane Witness 2/4
+isnt Wax-Wane Witness Deathtouch
+cast Shock > p0
+settle
+pt Moonstone Harbinger 1/3
+pt Wax-Wane Witness 2/4
+until 3.Main1
+pass
+cast Shock > p0
+settle
+pt Moonstone Harbinger 2/3
+pt Wax-Wane Witness 4/4
+
+=== L3 harbinger dies in answer: others still get it; opponents' life; changeling a Bat; latecomer not
+players 2
+bf 0 Moonstone Harbinger; Changeling Outcast; Mountain; Swamp
+hand 0 Shock; Changeling Outcast
+bf 1 Mountain*6; Wax-Wane Witness
+hand 1 Lightning Bolt; Shock
+do
+cast Shock > p0
+resolve
+stack 1
+pass
+cast Lightning Bolt > Moonstone Harbinger
+settle
+pt Changeling Outcast 2/1
+is Changeling Outcast Deathtouch
+pt Wax-Wane Witness 2/4
+cast Changeling Outcast
+settle
+pt Changeling Outcast~2 1/1
+
+=== L4 opponent loses life on my turn: nothing; two harbingers each once
+players 2
+bf 0 Moonstone Harbinger*2; Mountain*2
+hand 0 Shock*2
+do
+cast Shock > p1
+settle
+pt Moonstone Harbinger~1 1/3
+cast Shock > p0
+settle
+pt Moonstone Harbinger~1 3/3
+
+=== M1 necrologia
+players 2
+life 0 7
+bf 0 Swamp*5
+lib 0 Forest*30
+hand 0 Necrologia
+do
+cannot cast Necrologia
+until 1.End
+cast Necrologia
+refuse num 8
+num 5
+settle
+life 0 2
+size hand 0 5
+
+=== M2 necrologia not on opponents end
+players 2
+bf 0 Swamp*5
+hand 0 Necrologia
+do
+until 2.End
+pass
+cannot cast Necrologia
+
+=== M4 necrologia to zero life, all of it, copy
+players 2
+life 0 7
+bf 0 Swamp*5; Island*2
+lib 0 Forest*30
+hand 0 Necrologia; Twincast
+do
+until 1.End
+cast Necrologia
+num 4
+cast Twincast > stack:Necrologia
+settle
+life 0 3
+size hand 0 8
+
+=== N2 troll no forest
+players 2
+bf 0 Old-Growth Troll; Swamp*3
+bf 1 Forest
+hand 0 Murder
+do
+cast Murder > Old-Growth Troll
+settle
+zone gy 0 Murder; Old-Growth Troll
+
+=== N4 troll lost abilities; token copy; forest destroyed
+players 2
+bf 0 Old-Growth Troll; Swamp*3; Island*2; Forest
+hand 0 Murder; Turn to Frog
+do
+cast Turn to Frog > Old-Growth Troll
+settle
+cast Murder > Old-Growth Troll
+settle
+count 0 Old-Growth Troll 0
+
+=== N5 token copy stays
+players 2
+bf 0 Old-Growth Troll; Swamp*3; Island*4; Forest
+hand 0 Murder; Tempt with Reflections
+do
+cast Tempt with Reflections > Old-Growth Troll
+settle
+n
+settle
+count 0 Old-Growth Troll 2
+cast Murder > Old-Growth Troll~2
+settle
+count 0 Old-Growth Troll 1
+
+=== N7 aura: destroyed doesn't come back; forest not yours falls off
+players 2
+bf 0 Old-Growth Troll; Swamp*3; Forest*4
+bf 1 Forest
+hand 0 Murder; Nature's Claim; Naturalize
+do
+cast Murder > Old-Growth Troll
+settle
+cards Forest
+settle
+cast Naturalize > Old-Growth Troll
+settle
+zone gy 0 Old-Growth Troll; Murder; Naturalize
+count 0 Old-Growth Troll 0
+
+=== N8 rest in peace
+players 2
+bf 0 Old-Growth Troll; Swamp*3; Forest*4; Rest in Peace
+hand 0 Murder
+do
+cast Murder > Old-Growth Troll
+settle
+count 0 Old-Growth Troll 0
+
+=== N9 response: exile from graveyard
+players 2
+bf 0 Old-Growth Troll; Swamp*3; Forest*4
+bf 1 Tormod's Crypt
+hand 0 Murder
+do
+cast Murder > Old-Growth Troll
+resolve
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Old-Growth Troll 0
+zone exile Old-Growth Troll; Murder
+
+=== O2 pippin: instant protection
+players 2
+bf 0 Pippin, Guard of the Citadel; Serra Angel
+bf 1 Mountain*4; Hill Giant; Juggernaut
+hand 1 Lightning Bolt; Shock
+do
+act Pippin, Guard of the Citadel > Serra Angel
+settle
+opt Instant
+settle
+pass
+cast Shock
+refuse target Serra Angel
+target Pippin, Guard of the Citadel
+settle
+n
+settle
+count 0 Pippin, Guard of the Citadel 1
+
+=== O3 pippin: enchantment drops aura
+players 2
+bf 0 Pippin, Guard of the Citadel; Serra Angel
+bf 1 Pacifism !a0.1
+do
+act Pippin, Guard of the Citadel > Serra Angel
+settle
+opt Enchantment
+settle
+zone gy 1 Pacifism
+
+=== O4 pippin: creature, block
+players 2
+bf 0 Pippin, Guard of the Citadel; Juggernaut
+bf 1 Serra Angel; Hill Giant
+do
+act Pippin, Guard of the Citadel > Juggernaut
+settle
+opt Creature
+settle
+until 1.Att
+attack Juggernaut>1
+until 1.Main2
+life 1 15
+
+=== P1 vapors
+players 2
+bf 0 Plains*2; Island*2
+hand 0 Reviving Vapors
+lib 0 Wear // Tear; Serra Angel; Hangarback Walker; Forest*3
+do
+cast Reviving Vapors
+settle
+ask choose-cards 0
+refuse cards
+cards Wear // Tear
+settle
+life 0 23
+zone hand 0 Wear // Tear
+zone gy 0 Serra Angel; Hangarback Walker; Reviving Vapors
+size lib 0 3
+
+=== P2 vapors: two cards, one, none
+players 2
+bf 0 Plains*4; Island*4; Platinum Emperion
+hand 0 Reviving Vapors*2
+lib 0 Serra Angel; Hangarback Walker
+do
+cast Reviving Vapors
+settle
+cards Serra Angel
+settle
+life 0 20
+zone hand 0 Serra Angel; Reviving Vapors
+cast Reviving Vapors
+settle
+life 0 20
+over -
+
+=== N3 stolen troll: thief's forest; he sacrifices it, troll goes to owner's yard
+players 2
+bf 0 Forest; Swamp*4; Mountain*3
+bf 1 Old-Growth Troll; Forest
+hand 0 Murder; Act of Treason
+do
+cast Act of Treason > Old-Growth Troll
+settle
+cast Murder > Old-Growth Troll
+settle
+count 0 Old-Growth Troll 1
+act Forest@0
+settle
+count 0 Troll Warrior 1
+zone gy 1 Old-Growth Troll
+
+=== N10 enchanted forest changes control
+players 2
+bf 0 Old-Growth Troll; Swamp*3; Forest*1; Zealous Conscripts
+bf 1 Mountain*5
+hand 1 Zealous Conscripts
+hand 0 Murder
+do
+cast Murder > Old-Growth Troll
+settle
+attached Old-Growth Troll to Forest
+until 2.Main1
+cast Zealous Conscripts
+settle
+target Forest@0
+settle
+zone gy 0 Old-Growth Troll; Murder
+
+=== N11 cast Cloudshift on aura: comes back as creature
+players 2
+bf 0 Old-Growth Troll; Swamp*3; Forest*2
+hand 0 Murder; Boomerang
+bf 0 Island*2
+do
+cast Murder > Old-Growth Troll
+settle
+cards Forest
+settle
+cast Boomerang > Old-Growth Troll
+settle
+zone hand 0 Old-Growth Troll
+
+=== O1 pippin: ward, protection from creature
+players 2
+bf 0 Pippin, Guard of the Citadel; Serra Angel; Juggernaut
+bf 1 Mountain*4; Hill Giant; Juggernaut
+hand 1 Lightning Bolt; Shock; Threaten
+do
+act Pippin, Guard of the Citadel
+refuse target Pippin, Guard of the Citadel
+refuse target Hill Giant
+target Serra Angel
+settle
+refuse opt Legendary
+opt Land
+settle
+
+=== O5 pippin ward paid
+players 2
+bf 0 Pippin, Guard of the Citadel
+bf 1 Mountain*4
+hand 1 Lightning Bolt
+do
+pass
+cast Lightning Bolt > Pippin, Guard of the Citadel
+settle
+y
+settle
+count 0 Pippin, Guard of the Citadel 0
+
+=== N1 troll dies, returns attached, abilities
+players 2
+bf 0 Old-Growth Troll; Forest*2; Swamp*4; Mountain*2
+hand 0 Murder
+do
+byhand Swamp for B; Swamp for B; Swamp for B
+cast Murder > Old-Growth Troll
+settle
+cards Forest
+settle
+attached Old-Growth Troll to Forest
+ways
+act Forest
+settle
+count 0 Troll Warrior 1
+zone gy 0 Murder; Old-Growth Troll; Forest
+pt Troll Warrior 4/4
+tapped Troll Warrior
+is Troll Warrior Trample
+
+=== Q2 glyphweaver
+players 2
+bf 0 Selfless Glyphweaver // Deadly Vanity; Plains*4; Serra Angel
+bf 1 Grizzly Bears
+hand 0 Wrath of God; Memnite
+do
+act Selfless Glyphweaver
+zone exile Selfless Glyphweaver
+settle
+is Serra Angel Indestructible
+isnt Grizzly Bears@1 Indestructible
+cast Memnite
+settle
+isnt Memnite Indestructible
+cast Wrath of God
+settle
+count 0 Serra Angel 1
+count 0 Memnite 0
+count 1 Grizzly Bears 0
+until 2.Main1
+isnt Serra Angel Indestructible
+
+=== R20 die fizzles
+players 2
+seed 1
+bf 0 Swamp*3
+bf 1 Serra Angel; Island*2
+hand 1 Boomerang
+hand 0 Six-Sided Die
+do
+cast Six-Sided Die > Serra Angel
+pass
+cast Boomerang > Serra Angel
+settle
+noevent DieRolled
+life 0 20
+
+=== T1 tempt, four players, two accept
+players 4
+bf 0 Island*4; Elvish Visionary
+hand 0 Tempt with Reflections
+lib 0 Forest*10
+lib 1 Forest*10
+lib 2 Forest*10
+lib 3 Forest*10
+do
+cast Tempt with Reflections > Elvish Visionary
+settle
+ask yes-no 1
+count 0 Elvish Visionary 2
+y
+ask yes-no 2
+n
+ask yes-no 3
+y
+settle
+count 0 Elvish Visionary 4
+count 1 Elvish Visionary 1
+count 3 Elvish Visionary 1
+count 2 Elvish Visionary 0
+size hand 0 3
+size hand 1 1
+size hand 3 1
+
+=== T2 tempt fizzle
+players 2
+bf 0 Island*4; Serra Angel
+bf 1 Mountain*3; Island*2
+hand 0 Tempt with Reflections
+hand 1 Boomerang
+do
+cast Tempt with Reflections > Serra Angel
+pass
+cast Boomerang > Serra Angel
+settle
+count 0 Serra Angel 0
+count 1 Serra Angel 0
+
+=== T3 tempt doubling season on both; counters not copied; walker X
+players 2
+bf 0 Island*4; Hill Giant !p2; Doubling Season
+bf 1 Doubling Season; Serra Angel
+hand 0 Tempt with Reflections
+do
+refuse cast Tempt with Reflections > Serra Angel
+target Hill Giant
+settle
+count 0 Hill Giant 3
+y
+settle
+count 1 Hill Giant 2
+count 0 Hill Giant 5
+pt Hill Giant~3 3/3
+
+=== U1 witness
+players 2
+bf 0 Wax-Wane Witness; Mana Confluence; Mountain*3; Plains*2
+bf 1 Mountain
+hand 1 Shock*2
+hand 0 Shock; Lightning Helix
+do
+cast Shock > p0
+settle
+pt Wax-Wane Witness 3/4
+cast Lightning Helix > p1
+settle
+pt Wax-Wane Witness 4/4
+mana Mana Confluence
+settle
+pt Wax-Wane Witness 5/4
+until 2.Main1
+pt Wax-Wane Witness 2/4
+cast Shock > p0
+settle
+pt Wax-Wane Witness 2/4
+
+=== U2 lifelink two attackers
+players 2
+bf 0 Wax-Wane Witness; Vampire Nighthawk*2
+do
+until 1.Att
+attack Wax-Wane Witness>1; Vampire Nighthawk>1; Vampire Nighthawk>1
+until 1.Main2
+settle
+pt Wax-Wane Witness 4/4
+
+=== U3 witness dead in answer; opponents' gains
+players 2
+bf 0 Wax-Wane Witness; Mountain; Healing Salve; Plains*2
+hand 0 Healing Salve
+do
+cast Healing Salve
+mode 0
+target p1
+settle
+life 1 23
+pt Wax-Wane Witness 2/4
+
+=== U4 stolen: thief's turn, thief's life
+players 2
+bf 0 Mountain*5
+bf 1 Wax-Wane Witness
+hand 0 Act of Treason; Shock; Shock
+do
+cast Act of Treason > Wax-Wane Witness
+settle
+cast Shock > p0
+settle
+pt Wax-Wane Witness 3/4
+cast Shock > p1
+settle
+pt Wax-Wane Witness 3/4
+
+=== U5 exquisite-like: simultaneous gain by soul wardens: separate triggers
+players 2
+bf 0 Wax-Wane Witness; Soul Warden*2; Sulfuric Vortex; Plains
+hand 0 Ornithopter
+do
+cast Ornithopter
+settle
+pt Wax-Wane Witness 2/4
+life 0 20
+
+=== V1 yuma cost, enter, attack
+players 2
+bf 0 Mountain*2; Forest*2; Plains*2; Desert
+gy 0 Forest*3; Scavenger Grounds
+gy 1 Forest*3
+lib 0 Forest*10
+hand 0 Yuma, Proud Protector
+do
+cast Yuma, Proud Protector
+taps 0 4
+settle
+y
+settle
+cards Desert
+settle
+size hand 0 1
+count 0 Plant Warrior 1
+pt Plant Warrior 4/2
+is Plant Warrior Reach
+is Plant Warrior Green
+until 3.Att
+attack Yuma, Proud Protector>1
+settle
+n
+settle
+size hand 0 2
+
+=== V1b too few lands in graveyard
+players 2
+bf 0 Mountain*2; Forest*2; Plains*2
+gy 0 Forest
+lib 0 Forest*10
+hand 0 Yuma, Proud Protector
+do
+cannot cast Yuma, Proud Protector
+
+=== V1c colored not reduced
+players 2
+bf 0 Mountain*3
+gy 0 Forest*9
+hand 0 Yuma, Proud Protector
+do
+cannot cast Yuma, Proud Protector
+
+=== V3 mill several
+players 2
+bf 0 Yuma, Proud Protector; Forest*2
+hand 0 Mulch
+lib 0 Desert; Scavenger Grounds; Forest; Serra Angel; Forest*5
+do
+cast Mulch
+settle
+count 0 Plant Warrior 0
+
+=== V3b traumatize
+players 2
+bf 0 Yuma, Proud Protector; Island*5
+hand 0 Traumatize
+lib 0 Desert; Scavenger Grounds; Forest; Serra Angel
+lib 1 Forest*9
+do
+cast Traumatize > p0
+settle
+count 0 Plant Warrior 2
+
+=== V4 cataclysm: yuma and desert together
+players 2
+bf 0 Yuma, Proud Protector; Ornithopter; Plains*4; Desert
+hand 0 Cataclysm
+do
+cast Cataclysm
+settle
+cards Ornithopter
+cards Plains
+settle
+count 0 Plant Warrior 0
+
+=== V4b cataclysm keep yuma
+players 2
+bf 0 Yuma, Proud Protector; Ornithopter; Plains*4; Desert
+hand 0 Cataclysm
+do
+cast Cataclysm
+settle
+cards Yuma, Proud Protector
+cards Plains
+settle
+count 0 Plant Warrior 1
+
+=== V5 no land; rest in peace
+players 2
+bf 0 Mountain*3; Forest*3; Plains*2; Rest in Peace; Desert
+hand 0 Yuma, Proud Protector
+lib 0 Forest*9
+do
+cast Yuma, Proud Protector
+settle
+y
+settle
+cards Desert
+settle
+size hand 0 1
+count 0 Plant Warrior 0
+
+=== V6 stolen yuma: thief's graveyard
+players 2
+bf 0 Mountain*4; Desert; Crop Rotation
+bf 1 Yuma, Proud Protector; Desert
+hand 0 Act of Treason
+lib 0 Forest*9
+do
+cast Act of Treason > Yuma, Proud Protector
+settle
+until 1.Att
+attack Yuma, Proud Protector>1
+settle
+y
+settle
+cards Desert
+settle
+size hand 0 1
+count 0 Plant Warrior 1
+
+=== S1 ray
+players 2
+bf 0 Island*5
+bf 1 Serra Angel; Hill Giant !t; Carnage Tyrant; Grizzly Bears
+hand 0 Suppression Ray // Orderly Plaza; Attune with Aether
+bf 0 Forest
+lib 0 Forest*10
+do
+cast Attune with Aether
+settle
+cards
+settle
+cast Suppression Ray > p1
+settle
+y
+refuse num 3
+num 2
+settle
+refuse cards Hill Giant
+cards Carnage Tyrant; Serra Angel
+settle
+on Serra Angel stun 1
+on Carnage Tyrant stun 1
+on Hill Giant stun 0
+on Grizzly Bears stun 0
+tapped Grizzly Bears
+counters 0 energy 0
+until 2.Main1
+tapped Serra Angel
+untapped Grizzly Bears
+on Serra Angel stun 0
+
+=== S2 ray: no energy; land face
+players 2
+bf 0 Island*5
+bf 1 Serra Angel; Hill Giant !t
+hand 0 Suppression Ray // Orderly Plaza; Suppression Ray // Orderly Plaza
+do
+cast Suppression Ray > p1
+settle
+refuse y
+n
+settle
+on Serra Angel stun 0
+tapped Serra Angel
+land Orderly Plaza
+tapped Orderly Plaza
+until 3.Main1
+mana Orderly Plaza for W
+pool 0 W
+
+=== S3 ray: pay 2, choose none; one creature tapped
+players 2
+bf 0 Island*5
+bf 1 Serra Angel; Hill Giant !t; Mutavault
+hand 0 Suppression Ray // Orderly Plaza; Attune with Aether
+bf 0 Forest
+lib 0 Forest*10
+do
+cast Attune with Aether
+settle
+cards
+settle
+cast Suppression Ray > p1
+settle
+y
+num 2
+settle
+ask choose-cards 0
+cards
+settle
+counters 0 energy 0
+on Serra Angel stun 0
+
+=== V2b desert discarded with yumas on both sides
+players 2
+bf 0 Yuma, Proud Protector; Mountain
+bf 1 Yuma, Proud Protector; Desert; Plains*5
+hand 1 Armageddon
+do
+until 2.Main1
+cast Armageddon
+settle
+count 1 Plant Warrior 1
+count 0 Plant Warrior 0
+
+=== V7 desert under blood moon is a Desert card in the graveyard
+players 2
+bf 0 Yuma, Proud Protector; Plains*4; Desert; Blood Moon
+hand 0 Armageddon
+do
+cast Armageddon
+settle
+count 0 Plant Warrior 1
+
+=== G10 hit: lki of a copy
+players 2
+bf 0 Swamp*3; Mountain*3; Island*3; Forest
+bf 1 Serra Angel; Hill Giant
+hand 0 Hit // Run; Cytoshape
+do
+byhand Island for U; Forest for G; Island for U
+cast Cytoshape > Hill Giant
+settle
+cards Serra Angel
+settle
+cast Hit // Run > p1
+settle
+cards Serra Angel~2
+settle
+zone gy 1 Hill Giant
+life 1 15
+
+=== G11 run: amount stays after an attacker dies
+players 2
+bf 0 Serra Angel; Grizzly Bears; Mountain*4; Forest
+bf 1 Swamp*3
+hand 1 Murder
+hand 0 Hit // Run
+do
+until 1.Att
+attack Serra Angel>1; Grizzly Bears>1
+cast Hit // Run
+settle
+pt Serra Angel 5/4
+pass
+cast Murder > Grizzly Bears
+settle
+pt Serra Angel 5/4
+
+=== J9 LL + blood moon newer + shockland
+players 2
+bf 0 Life and Limb; Temple Garden; Breeding Pool
+bf 1 Blood Moon
+do
+isnt Temple Garden Creature
+isnt Temple Garden Forest
+is Temple Garden Mountain
+
+=== J10 LL newer
+players 2
+bf 1 Blood Moon
+bf 0 Temple Garden; Breeding Pool; Life and Limb
+do
+isnt Temple Garden Creature
+
+=== J11 LL + temple garden
+players 2
+bf 0 Temple Garden; Life and Limb
+do
+is Temple Garden Creature
+is Temple Garden Plains
+pt Temple Garden 1/1
+
+=== N12 visionary as troll copy comes back with its own ability
+players 2
+bf 0 Old-Growth Troll; Swamp*3; Island*3; Forest*2; Elvish Visionary
+hand 0 Murder; Cytoshape
+lib 0 Plains*5
+do
+cast Cytoshape > Elvish Visionary
+settle
+cards Old-Growth Troll
+settle
+cast Murder > Old-Growth Troll~2
+settle
+cards Forest
+settle
+count 0 Elvish Visionary 1
+size hand 0 1
+
+=== N13 the aura keeps its own abilities
+players 2
+bf 0 Old-Growth Troll; Swamp*3; Forest
+hand 0 Murder
+do
+cast Murder > Old-Growth Troll
+settle
+is Old-Growth Troll Trample
+
+=== Q5 vanity: regeneration works
+players 2
+bf 0 Swamp*8
+bf 1 Serra Angel; Drudge Skeletons; Swamp
+hand 0 Selfless Glyphweaver // Deadly Vanity
+do
+pass
+act Drudge Skeletons
+settle
+cast Deadly Vanity
+settle
+cards Serra Angel
+settle
+count 1 Drudge Skeletons 1
+
+=== V8 a token copy of a desert is no card
+players 2
+bf 0 Yuma, Proud Protector; Island*4; Scavenger Grounds; Ghost Quarter; Crop Rotation
+hand 0 Flash Photography; Crop Rotation
+bf 0 Forest
+lib 0 Plains*5
+do
+byhand Island; Island; Island; Island
+cast Flash Photography > Scavenger Grounds
+settle
+count 0 Scavenger Grounds 2
+act Ghost Quarter > Scavenger Grounds~2
+settle
+n
+settle
+count 0 Plant Warrior 0
+
+=== V8c the printed desert
+players 2
+bf 0 Yuma, Proud Protector; Scavenger Grounds; Ghost Quarter
+lib 0 Plains*5
+do
+act Ghost Quarter > Scavenger Grounds
+settle
+n
+settle
+count 0 Plant Warrior 1
+
+=== Q5b regeneration control: day of judgment
+players 2
+bf 0 Plains*4
+bf 1 Serra Angel; Drudge Skeletons; Swamp
+hand 0 Day of Judgment
+do
+pass
+act Drudge Skeletons
+settle
+cast Day of Judgment
+settle
+count 1 Drudge Skeletons 1
+
+=== H7 hurl at a copy of a creature spell
+players 2
+at 1 1 Main1
+bf 0 Island*5
+bf 1 Alania, Divergent Storm; Swamp
+hand 1 Changeling Outcast
+hand 0 Hurl into History
+lib 0 Forest; Juggernaut; Ornithopter; Changeling Outcast; Serra Angel; Forest*3
+do
+cast Changeling Outcast
+target p0
+settle
+y
+pass
+cast Hurl into History > stack:Changeling Outcast~2
+settle
+n
+settle
+zone hand 0 Forest; Ornithopter
+count 1 Changeling Outcast 1
+
+=== E4 seer: nekusar-like, no draws
+players 2
+at 1 0 Untap
+bf 0 Duskmantle Seer
+bf 1 Notion Thief
+lib 0 Serra Angel; Forest*5
+lib 1 Juggernaut; Forest*5
+do
+until 1.Draw
+zone hand 1 Juggernaut

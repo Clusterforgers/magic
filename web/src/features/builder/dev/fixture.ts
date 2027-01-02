@@ -509,8 +509,9 @@ export function fixtureLegality(request: CheckRequest): Issue[] {
   for (const [oracleId, { zone, copies }] of held) {
     const name = nameOf(oracleId)
     if (isBasic(name) || copies <= limit) continue
+    const allowed = limit === 1 ? 'one copy is' : `${limit} copies are`
     issues.push(
-      legalityIssue(`${name}: ${copies} copies, but only ${limit} allowed`, {
+      legalityIssue(`${name}: ${copies} copies, but only ${allowed} allowed`, {
         code: 'copies',
         zone,
         oracle_id: oracleId,

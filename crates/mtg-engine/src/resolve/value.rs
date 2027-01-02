@@ -137,6 +137,8 @@ pub struct Scope<'a> {
     pub(crate) snapshots: Vec<&'a Snapshot>,
     /// What earlier steps of this resolution moved away, as it was: a target among them stays named.
     pub(crate) departed: &'a [Snapshot],
+    /// What the source was attached to as its trigger named it (`last_seen::host_named`): "that creature".
+    pub(crate) host_then: Option<ObjectRef>,
     pub(crate) cause: Option<&'a Cause>,
     /// The permanents as the layers have left them so far, for a value that a pass over the layers works out: the
     /// effects that apply before it are in what it reads (`layers.rs`). None reads the game as it is now.
@@ -650,6 +652,7 @@ impl<'a> Scope<'a> {
             bindings: &NO_BINDINGS,
             snapshots: Vec::new(),
             departed: &[],
+            host_then: None,
             cause: None,
             layered: None,
             casting: None,
@@ -2372,6 +2375,9 @@ impl<'a> Scope<'a> {
     /// What the source is attached to: its host now, or, once the source has left (an Aura sacrificed to pay for its
     /// ability), the host its last known information names while that is still the same permanent (CR 112.7a, 400.7).
     pub(crate) fn host(&self) -> Option<ObjectRef> {
+        if self.host_then.is_some() {
+            return self.host_then;
+        }
         let state = self.state;
         if let Some(host) = state.host_of(self.source.id) {
             return state.object(host).map(GameObject::reference);
@@ -3127,6 +3133,7 @@ impl<'a> Scope<'a> {
             Pred::CanBeSacrificed => {
                 seen.zone == Zone::Battlefield
                     && crate::prohibit::may_sacrifice(state, seen.controller, reference.id)
+                    && !crate::rules::ep24_spared_sacrifice(state, seen.controller, self.controller)
             }
             Pred::CanGetCounter(kind) => crate::counters::can_get(state, reference, kind),
             Pred::SharesLandType(named) => self.rf1a_shares_land_type(named, seen)?,
@@ -3471,6 +3478,7 @@ impl<'a> Scope<'a> {
             | Pred::TargetedBy(_)
             | Pred::Lc4PaidWith(_)
             | Pred::SingleTarget
+            | Pred::TargetsOnlyOnePermanentOrPlayer
             | Pred::R113CopyOf(_)
             | Pred::GreatestAmong { .. }
             | Pred::LeastAmong { .. }

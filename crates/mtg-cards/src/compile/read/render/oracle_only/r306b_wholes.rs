@@ -33,7 +33,7 @@ const R306B_WHOLES: [(&str, &str); 26] = [
     ),
     // the_trickster_gods_heist
     (
-        r#"{"Triggered":{"when":{"Chapter":{"number":2}},"targets":[{"what":{"Object":[{"Not":{"Supertype":"Basic"}},{"Not":{"Type":"Creature"}}]}},{"what":{"Object":[{"Not":{"Supertype":"Basic"}},{"Not":{"Type":"Creature"}},{"SharesType":{"Target":0}},"Other"]}}],"effects":[{"May":{"effects":[{"ExchangeControl":{"what":[{"Target":0},{"Target":1}],"duration":"Forever"}}]}}]}}"#,
+        r#"{"Triggered":{"when":{"Chapter":{"number":2}},"targets":[{"what":{"Object":[{"Not":{"Supertype":"Basic"}},{"Not":{"Type":"Creature"}}]}},{"what":{"Another":{"what":{"Object":[{"Not":{"Supertype":"Basic"}},{"Not":{"Type":"Creature"}},{"SharesType":{"Target":0}}]},"earlier":[0]}}}],"effects":[{"May":{"effects":[{"ExchangeControl":{"what":[{"Target":0},{"Target":1}],"duration":"Forever"}}]}}]}}"#,
         r"II — You may exchange control of two target nonbasic, noncreature permanents that share a card type.",
     ),
     // forgotten_ancient

@@ -103,6 +103,8 @@ pub(crate) fn within_a_pass(read: impl FnOnce()) {
 thread_local! {
     /// How many times the pass has been worked out on this thread, for the tests that guard the cost of a crowded table.
     static COMPUTED: Cell<u64> = const { Cell::new(0) };
+    /// How often an effect was tried to see whether it depends on another.
+    static TRIED: Cell<u64> = const { Cell::new(0) };
     /// How many times a few permanents were worked out beside those kept.
     static PATCHED: Cell<u64> = const { Cell::new(0) };
     /// The permanents copied for patches of layers another state shares.
@@ -1399,10 +1401,21 @@ struct Cand<'a> {
     /// them that can depend on each other.
     reads: Traits,
     writes: Traits,
+    /// What of `reads` it reads of other objects than its source: all but whether the source still has the ability and
+    /// who controls it.
+    beyond: Traits,
     known: bool,
 }
 
 impl Cand<'_> {
+    /// The permanent whose abilities and controller it reads for itself; none for an effect of a resolved spell or ability.
+    fn holder(&self) -> Option<ObjectId> {
+        match &self.what {
+            Source::Static(cand) => Some(cand.holder.id),
+            Source::Registered(_) => None,
+        }
+    }
+
     /// The order effects apply in when nothing depends on anything: the characteristic-defining abilities first (CR
     /// 613.3), then by timestamp, registered effects by id before static ones by source, ability and modification, with
     /// the loss of abilities first within an ability.
@@ -1676,9 +1689,37 @@ fn zones_reached(rules: &Ability) -> Vec<ZoneKind> {
     zones
 }
 
-/// Whether a static ability of the game changes spells on the stack.
+/// Whether a static ability of the game changes what spells on the stack are. One that only gives them ways to pay
+/// ("enchantment spells you cast have affinity for Auras") leaves types, colors and names alone; those keywords are read
+/// apart (`spell_keywords`).
 pub(crate) fn changes_spells(state: &GameState) -> bool {
-    outside_zones(state, &statics_elsewhere(state)).contains(&ZoneKind::Stack)
+    let changes = |rules: &Ability| {
+        let Ability::Static { mods, .. } = rules else {
+            return false;
+        };
+        let ways_to_pay = mods.iter().all(|change| {
+            use mtg_cards::keyword::Keyword;
+            matches!(
+                change,
+                Wanted::AddKeyword(
+                    Keyword::Affinity(_) | Keyword::Convoke | Keyword::Delve | Keyword::Improvise
+                )
+            )
+        });
+        !ways_to_pay && zones_reached(rules).contains(&ZoneKind::Stack)
+    };
+    let here = state
+        .zone(Zone::Battlefield)
+        .iter()
+        .filter_map(|id| state.object(*id));
+    here.filter(|object| {
+        object.kind() != ObjectKind::Ability && definition_has_static(object.card())
+    })
+    .flat_map(printed)
+    .any(|(_, rules)| changes(rules))
+        || statics_elsewhere(state)
+            .iter()
+            .any(|(_, _, held)| changes(&held.body))
 }
 
 /// Whether an effect names a card outside the battlefield, which the pass then holds ([`hold_named`]).
@@ -2045,6 +2086,7 @@ impl<'a> Pass<'a> {
             for cand in waiting.iter_mut().filter(|cand| !cand.known) {
                 cand.reads = Self::reads(cand);
                 cand.writes = writes_of(cand);
+                cand.beyond = Self::reads_beyond(cand).unwrap_or(cand.reads);
                 cand.known = true;
             }
         }
@@ -2068,6 +2110,7 @@ impl<'a> Pass<'a> {
                     ability: None,
                     reads: Traits::NONE,
                     writes: Traits::NONE,
+                    beyond: Traits::NONE,
                     known: false,
                 });
             }
@@ -2198,6 +2241,7 @@ impl<'a> Pass<'a> {
                 ability: Some(ability.address),
                 reads: Traits::NONE,
                 writes: Traits::NONE,
+                beyond: Traits::NONE,
                 known: false,
             });
         }
@@ -2343,17 +2387,12 @@ impl<'a> Pass<'a> {
             let found = |selector: &mtg_cards::refs::Selector| -> BTreeSet<ObjectId> {
                 let zones = ep22_zones_named(selector);
                 view.iter()
-                    .filter(|(id, held)| {
-                        self.state.object(*id).is_some_and(|object| {
-                            zones.contains(&zone_kind(object.zone()))
-                                && scope.selects_with(selector, object, held).unwrap_or(false)
-                        })
-                    })
+                    .filter(|(id, held)| self.names(&scope, selector, &zones, *id, held))
                     .map(|(id, _)| id)
                     .collect()
             };
             let each = |selector: &mtg_cards::refs::Selector| match view.counts {
-                Some(counts) => counts.chosen(selector, controller, || found(selector)),
+                Some(counts) => counts.chosen(selector, controller, cand.holder.id, found),
                 None => found(selector),
             };
             let chosen: BTreeSet<ObjectId> = match affected {
@@ -2546,9 +2585,6 @@ impl<'a> Pass<'a> {
         }
     }
 
-    /// Which of the waiting effects applies next: the first, by timestamp, that depends on no other effect that does
-    /// not depend on it in turn. The characteristic-defining abilities go before the others, and neither kind
-    /// depends on the other (CR 613.3, 613.8a). `waiting` is in the order of `order`.
     /// Whether no effect of `waiting` reads anything one of them writes, so none can depend on another.
     fn independent(waiting: &[Cand<'_>]) -> bool {
         let writes = waiting
@@ -2557,6 +2593,9 @@ impl<'a> Pass<'a> {
         !waiting.iter().any(|cand| cand.reads.meets(writes))
     }
 
+    /// Which of the waiting effects applies next: the first, by timestamp, that depends on no other effect that does
+    /// not depend on it in turn. The characteristic-defining abilities go before the others, and neither kind
+    /// depends on the other (CR 613.3, 613.8a). `waiting` is in the order of `order`.
     fn next(&self, waiting: &[Cand<'_>]) -> usize {
         let n = waiting
             .iter()
@@ -2568,13 +2607,13 @@ impl<'a> Pass<'a> {
                 && waiting[a].reads.meets(waiting[b].writes)
                 && (waiting[a].ability.is_none() || waiting[a].ability != waiting[b].ability)
         };
-        if n == 1 || Self::independent(&waiting[..n]) || !(0..n).any(|a| (0..n).any(|b| may(a, b)))
-        {
+        if n == 1 || Self::independent(&waiting[..n]) {
             return 0;
         }
-        self.contested.set(true);
-        let mut depends = vec![vec![false; n]; n];
-        let mut any = false;
+        let read = waiting[..n]
+            .iter()
+            .fold(Traits::NONE, |all, cand| all.or(cand.reads));
+        let mut depends: Vec<Vec<bool>> = Vec::new();
         let now = View {
             base: &self.held,
             over: None,
@@ -2584,53 +2623,84 @@ impl<'a> Pass<'a> {
         let mut before: Vec<Option<Option<Foot>>> = vec![None; n];
         for b in 0..n {
             mtg_core::halt::check();
+            if !waiting[b].writes.meets(read) {
+                continue;
+            }
             let readers: Vec<usize> = (0..n).filter(|&a| may(a, b)).collect();
             if readers.is_empty() {
                 continue;
             }
+            let by_b = before[b].get_or_insert_with(|| self.footprint(now, &waiting[b]));
+            // Most effects read of their own source alone what `b` writes: one whose source `b` leaves as it is stays as it
+            // was, and is not tried.
+            let touches = |a: usize| {
+                waiting[a].beyond.meets(waiting[b].writes)
+                    || waiting[a].holder().is_none_or(|holder| {
+                        by_b.as_ref().is_some_and(|foot| foot.set.contains(&holder))
+                    })
+            };
+            let (readers, apart): (Vec<usize>, Vec<usize>) =
+                readers.into_iter().partition(|&a| touches(a));
+            if readers.is_empty() && !cfg!(debug_assertions) {
+                continue;
+            }
+            if !readers.is_empty() {
+                self.contested.set(true);
+            }
             // `b` applied to what it applies to, on copies of those permanents.
-            let Some(by_b) = self
-                .footprint(now, &waiting[b])
-                .filter(|foot| !foot.set.is_empty())
-            else {
+            let Some(by_b) = by_b.as_ref().filter(|foot| !foot.set.is_empty()) else {
                 continue;
             };
-            let changed: BTreeMap<ObjectId, Arc<Held>> = by_b
-                .set
-                .iter()
-                .filter_map(|id| {
-                    let mut trial = self.held.get(*id)?.without_history();
-                    let change = by_b.change_for(*id);
-                    trial.change(change, waiting[b].origin, waiting[b].timestamp);
-                    trial.applied.push(Applied {
-                        origin: waiting[b].origin,
-                        layer: waiting[b].layer,
-                        timestamp: waiting[b].timestamp,
-                        modification: change.clone(),
-                    });
-                    Some((*id, Arc::new(trial)))
-                })
-                .collect();
+            let changed = self.tried(by_b, &waiting[b]);
+            let by_b_set = by_b.set.clone();
             let after_b = View {
                 base: &self.held,
                 over: Some(&changed),
                 counts: None,
             };
+            debug_assert!(
+                apart
+                    .iter()
+                    .all(|&a| self.footprint(now, &waiting[a])
+                        == self.footprint(after_b, &waiting[a])),
+                "{:?} changes what an effect does that reads its own source alone",
+                waiting[b].key
+            );
+            #[cfg(test)]
+            TRIED.with(|count| count.set(count.get() + readers.len() as u64));
             for a in readers {
+                let told = self.changes_who(now, after_b, &waiting[a], &by_b_set);
+                if let Some(hangs) = told.filter(|_| !cfg!(debug_assertions)) {
+                    if hangs {
+                        Self::note(&mut depends, n, a, b);
+                    }
+                    continue;
+                }
                 let was = before[a].get_or_insert_with(|| self.footprint(now, &waiting[a]));
                 // CR 613.8a: `a` depends on `b` when this changes whether `a` exists, what it applies to or what it does.
-                if *was != self.footprint(after_b, &waiting[a]) {
-                    depends[a][b] = true;
-                    any = true;
+                let hangs = *was != self.footprint(after_b, &waiting[a]);
+                debug_assert!(
+                    told.is_none_or(|told| told == hangs),
+                    "{:?} is told by the permanents {:?} changes alone",
+                    waiting[a].key,
+                    waiting[b].key
+                );
+                if hangs {
+                    Self::note(&mut depends, n, a, b);
                 }
             }
         }
-        if !any {
+        if depends.is_empty() {
             return 0;
         }
-        // Who depends on whom, through any number of effects: two that reach each other are in a loop, which goes by
-        // timestamp (CR 613.8b).
-        let mut reach = depends.clone();
+        Self::free(&depends)
+    }
+
+    /// The first effect that depends on none but those that depend on it in turn, through any number of effects: two that
+    /// reach each other are in a loop, which goes by timestamp (CR 613.8b).
+    fn free(depends: &[Vec<bool>]) -> usize {
+        let n = depends.len();
+        let mut reach = depends.to_vec();
         for k in 0..n {
             let through = reach[k].clone();
             for row in &mut reach {
@@ -2644,6 +2714,112 @@ impl<'a> Pass<'a> {
         (0..n)
             .find(|&i| (0..n).all(|j| j == i || !depends[i][j] || reach[j][i]))
             .unwrap_or(0)
+    }
+
+    /// Notes that `a` of `n` effects depends on `b`.
+    fn note(depends: &mut Vec<Vec<bool>>, n: usize, a: usize, b: usize) {
+        if depends.is_empty() {
+            *depends = vec![vec![false; n]; n];
+        }
+        depends[a][b] = true;
+    }
+
+    /// Whether the effect `cand` applies to others once the permanents `changed` alone are as in `after`; none where that is
+    /// not told by whether each of these permanents is one of those it names ("creatures you control with flying").
+    fn changes_who(
+        &self,
+        now: View<'_>,
+        after: View<'_>,
+        cand: &Cand<'_>,
+        changed: &BTreeSet<ObjectId>,
+    ) -> Option<bool> {
+        let Source::Static(cand) = &cand.what else {
+            return None;
+        };
+        let Ability::Static {
+            affected: Ref::Each(selector),
+            mods,
+            condition: None,
+            ..
+        } = &*cand.body
+        else {
+            return None;
+        };
+        let wanted = mods.get(cand.index)?;
+        let alone = reads_of_modification(wanted) == Traits::NONE
+            && !sets_chosen_land(mods, wanted)
+            && counts::each_alone(selector);
+        if !alone || changed.contains(&cand.holder.id) || self.started.contains_key(&cand.address) {
+            return None;
+        }
+        let source = now.get(cand.holder.id)?;
+        let mut held = source.abilities.iter();
+        if !held.any(|ability| ability.address == cand.address) {
+            return Some(false);
+        }
+        let scope = Scope::announcing(self.state, source.controller, cand.holder);
+        let zones = ep22_zones_named(selector);
+        let named = |view: View<'_>, id: ObjectId| {
+            let scope = scope.clone().with_layered(view);
+            view.get(id)
+                .is_some_and(|held| self.names(&scope, selector, &zones, id, held))
+        };
+        Some((changed.iter()).any(|id| named(now, *id) != named(after, *id)))
+    }
+
+    /// Whether `selector`, which looks in `zones`, names the object `id` that the pass holds as `held`.
+    fn names(
+        &self,
+        scope: &Scope<'_>,
+        selector: &Named,
+        zones: &[ZoneKind],
+        id: ObjectId,
+        held: &Held,
+    ) -> bool {
+        self.state.object(id).is_some_and(|object| {
+            zones.contains(&zone_kind(object.zone()))
+                && scope.selects_with(selector, object, held).unwrap_or(false)
+        })
+    }
+
+    /// The permanents `cand` applies to as `foot`, which is what it does now, would leave them.
+    fn tried(&self, foot: &Foot, cand: &Cand<'_>) -> BTreeMap<ObjectId, Arc<Held>> {
+        let changed = foot.set.iter().filter_map(|id| {
+            let mut trial = self.held.get(*id)?.without_history();
+            let change = foot.change_for(*id);
+            trial.change(change, cand.origin, cand.timestamp);
+            trial.applied.push(Applied {
+                origin: cand.origin,
+                layer: cand.layer,
+                timestamp: cand.timestamp,
+                modification: change.clone(),
+            });
+            Some((*id, Arc::new(trial)))
+        });
+        changed.collect()
+    }
+
+    /// What the effect reads of other objects than its source; none where that is not told apart from the rest. An effect on
+    /// its source or its host whose change is fixed, or names no more than its controller, reads its source alone.
+    fn reads_beyond(cand: &Cand<'_>) -> Option<Traits> {
+        let Source::Static(cand) = &cand.what else {
+            return None;
+        };
+        let Ability::Static {
+            affected,
+            mods,
+            condition,
+            ..
+        } = &*cand.body
+        else {
+            return None;
+        };
+        let wanted = match mods.get(cand.index)? {
+            Wanted::SetController(Ref::You) => Traits::NONE,
+            wanted => reads_of_modification(wanted),
+        };
+        let when = condition.as_ref().map_or(Traits::NONE, reads_of_condition);
+        Some(reads_of_ref(affected).or(when).or(wanted))
     }
 
     /// What the effect reads of the game to work out whether it exists, what it applies to and what it does.

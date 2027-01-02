@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { CheckIcon, CircleAlertIcon, SaveIcon } from 'lucide-react'
+import { CheckIcon, SaveIcon } from 'lucide-react'
 import { PageShell } from '@/components/PageShell'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { describeDeckError, isSessionEnded } from '@/features/decks/errors'
 import { STATE_LABEL } from '@/features/decks/format'
 import { nameProblem as checkName } from '@/features/decks/rules'
 import { useQuickPlay } from '@/features/quickplay/useQuickPlay'
+import { forgetHeld, heldWith } from '@/features/again/playedDeck'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { BY_HAND } from '@/lib/byHand'
 import { cn } from '@/lib/utils'
@@ -30,18 +31,19 @@ import {
   openingPane,
   removeLine,
   setByHand,
+  setCount,
   setPrinting,
   sameDeck,
   totalOf,
 } from './deckEdit'
 import type { Draft, Line } from './deckEdit'
 import { CardPreview } from './CardPreview'
-import { judgeCommander } from './commanderCheck'
 import type { FindKind } from './CommanderSlot'
 import { cardsIn, identityOf } from './identity'
 import { DeckPane } from './DeckPane'
 import { lineOf, noteArrival, noteLeaving, searchRowOf } from './deckTravel'
 import type { DeckActions } from './DeckPane'
+import { dropKept, keepDraft, readKept } from './keptDraft'
 import { LeaveDialog } from './LeaveDialog'
 import { SearchPane } from './SearchPane'
 import { NO_FILTERS } from './search'
@@ -106,13 +108,18 @@ interface BuilderProps {
  * whole deck; the server checks it and answers the report that the deck pane then shows, with the marker. While the
  * draft's cards differ from the saved ones the deck is checked live (`useLiveCheck`), so the counts, marks and reasons
  * follow the draft. A card's name opens its preview; its picture opens the art picker, whose choice is stored at once
- * for a line the server holds and kept in the draft for one it does not hold yet. Leaving with unsaved changes asks first. From the `sm` breakpoint
+ * for a line the server holds and kept in the draft for one it does not hold yet. Unsaved changes are kept in the browser
+ * (`keptDraft.ts`) and come back with a note; leaving with them offers to save first. From the `sm` breakpoint
  * the page is as tall as the window under the header and the two panes scroll inside their own regions; under `lg` a
  * Search or Deck switch shows one at a time.
  */
 export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps) {
   const [stored, setStored] = useState(() => ({ view, draft: draftOf(view) }))
-  const [draft, setDraft] = useState<Draft>(stored.draft)
+  // Changes this browser kept from an earlier visit come back as they were left.
+  const [draft, setDraft] = useState<Draft>(() => readKept(view.id) ?? stored.draft)
+  const [restored, setRestored] = useState(() => !sameDeck(draft, stored.draft))
+  const [kept, setKept] = useState(true)
+  const [held, setHeld] = useState(() => heldWith(view.id))
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<{
     message: string
@@ -121,7 +128,7 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
   } | null>(null)
   const [nameProblem, setNameProblem] = useState<string | null>(null)
   const [announcement, setAnnouncement] = useState('')
-  const [shown, setShown] = useState<Shown>(() => openingPane(stored.draft))
+  const [shown, setShown] = useState<Shown>(() => openingPane(draft))
   // The card whose preview is open, kept after it closes so it fades out whole, and the control that opened it.
   const [preview, setPreview] = useState<{ card: CardHit; open: boolean } | null>(null)
   const opener = useRef<HTMLElement | null>(null)
@@ -144,11 +151,8 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
   }, [printings])
   const nameRef = useRef<HTMLInputElement>(null)
   const savingRef = useRef(false)
-  // The commander being checked, the choice the check refused, and the search the slot asked for.
-  const [judging, setJudging] = useState<string | null>(null)
-  const [refusal, setRefusal] = useState<{ name: string; reason: string } | null>(null)
+  // The search the commander slot asked for.
   const [seed, setSeed] = useState<{ id: number; filters: SearchFilters } | null>(null)
-  const judgingRef = useRef(false)
 
   const dirty = !sameDeck(draft, stored.draft)
   const commanders = draft.format === 'commander' ? cardsIn(draft.lines, 'commander') : []
@@ -156,32 +160,39 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
   const check = useLiveCheck(api, { draft: stored.draft, report: stored.view.report }, draft)
   usePageTitle(`Edit ${stored.view.name}`)
   const quick = useQuickPlay()
-  const blocker = useUnsavedGuard(dirty)
+  const deckId = stored.view.id
+  useEffect(() => {
+    if (dirty) setKept(keepDraft(deckId, draft))
+    else {
+      dropKept(deckId)
+      setRestored(false)
+    }
+  }, [deckId, dirty, draft])
+  const blocker = useUnsavedGuard(dirty, kept)
 
   const nameOf = (zone: DeckZone, oracleId: string): string =>
     lineIn(draft, zone, oracleId)?.card.name ?? 'The card'
 
-  // A card joins the command zone of a Commander deck only when the deck check accepts it there, alone or beside the
-  // commander already chosen; otherwise the reason is shown and nothing changes. `from` is the zone a move leaves.
-  async function chooseCommander(card: CardHit, from: DeckZone | null): Promise<void> {
-    if (judgingRef.current) return
-    judgingRef.current = true
-    setJudging(card.name)
-    setRefusal(null)
-    const verdict = await judgeCommander(api, draft, card)
-    judgingRef.current = false
-    setJudging(null)
-    if (!verdict.ok) {
-      setRefusal({ name: card.name, reason: verdict.reason })
-      setAnnouncement(`${card.name} cannot be a commander. ${verdict.reason}`)
+  // Any card may be put in the command zone: one that cannot lead is named in the legality warning.
+  function lead(card: CardHit, from: DeckZone | null): void {
+    if (lineIn(draft, 'commander', card.oracle_id) !== undefined) {
+      setAnnouncement(`${card.name} is already a commander of this deck.`)
       return
     }
+    noteArrival(
+      'commander',
+      card.oracle_id,
+      card.name,
+      from === null ? searchRowOf(card.oracle_id) : lineOf(from, card.oracle_id),
+    )
     setDraft((current) =>
       from === null
         ? addCard(current, card, 'commander')
         : moveLine(current, from, card.oracle_id, 'commander', 1),
     )
     setAnnouncement(`${card.name} is now a commander.`)
+    // The search for a commander is over: its filter would hide every other card of the deck.
+    if (seed !== null && seed.filters !== NO_FILTERS) setSeed({ id: seed.id + 1, filters: NO_FILTERS })
   }
 
   function find(kind: FindKind): void {
@@ -197,7 +208,7 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
 
   function add(card: CardHit, zone: DeckZone): void {
     if (zone === 'commander' && draft.format === 'commander') {
-      void chooseCommander(card, null)
+      lead(card, null)
       return
     }
     const next = addCard(draft, card, zone)
@@ -291,6 +302,10 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
     },
     setFormat: (format) => setDraft((current) => ({ ...current, format })),
     save: () => void save(),
+    mend: (mend) => {
+      setDraft(mend.apply)
+      setAnnouncement(`${mend.label}: done.`)
+    },
     play: (from, choose) => {
       const { id } = stored.view
       const { name, format } = draft
@@ -305,6 +320,14 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
       setDraft((current) => decrement(current, zone, id))
       if (line?.count === 1) setAnnouncement(`Removed ${line.card.name} from ${ZONE_THE[zone]}.`)
     },
+    setCount: (zone, id, count) => {
+      if (count === 0) actions.remove(zone, id)
+      else {
+        const next = setCount(draft, zone, id, count)
+        setDraft(next)
+        setAnnouncement(`${copiesOf(next, id, zone)} ${nameOf(zone, id)} in ${ZONE_THE[zone]}.`)
+      }
+    },
     remove: (zone, id) => {
       noteLeaving(zone, id)
       setAnnouncement(`Removed ${nameOf(zone, id)} from ${ZONE_THE[zone]}.`)
@@ -313,7 +336,7 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
     move: (zone, id, to, count) => {
       const card = lineIn(draft, zone, id)?.card
       if (to === 'commander' && draft.format === 'commander' && card !== undefined) {
-        void chooseCommander(card, zone)
+        lead(card, zone)
         return
       }
       // The copies travel from their line into the other zone's; a line moved whole leaves its group.
@@ -377,18 +400,29 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
           </Button>
         }
       />
-      {refusal === null ? null : (
-        <Alert variant="destructive" data-slot="commander-refusal">
-          <CircleAlertIcon aria-hidden="true" />
-          <AlertTitle>{refusal.name} cannot be added as a commander</AlertTitle>
-          <AlertDescription>{refusal.reason}</AlertDescription>
-          <div className="mt-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setRefusal(null)}>
-              Dismiss
-            </Button>
-          </div>
+      {restored && dirty ? (
+        <Alert
+          role="status"
+          data-slot="kept-draft"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2"
+        >
+          <AlertDescription className="min-w-0 flex-1 text-foreground">
+            Your changes from last time are here, not saved yet.
+          </AlertDescription>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setDraft(stored.draft)
+              setNameProblem(null)
+              setAnnouncement('The deck is as it was saved.')
+            }}
+          >
+            Back to the saved deck
+          </Button>
         </Alert>
-      )}
+      ) : null}
       <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <SearchPane
           api={cards}
@@ -411,10 +445,14 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
           saveError={saveError}
           nameRef={nameRef}
           actions={actions}
-          judging={judging}
           onFind={find}
           fixMarks={fixMarks}
           onShowHand={() => setShown('deck')}
+          held={held}
+          onHeldSeen={() => {
+            forgetHeld()
+            setHeld([])
+          }}
           playsAtOnce={quick.atOnce}
           starting={quick.starting !== null}
           className={cn(shown === 'search' ? 'hidden' : 'flex', 'lg:flex')}
@@ -457,7 +495,7 @@ export function Builder({ view, api, cards, fixMarks, printings }: BuilderProps)
         />
       )}
       {quick.dialog}
-      <LeaveDialog blocker={blocker} name={draft.name} />
+      <LeaveDialog blocker={blocker} name={draft.name} kept={kept} saving={saving} onSave={save} />
     </PageShell>
   )
 }

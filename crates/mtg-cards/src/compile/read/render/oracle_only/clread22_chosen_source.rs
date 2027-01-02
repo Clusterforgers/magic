@@ -153,7 +153,16 @@ fn sentence(
         ));
     }
     if let Some(steps) = by.get("PreventAnd") {
-        let (from, step) = of_a_color(&one(steps)?, source)?;
+        // "Whenever damage is prevented this way" is an ability that triggers (CR 603.1): it goes on the stack.
+        let mut step = one(steps)?;
+        let then = step.pointer_mut("/If/then")?;
+        let [triggers] = then.as_array()?.as_slice() else {
+            return None;
+        };
+        let triggers = triggers.get("Reflexive")?;
+        only(triggers, &["effects"])?;
+        *then = triggers.get("effects")?.clone();
+        let (from, step) = of_a_color(&step, source)?;
         return Some(format!(
             "prevent all damage that would be dealt to {to} this turn by {chosen}. Whenever damage from {from} is prevented this way this turn, {step}"
         ));

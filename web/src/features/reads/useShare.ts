@@ -10,7 +10,7 @@ import { SHARE_KEY, toReadClient } from './useToReadCount'
 
 const AWAY_KEY = 'mtg.share-away:'
 
-/** The week whose invitation `account` put away in this browser; null when none or when storage is off. */
+/** The week whose invitation `account` put away in this browser, which holds until the server has heard of it. */
 export function weekPutAway(account: string): string | null {
   try {
     return window.localStorage.getItem(AWAY_KEY + account)
@@ -30,14 +30,16 @@ function putWeekAway(account: string, week: string): void {
 /** What an invitation shows: how many cards wait for the reader, or that this week's was put away; null for neither. */
 export type Invitation = { kind: 'waits'; cards: number } | { kind: 'away' }
 
-/** The invitation for `share`: none while it loads, once it is done and while no card waits. */
+/** The invitation for `share`: none while it loads, once it is done and while no card waits; `away` is the week put away here. */
 export function invitationOf(share: ReadShare | undefined, away: string | null): Invitation | null {
   if (share === undefined || share.cards.length === 0) return null
-  return share.week === away ? { kind: 'away' } : { kind: 'waits', cards: share.cards.length }
+  return share.away === true || share.week === away
+    ? { kind: 'away' }
+    : { kind: 'waits', cards: share.cards.length }
 }
 
-/** The invitation of the signed-in account and the way to put it away until its next share; none for a guest. */
-export function useInvitation(api: Pick<ReadsApi, 'share'> = readsApi) {
+/** The invitation of the signed-in account and the way to put it away until its next share, on every device; none for a guest. */
+export function useInvitation(api: Pick<ReadsApi, 'share' | 'putShareAway'> = readsApi) {
   const account = useAuth((state) => (state.status === 'signed-in' ? (state.user?.id ?? null) : null))
   const [gone, setGone] = useState<string | null>(null)
   const { data: share } = useQuery(
@@ -54,6 +56,8 @@ export function useInvitation(api: Pick<ReadsApi, 'share'> = readsApi) {
     if (account === null || share === undefined) return
     putWeekAway(account, share.week)
     setGone(share.week)
+    // Unheard, the invitation is away in this browser alone.
+    api.putShareAway(share.week).catch(() => undefined)
   }
   return { invitation, putAway }
 }

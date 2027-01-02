@@ -1,0 +1,2201 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== Quintorius, Loremaster A: exile, Spirit, cast free, bottom of library
+players 2
+bf 0 Quintorius, Loremaster; Plains*3; Mountain*3
+gy 0 Divination; Forest; Grizzly Bears
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+refuse target Grizzly Bears
+refuse target gy:Forest
+target Divination
+settle
+count 0 Spirit 1
+pt Spirit 3/2
+is Spirit Red
+is Spirit White
+zone exile Divination
+until 3.Main1
+act Quintorius, Loremaster > exile:Divination
+settle
+count 0 Spirit 0
+tapped Quintorius, Loremaster
+can cast exile:Divination
+cast exile:Divination
+settle
+size hand 0 3
+size lib 0 7
+size exile 0
+zone gy 0 Forest; Grizzly Bears
+
+=== Quintorius, Loremaster B: target exiled in answer, no Spirit
+players 2
+bf 0 Quintorius, Loremaster; Plains*3; Mountain*3
+bf 1 Tormod's Crypt
+gy 0 Divination
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+target Divination
+pass
+act Tormod's Crypt > p0
+settle
+count 0 Spirit 0
+
+=== Quintorius, Loremaster B2: nothing to target, no Spirit
+players 2
+bf 0 Quintorius, Loremaster
+gy 0 Forest; Grizzly Bears
+lib 0 Island*9
+do
+until End
+settle
+count 0 Spirit 0
+
+=== Quintorius, Loremaster C: X is 0, countered goes to the bottom; gone in answer; not next turn
+players 2
+bf 0 Quintorius, Loremaster; Plains*3; Mountain*3
+bf 1 Island*4; Swamp*3
+hand 1 Counterspell; Murder
+gy 0 Blaze
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+target Blaze
+settle
+count 0 Spirit 1
+until 3.Main1
+act Quintorius, Loremaster > exile:Blaze
+pass
+cast Murder > Quintorius, Loremaster
+settle
+count 0 Quintorius, Loremaster 0
+cast exile:Blaze > p1
+pass
+cast Counterspell > stack:Blaze
+settle
+zone gy 0 Quintorius, Loremaster
+size lib 0 9
+size exile 0
+life 1 20
+
+=== Quintorius, Loremaster D: not cast, next turn not; a permanent stays and then goes to the graveyard
+players 2
+bf 0 Quintorius, Loremaster; Plains*6; Mountain*6
+gy 0 Sol Ring; Shock
+hand 0 Shatter
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+target Shock
+settle
+until 3.Main1
+act Quintorius, Loremaster > Shock
+settle
+can cast exile:Shock
+until 3.End
+target Sol Ring
+settle
+until 5.Main1
+cannot cast exile:Shock
+act Quintorius, Loremaster > Sol Ring
+settle
+cast exile:Sol Ring
+settle
+count 0 Sol Ring 1
+cast Shatter > Sol Ring
+settle
+zone gy 0 Sol Ring; Shatter
+
+=== Quintorius, Loremaster E: another Quintorius is not linked
+players 2
+bf 0 Quintorius, Loremaster; Plains*6; Mountain*6; Island*4
+gy 0 Shock
+hand 0 Unsummon
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+target Shock
+settle
+until 3.Main1
+cast Unsummon > Quintorius, Loremaster
+settle
+cast Quintorius, Loremaster
+settle
+until 3.End
+target Unsummon
+settle
+until 5.Main1
+refuse act Quintorius, Loremaster > Shock
+
+=== Keldon Flamesage A: enlist first, X is 5
+players 2
+bf 0 Keldon Flamesage; Hill Giant
+lib 0 Forest; Plains; Grizzly Bears; Concussive Bolt; Shock; Island*4
+lib 1 Island*9
+do
+until Att
+attack Keldon Flamesage>1 enlist Keldon Flamesage with Hill Giant
+tapped Hill Giant
+settle
+cards Concussive Bolt
+y
+target p1
+settle
+life 1 16
+zone gy 0 Concussive Bolt
+size lib 0 8
+
+=== Keldon Flamesage B: without enlist X is 2, too dear refused, declined stays exiled
+players 2
+bf 0 Keldon Flamesage
+lib 0 Concussive Bolt; Shock; Divination; Island*4
+lib 1 Island*9
+do
+until Att
+attack Keldon Flamesage>1
+settle
+ask choose-cards 0
+refuse cards Concussive Bolt
+refuse cards Divination
+cards Shock
+n
+settle
+zone exile Shock
+size lib 0 6
+until Main2
+cannot cast exile:Shock
+
+=== Keldon Flamesage C: pumped then dead in answer, last power
+players 2
+bf 0 Keldon Flamesage; Forest
+bf 1 Swamp*3
+hand 1 Murder
+hand 0 Giant Growth
+lib 0 Forest; Plains; Plains; Plains; Concussive Bolt; Island*4
+lib 1 Island*9
+do
+until Att
+attack Keldon Flamesage>1
+cast Giant Growth > Keldon Flamesage
+resolve
+pass
+cast Murder > Keldon Flamesage
+settle
+cards Concussive Bolt
+y
+target p1
+settle
+life 1 16
+
+=== Keldon Flamesage D: X spell is 0, nothing to find is no question
+players 2
+bf 0 Keldon Flamesage
+lib 0 Blaze; Forest
+lib 1 Island*9
+do
+until Att
+attack Keldon Flamesage>1
+settle
+cards Blaze
+settle
+y
+target p1
+settle
+life 1 20
+zone gy 0 Blaze
+
+=== Strago and Relm A: creature, haste, sacrificed at end step
+players 2
+bf 0 Strago and Relm; Mountain*3
+lib 1 Forest; Sol Ring; Grizzly Bears; Shock; Island*4
+lib 0 Island*9
+do
+act Strago and Relm > p1
+settle
+zone exile Forest; Sol Ring; Grizzly Bears
+y
+settle
+count 0 Grizzly Bears 1
+is Grizzly Bears Haste
+until Att
+attack Grizzly Bears>1
+until Main2
+life 1 18
+until End
+settle
+count 0 Grizzly Bears 0
+zone gy 1 Grizzly Bears
+zone exile Forest; Sol Ring
+
+=== Strago and Relm B: sorcery with targets, X creature, decline, not at instant speed
+players 4
+bf 0 Strago and Relm; Mountain*6
+lib 2 Forest; Concussive Bolt; Shock; Island*4
+lib 0 Island*9
+lib 1 Island*9
+lib 3 Island*9
+do
+act Strago and Relm > p2
+settle
+y
+target p3
+settle
+life 3 16
+zone gy 2 Concussive Bolt
+zone exile Forest
+until Begin
+cannot act Strago and Relm
+
+=== Strago and Relm B2: declined stays exiled
+players 2
+bf 0 Strago and Relm; Mountain*6
+lib 1 Forest; Concussive Bolt; Shock; Island*4
+lib 0 Island*9
+do
+act Strago and Relm > p1
+settle
+n
+settle
+zone exile Forest; Concussive Bolt
+cannot cast exile:Concussive Bolt
+
+=== Strago and Relm C: no such card, all exiled; hexproof refused
+players 3
+bf 0 Strago and Relm; Mountain*6
+bf 2 Leyline of Sanctity
+lib 1 Forest*3; Sol Ring
+lib 2 Shock
+lib 0 Island*9
+do
+refuse act Strago and Relm > p2
+undo
+act Strago and Relm > p1
+settle
+size lib 1 0
+size exile 4
+zone exile Forest*3; Sol Ring
+
+=== Strago and Relm D: removed in answer still works; Hangarback X 0; Dryad Arbor stops it and can't be cast
+players 2
+bf 0 Strago and Relm; Mountain*6
+bf 1 Swamp*3
+hand 1 Murder
+lib 1 Plains; Dryad Arbor; Grizzly Bears
+lib 0 Island*9
+do
+act Strago and Relm > p1
+pass
+cast Murder > Strago and Relm
+settle
+count 0 Dryad Arbor 0
+zone exile Dryad Arbor; Plains
+size lib 1 1
+
+=== Strago and Relm E: stolen creature sacrifices for its controller
+players 2
+bf 0 Strago and Relm; Mountain*6
+bf 1 Mountain*3; Counterspell
+lib 1 Shivan Dragon; Island*5
+lib 0 Island*9
+do
+act Strago and Relm > p1
+settle
+y
+settle
+is Shivan Dragon Haste
+until 2.Upkeep
+count 0 Shivan Dragon 0
+zone gy 1 Shivan Dragon
+
+=== Kotose, the Silent Spider A: graveyard, hand and library; play just one, any mana
+players 2
+bf 0 Island*3; Swamp*4
+gy 1 Lava Spike; Forest; Grizzly Bears
+hand 1 Lava Spike; Shock
+lib 1 Lava Spike; Island*4
+lib 0 Island*9
+hand 0 Kotose, the Silent Spider
+do
+cast Kotose, the Silent Spider
+settle
+refuse target gy:Forest
+target Lava Spike
+settle
+cards Lava Spike
+settle
+cards Lava Spike
+settle
+zone exile Lava Spike*3
+zone gy 1 Forest; Grizzly Bears
+cast exile:Lava Spike > p1
+settle
+life 1 17
+zone gy 1 Forest; Grizzly Bears; Lava Spike
+cannot cast exile:Lava Spike
+
+=== Kotose, the Silent Spider B: leaves and returns, no more
+players 2
+bf 0 Island*12; Swamp*8
+gy 1 Lava Spike
+hand 0 Kotose, the Silent Spider; Unsummon
+lib 1 Island*5
+lib 0 Island*9
+do
+cast Kotose, the Silent Spider
+settle
+target Lava Spike
+settle
+can cast exile:Lava Spike
+cast Unsummon > Kotose, the Silent Spider
+settle
+cannot cast exile:Lava Spike
+cast Kotose, the Silent Spider
+settle
+count 0 Kotose, the Silent Spider 1
+cannot cast exile:Lava Spike
+
+=== Kotose, the Silent Spider C: stolen and back, no more
+players 2
+bf 0 Island*3; Swamp*3; Mountain
+bf 1 Mountain*3
+gy 1 Opt
+hand 1 Act of Treason
+hand 0 Kotose, the Silent Spider
+lib 1 Island*5
+lib 0 Island*9
+do
+cast Kotose, the Silent Spider
+settle
+target Opt
+settle
+until 2.Main1
+pass
+can cast exile:Opt
+pass
+until 2.Main2
+count 0 Kotose, the Silent Spider 1
+
+=== Kotose, the Silent Spider C2: stolen and back, no more
+players 2
+bf 0 Island*3; Swamp*3; Mountain
+bf 1 Mountain*3
+gy 1 Opt
+hand 1 Act of Treason
+hand 0 Kotose, the Silent Spider
+lib 1 Island*5
+lib 0 Island*9
+do
+cast Kotose, the Silent Spider
+settle
+target Opt
+settle
+until 2.Main1
+cast Act of Treason > Kotose, the Silent Spider
+settle
+cannot cast exile:Opt
+pass
+cannot cast exile:Opt
+until 3.Main1
+count 0 Kotose, the Silent Spider 1
+cannot cast exile:Opt
+
+=== Kotose, the Silent Spider D: a nonbasic land is played; some left where they are; 3 players
+players 3
+bf 0 Island*3; Swamp*3
+gy 2 Mishra's Factory*2
+gy 1 Shock
+lib 2 Mishra's Factory; Island*4
+lib 1 Island*5
+lib 0 Island*9
+hand 0 Kotose, the Silent Spider; Plains
+do
+cast Kotose, the Silent Spider
+settle
+target Mishra's Factory@2
+settle
+cards Mishra's Factory
+settle
+cards
+zone exile Mishra's Factory*2
+size lib 2 5
+land exile:Mishra's Factory
+count 0 Mishra's Factory 1
+cannot land Plains
+until 4.Main1
+cannot land exile:Mishra's Factory
+
+=== Kotose, the Silent Spider E: target gone in answer, nothing at all
+players 2
+bf 0 Island*3; Swamp*3
+bf 1 Tormod's Crypt
+gy 1 Shock
+hand 1 Shock
+lib 1 Shock; Island*3
+hand 0 Kotose, the Silent Spider
+do
+cast Kotose, the Silent Spider
+settle
+target Shock
+pass
+act Tormod's Crypt > p1
+settle
+size hand 1 1
+size lib 1 4
+ask priority 0
+
+=== Syr Carah, the Bold A: ping and bolt; land and spell played, not next turn
+players 2
+bf 0 Syr Carah, the Bold; Mountain*3
+hand 0 Lightning Bolt
+lib 0 Forest; Shock; Divination; Island*9
+lib 1 Island*9
+do
+act Syr Carah, the Bold > p1
+settle
+life 1 19
+zone exile Forest
+land exile:Forest
+cast Lightning Bolt > p1
+settle
+zone exile Shock
+cast exile:Shock > p1
+settle
+zone exile Divination
+cannot cast exile:Divination
+life 1 14
+until 3.Main1
+cannot cast exile:Divination
+
+=== Syr Carah, the Bold B: Earthquake, four players, she dies
+players 4
+bf 0 Syr Carah, the Bold; Mountain*6
+hand 0 Earthquake
+lib 0 Forest; Shock; Divination; Island*9
+do
+cast Earthquake
+num 3
+settle
+life 0 17
+count 0 Syr Carah, the Bold 0
+size exile 4
+zone exile Forest; Shock; Divination; Island
+
+=== Syr Carah, the Bold C: creature, prevented and foreign damage do nothing; combat does
+players 2
+bf 0 Syr Carah, the Bold; Mountain*6; Prodigal Sorcerer
+bf 1 Grizzly Bears; Mountain
+hand 0 Shock
+hand 1 Shock
+lib 0 Forest; Shock; Divination; Island*9
+lib 1 Island*9
+do
+cast Shock > Grizzly Bears
+settle
+act Prodigal Sorcerer > p1
+settle
+pass
+cast Shock > p0
+settle
+size exile 0
+until Att
+attack Syr Carah, the Bold>1
+until Main2
+size exile 1
+life 1 16
+
+=== Syr Carah, the Bold D: empty library, all damage prevented
+players 2
+bf 0 Syr Carah, the Bold; Mountain*6
+bf 1 Platinum Emperion
+lib 0 -
+do
+act Syr Carah, the Bold > p1
+settle
+size exile 0
+over -
+
+=== Specter of Mortality A: two exiled, each other creature
+players 2
+bf 0 Swamp*5; Serra Angel
+bf 1 Grizzly Bears; Hill Giant; Darksteel Myr
+gy 0 Memnite; Ornithopter; Shock
+gy 1 Memnite
+hand 0 Specter of Mortality
+do
+cast Specter of Mortality
+settle
+refuse cards Shock
+cards Memnite; Ornithopter
+stack 1
+settle
+pt Specter of Mortality 3/3
+pt Serra Angel 2/2
+count 1 Grizzly Bears 0
+pt Hill Giant 1/1
+count 1 Darksteel Myr 0
+until 2.Main1
+pt Hill Giant 3/3
+
+=== Specter of Mortality B: none exiled, none shrinks; creature cast later not
+players 2
+bf 0 Swamp*5; Serra Angel
+bf 1 Ornithopter
+gy 0 Memnite
+hand 0 Specter of Mortality
+do
+cast Specter of Mortality
+settle
+cards
+settle
+stack 0
+count 1 Ornithopter 1
+pt Serra Angel 4/4
+zone gy 0 Memnite
+
+=== Specter of Mortality C: nothing in graveyard; killed in answer; late creature
+players 2
+bf 0 Swamp*5; Serra Angel; Plains*3
+bf 1 Swamp*3; Savannah Lions
+gy 0 Memnite
+hand 0 Specter of Mortality; Memnite
+hand 1 Murder
+do
+cast Specter of Mortality
+resolve
+pass
+cast Murder > Specter of Mortality
+resolve
+zone gy 0 Memnite; Specter of Mortality
+settle
+cards Memnite; Specter of Mortality
+settle
+pt Serra Angel 2/2
+count 1 Savannah Lions 0
+cast Memnite
+settle
+pt Memnite 1/1
+
+=== Tamiyo, Inquisitive Student A: third card, flips, plus two weakens attackers
+players 2
+bf 0 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar; Island*6
+bf 1 Hill Giant
+hand 0 Ancestral Recall; Opt
+lib 0 Island*20
+lib 1 Island*20
+do
+until Att
+attack Tamiyo, Inquisitive Student>1
+settle
+count 0 Clue 1
+until Main2
+cast Ancestral Recall > p0
+settle
+count 0 Tamiyo, Seasoned Scholar 1
+on Tamiyo, Seasoned Scholar loyalty 2
+act Tamiyo, Seasoned Scholar
+settle
+on Tamiyo, Seasoned Scholar loyalty 4
+until 2.Att
+attack Hill Giant>0
+settle
+pt Hill Giant 2/3
+until 2.Main2
+life 0 18
+until 3.Main1
+pt Hill Giant 3/3
+
+=== Tamiyo, Inquisitive Student B: minus three green card adds mana; second draw turn; not a second flip
+players 2
+bf 0 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar; Island*9; Doubling Season
+hand 0 Ancestral Recall
+gy 0 Giant Growth; Shock; Forest
+lib 0 Island*21
+lib 1 Island*20
+do
+cast Ancestral Recall > p0
+settle
+on Tamiyo, Seasoned Scholar loyalty 4
+refuse act Tamiyo, Seasoned Scholar#1 > gy:Forest
+undo
+act Tamiyo, Seasoned Scholar##1 > Giant Growth
+settle
+opt Red
+settle
+pool 0 R
+size hand 0 4
+on Tamiyo, Seasoned Scholar loyalty 1
+
+=== Tamiyo, Inquisitive Student B2: minus three nongreen no mana, minus seven half rounded up, no maximum
+players 2
+bf 0 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar; Island*9; Doubling Season*3
+hand 0 Ancestral Recall
+gy 0 Shock
+lib 0 Island*24
+lib 1 Island*20
+do
+cast Ancestral Recall > p0
+settle
+on Tamiyo, Seasoned Scholar loyalty 16
+act Tamiyo, Seasoned Scholar##1 > Shock
+settle
+ask priority 0
+zone hand 0 Shock; Island*3
+until 3.Main1
+size lib 0 20
+size hand 0 5
+act Tamiyo, Seasoned Scholar##2
+settle
+size lib 0 10
+size hand 0 15
+until 4.Main1
+size hand 0 15
+
+=== Tamiyo, Inquisitive Student B3: odd library rounds up
+players 2
+bf 0 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar; Island*9; Doubling Season*2
+hand 0 Ancestral Recall
+lib 0 Island*8
+lib 1 Island*20
+do
+cast Ancestral Recall > p0
+settle
+on Tamiyo, Seasoned Scholar loyalty 8
+act Tamiyo, Seasoned Scholar##2
+settle
+size lib 0 2
+size hand 0 6
+
+=== Tamiyo, Inquisitive Student C: dead in answer stays dead; enters after the third card
+players 2
+bf 0 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar; Island*9
+bf 1 Mountain
+hand 1 Lightning Bolt
+hand 0 Ancestral Recall*2
+lib 0 Island*21
+lib 1 Island*20
+do
+cast Ancestral Recall > p0
+resolve
+stack 1
+pass
+cast Lightning Bolt > Tamiyo, Inquisitive Student
+settle
+count 0 Tamiyo, Seasoned Scholar 0
+size gy 0 2
+
+=== Tamiyo, Inquisitive Student C2: cast after three cards, no flip; two draws then she, then the third
+players 2
+bf 0 Island*9
+hand 0 Ancestral Recall*2; Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar
+lib 0 Island*21
+lib 1 Island*20
+do
+cast Ancestral Recall > p0
+settle
+cast Tamiyo, Inquisitive Student
+settle
+cast Ancestral Recall > p0
+settle
+count 0 Tamiyo, Inquisitive Student 1
+
+=== Tamiyo, Inquisitive Student C3: two cards drawn before she came
+players 2
+bf 0 Island*9
+hand 0 Inspiration; Opt; Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar
+lib 0 Island*21
+lib 1 Island*20
+do
+cast Inspiration > p0
+settle
+cast Tamiyo, Inquisitive Student
+settle
+cast Opt
+settle
+scry -
+settle
+count 0 Tamiyo, Seasoned Scholar 1
+
+=== Tamiyo, Inquisitive Student C4: stolen she returns to her owner; a Clone stays exiled
+players 2
+bf 1 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar
+bf 0 Island*9; Mountain*3
+hand 0 Ancestral Recall; Act of Treason; Clone
+lib 0 Island*21
+lib 1 Island*20
+do
+cast Act of Treason > Tamiyo, Inquisitive Student
+settle
+cast Clone
+settle
+cards Tamiyo, Inquisitive Student
+settle
+cards Tamiyo, Inquisitive Student~1
+settle
+count 0 Tamiyo, Inquisitive Student 1
+cast Ancestral Recall > p0
+settle
+count 1 Tamiyo, Seasoned Scholar 0
+zone exile Clone
+
+=== The Eighth Doctor A: mill, historic cast, a second one not, leaves to exile
+players 2
+bf 0 Plains*6; Island*12; Mountain*4
+hand 0 The Eighth Doctor; Shatter*2
+gy 0 Sol Ring; Memnite; Grizzly Bears; Shock
+lib 0 Plains; Mishra's Factory; Urborg, Tomb of Yawgmoth; Island*9
+lib 1 Island*9
+do
+cast The Eighth Doctor
+settle
+size gy 0 7
+cannot cast Grizzly Bears
+cannot cast Shock
+cannot land Plains
+cannot land Mishra's Factory
+can land gy:Urborg, Tomb of Yawgmoth
+cast gy:Sol Ring
+settle
+count 0 Sol Ring 1
+cannot cast gy:Memnite
+cannot land gy:Urborg, Tomb of Yawgmoth
+cast Shatter > Sol Ring
+settle
+zone exile Sol Ring
+until 2.Main1
+cannot cast gy:Memnite
+until 3.Main1
+land gy:Urborg, Tomb of Yawgmoth
+count 0 Urborg, Tomb of Yawgmoth 1
+cannot cast gy:Memnite
+
+=== The Eighth Doctor B: two Doctors, two cards; bounced goes to exile; land uses the land drop
+players 2
+bf 0 The Eighth Doctor*2; Mirror Gallery; Island*12
+hand 0 Unsummon; Forest
+gy 0 Memnite; Urborg, Tomb of Yawgmoth; Ornithopter
+lib 0 Island*9
+lib 1 Island*9
+do
+land Forest
+cannot land gy:Urborg, Tomb of Yawgmoth
+cast gy:Memnite
+settle
+cast Unsummon > Memnite
+settle
+zone exile Memnite
+can cast gy:Ornithopter
+cast gy:Ornithopter
+settle
+count 0 Ornithopter 1
+
+=== The Eighth Doctor C: countered goes to the graveyard, and the once is spent; the Doctor gone after it is played
+players 2
+bf 0 The Eighth Doctor; Island*12; Plains*4; Mountain*4
+bf 1 Island*4
+hand 1 Counterspell
+hand 0 Swords to Plowshares; Shatter
+gy 0 Sol Ring; Ornithopter
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Sol Ring
+pass
+cast Counterspell > stack:Sol Ring
+settle
+zone gy 0 Sol Ring; Ornithopter
+cannot cast gy:Ornithopter
+until 3.Main1
+cast gy:Ornithopter
+settle
+cast Swords to Plowshares > The Eighth Doctor
+settle
+cast Shatter > Ornithopter
+settle
+zone exile The Eighth Doctor; Ornithopter
+
+=== Captain Howler, Sea Scourge A: two discarded at once, +4, a card on damage
+players 2
+bf 0 Captain Howler, Sea Scourge; Invisible Stalker; Mountain*4
+hand 0 Faithless Looting; Shock; Forest
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Faithless Looting
+settle
+cards Shock; Forest
+settle
+target Invisible Stalker
+settle
+pt Invisible Stalker 5/1
+until Att
+attack Invisible Stalker>1
+size hand 0 2
+until Main2
+life 1 15
+size hand 0 3
+until 2.Main1
+pt Invisible Stalker 1/1
+
+=== Captain Howler, Sea Scourge B: ward, and a payment of life as well
+players 2
+bf 1 Captain Howler, Sea Scourge
+bf 0 Swamp*5
+hand 0 Murder
+do
+cast Murder > Captain Howler, Sea Scourge
+settle
+y
+settle
+life 0 18
+count 1 Captain Howler, Sea Scourge 0
+
+=== Captain Howler, Sea Scourge B2: ward not payable
+players 2
+bf 1 Captain Howler, Sea Scourge
+bf 0 Swamp*4
+hand 0 Murder
+do
+cast Murder > Captain Howler, Sea Scourge
+settle
+n
+settle
+life 0 20
+count 1 Captain Howler, Sea Scourge 1
+zone gy 0 Murder
+
+=== Captain Howler, Sea Scourge C: Mind Rot, double strike draws twice for Howler's controller, Howler gone, opponent's creature
+players 2
+bf 0 Captain Howler, Sea Scourge; Swamp*3; Invisible Stalker
+bf 1 Boros Swiftblade; Swamp*5
+hand 0 Shock*3
+hand 1 Mind Rot; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Main1
+cast Mind Rot > p0
+settle
+cards Shock; Shock
+settle
+target Boros Swiftblade
+settle
+pt Boros Swiftblade 5/2
+until 2.Att
+attack Boros Swiftblade>0
+until 2.Main2
+life 0 10
+size hand 0 3
+size hand 1 2
+
+=== Captain Howler, Sea Scourge D: twice the same creature, two cards
+players 2
+bf 0 Captain Howler, Sea Scourge; Invisible Stalker; Mountain*4
+hand 0 Faithless Looting*2; Shock*3
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Faithless Looting
+settle
+cards Shock; Shock
+settle
+target Invisible Stalker
+settle
+cast Faithless Looting
+settle
+cards Shock; Island
+settle
+target Invisible Stalker
+settle
+pt Invisible Stalker 9/1
+until Att
+attack Invisible Stalker>1
+until Blk
+pass
+pass
+settle
+size hand 0 5
+life 1 11
+
+=== Sacred Boon A: three of five prevented, counters at the end step
+players 2
+bf 0 Grizzly Bears; Plains*2; Mountain*6
+hand 0 Sacred Boon; Shock*2
+do
+cast Sacred Boon > Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+damaged Grizzly Bears 1
+pt Grizzly Bears 2/2
+until End
+settle
+pt Grizzly Bears 2/5
+on Grizzly Bears +0/+1 3
+
+=== Sacred Boon B: less prevented; rest of the shield is gone next turn; end step cast
+players 2
+bf 0 Hill Giant; Plains*2; Mountain*6; Pyroclasm
+bf 1 Mountain*2
+hand 1 Shock
+hand 0 Sacred Boon; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Sacred Boon > Hill Giant
+settle
+cast Shock > Hill Giant
+settle
+until End
+settle
+pt Hill Giant 3/5
+until 2.Main1
+pt Hill Giant 3/5
+cast Shock > Hill Giant
+settle
+damaged Hill Giant 2
+
+=== Sacred Boon C: cast in the end step, counters in the next one
+players 2
+bf 0 Hill Giant; Plains*2; Mountain*6
+hand 0 Sacred Boon; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+cast Sacred Boon > Hill Giant
+settle
+cast Shock > Hill Giant
+settle
+until 2.Main1
+pt Hill Giant 3/3
+until 2.End
+settle
+pt Hill Giant 3/5
+
+=== Sacred Boon D: gone and back, no counters; target gone; nothing prevented
+players 2
+bf 0 Hill Giant; Plains*4; Mountain*6
+hand 0 Sacred Boon; Shock; Cloudshift
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Sacred Boon > Hill Giant
+settle
+cast Shock > Hill Giant
+settle
+cast Cloudshift > Hill Giant
+settle
+until End
+settle
+pt Hill Giant 3/3
+
+=== Sacred Boon D2: nothing prevented
+players 2
+bf 0 Hill Giant; Plains*4; Mountain*6
+hand 0 Sacred Boon
+do
+cast Sacred Boon > Hill Giant
+settle
+until End
+settle
+pt Hill Giant 3/3
+
+=== Sacred Boon E: unpreventable damage
+players 2
+bf 0 Shivan Dragon; Plains*4; Mountain*6; Leyline of Punishment
+hand 0 Sacred Boon; Shock
+do
+cast Sacred Boon > Shivan Dragon
+settle
+cast Shock > Shivan Dragon
+settle
+damaged Shivan Dragon 2
+until End
+settle
+pt Shivan Dragon 5/5
+
+=== Unexpected Results A: creature cast
+players 2
+bf 0 Island*4; Forest*4
+hand 0 Unexpected Results
+lib 0 Grizzly Bears
+do
+cast Unexpected Results
+settle
+y
+settle
+count 0 Grizzly Bears 1
+zone gy 0 Unexpected Results
+
+=== Unexpected Results B: land put, back to hand; again declined
+players 2
+bf 0 Island*4; Forest*4
+hand 0 Unexpected Results
+lib 0 Plains*3
+do
+cast Unexpected Results
+settle
+y
+settle
+count 0 Plains 1
+untapped Plains
+zone hand 0 Unexpected Results
+cast Unexpected Results
+settle
+n
+settle
+count 0 Plains 1
+zone gy 0 Unexpected Results
+size lib 0 2
+
+=== Unexpected Results C: no target, card stays on top
+players 2
+bf 0 Island*4; Forest*4
+hand 0 Unexpected Results
+lib 0 Shatter
+do
+cast Unexpected Results
+settle
+ask priority 0
+size lib 0 1
+zone gy 0 Unexpected Results
+
+=== Unexpected Results C2: empty library; 
+players 2
+bf 0 Island*4; Forest*4
+hand 0 Unexpected Results
+lib 0 -
+do
+cast Unexpected Results
+settle
+ask priority 0
+zone gy 0 Unexpected Results
+over -
+
+=== Unexpected Results D: a copy, land put, the spell stays on the stack
+players 2
+bf 0 Island*6; Forest*4
+hand 0 Unexpected Results; Twincast
+lib 0 Plains*3
+do
+cast Unexpected Results
+cast Twincast > stack:Unexpected Results
+resolve
+settle
+y
+settle
+y
+settle
+count 0 Plains 2
+zone hand 0 Unexpected Results
+
+=== Unexpected Results E: X is 0; declined nonland
+players 2
+bf 0 Island*6; Forest*4
+hand 0 Unexpected Results
+lib 0 Blaze
+do
+cast Unexpected Results
+settle
+y
+settle
+target p1
+settle
+life 1 20
+zone gy 0 Blaze; Unexpected Results
+
+=== Reweave A: an opponent's artifact creature, first sharing card
+players 2
+bf 0 Island*6
+bf 1 Memnite
+hand 0 Reweave
+lib 1 Shock; Forest; Pacifism; Sol Ring; Grizzly Bears
+do
+cast Reweave > Memnite
+settle
+count 1 Memnite 0
+count 1 Sol Ring 1
+size lib 1 4
+zone gy 1 Memnite
+
+=== Reweave B: not sacrificed, nothing revealed; indestructible is
+players 2
+bf 0 Island*12; Sigarda, Host of Herons
+bf 1 Darksteel Myr
+hand 0 Reweave*2
+lib 0 Grizzly Bears
+lib 1 Grizzly Bears
+do
+cast Reweave
+costs -
+target Darksteel Myr
+settle
+count 1 Grizzly Bears 1
+
+=== Reweave B2: Sigarda, no sacrifice, no reveal
+players 2
+bf 0 Island*12
+bf 1 Sigarda, Host of Herons; Sol Ring
+hand 0 Reweave
+lib 1 Memnite
+do
+cast Reweave > Sol Ring
+settle
+count 1 Sol Ring 1
+count 1 Memnite 0
+size lib 1 1
+
+=== Reweave C: kindred instant passed over; a token; nothing found
+players 2
+bf 0 Island*12
+bf 1 Bitterblossom
+hand 0 Reweave*2
+lib 1 Tarfire; Forest; Mesa Enchantress; Oblivion Ring
+do
+cast Reweave
+costs -
+target Bitterblossom
+settle
+count 1 Tarfire 0
+zone gy 1 Bitterblossom
+count 1 Oblivion Ring 1
+
+=== Reweave C2: none shares, library shuffled
+players 2
+bf 0 Island*12
+bf 1 Sol Ring
+hand 0 Reweave
+lib 1 Tarfire; Forest; Grizzly Bears
+do
+cast Reweave > Sol Ring
+settle
+count 1 Sol Ring 0
+size lib 1 3
+event Shuffled
+
+=== Reweave D: spliced onto an Arcane
+players 2
+bf 0 Island*12
+bf 1 Grizzly Bears
+hand 0 Reach Through Mists; Reweave
+lib 1 Forest; Hill Giant
+lib 0 Plains*3
+do
+cast Reach Through Mists
+costs 0
+target Grizzly Bears
+settle
+count 1 Hill Giant 1
+size hand 0 2
+zone gy 0 Reach Through Mists
+
+=== Mirror March A: two wins, two copies with haste, they draw, exiled at the end step
+players 2
+seed 8
+bf 0 Mirror March; Forest*4; Glorious Anthem
+hand 0 Elvish Visionary
+lib 0 Island*20
+lib 1 Island*20
+do
+cast Elvish Visionary
+settle
+opt Heads
+opt Heads
+opt Heads
+settle
+count 0 Elvish Visionary 3
+size hand 0 3
+pt Elvish Visionary~2 2/2
+is Elvish Visionary~2 Haste
+is Elvish Visionary~3 Haste
+isnt Elvish Visionary~1 Haste
+until Att
+attack Elvish Visionary>1; Elvish Visionary>1
+until End
+settle
+life 1 16
+count 0 Elvish Visionary 1
+
+=== Mirror March B: a lost first flip
+players 2
+seed 10
+bf 0 Mirror March; Forest*4; Glorious Anthem
+hand 0 Elvish Visionary
+lib 0 Island*20
+lib 1 Island*20
+do
+cast Elvish Visionary
+settle
+opt Heads
+settle
+count 0 Elvish Visionary 1
+until End
+settle
+count 0 Elvish Visionary 1
+size hand 0 1
+
+=== Mirror March C: the creature is gone, last known
+players 2
+seed 8
+bf 0 Mirror March; Forest*4; Glorious Anthem; Mountain
+hand 0 Elvish Visionary; Shock
+lib 0 Island*20
+lib 1 Island*20
+do
+cast Elvish Visionary
+resolve
+order 1,0
+cast Shock > Elvish Visionary
+settle
+opt Heads
+opt Heads
+opt Heads
+settle
+zone gy 0 Elvish Visionary; Shock
+count 0 Elvish Visionary 2
+
+=== Mirror March D: a Clone copies what it copies; a token creature does not trigger
+players 2
+seed 8
+bf 0 Mirror March; Forest*4; Glorious Anthem; Island*8; Mountain*2
+bf 1 Serra Angel
+hand 0 Clone; Dragon Fodder
+lib 0 Island*20
+lib 1 Island*20
+do
+cast Dragon Fodder
+settle
+ask priority 0
+count 0 Goblin 2
+cast Clone
+settle
+cards Serra Angel
+settle
+opt Heads
+opt Heads
+opt Heads
+settle
+count 0 Serra Angel 3
+
+=== Mirror March E: X is 0 in the copies; an opponent's creature not
+players 2
+seed 8
+bf 0 Mirror March; Forest*4; Glorious Anthem
+hand 0 Hangarback Walker
+lib 0 Island*20
+lib 1 Island*20
+do
+cast Hangarback Walker
+num 2
+settle
+opt Heads
+opt Heads
+opt Heads
+settle
+count 0 Hangarback Walker 3
+pt Hangarback Walker~1 3/3
+pt Hangarback Walker~2 1/1
+
+=== Mirror March F: X 0 dies without an Anthem; an opponent's creature does nothing
+players 2
+seed 8
+bf 0 Mirror March; Forest*4
+bf 1 Forest*2
+hand 0 Hangarback Walker
+hand 1 Elvish Visionary
+lib 0 Island*20
+lib 1 Island*20
+do
+cast Hangarback Walker
+num 2
+settle
+opt Heads
+opt Heads
+opt Heads
+settle
+count 0 Hangarback Walker 1
+until 2.Main1
+cast Elvish Visionary
+settle
+ask priority 1
+count 1 Elvish Visionary 1
+
+=== Mirror March G: cast in the end step, the copies stay until the next one
+players 2
+seed 8
+bf 0 Mirror March; Island*4
+bf 1 Elvish Visionary
+hand 0 Brazen Borrower // Petty Theft
+lib 0 Island*20
+lib 1 Island*20
+do
+until End
+cast Brazen Borrower
+opt 0
+settle
+opt Heads
+opt Heads
+opt Heads
+settle
+count 0 Brazen Borrower 3
+until 2.Main1
+count 0 Brazen Borrower 3
+until 2.End
+settle
+count 0 Brazen Borrower 1
+
+=== Desert Were-Worm A: twelve, untap, another combat, then not again
+players 2
+bf 0 Desert Were-Worm; Mountain*6
+life 1 60
+lib 0 Island*20
+lib 1 Island*20
+do
+pt Desert Were-Worm 12/5
+until Att
+attack Desert Were-Worm>1
+settle
+untapped Desert Were-Worm
+until Dmg
+life 1 48
+until Att
+turn 1 0
+attack Desert Were-Worm>1
+settle
+tapped Desert Were-Worm
+until Main2
+life 1 36
+turn 1 0
+
+=== Desert Were-Worm B: ten, pumped later to thirteen, does nothing; no main phase between the combats
+players 2
+bf 0 Desert Were-Worm; Mountain*5; Forest
+hand 0 Giant Growth
+life 1 90
+lib 1 Island*9
+do
+until Att
+attack Desert Were-Worm>1
+stack 0
+cast Giant Growth > Desert Were-Worm
+settle
+pt Desert Were-Worm 13/8
+until Main2
+life 1 77
+
+=== Desert Were-Worm C: total of several, removed in answer, all untap, two worms
+players 2
+bf 0 Desert Were-Worm; Mountain*4; Hill Giant; Serra Angel
+bf 1 Swamp*3
+hand 1 Murder
+life 1 90
+lib 1 Island*9
+do
+until Att
+attack Desert Were-Worm>1; Hill Giant>1; Serra Angel>1
+pass
+cast Murder > Desert Were-Worm
+settle
+untapped Hill Giant
+count 0 Desert Were-Worm 0
+until Dmg
+until Att
+turn 1 0
+attack Hill Giant>1
+until Main2
+life 1 80
+turn 1 0
+
+=== Desert Were-Worm C2: eleven does not; worm stays home
+players 2
+bf 0 Desert Were-Worm; Mountain*4; Hill Giant
+life 1 90
+lib 1 Island*9
+do
+until Att
+attack Desert Were-Worm>1; Hill Giant>1
+stack 0
+tapped Hill Giant
+until Dmg
+until Main2
+life 1 79
+turn 1 0
+
+=== Desert Were-Worm C3: worm stays home, others of twelve
+players 2
+bf 0 Desert Were-Worm; Colossal Dreadmaw*2
+life 1 90
+lib 1 Island*9
+do
+until Att
+attack Colossal Dreadmaw>1; Colossal Dreadmaw>1
+stack 1
+settle
+untapped Colossal Dreadmaw
+
+=== Desert Were-Worm D: two worms, two more combats
+players 2
+bf 0 Desert Were-Worm*2; Mountain*6
+life 1 99
+lib 1 Island*9
+do
+until Att
+attack Desert Were-Worm~1>1
+order
+stack 2
+settle
+until Dmg
+until Att
+attack Desert Were-Worm~1>1
+stack 0
+until Dmg
+until Att
+attack Desert Were-Worm>1
+stack 0
+until Main2
+life 1 63
+
+=== Desert Were-Worm E: first combat ten, second twelve: for the first time then
+players 2
+bf 0 Desert Were-Worm; Mountain*5
+hand 0 Mountain; Relentless Assault
+life 1 99
+lib 1 Island*9
+do
+until Att
+attack Desert Were-Worm>1
+stack 0
+until Main2
+life 1 89
+land Mountain
+cast Relentless Assault
+settle
+until Att
+attack Desert Were-Worm>1
+stack 1
+settle
+until Dmg
+until Att
+attack Desert Were-Worm>1
+stack 0
+until Dmg
+life 1 65
+
+=== Hurkyl, Master Wizard A: instant and artifact, one each
+players 2
+bf 0 Hurkyl, Master Wizard; Mountain*3; Island*3
+hand 0 Shock*2; Sol Ring; Grizzly Bears
+lib 0 Opt; Lightning Bolt; Memnite; Divination; Mind Stone; Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+settle
+cast Shock > p1
+settle
+cast Sol Ring
+settle
+until End
+settle
+refuse cards Mind Stone; Memnite
+cards Memnite
+settle
+refuse cards Divination
+cards Opt
+settle
+zone hand 0 Grizzly Bears; Memnite; Opt
+size lib 0 12
+top 0 0 -
+
+=== Hurkyl, Master Wizard B: creature artifact spell does not count
+players 2
+bf 0 Hurkyl, Master Wizard; Mountain*3; Island*3
+hand 0 Memnite
+lib 0 Opt; Lightning Bolt; Memnite; Divination; Mind Stone; Island*9
+lib 1 Island*9
+do
+cast Memnite
+settle
+until End
+stack 0
+size lib 0 14
+until 2.End
+stack 0
+
+=== Hurkyl, Master Wizard C: kindred instant, before he came, countered
+players 2
+bf 0 Mountain*3; Island*3
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Hurkyl, Master Wizard; Tarfire
+lib 0 Tarfire; Opt; Divination; Lightning Bolt
+lib 1 Island*9
+do
+cast Tarfire > p1
+pass
+cast Counterspell > stack:Tarfire
+settle
+cast Hurkyl, Master Wizard
+settle
+until End
+settle
+cards Lightning Bolt
+settle
+cards Tarfire
+settle
+zone hand 0 Lightning Bolt; Tarfire
+size lib 0 2
+
+=== Shard Convergence A: four, no Forest
+players 2
+bf 0 Forest*4
+hand 0 Shard Convergence
+lib 0 Plains*2; Island; Swamp; Mountain; Forest; Wastes
+do
+cast Shard Convergence
+settle
+refuse cards Plains; Plains
+refuse cards Forest
+cards Plains
+cards Island
+cards Swamp
+cards Mountain
+settle
+zone hand 0 Plains; Island; Swamp; Mountain
+size lib 0 3
+event Revealed
+event LibraryShuffled
+
+=== Shard Convergence B: two Fountains, one is the Plains and one the Island
+players 2
+bf 0 Forest*4
+hand 0 Shard Convergence
+lib 0 Hallowed Fountain*3; Wastes
+do
+cast Shard Convergence
+settle
+cards Hallowed Fountain
+cards Hallowed Fountain
+settle
+ask priority 0
+zone hand 0 Hallowed Fountain*2
+
+=== Shard Convergence C: none there; a Fountain and a Plains
+players 2
+bf 0 Forest*4
+hand 0 Shard Convergence
+lib 0 Hallowed Fountain; Plains; Blood Crypt; Mountain
+do
+cast Shard Convergence
+settle
+cards
+cards Hallowed Fountain
+cards Blood Crypt
+refuse cards Blood Crypt
+cards Mountain
+settle
+zone hand 0 Hallowed Fountain; Blood Crypt; Mountain
+zone lib 0 Plains
+
+=== Shard Convergence D: nothing there
+players 2
+bf 0 Forest*4
+hand 0 Shard Convergence
+lib 0 Forest; Wastes
+do
+cast Shard Convergence
+settle
+ask priority 0
+size lib 0 2
+event Shuffled
+
+=== Tamiyo, Inquisitive Student C5: stolen, returns to her owner; attacks on her weakened; the effect lasts when she is gone
+players 2
+bf 1 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar
+bf 0 Island*9; Mountain*3; Hill Giant; Grizzly Bears
+hand 0 Ancestral Recall; Act of Treason
+lib 0 Island*21
+lib 1 Island*20
+do
+cast Act of Treason > Tamiyo, Inquisitive Student
+settle
+cast Ancestral Recall > p0
+settle
+count 1 Tamiyo, Seasoned Scholar 1
+until 2.Main1
+act Tamiyo, Seasoned Scholar
+settle
+on Tamiyo, Seasoned Scholar loyalty 4
+until 3.Att
+attack Hill Giant>Tamiyo, Seasoned Scholar; Grizzly Bears>1
+settle
+pt Hill Giant 2/3
+pt Grizzly Bears 1/2
+until 3.Main2
+on Tamiyo, Seasoned Scholar loyalty 2
+life 1 19
+
+=== Syr Carah, the Bold E: two players by one ping copy no; opponent of two in combat and instant with her gone
+players 2
+bf 0 Syr Carah, the Bold; Mountain*6; Plains*3
+hand 0 Lightning Helix; Divination; Swords to Plowshares
+lib 0 Forest; Sol Ring; Divination; Island*9
+lib 1 Island*9
+do
+act Syr Carah, the Bold > p1
+cast Swords to Plowshares > Syr Carah, the Bold
+settle
+life 1 19
+zone exile Syr Carah, the Bold
+
+=== Reweave F: an animated land is a creature too; the controller reveals, not the owner
+players 2
+bf 0 Island*6; Mountain*3
+bf 1 Mutavault; Swamp
+hand 0 Reweave
+lib 1 Shock; Sol Ring; Grizzly Bears; Forest
+do
+until 2.Main1
+act Mutavault
+settle
+pass
+cast Reweave > Mutavault
+settle
+count 1 Grizzly Bears 1
+zone gy 1 Mutavault
+
+=== Reweave F2: stolen creature
+players 2
+bf 0 Island*6; Mountain*3
+bf 1 Hill Giant
+hand 0 Reweave; Act of Treason
+lib 1 Grizzly Bears
+lib 0 Serra Angel
+do
+cast Act of Treason > Hill Giant
+settle
+cast Reweave > Hill Giant
+settle
+count 0 Serra Angel 1
+count 1 Grizzly Bears 0
+zone gy 1 Hill Giant
+
+=== Reweave F3: target gone in answer
+players 2
+bf 0 Island*6
+bf 1 Sol Ring; Mountain*2
+hand 1 Shatter
+hand 0 Reweave
+lib 1 Memnite
+do
+cast Reweave > Sol Ring
+pass
+cast Shatter > Sol Ring
+settle
+count 1 Memnite 0
+
+=== Hurkyl, Master Wizard D: Stomp is an instant spell; choose nothing
+players 2
+bf 0 Hurkyl, Master Wizard; Mountain*3; Island*3
+hand 0 Bonecrusher Giant // Stomp
+lib 0 Opt; Plains; Memnite; Bonecrusher Giant // Stomp
+lib 1 Island*9
+do
+cast Bonecrusher Giant
+opt 1
+target p1
+settle
+until End
+settle
+ask choose-cards 0
+cards
+settle
+size hand 0 0
+size lib 0 4
+
+=== Unexpected Results F: Dryad Arbor is a land; Shatterskull and Bonecrusher cast
+players 2
+bf 0 Island*6; Forest*4
+hand 0 Unexpected Results
+lib 0 Dryad Arbor
+do
+cast Unexpected Results
+settle
+y
+settle
+count 0 Dryad Arbor 1
+zone hand 0 Unexpected Results
+
+=== Unexpected Results H: a creature on an adventure
+players 2
+bf 0 Island*6; Forest*4
+hand 0 Unexpected Results
+lib 0 Bonecrusher Giant // Stomp
+do
+cast Unexpected Results
+settle
+y
+opt 1
+target p1
+settle
+life 1 18
+zone exile Bonecrusher Giant
+
+=== Strago and Relm F: Stomp is no creature spell, later the Giant is no temporary one
+players 2
+bf 0 Strago and Relm; Mountain*6
+lib 1 Bonecrusher Giant // Stomp; Island*9
+lib 0 Island*9
+do
+act Strago and Relm > p1
+settle
+y
+opt 1
+target p1
+settle
+life 1 18
+zone exile Bonecrusher Giant
+can cast exile:Bonecrusher Giant
+
+=== The Eighth Doctor D: a Saga ends in exile; blink; another Doctor anew
+players 2
+bf 0 The Eighth Doctor; Island*12; Plains*9
+hand 0 Cloudshift*2
+gy 0 Memnite; Ornithopter
+lib 0 Island*9
+lib 1 Island*9
+do
+cast gy:Memnite
+settle
+cast Cloudshift > Memnite
+settle
+count 0 Memnite 1
+cannot cast gy:Ornithopter
+cast Cloudshift > The Eighth Doctor
+settle
+can cast gy:Ornithopter
+
+=== The Eighth Doctor E: legendary creature, saga, legendary sorcery not
+players 2
+bf 0 The Eighth Doctor; Island*12; Plains*9
+gy 0 History of Benalia; Hurkyl, Master Wizard; Oblivion Ring; Urza's Ruinous Blast
+lib 0 Island*19
+lib 1 Island*19
+do
+can cast gy:Hurkyl, Master Wizard
+cannot cast gy:Oblivion Ring
+cannot cast gy:Urza's Ruinous Blast
+cast gy:History of Benalia
+settle
+until 5.Main1
+settle
+count 0 History of Benalia 0
+zone exile History of Benalia
+count 0 Knight 2
+
+=== Captain Howler, Sea Scourge E: two players discard, only mine; Howler dead still draws
+players 2
+bf 0 Captain Howler, Sea Scourge; Invisible Stalker; Mountain*3; Plains*3
+hand 0 Wheel of Fortune; Swords to Plowshares; Shock*2
+hand 1 Shock*2
+lib 0 Swords to Plowshares*8; Island*9
+lib 1 Island*19
+do
+cast Wheel of Fortune
+settle
+target Invisible Stalker
+settle
+pt Invisible Stalker 7/1
+cast Swords to Plowshares > Captain Howler, Sea Scourge
+settle
+until Att
+attack Invisible Stalker>1
+size hand 0 6
+until Main2
+size hand 0 7
+life 1 13
+
+=== Captain Howler, Sea Scourge F: blinked creature neither pumped nor draws; creature damage no draw
+players 2
+bf 0 Captain Howler, Sea Scourge; Serra Angel; Mountain*3; Plains
+hand 0 Faithless Looting; Cloudshift; Shock*2
+bf 1 Darksteel Myr
+lib 0 Island*9
+lib 1 Island*19
+do
+cast Faithless Looting
+settle
+cards Shock; Shock
+settle
+target Serra Angel
+settle
+pt Serra Angel 8/4
+cast Cloudshift > Serra Angel
+settle
+pt Serra Angel 4/4
+
+=== Quintorius, Loremaster F: two Spirits, two sacrifices in one go impossible; Quintorius left the field before the exile spell
+players 2
+bf 0 Quintorius, Loremaster; Plains*6; Mountain*6
+bf 1 Mountain
+hand 1 Shock
+gy 0 Shock; Opt
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+target Shock
+settle
+until 2.Main1
+pass
+act Quintorius, Loremaster > Shock
+settle
+pass
+can cast exile:Shock
+cast exile:Shock > p1
+settle
+life 1 18
+size exile 0
+size lib 0 10
+
+=== Kotose, the Silent Spider F: instant on a foe's turn; Kotose killed with the trigger on the stack still exiles
+players 2
+bf 0 Island*3; Swamp*3
+bf 1 Swamp*3
+gy 1 Opt
+hand 1 Murder; Opt
+hand 0 Kotose, the Silent Spider
+lib 1 Opt; Island*5
+lib 0 Island*9
+do
+cast Kotose, the Silent Spider
+resolve
+target Opt
+pass
+cast Murder > Kotose, the Silent Spider
+settle
+cards Opt
+cards Opt
+settle
+zone exile Opt*3
+cannot cast exile:Opt
+
+=== Kotose, the Silent Spider G: only a basic land, no trigger
+players 2
+bf 0 Island*3; Swamp*3
+gy 1 Forest
+hand 0 Kotose, the Silent Spider
+do
+cast Kotose, the Silent Spider
+settle
+ask priority 0
+
+=== Sacred Boon F: two attackers' damage at once; dead creature
+players 2
+bf 0 Hill Giant; Plains*2
+bf 1 Grizzly Bears; Savannah Lions
+hand 0 Sacred Boon
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Att
+attack Grizzly Bears>0; Savannah Lions>0
+pass
+cast Sacred Boon > Hill Giant
+settle
+until Blk
+block Hill Giant>Grizzly Bears
+until 2.Main2
+damaged Hill Giant 0
+until 2.End
+settle
+pt Hill Giant 3/5
+
+=== Specter of Mortality D: another Specter enters later in the turn is shrunk no more; indestructible and control
+players 2
+bf 0 Swamp*10
+bf 1 Specter of Mortality; Serra Angel
+gy 0 Memnite*3
+hand 0 Specter of Mortality
+do
+cast Specter of Mortality
+settle
+cards Memnite*3
+settle
+count 1 Specter of Mortality 0
+pt Serra Angel 1/1
+count 0 Specter of Mortality 1
+
+=== Keldon Flamesage E: second enlist, counter and empty library; an opponent's creature not enlisted, summoning sick not
+players 2
+bf 0 Keldon Flamesage; Hill Giant !s
+lib 0 -
+do
+until Att
+refuse attack Keldon Flamesage>1 enlist Keldon Flamesage with Hill Giant
+attack Keldon Flamesage>1
+settle
+ask priority 0
+
+=== Hurkyl, Master Wizard F: Shatterskull Smashing, a sorcery
+players 2
+bf 0 Hurkyl, Master Wizard; Mountain*3; Island*3
+hand 0 Shatterskull Smashing // Shatterskull, the Hammer Pass
+lib 0 Opt; Divination; Memnite
+lib 1 Island*9
+do
+cast Shatterskull Smashing
+num 0
+settle
+until End
+settle
+cards Divination
+settle
+zone hand 0 Divination
+
+=== Hurkyl, Master Wizard G: gone before the ability, and the spell's cards still; enchantment and planeswalker
+players 2
+bf 0 Hurkyl, Master Wizard; Swamp*3; Island*3
+bf 1 Mountain*2
+hand 1 Lightning Bolt*2
+hand 0 Mesa Enchantress; Bitterblossom; Ornithopter
+lib 0 Bitterblossom; Mesa Enchantress; Pacifism; Divination; Opt; Forest
+lib 1 Island*9
+do
+cast Bitterblossom
+settle
+cast Ornithopter
+settle
+until End
+pass
+cast Lightning Bolt > Hurkyl, Master Wizard
+settle
+refuse cards Opt
+cards Pacifism
+settle
+size hand 0 2
+size lib 0 5
+
+=== Hurkyl, Master Wizard J: a bestowed Aura is no creature spell
+players 2
+bf 0 Hurkyl, Master Wizard; Plains*6; Forest*6
+hand 0 Boon Satyr
+lib 0 Opt; Pacifism; Memnite
+lib 1 Island*9
+do
+cast Boon Satyr
+opt 1
+target Hurkyl, Master Wizard
+settle
+until End
+settle
+ask choose-cards 0
+cards Pacifism
+
+=== Quintorius, Loremaster E2: the new one takes its own card
+players 2
+bf 0 Quintorius, Loremaster; Plains*6; Mountain*6; Island*4
+gy 0 Shock
+hand 0 Unsummon
+lib 0 Island*9
+lib 1 Island*9
+do
+until End
+target Shock
+settle
+until 3.Main1
+cast Unsummon > Quintorius, Loremaster
+settle
+cast Quintorius, Loremaster
+settle
+until 3.End
+target Unsummon
+settle
+count 0 Spirit 2
+until 5.Main1
+act Quintorius, Loremaster
+cards Spirit~1
+refuse target Shock
+target Unsummon
+settle
+cast exile:Unsummon > Spirit
+settle
+zone exile Shock
+
+=== Keldon Flamesage F: the attack trigger first, X is 2
+players 2
+bf 0 Keldon Flamesage; Hill Giant
+lib 0 Forest; Plains; Grizzly Bears; Concussive Bolt; Shock; Island*4
+lib 1 Island*9
+do
+until Att
+attack Keldon Flamesage>1 enlist Keldon Flamesage with Hill Giant
+order 1,0
+settle
+ask priority 0
+size lib 0 9
+pt Keldon Flamesage 5/3
+
+=== Strago and Relm G: Hangarback Walker for X 0
+players 2
+bf 0 Strago and Relm; Mountain*6
+lib 1 Hangarback Walker; Island*9
+lib 0 Island*9
+do
+act Strago and Relm > p1
+settle
+y
+settle
+count 0 Hangarback Walker 0
+zone gy 1 Hangarback Walker
+
+=== Strago and Relm H: no target to cast it on, it stays in exile
+players 2
+bf 0 Strago and Relm; Mountain*3
+lib 1 Shatter; Island*9
+lib 0 Island*9
+do
+act Strago and Relm > p1
+settle
+ask priority 0
+zone exile Shatter
+
+=== Tamiyo, Inquisitive Student E: the draw of the turn counts, in a foe's turn too
+players 2
+at 1 0 Upkeep
+bf 0 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar; Island*9
+hand 0 Inspiration
+lib 0 Island*21
+lib 1 Island*20
+do
+until 2.Main1
+until 3.Main1
+cast Inspiration > p0
+settle
+count 0 Tamiyo, Seasoned Scholar 1
+
+=== Tamiyo, Inquisitive Student E2: in a foe's turn, and no loyalty ability there
+players 2
+bf 0 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar; Island*9
+hand 0 Ancestral Recall
+lib 0 Island*21
+lib 1 Island*20
+do
+until 2.Main1
+pass
+cast Ancestral Recall > p0
+settle
+count 0 Tamiyo, Seasoned Scholar 1
+pass
+cannot act Tamiyo, Seasoned Scholar
+
+=== The Eighth Doctor F: an artifact land, and it goes to exile
+players 2
+bf 0 The Eighth Doctor; Mountain*3
+hand 0 Shatter; Forest
+gy 0 Ancient Den; Memnite; Shimmer Myr
+lib 0 Island*9
+lib 1 Island*9
+do
+land gy:Ancient Den
+cannot land Forest
+cannot cast gy:Memnite
+cast Shatter > Ancient Den
+settle
+zone exile Ancient Den
+until 2.Main1
+pass
+cannot cast gy:Shimmer Myr
+
+=== Unexpected Results I: a mandatory additional cost that cannot be paid
+players 2
+bf 0 Island*6; Forest*4
+hand 0 Unexpected Results
+lib 0 Fling
+do
+cast Unexpected Results
+settle
+ask priority 0
+zone lib 0 Fling
+
+=== Reweave G: a token goblin
+players 2
+bf 0 Island*6; Mountain*2
+hand 0 Reweave; Dragon Fodder
+lib 0 Forest; Grizzly Bears; Plains
+do
+cast Dragon Fodder
+settle
+cast Reweave > Goblin~1
+settle
+count 0 Goblin 1
+count 0 Grizzly Bears 1
+size lib 0 2
+
+=== Hurkyl, Master Wizard L: Murderous Rider's sorcery-like instant, Petty Theft, each alone
+players 2
+bf 0 Hurkyl, Master Wizard; Swamp*3; Island*3
+bf 1 Grizzly Bears
+hand 0 Brazen Borrower // Petty Theft
+lib 0 Opt; Plains; Memnite
+lib 1 Island*9
+do
+cast Brazen Borrower
+opt 1
+target Grizzly Bears
+settle
+until End
+stack 1
+
+=== Hurkyl, Master Wizard L2: Brazen Borrower himself is a creature spell
+players 2
+bf 0 Hurkyl, Master Wizard; Swamp*3; Island*3
+hand 0 Brazen Borrower // Petty Theft
+lib 0 Opt; Plains; Memnite
+do
+cast Brazen Borrower
+settle
+until End
+stack 0
+
+=== Hurkyl, Master Wizard L3: Fire, half a split card
+players 2
+bf 0 Hurkyl, Master Wizard; Mountain*3; Island*3
+hand 0 Fire // Ice
+lib 0 Opt; Plains; Memnite
+do
+cast Fire // Ice
+opt 1
+target Mountain
+settle
+until End
+stack 1
+
+=== Tamiyo, Inquisitive Student F: Necrodominance after the emblem: five
+players 2
+bf 0 Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar; Island*9; Swamp*3; Doubling Season*2
+hand 0 Ancestral Recall; Necrodominance
+lib 0 Island*23
+lib 1 Island*20
+do
+cast Ancestral Recall > p0
+settle
+act Tamiyo, Seasoned Scholar##2
+settle
+size hand 0 14
+cast Necrodominance
+settle
+until End
+settle
+n
+settle
+until 2.Main1
+size hand 0 5

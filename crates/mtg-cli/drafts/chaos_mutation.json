@@ -24,7 +24,7 @@
               { "Exile": { "what": { "Target": 0 }, "as": "exiled" } },
               {
                 "RepeatEach": {
-                  "over": { "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
+                  "over": { "Bound": "exiled" },
                   "as": "each2",
                   "effects": [
                     {

@@ -5,20 +5,21 @@ use std::fmt::Write as _;
 use super::generic;
 use super::phrase::{self, Ctx};
 use super::{Step, effects, more, steps, written};
+use crate::ability::ActivationKind;
 use crate::cost::{Cost, CostItem};
 use crate::effect::Produce;
 use crate::keyword::Keyword;
 use crate::modify::{
     Blocking, CastPermission, CombatQuirk, GameRule, Modification, Prohibited, SpendAs, TapPowerAs,
 };
-use crate::refs::{Ref, Selector, ZoneKind};
+use crate::refs::{Pred, Ref, Selector, ZoneKind};
 use crate::spend::{ManaLasts, SpendOn, WhenSpent};
 use crate::trigger::{ReplaceBy, ReplaceWhen, Step as TurnStep, TriggerPattern};
 use crate::value::Amount;
 use mtg_core::mana::ManaType;
 
 /// "{W}{U}": mana types as symbols.
-fn symbols(types: &[ManaType]) -> String {
+pub(super) fn symbols(types: &[ManaType]) -> String {
     types.iter().fold(String::new(), |mut text, kind| {
         text.push('{');
         text.push(kind.symbol());
@@ -274,14 +275,100 @@ fn prohibited(ctx: &Ctx, action: &Prohibited) -> Option<String> {
     })
 }
 
+/// [`prohibited`] for the actions whose rule the card writer words first, as part of a longer sentence.
+fn prohibited_else(ctx: &Ctx, action: &Prohibited) -> Option<String> {
+    let of = |sources: &Selector| {
+        if sources.0.is_empty() {
+            String::new()
+        } else {
+            format!(" of {}", phrase::selectors(ctx, sources))
+        }
+    };
+    let several = |by: &Selector| by.0.iter().any(|one| matches!(one, Pred::AnyOf(_)));
+    Some(match action {
+        Prohibited::BeTargeted(by) | Prohibited::BeCountered(by) if several(by) => return None,
+        Prohibited::BeTargeted(by) => format!("be the target of {}", phrase::selectors(ctx, by)),
+        Prohibited::BeCountered(by) if by.0.is_empty() => "be countered".to_owned(),
+        Prohibited::BeCountered(by) => format!("be countered by {}", phrase::selectors(ctx, by)),
+        Prohibited::BeAttachedBy(what) => {
+            format!("have {} attached", phrase::selectors(ctx, what))
+        }
+        Prohibited::PutCounterOf(kind) => {
+            format!("have {} counters put on them", phrase::counter_text(kind))
+        }
+        Prohibited::RemoveCounterOf(kind) => {
+            format!("have {} counters removed", phrase::counter_text(kind))
+        }
+        Prohibited::AttackPlaneswalkers(walkers) => {
+            format!("attack {}", phrase::selectors(ctx, walkers))
+        }
+        Prohibited::Attack { unless } => format!(
+            "attack a player or a planeswalker they control unless, with that player as “You”, {}",
+            phrase::condition(ctx, unless)
+        ),
+        Prohibited::R111AttackPlayer { unless } => format!(
+            "attack a player unless, with that player as “You”, {}",
+            phrase::condition(ctx, unless)
+        ),
+        Prohibited::ActivateKind { kind, sources } => {
+            let (kind, but) = match kind {
+                ActivationKind::Any => ("activated", " that aren't mana abilities"),
+                ActivationKind::AnyButLoyalty => {
+                    ("activated", " that aren't mana or loyalty abilities")
+                }
+                ActivationKind::Every => ("activated", ", mana abilities included,"),
+                ActivationKind::TapCost => ("activated", " with {T} in their costs"),
+                ActivationKind::Loyalty => ("loyalty", ""),
+                ActivationKind::Equip => ("equip", ""),
+                ActivationKind::Cycling => ("cycling", ""),
+                ActivationKind::Unearth => ("unearth", ""),
+                ActivationKind::Ninjutsu => ("ninjutsu", ""),
+                ActivationKind::Mana => ("mana", ""),
+                ActivationKind::PowerUp => ("power-up", ""),
+                ActivationKind::Exhaust => ("exhaust", ""),
+                ActivationKind::Boast => ("boast", ""),
+                ActivationKind::R6701Craft => ("craft", ""),
+                _ => return None,
+            };
+            format!("activate {kind} abilities{}{but}", of(sources))
+        }
+        Prohibited::PayCosts {
+            life,
+            sacrifice,
+            but_mana_abilities,
+        } => {
+            let mut ways = Vec::new();
+            if *life {
+                ways.push("pay life".to_owned());
+            }
+            if let Some(what) = sacrifice {
+                ways.push(format!("sacrifice {}", phrase::selectors(ctx, what)));
+            }
+            format!(
+                "{} to cast spells or activate abilities{}",
+                ways.join(" or "),
+                if *but_mana_abilities {
+                    " that aren't mana abilities"
+                } else {
+                    ""
+                }
+            )
+        }
+        _ => return None,
+    })
+}
+
 /// "players can't cast instant spells": a prohibition, in the words of its fields where it has none of its own.
 fn cant(ctx: &Ctx, rule: &GameRule, who: &Ref, action: &Prohibited) -> String {
-    let Some(does) = prohibited(ctx, action).or_else(|| {
+    let does = prohibited(ctx, action).or_else(|| {
         let json = serde_json::to_value(action).ok()?;
         json.as_str().map(generic::words)
-    }) else {
-        return generic::node(ctx, rule);
-    };
+    });
+    does.map_or_else(|| generic::node(ctx, rule), |does| cant_do(ctx, who, &does))
+}
+
+/// "players can't" before what they can't do.
+fn cant_do(ctx: &Ctx, who: &Ref, does: &str) -> String {
     let who = match who {
         Ref::EachPlayer => "players".to_owned(),
         Ref::Opponents => "your opponents".to_owned(),
@@ -504,7 +591,13 @@ fn searches(ctx: &Ctx, rule: &GameRule) -> String {
 
 /// A rule of the game a static ability or an effect sets.
 pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> String {
-    written::settle(rule_typed(ctx, rule), || written::rule(ctx, rule))
+    let said = written::settle(rule_typed(ctx, rule), || written::rule(ctx, rule));
+    written::settle(said, || match rule {
+        GameRule::Cant { who, action } => {
+            prohibited_else(ctx, action).map(|does| cant_do(ctx, who, &does))
+        }
+        _ => None,
+    })
 }
 
 /// [`rule`] in the words of the sheet alone.
@@ -732,7 +825,13 @@ fn keyword_typed(ctx: &Ctx, keyword: &Keyword) -> String {
     } else if let Ok(paid) = serde_json::from_value::<Cost>(inner.clone()) {
         format!("{head} {}", cost(ctx, &paid))
     } else {
-        generic::node(ctx, keyword)
+        // A number or a name is said as it stands: "crew 2", "partner with Alphinaud Leveilleur".
+        let shown = generic::text(ctx, inner);
+        if shown.contains(written::RAW) {
+            generic::node(ctx, keyword)
+        } else {
+            format!("{head} {shown}")
+        }
     }
 }
 
@@ -1013,8 +1112,8 @@ pub(super) fn replace_by(ctx: &Ctx, by: &ReplaceBy, depth: u8, out: &mut Vec<Ste
                 depth,
                 format!(
                     "then it enters with {} {} counters",
-                    generic::node(ctx, count),
-                    generic::node(ctx, counter)
+                    phrase::amount(ctx, count),
+                    phrase::counter_text(counter)
                 ),
             ));
         }
@@ -1045,7 +1144,7 @@ pub(super) fn replace_by(ctx: &Ctx, by: &ReplaceBy, depth: u8, out: &mut Vec<Ste
                 depth,
                 format!(
                     "prevent up to {} of it in all, then with the damage prevented:",
-                    generic::node(ctx, most)
+                    phrase::amount(ctx, most)
                 ),
             ));
             effects::list(ctx, list, depth + 1, out);

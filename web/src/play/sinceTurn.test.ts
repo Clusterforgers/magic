@@ -1,4 +1,4 @@
-/** Goal: the news a player's turn begins with names what came, grew or changed hands since their last turn ended, in every form of turn, opens with their turn and closes with their first play, and lands and shrunk or unchanged permanents are no news. */
+/** Goal: the news a player's turn begins with names what came, grew or changed hands since their last turn ended, in every form of turn, opens with their turn and closes with their first play, and lands and shrunk or unchanged permanents are no news; the round it keeps holds the others' turns alone, however the page came by them. */
 import { describe, expect, it } from 'vitest'
 import type { Event, EventView, ObjectView, StateView, Teams } from '@/protocol/generated'
 import { newsOf, sinceAfter, sinceSnapshot } from './sinceTurn'
@@ -25,6 +25,7 @@ const creature = (id: number, over: Partial<ObjectView> = {}): ObjectView => ({
 const view = (number: number, active: number, teams?: Teams): StateView =>
   ({
     turn: { number, round: 1, active, step: 'Main1' },
+    players: [],
     ...(teams === undefined ? {} : { house_rules: { teams } }),
   }) as unknown as StateView
 
@@ -45,7 +46,7 @@ const after = (moments: readonly Moment[], seat: number | null = 0): SinceTurn |
     since = sinceAfter(
       since,
       { view: before.view, objects: by(before.objects) },
-      now.view,
+      { view: now.view, objects: by(now.objects) },
       now.events ?? [],
       seat,
     )
@@ -130,7 +131,7 @@ describe('a page that comes back', () => {
     ['a play already made', [...round, land], [null, null, null]],
     ['a history that starts after their last turn', round.slice(3), [null, null, null]],
   ])('reads %s from its history', (_what, history, news) => {
-    const since = sinceSnapshot(null, none, now, { history, rewound: false }, 0)
+    const since = sinceSnapshot(null, none, now, { history, missed: 0, rewound: false }, 0)
     expect([1, 2, 3].map((id) => newsOf(since, now.objects[id] as ObjectView))).toEqual(news)
   })
 
@@ -146,19 +147,79 @@ describe('a page that comes back', () => {
     ['a permanent that entered', { Entered: { object: 2, tapped: false, controller: 1 } } as never],
   ])('knows by its history %s', (_what, event) => {
     const history = [...round.slice(0, 4), told(event), began(5, 0)]
-    const since = sinceSnapshot(null, none, now, { history, rewound: false }, 0)
+    const since = sinceSnapshot(null, none, now, { history, missed: 0, rewound: false }, 0)
     expect(since?.then.has(2)).toBe(false)
   })
 
   it('keeps what it held, whatever plays its history tells of earlier turns', () => {
     const held = after([mine, theirs, { view: view(5, 0), objects: [old] }])
-    expect(sinceSnapshot(held, now, now, { history: round, rewound: false }, 0)).toEqual(held)
+    expect(sinceSnapshot(held, now, now, { history: round, missed: 0, rewound: false }, 0)).toEqual(held)
   })
 
   it('opens the news again for a play taken back', () => {
     const turn: Moment = { view: view(5, 0), objects: [old, creature(2), creature(3)] }
     const closed = after([mine, theirs, turn, { ...turn, events: [land] }])
     expect(closed?.open).toBe(false)
-    expect(sinceSnapshot(closed, now, now, { history: round, rewound: true }, 0)?.open).toBe(true)
+    expect(sinceSnapshot(closed, now, now, { history: round, missed: 0, rewound: true }, 0)?.open).toBe(true)
+  })
+})
+
+describe("the round of the others' turns", () => {
+  const began = (number: number, active: number): EventView =>
+    told({ TurnBegan: { number, active } } as never)
+  const cast = (player: number, object: number): EventView => told({ SpellCast: { player, object } } as never)
+  const bears = [1, 2, 3, 4, 5, 6].map((id) => creature(id))
+  const at = (number: number, active: number, events: readonly EventView[] = []): Moment => ({
+    view: view(number, active),
+    objects: bears,
+    events,
+  })
+  const casts = (since: SinceTurn | null): number[] => since?.round.casts.map(({ id }) => id) ?? []
+  // The player casts 1, the others 2, 3 and 4, and the player 5 in their next turn.
+  const history = [
+    began(1, 0),
+    cast(0, 1),
+    began(2, 1),
+    cast(1, 2),
+    began(3, 2),
+    cast(2, 3),
+    cast(2, 4),
+    began(4, 0),
+    cast(0, 5),
+  ]
+  const now = { view: view(4, 0), objects: by(bears) }
+
+  it.each<[string, Moment[]]>([
+    [
+      'turn by turn',
+      [at(1, 0), at(2, 1, history.slice(2, 4)), at(3, 2, history.slice(4, 7)), at(4, 0, history.slice(7))],
+    ],
+    ['all in one batch', [at(1, 0), at(4, 0, history.slice(1))]],
+    [
+      'in batches that cut across the turns',
+      [at(1, 0), at(3, 2, history.slice(1, 6)), at(4, 0, history.slice(6, 8)), at(4, 0, history.slice(8))],
+    ],
+  ])('holds them %s', (_what, moments) => {
+    expect(casts(after(moments))).toEqual([2, 3, 4])
+  })
+
+  it.each([
+    ['read anew by a page that holds none', null, 0, [2, 3, 4]],
+    ['read on by a page that missed the end', after([at(1, 0), at(2, 1, history.slice(2, 4))]), 5, [2, 3, 4]],
+  ] as const)('is %s', (_what, held, missed, ids) => {
+    const before = held === null ? { view: null, objects: {} } : { view: view(2, 1), objects: by(bears) }
+    const since = sinceSnapshot(held, before, now, { history, missed, rewound: false }, 0)
+    expect(casts(since)).toEqual(ids)
+  })
+
+  it("is read by a page that comes back in another's turn, and goes on from there", () => {
+    const back = { view: view(3, 2), objects: by(bears) }
+    const given = { history: history.slice(0, 6), missed: 0, rewound: false }
+    const since = sinceSnapshot(null, { view: null, objects: {} }, back, given, 0)
+    expect(since?.open).toBe(false)
+    expect(casts(since)).toEqual([2, 3])
+    const next = sinceAfter(since, back, now, history.slice(6, 8), 0)
+    expect(next?.open).toBe(true)
+    expect(casts(next)).toEqual([2, 3, 4])
   })
 })

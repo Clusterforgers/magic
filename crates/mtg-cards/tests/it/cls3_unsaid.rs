@@ -201,11 +201,6 @@ const EXCUSED: &[(&str, &str, &str)] = &[
         "the line of the kicked spell stands beside the rule of the kicker",
     ),
     (
-        "The Trickster-God's Heist",
-        "Other",
-        "two targets of one word are two permanents",
-    ),
-    (
         "Unforgiving Overtake",
         "Vehicle",
         "the line of the cost stands beside the rule of the spell",

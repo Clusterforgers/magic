@@ -21,24 +21,34 @@
                             "Matches": { "subject": "Dealer", "selector": [{ "Type": "Creature" }] }
                           },
                           "then": [
+                            { "Bind": { "what": "Dealer", "as": "dealer" } },
                             {
-                              "RepeatEach": {
-                                "over": {
-                                  "Each": [
-                                    { "Type": "Creature" },
-                                    "Commander",
-                                    { "ControlledBy": "You" }
-                                  ]
-                                },
-                                "as": "commander",
+                              "Reflexive": {
                                 "effects": [
                                   {
-                                    "DealDamage": {
-                                      "source": { "Bound": "commander" },
-                                      "to": "Dealer",
-                                      "amount": {
-                                        "Stat": { "of": { "Bound": "commander" }, "stat": "Power" }
-                                      }
+                                    "RepeatEach": {
+                                      "over": {
+                                        "Each": [
+                                          { "Type": "Creature" },
+                                          "Commander",
+                                          { "ControlledBy": "You" }
+                                        ]
+                                      },
+                                      "as": "commander",
+                                      "effects": [
+                                        {
+                                          "DealDamage": {
+                                            "source": { "Bound": "commander" },
+                                            "to": { "Bound": "dealer" },
+                                            "amount": {
+                                              "Stat": {
+                                                "of": { "Bound": "commander" },
+                                                "stat": "Power"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
                                     }
                                   }
                                 ]

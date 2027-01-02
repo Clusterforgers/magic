@@ -1,0 +1,1038 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== Seance Board A: creature dies, each end step, mana restricted
+players 2
+bf 0 Séance Board; Mountain*2; Forest*2
+bf 1 Grizzly Bears; Memnite; Mountain
+hand 0 Shock*2; Lightning Bolt
+hand 1 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Shock > Grizzly Bears
+settle
+on Séance Board soul 0
+until 1.End
+settle
+on Séance Board soul 1
+until 2.Main1
+pass
+cast Shock > Memnite
+settle
+until 2.End
+settle
+on Séance Board soul 2
+until 3.End
+settle
+on Séance Board soul 2
+
+=== Seance Board B: three counters pay for a spirit or a bolt, not for bears or an ability
+players 2
+bf 0 Séance Board !ksoul=3
+hand 0 Grizzly Bears; Raise the Alarm; Bitterblossom; Lightning Bolt; Divination; Kokusho, the Evening Star
+do
+cannot cast Grizzly Bears
+cannot cast Bitterblossom
+can cast Raise the Alarm
+can cast Divination
+can cast Lightning Bolt
+cast Divination
+settle
+tapped Séance Board
+size hand 0 7
+
+=== Seance Board B2: six for a spirit
+players 2
+bf 0 Séance Board !ksoul=6
+hand 0 Lord of the Pit; Kokusho, the Evening Star; Serra Angel
+do
+cannot cast Lord of the Pit
+cannot cast Serra Angel
+cast Kokusho, the Evening Star
+settle
+count 0 Kokusho, the Evening Star 1
+
+=== Seance Board B3: demon
+players 2
+bf 0 Séance Board !ksoul=7
+hand 0 Lord of the Pit
+do
+cast Lord of the Pit
+settle
+count 0 Lord of the Pit 1
+
+=== Seance Board B4: no ability from it, the mana in the pool stays bound; no counters, no mana
+players 2
+bf 0 Séance Board !ksoul=3; Voltaic Key; Sol Ring !t
+hand 0 Shock; Memnite; Raise the Alarm
+do
+cannot act Voltaic Key
+mana Séance Board for R
+pool 0 RRR
+cannot act Voltaic Key
+cannot cast Raise the Alarm
+cast Shock > p1
+pool 0 RR
+settle
+life 1 18
+
+=== Seance Board B5: no counters
+players 2
+bf 0 Séance Board
+hand 0 Shock
+do
+cannot cast Shock
+
+=== Seance Board E: a creature exiled instead did not die
+players 2
+bf 0 Séance Board; Mountain; Rest in Peace
+bf 1 Grizzly Bears
+hand 0 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Shock > Grizzly Bears
+settle
+until 2.Main1
+on Séance Board soul 0
+
+=== Seance Board C: dies in the end step, no trigger; token dying counts
+players 2
+bf 0 Séance Board; Mountain*3
+bf 1 Grizzly Bears
+hand 0 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+do
+until 1.End
+cast Shock > Grizzly Bears
+settle
+on Séance Board soul 0
+until 2.End
+settle
+on Séance Board soul 0
+
+=== Seance Board D: token dies, two boards, board gone in answer
+players 2
+bf 0 Séance Board*2; Mountain; Plains*2
+bf 1 Forest*2
+hand 0 Shock; Raise the Alarm
+hand 1 Naturalize
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Raise the Alarm
+settle
+cast Shock > Soldier
+settle
+until 1.End
+order
+stack 2
+pass
+cast Naturalize > Séance Board
+settle
+count 0 Séance Board 1
+on Séance Board soul 1
+
+=== Bloatfly A: shock, each of four gets rads, they mill
+players 4
+bf 0 Mountain
+bf 0 Forest
+hand 0 Shock
+bf 0 Bloatfly Swarm !p5
+lib 0 Shock; Forest*9
+lib 1 Forest; Shock; Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Shock > Bloatfly Swarm
+settle
+pt Bloatfly Swarm 3/3
+damaged Bloatfly Swarm 0
+counters 0 rad 2
+counters 1 rad 2
+counters 2 rad 2
+counters 3 rad 2
+until 2.Main1
+stack 1
+settle
+counters 1 rad 1
+life 1 19
+size gy 1 2
+
+=== Bloatfly B: cast with five; six damage
+players 2
+bf 0 Swamp*4; Mountain*7
+hand 0 Bloatfly Swarm; Blaze
+lib 0 Forest*9
+do
+cast Bloatfly Swarm
+settle
+pt Bloatfly Swarm 5/5
+cast Blaze
+num 6
+target Bloatfly Swarm
+settle
+count 0 Bloatfly Swarm 0
+counters 0 rad 5
+counters 1 rad 5
+
+=== Bloatfly C: damage that cannot be prevented
+players 2
+bf 0 Bloatfly Swarm !p5; Everlasting Torment
+bf 0 Mountain
+hand 0 Shock
+do
+cast Shock > Bloatfly Swarm
+settle
+counters 0 rad 2
+counters 1 rad 2
+pt Bloatfly Swarm 1/1
+
+=== Bloatfly C2: leyline
+players 2
+bf 0 Bloatfly Swarm !p5; Leyline of Punishment
+bf 0 Mountain
+hand 0 Shock; Lightning Bolt
+do
+cast Shock > Bloatfly Swarm
+settle
+counters 0 rad 2
+counters 1 rad 2
+pt Bloatfly Swarm 3/3
+damaged Bloatfly Swarm 2
+
+=== Bloatfly C3: leyline, lightning bolt kills
+players 2
+bf 0 Bloatfly Swarm !p5; Leyline of Punishment
+bf 0 Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > Bloatfly Swarm
+settle
+counters 0 rad 3
+counters 1 rad 3
+count 0 Bloatfly Swarm 0
+
+=== Bloatfly D: Solemnity and no counters left on it
+players 2
+bf 0 Bloatfly Swarm !p5; Solemnity
+bf 0 Mountain; Glorious Anthem
+hand 0 Shock
+do
+cast Shock > Bloatfly Swarm
+settle
+counters 0 rad 0
+counters 1 rad 0
+pt Bloatfly Swarm 4/4
+
+=== Bloatfly E: no counters, an anthem, ordinary damage
+players 2
+bf 0 Bloatfly Swarm; Glorious Anthem*3
+bf 0 Mountain
+hand 0 Shock
+do
+cast Shock > Bloatfly Swarm
+settle
+counters 0 rad 0
+damaged Bloatfly Swarm 2
+
+=== Bloatfly F: two blockers at once, five counters
+players 2
+bf 0 Bloatfly Swarm !p5; Glorious Anthem*3
+bf 1 Serra Angel*2
+do
+until Att
+attack Bloatfly Swarm>1
+until Blk
+block Serra Angel>Bloatfly Swarm; Serra Angel>Bloatfly Swarm
+settle
+pass
+pass
+damage Serra Angel=4; Serra Angel=4
+settle
+until 1.Main2
+counters 0 rad 5
+counters 1 rad 5
+on Bloatfly Swarm p1p1 0
+
+=== Bloatfly G: clone enters with five
+players 2
+bf 0 Island*4
+bf 1 Bloatfly Swarm !p2
+hand 0 Clone
+do
+cast Clone
+settle
+cards Bloatfly Swarm
+settle
+pt Bloatfly Swarm@0 5/5
+
+=== Twilight A: X two, a creature and a land
+players 2
+bf 0 Forest*3
+hand 0 Green Sun's Twilight
+lib 0 Grizzly Bears; Island; Shock; Opt
+do
+cast Green Sun's Twilight
+num 2
+settle
+refuse cards Shock
+cards Grizzly Bears
+cards Island
+settle
+zone hand 0 Grizzly Bears; Island
+zone lib 0 Opt; Shock
+
+=== Twilight A2: two creatures are refused
+players 2
+bf 0 Forest*5
+hand 0 Green Sun's Twilight
+lib 0 Grizzly Bears; Memnite; Island; Forest; Dryad Arbor; Opt
+do
+cast Green Sun's Twilight
+num 4
+settle
+refuse cards Grizzly Bears; Memnite
+cards Dryad Arbor
+refuse cards Island; Forest
+cards Forest
+settle
+zone hand 0 Dryad Arbor; Forest
+size lib 0 4
+
+=== Twilight A3: one only
+players 2
+bf 0 Forest*5
+hand 0 Green Sun's Twilight
+lib 0 Grizzly Bears; Memnite; Island; Forest; Dryad Arbor; Opt
+do
+cast Green Sun's Twilight
+num 4
+settle
+cards Memnite
+cards Dryad Arbor
+settle
+zone hand 0 Dryad Arbor; Memnite
+
+=== Twilight A4: only the creature
+players 2
+bf 0 Forest*5
+hand 0 Green Sun's Twilight
+lib 0 Grizzly Bears; Memnite; Island; Forest; Dryad Arbor; Opt
+do
+cast Green Sun's Twilight
+num 4
+settle
+cards Memnite
+cards
+settle
+zone hand 0 Memnite
+size lib 0 5
+
+=== Twilight A5: one of the two is chosen
+players 2
+bf 0 Forest*2
+hand 0 Green Sun's Twilight
+lib 0 Memnite; Island; Opt
+do
+cast Green Sun's Twilight
+num 1
+settle
+refuse cards Memnite; Island
+cards
+settle
+zone hand 0 Island
+
+=== Twilight B: X five to the battlefield
+players 2
+bf 0 Forest*6
+hand 0 Green Sun's Twilight
+lib 0 Serra Angel; Island; Shock*4; Opt
+do
+cast Green Sun's Twilight
+num 5
+settle
+cards Serra Angel
+cards Island
+opt 0
+settle
+count 0 Serra Angel 1
+count 0 Island 1
+untapped Island
+size hand 0 0
+size lib 0 5
+
+=== Twilight B2: X five to the hand
+players 2
+bf 0 Forest*6
+hand 0 Green Sun's Twilight
+lib 0 Serra Angel; Island; Shock*4; Opt
+do
+cast Green Sun's Twilight
+num 5
+settle
+cards Serra Angel
+cards Island
+opt 1
+settle
+count 0 Serra Angel 0
+zone hand 0 Serra Angel; Island
+size lib 0 5
+
+=== Twilight C: nothing to choose; short library
+players 2
+bf 0 Forest*7
+hand 0 Green Sun's Twilight
+lib 0 Shock; Opt
+do
+cast Green Sun's Twilight
+num 6
+settle
+size hand 0 0
+size lib 0 2
+over -
+
+=== Twilight D: Cage keeps the creature in the library
+players 2
+bf 0 Forest*7; Grafdigger's Cage
+hand 0 Green Sun's Twilight
+lib 0 Serra Angel; Island; Shock*5
+do
+cast Green Sun's Twilight
+num 6
+settle
+cards Serra Angel
+cards Island
+opt 0
+settle
+count 0 Island 1
+count 0 Serra Angel 0
+size hand 0 0
+size lib 0 6
+
+=== Plague A: four players, round and round
+players 4
+bf 0 Swamp*7
+life 2 5
+hand 0 Plague of Vermin
+do
+cast Plague of Vermin
+settle
+ask yes-no 0
+n
+ask yes-no 1
+y
+num 3
+life 1 17
+n
+n
+ask yes-no 0
+y
+num 4
+life 0 16
+count 1 Rat 0
+y
+num 2
+y
+refuse num 6
+num 4
+n
+n
+n
+n
+n
+settle
+count 0 Rat 4
+count 1 Rat 5
+count 2 Rat 4
+count 3 Rat 0
+life 1 15
+life 2 1
+pt Rat@0 1/1
+is Rat@0 Black
+
+=== Plague B: nobody pays; Emperion cannot
+players 2
+bf 0 Swamp*7
+bf 1 Platinum Emperion
+hand 0 Plague of Vermin
+do
+cast Plague of Vermin
+settle
+ask yes-no 0
+y
+num 3
+life 1 20
+
+=== Plague C: all life paid, loses, Doubling Season
+players 3
+bf 0 Swamp*7; Doubling Season
+hand 0 Plague of Vermin
+do
+cast Plague of Vermin
+settle
+y
+num 2
+y
+num 20
+n
+n
+n
+n
+settle
+left 1
+count 0 Rat 4
+over -
+
+=== Capricopian A: X three; the attacked one sends it on, it comes back
+players 4
+bf 0 Forest*4
+bf 0 Capricopian !p3
+bf 1 Forest*4
+bf 2 Forest*2
+bf 3 Forest*2
+hand 0 Capricopian
+do
+cast Capricopian
+num 3
+settle
+pt Capricopian~2 3/3
+until Att
+attack Capricopian~1>1
+settle
+cannot act Capricopian
+pass
+act Capricopian
+settle
+
+=== Capricopian B: two players
+players 2
+bf 0 Capricopian !p3; Forest*4
+bf 1 Forest*4; Propaganda
+do
+until Att
+attack Capricopian>1
+pay
+settle
+cannot act Capricopian
+pass
+act Capricopian
+settle
+
+=== Capricopian C: planeswalker attacked, nobody
+players 3
+bf 0 Capricopian !p3; Forest*2
+bf 1 Forest*4; Jace Beleren !l3
+bf 2 Forest*2
+do
+until Att
+attack Capricopian>Jace Beleren
+pass
+cannot act Capricopian
+pass
+cannot act Capricopian
+
+=== Apple A: exile, play with any mana, draws, back at the end
+players 2
+bf 0 Apple of Eden, Isu Relic; Mountain*3
+bf 1 Forest
+hand 1 Divination; Island; Serra Angel; Opt
+hand 0 Swamp
+lib 1 Plains*9
+lib 0 Forest*9
+do
+act Apple of Eden, Isu Relic > p1
+life 0 16
+zone gy 0 Apple of Eden, Isu Relic
+settle
+size exile 4
+size hand 1 0
+land Island
+settle
+count 0 Island 1
+size hand 1 1
+cannot land Swamp
+cast Divination
+settle
+size hand 0 3
+size hand 1 2
+zone gy 1 Divination
+until 1.End
+settle
+size exile 0
+zone hand 1 Plains*2; Serra Angel; Opt
+
+=== Apple B: not with three life, not at instant speed, hexproof foe
+players 2
+life 0 3
+bf 0 Apple of Eden, Isu Relic
+hand 1 Opt
+do
+cannot act Apple of Eden, Isu Relic
+
+=== Apple B2: hexproof foe
+players 3
+bf 0 Apple of Eden, Isu Relic
+bf 1 Leyline of Sanctity
+hand 1 Opt
+hand 2 Shock
+do
+refuse act Apple of Eden, Isu Relic > p1
+undo
+refuse act Apple of Eden, Isu Relic > p0
+undo
+act Apple of Eden, Isu Relic > p2
+settle
+zone hand 2 -
+zone exile Shock
+
+=== Apple C: countered spell still draws; a permanent bounced is not castable
+players 2
+bf 0 Apple of Eden, Isu Relic; Island*6
+bf 1 Island*4
+hand 0 Unsummon
+hand 1 Memnite; Counterspell
+lib 1 Plains*9
+do
+act Apple of Eden, Isu Relic > p1
+settle
+cast Memnite
+settle
+size hand 1 1
+count 0 Memnite 1
+cast Unsummon > Memnite
+settle
+zone hand 1 Plains; Memnite
+cannot cast Memnite
+until 1.End
+settle
+zone hand 1 Plains; Memnite; Counterspell
+
+=== Mirror A: bolted to zero
+players 2
+life 0 3
+bf 0 Lich's Mirror; Forest*3; Grizzly Bears; Plains*2
+hand 0 Raise the Alarm
+bf 1 Mountain
+hand 1 Lightning Bolt
+gy 0 Opt*3
+lib 0 Island*5
+do
+cast Raise the Alarm
+settle
+pass
+cast Lightning Bolt > p0
+settle
+life 0 20
+size hand 0 7
+size gy 0 0
+size lib 0 9
+count 0 Soldier 0
+count 0 Forest 0
+over -
+
+=== Mirror B: poison
+players 2
+poison 0 9
+bf 0 Lich's Mirror; Forest*9
+bf 1 Glistener Elf
+do
+until 2.Att
+attack Glistener Elf>0
+settle
+pass
+pass
+pass
+pass
+over 1
+
+=== Mirror C: cannot gain life
+players 2
+life 0 3
+bf 0 Lich's Mirror; Forest*9; Mountain
+hand 0 Lightning Bolt
+bf 1 Leyline of Punishment
+do
+cast Lightning Bolt > p0
+settle
+over 1
+
+=== Mirror D: Platinum Angel, nothing
+players 2
+life 0 3
+bf 0 Lich's Mirror; Platinum Angel; Mountain
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p0
+settle
+life 0 0
+count 0 Lich's Mirror 1
+size hand 0 0
+over -
+
+=== Mirror E: mine stolen by another is shuffled, theirs stays
+players 2
+life 0 3
+bf 0 Lich's Mirror; Island*3; Mountain*4; Memnite
+bf 1 Serra Angel; Mountain; Hill Giant
+hand 0 Donate; Act of Treason; Lightning Bolt
+do
+cast Donate > p1 | Memnite
+settle
+count 1 Memnite 1
+cast Act of Treason > Serra Angel
+settle
+cast Lightning Bolt > p0
+settle
+count 1 Memnite 0
+count 0 Serra Angel 1
+count 1 Hill Giant 1
+life 0 20
+size hand 0 7
+
+=== Mirror F: controlled not owned, stays
+players 2
+life 1 3
+bf 0 Lich's Mirror; Island*3; Mountain
+bf 1 Forest*9
+hand 0 Donate; Lightning Bolt
+do
+cast Donate > p1 | Lich's Mirror
+settle
+cast Lightning Bolt > p1
+settle
+count 1 Lich's Mirror 1
+count 1 Forest 0
+life 1 20
+size hand 1 7
+over -
+
+=== Mirror H: empty library
+players 2
+at 2 1 Main1
+bf 0 Lich's Mirror; Forest*9
+lib 0 -
+lib 1 Forest*5
+do
+until 3.Main1
+life 0 20
+size hand 0 7
+alive 0
+size lib 0 3
+
+=== Mirror I: too few cards
+players 2
+life 0 3
+bf 0 Lich's Mirror; Mountain
+hand 0 Lightning Bolt
+lib 0 Forest
+do
+cast Lightning Bolt > p0
+settle
+over 1
+
+=== Mirror J: Earthquake, both would lose, my creature too
+players 2
+life 0 3
+life 1 3
+bf 0 Lich's Mirror; Mountain*9; Grizzly Bears
+hand 0 Earthquake
+do
+cast Earthquake
+num 3
+settle
+y
+settle
+over 0
+
+=== Mirror J2: three players, the creature's controller chooses
+players 3
+life 0 3
+bf 0 Lich's Mirror; Mountain*9; Grizzly Bears
+hand 0 Earthquake
+do
+cast Earthquake
+num 3
+settle
+n
+settle
+zone gy 0 Grizzly Bears
+life 0 20
+count 0 Mountain 0
+size hand 0 7
+
+=== Mirror K: triggers after the whole effect
+players 2
+life 0 3
+bf 0 Lich's Mirror; Mountain*9; Thragtusk
+hand 0 Lightning Bolt
+do
+cast Lightning Bolt > p0
+settle
+life 0 20
+count 0 Beast 1
+size hand 0 7
+
+=== Bloatfly H: the last rads, an empty library, lands cost nothing
+players 2
+bf 0 Bloatfly Swarm !p5; Mountain
+bf 1 Platinum Angel
+hand 0 Shock
+lib 1 Forest
+do
+cast Shock > Bloatfly Swarm
+settle
+until 2.Main1
+settle
+counters 1 rad 2
+life 1 20
+size lib 1 0
+
+=== Plague D: paying again after the others, and the tokens all at once
+players 2
+bf 0 Swamp*7; Soul Warden
+hand 0 Plague of Vermin
+do
+cast Plague of Vermin
+settle
+y
+num 1
+n
+y
+num 1
+y
+num 2
+n
+n
+settle
+count 0 Rat 2
+count 1 Rat 2
+life 0 22
+life 1 18
+
+=== Capricopian D: on to another, who sends it back; the controller is no choice
+players 3
+bf 0 Capricopian !p3
+bf 1 Forest*4; Jace Beleren !l3
+bf 2 Forest*4
+do
+until Att
+attack Capricopian>1
+pass
+act Capricopian
+settle
+refuse opt Player(PlayerId(0))
+opt Player(PlayerId(2))
+settle
+attacking Capricopian>2
+pt Capricopian 4/4
+pass
+cannot act Capricopian
+pass
+act Capricopian
+settle
+opt Player(PlayerId(1))
+settle
+attacking Capricopian>1
+pt Capricopian 5/5
+until 1.Main2
+life 1 15
+life 2 20
+
+=== Capricopian E: gone in answer; not in another step; a clone without counters dies
+players 3
+bf 0 Capricopian !p3; Mountain; Island*4
+bf 1 Forest*4
+bf 2 Swamp
+hand 0 Clone; Lightning Bolt
+do
+until Att
+attack Capricopian>1
+pass
+act Capricopian
+pass
+pass
+cast Lightning Bolt > Capricopian
+settle
+count 0 Capricopian 0
+ask priority
+until 1.Main2
+cast Clone
+settle
+
+=== Capricopian F: the block step is too late
+players 3
+bf 0 Capricopian !p3
+bf 1 Forest*4; Memnite
+do
+until Att
+attack Capricopian>1
+until Blk
+block Memnite>Capricopian
+pass
+cannot act Capricopian
+
+=== Capricopian G: clone enters with no counters
+players 2
+bf 1 Capricopian !p3
+bf 0 Island*4
+hand 0 Clone
+do
+cast Clone
+settle
+cards Capricopian
+settle
+zone gy 0 Clone
+
+=== Apple D: a card of my own hand draws nothing; exiled by Dissipate it does not come back
+players 2
+bf 0 Apple of Eden, Isu Relic; Mountain*3
+bf 1 Island*3; Ornithopter
+hand 0 Memnite
+hand 1 Grizzly Bears; Serra Angel
+lib 1 Dissipate; Plains*8
+do
+act Apple of Eden, Isu Relic > p1
+settle
+cast Memnite
+settle
+size hand 1 0
+cast Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+zone hand 1 Dissipate
+until 1.End
+settle
+zone hand 1 Dissipate; Serra Angel
+
+=== Apple E: cast, exiled by Dissipate
+players 2
+bf 0 Apple of Eden, Isu Relic; Mountain*3
+bf 1 Island*3
+hand 1 Grizzly Bears; Serra Angel
+lib 1 Dissipate; Plains*8
+do
+act Apple of Eden, Isu Relic > p1
+settle
+cast Grizzly Bears
+resolve
+pass
+cast Dissipate > Grizzly Bears
+settle
+count 0 Grizzly Bears 0
+until 1.End
+settle
+zone exile Grizzly Bears
+zone hand 1 Serra Angel
+
+=== Apple F: the turn ended, back a turn later, no longer castable
+players 2
+bf 0 Apple of Eden, Isu Relic; Mountain*3; Sundial of the Infinite
+hand 1 Shock
+lib 1 Plains*8
+lib 0 Plains*8
+do
+act Apple of Eden, Isu Relic > p1
+settle
+act Sundial of the Infinite
+settle
+until 2.Upkeep
+zone exile Shock
+pass
+cannot cast Shock
+until 3.Upkeep
+zone hand 1 Plains; Shock
+
+=== Apple G: an empty hand, an instant speed no
+players 2
+bf 0 Apple of Eden, Isu Relic
+hand 0 Forest
+at 1 0 Upkeep
+do
+cannot act Apple of Eden, Isu Relic
+
+=== Apple G2: an empty hand
+players 2
+bf 0 Apple of Eden, Isu Relic
+do
+act Apple of Eden, Isu Relic > p1
+settle
+size exile 0
+until 1.End
+settle
+life 0 16
+
+=== Mirror L: two reasons, once; the spell is shuffled too
+players 2
+life 0 2
+bf 0 Lich's Mirror; Swamp*9
+hand 0 Night's Whisper
+lib 0 Forest
+do
+cast Night's Whisper
+settle
+life 0 20
+size hand 0 7
+size lib 0 5
+size gy 0 0
+over -
+
+=== Mirror M: Immortal Coil
+players 2
+bf 0 Lich's Mirror; Mountain; Immortal Coil
+hand 0 Shock
+lib 0 Forest*9
+do
+settle
+life 0 20
+size hand 0 7
+count 0 Immortal Coil 0
+over -
+
+=== Mirror N: my creature in another's hands, its controller is asked
+players 2
+life 0 3
+bf 0 Lich's Mirror; Mountain*4; Island*3; Grizzly Bears
+hand 0 Earthquake; Donate
+do
+cast Donate > p1 | Grizzly Bears
+settle
+cast Earthquake
+num 3
+settle
+ask yes-no 1
+
+=== Mirror O: two mirrors, a spell on the stack, an exiled card
+players 2
+life 0 3
+bf 0 Lich's Mirror*2; Mountain*9
+hand 0 Lightning Bolt*2
+do
+cast Lightning Bolt > p1
+cast Lightning Bolt > p0
+resolve
+replace 0
+stack 1
+life 0 20
+size hand 0 7
+count 0 Lich's Mirror 0
+settle
+life 1 17
+
+=== Mirror R: a foe wins the game, the Mirror does nothing
+players 2
+life 1 40
+bf 0 Lich's Mirror; Forest*9
+bf 1 Felidar Sovereign
+do
+until 2.Upkeep
+settle
+over 1
+
+=== Mirror S: conceding in two-player game
+players 2
+bf 0 Lich's Mirror; Forest*9
+do
+concede 0
+over 1

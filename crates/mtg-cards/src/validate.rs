@@ -1046,6 +1046,9 @@ impl<'a> Walker<'a> {
             Pred::Clread17NotedName => self.uses("Pred", "Clread17NotedName"),
             Pred::Ability(AbilityKind::Cle2Loyalty) => self.uses("Pred", "Ability.Cle2Loyalty"),
             Pred::SingleTarget => self.uses("Pred", "SingleTarget"),
+            Pred::TargetsOnlyOnePermanentOrPlayer => {
+                self.uses("Pred", "TargetsOnlyOnePermanentOrPlayer");
+            }
             Pred::BottomOfLibrary => self.uses("Pred", "BottomOfLibrary"),
             Pred::TopOfGraveyard => self.uses("Pred", "TopOfGraveyard"),
             Pred::Clread19BottomOfGraveyard => self.uses("Pred", "Clread19BottomOfGraveyard"),
@@ -1335,6 +1338,7 @@ impl<'a> Walker<'a> {
             | Pred::CardIs(_)
             | Pred::FromSource(_)
             | Pred::SingleTarget
+            | Pred::TargetsOnlyOnePermanentOrPlayer
             | Pred::GreatestAmong { .. }
             | Pred::LeastAmong { .. }
             | Pred::HasKeywordNamed(_)
@@ -6598,8 +6602,15 @@ impl Walker<'_> {
                 what,
                 count,
                 each_target,
+                each_player,
                 ..
             } => {
+                if *each_player {
+                    if each_target.is_none() {
+                        w.problem("a copy for each other player is a copy for each other target");
+                    }
+                    w.uses("CopyAbility", "EachPlayer");
+                }
                 if *what == Ref::Triggering && w.event.iter().flatten().any(|event| event.ability) {
                     w.problem("the ability that was activated or triggered is the `Dealer` of its event");
                 }

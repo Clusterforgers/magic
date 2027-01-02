@@ -15,6 +15,7 @@ import { ownDecision } from './prompt/ownDecision'
 import { bannerInputOf, isYourTurn } from './selectors'
 import { StackChips } from './StackChips'
 import { useUnderDock } from './stripRoom'
+import { RecapWords, useRecap } from './RecapWords'
 import { TurnTicker } from './turn/TurnTicker'
 import { useIsReplay } from './tableOptions'
 import { passingShort, passingText, usePassing } from './passingText'
@@ -99,6 +100,17 @@ function StripMeta({ holder, small, className }: { holder: string; small: boolea
   )
 }
 
+/** What the others' turns held, in the room the empty stack leaves; the dock of a phone held upright has it instead. */
+function StripRecap({ small }: { small: boolean }) {
+  const items = useRecap()
+  return items.length === 0 ? null : (
+    <RecapWords
+      items={items}
+      className={cn('line-clamp-2 flex-1', small ? 'leading-[0.85rem]' : 'leading-4')}
+    />
+  )
+}
+
 /**
  * The shared strip between the opponents and your board: one status line of fixed height in every prompt and between
  * prompts. The spells on the stack as chips, then the status (who has priority, what the game waits for, the notes
@@ -107,7 +119,7 @@ function StripMeta({ holder, small, className }: { holder: string; small: boolea
  */
 export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: number }) {
   const name = useSeatNamer()
-  const small = useContext(HomeSlotsContext)?.small === true
+  const { small = false, phone = false } = useContext(HomeSlotsContext) ?? {}
   const stage = usePlay((state) => state.view?.stage ?? 'PreGame')
   const priority = usePlay((state) => state.view?.priority ?? null)
   const replay = useIsReplay()
@@ -170,6 +182,7 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
             className="flex min-w-0 shrink-[4] items-center overflow-hidden pointer-coarse:overflow-x-clip pointer-coarse:overflow-y-visible flex-1 has-data-[can-fold]:min-w-28 sm:has-data-[slot=stack-chips]:min-w-64 sm:has-data-[can-fold]:min-w-64 sm:@min-[50rem]/strip:has-data-[can-fold]:min-w-96 sm:has-data-[slot=chip-says]:min-w-[min(26rem,60%)] max-sm:[&_[data-slot=stack-more-word]]:sr-only"
           >
             <StackChips />
+            {phone ? null : <StripRecap small={small} />}
           </div>
           <div
             data-slot="strip-status"
@@ -229,7 +242,7 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
             // A phone's strip has room for one of the two: beside a spell on the stack the ticker only says it again.
             // An ability that says what it does needs the room at every size.
             className={cn(
-              'max-w-[40%] min-w-0 shrink-0 in-[[data-slot=strip-row]:has([data-slot=chip-says])]:hidden max-sm:max-w-[65%]',
+              'max-w-[40%] min-w-0 shrink-0 in-[[data-slot=strip-row]:has([data-slot=recap])]:hidden in-[[data-slot=strip-row]:has([data-slot=chip-says])]:hidden max-sm:max-w-[65%]',
               small && 'in-[[data-slot=strip-row]:has([data-slot=strip-stack]>*)]:hidden',
             )}
           >

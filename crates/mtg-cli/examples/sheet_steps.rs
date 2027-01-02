@@ -2,14 +2,14 @@
 //!
 //! `sheet_steps OUT.tsv [N]` writes one line for each step of every (every Nth) corpus card and draft: the card, the ability, the depth and
 //! the text. A text that starts with `also: ` is a part of the rules the other words leave out; a line with the depth `raw`
-//! counts the steps of the ability that show a part by its name in the card files.
+//! names a shape of the ability that stands there by its name in the card files.
 #![allow(clippy::print_stderr, clippy::unwrap_used)]
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use mtg_cards::card::Card;
-use mtg_cards::read::{ability_steps, unphrased_steps};
+use mtg_cards::read::{ability_steps, unphrased_shapes};
 use mtg_cli::drafts::par_map;
 
 fn main() {
@@ -33,9 +33,8 @@ fn main() {
         let mut text = String::new();
         let abilities = card.faces.iter().flat_map(|face| &face.abilities);
         for (at, ability) in abilities.enumerate() {
-            let raw = unphrased_steps(ability);
-            if raw > 0 {
-                let _ = writeln!(text, "{slug}\t{at}\traw\t{raw}");
+            for shape in unphrased_shapes(ability) {
+                let _ = writeln!(text, "{slug}\t{at}\traw\t{shape}");
             }
             for step in ability_steps(ability) {
                 let _ = writeln!(text, "{slug}\t{at}\t{}\t{}", step.depth, step.text);

@@ -6,6 +6,8 @@ hand 0 Seeds of Strength
 do
 cast Seeds of Strength > Zada, Hedron Grinder | Zada, Hedron Grinder | Zada, Hedron Grinder
 settle
+cards Hill Giant; Grizzly Bears
+settle
 pt Zada, Hedron Grinder 6/6
 pt Hill Giant 6/6
 pt Grizzly Bears 5/5

@@ -1,0 +1,1228 @@
+# Goal: the cards no wording proves (`unproven.txt`) do as their text and rulings say, something in the way among it.
+
+=== Arch 1: attack the enchanted player with two creatures, one trigger
+players 4
+bf 0 Grizzly Bears; Hill Giant; Island; Swamp; Forest
+hand 0 Archnemesis
+lib 0 Forest*9
+do
+cast Archnemesis
+refuse target p0
+target p1
+settle
+until 1.Att
+attack Grizzly Bears>1; Hill Giant>1
+stack 1
+settle
+life 1 18
+life 0 22
+size hand 0 1
+life 2 20
+
+=== Arch 5: controller changed: the attacks of the new controller
+players 4
+bf 0 Island; Swamp; Forest
+bf 2 Aura Thief; Grizzly Bears
+bf 3 Mountain
+hand 3 Shock
+hand 0 Archnemesis
+do
+cast Archnemesis > p1
+settle
+until 3.Main1
+pass
+cast Shock > Aura Thief
+settle
+count 2 Archnemesis 1
+until 3.Att
+attack Grizzly Bears>1
+settle
+life 1 18
+life 2 22
+life 0 20
+
+=== Frenzy 1: refused after blockers
+players 2
+bf 0 Mountain*3; Grizzly Bears
+bf 1 Hill Giant
+hand 0 Berserker's Frenzy
+do
+until 1.Att
+attack Grizzly Bears>1
+can cast Berserker's Frenzy
+until 1.Blk
+block -
+cannot cast Berserker's Frenzy
+until 1.Main2
+cannot cast Berserker's Frenzy
+
+=== Frenzy 2: low: creatures chosen must block if able; the others may not
+players 2
+seed 1
+bf 0 Mountain*3; Grizzly Bears
+bf 1 Hill Giant; Memnite; Ornithopter
+hand 0 Berserker's Frenzy
+do
+until 1.Att
+attack Grizzly Bears>1
+cast Berserker's Frenzy
+settle
+ask choose-cards 0
+cards Hill Giant; Memnite
+pass
+pass
+ask declare-blockers 1
+refuse block -
+refuse block Hill Giant>Grizzly Bears
+block Hill Giant>Grizzly Bears; Memnite>Grizzly Bears
+
+=== Frenzy 4: high: the caster chooses the blocks, before combat
+players 2
+seed 3
+bf 0 Mountain*3; Grizzly Bears; Serra Angel
+bf 1 Hill Giant; Memnite; Ornithopter
+hand 0 Berserker's Frenzy
+do
+cast Berserker's Frenzy
+settle
+until 1.Att
+attack Grizzly Bears>1; Serra Angel>1
+pass
+pass
+ask declare-blockers 0
+refuse block Hill Giant>Serra Angel
+block Memnite>Grizzly Bears; Ornithopter>Serra Angel
+until 1.Main2
+zone gy 1 Memnite; Ornithopter
+count 0 Serra Angel 1
+
+=== Maneuver 1: the second target gone, damage to the first
+players 2
+bf 0 Mountain*6; Plains
+bf 1 Grizzly Bears
+hand 0 Captain's Maneuver; Lightning Bolt; Shock
+do
+cast Captain's Maneuver
+num 2
+target p1 | Grizzly Bears
+settle
+cast Shock > Grizzly Bears
+settle
+cast Lightning Bolt > p1
+settle
+life 1 17
+
+=== Maneuver 2: same target refused; used up; the next turn nothing
+players 2
+bf 0 Mountain*6; Plains
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Captain's Maneuver; Lightning Bolt; Shock
+do
+cast Captain's Maneuver
+num 3
+target p0
+refuse target p0
+target p1
+settle
+cast Shock > p0
+settle
+life 0 20
+life 1 18
+cast Lightning Bolt > p0
+settle
+life 0 18
+life 1 17
+
+=== Maneuver 3: a planeswalker as second target; one target illegal as it resolves
+players 2
+bf 0 Mountain*4; Plains
+bf 1 Jace Beleren !l3; Grizzly Bears; Mountain
+hand 0 Captain's Maneuver; Lightning Bolt
+hand 1 Shock
+do
+cast Captain's Maneuver
+num 2
+target p0 | Jace Beleren
+settle
+cast Lightning Bolt > p0
+settle
+on Jace Beleren loyalty 1
+life 0 19
+
+=== Maneuver 4: the second target killed in answer
+players 2
+bf 0 Mountain*4; Plains
+bf 1 Grizzly Bears; Mountain
+hand 0 Captain's Maneuver; Lightning Bolt
+hand 1 Shock
+do
+cast Captain's Maneuver
+num 2
+target p1 | Grizzly Bears
+pass
+cast Shock > Grizzly Bears
+settle
+cast Lightning Bolt > p1
+settle
+life 1 17
+
+=== Maneuver 5: turn over
+players 2
+bf 0 Mountain*4; Plains
+bf 1 Mountain*1
+hand 0 Captain's Maneuver
+hand 1 Shock
+do
+cast Captain's Maneuver
+num 2
+target p0 | p1
+settle
+until 2.Main1
+cast Shock > p0
+settle
+life 0 18
+life 1 20
+
+=== Curse 1: two curses, two players draw two, not the enchanted one
+players 4
+bf 0 Island*5; Swamp*9
+hand 0 Curse of Surveillance; Curse of Thirst
+do
+cast Curse of Surveillance > p1
+settle
+cast Curse of Thirst > p1
+settle
+until 2.Upkeep
+order
+ask choose-targets 0
+refuse target p1
+target p0; p2
+settle
+size hand 0 2
+size hand 2 2
+size hand 3 0
+size hand 1 0
+
+=== Curse 2: on myself, no target, and one draws
+players 4
+bf 0 Island*5
+hand 0 Curse of Surveillance
+do
+cast Curse of Surveillance > p0
+settle
+until 2.Upkeep
+stack 0
+until 5.Upkeep
+refuse target p0
+target p3
+settle
+size hand 3 2
+
+=== EDE 1: one attacker, a counter; two
+players 2
+bf 0 ED-E, Lonesome Eyebot; Grizzly Bears; Forest*2
+lib 0 Forest*9
+do
+until 1.Att
+attack Grizzly Bears>1
+stack 1
+settle
+on ED-E, Lonesome Eyebot quest 1
+act ED-E, Lonesome Eyebot
+settle
+size hand 0 2
+zone gy 0 ED-E, Lonesome Eyebot
+
+=== EDE 3: attacker killed in answer
+players 2
+bf 0 ED-E, Lonesome Eyebot !kquest=1; Grizzly Bears; Hill Giant
+bf 1 Mountain
+hand 1 Shock
+do
+until 1.Att
+attack Grizzly Bears>1; Hill Giant>1
+stack 1
+pass
+cast Shock > Grizzly Bears
+settle
+on ED-E, Lonesome Eyebot quest 1
+
+=== Glimpse 1: land and creature played, one left
+players 2
+bf 0 Mountain*4
+lib 0 Forest; Memnite; Hill Giant; Swamp*6
+hand 0 Glimpse the Impossible
+do
+cast Glimpse the Impossible
+settle
+land Forest
+cast Memnite
+settle
+until 1.End
+stack 1
+settle
+count 0 Eldrazi Spawn 1
+zone gy 0 Glimpse the Impossible; Hill Giant
+pt Eldrazi Spawn 0/1
+mana Eldrazi Spawn for C
+count 0 Eldrazi Spawn 0
+pool 0 C
+
+=== Glimpse 2: Rest in Peace: no card in the graveyard, no spawn
+players 2
+bf 0 Mountain*3
+bf 1 Rest in Peace
+lib 0 Forest; Memnite; Hill Giant; Swamp*6
+hand 0 Glimpse the Impossible
+do
+cast Glimpse the Impossible
+settle
+until 1.End
+settle
+count 0 Eldrazi Spawn 0
+size exile 4
+
+=== Glimpse 3: two cards in the library
+players 2
+bf 0 Mountain*3
+lib 0 Forest; Memnite
+hand 0 Glimpse the Impossible
+do
+cast Glimpse the Impossible
+settle
+until 1.End
+settle
+count 0 Eldrazi Spawn 2
+cannot cast Memnite
+
+=== Glimpse 4: all played
+players 2
+bf 0 Mountain*3
+lib 0 Memnite; Ornithopter; Shock; Swamp*4
+hand 0 Glimpse the Impossible
+do
+cast Glimpse the Impossible
+settle
+cast Memnite
+settle
+cast Ornithopter
+settle
+until 1.End
+settle
+count 0 Eldrazi Spawn 1
+
+=== Hiveheart 1: search
+players 2
+bf 0 Hiveheart Shaman; Forest; Tropical Island
+lib 0 Forest; Island; Mountain; Breeding Pool; Blood Crypt; Plains; Swamp
+do
+until 1.Att
+attack Hiveheart Shaman>1
+settle
+y
+settle
+refuse cards Breeding Pool
+cards Swamp
+settle
+count 0 Swamp 1
+untapped Swamp
+
+=== Hiveheart 2: insect with two types
+players 2
+bf 0 Hiveheart Shaman; Forest*5; Tropical Island; Wastes
+do
+act Hiveheart Shaman
+settle
+count 0 Insect 1
+pt Insect 3/3
+until 1.Att
+attack -
+cannot act Hiveheart Shaman
+
+=== Hiveheart 4: declined
+players 2
+bf 0 Hiveheart Shaman
+lib 0 Forest*6
+do
+until 1.Att
+attack Hiveheart Shaman>1
+settle
+n
+settle
+count 0 Forest 0
+
+=== Ichor 1: enters with oil
+players 2
+bf 0 Ichorplate Golem; Mountain*6; Forest*6
+bf 1 Grizzly Bears !koil=1
+hand 0 Memnite; Evolving Adaptive; Armored Scrapgorger
+do
+pt Grizzly Bears 2/2
+cast Memnite
+settle
+pt Memnite 1/1
+on Memnite oil 0
+cast Evolving Adaptive
+settle
+on Evolving Adaptive oil 2
+pt Evolving Adaptive 3/3
+
+=== Ichor 2: counters gone in answer
+players 2
+bf 0 Ichorplate Golem; Forest*6
+bf 1 Mountain
+hand 1 Shock
+hand 0 Evolving Adaptive
+do
+cast Evolving Adaptive
+resolve
+stack 1
+pt Evolving Adaptive 2/2
+pass
+cast Shock > Evolving Adaptive
+settle
+count 0 Evolving Adaptive 0
+
+=== Static 1: two of one name, one hexproof, a third name unhurt
+players 4
+bf 0 Izzet Staticaster
+bf 1 Hill Giant; Grizzly Bears
+bf 2 Hill Giant; Lightning Greaves !a2.0
+bf 3 Hill Giant; Slippery Bogle
+do
+act Izzet Staticaster
+refuse target Slippery Bogle
+refuse target Hill Giant@2
+target Hill Giant@1
+settle
+damaged Hill Giant@1 1
+damaged Hill Giant@2 1
+damaged Hill Giant@3 1
+damaged Grizzly Bears 0
+
+=== Djinn 1: hard cast has no vanishing
+players 2
+bf 0 Island*8
+hand 0 Maelstrom Djinn
+do
+cast Maelstrom Djinn
+opt 0
+settle
+on Maelstrom Djinn time 0
+pt Maelstrom Djinn 5/6
+until 3.Main1
+count 0 Maelstrom Djinn 1
+
+=== Djinn 2: turned up, down and up again
+players 2
+bf 0 Island*18; Mountain*2; Ixidron
+hand 0 Maelstrom Djinn; Master of the Veil
+do
+cast Maelstrom Djinn
+opt face down
+settle
+pt ?Maelstrom Djinn 2/2
+faceup Maelstrom Djinn
+stack 1
+settle
+on Maelstrom Djinn time 2
+is Maelstrom Djinn Flying
+
+=== Djinn 3: bounced in answer and killed
+players 2
+bf 0 Island*8
+bf 1 Island
+hand 0 Maelstrom Djinn
+hand 1 Unsummon
+do
+cast Maelstrom Djinn
+opt face down
+settle
+faceup Maelstrom Djinn
+pass
+cast Unsummon > Maelstrom Djinn
+settle
+zone hand 0 Maelstrom Djinn
+
+=== Frenzy 8: low roll, a tapped creature and a flier need not
+players 2
+seed 1
+bf 0 Mountain*3; Serra Angel; Grizzly Bears
+bf 1 Hill Giant; Memnite !t
+hand 0 Berserker's Frenzy
+do
+until 1.Att
+attack Serra Angel>1; Grizzly Bears>1
+cast Berserker's Frenzy
+settle
+cards Hill Giant; Memnite; Serra Angel
+pass
+pass
+refuse block -
+block Hill Giant>Grizzly Bears
+
+=== Maneuver 6: two at once deal more than X
+players 2
+bf 0 Mountain*4; Plains
+bf 1 Grizzly Bears; Hill Giant; Serra Angel
+hand 0 Captain's Maneuver
+do
+until 2.Att
+attack Grizzly Bears>0; Hill Giant>0
+pass
+cast Captain's Maneuver
+num 3
+target p0 | Serra Angel
+settle
+until 2.Main2
+life 0 18
+damaged Serra Angel 3
+
+=== Benthid 1: hexproof with an Illusion, without one none
+players 2
+bf 0 Island*6
+bf 1 Swamp*6; Mountain*2
+hand 0 Mesmerizing Benthid
+hand 1 Murder; Shock; Shock
+do
+cast Mesmerizing Benthid
+settle
+count 0 Illusion 2
+pt Illusion 0/2
+is Illusion Blue
+is Mesmerizing Benthid Hexproof
+until 2.Main1
+cast Murder
+refuse target Mesmerizing Benthid
+undo
+cast Shock > Illusion~1
+settle
+is Mesmerizing Benthid Hexproof
+cast Shock > Illusion
+settle
+isnt Mesmerizing Benthid Hexproof
+cast Murder > Mesmerizing Benthid
+settle
+count 0 Mesmerizing Benthid 0
+
+=== Benthid 2: the blocked creature stays tapped through one untap step
+players 2
+bf 0 Island*6
+bf 1 Grizzly Bears; Hill Giant; Serra Angel
+hand 0 Mesmerizing Benthid
+do
+cast Mesmerizing Benthid
+settle
+until 2.Att
+attack Grizzly Bears>0; Serra Angel>0; Hill Giant>0
+pass
+pass
+block Illusion>Grizzly Bears; Illusion>Hill Giant
+order
+stack 2
+settle
+untapped Serra Angel
+until 4.Upkeep
+tapped Grizzly Bears
+tapped Hill Giant
+until 6.Upkeep
+untapped Grizzly Bears
+untapped Hill Giant
+
+=== Benthid 3: another Illusion counts, an opponent's doesn't
+players 2
+bf 0 Mesmerizing Benthid; Mothdust Changeling
+bf 1 Mesmerizing Benthid; Phantasmal Bear
+do
+is Mesmerizing Benthid@0 Hexproof
+is Mesmerizing Benthid@1 Hexproof
+
+=== Benthid 4: an opponent's Illusion is none of mine
+players 2
+bf 0 Mesmerizing Benthid
+bf 1 Mothdust Changeling
+do
+isnt Mesmerizing Benthid Hexproof
+
+=== Neheb 2: afflict once with two blockers, a second main phase again
+players 2
+bf 0 Neheb, the Eternal; Mountain*3; Mountain*2; Aggravated Assault
+bf 1 Memnite; Ornithopter
+do
+until 1.Att
+attack Neheb, the Eternal>1
+pass
+pass
+block Memnite>Neheb, the Eternal; Ornithopter>Neheb, the Eternal
+stack 1
+settle
+life 1 17
+pass
+pass
+damage Memnite=1; Ornithopter=3
+until 1.Main2
+settle
+pool 0 RRR
+act Aggravated Assault
+settle
+until 1.Begin
+until 1.Main2
+stack 1
+settle
+pool 0 RRR
+
+=== Path 1: enters tapped; no commander, no mana
+players 2
+commander
+hand 0 Path of Ancestry
+do
+land Path of Ancestry
+tapped Path of Ancestry
+until 3.Main1
+untapped Path of Ancestry
+refuse mana Path of Ancestry for G
+refuse mana Path of Ancestry for C
+
+=== Path 2: cast the commander with it, scry; two Paths twice
+players 2
+commander
+cmd 0 Grizzly Bears
+bf 0 Path of Ancestry*2
+do
+refuse mana Path of Ancestry for R
+mana Path of Ancestry for G
+mana Path of Ancestry for G
+cast cmd:Grizzly Bears
+order
+stack 3
+resolve
+ask scry 0
+scry -
+resolve
+ask scry 0
+
+=== Promise 1: each keeps one; they don't attack me nor my planeswalker, but others
+players 4
+bf 0 Plains*5; Grizzly Bears; Memnite; Jace Beleren !l3
+bf 1 Hill Giant; Serra Angel
+bf 2 Ornithopter
+hand 0 Promise of Loyalty
+do
+cast Promise of Loyalty
+settle
+ask choose-cards 0
+refuse cards -
+cards Memnite
+ask choose-cards 1
+cards Hill Giant
+settle
+on Hill Giant vow 1
+on Ornithopter vow 1
+zone gy 0 Grizzly Bears; Promise of Loyalty
+zone gy 1 Serra Angel
+until 2.Att
+refuse attack Hill Giant>0
+refuse attack Hill Giant>Jace Beleren
+attack Hill Giant>2
+
+=== Promise 2: counter moved
+players 2
+bf 0 Plains*5; Island*2; Forest
+bf 1 Hill Giant
+hand 0 Promise of Loyalty; Fate Transfer
+hand 1 Memnite
+do
+cast Promise of Loyalty
+settle
+until 2.Main1
+cast Memnite
+settle
+pass
+cast Fate Transfer > Hill Giant | Memnite
+settle
+on Memnite vow 1
+on Hill Giant vow 0
+until 4.Att
+attack Hill Giant>0; Memnite>0
+
+=== Promise 3: Sigarda's owner keeps all, one vow
+players 2
+bf 0 Plains*5
+bf 1 Sigarda, Host of Herons; Hill Giant; Grizzly Bears
+hand 0 Promise of Loyalty
+do
+cast Promise of Loyalty
+settle
+cards Grizzly Bears
+settle
+count 1 Hill Giant 1
+count 1 Sigarda, Host of Herons 1
+until 2.Att
+refuse attack Grizzly Bears>0
+attack Hill Giant>0
+
+=== Promise 4: Solemnity: no counter, no promise, the rest still sacrificed
+players 2
+bf 0 Plains*5; Solemnity
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Promise of Loyalty
+do
+cast Promise of Loyalty
+settle
+cards Grizzly Bears
+settle
+count 1 Hill Giant 0
+count 1 Grizzly Bears 1
+until 2.Att
+attack Grizzly Bears>0
+
+=== Promise 5: my creature taken by another remembers the promise
+players 2
+bf 0 Plains*5; Grizzly Bears
+bf 1 Mountain*3
+hand 0 Promise of Loyalty
+hand 1 Act of Treason
+do
+cast Promise of Loyalty
+settle
+on Grizzly Bears vow 1
+until 2.Main1
+cast Act of Treason > Grizzly Bears
+settle
+until 2.Main2
+untapped Grizzly Bears
+is Grizzly Bears Haste
+life 0 20
+
+=== Ritual 1
+players 2
+bf 0 Swamp*4
+gy 0 Tarmogoyf; Shock; Forest; Serra Angel
+gy 1 Hill Giant
+hand 0 Ritual of the Returned
+do
+cast Ritual of the Returned
+refuse target gy:Hill Giant
+target gy:Tarmogoyf
+settle
+pt Zombie 3/4
+is Zombie Black
+zone exile Tarmogoyf
+
+=== Ritual 2: gone in answer
+players 2
+bf 0 Swamp*4; Forest
+gy 0 Serra Angel
+hand 0 Ritual of the Returned
+bf 1 Withered Wretch; Swamp
+do
+cast Ritual of the Returned > gy:Serra Angel
+pass
+act Withered Wretch > gy:Serra Angel
+settle
+count 0 Zombie 0
+
+=== Ritual 3: a card with power 0/0
+players 2
+bf 0 Swamp*4
+gy 0 Walking Ballista
+hand 0 Ritual of the Returned
+do
+cast Ritual of the Returned > gy:Walking Ballista
+settle
+count 0 Zombie 0
+zone exile Walking Ballista
+
+=== Ritual 4: exiled by Leyline of the Void already; the ordinary
+players 2
+bf 0 Swamp*4
+gy 0 Serra Angel
+hand 0 Ritual of the Returned
+do
+cast Ritual of the Returned > gy:Serra Angel
+settle
+pt Zombie 4/4
+isnt Zombie Flying
+
+=== Nemesis 1: the chosen player's graveyard; casts mill
+players 4
+bf 0 Swamp*4
+bf 1 Mountain; Swamp
+hand 1 Shock; Shock
+gy 1 Forest; Memnite
+gy 0 Island
+hand 0 Sewer Nemesis
+lib 1 Plains*9
+do
+cast Sewer Nemesis
+settle
+ask choose-option 0
+opt 1
+settle
+pt Sewer Nemesis 2/2
+until 2.Main1
+cast Shock > p2
+stack 2
+settle
+
+=== Nemesis 2: the chosen player concedes
+players 4
+bf 0 Swamp*4
+gy 1 Forest; Memnite
+hand 0 Sewer Nemesis
+do
+cast Sewer Nemesis
+settle
+opt 1
+settle
+pt Sewer Nemesis 2/2
+concede 1
+settle
+count 0 Sewer Nemesis 0
+
+=== Nemesis 3: myself chosen, a clone chooses its own
+players 2
+bf 0 Swamp*4; Island*4
+gy 0 Forest; Memnite
+gy 1 Forest
+hand 0 Sewer Nemesis; Clone
+do
+cast Sewer Nemesis
+settle
+opt 0
+settle
+pt Sewer Nemesis 2/2
+cast Clone
+stack 2
+settle
+cards Sewer Nemesis
+opt 1
+settle
+pt Sewer Nemesis~1 3/3
+pt Sewer Nemesis~2 1/1
+
+=== Legion 1: each other Sliver on the battlefield, all players
+players 2
+bf 0 Sliver Legion; Universal Automaton; Grizzly Bears
+bf 1 Metallic Sliver
+do
+pt Sliver Legion 9/9
+pt Metallic Sliver 3/3
+pt Universal Automaton 3/3
+pt Grizzly Bears 2/2
+
+=== Legion 2: nonlethal damage becomes lethal; two Legions
+players 2
+bf 0 Sliver Legion; Metallic Sliver; Mountain*2
+bf 1 Sliver Legion; Metallic Sliver; Swamp*3
+hand 0 Lightning Bolt
+hand 1 Murder
+do
+pt Metallic Sliver@0 7/7
+pt Sliver Legion@0 13/13
+cast Lightning Bolt > Metallic Sliver@0
+settle
+pass
+cast Murder > Sliver Legion@1
+settle
+count 0 Metallic Sliver 0
+
+=== Legion 3: Legion no Sliver anymore
+players 2
+bf 0 Sliver Legion; Metallic Sliver; Metallic Sliver; Unnatural Selection; Island
+do
+act Unnatural Selection > Sliver Legion
+settle
+opt Goblin
+settle
+pt Sliver Legion 7/7
+pt Metallic Sliver~1 2/2
+
+=== Ship 1: two combats, attackers untap at the second beginning
+players 2
+seed 2
+attractions 0 Swinging Ship
+hand 0 The Most Dangerous Gamer
+bf 0 Swamp*2; Forest*2; Grizzly Bears; Hill Giant; Memnite
+bf 1 Forest
+do
+cast The Most Dangerous Gamer
+settle
+count 0 Swinging Ship 1
+until 3.Main1
+settle
+event RolledToVisit
+until 3.Att
+attack Grizzly Bears>1
+settle
+tapped Grizzly Bears
+until 3.Begin
+settle
+untapped Grizzly Bears
+until 3.Att
+attack Grizzly Bears>1; Hill Giant>1
+until 3.Main2
+tapped Grizzly Bears
+tapped Hill Giant
+life 1 13
+
+=== Ship 2: a creature that entered attacking stays tapped, a creature tapped otherwise too
+players 2
+seed 2
+attractions 0 Swinging Ship
+hand 0 The Most Dangerous Gamer
+bf 0 Swamp*2; Forest*2; Hero of Bladehold; Prodigal Pyromancer
+bf 1 Forest
+do
+cast The Most Dangerous Gamer
+settle
+until 3.Main1
+settle
+act Prodigal Pyromancer > p1
+settle
+until 3.Att
+attack Hero of Bladehold>1
+settle
+until 3.Begin
+settle
+untapped Hero of Bladehold
+tapped Prodigal Pyromancer
+tapped Soldier~1
+
+=== Request 1: take, untap, haste, attach, unattach at the end step
+players 2
+bf 0 Mountain*3; Bonesplitter
+bf 1 Grizzly Bears !t
+hand 0 Unexpected Request
+do
+cast Unexpected Request > Grizzly Bears
+settle
+y
+settle
+untapped Grizzly Bears
+pt Grizzly Bears 4/2
+until 1.Att
+attack Grizzly Bears>1
+until 1.End
+settle
+attached Bonesplitter to nothing
+count 0 Grizzly Bears 1
+until 2.Main1
+count 1 Grizzly Bears 1
+isnt Grizzly Bears Haste
+
+=== Request 5: no equipment
+players 2
+bf 0 Mountain*3
+bf 1 Grizzly Bears !t; Bonesplitter
+hand 0 Unexpected Request
+do
+cast Unexpected Request > Grizzly Bears
+settle
+ask priority 0
+is Grizzly Bears Haste
+
+=== Wear 1: not promised
+players 4
+bf 0 Forest*2
+bf 1 Sol Ring; Solemnity
+hand 0 Wear Down
+do
+cast Wear Down
+costs -
+target Sol Ring
+settle
+zone gy 1 Sol Ring
+
+=== Wear 2: promised to player 2, two targets, one illegal in answer
+players 4
+bf 0 Forest*2
+bf 1 Sol Ring; Solemnity; Memnite; Island
+hand 1 Boomerang
+bf 1 Island
+lib 2 Forest*3
+hand 0 Wear Down
+do
+cast Wear Down
+costs 65538
+target Sol Ring
+refuse target Sol Ring
+target Solemnity
+pass
+cast Boomerang > Sol Ring
+settle
+size hand 2 1
+size hand 3 0
+zone gy 1 Solemnity; Boomerang
+zone hand 1 Sol Ring
+
+=== Arch 6: its controller becomes the enchanted player: to the graveyard
+players 4
+bf 0 Island; Swamp; Forest; Mountain
+bf 1 Aura Thief
+hand 0 Archnemesis; Shock
+do
+cast Archnemesis > p1
+settle
+cast Shock > Aura Thief
+settle
+count 1 Archnemesis 0
+zone gy 0 Archnemesis; Shock
+
+=== Glimpse 5: a card cast and exiled again stays
+players 2
+bf 0 Mountain*3; Plains
+lib 0 Memnite; Shock; Forest; Swamp*4
+hand 0 Glimpse the Impossible; Swords to Plowshares
+do
+cast Glimpse the Impossible
+settle
+cast Memnite
+settle
+cast Swords to Plowshares > Memnite
+settle
+until 1.End
+settle
+count 0 Eldrazi Spawn 2
+zone exile Memnite
+
+=== Glimpse 6: a turn later
+players 2
+bf 0 Mountain*3
+lib 0 Memnite; Shock; Forest; Swamp*4
+hand 0 Glimpse the Impossible
+do
+cast Glimpse the Impossible
+settle
+until 3.Main1
+cannot cast Memnite
+count 0 Eldrazi Spawn 3
+
+=== Hiveheart 5: Wastes has no land type and is always found; no types
+players 2
+bf 0 Hiveheart Shaman; Wastes; Forest
+bf 1 Swamp
+lib 0 Wastes; Snow-Covered Swamp; Snow-Covered Forest; Plains
+do
+until 1.Att
+attack Hiveheart Shaman>1
+settle
+y
+settle
+refuse cards Snow-Covered Forest
+refuse cards Plains; Wastes
+cards Wastes
+settle
+count 0 Wastes 2
+
+=== Hiveheart 6: Blood Moon
+players 2
+bf 0 Hiveheart Shaman; Forest*6; Tropical Island; Blood Moon
+do
+act Hiveheart Shaman
+settle
+pt Insect 3/3
+is Insect Green
+
+=== Ichor 3: removed in answer, nothing; the opponent's creature no; itself with oil
+players 2
+bf 0 Ichorplate Golem; Forest*6
+bf 1 Island; Forest*3
+hand 1 Clockspinning; Evolving Adaptive
+hand 0 Evolving Adaptive
+do
+cast Evolving Adaptive
+resolve
+stack 1
+pass
+cast Clockspinning
+costs -
+target Evolving Adaptive
+resolve
+opt 1
+settle
+count 0 Evolving Adaptive 0
+stack 0
+
+=== Ichor 4: the opponent's creature
+players 2
+bf 0 Ichorplate Golem !koil=1
+bf 1 Forest
+hand 1 Evolving Adaptive
+do
+pt Ichorplate Golem 3/4
+until 2.Main1
+cast Evolving Adaptive
+resolve
+stack 0
+
+=== Djinn 4: down and up again: two vanishing, four counters
+players 2
+bf 0 Island*16
+hand 0 Maelstrom Djinn; Ixidron
+do
+cast Maelstrom Djinn
+opt face down
+settle
+faceup Maelstrom Djinn
+settle
+on Maelstrom Djinn time 2
+cast Ixidron
+settle
+on ?Maelstrom Djinn time 2
+until 3.Upkeep
+stack 1
+settle
+on ?Maelstrom Djinn time 1
+until 3.Main1
+faceup ?Maelstrom Djinn
+settle
+on Maelstrom Djinn time 3
+until 5.Upkeep
+settle
+on Maelstrom Djinn time 1
+until 7.Upkeep
+settle
+count 0 Maelstrom Djinn 0
+
+=== Path 5: a commander without colors: none; kindred type of the other
+players 2
+commander
+cmd 0 Kozilek, Butcher of Truth
+bf 0 Path of Ancestry
+do
+refuse mana Path of Ancestry for C
+refuse mana Path of Ancestry for G
+
+=== Promise 6: no creature; two promises of two players
+players 4
+bf 0 Plains*5
+bf 1 Plains*5
+bf 2 Hill Giant
+hand 0 Promise of Loyalty
+hand 1 Promise of Loyalty
+do
+cast Promise of Loyalty
+settle
+until 2.Main1
+cast Promise of Loyalty
+settle
+on Hill Giant vow 2
+until 3.Att
+refuse attack Hill Giant>0
+refuse attack Hill Giant>1
+attack Hill Giant>3
+
+=== Nemesis 4: another player's cast, no mill; only its own
+players 4
+bf 0 Swamp*4; Mountain
+hand 0 Sewer Nemesis; Shock
+do
+cast Sewer Nemesis
+settle
+opt 1
+settle
+count 0 Sewer Nemesis 0
+
+=== Promise 7: the sacrifices are at once: my Blood Artist sees theirs
+players 2
+bf 0 Plains*5; Blood Artist; Memnite
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Promise of Loyalty
+do
+cast Promise of Loyalty
+settle
+cards Memnite
+count 0 Blood Artist 1
+cards Hill Giant
+settle
+target p1
+settle
+target p1
+settle
+life 1 18
+
+=== Promise 7b: their Blood Artist sees mine
+players 2
+bf 1 Blood Artist; Memnite
+bf 0 Hill Giant; Grizzly Bears; Plains*5
+hand 0 Promise of Loyalty
+do
+cast Promise of Loyalty
+settle
+cards Hill Giant
+cards Memnite
+settle
+target p0
+settle
+target p0
+settle
+life 0 18
+
+=== Promise 9: a planeswalker that came later, and a creature that had the counter removed and another put
+players 2
+bf 0 Plains*5; Island*4
+bf 1 Hill Giant
+hand 0 Promise of Loyalty; Jace Beleren
+do
+cast Promise of Loyalty
+settle
+until 3.Main1
+cast Jace Beleren
+settle
+until 4.Main2
+on Jace Beleren loyalty 3
+life 0 20
+untapped Hill Giant
+
+=== Nemesis 5: dead in answer, the chosen player mills all the same
+players 2
+bf 0 Swamp*4
+bf 1 Swamp*3; Mountain
+lib 1 Forest*9
+hand 0 Sewer Nemesis
+hand 1 Murder; Shock
+do
+cast Sewer Nemesis
+settle
+opt 1
+settle
+count 0 Sewer Nemesis 0
+
+=== Nemesis 6: dead in answer
+players 2
+bf 0 Swamp*4
+bf 1 Swamp*3; Mountain
+gy 1 Forest*2
+lib 1 Plains*9
+hand 0 Sewer Nemesis
+hand 1 Murder; Shock
+do
+cast Sewer Nemesis
+settle
+opt 1
+settle
+until 2.Main1
+cast Shock > p0
+cast Murder > Sewer Nemesis
+resolve
+resolve
+count 0 Sewer Nemesis 0
+settle
+size gy 1 6
+
+=== Frenzy 9: in a second combat, before blockers, it may be cast; between combats not
+players 2
+seed 3
+bf 0 Mountain*6; Mountain*2; Aggravated Assault; Grizzly Bears
+bf 1 Memnite
+hand 0 Berserker's Frenzy
+do
+until 1.Main2
+cannot cast Berserker's Frenzy
+act Aggravated Assault
+settle
+cannot cast Berserker's Frenzy
+until 1.Att
+attack Grizzly Bears>1
+can cast Berserker's Frenzy

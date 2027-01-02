@@ -54,7 +54,10 @@ struct Entry {
     made: Vec<Made>,
     /// What each object an effect was worked out for has read, of the player whose "you" it is.
     read: BTreeMap<(PlayerId, Option<ObjectId>), i64>,
-    /// The permanents an effect of each "you" applies to when it is told apart by the selector alone.
+    /// The selector without "other", where one that hangs on nothing else says it: its set is the same for every source.
+    others: Option<Selector>,
+    /// The permanents an effect of each "you" applies to when it is told apart by the selector alone, the source of one
+    /// that says "other" among them.
     chosen: BTreeMap<PlayerId, BTreeSet<ObjectId>>,
 }
 
@@ -73,6 +76,7 @@ impl Counts {
                 selector: selector.clone(),
                 reads: reads_of_selector(selector),
                 how: countable(selector),
+                others: others(selector),
                 made: Vec::new(),
                 read: BTreeMap::new(),
                 chosen: BTreeMap::new(),
@@ -108,26 +112,32 @@ impl Counts {
         self.entry(selector, |entry| entry.read.insert((you, object), value));
     }
 
-    /// The objects `selector` finds as `you` read it: those kept, else `find()`'s, kept when they hang on nothing but
-    /// the player and what the layers hold.
+    /// The objects `selector` of an effect of `source` finds as `you` read it: those kept, else `find`'s, kept when they
+    /// hang on nothing but the player, the source an "other" leaves out and what the layers hold.
     pub(crate) fn chosen(
         &self,
         selector: &Selector,
         you: PlayerId,
-        find: impl FnOnce() -> BTreeSet<ObjectId>,
+        source: ObjectId,
+        find: impl FnOnce(&Selector) -> BTreeSet<ObjectId>,
     ) -> BTreeSet<ObjectId> {
         let anyones = |how: &Countable| !how.compares && !how.spares;
-        let (kept, keep) = self.entry(selector, |entry| {
+        let (kept, others, keep) = self.entry(selector, |entry| {
             let kept = entry.chosen.get(&you).cloned();
-            (kept, entry.how.as_ref().is_some_and(anyones))
+            let keep = entry.others.is_some() || entry.how.as_ref().is_some_and(anyones);
+            (kept, entry.others.clone(), keep)
         });
-        kept.unwrap_or_else(|| {
-            let found = find();
+        let mut set = kept.unwrap_or_else(|| {
+            let found = find(others.as_ref().unwrap_or(selector));
             if keep {
                 self.entry(selector, |entry| entry.chosen.insert(you, found.clone()));
             }
             found
-        })
+        });
+        if others.is_some() {
+            set.remove(&source);
+        }
+        set
     }
 
     /// The count kept for `selector` as `you` and an object of these `kinds` read it.
@@ -181,6 +191,14 @@ pub(crate) struct Countable {
     pub(crate) spares: bool,
 }
 
+/// `selector` without "other", when it says it and reads nothing else than a kept set may ([`countable`]).
+fn others(selector: &Selector) -> Option<Selector> {
+    let rest = selector.0.iter().filter(|pred| **pred != Pred::Other);
+    let rest = Selector(rest.cloned().collect());
+    let says_it = rest.0.len() < selector.0.len();
+    (says_it && rest.0.iter().all(plain)).then_some(rest)
+}
+
 /// How a count of `selector` can be kept.
 pub(crate) fn countable(selector: &Selector) -> Option<Countable> {
     let mut all = Countable {
@@ -201,6 +219,19 @@ pub(crate) fn countable(selector: &Selector) -> Option<Countable> {
         all.counted.0.push(pred.clone());
     }
     Some(all)
+}
+
+/// Whether whom `selector` names is told of each object by itself, by what it is and whose "you" and source ask.
+pub(crate) fn each_alone(selector: &Selector) -> bool {
+    fn alone(pred: &Pred) -> bool {
+        match pred {
+            Pred::Other | Pred::This | Pred::HasKeyword(_) | Pred::HasKeywordNamed(_) => true,
+            Pred::Not(inner) => alone(inner),
+            Pred::AnyOf(list) => list.iter().all(alone),
+            pred => plain(pred),
+        }
+    }
+    selector.0.iter().all(alone)
 }
 
 /// Whether the predicate reads only what the layers hold of a permanent, and whose "you" it is.

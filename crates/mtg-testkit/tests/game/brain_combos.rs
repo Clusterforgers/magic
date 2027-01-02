@@ -10,10 +10,12 @@ use std::sync::Arc;
 use mtg_cards::CardDefinition;
 use mtg_cards::value::CounterKind;
 use mtg_core::house::HouseRules;
-use mtg_engine::decision::PriorityAction;
+use mtg_engine::choose::{Target, TargetChoice};
+use mtg_engine::decision::{Answer, DecisionKind, PayChoice, PriorityAction};
 use mtg_engine::format::Commander;
 use mtg_engine::rng::GameRng;
 use mtg_engine::turn::Step;
+use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, GameResult, PresetPermanent};
 use mtg_testkit::Scenario;
 use mtg_testkit::bot::apply_answer;
@@ -21,7 +23,7 @@ use mtg_testkit::brain::combo::pilot::Pilot;
 use mtg_testkit::brain::combo::{
     Near, decks, near, piece, piece_worth, seeks, stops, tutor_worth, worst,
 };
-use mtg_testkit::brain::knobs::{Knobs, Rule, follows, with_knobs};
+use mtg_testkit::brain::knobs::{Knobs, Rule, follows, on_trial, with_knobs};
 use mtg_testkit::brain::priority::{Window, hold_cost};
 use mtg_testkit::brain::suite::{Theme, cases, run};
 use mtg_testkit::brain::windows::{Seated, Windows};
@@ -567,7 +569,12 @@ fn endless_mana_finds_its_outlet(
 
 /// Whether Normal, asked as at a live table, wins this turn from `engine` with its own combos in play but for the rule
 /// numbered `without`; the other seat does what the rules require.
-fn wins_live(mut engine: Engine, without: f64) -> bool {
+fn wins_live(engine: Engine, without: f64) -> bool {
+    wins_by(8, engine, without)
+}
+
+/// The same with all its turns up to the turn `last`.
+fn wins_by(last: u32, mut engine: Engine, without: f64) -> bool {
     let knobs = Knobs {
         combos: 3.0,
         without,
@@ -579,7 +586,7 @@ fn wins_live(mut engine: Engine, without: f64) -> bool {
     };
     with_knobs(knobs, || {
         while let Some(decision) = engine.decision().cloned() {
-            if engine.state().turn().number() != 8 {
+            if engine.state().turn().number() > last {
                 break;
             }
             let answer = if decision.player == pid(0) {
@@ -591,6 +598,174 @@ fn wins_live(mut engine: Engine, without: f64) -> bool {
         }
     });
     matches!(engine.result(), Some(GameResult::Winner(seat)) if seat == pid(0))
+}
+
+/// Seat 0 in its main phase with `has` and `has.lands` lands of each colour, an outlet for mana or cards in its hand or
+/// library, against a player at 40 life.
+fn circle_table(has: &Has) -> Engine {
+    let basics = [plains, island, swamp, mountain, forest];
+    let mut board: Vec<_> = (0..has.lands)
+        .flat_map(|_| basics)
+        .map(|land| ready(land()))
+        .collect();
+    board.extend(cards(&has.table).into_iter().map(ready));
+    let mut hand = cards(&has.hand);
+    hand.push(card("Walking Ballista").unwrap());
+    let mut library: Vec<_> = (0..60).map(|_| swamp()).collect();
+    for name in &has.library {
+        library.insert(25, card(name).unwrap());
+    }
+    Scenario::new(2)
+        .format(Arc::new(Commander))
+        .at(8, 0, Step::Main1)
+        .battlefield(0, board)
+        .hand(0, hand)
+        .graveyard(0, cards(&has.grave))
+        .library(0, library)
+        .library(1, (0..40).map(|_| swamp()))
+        .life(1, 40)
+        .build()
+        .unwrap()
+}
+
+/// Combos whose pieces leave and come back, pay for each other or are copies go round until they win, and do not
+/// without the rule for them: a creature exiled for mana and cast again, a spell copied by what it returns, a ritual copied
+/// by a spell bought back, lands untapped for a spell that comes back, a card drawn for each cast from the library.
+#[rstest]
+#[case::exiled_for_mana(Has { table: vec!["Food Chain", "Squee, the Immortal"], lands: 2, ..Has::default() })]
+#[case::copied_by_what_it_returns(Has { hand: vec!["Dualcaster Mage", "Ghostly Flicker"], lands: 2, ..Has::default() })]
+#[case::a_ritual_bought_back(Has { table: vec!["Storm-Kiln Artist"], hand: vec!["Reiterate", "Seething Song"], lands: 3, ..Has::default() })]
+#[case::lands_untapped(Has { table: vec!["Peregrine Drake"], hand: vec!["Eternal Witness", "Ghostly Flicker"], lands: 2, ..Has::default() })]
+#[case::drawn_and_cast_again(Has { table: vec!["Mystic Forge", "Sensei's Divining Top"], hand: vec!["Cloud Key"], library: vec![ORACLE], lands: 4, ..Has::default() })]
+fn a_combo_whose_pieces_come_back_goes_round(#[case] has: Has) {
+    assert!(wins_by(11, circle_table(&has), 0.0), "with the rule");
+    let without = f64::from(Rule::Circles as u8);
+    assert!(!wins_by(11, circle_table(&has), without), "without it");
+}
+
+/// An effect that untaps lands untaps the seat's own, those that are tapped, as many as it may.
+#[rstest]
+#[case::five("Peregrine Drake", 5)]
+#[case::seven("Palinchron", 7)]
+#[case::two("Cloud of Faeries", 2)]
+fn lands_are_untapped_as_far_as_they_go(#[case] name: &'static str, #[case] most: usize) {
+    let flyer = card(name).unwrap();
+    let cost = usize::try_from(flyer.mana_value()).unwrap();
+    let mut engine = Scenario::new(2)
+        .at(8, 0, Step::Main1)
+        .battlefield(0, (0..10).map(|_| ready(island())))
+        .hand(0, [flyer])
+        .build()
+        .unwrap();
+    let spell = engine.state().zone(Zone::Hand(pid(0)))[0];
+    playing(|| {
+        let mut bot = brain(Level::Normal, 5, pid(0), false);
+        let mut cast = false;
+        while let Some(decision) = engine.decision().cloned() {
+            let empty = engine.state().stack().is_empty();
+            if cast && empty && decision.kind.name() == "priority" {
+                break;
+            }
+            let answer = if !cast {
+                cast = true;
+                Answer::Priority(PriorityAction::CastSpell(spell))
+            } else if decision.player == pid(0) && decision.kind.name() != "priority" {
+                bot.choose(&decision, Some(&engine))
+            } else {
+                given_up(&decision)
+            };
+            apply_answer(&mut engine, &decision, answer).unwrap();
+        }
+    });
+    let seen = Seen::new(engine.state(), pid(0));
+    let bodies = seen.bodies();
+    let tapped = bodies.iter().filter(|body| body.is_land() && body.tapped);
+    assert_eq!(tapped.count(), cost.saturating_sub(most), "{name}");
+}
+
+/// Seat 0 with `answer` and eight lands of two colours against a player at 40 life who has Exquisite Blood and Starscape
+/// Cleric out, drains it with each trigger and casts a spell that starts the loop; the life left of the seat's 20 once the
+/// stack is empty or the seat has died.
+fn drained(answer: &str, pieces: &[&str], rule: bool) -> i32 {
+    let mut mine: Vec<_> = (0..4)
+        .flat_map(|_| [ready(plains()), ready(swamp())])
+        .collect();
+    mine.extend((0..4).map(|_| ready(mountain())));
+    let mut theirs: Vec<_> = (0..4).map(|_| ready(swamp())).collect();
+    theirs.extend(cards(pieces).into_iter().map(ready));
+    let mut engine = Scenario::new(2)
+        .at(8, 1, Step::Main1)
+        .battlefield(0, mine)
+        .battlefield(1, theirs)
+        .hand(0, cards(&[answer]))
+        .hand(1, cards(&["Sign in Blood"]))
+        .battlefield(0, [ready(card("Grizzly Bears").unwrap())])
+        .library(0, (0..20).map(|_| swamp()))
+        .library(1, (0..20).map(|_| swamp()))
+        .life(0, 20)
+        .life(1, 40)
+        .build()
+        .unwrap();
+    let trial = if rule {
+        on_trial(Rule::LastChance as u32)
+    } else {
+        0
+    };
+    let knobs = Knobs {
+        trial,
+        ..Knobs::TUNED
+    };
+    let spell = engine.state().zone(Zone::Hand(pid(1)))[0];
+    let bear = engine
+        .state()
+        .zone(Zone::Battlefield)
+        .iter()
+        .copied()
+        .find(|id| engine.state().object(*id).unwrap().card().name == "Grizzly Bears")
+        .unwrap();
+    with_knobs(knobs, || {
+        let mut bot = brain(Level::Normal, 5, pid(0), false);
+        let mut cast = false;
+        while let Some(decision) = engine.decision().cloned() {
+            let empty = engine.state().stack().is_empty();
+            if cast && empty && decision.kind.name() == "priority" {
+                break;
+            }
+            let answer = if decision.player == pid(0) {
+                bot.choose(&decision, Some(&engine))
+            } else if !cast && decision.kind.name() == "priority" {
+                cast = true;
+                Answer::Priority(PriorityAction::CastSpell(spell))
+            } else if let DecisionKind::ChooseTargets(options) = &decision.kind {
+                let aimed = options.c10_dice_choosable().iter().copied();
+                let bear = |target: &Target| target.object().is_some_and(|at| at.id == bear);
+                let player = |target: &Target| *target == Target::Player(pid(0));
+                let target = aimed.into_iter().find(|t| bear(t) || player(t)).unwrap();
+                Answer::ChooseTargets(TargetChoice::Targets(vec![target]))
+            } else if matches!(decision.kind, DecisionKind::PayMana(_)) {
+                Answer::PayMana(PayChoice::Auto)
+            } else {
+                given_up(&decision)
+            };
+            apply_answer(&mut engine, &decision, answer).unwrap();
+        }
+    });
+    engine.state().player(pid(0)).unwrap().life()
+}
+
+/// A loop that drains a life a round is broken in reply to its trigger, by what takes a piece away or holds it off for a
+/// while, and the
+/// seat lives; an answer that reaches no piece stays in hand.
+#[rstest]
+#[case::exiled("Swords to Plowshares", true)]
+#[case::destroyed("Murder", true)]
+#[case::burnt("Lightning Bolt", true)]
+#[case::back_at_the_end_of_the_turn("Long Road Home", true)]
+#[case::no_piece_in_reach("Smash to Smithereens", false)]
+fn a_combo_that_runs_is_broken(#[case] answer: &str, #[case] broken: bool) {
+    let pieces = [BLOOD, CLERIC];
+    let left = drained(answer, &pieces, true);
+    assert_eq!(left > 0, broken, "{answer} leaves {left} life");
 }
 
 /// What an answer in hand meets of a combo that lacks one card: a counterspell the card still to come, removal the piece

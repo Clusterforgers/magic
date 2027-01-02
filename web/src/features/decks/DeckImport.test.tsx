@@ -1,4 +1,4 @@
-// Goal: Import deck reads a list in two steps: a whole list pasted into the empty field and a chosen file are read at once, a typed or added one with the button, it refuses an empty, over-long or oversized list before sending, lets the server detect the kind of list, reads it again when the format changes in the review, then shows what was read together with the ignored parts, the lines no card was found for and the lines that were no entries, and saves the resolved cards under a name only after the review; failures stay in the dialog with their reason.
+// Goal: Import deck reads a list in two steps: a whole list pasted into the empty field and a chosen file are read at once, a typed or added one with the button, it refuses an empty, over-long or oversized list before sending, lets the server detect the kind of list, reads it again when the format changes in the review, then shows what was read together with the ignored parts, the lines no card was found for and the lines that were no entries, and saves the resolved cards under a name only after the review; failures stay in the dialog with their reason, and the list waits in the tab until it is saved.
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import {
@@ -13,6 +13,7 @@ import {
   reportOf,
 } from './fakeDecks'
 import { MAX_IMPORT_FILE_BYTES, MAX_IMPORT_LINES } from './rules'
+import { readTyped } from './typedDeck'
 import { jsonResponse } from '@/test-utils/fakeFetch'
 import { listed, renderDecks, requests } from './renderDecks'
 
@@ -50,6 +51,34 @@ async function chooseFormat(app: App, format: string) {
   await waitFor(() => expect(app.server.imports.at(-1)?.format).toBe(format))
   await waitFor(() => expect(screen.getByLabelText('Format')).toBeEnabled())
 }
+
+describe('a list that is not saved yet', () => {
+  const again = async (app: App) => {
+    await app.user.keyboard('{Escape}')
+    await waitFor(() => expect(dialog()).toBeNull())
+    await app.user.click(screen.getAllByRole('button', { name: 'Import deck' })[0] as HTMLElement)
+    await screen.findByRole('dialog', { name: 'Import a deck' })
+  }
+
+  it('is there when the dialog opens again, and the next paste takes its place', async () => {
+    const app = await openImport()
+    await review(app)
+    await again(app)
+    expect(listField()).toHaveValue(LIST)
+    await waitFor(() => expect(listField()).toHaveFocus())
+    await app.user.paste('3 Lightning Bolt\n21 Mountain')
+    await screen.findByRole('dialog', { name: 'Review the list' })
+    expect(app.server.imports.at(-1)?.text).toBe('3 Lightning Bolt\n21 Mountain')
+  })
+
+  it('is gone once the deck is saved', async () => {
+    const app = await openImport()
+    await review(app)
+    expect(readTyped('import')?.text).toBe(LIST)
+    await app.user.click(screen.getByRole('button', { name: 'Save deck' }))
+    await waitFor(() => expect(readTyped('import')).toBeNull())
+  })
+})
 
 describe('the first step', () => {
   it('opens on the list, with a way to choose a file and nothing else to decide', async () => {
@@ -186,6 +215,16 @@ describe('the review', () => {
     expect(note).toHaveTextContent('Maybeboard (12 cards) is not part of the deck.')
     expect(note).toHaveTextContent('Stickers (1 card) is not part of the deck.')
     expect(within(form).getByText('Read as Moxfield: 24 cards.')).toBeInTheDocument()
+  })
+
+  it.each([
+    [['Sol Ring'], '1 card gets its usual art', 'not known for Sol Ring.'],
+    [['Sol Ring', 'Bad Moon'], '2 cards get their usual art', 'not known for Sol Ring; Bad Moon.'],
+  ])('says whose set and number are not known: %j', async (names, title, words) => {
+    const app = await openImport({ importResult: importResult({ other_art: names }) })
+    const form = await review(app)
+    const note = within(form).getByText(title).closest('[data-note="other-art"]')
+    expect(note).toHaveTextContent(words)
   })
 
   it('lists the lines no card was found for, with the names that might have been meant, and the lines that were no entries', async () => {

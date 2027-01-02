@@ -1,0 +1,1299 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== Reins of Power A: swap, untap both, haste, attack, back at end of turn
+players 4
+bf 0 Island*4; Hill Giant !t !s
+bf 1 Grizzly Bears !t; Elvish Visionary !t; Sol Ring !t
+bf 2 Memnite !t
+hand 0 Reins of Power
+hand 1 Shock
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Reins of Power > p1
+settle
+count 0 Grizzly Bears 1
+count 0 Elvish Visionary 1
+count 0 Hill Giant 0
+count 1 Hill Giant 1
+untapped Hill Giant
+untapped Grizzly Bears
+tapped Memnite
+tapped Sol Ring
+is Hill Giant Haste
+is Grizzly Bears Haste
+isnt Memnite Haste
+until Att
+attack Grizzly Bears>1; Elvish Visionary>2
+settle
+until 2.Main1
+count 1 Grizzly Bears 1
+count 1 Elvish Visionary 1
+count 0 Hill Giant 1
+isnt Grizzly Bears Haste
+
+=== Reins of Power B: caster has none; later creature of the opponent stays; creature owned by a third player
+players 3
+bf 0 Island*4
+bf 1 Grizzly Bears; Plains; Forest*2
+bf 2 Hill Giant; Control Magic !a1.0
+hand 0 Reins of Power
+hand 1 Ambush Viper
+do
+cast Reins of Power > p2
+settle
+count 0 Grizzly Bears 1
+count 0 Hill Giant 1
+count 2 Hill Giant 0
+pass
+cast Ambush Viper
+settle
+count 1 Ambush Viper 1
+isnt Ambush Viper Haste
+until 2.Main1
+count 2 Grizzly Bears 1
+count 2 Hill Giant 1
+
+=== Reins of Power C: no creatures at either side; only opponents, hexproof player refused
+players 3
+bf 0 Island*4
+bf 1 Leyline of Sanctity
+hand 0 Reins of Power
+do
+refuse cast Reins of Power > p0
+undo
+refuse cast Reins of Power > p1
+undo
+cast Reins of Power > p2
+settle
+zone gy 0 Reins of Power
+
+=== Reins of Power D: cast by the defender in combat, attacker leaves combat, a manland goes over and comes back
+players 2
+bf 0 Hill Giant; Mutavault; Forest*3
+bf 1 Island*4; Grizzly Bears !t
+hand 1 Reins of Power
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Mutavault
+settle
+count 0 Mutavault 1
+until Att
+attack Hill Giant>1; Mutavault>1
+pass
+cast Reins of Power > p0
+settle
+life 1 20
+count 1 Hill Giant 1
+count 1 Mutavault 1
+count 0 Grizzly Bears 1
+untapped Mutavault
+untapped Grizzly Bears
+until 2.Main1
+count 0 Hill Giant 1
+count 0 Mutavault 1
+count 1 Grizzly Bears 1
+
+=== Reins of Power E: twice swaps again; a token too; an opponent's hexproof and shroud creature
+players 2
+bf 0 Island*8; Hill Giant; Plains*2
+bf 1 Slippery Bogle
+hand 0 Reins of Power*2; Raise the Alarm
+lib 0 Forest*5
+lib 1 Forest*5
+do
+cast Raise the Alarm
+settle
+cast Reins of Power > p1
+settle
+count 1 Soldier 2
+count 0 Slippery Bogle 1
+cast Reins of Power > p1
+settle
+count 0 Soldier 2
+count 1 Slippery Bogle 1
+count 0 Hill Giant 1
+is Hill Giant Haste
+until 2.Main1
+count 0 Soldier 2
+count 1 Slippery Bogle 1
+
+=== Synthesizer Labship A: Sol Ring is a flying 2/2 and attacks, over at end of turn
+players 2
+bf 0 Synthesizer Labship !c2; Sol Ring; Hill Giant
+bf 1 Ornithopter; Hedron Archive
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 1.Begin
+refuse target Hill Giant
+refuse target Ornithopter
+refuse target Synthesizer Labship
+target Sol Ring
+settle
+until Att
+pt Sol Ring 2/2
+is Sol Ring Creature
+is Sol Ring Artifact
+is Sol Ring Flying
+attack Sol Ring>1
+settle
+until 1.End
+pt Sol Ring 2/2
+life 1 18
+until 2.Main1
+isnt Sol Ring Creature
+isnt Sol Ring Flying
+settle
+count 0 Sol Ring 1
+
+=== Synthesizer Labship B: one counter no ability, stations, sorcery only, sick creature, no target, 9
+players 2
+bf 0 Synthesizer Labship !c1; Hill Giant !s; Colossal Dreadmaw; Sol Ring
+lib 0 Forest*5
+lib 1 Forest*5
+do
+isnt Synthesizer Labship Creature
+act Synthesizer Labship
+cards Hill Giant
+settle
+on Synthesizer Labship charge 4
+isnt Synthesizer Labship Creature
+isnt Synthesizer Labship Flying
+act Synthesizer Labship
+settle
+on Synthesizer Labship charge 10
+pt Synthesizer Labship 4/4
+is Synthesizer Labship Flying
+is Synthesizer Labship Vigilance
+until 1.Begin
+target -
+settle
+until Att
+attack Synthesizer Labship>1
+settle
+untapped Synthesizer Labship
+isnt Sol Ring Creature
+until 2.Main1
+life 1 16
+
+=== Synthesizer Labship C: counters count, base overwritten; Labship destroyed in answer still works
+players 2
+bf 0 Synthesizer Labship !c2; Hangarback Walker !p3
+bf 1 Mountain*2
+hand 1 Shatter
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 1.Begin
+target Hangarback Walker
+pass
+cast Shatter > Synthesizer Labship
+settle
+count 0 Synthesizer Labship 0
+until Att
+pt Hangarback Walker 5/5
+is Hangarback Walker Flying
+is Hangarback Walker Construct
+
+=== Synthesizer Labship D: a Vehicle, crewed after stays 2/2
+players 2
+bf 0 Synthesizer Labship !c2; Smuggler's Copter; Hill Giant
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 1.Begin
+target Smuggler's Copter
+resolve
+pt Smuggler's Copter 2/2
+act Smuggler's Copter
+settle
+pt Smuggler's Copter 2/2
+is Smuggler's Copter Flying
+is Smuggler's Copter Vehicle
+
+=== Synthesizer Labship E: another station piece at its number in Main2 stays 2/2; equipment falls off
+players 2
+bf 0 Synthesizer Labship !c2; Synthesizer Labship !c4; Hill Giant; Colossal Dreadmaw; Bonesplitter !a0.2
+lib 0 Forest*5
+lib 1 Forest*5
+do
+pt Hill Giant 5/3
+until 1.Begin
+order
+target Synthesizer Labship
+target -
+settle
+pt Synthesizer Labship~2 2/2
+is Synthesizer Labship~2 Flying
+until 1.Main2
+act Synthesizer Labship~2
+cards Colossal Dreadmaw
+settle
+on Synthesizer Labship~2 charge 10
+pt Synthesizer Labship~2 2/2
+is Synthesizer Labship~2 Vigilance
+until 2.Main1
+pt Synthesizer Labship~2 4/4
+
+=== Synthesizer Labship E2: equipment falls off
+players 2
+bf 0 Synthesizer Labship !c2; Hill Giant; Bonesplitter !a0.1
+lib 0 Forest*5
+lib 1 Forest*5
+do
+pt Hill Giant 5/3
+until 1.Begin
+target Bonesplitter
+settle
+pt Hill Giant 3/3
+pt Bonesplitter 2/2
+attached Bonesplitter to nothing
+
+=== Synthesizer Labship F: target gone to another player in answer
+players 2
+bf 0 Synthesizer Labship !c2; Ornithopter; Hill Giant
+bf 1 Island*6
+hand 1 Ray of Command
+lib 0 Forest*5
+lib 1 Forest*5
+do
+until 1.Begin
+target Ornithopter
+pass
+cast Ray of Command > Ornithopter
+settle
+count 1 Ornithopter 1
+pt Ornithopter 0/2
+
+=== Hint of Insanity A: two Shocks go, lands and single stay; only the target
+players 3
+bf 0 Swamp*3
+hand 0 Hint of Insanity; Shock*2
+hand 1 Shock*3; Forest*3; Grizzly Bears; Murder*2; Opt
+hand 2 Shock*2
+do
+cast Hint of Insanity > p1
+settle
+zone hand 1 Forest*3; Grizzly Bears; Opt
+zone gy 1 Shock*3; Murder*2
+size hand 2 2
+size hand 0 2
+
+=== Hint of Insanity B: oneself, the other Hint is single; empty hand
+players 2
+bf 0 Swamp*6
+hand 0 Hint of Insanity*2; Memnite*2
+hand 1 -
+do
+cast Hint of Insanity > p0
+settle
+zone hand 0 Hint of Insanity
+zone gy 0 Hint of Insanity; Memnite*2
+cast Hint of Insanity > p1
+settle
+zone hand 0 -
+
+=== Norin and Feldon A: token hasty artifact, attacks and is exiled
+players 2
+bf 0 Norin and Feldon; Mountain*3; Forest
+gy 0 Elvish Visionary; Shock
+gy 1 Hill Giant
+lib 0 Forest*5
+lib 1 Forest*5
+do
+refuse act Norin and Feldon > Hill Giant
+undo
+refuse act Norin and Feldon > Shock
+undo
+act Norin and Feldon > Elvish Visionary
+settle
+size hand 0 1
+count 0 Elvish Visionary 1
+is Elvish Visionary Artifact
+is Elvish Visionary Creature
+is Elvish Visionary Haste
+is Elvish Visionary Elf
+tapped Norin and Feldon
+zone gy 0 Elvish Visionary; Shock
+until Att
+attack Elvish Visionary>1
+settle
+count 0 Elvish Visionary 0
+
+=== Norin and Feldon B: any player's spell, an opponent's attacker, two tokens, copy of the token has it all
+players 2
+bf 0 Norin and Feldon; Mountain*3; Forest; Island*4; Parallel Lives
+bf 1 Mountain; Hill Giant
+gy 0 Grizzly Bears
+hand 0 Cackling Counterpart
+hand 1 Shock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Norin and Feldon > Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+until 2.Main1
+count 0 Grizzly Bears 2
+cannot act Norin and Feldon
+until Att
+attack Hill Giant>0
+settle
+count 0 Grizzly Bears 0
+
+=== Norin and Feldon C: Counterpart's copy made after the first went
+players 2
+bf 0 Norin and Feldon; Mountain*3; Forest; Island*4
+bf 1 Mountain
+gy 0 Grizzly Bears
+hand 0 Cackling Counterpart
+hand 1 Shock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Norin and Feldon > Grizzly Bears
+settle
+cast Cackling Counterpart > Grizzly Bears
+resolve
+count 0 Grizzly Bears 0
+settle
+count 0 Grizzly Bears 0
+
+=== Norin and Feldon C2: a Clone-like copy by an activated ability keeps haste and the line
+players 2
+bf 0 Norin and Feldon; Mountain*3; Kiki-Jiki, Mirror Breaker
+bf 1 Mountain
+gy 0 Grizzly Bears
+hand 1 Shock
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Norin and Feldon > Grizzly Bears
+settle
+act Kiki-Jiki, Mirror Breaker > Grizzly Bears
+settle
+count 0 Grizzly Bears 2
+is Grizzly Bears~1 Artifact
+is Grizzly Bears~2 Artifact
+pass
+cast Shock > p0
+settle
+count 0 Grizzly Bears 0
+
+=== Norin and Feldon D: itself in the graveyard, legend rule; card exiled in answer
+players 2
+bf 0 Norin and Feldon; Mountain*3
+gy 0 Norin and Feldon; Hangarback Walker
+do
+act Norin and Feldon > Norin and Feldon
+settle
+cards Norin and Feldon~2
+settle
+count 0 Norin and Feldon 1
+is Norin and Feldon Artifact
+is Norin and Feldon Haste
+
+=== Norin and Feldon E: target exiled in answer, sick one cannot
+players 3
+bf 0 Norin and Feldon; Mountain*3
+bf 1 Relic of Progenitus
+bf 2 Norin and Feldon !s; Mountain*3
+gy 0 Grizzly Bears
+gy 2 Grizzly Bears
+lib 0 Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+do
+act Norin and Feldon > Grizzly Bears
+pass
+act Relic of Progenitus##0 > p0
+settle
+count 0 Grizzly Bears 0
+zone exile Grizzly Bears
+
+=== Norin and Feldon F: cloudshifted away token is not back; stolen creature stays once the source is gone
+players 2
+bf 0 Norin and Feldon; Mountain*3
+bf 1 Mountain
+gy 0 Serra Avatar
+hand 1 Lightning Bolt
+do
+act Norin and Feldon > Serra Avatar
+pass
+cast Lightning Bolt > Norin and Feldon
+settle
+count 0 Norin and Feldon 0
+count 0 Serra Avatar 1
+pt Serra Avatar 20/20
+is Serra Avatar Artifact
+
+=== Superior Spider-Man A: Visionary from the opponent's graveyard, draws, exiles
+players 2
+bf 0 Island*2; Swamp*2
+gy 1 Elvish Visionary; Shock
+hand 0 Superior Spider-Man
+lib 0 Forest*5
+do
+cast Superior Spider-Man
+resolve
+refuse cards Shock
+cards Elvish Visionary
+settle
+size hand 0 1
+zone exile Elvish Visionary
+zone gy 1 Shock
+count 0 Superior Spider-Man 1
+pt Superior Spider-Man 4/4
+is Superior Spider-Man Elf
+is Superior Spider-Man Shaman
+is Superior Spider-Man Spider
+is Superior Spider-Man Human
+is Superior Spider-Man Hero
+is Superior Spider-Man Green
+isnt Superior Spider-Man Blue
+isnt Superior Spider-Man Legendary
+mv Superior Spider-Man 2
+
+=== Superior Spider-Man B: declined; no cards at all
+players 2
+bf 0 Island*4; Swamp*4
+gy 1 Elvish Visionary
+hand 0 Superior Spider-Man
+do
+cast Superior Spider-Man
+resolve
+cards
+settle
+pt Superior Spider-Man 4/4
+is Superior Spider-Man Legendary
+is Superior Spider-Man Blue
+zone exile -
+
+=== Superior Spider-Man C: X is 0, two copies of it stand side by side, a third as itself too
+players 4
+bf 0 Island*6; Swamp*6
+gy 2 Endless One; Grizzly Bears
+gy 3 Krenko, Mob Boss
+hand 0 Superior Spider-Man*3
+do
+cast Superior Spider-Man
+resolve
+cards Endless One
+settle
+pt Superior Spider-Man 4/4
+mv Superior Spider-Man 0
+cast Superior Spider-Man
+resolve
+cards Grizzly Bears
+settle
+count 0 Superior Spider-Man 2
+cast Superior Spider-Man
+resolve
+cards Krenko, Mob Boss
+settle
+count 0 Superior Spider-Man 3
+zone exile Endless One; Grizzly Bears; Krenko, Mob Boss
+
+=== Superior Spider-Man D: legend rule by the name between itself and a copied legend
+players 2
+bf 0 Island*3; Swamp; Superior Spider-Man
+gy 0 Krenko, Mob Boss
+hand 0 Superior Spider-Man
+do
+cast Superior Spider-Man
+resolve
+cards Krenko, Mob Boss
+resolve
+cards Superior Spider-Man~2
+settle
+count 0 Superior Spider-Man 1
+isnt Superior Spider-Man Goblin
+zone gy 0 Superior Spider-Man
+zone exile Krenko, Mob Boss
+
+=== Superior Spider-Man E: the card exiled in answer, still the copy
+players 2
+bf 0 Island*2; Swamp*2
+bf 1 Relic of Progenitus
+gy 1 Serra Avatar
+lib 1 Forest*3
+hand 0 Superior Spider-Man
+do
+cast Superior Spider-Man
+resolve
+cards Serra Avatar
+pass
+act Relic of Progenitus##0 > p1
+settle
+pt Superior Spider-Man 4/4
+is Superior Spider-Man Avatar
+is Superior Spider-Man White
+
+=== Superior Spider-Man F: Hushbringer does not stop the exile, but the Visionary draw; as-enters choice works
+players 2
+bf 0 Island*4; Swamp*4; Hushbringer
+gy 0 Elvish Visionary; Adaptive Automaton
+lib 0 Forest*3
+hand 0 Superior Spider-Man*2
+do
+cast Superior Spider-Man
+resolve
+cards Elvish Visionary
+settle
+zone exile Elvish Visionary
+size hand 0 1
+cast Superior Spider-Man
+resolve
+cards Adaptive Automaton
+opt Elf
+settle
+zone exile Elvish Visionary; Adaptive Automaton
+pt Superior Spider-Man~1 5/5
+pt Superior Spider-Man~2 4/4
+is Superior Spider-Man~2 Elf
+is Superior Spider-Man~2 Artifact
+
+=== Superior Spider-Man G: Tarmogoyf is 4/4; Clone of it keeps all; dies as its card
+players 2
+bf 0 Island*6; Swamp*5
+gy 0 Tarmogoyf; Shock
+hand 0 Superior Spider-Man; Clone; Murder
+do
+cast Superior Spider-Man
+resolve
+cards Tarmogoyf
+settle
+pt Superior Spider-Man 4/4
+cast Clone
+resolve
+cards Superior Spider-Man
+settle
+count 0 Superior Spider-Man 2
+pt Superior Spider-Man~2 4/4
+is Superior Spider-Man~2 Hero
+is Superior Spider-Man~2 Lhurgoyf
+cast Murder > Superior Spider-Man~1
+settle
+zone gy 0 Shock; Superior Spider-Man; Murder
+zone exile Tarmogoyf
+
+=== Superior Spider-Man H: returned by Zombify among other cards
+players 2
+bf 0 Swamp*4
+gy 0 Superior Spider-Man; Grizzly Bears
+hand 0 Zombify
+do
+cast Zombify > Superior Spider-Man
+resolve
+cards Grizzly Bears
+settle
+is Superior Spider-Man Bear
+zone exile Grizzly Bears
+
+=== Superior Spider-Man I: copies a Clone card, which then copies
+players 2
+bf 0 Island*2; Swamp*2; Hill Giant
+gy 0 Clone
+hand 0 Superior Spider-Man
+do
+cast Superior Spider-Man
+resolve
+cards Clone
+cards Hill Giant
+settle
+zone exile Clone
+
+=== Superior Spider-Man J: Phage cast from the hand does not lose; token copy of it asks nothing
+players 2
+bf 0 Island*6; Swamp*3
+gy 0 Phage the Untouchable; Grizzly Bears
+hand 0 Superior Spider-Man*2; Cackling Counterpart
+do
+cast Superior Spider-Man
+resolve
+cards Phage the Untouchable
+settle
+alive 0
+count 0 Superior Spider-Man 1
+is Superior Spider-Man Avatar
+
+=== Superior Spider-Man K: token copy of the Bears copy
+players 2
+bf 0 Island*5; Swamp*2
+gy 0 Grizzly Bears*2
+hand 0 Superior Spider-Man; Cackling Counterpart
+do
+cast Superior Spider-Man
+resolve
+cards Grizzly Bears
+settle
+cast Cackling Counterpart > Superior Spider-Man
+settle
+ask priority 0
+count 0 Superior Spider-Man 2
+pt Superior Spider-Man~2 4/4
+zone exile Grizzly Bears
+
+=== Yuna's Decision A: sacrifice, draw, a creature and a land, land already played
+players 2
+bf 0 Forest*4; Memnite; Elvish Visionary
+hand 0 Yuna's Decision; Forest; Colossal Dreadmaw; Shock
+lib 0 Forest; Island*4
+do
+land Forest
+cast Yuna's Decision
+mode 0
+settle
+cards Memnite
+cards Colossal Dreadmaw
+cards Forest
+settle
+count 0 Forest 6
+count 0 Colossal Dreadmaw 1
+zone hand 0 Shock
+
+=== Yuna's Decision B: no creature, nothing
+players 2
+bf 0 Forest*4
+hand 0 Yuna's Decision; Forest; Colossal Dreadmaw
+lib 0 Forest; Island*4
+do
+cast Yuna's Decision
+mode 0
+settle
+size hand 0 2
+count 0 Forest 4
+zone hand 0 Forest; Colossal Dreadmaw
+
+=== Yuna's Decision C: two Dryad Arbors, one as the land
+players 2
+bf 0 Forest*4; Memnite
+hand 0 Yuna's Decision; Dryad Arbor
+lib 0 Dryad Arbor; Island*4
+do
+cast Yuna's Decision
+mode 0
+settle
+cards Dryad Arbor
+cards Dryad Arbor
+settle
+count 0 Dryad Arbor 2
+size hand 0 0
+
+=== Yuna's Decision D: one or two targets, permanents only, own only
+players 2
+bf 0 Forest*8
+gy 0 Forest; Shock; Pacifism; Jace Beleren
+gy 1 Grizzly Bears
+hand 0 Yuna's Decision*2
+do
+cast Yuna's Decision
+mode 1
+refuse target Shock
+refuse target gy:Grizzly Bears
+refuse target gy:Forest; gy:Pacifism; gy:Jace Beleren
+refuse target -
+target gy:Forest; gy:Pacifism
+settle
+zone hand 0 Forest; Pacifism; Yuna's Decision
+cast Yuna's Decision
+mode 1
+target gy:Jace Beleren
+settle
+zone hand 0 Forest; Pacifism; Jace Beleren
+
+=== Yuna's Decision E: one target gone in answer; the sacrifice impossible
+players 2
+bf 0 Forest*8; Memnite; Assault Suit !a0.1
+bf 1 Relic of Progenitus
+gy 0 Forest; Pacifism
+hand 0 Yuna's Decision*2
+lib 0 Island*4
+lib 1 Island*4
+do
+cast Yuna's Decision
+mode 1
+target gy:Forest; gy:Pacifism
+pass
+act Relic of Progenitus##0 > p0
+settle
+cards gy:Forest
+settle
+zone hand 0 Yuna's Decision; Pacifism
+zone exile Forest
+
+=== Yuna's Decision F: Assault Suit
+players 2
+bf 0 Forest*4; Memnite; Assault Suit !a0.4
+hand 0 Yuna's Decision
+lib 0 Island*4
+do
+cast Yuna's Decision
+mode 0
+settle
+size hand 0 0
+count 0 Memnite 1
+
+=== Cone of Cold A: 1 taps only
+players 4
+seed 1
+bf 0 Island*4; Hill Giant
+bf 1 Grizzly Bears; Invisible Stalker; Sol Ring
+bf 2 Memnite
+hand 0 Cone of Cold
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Cone of Cold
+settle
+event result: 1,
+tapped Grizzly Bears
+tapped Invisible Stalker
+tapped Memnite
+untapped Hill Giant
+untapped Sol Ring
+until 2.Main1
+untapped Grizzly Bears
+until 3.Main1
+untapped Memnite
+
+=== Cone of Cold B: 13, already tapped stay too, one step each, later creature not
+players 3
+seed 2
+bf 0 Island*4; Hill Giant !t
+bf 1 Grizzly Bears !t; Mountain*4
+bf 2 Memnite; Elvish Visionary
+hand 0 Cone of Cold
+hand 1 Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Cone of Cold
+settle
+event result: 13,
+until 2.Main1
+tapped Grizzly Bears
+tapped Memnite
+cast Hill Giant
+settle
+untapped Hill Giant@1
+until 3.Main1
+tapped Memnite
+tapped Elvish Visionary
+until 4.Main1
+untapped Hill Giant@0
+until 5.Main1
+untapped Grizzly Bears
+until 6.Main1
+untapped Memnite
+untapped Elvish Visionary
+
+=== Cone of Cold C: 20, enter tapped until my next turn
+players 3
+seed 5
+bf 0 Island*4; Plains*4
+bf 1 Grizzly Bears; Mountain*3; Forest*2; Plains*2
+bf 2 Plains*2; Mountain*4
+hand 0 Cone of Cold; Memnite
+hand 1 Hill Giant; Ambush Viper; Sol Ring
+hand 2 Raise the Alarm; Hill Giant
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+do
+cast Cone of Cold
+settle
+event result: 20,
+cast Memnite
+settle
+untapped Memnite
+pass
+cast Ambush Viper
+settle
+tapped Ambush Viper
+until 2.Main1
+tapped Grizzly Bears
+untapped Ambush Viper
+cast Hill Giant
+settle
+tapped Hill Giant
+cast Sol Ring
+settle
+untapped Sol Ring
+until 3.Main1
+cast Raise the Alarm
+settle
+tapped Soldier~1
+tapped Soldier~2
+
+=== Cone of Cold C2: 20, over on my next turn
+players 2
+seed 5
+bf 0 Island*4
+bf 1 Plains*2
+hand 0 Cone of Cold
+hand 1 Raise the Alarm
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cone of Cold
+settle
+until 3.Upkeep
+pass
+cast Raise the Alarm
+settle
+untapped Soldier~1
+
+=== Cone of Cold D: taken by me afterwards it stays tapped in my next untap step
+players 2
+seed 2
+bf 0 Island*9
+bf 1 Hill Giant; Grizzly Bears
+hand 0 Cone of Cold; Mind Control
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cone of Cold
+settle
+cast Mind Control > Hill Giant
+settle
+count 0 Hill Giant 1
+until 2.Main1
+tapped Grizzly Bears
+tapped Hill Giant
+until 3.Main1
+tapped Hill Giant
+until 4.Main1
+untapped Grizzly Bears
+until 5.Main1
+untapped Hill Giant
+
+=== Lithoform Blight A: basic Forest
+players 2
+bf 0 Swamp*2; Forest
+bf 1 Forest
+hand 0 Lithoform Blight; Shock
+lib 0 Island*5
+do
+cast Lithoform Blight > Forest@0
+settle
+size hand 0 2
+isnt Forest@0 Forest
+is Forest@0 Basic
+is Forest@0 Land
+ways
+mana Forest@0 for R
+life 0 19
+pool 0 R
+
+=== Lithoform Blight B: target gone in answer, no draw; an artifact land, creature land
+players 2
+bf 0 Swamp*4; Dryad Arbor; Darksteel Citadel
+bf 1 Mountain*3; Forest
+hand 1 Stone Rain; Boomerang; Ghost Quarter
+bf 1 Island*2
+hand 0 Lithoform Blight*3
+lib 0 Island*5
+do
+cast Lithoform Blight > Dryad Arbor
+settle
+isnt Dryad Arbor Forest
+is Dryad Arbor Dryad
+is Dryad Arbor Creature
+is Dryad Arbor Green
+pt Dryad Arbor 1/1
+is Dryad Arbor Land
+cast Lithoform Blight > Darksteel Citadel
+settle
+is Darksteel Citadel Artifact
+isnt Darksteel Citadel Indestructible
+
+=== Lithoform Blight B2: bounced in answer
+players 2
+bf 0 Swamp*2; Forest
+bf 1 Island*2
+hand 1 Boomerang
+hand 0 Lithoform Blight
+lib 0 Island*5
+do
+cast Lithoform Blight > Forest
+pass
+cast Boomerang > Forest
+settle
+zone hand 0 Forest
+zone gy 0 Lithoform Blight
+
+=== Lithoform Blight C: Urborg before, Urborg itself, Blood Moon and Spreading Seas after
+players 2
+bf 0 Urborg, Tomb of Yawgmoth; Swamp*4; Mutavault; Island*4; Forest
+hand 0 Lithoform Blight*2; Spreading Seas
+lib 0 Island*9
+do
+is Mutavault Swamp
+cast Lithoform Blight > Mutavault
+settle
+isnt Mutavault Swamp
+is Forest Swamp
+cast Spreading Seas > Mutavault
+settle
+is Mutavault Island
+cannot act Mutavault
+mana Mutavault for U
+life 0 19
+cast Lithoform Blight > Urborg, Tomb of Yawgmoth
+settle
+isnt Urborg, Tomb of Yawgmoth Swamp
+is Forest Swamp
+until 3.Main1
+mana Urborg, Tomb of Yawgmoth for B
+life 0 18
+mana Forest for B
+life 0 18
+
+=== Lithoform Blight D: Urborg after; opponent's land, its controller pays; removed it is a Forest again
+players 2
+bf 0 Swamp*2; Plains*2
+bf 1 Forest
+hand 0 Lithoform Blight; Disenchant
+hand 1 Urborg, Tomb of Yawgmoth
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Lithoform Blight > Forest
+settle
+until 2.Main1
+land Urborg, Tomb of Yawgmoth
+is Forest Swamp
+isnt Forest Forest
+mana Forest for B
+life 1 19
+life 0 20
+until 3.Main1
+cast Disenchant > Lithoform Blight
+settle
+is Forest Forest
+
+=== Clone Shell A: a creature, comes back under me
+players 2
+bf 0 Island*5; Swamp*3
+hand 0 Clone Shell; Murder
+lib 0 Shock; Hill Giant; Opt; Forest; Memnite; Ornithopter
+do
+cast Clone Shell
+settle
+cards Hill Giant
+cards Opt; Shock; Forest
+settle
+size exile 1
+size lib 0 5
+top 0 0 -
+cast Murder > Clone Shell
+settle
+count 0 Hill Giant 1
+zone exile -
+zone gy 0 Clone Shell; Murder
+
+=== Clone Shell B: three cards, must exile, none a creature, stays face up
+players 2
+bf 0 Island*5; Swamp*3
+hand 0 Clone Shell; Murder
+lib 0 Shock; Opt
+do
+cast Clone Shell
+settle
+refuse cards
+cards Shock
+settle
+size lib 0 1
+cast Murder > Clone Shell
+settle
+zone exile Shock
+count 0 Shock 0
+
+=== Clone Shell C: empty library; killed in answer
+players 2
+bf 0 Island*5
+bf 1 Swamp*3
+hand 0 Clone Shell
+hand 1 Murder
+lib 0 Hill Giant; Shock; Opt; Forest; Forest
+do
+cast Clone Shell
+resolve
+pass
+cast Murder > Clone Shell
+settle
+cards Hill Giant
+cards Forest; Opt; Shock
+settle
+size exile 1
+size lib 0 4
+count 0 Hill Giant 0
+
+=== Clone Shell C2: empty library
+players 2
+bf 0 Island*5; Swamp*3
+hand 0 Clone Shell; Murder
+lib 0 -
+do
+cast Clone Shell
+settle
+cast Murder > Clone Shell
+settle
+ask priority 0
+zone exile -
+count 0 Clone Shell 0
+
+=== Clone Shell D: stolen, the thief gets the creature
+players 2
+bf 0 Island*5; Forest*3
+bf 1 Mountain*3; Swamp*3
+hand 0 Clone Shell
+hand 1 Threaten; Murder
+lib 0 Hill Giant; Shock; Opt; Forest*9
+lib 1 Forest*5
+do
+cast Clone Shell
+settle
+cards Hill Giant
+cards Shock; Opt; Forest
+settle
+until 2.Main1
+cast Threaten > Clone Shell
+settle
+cast Murder > Clone Shell
+settle
+count 1 Hill Giant 1
+zone gy 0 Clone Shell
+until 3.Main1
+count 1 Hill Giant 1
+
+=== Clone Shell E: Panharmonicon, two cards both come
+players 2
+bf 0 Island*5; Swamp*3; Panharmonicon
+hand 0 Clone Shell; Murder
+lib 0 Hill Giant; Shock; Opt; Forest; Grizzly Bears; Forest; Plains; Swamp; Forest*3
+do
+cast Clone Shell
+settle
+cards Hill Giant
+cards Forest; Opt; Shock
+settle
+cards Grizzly Bears
+settle
+cards Plains; Swamp; Forest
+settle
+size exile 2
+cast Murder > Clone Shell
+settle
+count 0 Hill Giant 1
+count 0 Grizzly Bears 1
+
+=== Clone Shell F: blinked, a new object, the first card stays down
+players 2
+bf 0 Island*5; Swamp*3; Plains
+hand 0 Clone Shell; Murder; Cloudshift
+lib 0 Hill Giant; Shock; Opt; Forest; Grizzly Bears; Forest; Plains; Swamp; Forest*3
+do
+cast Clone Shell
+settle
+cards Hill Giant
+cards Shock; Opt; Forest
+settle
+cast Cloudshift > Clone Shell
+settle
+cards Grizzly Bears
+cards Plains; Swamp; Forest
+settle
+size exile 2
+cast Murder > Clone Shell
+settle
+count 0 Grizzly Bears 1
+count 0 Hill Giant 0
+size exile 1
+
+=== Clone Shell G: token copy exiles its own; the Shell's card is a Clone Shell
+players 2
+bf 0 Island*8; Swamp*6
+hand 0 Clone Shell; Murder*2; Cackling Counterpart
+lib 0 Clone Shell; Shock; Opt; Forest; Grizzly Bears; Forest; Plains; Swamp; Forest*3; Memnite; Forest*5
+do
+cast Clone Shell
+settle
+cards Clone Shell
+cards Shock; Opt; Forest
+settle
+cast Murder > Clone Shell
+settle
+cards Grizzly Bears
+cards Plains; Swamp; Forest
+settle
+count 0 Clone Shell 1
+size exile 1
+cast Murder > Clone Shell
+settle
+count 0 Grizzly Bears 1
+
+=== Clone Shell H: Counterpart's token exiles its own and only that returns; Hushbringer stops death trigger
+players 2
+bf 0 Island*8; Swamp*3; Clone Shell
+hand 0 Murder; Cackling Counterpart
+lib 0 Hill Giant; Shock; Opt; Plains; Forest*5
+do
+cast Cackling Counterpart > Clone Shell
+settle
+cards Hill Giant
+cards Shock; Opt; Plains
+settle
+cast Murder > Clone Shell~1
+settle
+count 0 Hill Giant 0
+size exile 1
+
+=== Clone Shell I: under a second player's hands the exiled land is face up with them nothing
+players 4
+bf 0 Island*5; Swamp*3
+hand 0 Clone Shell; Murder
+lib 0 Dryad Arbor; Shock; Opt; Plains; Forest*5
+do
+cast Clone Shell
+settle
+cards Dryad Arbor
+cards Shock; Opt; Plains
+settle
+cast Murder > Clone Shell
+settle
+count 0 Dryad Arbor 1
+
+=== Clone Shell J: Act of Treason, back with its owner, dies later
+players 3
+bf 0 Island*5; Swamp*3
+bf 1 Mountain*3
+hand 0 Clone Shell; Murder
+hand 1 Threaten
+lib 0 Hill Giant; Shock; Opt; Plains; Forest*5
+lib 1 Forest*5
+lib 2 Forest*5
+do
+cast Clone Shell
+settle
+cards Hill Giant
+cards Shock; Opt; Plains
+settle
+until 2.Main1
+cast Threaten > Clone Shell
+settle
+count 1 Clone Shell 1
+until 4.Main1
+cast Murder > Clone Shell
+settle
+count 0 Hill Giant 1
+
+=== Yuna's Decision G: the drawn land and a Tracker enter together, she sees it; neither taken
+players 2
+bf 0 Forest*8; Memnite*2
+hand 0 Yuna's Decision*2; Tireless Tracker
+lib 0 Plains; Forest; Island*4
+do
+cast Yuna's Decision
+mode 0
+settle
+cards Memnite~1
+cards Tireless Tracker
+cards Plains
+settle
+count 0 Clue 1
+cast Yuna's Decision
+mode 0
+settle
+cards Memnite
+settle
+cards
+settle
+zone hand 0 Forest
+
+=== Lithoform Blight E: a creature land just come cannot tap; Wild Growth goes on; Urborg's Swamp makes no free B
+players 2
+life 0 1
+bf 0 Swamp*3; Forest; Wild Growth !a0.3
+hand 0 Lithoform Blight; Urborg, Tomb of Yawgmoth
+lib 0 Island*5
+do
+cast Lithoform Blight > Forest
+settle
+land Urborg, Tomb of Yawgmoth
+is Forest Swamp
+mana Forest for B
+life 0 0
+over 1
+
+=== Norin and Feldon G: the token changed hands, its exile works on; an opponent's spell in answer finds no token yet
+players 2
+bf 0 Norin and Feldon; Mountain*3
+bf 1 Island*7; Mountain*2
+gy 0 Hill Giant
+hand 1 Shock; Opt
+lib 0 Forest*5
+lib 1 Forest*5
+do
+act Norin and Feldon > Hill Giant
+pass
+cast Shock > p0
+settle
+count 0 Hill Giant 1
+pass
+cast Opt
+resolve
+count 0 Hill Giant 0
+
+=== Reins of Power F: in a team game and with the target out of reach in answer
+players 2
+bf 0 Island*4; Hill Giant !t
+bf 1 Grizzly Bears !t; Plains*2; Leyline of Sanctity
+hand 0 Reins of Power
+do
+cannot cast Reins of Power
+
+=== Cone of Cold F: 20, an enchantment that enters as a creature, a creature under my control of an opponent's card
+players 2
+seed 5
+bf 0 Island*4; Swamp*4
+bf 1 Opalescence; Plains*3
+gy 1 Hill Giant
+hand 0 Cone of Cold; Reanimate
+hand 1 Glorious Anthem
+lib 0 Forest*9
+lib 1 Forest*9
+do
+cast Cone of Cold
+settle
+cast Reanimate > gy:Hill Giant
+settle
+untapped Hill Giant
+until 2.Main1
+cast Glorious Anthem
+settle
+is Glorious Anthem Creature
+tapped Glorious Anthem
+
+=== Reins of Power G: hexproof gained in answer, nothing at all
+players 2
+bf 0 Island*4; Hill Giant !t
+bf 1 Grizzly Bears !t; Plains*3
+hand 0 Reins of Power
+hand 1 Blossoming Calm
+do
+cast Reins of Power > p1
+pass
+cast Blossoming Calm
+settle
+tapped Hill Giant
+tapped Grizzly Bears
+count 0 Hill Giant 1

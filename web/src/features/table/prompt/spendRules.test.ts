@@ -51,6 +51,13 @@ describe('spendAllows', () => {
     ['either use will do', ability, [onSpell({}), { Ability: {} }], true],
     ['a subtype', spell({ subtypes: ['Elf'] }), [onSpell({ subtypes: ['Elf', 'Goblin'] })], true],
     ['a missing subtype', spell({ subtypes: ['Human'] }), [onSpell({ subtypes: ['Elf'] })], false],
+    ['a changeling', spell({ all_creature_types: true }), [onSpell({ subtypes: ['Elf'] })], true],
+    [
+      'a changeling as an Aura',
+      spell({ all_creature_types: true }),
+      [onSpell({ subtypes: ['Aura'] })],
+      false,
+    ],
     ['without a type', spell({ types: CREATURE | INSTANT }), [onSpell({ without: ['Instant'] })], false],
     ['a colour of the spell', spell({ color_set: 1 << 4 }), [onSpell({ colors: ['Green'] })], true],
     ['another colour', spell({ color_set: 1 << 4 }), [onSpell({ colors: ['Red'] })], false],

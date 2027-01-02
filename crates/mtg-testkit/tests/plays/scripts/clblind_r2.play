@@ -1,0 +1,1045 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== Dance with Calamity B: 18 busts
+players 2
+bf 0 Mountain*8
+hand 0 Dance with Calamity
+lib 0 Colossal Dreadmaw*8
+do
+cast Dance with Calamity
+settle
+y
+y
+y
+n
+ask priority 0
+size exile 3
+size lib 0 5
+stack 0
+cannot cast exile:Colossal Dreadmaw
+
+=== Dance with Calamity C: nothing exiled
+players 2
+bf 0 Mountain*8
+hand 0 Dance with Calamity
+lib 0 Colossal Dreadmaw*8
+do
+cast Dance with Calamity
+settle
+n
+ask priority 0
+size exile 0
+size lib 0 8
+
+=== Gale, Waterdeep Prodigy A: paid for, exiled
+players 2
+bf 0 Gale, Waterdeep Prodigy; Mountain*1; Island*3
+hand 0 Shock
+gy 0 Divination; Lightning Bolt; Grizzly Bears
+lib 0 Forest*8
+do
+cast Shock > p1
+asks sorcery
+refuse target Lightning Bolt
+target Divination
+resolve
+y
+stack 2
+taps 0 4
+resolve
+size hand 0 2
+zone exile Divination
+settle
+life 1 18
+zone gy 0 Lightning Bolt; Grizzly Bears; Shock
+
+=== Gale, Waterdeep Prodigy C: sorcery then instant that is countered
+players 2
+bf 0 Gale, Waterdeep Prodigy; Mountain*1; Island*3
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Divination
+gy 0 Lightning Bolt; Ponder
+lib 0 Forest*8
+do
+cast Divination
+refuse target Ponder
+target Lightning Bolt
+resolve
+y
+target p1
+stack 2
+pass
+cast Counterspell > stack:Lightning Bolt
+resolve
+zone exile Lightning Bolt
+life 1 20
+settle
+size hand 0 2
+
+=== Havoc Eater B: nobody to choose
+players 2
+bf 0 Mountain*7
+bf 1 Gladecover Scout
+hand 0 Havoc Eater
+do
+cast Havoc Eater
+settle
+ask priority 0
+pt Havoc Eater 3/3
+
+=== Back for Seconds B: not bargained
+players 2
+bf 0 Swamp*3; Sol Ring
+hand 0 Back for Seconds
+gy 0 Grizzly Bears; Serra Angel; Memnite
+do
+cast Back for Seconds
+costs -
+target Grizzly Bears; Serra Angel
+settle
+ask priority 0
+zone hand 0 Grizzly Bears; Serra Angel
+zone gy 0 Memnite; Back for Seconds
+
+=== Dance with Calamity A: two at 12, cast both, later one first off
+players 2
+bf 0 Mountain*8
+hand 0 Dance with Calamity
+lib 0 Colossal Dreadmaw*8
+do
+cast Dance with Calamity
+settle
+y
+y
+n
+cards Colossal Dreadmaw
+cards Colossal Dreadmaw
+ask priority 0
+stack 2
+taps 0 8
+settle
+count 0 Colossal Dreadmaw 2
+size lib 0 6
+zone gy 0 Dance with Calamity
+
+=== Dance with Calamity F: exactly 13 by thirteen Shocks is well
+players 2
+bf 0 Mountain*8
+hand 0 Dance with Calamity
+lib 0 Shock*16
+do
+cast Dance with Calamity
+settle
+y
+y
+y
+y
+y
+y
+y
+y
+y
+y
+y
+y
+y
+n
+size exile 13
+cards Shock
+target p1
+cards Shock
+target p1
+cards
+ask priority 0
+stack 2
+settle
+life 1 16
+size exile 11
+cannot cast exile:Shock
+
+=== Dance with Calamity G: fourteen is too much
+players 2
+bf 0 Mountain*8
+hand 0 Dance with Calamity
+lib 0 Shock*16
+do
+cast Dance with Calamity
+settle
+y
+y
+y
+y
+y
+y
+y
+y
+y
+y
+y
+y
+y
+y
+n
+size exile 14
+ask priority 0
+stack 0
+
+=== Dance with Calamity D: empty library, Twincast on the Bolt
+players 2
+bf 0 Mountain*8
+hand 0 Dance with Calamity
+lib 0 Lightning Bolt; Twincast
+do
+cast Dance with Calamity
+settle
+y
+y
+cards Lightning Bolt
+target p1
+cards Twincast
+target stack:Lightning Bolt
+stack 2
+settle
+n
+settle
+life 1 14
+
+=== Dance with Calamity E: X is 0, the land stays, kicker may be paid
+players 2
+bf 0 Mountain*9
+hand 0 Dance with Calamity
+lib 0 Blaze; Forest; Burst Lightning
+do
+cast Dance with Calamity
+settle
+y
+y
+y
+refuse cards Forest
+cards Blaze
+target p1
+cards Burst Lightning
+target p1
+settle
+life 1 18
+zone exile Forest
+
+=== Dance with Calamity H: an aura has nothing to enchant, Silence in answer
+players 2
+bf 0 Mountain*8
+bf 1 Plains
+hand 1 Silence
+hand 0 Dance with Calamity
+lib 0 Lightning Bolt*3
+do
+cast Dance with Calamity
+pass
+cast Silence
+resolve
+settle
+y
+y
+y
+settle
+ask priority 0
+stack 0
+size exile 3
+life 1 20
+
+=== Dance with Calamity I: an Aura beside a creature spell
+players 2
+bf 0 Mountain*8
+hand 0 Dance with Calamity
+lib 0 Grizzly Bears; Pacifism
+do
+cast Dance with Calamity
+settle
+y
+y
+refuse cards Pacifism
+cards Grizzly Bears
+ask priority 0
+settle
+zone exile Pacifism
+count 0 Grizzly Bears 1
+
+=== Dance with Calamity J: a copy has its own sum
+players 2
+bf 0 Mountain*8; Island*2
+hand 0 Dance with Calamity; Twincast
+lib 0 Colossal Dreadmaw*8
+do
+cast Dance with Calamity
+cast Twincast > stack:Dance with Calamity
+settle
+y
+y
+n
+cards Colossal Dreadmaw
+cards
+stack 2
+settle
+y
+y
+n
+cards Colossal Dreadmaw
+cards Colossal Dreadmaw
+settle
+count 0 Colossal Dreadmaw 3
+size exile 1
+
+=== Gale, Waterdeep Prodigy D: none chosen, creature, flashback and the other's hand
+players 2
+bf 0 Gale, Waterdeep Prodigy; Mountain*4; Island*3; Forest*2
+bf 1 Mountain
+hand 1 Shock
+hand 0 Shock; Grizzly Bears
+gy 0 Divination; Firebolt; Lightning Bolt
+lib 0 Forest*8
+do
+cast Shock > p1
+target -
+settle
+life 1 18
+cast Grizzly Bears
+stack 1
+settle
+pass
+cast Shock > p0
+stack 1
+settle
+life 0 18
+zone gy 0 Shock; Divination; Firebolt; Lightning Bolt
+
+=== Gale, Waterdeep Prodigy E: flashback is not from the hand
+players 2
+bf 0 Gale, Waterdeep Prodigy; Mountain*5
+gy 0 Firebolt; Lightning Bolt
+do
+cast Firebolt > p1
+stack 1
+settle
+life 1 18
+zone exile Firebolt
+zone gy 0 Lightning Bolt
+
+=== Gale, Waterdeep Prodigy F: Gale dies in answer, sorcery on their turn, X is paid
+players 2
+at 1 1 Main1
+bf 0 Gale, Waterdeep Prodigy; Mountain*6
+bf 1 Mountain
+hand 1 Lightning Bolt
+hand 0 Shock
+gy 0 Blaze
+do
+pass
+cast Shock > p1
+target Blaze
+pass
+cast Lightning Bolt > Gale, Waterdeep Prodigy
+resolve
+count 0 Gale, Waterdeep Prodigy 0
+resolve
+y
+num 2
+target p1
+settle
+life 1 16
+taps 0 4
+zone exile Blaze
+
+=== Gale, Waterdeep Prodigy G: the card leaves in answer
+players 2
+bf 0 Gale, Waterdeep Prodigy; Mountain; Island*3
+bf 1 Tormod's Crypt
+hand 0 Shock
+gy 0 Divination
+lib 0 Forest*8
+do
+cast Shock > p1
+target Divination
+pass
+act Tormod's Crypt > p0
+resolve
+resolve
+settle
+size hand 0 0
+life 1 18
+zone exile Divination
+
+=== Gale, Waterdeep Prodigy H: declined it stays, returned to hand it is no exile, second Gale
+players 2
+bf 0 Gale, Waterdeep Prodigy; Mountain*2; Island*6
+bf 1 Island*2
+hand 1 Unsubstantiate
+hand 0 Shock*2
+gy 0 Divination
+lib 0 Forest*8
+do
+cast Shock > p1
+target Divination
+resolve
+n
+settle
+zone gy 0 Divination; Shock
+cast Shock > p1
+target Divination
+resolve
+y
+pass
+cast Unsubstantiate > stack:Divination
+resolve
+zone hand 0 Divination
+size exile 0
+settle
+can cast Divination
+
+=== The Mycotyrant A2: lands, tokens, other's cards, his own count
+players 2
+bf 0 The Mycotyrant; Forest*3; Changeling Outcast; Sporemound; Swamp; Viscera Seer; Evolving Wilds; Mountain*3
+bf 1 Grizzly Bears; Mountain
+hand 0 Forest; Threaten
+lib 0 Forest*9
+do
+pt The Mycotyrant 3/3
+land Forest
+settle
+pt The Mycotyrant 4/4
+act Viscera Seer
+cards Saproling
+settle
+scry
+settle
+pt The Mycotyrant 3/3
+cast Threaten > Grizzly Bears
+settle
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+act Evolving Wilds
+settle
+cards Forest
+settle
+act Viscera Seer
+cards Changeling Outcast
+settle
+scry
+until 1.End
+stack 1
+resolve
+count 0 Fungus 2
+pt The Mycotyrant 5/5
+
+=== The Mycotyrant B: Rest in Peace, no descent
+players 2
+bf 0 The Mycotyrant; Viscera Seer; Grizzly Bears; Rest in Peace
+lib 0 Forest*9
+do
+act Viscera Seer
+cards Grizzly Bears
+settle
+scry
+until 1.End
+settle
+count 0 Fungus 0
+pt The Mycotyrant 1/1
+
+=== The Mycotyrant C: descents in answer count, graveyard emptied, no trigger on theirs, tokens cannot block
+players 2
+bf 0 The Mycotyrant; Viscera Seer; Grizzly Bears; Tormod's Crypt
+bf 1 Savannah Lions
+lib 0 Forest*9
+lib 1 Forest*9
+do
+act Tormod's Crypt > p0
+settle
+size gy 0 0
+until 1.End
+stack 1
+act Viscera Seer
+cards Grizzly Bears
+resolve
+scry
+act Viscera Seer
+cards The Mycotyrant
+resolve
+scry
+settle
+count 0 Fungus 3
+pt gy:The Mycotyrant 3/3
+until 2.Att
+attack Savannah Lions>0
+until 2.Blk
+refuse block Fungus>Savannah Lions
+block Viscera Seer>Savannah Lions
+until 2.End
+stack 0
+
+=== The Mycotyrant D: descended before he came
+players 2
+bf 0 Evolving Wilds; Forest*2; Swamp; Mountain
+hand 0 The Mycotyrant; Shock
+lib 0 Forest*9
+do
+act Evolving Wilds
+settle
+cards Forest
+settle
+cast The Mycotyrant
+settle
+cast Shock > p1
+settle
+until 1.End
+settle
+count 0 Fungus 1
+pt The Mycotyrant 2/2
+
+=== Havoc Eater C: one gone in answer, one changes sides, one grows; goad lasts and binds
+players 4
+bf 0 Mountain*7; Forest
+hand 0 Havoc Eater; Giant Growth
+bf 1 Serra Angel; Grizzly Bears; Swamp*3
+hand 1 Murder
+bf 2 Shivan Dragon; Plains
+hand 2 Path to Exile
+bf 3 Memnite; Savannah Lions
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Havoc Eater
+resolve
+target Serra Angel; Shivan Dragon; Memnite
+cast Giant Growth > Memnite
+pass
+cast Murder > Shivan Dragon
+settle
+pt Havoc Eater 11/11
+until 2.Att
+refuse attack Grizzly Bears>0
+refuse attack Grizzly Bears>2
+refuse attack Serra Angel>0
+attack Serra Angel>2; Grizzly Bears>0
+until 4.Att
+refuse attack Savannah Lions>1
+attack Memnite>2
+
+=== Havoc Eater E: dead in answer, they are goaded still
+players 4
+bf 0 Mountain*7
+hand 0 Havoc Eater
+bf 1 Serra Angel; Swamp*3; Grizzly Bears
+hand 1 Murder
+lib 0 Forest*9
+lib 1 Forest*9
+lib 2 Forest*9
+lib 3 Forest*9
+do
+cast Havoc Eater
+resolve
+target Serra Angel
+pass
+cast Murder > Havoc Eater
+settle
+zone gy 0 Havoc Eater
+until 2.Att
+refuse attack Serra Angel>0
+refuse attack Grizzly Bears>0
+attack Serra Angel>3
+
+=== Havoc Eater F: Doubling Season
+players 2
+bf 0 Mountain*7; Doubling Season
+bf 1 Serra Angel
+hand 0 Havoc Eater
+do
+cast Havoc Eater
+resolve
+target Serra Angel
+settle
+pt Havoc Eater 11/11
+
+=== Back for Seconds A: bargained, one to the battlefield, 5 is too much
+players 2
+bf 0 Swamp*3; Sol Ring
+hand 0 Back for Seconds
+gy 0 Grizzly Bears; Serra Angel; Shock
+do
+cast Back for Seconds
+costs 0
+refuse target Shock
+target Grizzly Bears; Serra Angel
+count 0 Sol Ring 0
+settle
+refuse cards Serra Angel
+cards Grizzly Bears
+settle
+count 0 Grizzly Bears 1
+zone hand 0 Serra Angel
+
+=== Back for Seconds C: bargained and both to the hand; only one of two that fit
+players 2
+bf 0 Swamp*3; Sol Ring
+hand 0 Back for Seconds
+gy 0 Grizzly Bears; Walking Ballista
+do
+cast Back for Seconds
+costs 0
+target Grizzly Bears; Walking Ballista
+settle
+refuse cards Grizzly Bears; Walking Ballista
+cards
+settle
+zone hand 0 Grizzly Bears; Walking Ballista
+count 0 Grizzly Bears 0
+
+=== Back for Seconds D: the bargained Memnite is no target, one target leaves in answer
+players 2
+bf 0 Swamp*3; Memnite
+bf 1 Scavenging Ooze; Forest
+hand 0 Back for Seconds
+gy 0 Grizzly Bears; Savannah Lions
+do
+cast Back for Seconds
+costs 0
+refuse target Memnite
+target Grizzly Bears; Savannah Lions
+pass
+act Scavenging Ooze > gy:Grizzly Bears
+settle
+cards Savannah Lions
+settle
+count 0 Savannah Lions 1
+zone gy 0 Memnite; Back for Seconds
+zone exile Grizzly Bears
+
+=== Back for Seconds E: Twincast of a bargained one is bargained; none chosen
+players 2
+bf 0 Swamp*3; Sol Ring; Island*2
+hand 0 Back for Seconds; Twincast
+gy 0 Grizzly Bears; Savannah Lions; Elvish Mystic; Goblin Guide
+do
+cast Back for Seconds
+costs 0
+target Grizzly Bears; Savannah Lions
+cast Twincast > stack:Back for Seconds
+resolve
+y
+target Elvish Mystic; Goblin Guide
+settle
+cards Goblin Guide
+settle
+cards Savannah Lions
+settle
+count 0 Goblin Guide 1
+count 0 Savannah Lions 1
+zone hand 0 Elvish Mystic; Grizzly Bears
+
+=== Back for Seconds G: Containment Priest
+players 2
+bf 0 Swamp*3; Sol Ring
+bf 1 Containment Priest
+hand 0 Back for Seconds
+gy 0 Grizzly Bears; Savannah Lions
+do
+cast Back for Seconds
+costs 0
+target Grizzly Bears; Savannah Lions
+settle
+cards Grizzly Bears
+settle
+zone exile Grizzly Bears
+zone hand 0 Savannah Lions
+
+=== Forger's Foundry D: X of 2 is three, X of 3 is four
+players 2
+bf 0 Forger's Foundry; Mountain*6
+hand 0 Blaze
+do
+byhand Forger's Foundry; Mountain; Mountain~2; Mountain~3
+cast Blaze
+num 3
+target p1
+settle
+zone gy 0 Blaze
+size exile 0
+
+=== Scattering Stroke B: own main phase, next main is the second
+players 2
+bf 0 Island*6; Mountain*4
+hand 0 Scattering Stroke; Blaze
+lib 0 Serra Angel; Forest*5
+lib 1 Forest*5
+do
+cast Blaze
+num 3
+target p1
+cast Scattering Stroke > stack:Blaze
+settle
+n
+n
+settle
+until 1.Main2
+stack 1
+settle
+y
+pool 0 CCCC
+life 1 20
+until 2.Main1
+stack 0
+
+=== Scattering Stroke C: a tie gives nothing
+players 2
+bf 0 Island*4
+bf 1 Mountain*6
+hand 0 Scattering Stroke
+hand 1 Shivan Dragon
+lib 0 Serra Angel; Forest*5
+lib 1 Serra Angel; Forest*5
+at 1 1 Main1
+do
+cast Shivan Dragon
+pass
+cast Scattering Stroke > stack:Shivan Dragon
+settle
+y
+n
+settle
+zone gy 1 Shivan Dragon
+until 2.Main1
+stack 0
+
+=== Scattering Stroke D: cannot be countered, clash all the same; mana declined
+players 2
+bf 0 Island*4
+bf 1 Forest*6
+hand 0 Scattering Stroke
+hand 1 Carnage Tyrant
+lib 0 Serra Angel; Forest*5
+lib 1 Forest*5
+at 1 1 Main1
+do
+cast Carnage Tyrant
+pass
+cast Scattering Stroke > stack:Carnage Tyrant
+settle
+n
+n
+settle
+count 1 Carnage Tyrant 1
+until 2.Main1
+stack 1
+settle
+n
+pool 0 -
+
+=== Scattering Stroke D2: uncountered gives six
+players 2
+bf 0 Island*4
+bf 1 Forest*6
+hand 0 Scattering Stroke
+hand 1 Carnage Tyrant
+lib 0 Serra Angel; Forest*5
+lib 1 Forest*5
+at 1 1 Main1
+do
+cast Carnage Tyrant
+pass
+cast Scattering Stroke > stack:Carnage Tyrant
+settle
+n
+n
+settle
+until 2.Main1
+settle
+y
+pool 0 CCCCCC
+
+=== Scattering Stroke E: the target is gone, no clash
+players 2
+bf 0 Island*4
+bf 1 Mountain; Island*2
+hand 0 Scattering Stroke
+hand 1 Lightning Bolt; Unsubstantiate
+lib 0 Serra Angel; Forest*5
+lib 1 Forest*5
+at 1 1 Main1
+do
+cast Lightning Bolt > p0
+pass
+cast Scattering Stroke > stack:Lightning Bolt
+pass
+cast Unsubstantiate > stack:Lightning Bolt
+settle
+ask priority
+stack 0
+noevent Clash
+until 2.Main1
+stack 0
+
+=== The Five Doctors A: five of six, from both
+players 2
+bf 0 Forest*11
+hand 0 The Five Doctors
+gy 0 The Tenth Doctor; Shock
+lib 0 The War Doctor; The Ninth Doctor; Forest*5; Changeling Outcast; Nameless Inversion; The First Doctor
+do
+cast The Five Doctors
+costs -
+settle
+refuse cards Forest
+refuse cards The War Doctor; The Ninth Doctor; Changeling Outcast; Nameless Inversion; The First Doctor; The Tenth Doctor
+cards The War Doctor; The Ninth Doctor; Changeling Outcast; Nameless Inversion; The Tenth Doctor
+settle
+zone hand 0 The War Doctor; The Ninth Doctor; Changeling Outcast; Nameless Inversion; The Tenth Doctor
+zone gy 0 Shock; The Five Doctors
+size lib 0 6
+event Revealed
+event Shuffled
+
+=== Back for Seconds H: bargained with nothing that fits, one target, a token pays
+players 2
+bf 0 Swamp*3; Mountain; Plains*2
+hand 0 Back for Seconds; Raise the Alarm
+gy 0 Serra Angel
+do
+cast Raise the Alarm
+settle
+cast Back for Seconds
+costs 0
+cards Soldier
+target Serra Angel
+settle
+ask priority 0
+zone hand 0 Serra Angel
+count 0 Soldier 1
+
+=== Forger's Foundry A: exiled, and cast later for nothing
+players 2
+bf 0 Forger's Foundry; Island*9; Mountain*3
+hand 0 Opt; Ponder; Shock; Blaze
+lib 0 Forest*19
+lib 1 Forest*19
+do
+byhand Forger's Foundry
+cast Ponder
+settle
+y
+stack 1
+settle
+cards Forest; Forest; Forest
+n
+settle
+zone exile Ponder
+until 3.Main1
+byhand Forger's Foundry
+cast Opt
+settle
+y
+settle
+scry
+settle
+zone exile Ponder; Opt
+until 4.Main1
+pass
+cannot act Forger's Foundry
+until 5.Main1
+byhand Forger's Foundry; Mountain; Mountain~2
+cast Blaze
+num 2
+target p1
+settle
+y
+settle
+zone exile Ponder; Opt; Blaze
+life 1 18
+until 7.Main1
+act Forger's Foundry
+settle
+cards Ponder
+
+=== Forger's Foundry C: four is too much, a creature neither
+players 2
+bf 0 Forger's Foundry; Island*6; Forest*3; Mountain
+hand 0 Coiling Oracle
+lib 0 Forest*9
+do
+byhand Forger's Foundry; Forest
+cast Coiling Oracle
+stack 1
+settle
+size exile 0
+
+=== Forger's Foundry F: two of them keep apart, the first leaves before the spell resolves
+players 2
+bf 0 Forger's Foundry*2; Island*10
+bf 1 Forest*2
+hand 1 Nature's Claim
+hand 0 Ponder; Opt
+lib 0 Forest*9
+do
+byhand Forger's Foundry
+cast Ponder
+settle
+y
+settle
+cards Forest; Forest; Forest
+n
+settle
+byhand Forger's Foundry
+cast Opt
+pass
+cast Nature's Claim > Forger's Foundry~2
+resolve
+settle
+y
+settle
+scry
+settle
+until 3.Main1
+count 0 Forger's Foundry 1
+act Forger's Foundry
+settle
+
+=== Forger's Foundry H: a fizzled spell goes to the graveyard; unsaid no
+players 2
+bf 0 Forger's Foundry; Island*3
+bf 1 Grizzly Bears; Swamp; Mountain
+hand 1 Shock
+hand 0 Unsummon; Ponder
+lib 0 Forest*9
+do
+byhand Forger's Foundry
+cast Unsummon > Grizzly Bears
+resolve
+y
+pass
+cast Shock > Grizzly Bears
+settle
+zone gy 0 Unsummon
+size exile 0
+
+=== Scattering Stroke H: the card goes on the bottom
+players 2
+bf 0 Island*4
+bf 1 Mountain
+hand 0 Scattering Stroke
+hand 1 Lightning Bolt
+lib 0 Serra Angel; Forest*5
+lib 1 Shock; Forest*5
+at 1 1 Main1
+do
+cast Lightning Bolt > p0
+pass
+cast Scattering Stroke > stack:Lightning Bolt
+settle
+y
+y
+settle
+top 0 0 -
+until 2.Main1
+zone hand 0 Forest
+stack 1
+settle
+y
+pool 0 C
+
+=== The Five Doctors D: Aven Mindcensor, both
+players 2
+bf 0 Forest*11
+bf 1 Aven Mindcensor
+hand 0 The Five Doctors
+gy 0 The Tenth Doctor; The First Doctor; Shock
+lib 0 The War Doctor; Forest*5; The Ninth Doctor
+do
+cast The Five Doctors
+costs -
+settle
+opt 0
+cards The War Doctor; The Tenth Doctor
+settle
+zone hand 0 The War Doctor; The Tenth Doctor
+
+=== The Five Doctors C: Ashiok bars the library
+players 2
+bf 0 Forest*11
+bf 1 Ashiok, Dream Render
+hand 0 The Five Doctors
+gy 0 The Tenth Doctor; Shock
+lib 0 The War Doctor; The Ninth Doctor; Forest*5
+do
+cast The Five Doctors
+costs -
+settle
+cards The Tenth Doctor
+settle
+zone hand 0 The Tenth Doctor
+size lib 0 7
+noevent Shuffled
+
+=== The Five Doctors F: kicked with Containment Priest; no Doctor by name alone
+players 2
+bf 0 Forest*11
+bf 1 Containment Priest
+hand 0 The Five Doctors
+gy 0 The Tenth Doctor
+lib 0 Forest*5; The Five Doctors
+do
+cast The Five Doctors
+costs 0
+settle
+refuse cards The Five Doctors
+cards The Tenth Doctor
+settle
+zone exile The Tenth Doctor
+
+=== Forger's Foundry I: countered after the choice
+players 2
+bf 0 Forger's Foundry; Island*3
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Opt
+lib 0 Forest*9
+do
+byhand Forger's Foundry
+cast Opt
+resolve
+y
+pass
+cast Counterspell > stack:Opt
+settle
+zone gy 0 Opt
+size exile 0
+
+=== Forger's Foundry J: many cast in one go, a land of time, the rest later; a new Foundry has none
+players 2
+bf 0 Forger's Foundry; Island*12; Mountain*3
+bf 1 Island*2
+hand 1 Unsubstantiate
+hand 0 Shock; Lightning Helix; Opt; Divination; Boomerang
+lib 0 Forest*29
+lib 1 Forest*29
+do
+byhand Forger's Foundry; Island; Island~2
+cast Divination
+settle
+y
+settle
+zone exile Divination
+until 3.Main1
+byhand Forger's Foundry; Island
+cast Boomerang > Forger's Foundry
+settle
+y
+settle
+zone hand 0 Forger's Foundry; Forest; Forest; Forest; Shock; Lightning Helix; Opt
+zone exile Divination; Boomerang
+cast Forger's Foundry
+settle
+act Forger's Foundry
+settle
+ask priority 0
+zone exile Divination; Boomerang

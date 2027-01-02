@@ -1093,6 +1093,7 @@ fn leaf_effect() -> impl Strategy<Value = Effect> {
                 count,
                 new_targets,
                 each_target: None,
+                each_player: false,
             }
         }),
         (

@@ -239,3 +239,90 @@ fn a_kept_set_is_forgotten_when_an_effect_changes_who_is_in_it(#[case] chain: &[
     assert_eq!(kinds("Mine"), std::collections::BTreeSet::from(added));
     assert_eq!(kinds("Theirs"), std::collections::BTreeSet::new());
 }
+
+/// An Aura that changes the creature it enchants by `mods`.
+fn aura(name: &str, mods: &str) -> Arc<CardDefinition> {
+    let text = format!(r#"{{"Static":{{"affected":"Attached","mods":[{mods}]}}}}"#);
+    Arc::new(
+        CardDefinition::new(name)
+            .with_type(CardType::Enchantment)
+            .with_subtype("Aura")
+            .with_rules(rules(&text)),
+    )
+}
+
+/// An Aura that takes the abilities of one creature leaves every other Aura as it is, so none of them is tried for a
+/// dependency (CR 613.8); only the creature whose own ability it takes is.
+#[rstest]
+#[case::creatures_without_abilities(None, 0)]
+#[case::a_lord_loses_its_ability(Some(()), 1)]
+fn one_aura_that_takes_abilities_does_not_try_the_others(
+    #[values(10, 60)] size: usize,
+    #[case] lord: Option<()>,
+    #[case] tried: u64,
+) {
+    let mut first = (*creature("First", 1, 1)).clone();
+    if lord.is_some() {
+        first = first.with_rules(rules(
+            r#"{"Static":{"affected":"This","mods":[{"AddKeyword":"Flying"}]}}"#,
+        ));
+    }
+    let mut mine = vec![Arc::new(first)];
+    mine.extend((1..size).map(|n| creature(&format!("Crowd {n}"), 1, 1)));
+    mine.push(aura("Piranhas", r#""LoseAbilities""#));
+    mine.extend((1..size).map(|n| aura(&format!("Wings {n}"), r#"{"AddKeyword":"Flying"}"#)));
+    let mut game = state(vec![vec![], vec![]], vec![mine, vec![]]);
+    let here = game.zone(crate::zones::Zone::Battlefield).to_vec();
+    for (to, object) in here[..size].iter().zip(&here[size..]) {
+        let (object, to) = (*object, *to);
+        apply_event(&mut game, &Event::Attached { object, to }).unwrap();
+    }
+    let game = game.clone();
+    TRIED.with(|count| count.set(0));
+    let flying = here[..size]
+        .iter()
+        .filter(|id| !crate::keywords::keywords_of(&game, **id).is_empty())
+        .count();
+    assert_eq!(flying, size - 1, "all but the first fly");
+    assert_eq!(TRIED.with(Cell::get), tried);
+}
+
+/// Lords that change each other creature of their kind share the set of that kind, each but for itself, also once one of
+/// them has made another creature one of the kind.
+#[rstest]
+fn lords_that_spare_themselves_share_a_set(
+    #[values(1, 2, 5)] lords: usize,
+    #[values(0, 2)] others: usize,
+    #[values(false, true)] taught: bool,
+) {
+    let of_kind = |name: String, kind: &str| {
+        let mut card = (*creature(&name, 1, 1)).clone();
+        card.subtypes = vec![mtg_core::card::Subtype(kind.to_owned())];
+        card
+    };
+    let boost = rules(
+        r#"{"Static":{"affected":{"Each":[{"Subtype":"Elf"},"Other",{"ControlledBy":"You"}]},"mods":[{"ModifyPT":{"power":1,"toughness":1}}]}}"#,
+    );
+    let lord = |n: usize| Arc::new(of_kind(format!("Lord {n}"), "Elf").with_rules(boost.clone()));
+    let mut mine: Vec<_> = (0..lords).map(lord).collect();
+    mine.extend((0..others).map(|n| Arc::new(of_kind(format!("Elf {n}"), "Elf"))));
+    mine.push(Arc::new(of_kind("Druid".to_owned(), "Druid")));
+    mine.extend(taught.then(|| also("Maker", "Druid", "Elf")));
+    let game = state(vec![vec![], vec![]], vec![mine, vec![lord(9)]]);
+    for id in game.zone(crate::zones::Zone::Battlefield) {
+        let object = game.object(*id).unwrap();
+        let name = object.card().name.as_str();
+        let lords = i32::try_from(lords).unwrap();
+        let more = match name.split(' ').next().unwrap() {
+            "Lord" if object.controller() == FOE => 0,
+            "Lord" => lords - 1,
+            "Elf" => lords,
+            "Druid" if taught => lords,
+            _ => 0,
+        };
+        if name != "Maker" {
+            let power = game.layers().get(*id).unwrap().chars.power;
+            assert_eq!(power, Some(1 + more), "{name}");
+        }
+    }
+}

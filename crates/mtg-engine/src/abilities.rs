@@ -399,6 +399,9 @@ pub struct AbilityObject {
     pub(crate) clj3_face: Option<u8>,
     /// What was attached to the permanents it reads as those left the battlefield (`last_seen`).
     pub(crate) attached: Vec<Snapshot>,
+    /// What the source was attached to as its trigger named the step of that permanent's controller, as it last existed:
+    /// "that creature" is this one, wherever the Aura is by then (`last_seen::host_named`).
+    pub(crate) host_then: Option<Box<Snapshot>>,
     pub(crate) index: usize,
     pub(crate) origin: AbilitySource,
     pub(crate) rules: Arc<Ability>,

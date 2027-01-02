@@ -135,7 +135,7 @@ export function deckLine(name: string, zone?: string): HTMLElement {
 
 /** The copies shown on a line of the deck. */
 export const copies = (name: string, zone?: string): number =>
-  Number(within(deckLine(name, zone)).getByText(/^\d+$/).textContent)
+  Number(within(deckLine(name, zone)).getByRole<HTMLInputElement>('textbox', { name: /^Copies of / }).value)
 
 /** True when the deck pane has no line for the card. */
 export const absent = (name: string): boolean =>

@@ -753,7 +753,7 @@ fn rul5_mana_at(
 
 /// `mana` of an ability as `player` may pay it: with mana spent as though of another kind, or with life for a color
 /// (`announce/total.rs` does the same).
-fn rul5_spent_as(
+pub(crate) fn rul5_spent_as(
     state: &GameState,
     player: PlayerId,
     spend_as: SpendAs,

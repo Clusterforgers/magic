@@ -26,13 +26,7 @@
                 {
                   "Nth": {
                     "event": {
-                      "SpellCast": {
-                        "what": [
-                          { "Subtype": "Otter" },
-                          { "Not": { "Named": "Alania, Divergent Storm" } }
-                        ],
-                        "by": "You"
-                      }
+                      "SpellCast": { "what": [{ "Subtype": "Otter" }, "Other"], "by": "You" }
                     },
                     "nth": 1
                   }

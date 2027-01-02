@@ -202,6 +202,7 @@ export const importResult = (over: Partial<ImportResult> = {}): ImportResult => 
   unresolved: [],
   problems: [],
   ignored: [],
+  other_art: [],
   ...over,
 })
 

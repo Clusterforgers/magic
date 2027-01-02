@@ -454,7 +454,11 @@ export function PromptLayout({
   const leadSlot =
     home === 'bar' &&
     name === 'Priority' &&
-    (words.lead !== '' || words.says !== '' || words.next !== '' || words.cost !== '')
+    (words.lead !== '' ||
+      words.says !== '' ||
+      words.next !== '' ||
+      words.cost !== '' ||
+      words.recap.length > 0)
       ? (slots?.barLead ?? null)
       : null
   const named = detailKind(name) && asker !== null && asker.shown !== ''

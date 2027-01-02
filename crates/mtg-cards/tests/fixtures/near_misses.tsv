@@ -19,9 +19,12 @@ bloodfeather_phoenix	"cost":"{R}"	"cost":"{1}"
 bloodfeather_phoenix	"duration":"UntilEndOfTurn"	"duration":"Forever"
 bloodfeather_phoenix	"from":"Graveyard",	
 bloodfeather_phoenix	"to":"Opponents"	"to":"EachPlayer"
+breath_of_fury	,{"CountOf":{"subject":{"Bound":"attached2"},"selector":[],"op":"Ge","right":1}}	
 breath_of_fury	{"AddPhase":{"phases":["Combat"]}}	{"AddPhase":{"phases":["Combat","Main"]}}
 breath_of_fury	{"Choose":{"from":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}	{"Choose":{"from":{"Each":[{"Type":"Creature"}]}
 breath_of_fury	{"Compare":{"left":{"Bound":"sacrificed~moved"},"op":"Ge","right":1}}	{"Compare":{"left":{"Bound":"sacrificed~moved"},"op":"Eq","right":0}}
+breath_of_fury	{"Compare":{"left":{"Bound":"sacrificed~moved"},"op":"Ge","right":1}},	
+brotherhood_scribe	"if":{"AtTrigger":"YourTurn"},	
 capricious_efreet	{"Destroy":{"what":{"Bound":	{"Exile":{"what":{"Bound":
 clone_shell	"order":"Chosen"	"order":"Random"
 clone_shell	"selector":[{"Type":"Creature"}]	"selector":[{"Type":"Artifact"}]
@@ -29,6 +32,8 @@ clone_shell	"under":"You"	"under":"Opponents"
 cone_of_cold	"Enters":{"what":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}	"Enters":{"what":[{"Type":"Creature"}]}
 cone_of_cold	"duration":"NextUntapStep"}},{"Shield"	"duration":"UntilEndOfTurn"}},{"Shield"
 cone_of_cold	"duration":"UntilYourNextTurn"	"duration":"UntilEndOfTurn"
+consumed_by_greed	{"Move":{"what":{"Target":1},"to":"Hand"}}	{"Move":{"what":{"Target":1},"to":{"Battlefield":{}}}}
+crazed_firecat	"count":{"Bound":"won"}	"count":1
 dark_matter_manipulator	"by":2	"by":1
 dark_matter_manipulator	"by":7,"up":false	"by":7,"up":true
 dark_matter_manipulator	"toughness":0	"toughness":1
@@ -43,12 +48,14 @@ divergent_transformations	"revealed_as":"revealed4"}},{"Move":{"what":{"Bound":"
 divergent_transformations	{"Battlefield":{}}	{"Battlefield":{"under":"You"}}
 divergent_transformations	{"ControllerOf":{"Departed":{"Bound":"each2"}}}	"You"
 dwarven_sea_clan	{"ControlledBy":"You"}]},"op":"Ge","right":1	{"ControlledBy":"You"}]},"op":"Ge","right":2
+endurance	"place":"Bottom"	"place":"Top"
 enlightened_confidant	"stat":"ManaValue","op":"Le"	"stat":"ManaValue","op":"Ge"
 enlightened_confidant	"what":"LifeGainedTotal"	"what":"LifeLost"
 enlightened_confidant	,{"In":"Graveyard"}]},"to":"Hand"	]},"to":"Hand"
 entropic_battlecruiser	"op":"Eq","right":0	"op":"Ge","right":1
 entropic_battlecruiser	{"Discard":{"who":"Opponents"	{"Discard":{"who":"EachPlayer"
 entropic_battlecruiser	{"who":"Opponents","test"	{"who":"EachPlayer","test"
+fireball	{"EvenShare":"X"}	"X"
 flamescroll_celebrant_revel_in_silence	"ActivateKind":{"kind":"Loyalty","sources":[{"Type":"Planeswalker"}]}	"Activate":[]
 flamescroll_celebrant_revel_in_silence	"duration":"UntilEndOfTurn"}},{"Exile"	"duration":"UntilYourNextTurn"}},{"Exile"
 flamescroll_celebrant_revel_in_silence	"who":"Opponents","action":{"ActivateKind"	"who":"EachPlayer","action":{"ActivateKind"
@@ -78,12 +85,17 @@ hedron_field_purists	{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}]}}},"
 hint_of_insanity	,{"Not":{"Is":"Candidate"}}	
 hint_of_insanity	{"SharesName":{"Each":[{"In":"Hand"},{"OwnedBy":{"Target":0}}	{"SharesName":{"Each":[{"In":"Graveyard"},{"OwnedBy":{"Target":0}}
 hint_of_insanity	{"SharesName":{"Each":[{"In":"Hand"},{"OwnedBy":{"Target":0}}	{"SharesName":{"Each":[{"In":"Hand"},{"OwnedBy":"You"}
+hit_run	,-1]	,0]
+homing_lightning	{"SharesName":{"Target":0}},	
+hurl_into_history	,"otherwise":[{"Move":{"what":{"Bound":"found"},"to":"Hand"}}]	
 impromptu_raid	"affected":{"Bound":"moved4"}	"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}
 impromptu_raid	"duration":"Forever"	"duration":"UntilEndOfTurn"
 impromptu_raid	{"Not":{"Matches":{"subject":{"Bound":"top"},"selector":[{"Type":"Creature"}]}}}	{"Matches":{"subject":{"Bound":"top"},"selector":[{"Type":"Creature"}]}}
+incarnation_technique	"zone":"Graveyard","filter":[{"Type":"Creature"}]	"zone":"Library","filter":[{"Type":"Creature"}]
 incoming	"count":{"min":0,"max":null}	"count":{"min":0,"max":1}
 incoming	"over":"EachPlayer"	"over":"Opponents"
 incoming	{"Battlefield":{}}	{"Battlefield":{"tapped":true}}
+izzet_staticaster	,{"Type":"Creature"}]},"amount":1	]},"amount":1
 kav_landseeker	"op":"Gt"	"op":"Ge"
 kav_landseeker	"step":"End"	"step":"Upkeep"
 kaya_intangible_slayer	{"Departed":{"Target":0}}	"This"
@@ -109,7 +121,11 @@ localized_destruction	"op":"Eq"	"op":"Le"
 magus_of_the_mind	"duration":"UntilEndOfTurn"	"duration":"UntilYourNextTurn"
 magus_of_the_mind	"free":true,	
 magus_of_the_mind	,1]}	,2]}
+manascape_refractor	"abilities":[{"Is":"This"}]	"abilities":[{"Type":"Artifact"}]
+mausoleum_turnkey	{"OwnedBy":"You"}	{"OwnedBy":"Opponents"}
 meandering_towershell	"step":"DeclareAttackers"	"step":"BeginCombat"
+michiko_konda_truth_seeker	"to":"You"	"to":"EachPlayer"
+mirror_march	"count":{"Bound":"won"}	"count":2
 mists_of_lorien	"op":"Eq"	"op":"Le"
 mists_of_lorien	"stat":"ManaValue"	"stat":"Power"
 mockingbird	"op":"Le"	"op":"Ge"
@@ -117,6 +133,7 @@ mockingbird	{"AddSubtype":"Bird"},
 moment_of_truth	"from":{"Bound":"rest3"}	"from":{"Bound":"top"}
 moment_of_truth	"place":"Bottom"	"place":"Top"
 moment_of_truth	"to":"Graveyard"	"to":{"Library":{"place":"Top"}}
+moonstone_harbinger	"limit":"OncePerTurn",	
 morality_shift	"to":"Graveyard"	"to":"Hand"
 morality_shift	{"Not":{"Is":{"Bound":"moved"}}},	
 morality_shift	{"OwnedBy":"You"},{"In":"Graveyard"}	{"In":"Graveyard"}
@@ -128,6 +145,7 @@ mystic_barrier	["left","right"]	["right","left"]
 nebuchadnezzar	"count":"X","as"	"count":1,"as"
 nebuchadnezzar	{"ChooseAtRandom":{"from":{"Each":[{"OwnedBy":{"Target":0}}	{"ChooseAtRandom":{"from":{"Each":[{"OwnedBy":"You"}
 nebuchadnezzar	{"Is":{"Bound":"revealed"}},{"ChosenAs":"name"}]	{"ChosenAs":"name"}]
+neheb_the_eternal	"who":"Opponents","what":"LifeLost"	"who":"EachPlayer","what":"LifeLost"
 nettling_nuisance	"duration":"Forever"	"duration":"UntilYourNextTurn"
 nexus_mentality	"from":{"Target":0},"to":{"Target":1}	"from":{"Target":1},"to":{"Target":0}
 nexus_mentality	"max":{"When":{"condition":{"Compare":{"left":{"Count":["Commander",{"ControlledBy":"You"}]},"op":"Ge","right":1}},"then":2	"max":{"When":{"condition":{"Compare":{"left":{"Count":["Commander",{"ControlledBy":"You"}]},"op":"Ge","right":2}},"then":2
@@ -155,9 +173,15 @@ paradox_surveyor	{"AnyOf":[{"Type":"Land"},"XInCost"]}	{"Type":"Land"},"XInCost"
 parallel_evolution	[{"Type":"Creature"},"Token"]	["Token"]
 parallel_evolution	{"who":{"ControllerOf":{"Bound":"tok"}},"token"	{"token"
 parallel_evolution	{"who":{"ControllerOf":{"Bound":"tok"}},"token":{"CopyOf":{"of":{"Bound":"tok"}}}	{"who":{"OwnerOf":{"Bound":"tok"}},"token":{"CopyOf":{"of":{"Bound":"tok"}}}
+path_of_ancestry	"facts":["SharesCommanderType"]	"facts":[]
 petals_of_insight	"order":"Chosen"	"order":"Random"
 plague_reaver	"step":"Upkeep","whose":{"Target":0}	"step":"Upkeep","whose":"You"
 plague_reaver	{"ControlledBy":"You"},"Other"]	{"ControlledBy":"You"}]
+radiant_performer	"TargetsOnlyOnePermanentOrPlayer"	"SingleTarget"
+radiant_performer	"each_player":true	"each_player":false
+ram_through	"excess":{"to":{"ControllerOf":{"Target":1}}}	"excess":{"to":{"ControllerOf":{"Target":0}}}
+ram_through	"source":{"Target":0},"to":{"Target":1},	"to":{"Target":1},
+regenerations_restored	{"Reflexive":{"effects":[{"ExtraTurn":{}}]}}	{"ExtraTurn":{}}
 reins_of_power	"duration":"UntilEndOfTurn"}}]}}	"duration":"Forever"}}]}}
 reins_of_power	{"Continuous":{"affected":{"Bound":"both"}	{"Continuous":{"affected":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]}
 reins_of_power	{"Untap":{"what":{"Each":[{"Type":"Creature"},{"ControlledBy":{"Target":0}}]}}}	{"Untap":{"what":{"Each":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]}}}
@@ -179,11 +203,17 @@ security_bypass	{"subject":"Attached"	{"subject":"This"
 self_destruct	"source":{"Target":0},"to":{"Target":1}	"source":"This","to":{"Target":1}
 self_destruct	"to":{"Target":0},"amount"	"to":"You","amount"
 self_destruct	"to":{"Target":1},"amount":{"Stat":{"of":{"Target":0}	"to":{"Target":1},"amount":{"Stat":{"of":{"Target":1}
+sewer_nemesis	{"Mill":{"who":"Chosen"}}	{"Mill":{}}
+shadow_kin	"min":0	"min":1
+shadow_kin	"who":"EachPlayer"	"who":"Opponents"
+slow_motion	{"Is":"Attached"}	{"Type":"Creature"}
 song_of_blood	{"OwnedBy":"You"}	{"OwnedBy":"Opponents"}
 spirespine	{"MustBlock":"This"}	{"MustBlock":"Attached"}
 star_athlete	"to":{"ControllerOf":{"Target":0}}	"to":{"OwnerOf":{"Target":0}}
 star_athlete	"unpaid"	"paid"
 star_athlete	"who":{"ControllerOf":{"Target":0}},"cost"	"who":"Defending","cost"
+stormbreath_dragon	{"OwnedBy":{"Bound":"opponent"}}	{"OwnedBy":"You"}
+strago_and_relm	"selector":[{"Type":"Creature"}]	"selector":[{"Type":"Instant"}]
 strong_back	"mana":"{3}"	"mana":"{2}"
 strong_back	,"activating":"Equip"	
 strong_back	{"Subtype":"Aura"},{"ControlledBy":"You"}	{"ControlledBy":"You"}
@@ -201,12 +231,15 @@ swift_reconfiguration	{"SetTypes":["Artifact"]}	{"AddType":"Artifact"}
 synthesizer_labship	"bounds":{"min":0,"max":1}	"bounds":{"min":1,"max":1}
 synthesizer_labship	{"AddKeyword":"Flying"}],"duration":"UntilEndOfTurn"	{"AddKeyword":"Flying"}],"duration":"Forever"
 synthesizer_labship	{"Type":"Artifact"},"Other",	{"Type":"Artifact"},
+tales_end	{"Supertype":"Legendary"}	{"Type":"Creature"}
 tephraderm	"source":[{"Type":"Creature"}]	"source":[{"Type":"Creature"},{"ControlledBy":"Opponents"}]
 tephraderm	{"ControllerOf":"Dealer"}	"Dealer"
 tephraderm	{"ControllerOf":"Dealer"}	{"OwnerOf":"Dealer"}
 tevesh_szat_doom_of_fools	"selector":["Commander"]	"selector":[{"Supertype":"Legendary"}]
 tevesh_szat_doom_of_fools	{"Battlefield":{"under":"You"}}	{"Battlefield":{}}
 tevesh_szat_doom_of_fools	{"In":"Command"}	{"In":"Graveyard"}
+the_ruinous_powers	"who":{"OwnerOf":"Triggering"}	"who":{"ControllerOf":"Triggering"}
+the_trickster_gods_heist	,{"SharesType":{"Target":0}}	
 the_twelfth_doctor	"AddKeyword":"Demonstrate"	"AddKeyword":"Cascade"
 the_twelfth_doctor	"op":"Eq","right":0	"op":"Eq","right":1
 thunderwave	"ControlledBy":"Opponents"	"ControlledBy":"You"
@@ -217,6 +250,9 @@ twist_allegiance	{"affected":{"Bound":"theirs"},"mods":[{"SetController":"You"}]
 twist_allegiance	{"what":"Opponent"}	{"what":"Player"}
 twisted_sewer_witch	"to":{"Bound":"rat"}	"to":"This"
 twisted_sewer_witch	wicked_role	cursed_role
+unnatural_hunger	"of":"Attached"	"of":"This"
+unnatural_hunger	"stat":"Power"	"stat":"Toughness"
+unnatural_hunger	{"Not":{"Is":"Attached"}}	{"ControlledBy":"You"}
 unravel	"Lt"	"Le"
 unravel	"stat":"ManaValue"	"stat":"Power"
 valiant_endeavor	"op":"Ge"	"op":"Gt"
@@ -226,8 +262,10 @@ viviens_invocation	"order":"Random"	"order":"Chosen"
 viviens_invocation	[{"In":"Battlefield"}]	[]
 vonas_hunger	"over":"Opponents"	"over":"EachPlayer"
 vonas_hunger	"up":true	"up":false
+wax_wane_witness	{"LifeLost":{"who":"You"}}	{"LifeLost":{"who":"Opponents"}}
 wojek_apothecary	"duration":"UntilEndOfTurn"	"duration":"Forever"
 wojek_apothecary	{"PreventUpTo":1}	{"PreventUpTo":2}
+yuma_proud_protector	{"Not":"Token"},	
 yunas_decision	"bounds":{"min":1,"max":2}	"bounds":{"min":0,"max":2}
 yunas_decision	"condition":"Performed"	"condition":{"Not":"Performed"}
 yunas_decision	{"Draw":{}}	{"Draw":{"count":2}}

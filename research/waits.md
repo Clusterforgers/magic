@@ -26,7 +26,18 @@ In the same seeds a turn waits 13.7 % less (9.3 to 17.5), and nine of ten games 
 
 ## What changed
 
-A bot answered each question 800 ms after it was asked. A spell with a target, a mode and a payment took that time for each, while the table saw nothing of it; a "may" of a trigger took it again, though the trigger had stood on the stack. A bot now plays 800 ms after the table last showed something (`shows` in `bots.rs`). Passes, steps and the course of a resolution show nothing new. Whatever is shown still stands for 800 ms before a bot's next play covers it, in every mode.
+A bot answered each question 800 ms after it was asked. A spell with a target, a mode and a payment took that time for each, while the table saw nothing of it; a "may" of a trigger took it again, though the trigger had stood on the stack. A bot now plays 800 ms after the table last showed something (`shows` in `bots.rs`). Passes, steps and the course of a resolution show nothing new. Neither does a land tapped for mana, nor a payment called off: an Easy bot taps its lands one by one for what it is about to cast, and now waits once for the whole play. Whatever is shown still stands for 800 ms before a bot's next play covers it, in every mode.
+
+## Lands tapped one by one
+
+An Easy bot makes its mana by hand. Each tap counted as something shown, so a spell of three lands took four waits. Four games of 24 turns with fixed seeds, six lands and cheap spells each, against a person who passes at once (`bot_plays.rs`, a paused clock, so the seconds are exact):
+
+| Table | Spells paid by hand | Waits between the first tap and the spell | Seconds in 100 turns |
+| --- | --- | --- | --- |
+| A duel | 15 | 43 → 0 | 145 → 77 |
+| Four seats | 16 | 43 → 0 | 226 → 111 |
+
+Mana made for a play that never comes waited as well, so the seconds fall by more than the waits before spells. A pass after the mana still takes the wait of a seat that cannot act, so the pace tells nothing (`pace_leak.rs`).
 
 ## What stays
 

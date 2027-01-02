@@ -94,6 +94,9 @@ fn stamp(at: chrono::DateTime<chrono::Utc>) -> String {
     at.format("%Y-%m-%dT%H:%M:%SZ").to_string()
 }
 
+/// How many notes of readers who were not sure a card shows.
+const PUZZLES: i64 = 3;
+
 impl Session<'_> {
     /// The stored card; 404 when the database lacks it.
     async fn stored(&self, id: &OracleId) -> Result<Card, ApiError> {
@@ -168,6 +171,10 @@ impl Session<'_> {
                 created_at: stamp(read.created_at),
                 current: read.current,
             });
+        let puzzled = reads
+            .puzzles(self.user, &key, PUZZLES)
+            .await
+            .map_err(|error| failed(&error))?;
         Ok(ReadCard {
             oracle_id: id.to_string(),
             name: stored.name.clone(),
@@ -178,6 +185,7 @@ impl Session<'_> {
             forge,
             sheet: Arc::unwrap_or_clone(sheet),
             mine,
+            puzzled,
         })
     }
 
@@ -431,7 +439,8 @@ pub(crate) async fn put(
 }
 
 /// `PUT /api/reads/{oracle_id}/pass`: the account is not sure of the draft the page showed and leaves it to another
-/// reader. It is no verdict: the draft waits on, and the account's share does not bring it again.
+/// reader, who reads what it says puzzles it. It is no verdict: the draft waits on, and the account's share does not
+/// bring it again.
 pub(crate) async fn pass(
     State(app): State<AppState>,
     path: Result<Path<String>, PathRejection>,
@@ -444,12 +453,13 @@ pub(crate) async fn pass(
     let s = session(&app, &headers).await?;
     let id = card_id(path)?;
     let body: PassBody = read_json_limited(request, READ_BODY_LIMIT).await?;
+    let note = clean_note(body.note)?;
     let key = s.current_key(id, &body.read_hash).await?;
     let known = s
         .cards
         .database()
         .reads()
-        .pass(s.user, &key)
+        .pass(s.user, &key, note.as_deref())
         .await
         .map_err(|error| failed(&error))?;
     if known {

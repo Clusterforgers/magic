@@ -6,23 +6,26 @@ use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 
 use axum::Json;
-use axum::extract::State;
-use axum::http::HeaderMap;
+use axum::extract::{Request, State};
+use axum::http::{HeaderMap, StatusCode};
 use chrono::{DateTime, Datelike, Days, NaiveDate, NaiveTime, Utc};
 use mtg_cards::ReadState;
 use mtg_db::DraftKey;
 use mtg_import::ids::OracleId;
-use mtg_protocol::rest::{ReadQueueCard, ReadShare};
+use mtg_protocol::rest::{ReadQueueCard, ReadShare, ShareAwayBody};
 use sha2::{Digest, Sha256};
 use sqlx::types::uuid::Uuid;
 
-use crate::api::ApiError;
+use crate::api::{ApiError, read_json_limited};
 use crate::card_api::failed;
 use crate::reads::{Session, session};
 use crate::server::AppState;
 
 /// How many cards a share holds.
 const SHARE: usize = 10;
+
+/// Largest body that names a week.
+const AWAY_BODY_LIMIT: usize = 256;
 
 /// A card nobody has confirmed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -215,6 +218,11 @@ impl Session<'_> {
             week: week.to_string(),
             next: next.to_string(),
             judging: served.judging,
+            away: db
+                .reads()
+                .share_is_away(self.user, week)
+                .await
+                .map_err(|error| failed(&error))?,
         };
         // Half a list would be another share a moment later.
         if served.judging > 0 || done == SHARE {
@@ -277,6 +285,30 @@ pub(crate) async fn share(
     let s = session(&app, &headers).await?;
     let signed_in = app.auth().signed_in().await?;
     Ok(Json(s.share(signed_in, Utc::now()).await?))
+}
+
+/// `PUT /api/reads/share/away`: the account puts the invitation of this week's share away, on every device.
+pub(crate) async fn put_away(
+    State(app): State<AppState>,
+    request: Request,
+) -> Result<StatusCode, ApiError> {
+    if app.stopping() {
+        return Err(ApiError::unavailable());
+    }
+    let headers = request.headers().clone();
+    let s = session(&app, &headers).await?;
+    let body: ShareAwayBody = read_json_limited(request, AWAY_BODY_LIMIT).await?;
+    let week = monday_of(Utc::now());
+    if body.week != week.to_string() {
+        return Err(ApiError::invalid("that is not the week of the share"));
+    }
+    s.cards
+        .database()
+        .reads()
+        .put_share_away(s.user, week)
+        .await
+        .map_err(|error| failed(&error))?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[cfg(test)]

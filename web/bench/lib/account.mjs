@@ -134,6 +134,20 @@ const PRECONS = ['Arcane Wizardry', 'Draconic Domination', 'Feline Ferocity', 'V
   }),
 )
 
+/** What a precon holds: one leader and the lands of the cards this account knows. */
+const opened = (precon) => ({
+  precon,
+  issues: [],
+  boards: [
+    ['commander', 1, 'Goblin Guide'],
+    ['main', 99, 'Mountain'],
+  ].map(([board, copies, name]) => ({
+    board,
+    copies,
+    cards: [{ name, count: copies, printing_id: null, card: hit(name), support: 'verified', reasons: [] }],
+  })),
+})
+
 /** A dozen games against friends, newest first; one of two against Cy is won and one still waits for its players. */
 const GAMES = [
   ['Bo', 'lobby', null, 0],
@@ -299,6 +313,8 @@ export function account({ signedIn: atFirst = true, left = 'lobby' } = {}) {
   return {
     answer(method, path, body, query = new URLSearchParams()) {
       if (path === '/api/precons') return [200, { precons: PRECONS, judging: false }]
+      const precon = PRECONS.find(({ code }) => path === `/api/precons/${code}`)
+      if (precon !== undefined) return [200, opened(precon)]
       if (path === '/api/auth/me')
         return signedIn ? [200, { id: 'ada', username: 'Ada', is_admin: false }] : guest
       if (path === '/api/auth/login' && method === 'POST') {

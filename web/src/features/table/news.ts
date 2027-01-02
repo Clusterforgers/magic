@@ -20,6 +20,7 @@ const READ = new Set([
   'ResolutionEnded',
   'StepBegan',
   'ZoneChanged',
+  'CreatureDied',
   'DamageDealt',
   'LifeLost',
   'LifeGained',

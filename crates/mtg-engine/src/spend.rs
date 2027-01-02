@@ -102,6 +102,29 @@ const fn is_false(flag: &bool) -> bool {
     !*flag
 }
 
+/// The mana values from which on some of the mana of `pool` and `sources` pays for a spell ("only to cast a spell with mana
+/// value 4 or greater"), the least first: a larger X may be paid for where a smaller one is not (CR 202.3e).
+pub(crate) fn value_thresholds(
+    pool: &crate::mana::ManaPool,
+    sources: &[crate::mana::ManaOption],
+) -> Vec<u32> {
+    let floating = pool.restricted().iter().map(|mana| &mana.only);
+    let tapped = sources.iter().flat_map(|source| {
+        std::iter::once(&source.only).chain(source.r120_restricted.iter().map(|mana| &mana.only))
+    });
+    let mut values: Vec<u32> = floating
+        .chain(tapped)
+        .flatten()
+        .filter_map(|on| match on {
+            SpendOn::Spell(filter) if filter.min_value > 0 => Some(filter.min_value),
+            _ => None,
+        })
+        .collect();
+    values.sort_unstable();
+    values.dedup();
+    values
+}
+
 impl Spend {
     /// A payment for neither a spell nor an ability: only mana without a restriction pays it.
     pub fn other() -> Self {
@@ -344,6 +367,7 @@ pub(crate) fn source_kind(state: &GameState, id: ObjectId) -> SpendTraits {
         types: full.types,
         supertypes: full.supertypes,
         subtypes: full.subtypes,
+        all_creature_types: full.all_creature_types,
         // Only a permanent is remembered ("mana produced by ~"); a card making mana from a hand stays hidden.
         made_by: state
             .object(id)
@@ -394,14 +418,22 @@ fn traits_now(state: &GameState, id: ObjectId) -> SpendTraits {
             subtypes.push(subtype.clone());
         }
     }
+    // The X a spell on the stack was cast for counts in its mana value (CR 202.3e).
+    let announced_x = match object.choices().x {
+        Some(x) if object.zone() == Zone::Stack && object.face_down().is_none() => {
+            u32::from(card.x_in_cost).saturating_mul(x)
+        }
+        _ => 0,
+    };
     let keywords = crate::keywords::keywords_of(state, id);
     SpendTraits {
         types: chars.types,
         supertypes: card.supertypes.iter().copied().collect(),
         subtypes,
+        all_creature_types: chars.all_creature_types,
         colors: u8::try_from(chars.colors.iter().count()).unwrap_or(u8::MAX),
         color_set: chars.colors,
-        value: object.mana_value(),
+        value: object.mana_value().saturating_add(announced_x),
         x_in_cost: card.x_in_cost > 0,
         devoid: keywords.contains(&&mtg_cards::keyword::Keyword::Devoid),
         flashback: keywords

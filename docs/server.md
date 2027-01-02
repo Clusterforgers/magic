@@ -441,6 +441,7 @@ A draft is a stored reading of a card's Oracle text that runs when trusted ([car
 - Readers are the accounts with a live session and those that read this week. `done` counts the cards an account gave a verdict on or passed this week, wherever it did; what it lacks to ten is its quota, and at ten the share is done.
 - From the most played on, each waiting card goes to the reader with room it pulls most to (a digest of week, account and card), so no two shares hold one card while the cards go round; when they do not, a reader also gets the most played cards of others. Among cards of one rank those a reader's decks hold go first, to that reader.
 - A verdict takes its card and one place of its reader's quota, so nobody else's cards move; a card confirmed from outside its share is replaced by one other. A passed card rests until the next Monday and then goes to anybody but who passed it. A reader who joins takes cards from the others' shares.
+- `PUT /api/reads/share/away` keeps the week whose invitation the account put away (`share_away`), and `ReadShare.away` tells it to every device. A pass may carry a note of at most 280 characters (`PassBody.note`), which the next readers of the card get without a name (`ReadCard.puzzled`).
 - While drafts are being judged (`judging` over 0) the share holds no cards, since half a list would be another share.
 
 ### Judging

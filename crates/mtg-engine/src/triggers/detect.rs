@@ -645,6 +645,12 @@ fn moved(pre: &GameState, event: &Event, post: &GameState) -> Option<Happened> {
         Event::CardDrawn { player, object } => {
             (*object, Zone::Library(*player), Zone::Hand(*player), None)
         }
+        // A card exiled again changes no zone (CR 406.7).
+        Event::ZoneChanged {
+            from: Zone::Exile,
+            to: Zone::Exile,
+            ..
+        } => return None,
         Event::ZoneChanged {
             object,
             from,

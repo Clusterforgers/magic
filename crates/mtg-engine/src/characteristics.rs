@@ -137,7 +137,11 @@ impl Characteristics {
         if let Some((first, second)) = subtype.two_word_land() {
             return self.has_subtype(printed, &first) && self.has_subtype(printed, &second);
         }
-        if self.subtypes_removed.contains(subtype) || !self.clread26_holds(subtype) {
+        // Asked of every permanent for every static ability that names a type, mostly of one that has nothing of it: the
+        // kind of a subtype is a walk over every type there is, so it is asked last.
+        let may =
+            self.subtypes.contains(subtype) || self.all_creature_types || printed.contains(subtype);
+        if !may || self.subtypes_removed.contains(subtype) || !self.clread26_holds(subtype) {
             return false;
         }
         self.subtypes.contains(subtype)
@@ -649,6 +653,28 @@ mod tests {
     use crate::fixtures::{creature, state};
     use crate::object::ObjectRef;
 
+    /// A subtype or two of each kind.
+    const KINDS: [&str; 8] = [
+        "Elf",
+        "God",
+        "Aura",
+        "Saga",
+        "Equipment",
+        "Forest",
+        "Gate",
+        "Jace",
+    ];
+    /// The card types they go with, and one without any.
+    const TYPES: [CardType; 7] = [
+        CardType::Creature,
+        CardType::Kindred,
+        CardType::Enchantment,
+        CardType::Artifact,
+        CardType::Land,
+        CardType::Planeswalker,
+        CardType::Instant,
+    ];
+
     fn game() -> GameState {
         state(
             vec![vec![creature("Idle", 3, 3)], vec![]],
@@ -657,6 +683,45 @@ mod tests {
                 vec![creature("Ogre", 3, 4)],
             ],
         )
+    }
+
+    proptest::proptest! {
+        /// A subtype an object neither has nor prints is refused before its kind is looked up; the answer is that of the
+        /// rule read in full.
+        #[test]
+        fn a_subtype_is_held_as_the_whole_rule_says(
+            held in proptest::sample::subsequence(KINDS.to_vec(), 0..4),
+            printed in proptest::sample::subsequence(KINDS.to_vec(), 0..4),
+            removed in proptest::sample::subsequence(KINDS.to_vec(), 0..2),
+            types in proptest::sample::subsequence(TYPES.to_vec(), 0..4),
+            every: bool, creature_set: bool, land_set: bool, artifact_set: bool,
+        ) {
+            let subtypes = |names: &[&str]| -> Vec<Subtype> {
+                names.iter().map(|name| Subtype((*name).to_owned())).collect()
+            };
+            let chars = Characteristics {
+                types: types.into_iter().collect(),
+                subtypes: subtypes(&held),
+                subtypes_removed: subtypes(&removed),
+                all_creature_types: every,
+                creature_types_set: creature_set,
+                land_types_set: land_set,
+                artifact_types_set: artifact_set,
+                ..Characteristics::empty()
+            };
+            let printed = subtypes(&printed);
+            for kind in subtypes(&KINDS) {
+                let creature = kind.is_creature_type();
+                let prints = printed.contains(&kind)
+                    && !(creature_set && creature)
+                    && !(land_set && is_land_type(&kind))
+                    && !(artifact_set && kind.is_artifact_type());
+                let whole = !chars.subtypes_removed.contains(&kind)
+                    && chars.clread26_holds(&kind)
+                    && (chars.subtypes.contains(&kind) || every && creature || prints);
+                proptest::prop_assert_eq!(chars.has_subtype(&printed, &kind), whole, "{:?}", kind);
+            }
+        }
     }
 
     #[rstest]

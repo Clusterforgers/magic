@@ -96,23 +96,26 @@ export function useReadCard(
     [api, oracleId, load, sending.status],
   )
 
-  const pass = useCallback(() => {
-    if (load.status !== 'ready' || sending.status === 'sending') return
-    const mine = round.current
-    const { card } = load
-    setSending({ status: 'sending', verdict: 'unsure' })
-    api.pass(oracleId, card.read_hash).then(
-      () => {
-        if (round.current !== mine) return
-        setSending({ status: 'sent', verdict: 'unsure' })
-        forgetToReadCount()
-        passed.current?.(card)
-      },
-      (error: unknown) => {
-        if (round.current === mine) setSending({ status: 'failed', error })
-      },
-    )
-  }, [api, oracleId, load, sending.status])
+  const pass = useCallback(
+    (note?: string) => {
+      if (load.status !== 'ready' || sending.status === 'sending') return
+      const mine = round.current
+      const { card } = load
+      setSending({ status: 'sending', verdict: 'unsure' })
+      api.pass(oracleId, card.read_hash, note).then(
+        () => {
+          if (round.current !== mine) return
+          setSending({ status: 'sent', verdict: 'unsure' })
+          forgetToReadCount()
+          passed.current?.(card)
+        },
+        (error: unknown) => {
+          if (round.current === mine) setSending({ status: 'failed', error })
+        },
+      )
+    },
+    [api, oracleId, load, sending.status],
+  )
 
   return { load, sending, send, pass, reload }
 }

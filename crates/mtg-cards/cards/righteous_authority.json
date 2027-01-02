@@ -28,7 +28,7 @@
         {
           "Triggered": {
             "when": { "StepBegins": { "step": "Draw", "whose": { "ControllerOf": "Attached" } } },
-            "effects": [{ "Draw": { "who": { "ControllerOf": "Attached" } } }]
+            "effects": [{ "Draw": { "who": "Triggering" } }]
           }
         }
       ]

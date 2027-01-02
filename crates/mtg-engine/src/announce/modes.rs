@@ -17,7 +17,7 @@ use mtg_core::ids::PlayerId;
 
 use crate::choose::{
     BarredMode, ChoiceOption, Choices, Modal, ModeBar, ModeOptions, ModesTotal, OptionOptions,
-    announced_mode_options, modal_of, reads_x,
+    announced_mode_options, any_reads_x, modal_of,
 };
 use crate::decision::{Decision, DecisionKind};
 use crate::object::{GameObject, ObjectRef};
@@ -108,7 +108,7 @@ const TRIED: usize = 8;
 /// Whether the targets of one mode depend on what is chosen with it: the X, or the players the others target.
 fn hang_together(ctx: &Ctx<'_>, modal: &Modal<'_>) -> bool {
     let read = |modes: &[mtg_cards::effect::Mode]| {
-        (modes.iter()).any(|mode| mode.targets.iter().any(reads_x))
+        (modes.iter()).any(|mode| any_reads_x(ctx.state, ctx.source, &mode.targets))
     };
     modal.different_players || (ctx.needs.x.is_some() && read(modal.modes))
 }
@@ -194,7 +194,7 @@ fn with_targets(
             && modal
                 .modes
                 .get(mode.index)
-                .is_some_and(|mode| mode.targets.iter().any(reads_x));
+                .is_some_and(|mode| any_reads_x(ctx.state, ctx.source, &mode.targets));
         BarredMode {
             why: if by_x {
                 ModeBar::XTarget {

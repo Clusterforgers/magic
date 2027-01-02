@@ -163,6 +163,7 @@ do
 cast Lightning Bolt > p1
 cast Radiate > stack:Lightning Bolt
 settle
+cards Grizzly Bears; Hill Giant
 settle
 life 0 17
 life 1 17
@@ -193,6 +194,7 @@ hand 0 Giant Growth
 do
 cast Giant Growth > Zada, Hedron Grinder
 settle
+cards Grizzly Bears; Hill Giant
 settle
 pt Zada, Hedron Grinder 6/6
 pt Grizzly Bears@0 5/5

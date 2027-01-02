@@ -36,7 +36,8 @@ export const waysOf = (flow, contains) =>
       (way.since === undefined || contains(way.since)) && (way.until === undefined || !contains(way.until)),
   )
 
-const rested = (page) =>
+/** Waits until the page has changed nothing for a moment, as a player waits before the next press. */
+export const rested = (page) =>
   page.evaluate(
     ([quiet, most]) =>
       new Promise((resolve) => {
@@ -61,7 +62,7 @@ async function settled(page, seen) {
 }
 
 /** Waits until the target can be pressed where it stands, and holds still there. */
-async function reach(page, locator, target, comes = COMES_MS) {
+export async function reach(page, locator, target, comes = COMES_MS) {
   const until = Date.now() + comes
   let last = null
   let seen = null
@@ -362,7 +363,8 @@ const takeOption = (page, spot, label) =>
     { ...spot, label },
   )
 
-async function press(page, step, spot, size) {
+/** Presses a step's target at `spot` as the pointer of `size` does, and types, pastes or takes what the step says. */
+export async function press(page, step, spot, size) {
   if (step.text !== undefined && (await takeOption(page, spot, step.text))) return
   if (step.how !== undefined) return gesture(page, step.how, spot, size)
   if (size.touch) await page.touchscreen.tap(spot.x, spot.y)
@@ -618,4 +620,5 @@ export async function play(room, servers, flow, way, size, { shots, inspect } = 
   }
 }
 
-const surveyed = (page) => page.evaluate(survey)
+/** What stands on the page now (`survey`). */
+export const surveyed = (page) => page.evaluate(survey)

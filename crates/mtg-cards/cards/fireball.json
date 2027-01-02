@@ -17,7 +17,7 @@
         },
         {
           "Spell": {
-            "targets": [{ "what": "AnyTarget", "bounds": { "min": 1, "max": null } }],
+            "targets": [{ "what": "AnyTarget", "bounds": { "min": 0, "max": null } }],
             "effects": [{ "DealDamage": { "to": { "Target": 0 }, "amount": { "EvenShare": "X" } } }]
           }
         }

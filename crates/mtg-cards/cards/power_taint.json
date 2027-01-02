@@ -14,7 +14,7 @@
             "effects": [
               {
                 "Pay": {
-                  "who": { "ControllerOf": "Attached" },
+                  "who": "Triggering",
                   "cost": "{2}",
                   "unpaid": [{ "LoseLife": { "who": "Triggering", "amount": 2 } }]
                 }

@@ -5,7 +5,7 @@ use mtg_cards::ability::Ability;
 use mtg_cards::cost::CostItem;
 use mtg_cards::effect::{Destination, Effect, Produce};
 use mtg_cards::keyword::Keyword;
-use mtg_cards::refs::Pred;
+use mtg_cards::refs::{Pred, Ref};
 use mtg_cards::trigger::ReplaceBy;
 use mtg_cards::{AbilityDef, CardDefinition};
 use mtg_core::card::CardType;
@@ -95,7 +95,7 @@ pub fn waits(seen: &Seen<'_>, id: ObjectId) -> bool {
 }
 
 /// Whether `card` does its work as it enters: it triggers on itself, copies something or devours.
-fn works_as_it_enters(card: &CardDefinition) -> bool {
+pub fn works_as_it_enters(card: &CardDefinition) -> bool {
     card.rules.iter().any(|rule| match rule.as_ref() {
         Ability::Triggered { when, .. } => {
             rules::waits_for_entry(when, &|what| rules::asks(what, &|pred| *pred == Pred::This))
@@ -128,6 +128,22 @@ pub fn goes(seen: &Seen<'_>, source: ObjectId) -> Goes {
         }
     }
     Goes::Elsewhere
+}
+
+/// Whether what resolves now untaps the permanents that are chosen (Peregrine Drake).
+pub fn untaps(seen: &Seen<'_>, source: ObjectId) -> bool {
+    asking(seen, source).any(|effects| {
+        let first = effects.into_iter().find(|effect| {
+            let moves = matches!(effect, Effect::Move { .. } | Effect::Tap { .. });
+            moves || matches!(effect, Effect::Untap { .. })
+        });
+        matches!(
+            first,
+            Some(Effect::Untap {
+                what: Ref::Bound(_)
+            })
+        )
+    })
 }
 
 /// The colours some mana abilities make.

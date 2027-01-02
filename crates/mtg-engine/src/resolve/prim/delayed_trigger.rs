@@ -21,6 +21,7 @@ use crate::resolve::{Cx, ResolveError, Run, spell_ability};
 use crate::rules::{Rule, RuleEffect};
 use crate::snapshot::{Snapshot, snapshot};
 use crate::triggers::{DelayedCreated, DelayedId};
+use crate::zones::Zone;
 
 /// What a trigger set up by a resolution remembers of it.
 pub(super) struct Origin {
@@ -105,6 +106,30 @@ pub(super) fn origin(cx: &Cx<'_>) -> Result<Origin, ResolveError> {
         from,
         bindings,
     })
+}
+
+/// Leaves out of every name what a step meant to put onto the battlefield and another effect put elsewhere ("exile it
+/// instead"): "return it to its owner's hand at the beginning of the next end step" speaks of the permanent, which never
+/// came to be (CR 603.7c, 614.6).
+fn forget_what_never_entered(cx: &Cx<'_>, bindings: &mut [(String, Vec<Target>)]) {
+    let Some(arrived) = cx.scope.bindings.get(crate::resolve::R4007_ARRIVED) else {
+        return;
+    };
+    let never: Vec<Target> = (arrived.iter().copied())
+        .filter(|target| {
+            target.object().is_some_and(|named| {
+                (cx.state().object(named.id)).is_some_and(|live| {
+                    live.counter() == named.counter && live.zone() != Zone::Battlefield
+                })
+            })
+        })
+        .collect();
+    if never.is_empty() {
+        return;
+    }
+    for (_, targets) in bindings {
+        targets.retain(|target| !never.contains(target));
+    }
 }
 
 /// What this resolution calls `Triggering`, kept for the delayed ability (CR 603.7c): an object that left the battlefield
@@ -209,6 +234,7 @@ fn created(cx: &Cx<'_>, effect: &Effect) -> Result<DelayedCreated, ResolveError>
     } else {
         bindings.retain(|(name, _)| !name.starts_with(crate::resolve::W7D_LEGAL));
     }
+    forget_what_never_entered(cx, &mut bindings);
     let when = name_targets(cx, &super::clw_named_object::of(when), &mut bindings)?;
     // Its "if" names the targets of this resolution as they are now, as its event does.
     let intervening_if = intervening_if

@@ -85,6 +85,16 @@ describe('adding', () => {
     expect(searchBox()).toHaveFocus()
   })
 
+  it.each([
+    ['lightning bolt', 5],
+    ['lightning bol', 4],
+  ])('adds the card of exactly the name typed on one Enter: %s', async (typed, count) => {
+    const { user } = await renderBuilder()
+    await user.type(searchBox(), `${typed}{Enter}`)
+    await results()
+    await waitFor(() => expect(copies('Lightning Bolt')).toBe(count))
+  })
+
   it('adds to the sideboard or the companion slot from the menu of a row', async () => {
     const { user } = await renderBuilder()
     await user.type(searchBox(), 'growth')

@@ -72,6 +72,7 @@ fn card() -> ReadCard {
             created_at: "2026-11-08T12:00:00Z".into(),
             current: true,
         }),
+        puzzled: vec!["once or each turn?".into()],
     }
 }
 
@@ -119,6 +120,7 @@ fn the_bindings_carry_the_read_types() {
         "ReadQueue.ts",
         "ReadShare.ts",
         "PassBody.ts",
+        "ShareAwayBody.ts",
         "ReadSheet.ts",
         "ReadRow.ts",
         "RowState.ts",

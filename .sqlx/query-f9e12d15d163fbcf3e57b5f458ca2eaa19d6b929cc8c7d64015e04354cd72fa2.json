@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO share_away (user_id, week) VALUES ($1, $2)\n             ON CONFLICT (user_id) DO UPDATE SET week = EXCLUDED.week",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f9e12d15d163fbcf3e57b5f458ca2eaa19d6b929cc8c7d64015e04354cd72fa2"
+}

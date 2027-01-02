@@ -4,7 +4,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use mtg_import::ids::OracleId;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
@@ -229,9 +229,14 @@ impl ReadRepo {
         }))
     }
 
-    /// Notes that `user` looked at `draft` and leaves it to another reader; the draft waits on. A second pass changes
-    /// nothing. False if no stored draft has the key.
-    pub async fn pass(&self, user: Uuid, draft: &DraftKey) -> Result<bool, DbError> {
+    /// Notes that `user` looked at `draft` and leaves it to another reader, with what puzzled them; the draft waits
+    /// on. A second pass changes nothing but a note it brings. False if no stored draft has the key.
+    pub async fn pass(
+        &self,
+        user: Uuid,
+        draft: &DraftKey,
+        note: Option<&str>,
+    ) -> Result<bool, DbError> {
         let Some(oracle) = uuid_of(&draft.oracle_id) else {
             return Ok(false);
         };
@@ -239,18 +244,67 @@ impl ReadRepo {
             r#"WITH known AS (
                    SELECT oracle_id, read_hash FROM card_drafts WHERE oracle_id = $2 AND read_hash = $3
                ), written AS (
-                   INSERT INTO read_passes (user_id, oracle_id, read_hash)
-                   SELECT $1, oracle_id, read_hash FROM known
-                   ON CONFLICT DO NOTHING
+                   INSERT INTO read_passes (user_id, oracle_id, read_hash, note)
+                   SELECT $1, oracle_id, read_hash, $4 FROM known
+                   ON CONFLICT (user_id, oracle_id, read_hash) DO UPDATE
+                   SET note = COALESCE(EXCLUDED.note, read_passes.note)
                )
                SELECT EXISTS (SELECT 1 FROM known) AS "known!""#,
             user,
             oracle,
-            draft.read_hash
+            draft.read_hash,
+            note
         )
         .fetch_one(&self.pool)
         .await?;
         Ok(known)
+    }
+
+    /// What puzzled the other readers who passed `draft`, newest first, at most `most`.
+    pub async fn puzzles(
+        &self,
+        user: Uuid,
+        draft: &DraftKey,
+        most: i64,
+    ) -> Result<Vec<String>, DbError> {
+        let Some(oracle) = uuid_of(&draft.oracle_id) else {
+            return Ok(Vec::new());
+        };
+        Ok(sqlx::query_scalar!(
+            r#"SELECT note AS "note!" FROM read_passes
+               WHERE oracle_id = $1 AND read_hash = $2 AND user_id <> $3 AND note IS NOT NULL
+               ORDER BY passed_at DESC, user_id LIMIT $4"#,
+            oracle,
+            draft.read_hash,
+            user,
+            most
+        )
+        .fetch_all(&self.pool)
+        .await?)
+    }
+
+    /// Notes that `user` put the invitation of the share of `week` away.
+    pub async fn put_share_away(&self, user: Uuid, week: NaiveDate) -> Result<(), DbError> {
+        sqlx::query!(
+            "INSERT INTO share_away (user_id, week) VALUES ($1, $2)
+             ON CONFLICT (user_id) DO UPDATE SET week = EXCLUDED.week",
+            user,
+            week
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    /// Whether `user` put the invitation of the share of `week` away.
+    pub async fn share_is_away(&self, user: Uuid, week: NaiveDate) -> Result<bool, DbError> {
+        Ok(sqlx::query_scalar!(
+            r#"SELECT EXISTS (SELECT 1 FROM share_away WHERE user_id = $1 AND week = $2) AS "away!""#,
+            user,
+            week
+        )
+        .fetch_one(&self.pool)
+        .await?)
     }
 
     /// Who passed which of these drafts, by account and card.
@@ -456,6 +510,9 @@ impl ReadRepo {
             .execute(&mut *tx)
             .await?;
         sqlx::query!("DELETE FROM read_passes WHERE user_id = $1", user)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query!("DELETE FROM share_away WHERE user_id = $1", user)
             .execute(&mut *tx)
             .await?;
         Ok(deleted.rows_affected())

@@ -39,7 +39,7 @@ const BUDGETS: Readonly<Record<string, number>> = {
   // What the table loads right behind itself.
   words: 39,
   telling: 23,
-  later: 98,
+  later: 100,
 }
 const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
 
@@ -48,7 +48,7 @@ const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
  * loads right behind itself, and what Play loads ahead for the game a player goes to next.
  */
 const VISITS = [
-  { address: '/', kB: 247, files: 18, opens: [], behind: [], ahead: ['table', 'telling', 'later'] },
+  { address: '/', kB: 250, files: 18, opens: [], behind: [], ahead: ['table', 'telling', 'later'] },
   {
     address: '/game/1',
     kB: 535,

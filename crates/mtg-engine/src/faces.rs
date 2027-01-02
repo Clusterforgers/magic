@@ -20,6 +20,7 @@ use mtg_core::mana::ManaCost;
 
 use crate::ability_reader::definition_fuses;
 use crate::announce::Granted;
+use crate::characteristics::Characteristics;
 use crate::events::Event;
 use crate::keywords::disturb;
 use crate::mana::{ManaOption, ManaPool};
@@ -102,6 +103,8 @@ pub(crate) struct Views {
     tally: BTreeMap<(usize, PlayerId), crate::mana_tally::ManaNow>,
     /// The triggered mana abilities in force, by the address of the state read.
     bonus: BTreeMap<(usize, ()), Rc<crate::mana_bonus::Bonuses>>,
+    /// A card as the spell a player casts, by the address of the state read, the player and the card.
+    spells: BTreeMap<(usize, (PlayerId, ObjectId)), Option<Characteristics>>,
 }
 
 impl Views {
@@ -164,6 +167,13 @@ pub(crate) fn bonus_table(
     views: &mut Views,
 ) -> &mut BTreeMap<(usize, ()), Rc<crate::mana_bonus::Bonuses>> {
     &mut views.bonus
+}
+
+/// The cards as the spells they would be, kept by a scope.
+pub(crate) fn spells_table(
+    views: &mut Views,
+) -> &mut BTreeMap<(usize, (PlayerId, ObjectId)), Option<Characteristics>> {
+    &mut views.spells
 }
 
 /// `work`, a reading of `state` that depends on nothing else, worked out once per [`FaceViews`] scope: while one is open
@@ -230,6 +240,7 @@ impl<'a> FaceViews<'a> {
                 amounts: BTreeMap::new(),
                 tally: BTreeMap::new(),
                 bonus: BTreeMap::new(),
+                spells: BTreeMap::new(),
             });
             true
         });

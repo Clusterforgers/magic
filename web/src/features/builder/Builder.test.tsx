@@ -1,10 +1,11 @@
-// Goal: the builder page loads a deck by its id and says when it cannot, keeps edits in the browser until Save sends the whole deck and shows the state the server answers, keeps edits made while a save is in flight, guards unsaved changes against leaving the page and against navigation inside the app, sends a visitor who is not signed in to the sign-in form and back, switches between Search and Deck under the M breakpoint without losing the search, and fits the window with the two panes scrolling in their own regions.
+// Goal: the builder page loads a deck by its id and says when it cannot, keeps edits in the browser until Save sends the whole deck and shows the state the server answers, keeps edits made while a save is in flight, keeps unsaved changes over a reload, offers to save them before a navigation inside the app, sends a visitor who is not signed in to the sign-in form and back, switches between Search and Deck under the M breakpoint without losing the search, and fits the window with the two panes scrolling in their own regions.
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { deckError, deckView, lineOf } from '@/features/decks/fakeDecks'
 import { decksApi } from '@/net/decks'
 import { renderApp } from '@/test-utils/appHarness'
 import { jsonResponse } from '@/test-utils/fakeFetch'
+import { readKept } from './keptDraft'
 import {
   BOLT,
   copies,
@@ -297,14 +298,38 @@ describe('leaving the page', () => {
     return event
   }
 
-  it('asks the browser to confirm only while there are unsaved changes', async () => {
-    const { user } = await renderBuilder()
+  it('asks the browser nothing: a reload brings the changes back with a note, until they are saved', async () => {
+    const first = await renderBuilder()
+    await first.user.click(screen.getByRole('button', { name: 'Add one Lightning Bolt' }))
     expect(leave().defaultPrevented).toBe(false)
-    await user.click(screen.getByRole('button', { name: 'Add one Lightning Bolt' }))
-    expect(leave().defaultPrevented).toBe(true)
+    first.unmount()
+    const { user } = await renderBuilder()
+    expect(copies('Lightning Bolt')).toBe(5)
+    expect(screen.getByText('Your changes from last time are here, not saved yet.')).toBeInTheDocument()
     await user.click(pane().getByRole('button', { name: 'Save' }))
     await markedAs('verified')
-    expect(leave().defaultPrevented).toBe(false)
+    expect(screen.queryByText(/changes from last time/)).toBeNull()
+    expect(readKept('deck-1')).toBeNull()
+  })
+
+  it('goes back to the saved deck when the player drops the kept changes', async () => {
+    const first = await renderBuilder()
+    await first.user.click(screen.getByRole('button', { name: 'Add one Lightning Bolt' }))
+    first.unmount()
+    const { user } = await renderBuilder()
+    await user.click(screen.getByRole('button', { name: 'Back to the saved deck' }))
+    expect(copies('Lightning Bolt')).toBe(4)
+    expect(pane().queryByText('Unsaved changes')).toBeNull()
+    expect(readKept('deck-1')).toBeNull()
+  })
+
+  it('asks the browser to confirm where the changes could not be kept', async () => {
+    const { user } = await renderBuilder()
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('full')
+    })
+    await user.click(screen.getByRole('button', { name: 'Add one Lightning Bolt' }))
+    expect(leave().defaultPrevented).toBe(true)
   })
 
   it('stops listening when the page is left', async () => {
@@ -343,30 +368,57 @@ describe('navigating inside the app', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
-  it('asks before leaving a deck with unsaved changes, and Keep editing stays with the changes', async () => {
-    const app = await openInApp()
+  const changeAndGo = async (app: Awaited<ReturnType<typeof openInApp>>) => {
     await app.user.click(screen.getByRole('button', { name: 'Add one Lightning Bolt' }))
     await app.user.click(decksLink())
-    const dialog = await screen.findByRole('alertdialog', { name: 'Leave without saving?' })
-    expect(dialog).toHaveTextContent('“Burn” has changes that are not saved.')
-    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Keep editing' })).toHaveFocus())
-    await app.user.click(within(dialog).getByRole('button', { name: 'Keep editing' }))
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-    expect(app.router.state.location.pathname).toBe('/decks/deck-1')
-    expect(copies('Lightning Bolt')).toBe(5)
+    return screen.findByRole('alertdialog', { name: 'Save before you leave?' })
+  }
+
+  it.each(['Keep editing', 'Escape'])(
+    'asks before leaving a changed deck, and %s stays with the changes',
+    async (way) => {
+      const app = await openInApp()
+      const dialog = await changeAndGo(app)
+      expect(dialog).toHaveTextContent('“Burn” has changes that are not saved.')
+      await waitFor(() =>
+        expect(within(dialog).getByRole('button', { name: 'Save and leave' })).toHaveFocus(),
+      )
+      if (way === 'Escape') await app.user.keyboard('{Escape}')
+      else await app.user.click(within(dialog).getByRole('button', { name: way }))
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+      expect(app.router.state.location.pathname).toBe('/decks/deck-1')
+      expect(copies('Lightning Bolt')).toBe(5)
+    },
+  )
+
+  it('leaves without saving and keeps the changes for the next visit', async () => {
+    const app = await openInApp()
+    const dialog = await changeAndGo(app)
+    await app.user.click(within(dialog).getByRole('button', { name: 'Leave without saving' }))
+    await waitFor(() => expect(app.router.state.location.pathname).toBe('/decks'))
+    expect(readKept('deck-1')?.lines[0]?.count).toBe(5)
   })
 
-  it('takes Escape as Keep editing and Discard changes as leaving', async () => {
+  it.each([
+    ['leaves once the deck is saved', true, '/decks'],
+    ['stays when the save fails', false, '/decks/deck-1'],
+  ] as const)('%s', async (_name, works, path) => {
     const app = await openInApp()
-    await app.user.click(screen.getByRole('button', { name: 'Add one Lightning Bolt' }))
-    await app.user.click(decksLink())
-    await screen.findByRole('alertdialog')
-    await app.user.keyboard('{Escape}')
+    const saved = deckView({
+      id: 'deck-1',
+      name: 'Burn',
+      format: 'modern',
+      cards: [lineOf('Lightning Bolt', 5, { card: BOLT })],
+    })
+    const update = vi.spyOn(decksApi, 'update')
+    if (works) update.mockResolvedValue(saved)
+    else update.mockRejectedValue(new Error('no connection'))
+    const dialog = await changeAndGo(app)
+    await app.user.click(within(dialog).getByRole('button', { name: 'Save and leave' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-    expect(app.router.state.location.pathname).toBe('/decks/deck-1')
-    await app.user.click(decksLink())
-    await app.user.click(await screen.findByRole('button', { name: 'Discard changes' }))
-    await waitFor(() => expect(app.router.state.location.pathname).toBe('/decks'))
+    expect(update).toHaveBeenCalledOnce()
+    await waitFor(() => expect(app.router.state.location.pathname).toBe(path))
+    expect(readKept('deck-1') === null).toBe(works)
   })
 })
 

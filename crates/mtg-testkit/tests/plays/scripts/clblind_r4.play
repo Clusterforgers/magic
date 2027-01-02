@@ -1,0 +1,526 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== Shadow of the Goblin A: first main discard then draw; not second main, not opponent's
+players 2
+at 1 0 Upkeep
+bf 0 Shadow of the Goblin
+hand 0 Forest; Opt
+lib 0 Shock; Island*9
+lib 1 Plains*9
+do
+until 1.Main1
+stack 1
+settle
+ask choose-cards 0
+cards Forest
+settle
+zone gy 0 Forest
+zone hand 0 Opt; Shock
+until 1.Main2
+stack 0
+until 2.Main1
+stack 0
+zone hand 0 Opt; Shock
+
+=== Shadow of the Goblin B: empty hand, no discard, no draw
+players 2
+at 1 0 Upkeep
+bf 0 Shadow of the Goblin
+lib 0 Shock; Island*9
+do
+until 1.Main1
+settle
+size hand 0 0
+size gy 0 0
+size lib 0 10
+
+=== Shadow of the Goblin C: four players, flashback, land and top of library, hand none, opponent none
+players 4
+bf 0 Shadow of the Goblin; Crucible of Worlds; Mountain*6; Island*3
+bf 1 Mountain*3
+hand 0 Shock; Forest
+hand 1 Faithless Looting
+gy 1 Think Twice
+bf 1 Island*3
+gy 0 Faithless Looting; Plains
+lib 0 Island*9
+lib 1 Island*9
+do
+cast Shock > p1
+stack 1
+settle
+life 1 18
+life 2 20
+cast Faithless Looting
+stack 2
+settle
+cards Island; Island
+settle
+life 0 20
+life 1 17
+life 2 19
+life 3 19
+land gy:Plains
+stack 1
+settle
+life 1 16
+life 2 18
+life 3 18
+pass
+cast Think Twice
+stack 1
+settle
+life 0 20
+life 1 16
+
+=== Shadow of the Goblin D: countered spell still; card in an opponent's hand; from library top
+players 2
+bf 0 Shadow of the Goblin; Future Sight; Mountain*4; Island*4
+bf 1 Island*2
+hand 1 Counterspell
+lib 0 Shock; Forest; Island*9
+do
+cast Shock > p1
+stack 2
+pass
+cast Counterspell > stack:Shock
+settle
+life 1 19
+land lib:Forest
+settle
+life 1 18
+
+=== Shadow of the Goblin E: a land or spell out of the opponent's hand is not from my hand
+players 2
+at 1 0 Untap
+bf 0 Shadow of the Goblin; Sen Triplets; Mountain*4; Island*4
+hand 1 Shock; Forest
+hand 0 Island
+lib 0 Island*9
+do
+until 1.Upkeep
+target p1
+settle
+until 1.Main1
+settle
+land Forest
+settle
+life 1 19
+cast Shock > p0
+stack 2
+settle
+life 1 18
+
+=== Madame Null A: pay four, counters; opponent's creature none; decline
+players 2
+bf 0 Madame Null, Power Broker; Plains*9
+bf 1 Mountain
+hand 1 Goblin Guide
+hand 0 Serra Angel; Savannah Lions
+do
+cast Serra Angel
+settle
+ask yes-no 0
+y
+settle
+life 0 16
+pt Serra Angel 8/8
+on Madame Null, Power Broker +1/+1 0
+cast Savannah Lions
+settle
+n
+settle
+life 0 16
+pt Savannah Lions 2/1
+until 2.Main1
+cast Goblin Guide
+settle
+stack 0
+life 0 16
+life 1 20
+
+=== Madame Null B: power as it resolves; dead one's last power
+players 2
+bf 0 Madame Null, Power Broker; Plains*5; Forest
+bf 1 Swamp*3
+hand 1 Murder
+hand 0 Serra Angel; Giant Growth
+do
+cast Serra Angel
+resolve
+stack 1
+cast Giant Growth > Serra Angel
+resolve
+settle
+ask yes-no 0
+y
+settle
+life 0 13
+pt Serra Angel 14/14
+
+=== Madame Null C: dead in answer, may still pay
+players 2
+bf 0 Madame Null, Power Broker; Plains*5; Forest
+bf 1 Swamp*3
+hand 1 Murder
+hand 0 Serra Angel
+do
+cast Serra Angel
+resolve
+stack 1
+pass
+cast Murder > Serra Angel
+settle
+y
+settle
+life 0 16
+
+=== Madame Null D: too little life, no pay
+players 2
+life 0 3
+bf 0 Madame Null, Power Broker; Plains*9
+hand 0 Serra Angel
+do
+cast Serra Angel
+settle
+refuse y
+n
+settle
+life 0 3
+pt Serra Angel 4/4
+
+=== Madame Null E: life cannot change; power nought; tokens each
+players 2
+bf 0 Madame Null, Power Broker; Plains*9; Platinum Emperion
+hand 0 Serra Angel
+do
+cast Serra Angel
+settle
+refuse y
+n
+settle
+life 0 20
+pt Serra Angel 4/4
+
+=== Madame Null F: tokens each, all life paid loses; power nought
+players 2
+life 0 3
+bf 0 Madame Null, Power Broker; Plains*9; Hardened Scales
+hand 0 Raise the Alarm; Ornithopter
+do
+cast Raise the Alarm
+settle
+y
+settle
+y
+settle
+life 0 1
+pt Soldier~1 3/3
+pt Soldier~2 3/3
+cast Ornithopter
+settle
+ask priority 0
+pt Ornithopter 0/2
+
+=== Madame Null G: stolen in answer
+players 2
+bf 0 Madame Null, Power Broker; Plains*9
+bf 1 Island*6
+hand 1 Ray of Command
+hand 0 Serra Angel
+do
+cast Serra Angel
+resolve
+pass
+cast Ray of Command > Serra Angel
+settle
+y
+settle
+life 0 16
+count 1 Serra Angel 1
+pt Serra Angel 8/8
+
+=== Behind the Mask A: an artifact without evidence, until end of turn
+players 2
+bf 0 Sol Ring; Island
+hand 0 Behind the Mask
+gy 0 Shock
+do
+cast Behind the Mask > Sol Ring
+settle
+pt Sol Ring 4/3
+is Sol Ring Artifact
+is Sol Ring Creature
+until 2.Main1
+isnt Sol Ring Creature
+
+=== Behind the Mask B: evidence shrinks a creature that keeps its types, anthem and counters
+players 2
+bf 0 Island
+bf 1 Serra Angel !p2; Glorious Anthem
+hand 0 Behind the Mask
+gy 0 Serra Angel; Shock; Hill Giant
+do
+cast Behind the Mask
+costs 0
+refuse cards Serra Angel
+cards Serra Angel; Shock
+target Serra Angel
+settle
+pt Serra Angel 4/4
+is Serra Angel Artifact
+is Serra Angel Angel
+is Serra Angel Flying
+zone gy 0 Hill Giant; Behind the Mask
+until 2.Main1
+pt Serra Angel 7/7
+isnt Serra Angel Artifact
+
+=== Behind the Mask C: too little evidence
+players 2
+bf 0 Island
+bf 1 Smuggler's Copter; Hill Giant
+hand 0 Behind the Mask
+gy 0 Serra Angel
+do
+cast Behind the Mask
+ask choose-targets 0
+target Smuggler's Copter
+settle
+pt Smuggler's Copter 4/3
+is Smuggler's Copter Vehicle
+is Smuggler's Copter Flying
+
+=== Suspend Aggression A: each owner may play; until the end of their next turn
+players 2
+bf 0 Plains*3; Mountain*3
+bf 1 Hill Giant; Mountain*4; Swamp
+hand 0 Suspend Aggression
+lib 0 Forest; Island*9
+lib 1 Plains*9
+do
+cast Suspend Aggression > Hill Giant
+settle
+zone exile Forest; Hill Giant
+can land Forest
+cannot cast Hill Giant
+until 2.Main1
+can cast Hill Giant
+cannot land Forest
+until 3.Main1
+cannot cast Hill Giant
+can land Forest
+land Forest
+settle
+count 0 Forest 1
+until 4.Main1
+cannot cast Hill Giant
+zone exile Hill Giant
+
+=== Suspend Aggression B: in the opponent's turn, until the end of my next; theirs until the end of the turn after
+players 2
+at 2 1 Main1
+bf 0 Plains*3; Mountain*3
+bf 1 Hill Giant; Mountain*4; Swamp
+hand 0 Suspend Aggression
+lib 0 Shock; Island*9
+lib 1 Plains*9
+do
+pass
+cast Suspend Aggression > Hill Giant
+settle
+can cast Hill Giant
+pass
+can cast Shock
+until 3.Main2
+can cast Shock
+until 4.Main1
+can cast Hill Giant
+pass
+cannot cast Shock
+until 6.Main1
+cannot cast Hill Giant
+
+=== Suspend Aggression C: target gone, nothing exiled
+players 2
+bf 0 Plains*3; Mountain*3
+bf 1 Hill Giant; Island*2
+hand 1 Unsummon
+hand 0 Suspend Aggression
+lib 0 Shock; Island*9
+do
+cast Suspend Aggression > Hill Giant
+pass
+cast Unsummon > Hill Giant
+settle
+size exile 0
+size lib 0 10
+
+=== Suspend Aggression D: stolen one goes to its owner; a land no target; empty library
+players 2
+bf 0 Plains*3; Mountain*6
+bf 1 Hill Giant; Mountain*4; Swamp
+hand 0 Suspend Aggression; Act of Treason
+lib 0 -
+lib 1 Plains*9
+do
+cast Act of Treason > Hill Giant
+settle
+refuse cast Suspend Aggression > Swamp
+undo
+cast Suspend Aggression > Hill Giant
+settle
+zone exile Hill Giant
+cannot cast Hill Giant
+until 2.Main1
+cast Hill Giant
+settle
+count 1 Hill Giant 1
+
+=== Primordial Ooze A: must attack, counter, pay one
+players 2
+at 1 0 Untap
+bf 0 Primordial Ooze; Mountain*3
+lib 0 Island*9
+do
+until 1.Upkeep
+settle
+ask yes-no 0
+y
+settle
+pt Primordial Ooze 2/2
+untapped Primordial Ooze
+life 0 20
+taps 0 1
+until 1.Att
+refuse attack -
+attack Primordial Ooze>1
+
+=== Primordial Ooze B: no pay, tapped and two damage
+players 2
+at 1 0 Untap
+bf 0 Primordial Ooze !p1; Mountain*3
+lib 0 Island*9
+do
+until 1.Upkeep
+settle
+n
+settle
+pt Primordial Ooze 3/3
+tapped Primordial Ooze
+life 0 18
+
+=== Primordial Ooze C: cannot pay; scales
+players 2
+at 1 0 Untap
+bf 0 Primordial Ooze !p1; Mountain*2; Hardened Scales
+lib 0 Island*9
+do
+until 1.Upkeep
+settle
+refuse y
+n
+settle
+pt Primordial Ooze 4/4
+tapped Primordial Ooze
+life 0 17
+
+=== Primordial Ooze D: killed in answer with two counters, two damage
+players 2
+at 1 0 Untap
+bf 0 Primordial Ooze !p2; Mountain*2
+bf 1 Mountain
+hand 1 Lightning Bolt
+lib 0 Island*9
+do
+until 1.Upkeep
+pass
+cast Lightning Bolt > Primordial Ooze
+settle
+ask yes-no 0
+n
+settle
+life 0 18
+
+=== Primordial Ooze E: no counters with Solemnity
+players 2
+at 1 0 Untap
+bf 0 Primordial Ooze; Mountain*2; Solemnity
+lib 0 Island*9
+do
+until 1.Upkeep
+settle
+on Primordial Ooze +1/+1 0
+n
+settle
+life 0 20
+tapped Primordial Ooze
+
+=== Desperate Research A: seven, names to hand, rest exiled
+players 2
+bf 0 Swamp*2
+hand 0 Desperate Research
+lib 0 Shock; Opt; Shock; Island; Plains; Forest; Hill Giant; Shock; Island
+do
+cast Desperate Research
+settle
+ask choose-name 0
+refuse name Forest
+name Shock
+settle
+zone hand 0 Shock*2
+zone exile Opt; Island; Plains; Forest; Hill Giant
+size lib 0 2
+zone gy 0 Desperate Research
+
+=== Desperate Research B: none of that name, short library
+players 2
+bf 0 Swamp*2
+hand 0 Desperate Research
+lib 0 Shock; Opt; Starting Town
+do
+cast Desperate Research
+settle
+name Serra Angel
+settle
+size hand 0 0
+size exile 3
+over -
+
+=== Desperate Research C: split card by one half, a nonbasic land
+players 2
+bf 0 Swamp*4
+hand 0 Desperate Research*2
+lib 0 Fire // Ice; Opt; Starting Town; Opt*4; Starting Town*2
+do
+cast Desperate Research
+settle
+name Ice
+settle
+zone hand 0 Desperate Research; Fire // Ice
+cast Desperate Research
+settle
+name Starting Town
+settle
+zone hand 0 Fire // Ice; Starting Town*2
+
+=== Suspend Aggression E: a token, gone; the land may be played
+players 2
+bf 0 Plains*6; Mountain*3
+bf 1 Plains*2
+hand 1 Raise the Alarm
+hand 0 Suspend Aggression
+lib 0 Forest; Island*9
+lib 1 Plains*9
+do
+pass
+cast Raise the Alarm
+settle
+until 1.Main2
+cast Suspend Aggression > Soldier~1
+settle
+count 1 Soldier 1
+zone exile Forest
+land Forest
+settle
+count 0 Forest 1

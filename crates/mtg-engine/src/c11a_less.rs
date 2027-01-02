@@ -159,22 +159,24 @@ fn c11a_joined(cost: ManaCost, more: &ManaCost) -> ManaCost {
         .fold(cost, |cost, symbol| cost.with(*symbol))
 }
 
-/// Counts the spell `object` that `player` casts among the creature and artifact spells of the turn ("the first
-/// creature spell you cast each turn").
+/// Counts the kinds of a spell that is cast, as it is on the stack: the Adventure half of a creature card is an instant or
+/// a sorcery (CR 715.3b), a bestowed Aura no creature (CR 702.103b) and a spell cast face down a creature (CR 708.4).
 pub(crate) fn c11a_tally_kinds(state: &mut GameState, player: PlayerId, object: ObjectId) {
-    let counted: Vec<Tally> = [
-        (CardType::Creature, Tally::C11aCreatureCast),
-        (CardType::Artifact, Tally::C11aArtifactCast),
-    ]
-    .into_iter()
-    .filter(|(kind, _)| {
-        state
-            .object(object)
-            .is_some_and(|spell| spell.card().is_type(*kind))
-    })
-    .map(|(_, tally)| tally)
-    .collect();
-    for tally in counted {
-        state.tally(player, tally);
+    let Some(spell) = crate::characteristics::characteristics(state, object) else {
+        return;
+    };
+    let is = |kind| spell.types.contains(kind);
+    for (counts, tally) in [
+        (
+            is(CardType::Instant) || is(CardType::Sorcery),
+            Tally::CastInstantOrSorcery,
+        ),
+        (!is(CardType::Creature), Tally::C10AnyNoncreatureCast),
+        (is(CardType::Creature), Tally::C11aCreatureCast),
+        (is(CardType::Artifact), Tally::C11aArtifactCast),
+    ] {
+        if counts {
+            state.tally(player, tally);
+        }
     }
 }

@@ -10,6 +10,7 @@ use mtg_core::ids::{ObjectId, PlayerId};
 
 use super::retarget::{Original, Retargeted, retarget};
 use super::wrong_effect;
+use crate::choose::{Choices, Questions, Stop, Target};
 use crate::copies::{KeptSpell, SpellCopy};
 use crate::events::Event;
 use crate::object::ObjectKind;
@@ -96,6 +97,10 @@ pub(super) fn run(cx: &Cx<'_>, effect: &Effect) -> Result<Run, ResolveError> {
                 judge: crate::characteristics::controller_of(state, spell.id()).unwrap_or(player),
             };
             let choices = each_target_choices(cx, (player, *each_player), seen, selector)?;
+            let choices = match in_order(cx, player, &mut answers, choices) {
+                Ok(choices) => choices,
+                Err(stop) => return Stop::settle(Err(stop)),
+            };
             made = u32::try_from(choices.len()).unwrap_or(u32::MAX);
             planned.extend(choices.into_iter().map(|choices| (*spell, choices, false)));
             if made == 0 {
@@ -264,6 +269,10 @@ fn copy_kept(
             judge: player,
         };
         let choices = each_target_choices(cx, (player, players), seen, selector)?;
+        let choices = match in_order(cx, player, &mut answers, choices) {
+            Ok(choices) => choices,
+            Err(stop) => return Stop::settle(Err(stop)),
+        };
         start = u32::try_from(choices.len()).unwrap_or(u32::MAX);
         planned.extend(choices.into_iter().map(|choices| (choices, false)));
     }
@@ -338,8 +347,7 @@ pub(super) fn each_target_choices(
     (player, players): (mtg_core::ids::PlayerId, bool),
     mut seen: SpellSeen<'_, &Ability>,
     selector: &mtg_cards::refs::Selector,
-) -> Result<Vec<crate::choose::Choices>, ResolveError> {
-    use crate::choose::Target;
+) -> Result<Vec<(Target, Choices)>, ResolveError> {
     use mtg_cards::refs::Pred;
     let state = cx.state();
     if let [Pred::This | Pred::Is(_)] = &selector.0[..] {
@@ -357,7 +365,38 @@ pub(super) fn each_target_choices(
         if *target == sole.only || !wanted {
             continue;
         }
-        found.push(sole.retargeted(seen.choices, *target));
+        found.push((*target, sole.retargeted(seen.choices, *target)));
     }
     Ok(found)
+}
+
+/// The copies "for each other" target in the order they go on the stack: `player`, who controls them, says which of those
+/// for permanents resolves first (CR 405.3, 707.10), and the copies for players lie beneath them.
+pub(super) fn in_order(
+    cx: &Cx<'_>,
+    player: PlayerId,
+    answers: &mut std::slice::Iter<'_, (PlayerId, crate::choose::Choice)>,
+    copies: Vec<(Target, Choices)>,
+) -> Result<Vec<Choices>, Stop> {
+    let on_objects: Vec<ObjectId> = (copies.iter())
+        .filter_map(|(target, _)| target.object().map(|object| object.id))
+        .collect();
+    if on_objects.len() < 2 {
+        return Ok(copies.into_iter().map(|(_, choices)| choices).collect());
+    }
+    let text = "Put the copies in order by what they target: the first one resolves first.";
+    let mut questions = Questions::from_rest(cx, answers.clone());
+    let order = questions.order(player, on_objects, text.to_owned())?;
+    *answers = questions.rest();
+    let place = |target: &Target| {
+        target.object().map_or(usize::MAX, |object| {
+            order
+                .iter()
+                .position(|id| *id == object.id)
+                .unwrap_or_default()
+        })
+    };
+    let mut copies = copies;
+    copies.sort_by_key(|(target, _)| std::cmp::Reverse(place(target)));
+    Ok(copies.into_iter().map(|(_, choices)| choices).collect())
 }

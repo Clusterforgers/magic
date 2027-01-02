@@ -12,8 +12,9 @@ use super::{Ctx, Done, Next, What, Work, r5509_flagbearer, r5523_x_cap, total};
 use crate::attach;
 use crate::choose::{
     BarredTarget, Ce7Fewer, ChoiceOption, Choices, OptionOptions, Target, TargetOptions,
-    announced_specs, asks, controls, earlier_read, is_apart, legal_for, of_the_chooser,
-    one_more_words, options_for, reads_x, spec_bases, targets_met, wanted_words, without_earlier,
+    announced_specs, any_reads_x, asks, controls, earlier_read, is_apart, legal_for,
+    of_the_chooser, one_more_words, options_for, spec_bases, targets_met, wanted_words,
+    without_earlier,
 };
 use crate::decision::{Decision, DecisionKind};
 use crate::resolve::Scope;
@@ -377,7 +378,7 @@ pub(super) fn short(ctx: &Ctx<'_>, choices: &Choices) -> Option<TargetSpec> {
         .or_else(|| too_few(&asked, &lists))
         .or_else(|| {
             let last = asked.last_linked(ctx)?;
-            if choices.x.is_none() && asked.specs.iter().any(reads_x) {
+            if choices.x.is_none() && any_reads_x(ctx.state, ctx.source, &asked.specs) {
                 return None;
             }
             look_ahead(ctx, choices, &Done::default(), &asked, last).dead_end(&mut Vec::new())

@@ -5,6 +5,7 @@ import {
   FlagIcon,
   HandshakeIcon,
   HistoryIcon,
+  PencilIcon,
   PlusIcon,
   SwordsIcon,
   TrophyIcon,
@@ -20,6 +21,8 @@ import { TeamBadge } from '@/components/TeamBadge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/context'
 import { LobbyChat } from '@/features/chat/LobbyChat'
+import { noteHeldAtEnd, playedDeck } from '@/features/again/playedDeck'
+import type { PlayedDeck } from '@/features/again/playedDeck'
 import { saveLastTable } from '@/features/again/lastTable'
 import { TableAgain } from '@/features/again/TableAgain'
 import { WatchNext } from '@/features/again/WatchNext'
@@ -120,6 +123,11 @@ export function GameOver({
   useEffect(() => {
     if (meets && company !== '') saveLastTable({ game, token, others: company.split('\n'), at: Date.now() })
   }, [meets, company, game, token])
+
+  const [deck] = useState(() => (watch || lookup.game?.from !== undefined ? null : playedDeck(game)))
+  useEffect(() => {
+    if (deck !== null && view !== null && seat !== null && result !== null) noteHeldAtEnd(game, view, seat)
+  }, [deck, game, result, seat, view])
 
   if (result === null) return null
   const name = (who: number): string => seatName(lookup, who)
@@ -266,6 +274,7 @@ export function GameOver({
                 Look at the table and log
               </Button>
             )}
+            {deck === null ? null : <ChangeDeck deck={deck} signedIn={signedIn} />}
             {signedOut ? (
               // A replay asks for an account, so the button says it before the press.
               <Link
@@ -297,6 +306,31 @@ export function GameOver({
       {dialog}
     </PageShell>
   )
+}
+
+/** The way from a game to the deck it was played with: an own deck in the builder, a precon on its page. */
+function ChangeDeck({ deck, signedIn }: { deck: PlayedDeck; signedIn: boolean }) {
+  const words = (
+    <>
+      <PencilIcon aria-hidden="true" />
+      Change this deck
+    </>
+  )
+  const look = {
+    'data-slot': 'tune-deck',
+    className: cn(buttonVariants({ variant: 'outline' }), 'max-sm:flex-1'),
+  }
+  if (deck.id.startsWith('precon:'))
+    return (
+      <Link to="/precons" search={{ deck: deck.id.slice('precon:'.length) }} {...look}>
+        {words}
+      </Link>
+    )
+  return signedIn ? (
+    <Link to="/decks/$deckId" params={{ deckId: deck.id }} {...look}>
+      {words}
+    </Link>
+  ) : null
 }
 
 /** A seat's time on its own turns in the list of seats, read aloud in words. */

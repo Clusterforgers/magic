@@ -15,13 +15,7 @@
                   "Object": [
                     "Spell",
                     { "AnyOf": [{ "Type": "Instant" }, { "Type": "Sorcery" }] },
-                    "SingleTarget",
-                    {
-                      "AnyOf": [
-                        { "Targeting": [{ "In": "Battlefield" }] },
-                        { "TargetsPlayer": "EachPlayer" }
-                      ]
-                    }
+                    "TargetsOnlyOnePermanentOrPlayer"
                   ]
                 }
               }

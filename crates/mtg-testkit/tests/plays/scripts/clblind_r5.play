@@ -1,0 +1,627 @@
+# Goal: a draft or a promoted card plays as a reader wrote down from its text and rulings alone, before he played it.
+
+=== Bösium Strip A: top cast and exiled, next top, a spell from hand comes on top, one not under
+players 2
+bf 0 Bösium Strip; Mountain*12
+gy 0 Hill Giant; Lightning Bolt; Shock
+hand 0 Shock
+do
+cannot cast Lightning Bolt
+act Bösium Strip
+settle
+events 99999
+cannot cast Lightning Bolt
+cast hand:Shock > p1
+settle
+cast gy:Shock > p1
+settle
+zone exile Shock
+cast gy:Shock > p1
+settle
+zone exile Shock*2
+cast gy:Lightning Bolt > p1
+settle
+life 1 11
+zone exile Shock*2; Lightning Bolt
+zone gy 0 Hill Giant
+cannot cast Hill Giant
+
+=== Bösium Strip C: under a creature nothing; over with the turn; Rest in Peace
+players 2
+bf 0 Bösium Strip*2; Mountain*12
+gy 0 Shock; Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+act Bösium Strip
+settle
+cannot cast Shock
+until 3.Main1
+cannot cast Shock
+
+=== Bösium Strip D: a spell returned to the hand is not exiled; next turn over
+players 2
+bf 0 Bösium Strip; Mountain*12
+bf 1 Island*2
+hand 1 Remand
+gy 0 Lightning Bolt; Shock
+lib 0 Island*9
+lib 1 Island*9
+do
+act Bösium Strip
+settle
+cast Shock > p1
+pass
+cast Remand > stack:Shock
+settle
+zone hand 0 Shock
+size exile 0
+can cast gy:Lightning Bolt
+until 2.Main1
+cannot cast gy:Lightning Bolt
+
+=== Bösium Strip B: countered is exiled
+players 2
+bf 0 Bösium Strip; Mountain*12
+bf 1 Island*2
+hand 1 Counterspell
+gy 0 Shock
+do
+act Bösium Strip
+settle
+cast Shock > p1
+pass
+cast Counterspell > stack:Shock
+settle
+zone exile Shock
+size gy 0 0
+life 1 20
+
+=== Spider-Verse A: two legendary Spiders of one name stay; the same not spiders go
+players 2
+bf 0 Spider-Verse; Spider-Man, Web-Slinger; Plains*9; Isamaru, Hound of Konda
+hand 0 Spider-Man, Web-Slinger; Isamaru, Hound of Konda
+do
+cast Spider-Man, Web-Slinger
+settle
+ask priority 0
+count 0 Spider-Man, Web-Slinger 2
+cast Isamaru, Hound of Konda
+settle
+cards Isamaru, Hound of Konda~1
+settle
+count 0 Isamaru, Hound of Konda 1
+
+=== Spider-Verse B: flashback copied once a turn, hand not
+players 2
+bf 0 Spider-Verse; Mountain*12; Island*6
+hand 0 Shock
+gy 0 Faithless Looting; Think Twice
+lib 0 Island*20
+do
+cast Shock > p1
+stack 1
+settle
+cast Think Twice
+stack 2
+settle
+n
+settle
+size hand 0 1
+cast Faithless Looting
+stack 2
+settle
+y
+settle
+cards Island~1; Island~2
+settle
+cards Island~1; Island~2
+settle
+size hand 0 1
+size gy 0 5
+zone exile Think Twice; Faithless Looting
+
+=== Spider-Verse C: used once, not again this turn; the next turn again; new target
+players 3
+bf 0 Spider-Verse; Bösium Strip; Mountain*12
+gy 0 Shock; Lightning Bolt
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+act Bösium Strip
+settle
+cast Lightning Bolt > p1
+settle
+y
+y
+target p2
+settle
+life 1 17
+life 2 17
+cast Shock > p1
+stack 1
+settle
+life 1 15
+zone exile Shock; Lightning Bolt
+
+=== Spider-Verse D: two triggers on the stack, one use
+players 2
+bf 0 Spider-Verse; Island*12
+gy 0 Think Twice*2
+lib 0 Island*20
+do
+cast Think Twice
+stack 2
+cast Think Twice
+stack 4
+resolve
+y
+settle
+ask priority 0
+size hand 0 3
+
+=== Spider-Verse E: creature off the library copied, haste, token
+players 2
+bf 0 Spider-Verse; Future Sight; Plains*6
+bf 1 Mountain
+lib 0 Savannah Lions; Isamaru, Hound of Konda; Forest*9
+do
+cast lib:Savannah Lions
+stack 2
+settle
+y
+settle
+count 0 Savannah Lions 2
+is Savannah Lions~1 Haste
+isnt Savannah Lions~2 Haste
+until 1.Att
+refuse attack Savannah Lions~2>1
+attack Savannah Lions~1>1
+
+=== Spider-Verse F: X copied, countered original; opponent's cast none
+players 2
+bf 0 Spider-Verse; Future Sight; Mountain*6
+bf 1 Island*6; Future Sight
+hand 1 Counterspell
+lib 0 Blaze; Forest*9
+lib 1 Opt; Forest*9
+do
+cast lib:Blaze
+num 3
+target p1
+stack 2
+pass
+cast Counterspell > stack:Blaze
+settle
+y
+n
+settle
+life 1 17
+pass
+cast lib:Opt
+stack 1
+
+=== Spider-Verse G: a legendary creature's copy off the library goes by the legend rule, a Spider's not
+players 2
+bf 0 Spider-Verse; Future Sight; Plains*6
+lib 0 Isamaru, Hound of Konda; Forest*9
+do
+cast lib:Isamaru, Hound of Konda
+settle
+y
+settle
+cards Isamaru, Hound of Konda~1
+settle
+count 0 Isamaru, Hound of Konda 1
+
+=== Spider-Verse H: commander out of the command zone
+players 2
+commander
+cmd 0 Spider-Man, Web-Slinger
+bf 0 Spider-Verse; Plains*6
+do
+cast cmd:Spider-Man, Web-Slinger
+settle
+y
+settle
+count 0 Spider-Man, Web-Slinger 2
+until 1.Att
+attack Spider-Man, Web-Slinger~1>1
+
+=== Spider-Verse I: a clone of a legendary Spider stays, the opponent's do not
+players 2
+bf 0 Spider-Verse; Island*9; Spider-Man, Web-Slinger
+bf 1 Spider-Man, Web-Slinger; Plains*3
+hand 0 Clone
+hand 1 Spider-Man, Web-Slinger
+lib 1 Plains*9
+do
+cast Clone
+settle
+cards Spider-Man, Web-Slinger@0
+settle
+count 0 Spider-Man, Web-Slinger 2
+until 2.Main1
+cast Spider-Man, Web-Slinger
+settle
+cards Spider-Man, Web-Slinger@1~1
+settle
+count 1 Spider-Man, Web-Slinger 1
+
+=== Liberated Livestock A: three tokens, Auras from hand and graveyard, one declined
+players 2
+bf 0 Liberated Livestock; Swamp*3
+hand 0 Murder; Holy Strength; Wild Growth
+gy 0 Rancor; Ethereal Armor
+do
+cast Murder > Liberated Livestock
+settle
+count 0 Cat 1
+count 0 Bird 1
+count 0 Ox 1
+y
+refuse cards Wild Growth
+cards Rancor
+settle
+attached Rancor to Cat
+n
+y
+cards Holy Strength
+settle
+attached Holy Strength to Ox
+pt Cat 3/1
+pt Ox 3/6
+zone gy 0 Ethereal Armor; Liberated Livestock; Murder
+zone hand 0 Wild Growth
+
+=== Liberated Livestock B: nothing to attach
+players 2
+bf 0 Liberated Livestock; Swamp*3
+hand 0 Murder; Wild Growth
+do
+cast Murder > Liberated Livestock
+settle
+n
+n
+n
+pt Cat 1/1
+pt Bird 1/1
+pt Ox 2/4
+is Cat Lifelink
+is Bird Flying
+is Cat White
+zone hand 0 Wild Growth
+
+=== Liberated Livestock C: Doubling Season, six tokens
+players 2
+bf 0 Liberated Livestock; Swamp*3; Doubling Season
+hand 0 Murder; Holy Strength*6
+do
+cast Murder > Liberated Livestock
+settle
+count 0 Cat 2
+count 0 Bird 2
+count 0 Ox 2
+y
+cards Holy Strength
+y
+cards Holy Strength
+y
+cards Holy Strength
+y
+cards Holy Strength
+y
+cards Holy Strength
+y
+settle
+pt Cat~1 2/3
+pt Ox~2 3/6
+size hand 0 0
+
+=== Liberated Livestock D: no flyer for Trapped in the Tower
+players 2
+bf 0 Liberated Livestock; Swamp*3
+hand 0 Murder; Trapped in the Tower
+do
+cast Murder > Liberated Livestock
+settle
+n
+n
+n
+zone hand 0 Trapped in the Tower
+
+=== Liberated Livestock E: stolen, the thief gets the tokens and uses his own cards
+players 2
+bf 1 Liberated Livestock
+bf 0 Swamp*3; Mountain*3
+hand 1 Holy Strength
+hand 0 Act of Treason; Murder
+gy 0 Flight
+do
+cast Act of Treason > Liberated Livestock
+settle
+cast Murder > Liberated Livestock
+settle
+count 0 Ox 1
+y
+settle
+n
+n
+attached Flight to Cat
+count 0 Flight 1
+zone hand 1 Holy Strength
+
+=== Magus Lucea Kane A: Blaze of three copied, new target
+players 3
+bf 0 Magus Lucea Kane; Mountain*6
+hand 0 Shock; Blaze
+do
+mana Magus Lucea Kane
+pool 0 CC
+cast Shock > p1
+settle
+cast Blaze
+num 3
+target p1
+settle
+y
+target p2
+settle
+life 1 15
+life 2 17
+
+=== Magus Lucea Kane B: combat counter on any creature, opponent's combat none
+players 2
+bf 0 Magus Lucea Kane
+bf 1 Hill Giant
+lib 0 Island*9
+lib 1 Island*9
+do
+until 1.Begin
+ask choose-targets 0
+target Hill Giant
+settle
+pt Hill Giant 4/4
+until 2.Begin
+stack 0
+
+=== Magus Lucea Kane C: a permanent spell's copy a token with X counters, mana spent elsewhere, only the next
+players 2
+bf 0 Magus Lucea Kane; Mountain*9
+hand 0 Endless One*2; Sol Ring
+do
+mana Magus Lucea Kane
+cast Sol Ring
+settle
+cast Endless One
+num 3
+settle
+count 0 Endless One 2
+pt Endless One~1 3/3
+pt Endless One~2 3/3
+cast Endless One
+num 2
+stack 1
+settle
+count 0 Endless One 3
+
+=== Magus Lucea Kane D: an activated ability with {X}, its copy a new target
+players 2
+bf 0 Magus Lucea Kane; Nin, the Pain Artist; Mountain*4; Island*4
+bf 1 Hill Giant*2
+lib 1 Island*20
+do
+mana Magus Lucea Kane
+act Nin, the Pain Artist
+num 3
+target Hill Giant~1
+settle
+y
+target Hill Giant~2
+settle
+count 1 Hill Giant 0
+size hand 1 6
+
+=== Magus Lucea Kane E: X of an additional cost is not copied, the trigger waits on; ends with the turn
+players 2
+bf 0 Magus Lucea Kane !p5; Swamp*9; Mountain*9
+hand 0 Toxic Deluge; Blaze*2
+lib 0 Island*9
+lib 1 Island*9
+do
+mana Magus Lucea Kane
+cast Toxic Deluge
+num 1
+stack 1
+settle
+until 1.Begin
+target Magus Lucea Kane
+settle
+until 3.Main1
+cast Blaze
+num 1
+target p1
+stack 1
+settle
+life 1 19
+
+=== Magus Lucea Kane F: countered original is copied all the same
+players 2
+bf 0 Magus Lucea Kane; Mountain*9
+bf 1 Island*2
+hand 1 Counterspell
+hand 0 Blaze
+do
+mana Magus Lucea Kane
+cast Blaze
+num 4
+target p1
+stack 2
+pass
+cast Counterspell > stack:Blaze
+resolve
+settle
+n
+settle
+life 1 16
+
+=== Magus Lucea Kane G: four players; two of them make two copies; an opponent's X is his own
+players 4
+bf 0 Magus Lucea Kane*2; Mirror Gallery; Mountain*9
+bf 1 Swamp*3; Crypt Rats
+hand 0 Blaze
+do
+mana Magus Lucea Kane
+mana Magus Lucea Kane
+pass
+act Crypt Rats
+num 0
+stack 1
+settle
+cast Blaze
+num 1
+target p1
+order
+stack 3
+settle
+y
+target p2
+settle
+y
+target p3
+settle
+life 1 19
+life 2 19
+life 3 19
+
+=== Descendants' Fury A: one of the creatures that hit, shared type, noncreature passed over
+players 2
+bf 0 Descendants' Fury; Savannah Lions; Goblin Piker; Hill Giant; Serra Angel
+bf 1 Mountain
+lib 0 Shock; Serra Angel; Nameless Inversion; Goblin Guide; Forest*3
+do
+until 1.Att
+attack Savannah Lions>1; Goblin Piker>1
+until 1.Dmg
+settle
+y
+refuse cards Hill Giant
+cards Goblin Piker
+settle
+count 0 Goblin Guide 1
+count 0 Goblin Piker 0
+size lib 0 6
+size gy 0 1
+size exile 0
+
+=== Descendants' Fury B: nothing shares a type, library shuffled; declined next turn
+players 2
+bf 0 Descendants' Fury; Savannah Lions
+bf 1 Mountain
+lib 0 Shock; Serra Angel; Forest*3
+do
+until 1.Att
+attack Savannah Lions>1
+until 1.Dmg
+settle
+y
+settle
+size lib 0 5
+count 0 Savannah Lions 0
+count 0 Serra Angel 0
+
+=== Descendants' Fury C: the only one dead in answer
+players 2
+bf 0 Descendants' Fury; Savannah Lions; Goblin Piker !t
+bf 1 Mountain
+hand 1 Shock
+lib 0 Goblin Guide; Forest*3
+do
+until 1.Att
+attack Savannah Lions>1
+until 1.Dmg
+pass
+cast Shock > Savannah Lions
+settle
+ask priority 0
+size lib 0 4
+count 0 Goblin Piker 1
+
+=== Descendants' Fury D: Mutavault has all types as it last was
+players 2
+bf 0 Descendants' Fury; Mutavault; Mountain
+bf 1 Mountain
+lib 0 Shock; Serra Angel; Forest*3
+do
+act Mutavault
+settle
+until 1.Att
+attack Mutavault>1
+until 1.Dmg
+settle
+y
+settle
+count 0 Serra Angel 1
+size gy 0 1
+size lib 0 4
+
+=== Descendants' Fury E: two players hit, a trigger each; blocked creature did not hit
+players 3
+bf 0 Descendants' Fury; Savannah Lions; Goblin Piker; Hill Giant
+bf 1 Giant Spider
+lib 0 Goblin Guide; Savannah Lions; Forest*3
+do
+until 1.Att
+attack Savannah Lions>1; Goblin Piker>2; Hill Giant>1
+until 1.Blk
+block Giant Spider>Hill Giant
+until 1.Dmg
+stack 2
+settle
+y
+settle
+y
+settle
+count 0 Goblin Guide 1
+count 0 Savannah Lions 1
+count 0 Goblin Piker 0
+count 0 Hill Giant 1
+size gy 0 2
+
+=== Descendants' Fury F: a changeling card in the library, no combat damage no trigger
+players 2
+bf 0 Descendants' Fury; Savannah Lions; Prodigal Sorcerer
+lib 0 Shock; Changeling Outcast; Forest*3
+do
+act Prodigal Sorcerer > p1
+settle
+stack 0
+until 1.Att
+attack Savannah Lions>1
+until 1.Dmg
+settle
+y
+settle
+count 0 Changeling Outcast 1
+
+=== Spider-Verse J: once in each turn, so again in the next
+players 2
+bf 0 Spider-Verse; Island*9
+gy 0 Think Twice*2
+lib 0 Island*20
+lib 1 Island*20
+do
+cast Think Twice
+settle
+y
+settle
+size hand 0 2
+until 2.Main1
+pass
+cast Think Twice
+stack 2
+settle
+y
+settle
+size hand 0 4

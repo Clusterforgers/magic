@@ -7,9 +7,9 @@ use super::phrase::{self, Ctx};
 use super::{Step, effects, generic, parts, steps};
 use crate::ability::Ability;
 use crate::cost::CostItem;
-use crate::effect::{Effect, NewTargets, ValueKind};
+use crate::effect::{Effect, NewTargets, ValueKind, VoteFor};
 use crate::keyword::Keyword;
-use crate::modify::{GameRule, Modification, SpellBenefit};
+use crate::modify::{GameRule, ManaChange, Modification, SpellBenefit, SpendAs};
 use crate::refs::{Pred, Ref, Selector};
 use crate::trigger::{ReplaceBy, ReplaceWhen, TriggerPattern};
 use crate::value::{Amount, CastWay, Condition, TallyEvent, TurnTally};
@@ -85,6 +85,7 @@ fn tallied(who: &Ref, what: TurnTally) -> Option<String> {
 }
 
 /// An amount.
+#[allow(clippy::too_many_lines)] // one arm for each amount
 pub(super) fn amount(ctx: &Ctx, value: &Amount) -> Option<String> {
     let of = |amount: &Amount| phrase::amount(ctx, amount);
     Some(match value {
@@ -178,6 +179,14 @@ pub(super) fn amount(ctx: &Ctx, value: &Amount) -> Option<String> {
             crate::value::DieResult::Times(side) => format!("the number of results of {side}"),
             crate::value::DieResult::Distinct => "the number of different results".to_owned(),
         },
+        Amount::StartingLife(who) => {
+            format!("{} starting life total", phrase::whose(ctx, who))
+        }
+        Amount::MostCommon { of, stat } => format!(
+            "the number of {} that share the most common {}",
+            phrase::selectors(ctx, of),
+            generic::words(&format!("{stat:?}"))
+        ),
         _ => return None,
     })
 }
@@ -214,6 +223,11 @@ pub(super) fn condition(ctx: &Ctx, condition: &Condition) -> Option<String> {
             phrase::who(ctx, subject),
             phrase::a_selector(ctx, selector)
         ),
+        Condition::MaxSpeed(who) => phrase::verb(ctx, who, "have", "max speed"),
+        Condition::AttackedThisCombat(Ref::You) => "you were attacked this combat".to_owned(),
+        Condition::AttackedThisCombat(who) => {
+            format!("{} was attacked this combat", phrase::who(ctx, who))
+        }
         _ => return None,
     })
 }
@@ -264,6 +278,15 @@ pub(super) fn trigger(ctx: &Ctx, when: &TriggerPattern) -> Option<String> {
             };
             format!("the action {action} is done by {}{what}", by(who))
         }
+        TriggerPattern::RingTempts { who, bearer } if bearer.0.is_empty() => {
+            format!("the Ring tempts {}", by(who))
+        }
+        TriggerPattern::RingTempts { who, bearer } => format!(
+            "the Ring tempts {} and they choose {} as their Ring-bearer",
+            by(who),
+            of(bearer)
+        ),
+        TriggerPattern::Visit {} => "you visit this Attraction".to_owned(),
         _ => return None,
     })
 }
@@ -287,6 +310,7 @@ pub(super) fn replace_when(ctx: &Ctx, when: &ReplaceWhen) -> Option<String> {
 }
 
 /// What a replacement does instead.
+#[allow(clippy::too_many_lines)] // one arm for each replacement
 pub(super) fn replace_by(ctx: &Ctx, by: &ReplaceBy) -> Option<String> {
     Some(match by {
         ReplaceBy::Redirect {
@@ -312,6 +336,101 @@ pub(super) fn replace_by(ctx: &Ctx, by: &ReplaceBy) -> Option<String> {
             "prevent {} of all the damage one source deals at once",
             phrase::amount(ctx, most)
         ),
+        ReplaceBy::PreventUpTo(most) => format!("prevent up to {most} of it"),
+        ReplaceBy::PreventCounted(most) => {
+            format!("prevent up to {} of it in all", phrase::amount(ctx, most))
+        }
+        ReplaceBy::MultiplyNext(factor) => {
+            format!("the next such damage is {factor} times as much")
+        }
+        ReplaceBy::Subtract(less) => format!("it is {less} less"),
+        ReplaceBy::Cap(most) => format!("it is at most {most}"),
+        ReplaceBy::Redirect {
+            to,
+            next: true,
+            optional,
+        } => format!(
+            "{}the next such damage is dealt to {} instead",
+            if *optional { "you may have it: " } else { "" },
+            phrase::who(ctx, to)
+        ),
+        ReplaceBy::RedirectCounted { most, to } => format!(
+            "up to {} of it in all is dealt to {} instead",
+            phrase::amount(ctx, most),
+            phrase::who(ctx, to)
+        ),
+        ReplaceBy::BecomesChoice(ways) => {
+            let ways: Vec<String> = ways
+                .iter()
+                .map(|changes| {
+                    let changes: Vec<String> = changes
+                        .iter()
+                        .map(|change| parts::modification(ctx, change))
+                        .collect();
+                    changes.join(" and ")
+                })
+                .collect();
+            format!("its controller chooses one: it {}", ways.join("; or it "))
+        }
+        ReplaceBy::WithCountersAnd {
+            counter,
+            count,
+            mods,
+            also,
+        } => {
+            let put = |kind, count| {
+                format!(
+                    "{} {} counters",
+                    phrase::amount(ctx, count),
+                    phrase::counter_text(kind)
+                )
+            };
+            let mut text = format!("it enters with {}", put(counter, count));
+            for more in also {
+                let _ = write!(text, " and {}", put(&more.counter, &more.count));
+            }
+            for change in mods {
+                let _ = write!(text, ", and it {}", parts::modification(ctx, change));
+            }
+            text
+        }
+        ReplaceBy::AsCopy {
+            of,
+            except,
+            tapped,
+            until_end_of_turn,
+            must,
+            counters,
+            except_if,
+            r109_embalmed,
+            r707_when_you_do,
+            r115_turned_up: false,
+            r121_copied_counters: false,
+        } if counters.is_empty()
+            && except_if.is_empty()
+            && r109_embalmed.is_empty()
+            && r707_when_you_do.is_empty() =>
+        {
+            let mut text = format!(
+                "it {} as a copy of {}",
+                if *must { "enters" } else { "may enter" },
+                phrase::a_selector(ctx, of)
+            );
+            if *tapped {
+                text += ", tapped";
+            }
+            if *until_end_of_turn {
+                text += ", until end of turn";
+            }
+            if !except.is_empty() {
+                let changes: Vec<String> = except
+                    .iter()
+                    .map(|change| parts::modification(ctx, change))
+                    .collect();
+                let _ = write!(text, ", except it {}", changes.join(" and "));
+            }
+            text
+        }
         _ => return None,
     })
 }
@@ -377,6 +496,12 @@ pub(super) fn keyword(ctx: &Ctx, keyword: &Keyword) -> Option<String> {
             let given: Vec<String> = abilities.iter().map(in_a_line).collect();
             format!("backup {count} giving {}", given.join(" and "))
         }
+        Keyword::EnchantPlayer { opponent } => if *opponent {
+            "enchant opponent"
+        } else {
+            "enchant player"
+        }
+        .to_owned(),
         _ => return None,
     })
 }
@@ -443,6 +568,9 @@ pub(super) fn cost(ctx: &Ctx, item: &CostItem) -> Option<String> {
             }
             text
         }
+        CostItem::XAtLeast(1) => "X can't be 0".to_owned(),
+        CostItem::XAtLeast(least) => format!("X is at least {least}"),
+        CostItem::XIs(count) => format!("X is {}", phrase::amount(ctx, count)),
         _ => return None,
     })
 }
@@ -482,6 +610,7 @@ fn benefit_words(ctx: &Ctx, benefit: &SpellBenefit) -> String {
 }
 
 /// A rule of the game.
+#[allow(clippy::too_many_lines)] // one arm for each rule
 pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> Option<String> {
     Some(match rule {
         GameRule::PlayersHave { who, keyword } => format!(
@@ -539,11 +668,75 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> Option<String> {
             });
             format!("when {source} triggers{cause}, it triggers one more time")
         }
+        GameRule::ManaProduced { what, who, change } => {
+            let named = |mana: &mtg_core::mana::ManaType| parts::symbols(&[*mana]);
+            let change = match change {
+                ManaChange::OnlyType(to) => {
+                    format!("is {} instead of any other type", named(to))
+                }
+                ManaChange::One(to) => {
+                    format!("is one {} instead of any other type and amount", named(to))
+                }
+                ManaChange::SeveralToOne(to) => format!(
+                    "of two or more is one {} instead of any other type and amount",
+                    named(to)
+                ),
+                ManaChange::Times(factor) => format!("is {factor} times as much"),
+                ManaChange::OnlyChosenColor => {
+                    "is of one color that player chooses instead of any other type".to_owned()
+                }
+                ManaChange::OneChosenColor => {
+                    "is one of a color that player chooses instead of any other type and amount"
+                        .to_owned()
+                }
+                ManaChange::Convert { from, to } => {
+                    format!("is {} where it would be {}", named(to), named(from))
+                }
+            };
+            let who = match who {
+                Ref::EachPlayer => "a player".to_owned(),
+                Ref::Opponents => "an opponent".to_owned(),
+                who => phrase::who(ctx, who),
+            };
+            format!(
+                "the mana from {} that {who} taps for mana {change}",
+                phrase::a_selector(ctx, what)
+            )
+        }
+        GameRule::LookAtExiled { who, what, only } => {
+            let cards = if what.0.is_empty() {
+                "face-down cards in exile".to_owned()
+            } else {
+                phrase::named_kind(ctx, what, "card", true)
+            };
+            let only = only.as_ref().map_or_else(String::new, |only| {
+                format!(", only {}", phrase::who(ctx, only))
+            });
+            format!(
+                "{} may look at {cards} any time{only}",
+                phrase::who(ctx, who)
+            )
+        }
+        GameRule::LookAtFaceDown { who, what } => format!(
+            "{} may look at face-down {} any time",
+            phrase::who(ctx, who),
+            phrase::selectors(ctx, what)
+        ),
+        GameRule::CantCastSpells { who, your_turn } => format!(
+            "{} can't cast spells{}",
+            match who {
+                Ref::EachPlayer => "players".to_owned(),
+                Ref::Opponents => "your opponents".to_owned(),
+                who => phrase::who(ctx, who),
+            },
+            if *your_turn { " during your turn" } else { "" }
+        ),
         _ => return None,
     })
 }
 
 /// A change of an object.
+#[allow(clippy::too_many_lines)] // one arm for each modification
 pub(super) fn modification(ctx: &Ctx, change: &Modification) -> Option<String> {
     let list = |words: Vec<String>| words.join(" and ");
     let subtypes = |kinds: &[mtg_core::card::Subtype]| {
@@ -575,6 +768,136 @@ pub(super) fn modification(ctx: &Ctx, change: &Modification) -> Option<String> {
                     .map(|color| generic::words(&format!("{color:?}")))
                     .collect()
             )
+        ),
+        Modification::SetPower(power) => format!("has base power {}", phrase::amount(ctx, power)),
+        Modification::SetToughness(toughness) => {
+            format!("has base toughness {}", phrase::amount(ctx, toughness))
+        }
+        Modification::RemoveType(kind) => {
+            format!("isn't a {}", generic::words(&format!("{kind:?}")))
+        }
+        Modification::SetTypes(kinds) => format!(
+            "is {} and no other card type",
+            list(
+                kinds
+                    .iter()
+                    .map(|kind| generic::words(&format!("{kind:?}")))
+                    .collect()
+            )
+        ),
+        Modification::AddSupertype(kind) => {
+            format!("is also {}", generic::words(&format!("{kind:?}")))
+        }
+        Modification::SetName(name) => format!("is named {name}"),
+        Modification::R2051RemoveSubtype(kind) => format!("isn't a {}", kind.0),
+        Modification::Cle2SetArtifactTypes(kinds) => {
+            format!("is {} and no other artifact type", subtypes(kinds))
+        }
+        Modification::KeywordsOf { from, keywords } => format!(
+            "has each of these that one of {} has: {}",
+            phrase::who(ctx, from),
+            keywords
+                .iter()
+                .map(|one| parts::keyword(ctx, one))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        Modification::SetCreatureTypesOf(of) => {
+            format!(
+                "has the creature types of {} and no others",
+                phrase::who(ctx, of)
+            )
+        }
+        Modification::SetLandTypesNthChosen(nth) => {
+            format!("is of chosen basic land type {nth} and no other land type")
+        }
+        Modification::AddColors(colors) => format!(
+            "is also {}",
+            list(
+                colors
+                    .iter()
+                    .map(|color| generic::words(&format!("{color:?}")))
+                    .collect()
+            )
+        ),
+        Modification::SetColorsChosen(name) if name == "mana" => {
+            "is the color of that mana and no other color".to_owned()
+        }
+        Modification::SetColorsChosen(name) => {
+            format!("is “{name}” and no other color")
+        }
+        Modification::SetCreatureTypesChosen(name) => {
+            format!("is “{name}” and no other creature type")
+        }
+        Modification::AddCreatureTypeChosen(name) | Modification::AddLandTypeChosen(name) => {
+            format!("is also “{name}”")
+        }
+        Modification::R707CopyOf { of, except } => {
+            let changes: Vec<String> = except
+                .iter()
+                .map(|change| parts::modification(ctx, change))
+                .collect();
+            let but = if changes.is_empty() {
+                String::new()
+            } else {
+                format!(", except it {}", changes.join(" and "))
+            };
+            format!("is a copy of {}{but}", phrase::who(ctx, of))
+        }
+        Modification::R6601KeywordX { keyword, count } => format!(
+            "has {} X, where X is {}",
+            parts::keyword(ctx, keyword)
+                .trim_end_matches(|letter: char| letter.is_ascii_digit())
+                .trim_end(),
+            phrase::amount(ctx, count)
+        ),
+        Modification::LockKeyword(keyword) => {
+            let keyword = parts::keyword(ctx, keyword);
+            format!("loses {keyword} and can't have or gain it")
+        }
+        Modification::GainAbilitiesOfOnceEachTurn(of) => format!(
+            "has the activated abilities of {}, each only once each turn",
+            phrase::who(ctx, of)
+        ),
+        Modification::R111GainNonManaAbilitiesOf(of) => format!(
+            "has the activated abilities of {} that aren't mana abilities",
+            phrase::who(ctx, of)
+        ),
+        Modification::Ce7GainNonLoyaltyAbilitiesOf(of) => format!(
+            "has the activated abilities of {} that aren't loyalty abilities",
+            phrase::who(ctx, of)
+        ),
+        Modification::P160GainLoyaltyAbilitiesOf(of) => {
+            format!("has the loyalty abilities of {}", phrase::who(ctx, of))
+        }
+        Modification::R6702GainActivatedAndTriggeredOf(of) => format!(
+            "has the activated and triggered abilities printed on {}",
+            phrase::who(ctx, of)
+        ),
+        Modification::R114StickerAbilitiesOf(of) => format!(
+            "has the abilities of the ability stickers on {}",
+            phrase::who(ctx, of)
+        ),
+        Modification::LosePrinted(ability) => format!("loses “{}”", in_a_line(ability)),
+        Modification::R6601CantAttackPlayers(who) => format!(
+            "can't attack {} or planeswalkers they control",
+            phrase::who(ctx, who)
+        ),
+        Modification::CanBlockOnly(what) => {
+            format!("can block only {}", phrase::selectors(ctx, what))
+        }
+        Modification::MinBlockers(count) => {
+            format!("can't be blocked except by {count} or more creatures")
+        }
+        Modification::MaxBlockers(count) => {
+            format!("can't be blocked by more than {count} creatures")
+        }
+        Modification::BlocksAdditional(count) => {
+            format!("can block {count} more than one creature each combat")
+        }
+        Modification::BlocksAdditionalPer(count) => format!(
+            "can block N more than one creature each combat, where N is {}",
+            phrase::amount(ctx, count)
         ),
         _ => return None,
     })
@@ -633,6 +956,30 @@ pub(super) fn quality(ctx: &Ctx, pred: &Pred) -> Option<String> {
             }
             text
         }
+        Pred::HasAttached(what) => match what.0.as_slice() {
+            [Pred::This] => "that this permanent is attached to".to_owned(),
+            [Pred::Is(of)] => format!("that {} is attached to", phrase::who(ctx, of)),
+            [] => "with a permanent attached".to_owned(),
+            _ => return None,
+        },
+        Pred::FromSource(what) => {
+            format!("whose source is {}", phrase::a_selector(ctx, what))
+        }
+        Pred::SharesType(with) => {
+            format!("that shares a card type with {}", phrase::who(ctx, with))
+        }
+        Pred::ArrivedFrom(zone) => {
+            format!("put there from {} this turn", phrase::zone_text(*zone))
+        }
+        Pred::CanGetCounter(kind) => format!(
+            "that can have {} counters put on it",
+            phrase::counter_text(kind)
+        ),
+        Pred::LeastAmong { stat, group } => format!(
+            "with the least {} among {}",
+            generic::words(&format!("{stat:?}")),
+            phrase::selectors(ctx, group)
+        ),
         _ => return None,
     })
 }
@@ -741,6 +1088,36 @@ pub(super) fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) 
             under(ctx, "if the flip is won:".to_owned(), win, depth, out);
             under(ctx, "if the flip is lost:".to_owned(), lose, depth, out);
         }
+        Effect::Clash {
+            who,
+            win,
+            lose,
+            until,
+            with,
+        } => {
+            let foe = with
+                .as_ref()
+                .map_or_else(|| "an opponent".to_owned(), |with| phrase::who(ctx, with));
+            let again = if *until {
+                ", again after each clash won"
+            } else {
+                ""
+            };
+            out.push(Step::new(
+                depth,
+                phrase::verb(ctx, who, "clash", &format!("with {foe}{again}")),
+            ));
+            under(ctx, "if the clash is won:".to_owned(), win, depth, out);
+            under(ctx, "if the clash is not won:".to_owned(), lose, depth, out);
+        }
+        Effect::CastFromZone { otherwise, .. } if !otherwise.is_empty() => {
+            let mut cast = effect.clone();
+            if let Effect::CastFromZone { otherwise, .. } = &mut cast {
+                otherwise.clear();
+            }
+            effects::push(ctx, &cast, depth, out);
+            under(ctx, "if it isn't:".to_owned(), otherwise, depth, out);
+        }
         Effect::VillainousChoice {
             who,
             first,
@@ -810,6 +1187,33 @@ pub(super) fn block(ctx: &Ctx, effect: &Effect, depth: u8, out: &mut Vec<Step>) 
     true
 }
 
+/// "You manifest the top card of your library": cards put down as face-down creatures, of `count` from the top of a
+/// library or those the effect names.
+fn face_down(
+    ctx: &Ctx,
+    verb: &str,
+    who: &Ref,
+    (count, from, named): (&Amount, Option<&Ref>, Option<&Ref>),
+    bind: Option<&String>,
+) -> String {
+    let what = named.map_or_else(
+        || {
+            let top = if *count == Amount::one() {
+                "the top card".to_owned()
+            } else {
+                format!("the top {} cards", phrase::amount(ctx, count))
+            };
+            format!(
+                "{top} of {} library",
+                phrase::whose(ctx, from.unwrap_or(who))
+            )
+        },
+        |named| phrase::who(ctx, named),
+    );
+    let named = bind.map_or_else(String::new, |name| format!(", called “{name}”"));
+    phrase::verb(ctx, who, verb, &format!("{what}{named}"))
+}
+
 /// An effect in one line.
 #[allow(clippy::too_many_lines)] // one arm for every shape
 pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
@@ -827,7 +1231,7 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
             if *adds {
                 format!("{} joins “{bind}”", of(what))
             } else {
-                format!("“{bind}” is {}", of(what))
+                format!("note {}, called “{bind}”", of(what))
             }
         }
         Effect::ChooseAtRandom { from, count, bind } => format!(
@@ -1014,6 +1418,7 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
             count,
             new_targets,
             each_target: None,
+            each_player: false,
         } => {
             let mut text = format!("copy the ability {}", of(what));
             if *count != Amount::one() {
@@ -1173,6 +1578,419 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
                     .map_or_else(String::new, |about| format!(" for {}", of(about)))
             ),
         ),
+        Effect::RingTempts { who } => format!("the Ring tempts {}", of(who)),
+        Effect::Learn { who } => act(
+            who,
+            "learn",
+            "(take a Lesson from outside the game, or discard a card to draw one)",
+        ),
+        Effect::PlayerLooksAtTop {
+            who,
+            of: whose,
+            count,
+            bind,
+        } => act(
+            who,
+            "look",
+            &format!(
+                "at {} of {} library, called “{bind}”",
+                cards(count),
+                phrase::whose(ctx, whose)
+            ),
+        ),
+        Effect::R6702Distribute {
+            among,
+            counter,
+            count,
+        } => format!(
+            "distribute {} {} counters among {}",
+            phrase::amount(ctx, count),
+            phrase::counter_text(counter),
+            of(among)
+        ),
+        Effect::Vote {
+            options,
+            secret,
+            bind,
+            tally,
+            up_to,
+        } => {
+            let secretly = if *secret { "secretly " } else { "" };
+            let blank = if *up_to { "up to " } else { "" };
+            let options = match options {
+                VoteFor::Named(names) => names.join(" or "),
+                VoteFor::Of(from) => format!("one of {}", of(from)),
+                VoteFor::AnotherPlayer => "another player".to_owned(),
+            };
+            let mut text = format!("each player {secretly}votes for {blank}{options}");
+            if let Some(name) = bind {
+                let _ = write!(text, ", those with the most votes called “{name}”");
+            }
+            if let Some(name) = tally {
+                let _ = write!(text, ", every vote cast called “{name}”");
+            }
+            text
+        }
+        Effect::CastFromZone {
+            who,
+            what,
+            free,
+            play,
+            way: cast_way,
+            rather,
+            additional,
+            transformed,
+            spend_as,
+            at_most,
+            spell,
+            bind,
+            otherwise: _,
+            must,
+        } => {
+            let does = if *play { "play" } else { "cast" };
+            let mut text = if *must {
+                act(who, does, &of(what))
+            } else {
+                format!("{} may {does} {}", of(who), of(what))
+            };
+            if *transformed {
+                text += " transformed";
+            }
+            if let Some(cast_way) = cast_way {
+                let way = match cast_way {
+                    CastWay::FaceDown | CastWay::R6008FaceDown => "face down".to_owned(),
+                    CastWay::Suspend => "as its suspend lets it".to_owned(),
+                    CastWay::R122SuspendCost => "for its suspend cost".to_owned(),
+                    other => {
+                        let name = generic::words(&format!("{other:?}"));
+                        format!("for its {name} cost")
+                    }
+                };
+                text.push(' ');
+                text += &way;
+            }
+            if *free {
+                text += " without paying its mana cost";
+            }
+            if let Some(paid) = rather {
+                let _ = write!(
+                    text,
+                    ", with the cost {} rather than its mana cost",
+                    parts::cost(ctx, paid)
+                );
+            }
+            if let Some(paid) = additional {
+                let _ = write!(
+                    text,
+                    ", with the cost {} in addition to its other costs",
+                    parts::cost(ctx, paid)
+                );
+            }
+            text += match spend_as {
+                SpendAs::Normal => "",
+                SpendAs::AnyColor => ", with mana spent as though it were of any color",
+                SpendAs::AnyType => ", with mana of any type",
+                SpendAs::ColorlessAsAnyColor => {
+                    ", with colorless mana spent as though it were of any color"
+                }
+                SpendAs::SnowAsAnyColor => {
+                    ", with mana from snow sources spent as though it were of any color"
+                }
+            };
+            if let Some(most) = at_most {
+                let _ = write!(
+                    text,
+                    ", as a spell with mana value {} or less",
+                    phrase::amount(ctx, most)
+                );
+            }
+            if let Some(spell) = spell {
+                let _ = write!(
+                    text,
+                    ", if the spell is {}",
+                    phrase::named_kind(ctx, spell, "spell", false)
+                );
+            }
+            if *must {
+                text += ", if able";
+            }
+            if let Some(name) = bind {
+                let _ = write!(text, ", called “{name}”");
+            }
+            text
+        }
+        Effect::RemoveAllCounters { from, counter } => {
+            let kind = counter.as_ref().map_or_else(String::new, |kind| {
+                format!("{} ", phrase::counter_text(kind))
+            });
+            format!("remove all {kind}counters from {}", of(from))
+        }
+        Effect::MultiplyCounters {
+            on,
+            counter,
+            factor,
+        } => {
+            let kind = counter.as_ref().map_or_else(
+                || "counters of each kind".to_owned(),
+                |kind| format!("{} counters", phrase::counter_text(kind)),
+            );
+            format!("{} gets {factor} times as many {kind} as it has", of(on))
+        }
+        Effect::Suspect { what } => format!("suspect {}", of(what)),
+        Effect::Unsuspect { what } => format!("{} is no longer suspected", of(what)),
+        Effect::TurnFaceUp { what } => format!("turn {} face up", of(what)),
+        Effect::Plot { what } => format!("{} becomes plotted", of(what)),
+        Effect::Unattach { what } => format!("unattach {}", of(what)),
+        Effect::Incubate { who, count } => act(who, "incubate", &phrase::amount(ctx, count)),
+        Effect::PutCountersOf {
+            on,
+            of: from,
+            each,
+            one_kind,
+            per_kind: None,
+            put: false,
+            absent_only,
+            by: None,
+        } => {
+            let many = each
+                .as_ref()
+                .map_or_else(|| "as many".to_owned(), |each| phrase::amount(ctx, each));
+            let kinds = if *one_kind {
+                "counters of one kind you choose among those"
+            } else {
+                "counters of each kind"
+            };
+            let only = if *absent_only {
+                ", where it has none of the kind"
+            } else {
+                ""
+            };
+            format!(
+                "put {many} {kinds} that {} has on {}{only}",
+                of(from),
+                of(on)
+            )
+        }
+        Effect::Manifest {
+            who,
+            count,
+            from,
+            cards: named,
+            bind,
+        } => face_down(
+            ctx,
+            "manifest",
+            who,
+            (count, from.as_ref(), named.as_ref()),
+            bind.as_ref(),
+        ),
+        Effect::Cloak {
+            who,
+            count,
+            from,
+            cards: named,
+            bind,
+        } => face_down(
+            ctx,
+            "cloak",
+            who,
+            (count, from.as_ref(), named.as_ref()),
+            bind.as_ref(),
+        ),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    //! Goal: every shape of a rule has words of its own on the sheet, with all its parts told, and no step of these shows
+    //! the name a shape has in the card files.
+    use rstest::rstest;
+
+    use super::*;
+    use crate::read::{ability_steps, unphrased_shapes};
+
+    #[rstest]
+    #[case::card_types(r#"{"SetTypes":["Land"]}"#, "is land and no other card type")]
+    #[case::colors_added(r#"{"AddColors":["Black","Red"]}"#, "is also black and red")]
+    #[case::power_alone(r#"{"SetPower":0}"#, "has base power 0")]
+    #[case::creature_types_of(
+        r#"{"SetCreatureTypesOf":{"Target":0}}"#,
+        "has the creature types of the target and no others"
+    )]
+    #[case::copy_with_changes(
+        r#"{"R707CopyOf":{"of":{"Target":0},"except":[{"AddKeyword":"Flying"}]}}"#,
+        "is a copy of the target, except it gains flying"
+    )]
+    #[case::blocks_only(
+        r#"{"CanBlockOnly":[{"HasKeyword":"Flying"}]}"#,
+        "can block only permanents with flying"
+    )]
+    #[case::more_blockers(
+        r#"{"MinBlockers":3}"#,
+        "can't be blocked except by 3 or more creatures"
+    )]
+    fn a_change_has_words(#[case] json: &str, #[case] shown: &str) {
+        let change: Modification = serde_json::from_str(json).unwrap();
+        assert_eq!(parts::modification(&Ctx::none(), &change), shown);
+    }
+
+    #[rstest]
+    #[case::shield(r#"{"PreventUpTo":3}"#, "prevent up to 3 of it")]
+    #[case::counted_shield(r#"{"PreventCounted":"X"}"#, "prevent up to X of it in all")]
+    #[case::less(r#"{"Subtract":1}"#, "it is 1 less")]
+    #[case::next_dealt_elsewhere(
+        r#"{"Redirect":{"to":"This","next":true}}"#,
+        "the next such damage is dealt to this permanent instead"
+    )]
+    #[case::counters_and_more(
+        r#"{"WithCountersAnd":{"counter":"+1/+1","count":2,"mods":[{"AddKeyword":"Flying"}]}}"#,
+        "it enters with 2 +1/+1 counters, and it gains flying"
+    )]
+    #[case::one_of_these(
+        r#"{"BecomesChoice":[[{"SetPT":{"power":5,"toughness":1}}],[{"SetPT":{"power":1,"toughness":5}}]]}"#,
+        "its controller chooses one: it has base power and toughness 5/1; or it has base power and toughness 1/5"
+    )]
+    #[case::as_a_copy(
+        r#"{"AsCopy":{"of":[{"Type":"Creature"}],"tapped":true,"except":[{"AddSubtype":"Zombie"}]}}"#,
+        "it may enter as a copy of a creature, tapped, except it is also a Zombie"
+    )]
+    fn a_replacement_has_words(#[case] json: &str, #[case] shown: &str) {
+        let by: ReplaceBy = serde_json::from_str(json).unwrap();
+        let mut out = Vec::new();
+        parts::replace_by(&Ctx::none(), &by, 0, &mut out);
+        let texts: Vec<&str> = out.iter().map(|step| step.text.as_str()).collect();
+        assert_eq!(texts, [shown]);
+    }
+
+    #[rstest]
+    #[case::most_common(
+        r#"{"MostCommon":{"of":[{"Type":"Creature"}],"stat":"CreatureType"}}"#,
+        "the number of creatures that share the most common creature type"
+    )]
+    #[case::starting_life(r#"{"StartingLife":"You"}"#, "your starting life total")]
+    fn an_amount_has_words(#[case] json: &str, #[case] shown: &str) {
+        let value: Amount = serde_json::from_str(json).unwrap();
+        assert_eq!(phrase::amount(&Ctx::none(), &value), shown);
+    }
+
+    #[rstest]
+    #[case::least(
+        r#"[{"Type":"Creature"},{"LeastAmong":{"stat":"Power","group":[{"Type":"Creature"}]}}]"#,
+        "creature with the least power among creatures"
+    )]
+    #[case::shares(
+        r#"[{"Type":"Creature"},{"SharesType":"This"}]"#,
+        "creature that shares a card type with this permanent"
+    )]
+    #[case::shares_none(
+        r#"[{"Type":"Creature"},{"Not":{"SharesType":"This"}}]"#,
+        "creature that shares no card type with this permanent"
+    )]
+    #[case::attached(
+        r#"[{"Type":"Creature"},{"HasAttached":["This"]}]"#,
+        "creature that this permanent is attached to"
+    )]
+    fn a_quality_has_words(#[case] json: &str, #[case] shown: &str) {
+        let objects: Selector = serde_json::from_str(json).unwrap();
+        assert_eq!(phrase::selector(&Ctx::none(), &objects), shown);
+    }
+
+    #[rstest]
+    #[case::abilities(
+        r#"{"ActivateKind":{"kind":"Every","sources":[{"Type":"Artifact"}]}}"#,
+        "activated abilities of artifacts can't be activated"
+    )]
+    #[case::loyalty(
+        r#"{"ActivateKind":{"kind":"Loyalty"}}"#,
+        "players can't activate loyalty abilities"
+    )]
+    #[case::costs(
+        r#"{"PayCosts":{"life":true,"sacrifice":[{"Type":"Creature"}],"but_mana_abilities":true}}"#,
+        "players can't pay life or sacrifice creatures to cast spells or to activate abilities that aren't mana abilities"
+    )]
+    fn a_prohibition_has_words(#[case] action: &str, #[case] shown: &str) {
+        let json = format!(r#"{{"Cant":{{"who":"EachPlayer","action":{action}}}}}"#);
+        let rule: GameRule = serde_json::from_str(&json).unwrap();
+        assert_eq!(parts::rule(&Ctx::none(), &rule), shown);
+    }
+
+    #[rstest]
+    #[case::ring(r#"{"RingTempts":{}}"#, &["the Ring tempts you"])]
+    #[case::clash(
+        r#"{"Clash":{"win":[{"Draw":{}}]}}"#,
+        &["you clash with an opponent", "if the clash is won:", "draw a card"]
+    )]
+    #[case::manifest(r#"{"Manifest":{}}"#, &["manifest the top card of your library"])]
+    #[case::cloak_named(r#"{"Cloak":{"cards":"This"}}"#, &["you cloak this spell"])]
+    #[case::incubate(r#"{"Incubate":{"count":2}}"#, &["incubate 2"])]
+    #[case::counters_gone(
+        r#"{"RemoveAllCounters":{"from":"This"}}"#,
+        &["remove all counters from this spell"]
+    )]
+    #[case::counters_doubled(
+        r#"{"MultiplyCounters":{"on":"This","counter":"+1/+1","factor":2}}"#,
+        &["double the number of +1/+1 counters on this spell"]
+    )]
+    #[case::cast_or_else(
+        r#"{"CastFromZone":{"what":"This","free":true,"otherwise":[{"Draw":{}}]}}"#,
+        &["you may cast this spell without paying its mana cost", "if it isn't:", "draw a card"]
+    )]
+    #[case::vote(
+        r#"{"Vote":{"options":{"Named":["time","knowledge"]}}}"#,
+        &["starting with you, each player votes for time or knowledge"]
+    )]
+    #[case::secret_vote_on_players(
+        r#"{"Vote":{"options":"AnotherPlayer","secret":true,"as":"most"}}"#,
+        &["each player secretly votes for another player, those with the most votes called the voted choice"]
+    )]
+    fn an_effect_has_words(#[case] effect: &str, #[case] shown: &[&str]) {
+        let json = format!(r#"{{"Spell":{{"effects":[{effect}]}}}}"#);
+        let ability: Ability = serde_json::from_str(&json).unwrap();
+        let steps = ability_steps(&ability);
+        let texts: Vec<&str> = steps.iter().map(|step| step.text.as_str()).collect();
+        assert_eq!(texts, shown);
+        assert_eq!(unphrased_shapes(&ability), Vec::<String>::new());
+    }
+
+    #[test]
+    fn every_term_of_a_card_cast_from_another_zone_is_told() {
+        let json = r#"{"CastFromZone":{"what":"This","rather":[{"PayLife":2}],"transformed":true,"spend_as":"AnyType","must":true}}"#;
+        let cast: Effect = serde_json::from_str(json).unwrap();
+        let shown = effect(&Ctx::none(), &cast).unwrap();
+        for term in [
+            "cast this permanent transformed",
+            "pay 2 life rather than its mana cost",
+            "mana of any type",
+            "if able",
+        ] {
+            assert!(shown.contains(term), "{shown:?} lacks {term:?}");
+        }
+    }
+
+    #[rstest]
+    #[case::of_the_event(r#""Triggering""#, "", "the one that triggered this")]
+    #[case::a_target(
+        r#"{"Target":0}"#,
+        r#""targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"#,
+        "the targeted creature"
+    )]
+    #[case::a_player(
+        r#"{"Target":0}"#,
+        r#""targets":[{"what":"Player"}],"#,
+        "the targeted player"
+    )]
+    #[case::an_ability(r#"{"SourceOf":{"Target":0}}"#, "", "the source of that ability")]
+    fn a_noted_object_is_named_by_what_it_is(
+        #[case] what: &str,
+        #[case] targets: &str,
+        #[case] named: &str,
+    ) {
+        let json = format!(
+            r#"{{"Spell":{{{targets}"effects":[{{"Bind":{{"what":{what},"as":"n1"}}}},{{"Tap":{{"what":{{"Bound":"n1"}}}}}}]}}}}"#
+        );
+        let ability: Ability = serde_json::from_str(&json).unwrap();
+        let last = ability_steps(&ability).pop().unwrap();
+        assert_eq!(last.text, format!("tap {named}"));
+    }
 }

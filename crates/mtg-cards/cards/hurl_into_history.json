@@ -19,12 +19,6 @@
             "effects": [
               { "Counter": { "what": { "Target": 0 } } },
               {
-                "RememberValue": {
-                  "value": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } },
-                  "slot": "remembered_number"
-                }
-              },
-              {
                 "ExileUntil": {
                   "filter": [
                     { "Not": { "Type": "Land" } },
@@ -32,7 +26,7 @@
                       "Compare": {
                         "stat": "ManaValue",
                         "op": "Le",
-                        "to": { "Remembered": { "on": "This", "slot": "remembered_number" } }
+                        "to": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
                       }
                     }
                   ],
@@ -44,7 +38,7 @@
                 "CastFromZone": {
                   "what": { "Bound": "found" },
                   "free": true,
-                  "at_most": { "Remembered": { "on": "This", "slot": "remembered_number" } },
+                  "at_most": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } },
                   "otherwise": [{ "Move": { "what": { "Bound": "found" }, "to": "Hand" } }]
                 }
               },
@@ -58,7 +52,7 @@
                 "Performed": {
                   "action": "Discovered",
                   "card": { "Bound": "found" },
-                  "value": { "Remembered": { "on": "This", "slot": "remembered_number" } }
+                  "value": { "Stat": { "of": { "Target": 0 }, "stat": "ManaValue" } }
                 }
               }
             ]

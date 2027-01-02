@@ -12,8 +12,8 @@ export function inviteWords(cards: number): string {
 }
 
 interface ShareInviteProps {
-  /** The share endpoint; the shared client unless a test brings its own. */
-  api?: Pick<ReadsApi, 'share'>
+  /** The share endpoints; the shared client unless a test brings its own. */
+  api?: Pick<ReadsApi, 'share' | 'putShareAway'>
   /** What stands in its place while there is no share to read; nothing does once the reader put the invitation away. */
   instead?: ReactNode
   className?: string

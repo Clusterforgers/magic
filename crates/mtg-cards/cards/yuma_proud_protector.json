@@ -37,7 +37,7 @@
           "Triggered": {
             "when": {
               "ZoneChange": {
-                "what": [{ "Subtype": "Desert" }, { "OwnedBy": "You" }],
+                "what": [{ "Subtype": "Desert" }, { "Not": "Token" }, { "OwnedBy": "You" }],
                 "to": "Graveyard"
               }
             },

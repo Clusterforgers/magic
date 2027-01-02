@@ -9,6 +9,8 @@ import { seatCountOf } from './selectors'
 import { SideContext } from './sideContext'
 import { groupStack } from './stackGroups'
 import { useNews } from './news'
+import { RecapWords, useRecap } from './RecapWords'
+import type { RecapItem } from './recap'
 import { useParts } from './later'
 import { ownedTargets } from './stackNote'
 import type { StackWords } from './stackWords'
@@ -39,9 +41,11 @@ interface NoteWords extends StackWords {
   lead: string
   /** What cost the viewer life or a permanent since they last chose, and by what (`happenedSince`), the newest first. */
   cost: string
+  /** What the others' turns held, from the start of the viewer's own to their first play; it says the cost too. */
+  recap: readonly RecapItem[]
 }
 
-const NO_WORDS: NoteWords = { lead: '', says: '', next: '', cost: '' }
+const NO_WORDS: NoteWords = { lead: '', says: '', next: '', cost: '', recap: [] }
 
 /** The words of `happenedSince` for the viewer of a phone; none for who only watches. */
 function useCost(noted: boolean): string {
@@ -78,13 +82,21 @@ export function useStackWords(): NoteWords {
   const objectsById = usePlay((state) => state.objectsById)
   const viewer = useViewerSeat()
   const name = useSeatNamer()
-  const cost = useCost(noted)
+  // A phone on its side has the round in its strip, and the cost of it is no second note.
+  const phone = useContext(HomeSlotsContext)?.phone === true
+  const round = useRecap()
+  const spent = useCost(noted)
+  const cost = round.length === 0 ? spent : ''
   const parts = useParts()
   return useMemo(() => {
     const [top] = entries
     const controller = top === undefined ? undefined : objectsById[top.id]?.controller
     if (!noted || top === undefined || controller === undefined || parts === null)
-      return cost === '' ? NO_WORDS : { ...NO_WORDS, cost }
+      return noted && phone && round.length > 0
+        ? { ...NO_WORDS, recap: round }
+        : cost === ''
+          ? NO_WORDS
+          : { ...NO_WORDS, cost }
     const words = parts.stackWords(
       groupStack(
         entries.map((entry) => entry.id),
@@ -95,8 +107,8 @@ export function useStackWords(): NoteWords {
     const aims = many ? ownedTargets(top, objectsById, viewer, name) : ''
     const who = controller === viewer ? 'You' : name(controller)
     const lead = !many || (words.says === '' && aims === '') ? '' : `${who}${aims === '' ? '' : ` → ${aims}`}`
-    return { lead, ...words, cost }
-  }, [noted, parts, many, entries, objectsById, viewer, name, cost])
+    return { lead, ...words, cost, recap: [] }
+  }, [noted, parts, many, entries, objectsById, viewer, name, cost, round, phone])
 }
 
 /**
@@ -106,18 +118,18 @@ export function useStackWords(): NoteWords {
  * the dock of a phone on its side.
  */
 export function StackNote({ beside = false }: { beside?: boolean }) {
-  const { lead, says, next, cost } = useStackWords()
+  const { lead, says, next, cost, recap } = useStackWords()
   const side = useContext(SideContext)
   const stack = says !== '' || next !== '' || lead !== ''
-  if (!stack && cost === '') return null
+  if (!stack && cost === '' && recap.length === 0) return null
   return (
     <div
       data-slot="stack-note"
       aria-hidden="true"
-      onClick={() => side?.activate('stack')}
+      onClick={() => side?.activate(recap.length === 0 ? 'stack' : 'log')}
       className={cn(
         'flex min-w-0 cursor-pointer flex-col text-xs leading-[0.85rem] *:shrink-0',
-        cost !== '' && 'overflow-hidden',
+        (cost !== '' || recap.length > 0) && 'overflow-hidden',
         // Upright it fills what the bar has between the line of the Stops button and the pass controls: four lines.
         // A clock on the question takes the lowest: what waits below gives way to how long is left.
         beside
@@ -147,6 +159,12 @@ export function StackNote({ beside = false }: { beside?: boolean }) {
         <p data-slot="note-next" title={next} className="truncate text-muted-foreground">
           Then {next}
         </p>
+      )}
+      {recap.length === 0 ? null : (
+        <RecapWords
+          items={recap}
+          className="line-clamp-4 leading-[0.85rem] in-[.dock:has([data-slot=response-clock])]:line-clamp-2"
+        />
       )}
       {cost === '' ? null : (
         // Under the stack's words it has the lines they leave; what does not fit is cut off whole with the note's box.

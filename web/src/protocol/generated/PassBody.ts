@@ -7,4 +7,8 @@ export type PassBody = {
 /**
  * The `read_hash` of the draft the page showed; another than the current one is 409 `stale_read`.
  */
-read_hash: string, };
+read_hash: string, 
+/**
+ * What puzzles the reader, for the next one; at most `MAX_FIX_NOTE_CHARS` characters.
+ */
+note?: string, };

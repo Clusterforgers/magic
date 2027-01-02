@@ -3,13 +3,13 @@
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Engine;
-use mtg_engine::decision::{PriorityAction, PriorityOptions};
+use mtg_engine::decision::{Answer, PriorityAction, PriorityOptions};
 use mtg_engine::turn::Step;
 
 use super::super::knobs::{Rule, follows};
 use super::super::priority::Window;
 use super::super::seen::{Body, Seen};
-use super::super::sim::Search;
+use super::super::sim::{Horizon, Search};
 use super::super::threat::{open_mana, traits};
 use super::going;
 use super::rounds::{Script, Stepped, plays_now, rounds, step};
@@ -139,7 +139,7 @@ fn wins(search: &mut Search, engine: &Engine, plays: &[PriorityAction], key: u64
     let mut world = Box::new(engine.clone());
     world.redeal(search.seat(), key);
     for play in plays {
-        if !plays_now(&world, search.seat(), &play.clone().into()) {
+        if plays_now(&world, search.seat(), &play.clone().into()).is_none() {
             return false;
         }
         match step(search, &world, play, false) {
@@ -148,7 +148,24 @@ fn wins(search: &mut Search, engine: &Engine, plays: &[PriorityAction], key: u64
             None => return false,
         }
     }
-    doomed(&world, search.seat())
+    if doomed(&world, search.seat()) {
+        return true;
+    }
+    // What mills at the end of the turn (Fraying Sanity) is seen there.
+    let shelves = |engine: &Engine| {
+        let seen = Seen::new(engine.state(), search.seat());
+        let foes = seen.opponents().into_iter();
+        foes.map(|foe| seen.library_size(foe)).sum::<usize>()
+    };
+    if !follows(Rule::Circles) || 2 * shelves(&world) > shelves(engine) {
+        return false;
+    }
+    let pass = Answer::Priority(PriorityAction::Pass);
+    let ended = search.played(&world, pass, Horizon::EndOfTurn);
+    ended.is_some_and(|(_, after)| {
+        let over = Seen::new(after.state(), search.seat()).over();
+        over.unwrap_or_else(|| doomed(&after, search.seat()))
+    })
 }
 
 /// Whether every opponent of `seat` loses with the next card they draw: their libraries are empty.

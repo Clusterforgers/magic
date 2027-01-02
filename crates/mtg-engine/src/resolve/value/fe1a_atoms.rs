@@ -176,6 +176,23 @@ impl Scope<'_> {
             Pred::TargetedBy(named) => self.fe1a_targeted_by(named, reference)?,
             Pred::Lc4PaidWith(named) => self.lc4_paid_with(named, reference, seen)?,
             Pred::R113CopyOf(named) => self.r113_copy_of(named, reference)?,
+            Pred::TargetsOnlyOnePermanentOrPlayer => self
+                .r114_stack_choices(reference, seen)
+                .is_some_and(|choices| {
+                    let mut targets = choices.targets.iter().flatten();
+                    targets.next().is_some_and(|only| {
+                        targets.all(|other| other == only)
+                            && match only {
+                                crate::choose::Target::Player(_) => true,
+                                crate::choose::Target::Object(named) => {
+                                    (self.state.object(named.id)).is_some_and(|object| {
+                                        object.counter() == named.counter
+                                            && object.zone() == Zone::Battlefield
+                                    })
+                                }
+                            }
+                    })
+                }),
             Pred::SingleTarget => {
                 self.r114_stack_choices(reference, seen)
                     .is_some_and(|choices| choices.targets.iter().flatten().count() == 1)

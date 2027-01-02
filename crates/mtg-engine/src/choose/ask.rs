@@ -54,6 +54,19 @@ impl<'a> Questions<'a> {
         }
     }
 
+    /// The questions of the step that runs in `cx` whose answers begin with `rest`, for a step that read others itself.
+    pub(crate) fn from_rest(cx: &Cx<'_>, rest: std::slice::Iter<'a, (PlayerId, Choice)>) -> Self {
+        Questions {
+            source: cx.scope.source.id,
+            answers: rest,
+        }
+    }
+
+    /// The answers no question has read yet.
+    pub(crate) fn rest(self) -> std::slice::Iter<'a, (PlayerId, Choice)> {
+        self.answers
+    }
+
     fn unfit(answer: &(PlayerId, Choice), player: PlayerId, what: &str) -> Stop {
         Stop::Fail(ResolveError::Invalid(format!(
             "{answer:?} is no answer to the {what} of {player:?}"

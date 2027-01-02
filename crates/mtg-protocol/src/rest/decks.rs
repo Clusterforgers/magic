@@ -306,6 +306,10 @@ pub struct ImportResult {
     pub problems: Vec<ListProblem>,
     /// The parts of the list that are not deck cards.
     pub ignored: Vec<IgnoredCards>,
+    /// The cards of `cards` whose printing (set and number) the library does not hold, by name: they
+    /// are shown with their usual art.
+    #[serde(default)]
+    pub other_art: Vec<String>,
 }
 
 /// The `error` code of a failed card or deck request; the body is `{error, message}`.

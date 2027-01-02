@@ -1,4 +1,4 @@
-import { CircleAlertIcon, PlayIcon } from 'lucide-react'
+import { CircleAlertIcon, PencilIcon, PlayIcon } from 'lucide-react'
 import { useState } from 'react'
 import { CopyButton } from '@/components/CopyButton'
 import { Loading } from '@/components/Loading'
@@ -46,6 +46,14 @@ interface Props {
   returnFocus(): HTMLElement | null
   /** Starts a game with the precon. */
   onPlay(): void
+  /** Makes the precon a deck of the player's own, whose cards can be changed. */
+  onChange(): void
+  /** The player has no account yet, which a deck of one's own needs. */
+  guest: boolean
+  /** The deck is being made. */
+  changing: boolean
+  /** Why the deck was not made, in words. */
+  changeProblem: string | null
 }
 
 const cardsWord = (count: number): string => `${count} ${count === 1 ? 'card' : 'cards'}`
@@ -206,6 +214,10 @@ export function PreconDialog({
   onClosed,
   returnFocus,
   onPlay,
+  onChange,
+  guest,
+  changing,
+  changeProblem,
 }: Props) {
   const view = detail.status === 'ready' ? detail.view : null
   // The view's issues are the ones of the server's check; the list item's flag says so before they arrive.
@@ -262,8 +274,24 @@ export function PreconDialog({
           {view === null ? null : <Cards view={view} />}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2 border-t px-6 py-4">
-          <Button type="button" variant="outline" onClick={onCancel}>
+          {changeProblem === null ? null : (
+            <p role="alert" className="basis-full text-sm text-destructive">
+              {changeProblem}
+            </p>
+          )}
+          <Button type="button" variant="ghost" onClick={onCancel}>
             Close
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            data-slot="change-precon"
+            loading={changing}
+            disabled={view === null}
+            onClick={onChange}
+          >
+            <PencilIcon aria-hidden="true" />
+            {guest ? 'Sign in to change cards' : 'Change cards'}
           </Button>
           <Button type="button" aria-label={`Play ${precon.name}`} aria-haspopup="dialog" onClick={onPlay}>
             <PlayIcon aria-hidden="true" />

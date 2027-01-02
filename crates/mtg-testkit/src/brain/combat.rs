@@ -1405,7 +1405,61 @@ fn engines_home(seen: &Seen<'_>, options: &AttackOptions, attack: Attack) -> Att
 /// The seat's attack: the one it finds ([`best_attack`]) without the engines it would lose for little.
 pub fn plan_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) -> Attack {
     let attack = best_attack(search, engine, options);
-    engines_home(&Seen::new(engine.state(), search.seat()), options, attack)
+    let seen = Seen::new(engine.state(), search.seat());
+    sentries_home(&seen, options, engines_home(&seen, options, attack))
+}
+
+/// `attack` without the creatures that hold back at least the damage they would deal, in a duel and unless it kills: each
+/// creature of the opponent that one of them blocks, and kills or outlives, is held once, those that stay home first.
+pub fn sentries_home(seen: &Seen<'_>, options: &AttackOptions, attack: Attack) -> Attack {
+    let duel = matches!(seen.opponents()[..], [_]);
+    if !follows(Rule::Sentries) || !duel || attack.is_empty() || lethal(seen, &attack) {
+        return attack;
+    }
+    let field = seen.bodies();
+    let strikes = |body: &Body| body.strength() * if body.keys.double_strike { 2 } else { 1 };
+    let mut foes: Vec<&Body> = field
+        .iter()
+        .filter(|body| body.is_creature() && !seen.same_team(body.controller, seen.seat()))
+        .filter(|body| !body.cant_attack && body.strength() > 0)
+        .collect();
+    foes.sort_by_key(|body| (std::cmp::Reverse(strikes(body)), body.id));
+    // The strongest of the foes still free that `guard` holds back.
+    let held = |foes: &[&Body], guard: &Body| {
+        foes.iter().position(|foe| {
+            !guard.cant_block
+                && foe.blockable_by(guard)
+                && !foe.keys.menace
+                && (kills(guard, foe) || !kills(foe, guard))
+        })
+    };
+    let sent = |id: ObjectId| attack.iter().any(|(sent, _)| *sent == id);
+    let own = |body: &&Body| body.controller == seen.seat() && body.is_creature();
+    for guard in field.iter().filter(own) {
+        if !sent(guard.id)
+            && !guard.tapped
+            && let Some(at) = held(&foes, guard)
+        {
+            foes.remove(at);
+        }
+    }
+    let mut going: Vec<&Body> = field
+        .iter()
+        .filter(own)
+        .filter(|b| sent(b.id) && !b.keys.vigilance)
+        .collect();
+    going.sort_by_key(|body| (strikes(body), body.id));
+    let mut safe = attack.clone();
+    for body in going {
+        if let Some(at) = held(&foes, body)
+            && strikes(foes[at]) >= strikes(body)
+            && !options.required.contains(&body.id)
+        {
+            foes.remove(at);
+            safe.retain(|(id, _)| *id != body.id);
+        }
+    }
+    if options.accepts(&safe) { safe } else { attack }
 }
 
 /// The opponents among `offered` other than the aim `at` that a simulation also tries the attack at. One simulation sees

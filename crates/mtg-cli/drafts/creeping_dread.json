@@ -11,14 +11,7 @@
           "Triggered": {
             "when": { "StepBegins": { "step": "Upkeep", "whose": "You" } },
             "effects": [
-              {
-                "Together": {
-                  "effects": [
-                    { "Discard": { "as": "mine" } },
-                    { "Discard": { "who": "OtherPlayers", "as": "theirs" } }
-                  ]
-                }
-              },
+              { "Discard": { "who": "EachPlayer", "as": "discarded" } },
               {
                 "RepeatEach": {
                   "over": "Opponents",
@@ -28,10 +21,14 @@
                       "If": {
                         "condition": {
                           "CountOf": {
-                            "subject": { "Bound": "theirs" },
+                            "subject": { "Bound": "discarded" },
                             "selector": [
                               { "OwnedBy": { "Bound": "p" } },
-                              { "SharesType": { "Bound": "mine" } }
+                              {
+                                "SharesType": {
+                                  "Each": [{ "Is": { "Bound": "discarded" } }, { "OwnedBy": "You" }]
+                                }
+                              }
                             ],
                             "op": "Ge",
                             "right": 1

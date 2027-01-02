@@ -102,7 +102,7 @@ at 1 0 Main1
 do
 cast Vona's Hunger
 resolve
-cards Memnite~1; Memnite~2
+ask choose-cards 3
 cards Memnite
 settle
 count 2 Memnite 3

@@ -1,7 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import { PencilIcon, Trash2Icon } from 'lucide-react'
-import { memo } from 'react'
+import { memo, useState } from 'react'
+import { Pill } from '@/components/Pill'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { keptDecks } from '@/features/builder/keptDraft'
 import { CardPicture, HoverPicture } from '@/features/cards/CardPicture'
 import { PlayDeck } from '@/features/quickplay/PlayDeck'
 import { timeSince } from '@/lib/timeSince'
@@ -69,6 +71,7 @@ export const DeckRow = memo(function DeckRow({
   // A drag needs a group to land on.
   const movable = groups !== undefined && groups.length > 0 && onToggleGroup !== undefined
   const note = checkNote(deck)
+  const [unsaved] = useState(() => keptDecks().has(deck.id))
   const link = unvalidatedLink(deck.summary.counts)
   const told = note !== null || deck.summary.to_read > 0 || hasUnvalidated(deck.summary.counts)
   return (
@@ -125,6 +128,7 @@ export const DeckRow = memo(function DeckRow({
               </Link>
             </p>
             <DeckMarker state={deck.state} />
+            {unsaved ? <Pill tone="warning">Unsaved changes</Pill> : null}
             {deck.summary.legal ? null : (
               <LegalityPill label={notLegalText(deck.format, deck.summary.issues)} />
             )}

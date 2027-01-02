@@ -129,14 +129,15 @@ fn no_host_is_no_answer_beside_a_creature() -> Result<(), ScriptError> {
 }
 
 #[rstest]
-#[case::harold_on_my_forest("Harold and Bob, First Numens", true, 1)]
-#[case::troll_on_my_forest("Old-Growth Troll", true, 2)]
-#[case::troll_with_no_forest("Old-Growth Troll", false, 0)]
+#[case::harold_on_my_forest("Harold and Bob, First Numens", true, 1, 1)]
+#[case::troll_on_my_forest("Old-Growth Troll", true, 2, 3)]
+#[case::troll_with_no_forest("Old-Growth Troll", false, 0, 0)]
 fn a_dead_creature_returns_as_an_aura_that_grants_mana_abilities(
     #[values(2, 3, 4)] seats: usize,
     #[case] dying: &str,
     #[case] with_forest: bool,
     #[case] granted: usize,
+    #[case] own: usize,
 ) -> Result<(), ScriptError> {
     let table = || {
         let mut mine = vec![ready(card(dying).unwrap()), ready(mountain())];
@@ -166,8 +167,9 @@ fn a_dead_creature_returns_as_an_aura_that_grants_mana_abilities(
     let aura = on_battlefield(state, dying).expect("it returned");
     assert_eq!(host_of(&driver, dying), Some(forest_id));
     assert!(!characteristics(state, aura).unwrap().is_creature());
-    // The Aura has only the static it was given; the Forest gains what that static grants.
-    assert_eq!(abilities_of(state, aura).len(), 1);
+    // The Aura has the static it was given, beside its own abilities unless the card says that it loses them (the
+    // ruling on Old-Growth Troll); the Forest gains what that static grants.
+    assert_eq!(abilities_of(state, aura).len(), own);
     assert_eq!(abilities_of(state, forest_id).len(), before + granted);
     let theirs = state
         .objects()

@@ -54,6 +54,7 @@ lib 0 Forest*5
 do
 cast Crimson Wisps > Zada, Hedron Grinder
 resolve
+cards Memnite; Grizzly Bears
 stack 3
 settle
 size hand 0 4

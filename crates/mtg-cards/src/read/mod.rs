@@ -160,6 +160,18 @@ pub(crate) use phrase::counter_text as counter_words;
 pub use phrase::nth_target;
 pub use plain::{plain_trigger, plain_words};
 
+/// The shapes of an ability that its steps show by their name in the card files, for want of words.
+pub fn unphrased_shapes(ability: &Ability) -> Vec<String> {
+    let steps = steps::worded(ability);
+    let shapes = steps
+        .iter()
+        .flat_map(|step| step.text.split(written::RAW).skip(1));
+    shapes
+        .map(|text| text.split(['(', ',', ':', ')']).next().unwrap_or(text))
+        .map(|name| name.trim().to_owned())
+        .collect()
+}
+
 /// How many steps of an ability show a part by its name in the card files, for want of words.
 pub fn unphrased_steps(ability: &Ability) -> usize {
     let raw = |step: &&Step| step.text.contains(written::RAW);

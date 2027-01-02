@@ -19,13 +19,21 @@
                   "effects": [
                     {
                       "FlipCoin": {
-                        "win": [{ "Draw": {} }],
-                        "lose": [{ "DealDamage": { "to": { "Bound": "opponent" }, "amount": 3 } }]
+                        "win": [
+                          { "Bind": { "what": { "Bound": "opponent" }, "as": "won", "adds": true } }
+                        ],
+                        "lose": [
+                          {
+                            "Bind": { "what": { "Bound": "opponent" }, "as": "lost", "adds": true }
+                          }
+                        ]
                       }
                     }
                   ]
                 }
-              }
+              },
+              { "Draw": { "count": { "Players": { "Bound": "won" } } } },
+              { "DealDamage": { "to": { "Bound": "lost" }, "amount": 3 } }
             ]
           }
         }

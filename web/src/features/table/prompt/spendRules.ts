@@ -22,6 +22,20 @@ const CARD_TYPES: readonly CardType[] = [
 ]
 const COLORS: readonly Color[] = ['White', 'Blue', 'Black', 'Red', 'Green']
 
+/** The subtypes restricted mana names that are no creature types, which a changeling does not have. */
+const NO_CREATURE_TYPES: ReadonlySet<string> = new Set([
+  'Aura',
+  'Chandra',
+  'Class',
+  'Equipment',
+  'Room',
+  'Vehicle',
+])
+
+const hasSubtype = (traits: SpendTraits, type: string): boolean =>
+  traits.subtypes?.includes(type) === true ||
+  (traits.all_creature_types === true && !NO_CREATURE_TYPES.has(type))
+
 /** True when the wire's type set (one bit per type, in the order of `CARD_TYPES`) holds the type. */
 const hasType = (types: number, type: CardType): boolean => (types >> CARD_TYPES.indexOf(type)) % 2 === 1
 const hasColor = (colors: number, color: Color): boolean => (colors >> COLORS.indexOf(color)) % 2 === 1
@@ -38,7 +52,7 @@ export function filterHolds(filter: SpendFilter, traits: SpendTraits): boolean {
     (types.length === 0 || types.some((type) => hasType(traits.types, type))) &&
     !without.some((type) => hasType(traits.types, type)) &&
     (supertypes.length === 0 || supertypes.some((type) => traits.supertypes?.includes(type) === true)) &&
-    (subtypes.length === 0 || subtypes.some((type) => traits.subtypes?.includes(type) === true)) &&
+    (subtypes.length === 0 || subtypes.some((type) => hasSubtype(traits, type))) &&
     (colors.length === 0 || colors.some((color) => hasColor(traits.color_set ?? 0, color))) &&
     (filter.multicolored !== true || traits.colors >= 2) &&
     (traits.value ?? 0) >= (filter.min_value ?? 0) &&

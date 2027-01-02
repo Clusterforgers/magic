@@ -2,6 +2,8 @@ import './test-utils/renderCount'
 import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
+import { dropKept, keptDecks } from '@/features/builder/keptDraft'
+import { dropTyped } from '@/features/decks/typedDeck'
 import { toReadClient } from '@/features/reads/useToReadCount'
 import { listCache } from '@/net/listCache'
 import { lexiconStore } from '@/features/table/lexicon/lexiconStore'
@@ -44,6 +46,13 @@ afterEach(() => {
     // No storage, nothing kept.
   }
   resetFlowPrefs()
+})
+
+// The changes a builder keeps belong to the test that made them: the fake decks have the same ids in every test.
+afterEach(() => {
+  for (const deck of keptDecks()) dropKept(deck)
+  dropTyped('new')
+  dropTyped('import')
 })
 
 // `waitFor` and `findBy*` give up after 1 s by default, which a machine running several test suites can exceed.

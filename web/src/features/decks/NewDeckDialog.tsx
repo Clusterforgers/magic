@@ -1,5 +1,5 @@
 import { CircleAlertIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { FormatField, NameField } from './DeckFields'
 import { describeDeckError } from './errors'
 import { DEFAULT_FORMAT } from './format'
 import { nameProblem } from './rules'
+import { dropTyped, keepTyped, readTyped } from './typedDeck'
 
 interface NewDeckDialogProps {
   api: DecksApi
@@ -19,15 +20,18 @@ interface NewDeckDialogProps {
   onClosed: () => void
 }
 
-/** "New deck": a name and a format, saved as a deck without cards. */
+/** "New deck": a name and a format, saved as a deck without cards. What is typed waits in the tab until it is saved. */
 export function NewDeckDialog({ api, onSaved, onClosed }: NewDeckDialogProps) {
   const [open, setOpen] = useState(true)
-  const [name, setName] = useState('')
-  const [format, setFormat] = useState(DEFAULT_FORMAT)
+  const [before] = useState(() => readTyped('new'))
+  const [name, setName] = useState(before?.name ?? '')
+  const [format, setFormat] = useState(before?.format ?? DEFAULT_FORMAT)
   const [pending, setPending] = useState(false)
   const [nameError, setNameError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const nameRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => keepTyped('new', { name, format, text: '' }), [name, format])
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
@@ -41,7 +45,9 @@ export function NewDeckDialog({ api, onSaved, onClosed }: NewDeckDialogProps) {
     }
     setPending(true)
     try {
-      onSaved(await api.create({ name: name.trim(), format, notes: '', cards: [] }))
+      const deck = await api.create({ name: name.trim(), format, notes: '', cards: [] })
+      dropTyped('new')
+      onSaved(deck)
       setOpen(false)
     } catch (error) {
       setFormError(describeDeckError(error))
@@ -65,7 +71,7 @@ export function NewDeckDialog({ api, onSaved, onClosed }: NewDeckDialogProps) {
           <div className="grid gap-1">
             <DialogTitle>New deck</DialogTitle>
             <DialogDescription>
-              Name the deck and choose the format it is checked against. Cards come from an import.
+              Name the deck and choose the format it is checked against. You add the cards next.
             </DialogDescription>
           </div>
           {formError === null ? null : (

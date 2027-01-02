@@ -1,0 +1,30 @@
+:root {
+  --legal: oklch(0.5 0.13 200);
+}
+.dark {
+  --legal: oklch(0.88 0.14 195);
+}
+button[data-highlight='legal']:not([data-play='ability']) {
+  box-shadow:
+    0 0 0 1px var(--background),
+    0 0 0 4px var(--legal),
+    0 0 12px color-mix(in oklch, var(--legal) 55%, transparent) !important;
+}
+button[data-highlight='legal'][data-play='ability']::after {
+  border-color: var(--legal) !important;
+  border-width: 3px !important;
+}
+button[data-highlight='legal']::before {
+  content: '';
+  position: absolute;
+  z-index: 30;
+  top: -7px;
+  left: 50%;
+  width: 22px;
+  height: 7px;
+  translate: -50% 0;
+  border-radius: 4px;
+  background: var(--legal);
+  box-shadow: 0 0 0 1.5px var(--background);
+  pointer-events: none;
+}

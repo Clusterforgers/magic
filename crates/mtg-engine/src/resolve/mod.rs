@@ -577,6 +577,7 @@ fn scope_of<'a>(
         snapshots.push(ability.snapshot());
         snapshots.extend(ability.cause().iter().flat_map(|c| c.snapshots.iter()));
         snapshots.extend(&ability.attached);
+        snapshots.extend(ability.host_then.as_deref());
     }
     // A modal ability announced the targets of the modes it chose, one mode after the other; inside a mode
     // `Target(0)` is that mode's first.
@@ -594,6 +595,7 @@ fn scope_of<'a>(
         bindings: &resolving.bindings,
         snapshots,
         departed: &resolving.snapshots,
+        host_then: ability.and_then(|a| Some(a.host_then.as_ref()?.reference())),
         cause: ability.and_then(|a| a.cause()),
         layered: None,
         casting: None,

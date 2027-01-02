@@ -1,4 +1,4 @@
-// Goal: the precon page lists every precon with its deck check as an icon and words, filters by search, set and state, shows the loading, empty, failed and no-card-data states, opens the details with each card's mark and clauses and a Copy list of the cards that are not Verified, and Play opens the quick-play dialog with the precon as the deck.
+// Goal: the precon page lists every precon with its deck check as an icon and words, filters by search, set and state, shows the loading, empty, failed and no-card-data states, opens the details with each card's mark and clauses and a Copy list of the cards that are not Verified, Play opens the quick-play dialog with the precon as the deck, and Change cards stores it as the player's own.
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -10,6 +10,8 @@ import { PreconError } from '@/net/precons'
 import { renderInRouter } from '@/test-utils/router'
 import { board, cardLine, checked, issue, preconItem, preconView, reason, startPrecons } from './fakePrecons'
 import type { PreconsScript } from './fakePrecons'
+import { deckView } from '../decks/fakeDecks'
+import type { DecksApi } from '@/net/decks'
 import { PreconsPage } from './PreconsPage'
 
 afterEach(() => {
@@ -53,12 +55,15 @@ interface Options extends PreconsScript {
   createGame?: Api['createGame']
   /** The codes of the precons the account starred. */
   starred?: string[]
+  /** The precon the address opens. */
+  opened?: string
+  create?: DecksApi['create']
 }
 
 const KOZILEK_TEXT = 'When you cast this spell, draw two cards. Then discard two cards.'
 const SEER_TEXT = 'Flash\nWhen this enters, exile a card from an opponent\u2019s hand.'
 
-async function open({ user, createGame, starred = [], ...script }: Options = {}) {
+async function open({ user, createGame, starred = [], opened, create, ...script }: Options = {}) {
   const favourites = {
     list: vi.fn().mockResolvedValue(starred),
     star: vi.fn().mockResolvedValue(undefined),
@@ -78,7 +83,13 @@ async function open({ user, createGame, starred = [], ...script }: Options = {})
   })
   const view = await renderInRouter(
     <AuthContext.Provider value={auth}>
-      <PreconsPage api={server.api} games={games} favouritesApi={favourites} />
+      <PreconsPage
+        api={server.api}
+        games={games}
+        favouritesApi={favourites}
+        opened={opened}
+        decks={{ create: create ?? vi.fn(async () => deckView({ id: 'own-1' })) }}
+      />
     </AuthContext.Provider>,
   )
   return { ...view, server, games, favourites, user: userEvent.setup() }
@@ -475,5 +486,60 @@ describe('Play', () => {
     await renderInRouter(<PreconsPage api={odd} games={{ createGame: vi.fn(), listDecks: vi.fn() }} />)
     expect(await screen.findByText('Something unexpected went wrong. Try again.')).toBeInTheDocument()
     expect(new PreconError('network', 0, 'x').name).toBe('PreconError')
+  })
+})
+
+describe('a precon changed for one of the player’s own', () => {
+  const CODE = 'm3c-eldrazi-unbound'
+  const button = (name: string) => screen.findByRole('button', { name })
+
+  it('is stored with every card, its zone and its art, and opens in the builder', async () => {
+    const item = LIST[0]
+    if (item === undefined) throw new Error('no precon')
+    const view = preconView(item, [cardLine('Island', 'verified', { count: 30, printing_id: 'p9' })], {
+      boards: [
+        board('commander', [cardLine('Ulalek')]),
+        board('main', [
+          cardLine('Island', 'verified', { count: 30, printing_id: 'p9' }),
+          cardLine('Lost Card', 'unplayable', { card: null }),
+        ]),
+      ],
+    })
+    const create = vi.fn(async () => deckView({ id: 'own-1' }))
+    const page = await open({ user: 'ada', opened: CODE, views: [view], create })
+    await waitFor(async () => expect(await button('Change cards')).toBeEnabled())
+    await page.user.click(await button('Change cards'))
+    await waitFor(() => expect(page.router.state.location.pathname).toBe('/decks/own-1'))
+    expect(create).toHaveBeenCalledWith({
+      name: 'Eldrazi Unbound',
+      format: 'commander',
+      notes: '',
+      cards: [
+        {
+          zone: 'commander',
+          oracle_id: view.boards[0]?.cards[0]?.card?.oracle_id,
+          printing_id: null,
+          count: 1,
+        },
+        { zone: 'main', oracle_id: view.boards[1]?.cards[0]?.card?.oracle_id, printing_id: 'p9', count: 30 },
+      ],
+    })
+  })
+
+  it('sends a guest to sign in and back to this precon', async () => {
+    const page = await open({ opened: CODE })
+    await waitFor(async () => expect(await button('Sign in to change cards')).toBeEnabled())
+    await page.user.click(await button('Sign in to change cards'))
+    await waitFor(() => expect(page.router.state.location.pathname).toBe('/login'))
+    expect(page.router.state.location.search).toEqual({ next: `/precons?deck=${CODE}` })
+  })
+
+  it('says why it was not stored and can be asked again', async () => {
+    const create = vi.fn(async () => Promise.reject(new Error('down')))
+    const page = await open({ user: 'ada', opened: CODE, create })
+    await waitFor(async () => expect(await button('Change cards')).toBeEnabled())
+    await page.user.click(await button('Change cards'))
+    expect(await screen.findByRole('alert')).not.toBeEmptyDOMElement()
+    expect(await button('Change cards')).toBeEnabled()
   })
 })

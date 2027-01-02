@@ -161,6 +161,14 @@ pub(crate) fn left_by(state: &GameState, event: &Event) -> Left {
             Left::LayersAndLists,
             Reads::COMBAT.or(Reads::TAPPED).or(Reads::PAST),
         ),
+        // A card that changes others from the zone it comes to or leaves changes what the permanents are as it moves.
+        Event::CardDrawn { object, .. }
+        | Event::SpellCast { object, .. }
+        | Event::ResolutionEnded { object, .. }
+            if moves_a_reach(state, *object) =>
+        {
+            return Left::Nothing;
+        }
         // No list holds an ability on the stack: it is no card and has no abilities.
         Event::AbilityActivated { .. } | Event::AbilityPutOnStack(_) => {
             (Left::LayersAndLists, Reads::STACK.or(Reads::PAST))
@@ -259,6 +267,9 @@ fn changed_by(state: &GameState, event: &Event) -> Option<(Vec<ObjectId>, Reads)
         _ => return None,
     };
     let alone = |id: &ObjectId| {
+        if moves_a_reach(state, *id) {
+            return false;
+        }
         // The cards of a merged permanent part as it leaves, each an object of its own.
         if state
             .object(*id)
@@ -505,9 +516,29 @@ fn read_by_all(state: &GameState, permanents: &Standing) -> Reads {
             object.zone() != Zone::Battlefield
                 && object.kind() != ObjectKind::Ability
                 && may_apply_elsewhere(object)
-                && !rules_of_every_face(object.whole_card()).all(|rules| to_itself(rules))
+                && reaches_from(object, Some(super::zone_kind(object.zone())))
         });
     if elsewhere { Reads::ALL } else { read }
+}
+
+/// Whether a card has a static ability that changes others from outside the battlefield (Wonder): from `zone`, or from any.
+/// A library full of cards reads nothing of the game as long as none of them lies where its ability works.
+fn reaches_from(object: &GameObject, zone: Option<ZoneKind>) -> bool {
+    rules_of_every_face(object.whole_card()).any(|rules| {
+        let there = match &**rules {
+            Ability::Static { from, .. } => zone.is_none_or(|zone| *from == zone),
+            _ => false,
+        };
+        there && !to_itself(rules)
+    })
+}
+
+/// Whether the object an event moves changes others from a zone it may come to or leave ([`reaches_from`]).
+fn moves_a_reach(state: &GameState, id: ObjectId) -> bool {
+    state.possible.elsewhere
+        && state.object(id).is_some_and(|object| {
+            object.kind() != ObjectKind::Ability && reaches_from(object, None)
+        })
 }
 
 /// Whether a static ability of a card outside the battlefield changes that card alone, which the pass does not hold.

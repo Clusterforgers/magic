@@ -117,7 +117,7 @@ mod partner_group;
 mod partner_with;
 mod persist;
 pub(crate) mod plot;
-mod protection;
+pub(crate) mod protection;
 #[cfg(test)]
 mod provided;
 mod prowess;
@@ -267,6 +267,8 @@ pub struct Source<'a> {
     /// The player who casts it, while the cast is announced and the card still lies where it is cast from: it is a spell
     /// on the stack already (CR 601.2a).
     pub cast_by: Option<PlayerId>,
+    /// The X announced for that cast, which its mana value counts (CR 202.3e); none before one is.
+    pub cast_x: Option<u32>,
 }
 
 impl Source<'static> {
@@ -277,6 +279,7 @@ impl Source<'static> {
             snapshots: &[],
             r6097_colorless: false,
             cast_by: None,
+            cast_x: None,
         })
     }
 }

@@ -15,7 +15,22 @@
                 "RepeatWhile": {
                   "condition": {
                     "Compare": {
-                      "left": { "Count": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }] },
+                      "left": {
+                        "Count": [
+                          { "Is": { "Bound": "exiled" } },
+                          { "In": "Exile" },
+                          {
+                            "AnyOf": [
+                              { "Type": "Artifact" },
+                              { "Type": "Battle" },
+                              { "Type": "Creature" },
+                              { "Type": "Enchantment" },
+                              { "Type": "Land" },
+                              { "Type": "Planeswalker" }
+                            ]
+                          }
+                        ]
+                      },
                       "op": "Gt",
                       "right": 0
                     }
@@ -30,7 +45,20 @@
                             "Choose": {
                               "who": { "Bound": "player" },
                               "from": {
-                                "Each": [{ "Is": { "Bound": "exiled" } }, { "In": "Exile" }]
+                                "Each": [
+                                  { "Is": { "Bound": "exiled" } },
+                                  { "In": "Exile" },
+                                  {
+                                    "AnyOf": [
+                                      { "Type": "Artifact" },
+                                      { "Type": "Battle" },
+                                      { "Type": "Creature" },
+                                      { "Type": "Enchantment" },
+                                      { "Type": "Land" },
+                                      { "Type": "Planeswalker" }
+                                    ]
+                                  }
+                                ]
                               },
                               "as": "pick"
                             }

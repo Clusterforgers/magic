@@ -85,4 +85,16 @@ describe('the news of a game', () => {
     table.back(2)
     expect(table.lost()).toBe(3)
   })
+
+  it.each<[string, object]>([
+    ['a death by damage', { CreatureDied: { object: 7, cause: 'LethalDamage' } }],
+    ['what moved', { ZoneChanged: { object: 7, from: 'Battlefield', to: { Graveyard: 0 } } }],
+    ['damage', { DamageDealt: { source: 7, target: { Player: 0 }, amount: 2, form: 'Plain' } }],
+  ])('keeps %s', (_, event) => {
+    const store = createStore(() => ({ log: [], pending: null, view: { stack: { count: 0 } } }))
+    const news = newsOf(store as unknown as PlayStore)
+    const log = [{ seq: 0, event: { Public: event } }]
+    ;(store as unknown as PlayStore).setState({ log } as unknown as Partial<PlayState>)
+    expect(news.getState().log).toEqual(log)
+  })
 })
