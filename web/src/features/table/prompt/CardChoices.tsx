@@ -166,6 +166,8 @@ export function CardChoices({
   }, [equal, cards, objects, table])
   const total = cards.length
   const fit = useMemo(() => stripCardWidth(total), [total])
+  // Where everything stands on the table the group holds nothing, and says nothing to a screen reader.
+  const bare = total === 0 && !lead
   const host = useChoiceOverlay(total)
   const name = useContext(PromptContext)?.name
   const decisionId = useContext(PromptContext)?.id
@@ -384,8 +386,8 @@ export function CardChoices({
       )}
       <div
         ref={root}
-        role="group"
-        aria-label={label}
+        role={bare ? undefined : 'group'}
+        aria-label={bare ? undefined : label}
         data-slot="card-choices"
         data-size={size}
         data-overlay={host !== null || undefined}

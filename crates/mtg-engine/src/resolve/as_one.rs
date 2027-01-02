@@ -71,7 +71,7 @@ pub enum Then {
     Others(Vec<LaterTargets>),
     /// The targets each choice leads to, for the choices that have targets: a mode or a way to cast.
     Choices(Vec<ChoiceTargets>),
-    /// The target that follows the card a cost takes, where no card can be both.
+    /// The target that follows the card a cost takes; a card that is also a target pays before it is aimed at.
     Target(TargetOptions),
     /// Which of the cards a search finds go to the first of two places: this many, once more than that are found.
     Split(u32),

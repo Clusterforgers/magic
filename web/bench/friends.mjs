@@ -160,10 +160,11 @@ class Friend {
     )
     if (fits && state && table.players !== undefined) {
       const first = table.heardAt
-      let wrong = differs(await page.evaluate(shown), table, table.asked)
+      let wrong = differs(await page.evaluate(shown), table, table.asked, table.viewer)
       if (wrong.length > 0) {
         await page.waitForTimeout(QUIET_MS)
-        wrong = table.heardAt === first ? differs(await page.evaluate(shown), table, table.asked) : []
+        wrong =
+          table.heardAt === first ? differs(await page.evaluate(shown), table, table.asked, table.viewer) : []
       }
       for (const one of wrong) note('state', one)
     }
@@ -428,10 +429,9 @@ class Evening {
   async decksAndReady(friends, from) {
     for (const [at, { page }] of friends.entries()) {
       await press(page, this.setting.precons ? 'Precons' : 'Built-in', 'tab')
-      await page
-        .locator('[data-deck-option]')
-        .nth(from + at)
-        .click()
+      const decks = page.locator('[data-deck-option]')
+      await decks.first().waitFor()
+      await decks.nth((from + at) % (await decks.count())).click()
       await page.locator('[data-slot="deck-note"]').filter({ hasText: 'Your deck is now' }).waitFor()
       await press(page, 'Ready')
     }
@@ -515,7 +515,11 @@ class Evening {
   async play() {
     await this.seats()
     const players = [...this.friends]
-    await this.step('a new hand for free', () => press(players[1].page, 'Mulligan'))
+    await this.step('a new hand for free', () => {
+      // The team that does not begin is asked later (CR 805.3a).
+      const asked = players.slice(1).find(({ table }) => table.asked?.kind === 'Mulligan') ?? players[0]
+      return press(asked.page, 'Mulligan')
+    })
     if (this.setting.watcher !== undefined) {
       const eve = await this.arrive('eve', this.setting.watcher)
       await this.step('a stranger watches', async () => {
@@ -581,6 +585,8 @@ class Evening {
 
   async after(host) {
     const second = this.friends[1]
+    // Bots play on when the last person has given up.
+    const ends = this.setting.bots > 0 ? 120_000 : 15_000
     await this.step('the end', async () => {
       if (this.setting.delve) {
         const headers = { origin: options.at }
@@ -588,7 +594,7 @@ class Evening {
         await host.page.locator('[data-slot="fight-result"]').first().waitFor()
         return
       }
-      for (const { page } of this.friends) await page.locator('#over-title').waitFor({ timeout: 15_000 })
+      for (const { page } of this.friends) await page.locator('#over-title').waitFor({ timeout: ends })
     })
     await this.step('the awards have come', () => host.page.waitForTimeout(2500))
     if (this.setting.delve) {

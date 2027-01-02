@@ -48,6 +48,13 @@ import { SymbolText } from '../SymbolText'
 import { CHOICE_OVER, useRootMark } from '../useRootMark'
 import { useDockStand } from '../dockNotch'
 
+/** The name of a question that is asked with the target after it. */
+const WITH_TARGET: Readonly<Record<string, string>> = {
+  ChooseCards: 'Choose a card and a target',
+  ChooseMode: 'Choose a mode or its target',
+  ChooseOption: 'Choose a way or its target',
+}
+
 /** The coach's anchors of a decision's home: its question and its primary answer. */
 const QUESTION = anchor('ask.question')
 const PRIMARY = anchor('ask.primary')['data-coach']
@@ -455,7 +462,10 @@ export function PromptLayout({
   // A card choice picked on the table hides its overlay; Show choices then stands with the answers (`pickOnBoard.ts`).
   const pick = usePickOnBoardHost()
   const asker = useAsker()
-  const stepped = (usePrompt().asking?.steps ?? []).length > 0
+  const { asking: about } = usePrompt()
+  const then = about?.as_one?.then
+  const aims = then !== undefined && ('Target' in then || 'Choices' in then)
+  const stepped = (about?.steps ?? []).length > 0
   // Over a phone's note on the stack priority's sentence stands beside the Stops button, as the reason of a pass does.
   const words = useStackWords()
   const leadSlot =
@@ -474,7 +484,9 @@ export function PromptLayout({
   const chip = (home !== 'panel' || name === 'PayMana') && named
   const title = (
     <p data-slot="prompt-title" className="sr-only">
-      Your decision: {Object.hasOwn(DECISION_LABEL, name) ? DECISION_LABEL[name as DecisionName] : name}
+      Your decision:{' '}
+      {(aims ? WITH_TARGET[name] : undefined) ??
+        (Object.hasOwn(DECISION_LABEL, name) ? DECISION_LABEL[name as DecisionName] : name)}
     </p>
   )
   // A phone's bar and the dock have no line to spare under a combat declaration: Stops stands beside its sentence,

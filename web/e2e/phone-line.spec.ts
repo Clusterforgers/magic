@@ -1,4 +1,4 @@
-// Goal: on a phone held upright nothing of the decision bar's first line lies over another: the clock of a question is one line beside the asking card or over an attack or a block, clear of the combat total, and the notice that somebody sees the hand gives way to the question; a phone on its side shows the cards of a target question under the players.
+// Goal: on a phone held upright nothing of the decision bar's first line lies over another: the clock of a question is one line beside the asking card or over an attack or a block, clear of the combat total, and the notice that somebody sees the hand gives way to the question; a phone on its side shows the cards of a target question under the players, and keeps the words of Undo and of the watchers' notice whole; the button that advises a teammate stands whole in both.
 import { expect, test } from './test'
 import type { Page } from '@playwright/test'
 import { DEV_WEB_URL } from './ports'
@@ -73,4 +73,46 @@ test('a phone on its side shows the cards among the targets', async ({ page }) =
       }),
     )
     .toBeGreaterThan(50)
+})
+
+for (const [width, height] of [
+  [390, 844],
+  [844, 390],
+] as const)
+  test(`the button that advises a teammate stands whole at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/dev/table?seats=4&teams=2hg&prompt=consult')
+    const button = page.locator('[data-consult]')
+    await button.waitFor()
+    await expect
+      .poll(() =>
+        button.evaluate((one) => {
+          const box = one.getBoundingClientRect()
+          const points = [
+            [box.left + 3, box.top + 3],
+            [box.right - 3, box.top + 3],
+            [box.left + 3, box.bottom - 3],
+            [box.right - 3, box.bottom - 3],
+          ] as const
+          return points.filter(([x, y]) => one.contains(document.elementFromPoint(x, y))).length
+        }),
+      )
+      .toBe(4)
+  })
+
+test('a phone on its side keeps the words of Undo whole beside what the stack does', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/dev/table?seats=4&turn=you&prompt=priority-respond&takeback=1')
+  const undo = page.locator('[data-slot="take-back"] button').first()
+  await expect.poll(async () => (await undo.boundingBox())?.width ?? 0).toBeGreaterThan(125)
+  await expect(page.locator('[data-region="controls"] [data-slot="stack-note"]')).toBeHidden()
+})
+
+test('a phone on its side has what the stack does or the watchers, never one over the other', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/dev/table?seats=2&watched=1&prompt=priority-respond')
+  await page.locator('[data-region="controls"] [data-slot="stack-note"]').waitFor()
+  await expect(page.locator('[data-slot="watched-notice"]')).toBeHidden()
 })

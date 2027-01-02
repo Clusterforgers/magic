@@ -13,6 +13,9 @@ export const WITH_TARGETS = 'de3dde726'
 /** The commit from which the one card a cost takes is asked with the target after it. */
 export const PAID_AND_AIMED = 'de3dde726'
 
+/** The commit from which that holds where a card on the table can be either. */
+export const EITHER = 'EITHERREF'
+
 const PAY = 'owed button Confirm payment'
 const CAST = /land|cast|play|main/i
 const ABILITY = /card|ability|activat|use/i
@@ -250,5 +253,56 @@ export const ONCE = [
     ],
     fewest: { clicks: 4, questions: 2 },
     done: ({ view }) => gone(view, 'Hill Giant', 0) && life(view, 1) === 17,
+  },
+  {
+    id: 'creature-pays-creature-aimed',
+    goal: "Destroy Bo's Grizzly Bears with Attrition, sacrificing Centaur Courser for it.",
+    asks: ABILITY,
+    weight: 2,
+    kinds: ['Priority', 'ChooseCards', 'ChooseTargets', 'PayMana'],
+    table: duel(
+      { battlefield: ['Swamp*2', 'Attrition', 'Centaur Courser', 'Hill Giant'] },
+      { ...bo, battlefield: ['Forest*3', 'Grizzly Bears', 'Serra Angel'] },
+    ),
+    ways: [
+      {
+        name: 'the card that pays, then the target',
+        until: EITHER,
+        steps: ['card Attrition @0', 'card Centaur Courser @0', 'card Grizzly Bears @1', PAY, 'pass'],
+      },
+      {
+        name: 'both in one question',
+        since: EITHER,
+        steps: ['card Attrition @0', 'card Centaur Courser @0', 'card Grizzly Bears @1', PAY, 'pass'],
+      },
+    ],
+    fewest: { clicks: 4, questions: 2 },
+    done: ({ view }) => gone(view, 'Centaur Courser', 0) && gone(view, 'Grizzly Bears', 1),
+  },
+  {
+    id: 'creature-pays-own-aimed',
+    goal: 'Deal 1 damage to your own Hill Giant with Goblin Bombardment, sacrificing Centaur Courser for it.',
+    asks: ABILITY,
+    weight: 1,
+    kinds: ['Priority', 'ChooseCards', 'ChooseTargets'],
+    table: duel(
+      { battlefield: ['Mountain*2', 'Goblin Bombardment', 'Centaur Courser', 'Hill Giant'] },
+      { ...bo, battlefield: ['Forest*3', 'Grizzly Bears', 'Serra Angel'] },
+    ),
+    ways: [
+      {
+        name: 'the card that pays, then the target',
+        until: EITHER,
+        steps: ['card Goblin Bombardment @0', 'card Centaur Courser @0', 'card Hill Giant @0', 'pass'],
+      },
+      {
+        name: 'both in one question',
+        since: EITHER,
+        steps: ['card Goblin Bombardment @0', 'card Centaur Courser @0', 'card Hill Giant @0', 'pass'],
+      },
+    ],
+    fewest: { clicks: 3, questions: 1 },
+    done: ({ view }) =>
+      gone(view, 'Centaur Courser', 0) && on(view, 'Hill Giant', 0).some((one) => one.damage === 1),
   },
 ]

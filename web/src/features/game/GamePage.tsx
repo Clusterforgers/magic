@@ -41,7 +41,7 @@ import { SeatLinkMissing } from './SeatLinkMissing'
 import { FIGHT_END, FIGHT_LOBBY, GAME_OVER, LESSON, LOBBY, TABLE } from './screens'
 import { ServerNotice } from './ServerNotice'
 import { WorkingNotice } from './WorkingNotice'
-import { useGameInfo } from './useGameInfo'
+import { named, useGameInfo } from './useGameInfo'
 import { useCallNotice } from '@/features/chat/useCallNotice'
 import { useTurnTitle } from './useTurnTitle'
 
@@ -246,10 +246,15 @@ function SeatedGame({
     useStore(session.store, (store) => store.phase === 'lobby' && store.lobby !== null),
   )
   const state = useStore(session.store, useShallow(screenState))
-  const lookup = useGameInfo(api, gameId, {
+  const asked = useGameInfo(api, gameId, {
     poll: state.phase === 'lobby',
     timers: deps?.timers ?? browserTimers,
   })
+  // The waiting room names who sits down at once. The game may begin before the next look does, so its last word stays.
+  const roster = useStore(session.store, (store) => store.lobby?.seats)
+  const [seated, setSeated] = useState(roster)
+  if (roster !== undefined && roster !== seated) setSeated(roster)
+  const lookup = useMemo(() => named(asked, seated ?? []), [asked, seated])
   const context = useMemo(() => ({ game: gameId, session, lookup }), [gameId, session, lookup])
 
   const connection = connectionOf(state)

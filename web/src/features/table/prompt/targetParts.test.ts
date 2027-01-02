@@ -1,7 +1,8 @@
-/** Goal: questions that say the same of several kinds of target are one sentence, and any other keep their own words; the clause a quote marks is that of the first kind still open. */
+/** Goal: questions that say the same of several kinds of target are one sentence, and any other keep their own words; the clause a quote marks is that of the first kind still open; a card that can pay a cost and be its target pays with the first press, and a second press takes it back. */
 import { describe, expect, it } from 'vitest'
-import { oneSentence, partsClause } from './targetParts'
-import type { TargetPart } from './targetParts'
+import type { Target } from '@/protocol/generated'
+import { oneSentence, paidTargets, partsClause, pressedTarget } from './targetParts'
+import type { Chosen, TargetPart } from './targetParts'
 
 describe('the sentence of several kinds', () => {
   it.each([
@@ -39,5 +40,31 @@ describe('the clause still asked', () => {
     ['every kind full', [[aim], [aim, aim], [aim]], null],
   ] as const)('%s', (_, chosen, clause) => {
     expect(partsClause(parts, chosen)).toEqual(clause)
+  })
+})
+
+describe('a card that can pay and be the target', () => {
+  const object = (id: number): Target => ({ Object: { id, counter: 0 } })
+  const part = (ids: number[], pays = false): TargetPart => ({
+    options: { source: 1, spec: 0, legal: ids.map(object), min: 1, max: 1, can_cancel: true, paid: [5, 6] },
+    apart: [],
+    ...(pays ? { pays } : {}),
+  })
+  const press = (parts: TargetPart[], ids: number[]) =>
+    ids.reduce<Chosen>((chosen, id) => pressedTarget(parts, chosen, object(id)), [[], []])
+  const chose = (chosen: Chosen) =>
+    chosen.map((own) => own.map((one) => ('Object' in one ? one.Object.id : -1)))
+
+  it.each([
+    ['one pays, a foe is hit', [5, 6, 9], [5, 9], [[5], [9]], []],
+    ['the foe first', [5, 6, 9], [9, 5], [[5], [9]], []],
+    ['one pays, the other own is hit', [5, 6, 9], [5, 6], [[5], [6]], []],
+    ['the one that pays is taken back', [5, 6, 9], [5, 5], [[], []], []],
+    ['only cards that could pay can be hit', [5, 6], [5, 5], [[5], [5]], [5]],
+  ])('%s', (_, legal, presses, want, lost) => {
+    const parts = [part([5, 6], true), part(legal)]
+    const chosen = press(parts, presses)
+    expect(chose(chosen)).toEqual(want)
+    expect(paidTargets(parts, chosen)).toEqual(lost.map(object))
   })
 })

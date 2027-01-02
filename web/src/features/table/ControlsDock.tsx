@@ -152,7 +152,12 @@ function Dock() {
           )}
         />
       ) : null}
-      {homes?.small === true && !phone && !asking ? <StackNote beside /> : null}
+      {homes?.small === true && !phone && !asking ? (
+        // The way back of what the seat just did keeps its words whole, and the strip shows the stack.
+        <div className="contents in-[[data-slot=dock-upper]:has(:is([data-slot=take-back-slot],[data-slot=go-back-slot],[data-slot=yield-slot]):not(:empty))]:hidden">
+          <StackNote beside />
+        </div>
+      ) : null}
       <div
         data-slot="stops-slot"
         className={cn(

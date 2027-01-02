@@ -42,8 +42,8 @@ pub(crate) fn next(state: &GameState) -> Progress {
     }
 }
 
-/// The objects of players who left first (CR 800.4a), then a resolution (state-based actions wait for it to end,
-/// CR 704.3), then the end of the game when one player is left (CR 104.2a), then state-based actions to a fixpoint (the legend rule asks before a pass in which permanents leave), then the game-end check, then the legend rule, then the state triggers whose state is true (CR 603.8), then the triggered
+/// The objects of players who left first (CR 800.4a), then the end of the game when one player is left (CR 104.2a), then a
+/// resolution (state-based actions wait for it to end, CR 704.3), then state-based actions to a fixpoint (the legend rule asks before a pass in which permanents leave), then the game-end check, then the legend rule, then the state triggers whose state is true (CR 603.8), then the triggered
 /// abilities waiting for the stack (CR 603.3), then the turn structure.
 ///
 /// Priority passing from seat to seat changes nothing these checks read, so a state found done stays done until another
@@ -69,7 +69,8 @@ fn before_priority(state: &GameState) -> Option<Progress> {
         return Some(Progress::Events(departing));
     }
     let resolving = state.resolving().is_some();
-    if !resolving && let Some(ended) = sba::game_over(state) {
+    // The last player or team left wins at once, in the middle of a resolution too (CR 104.2a).
+    if let Some(ended) = sba::game_over(state) {
         return Some(Progress::Events(vec![ended]));
     }
     // A card exiled until a permanent leaves returns the moment it has left, before anything is checked (CR 610.3): the

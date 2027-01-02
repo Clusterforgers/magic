@@ -34,7 +34,9 @@ import {
   partsFull,
   partsReady,
   partsSentence,
+  partRoles,
   partTip,
+  paidTargets,
   pressedTarget,
   targetParts,
 } from '../targetParts'
@@ -114,12 +116,13 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
   )
   const badges = useMemo(
     () =>
-      new Map([
-        ...costIds.map((id) => [id, PAYS_COST_BADGE] as const),
-        ...paid.map((id) => [id, PAYS_COST_BADGE] as const),
-        ...again.map((id) => [id, AGAIN_BADGE] as const),
-      ]),
-    [costIds, paid, again],
+      costIds.length > 0
+        ? partRoles(parts, chosen)
+        : new Map([
+            ...paid.map((id) => [id, PAYS_COST_BADGE] as const),
+            ...again.map((id) => [id, AGAIN_BADGE] as const),
+          ]),
+    [parts, chosen, costIds, paid, again],
   )
   const cardLabels = useMemo(() => {
     const names = equalNames(equalCards(objectIds, byId, badges), (id) => byId.get(id)?.name ?? 'an object')
@@ -143,9 +146,9 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     () =>
       withBarredNotes(
         new Map(
-          // Every card that can pay with a badge would lose its name under it on a phone; the question says what pays.
+          // A badge on every card that can pay would hide its name on a phone; the question says what pays.
           [...badges].map(
-            ([id, words]) => [id, costIds.includes(id) ? { words } : { label: words, words }] as const,
+            ([id, words]) => [id, costIds.length > 0 ? { words } : { label: words, words }] as const,
           ),
         ),
         barred,
@@ -160,11 +163,12 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     setChosen(next)
   }
   const send = (next: Chosen): void => {
-    const targets = next.flat()
+    const joint = parts.some(({ pays }) => pays === true)
+    const targets = next.filter((_, at) => parts[at]?.pays !== true).flat()
     const ids = idsOf(targets)
     const warning = clashWarning({
       chosen: ids,
-      clashing: paid,
+      clashing: joint ? idsOf(paidTargets(parts, next)) : paid,
       source: source?.name,
       objects: (id) => byId.get(id),
       all: ids.length === targets.length && ids.every((id) => paid.includes(id)),

@@ -259,7 +259,6 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
             <div className="contents max-sm:hidden">
               <OpeningStatus />
             </div>
-            <TeamConsult phone />
             <StripMeta
               holder={passing ? '' : holder}
               small={small}
@@ -278,6 +277,14 @@ export const SharedStrip = memo(function SharedStrip({ inset = 0 }: { inset?: nu
             <TurnTicker />
           </div>
         </div>
+      </div>
+      {/* The strip is lower than a button: it hangs under it, on your empty board beside that board's own words. */}
+      <div
+        data-slot="consult-slot"
+        style={inset === 0 ? undefined : { left: inset }}
+        className="pointer-events-auto absolute top-full mt-1.5 empty:hidden max-sm:right-1 sm:ms-44"
+      >
+        <TeamConsult hung />
       </div>
     </section>
   )

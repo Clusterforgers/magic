@@ -8,6 +8,7 @@ use mtg_cards::ability::Ability;
 use mtg_cards::keyword::Keyword;
 use mtg_core::card::CardType;
 use mtg_core::color::Color;
+use mtg_core::ids::ObjectId;
 use mtg_core::mana::ManaCost;
 use mtg_engine::choose::{
     CardsChoice, CostsChoice, DivideChoice, ModeChoice, NumberChoice, OptionChoice, Target,
@@ -504,7 +505,7 @@ proptest! {
             "Explosive Singularity", "March of Swirling Mist", "Decimate", "Consume Strength",
             "Seeds of Strength", "Prey Upon", "May Sacrifice", "Two or Life",
             "Izzet Charm", "Burst Lightning", "Into the Roil", "Cyclonic Rift",
-            "Discard to Destroy", "Sacrifice to Destroy",
+            "Discard to Destroy", "Sacrifice to Destroy", "Sacrifice to Destroy Any",
         ][which];
         play_both_ways(name, seed, &bytes);
     }
@@ -551,18 +552,36 @@ fn a_choice_with_something_in_between_stands_alone(#[case] name: &str) {
     assert_eq!(engine.state_hash(), hash);
 }
 
-/// Where a card the cost takes could be the target too, a press could mean either, so the two are asked apart.
+/// A card the cost takes may be the target too: it pays first, and the question names the cards that would be gone.
 #[test]
-fn a_cost_whose_cards_may_be_the_target_stands_alone() {
+fn a_cost_whose_cards_may_be_the_target_is_asked_with_it() {
     let pays = |engine: &Engine| {
         matches!(
             engine.decision().map(|asked| &asked.kind),
             Some(DecisionKind::ChooseCards(_))
         )
     };
-    assert_eq!(at_question("Sacrifice to Destroy Any", pays).as_one(), None);
-    let together = at_question("Sacrifice to Destroy", pays).as_one().unwrap();
-    assert!(matches!(together.then.as_deref(), Some(Then::Target(_))));
+    for (name, either) in [
+        ("Sacrifice to Destroy Any", true),
+        ("Sacrifice to Destroy", false),
+    ] {
+        let engine = at_question(name, pays);
+        let Some(DecisionKind::ChooseCards(cost)) = engine.decision().map(|asked| &asked.kind)
+        else {
+            panic!("{name} asks for a card");
+        };
+        let together = engine.as_one().unwrap();
+        let Some(Then::Target(aimed)) = together.then.as_deref() else {
+            panic!("{name}: {together:?}");
+        };
+        let both = |card: &&ObjectId| {
+            (aimed.legal.iter())
+                .any(|target| matches!(target, Target::Object(one) if one.id == **card))
+        };
+        let both: Vec<ObjectId> = cost.from.iter().filter(both).copied().collect();
+        assert_eq!(!both.is_empty(), either, "{name}");
+        assert_eq!(**aimed.paid, both, "{name}");
+    }
 }
 
 /// With a kicker and without it the same targets are there, so a press on one would say nothing of the cost.

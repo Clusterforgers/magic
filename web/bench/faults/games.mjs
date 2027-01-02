@@ -106,6 +106,7 @@ export class Fold {
   }
 
   take(view) {
+    this.viewer = view.viewer
     this.turn = view.turn
     this.combat = view.combat
     this.players = view.players

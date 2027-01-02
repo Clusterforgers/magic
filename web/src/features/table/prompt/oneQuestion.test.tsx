@@ -251,6 +251,33 @@ describe('a card that pays and the target after it', () => {
     expect(answer.mock.calls).toEqual([[whole]])
   })
 
+  it('say which comes first where a card can be either: it pays, and the next press aims', async () => {
+    const either = { ...target, legal: [object(own), object(other), object(foeA)], paid: [own, other] }
+    const { user, card, text, answer } = mount({ Target: either })
+    expect(text()).toMatch(/Choose both, the card that pays first: sacrifice a creature/u)
+    expect(screen.getByText(/^Your decision:/u)).toHaveTextContent('Choose a card and a target')
+    // Every card stands on the table: no empty group is read out.
+    expect(screen.queryByRole('group', { name: 'Legal targets' })).toBeNull()
+    for (const id of [own, other]) expect(card(id)).toHaveAccessibleName(/Pays the cost/u)
+    expect(card(foeA)).toHaveAccessibleName(/, Target/u)
+    await user.click(card(own))
+    expect(card(own)).toHaveAccessibleName(/Pays the cost/u)
+    expect(card(other)).toHaveAccessibleName(/, Target/u)
+    // The other one is aimed at, not taken by the cost: nothing is lost and nothing warns.
+    await user.click(card(other))
+    expect(answer.mock.calls).toEqual([
+      [{ AsOne: [{ ChooseCards: [own] }, { ChooseTargets: { Targets: [object(other)] } }] }],
+    ])
+  })
+
+  it('take the target first too where only it can be the target', async () => {
+    const either = { ...target, legal: [object(own), object(other), object(foeA)], paid: [own, other] }
+    const { user, card, answer } = mount({ Target: either })
+    await user.click(card(foeA))
+    await user.click(card(own))
+    expect(answer.mock.calls).toEqual([[whole]])
+  })
+
   it('say the target once where the cost names it, and then what is still open', async () => {
     const said = 'Sacrifice a creature so that target creature cannot block.'
     const { user, card, text } = mount({ Target: target }, said)

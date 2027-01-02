@@ -965,7 +965,7 @@ impl Engine {
         preview_forecast(&self.state, decision, answer)
     }
 
-    /// Removes `player` from the game at once (CR 104.3a); a player may concede at any time.
+    /// Removes `player` from the game at once, with a teammate who shares their life total (CR 104.3a, 810.8a); a player may concede at any time.
     ///
     /// Returns the events produced: the loss, what follows from it (their objects leaving, the end
     /// of the turn if it was theirs, the end of the game if one player remains) and the advance to
@@ -980,11 +980,16 @@ impl Engine {
         }
         let checkpoint = self.checkpoint();
         self.pending = None;
-        let lost = Event::PlayerLost {
-            player,
-            reason: LossReason::Conceded,
-        };
-        let result = self.commit(vec![lost]).and_then(|()| self.advance());
+        // A team with one life total loses as one (CR 810.8a), whatever is resolving.
+        let mates = self.state.life_sharers(player).into_iter();
+        let lost = std::iter::once(player)
+            .chain(mates.filter(|mate| *mate != player && self.state.is_alive(*mate)))
+            .map(|player| Event::PlayerLost {
+                player,
+                reason: LossReason::Conceded,
+            })
+            .collect();
+        let result = self.commit(lost).and_then(|()| self.advance());
         let events = self.finish(checkpoint, result)?;
         self.acted_aside(player);
         Ok(events)

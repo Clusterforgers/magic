@@ -9,6 +9,7 @@ import { consultable, useOwnAdvice } from './consult'
 import { lazyPart } from './lazyPart'
 import { useSeatNamer } from './names'
 import { OverlayPlaceContext } from './prompt/choiceOverlay'
+import { HomeSlotsContext } from './prompt/useDecisionHome'
 
 const CONSULT = lazyPart(() => import('./ConsultPanel').then((module) => module.ConsultPanel))
 
@@ -16,12 +17,13 @@ const CONSULT = lazyPart(() => import('./ConsultPanel').then((module) => module.
  * During the opening hands, a button for each teammate the viewer may advise, opening their hand and the suggestions
  * (`ConsultPanel`); nothing at a table whose teams take their own turns, or once the teammate is done.
  */
-export function TeamConsult({ phone, className }: { phone: boolean; className?: string }) {
+export function TeamConsult({ hung, className }: { hung: boolean; className?: string }) {
   const seats = usePlay(useShallow(consultable))
   const name = useSeatNamer()
   const place = useContext(OverlayPlaceContext)
-  // One copy: the strip's on a phone, the opening list's elsewhere.
-  if (seats.length === 0 || place.phone !== phone) return null
+  const small = useContext(HomeSlotsContext)?.small === true
+  // One copy: under the strip of a phone, upright or on its side, the opening list's elsewhere.
+  if (seats.length === 0 || (place.phone || (small && !place.floats)) !== hung) return null
   return (
     <span data-slot="team-consult" className={cn('inline-flex shrink-0 gap-1', className)}>
       {seats.map((seat) => (
