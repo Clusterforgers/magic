@@ -155,6 +155,8 @@ impl Names {
                 Ok(number) if before.ends_with("ObjectId(") => {
                     said.push_str(&self.number(number).to_string());
                 }
+                // The seat nobody has ("that planeswalker's controller", said of a player) is nobody's in both.
+                Ok(number) if number == u64::from(u8::MAX) => said.push_str(&after[..end]),
                 Ok(number) if before.ends_with("PlayerId(") || before.ends_with("Seat(") => {
                     let seat = self.seat(PlayerId(number));
                     said.push_str(&seat.get().to_string());

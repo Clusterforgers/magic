@@ -171,6 +171,7 @@ fn costlier(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
         "multikicker",
         "expend",
         // One more land is tapped for it.
+        "five lands",
         "taps",
         "tapped",
         "untapped",
