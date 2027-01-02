@@ -567,11 +567,11 @@ fn the_mother_lode_needs_a_discovered_card(
 
 /// No mode or two, each for another player.
 #[rstest]
-#[case::none(None)]
-#[case::inkling_and_card(Some(0))]
-#[case::inkling_and_counters(Some(1))]
-#[case::card_and_counters(Some(2))]
-fn shadrix_chooses_two_modes_or_none(#[case] pick: Option<usize>) -> Result<(), ScriptError> {
+#[case::none(&[])]
+#[case::inkling_and_card(&[0, 1])]
+#[case::inkling_and_counters(&[0, 2])]
+#[case::card_and_counters(&[1, 2])]
+fn shadrix_chooses_two_modes_or_none(#[case] pick: &[usize]) -> Result<(), ScriptError> {
     let mut driver = Driver::from_scenario(
         table(3)
             .battlefield(0, [ready(strict("shadrix_silverquill")), ready(bear())])
@@ -581,10 +581,9 @@ fn shadrix_chooses_two_modes_or_none(#[case] pick: Option<usize>) -> Result<(), 
     let mut specs = 0;
     run_with(&mut driver, |driver, kind| match kind {
         DecisionKind::ChooseMode(options) => {
-            assert_eq!((options.min, options.max, options.modes.len()), (0, 1, 3));
-            Some(Answer::ChooseMode(ModeChoice::Modes(
-                pick.into_iter().collect(),
-            )))
+            assert_eq!((options.min, options.max, options.modes.len()), (0, 2, 3));
+            assert!(options.none_or_most, "one mode alone is no choice");
+            Some(Answer::ChooseMode(ModeChoice::Modes(pick.to_vec())))
         }
         DecisionKind::ChooseTargets(options) => {
             // You first, then an opponent; the first player is no longer offered.
@@ -603,9 +602,9 @@ fn shadrix_chooses_two_modes_or_none(#[case] pick: Option<usize>) -> Result<(), 
         counters(&driver, "Bear", &plus),
     );
     let wanted = match pick {
-        None => (0, 0, 0, 0),
-        Some(0) => (1, 1, 0, 0),
-        Some(1) => (1, 0, 1, 0),
+        [] => (0, 0, 0, 0),
+        [0, 1] => (1, 1, 0, 0),
+        [0, 2] => (1, 0, 1, 0),
         _ => (0, 1, 1, 0),
     };
     assert_eq!(found, wanted);

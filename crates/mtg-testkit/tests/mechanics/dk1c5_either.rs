@@ -1,4 +1,4 @@
-//! Goal: Ghostly Dancers' "return an enchantment card from your graveyard to your hand or unlock a locked door of a Room you control" is a choice between the two effects as the ability resolves: the controller is asked for one, only that one is done, and a choice that cannot be carried out does nothing.
+//! Goal: Ghostly Dancers' "return an enchantment card from your graveyard to your hand or unlock a locked door of a Room you control" is a choice between the two effects as the ability resolves: the controller is asked for one, only that one is done, and where one of the two cannot be carried out the other is done unasked (CR 608.2d).
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use mtg_engine::choose::{ChoiceOption, OptionChoice};
@@ -98,8 +98,6 @@ fn doors(driver: &Driver) -> Option<[bool; 2]> {
 #[rstest]
 #[case::return_the_enchantment(0, true, true, true, Some([false, false]))]
 #[case::unlock_a_door(1, true, true, false, Some([true, false]))]
-#[case::return_with_no_enchantment_to_return(0, false, true, false, Some([false, false]))]
-#[case::unlock_with_no_room(1, true, false, false, None)]
 fn only_the_option_chosen_is_done(
     #[case] pick: usize,
     #[case] graveyard: bool,
@@ -127,5 +125,39 @@ fn only_the_option_chosen_is_done(
     assert_eq!(doors(&driver), unlocked);
     let replayed = replay(&setup, driver.engine().events()).unwrap();
     assert_eq!(replayed.state_hash(), driver.state().state_hash());
+    Ok(())
+}
+
+#[rstest]
+#[case::no_enchantment_to_return(false, true, false, Some([true, false]))]
+#[case::no_room_to_unlock(true, false, true, None)]
+#[case::neither(false, false, false, None)]
+fn an_option_that_cannot_be_carried_out_is_not_taken_while_the_other_can(
+    #[case] graveyard: bool,
+    #[case] room: bool,
+    #[case] returned: bool,
+    #[case] unlocked: Option<[bool; 2]>,
+) -> Result<(), ScriptError> {
+    let mut driver = Driver::from_scenario(scenario(room, graveyard))?;
+    driver.cast("Ghostly Dancers")?;
+    let mut asked = 0;
+    for _ in 0..40 {
+        let decision = driver.decision()?;
+        match &decision.kind {
+            DecisionKind::Priority(_) if driver.state().zone(Zone::Stack).is_empty() => break,
+            DecisionKind::Priority(_) => driver.pass()?,
+            DecisionKind::ChooseOption(options) => {
+                // The door of the Room is asked for; the choice between the two effects is not, unless neither can be.
+                asked += usize::from(
+                    matches!(&options.options[0], ChoiceOption::Label(text) if text.starts_with("Return")),
+                );
+                driver.answer_passively()?
+            }
+            _ => driver.answer_passively()?,
+        };
+    }
+    assert_eq!(asked, usize::from(!graveyard && !room));
+    assert_eq!(in_hand(&driver, "Ghostly Prison"), returned);
+    assert_eq!(doors(&driver), unlocked);
     Ok(())
 }

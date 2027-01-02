@@ -54,8 +54,8 @@ fn pick(cx: &Cx<'_>, who: &Ref, options: &[Vec<Effect>]) -> Result<Run, Stop> {
     })
 }
 
-/// Whether an option does anything: one whose every effect is a discard by players with no cards in hand or a
-/// sacrifice by players who control nothing it takes is impossible, and so is one that begins with a choice of objects
+/// Whether an option does anything: one whose every effect is a discard by players with no cards in hand, a sacrifice by
+/// players who control nothing it takes or the unlocking of a door by players without a locked one is impossible, and so is one that begins with a choice of objects
 /// the controller must make among none ("reveal a card from your hand" with no cards in hand); any other effect is
 /// possible.
 pub(super) fn possible(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveError> {
@@ -98,6 +98,12 @@ pub(super) fn possible(cx: &Cx<'_>, effects: &[Effect]) -> Result<bool, ResolveE
                         })
                     })
             }
+            Effect::UnlockDoor { who } => cx
+                .scope
+                .players(who)?
+                .into_iter()
+                .filter(|player| state.is_alive(*player))
+                .any(|player| !crate::dk1c5_rooms::dk1c5_locked(state, player).is_empty()),
             _ => true,
         };
         if doers {
