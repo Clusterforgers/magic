@@ -80,6 +80,9 @@ describe.each([
       </GameContext>,
     )
     expect(said()).toMatch(/Keeps mana for Doom Blade/)
+    // A phone's bar has no tip for the end of a cut line: it takes two.
+    const inBar = document.querySelector('[data-home="bar"] [data-slot="pay-aside"]')
+    expect(inBar === null || inBar.classList.contains('line-clamp-2')).toBe(true)
     const swamp = document.querySelector<HTMLElement>('button[data-object-id="3"]')
     act(() => swamp?.click())
     expect(said()).toMatch(/Leaves no .* for Doom Blade/)

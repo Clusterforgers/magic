@@ -90,6 +90,11 @@ fn heal() -> Arc<CardDefinition> {
     heal(),
     "Put 3 +1/+1 counters on Herald?"
 )]
+#[case::a_number_of_the_cause(
+    "Whenever another creature enters, you may discover X, where X is that creature's toughness.",
+    cub(),
+    "Discover 1?"
+)]
 #[case::the_card_looked_at(
     r#"{"Triggered":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},"Other"],"to":"Battlefield"}},"effects":[{"LookAtTop":{"as":"top"}},{"May":{"effects":[{"Move":{"what":{"Bound":"top"},"to":{"Battlefield":{"tapped":true}}}}]}}]}}"#,
     cub(),

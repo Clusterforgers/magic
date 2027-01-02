@@ -474,7 +474,12 @@ export const PayManaPrompt: PromptComponent<'PayMana'> = ({ options }) => {
               <span
                 data-slot="pay-aside"
                 title={spoken(aside)}
-                className={cn('min-w-0 flex-1 truncate text-xs', loses && 'font-medium text-foreground')}
+                // A phone has no tip to read the rest of a cut line in, so it takes a second line.
+                className={cn(
+                  'min-w-0 flex-1 text-xs leading-tight',
+                  inBar ? 'line-clamp-2' : 'truncate',
+                  loses && 'font-medium text-foreground',
+                )}
               >
                 <SymbolText text={aside} />
               </span>

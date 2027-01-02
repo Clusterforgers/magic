@@ -35,6 +35,8 @@ export interface ChoiceOverlay {
   every: boolean
   /** The room inside the overlay's element: measured, or worked out from the window before it has a size. */
   room: OverlayRoom
+  /** What the controls dock takes of the overlay's right edge, in px (`dockInset`). */
+  inset: number
   /** Opens the overlay while the caller holds it; the function returned lets it go. */
   claim: () => () => void
   /** The overlay is open. */
@@ -80,6 +82,22 @@ export function roomOf(box: HTMLElement): { width: number; height: number } | nu
   const height = box.clientHeight - across(style.paddingTop, style.paddingBottom)
   if (!(width > 0 && height > 0)) return null
   return { width: Math.floor(width / 8) * 8, height: Math.floor(height / 8) * 8 }
+}
+
+/** The least width a window of cards keeps beside the dock: two players' cards and the button over them. */
+const BESIDE_DOCK_LEAST_PX = 400
+
+/** The sides of a box on the page. */
+type Sides = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>
+
+/**
+ * What the window leaves free at its right edge, in px: the width of a controls dock that stands in the corner and has
+ * grown over the strip into the window, as it does in a low window. A dock as wide as the table leaves nothing beside
+ * it, so the window keeps its whole width there.
+ */
+export function dockInset(host: Sides, dock: Sides): number {
+  if (dock.top >= host.bottom || dock.left - host.left < BESIDE_DOCK_LEAST_PX) return 0
+  return Math.max(0, Math.ceil(host.right - dock.left))
 }
 
 /** How far your pod column at its design width reaches into the table from its left edge: the board's padding, the column and its gap. */

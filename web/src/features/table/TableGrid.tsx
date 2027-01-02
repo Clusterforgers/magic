@@ -194,6 +194,7 @@ export function TableGrid({
               gridRow: opening ? place.rows : '2 / 4',
               gridColumn: '1 / -1',
               ...(opening ? { paddingLeft: place.inset || 8, paddingRight: place.inset || 8 } : {}),
+              ...(!opening && choice.inset > 0 ? { paddingRight: choice.inset + 8 } : {}),
             }}
             className={cn(
               'relative flex min-h-0 min-w-0 items-center justify-center',
