@@ -62,14 +62,18 @@ describe('wantsOverlay', () => {
 describe('dockInset', () => {
   const host = { left: 0, right: 844, top: 32, bottom: 248 }
   it.each([
-    ['one grown over the window in the corner', { left: 556, right: 844, top: 180, bottom: 390 }, 288],
-    ['one that ends under it', { left: 556, right: 844, top: 288, bottom: 390 }, 0],
-    ['one that ends at its edge', { left: 556, right: 844, top: 248, bottom: 390 }, 0],
-    ['one as wide as the table', { left: 0, right: 844, top: 180, bottom: 390 }, 0],
-    ['one that leaves no room for a row of cards', { left: 300, right: 844, top: 180, bottom: 390 }, 0],
-  ])('leaves the width of a dock free only where it covers the window: %s', (_words, dock, px) => {
-    expect(dockInset(host, dock)).toBe(px)
-  })
+    ['one grown far over the window in the corner', { left: 556, right: 844, top: 180, bottom: 390 }, 288, 0],
+    ['one grown a little over it', { left: 556, right: 844, top: 226, bottom: 390 }, 0, 22],
+    ['one that ends under it', { left: 556, right: 844, top: 288, bottom: 390 }, 0, 0],
+    ['one that ends at its edge', { left: 556, right: 844, top: 248, bottom: 390 }, 0, 0],
+    ['one as wide as the table', { left: 0, right: 844, top: 180, bottom: 390 }, 0, 0],
+    ['one that leaves no room for a row of cards', { left: 300, right: 844, top: 180, bottom: 390 }, 0, 0],
+  ])(
+    'leaves a dock free only where it covers the window, over it where a row of cards fits: %s',
+    (_words, dock, right, bottom) => {
+      expect(dockInset(host, dock)).toEqual({ right, bottom })
+    },
+  )
 
   it('moves the window off the dock on a phone on its side', () => {
     const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (

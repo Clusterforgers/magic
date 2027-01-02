@@ -1,7 +1,14 @@
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Viewport } from '../layout'
-import { ChoiceOverlayContext, OverlayPlaceContext, dockInset, guessRoom, roomOf } from './choiceOverlay'
+import {
+  ChoiceOverlayContext,
+  NO_INSET,
+  OverlayPlaceContext,
+  dockInset,
+  guessRoom,
+  roomOf,
+} from './choiceOverlay'
 
 /**
  * Holds the overlay's state for the table under it: its element, who holds it open and its room. It stands under the
@@ -27,7 +34,7 @@ export function ChoiceOverlayProvider({
   const [host, setHost] = useState<HTMLElement | null>(null)
   const [holders, setHolders] = useState(0)
   const [measured, setMeasured] = useState<{ width: number; height: number } | null>(null)
-  const [inset, setInset] = useState(0)
+  const [inset, setInset] = useState(NO_INSET)
   const claim = useCallback(() => {
     setHolders((count) => count + 1)
     return () => setHolders((count) => count - 1)
@@ -42,7 +49,11 @@ export function ChoiceOverlayProvider({
         const next = roomOf(host)
         return before?.width === next?.width && before?.height === next?.height ? before : next
       })
-      setInset(dock === null ? 0 : dockInset(host.getBoundingClientRect(), dock.getBoundingClientRect()))
+      setInset((before) => {
+        const next =
+          dock === null ? NO_INSET : dockInset(host.getBoundingClientRect(), dock.getBoundingClientRect())
+        return before.right === next.right && before.bottom === next.bottom ? before : next
+      })
     }
     measure()
     if (typeof ResizeObserver !== 'function') return
