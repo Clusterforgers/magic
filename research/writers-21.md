@@ -47,3 +47,23 @@ Near to the pairs, the floor of a cost counts only what is left to pay with mana
 
 The other 47 are right. Each has a sentence no second card of the library or the drafts prints, so none is promoted: `writers-21-blind.tsv` says so for each.
 
+## The walks
+AROUND_TABLE
+
+`beside` (`docs/testing.md`, Card walks) is new. It puts beside every card two rules that undo each other and plays the same game without them, since most pairs that went wrong are a card and a change of what it reads:
+
+| relation | what stands beside the card | parts played of 48 | findings |
+|---|---|---|---|
+BESIDE_TABLE
+
+## What holds each cause
+| cause | held by |
+|---|---|
+| cards put somewhere together | `clbeside_together.rs`, over every card and draft |
+| a counter on what would have died | the reader and the writer of that sentence |
+| a cost raised and lowered, a size raised and lowered, a replacement that changes nothing, a permission given twice | the walk `beside` |
+| what a land could produce, the floor of a cost beside life | unit tests over tables of costs and amounts |
+| every other cause mended in the engine | plays (`cl21_pairs_mended.play`, `cl21_readings_mended.play`), each with a near miss |
+
+## What is left
+- `clunsp`, `clagen`, `clgrell` and `clcells` (`docs/cards-backlog.md`): 137 pairs of mechanisms have no play. Most are pairs that seldom meet (an attack tax beside a changed land type).
