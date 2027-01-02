@@ -3,6 +3,8 @@
 //! how many cards were never cast and how many abilities never used where they could be. `SHOW=n` names n cards of each
 //! group, `OUT=<file>` writes one JSON line a card, `WHY=<name;name>` shows what the seat makes of these cards alone
 //! and the plays a rule puts aside,
+//! `WORTH=n` with `WHY` plays each of these cards on from the hand in n redealt worlds, cast and not cast at the first
+//! main phase that offers it, Normal at every seat, and prints how many more games of a hundred the cast wins,
 //! `RATCHET=1` writes the ratchet `tests/game/unplayed.rs` holds.
 #![allow(clippy::print_stdout, clippy::unwrap_used, clippy::pedantic)]
 
@@ -25,6 +27,7 @@ use mtg_testkit::brain::table::alike;
 use mtg_testkit::brain::tried::refusals;
 use mtg_testkit::brain::{Level, SeatBrain, brain};
 use mtg_testkit::corpus;
+use mtg_testkit::overlooked::{Care, Gain, judge};
 use mtg_testkit::unplayed::{
     Made, Place, Printed, STANDS, Watched, at_every_table, by_tag, popular, ratchet_file, stays,
     table, tags, waits, watch,
@@ -163,6 +166,58 @@ fn weigh(engine: &Engine, decision: &Decision, answer: &Answer, name: &str) {
     }
 }
 
+/// Prints for each table how often the seat wins more by casting `card` from its hand than by passing, over `worlds`.
+fn worth(card: &Printed, config: &str, worlds: usize) {
+    let mut all = Gain::default();
+    for stand in STANDS {
+        let Ok(table) = table(card, stand, Place::Hand) else {
+            continue;
+        };
+        let mut first: Option<(Engine, PriorityAction, bool)> = None;
+        let mut meet = |engine: &Engine, decision: &Decision, answer: &Answer| {
+            let DecisionKind::Priority(options) = &decision.kind else {
+                return;
+            };
+            let state = engine.state();
+            let seen = Seen::new(state, decision.player);
+            let named = |id: &&mtg_core::ids::ObjectId| {
+                state
+                    .object(**id)
+                    .is_some_and(|o| o.card().name == card.name)
+            };
+            let main = priority::window(&seen) == priority::Window::Main;
+            if let Some(id) = options.castable.iter().find(named)
+                && main
+                && first.is_none()
+            {
+                let cast = PriorityAction::CastSpell(*id);
+                let does = *answer == Answer::Priority(cast.clone());
+                first = Some((engine.clone(), cast, does));
+            }
+        };
+        watch(table, &card.name, &mut seats(config), &mut meet);
+        let Some((engine, cast, does)) = first else {
+            println!("{} {stand:?}: not offered", card.name);
+            continue;
+        };
+        let pair = [PriorityAction::Pass, cast].map(Answer::Priority);
+        let seat = PlayerId(0);
+        let care = Care::sure(worlds);
+        if let Some(found) = judge(&engine, seat, &pair, &care, 0x0B71).finalist {
+            let gain = found.fresh;
+            println!(
+                "{} {stand:?}: {:+.0} ± {:.0}{}",
+                card.name,
+                100.0 * gain.mean(),
+                196.0 * gain.error(),
+                if does { ", cast" } else { "" }
+            );
+            all.add(gain.mean());
+        }
+    }
+    println!("{}: {:+.1} on average", card.name, 100.0 * all.mean());
+}
+
 /// The cards that can be cast in `after` and are not in `before`.
 fn opened(before: &PriorityOptions, after: &mut Engine) -> String {
     after.read_all();
@@ -228,7 +283,10 @@ fn main() {
             .iter()
             .filter(|card| names.split(';').any(|name| name == card.name))
         {
-            why(card, config);
+            match std::env::var("WORTH") {
+                Ok(worlds) => worth(card, config, worlds.parse().unwrap()),
+                Err(_) => why(card, config),
+            }
         }
         return;
     }

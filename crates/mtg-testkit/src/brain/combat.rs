@@ -11,7 +11,7 @@ use mtg_engine::combat::{AttackTarget, blockers_needed, defending_player, pair_m
 use mtg_engine::decision::{Answer, AttackOptions, BlockOptions, DamageOptions};
 use mtg_engine::forecast::CombatForecast;
 
-use super::eval::{creature_value, life_value, pressure};
+use super::eval::{creature_value, life_value, own_life, pressure, rival_share};
 use super::fights::Fights;
 use super::knobs::{Rule, follows};
 use super::seen::{Body, Seen};
@@ -1084,12 +1084,13 @@ pub(super) fn forecast_score(
     forecast: &CombatForecast,
 ) -> f64 {
     let mut score = 0.0;
+    let share = rival_share();
     for creature in forecast.creatures.iter().filter(|c| c.dies) {
         let value = values.get(&creature.object).copied().unwrap_or(2.0);
         let ours = seen
             .controller(creature.object)
             .is_some_and(|p| seen.is_teammate(p));
-        score += if ours { -value } else { value };
+        score += if ours { -value } else { share * value };
     }
     if follows(Rule::Guards) && !forecast.attacked.is_empty() {
         let field = seen.bodies();
@@ -1098,8 +1099,10 @@ pub(super) fn forecast_score(
         }
     }
     for player in &forecast.players {
-        let change = life_value(player.life_after) - life_value(player.life);
-        if seen.is_teammate(player.player) {
+        let ours = seen.is_teammate(player.player);
+        let value = if ours { own_life } else { life_value };
+        let change = value(player.life_after) - value(player.life);
+        if ours {
             if player.lethal
                 || player.life_after <= 0
                 || (follows(Rule::OtherDeaths)
@@ -1114,7 +1117,7 @@ pub(super) fn forecast_score(
                 score += change;
             }
         } else {
-            score -= 0.5 * change;
+            score -= 0.5 * share * change;
         }
     }
     score

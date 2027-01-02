@@ -79,6 +79,10 @@ pub fn named(name: &str) -> Option<Config> {
             "sense" => knobs.sense = value,
             "without" => knobs.without = left_out(value),
             "with" => knobs.trial |= on_trial(left_out(value) as u32),
+            "x0" => knobs.x[0] = value,
+            "x1" => knobs.x[1] = value,
+            "x2" => knobs.x[2] = value,
+            "x3" => knobs.x[3] = value,
             "only" => knobs.only = value,
             "pack" => {
                 assert!(

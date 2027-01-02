@@ -11,6 +11,7 @@ pub mod cause;
 pub mod judge;
 pub mod kinds;
 pub mod playout;
+pub mod plight;
 pub mod report;
 pub mod sample;
 pub mod show;
@@ -21,6 +22,7 @@ use mtg_engine::Engine;
 pub use cause::Cause;
 pub use judge::{Care, Finalist, Gain, Judged, judge};
 pub use playout::{Bounds, Policy};
+pub use plight::Plight;
 pub use sample::{Sort, Spot};
 pub use wide::wide;
 
@@ -85,6 +87,8 @@ pub struct Examined {
     pub sort: Sort,
     /// The decisions of the game it stands for.
     pub weight: f64,
+    /// What stood out at a table of several opponents.
+    pub plight: Option<Plight>,
     /// What the bot did, in words.
     pub chosen: String,
     /// Different legal answers found.
@@ -131,6 +135,7 @@ pub fn examine(spot: &Spot, care: &Care, seed: u64) -> Option<Examined> {
         turn: engine.state().turn().number(),
         sort: spot.sort,
         weight: spot.weight,
+        plight: Plight::of(engine, seat),
         chosen: show::words(engine, &spot.chosen),
         found: wide.found,
         played: judged.played,

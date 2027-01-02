@@ -321,6 +321,10 @@ pub fn picked(
         }
         true
     })?;
+    let stands_for = super::judge::count(met) / super::judge::count(spots.len().max(1));
+    for spot in &mut spots {
+        spot.weight = stands_for;
+    }
     Some(spots)
 }
 

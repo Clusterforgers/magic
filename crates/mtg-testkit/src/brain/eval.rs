@@ -57,6 +57,32 @@ pub fn flat_life_value(life: i32) -> f64 {
     9.0 * at.sqrt() + (f64::from(life) - at) * 4.5 / at.sqrt()
 }
 
+/// What the seat's own `life` is worth: [`life_value`], more where several opponents may come for it.
+pub fn own_life(life: i32) -> f64 {
+    let several = FACED.with(Cell::get).is_some_and(|teams| teams > 1);
+    if several && follows(Rule::Beset) {
+        super::knobs::knobs().x[2] * life_value(life)
+    } else {
+        life_value(life)
+    }
+}
+
+/// How much of what one opponent loses is the seat's gain: all of it in a duel, a part among several, who gain as much by
+/// it ([`Rule::Trades`]).
+pub fn rival_share() -> f64 {
+    let several = FACED.with(Cell::get).is_some_and(|teams| teams > 1);
+    if several && follows(Rule::Trades) {
+        super::knobs::knobs().x[3]
+    } else {
+        1.0
+    }
+}
+
+/// What losing `damage` of its `life` costs the seat.
+pub fn own_loss(life: i32, damage: i32) -> f64 {
+    own_life(life) - own_life(life - damage)
+}
+
 /// What losing `damage` of `life` costs.
 pub fn life_loss(life: i32, damage: i32) -> f64 {
     life_value(life) - life_value(life - damage)
@@ -461,6 +487,8 @@ fn team_terms(seen: &Seen<'_>, bodies: &[Body]) -> BTreeMap<u32, TeamTerms> {
             let life = peril::life_left(seen, player);
             standing.life += if flat && team != own_team {
                 flat_life_value(life)
+            } else if team == own_team {
+                own_life(life)
             } else {
                 life_value(life)
             };
@@ -536,6 +564,13 @@ fn add_standing(seen: &Seen<'_>, player: PlayerId, bodies: &[Body], terms: &mut 
     terms.late += count(sources.saturating_sub(RAMP_SOURCES));
 }
 
+/// The team whose turn it is while its combat is still to come ([`Rule::Ready`]).
+fn at_hand(seen: &Seen<'_>) -> Option<u32> {
+    let turn = seen.turn();
+    let before = turn.step() == mtg_engine::turn::Step::Main1 && follows(Rule::Ready);
+    before.then(|| seen.team_of(turn.active()))
+}
+
 /// A creature that can attack.
 struct Attacker<'b> {
     body: &'b Body,
@@ -561,6 +596,8 @@ pub struct Field<'b> {
     teams: Vec<(u32, bool)>,
     /// The team of each player in the game.
     alive: Vec<u32>,
+    /// The team whose combat is still to come this turn, where that is read ([`Rule::Ready`]).
+    at_hand: Option<u32>,
 }
 
 impl<'b> Field<'b> {
@@ -575,6 +612,7 @@ impl<'b> Field<'b> {
             blockers: Vec::new(),
             teams: Vec::new(),
             alive: Vec::new(),
+            at_hand: at_hand(seen),
         };
         if goads {
             let alive = seen.alive().into_iter();
@@ -629,6 +667,8 @@ impl<'b> Field<'b> {
         };
         let now = self.teams.iter().find(|(team, _)| *team == defender);
         let now = now.is_some_and(|(_, active)| *active);
+        // Creatures that are tapped as the attackers' own combat comes do not block it.
+        let now = now || self.at_hand == Some(attackers);
         let mut blockers: Vec<&Body> = self
             .blockers
             .iter()
@@ -696,7 +736,7 @@ fn threats(seen: &Seen<'_>, bodies: &[Body]) -> Vec<Threats> {
             teams.push((team, seen.life(player)));
         }
     }
-    let own_life = teams
+    let own = teams
         .iter()
         .find(|(team, _)| *team == own_team)
         .map_or(0, |(_, life)| *life);
@@ -708,8 +748,8 @@ fn threats(seen: &Seen<'_>, bodies: &[Body]) -> Vec<Threats> {
             let (against_us, beheaded) = field.strike(*team, own_team);
             let (ours, beheads) = field.strike(own_team, *team);
             Threats {
-                against: life_loss(own_life, against_us),
-                against_lethal: beheaded || against_us >= own_life,
+                against: own_loss(own, against_us),
+                against_lethal: beheaded || against_us >= own,
                 ours: if flat {
                     flat_life_value(*life) - flat_life_value(*life - ours)
                 } else {

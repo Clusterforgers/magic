@@ -96,6 +96,8 @@ pub struct Knobs {
     pub reserve: f64,
     /// The rules past [`FIRST_ON_TRIAL`] that play though they are off, a bit for each ([`on_trial`]); 0 for none.
     pub trial: u32,
+    /// DEV
+    pub x: [f64; 4],
 }
 
 /// The first rule [`Knobs::trial`] has a bit for.
@@ -425,6 +427,19 @@ pub enum Rule {
     /// A card drawn unseen in a simulation counts as what the library holds on average, not as the one that came
     /// ([`super::threat::average_draw`]).
     Drawn = 152,
+    /// A line of two plays with a draw in it counts what the library holds on average and casts no card it drew
+    /// ([`super::priority`]).
+    Planned = 153,
+    /// The mana of an answer is worth no more than what the opponents can cast next ([`super::priority::hold_cost`]).
+    Stakes = 154,
+    /// Before its own combat the seat reads its attack against the creatures that are untapped now
+    /// ([`super::eval::Field::pressure`]).
+    Ready = 155,
+    /// Among several opponents the seat's own life counts for more: each of them may come for it ([`super::eval::own_life`]).
+    Beset = 156,
+    /// In a fight among several opponents a creature that dies counts for its player's chance to win
+    /// ([`super::eval::share_of`]).
+    Trades = 157,
 }
 }
 
@@ -548,6 +563,7 @@ impl Knobs {
         answers: 0.0,
         reserve: 30.0,
         trial: 0,
+        x: [1.0, 1.0, 1.0, 1.0],
     };
 
     /// The constants every brain plays with.

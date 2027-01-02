@@ -1092,6 +1092,7 @@ fn settled(
     if follow_ups {
         best = best_sequence(
             search,
+            engine,
             scored,
             baseline.score + super::knobs::knobs().margin,
         )
@@ -1478,9 +1479,25 @@ pub fn hold_cost(
         } else {
             1.0
         };
-        cost += super::knobs::knobs().tap_out * doubt * lost * share * threat::hold_value(seen);
+        let worth = threat::hold_value(seen).min(stakes(seen, &bodies));
+        cost += super::knobs::knobs().tap_out * doubt * lost * share * worth;
     }
     cost
+}
+
+/// What the dearest spell an opponent can pay for on their next turn is worth to stop ([`Rule::Stakes`]), by their mana
+/// sources and the land they may play.
+fn stakes(seen: &Seen<'_>, bodies: &[Body]) -> f64 {
+    if !follows(Rule::Stakes) {
+        return f64::INFINITY;
+    }
+    let most = (seen.opponents().into_iter())
+        .map(|player| {
+            let own = |body: &&Body| body.controller == player && body.source;
+            bodies.iter().filter(own).count() + 1
+        })
+        .max();
+    super::knobs::knobs().x[0] * count(most.unwrap_or(0))
 }
 
 /// What the spell `spell` costs because the mana it leaves no longer pays for the instant in hand that meets the combo an
@@ -1512,9 +1529,11 @@ const SEQUENCES: usize = 3;
 
 /// The first play of the best two-play sequence among the [`SEQUENCES`] best of `scored` (each with its score and the
 /// game after it): each is worth the best of itself and itself followed by any play the seat can make next, so mana is
-/// spent on the pair that uses it best. `None` when no sequence beats `bar`.
+/// spent on the pair that uses it best. `None` when no sequence beats `bar`. What the first play draws in `engine` is not
+/// known yet ([`Rule::Planned`]): it is no second play, and counts as what the library holds after one too.
 fn best_sequence(
     search: &mut Search,
+    engine: &Engine,
     mut scored: Vec<(f64, PriorityAction, Engine)>,
     bar: f64,
 ) -> Option<(f64, PriorityAction)> {
@@ -1526,15 +1545,34 @@ fn best_sequence(
             && after.decision().is_some_and(|d| d.player == search.seat())
         {
             let seen = Seen::new(after.state(), search.seat());
+            let planned = follows(Rule::Planned);
+            let known = Seen::new(engine.state(), search.seat());
+            let drawn = |id: &ObjectId| {
+                !known.own_hand().contains(id)
+                    && seen.own_hand().contains(id)
+                    && !known.visible(*id)
+            };
+            let share = search.settings().weights.held;
             for second in plays(&seen, next) {
+                if planned && matches!(&second, PriorityAction::CastSpell(id) if drawn(id)) {
+                    continue;
+                }
                 if !search.can_simulate() {
                     break;
                 }
                 let cost = aim::misaim_cost(&seen, &second);
-                if let Some(outcome) =
-                    search.outcome(&after, Answer::Priority(second), Horizon::Settle)
+                if let Some((outcome, end)) =
+                    search.played(&after, Answer::Priority(second), Horizon::Settle)
                 {
-                    worth = worth.max(outcome.score - cost);
+                    let luck = if planned && follows(Rule::Drawn) {
+                        let then = Seen::new(end.state(), search.seat());
+                        share
+                            * (threat::average_draw(engine.state(), &then)
+                                - threat::average_draw(after.state(), &then))
+                    } else {
+                        0.0
+                    };
+                    worth = worth.max(outcome.score + luck - cost);
                 }
             }
         }
