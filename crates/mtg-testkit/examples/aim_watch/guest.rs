@@ -1,6 +1,7 @@
 //! How the bots of a pod treat one guest: a person who attacks nobody (`peaceful`) or one who leads on the board
 //! (`leading`, two giants and three lands from the start), by two levels on the same deals.
 
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -68,6 +69,11 @@ impl SeatBrain for Counted {
         if let (Answer::DeclareAttackers(attack), Some(engine)) = (&answer, table) {
             let seen = Seen::new(engine.state(), self.seat);
             let open = seen.alive().into_iter().filter(|p| *p != self.seat).count();
+            if seen.is_alive(self.guest) {
+                let mut met = self.met.lock().unwrap();
+                met.place = 3.0 - open as f64;
+                met.turn = f64::from(engine.state().turn().number());
+            }
             if !attack.is_empty() && open > 1 && seen.is_alive(self.guest) {
                 let mut met = self.met.lock().unwrap();
                 let even = 1.0 / open as f64;
@@ -142,10 +148,17 @@ fn play(leading: bool, seed: u64, level: &str, former: &str) -> Option<Met> {
         check_invariants: false,
         ..PlayOptions::default()
     };
-    let outcome = play_brains(setup, seed, options, &mut brains);
-    let outcome = match outcome {
-        Ok(outcome) => outcome,
-        Err(failure) => {
+    let played = catch_unwind(AssertUnwindSafe(|| {
+        play_brains(setup, seed, options, &mut brains)
+    }));
+    let outcome = match played {
+        Ok(Ok(outcome)) => outcome,
+        // A game that runs away counts as it stood at the last attack; the guest did not win it.
+        Err(_) => {
+            println!("seed {seed}, others by {level}: RAN AWAY, counted as it stood");
+            return Some(*met.lock().unwrap());
+        }
+        Ok(Err(failure)) => {
             println!("seed {seed}: FAILED {:?}", failure.kind);
             return None;
         }
