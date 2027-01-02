@@ -1024,7 +1024,7 @@ The bar, set before the first judged game: `normal*1:with=<n>` against `normal*1
 | `combat=1,with=156` together, `tables` from 2680000 | 300 | 56.0 ± 3.3% | 52.5 ± 2.0% | at least +8.2% |
 | the two together again, `tables` from 2720000 | 300 | 55.2 ± 3.4% | 53.0 ± 2.1% | at least +8.2% |
 
-- The two together win more with the whole interval in both matches of fresh deals and miss this bar by their time alone; a third match of fresh deals confirms them (below), and work saved elsewhere pays for the time. Each alone is even in pods.
+- The two together win more with the whole interval in both matches of fresh deals and miss this bar by their time alone; a third match of fresh deals confirms them (below), where the time they take is told too. Each alone is even in pods.
 - The 8.2% is measured on a version that compares fewer attacks and blocks. What the comparison costs splits into 4.3% for attacks, 1.8% for blocks and 2.1% for 156, whose seats face other questions.
 - The leaner comparison weighs the chosen attack against staying home, and its blocks to the end of combat, among several opponents alone. It fits the bound and wins nothing, so it is deleted.
 - Two more rules are deleted. That a line of two plays casts no card it drew does not keep The Aetherspark at Hard, whose loss is in the play to the next turn, and changes no result in the 89 deals of `hard*0.1` played of 200. That an opponent's losses in a fight count half among several rests on a knob that wins nothing (`rivals=0.3`: 46.5 ± 6.2% of 100 deals of pods), so it is not played.

@@ -1612,7 +1612,7 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     keep_bound(&seen, options, &mut candidates);
     let mut compared = Compared::new(&seen, engine, options, horizon);
     for attack in candidates {
-        compared.consider(search, attack);
+        compared.consider(search, &attack);
     }
     // One creature more or less than the best so far, the least valuable first.
     let mut order: Vec<(f64, (ObjectId, AttackTarget))> = all
@@ -1640,7 +1640,7 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
                 .chain(std::iter::once(pick))
                 .collect()
         };
-        compared.consider(search, toggled);
+        compared.consider(search, &toggled);
     }
     (compared.best().cloned())
         .unwrap_or_else(|| affordable_attack(options, &safe_attack(&seen, options)))
@@ -1689,8 +1689,8 @@ impl<'a> Compared<'a> {
     }
 
     /// Plays `attack` on, as far as the seat can pay for it and the rules accept it, unless one like it was.
-    fn consider(&mut self, search: &mut Search, attack: Attack) {
-        let attack = affordable_attack(self.options, &attack);
+    fn consider(&mut self, search: &mut Search, attack: &Attack) {
+        let attack = affordable_attack(self.options, attack);
         let mut key = attack.clone();
         key.sort_unstable_by_key(|(id, _)| *id);
         if self.tried.contains(&key) || !self.options.accepts(&attack) {
