@@ -12,9 +12,12 @@ export type DivideOptions = {
  */
 source: ObjectId, 
 /**
- * The amount to divide; all of it is assigned.
+ * The amount to divide; all of it is assigned, unless `up_to`.
  */
 total: number, 
+/**
+ * Whether less than the whole amount may be given out ("distribute up to three +1/+1 counters").
+ */
 up_to?: boolean, 
 /**
  * The targets, each of which gets at least one, or none where `aimed` says so.
