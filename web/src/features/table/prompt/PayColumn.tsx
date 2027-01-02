@@ -86,19 +86,36 @@ function SlotDisc({ slot, sizeClass }: { slot: PaySlot; sizeClass: string }) {
   )
 }
 
-/**
- * The payment's symbols as small discs for the band: filled with what paid them, dashed while owed, the own cost of a
- * source (a Signet's {1}) after a divider.
- */
-export function PayMeter({ slots }: { slots: readonly PaySlot[] }) {
+/** What says how much of the cost is paid: the discs of the band or the count of the column, one of them at a time. */
+function MeterFrame({
+  slots,
+  className,
+  children,
+}: {
+  slots: readonly PaySlot[]
+  className: string
+  children: ReactNode
+}) {
   return (
     <span
       data-slot="pay-meter"
       {...anchor('pay.meter')}
       role="img"
       aria-label={`${paidCount(slots)} of ${slots.length} paid`}
-      className="inline-flex items-center gap-1"
+      className={className}
     >
+      {children}
+    </span>
+  )
+}
+
+/**
+ * The payment's symbols as small discs for the band: filled with what paid them, dashed while owed, the own cost of a
+ * source (a Signet's {1}) after a divider.
+ */
+export function PayMeter({ slots }: { slots: readonly PaySlot[] }) {
+  return (
+    <MeterFrame slots={slots} className="inline-flex items-center gap-1">
       {slots.map((slot, at) => (
         <span
           key={slot.key}
@@ -114,7 +131,7 @@ export function PayMeter({ slots }: { slots: readonly PaySlot[] }) {
           <SlotDisc slot={slot} sizeClass="size-6 text-xs" />
         </span>
       ))}
-    </span>
+    </MeterFrame>
   )
 }
 
@@ -336,15 +353,9 @@ export function PayColumn({
   return (
     <div ref={root} data-slot="pay-column" className="grid min-w-0 gap-2">
       {track ? (
-        <div
-          data-slot="pay-meter"
-          {...anchor('pay.meter')}
-          role="img"
-          aria-label={`${paid} of ${slots.length} paid`}
-          className="justify-self-start"
-        >
+        <MeterFrame slots={slots} className="justify-self-start">
           <Kicker lead="Paying" rest={`${paid} of ${slots.length}`} />
-        </div>
+        </MeterFrame>
       ) : null}
       {track ? (
         <div
