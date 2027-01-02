@@ -284,6 +284,7 @@ pub fn rollout_settings(weights: Weights) -> Settings {
         targets: 1,
         depth: 0,
         combat_search: false,
+        melee: false,
         lookahead: true,
         careful: true,
         sequences: false,

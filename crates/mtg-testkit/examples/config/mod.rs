@@ -112,6 +112,7 @@ pub fn named(name: &str) -> Option<Config> {
             "defend" => settings.weights.defend = value,
             "sims" => settings.sims = value as u32,
             "combat" => settings.combat_search = value > 0.0,
+            "melee" => settings.melee = value > 0.0,
             "lookahead" => settings.lookahead = value > 0.0,
             "sequences" => settings.sequences = value > 0.0,
             "depth" => settings.depth = value as u8,

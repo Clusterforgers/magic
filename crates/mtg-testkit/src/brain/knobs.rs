@@ -461,8 +461,10 @@ pub fn follows(rule: Rule) -> bool {
     } else {
         rule as u8
     };
+    let accepted =
+        ACCEPTED.contains(&(rule as u8)) || matches!(rule, Rule::Beset) && !looks_ahead();
     let plays = knobs.sense >= f64::from(since)
-        || knobs.sense >= f64::from(FIRST_ON_TRIAL) && ACCEPTED.contains(&(rule as u8))
+        || knobs.sense >= f64::from(FIRST_ON_TRIAL) && accepted
         || knobs.trial & on_trial(u32::from(rule as u8)) != 0;
     plays && !left_out && alone && aims && combos
 }

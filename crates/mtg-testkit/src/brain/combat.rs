@@ -1310,7 +1310,7 @@ pub fn plan_blocks(search: &mut Search, engine: &Engine, options: &BlockOptions)
         budget += 1;
     }
     let seat = search.seat();
-    if !search.settings().combat_search {
+    if !search.compares_fights() {
         if !follows(Rule::Gangs) {
             return greedy_blocks(engine, seat, options, &mut budget, false);
         }
@@ -1567,7 +1567,7 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     if let Some(kill) = super::charge::kills_at_once(search, engine, &seen, options) {
         return kill;
     }
-    if !search.settings().combat_search {
+    if !search.compares_fights() {
         let attack = if search.settings().careful {
             let onsets = super::charge::onsets(search, engine, &seen, options);
             super::clash::better_attack(&seen, options, safe_attack(&seen, options), &onsets)

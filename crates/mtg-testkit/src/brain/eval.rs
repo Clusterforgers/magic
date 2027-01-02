@@ -62,8 +62,7 @@ const BESET: f64 = 1.5;
 
 /// What the seat's own `life` is worth: [`life_value`], more where several opponents may come for it.
 pub fn own_life(life: i32) -> f64 {
-    let several = FACED.with(Cell::get).is_some_and(|teams| teams > 1);
-    if several && follows(Rule::Beset) {
+    if among_several() && follows(Rule::Beset) {
         BESET * life_value(life)
     } else {
         life_value(life)
@@ -448,6 +447,11 @@ pub fn facing<T>(seen: &Seen<'_>, ahead: bool, work: impl FnOnce() -> T) -> T {
 /// Whether the decision under way is a brain's that searches the game tree; true where none is.
 pub fn looks_ahead() -> bool {
     AHEAD.with(Cell::get)
+}
+
+/// Whether the decision under way was asked with several opposing teams in the game; false where none is under way.
+pub fn among_several() -> bool {
+    FACED.with(Cell::get).is_some_and(|teams| teams > 1)
 }
 
 /// The opposing teams of the decision under way, those in the game now where none is.

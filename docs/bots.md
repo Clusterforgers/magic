@@ -1029,6 +1029,21 @@ The bar, set before the first judged game: `normal*1:with=<n>` against `normal*1
 - Two more rules are deleted. That a line of two plays casts no card it drew does not keep The Aetherspark at Hard, whose loss is in the play to the next turn, and changes no result in the 89 deals of `hard*0.1` played of 200. That an opponent's losses in a fight count half among several rests on a knob that wins nothing (`rivals=0.3`: 46.5 ± 6.2% of 100 deals of pods), so it is not played.
 - Hard and Very Hard play no match with 156, as nothing passes at Normal.
 
+### Fights among several opponents
+
+Normal follows rule 156 and compares its attacks and blocks by playing them on (`Settings::melee`) while several opposing teams are in the game (`eval::among_several`). In a duel, against one other team and in a boss fight, and at a table of four once one opponent is left, it plays as without both.
+
+The bars, set before the first game. Every match plays each deal both ways from fresh seeds, and none is made longer.
+
+| Question | Games | Bar |
+| --- | --- | --- |
+| Normal as it is against `normal*1:melee=0,without=156` | 300 deals of `tables` from 2800000 | on when it wins more with the whole 95% interval over 50%; the time is paid for by work saved elsewhere |
+| The same in duels, Two-Headed Giant and boss fights | 60 deals of `duels` from 2801000, 60 of `giant` from 2802000, 60 boss fights from 2803000 | no result and no answer changes |
+| Two-Headed Giant with both on there too (`combat=1,with=156`) | 200 deals of `giant` from 2804000 | on there only when it wins more with the whole interval |
+| `hard*0.1:with=156` against `hard*0.1` | 300 deals of `tables` at most from 2810000 | on at Hard when it wins more with the whole interval and the mean answer takes at most 3% longer on the same questions |
+| `veryhard*0.1:with=156` against `veryhard*0.1` | 300 deals of `tables` at most from 2820000 | the same for Very Hard |
+| A seat played as a person who attacks nobody, and one that leads on the board | 20 pods each from 2830000, with the bots as they are and with the former ones | attacked at most as often beside an even share as by the former bots, within the interval, and out of the game no sooner |
+
 ### Blocks by arithmetic
 
 Rules 73 and 74 against the same bots without them (`pack=5`): the same strength at a tenth of the work on crowded boards. The three pod rows weighed together give 49.9 ± 0.7% outlasted.
