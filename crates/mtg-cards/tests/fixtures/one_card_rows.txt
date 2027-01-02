@@ -53,7 +53,6 @@ Batroc the Leaper: he deals damage equal to his <s stat> to each of up to x targ
 Bazaar of Wonders: counter it if a card with the same name is in a graveyard or a nontoken permanent with the same name is on the battlefield
 Bilbo, Thief in the Night: cast an <a kind> , <b kind> , or <c kind> spell from your graveyard
 Bioplasm: <x known>~ gets +x/+y <d time> , where x is the exiled creature card 's power and y is its toughness
-Bioshift: another target <q kind> with the same controller
 Bladegriff Prototype: destroy target non<q kind> permanent of that player 's choice that one of your opponents controls
 Blex, Vexing Pest // Search for Blex: card you put into your hand this way<k known>
 Blightwing Whelp: the number of poison counters that player has<p known>
