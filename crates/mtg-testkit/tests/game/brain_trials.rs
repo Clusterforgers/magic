@@ -15,7 +15,7 @@ use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::eval::pressure;
 use mtg_testkit::brain::knobs::{Knobs, on_trial, with_knobs};
 use mtg_testkit::brain::suite::{cases, run};
-use mtg_testkit::brain::{Level, Seen, brain};
+use mtg_testkit::brain::{HeuristicBot, Level, SeatBrain, Seen, Settings, brain};
 use mtg_testkit::cards::{free_creature, island, keyworded, mountain, plains};
 use mtg_testkit::commander_cards::legend;
 use mtg_testkit::corpus::card;
@@ -205,8 +205,9 @@ fn lands_that_stay_tapped_cost_what_the_hand_needs(
     assert!(costs || charged.abs() < 1e-9, "{charged}");
 }
 
-/// What Normal plays with two or three Islands, a Counterspell and a creature in hand, seat 1 holding `held` cards.
-fn casts_the_creature(lands: usize, held: usize, rule: u32) -> bool {
+/// Whether Normal casts its creature with `lands` Islands and a Counterspell in hand, seat 1 holding `held` cards and
+/// having `theirs` Islands.
+fn casts_the_creature(lands: usize, held: usize, theirs: usize, rule: u32) -> bool {
     let table = Scenario::new(2)
         .at(5, 0, Step::Main1)
         .library(0, vec![plains(); 30])
@@ -220,7 +221,7 @@ fn casts_the_creature(lands: usize, held: usize, rule: u32) -> bool {
         )
         .hand(1, vec![plains(); held])
         .battlefield(0, vec![ready(island()); lands])
-        .battlefield(1, vec![ready(island()); 3])
+        .battlefield(1, vec![ready(island()); theirs])
         .build()
         .unwrap();
     let decision = table.decision().cloned().unwrap();
@@ -234,7 +235,7 @@ fn casts_the_creature(lands: usize, held: usize, rule: u32) -> bool {
 #[case::nothing_to_stop(3, 0, true)]
 #[case::both_fit(4, 5, true)]
 fn a_counterspell_waits_for_a_card(#[case] lands: usize, #[case] held: usize, #[case] casts: bool) {
-    assert_eq!(casts_the_creature(lands, held, 135), casts);
+    assert_eq!(casts_the_creature(lands, held, 3, 135), casts);
 }
 
 /// What the cards in seat 0's graveyard add to its evaluation by the rule.
@@ -422,4 +423,60 @@ fn a_beset_seat_blocks_from_a_higher_life(
         }
         assert!(!throws_a_blocker(seats, power, highest + 1, rule), "{rule}");
     }
+}
+
+/// Whether seat 0, one of `seats`, attacks with the Daemogoth Titan that costs it a creature, its other creature having
+/// `size`; `compared` tells whether it plays its fights on.
+fn sends_the_titan(seats: usize, size: i32, compared: bool) -> bool {
+    let mut table = Scenario::new(seats)
+        .at(5, 0, Step::DeclareAttackers)
+        .battlefield(
+            0,
+            vec![
+                ready(card("Daemogoth Titan").unwrap()),
+                ready(free_creature("Friend", size, size)),
+            ],
+        );
+    for seat in 1..seats {
+        table = table.battlefield(seat, vec![ready(free_creature("Token", 1, 1)); 2]);
+    }
+    for seat in 0..seats {
+        table = table.library(seat, vec![plains(); 30]);
+    }
+    let table = table.build().unwrap();
+    let decision = table.decision().cloned().unwrap();
+    let settings = Settings {
+        combat_search: compared,
+        ..Settings::NORMAL.untimed()
+    };
+    let mut bot = HeuristicBot::new(7, pid(0), settings);
+    let Answer::DeclareAttackers(attack) = bot.choose(&decision, Some(&table)) else {
+        panic!("no attack was asked for");
+    };
+    !attack.is_empty()
+}
+
+/// An attack that costs a creature is not made where playing it on shows the loss: among several opponents, as the lean
+/// comparison leaves duels alone.
+#[rstest]
+#[case::a_duel(2, true, true)]
+#[case::a_table_that_compares_nothing(4, false, true)]
+#[case::a_table(4, true, false)]
+fn a_costly_attack_stays_home(
+    #[case] seats: usize,
+    #[case] compared: bool,
+    #[case] attacks: bool,
+    #[values(1, 3, 5, 8, 12)] size: i32,
+) {
+    assert_eq!(sends_the_titan(seats, size, compared), attacks);
+}
+
+/// Rule 154 holds mana for an answer only against an opponent with the mana for a spell worth it.
+#[rstest]
+fn mana_is_held_for_what_can_come(
+    #[values(2, 3)] lands: usize,
+    #[values(0, 1, 3, 5, 8, 12)] theirs: usize,
+) {
+    assert!(!casts_the_creature(lands, 5, theirs, 0));
+    assert_eq!(casts_the_creature(lands, 5, theirs, 154), theirs < 12);
 }

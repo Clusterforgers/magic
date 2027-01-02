@@ -1610,7 +1610,8 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     if let Some(kill) = super::charge::kills_at_once(search, engine, &seen, options) {
         return kill;
     }
-    if !(search.settings().lookahead && search.settings().combat_search) {
+    let settings = search.settings();
+    if !(settings.lookahead && settings.combat_search) {
         let attack = if search.settings().careful {
             let onsets = super::charge::onsets(search, engine, &seen, options);
             super::clash::better_attack(&seen, options, safe_attack(&seen, options), &onsets)
@@ -1628,11 +1629,6 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
     let offered = offered_players(options);
     let at = aim_of(&seen, &bodies, options);
     let all = aimed(&seen, options, at);
-    let horizon = if search.settings().lookahead {
-        Horizon::NextTurn
-    } else {
-        Horizon::EndOfCombat
-    };
     let mut candidates: Vec<Attack> = vec![
         options.legal_attack(),
         all.clone(),
@@ -1647,10 +1643,8 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
             super::clash::better_attack(&seen, options, safe, &onsets),
         );
     }
-    if search.settings().lookahead {
-        let others = others_worth_trying(&seen, &bodies, &offered, at, &candidates);
-        candidates.extend((others.into_iter()).map(|other| aimed(&seen, options, Some(other))));
-    }
+    let others = others_worth_trying(&seen, &bodies, &offered, at, &candidates);
+    candidates.extend((others.into_iter()).map(|other| aimed(&seen, options, Some(other))));
     candidates.extend(prize_candidates(&seen, options, &all));
     keep_fair(&seen, &mut candidates);
     keep_bound(&seen, options, &mut candidates);
@@ -1664,9 +1658,11 @@ fn best_attack(search: &mut Search, engine: &Engine, options: &AttackOptions) ->
             return;
         }
         tried.push(key);
-        if let Some(outcome) =
-            search.outcome(engine, Answer::DeclareAttackers(attack.clone()), horizon)
-            && best.as_ref().is_none_or(|(held, _)| outcome.score > *held)
+        if let Some(outcome) = search.outcome(
+            engine,
+            Answer::DeclareAttackers(attack.clone()),
+            Horizon::NextTurn,
+        ) && best.as_ref().is_none_or(|(held, _)| outcome.score > *held)
         {
             *best = Some((outcome.score, attack));
         }
