@@ -10,16 +10,7 @@
         {
           "Triggered": {
             "when": {
-              "TappedForMana": {
-                "what": [
-                  {
-                    "Type": "Land"
-                  },
-                  {
-                    "ControlledBy": "Opponents"
-                  }
-                ]
-              }
+              "TappedForMana": { "what": [{ "Type": "Land" }, { "ControlledBy": "Opponents" }] }
             },
             "effects": [
               {
@@ -27,11 +18,7 @@
                   "condition": {
                     "Matches": {
                       "subject": "Triggering",
-                      "selector": [
-                        {
-                          "CouldProduce": "White"
-                        }
-                      ]
+                      "selector": [{ "CouldProduce": "White" }]
                     }
                   },
                   "then": [
@@ -39,15 +26,29 @@
                       "Tap": {
                         "what": {
                           "Each": [
-                            {
-                              "Type": "Land"
-                            },
-                            {
-                              "ControlledBy": "TriggeringPlayer"
-                            },
-                            {
-                              "CouldProduce": "White"
-                            }
+                            { "Type": "Land" },
+                            { "ControlledBy": "TriggeringPlayer" },
+                            { "CouldProduce": "White" }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Matches": { "subject": "Triggering", "selector": [{ "CouldProduce": "Blue" }] }
+                  },
+                  "then": [
+                    {
+                      "Tap": {
+                        "what": {
+                          "Each": [
+                            { "Type": "Land" },
+                            { "ControlledBy": "TriggeringPlayer" },
+                            { "CouldProduce": "Blue" }
                           ]
                         }
                       }
@@ -60,11 +61,7 @@
                   "condition": {
                     "Matches": {
                       "subject": "Triggering",
-                      "selector": [
-                        {
-                          "CouldProduce": "Blue"
-                        }
-                      ]
+                      "selector": [{ "CouldProduce": "Black" }]
                     }
                   },
                   "then": [
@@ -72,15 +69,29 @@
                       "Tap": {
                         "what": {
                           "Each": [
-                            {
-                              "Type": "Land"
-                            },
-                            {
-                              "ControlledBy": "TriggeringPlayer"
-                            },
-                            {
-                              "CouldProduce": "Blue"
-                            }
+                            { "Type": "Land" },
+                            { "ControlledBy": "TriggeringPlayer" },
+                            { "CouldProduce": "Black" }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "If": {
+                  "condition": {
+                    "Matches": { "subject": "Triggering", "selector": [{ "CouldProduce": "Red" }] }
+                  },
+                  "then": [
+                    {
+                      "Tap": {
+                        "what": {
+                          "Each": [
+                            { "Type": "Land" },
+                            { "ControlledBy": "TriggeringPlayer" },
+                            { "CouldProduce": "Red" }
                           ]
                         }
                       }
@@ -93,11 +104,7 @@
                   "condition": {
                     "Matches": {
                       "subject": "Triggering",
-                      "selector": [
-                        {
-                          "CouldProduce": "Black"
-                        }
-                      ]
+                      "selector": [{ "CouldProduce": "Green" }]
                     }
                   },
                   "then": [
@@ -105,15 +112,9 @@
                       "Tap": {
                         "what": {
                           "Each": [
-                            {
-                              "Type": "Land"
-                            },
-                            {
-                              "ControlledBy": "TriggeringPlayer"
-                            },
-                            {
-                              "CouldProduce": "Black"
-                            }
+                            { "Type": "Land" },
+                            { "ControlledBy": "TriggeringPlayer" },
+                            { "CouldProduce": "Green" }
                           ]
                         }
                       }
@@ -126,11 +127,7 @@
                   "condition": {
                     "Matches": {
                       "subject": "Triggering",
-                      "selector": [
-                        {
-                          "CouldProduce": "Red"
-                        }
-                      ]
+                      "selector": [{ "CouldProduce": "Colorless" }]
                     }
                   },
                   "then": [
@@ -138,81 +135,9 @@
                       "Tap": {
                         "what": {
                           "Each": [
-                            {
-                              "Type": "Land"
-                            },
-                            {
-                              "ControlledBy": "TriggeringPlayer"
-                            },
-                            {
-                              "CouldProduce": "Red"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Matches": {
-                      "subject": "Triggering",
-                      "selector": [
-                        {
-                          "CouldProduce": "Green"
-                        }
-                      ]
-                    }
-                  },
-                  "then": [
-                    {
-                      "Tap": {
-                        "what": {
-                          "Each": [
-                            {
-                              "Type": "Land"
-                            },
-                            {
-                              "ControlledBy": "TriggeringPlayer"
-                            },
-                            {
-                              "CouldProduce": "Green"
-                            }
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "If": {
-                  "condition": {
-                    "Matches": {
-                      "subject": "Triggering",
-                      "selector": [
-                        {
-                          "CouldProduce": "Colorless"
-                        }
-                      ]
-                    }
-                  },
-                  "then": [
-                    {
-                      "Tap": {
-                        "what": {
-                          "Each": [
-                            {
-                              "Type": "Land"
-                            },
-                            {
-                              "ControlledBy": "TriggeringPlayer"
-                            },
-                            {
-                              "CouldProduce": "Colorless"
-                            }
+                            { "Type": "Land" },
+                            { "ControlledBy": "TriggeringPlayer" },
+                            { "CouldProduce": "Colorless" }
                           ]
                         }
                       }

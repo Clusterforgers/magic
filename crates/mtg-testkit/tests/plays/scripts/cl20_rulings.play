@@ -705,3 +705,19 @@ cast Shock > p1
 settle
 life 1 16
 damaged Hill Giant 2
+
+=== Pathway Arrows: a colorless creature dealt damage this way is tapped, one of a color is not
+players 2
+bf 0 Grizzly Bears; Serra Angel; Pathway Arrows !a0.0; Mountain*4
+bf 1 Ornithopter; Hill Giant
+do
+act Grizzly Bears > Hill Giant
+settle
+damaged Hill Giant 1
+untapped Hill Giant
+tapped Grizzly Bears
+until 3.Main1
+act Grizzly Bears > Ornithopter
+settle
+damaged Ornithopter 1
+tapped Ornithopter
