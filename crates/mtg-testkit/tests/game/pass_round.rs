@@ -1,5 +1,7 @@
 //! Goal: a round of passes taken at once leaves the table, the log and the next question that so many single passes leave,
 //! at every priority of whole games, with an empty stack and with a full one.
+#![allow(clippy::unwrap_used)]
+
 use mtg_core::ids::PlayerId;
 use mtg_engine::Engine;
 use mtg_engine::decision::{Answer, DecisionKind, PriorityAction};

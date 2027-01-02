@@ -1170,8 +1170,27 @@ The bars, set before the first game. Every match plays each deal both ways from 
 | Rule 157 | 300, in two halves: 52.7 ± 2.6%, 48.8 ± 1.6% | 50.7 ± 1.5% | 49.9 ± 0.9% | 5.0 ms against 5.1 | no |
 | Rule 158 | 300, in two halves: 47.2 ± 4.2%, 47.5 ± 4.3% | 47.3 ± 3.0% | 49.4 ± 1.7% | 4.3 ms against 4.3 | no |
 | Rule 159 | 300 | 52.7 ± 3.0% | 52.9 ± 1.7% | 5.0 ms against 4.7 | no, by 0.3 points |
+| Rule 159 once more | 300 | 51.4 ± 2.9% | 51.0 ± 1.7% | 6.8 ms against 6.6, the same instructions on the same questions (-0.4%) | no |
 
 - Before rule 157 death is the smaller loss from 30 life on: 30 points against more for the attack that leaves a single life. With it no attack a seat lives through costs as much as one that kills it, at any life (`death_costs_more_than_a_single_life_left`). That decides no more games.
+- Rule 159 wins a little more in both matches and in neither by enough. It stays off; a match long enough to tell two points is bt1t. With it the seat that leads on the board is attacked 1.69 times its share where Normal as it is attacks it 1.57 times, on the same 20 deals, a difference of 0.12 [0.01, 0.28].
+- As Normal plays, the leader is attacked 1.66 [1.28, 2.07] times its share on 20 deals from 2830000 (1.09 by the former bot), the same with every simulation passing at once as before.
+
+What each reading says on games it was not made on, 299 pods of Normal from 2902000 (896 falls) and the 97 of Hard above (291 falls):
+
+| | Normal | Hard |
+| --- | --- | --- |
+| Falls called deadly before, as it is | 397 (44%), 75% of the calls right | 143 (49%), 71% |
+| with a third of the stopped power (rule 158) | 485 (54%), 63% | 169 (58%), 66% |
+| Falls the curve of rule 159 expects | 884 | 325 |
+| Seats it gives 5 to 15% | 8% said, 6% fell | 9%, 5% |
+| 15 to 30% | 21%, 19% | 21%, 15% |
+| 30 to 50% | 37%, 35% | 36%, 39% |
+| 50 to 70% | 61%, 65% | 61%, 63% |
+| over 70% | 83%, 80% | 85%, 75% |
+| Mean squared error of the curve, and of the step at the kill at its best | 0.038, 0.041 | 0.042, 0.045 |
+
+- Rule 158 by causes, falls of Normal called safe: creatures that were there 159 to 118, creatures that grew 116 to 101. It is truer in both and plays worse: a seat that fears more keeps more at home.
 
 ### Blocks by arithmetic
 
