@@ -5,8 +5,8 @@
 import { useEffect } from 'react'
 import { useGame } from '@/features/game/gameContext'
 import type { PlayState } from '@/play/store'
+import { partsNow } from '../laterCode'
 import { boardChoice, litObjects } from './homeKeys'
-import { litStep } from './litArrows'
 import { isFocusFree } from './usePrimaryKey'
 
 const ARROWS: ReadonlySet<string> = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
@@ -82,7 +82,7 @@ export function useTableArrows(): void {
     const onLit = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       if (!(event.target instanceof HTMLElement) || !boardChoice()) return
-      const to = litStep(litObjects(), event.target, event.key)
+      const to = partsNow()?.litStep(litObjects(), event.target, event.key) ?? null
       if (to === null) return
       event.preventDefault()
       event.stopPropagation()

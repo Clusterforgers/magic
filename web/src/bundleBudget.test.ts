@@ -39,7 +39,7 @@ const BUDGETS: Readonly<Record<string, number>> = {
   // What the table loads right behind itself.
   words: 39,
   telling: 23,
-  later: 103,
+  later: 105,
 }
 const budgetOf = (chunk: string): number => BUDGETS[chunk] ?? 40
 
