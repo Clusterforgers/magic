@@ -93,6 +93,7 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (ui84d) The 807 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what an effect can't do, stored numbers, copies as they enter, delayed triggers
+- [ ] (ui100b) On a phone the note of the next stop (`note-next`) and "Passing for you" keep their place in the dock while priority goes round the table
 
 ## Bots
 
@@ -129,6 +130,8 @@ Round 5
 - [ ] (pp1) A phone and a laptop of a player are profiled on the live site with real card art, and `docs/performance.md` holds the numbers
 - [ ] (pf5a) The header's menus and tooltips load behind the first page (18 of the 250 kB of script a visit to `/` loads)
 - [ ] (pf6g) Tokens that are copies of different permanents share what they have alike on the wire (`mtg-protocol/src/alike.rs`; the raid board's largest message, `docs/performance.md`, Move views)
+- [ ] (ui100a) A batch late in a game is drawn in under 50 ms at the middle on a processor slowed four times (`web/bench/late.mjs`, `DOMWebSocket.onmessage`): it takes 103 to 107 ms
+- [ ] (ui100c) `web/bench/late.mjs` plays a board of many different tokens: the server refuses the staged position with "the game could not be started", though each board alone starts
 
 ## Cards
 
