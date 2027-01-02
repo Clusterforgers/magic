@@ -33,7 +33,7 @@ pub mod view;
 mod viewer;
 pub mod wording;
 
-pub use asking::{AskingCause, AskingView, PileView, RunEntryView, RunView};
+pub use asking::{AskingCause, AskingView, LaterView, PileView, RunEntryView, RunView};
 pub use error::ProtocolError;
 pub use events::{
     EventBatch, EventView, HiddenEvent, KeptViews, LogHost, LogName, LogWindow, SNAPSHOT_LOG,

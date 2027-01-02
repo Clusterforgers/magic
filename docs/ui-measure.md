@@ -29,14 +29,15 @@ How fast the pages load and answer is measured by `web/bench/speed.mjs` ([perfor
 
 Under a memory limit (`ulimit -v`) node needs `NODE_OPTIONS=--disable-wasm-trap-handler`: it reserves address space for every WebAssembly memory. A single play varies by a few words; `--repeats 5 --only <flow>` tells whether a flow the whole set calls worse is.
 
-| Option             | Does                                                                      |
-| ------------------ | ------------------------------------------------------------------------- |
-| `--out <dir>`      | where the report goes (default `web/bench/out/<a>-<b>`, not committed)    |
-| `--only <ids>`     | these flows only; the report says it is partial                           |
-| `--flows <file>`   | flows from another file (the holdout)                                     |
-| `--patch-b <file>` | builds B with a patch over its ref (the control that is worse on purpose) |
-| `--repeats <n>`    | plays of each flow at each size on each version (default 1)               |
-| `--no-pictures`    | takes no pictures of the starts, which the readers need                   |
+| Option             | Does                                                                        |
+| ------------------ | --------------------------------------------------------------------------- |
+| `--out <dir>`      | where the report goes (default `web/bench/out/<a>-<b>`, not committed)      |
+| `--only <ids>`     | these flows only; the report says it is partial                             |
+| `--flows <file>`   | flows from another file (the holdout)                                       |
+| `--patch-b <file>` | builds B with a patch over its ref (the control that is worse on purpose)   |
+| `--repeats <n>`    | plays of each flow at each size on each version (default 1)                 |
+| `MTG_BENCH_SIZES`  | the sizes played, `1400x900,390x844,844x390`, in place of those of the flow |
+| `--no-pictures`    | takes no pictures of the starts, which the readers need                     |
 
 - A run over every flow takes about fifteen minutes for two versions on four cores, builds apart.
 - A version is a commit. Its web is built as it ships and once more with the development pages; its server is `cargo build --example bench_table`. Builds are kept by content in `~/.cache/magic-bench` (`MTG_BENCH_CACHE`), so versions with the same crates share one server and a second run builds nothing.
@@ -52,6 +53,7 @@ A flow is one thing a player wants: a start, a goal in plain words, the steps, t
 - `flows/table.mjs`: real games. Every kind of question of `DecisionKind` has a flow. `weight` says how often a case comes up: 3 every turn, 2 most games, 1 rarely; the means over all flows are weighted by it, so a gain on rare cards cannot hide a loss on common ones.
 - `flows/mana.mjs`: lands that make more than one mana (a boss's modifier, an enchanted land, a changing one), mana left over, a raised cost and kickers that cannot both be paid. A seat's `boss` puts a fight's emblems and sheet on a real game.
 - `flows/options.mjs`: cards that offer more than can be paid for.
+- `flows/once.mjs`: one play that holds several choices: targets of several kinds, a cost with its cards, a may with its card.
 - `flows/abilities.mjs` and `flows/asks.mjs`: the kinds of play a Commander table meets, each with its most played card ([ui-abilities.md](ui-abilities.md)).
 - `flows/sight.mjs`: questions a fresh reader answers at first sight ([Moments](#moments)), played to their end.
 - `flows/reading.mjs`: reading a card without playing or choosing it, and its commands. A card played by mistake is a goal not reached.

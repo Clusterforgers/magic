@@ -1,7 +1,7 @@
-/** Goal: what belongs together is one question in the prompts: targets take their shares with the press, wear them on the table and are sent with them in one answer; several mana are answered with one press for one colour or as a mix; the same question about each of several cards is one prompt that sends an answer for each and never more yeses than can be paid for; a yes that leads to a number is asked with it, targets that X counts say the X, a search with two places says where each card goes; and equal cards stand once with their count, are taken one by one and put back one by one. */
+/** Goal: what belongs together is one question in the prompts: targets take their shares with the press, wear them on the table and are sent with them in one answer; several mana are answered with one press for one colour or as a mix; the same question about each of several cards is one prompt that sends an answer for each and never more yeses than can be paid for; a yes that leads to a number is asked with it, targets that X counts say the X, a search with two places says where each card goes, cards a yes leads to are chosen beside its No, targets of several kinds are chosen in any order and sent in the order they are announced; and equal cards stand once with their count, are taken one by one and put back one by one. */
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { ObjectId, Target, TargetOptions } from '@/protocol/generated'
+import type { LaterView, ObjectId, Target, TargetOptions } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
 import { creaturesOf, fixtureOf, renderDecision } from '@/test-utils/combatTable'
 
@@ -87,6 +87,107 @@ describe('targets with their shares', () => {
     const one = mount({ max: 1 })
     await one.user.click(one.card(foeA))
     expect(one.answer.mock.calls[0]?.[0]).toEqual({ ChooseTargets: { Targets: [object(foeA)] } })
+  })
+})
+
+describe('a may that leads to cards', () => {
+  const mine = creaturesOf(fixture, 0).slice(0, 3)
+  const mount = (given: { min?: number; max?: number } = {}) =>
+    renderDecision(
+      { YesNo: { source, text: 'Sacrifice a creature?' } },
+      {
+        asking: {
+          question: 'Sacrifice a creature?',
+          yes: 'Sacrifice a creature',
+          as_one: {
+            times: 1,
+            then: { Cards: { source, from: mine, min: 1, max: 1, text: 'Sacrifice a creature.', ...given } },
+          },
+        },
+      },
+    )
+
+  it('is answered by the press on the card, or by No', async () => {
+    const taken = mount()
+    expect(taken.text()).toContain('Sacrifice a creature?')
+    expect(mine.map((id) => taken.marks().get(id))).toEqual(['legal', 'legal', 'legal'])
+    await taken.user.click(taken.card(must(mine[1])))
+    expect(taken.answer.mock.calls).toEqual([[{ ChooseCards: [mine[1]] }]])
+    taken.unmount()
+    const left = mount()
+    await left.user.click(left.button("Don't"))
+    expect(left.answer.mock.calls).toEqual([[{ YesNo: false }]])
+    left.unmount()
+    const keyed = mount()
+    await keyed.user.keyboard('n')
+    expect(keyed.answer.mock.calls).toEqual([[{ YesNo: false }]])
+  })
+
+  it('of several waits for Confirm, which comes with the last card it needs', async () => {
+    const { user, card, button, answer } = mount({ min: 2, max: 2 })
+    await user.click(card(must(mine[0])))
+    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull()
+    expect(button("Don't")).toBeEnabled()
+    await user.click(card(must(mine[2])))
+    await user.click(button('Confirm'))
+    expect(answer.mock.calls).toEqual([[{ ChooseCards: [mine[0], mine[2]] }]])
+  })
+})
+
+describe('targets of several kinds', () => {
+  const mine = creaturesOf(fixture, 0)
+  const own = must(mine[1])
+  const base = { source, spec: 0, min: 1, max: 1, can_cancel: true }
+  const of = (...legal: Target[]): TargetOptions => ({ ...base, legal }) as TargetOptions
+  const targets = (...Targets: Target[]) => ({ ChooseTargets: { Targets } })
+  const mount = (first: Partial<TargetOptions>, later: LaterView[]) =>
+    renderDecision(
+      { ChooseTargets: { ...of(object(foeA), object(foeB)), ...first } },
+      { asking: { question: 'Destroy target creature.', later } },
+    )
+  const sentence = (): string => document.querySelector('[data-slot="prompt-text"]')?.textContent ?? ''
+  const steps = (): string[] =>
+    [...document.querySelectorAll('[data-slot="prompt-step"]')].map((one) => one.textContent ?? '')
+
+  it('are all asked for at once, filled in any order and sent in the order announced', async () => {
+    const { user, card, marks, answer } = mount({}, [
+      { options: of(object(own)), question: 'Put a +1/+1 counter on target creature you control.' },
+    ])
+    expect(sentence()).toMatch(/Destroy target creature\. Put a \+1\/\+1 counter/u)
+    expect([foeA, foeB, own].map((id) => marks().get(id))).toEqual(['legal', 'legal', 'legal'])
+    await user.click(card(own))
+    expect(answer).not.toHaveBeenCalled()
+    expect(sentence()).toMatch(/Destroy target creature\.$/u)
+    expect(steps()).toHaveLength(1)
+    await user.click(card(foeB))
+    expect(answer.mock.calls).toEqual([[{ AsOne: [targets(object(foeB)), targets(object(own))] }]])
+  })
+
+  it('give each press to the first kind that is open to it, and a chip takes its target back', async () => {
+    const both = of(object(foeA), object(foeB))
+    const { user, card, answer } = mount({}, [{ options: both, apart: [0], question: 'Tap another.' }])
+    // One target fits both, so the sentence says which question the press answers.
+    expect(sentence()).toMatch(/First: destroy target creature\. Then: tap another\.$/u)
+    await user.click(card(foeA))
+    // The same one again is no other target: the press takes it back.
+    await user.click(card(foeA))
+    expect(steps()).toHaveLength(0)
+    await user.click(card(foeA))
+    await user.click(must(document.querySelector('[data-slot="prompt-step"]')))
+    expect(steps()).toHaveLength(0)
+    expect(answer).not.toHaveBeenCalled()
+    await user.click(card(foeB))
+    await user.click(card(foeA))
+    expect(answer.mock.calls).toEqual([[{ AsOne: [targets(object(foeB)), targets(object(foeA))] }]])
+  })
+
+  it('may be fewer where the card allows it, with Confirm once every kind has enough', async () => {
+    const few = { ...of(object(own)), min: 0 }
+    const { user, card, button, answer } = mount({ min: 0 }, [{ options: few }])
+    expect(button('Choose none')).toBeEnabled()
+    await user.click(card(foeA))
+    await user.click(button('Confirm targets'))
+    expect(answer.mock.calls).toEqual([[{ AsOne: [targets(object(foeA)), targets()] }]])
   })
 })
 

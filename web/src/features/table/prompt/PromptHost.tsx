@@ -42,7 +42,7 @@ function PromptFor({ kind }: { kind: DecisionKind }) {
 /** One decision's worth of prompt state; `PromptHost` keys it by decision id, so a new decision starts it afresh. */
 function PromptScope({ pending }: { pending: PendingDecision }) {
   const { session } = useGame()
-  const { id, counts } = pending
+  const { id, counts, may } = pending
   const seatName = useSeatNamer()
   const decision = useMemo(() => decisionNamed(pending.decision, seatName), [pending.decision, seatName])
   const asking = useMemo(() => askingNamed(pending.asking, seatName), [pending.asking, seatName])
@@ -112,9 +112,10 @@ function PromptScope({ pending }: { pending: PendingDecision }) {
       selection,
       ...(asking === undefined ? {} : { asking }),
       ...(counts === undefined ? {} : { counts }),
+      ...(may === undefined ? {} : { may }),
       ...(times > 1 ? { same: { times, all, choose } } : {}),
     }),
-    [id, name, decision, answer, selection, asking, counts, times, all, choose],
+    [id, name, decision, answer, selection, asking, counts, may, times, all, choose],
   )
   // The prompt draws its parts into the decision's home (`PromptLayout`), so its state lives here whichever home it is in.
   return (

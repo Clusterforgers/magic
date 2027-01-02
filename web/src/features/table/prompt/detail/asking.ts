@@ -66,6 +66,8 @@ export interface Asker {
   text: string | undefined
   /** The asked clause of `text`, in UTF-16 code units. */
   clause: readonly [number, number] | undefined
+  /** The clauses of `text` asked with it in one question: the other kinds of target. */
+  also?: readonly (readonly [number, number])[]
   /** What triggered the asking ability. */
   cause: AskingCause | undefined
   /** The run of triggers it is one of. */
@@ -107,7 +109,29 @@ export function askerOf(pending: PendingDecision | null): Asker | null {
     cause: asking.cause,
     run: asking.run,
     ...(asking.foreign === true ? { foreign: true } : {}),
+    ...(asking.later === undefined
+      ? {}
+      : { also: asking.later.flatMap((one) => (one.clause === undefined ? [] : [one.clause])) }),
   }
+}
+
+/** `text` in pieces, those of `clauses` marked, in the order of the text; a clause that does not fit it marks nothing. */
+export function markedPieces(
+  text: string,
+  clauses: readonly (readonly [number, number])[],
+): { text: string; marked: boolean }[] {
+  const pieces: { text: string; marked: boolean }[] = []
+  let at = 0
+  for (const [start, end] of [...clauses].sort((a, b) => a[0] - b[0])) {
+    if (start < at || end <= start || end > text.length) continue
+    pieces.push(
+      { text: text.slice(at, start), marked: false },
+      { text: text.slice(start, end), marked: true },
+    )
+    at = end
+  }
+  pieces.push({ text: text.slice(at), marked: false })
+  return pieces.filter((piece) => piece.text !== '')
 }
 
 /** `text` in three pieces around `clause`; the whole text first when there is no clause or it does not fit the text. */

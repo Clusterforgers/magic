@@ -16,6 +16,7 @@ use mtg_engine::zones::Zone;
 use mtg_engine::{Engine, Event};
 use mtg_testkit::RandomBot;
 use mtg_testkit::bot::{apply_answer, w11a_declaration};
+use mtg_testkit::once::{Followed, Once};
 
 use crate::boards::busy_table;
 
@@ -60,6 +61,7 @@ struct Walk<'a> {
     seen: BTreeMap<String, u32>,
     least: BTreeMap<Step, BTreeSet<String>>,
     left: usize,
+    once: Option<Once>,
 }
 
 /// The step `engine` is in when it asks something no player's priority came before: a question of the step's own.
@@ -99,6 +101,9 @@ impl Walk<'_> {
         self.left = self.left.saturating_sub(1);
         if self.left == 0 {
             return false;
+        }
+        if let Some(once) = &mut self.once {
+            once.look(&self.engine);
         }
         if matches!(
             self.engine.decision().map(|asked| &asked.kind),
@@ -227,9 +232,14 @@ impl Walk<'_> {
                     seen: BTreeMap::new(),
                     least: BTreeMap::new(),
                     left: 40,
+                    once: self.once.as_ref().map(|_| Once::default()),
                 };
                 if copy.engine.apply(Answer::Priority(action.clone())).is_ok() {
                     while copy.seen.is_empty() && copy.step() {}
+                }
+                if let (Some(once), Some(copied)) = (&mut self.once, &mut copy.once) {
+                    copied.end();
+                    once.followed.append(&mut copied.followed);
                 }
                 if !copy.seen.is_empty() {
                     self.found.append(&mut copy.found);
@@ -297,7 +307,7 @@ impl Walk<'_> {
 pub fn walked(card: &Arc<CardDefinition>, check: Check) -> BTreeMap<String, String> {
     let mut found = BTreeMap::new();
     for cast in [false, true] {
-        if let Some(walk) = script(card, cast, check, std::mem::take(&mut found)) {
+        if let Some(walk) = script(card, cast, check, std::mem::take(&mut found), false) {
             found = walk.found;
         }
     }
@@ -319,11 +329,32 @@ pub fn played(card: &Arc<CardDefinition>) -> Vec<Played> {
     };
     [false, true]
         .into_iter()
-        .filter_map(|cast| script(card, cast, check, BTreeMap::new()))
+        .filter_map(|cast| script(card, cast, check, BTreeMap::new(), false))
         .map(|walk| Played {
             engine: walk.engine,
             least: walk.least,
         })
+        .collect()
+}
+
+/// The questions the two games of `card` ask in a row, and each of its abilities activated on a copy.
+pub fn counted(card: &Arc<CardDefinition>) -> Vec<Followed> {
+    let check = Check {
+        on: |engine, name| {
+            let top = engine.state().object(*engine.state().stack().last()?)?;
+            let of = top
+                .ability()
+                .map_or(top.id(), |ability| ability.source().id);
+            (engine.state().object(of)?.card().name == name).then(|| name.to_owned())
+        },
+        wrong: |_, _| None,
+    };
+    [false, true]
+        .into_iter()
+        .filter_map(|cast| script(card, cast, check, BTreeMap::new(), true))
+        .filter_map(|walk| walk.once)
+        .flat_map(|once| once.followed)
+        .filter(|one| one.after.card == card.name)
         .collect()
 }
 
@@ -333,6 +364,7 @@ fn script(
     cast: bool,
     check: Check,
     found: BTreeMap<String, String>,
+    count: bool,
 ) -> Option<Walk<'_>> {
     let mut walk = Walk {
         name: card.name.as_str(),
@@ -343,6 +375,7 @@ fn script(
         seen: BTreeMap::new(),
         least: BTreeMap::new(),
         left: SCRIPT_ANSWERS,
+        once: count.then(Once::default),
     };
     if cast {
         // The first card of the hand is the one walked.

@@ -33,6 +33,7 @@ import type {
   TakeBackRefusal,
   Teams,
   WatcherView,
+  YesNoOptions,
   YieldUntil,
 } from '@/protocol/generated'
 import type { ChatLine, ChatRefused, LineReactionMap } from './talk'
@@ -63,6 +64,8 @@ export interface PendingDecision {
   asking?: AskingView
   /** The options of the X that the targets asked for count, when the targets are asked in its place (`jointly.ts`). */
   counts?: NumberOptions
+  /** The "you may" that the cards asked for stand for: choosing them is its yes (`jointly.ts`). */
+  may?: YesNoOptions
 }
 
 /**

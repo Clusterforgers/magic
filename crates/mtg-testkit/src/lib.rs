@@ -99,6 +99,7 @@ pub mod mutate;
 pub mod mutate_cards;
 pub mod nth_cards;
 pub mod offers;
+pub mod once;
 pub mod overlooked;
 pub mod pair_cards;
 pub mod part_cards;

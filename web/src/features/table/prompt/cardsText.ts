@@ -117,9 +117,13 @@ export function cardsSpoken(rule: string | null, keys: string): string {
   return [rule === null ? '' : `${rule}.`, keys].filter((part) => part !== '').join(' ')
 }
 
-/** The sentence once something is chosen: how many, and what is left to do. */
-export function cardsProgress(asker: string, chosen: number, { lo, hi }: Bounds): string {
+/**
+ * The sentence once something is chosen: how many, and what is left to do. `unpaid` is why this many pay no cost; it
+ * takes the place of the count, which stands beside the answers.
+ */
+export function cardsProgress(asker: string, chosen: number, { lo, hi }: Bounds, unpaid = ''): string {
   if (hi === 0) return `${asker}: nothing can be chosen. Press Confirm to go on.`
+  if (unpaid !== '') return `${asker}: ${chosen < lo ? `choose ${lo - chosen} more. ` : ''}${unpaid}`
   if (chosen < lo) return `${asker}: ${chosen} of ${lo} chosen. Choose ${lo - chosen} more.`
   const head = `${asker}: ${countOf(chosen, 'card')} chosen.`
   if (hi === 1) return `${head} Press Confirm, or choose another card instead.`

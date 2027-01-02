@@ -92,6 +92,24 @@ describe('the cards of a cost paid any number of times', () => {
     expect(table.answer.mock.calls).toEqual([[{ ChooseCards: [hand[2], hand[0]] }]])
   })
 
+  it('say why fewer are no answer where the rest of the cost needs some', async () => {
+    const from = hand.slice(0, 3)
+    const Cards = { source, from, min: 2, max: 3, text: 'Exile 2 or more blue cards.', can_cancel: true }
+    const table = renderDecision(
+      { ChooseNumber: { source, min: 2, max: 3, text: 'Choose how many times to pay it.' } },
+      { fixture, asking: { name: sourceName, as_one: { times: 1, then: { Cards } } } },
+    )
+    const cards = within(screen.getByRole('group', { name: 'Cards to choose from' })).getAllByRole('button')
+    await table.user.click(must(cards[0]))
+    expect(table.text()).toContain('hoose 1 more. With fewer the rest of the cost cannot be paid.')
+    expect(table.text()).not.toContain('1 of 2 chosen')
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled()
+    await table.user.click(must(cards[1]))
+    expect(table.text()).not.toContain('cannot be paid')
+    await table.user.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(table.answer.mock.calls).toEqual([[{ ChooseCards: from.slice(0, 2) }]])
+  })
+
   it('may be none, which says so', async () => {
     const table = paid(hand.slice(0, 3), true)
     await table.user.click(screen.getByRole('button', { name: 'Exile none' }))

@@ -51,6 +51,17 @@ describe('what it says', () => {
     expect(document.querySelector('[data-decision="Priority"]')).not.toBeNull()
   })
 
+  it('leaves the recap its room between an answer and the next question, when nobody is waited for', () => {
+    const table = renderTable({ seats: 2 })
+    const beside = (slot: string): boolean | undefined =>
+      strip().querySelector(`[data-slot="${slot}"]`)?.className.includes('has([data-slot=recap])]:sr-only')
+    // This seat holds priority: its answer is on its way, then the server passes for it.
+    table.update(() => ({ pending: null, answered: { YesNo: false } }))
+    expect(beside('waiting-line')).toBe(true)
+    table.update(() => ({ answered: null }))
+    expect(beside('waiting-line')).toBe(false)
+  })
+
   it.each([
     ['a pass', 'Priority', true],
     ['an answer as a spell resolves', 'YesNo', false],

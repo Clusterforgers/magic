@@ -6,6 +6,7 @@ The kinds of play a Commander table meets, each played with its most played card
 - "MTG Arena" is what Arena asks for a card of the same kind. The column is a _guess_: no source backs it, so it carries no rule alone ([ui-design.md](ui-design.md), Flows of several steps).
 - "Wrong now" names a cost that stands. An empty cell has no finding.
 - The questions of these kinds are measured by the flows of `web/bench/flows/abilities.mjs` and `asks.mjs` ([ui-measure.md](ui-measure.md)). The tables played hold no rules texts of cards from the card data, so the word counts leave those out.
+- One play is one question wherever no answer bears on the next: targets of several kinds, the cards of a cost paid any number of times, a may with the card it takes, X with the targets it counts, and the mana or the small choice of each of several cards. What is asked one after the other, and why, stands in [once.md](../research/once.md).
 
 | Kind of play                            | Card                         | Fewest | 1400x900 | 1280x720 | 390x844 | MTG Arena                                     | Wrong now                                                                     |
 | --------------------------------------- | ---------------------------- | ------ | -------- | -------- | ------- | --------------------------------------------- | ----------------------------------------------------------------------------- |

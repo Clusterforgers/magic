@@ -5,7 +5,8 @@
 //! Interruptions). With `STOPS_ALL=1` every seat is in Full Control, and `one_way` and `waits` mark what the table would answer
 //! for it. `STOPS_ANSWERABLE=1` gives every seat the `Answerable` stack stops; `responds` marks, with either, whether
 //! they would ask there. Every seat holds the stops of a new account; `STOPS_SKIP_IDLE=1` gives every seat "Skip stops with
-//! nothing new to do", and `skips` marks, with either, the stops it takes away.
+//! nothing new to do", and `skips` marks, with either, the stops it takes away. `follows` tells of a question that comes
+//! right after another with nothing learnt in between (`mtg_testkit::once`); `STOPS_ONCE=1` writes that alone, which is quick.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -26,6 +27,7 @@ use mtg_testkit::bot::apply_answer;
 use mtg_testkit::brain::{Level, brain};
 use mtg_testkit::brain_decks::{Duel, duel_deck};
 use mtg_testkit::fixture_decks::fixture_deck;
+use mtg_testkit::once::Once;
 use rstest::rstest;
 use serde_json::{Value, json};
 
@@ -517,6 +519,8 @@ fn play(
         })
         .collect();
     let mut told = Vec::new();
+    let once_only = std::env::var_os("STOPS_ONCE").is_some();
+    let mut once = Once::default();
     loop {
         let mut events = Vec::new();
         if running.skip_idle(&mut events, &mut stops, &mut yields) == Halt::Dwell {
@@ -529,9 +533,22 @@ fn play(
             break;
         }
         let answer = brains[decision.player.index()].choose(&decision, Some(&running.engine));
-        let mut one = line(&running.engine, &decision, &answer, &stops);
-        one["game"] = json!(format!("{kind}-{seed}"));
-        told.push(one);
+        let followed = once.followed.len();
+        once.look(&running.engine);
+        let mut told_of = if once_only {
+            json!({ "turn": running.engine.state().turn().number(), "kind": decision.kind.name() })
+        } else {
+            line(&running.engine, &decision, &answer, &stops)
+        };
+        told_of["game"] = json!(format!("{kind}-{seed}"));
+        if let Some(after) = once.followed.get(followed) {
+            told_of["follows"] = json!({
+                "cause": format!("{:?}", after.cause), "place": after.place, "card": after.after.card,
+                "play": format!("{:?}", after.after.play), "joined": after.joined, "kinds": [after.before.kind, after.after.kind],
+                "words": [after.before.words, after.after.words],
+            });
+        }
+        told.push(told_of);
         // The stops follow an answer as they do at a table (`GameActor::publish_with`).
         let passed = matches!(answer, Answer::Priority(PriorityAction::Pass));
         let at = stops::place(running.engine.state());

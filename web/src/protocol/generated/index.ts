@@ -277,6 +277,8 @@ export type { Joined } from "./Joined";
 export type { Kept } from "./Kept";
 export type { LastingView } from "./LastingView";
 export type { LaterArrivals } from "./LaterArrivals";
+export type { LaterTargets } from "./LaterTargets";
+export type { LaterView } from "./LaterView";
 export type { Layer } from "./Layer";
 export type { LeftToTable } from "./LeftToTable";
 export type { LibraryLooked } from "./LibraryLooked";

@@ -6,11 +6,16 @@ use std::fmt::Write as _;
 use super::phrase::{self, Ctx};
 use super::{Step, effects, generic, parts, steps};
 use crate::ability::Ability;
-use crate::cost::CostItem;
+use crate::companion::{CardFact, DeckCondition};
+use crate::cost::{Cost, CostItem};
 use crate::effect::{Effect, NewTargets, ValueKind, VoteFor};
 use crate::keyword::Keyword;
-use crate::modify::{GameRule, ManaChange, Modification, SpellBenefit, SpendAs};
+use crate::mana::ManaCostX;
+use crate::modify::{
+    Attacked, DraftRule, GameRule, ManaChange, Modification, SpellBenefit, SpendAs,
+};
 use crate::refs::{Pred, Ref, Selector};
+use crate::spend::SpendFilter;
 use crate::trigger::{ReplaceBy, ReplaceWhen, TriggerPattern};
 use crate::value::{Amount, CastWay, Condition, TallyEvent, TurnTally};
 
@@ -99,6 +104,12 @@ pub(super) fn amount(ctx: &Ctx, value: &Amount) -> Option<String> {
             phrase::condition(ctx, condition),
             of(otherwise)
         ),
+        Amount::DamageDealers { to, by, combat } => format!(
+            "the number of {} that dealt {}damage to {} this turn",
+            phrase::selectors(ctx, by),
+            if *combat { "combat " } else { "" },
+            phrase::who(ctx, to)
+        ),
         Amount::Tally { event, who, filter } => format!(
             "the number of {} this turn",
             logged(ctx, *event, who, filter)
@@ -142,7 +153,7 @@ pub(super) fn amount(ctx: &Ctx, value: &Amount) -> Option<String> {
         Amount::ManaSpent { of, from } => {
             let kind = of.map_or_else(String::new, |of| format!("{{{}}} ", of.symbol()));
             let from = from.as_ref().map_or_else(String::new, |from| {
-                format!(" from {} sources", generic::node(ctx, from))
+                format!(" from {} sources", source_kind(ctx, from))
             });
             format!("the amount of {kind}mana{from} spent to cast it")
         }
@@ -293,6 +304,12 @@ pub(super) fn trigger(ctx: &Ctx, when: &TriggerPattern) -> Option<String> {
 
 /// An event a replacement waits for.
 pub(super) fn replace_when(ctx: &Ctx, when: &ReplaceWhen) -> Option<String> {
+    if let ReplaceWhen::TurnedFaceUp { what } = when {
+        return Some(format!(
+            "{} would be turned face up",
+            phrase::a_selector(ctx, what)
+        ));
+    }
     let ReplaceWhen::ZoneChange { what, from, to } = when else {
         return None;
     };
@@ -496,6 +513,7 @@ pub(super) fn keyword(ctx: &Ctx, keyword: &Keyword) -> Option<String> {
             let given: Vec<String> = abilities.iter().map(in_a_line).collect();
             format!("backup {count} giving {}", given.join(" and "))
         }
+        Keyword::Companion(condition) => format!("companion if {}", deck_words(ctx, condition)),
         Keyword::EnchantPlayer { opponent } => if *opponent {
             "enchant opponent"
         } else {
@@ -568,6 +586,26 @@ pub(super) fn cost(ctx: &Ctx, item: &CostItem) -> Option<String> {
             }
             text
         }
+        CostItem::Craft {
+            filter,
+            count,
+            least,
+            alike,
+        } => {
+            let mut text = format!(
+                "exile {} from the battlefield or your graveyard",
+                cards(count, filter)
+            );
+            if let Some(least) = least {
+                let _ = write!(text, ", X is at least {least}");
+            }
+            match alike {
+                Some(crate::cost::Alike::R702ShareCardType) => text += ", which share a card type",
+                Some(_) => return None,
+                None => {}
+            }
+            text
+        }
         CostItem::XAtLeast(1) => "X can't be 0".to_owned(),
         CostItem::XAtLeast(least) => format!("X is at least {least}"),
         CostItem::XIs(count) => format!("X is {}", phrase::amount(ctx, count)),
@@ -607,6 +645,77 @@ fn benefit_words(ctx: &Ctx, benefit: &SpellBenefit) -> String {
             format!("can be paid for as follows: {}", generic::node(ctx, spend))
         }
     }
+}
+
+/// The kind of source mana came from: "Treasure", "Snow"; by its fields where it is more than types.
+fn source_kind(ctx: &Ctx, from: &SpendFilter) -> String {
+    let plain = SpendFilter {
+        supertypes: from.supertypes.clone(),
+        subtypes: from.subtypes.clone(),
+        ..SpendFilter::default()
+    };
+    let supertypes = from.supertypes.iter().map(|kind| generic::node(ctx, kind));
+    let kinds: Vec<String> = supertypes
+        .chain(from.subtypes.iter().map(|kind| kind.0.clone()))
+        .collect();
+    if kinds.is_empty() || plain != *from {
+        return generic::node(ctx, from);
+    }
+    kinds.join(" or ")
+}
+
+/// What a companion asks of the starting deck (CR 702.139a).
+fn deck_words(ctx: &Ctx, condition: &DeckCondition) -> String {
+    let each = |of: &Selector| {
+        format!(
+            "each {} in your starting deck",
+            phrase::named_kind(ctx, of, "card", false)
+        )
+    };
+    match condition {
+        DeckCondition::Each { of, has } => {
+            format!(
+                "{} is a {}",
+                each(of),
+                phrase::named_kind(ctx, has, "card", false)
+            )
+        }
+        DeckCondition::Distinct { of } => format!("{} has a different name", each(of)),
+        DeckCondition::ExtraCards(more) => {
+            format!("your starting deck has at least {more} cards more than the minimum deck size")
+        }
+        DeckCondition::Has { of, fact } => format!(
+            "{} has {}",
+            each(of),
+            match fact {
+                CardFact::EvenManaValue => "an even mana value",
+                CardFact::OddManaValue => "an odd mana value",
+                CardFact::ActivatedAbility => "an activated ability",
+                CardFact::NoRepeatedSymbol => "no mana symbol twice in its mana cost",
+            }
+        ),
+        DeckCondition::SharedType { of } => format!("{} shares a card type", each(of)),
+    }
+}
+
+/// A rule of a booster draft; `None` for one used on a single card.
+fn draft(rule: DraftRule) -> Option<&'static str> {
+    Some(match rule {
+        DraftRule::FaceUp => "draft this card face up",
+        DraftRule::NoteDraftedCount => {
+            "reveal this card as you draft it and note how many cards you've drafted this draft round, this one included"
+        }
+        DraftRule::NotePasser => {
+            "reveal this card as you draft it and note the player who passed it to you"
+        }
+        DraftRule::ChooseColorsAround => {
+            "reveal this card as you draft it; the player to your right chooses a color, you choose another, then the player to your left chooses a third"
+        }
+        DraftRule::DraftWholePack => {
+            "instead of drafting a card from a booster pack, you may draft each card in it; then you draft no more cards this draft round"
+        }
+        _ => return None,
+    })
 }
 
 /// A rule of the game.
@@ -715,6 +824,79 @@ pub(super) fn rule(ctx: &Ctx, rule: &GameRule) -> Option<String> {
             format!(
                 "{} may look at {cards} any time{only}",
                 phrase::who(ctx, who)
+            )
+        }
+        GameRule::Draft(rule) => return draft(*rule).map(str::to_owned),
+        GameRule::AttackTax {
+            who,
+            attacked,
+            attackers,
+            mana,
+            life,
+            per,
+            cost,
+        } => {
+            let one = phrase::the_one(ctx, attackers);
+            let alone = one.is_some();
+            let creatures = one.unwrap_or_else(|| {
+                if attackers.0.is_empty() {
+                    "creatures".to_owned()
+                } else {
+                    phrase::selectors(ctx, attackers)
+                }
+            });
+            let (whom, they) = match who {
+                Ref::EachPlayer => ("players".to_owned(), "they control"),
+                Ref::You => ("you".to_owned(), "you control"),
+                who => (phrase::who(ctx, who), "they control"),
+            };
+            let whom = match attacked {
+                Attacked::Player => whom,
+                Attacked::Planeswalkers => format!("planeswalkers of {whom}"),
+                Attacked::Both => format!("{whom} or planeswalkers {they}"),
+                Attacked::Permanents => format!("{whom} or permanents {they}"),
+            };
+            let mut price: Vec<String> = Vec::new();
+            if *mana != ManaCostX::default() {
+                price.push(format!("pays {mana}"));
+            }
+            if *life > 0 {
+                price.push(format!("pays {life} life"));
+            }
+            if !cost.is_empty() {
+                price.push(format!(
+                    "pays this: {}",
+                    parts::cost(ctx, &Cost(cost.clone()))
+                ));
+            }
+            let each = if *per == Amount::one() {
+                String::new()
+            } else {
+                format!(", times {}", phrase::amount(ctx, per))
+            };
+            format!(
+                "{creatures} can't attack {whom} unless {} controller {}{}{each}",
+                if alone { "its" } else { "their" },
+                price.join(" and "),
+                if alone { "" } else { " for each of them" },
+            )
+        }
+        GameRule::IgnoreHexproof {
+            by,
+            what,
+            players,
+            shroud,
+        } => {
+            let covered: Vec<String> = [what, players]
+                .into_iter()
+                .flatten()
+                .map(|one| phrase::who(ctx, one))
+                .collect();
+            format!(
+                "{} may target {} as though without hexproof{}",
+                phrase::who(ctx, by),
+                covered.join(" and "),
+                if *shroud { " or shroud" } else { "" }
             )
         }
         GameRule::LookAtFaceDown { who, what } => format!(
@@ -904,9 +1086,11 @@ pub(super) fn modification(ctx: &Ctx, change: &Modification) -> Option<String> {
 }
 
 /// A quality of an object, as the words after its noun.
+#[allow(clippy::too_many_lines)] // one arm for each quality
 pub(super) fn quality(ctx: &Ctx, pred: &Pred) -> Option<String> {
     let of = |amount: &Amount| phrase::amount(ctx, amount);
     Some(match pred {
+        Pred::DamagedBy(by) => format!("dealt damage this turn by {}", phrase::who(ctx, by)),
         Pred::WasCast { by, from } => {
             let by = by
                 .as_ref()
@@ -960,8 +1144,38 @@ pub(super) fn quality(ctx: &Ctx, pred: &Pred) -> Option<String> {
             [Pred::This] => "that this permanent is attached to".to_owned(),
             [Pred::Is(of)] => format!("that {} is attached to", phrase::who(ctx, of)),
             [] => "with a permanent attached".to_owned(),
-            _ => return None,
+            _ => format!("with {} attached", phrase::a_selector(ctx, what)),
         },
+        Pred::SameCard(of) => format!("that is the same card as {}", phrase::who(ctx, of)),
+        Pred::BlockedThisTurnBy(by) => {
+            format!("that was blocked this turn by {}", phrase::who(ctx, by))
+        }
+        Pred::SpentFrom { from, least } => {
+            let kinds: Vec<String> = (from.subtypes.iter().map(|one| one.0.clone()))
+                .chain((from.types.iter()).map(|one| generic::words(&format!("{one:?}"))))
+                .collect();
+            let plain = crate::spend::SpendFilter {
+                types: from.types.clone(),
+                subtypes: from.subtypes.clone(),
+                ..crate::spend::SpendFilter::default()
+            };
+            if *from != plain || kinds.is_empty() {
+                return None;
+            }
+            format!(
+                "for which at least {least} mana of a {} source was spent",
+                kinds.join(" or ")
+            )
+        }
+        Pred::SharesTypeOf { with, types } => format!(
+            "that is, like {}, {}",
+            phrase::who(ctx, with),
+            types
+                .iter()
+                .map(|one| generic::words(&format!("{one:?}")))
+                .collect::<Vec<_>>()
+                .join(" or ")
+        ),
         Pred::FromSource(what) => {
             format!("whose source is {}", phrase::a_selector(ctx, what))
         }
@@ -990,6 +1204,10 @@ fn value_kind(ctx: &Ctx, kind: &ValueKind) -> String {
         ValueKind::Color => "a color".to_owned(),
         ValueKind::Colors => "any number of colors".to_owned(),
         ValueKind::CreatureType => "a creature type".to_owned(),
+        ValueKind::CreatureTypeExcept(but) => {
+            let but: Vec<&str> = but.iter().map(String::as_str).collect();
+            format!("a creature type other than {}", but.join(" or "))
+        }
         ValueKind::CardType => "a card type".to_owned(),
         ValueKind::LandType => "a land type".to_owned(),
         ValueKind::BasicLandType => "a basic land type".to_owned(),
@@ -1281,7 +1499,7 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
             bind,
             sealed,
             bottom,
-            r406_held_by: None,
+            r406_held_by,
         } => act(
             who,
             "exile",
@@ -1293,10 +1511,11 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
                     cards(count)
                 },
                 phrase::whose(ctx, who),
-                if *sealed {
-                    " face down, looked at by nobody"
-                } else {
-                    ""
+                match r406_held_by {
+                    Some(holder) =>
+                        format!(" face down, looked at only by {}", phrase::who(ctx, holder)),
+                    None if *sealed => " face down, looked at by nobody".to_owned(),
+                    None => String::new(),
                 }
             ),
         ),
@@ -1397,10 +1616,18 @@ pub(super) fn effect(ctx: &Ctx, effect: &Effect) -> Option<String> {
             count,
             new_targets,
             except,
-            each_target: None,
-            each_player: false,
+            each_target,
+            each_player,
         } => {
             let mut text = act(who, "copy", &of(what));
+            if let Some(others) = each_target {
+                let _ = write!(
+                    text,
+                    " for each other {}{} it could target",
+                    phrase::selector(ctx, others),
+                    if *each_player { " or player" } else { "" }
+                );
+            }
             if *count != Amount::one() {
                 let _ = write!(text, " {} times", phrase::amount(ctx, count));
             }
@@ -1867,6 +2094,10 @@ mod tests {
     }
 
     #[rstest]
+    #[case::treasures(
+        r#"{"ManaSpent":{"of":null,"from":{"subtypes":["Treasure"]}}}"#,
+        "the amount of mana from Treasure sources spent to cast it"
+    )]
     #[case::most_common(
         r#"{"MostCommon":{"of":[{"Type":"Creature"}],"stat":"CreatureType"}}"#,
         "the number of creatures that share the most common creature type"
@@ -1885,6 +2116,10 @@ mod tests {
     #[case::shares(
         r#"[{"Type":"Creature"},{"SharesType":"This"}]"#,
         "creature that shares a card type with this permanent"
+    )]
+    #[case::damaged(
+        r#"[{"Type":"Creature"},{"DamagedBy":"This"}]"#,
+        "creature dealt damage this turn by this permanent"
     )]
     #[case::shares_none(
         r#"[{"Type":"Creature"},{"Not":{"SharesType":"This"}}]"#,
@@ -1916,6 +2151,48 @@ mod tests {
         let json = format!(r#"{{"Cant":{{"who":"EachPlayer","action":{action}}}}}"#);
         let rule: GameRule = serde_json::from_str(&json).unwrap();
         assert_eq!(parts::rule(&Ctx::none(), &rule), shown);
+    }
+
+    #[rstest]
+    #[case::drafted(r#"{"Draft":"FaceUp"}"#, "draft this card face up")]
+    #[case::attack_tax(
+        r#"{"AttackTax":{"attacked":"Both","mana":"{2}"}}"#,
+        "creatures can't attack you or planeswalkers you control unless their controller pays {2} for each of them"
+    )]
+    #[case::attack_cost(
+        r#"{"AttackTax":{"attacked":"Player","attackers":[{"Color":"Green"},{"Type":"Creature"}],"cost":[{"Sacrifice":{"filter":[{"Type":"Land"}]}}]}}"#,
+        "green creatures can't attack you unless their controller pays this: sacrifice a land for each of them"
+    )]
+    #[case::attack_cost_of_one(
+        r#"{"AttackTax":{"who":"EachPlayer","attacked":"Both","attackers":["This"],"cost":[{"Sacrifice":{"filter":[{"Type":"Land"}]}}]}}"#,
+        "this permanent can't attack players or planeswalkers they control unless its controller pays this: sacrifice a land"
+    )]
+    #[case::shroud(
+        r#"{"IgnoreHexproof":{"by":"You","what":"This","shroud":true}}"#,
+        "you may target this permanent as though without hexproof or shroud"
+    )]
+    fn a_rule_has_words(#[case] json: &str, #[case] shown: &str) {
+        let rule: GameRule = serde_json::from_str(json).unwrap();
+        assert_eq!(parts::rule(&Ctx::none(), &rule), shown);
+    }
+
+    #[rstest]
+    #[case::fact(
+        r#"{"Has":{"of":[{"Not":{"Type":"Land"}}],"fact":"OddManaValue"}}"#,
+        "companion if each nonland card in your starting deck has an odd mana value"
+    )]
+    #[case::larger(
+        r#"{"ExtraCards":20}"#,
+        "companion if your starting deck has at least 20 cards more than the minimum deck size"
+    )]
+    #[case::names(
+        r#"{"Distinct":{}}"#,
+        "companion if each card in your starting deck has a different name"
+    )]
+    fn a_companion_says_what_it_asks(#[case] condition: &str, #[case] shown: &str) {
+        let json = format!(r#"{{"Companion":{condition}}}"#);
+        let keyword: Keyword = serde_json::from_str(&json).unwrap();
+        assert_eq!(parts::keyword(&Ctx::none(), &keyword), shown);
     }
 
     #[rstest]

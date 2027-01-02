@@ -43,6 +43,15 @@ pub(super) fn mana(ctx: &Ctx, produce: &Produce) -> String {
                 .collect::<Vec<_>>()
                 .join(" or ")
         ),
+        Produce::ProducedBy {
+            among,
+            count,
+            colorless,
+        } => format!(
+            "{count} mana of any {} that {} could produce",
+            if *colorless { "type" } else { "color" },
+            phrase::a_selector(ctx, among)
+        ),
         other => generic::node(ctx, other),
     }
 }
@@ -284,7 +293,9 @@ fn prohibited_else(ctx: &Ctx, action: &Prohibited) -> Option<String> {
             format!(" of {}", phrase::selectors(ctx, sources))
         }
     };
-    let several = |by: &Selector| by.0.iter().any(|one| matches!(one, Pred::AnyOf(_)));
+    let several = |by: &Selector| {
+        by.0.iter().any(|one| matches!(one, Pred::AnyOf(any) if !any.iter().all(|one| matches!(one, Pred::Color(_)))))
+    };
     Some(match action {
         Prohibited::BeTargeted(by) | Prohibited::BeCountered(by) if several(by) => return None,
         Prohibited::BeTargeted(by) => format!("be the target of {}", phrase::selectors(ctx, by)),
@@ -360,6 +371,13 @@ fn prohibited_else(ctx: &Ctx, action: &Prohibited) -> Option<String> {
 
 /// "players can't cast instant spells": a prohibition, in the words of its fields where it has none of its own.
 fn cant(ctx: &Ctx, rule: &GameRule, who: &Ref, action: &Prohibited) -> String {
+    if let Prohibited::SkipStep(step) = action {
+        return format!(
+            "{} the {} step",
+            phrase::verb(ctx, who, "skip", ""),
+            generic::node(ctx, step)
+        );
+    }
     let does = prohibited(ctx, action).or_else(|| {
         let json = serde_json::to_value(action).ok()?;
         json.as_str().map(generic::words)
@@ -1096,6 +1114,10 @@ pub(super) fn replace_by(ctx: &Ctx, by: &ReplaceBy, depth: u8, out: &mut Vec<Ste
             depth,
             "its card goes onto the battlefield under your control instead",
         )),
+        ReplaceBy::InsteadNext(list) => {
+            out.push(Step::new(depth, "the next time only, instead:"));
+            effects::list(ctx, list, depth + 1, out);
+        }
         ReplaceBy::Instead(list) => {
             out.push(Step::new(depth, "instead:"));
             effects::list(ctx, list, depth + 1, out);
@@ -1430,6 +1452,10 @@ mod tests {
         r#"[{"R121XIsPerOpponent":[{"In":"Hand"}]}]"#,
         "X is the number of cards in the hand of an opponent you choose"
     )]
+    #[case::craft(
+        r#"[{"Craft":{"filter":[{"Type":"Artifact"},"Other"]}}]"#,
+        "exile an other artifact card from the battlefield or your graveyard"
+    )]
     fn costs_read_part_by_part(#[case] json: &str, #[case] shown: &str) {
         let parsed: Cost = serde_json::from_str(json).unwrap();
         assert_eq!(cost(&Ctx::none(), &parsed), shown);
@@ -1456,6 +1482,10 @@ mod tests {
     #[case::prevent(
         r#"{"Replacement":{"when":{"Destroyed":{"what":["This"]}},"by":"Prevent"}}"#,
         "prevent it"
+    )]
+    #[case::the_next_time(
+        r#"{"Replacement":{"when":{"Draw":{"who":"You"}},"by":{"InsteadNext":[{"GainLife":{"amount":5}}]}}}"#,
+        "gain 5 life"
     )]
     fn replacements_say_what_happens_instead(#[case] json: &str, #[case] shown: &str) {
         let ability: crate::ability::Ability = serde_json::from_str(json).unwrap();

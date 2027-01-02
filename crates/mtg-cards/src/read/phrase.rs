@@ -411,8 +411,20 @@ pub(super) fn source(ctx: &Ctx, objects: &Selector) -> String {
     noun_phrase(ctx, objects, false, "source")
 }
 
+/// The words of a selector that names one object, which takes no article: "this permanent", "what was paid".
+pub(super) fn the_one(ctx: &Ctx, objects: &Selector) -> Option<String> {
+    match objects.0.as_slice() {
+        [Pred::This] => Some(who(ctx, &Ref::This)),
+        [Pred::Is(one)] => Some(who(ctx, one)),
+        _ => None,
+    }
+}
+
 /// A selector as a noun phrase with its article: "a permanent", "an artifact you control".
 pub(super) fn a_selector(ctx: &Ctx, objects: &Selector) -> String {
+    if let Some(one) = the_one(ctx, objects) {
+        return one;
+    }
     let noun = selector(ctx, objects);
     format!("{} {noun}", article(&noun))
 }
@@ -574,7 +586,7 @@ fn noun_phrase(ctx: &Ctx, selector: &Selector, plural: bool, default: &str) -> S
 
 /// "a" or "an" before a noun.
 fn article(noun: &str) -> &'static str {
-    if noun.starts_with(['a', 'e', 'i', 'o', 'u']) {
+    if noun.starts_with(['a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O']) {
         "an"
     } else {
         "a"
@@ -659,16 +671,47 @@ fn part(ctx: &Ctx, pred: &Pred) -> Part {
             ))
         }
         Pred::Not(inner) => negated(ctx, inner),
-        Pred::AnyOf(options) => Part::Kind(
+        Pred::HasAttached(what) if attached_word(what).is_some() => {
+            Part::Before(attached_word(what).unwrap_or_default().to_owned())
+        }
+        Pred::AnyOf(options) => any_of(ctx, options),
+        other => {
+            Part::After(more::quality(ctx, other).unwrap_or_else(|| generic::node(ctx, other)))
+        }
+    }
+}
+
+/// "enchanted" and "equipped": the words for a permanent with an Aura or an Equipment of any kind attached.
+fn attached_word(what: &Selector) -> Option<&'static str> {
+    match what.0.as_slice() {
+        [Pred::Subtype(subtype)] => match subtype.0.as_str() {
+            "Aura" => Some("enchanted"),
+            "Equipment" => Some("equipped"),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// "blue or black" before the noun while each choice stands there, else every choice with its own: "artifact or
+/// creature you control".
+fn any_of(ctx: &Ctx, options: &[Pred]) -> Part {
+    let before = options
+        .iter()
+        .map(|option| match part(ctx, option) {
+            Part::Before(text) => Some(text),
+            _ => None,
+        })
+        .collect::<Option<Vec<_>>>();
+    match before {
+        Some(words) if !words.is_empty() => Part::Before(words.join(" or ")),
+        _ => Part::Kind(
             options
                 .iter()
                 .map(|option| selector(ctx, &Selector(vec![option.clone()])))
                 .collect::<Vec<_>>()
                 .join(" or "),
         ),
-        other => {
-            Part::After(more::quality(ctx, other).unwrap_or_else(|| generic::node(ctx, other)))
-        }
     }
 }
 
@@ -679,6 +722,23 @@ fn negated(ctx: &Ctx, inner: &Pred) -> Part {
     }
     if let Pred::SharesName(of) = inner {
         return Part::After(format!("with a different name than {}", who(ctx, of)));
+    }
+    // "None of: not a land, not basic" is "basic land".
+    if let Pred::AnyOf(options) = inner
+        && let Some(all) = (options.iter())
+            .map(|option| match option {
+                Pred::Not(one) => Some(one.as_ref().clone()),
+                _ => None,
+            })
+            .collect::<Option<Vec<_>>>()
+        && !all.is_empty()
+    {
+        return Part::Kind(selector(ctx, &Selector(all)));
+    }
+    if let Pred::AnyOf(options) = inner
+        && let Part::Before(text) = any_of(ctx, options)
+    {
+        return Part::After(format!("that isn't {text}"));
     }
     match part(ctx, inner) {
         Part::Type(text) | Part::Before(text) => Part::Before(format!("non{text}")),
@@ -1172,6 +1232,26 @@ mod tests {
     #[case::power(
         r#"[{"Type":"Creature"},{"Compare":{"stat":"Power","op":"Le","to":2}}]"#,
         "creature with power 2 or less"
+    )]
+    #[case::colors(
+        r#"[{"AnyOf":[{"Color":"Blue"},{"Color":"Black"}]},"Spell"]"#,
+        "blue or black spell"
+    )]
+    #[case::neither(
+        r#"[{"Not":{"AnyOf":[{"Color":"Blue"},{"Color":"Black"}]}},{"Type":"Creature"}]"#,
+        "creature that isn't blue or black"
+    )]
+    #[case::all_of(
+        r#"[{"Not":{"AnyOf":[{"Not":{"Type":"Land"}},{"Not":{"Supertype":"Basic"}}]}}]"#,
+        "basic land"
+    )]
+    #[case::equipped(
+        r#"[{"Type":"Creature"},{"HasAttached":[{"Subtype":"Equipment"}]}]"#,
+        "equipped creature"
+    )]
+    #[case::attached(
+        r#"[{"Type":"Creature"},{"HasAttached":[{"Subtype":"Aura"},{"ControlledBy":"You"}]}]"#,
+        "creature with an Aura you control attached"
     )]
     fn selectors_read_as_noun_phrases(#[case] json: &str, #[case] shown: &str) {
         assert_eq!(selector_of(json), shown);

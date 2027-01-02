@@ -149,6 +149,11 @@
   &[data-home='bar'] > [data-slot='prompt-choices'] {
     grid-area: choices;
   }
+  /* A list with nothing to press leaves its row to "Always Yes" and "Always No", which stand over the answers. */
+  &[data-home='dock']
+    > [data-slot='prompt-choices']:not(:has(button, input)):has(~ [data-slot='always-answer']) {
+    display: none;
+  }
   &[data-home='dock'] > [data-slot='prompt-actions'],
   &[data-home='bar'] > [data-slot='prompt-actions'] {
     grid-area: answers;

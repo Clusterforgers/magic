@@ -19,10 +19,12 @@ import { CardChoices } from '../CardChoices'
 import { partedAnswer, partedSentence, partingOf, partingRule } from '../asOne'
 import { cardsTotalWords, fitsCardsTotal, overTotal } from '../cardsTotal'
 import { kindsOf, standTogether, withoutKind } from '../cardKinds'
-import { askerWords } from '../choiceText'
+import { askerWords, yesNoLabels } from '../choiceText'
+import { RunDots } from '../detail/RunDots'
+import { KeyHint } from '../KeyHint'
 import { equalCards, equalNames } from '../equalCards'
 import { awayOf, inLibrary } from '../lookText'
-import { xLeftAt, xLeftWords } from '../numberChoice'
+import { isAllowed, unpaidWords, xLeftAt, xLeftWords } from '../numberChoice'
 import { markCards, useCardMarks, useCardNotes } from '../marks'
 import type { CardNotes } from '../marks'
 import { clashWarning, TARGETED_BADGE } from '../costTarget'
@@ -42,7 +44,8 @@ import { usePlay } from '@/features/game/gameContext'
 import { useAllInSight, useDrawnCards } from '../drawnCards'
 import { answersOnPress, answersWhenFull, lastPickAnswers, windowCards } from '../home'
 import { useDecisionHome } from '../useDecisionHome'
-import { useDefaultFocus } from '../usePromptKeys'
+import { useDefaultFocus, usePromptKeys } from '../usePromptKeys'
+import { AlwaysAnswer, useOwnAbility } from './AlwaysAnswer'
 import { ScryCards } from './ScryCards'
 
 const NONE: readonly ObjectId[] = []
@@ -60,10 +63,12 @@ const NONE: readonly ObjectId[] = []
  * (`answersWhenFull`). With room for several the quick selection buttons (`QuickSelect`) add
  * every card, the viewer's own or their teammates', or take all back. A search whose cards go to two places says
  * which card goes where, in the order of the presses; Swap turns them round. Cards that pay a cost any number of times
- * (`counts`) are asked in place of the number, and the count says what they leave for the X still to come.
+ * (`counts`) are asked in place of the number, and the count says what they leave for the X still to come. The cards a yes
+ * leads to (`may`, "Sacrifice a creature?") are asked with it: choosing them is the yes, and No stands beside them.
  */
 const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
-  const { answer, asking, counts, selection } = usePrompt()
+  const { answer, asking, counts, may, selection } = usePrompt()
+  const ability = useOwnAbility(options.source)
   const own = useOwnCardIds()
   const from = useMemo(() => distinctCards(options.from), [options.from])
   const total = from.length
@@ -197,13 +202,19 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
   }, [from, drawn, byId, home, onPress, badges, inSight])
 
   const first = useRef<HTMLButtonElement>(null)
-  useDefaultFocus(first)
+  // The answer the clock gives a "you may" is No.
+  const refusal = useRef<HTMLButtonElement>(null)
+  useDefaultFocus(may === undefined ? first : refusal)
+  const refuse = (): void => void answer({ YesNo: false })
+  usePromptKeys(may === undefined ? {} : { n: refuse })
 
   // A search whose cards go to two places: the order of the presses is the order of the places.
   const parting = useMemo(() => partingOf(asking), [asking])
 
   const isLegal = (ids: readonly ObjectId[]): boolean =>
-    countFits(ids.length, bounds) && fitsCardsTotal(from, cardsTotal, ids)
+    countFits(ids.length, bounds) &&
+    (counts === undefined || isAllowed(counts, ids.length)) &&
+    fitsCardsTotal(from, cardsTotal, ids)
   const legal = isLegal(chosen)
   const notes = useMemo<CardNotes>(
     () => new Map(targeted.map((id) => [id, { label: TARGETED_BADGE, words: TARGETED_BADGE }] as const)),
@@ -253,16 +264,24 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
         hi,
       )
     ) : (
-      cardsProgress(asker, chosen.length, bounds)
+      cardsProgress(asker, chosen.length, bounds, unpaidWords(counts, chosen.length))
     )
   const progress =
     (total > 0 && hi > 0 ? ` · ${chosen.length} chosen` : '') +
     (totalWords === '' ? '' : ` · ${totalWords}`) +
     (left === undefined ? '' : ` · ${left}`)
 
+  const run = may === undefined ? undefined : asking?.run
+  const { no } = yesNoLabels(asking?.yes, asking?.no)
   return (
     <PromptLayout
       text={text}
+      meter={run === undefined ? undefined : <RunDots index={run.index} count={run.entries.length} />}
+      standing={
+        may === undefined || ability === null ? undefined : (
+          <AlwaysAnswer ability={ability} noYes={false} onAlways={(yes) => void answer({ YesNo: yes })} />
+        )
+      }
       // The cards are in the centre overlay where there is no column: a sheet over the hand keeps out of the way.
       folded
       choices={
@@ -296,7 +315,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       ) : (
         <>
           {onPress ? (
-            min === 0 ? (
+            min === 0 && may === undefined ? (
               <Button
                 variant="outline"
                 className="h-10 px-4"
@@ -306,7 +325,8 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
                 {noneLabel(words)}
               </Button>
             ) : null
-          ) : !legal && lastPickAnswers({ ...options, min: bounds.lo, max: hi }) ? null : (
+          ) : !legal &&
+            (may !== undefined || lastPickAnswers({ ...options, min: bounds.lo, max: hi })) ? null : (
             // The last card answers a cost, so Confirm comes only for what a button chose. Nothing chosen says what that
             // does, and quietly: a press meant for the main button that stood here a moment ago must not throw the search
             // away. The width holds either word, so nothing moves with the first pick.
@@ -331,6 +351,20 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
               Swap
             </Button>
           ) : null}
+          {may === undefined ? null : (
+            <Button
+              ref={refusal}
+              variant="outline"
+              className="h-auto min-h-10 min-w-24 px-4 whitespace-normal"
+              data-answer="no"
+              aria-label={no}
+              aria-keyshortcuts="N"
+              onClick={refuse}
+            >
+              {no}
+              <KeyHint>N</KeyHint>
+            </Button>
+          )}
           {options.can_cancel === true ? (
             <UndoButton zone={source?.zone} className="h-9 px-4" onUndo={() => void answer('Undo')} />
           ) : null}

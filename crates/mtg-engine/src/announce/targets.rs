@@ -11,8 +11,8 @@ use super::look_ahead::look_ahead;
 use super::{Ctx, Done, Next, What, Work, r5509_flagbearer, r5523_x_cap, total};
 use crate::attach;
 use crate::choose::{
-    BarredTarget, Ce7Fewer, ChoiceOption, Choices, OptionOptions, Target, TargetOptions,
-    announced_specs, any_reads_x, asks, controls, earlier_read, is_apart, legal_for,
+    BarredTarget, Ce7Fewer, ChoiceOption, Choices, LaterTargets, OptionOptions, Target,
+    TargetOptions, announced_specs, any_reads_x, asks, controls, earlier_read, is_apart, legal_for,
     of_the_chooser, one_more_words, options_for, spec_bases, targets_met, wanted_words,
     without_earlier,
 };
@@ -500,17 +500,7 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
             work.choices.targets.push(pick.unwrap_or_default());
             continue;
         }
-        options.triggered = ctx.triggered.is_some();
-        options.mode = mode_place(ctx, work.choices, specs.len(), index);
-        let moved = super::parts::r6012h_moved(ctx, work.choices);
-        options.paid = Box::new(
-            options
-                .legal
-                .iter()
-                .filter_map(|target| target.object().map(|object| object.id))
-                .filter(|id| moved.contains(id))
-                .collect(),
-        );
+        describe(ctx, work.choices, (specs.len(), index), &mut options);
         let chooser = chooser(ctx, specs, index, work.done, work.choices);
         if chooser != ctx.player {
             // Another player chooses: backing out of the controller's spell or ability is not theirs to do.
@@ -527,6 +517,65 @@ pub(super) fn run(ctx: &Ctx<'_>, work: &mut Work<'_>) -> Option<Next> {
         return Some(ctx.ask(DecisionKind::ChooseTargets(options)));
     }
     None
+}
+
+/// Tells in `options`, the question for the specification `index` of `count`, what asks it and what the cost takes.
+fn describe(
+    ctx: &Ctx<'_>,
+    choices: &Choices,
+    (count, index): (usize, usize),
+    options: &mut TargetOptions,
+) {
+    options.triggered = ctx.triggered.is_some();
+    options.mode = mode_place(ctx, choices, count, index);
+    let moved = super::parts::r6012h_moved(ctx, choices);
+    *options.paid = options
+        .legal
+        .iter()
+        .filter_map(|target| target.object().map(|object| object.id))
+        .filter(|id| moved.contains(id))
+        .collect();
+}
+
+/// The questions for the targets after the one asked now (CR 601.2c), as far as none of them hangs on what is chosen
+/// before it but for being another target: what each offers is the same whatever the answers are.
+pub(super) fn later(ctx: &Ctx<'_>, choices: &Choices, done: &Done) -> Vec<LaterTargets> {
+    let asked = Asked::of(ctx, choices);
+    let now = choices.targets.len();
+    if now + 1 >= asked.specs.len() || hangs_on_every_target(ctx, choices, &asked) {
+        return Vec::new();
+    }
+    let mut ahead = choices.clone();
+    let mut done = done.clone();
+    let mut found = Vec::new();
+    for index in now + 1..asked.specs.len() {
+        let spec = &asked.specs[index];
+        let base = asked.base(index);
+        let read = earlier_read(spec);
+        let alone = matches!(spec.what, Targetable::AtRandom(_))
+            || chooser(ctx, &asked.specs, index, &done, choices) != ctx.player
+            || matches!(spec.what, Targetable::R112OpponentChooses(_))
+            || read
+                .iter()
+                .any(|at| base + at >= now && !is_apart(spec, *at));
+        if alone {
+            break;
+        }
+        // What is open yet takes nothing away: the places it must differ from are named instead.
+        ahead.targets.resize(index, Vec::new());
+        let Some(mut options) = offered(ctx, &ahead, &mut done, &asked, index) else {
+            break;
+        };
+        if !asks(&options) || options.together.is_some() || options.total.is_some() {
+            break;
+        }
+        describe(ctx, &ahead, (asked.specs.len(), index), &mut options);
+        let apart = (read.iter())
+            .filter_map(|at| u32::try_from((base + at).checked_sub(now)?).ok())
+            .collect();
+        found.push(LaterTargets { options, apart });
+    }
+    found
 }
 
 /// "Chosen at random": the game draws `count` of the `legal` targets with the next substream of its random source, after

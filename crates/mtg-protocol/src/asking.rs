@@ -114,6 +114,12 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub as_one: Option<AsOne>,
+    /// The targets of the same spell or ability that may be chosen with those asked for, in the order they are announced:
+    /// one `Answer::AsOne` holds a `ChooseTargets` for the question itself and one for each of these. Left out where the
+    /// question stands alone.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<LaterView>>", optional)]
+    pub later: Vec<LaterView>,
     /// Where the cards of a search go when they are parted with it (`Then::Split`): the place of the cards picked out
     /// and that of the others ("onto the battlefield tapped", "into your hand").
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -140,6 +146,25 @@ pub struct AskingView {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(as = "Option<bool>", optional)]
     pub harms: bool,
+}
+
+/// Targets that may be chosen with those a question asks for.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct LaterView {
+    /// What may be chosen.
+    pub options: TargetOptions,
+    /// The questions of the same answer, 0 the one asked and 1 the first of `later`, whose targets these may not name again.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<u32>>", optional)]
+    pub apart: Vec<u32>,
+    /// What they are for, in the card's words ("Destroy target enchantment"); left out where the card has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub question: Option<String>,
+    /// Their clause of the asking rules text, as `AskingView::clause` has it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub clause: Option<(u32, u32)>,
 }
 
 /// One of two piles a yes or no chooses between.
@@ -258,9 +283,35 @@ impl AskingView {
         if viewer == decision.player && engine.decision() == Some(decision) {
             view.steps = engine.announced_steps(viewer);
             view.as_one = engine.as_one();
+            view.part_targets(engine, viewer, decision.player);
             view.same = engine.same_question().map(|same| same.times());
         }
         Some(view)
+    }
+
+    /// Moves the targets one answer may choose with those asked for (`Then::Others`) to `later`, each with its question: a
+    /// page that does not know them reads the rest and answers one question after the other.
+    fn part_targets(&mut self, engine: &Engine, viewer: PlayerId, player: PlayerId) {
+        let Some(Then::Others(later)) = self.as_one.as_ref().and_then(|run| run.then.as_deref())
+        else {
+            return;
+        };
+        let announcing = engine.announced_now();
+        self.later = later
+            .iter()
+            .map(|one| {
+                let kind = DecisionKind::ChooseTargets(one.options.clone());
+                let asked = Decision { player, kind };
+                let view = Self::with(engine.state(), viewer, &asked, announcing.as_ref());
+                LaterView {
+                    options: one.options.clone(),
+                    apart: one.apart.clone(),
+                    clause: view.as_ref().and_then(|view| view.clause),
+                    question: view.and_then(|view| view.question),
+                }
+            })
+            .collect();
+        self.as_one = None;
     }
 
     /// [`AskingView::in_game`] from the state alone, which knows no ability before it is on the stack.

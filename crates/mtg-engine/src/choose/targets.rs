@@ -278,6 +278,18 @@ pub struct TargetOptions {
     pub barred: Box<Vec<BarredTarget>>,
 }
 
+/// The targets of a later specification, offered with those asked for now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct LaterTargets {
+    /// What may be chosen.
+    pub options: TargetOptions,
+    /// The questions of the same answer, 0 the one asked now, whose targets it may not name again ("another target").
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<Vec<u32>>", optional))]
+    pub apart: Vec<u32>,
+}
+
 /// A target that cannot be chosen, because none would be left for a later target of the same spell or ability.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]

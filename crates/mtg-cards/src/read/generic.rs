@@ -80,13 +80,25 @@ pub(super) fn text(ctx: &Ctx, value: &Value) -> String {
         Value::Number(number) => number.to_string(),
         Value::String(name) if is_variant_name(name) => words(name),
         Value::String(other) => other.clone(),
-        Value::Array(items) => items
-            .iter()
-            .map(|item| text(ctx, item))
-            .collect::<Vec<_>>()
-            .join(", "),
+        Value::Array(items) if items.iter().any(Value::is_object) => {
+            // A list of qualities is one kind of object: "creature you control", not "type creature, controlled by you".
+            serde_json::from_value::<Selector>(value.clone()).map_or_else(
+                |_| listed(ctx, items),
+                |objects| phrase::selector(ctx, &objects),
+            )
+        }
+        Value::Array(items) => listed(ctx, items),
         Value::Object(map) => object(ctx, map),
     }
+}
+
+/// The parts of a list by commas.
+fn listed(ctx: &Ctx, items: &[Value]) -> String {
+    items
+        .iter()
+        .map(|item| text(ctx, item))
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// An externally tagged variant (`{"Scry": {...}}`) by name and arguments, or a record by its fields.
@@ -149,7 +161,8 @@ fn field(ctx: &Ctx, key: &str, value: &Value) -> Option<String> {
 fn typed_phrase(ctx: &Ctx, key: &str, value: &Value) -> Option<String> {
     match key {
         "who" | "what" | "to" | "from" | "with" | "on" | "of" | "over" | "by" | "at" | "source"
-        | "under" | "controller" | "players" | "subject" | "among" => {
+        | "under" | "controller" | "affected" | "onto" | "payer" | "permanent" | "attacker"
+        | "players" | "subject" | "among" => {
             if let Ok(found) = serde_json::from_value::<Ref>(value.clone()) {
                 Some(phrase::who(ctx, &found))
             } else {
@@ -158,17 +171,18 @@ fn typed_phrase(ctx: &Ctx, key: &str, value: &Value) -> Option<String> {
                     .map(|found| phrase::selector(ctx, &found))
             }
         }
-        "count" | "amount" | "times" | "per" | "power" | "toughness" | "plus" | "size" => {
-            serde_json::from_value::<Amount>(value.clone())
-                .ok()
-                .map(|found| phrase::amount(ctx, &found))
-        }
+        "count" | "amount" | "left" | "right" | "times" | "per" | "power" | "toughness"
+        | "plus" | "size" => serde_json::from_value::<Amount>(value.clone())
+            .ok()
+            .map(|found| phrase::amount(ctx, &found)),
         "filter" | "selector" => serde_json::from_value::<Selector>(value.clone())
             .ok()
             .map(|found| phrase::selector(ctx, &found)),
-        "condition" | "all_if" => serde_json::from_value(value.clone())
-            .ok()
-            .map(|found| phrase::condition(ctx, &found)),
+        "condition" | "all_if" | "test" | "intervening_if" | "payable" => {
+            serde_json::from_value(value.clone())
+                .ok()
+                .map(|found| phrase::condition(ctx, &found))
+        }
         "duration" => serde_json::from_value(value.clone())
             .ok()
             .map(|found| phrase::duration(&found)),
@@ -275,6 +289,10 @@ mod tests {
     #[case::a_name_of_the_rules(
         r#"{"Manifest":{"count":2,"as":"manifested4"}}"#,
         "manifest (count 2)"
+    )]
+    #[case::qualities(
+        r#"{"CountOf":[{"Type":"Creature"},{"ControlledBy":"You"}]}"#,
+        "count of creature you control"
     )]
     #[case::null(r"null", "nothing")]
     fn values_become_words(#[case] json: &str, #[case] shown: &str) {

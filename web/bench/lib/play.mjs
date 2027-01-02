@@ -4,11 +4,17 @@ import { expertTime } from './klm.mjs'
 import { account, answerFrom } from './account.mjs'
 import { bridge, Seat, seatGame } from './table.mjs'
 
-export const SIZES = [
+const KNOWN = [
   { name: '1400x900', width: 1400, height: 900, touch: false },
   { name: '1280x720', width: 1280, height: 720, touch: false },
   { name: '390x844', width: 390, height: 844, touch: true },
+  { name: '844x390', width: 844, height: 390, touch: true },
 ]
+/** The sizes a run plays: `MTG_BENCH_SIZES` names others than the first three. */
+export const SIZES =
+  process.env.MTG_BENCH_SIZES === undefined
+    ? KNOWN.slice(0, 3)
+    : KNOWN.filter(({ name }) => process.env.MTG_BENCH_SIZES.split(',').includes(name))
 
 /** How long a target may take to come, and how long a press may take to come to rest. */
 const COMES_MS = 6000
