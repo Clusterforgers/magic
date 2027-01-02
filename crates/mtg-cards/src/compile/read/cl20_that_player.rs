@@ -89,16 +89,41 @@ pub(super) fn add(ability: &Ability, write: fn(&Ability) -> Vec<String>, texts: 
     }
 }
 
-/// Drops the wordings that name the player of the event from an ability that asks who controls the object now.
+/// Whether the text has the source deal damage by its own size ("~ deals damage equal to its power") and the rules take
+/// the size of the object of the event.
+fn another_size(ability: &Ability, text: &str) -> bool {
+    ["power", "toughness"].iter().any(|stat| {
+        text.contains(&format!("~ deals damage equal to its {stat}"))
+            && serde_json::to_value(ability).is_ok_and(|rules| by_the_event(&rules))
+    })
+}
+
+/// Whether damage of an amount that is a number of the object of the event is dealt somewhere in the rules.
+fn by_the_event(rules: &Value) -> bool {
+    let here = rules
+        .pointer("/DealDamage/amount/Stat/of")
+        .is_some_and(|of| of == "Triggering");
+    here || match rules {
+        Value::Object(fields) => fields.values().any(by_the_event),
+        Value::Array(items) => items.iter().any(by_the_event),
+        _ => false,
+    }
+}
+
+/// Drops the wordings that name the player of the event from an ability that asks who controls the object now, and those
+/// that name the source's own size where the rules take another's.
 pub(super) fn keep(ability: &Ability, texts: &mut Vec<String>) {
+    texts.retain(|text| !another_size(ability, text));
     if with(ability, &controller(), &event_player()).is_some() {
         texts.retain(|text| !names_the_player(text));
     }
 }
 
-/// Whether the text names the player of the event and the ability asks who controls the object now.
+/// Whether the text names the player of the event and the ability asks who controls the object now, or the text names the
+/// source's own size and the ability takes that of the object of the event.
 pub(super) fn other_player(ability: &Ability, text: &str) -> bool {
-    names_the_player(text) && with(ability, &controller(), &event_player()).is_some()
+    another_size(ability, text)
+        || names_the_player(text) && with(ability, &controller(), &event_player()).is_some()
 }
 
 /// The ability as the writers write it, for a text that names the player of its event.
@@ -172,5 +197,30 @@ mod tests {
         // The walk says "each of that player's opponents" and the like, which no writer does.
         assert!(clx_walk(&made(who), text).0);
         assert!(!clx_walk(&made(other), text).0);
+    }
+
+    /// "~ deals damage equal to its power" is the size of the source, never that of what the event names.
+    #[rstest]
+    fn the_source_deals_damage_by_its_own_size(
+        #[values("Power", "Toughness")] stat: &str,
+        #[values(
+            r#"{"SpellCast":{"by":"Opponents"}}"#,
+            r#"{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"Opponents"}],"to":"Battlefield"}}"#
+        )]
+        when: &str,
+    ) {
+        let made = |of: &str| -> Ability {
+            serde_json::from_str(&format!(
+                r#"{{"Triggered":{{"when":{when},"effects":[{{"DealDamage":{{"source":"This","to":"TriggeringPlayer","amount":{{"Stat":{{"of":"{of}","stat":"{stat}"}}}}}}}}]}}}}"#
+            ))
+            .unwrap()
+        };
+        let own = format!("~ deals damage equal to its {}", stat.to_lowercase());
+        let says = |of: &str| {
+            let texts = written_variants(&made(of));
+            texts.iter().any(|text| text.contains(&own))
+        };
+        assert!(says("This"));
+        assert!(!says("Triggering"));
     }
 }
