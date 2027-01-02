@@ -327,3 +327,91 @@ fn a_commander_that_has_hit_is_nearer_to_the_kill() {
     assert!(gained[0] >= 0.0 && gained[4] > 5.0, "{gained:?}");
     assert!(gained.is_sorted(), "{gained:?}");
 }
+
+/// The damage seat 0's 3/3 threatens seat 1 with in `step` of its turn, where a 4/4 could block, tapped or not.
+fn threatens(tapped: bool, step: Step, rule: u32) -> i32 {
+    let wall = free_creature("Wall", 4, 4);
+    let engine = Scenario::new(2)
+        .at(5, 0, step)
+        .battlefield(0, vec![ready(free_creature("Raider", 3, 3))])
+        .battlefield(
+            1,
+            vec![if tapped {
+                mtg_testkit::tapped(wall)
+            } else {
+                ready(wall)
+            }],
+        )
+        .build()
+        .unwrap();
+    let seen = Seen::new(engine.state(), pid(0));
+    trying(rule, || {
+        pressure(
+            &seen,
+            &seen.bodies(),
+            seen.team_of(pid(0)),
+            seen.team_of(pid(1)),
+        )
+    })
+}
+
+#[rstest]
+#[case::tapped_before_combat(true, Step::Main1, 155, 3)]
+#[case::untapped(false, Step::Main1, 155, 0)]
+#[case::after_combat(true, Step::Main2, 155, 0)]
+#[case::without_the_rule(true, Step::Main1, 0, 0)]
+fn a_tapped_creature_does_not_block_the_attack_to_come(
+    #[case] tapped: bool,
+    #[case] step: Step,
+    #[case] rule: u32,
+    #[case] damage: i32,
+) {
+    assert_eq!(threatens(tapped, step, rule), damage);
+}
+
+/// Whether seat 0 at `life`, one of `seats`, puts its 2/2 in front of the 5/5 that attacks it.
+fn throws_a_blocker(seats: usize, life: i32, rule: u32) -> bool {
+    let mut table = Scenario::new(seats)
+        .at(5, 1, Step::DeclareAttackers)
+        .battlefield(0, vec![ready(free_creature("Guard", 2, 2))])
+        .battlefield(1, vec![ready(free_creature("Raider", 5, 5))])
+        .life(0, life);
+    for seat in 0..seats {
+        table = table.library(seat, vec![plains(); 30]);
+    }
+    let mut table = table.build().unwrap();
+    let mut bot = brain(Level::Normal, 7, pid(0), false);
+    for _ in 0..20 {
+        let decision = table.decision().cloned().unwrap();
+        let answer = match &decision.kind {
+            DecisionKind::DeclareAttackers(options) => Answer::DeclareAttackers(vec![(
+                options.attackers[0].object,
+                mtg_engine::combat::AttackTarget::Player(pid(0)),
+            )]),
+            DecisionKind::DeclareBlockers(_) => {
+                let Answer::DeclareBlockers(blocks) =
+                    trying(rule, || bot.choose(&decision, Some(&table)))
+                else {
+                    panic!("no blocks");
+                };
+                return !blocks.is_empty();
+            }
+            _ => Answer::Priority(PriorityAction::Pass),
+        };
+        apply_answer(&mut table, &decision, answer).unwrap();
+    }
+    panic!("no blocks were asked for");
+}
+
+#[test]
+fn dbg_blocks() {
+    for seats in [2, 4] {
+        for life in (6..30).step_by(1) {
+            eprintln!(
+                "{seats} {life} {} {}",
+                throws_a_blocker(seats, life, 0),
+                throws_a_blocker(seats, life, 156)
+            );
+        }
+    }
+}
