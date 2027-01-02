@@ -5,7 +5,6 @@ Open card, compiler and wording items by code area, under the rules of `docs/ROA
 ## Proof and tools
 
 - [ ] (clunp) Every clause of a proven card reads back: `unproven.txt` is empty
-- [ ] (clj3k) The judged record says which effect doubled damage or added a trigger, and which rule of a target nothing met
 - [ ] (clsm3) Four-seat smoke games of Exotic Orchard and Flash Photography end in their time: a turn costs seconds of offers and payments
 - [ ] (czh6) Of the 53 drafts left among the 3,000 most played cards 51 wait for a player's reading, as no other card prints their words, and 2 for a writer (`needs` in `research/writers-15-left.tsv`: Shadrix Silverquill and Struggle for Project Purity); all are played and right
 - [ ] (czg1) No row of `czc_words.txt` stands on one card's words alone: `one_card_rows.txt` is empty
