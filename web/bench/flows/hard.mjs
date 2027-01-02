@@ -1,5 +1,5 @@
 /**
- * The plays that are hardest to carry out among the cards played most (docs/ui-abilities.md, The kinds and their cost):
+ * The plays that are hardest to carry out among the cards played most (docs/ui-abilities.md, How often, and how hard):
  * cards put back in an order, several modes with a target each, shares, piles, a large library, costs paid with cards.
  * Shaped as the flows of `table.mjs`.
  */

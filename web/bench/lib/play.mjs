@@ -124,6 +124,10 @@ export function rooms(browser) {
       serviceWorkers: 'block',
     })
     await context.addInitScript(instrument)
+    // A flow carries out its payments itself: the table makes one that nothing else needs the mana of (docs/ui-design.md).
+    await context.addInitScript(() =>
+      localStorage.setItem('mtg.autoChoices', JSON.stringify({ pay_settled: false })),
+    )
     // A page that stays open holds the session that wipes.
     held.set(key, { context, wipe: await context.newCDPSession(await context.newPage()) })
     return context

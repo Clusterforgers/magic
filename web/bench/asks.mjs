@@ -93,6 +93,10 @@ for (const size of options.sizes.split(',')) {
       reducedMotion: 'reduce',
       ...(options.theme === undefined ? {} : { colorScheme: options.theme }),
     })
+    // A flow carries out its payments itself: the table makes one that nothing else needs the mana of (docs/ui-design.md).
+    await context.addInitScript(() =>
+      localStorage.setItem('mtg.autoChoices', JSON.stringify({ pay_settled: false })),
+    )
     const page = await context.newPage()
     if (options.theme !== undefined)
       await page.addInitScript((theme) => localStorage.setItem('theme', theme), options.theme)
