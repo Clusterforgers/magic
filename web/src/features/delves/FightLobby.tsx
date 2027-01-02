@@ -3,7 +3,7 @@
  * fight, with who is at the table. There is no deck choice: each hero plays the deck the run chose.
  */
 import { Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Loading } from '@/components/Loading'
 import { PageShell } from '@/components/PageShell'
@@ -59,6 +59,12 @@ export function FightLobby({ delve, client = delvesApi }: { delve: string; clien
       Back to the run
     </Link>
   )
+  // Who came by "Enter the fight" goes on with the next Tab or Enter: the way on has the focus the link had.
+  const way = useRef<HTMLButtonElement>(null)
+  const shown = view !== null && content !== null
+  useEffect(() => {
+    if (shown && document.activeElement === document.body) way.current?.focus({ preventScroll: true })
+  }, [shown])
   if (view === null || content === null) {
     return (
       <PageShell width="page">
@@ -75,6 +81,7 @@ export function FightLobby({ delve, client = delvesApi }: { delve: string; clien
           {people > 1 ? <LobbyChat /> : null}
           <div className="flex flex-wrap items-center gap-2">
             <Button
+              ref={way}
               size="lg"
               variant={ready ? 'outline' : 'default'}
               className={cn('w-full sm:w-auto')}

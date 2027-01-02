@@ -93,7 +93,6 @@ Round 5
 - [ ] (um5) `bench_table` and the dev table server of `/dev/deal` are one example with one description of a table
 - [ ] (um6) The interface measure watches a table through an account of its own and plays its boss fight in a real run (`bridge` in `web/bench/lib/table.mjs` goes)
 - [ ] (ui84d) The 807 cards of 19,581 whose read sheet still shows a shape by its name in the card files have words (`sheet_steps`, the lines `raw`, which name the shape), the most frequent first: what an effect can't do, stored numbers, copies as they enter, delayed triggers
-- [ ] (ui99a) Focus stays near the press after a deck is chosen, a delve goes on or a window of the page closes (`focus lost` in `web/bench/friends.mjs`): after "Choose a deck", Descend and Enter the fight the focus goes to what came in their place, not to the page
 - [ ] (ui99b) A target far down the table is reached in under ten keys (`-keys` runs of `web/bench/asked.mjs`): a target of a question is reached in under ten keys on a full table; some take 15 to 22
 - [ ] (ui99e) The notice of a lost connection covers no pod on a phone at 390x844 and 844x390: the notice stands where no life total or zone is
 

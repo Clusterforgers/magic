@@ -1,6 +1,7 @@
-// Goal: when the control a keyboard stands on leaves the page, the nearest box that remains holds the focus until it moves on; a control that takes the focus itself keeps it, a new page starts at its top, a control left before it went changes nothing, and a table looks after its own keys.
+// Goal: when the control a keyboard stands on leaves the page, the nearest box that remains holds the focus until it moves on; a control that is shut for a moment, by its own press or behind a window it opened, has the focus back once it is open; a control that takes the focus itself keeps it, a new page starts at its top, a control left before it went changes nothing, and a table looks after its own keys.
 import { act, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
+import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import { useFocusKept } from './useFocusKept'
@@ -97,6 +98,77 @@ describe('the focus of a control that leaves the page', () => {
     screen.getByRole('button', { name: 'Retry' }).blur()
     await settled()
     rerender(<Shell>{loaded}</Shell>)
+    await settled()
+    expect(document.body).toHaveFocus()
+  })
+
+  /** A list with one button, shut while its press is under way, and the window it opens beside the page. */
+  const picker = (words: string | null, shut: boolean, window: boolean) => (
+    <Shell>
+      <section aria-label="Party">
+        {words === null ? (
+          <p>On the way</p>
+        ) : (
+          <button type="button" disabled={shut}>
+            {words}
+          </button>
+        )}
+      </section>
+      {window
+        ? createPortal(
+            <div role="dialog" aria-label="Decks">
+              <button type="button">Take</button>
+            </div>,
+            document.body,
+          )
+        : null}
+    </Shell>
+  )
+
+  it.each([
+    ['a press that takes a while', false],
+    ['a window that closes', true],
+  ])('comes back to a control that %s shut', async (_, window) => {
+    const { rerender } = render(picker('Choose a deck', false, window))
+    screen.getByRole('button', { name: 'Choose a deck' }).focus()
+    if (window) screen.getByRole('button', { name: 'Take' }).focus()
+    else screen.getByRole('button', { name: 'Choose a deck' }).blur()
+    rerender(picker('Choose a deck', true, false))
+    await settled()
+    expect(screen.getByRole('region', { name: 'Party' })).toHaveFocus()
+    rerender(picker('Change deck', false, false))
+    await settled()
+    expect(screen.getByRole('button', { name: 'Change deck' })).toHaveFocus()
+  })
+
+  it('goes to what comes in the place of a control that was shut and left', async () => {
+    const { rerender } = render(picker('Descend', false, false))
+    screen.getByRole('button', { name: 'Descend' }).focus()
+    rerender(picker('Descend', true, false))
+    screen.getByRole('button', { name: 'Descend' }).blur()
+    await settled()
+    rerender(picker(null, false, false))
+    await settled()
+    expect(screen.getByRole('region', { name: 'Party' })).toHaveFocus()
+  })
+
+  it('is left to a window over the page, also while nothing in it has the focus', async () => {
+    const { rerender } = render(picker('Choose a deck', false, true))
+    screen.getByRole('button', { name: 'Choose a deck' }).focus()
+    screen.getByRole('button', { name: 'Take' }).focus()
+    screen.getByRole('button', { name: 'Take' }).blur()
+    rerender(picker('Choose a deck', true, true))
+    await settled()
+    expect(document.body).toHaveFocus()
+  })
+
+  it('is not taken back by a control the player left before it was shut', async () => {
+    const { rerender } = render(picker('Choose a deck', false, false))
+    screen.getByRole('button', { name: 'Choose a deck' }).focus()
+    screen.getByRole('button', { name: 'Choose a deck' }).blur()
+    await settled()
+    rerender(picker('Choose a deck', true, false))
+    rerender(picker('Choose a deck', false, false))
     await settled()
     expect(document.body).toHaveFocus()
   })
