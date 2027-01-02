@@ -333,7 +333,7 @@ fn the_list_of_those_that_act_follows_what_gives(
     let taps = rules(r#"{"Activated":{"cost":["Tap"],"effects":[{"Draw":{}}]}}"#);
     let kind = |n: usize| {
         let plain = (*creature(&format!("Creature {n}"), 1, 1)).clone();
-        Arc::new(if n % 2 == 0 {
+        Arc::new(if n.is_multiple_of(2) {
             plain.with_rules(taps.clone())
         } else {
             plain

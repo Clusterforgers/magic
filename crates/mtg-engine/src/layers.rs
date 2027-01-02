@@ -1467,12 +1467,15 @@ struct Cand<'a> {
 /// more than it saves.
 const CROWD: usize = 256;
 
+/// What an effect was found to do: nothing, or what it does to which permanents.
+struct Does(Option<Foot>);
+
 /// What the rounds of a layer have found of its effects, by [`Cand::place`]. An effect that applies changes what another
 /// does only where it touches it ([`Cand::touched_by`]), so the next round asks again of those alone.
 #[derive(Default)]
 struct Told {
     /// What each effect does as the pass stands.
-    feet: Vec<Option<Option<Foot>>>,
+    feet: Vec<Option<Does>>,
     /// For each effect, whether it depends on another (CR 613.8a).
     hangs: Vec<Vec<Option<bool>>>,
 }
@@ -2772,17 +2775,7 @@ impl<'a> Pass<'a> {
             if readers.is_empty() {
                 continue;
             }
-            let by_b = match told.feet[at_b].take() {
-                Some(kept) => {
-                    debug_assert!(
-                        kept == self.footprint(now, &waiting[b]),
-                        "{:?} does what it did before the last effect applied",
-                        waiting[b].key
-                    );
-                    kept
-                }
-                None => self.footprint(now, &waiting[b]),
-            };
+            let by_b = self.does(now, &waiting[b], told);
             let none = BTreeSet::new();
             let by_b_set = by_b.as_ref().map_or(&none, |foot| &foot.set);
             let (readers, apart): (Vec<usize>, Vec<usize>) = readers
@@ -2831,12 +2824,25 @@ impl<'a> Pass<'a> {
                     told.note(waiting[a].place, at_b, false);
                 }
             }
-            told.feet[at_b] = Some(by_b);
+            told.feet[at_b] = Some(Does(by_b));
         }
         if depends.is_empty() {
             return 0;
         }
         Self::free(&depends)
+    }
+
+    /// Takes what `cand` does out of `told`, or finds it: what an earlier round found stands.
+    fn does(&self, now: View<'_>, cand: &Cand<'_>, told: &mut Told) -> Option<Foot> {
+        let Some(Does(kept)) = told.feet[cand.place].take() else {
+            return self.footprint(now, cand);
+        };
+        debug_assert!(
+            kept == self.footprint(now, cand),
+            "{:?} does what it did before the last effect applied",
+            cand.key
+        );
+        kept
     }
 
     /// Whether `cand` depends on an effect that changes the permanents `changed` from `now` to `after` (CR 613.8a): this
@@ -2853,7 +2859,8 @@ impl<'a> Pass<'a> {
         if let Some(hangs) = who.filter(|_| !cfg!(debug_assertions)) {
             return hangs;
         }
-        let was = told.feet[cand.place].get_or_insert_with(|| self.footprint(now, cand));
+        let Does(was) =
+            told.feet[cand.place].get_or_insert_with(|| Does(self.footprint(now, cand)));
         let hangs = *was != self.footprint(after, cand);
         debug_assert!(
             who.is_none_or(|who| who == hangs),
