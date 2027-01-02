@@ -1,5 +1,6 @@
 //! The words of a protocol: each event, each question with its answer, and the table as it changes.
 
+mod behind;
 mod changes;
 mod events;
 mod questions;
@@ -47,6 +48,9 @@ const TYPES: [CardType; 7] = [
     CardType::Kindred,
 ];
 
+/// What a choice without any target is told as.
+const UNAIMED: &str = "no target chosen";
+
 /// Writes the protocol of one game.
 pub struct Scribe {
     text: String,
@@ -90,11 +94,14 @@ pub struct Scribe {
     /// The keyword of the last ability of each object that came from one.
     keyworded: BTreeMap<ObjectId, String>,
     origins: BTreeMap<ObjectId, String>,
+    /// The last ability that triggered in the batch being told.
+    last_trigger: Option<Triggered>,
 }
 
 impl Scribe {
     pub fn new(head: String) -> Scribe {
         Scribe {
+            last_trigger: None,
             text: head,
             names: BTreeMap::new(),
             seen: BTreeSet::new(),
@@ -275,7 +282,7 @@ impl Scribe {
             })
             .collect();
         if choices.targets.iter().all(Vec::is_empty) && !targets.is_empty() {
-            parts.push("no target chosen".to_owned());
+            parts.push(UNAIMED.to_owned());
         } else if !targets.is_empty() {
             parts.push(format!("targets {}", targets.join(" ")));
         }
@@ -368,6 +375,7 @@ impl Scribe {
         for event in events {
             self.christen(event);
         }
+        self.last_trigger = None;
         for event in events {
             match event {
                 Event::TurnBegan {
@@ -668,8 +676,9 @@ impl Scribe {
         } else {
             ""
         };
+        let again = self.again(state, triggered);
         format!(
-            "TRIGGERS{delayed}: {name} ({}){words}{by}",
+            "TRIGGERS{delayed}: {name} ({}){words}{by}{again}",
             seat(triggered.controller),
         )
     }
@@ -727,7 +736,12 @@ impl Scribe {
             (None, Some(rules)) => self.told(state, address, rules),
             (None, None) => String::new(),
         };
-        let choices = self.choices(state, &put.choices);
+        let mut choices = self.choices(state, &put.choices);
+        if choices.contains(UNAIMED)
+            && let Some(aims) = rules.as_deref().and_then(Self::aims)
+        {
+            choices = choices.replace(UNAIMED, &format!("{UNAIMED} as {aims}"));
+        }
         let of = format!("{} ({})", self.name(source), seat(put.controller));
         let mana =
             rules.is_some_and(|rules| rules.is_mana_ability() || rules.is_triggered_mana_ability());
@@ -929,8 +943,9 @@ impl Scribe {
                 } else {
                     ""
                 };
+                let changed = self.changed_damage(state, event).unwrap_or_default();
                 format!(
-                    "{} deals {amount} damage to {}{}{form}{toxic}{lifelink}",
+                    "{} deals {amount} damage to {}{}{form}{toxic}{lifelink}{changed}",
                     self.name(*source),
                     self.damaged(*target),
                     if *deathtouch { " (deathtouch)" } else { "" }

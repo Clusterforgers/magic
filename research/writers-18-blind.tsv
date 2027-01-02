@@ -1,0 +1,151 @@
+card	verdict	where	fault or remark	state
+Aetherspouts	right	owners choose, active player first, stolen attacker to its owner, non-attackers stay; attacking token under Rest in Peace		draft
+Agadeem's Awakening // Agadeem, the Undercrypt	right	X 3 and 0, equal values refused, target exiled, land paid and not paid	-	draft
+Akroma, Vision of Ixidor	wrong	each combat, keyword counts, killed in response, partner with, hexproof from	1) A creature with a partner with ability gets nothing for partner (Pir, Imaginative Rascal stays 1/1, must be 2/2). Ruling: the ability refers to creatures with partner or 'partner with' abilities. Cause: {HasKeyword: Partner} does not match the keyword PartnerWith. Play: WRONG Akroma, Vision of Ixidor D. 2) Hexproof from a color gets nothing for hexproof (Knight of Malice 4/3, must be 5/4). CR 702.11: a hexproof from ability is a hexproof ability. Cause: {HasKeyword: Hexproof} does not match the variant; Protection is read by HasKeywordNamed, which works. Play: WRONG Akroma, Vision of Ixidor E.	mended in 5 rules files; draft
+Angelic Arbiter	right	A attacked then cast, B cast then attack, C dead by the spell, D spells of others		draft
+Another Round	right	X 0/1, stolen, token, Containment Priest, triggers after		draft
+Ao, the Dawn Sky	right	both modes; stolen Ao and a short library; Rest in Peace		draft
+Arvinox, the Mind Flail	right	A three players, B creature and gone, C land and empty library, D exiled again, E stolen		draft
+Ashling, the Limitless	right	evoke 4 from hand, token hasty and sacrificed, five colors paid, token and opponent's Elementals, Ashling herself, Ashling gone, Doubling Season, own evoke beside		draft
+Avatar's Wrath	right	target kept, no target with stolen creature at three players, only target killed in response, flashback barred until my next turn, X 0		draft
+Bandit's Talent	right	4 players each asked, levels 2 and 3, cards drawn in response		draft
+Bello, Bard of the Brambles	right	both turns, Equipment/Aura/cheap/foe's left out, draws, Turn to Frog, Humility, Bello killed, Equipment falls off	-	draft
+Benthic Anomaly	right	three players, totals with counters, countered in response, no creature, Doubling Season, star creature, artifact creature		draft
+Beseech the Mirror	right	unbargained, bargained cheap/dear/adventure face, declined, empty library, Drannith Magistrate		draft
+Bringer of the Last Gift	right	3 players with a stolen creature, reanimated, killed in response, Sigarda, Panharmonicon, Rest in Peace		draft
+Cache Grab	right	without Squirrel, Squirrel returned or controlled, left in graveyard, opponent's, Rest in Peace		draft
+Carpet of Flowers	right	main 1/2, declined, no Islands, third main phase, copied trigger, foe's turn	-	draft
+Clavileño, First of the Blessed	right	lasting Demon, death trigger, Changeling no target, Clavileño gone, stolen Vampire	-	draft
+Clive, Ifrit's Dominant // Ifrit, Warden of Inferno	right	devotion draw; empty hand; declined; three chapters and back; stolen Clive returns to owner; Ifrit killed in response to chapter III; Doubling Season		draft
+Clockspinning	right	choice of kind, add, remove, buyback; suspended card's last counter; no counter; Doubling Season; exiled card not suspended refused		draft
+Cloud, Midgar Mercenary	right	search; Sword trigger twice with own targets; two Skullclamps as Cloud and another die; an opponent's Sword on Cloud		draft
+Comet Storm	right	kicked twice, unkicked, copied, one target gone	-	draft
+Communal Brewing	right	two of three opponents; no targets; removed before the second ability resolves; hexproof opponent; two Brewings with Doubling Season		draft
+Conformer Shuriken	right	2 and 3 players, lower power, bearer killed, Doubling Season		draft
+Consuming Tide	right	A three players in turn order, B nothing to keep and a stolen creature		draft
+Court of Vantress	right	monarch token, not monarch copy for good, Aura, no target, target or Court destroyed in response, two Courts		draft
+Creative Technique	right	demonstrate with 3 players and the order of copies; only lands; cast declined		draft
+Damping Sphere	right	Ancient Tomb, bounce land, Gaea's Cradle of an opponent, Wild Growth, Sol Ring, tax counts earlier spells and each player apart		draft
+Dauthi Voidwalker	right	kill, discard, land and spell played free, three players, stolen creature, Rest in Peace beside it, mass death, X of 0, permission ends, nothing to choose	the owner is asked between the two exile effects and may leave out the counter	draft
+Deep Gnome Terramancer	right	played land, fetched land, dual Plains tapped, declined then done, once each turn with a second trigger on the stack, land token, own lands		draft
+Defense Grid	wrong	two and three players, two Grids, Medallion, Two-Headed Giant	In Two-Headed Giant a player's spell costs {3} more on the own team's turn when the seat is not the one active player; the ruling says spells do not cost extra on your own turn. Cause: applies_to Not ControlledBy ActivePlayer, and ActivePlayer names one seat only, not the active team. Two-player and free-for-all play is right. Play: WRONG Defense Grid B2 (control: Defense Grid B3)	mended in the draft and in Price of Glory; the checker asks for it; draft
+Delina, Wild Mage	right	roll 1-14, roll 15-20 with a second roll, three players, legendary source under Doubling Season, target gone: no roll		draft
+Derevi, Empyrial Tactician	right	enters and taps; two creatures deal combat damage, two triggers, tap and untap; from the command zone for 4		draft
+Doomsday	wrong	eight cards, three cards, seven life, order	The player may choose fewer than five cards, even none: with eight cards in library and graveyard the choice has min 0, max 5, two are taken and six exiled; with three cards none need be taken and all are exiled. Ruling: with five or more you must choose five, with fewer all of them end up in the library (CR 701.23b frees only searches for a stated quality). JSON is right (Search count min 5, max 5, empty filter); the cause is mtg-engine/src/resolve/prim/search_zones.rs, a search of several zones takes the fewest as 0 for a library without looking whether the filter is empty, as search.rs does. Plays: WRONG Doomsday A, WRONG Doomsday B	mended in the engine; draft
+Doors of Durin	right	3 players, noncreature, Elf itself, Dwarf that dies, Containment Priest, end of duration		draft
+Doppelgang	right	X 0, 1, 2; target gone, Doubling Season, Clone, hexproof	-	draft
+Echoing Assault	right	two players attacked, planeswalker attacked, legendary copy, Doubling Season, counters and Tarmogoyf size not copied, target gone, menace, sacrifice		draft
+Eerie Ultimatum	right	distinct names, no instants, no modal sorcery front, Aura alone and on a hexproof creature, planeswalker loyalty; Grafdigger's Cage only looked at	the question says Search your graveyard where the text says return	draft
+Eladamri, Korvecdal	wrong	cast from top, ability from hand and top, Dryad Arbor, sick, other's turn, killed in response, empty hand	With an empty hand the option to reveal a card from the hand is offered and taken, nothing is revealed and a creature on top stays in the library; CR 608.2d forbids an impossible option, the top card must be revealed. Cause: step Either offers both branches without asking whether the first is possible. Minor; everything else is right. Play: WRONG Eladamri, Korvecdal C3	mended in the engine for every choice of two; draft
+Elesh Norn // The Argent Etchings	right	pay or lose per damaged object, 3 players, dead source, all three chapters and back, stolen, killed in response		draft
+Elspeth Resplendent	wrong	+1 on a creature and with no target, -3 what is offered and refused, -7 with Doubling Season, +1 with All Will Be One	+1 puts the +1/+1 counter on first, then asks for the keyword counter and puts it on as a second event. Ruling: the controller chooses flying, first strike, lifelink or vigilance, then that counter and the +1/+1 counter are placed at the same time. Cause: PutCounters +1/+1 as its own step before OneOf. The rest of the card is right. Play: WRONG Elspeth Resplendent D.	mended in the engine for 18 cards; draft
+Emrakul, the World Anew	right	cast trigger, countered, madness paid and unpayable, exiled, legend rule, Wrath, spells and permanents cast this turn against old ones		draft
+Ensnared by the Mara	right	both choices in turn order, declined, short, landless and empty library, Magistrate, Furnace of Rath, X spell		draft
+Everything Comes to Dust	right	two convokers, none, convoker killed in response, artifact convoker		draft
+Expand the Sphere	wrong	0, 1, 2 lands, short and empty library, Containment Priest	Forest and Dryad Arbor chosen with Containment Priest out: the Arbor is exiled, one land was put onto the battlefield, yet no proliferate follows; must proliferate once (text: if you put fewer than two lands onto the battlefield this way; CR 614.6 the replaced event never happened). Cause: the If steps count the binding lands from Choose, not what the Move put there (no as on the Move). Play: WRONG Expand the Sphere E	mended in the engine and the draft; draft
+Ezuri's Predation	right	three players, Doubling Season, hexproof, no creatures, Soul Warden		draft
+Faerie Artisans	right	token ignored, older token exiled, two Artisans, Doubling Season, creature or Artisans gone in response, blink		draft
+Fandaniel, Telophoroi Ascian	wrong	surveil before the spell; three opponents, one sacrifices, two lose 2 each card; tokens do not serve; deaths at once; Sigarda, Host of Herons	An opponent with Sigarda, Host of Herons (cannot be made to sacrifice) is offered her, chooses her, sacrifices nothing and loses no life (20, must be 18). Text: each opponent who doesn't sacrifice loses 2 life for each card; an impossible sacrifice is none (CR 101.3, 701.21). Cause: takers/others are bound by what was chosen, not by what was sacrificed. Everything else is right; fault only shows with such a permanent. Play: WRONG Fandaniel, Telophoroi Ascian D	mended in 4 rules files; the checker asks for it; draft
+Faramir, Prince of Ithilien	right	three players, other opponent attacks, Faramir dead, attacker dead, planeswalker attacked		draft
+Finale of Revelation	right	X 3; X 10 with graveyard, five lands, no discard at the cleanup; countered; empty graveyard still shuffles, another's land untaps		draft
+Flesh Duplicate	right	vanishing 3 to the end, declined, Keldon Marauders, copy of the copy, Clone, Doubling Season, hexproof, no creature		draft
+Flood of Tears	right	four with returned card put, three plus token, stolen permanent and commander count, land put		draft
+Flow State	right	one/two cards, foreign graveyard, Rest in Peace, library of one		draft
+Gandalf the White	right	flash on foe's turn, enter/leave, two Gandalfs, own trigger, foe's permanent, type by effect, attack half	-	draft
+Garnet, Princess of Alexandria	right	A two Sagas and their chapters again, B one of two with Doubling Season, C dead in response		draft
+Garruk, Cursed Huntsman	right	A wolves and two Garruks, B emblem on later creatures, C target gone, D indestructible, E stolen wolf		draft
+Gilgamesh, Master-at-Arms	right	enters with two Equipment and one attached; attacks with none found; killed in response, no Samurai		draft
+Goblin Welder	right	either target gone, Grafdigger's Cage, Sigarda, across players refused	-	draft
+Gogo, Mysterious Mime	right	copy with name, haste and forced attack, declined, legend, Gogo or target killed in response, alone, copied ability		draft
+Guff Rewrites History	right	three players, no target for a player, target gone, stolen permanent, token, free casts, uncast card stays exiled		draft
+Gyruda, Doom of Depths	right	A three players, B Rest in Peace and X of 0, C dead in response, D Blightsteel shuffled away, E companion		proven
+Hit the Mother Lode	right	cast and to hand; value over 10 skipped; nothing found gives no Treasures; Doubling Season; uncastable card to hand		draft
+Hushbringer	right	own and others' enter and die triggers, batches, sacrifice trigger, Wrath together, itself entering and dying, bounce, from-anywhere trigger, artifact creature, evoke		draft
+Improvisation Capstone	right	until 4 in all, several cast, rest stays exiled; X counts 0 and library empty; countered; copy declined and back next turn; second Capstone adds no second trigger		draft
+Inquisitor's Flail	right	to and from blocker, two with trample, noncombat		draft
+Jeska, Thrice Reborn	right	as commander, without, other commander twice with Doubling Season, trample, x9, opponent's creature at 3 players, X 3		draft
+Kefka, Dancing Mad	right	3 players; land and X spell; Drannith Magistrate; Kefka gone in response with a countered free spell; adventure half; indestructible on own turn only		draft
+Kitesail Larcenist	right	one per player, legendary and color kept, mana, ward, leaves before and after, target gone hexproof, controller change, blink		draft
+Leyline Tyrant	right	red mana kept through turns, green lost; dies and pays 3, reflexive target; off turn from the pool; exiled, mana lost at the step's end; Swamps do not pay		draft
+Liliana of the Veil	right	discard in turn order at once, sacrifice, piles with an empty one, hexproof player, Sigarda, Liliana killed in response		draft
+Lim-Dûl's Vault	right	no life, two lifes, order on top proved by drawing, library of three, life runs out, empty library		draft
+Lolth, Spider Queen	right	0, -3, -8; own and other deaths; emblem with earlier loss, two opponents, first strike, over 8		draft
+Luxior, Giada's Gift	right	A planeswalker as creature, B all counters, C Luxior destroyed, D moved on and attacks		draft
+Mardu Siegebreaker	right	two opponents; dies in response; Doubling Season and the card's return; gone before the first ability; Soul Warden tokens enter together; animated land copied tapped and not attacking		draft
+Master Biomancer	right	spell, tokens, opponent, second Biomancer, Clone, Doubling Season, Solemnity, negative power, entering together		draft
+Meathook Massacre II	right	X of 2 and 0, pay and not pay both ways, life too low, finality exile, stolen creature, opponent's token		draft
+Mechtitan Core	right	A return tapped, B too few and crew, C stolen one to its owner, D Doubling Season		draft
+Mirror Shield	right	A two deathtouch blockers, B bearer blocks, C Shield destroyed after the trigger		draft
+Mjölnir, Hammer of Thor	right	4 on entry, no target, equip refused for blue legend, Villain, nonlegend, other's; non-combat damage of a nonlegendary bearer doubled; discard for three players; bearer killed in response		draft
+Molten Psyche	right	no metalcraft; metalcraft with extra draws and three players; empty hand shuffles; Notion Thief on either side; metalcraft lost in response		draft
+Myr Battlesphere	wrong	eight tokens under Doubling Season; two of three untapped tapped, opponent's refused; exiled in response with a planeswalker attacked; vigilant one taps itself; a battle attacked	Attacking a battle (Invasion of Zendikar, defense 3) the attack ability deals X damage to the battle (defense 2 after tapping one Myr). Oracle text names only the player or planeswalker it is attacking, so a battle takes none (+X/+0 is still given). Cause: DealDamage to Against, which also covers battles. Everything else is right; fault only shows with battles. Play: WRONG Myr Battlesphere E	mended in the engine for 7 cards; draft
+Necromancy	right	main phase, combat and other's turn with cleanup sacrifice, stolen creature, White Knight, destroyed or target gone in response, blink, Vedalken Orrery		draft
+Nine-Lives Familiar	right	cast, one counter, exiled from graveyard, stolen, Doubling Season	-	draft
+Norman Osborn // Green Goblin	right	connive alive and dead, transform, mayhem with reduction, no mana cost, land, Goblin gone, back cast		draft
+Norn's Decree	right	two dealers; double strike; two poisoned players attacked at once; planeswalker attacked; dealer exiled before damage		draft
+Nowhere to Run	right	hexproof, hexproof from black, ward silent, gone in answer, three players, own hexproof and ward kept, no target, end of turn		draft
+Olórin's Searing Light	right	A three players with mastery, B one card only, C anthem and no creature, D four players in another's turn		draft
+Omo, Queen of Vesuva	right	enters, attacks, land creature, same object twice, mana, Urza lands, Omo gone	The draft's list has 17 land types; land type Cloud (in mtg-core subtypes and in the land lists of gn1js_conditions.rs) is missing, not judged a fault since no card in play shows it	draft
+Paladin Class	right	A tax by turn, B bonus until end of turn, C count on resolution, D two Classes three players, E Class destroyed		draft
+Phyresis Outbreak	right	three players with unequal poison, later poison and control change, Solemnity, Vorinclex, tenth counter		draft
+Possibility Storm	right	A opponent of three, B declined and no match, C two Storms, D countered, E X of 0, F flashback, G Storm destroyed		draft
+Ral, Monsoon Mage // Ral, Leyline Prodigy	right	flip won, lost, declined, killed in response, stolen, Clone, spells counted, all three loyalty abilities	remark: the question whether to exile Ral has an empty text	draft
+Replicating Ring	right	seventh and eighth counter, Doubling Season above eight, destroyed in response		draft
+Rise and Shine	right	one target, overload with land, Vehicle and creature artifact, destroyed in response, Solemnity		draft
+Rona, Herald of Invasion // Rona, Tolarian Obliterator	right	loot, untap by legendary spell before it resolves; transform for 2 life; land and spell from Shock, a block by two, Blaze killing her; empty hand		draft
+Sab-Sunen, Luxa Embodied	right	A two turns, C bounced in response, D Doubling Season and a charge counter, E odd blocker, F even blocker		draft
+Sakashima of a Thousand Faces	right	copy of Krenko with partner and no legend rule, declined, only own creatures offered, legend rule back at its death, opponent keeps the rule, Clone of Sakashima copies on		draft
+Satoru, the Infiltrator	right	cast for mana, free cast, mana value 0, X spell, reanimated, ninjutsu, Living Death and blink draw one, tokens, opponent's creatures		draft
+Scroll Rack	right	swap with order, more than the library, none, Rack destroyed in response		draft
+Secret Arcade // Dusty Parlor	right	each door alone and both, X spell, countered spell, Room cast, opponent's spell, lands, instants		draft
+Selvala's Stampede	right	3 players mixed votes; all free; all wild with too few creatures and Containment Priest; Tivit's extra vote		draft
+Semester's End	right	creature and planeswalker, stolen, token, animated land, cast in the end step, one target gone, Doubling Season		draft
+Serra Paragon	right	spell, land, two Paragons, X, Rest in Peace, stolen, foe's turn with flash, MDFC land, Adventure, countered	-	draft
+Shadrix Silverquill	wrong	all three pairs for two different players; same player refused; none chosen; only opponent with hexproof; not on others' turns	The three printed modes are replaced by three ready pairs with choose 0 to 1, yet the question shows the printed bullets as labels: mode 0 reads 'Target player creates a 2/1 Inkling' but also makes another player draw and lose 1 life; mode 1, labelled draw a card and lose 1 life, does Inkling and +1/+1 counters and no draw. Text and ruling: choose exactly zero or two of the three printed modes; choosing two is refused. Cause: Modal min 0 max 1 over pairs instead of three modes with different_players. The pairs themselves resolve right once one knows what they do. Play: WRONG Shadrix Silverquill E	mended in the engine and the draft; draft
+Share the Spoils	right	3 players, one play a turn for land or spell, any color, replacement card usable next turn, other players' turns; an opponent loses; enchantment gone; cards from hand do not count		draft
+Shatterskull Smashing // Shatterskull, the Hammer Pass	right	X of 6, 5, 3, 1, 0, division refused when wrong, target gone, land tapped or for 3 life		draft
+Shelob, Child of Ungoliant	right	granted ward and deathtouch; double block and eating a Food; own fight, unhurt creature; dies at once with the hurt one; spider dead and Shelob arriving after the damage; legend copied		draft
+Shredder, Shadow Master	right	4 players, 2 players, killed in response, Doubling Season, planeswalker, player gone in response, token stolen, life 1		draft
+Slicer, Hired Muscle // Slicer, High-Speed Antagonist	right	three players, control, untap, goad, no sacrifice, declined converts, living metal, damage converts at end of combat, both ways to cast, killed in answer, Propaganda		draft
+Slippery Bogbonder	right	some of several kinds, zero, opponent's creature, Solemnity		draft
+Snort	right	3 players, empty hand discarded; flashback with Megrim; Narset; nobody discards		draft
+Sokrates, Athenian Teacher	right	both draw half, other player attacked, double strike, unpreventable, non-combat, hexproof tapped and untapped		draft
+Sorcerer Class	right	A three players, B both deal two, C countered with lifelink, D Class destroyed in response, E copy, F mana for a level		draft
+Sothera, the Supervoid	right	3 players; no trigger while each has a creature; nothing exiled; wrath with an indestructible creature; destroyed in response; dies with the creatures; a creature arrives in response	an exiled token was not played	draft
+Springheart Nantuko	right	bestow, pay/decline, foe's creature, creature killed in response, both gone at once, Doubling Season	-	draft
+Stargaze	right	A X of 2, B X of 0 and library of 3, C fewer than X and Rest in Peace		draft
+Struggle for Project Purity	right	both modes at two and three players, empty library, Thought Reflection, attacker removed, planeswalker attacked, copy, destroyed in response		draft
+Tainted Pact	right	refuse twice then take, same name ends it, library runs out, name exiled by an earlier spell	the yes/no question carries no words (text is empty)	draft
+Tarrian's Journal // The Tomb of Aclazotz	right	A draw and transform, B Vampire with finality, C countered and single use, D leave gone next turn, E two uses		draft
+Teferi, Who Slows the Sunset	right	targets shared, none, all gone; emblem at 3 players, stun, Mana Vault, empty library	Card data right. Engine beside it: with Winter Orb the limit in an opponent's untap step also counts and holds the emblem owner's lands (Forest, Plains, Swamp stay tapped) and the active player chooses for them; Winter Orb binds players only during their own untap steps (Seedborn effects are not in theirs). Play: WRONG Teferi, Who Slows the Sunset E	draft
+Tenuous Truce	right	opponent only; draws at that one's end step only; attacks on player and planeswalker both ways, third player's attacks; destroyed in response		draft
+Terastodon	right	three targets of two players with an indestructible one; stolen artifact; Rest in Peace; declined; token Treasures		draft
+Tezzeret, Betrayer of Flesh	right	discount once a turn and on another's turn, after a mana ability, a sacrificed artifact, cycling; +1 both ways; -2 on noncreature, Vehicle, creature; emblem		draft
+The Black Gate	wrong	two and three players, tie and single richest, paid and not paid, hexproof, target gone	The chosen player's creatures can still block the target creature. They must not be able to this turn (Oracle text, both rulings). The choice itself is right; the restriction CantBeBlockedBy [Creature, ControlledBy Bound player] is stored with Bound("player") not resolved to the chosen seat, so after the resolution it matches nobody (EffectCreated event shows it). Plays: WRONG The Black Gate A, B2, E	mended in the engine; draft
+The Deck of Many Things	right	results 0, 4, 8, 13-17, 20, owner loses at 3 players, exiled, bounced and recast		draft
+The Irencrag	right	A Everflame lasts into later turns, B declined and foreign legend, C twice in answer and a second Irencrag, D gone in response		draft
+The Last Agni Kai	right	excess, marked damage, deathtouch, mana kept to end of turn, target gone	-	draft
+The Legend of Yangchen // Avatar Yangchen	right	three players choose in turn, hexproof chosen, II accepted and declined, III, second spell counted before the Avatar, airbend cast for 2 by owner, exiled again		draft
+The Millennium Calendar	right	untap count; double and 1000 with 3 players; Seedborn Muse and Doubling Season; thousandth counter from a spell		draft
+The Spear of Leonidas	right	three modes, one card in hand, Spear destroyed in response, bearer stolen	-	draft
+Tibalt's Trickery	right	plain counter with mill, same name skipped, free cast; uncounterable spell and declined card; Rest in Peace; target gone; copy of a spell, three players		draft
+Tinybones, Bauble Burglar	right	three players, any type of mana, land drop, only own turn, Rest in Peace, own discard, killed in answer and a new one plays the cards, summoning sickness and timing		draft
+Tishana's Tidebinder	right	creature, artifact, planeswalker, land, animated land; Tidebinder gone before and after; later gained ability	-	draft
+Transmute Artifact	right	equal, smaller, greater paid and unpaid, no artifact, nothing found, Grafdigger's Cage, Leonin Arbiter, copy and converted artifact as last known, mana from Sol Ring		draft
+Treasure Chest	right	1, 9, 18, 20 with artifact both ways and nonartifact, Aven Mindcensor		draft
+Trinisphere	right	cost 0, 1, 4, each player, tapped, Damping Sphere, reduction, commander tax, an ability		draft
+Triple Triad	right	3 players, lesser and equal mana value, timing, land; enchantment gone; X counted 0	an empty library was not played	draft
+Turnabout	right	A tap lands, B untap own, C hexproof player and permanent		draft
+Urabrask // The Great Work	right	trigger and mana, third spell, spells cast before it came, stolen and back to its owner, all chapters, countered graveyard spell exiled, permission ends		draft
+Valgavoth, Terror Eater	right	cards from battlefield, hand and stack, land and life-paid spells, controlled card not exiled, ward, only own turn, blinked Valgavoth forgets, modal card		draft
+Wand of Wonder	right	rolls of 1, 15, 20; two to four foes; a library without a hit	-	draft
+War's Toll	wrong	tapping with a second land in response, 3 players, attack with all or none, Ghostly Prison, Pacifism, Silent Arbiter	With Silent Arbiter out the opponent's Hill Giant may not attack alone (the attacker can't be declared without enough others beside it) and two may not either, so no attack is possible; must be allowed, all attack only IF ABLE and CR 508.1d asks for the most requirements the restrictions allow. First ability right. Cause: CombatQuirk AttackWithAll in mtg-engine/src/r286_joins.rs demands every free creature as a hard restriction (at_least among.len()) and ignores limits on the number of attackers. Play: WRONG War's Toll D	mended in the engine for 2 cards; draft
+Wedding Ring	right	cast and not cast, three players, draw and life on either turn, destroyed in response, Doubling Season	-	draft
+Well of Lost Dreams	right	gain 3 pays 3 draws 3; X from 0 to the gain; an opponent's gain		draft
+Windgrace's Judgment	right	three players, two of one refused, hexproof, indestructible, target changes controller	-	draft
+Winds of Abandon	right	one target with hexproof refused; overload with three players; stolen creature; tokens and a commander	Remark: a player with several creatures exiled searches, puts the land in and shuffles once per creature, instead of one search with the lands entering together	one search for each player; mended in the draft; draft
+World at War	wrong	two combats, untap, rebound taken and declined, countered, cumulative, cast in second and in added main phase	A trigger of World at War goes on the stack at the beginning of the second main phase and makes the added phases only when it resolves; Tale's End countering it costs the extra combat and main phase. The spell's own resolution must set up the phases (CR 500.8; text and rulings), and only the untap is a delayed trigger (at the beginning of that combat, CR 603.7). Cause: otherwise branch, DelayedTrigger StepBegins Main2 around AddPhase. Play: WRONG World at War F	mended in the engine and the draft; the checker asks for it; draft
+Yes Man, Personal Securitron	right	handed over and back; killed under another's control with a Doubling Season; killed in response		draft
+Yorion, Sky Nomad	right	stolen permanent and lands not offered, Aura returns; cast in an end step and killed; none chosen; companion	an exiled token was not played	draft
+Zoyowa's Justice	right	A stolen creature in three players, B hand, C target gone, D token copy, E itself again, F no legal target		draft
+Éowyn, Fearless Knight	right	power 3 refused, Éowyn gone, target illegal, Clone colour, token colour, later legend	-	proven

@@ -92,7 +92,7 @@ const C6_GL_WHOLES: [(&str, &str); 22] = [
         "Choose two —\n• ~ deals 4 damage to target player or planeswalker.\n• ~ deals 2 damage to each creature.\n• Destroy target nonbasic land.\n• Each player discards all the cards in their hand, then draws that many cards.",
     ),
     (
-        r#"{"Spell":{"effects":[{"Modal":{"modes":[{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetController":"You"},{"AddKeyword":"Haste"}],"duration":"UntilEndOfTurn"}}]},{"targets":[{"what":"AnyTarget"}],"effects":[{"Choose":{"from":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"}]},"as":"sacrificed"}},{"Sacrifice":{"filter":[{"Is":{"Bound":"sacrificed"}}]}},{"DealDamage":{"to":{"Target":0},"amount":{"Stat":{"of":{"Bound":"sacrificed"},"stat":"Power"}}}}]}]}}]}}"#,
+        r#"{"Spell":{"effects":[{"Modal":{"modes":[{"targets":[{"what":{"Object":[{"Type":"Creature"}]}}],"effects":[{"Continuous":{"affected":{"Target":0},"mods":[{"SetController":"You"},{"AddKeyword":"Haste"}],"duration":"UntilEndOfTurn"}}]},{"targets":[{"what":"AnyTarget"}],"effects":[{"Choose":{"from":{"Each":[{"Type":"Creature"},{"ControlledBy":"You"},"CanBeSacrificed"]},"as":"sacrificed"}},{"Sacrifice":{"filter":[{"Is":{"Bound":"sacrificed"}}]}},{"DealDamage":{"to":{"Target":0},"amount":{"Stat":{"of":{"Bound":"sacrificed"},"stat":"Power"}}}}]}]}}]}}"#,
         "Choose one —\n• Until end of turn, you gain control of target creature and it gains haste.\n• Sacrifice a creature. ~ deals damage equal to that creature's power to any target.",
     ),
 ];

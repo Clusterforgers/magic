@@ -30,7 +30,13 @@
                       "effects": [
                         {
                           "Choose": {
-                            "from": { "Each": [{ "Type": "Creature" }, { "ControlledBy": "You" }] },
+                            "from": {
+                              "Each": [
+                                { "Type": "Creature" },
+                                { "ControlledBy": "You" },
+                                "CanBeSacrificed"
+                              ]
+                            },
                             "as": "sacrificed"
                           }
                         },

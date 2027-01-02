@@ -19,6 +19,7 @@ use crate::choose::{
 use crate::combat::{AttackTarget, defenders_for, defending_player};
 use crate::decision::{Decision, DecisionKind};
 use crate::error::EngineError;
+use crate::events::Event;
 use crate::state::GameState;
 use crate::tokens::TokenCreated;
 
@@ -123,6 +124,16 @@ fn among(rules: &Value) -> Among {
     .unwrap_or(Among::Same)
 }
 
+/// The tokens an item makes: a run of them, or one that was taken out of its run to be read as it enters
+/// (`r109_tokens_enter`).
+fn tokens_mut(item: &mut Item) -> &mut [TokenCreated] {
+    match item {
+        Item::Tokens(run) => run,
+        Item::One(Event::TokenCreated(token)) => std::slice::from_mut(token),
+        Item::One(_) => &mut [],
+    }
+}
+
 impl Pass<'_> {
     /// Asks what the added tokens attack and has them attack that.
     pub(super) fn ce7_aim_added(&mut self) -> Result<Option<Decision>, EngineError> {
@@ -160,11 +171,9 @@ impl Pass<'_> {
             aims.extend(group.tokens.into_iter().zip(chosen));
         }
         for slot in &mut self.slots {
-            if let Item::Tokens(run) = &mut slot.item {
-                for token in run {
-                    if let Some(chosen) = aims.get(&token.object) {
-                        token.attacking = Some(*chosen);
-                    }
+            for token in tokens_mut(&mut slot.item) {
+                if let Some(chosen) = aims.get(&token.object) {
+                    token.attacking = Some(*chosen);
                 }
             }
         }
@@ -177,11 +186,11 @@ impl Pass<'_> {
         let mut tokens: Vec<&TokenCreated> = self
             .slots
             .iter()
-            .filter_map(|slot| match &slot.item {
-                Item::Tokens(run) => Some(run),
-                Item::One(_) => None,
+            .flat_map(|slot| match &slot.item {
+                Item::Tokens(run) => run.as_slice(),
+                Item::One(Event::TokenCreated(token)) => std::slice::from_ref(token),
+                Item::One(_) => &[],
             })
-            .flatten()
             .filter(|token| added.contains(&token.object))
             .collect();
         tokens.sort_by_key(|token| token.object);

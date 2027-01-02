@@ -114,7 +114,8 @@ fn named_twice(rules: &Value) -> bool {
 }
 
 /// Whether the clause speaks of the card in another zone and the ability works on the battlefield. A card that has just
-/// been put there is found by the event, also when it is what the card is attached to (CR 603.10a, 704.5m).
+/// been put there is found by the event, also when it is what the card is attached to (CR 603.10a, 704.5m). Words in
+/// quotes are those of the ability the clause gives, which then names the zone itself.
 fn elsewhere(rules: &Value, clause: &str) -> bool {
     let Some(body) = ["Activated", "Triggered", "Rule"]
         .iter()
@@ -125,19 +126,52 @@ fn elsewhere(rules: &Value, clause: &str) -> bool {
     let moved = body
         .get("when")
         .is_some_and(|when| holds(when, &json!("This")) || holds(when, &json!("Attached")));
-    body.get("from").is_none() && !moved && ELSEWHERE.iter().any(|words| clause.contains(words))
+    // In quotes "~" is the card that gives the ability, not the one that gets it.
+    let says = |quoted: usize, own: &str| {
+        let mut parts = clause.split('"').skip(quoted).step_by(2);
+        parts.any(|part| {
+            let mut words = ELSEWHERE.iter().filter(|words| words.contains(own));
+            words.any(|words| part.contains(words))
+        })
+    };
+    (body.get("from").is_none() && !moved && says(0, ""))
+        || (says(1, "this card") && !given_elsewhere(rules))
+}
+
+/// Whether an ability the rules give works in another zone than the battlefield.
+fn given_elsewhere(rules: &Value) -> bool {
+    let works = |ability: &Value| {
+        ability.as_object().is_some_and(|kinds| {
+            (kinds.values()).any(|body| body.get("from").is_some() || body.get("when").is_some())
+        })
+    };
+    match rules {
+        Value::Array(items) => items.iter().any(given_elsewhere),
+        Value::Object(map) => {
+            map.get("GrantAbility").is_some_and(works)
+                || (map.get("abilities").and_then(Value::as_array))
+                    .is_some_and(|given| given.iter().any(works))
+                || map.values().any(given_elsewhere)
+        }
+        _ => false,
+    }
 }
 
 /// Whether the rules look for milled cards elsewhere than the clause does: "milled this way" finds them in the public zone
-/// they went to, exile with Rest in Peace (CR 701.17c), and "put into your graveyard this way" in the graveyard alone.
+/// they went to, exile with Rest in Peace (CR 701.17c), and "put into your graveyard this way" or "return that
+/// card from your graveyard" in the graveyard alone.
 fn another_zone(rules: &Value, clause: &str) -> bool {
     let mut milled = BTreeSet::new();
     names_milled(rules, &mut milled);
     let graveyard = json!({"In": "Graveyard"});
     let exile = json!({"AnyOf": [{"In": "Graveyard"}, {"In": "Exile"}]});
-    let named = ["graveyard this way", "graveyards this way"]
-        .iter()
-        .any(|words| clause.contains(words));
+    let named = [
+        "graveyard this way",
+        "graveyards this way",
+        "return that card from your graveyard",
+    ]
+    .iter()
+    .any(|words| clause.contains(words));
     let wrong = if named { &exile } else { &graveyard };
     !milled.is_empty() && looks_in(rules, &milled, wrong)
 }
@@ -332,6 +366,22 @@ mod tests {
         )
     }
 
+    fn returned(zone: &str) -> String {
+        format!(
+            r#"{{"Spell":{{"effects":[{{"Mill":{{"as":"milled"}}}},{{"Move":{{"what":{{"Each":[{MILLED},{zone}]}},"to":"Hand"}}}}]}}}}"#
+        )
+    }
+
+    fn given(rest: &str) -> String {
+        format!(
+            r#"{{"Activated":{{"cost":"{{1}}","effects":[{{"Continuous":{{"affected":{{"Each":[{{"In":"Graveyard"}},{{"OwnedBy":"You"}}]}},"mods":[{{"GrantAbility":{{"Rule":{{"rule":{{"MayCast":{{"what":["This"],"from":"Graveyard","play":true}}}}{rest}}}}}}}],"duration":"UntilEndOfTurn"}}}}]}}}}"#
+        )
+    }
+
+    const ABOUT_IT: &str = "{1}: Create a token with \"{T}: Return a card named ~ from your graveyard to the battlefield.\"";
+    const BACK_FROM: &str =
+        "You mill a card, then return that card from your graveyard to your hand.";
+    const GIVEN: &str = "{1}: Until end of turn, each card in your graveyard gains \"You may play this card from your graveyard.\"";
     const MILLED: &str = r#"{"Is":{"Bound":"milled"}}"#;
     const BURIED: &str = r#"{"In":"Graveyard"}"#;
     const PUBLIC: &str = r#"{"AnyOf":[{"In":"Graveyard"},{"In":"Exile"}]}"#;
@@ -352,6 +402,11 @@ mod tests {
     #[case::put_into_the_graveyard(milled(&format!("{MILLED},{BURIED}")), PUT_THERE, None, false)]
     #[case::exiled_instead(milled(&format!("{MILLED},{PUBLIC}")), PUT_THERE, None, true)]
     #[case::any_card_of_the_graveyard(milled(BURIED), YOUR_GRAVEYARD, None, false)]
+    #[case::returned_from_the_graveyard(returned(BURIED), BACK_FROM, None, false)]
+    #[case::returned_from_exile(returned(PUBLIC), BACK_FROM, None, true)]
+    #[case::gives_a_rule_of_the_graveyard(given(r#","from":"Graveyard""#), GIVEN, None, false)]
+    #[case::gives_a_rule_of_the_battlefield(given(""), GIVEN, None, true)]
+    #[case::gives_a_rule_about_the_giver(given(""), ABOUT_IT, None, false)]
     #[case::two_colors(colors("Black", "Green"), BLACK_AND_GREEN, None, false)]
     #[case::one_color_twice(colors("Black", "Black"), BLACK_AND_GREEN, None, true)]
     #[case::two_types(types("Artifact"), "~ becomes an artifact creature.", None, false)]

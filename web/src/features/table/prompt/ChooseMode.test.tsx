@@ -289,7 +289,12 @@ describe('modes that cost', () => {
 
 describe('none or the most', () => {
   it('confirms none and two, and not one', async () => {
-    const { mode, confirm, user, sent, text } = mount({ min: 0, max: 2, none_or_most: true, can_cancel: false })
+    const { mode, confirm, user, sent, text } = mount({
+      min: 0,
+      max: 2,
+      none_or_most: true,
+      can_cancel: false,
+    })
     expect(text()).toContain('choose two modes, or none.')
     expect(confirm()).toBeEnabled()
     await user.click(mode(0))

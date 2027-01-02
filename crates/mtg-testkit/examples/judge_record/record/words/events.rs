@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 use mtg_core::ids::{ObjectId, PlayerId};
 use mtg_engine::Event;
+use mtg_engine::abilities::AbilityRef;
 use mtg_engine::events::Bending;
 use mtg_engine::manual::ManualRoll;
 use mtg_engine::spotlight_aim::AimWhy;
@@ -186,9 +187,25 @@ impl Scribe {
                 format!("additional steps are to follow: {}", steps.join(" · "))
             }
             Event::StepAdded { step } => format!("an additional {step:?} step is to follow"),
-            Event::TriggerRemoved { source, .. } => {
+            Event::TriggerRemoved {
+                source,
+                ability,
+                origin,
+                ..
+            } => {
+                let address = AbilityRef {
+                    object: source.id,
+                    ability: *ability,
+                    source: *origin,
+                };
+                let aims = mtg_engine::ability_reader::ability(state, address)
+                    .and_then(|rules| Self::aims(&rules));
+                let lacks = aims.map_or_else(
+                    || "no legal target or no mode was chosen".to_owned(),
+                    |aims| format!("nothing is a legal {aims}"),
+                );
                 format!(
-                    "a trigger of {} does not go on the stack: no legal target or no mode was chosen (CR 603.3d)",
+                    "a trigger of {} does not go on the stack: {lacks} (CR 603.3d)",
                     self.name(source.id)
                 )
             }

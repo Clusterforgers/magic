@@ -1271,6 +1271,7 @@ mod r379_writers;
 // r11w
 mod r11w;
 // e10c
+mod cl18_chooser;
 mod cl6_shared_steps;
 mod cle2_checker;
 mod cle3_toward;

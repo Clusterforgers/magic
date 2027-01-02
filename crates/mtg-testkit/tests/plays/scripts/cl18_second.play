@@ -1,0 +1,114 @@
+=== Norn's Decree: one of two attackers changes sides in response, the attacking player alone draws (CR 506.2)
+players 2
+poison 0 1
+bf 0 Norn's Decree; Island*4
+bf 1 Grizzly Bears; Hill Giant
+hand 0 Ray of Command
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Att
+attack Grizzly Bears>0; Hill Giant>0
+size hand 1 1
+pass
+cast Ray of Command > Grizzly Bears
+settle
+size hand 1 2
+size hand 0 0
+=== Norn's Decree: once the only attacker changes sides nobody is attacked, and nothing is drawn (CR 603.4)
+players 2
+poison 0 1
+bf 0 Norn's Decree; Island*4
+bf 1 Hill Giant
+hand 0 Ray of Command
+lib 0 Island*9
+lib 1 Island*9
+do
+until 2.Att
+attack Hill Giant>0
+size hand 1 1
+pass
+cast Ray of Command > Hill Giant
+settle
+size hand 1 1
+size hand 0 0
+=== Jolene, the Plunder Queen: the player who attacked gets the Treasure, not who took one of the attackers
+players 3
+bf 0 Jolene, the Plunder Queen; Grizzly Bears; Hill Giant
+bf 1 Island*4
+hand 1 Ray of Command
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Grizzly Bears>1; Hill Giant>1
+pass
+cast Ray of Command > Grizzly Bears
+settle
+count 0 Treasure 2
+count 1 Treasure 0
+=== Marchesa's Decree: that creature's controller is who controls it as the ability resolves
+players 3
+bf 0 Marchesa's Decree; Island*4
+bf 1 Grizzly Bears
+hand 0 Ray of Command
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until 2.Att
+attack Grizzly Bears>0
+pass
+pass
+cast Ray of Command > Grizzly Bears
+settle
+life 0 19
+life 1 20
+=== Delina with Doubling Season beside a planeswalker that enters with its loyalty: the added token is asked for too (CR 508.4)
+players 3
+seed 1
+bf 0 Delina, Wild Mage; Grizzly Bears; Doubling Season
+bf 1 Mountain; Jeska, Thrice Reborn !l5
+lib 0 Island*9
+lib 1 Island*9
+lib 2 Island*9
+do
+until Att
+attack Delina, Wild Mage>1
+target Grizzly Bears
+settle
+opt Jeska
+settle
+opt PlayerId(2)
+settle
+count 0 Grizzly Bears 3
+attacking Grizzly Bears~2>Jeska, Thrice Reborn
+attacking Grizzly Bears~3>2
+=== Infantry Shield with Doubling Season beside that planeswalker: the added Warriors are shared out by a question of their own
+players 3
+bf 0 Infantry Shield !a0.1; Grizzly Bears; Doubling Season
+bf 1 Jeska, Thrice Reborn !l5
+lib 0 Island*9
+do
+until Att
+attack Grizzly Bears>1
+settle
+asks of the 2 Warrior
+divide p2=2
+asks of the 2 added Warrior
+divide Jeska, Thrice Reborn=2
+settle
+count 0 Warrior 4
+=== Delina with Doubling Season and one player to attack: nothing is asked
+players 2
+seed 1
+bf 0 Delina, Wild Mage; Grizzly Bears; Doubling Season
+lib 0 Island*9
+lib 1 Island*9
+do
+until Att
+attack Delina, Wild Mage>1
+target Grizzly Bears
+settle
+count 0 Grizzly Bears 3

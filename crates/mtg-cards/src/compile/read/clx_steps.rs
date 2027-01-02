@@ -1000,7 +1000,22 @@ impl Script<'_> {
             "all_if",
             "different_players",
             "mode_costs",
+            "who",
         ];
+        // "An opponent chooses one": that opponent is "that player" in every mode.
+        let others = match body.get("who") {
+            None => false,
+            Some(who) if who == "Opponents" && Self::fields(body, &["modes", "who"]).is_some() => {
+                true
+            }
+            Some(_) => return Vec::new(),
+        };
+        let chooser = || someone(&json!("ModesChooser"), "opponent", false);
+        let place = &if others {
+            place.clone().saying(chooser())
+        } else {
+            place.clone()
+        };
         let priced = super::czh_modes::priced_marks(body);
         if Self::fields(body, &known).is_none()
             || (body.get("mode_costs").is_some() && priced.is_none())
@@ -1016,11 +1031,13 @@ impl Script<'_> {
         frame["modes"] = plain.collect();
         let mut ends: Vec<Place> = match &priced {
             Some((header, _)) => self.lit(place, header).into_iter().collect(),
+            None if others => Vec::new(),
             None => self.more_modes(body, place),
         };
         let apart = frame.get("different_players") == Some(&json!(true));
         if let Some(fields) = frame.as_object_mut() {
             fields.remove("different_players");
+            fields.remove("who");
         }
         // Each mode has one player to aim at when they must be different ones.
         let aimed = |at: &str| {
@@ -1044,6 +1061,12 @@ impl Script<'_> {
         for words in headers.iter() {
             let head = words.iter().position(|word| word == "•").unwrap_or(0);
             let mut said = words[..head].join(" ");
+            if others {
+                let Some(rest) = said.strip_prefix("choose ") else {
+                    continue;
+                };
+                said = format!("an opponent chooses {rest}");
+            }
             if apart {
                 let Some(plain) = said.strip_suffix("—") else {
                     continue;

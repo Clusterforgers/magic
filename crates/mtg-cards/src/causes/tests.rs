@@ -241,6 +241,18 @@ fn steps(effects: Value) -> Value {
     steps(json!([{"Bind": {"as": "t"}}, {"Tap": {"what": {"Bound": "t"}}}, {"Continuous": {"affected": {"Bound": "t"}, "mods": ["DoesntUntap"]}}])),
     "already tapped"
 )]
+#[case::cl18_chosen_to_be_sacrificed(
+    "You may sacrifice an enchantment.",
+    steps(json!([{"Choose": {"from": {"Each": [{"Type": "Enchantment"}, {"ControlledBy": "You"}]}, "as": "s"}}, {"Sacrifice": {"what": {"Bound": "s"}}}])),
+    steps(json!([{"Choose": {"from": {"Each": [{"Type": "Enchantment"}, {"ControlledBy": "You"}, "CanBeSacrificed"]}, "as": "s"}}, {"Sacrifice": {"what": {"Bound": "s"}}}])),
+    "`CanBeSacrificed`"
+)]
+#[case::cl18_the_turn_of_a_team(
+    "Each spell costs {3} more to cast except during its controller's turn.",
+    json!([{"CostModifier": {"applies_to": ["Spell", {"Not": {"ControlledBy": "ActivePlayer"}}], "change": {"Increase": "{3}"}}}]),
+    json!([{"CostModifier": {"applies_to": ["Spell", {"ControlledBy": {"PlayersWhere": {"who": "EachPlayer", "test": {"Not": "YourTurn"}}}}], "change": {"Increase": "{3}"}}}]),
+    "`YourTurn`"
+)]
 #[case::clread20_the_opponents_of_a_player(
     "Each of its controller's opponents draws a card.",
     json!([{"PlayersWhere": {"who": "EachPlayer", "test": {"Not": {"Among": {"ControllerOf": "Triggering"}}}}}]),

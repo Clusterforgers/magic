@@ -1,6 +1,8 @@
 //! cza: two triggers the card prints as one sentence, "whenever ~ blocks or becomes blocked by a creature, ...": each is
 //! asked on its own for the sentence with its one event.
 
+use serde_json::Value;
+
 use super::clx_toward::clx_says;
 use super::render::written_variants;
 use super::tokens::same_written_text;
@@ -49,7 +51,17 @@ pub fn cza_calls_itself_that(ability: &Ability, clause: &str) -> bool {
         | TriggerPattern::ZoneChange { what, .. } => *what == Selector::this(),
         _ => false,
     };
-    let steps = serde_json::to_string(effects).unwrap_or_default();
+    let mut steps = serde_json::to_value(effects).unwrap_or_default();
+    let mut given = Vec::new();
+    without_given(&mut steps, &mut given);
+    if given.iter().any(|ability| {
+        let mut quoted = clause.split('"').skip(1).step_by(2);
+        quoted.any(|text| cza_calls_itself_that(ability, text))
+    }) {
+        return true;
+    }
+    let steps = steps.to_string();
+    let clause: String = clause.split('"').step_by(2).collect();
     // What a later trigger or a loop is about is another object.
     alone
         && !steps.contains("\"DelayedTrigger\"")
@@ -59,6 +71,23 @@ pub fn cza_calls_itself_that(ability: &Ability, clause: &str) -> bool {
             .any(|key| steps.contains(&format!("\"{key}\":\"Triggering\"")))
         && !clause.contains("target ")
         && clause.contains("that creature")
+}
+
+/// Moves the abilities the steps give out of them: "that creature" in quotes is what the given ability is about.
+fn without_given(steps: &mut Value, given: &mut Vec<Ability>) {
+    match steps {
+        Value::Array(items) => (items.iter_mut()).for_each(|item| without_given(item, given)),
+        Value::Object(map) => {
+            let listed = match map.remove("abilities") {
+                Some(Value::Array(items)) => items,
+                _ => Vec::new(),
+            };
+            let taken = listed.into_iter().chain(map.remove("GrantAbility"));
+            given.extend(taken.filter_map(|ability| serde_json::from_value(ability).ok()));
+            (map.values_mut()).for_each(|item| without_given(item, given));
+        }
+        _ => {}
+    }
 }
 
 /// Whether a clause is a wording of two triggers together, one for each event it names.

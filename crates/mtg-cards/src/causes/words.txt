@@ -147,3 +147,5 @@ type_word_lost | sorcery spell causes you | source>Spell Not>Spell
 clause_missing | that targets only | R114TargetsOnlyOne R6104TargetsOnly TargetsOnlyOnePermanentOrPlayer
 clause_missing | next turn's upkeep | later_turn
 clause_missing | if you cast this spell during your main phase | WasCast>by
+clause_missing | after the second main phase | after_second_main
+clause_missing | were blocked by * this combat | Ce6BlockedThisCombatBy

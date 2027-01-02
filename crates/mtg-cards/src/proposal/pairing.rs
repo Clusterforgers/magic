@@ -342,11 +342,16 @@ fn stripped(text: &str) -> &str {
     if word == "Max speed" {
         return text;
     }
+    // "3 \u{2014} ..." is a row of the table of a die roll: its total is a rule.
+    if is_die_row(text) {
+        return text;
+    }
     // A longer name is flavor as the compiler takes it ("A Thousand Souls Die Every Day — ").
     let ability_word = (!word.contains(['~', ',', '.', ':', '\n']) && word.split(' ').count() <= 5)
         || (!word.contains('~')
             && crate::compile::classify::ability_word_len(text)
-                == Some(word.len() + " \u{2014} ".len()));
+                == Some(word.len() + " \u{2014} ".len()))
+        || names_itself(word);
     let numerals = word
         .chars()
         .all(|c| matches!(c, 'I' | 'V' | 'X' | ',' | ' '));
@@ -359,6 +364,17 @@ fn stripped(text: &str) -> &str {
         };
     }
     if ability_word { rest } else { text }
+}
+
+/// Whether an ability word is a title with the name of the card in it ("ED-E My Love \u{2014} ").
+fn names_itself(word: &str) -> bool {
+    let mut others = word.split(' ').filter(|part| *part != "~").peekable();
+    word.split(' ').any(|part| part == "~")
+        && others.peek().is_some()
+        && others.all(|part| {
+            part.chars().next().is_some_and(char::is_uppercase)
+                && part.chars().all(|c| c.is_alphabetic() || c == '\'')
+        })
 }
 
 /// What a clause says without its ability word, unless that word is a rule of the ability: how often it may be activated,
@@ -2618,7 +2634,7 @@ mod cza_tests {
 
     use rstest::rstest;
 
-    use super::{Ability, PrintedFace, cza_calls_itself_that, sized_as_printed};
+    use super::{Ability, PrintedFace, cza_calls_itself_that, sized_as_printed, stripped};
 
     fn read(json: &str) -> Ability {
         serde_json::from_str(json).expect("an ability")
@@ -2677,5 +2693,35 @@ mod cza_tests {
             r#"{{"Triggered":{{"when":{{"Attacks":{{"what":{what}}}}},"effects":[{{"Destroy":{{"what":"Triggering"}}}}]}}}}"#
         ));
         assert_eq!(cza_calls_itself_that(&ability, clause), wrong);
+    }
+
+    const ASIDE: &str = r#"{"BecomesBlocked":{"what":[],"by":["This"]}}"#;
+
+    #[rstest]
+    #[case::what_the_token_blocks(ASIDE, false)]
+    #[case::the_token_itself(r#"{"Attacks":{"what":["This"]}}"#, true)]
+    fn that_creature_of_a_given_ability_is_what_it_is_about(
+        #[case] when: &str,
+        #[case] wrong: bool,
+    ) {
+        let ability = read(&format!(
+            r#"{{"Triggered":{{"when":{{"ZoneChange":{{"what":["This"],"to":"Battlefield"}}}},"effects":[{{"CreateToken":{{"token":{{"Custom":{{"name":"Illusion","types":["Creature"],"subtypes":["Illusion"],"power":0,"toughness":2,"abilities":[{{"Triggered":{{"when":{when},"effects":[{{"Continuous":{{"affected":"Triggering","mods":["DoesntUntap"],"duration":"NextUntapStep"}}}}]}}}}]}}}}}}}}]}}}}"#
+        ));
+        let clause = "When ~ enters, create a 0/2 blue Illusion creature token with \"Whenever this token blocks a creature, that creature doesn't untap during its controller's next untap step.\"";
+        assert_eq!(cza_calls_itself_that(&ability, clause), wrong);
+    }
+
+    #[rstest]
+    #[case::a_total("3 \u{2014} Destroy it.", "3 \u{2014} Destroy it.")]
+    #[case::two_totals("1 or 2 \u{2014} Destroy it.", "1 or 2 \u{2014} Destroy it.")]
+    #[case::a_title_with_its_name("~ My Love \u{2014} Draw a card.", "Draw a card.")]
+    #[case::its_name_alone("~ \u{2014} Draw a card.", "~ \u{2014} Draw a card.")]
+    #[case::words_of_a_rule(
+        "Equip with ~ \u{2014} Draw a card.",
+        "Equip with ~ \u{2014} Draw a card."
+    )]
+    #[case::an_ability_word("Landfall \u{2014} Draw a card.", "Draw a card.")]
+    fn a_title_is_flavor_and_a_total_is_a_rule(#[case] text: &str, #[case] kept: &str) {
+        assert_eq!(stripped(text), kept);
     }
 }

@@ -1,7 +1,7 @@
 {
   "oracle_id": "25eaa977-ca85-4f8d-8be5-9297a3edb14f",
   "name": "Gyruda, Doom of Depths",
-  "impl_status": "Partial",
+  "impl_status": "Full",
   "faces": [
     {
       "name": "Gyruda, Doom of Depths",
@@ -9,9 +9,43 @@
       "abilities": [
         { "Keyword": { "Companion": { "Has": { "fact": "EvenManaValue" } } } },
         {
-          "Manual": {
-            "reason": "you apply this triggered ability by hand",
-            "span": { "start": 189, "end": 351 }
+          "Triggered": {
+            "when": { "ZoneChange": { "what": ["This"], "to": "Battlefield" } },
+            "effects": [
+              { "Mill": { "who": "EachPlayer", "count": 4, "as": "milled" } },
+              {
+                "Choose": {
+                  "from": {
+                    "Each": [
+                      { "Is": { "Bound": "milled" } },
+                      { "Type": "Creature" },
+                      {
+                        "Test": {
+                          "left": { "Stat": { "of": "Candidate", "stat": "ManaValue" } },
+                          "op": "Eq",
+                          "right": {
+                            "Times": {
+                              "by": 2,
+                              "of": {
+                                "Quotient": {
+                                  "of": { "Stat": { "of": "Candidate", "stat": "ManaValue" } },
+                                  "by": 2,
+                                  "up": false
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "as": "card"
+                }
+              },
+              {
+                "Move": { "what": { "Bound": "card" }, "to": { "Battlefield": { "under": "You" } } }
+              }
+            ]
           }
         }
       ]
