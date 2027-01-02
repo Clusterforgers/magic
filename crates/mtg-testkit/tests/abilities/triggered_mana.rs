@@ -10,7 +10,6 @@ use std::sync::{Arc, Mutex};
 use common::seeds::for_each_seed;
 use mtg_cards::CardDefinition;
 use mtg_core::card::CardType;
-use mtg_core::ids::ObjectId;
 use mtg_core::mana::{ManaCost, ManaType};
 use mtg_engine::decision::DecisionKind;
 use mtg_engine::format::Normal;
@@ -239,18 +238,18 @@ fn deck() -> Vec<Arc<CardDefinition>> {
 /// What a campaign saw.
 #[derive(Default)]
 struct Seen {
-    /// Taps of a land that added more than one mana, all in one batch with the tap.
+    /// Taps of a land that added more than one mana, all in one batch with the tap, whatever added it.
     bonus: u64,
     /// Taps that added mana of two types.
     mixed: u64,
 }
 
 fn tally(events: &[Event], seen: &mut Seen) {
-    let mut batch: Vec<(ObjectId, ManaType)> = Vec::new();
-    let flush = |batch: &mut Vec<(ObjectId, ManaType)>, seen: &mut Seen| {
+    let mut batch: Vec<ManaType> = Vec::new();
+    let flush = |batch: &mut Vec<ManaType>, seen: &mut Seen| {
         if batch.len() >= 2 {
             seen.bonus += 1;
-            seen.mixed += u64::from(batch.iter().any(|(_, mana)| *mana != batch[0].1));
+            seen.mixed += u64::from(batch.iter().any(|mana| *mana != batch[0]));
         }
         batch.clear();
     };
@@ -258,14 +257,11 @@ fn tally(events: &[Event], seen: &mut Seen) {
         match event {
             Event::ManaAdded {
                 mana,
-                source: Some(source),
+                source: Some(_),
                 only,
                 ..
             } if only.is_empty() => {
-                if batch.first().is_some_and(|(first, _)| first != source) {
-                    flush(&mut batch, seen);
-                }
-                batch.push((*source, *mana));
+                batch.push(*mana);
             }
             _ => flush(&mut batch, seen),
         }
