@@ -19,7 +19,8 @@ export const welcome = {
   stops: [],
   full_control: 'Off',
   end_turn_by_hand: false,
-  auto_choices: { order_triggers: false, assign_damage: false, smart_stops: false },
+  // A seat whose choices are those of a viewer who saved none, so the page has nothing to send.
+  auto_choices: { order_triggers: false, assign_damage: false, smart_stops: false, pay_settled: true },
   auto_yields: [],
   auto_skips: [],
 }

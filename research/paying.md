@@ -29,7 +29,7 @@ Payments that reach the player, out of Full Control and with every setting as it
 | The payment                          | What happens                                                                                                                                                                    |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | One way, or one that leaves the most | Made at once (`Running::pays_without_loss`). It reads the sources and the cost, which every player sees. "Always show the payment" asks all the same                            |
-| Nothing to decide                    | Asked, with the best payment laid out and one press to confirm. "Pay for me when nothing I hold needs the mana" (off at first) makes it after the wait that hides an empty hand |
+| Nothing to decide                    | Asked, with the best payment laid out and one press to confirm. "Pay for me when nothing I hold needs the mana" (on at first) makes it after the wait that hides an empty hand |
 | The choice matters                   | Asked, with the payment that keeps the most laid out and what is at stake in words: "Leaves no {U} for Counterspell.", "Keeps mana for Counterspell.", "It uses up Treasure."   |
 | Anything plain mana pays             | Made at once with "Always pay for me", whatever it costs the hand                                                                                                               |
 

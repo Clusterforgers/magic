@@ -48,7 +48,8 @@ describe('the connection as the session reports it', () => {
     h.open()
     h.deliver(lateJoin.raw[0])
     expect(h.state()).toMatchObject({ status: 'open', seat: 0 })
-    expect(h.sentTypes()).toEqual(['Join'])
+    // The recorded server holds no auto choice, and the page pays where nothing needs the mana.
+    expect(h.sentTypes()).toEqual(['Join', 'AutoChoices'])
     expect(h.net.sockets[0]?.sentTypes).toEqual([])
   })
 

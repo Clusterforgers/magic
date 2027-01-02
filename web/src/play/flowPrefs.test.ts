@@ -37,6 +37,8 @@ const OFF = {
   pay_settled: false,
   skip_idle: false,
 }
+/** What a viewer who saved nothing has. */
+const FIRST = { ...OFF, pay_settled: true }
 const BOTH = {
   order_triggers: true,
   assign_damage: true,
@@ -73,7 +75,7 @@ describe('default stops', () => {
   })
 
   it('a fresh table gets the pinned defaults at its first Welcome', () => {
-    const requests = welcomeRequests({ game: 'fresh', stops: [], endTurnByHand: false, autoChoices: OFF })
+    const requests = welcomeRequests({ game: 'fresh', stops: [], endTurnByHand: false, autoChoices: FIRST })
     expect(requests).toEqual([
       { type: 'SetStop', side: 'Own', step: 'DeclareAttackers', on: true, keep: true },
       { type: 'SetStop', side: 'Own', step: 'Main2', on: true, keep: true },
@@ -331,8 +333,25 @@ describe('every auto choice', () => {
         autoChoices: OFF,
       }),
     ).toEqual([{ type: 'AutoChoices', choices: saved }])
-    saveAutoChoices(OFF)
+    saveAutoChoices(FIRST)
     expect(window.localStorage.getItem(AUTO_CHOICES_KEY)).toBeNull()
+  })
+
+  it('pays where nothing else needs the mana until the viewer turns that off, which a reload keeps', () => {
+    expect(flowPrefs().autoChoices).toEqual(FIRST)
+    saveAutoChoices(OFF)
+    resetFlowPrefs()
+    expect(flowPrefs().autoChoices).toEqual(OFF)
+    // The server leaves a flag that is off out; kept so in the browser it stays off.
+    saveAutoChoices({ order_triggers: true, assign_damage: false, smart_stops: false })
+    resetFlowPrefs()
+    expect(flowPrefs().autoChoices).toEqual({ ...OFF, order_triggers: true })
+  })
+
+  it('keeps the other choices an older page stored, with the payment on', () => {
+    window.localStorage.setItem(AUTO_CHOICES_KEY, JSON.stringify({ smart_stops: true }))
+    resetFlowPrefs()
+    expect(flowPrefs().autoChoices).toEqual({ ...FIRST, smart_stops: true })
   })
 
   it('counts a flag the server leaves out as off', () => {
@@ -356,7 +375,10 @@ describe('Full Control held', () => {
     const prefs: FlowPrefs = { ...flowPrefs(), defaultStops: [], fullControlHeld: saved }
     const fullControl: FullControlMode | undefined = mode
     expect(
-      welcomeRequests({ game: 'g1', stops: [], endTurnByHand: false, autoChoices: OFF, fullControl }, prefs),
+      welcomeRequests(
+        { game: 'g1', stops: [], endTurnByHand: false, autoChoices: FIRST, fullControl },
+        prefs,
+      ),
     ).toEqual(expected)
   })
 

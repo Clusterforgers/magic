@@ -28,7 +28,7 @@ describe.each(transcripts)('the $name transcript', (t) => {
     for (const object of state.view?.objects ?? []) expect(state.objectsById[object.id]).toBe(object)
   })
 
-  it('knows its seat, is open, asked for nothing and has nothing to apologise for', () => {
+  it('knows its seat, is open, asked for no resync and has nothing to apologise for', () => {
     const h = play(t)
     const state = h.state()
     expect([state.seat, state.seatCount, state.status, state.attempt, state.notice]).toEqual([
@@ -39,7 +39,8 @@ describe.each(transcripts)('the $name transcript', (t) => {
       null,
     ])
     expect(h.sentOf('Resync')).toEqual([])
-    expect(h.sentTypes()).toEqual(['Join'])
+    // The recorded server holds no auto choice, and the page pays where nothing needs the mana.
+    expect(h.sentTypes()).toEqual(['Join', 'AutoChoices'])
   })
 
   it('expects the batch after the last one', () => {

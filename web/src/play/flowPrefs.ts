@@ -127,7 +127,15 @@ function readStops(): Stop[] {
   })
 }
 
-/** The stored auto choices: each flag is on only when stored as true. */
+/** The auto choices of a viewer who saved none, as the server holds them for a new account. */
+const DEFAULT_AUTO: AutoChoices = {
+  order_triggers: false,
+  assign_damage: false,
+  smart_stops: false,
+  pay_settled: true,
+}
+
+/** The stored auto choices: each flag is on only when stored as true, `pay_settled` unless stored as false. */
 function readAuto(): AutoChoices {
   const raw = parseJson(readItem(AUTO_CHOICES_KEY))
   const flags = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
@@ -139,7 +147,7 @@ function readAuto(): AutoChoices {
     auto_pay: flags.auto_pay === true,
     auto_pay_all: flags.auto_pay_all === true,
     show_payment: flags.show_payment === true,
-    pay_settled: flags.pay_settled === true,
+    pay_settled: flags.pay_settled !== false,
     skip_idle: flags.skip_idle === true,
     // Left out unless a level other than the first was stored.
     ...(isStackStops(flags.stack_stops) && flags.stack_stops !== 'All'
@@ -168,7 +176,7 @@ function readSort(): HandSort {
   )
 }
 
-/** The preferences now: the stored ones, `DEFAULT_STOPS` and everything else off by default. */
+/** The preferences now: the stored ones, else `DEFAULT_STOPS`, `DEFAULT_AUTO` and everything else off. */
 export function flowPrefs(): FlowPrefs {
   current ??= readLocal()
   return current
@@ -196,7 +204,8 @@ function store(next: FlowPrefs): void {
   if (account === null) {
     writeItem(DEFAULT_STOPS_KEY, JSON.stringify(next.defaultStops))
     writeItem(END_TURN_KEY, next.endTurnByHand ? 'on' : null)
-    writeItem(AUTO_CHOICES_KEY, hasAuto(next.autoChoices) ? JSON.stringify(next.autoChoices) : null)
+    const auto = { ...next.autoChoices, pay_settled: next.autoChoices.pay_settled === true }
+    writeItem(AUTO_CHOICES_KEY, sameAuto(auto, DEFAULT_AUTO) ? null : JSON.stringify(auto))
     writeItem(AUTO_YIELDS_KEY, next.autoYields.length === 0 ? null : JSON.stringify(next.autoYields))
     writeItem(
       HAND_SORT_KEY,
@@ -205,11 +214,6 @@ function store(next: FlowPrefs): void {
     writeItem(FULL_CONTROL_KEY, next.fullControlHeld ? 'on' : null)
   } else account(next)
   change(next)
-}
-
-/** Whether any decision is left to the server. */
-function hasAuto(auto: AutoChoices): boolean {
-  return AUTO_FLAGS.some((flag) => auto[flag] === true) || stackStopsOf(auto) !== 'All'
 }
 
 /** Whether `a` and `b` leave the same decisions to the server; a flag left out counts as off. */
@@ -225,7 +229,7 @@ function isDefault(prefs: FlowPrefs): boolean {
   return (
     sameStops(prefs.defaultStops, DEFAULT_STOPS) &&
     !prefs.endTurnByHand &&
-    !hasAuto(prefs.autoChoices) &&
+    sameAuto(prefs.autoChoices, DEFAULT_AUTO) &&
     prefs.autoYields.length === 0 &&
     sameHandSort(prefs.handSort, DEFAULT_HAND_SORT) &&
     !prefs.fullControlHeld

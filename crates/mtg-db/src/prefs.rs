@@ -71,7 +71,7 @@ impl Default for StoredPrefs {
             full_control_held: false,
             stack_stops: "All".to_owned(),
             skip_idle: false,
-            pay_settled: false,
+            pay_settled: true,
         }
     }
 }

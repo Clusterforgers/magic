@@ -1,6 +1,7 @@
 // Goal: an Answer is sent once per decision id on a connection, never after the pending decision is cleared and never while the socket is down; every other action is sent only on an open socket.
 import { describe, expect, it } from 'vitest'
 import { pass, priorityDecision, startSession } from '@/test-utils/harness'
+import { welcome } from '@/test-utils/socketSetup'
 import { lateJoin } from '@/test-utils/transcripts'
 import type { Session } from './session'
 
@@ -151,7 +152,7 @@ describe('the other actions', () => {
     h.session.connect()
     expect(act(h.session)).toBe(false)
     h.open()
-    h.deliver(lateJoin.raw[0])
+    h.deliver(welcome)
     expect(act(h.session)).toBe(true)
     expect(h.sent()).toEqual([expect.objectContaining({ type: 'Join' }), message])
     h.net.last.fail()

@@ -32,7 +32,7 @@ fn stop(side: &str, step: &str, keep: bool) -> Value {
 }
 
 fn defaults() -> Value {
-    json!({"default_stops": [stop("Own", "DeclareAttackers", true), stop("Own", "Main2", true)], "end_turn_by_hand": false, "auto_yields": [], "auto_choices": {"order_triggers": false, "assign_damage": false, "smart_stops": false}, "hand_sort": {"by": "Drawn", "groups": GROUPS}})
+    json!({"default_stops": [stop("Own", "DeclareAttackers", true), stop("Own", "Main2", true)], "end_turn_by_hand": false, "auto_yields": [], "auto_choices": {"order_triggers": false, "assign_damage": false, "smart_stops": false, "pay_settled": true}, "hand_sort": {"by": "Drawn", "groups": GROUPS}})
 }
 
 /// Every hand group in the order an account starts with.
