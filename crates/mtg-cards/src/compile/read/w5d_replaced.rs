@@ -128,15 +128,52 @@ fn w5d_dies(r: &mut Reader<'_>) -> Option<Ability> {
             from: Some(ZoneKind::Battlefield),
             to: Some(ZoneKind::Graveyard),
         },
-        vec![
-            Effect::Exile {
-                what: Ref::Triggering,
-                bind: None,
-                duration: None,
-            },
-            step,
-        ],
+        clbeside_exiled_then(step),
     ))
+}
+
+/// What the exiled card is called where the next step puts counters on it.
+const CLBESIDE_EXILED: &str = "exiled";
+
+/// The exile of what would have died, then `step`. Counters on "it" go on the card in exile: the creature is gone, and the
+/// card is a new object (CR 400.7).
+fn clbeside_exiled_then(step: Effect) -> Vec<Effect> {
+    let on_it = matches!(
+        &step,
+        Effect::PutCounters {
+            on: Ref::Triggering,
+            ..
+        }
+    );
+    let exile = Effect::Exile {
+        what: Ref::Triggering,
+        bind: on_it.then(|| CLBESIDE_EXILED.to_owned()),
+        duration: None,
+    };
+    vec![exile, clbeside_on(step, &Ref::Triggering, &clbeside_it())]
+}
+
+/// The card `clbeside_exiled_then` names.
+fn clbeside_it() -> Ref {
+    Ref::Bound(CLBESIDE_EXILED.to_owned())
+}
+
+/// `step` with its counters put on `to` where it puts them on `from`; any other step as it is.
+fn clbeside_on(step: Effect, from: &Ref, to: &Ref) -> Effect {
+    match step {
+        Effect::PutCounters {
+            on,
+            counter,
+            count,
+            by,
+        } if on == *from => Effect::PutCounters {
+            on: to.clone(),
+            counter,
+            count,
+            by,
+        },
+        other => other,
+    }
 }
 
 /// The counters of the creature's power put on the card.
@@ -410,10 +447,12 @@ fn w5d_texts(when: &ReplaceWhen, effects: &[Effect]) -> Option<Vec<String>> {
             },
             [Effect::Exile {
                 what: Ref::Triggering,
-                bind: None,
                 duration: None,
+                ..
             }, step],
         ) => {
+            let step = &clbeside_on(step.clone(), &clbeside_it(), &Ref::Triggering);
+            (effects == clbeside_exiled_then(step.clone())).then_some(())?;
             let subject = subject_text(what)?;
             let mut texts = Vec::new();
             for it in ["it", "that card"] {

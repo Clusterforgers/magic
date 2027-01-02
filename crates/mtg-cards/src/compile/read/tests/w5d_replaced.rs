@@ -25,6 +25,10 @@ use crate::trigger::ReplaceBy;
     "If a creature an opponent controls would die, instead exile it and put a number of +1/+1 counters equal to that creature's power on this creature.",
     r#"{"Replacement":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"Opponents"}],"from":"Battlefield","to":"Graveyard"}},"by":{"Instead":[{"Exile":{"what":"Triggering"}},{"PutCounters":{"on":"This","counter":"+1/+1","count":{"Stat":{"of":"Triggering","stat":"Power"}}}}]}}}"#
 )]
+#[case::a_death_marks_the_card_in_exile(
+    "If a creature an opponent controls would die, instead exile it and put a hit counter on it.",
+    r#"{"Replacement":{"when":{"ZoneChange":{"what":[{"Type":"Creature"},{"ControlledBy":"Opponents"}],"from":"Battlefield","to":"Graveyard"}},"by":{"Instead":[{"Exile":{"what":"Triggering","as":"exiled"}},{"PutCounters":{"on":{"Bound":"exiled"},"counter":{"Other":"hit"}}}]}}}"#
+)]
 #[case::combat_damage_becomes_counters_and_a_mill(
     "If this creature would deal combat damage to a player, instead put that many +1/+1 counters on this creature and that player mills that many cards.",
     r#"{"Replacement":{"when":{"Damage":{"to":"EachPlayer","source":["This"],"combat":true}},"by":{"Instead":[{"PutCounters":{"on":"This","counter":"+1/+1","count":"Triggering"}},{"Mill":{"who":"Triggering","count":"Triggering"}}]}}}"#

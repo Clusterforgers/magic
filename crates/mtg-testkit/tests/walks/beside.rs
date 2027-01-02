@@ -103,8 +103,18 @@ fn same_amount(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
 /// A permission its player has twice is the one they have once: nothing it opens is opened again, and what one of them
 /// pays for the other need not (CR 601.3).
 fn twice(card: &Arc<CardDefinition>, cast: bool) -> Option<Twins> {
-    // The one who keeps or gives up one of the two permanents has another choice beside the one without rules.
-    if says(card, &["sacrifice", "sacrifices", "sacrificed"]) {
+    // The one who keeps or gives up one of the two permanents would rather give up the one without rules.
+    let gives_up = [
+        "sacrifice",
+        "sacrifices",
+        "sacrificed",
+        "permanent you control",
+        "permanents you control",
+        "permanent you own",
+        "permanents you own",
+        "other permanents",
+    ];
+    if says(card, &gives_up) {
         return None;
     }
     let permissions = r#"{"Rule":{"rule":{"MayCast":{"flash":true}}}},
