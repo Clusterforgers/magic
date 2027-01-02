@@ -15,6 +15,7 @@ const TONE: Record<BadgeTone, { edge: string; ink: string; line?: string }> = {
   placed: { edge: 'var(--selected)', ink: 'var(--on-selected)' },
   done: { edge: 'var(--success)', ink: 'var(--surface)' },
   proposed: { edge: 'var(--primary)', ink: 'var(--primary-foreground)' },
+  pays: { edge: 'var(--primary)', ink: 'var(--primary-foreground)' },
 }
 
 /** A table card by id: the board's and the hand's cards carry `data-size`, a stack chip does not. */
@@ -47,11 +48,16 @@ function badgeRules({ id, label, tone }: BoardBadge): string {
   // board edge cuts it. Its badge says what it makes, in the place of the symbol.
   const style = tone === 'proposed' ? 'dashed' : 'solid'
   const turn = tone === 'proposed' ? 'rotate:-4deg;scale:0.94;' : ''
+  // What can pay keeps the ring of what can be chosen and has the word alone.
+  const ring =
+    tone === 'pays'
+      ? ''
+      : `${card(id)}{overflow:visible;z-index:3;${turn}${glow}}` +
+        // The keyboard's focus is an outline too, and wins; a ring of the card stays in view inside this one.
+        `${card(id)}:not(:focus-visible){outline:2.5px ${style} ${line};outline-offset:1px}` +
+        `${card(id)}:is([data-highlight='legal'],[data-highlight='selected']):not(:focus-visible){outline-offset:4px}`
   return (
-    `${card(id)}{overflow:visible;z-index:3;${turn}${glow}}` +
-    // The keyboard's focus is an outline too, and wins; a ring of the card stays in view inside this one.
-    `${card(id)}:not(:focus-visible){outline:2.5px ${style} ${line};outline-offset:1px}` +
-    `${card(id)}:is([data-highlight='legal'],[data-highlight='selected']):not(:focus-visible){outline-offset:4px}` +
+    ring +
     `${card(id)}::after{content:${quoted(label)};position:absolute;bottom:0.1875rem;left:0.1875rem;z-index:4;max-width:calc(100% - 0.375rem);overflow:hidden;text-overflow:ellipsis;` +
     `padding:0 0.5rem;border-radius:999px;background:${edge};color:${ink};font-weight:700;font-size:0.75rem;line-height:1rem;` +
     `white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px oklch(0 0 0/.4)}` +

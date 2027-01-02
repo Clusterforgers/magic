@@ -481,7 +481,7 @@ class Evening {
     await this.step(
       'the fight',
       async () => {
-        for (const { page } of this.friends) await press(page, 'Enter the fight', 'link')
+        for (const { page } of this.friends) await press(page, 'Enter the fight')
       },
       { must: true },
     )

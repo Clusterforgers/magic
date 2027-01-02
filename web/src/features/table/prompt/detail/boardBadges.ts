@@ -6,8 +6,9 @@
 import { useSyncExternalStore } from 'react'
 import type { ObjectId } from '@/protocol/generated'
 
-/** How a badge looks: the asker's gold, the cause's green, a placed number's rose, a done tick, a proposed source's dashed primary. */
-export type BadgeTone = 'ask' | 'cause' | 'placed' | 'done' | 'proposed'
+/** How a badge looks: the asker's gold, the cause's green, a placed number's rose, a done tick, a proposed source's dashed primary,
+ * and the word alone on a card that can pay for what is aimed at another. */
+export type BadgeTone = 'ask' | 'cause' | 'placed' | 'done' | 'proposed' | 'pays'
 
 /** One card's badge: a short word or number over its top edge. */
 export interface BoardBadge {
@@ -17,7 +18,7 @@ export interface BoardBadge {
 }
 
 interface State {
-  /** The badges a prompt published (the order of triggers). */
+  /** The badges a prompt published (the order of triggers, the cards that can pay). */
   badges: readonly BoardBadge[]
   /** The card a hovered or pressed chip or row points at. */
   lit: ObjectId | null

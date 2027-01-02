@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { usePlay } from '@/features/game/gameContext'
 import type {
@@ -17,6 +17,7 @@ import { NUMBER_KEYS, numberKey } from '../choiceText'
 import { CostTargetAnswers, CostTargetText } from '../CostTargetWarning'
 import { clashWarning, PAYS_COST_BADGE } from '../costTarget'
 import type { ClashWarning } from '../costTarget'
+import { publishBadges } from '../detail/boardBadges'
 import { useDrawnCards, useAllInSight } from '../drawnCards'
 import { equalCards, equalNames } from '../equalCards'
 import { windowCards } from '../home'
@@ -146,7 +147,7 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
     () =>
       withBarredNotes(
         new Map(
-          // A badge on every card that can pay would hide its name on a phone; the question says what pays.
+          // A label on every card that can pay would hide its name on a phone: its foot says it (`publishBadges`).
           [...badges].map(
             ([id, words]) => [id, costIds.length > 0 ? { words } : { label: words, words }] as const,
           ),
@@ -157,6 +158,15 @@ export function TargetParts({ parts }: { parts: readonly TargetPart[] }) {
   )
   const say = useCallback((target: Target) => partTip(parts, chosen, target), [parts, chosen])
   useTargetTips(decisionId, legal, notes, say)
+  useEffect(() => {
+    if (costIds.length === 0) return
+    publishBadges(
+      [...badges].flatMap(([id, words]) =>
+        words === PAYS_COST_BADGE ? [{ id, label: 'pays', tone: 'pays' as const }] : [],
+      ),
+    )
+    return () => publishBadges([])
+  }, [badges, costIds])
 
   const change = (next: Chosen): void => {
     setPending(null)

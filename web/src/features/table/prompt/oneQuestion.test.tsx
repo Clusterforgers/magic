@@ -1,5 +1,6 @@
 /** Goal: what belongs together is one question in the prompts: targets take their shares with the press, wear them on the table and are sent with them in one answer; several mana are answered with one press for one colour or as a mix; the same question about each of several cards is one prompt that sends an answer for each and never more yeses than can be paid for; a yes that leads to a number is asked with it, targets that X counts say the X, a search with two places says where each card goes, cards a yes leads to are chosen beside its No, targets of several kinds are chosen in any order and sent in the order they are announced, a card that two kinds may take is lit for both, the card that pays and the target after it too; and equal cards stand once with their count, are taken one by one and put back one by one. */
-import { screen, within } from '@testing-library/react'
+import { renderHook, screen, within } from '@testing-library/react'
+import { useBoardBadges } from './detail/boardBadges'
 import { describe, expect, it } from 'vitest'
 import type { LaterView, ObjectId, Target, TargetOptions, Then } from '@/protocol/generated'
 import { must } from '@/test-utils/batches'
@@ -205,6 +206,9 @@ describe('targets of several kinds', () => {
   })
 })
 
+/** The badges drawn on cards of the table now. */
+const readBadges = () => renderHook(useBoardBadges).result.current.badges
+
 describe('a card that pays and the target after it', () => {
   const mine = creaturesOf(fixture, 0)
   const own = must(mine[1])
@@ -260,7 +264,10 @@ describe('a card that pays and the target after it', () => {
     expect(screen.queryByRole('group', { name: 'Legal targets' })).toBeNull()
     for (const id of [own, other]) expect(card(id)).toHaveAccessibleName(/Pays the cost/u)
     expect(card(foeA)).toHaveAccessibleName(/, Target/u)
+    const signs = () => readBadges().flatMap(({ id, label }) => (label === 'pays' ? [id] : []))
+    expect(signs()).toEqual([own, other])
     await user.click(card(own))
+    expect(signs()).toEqual([own])
     expect(card(own)).toHaveAccessibleName(/Pays the cost/u)
     expect(card(other)).toHaveAccessibleName(/, Target/u)
     // The other one is aimed at, not taken by the cost: nothing is lost and nothing warns.
