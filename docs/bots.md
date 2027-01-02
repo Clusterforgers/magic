@@ -954,7 +954,7 @@ None meets the bar, so none is on at any level. "Not played" is a match that is 
 
 Of the 28 in duels ten hold in Normal's games, the tenth an Opt not cast in a combat window that counts as idle (2500104 172); the other kinds are even there or worse (a Prospector's sacrifices in combat -12 ± 8, no card of an opponent's library -39 ± 11), so they are faults of the quick policy.
 
-At a table of four `bot_gaps` looks at 420 decisions of 36 pods from 2600000: 13 have a better move by the quick policy, 118 are given up for their cost. Seven of the eight found in the 15 pods from 2510000 hold no better move in Normal's games over 40 worlds, and the eighth (2510012 606) does not come up any more. What holds is about fights:
+At a table of four `bot_gaps` looks at 420 decisions of 36 pods from 2600000: 13 have a better move by the quick policy, 118 are given up for their cost. Seven of the eight found in the 15 pods from 2510000 hold no better move in Normal's games over 40 worlds, and the eighth (2510012 606) does not come up any more. What holds is about fights ("Quick" and "Normal" are here the share of the opponents outlasted, in points of a hundred):
 
 | Move of a pod | Position | Quick | Normal | Mended by (off, below) |
 | --- | --- | --- | --- | --- |
@@ -1045,16 +1045,17 @@ The bars, set before the first game. Every match plays each deal both ways from 
 | A rule for an error of a fight is matched only when it makes the move at its position | | |
 | A seat played as a person who attacks nobody, and one that leads on the board | 20 pods each from 2830000, with the bots as they are and with the former ones | attacked at most as often beside an even share as by the former bots, within the interval, and out of the game no sooner |
 
-The errors of fights found in Normal's games have no mend. In the present games, 96 worlds each by Normal:
+The errors of fights found in Normal's games have no mend. In the present games, played on in 96 to 100 worlds:
 
 | Position | Better by | What was tried |
 | --- | --- | --- |
 | 2600004 57, attacks where it should stay home | +21 ± 11 | Played on, both are worth the same to 0.4 points. Hard, which looks through the next turn's combat, attacks as well |
-| 2600022 184, two blockers in front of a 12/12 with trample | +28 ± 2 (by the quick policy) | The bot does not list that block. Listed, it scores 7.5 points under no block: two creatures count more than 6 life of 21 |
+| 2600022 184, two blockers in front of a 12/12 with trample | +24 ± 3 | The bot does not list that block. Listed, it scores 7.5 points under no block: two creatures count more than 6 life of 21 |
 | 2600021 291 and 2600009 368 | | The games of these seeds no longer come to the position |
 
+- The gain of `bot_gaps` at a table of four is the share of the opponents outlasted, in points of a hundred, and not games won. The two blockers outlast 24 more and win 1 game of a hundred more: the seat falls later and wins no oftener.
 - Two rules were written for them and change neither move, so they have no match and are deleted: a lethal attack to come costs at least what one that leaves a single life does, and attacks of several opponents that kill together count as half of one that kills alone.
-- The evaluation reads a lethal attack to come as 30 points, whatever the life. Among several opponents rule 156 reads an attack that leaves 1 life of 37 as 37 points, so the smaller loss can cost more.
+- The evaluation reads a lethal attack to come as 30 points, whatever the life. Among several opponents rule 156 reads an attack that leaves 1 life of 37 as 34 points, so the smaller loss can cost more.
 - Hard empties The Aetherspark at two of the ten tables of the bench, and no lucky draw is the cause: the play gains 20.6 points in the library as dealt and 15.0 on average over it and three redealt ones. Judging such plays over several libraries changes no answer at the ten tables, so that rule is deleted without a match.
 
 ### Blocks by arithmetic
