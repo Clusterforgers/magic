@@ -46,6 +46,8 @@ export function takeOrder(session: object, source: ObjectId, cards: readonly Obj
   return kept.cards.every((id) => cards.includes(id)) ? [...kept.cards] : null
 }
 
-/** What a card pressed at `place` says at its foot: when it is drawn, or its place from above at the bottom. */
-export const pressedWords = (end: 'top' | 'bottom', place: number): string =>
-  end === 'bottom' ? ordinal(place + 1) : place === 0 ? 'Drawn first' : `Drawn ${ordinal(place + 1)}`
+/** What a card pressed at `place` says: its place in short, and aloud when it is drawn. */
+export function pressedNote(end: 'top' | 'bottom', place: number): { label: string; words: string } {
+  const label = ordinal(place + 1)
+  return { label, words: end === 'bottom' ? label : `Drawn ${place === 0 ? 'first' : label}` }
+}

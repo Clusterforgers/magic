@@ -45,7 +45,7 @@ import { QUICK_ROW_REM } from '../cardPrompts'
 import { quickButtons } from '../quickSelect'
 import { useGame, usePlay } from '@/features/game/gameContext'
 import { useHandKeys } from '../handKeys'
-import { keepOrder, ordersRest, pressedWords, putsInOrder } from '../putOrder'
+import { keepOrder, ordersRest, pressedNote, putsInOrder } from '../putOrder'
 import { useAllInSight, useDrawnCards } from '../drawnCards'
 import { answersOnPress, answersWhenFull, lastPickAnswers, windowCards } from '../home'
 import { useDecisionHome } from '../useDecisionHome'
@@ -237,8 +237,7 @@ const PickCards: PromptComponent<'ChooseCards'> = ({ options }) => {
       targeted.map((id) => [id, { label: TARGETED_BADGE, words: TARGETED_BADGE }] as const),
     )
     if (ordered !== null)
-      for (const [place, id] of chosen.entries())
-        marked.set(id, { label: pressedWords(ordered, place), words: pressedWords(ordered, place) })
+      for (const [place, id] of chosen.entries()) marked.set(id, pressedNote(ordered, place))
     return marked
   }, [targeted, ordered, chosen])
   useHandKeys(inHand, press, notes)

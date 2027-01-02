@@ -8,7 +8,7 @@ import { startSession } from '@/test-utils/harness'
 import { renderLiveTable } from '@/test-utils/tableHarness'
 import { fixtureLookup } from '../dev/devGame'
 import { buildFixture } from '../dev/fixture'
-import { keepOrder, ordersRest, pressedWords, putsInOrder, takeOrder } from './putOrder'
+import { keepOrder, ordersRest, pressedNote, putsInOrder, takeOrder } from './putOrder'
 
 const fixture = buildFixture({ seats: 2 })
 const hand = must(fixture.view.players[0]?.hand.cards)
@@ -52,7 +52,9 @@ describe('cards put back in an order', () => {
     ask(51, choice)
     for (const id of pressed)
       await user.click(must(container.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)))
-    expect(container.textContent).toContain('Drawn first')
+    expect(
+      must(container.querySelector(`button[data-object-id="${pressed[0]}"]`)).getAttribute('aria-label'),
+    ).toContain('Drawn first')
     await user.click(screen.getByRole('button', { name: 'Confirm: Put 2 on top' }))
     ask(52, order([first, second]))
     expect(orders()).toEqual(same ? [pressed] : [])
@@ -118,7 +120,11 @@ describe('the order kept', () => {
   })
 
   it('says when each card is drawn', () => {
-    expect([0, 1, 2].map((at) => pressedWords('top', at))).toEqual(['Drawn first', 'Drawn 2nd', 'Drawn 3rd'])
-    expect([0, 1].map((at) => pressedWords('bottom', at))).toEqual(['1st', '2nd'])
+    expect([0, 1, 2].map((at) => pressedNote('top', at))).toEqual([
+      { label: '1st', words: 'Drawn first' },
+      { label: '2nd', words: 'Drawn 2nd' },
+      { label: '3rd', words: 'Drawn 3rd' },
+    ])
+    expect(pressedNote('bottom', 1)).toEqual({ label: '2nd', words: '2nd' })
   })
 })
